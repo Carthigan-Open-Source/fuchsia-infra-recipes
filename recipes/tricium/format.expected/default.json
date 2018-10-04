@@ -112,11 +112,11 @@
       "-vv",
       "-time",
       "-name",
-      "topaz",
+      "integration",
       "-remote-branch",
       "master",
-      "manifest/topaz",
-      "https://fuchsia.googlesource.com/topaz"
+      "topaz/topaz",
+      "https://fuchsia.googlesource.com/integration"
     ],
     "infra_step": true,
     "name": "jiri import"
@@ -227,6 +227,49 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "clang-format"
+  },
+  {
+    "cmd": [
+      "git",
+      "diff",
+      "-U0",
+      "--no-color",
+      "HEAD^"
+    ],
+    "name": "clang-format.get changed files",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[START_DIR]/cipd/share/clang/clang-format-diff.py",
+      "-p1",
+      "-i"
+    ],
+    "name": "clang-format.clang-format-diff.py",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "diff",
+      "--name-only"
+    ],
+    "name": "clang-format.check file formatting",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "show",
@@ -238,16 +281,21 @@
     "stdout": "/path/to/tmp/"
   },
   {
+    "cmd": [],
+    "cwd": "[START_DIR]/topaz",
+    "name": "GNFormat BUILD.gn"
+  },
+  {
     "cmd": [
-      "[START_DIR]/cipd/bin/clang-format",
-      "-style=file",
-      "-fallback-style=Google",
-      "-sort-includes",
-      "-i",
-      "other/path/to/file.c"
+      "[START_DIR]/cipd/gn",
+      "format",
+      "BUILD.gn"
     ],
     "cwd": "[START_DIR]/topaz",
-    "name": "formatting other/path/to/file.c"
+    "name": "GNFormat BUILD.gn.formatting BUILD.gn",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -256,30 +304,11 @@
       "--name-only"
     ],
     "cwd": "[START_DIR]/topaz",
-    "name": "check other/path/to/file.c formatting",
-    "stdout": "/path/to/tmp/"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/bin/clang-format",
-      "-style=file",
-      "-fallback-style=Google",
-      "-sort-includes",
-      "-i",
-      "path/to/file.h"
-    ],
-    "cwd": "[START_DIR]/topaz",
-    "name": "formatting path/to/file.h"
-  },
-  {
-    "cmd": [
-      "git",
-      "diff",
-      "--name-only"
-    ],
-    "cwd": "[START_DIR]/topaz",
-    "name": "check path/to/file.h formatting",
-    "stdout": "/path/to/tmp/"
+    "name": "GNFormat BUILD.gn.check BUILD.gn formatting",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -288,32 +317,16 @@
       "--hard"
     ],
     "cwd": "[START_DIR]/topaz",
-    "name": "reset path/to/file.h"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/gn",
-      "format",
-      "gnfile.gn"
-    ],
-    "cwd": "[START_DIR]/topaz",
-    "name": "formatting gnfile.gn"
-  },
-  {
-    "cmd": [
-      "git",
-      "diff",
-      "--name-only"
-    ],
-    "cwd": "[START_DIR]/topaz",
-    "name": "check gnfile.gn formatting",
-    "stdout": "/path/to/tmp/"
+    "name": "GNFormat BUILD.gn.reset BUILD.gn",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
     "name": "write results",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@tricium@\"{\\\"comments\\\": [{\\\"category\\\": \\\"Format/ClangFormat\\\", \\\"end_char\\\": 0, \\\"end_line\\\": 0, \\\"message\\\": \\\"File not formatted properly.\\\\nRun the following to format:\\\\n\\\\nclang-format -i path/to/file.h\\\", \\\"path\\\": \\\"path/to/file.h\\\", \\\"start_char\\\": 0, \\\"start_line\\\": 0, \\\"suggestion\\\": [], \\\"url\\\": \\\"\\\"}]}\"@@@"
+      "@@@SET_BUILD_PROPERTY@tricium@\"{\\\"comments\\\": [{\\\"category\\\": \\\"Format/ClangFormat\\\", \\\"end_char\\\": 0, \\\"end_line\\\": 0, \\\"message\\\": \\\"File not formatted properly.\\\\nRun the following to format:\\\\n\\\\nclang-format -i \\\", \\\"path\\\": \\\"\\\", \\\"start_char\\\": 0, \\\"start_line\\\": 0, \\\"suggestion\\\": [], \\\"url\\\": \\\"\\\"}, {\\\"category\\\": \\\"Format/GNFormat\\\", \\\"end_char\\\": 0, \\\"end_line\\\": 0, \\\"message\\\": \\\"File not formatted properly.\\\\nRun the following to format:\\\\n\\\\ngn format BUILD.gn\\\", \\\"path\\\": \\\"BUILD.gn\\\", \\\"start_char\\\": 0, \\\"start_line\\\": 0, \\\"suggestion\\\": [], \\\"url\\\": \\\"\\\"}]}\"@@@"
     ]
   },
   {
