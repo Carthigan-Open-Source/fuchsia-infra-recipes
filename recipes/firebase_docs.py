@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for generating docs for upload to Firebase."""
 
+from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -21,16 +22,47 @@ DEPS = [
     'recipe_engine/step',
 ]
 
+TARGETS = ['arm64', 'x64']
+BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
+GENERATORS = ['dartdoc', 'rustdoc']
+
 PROPERTIES = {
     'dry_run':
         Property(
             kind=bool,
             help='Whether to upload docs to firebase.',
             default=False),
+    'generators':
+        Property(
+            kind=List(Enum(*GENERATORS)),
+            help='Packages to build',
+            default=GENERATORS),
+    'project':
+        Property(
+            kind=str,
+            help='Jiri remote manifest project',
+            default='integration'),
+    'manifest':
+        Property(kind=str, help='Jiri manifest to use', default='topaz/topaz'),
+    'remote':
+        Property(
+            kind=str,
+            help='Remote manifest repository',
+            default='https://fuchsia.googlesource.com/integration'),
+    'target':
+        Property(kind=Enum(*TARGETS), help='Target to build', default='x64'),
+    'build_type':
+        Property(
+            kind=Enum(*BUILD_TYPES), help='The build type', default='release'),
+    'packages':
+        Property(
+            kind=List(basestring),
+            help='Packages to build',
+            default=['topaz/packages/default']),
 }
 
 DARTDOC_PUBSPEC = """name: Fuchsia
-homepage: fuchsia-docs.firebaseapp.com
+homepage: https://fuchsia-docs.firebaseapp.com/dart
 description: API documentation for fuchsia
 dependencies:
 """
@@ -188,29 +220,29 @@ def gen_rustdoc(api, out_dir, docs_dir, cipd_dir, build_dir):
   step_result.presentation.logs['skipped'] = skipped
 
 
-def push_to_firebase(api, cipd_dir, docs_dir):
+def push_to_firebase(api, node_modules_dir, docs_dir):
   with api.context(cwd=docs_dir):
     api.step('firebase deploy', [
-        cipd_dir.join('firebase-tools', 'bin', 'firebase'),
+        node_modules_dir.join('.bin', 'firebase'),
         'deploy',
     ])
 
 
-def RunSteps(api, dry_run):
+def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
+             packages, generators):
   api.jiri.ensure_jiri()
 
   cipd_dir = api.path['start_dir'].join('cipd')
+  node_modules_dir = cipd_dir.join('node_modules')
   with api.step.nest('ensure_packages'):
     with api.context(infra_steps=True):
       pkgs = api.cipd.EnsureFile()
       pkgs.add_package('infra/nodejs/nodejs/${platform}', 'latest')
-      pkgs.add_package('dart/dart-sdk/${platform}', 'dev')
+      if 'dartdoc' in generators:
+        pkgs.add_package('dart/dart-sdk/${platform}', 'dev')
       api.cipd.ensure(cipd_dir, pkgs)
 
-  # firebase-tools expects to live in the node_modules subdir of where nodejs is installed.
-  node_modules_dir = cipd_dir.join('node_modules')
-  with api.step.nest('ensure_packages'):
-    with api.context(infra_steps=True):
+      # firebase-tools expects to live in the node_modules subdir of where nodejs is installed.
       pkgs = api.cipd.EnsureFile()
       pkgs.add_package('infra/npm/firebase-tools', 'latest')
       api.cipd.ensure(node_modules_dir, pkgs)
@@ -220,16 +252,16 @@ def RunSteps(api, dry_run):
       'https://fuchsia.googlesource.com/api-docs-resources', path=resources_dir)
 
   api.fuchsia.checkout(
-      manifest='manifest/topaz',
-      remote='https://fuchsia.googlesource.com/topaz',
-      project='topaz',
+      manifest=manifest,
+      remote=remote,
+      project=project,
       build=api.buildbucket.build,
   )
 
   build = api.fuchsia.build(
-      target='x64',
-      build_type='release',
-      packages=['topaz/packages/default'],
+      target=target,
+      build_type=build_type,
+      packages=packages,
   )
 
   out_dir = api.path['start_dir'].join('docs_out')
@@ -238,10 +270,12 @@ def RunSteps(api, dry_run):
   api.file.rmtree('remove old docs', docs_dir)
   api.file.copytree('copy resources', resources_dir, docs_dir)
 
-  with api.step.nest('dartdoc'):
-    gen_dartdoc(api, out_dir, docs_dir, cipd_dir)
-  with api.step.nest('rustdoc'):
-    gen_rustdoc(api, out_dir, docs_dir, cipd_dir, build.fuchsia_build_dir)
+  if 'dartdoc' in generators:
+    with api.step.nest('dartdoc'):
+      gen_dartdoc(api, out_dir, docs_dir, cipd_dir)
+  if 'rustdoc' in generators:
+    with api.step.nest('rustdoc'):
+      gen_rustdoc(api, out_dir, docs_dir, cipd_dir, build.fuchsia_build_dir)
 
   if not dry_run:
     push_to_firebase(api, node_modules_dir, docs_dir)

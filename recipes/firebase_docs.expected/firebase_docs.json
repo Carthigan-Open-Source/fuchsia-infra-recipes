@@ -68,10 +68,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "ensure_packages (2)"
-  },
-  {
     "cmd": [
       "cipd",
       "ensure",
@@ -261,14 +257,31 @@
       "-vv",
       "-time",
       "-name",
-      "topaz",
+      "integration",
       "-revision",
-      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
-      "manifest/topaz",
-      "https://fuchsia.googlesource.com/topaz"
+      "HEAD",
+      "topaz/topaz",
+      "https://fuchsia.googlesource.com/integration"
     ],
     "infra_step": true,
     "name": "checkout.jiri import",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "override",
+      "-vv",
+      "-time",
+      "-revision",
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "topaz",
+      "https://fuchsia.googlesource.com/topaz"
+    ],
+    "infra_step": true,
+    "name": "checkout.jiri override",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -709,7 +722,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "name: Fuchsia\nhomepage: fuchsia-docs.firebaseapp.com\ndescription: API documentation for fuchsia\ndependencies:\n fuchsia:\n    path: [START_DIR]/topaz/public/dart/fuchsia/\n fidl_fuchsia_sys:\n    path: [START_DIR]/out/release-x64/dartlang/gen/garnet/public/fidl/fuchsia.sys/fuchsia.sys_package/\n",
+      "name: Fuchsia\nhomepage: https://fuchsia-docs.firebaseapp.com/dart\ndescription: API documentation for fuchsia\ndependencies:\n fuchsia:\n    path: [START_DIR]/topaz/public/dart/fuchsia/\n fidl_fuchsia_sys:\n    path: [START_DIR]/out/release-x64/dartlang/gen/garnet/public/fidl/fuchsia.sys/fuchsia.sys_package/\n",
       "[START_DIR]/docs_out/pubspec.yaml"
     ],
     "infra_step": true,
@@ -831,7 +844,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/node_modules/firebase-tools/bin/firebase",
+      "[START_DIR]/cipd/node_modules/.bin/firebase",
       "deploy"
     ],
     "cwd": "[START_DIR]/firebase",
