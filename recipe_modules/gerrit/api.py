@@ -42,14 +42,11 @@ class GerritApi(recipe_api.RecipeApi):
   def ensure_gerrit(self, version=None):
     with self.m.step.nest('ensure_gerrit'):
       with self.m.context(infra_steps=True):
-        gerrit_package = ('infra/tools/luci/gerrit/%s' %
-            self.m.cipd.platform_suffix())
-        gerrit_dir = self.m.path['start_dir'].join('cipd', 'gerrit')
-
-        self.m.cipd.ensure(
-            gerrit_dir, {gerrit_package: version or 'latest'})
-        self._gerrit_path = gerrit_dir.join('gerrit')
-
+        cipd_dir = self.m.path['start_dir'].join('cipd', 'gerrit')
+        pkgs = self.m.cipd.EnsureFile()
+        pkgs.add_package('infra/tools/luci/gerrit/${platform}', version or 'latest')
+        self.m.cipd.ensure(cipd_dir, pkgs)
+        self._gerrit_path = cipd_dir.join('gerrit')
         return self._gerrit_path
 
   @property

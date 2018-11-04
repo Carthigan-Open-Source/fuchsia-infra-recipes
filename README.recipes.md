@@ -631,13 +631,13 @@ Returns:
   A FuchsiaTestResults representing the completed test.
 ### *recipe_modules* / [gerrit](/recipe_modules/gerrit)
 
-[DEPS](/recipe_modules/gerrit/__init__.py#1): [cipd](#recipe_modules-cipd), [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+[DEPS](/recipe_modules/gerrit/__init__.py#1): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
 #### **class [GerritApi](/recipe_modules/gerrit/api.py#8)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 Module for querying a Gerrit host through the Gerrit API.
 
-&mdash; **def [abandon](/recipe_modules/gerrit/api.py#63)(self, name, change_id, message=None, test_data=None):**
+&mdash; **def [abandon](/recipe_modules/gerrit/api.py#60)(self, name, change_id, message=None, test_data=None):**
 
 Abandons a change.
 
@@ -649,7 +649,7 @@ Args:
   message (str): A message explaining the reason for abandoning the change.
   test_data (recipe_test_api.StepTestData): Test JSON output data for this step.
 
-&mdash; **def [change\_details](/recipe_modules/gerrit/api.py#152)(self, name, change_id, gerrit_host=None, query_params=[], test_data=None):**
+&mdash; **def [change\_details](/recipe_modules/gerrit/api.py#149)(self, name, change_id, gerrit_host=None, query_params=[], test_data=None):**
 
 Returns a JSON dict of details regarding a specific change.
 
@@ -664,7 +664,7 @@ Args:
   test_data (recipe_test_api.StepTestData): Test JSON output data for this
     step.
 
-&mdash; **def [create\_change](/recipe_modules/gerrit/api.py#84)(self, name, project, subject, branch, topic=None, test_data=None):**
+&mdash; **def [create\_change](/recipe_modules/gerrit/api.py#81)(self, name, project, subject, branch, topic=None, test_data=None):**
 
 Creates a new change for a given project on the gerrit host.
 
@@ -681,9 +681,9 @@ Args:
 
 &mdash; **def [ensure\_gerrit](/recipe_modules/gerrit/api.py#42)(self, version=None):**
 
-&emsp; **@host.setter**<br>&mdash; **def [host](/recipe_modules/gerrit/api.py#59)(self, host):**
+&emsp; **@host.setter**<br>&mdash; **def [host](/recipe_modules/gerrit/api.py#56)(self, host):**
 
-&mdash; **def [set\_review](/recipe_modules/gerrit/api.py#113)(self, name, change_id, labels=None, reviewers=None, ccs=None, revision='current', test_data=None):**
+&mdash; **def [set\_review](/recipe_modules/gerrit/api.py#110)(self, name, change_id, labels=None, reviewers=None, ccs=None, revision='current', test_data=None):**
 
 Sets a change at a revision for review. Can optionally set labels,
 reviewers, and CCs.
