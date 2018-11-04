@@ -26,13 +26,11 @@ class CatapultApi(recipe_api.RecipeApi):
   def ensure_catapult(self, version=None):
     with self.m.step.nest('ensure_catapult'):
       with self.m.context(infra_steps=True):
-        catapult_package = (
-            'fuchsia/infra/catapult/%s' % self.m.cipd.platform_suffix())
         cipd_dir = self.m.path['start_dir'].join('cipd', 'catapult')
-
-        self.m.cipd.ensure(cipd_dir, {catapult_package: version or 'latest'})
+        pkgs = self.m.cipd.EnsureFile()
+        pkgs.add_package('fuchsia/infra/catapult/${platform}', version or 'latest')
+        self.m.cipd.ensure(cipd_dir, pkgs)
         self._catapult = cipd_dir.join('catapult')
-
         return self._catapult
 
   def upload(self, input_file, url, timeout=None, **kwargs):

@@ -206,7 +206,7 @@ Args:
 Ensures that the buildset lookup tool is installed.
 ### *recipe_modules* / [catapult](/recipe_modules/catapult)
 
-[DEPS](/recipe_modules/catapult/__init__.py#1): [cipd](#recipe_modules-cipd), [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+[DEPS](/recipe_modules/catapult/__init__.py#1): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
 #### **class [CatapultApi](/recipe_modules/catapult/api.py#8)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
@@ -218,7 +218,7 @@ Return a catapult command step.
 
 &mdash; **def [ensure\_catapult](/recipe_modules/catapult/api.py#26)(self, version=None):**
 
-&mdash; **def [upload](/recipe_modules/catapult/api.py#38)(self, input_file, url, timeout=None, \*\*kwargs):**
+&mdash; **def [upload](/recipe_modules/catapult/api.py#36)(self, input_file, url, timeout=None, \*\*kwargs):**
 
 Uploads performance JSON data to a dashboard.
 
