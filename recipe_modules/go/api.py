@@ -30,10 +30,10 @@ class GoApi(recipe_api.RecipeApi):
     """Ensures that go distribution is installed."""
     with self.m.step.nest('ensure_go'):
       with self.m.context(infra_steps=True):
-        go_package = 'infra/go/${platform}'
+        pkgs = self.m.cipd.EnsureFile()
+        pkgs.add_package('infra/go/${platform}', version or 'latest')
         self._go_dir = self.m.path['start_dir'].join('cipd', 'go')
-        self.m.cipd.ensure(self._go_dir, {go_package: version or 'latest'})
-
+        self.m.cipd.ensure(self._go_dir, pkgs)
         return self._go_dir
 
   @property
