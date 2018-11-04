@@ -7,11 +7,11 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     'infra/auto_roller',
-    'infra/cipd',
     'infra/fuchsia',
     'infra/git',
     'infra/jiri',
     'recipe_engine/buildbucket',
+    'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/json',
     'recipe_engine/file',
@@ -202,19 +202,18 @@ def RunSteps(api, dry_run):
   cipd_dir = api.path['start_dir'].join('cipd')
   with api.step.nest('ensure_packages'):
     with api.context(infra_steps=True):
-      api.cipd.ensure(
-          cipd_dir, {
-              'infra/nodejs/nodejs/${platform}': 'latest',
-              'dart/dart-sdk/${platform}': 'dev',
-          })
+      pkgs = api.cipd.EnsureFile()
+      pkgs.add_package('infra/nodejs/nodejs/${platform}', 'latest')
+      pkgs.add_package('dart/dart-sdk/${platform}', 'dev')
+      api.cipd.ensure(cipd_dir, pkgs)
 
   # firebase-tools expects to live in the node_modules subdir of where nodejs is installed.
   node_modules_dir = cipd_dir.join('node_modules')
   with api.step.nest('ensure_packages'):
     with api.context(infra_steps=True):
-      api.cipd.ensure(node_modules_dir, {
-          'infra/npm/firebase-tools': 'latest',
-      })
+      pkgs = api.cipd.EnsureFile()
+      pkgs.add_package('infra/npm/firebase-tools', 'latest')
+      api.cipd.ensure(node_modules_dir, pkgs)
 
   resources_dir = api.path['start_dir'].join('api-docs-resources')
   api.git.checkout(

@@ -163,12 +163,14 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-version:0.3.2---\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"go/cmd/github.com/golang/dep/${platform}\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:0.3.2---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"go/cmd/github.com/golang/dep/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -273,14 +275,16 @@
       "create",
       "-pkg-def",
       "{\"data\": [{\"file\": \"catapult\"}], \"install_mode\": \"\", \"package\": \"fuchsia/infra/catapult/linux-amd64\", \"root\": \"[TMP_BASE]/infra_tmp_1\"}",
-      "-json-output",
-      "/path/to/tmp/json",
+      "-hash-algo",
+      "sha256",
       "-ref",
       "latest",
       "-tag",
       "git_repository:https://fuchsia.googlesource.com/infra/infra",
       "-tag",
-      "git_revision:a1b2c3"
+      "git_revision:a1b2c3",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "env": {
       "GOARCH": "amd64",

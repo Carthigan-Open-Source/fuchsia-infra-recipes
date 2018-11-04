@@ -19,11 +19,11 @@ from recipe_engine import config
 import os
 
 DEPS = [
-    'infra/cipd',
     'infra/jiri',
     'infra/git',
     'infra/go',
     'recipe_engine/buildbucket',
+    'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/json',
     'recipe_engine/path',
@@ -68,8 +68,8 @@ def UploadPackage(api, bin_name, bin_dir, revision, remote, platform):
   """
 
   cipd_pkg_name = 'fuchsia/infra/%s/%s' % (bin_name, platform)
-  step = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if step.json.output['result']:
+  pins = api.cipd.search(cipd_pkg_name, 'git_revision:%s' % revision)
+  if len(pins) > 0:
     api.step('Package is up-to-date', cmd=None)
     return
 
@@ -108,9 +108,9 @@ def RunSteps(api, project, manifest, remote, packages):
   with api.step.nest('ensure_packages'):
     with api.context(infra_steps=True):
       cipd_dir = api.path['start_dir'].join('cipd')
-      api.cipd.ensure(cipd_dir, {
-          'go/cmd/github.com/golang/dep/${platform}': DEP_VERSION,
-      })
+      pkgs = api.cipd.EnsureFile()
+      pkgs.add_package('go/cmd/github.com/golang/dep/${platform}', DEP_VERSION)
+      api.cipd.ensure(cipd_dir, pkgs)
 
   with api.context(env={'GOPATH': gopath}):
     # A string representing the absolute path where Jiri places the project.
@@ -136,7 +136,7 @@ def RunSteps(api, project, manifest, remote, packages):
 
           # Upload to CIPD.
           if not api.properties.get('tryjob', False):
-            revision = build_input.gitiles_commit.id
+            revision = str(build_input.gitiles_commit.id)
             assert revision
             UploadPackage(api, bin_name, bin_dir, revision, remote, 'linux-%s' % arch)
 
@@ -150,7 +150,6 @@ def GenTests(api):
   )
   try_build = api.buildbucket.try_build(
     git_repo='https://fuchsia.googlesource.com/infra/infra',
-    revision=None,
   )
 
   # Tests execution in the event that CIPD doesn't yet have this tool at the
@@ -164,9 +163,7 @@ def GenTests(api):
       packages=['fuchsia.googlesource.com/infra/infra/cmd/catapult']
     ) + api.step_data(
         'cipd search fuchsia/infra/catapult/linux-amd64 git_revision:%s' % revision,
-        api.json.output({
-            'result': []
-        }),
+        api.json.output({'result': []}),
     )
   )
 
@@ -179,12 +176,9 @@ def GenTests(api):
       manifest='infra/infra',
       remote='https://fuchsia.googlesource.com/infra/infra',
       packages=['fuchsia.googlesource.com/infra/infra/cmd/catapult']
-    ) + api.step_data(
+    ) + api.override_step_data(
         'cipd search fuchsia/infra/catapult/linux-amd64 git_revision:%s' % revision,
-        api.json.output({
-            'result':
-                ['Packages: go/cmd/github.com/golang/dep/linux-amd64:abc123']
-        }),
+        api.cipd.example_search('go/cmd/github.com/golang/dep/linux-amd64:%s' % revision),
     )
   )
 
