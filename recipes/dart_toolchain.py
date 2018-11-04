@@ -9,10 +9,10 @@ from recipe_engine.recipe_api import Property
 
 
 DEPS = [
-  'infra/cipd',
   'infra/git',
   'infra/gitiles',
   'infra/goma',
+  'recipe_engine/cipd',
   'recipe_engine/context',
   'recipe_engine/file',
   'recipe_engine/json',
@@ -66,20 +66,19 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
   if not revision:
     revision = api.gitiles.refs(repository).get(branch, None)
   cipd_pkg_name = 'fuchsia/dart-sdk/' + cipd_platform
-  step = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if step.json.output['result']:
+  pins  = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
+  if len(pins) > 0:
     api.step('Package is up-to-date', cmd=None)
     return
 
   with api.step.nest('ensure_packages'):
     with api.context(infra_steps=True):
-      cipd_dir = api.path['start_dir'].join('cipd')
-      packages = {
-          'infra/ninja/${platform}': 'version:1.8.2',
-      }
+      pkgs = api.cipd.EnsureFile()
+      pkgs.add_package('infra/ninja/${platform}', 'version:1.8.2')
       if host_os == 'linux':
-        packages['fuchsia/sysroot/%s' % cipd_platform] = 'latest'
-      api.cipd.ensure(cipd_dir, packages)
+        pkgs.add_package('fuchsia/sysroot/%s' % cipd_platform, 'latest')
+      cipd_dir = api.path['start_dir'].join('cipd')
+      api.cipd.ensure(cipd_dir, pkgs)
 
   ninja = [cipd_dir.join('ninja'), '-j%d' % api.goma.jobs]
 
