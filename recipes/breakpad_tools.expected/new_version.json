@@ -52,13 +52,13 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/tools/breakpad/linux-amd64",
+      "fuchsia/tools/breakpad/${platform}",
       "-tag",
       "git_revision:9eac2058b70615519b2c4d8c6bdbfca1bd079e39",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd search fuchsia/tools/breakpad/linux-amd64 git_revision:9eac2058b70615519b2c4d8c6bdbfca1bd079e39",
+    "name": "cipd search fuchsia/tools/breakpad/${platform} git_revision:9eac2058b70615519b2c4d8c6bdbfca1bd079e39",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
@@ -258,18 +258,16 @@
   },
   {
     "cmd": [
-      "./configure"
+      "[START_DIR]/breakpad/src/configure"
     ],
-    "cwd": "[START_DIR]/breakpad/src",
     "name": "configure"
   },
   {
     "cmd": [
       "make",
-      "src/tools/linux/dump_syms/dump_syms",
-      "src/tools/linux/symupload/sym_upload"
+      "[START_DIR]/breakpad/src/src/tools/linux/dump_syms/dump_syms",
+      "[START_DIR]/breakpad/src/src/tools/linux/symupload/sym_upload"
     ],
-    "cwd": "[START_DIR]/breakpad/src",
     "name": "build"
   },
   {
@@ -277,18 +275,20 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"dump_syms/dump_syms\"}, {\"file\": \"symupload/sym_upload\"}, {\"version_file\": \".versions/breakpad-tools.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/breakpad/linux-amd64\", \"root\": \"[START_DIR]/breakpad/src/src/tools/linux\"}",
+      "{\"data\": [{\"file\": \"dump_syms/dump_syms\"}, {\"file\": \"symupload/sym_upload\"}, {\"version_file\": \".versions/breakpad-tools.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/breakpad/${platform}\", \"root\": \"[START_DIR]/breakpad/src/src/tools/linux\"}",
       "-out",
       "[CLEANUP]/breakpad-tools.cipd",
+      "-hash-algo",
+      "sha256",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "build fuchsia/tools/breakpad/linux-amd64",
+    "name": "build fuchsia/tools/breakpad/${platform}",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/breakpad/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/breakpad/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -299,21 +299,21 @@
       "cipd",
       "pkg-register",
       "[CLEANUP]/breakpad-tools.cipd",
-      "-json-output",
-      "/path/to/tmp/json",
       "-ref",
       "latest",
       "-tag",
       "git_repository:https://chromium.googlesource.com/breakpad/breakpad",
       "-tag",
-      "git_revision:9eac2058b70615519b2c4d8c6bdbfca1bd079e39"
+      "git_revision:9eac2058b70615519b2c4d8c6bdbfca1bd079e39",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
-    "name": "register fuchsia/tools/breakpad/linux-amd64",
+    "name": "register fuchsia/tools/breakpad/${platform}",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/breakpad/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/breakpad/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"

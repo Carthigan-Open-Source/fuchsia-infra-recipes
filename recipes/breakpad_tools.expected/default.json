@@ -52,19 +52,19 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/tools/breakpad/linux-amd64",
+      "fuchsia/tools/breakpad/${platform}",
       "-tag",
       "git_revision:9eac2058b70615519b2c4d8c6bdbfca1bd079e39",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd search fuchsia/tools/breakpad/linux-amd64 git_revision:9eac2058b70615519b2c4d8c6bdbfca1bd079e39",
+    "name": "cipd search fuchsia/tools/breakpad/${platform} git_revision:9eac2058b70615519b2c4d8c6bdbfca1bd079e39",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/tools/breakpad/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/tools/breakpad/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",

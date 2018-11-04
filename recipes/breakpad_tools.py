@@ -7,9 +7,9 @@ from recipe_engine.config import Enum
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/cipd',
     'infra/git',
     'infra/gitiles',
+    'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',
     'recipe_engine/json',
@@ -23,46 +23,21 @@ DEPS = [
 BREAKPAD_GIT = 'https://chromium.googlesource.com/breakpad/breakpad'
 DEPOT_TOOLS_GIT = 'https://chromium.googlesource.com/chromium/tools/depot_tools.git'
 
-PLATFORMS = ('linux', 'mac')
-
 PROPERTIES = {
     'url':
         Property(kind=str, help='Git repository URL', default=BREAKPAD_GIT),
     'ref':
         Property(kind=str, help='Git reference', default='refs/heads/master'),
-    'revision':
-        Property(kind=str, help='Revision', default=None),
-    'cipd_target':
-        Property(
-            kind=str,
-            help='CIPD target to build (e.g. linux-amd64)',
-            default=None),
 }
 
 
-def RunSteps(api, url, ref, revision, cipd_target):
+def RunSteps(api, url, ref):
   api.gitiles.ensure_gitiles()
 
-  if not cipd_target:
-    # Compute the CIPD target for the host platform if not set.
-    cipd_target = '%s-%s' % (api.platform.name, {
-        'intel': {
-            32: '386',
-            64: 'amd64',
-        },
-        'arm': {
-            32: 'armv6',
-            64: 'arm64',
-        },
-    }[api.platform.arch][api.platform.bits])
-
-  cipd_os, _ = cipd_target.split('-')
-
-  if not revision:
-    revision = api.gitiles.refs(url).get(ref, None)
-  cipd_pkg_name = 'fuchsia/tools/breakpad/' + cipd_target
-  step = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if step.json.output['result']:
+  revision = api.gitiles.refs(url).get(ref, None)
+  cipd_pkg_name = 'fuchsia/tools/breakpad/${platform}'
+  pins = api.cipd.search(cipd_pkg_name, 'git_revision:%s' % revision)
+  if len(pins) > 0:
     api.step('Package is up-to-date', cmd=None)
     return
 
@@ -119,19 +94,17 @@ def RunSteps(api, url, ref, revision, cipd_target):
 
   # Build the two required tools, dump_syms and sym_upload using configure and
   # make.
-  with api.context(cwd=src_dir):
-    api.step('configure', ['./configure'])
-    api.step('build', [
-        'make', 'src/tools/' + cipd_os + '/dump_syms/dump_syms',
-        'src/tools/' + cipd_os + '/symupload/sym_upload'
-    ])
+  build_dir = src_dir.join('src', 'tools', api.platform.name)
+  dump_syms_file = build_dir.join('dump_syms', 'dump_syms')
+  sym_upload_file = build_dir.join('symupload', 'sym_upload')
+  api.step('configure', [src_dir.join('configure')])
+  api.step('build', ['make', dump_syms_file, sym_upload_file])
 
   # Create a cipd package definition and then register the package.
-  build_dir = src_dir.join('src', 'tools', cipd_os)
   pkg_def = api.cipd.PackageDefinition(
       package_name=cipd_pkg_name, package_root=build_dir, install_mode='copy')
-  pkg_def.add_file(build_dir.join('dump_syms', 'dump_syms'))
-  pkg_def.add_file(build_dir.join('symupload', 'sym_upload'))
+  pkg_def.add_file(dump_syms_file)
+  pkg_def.add_file(sym_upload_file)
   pkg_def.add_version_file('.versions/breakpad-tools.cipd_version')
 
   cipd_pkg_file = api.path['cleanup'].join('breakpad-tools.cipd')
@@ -153,17 +126,11 @@ def RunSteps(api, url, ref, revision, cipd_target):
 
 def GenTests(api):
   revision = '9eac2058b70615519b2c4d8c6bdbfca1bd079e39'
-  yield (
-      api.test('default') + api.gitiles.refs('refs',
-                                             ('refs/heads/master', revision)))
-  for platform in PLATFORMS:
-    yield (api.test(platform) + api.platform.name(platform) +
-           api.properties(cipd_target=platform + '-amd64') +
-           api.gitiles.refs('refs', ('refs/heads/master', revision)))
-    yield (api.test(platform + '_new') + api.platform.name(platform) +
-           api.properties(cipd_target=platform + '-amd64') + api.gitiles.refs(
-               'refs', ('refs/heads/master', revision)) + api.step_data(
-                   'cipd search fuchsia/tools/breakpad/' + platform + '-amd64 '
-                   + 'git_revision:' + revision, api.json.output({
-                       'result': []
-                   })))
+  refs_data = api.gitiles.refs('refs', ('refs/heads/master', revision))
+  yield (api.test('default') + refs_data)
+  yield (api.test('new_version') + refs_data +
+         api.step_data(
+             'cipd search fuchsia/tools/breakpad/${platform} '
+              + 'git_revision:' + revision, api.json.output({
+                  'result': []
+              })))
