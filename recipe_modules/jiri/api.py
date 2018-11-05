@@ -34,12 +34,11 @@ class JiriApi(recipe_api.RecipeApi):
   def ensure_jiri(self, version=None):
     with self.m.step.nest('ensure_jiri'):
       with self.m.context(infra_steps=True):
-        jiri_package = ('fuchsia/tools/jiri/%s' % self.m.cipd.platform_suffix())
+        pkgs = self.m.cipd.EnsureFile()
+        pkgs.add_package('fuchsia/tools/jiri/${platform}', version or 'stable')
         cipd_dir = self.m.path['start_dir'].join('cipd', 'jiri')
-
-        self.m.cipd.ensure(cipd_dir, {jiri_package: version or 'stable'})
+        self.m.cipd.ensure(cipd_dir, pkgs)
         self._jiri_executable = cipd_dir.join('jiri')
-
         return self._jiri_executable
 
   @property
