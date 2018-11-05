@@ -156,7 +156,7 @@ Returns how many seconds roll() will poll for.
 Defined by the input property with the same name.
 ### *recipe_modules* / [bazel](/recipe_modules/bazel)
 
-[DEPS](/recipe_modules/bazel/__init__.py#5): [cipd](#recipe_modules-cipd), [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+[DEPS](/recipe_modules/bazel/__init__.py#5): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
 #### **class [BazelApi](/recipe_modules/bazel/api.py#8)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 

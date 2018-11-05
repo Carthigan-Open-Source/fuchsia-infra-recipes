@@ -34,11 +34,10 @@ class BazelApi(recipe_api.RecipeApi):
     if not self._bazel_path:
       with self.m.step.nest('ensure bazel'):
         with self.m.context(infra_steps=True):
-          cipd_package = (
-              'fuchsia/third_party/bazel/' + self.m.cipd.platform_suffix())
+          pkgs = self.m.cipd.EnsureFile()
+          pkgs.add_package('fuchsia/third_party/bazel/${platform}', version)
           bazel_root = self.m.path['start_dir'].join('cipd', 'bazel')
-
-          self.m.cipd.ensure(bazel_root, {cipd_package: version})
+          self.m.cipd.ensure(bazel_root, pkgs)
           self._bazel_path = bazel_root.join('bazel')
           self._bazel_version = version
 
