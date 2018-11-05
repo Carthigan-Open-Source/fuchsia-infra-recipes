@@ -1953,9 +1953,11 @@ Recipe for building Fuchsia SDKs.
 
 &mdash; **def [RunSteps](/recipes/sdk.py#48)(api, project, manifest, remote, repo):**
 
-&mdash; **def [UploadArchive](/recipes/sdk.py#192)(api, sdk, out_dir, remote, revision, upload_digest):**
+&mdash; **def [UploadArchive](/recipes/sdk.py#224)(api, pkg_name, sdk, out_dir, remote, revision, upload_digest):**
 
-&mdash; **def [UploadPackage](/recipes/sdk.py#153)(api, sdk_name, staging_dir, remote, revision):**
+&mdash; **def [UploadPackage](/recipes/sdk.py#185)(api, sdk_name, staging_dir, remote, revision):**
+
+&mdash; **def [upload\_raw\_sdk](/recipes/sdk.py#155)(api, sdk_name, pkg_name, archive_path, remote, revision, upload_digest):**
 ### *recipes* / [swarming:examples/full](/recipe_modules/swarming/examples/full.py)
 
 [DEPS](/recipe_modules/swarming/examples/full.py#8): [swarming](#recipe_modules-swarming), [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties]

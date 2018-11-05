@@ -117,36 +117,68 @@ def RunSteps(api, project, manifest, remote, repo):
         ],
     )
 
-  # Only publish the resulting Bazel SDK for Topaz.
+  # Publish both the unprocessed SDK and the resulting Bazel SDK for Topaz.
   if repo == 'topaz':
     # TODO(nsylvain): Remove restriction on uploading only for global
     # integration CI once Bazel SDK consumers can differentiate between local
     # and global uploads.
     if revision and global_integration:
+      upload_raw_sdk(
+          api,
+          sdk_name='raw-topaz-sdk',
+          pkg_name='topaz',
+          archive_path=full_archive_path,
+          remote=remote,
+          revision=revision,
+          upload_digest=True,
+      )
+
       with api.step.nest('upload bazel sdk'):
         # Upload the SDK to CIPD and GCS.
         UploadPackage(api, 'bazel', sdk_dir, remote, revision)
 
   # Publish the unprocessed SDK for Garnet.
   if repo == 'garnet':
-    sdk_dir = api.path['cleanup'].join('chromium-sdk')
-
-    # Extract the archive to a directory for CIPD processing.
-    with api.step.nest('extract chromium sdk'):
-      api.file.ensure_directory('create sdk dir', sdk_dir)
-      api.tar.ensure_tar()
-      api.tar.extract(
-          step_name='unpack sdk archive',
-          path=full_archive_path,
-          directory=sdk_dir,
+    if revision:
+      # Only upload digest during global integration CI.
+      upload_raw_sdk(
+          api,
+          sdk_name='chromium-sdk',
+          pkg_name=None,
+          archive_path=full_archive_path,
+          remote=remote,
+          revision=revision,
+          upload_digest=global_integration,
       )
 
-    if revision:
-      with api.step.nest('upload chromium sdk'):
-        # Upload the Chromium style SDK to GCS and CIPD. Only upload digest
-        # during global integration CI.
-        UploadArchive(api, full_archive_path, sdk_dir, remote, revision,
-                      upload_digest=global_integration)
+
+def upload_raw_sdk(api, sdk_name, pkg_name, archive_path, remote, revision,
+                   upload_digest):
+  sdk_dir = api.path['cleanup'].join(sdk_name)
+
+  # Extract the archive to a directory for CIPD processing.
+  with api.step.nest('extract ' + sdk_name):
+    api.file.ensure_directory('create sdk dir', sdk_dir)
+    api.tar.ensure_tar()
+    api.tar.extract(
+        step_name='unpack sdk archive',
+        path=archive_path,
+        directory=sdk_dir,
+    )
+
+  if revision:
+    with api.step.nest('upload ' + sdk_name):
+      # Upload the raw SDK to GCS and CIPD. Only upload digest when
+      # upload_digest is true.
+      UploadArchive(
+          api,
+          pkg_name=pkg_name,
+          sdk=archive_path,
+          out_dir=sdk_dir,
+          remote=remote,
+          revision=revision,
+          upload_digest=upload_digest,
+      )
 
 # Given an SDK |sdk_name| with artifacts found in |staging_dir|, upload a
 # corresponding .cipd file to CIPD and GCS.
@@ -189,9 +221,12 @@ def UploadPackage(api, sdk_name, staging_dir, remote, revision):
   )
 
 
-def UploadArchive(api, sdk, out_dir, remote, revision, upload_digest):
+def UploadArchive(api, pkg_name, sdk, out_dir, remote, revision, upload_digest):
   digest = api.hash.sha1('hash archive', sdk)
-  archive_base_location = 'sdk/' + api.cipd.platform_suffix()
+  if pkg_name:
+    archive_base_location = 'sdk/%s/%s' % (pkg_name, api.cipd.platform_suffix())
+  else:
+    archive_base_location = 'sdk/%s' % api.cipd.platform_suffix()
   archive_bucket = 'fuchsia'
   api.gsutil.upload(
       bucket=archive_bucket,
@@ -268,7 +303,7 @@ def GenTests(api):
       git_repo="https://fuchsia.googlesource.com/garnet",
       revision=revision,
     ) +
-    api.step_data('upload chromium sdk.hash archive', api.hash(revision))
+    api.step_data('upload chromium-sdk.hash archive', api.hash(revision))
   )
   garnet_global_ci = (garnet_properties +
     api.buildbucket.ci_build(
@@ -276,7 +311,7 @@ def GenTests(api):
       revision=revision,
       bucket="###global-integration-bucket###"
     ) +
-    api.step_data('upload chromium sdk.hash archive', api.hash(revision))
+    api.step_data('upload chromium-sdk.hash archive', api.hash(revision))
   )
 
   topaz_local_ci = topaz_properties + api.buildbucket.ci_build(
@@ -293,7 +328,7 @@ def GenTests(api):
   yield (api.test('garnet_global_ci') + garnet_global_ci)
   yield (api.test('garnet_global_ci_new_upload') +
       garnet_global_ci +
-      api.step_data('upload chromium sdk.cipd search fuchsia/sdk/linux-amd64 ' +
+      api.step_data('upload chromium-sdk.cipd search fuchsia/sdk/linux-amd64 ' +
                     'git_revision:%s' % revision,
                      api.json.output({'result': []}))
 
@@ -302,6 +337,9 @@ def GenTests(api):
   yield (api.test('topaz_global_ci') + topaz_global_ci)
   yield (api.test('topaz_global_ci_new_upload') +
       topaz_global_ci +
+      api.step_data('upload raw-topaz-sdk.cipd search fuchsia/sdk/linux-amd64 ' +
+                    'git_revision:%s' % revision,
+                     api.json.output({'result': []})) +
       api.step_data('upload bazel sdk.cipd search fuchsia/sdk/bazel/linux-amd64 ' +
                   'git_revision:%s' % revision,
                    api.json.output({'result': []}))
