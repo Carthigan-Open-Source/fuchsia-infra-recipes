@@ -1314,13 +1314,13 @@ Args:
   outputs: list of paths to files which can be downloaded via collect.
 ### *recipe_modules* / [tar](/recipe_modules/tar)
 
-[DEPS](/recipe_modules/tar/__init__.py#5): [cipd](#recipe_modules-cipd), [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+[DEPS](/recipe_modules/tar/__init__.py#5): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
 #### **class [TarApi](/recipe_modules/tar/api.py#10)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 Provides steps to tar and untar files.
 
-&mdash; **def [create](/recipe_modules/tar/api.py#35)(self, path, compression=None):**
+&mdash; **def [create](/recipe_modules/tar/api.py#33)(self, path, compression=None):**
 
 Returns TarArchive object that can be used to compress a set of files.
 
@@ -1332,7 +1332,7 @@ Args:
 
 Ensures that bsdtar is installed.
 
-&mdash; **def [extract](/recipe_modules/tar/api.py#46)(self, step_name, path, directory=None, strip_components=None):**
+&mdash; **def [extract](/recipe_modules/tar/api.py#44)(self, step_name, path, directory=None, strip_components=None):**
 
 Uncompress |archive| file.
 
