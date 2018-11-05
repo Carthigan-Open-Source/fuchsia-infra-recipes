@@ -43,10 +43,10 @@ class LkgsApi(recipe_api.RecipeApi):
     """Ensures that the lkgs tool is installed."""
     with self.m.step.nest('ensure_lkgs'):
       with self.m.context(infra_steps=True):
-        lkgs_package = ('fuchsia/infra/lkgs/%s' % self.m.cipd.platform_suffix())
+        pkgs = self.m.cipd.EnsureFile()
+        pkgs.add_package('fuchsia/infra/lkgs/${platform}', version or 'release')
         cipd_dir = self.m.path['start_dir'].join('cipd', 'lkgs')
-
-        self.m.cipd.ensure(cipd_dir, {lkgs_package: version or 'release'})
+        self.m.cipd.ensure(cipd_dir, pkgs)
         self._lkgs_tool = cipd_dir.join('lkgs')
 
         return self._lkgs_tool
