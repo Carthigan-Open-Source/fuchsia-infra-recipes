@@ -7,25 +7,23 @@ from recipe_engine import recipe_test_api
 
 class CheckoutTestApi(recipe_test_api.RecipeTestApi):
 
-  def test(self, name, project, patchfile=None, override=False, tryjob=False):
+  def test(self, name, properties=None, patchfile=None):
     """Creates a CheckoutApi test case
 
     Args:
         name (str): The name of this test case.
-        project (str): The name of the git project being tested.
+        properties: Recipe properties. These will overwrite any defaults.
         patchfile (Dict): JSON object representing the contents of a patchfile.  If unset,
           no patchfile will be present in this test.
-        override (bool): Whether to `jiri override` the project being tested.
-        tryjob (bool): Whether this is a tryjob.
     """
-    # Default properties.
-    properties = dict(
-        project=project,
-        override=override,
-    )
+    final_properties = dict()
 
-    # Add buildbucket properties.
-    properties.update(
+    # Set buildbucket properties.
+    if not properties:
+      properties = dict()
+    tryjob = properties.get('tryjob', False)
+    project = properties.get('project', 'garnet')
+    final_properties.update(
         self._buildbucket_properties(
             project=project,
             tryjob=tryjob,
@@ -40,10 +38,13 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
       ret += self.m.path.exists(patchfile_path)
       ret += self.step_data('read .patchfile', self.m.json.output(patchfile))
 
+    # Overwrite default properties with input properties.
+    final_properties.update(properties)
+
     if tryjob:
-      ret += self.m.properties.tryserver(**properties)
+      ret += self.m.properties.tryserver(**final_properties)
     else:
-      ret += self.m.properties(**properties)
+      ret += self.m.properties(**final_properties)
 
     return ret
 

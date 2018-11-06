@@ -241,7 +241,6 @@ class CheckoutApi(recipe_api.RecipeApi):
 
   def _apply_patchfile(self, gerrit_change):
     """Parses and applies the patchfile for the given gerrit change."""
-
     # Verify the patchfile exists.
     patchfile_path = self.m.path['start_dir'].join(gerrit_change.project,
                                                    '.patchfile')
@@ -256,6 +255,13 @@ class CheckoutApi(recipe_api.RecipeApi):
       raise self.m.step.StepFailure(str(validation_err))
 
     for patch_input in patch_file.inputs:
+      # If the patch pulls in a project that's not in the workspace already, the patch
+      # would not affect this build / test run.  Skip this patch.
+      project_exists = len(
+          self.m.jiri.project([patch_input.project]).json.output) > 0
+      if not project_exists:
+        continue
+
       # Strip protocol if present.
       host = patch_input.host
       host_url = urlparse(host)

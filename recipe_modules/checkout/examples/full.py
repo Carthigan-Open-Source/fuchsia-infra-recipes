@@ -8,6 +8,7 @@ import collections
 DEPS = [
     'infra/checkout',
     'recipe_engine/buildbucket',
+    'recipe_engine/json',
     'recipe_engine/properties',
     'recipe_engine/path',
 ]
@@ -31,38 +32,50 @@ def RunSteps(api, project, override):
 
 
 def GenTests(api):
+  yield api.checkout.test('default')
+
   yield api.checkout.test(
       'global integration tryjob',
-      project='integration',
-      override=False,
-      tryjob=True,
+      properties=dict(
+          project='integration',
+          override=False,
+          tryjob=True,
+      ),
   )
 
   yield api.checkout.test(
       'global integration ci',
-      project='integration',
-      override=False,
-      tryjob=False,
+      properties=dict(
+          project='integration',
+          override=False,
+          tryjob=False,
+      ),
   )
 
   yield api.checkout.test(
       'local integration tryjob',
-      project='garnet',
-      override=True,
-      tryjob=True,
+      properties=dict(
+          project='garnet',
+          override=True,
+          tryjob=True,
+      ),
   )
 
   yield api.checkout.test(
       'local integration ci',
-      project='garnet',
-      override=True,
-      tryjob=False,
+      properties=dict(
+          project='garnet',
+          override=True,
+          tryjob=False,
+      ),
   )
 
   yield api.checkout.test(
       'tryjob_with_patchfile',
-      project='garnet',
-      tryjob=True,
+      properties=dict(
+          project='garnet',
+          tryjob=True,
+      ),
       patchfile=[{
           'ref': 'refs/changes/cc/aabbcc/1',
           'host': 'example-review.googlesource.com',
@@ -71,8 +84,10 @@ def GenTests(api):
 
   yield api.checkout.test(
       'fail_to_patch_over_gerrit_change',
-      project='garnet',
-      tryjob=True,
+      properties=dict(
+          project='garnet',
+          tryjob=True,
+      ),
       patchfile=[{
           'ref': 'refs/changes/cc/aabbcc/1',
           'host': 'fuchsia-review.googlesource.com',
@@ -81,8 +96,10 @@ def GenTests(api):
 
   yield api.checkout.test(
       'fail_to_patch_same_project_many_times',
-      project='garnet',
-      tryjob=True,
+      properties=dict(
+          project='garnet',
+          tryjob=True,
+      ),
       patchfile=[{
           'ref': 'refs/changes/cc/aabbcc/1',
           'host': 'fuchsia-review.googlesource.com',
@@ -95,10 +112,24 @@ def GenTests(api):
 
   yield api.checkout.test(
       'when_patchfile_host_has_protocol',
-      project='garnet',
-      tryjob=True,
+      properties=dict(
+          project='garnet',
+          tryjob=True,
+      ),
       patchfile=[{
           'ref': 'refs/changes/cc/aabbcc/1',
           'host': 'https://fuchsia-review.googlesource.com',
           'project': 'zircon',
       }])
+
+  yield api.checkout.test(
+      'should_ignore_patches_for_non_dependant_projects',
+      properties=dict(
+          project='zircon',
+          tryjob=True,
+      ),
+      patchfile=[{
+          'ref': 'refs/changes/cc/aabbcc/1',
+          'host': 'https://fuchsia-review.googlesource.com',
+          'project': 'topaz',
+      }]) + api.step_data('jiri project', api.json.output([]))
