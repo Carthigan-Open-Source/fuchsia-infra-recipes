@@ -11,6 +11,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
   'infra/auto_roller',
+  'infra/checkout',
   'infra/git',
   'infra/jiri',
   'recipe_engine/context',
@@ -42,7 +43,7 @@ def RunSteps(api):
 
   with api.context(infra_steps=True):
     # Check out Topaz, as the update script depends on it.
-    api.jiri.checkout(
+    api.checkout(
         manifest='manifest/topaz',
         remote='https://fuchsia.googlesource.com/topaz',
         project='topaz',

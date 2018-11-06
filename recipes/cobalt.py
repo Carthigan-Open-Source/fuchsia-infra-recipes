@@ -8,7 +8,7 @@ from recipe_engine.recipe_api import Property
 
 
 DEPS = [
-  'infra/jiri',
+  'infra/checkout',
   'recipe_engine/buildbucket',
   'recipe_engine/context',
   'recipe_engine/path',
@@ -25,12 +25,10 @@ PROPERTIES = {
 
 
 def RunSteps(api, manifest, remote):
-  api.jiri.ensure_jiri()
-
   with api.context(infra_steps=True):
-    api.jiri.checkout(manifest=manifest,
-                      remote=remote,
-                      build_input=api.buildbucket.build.input)
+    api.checkout(manifest=manifest,
+                 remote=remote,
+                 build_input=api.buildbucket.build.input)
 
   # Start the cobalt build process.
   with api.context(cwd=api.path['start_dir'].join('cobalt')):

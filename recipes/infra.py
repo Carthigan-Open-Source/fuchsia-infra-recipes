@@ -19,6 +19,7 @@ from recipe_engine import config
 import os
 
 DEPS = [
+    'infra/checkout',
     'infra/jiri',
     'infra/git',
     'infra/go',
@@ -99,10 +100,10 @@ def RunSteps(api, project, manifest, remote, packages):
 
   # Checkout the project at the specified patch.
   with api.context(infra_steps=True):
-    api.jiri.checkout(manifest=manifest,
-                      remote=remote,
-                      project=project,
-                      build_input=build_input)
+    api.checkout(manifest=manifest,
+                 remote=remote,
+                 project=project,
+                 build_input=build_input)
 
   # Install golang/dep for dependencies.
   with api.step.nest('ensure_packages'):

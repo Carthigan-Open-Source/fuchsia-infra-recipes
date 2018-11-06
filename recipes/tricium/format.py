@@ -10,8 +10,8 @@ import collections
 import re
 
 DEPS = [
+    'infra/checkout',
     'infra/git',
-    'infra/jiri',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -121,15 +121,13 @@ def run_clang_format(api, cipd_dir, formatter):
 
 
 def RunSteps(api, project, manifest, remote, formatters, name):
-  api.jiri.ensure_jiri()
-
   with api.context(infra_steps=True):
     # TODO(juliehockett): This is a hack to make the checkout work as expected, since
     # Tricium still uses the v1 scheduling API and thus doesn't set the Gerrit project.
     # Remove this once we fully switch Tricium over to the v2 API.
     api.buildbucket.build.input.gerrit_changes[0].project = name
 
-    api.jiri.checkout(
+    api.checkout(
         manifest=manifest,
         remote=remote,
         project=project,

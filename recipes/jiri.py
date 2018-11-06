@@ -9,6 +9,7 @@ from recipe_engine import config
 
 
 DEPS = [
+  'infra/checkout',
   'infra/jiri',
   'infra/git',
   'infra/go',
@@ -81,7 +82,7 @@ def RunSteps(api, project, manifest, remote):
   build_input = api.buildbucket.build.input
 
   with api.context(infra_steps=True):
-    api.jiri.checkout(
+    api.checkout(
         manifest=manifest,
         remote=remote,
         project=project,

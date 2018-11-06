@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    'infra/checkout',
     'infra/clang_tidy',
     'infra/git',
     'infra/jiri',
@@ -47,7 +48,7 @@ def RunSteps(api, project, manifest, checks):
     # Remove this once we fully switch Tricium over to the v2 API.
     api.buildbucket.build.input.gerrit_changes[0].project = project
 
-    api.jiri.checkout(
+    api.checkout(
         manifest=manifest,
         remote=api.tricium.repository,
         project=project,

@@ -8,7 +8,7 @@ from recipe_engine.recipe_api import Property
 
 
 DEPS = [
-  'infra/jiri',
+  'infra/checkout',
   'recipe_engine/buildbucket',
   'recipe_engine/context',
   'recipe_engine/path',
@@ -26,13 +26,11 @@ PROPERTIES = {
 
 
 def RunSteps(api, project, manifest, remote):
-  api.jiri.ensure_jiri()
-
   with api.context(infra_steps=True):
-    api.jiri.checkout(manifest=manifest,
-                      remote=remote,
-                      project=project,
-                      build_input=api.buildbucket.build.input)
+    api.checkout(manifest=manifest,
+                 remote=remote,
+                 project=project,
+                 build_input=api.buildbucket.build.input)
 
   with api.context(cwd=api.path['start_dir'].join('infra', 'recipes')):
     api.python('test', api.context.cwd.join('recipes.py'),

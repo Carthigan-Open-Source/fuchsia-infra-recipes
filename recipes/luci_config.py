@@ -7,6 +7,7 @@ import difflib
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    'infra/checkout',
     'infra/jiri',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
@@ -36,7 +37,7 @@ def RunSteps(api, config_project, manifest, remote):
   api.jiri.ensure_jiri()
 
   with api.context(infra_steps=True):
-    api.jiri.checkout(
+    api.checkout(
         manifest=manifest,
         remote=remote,
         build_input=api.buildbucket.build.input)
