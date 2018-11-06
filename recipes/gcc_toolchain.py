@@ -11,13 +11,12 @@ import re
 
 
 DEPS = [
-  'infra/cipd',
   'infra/git',
   'infra/gitiles',
   'infra/goma',
-  'infra/gsutil',
   'infra/hash',
   'infra/jiri',
+  'recipe_engine/cipd',
   'recipe_engine/context',
   'recipe_engine/file',
   'recipe_engine/json',
@@ -66,7 +65,6 @@ def DoCheckout(api, url, checkout_dir, revision, last_revision, useless_file):
 def RunSteps(api, binutils_revision, gcc_revision):
   api.gitiles.ensure_gitiles()
   api.goma.ensure_goma()
-  api.gsutil.ensure_gsutil()
 
   if binutils_revision is None:
     binutils_revision = api.gitiles.refs(
@@ -75,25 +73,22 @@ def RunSteps(api, binutils_revision, gcc_revision):
     gcc_revision = api.gitiles.refs(
         GCC_GIT, step_name='gcc refs').get(GCC_REF, None)
 
-  cipd_pkg_name = 'fuchsia/gcc/' + api.cipd.platform_suffix()
+  cipd_pkg_name = 'fuchsia/gcc/${platform}'
   cipd_git_revision = ','.join([gcc_revision, binutils_revision])
 
-  step = api.cipd.search(cipd_pkg_name, 'git_revision:' + cipd_git_revision)
-  if step.json.output['result']:
+  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + cipd_git_revision)
+  if len(pins) > 0:
     api.step('Package is up-to-date', cmd=None)
     return
 
   with api.step.nest('ensure_packages'):
     with api.context(infra_steps=True):
-      cipd_dir = api.path['start_dir'].join('cipd')
-      packages = {
-        'fuchsia/clang/${platform}': 'goma',
-      }
+      pkgs = api.cipd.EnsureFile()
+      pkgs.add_package('fuchsia/clang/${platform}', 'goma')
       if api.platform.name == 'linux':
-        packages.update({
-          'fuchsia/sysroot/${platform}': 'latest'
-        })
-      api.cipd.ensure(cipd_dir, packages)
+        pkgs.add_package('fuchsia/sysroot/${platform}', 'latest')
+      cipd_dir = api.path['start_dir'].join('cipd')
+      api.cipd.ensure(cipd_dir, pkgs)
 
   if api.platform.name == 'linux':
     host_sysroot = cipd_dir
@@ -108,11 +103,13 @@ def RunSteps(api, binutils_revision, gcc_revision):
   else: # pragma: no cover
     assert false, "what platform?"
 
-  step = api.cipd.describe(cipd_pkg_name, 'latest',
-                           test_data_tags=['git_revision:b824b5a2484202f6eabbe118b1cf7682ce77b76e,5898623efb820fc56123da2e316756a9a32cb59b'])
-  [last_tag] = [tag_dict['tag']
-                for tag_dict in step.json.output['result']['tags']
-                if tag_dict['tag'].startswith('git_revision:')]
+  description = api.cipd.describe(
+      cipd_pkg_name, 'latest', test_data_tags=[
+        'git_revision:b824b5a2484202f6eabbe118b1cf7682ce77b76e,5898623efb820fc56123da2e316756a9a32cb59b'])
+
+  [last_tag] = [cipd_tag.tag
+                for cipd_tag in description.tags
+                if cipd_tag.tag.startswith('git_revision:')]
   [last_gcc_revision, last_binutils_revision] = last_tag[
       len('git_revision:'):].split(',')
 
@@ -293,14 +290,6 @@ def RunSteps(api, binutils_revision, gcc_revision):
       },
   )
 
-  instance_id = step_result.json.output['result']['instance_id']
-  api.gsutil.upload(
-      'fuchsia',
-      cipd_pkg_file,
-      api.gsutil.join('gcc', api.cipd.platform_suffix(), instance_id),
-      unauthenticated_url=True
-  )
-
 
 def GenTests(api):
   binutils_revision = '3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f'
@@ -319,7 +308,7 @@ def GenTests(api):
                             (BINUTILS_REF, binutils_revision)) +
            api.gitiles.refs('gcc refs',
                             (GCC_REF, gcc_revision)) +
-           api.step_data('cipd search fuchsia/gcc/' + platform + '-amd64 ' +
+           api.step_data('cipd search fuchsia/gcc/${platform} ' +
                          'git_revision:' + cipd_revision,
                          api.json.output({'result': []})) +
            api.step_data('check for changes other than bfd/version.h',
@@ -337,7 +326,7 @@ def GenTests(api):
                             (BINUTILS_REF, binutils_revision)) +
            api.gitiles.refs('gcc refs',
                             (GCC_REF, gcc_revision)) +
-           api.step_data('cipd search fuchsia/gcc/' + platform + '-amd64 ' +
+           api.step_data('cipd search fuchsia/gcc/${platform} ' +
                          'git_revision:' + cipd_revision,
                          api.json.output({'result': []})) +
            api.step_data('check for changes other than bfd/version.h',
@@ -353,7 +342,7 @@ def GenTests(api):
                             (BINUTILS_REF, binutils_revision)) +
            api.gitiles.refs('gcc refs',
                             (GCC_REF, gcc_revision)) +
-           api.step_data('cipd search fuchsia/gcc/' + platform + '-amd64 ' +
+           api.step_data('cipd search fuchsia/gcc/${platform} ' +
                          'git_revision:' + cipd_revision,
                          api.json.output({'result': []})) +
            api.step_data('check for changes other than bfd/version.h',
@@ -369,7 +358,7 @@ def GenTests(api):
                             (BINUTILS_REF, binutils_revision)) +
            api.gitiles.refs('gcc refs',
                             (GCC_REF, gcc_revision)) +
-           api.step_data('cipd search fuchsia/gcc/' + platform + '-amd64 ' +
+           api.step_data('cipd search fuchsia/gcc/${platform} ' +
                          'git_revision:' + cipd_revision,
                          api.json.output({'result': []})) +
            api.step_data('check for changes other than bfd/version.h',
