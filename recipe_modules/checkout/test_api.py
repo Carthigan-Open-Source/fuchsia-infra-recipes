@@ -34,9 +34,9 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
 
     # Add test patchfile if specified.
     if patchfile is not None:
-      patchfile_path = self.m.path['start_dir'].join(project, '.patchfile')
+      patchfile_path = self.m.path['start_dir'].join(project, 'patches.json')
       ret += self.m.path.exists(patchfile_path)
-      ret += self.step_data('read .patchfile', self.m.json.output(patchfile))
+      ret += self.step_data('read patches-json', self.m.json.output(patchfile))
 
     # Overwrite default properties with input properties.
     final_properties.update(properties)

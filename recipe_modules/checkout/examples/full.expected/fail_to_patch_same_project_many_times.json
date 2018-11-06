@@ -151,10 +151,10 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/garnet/.patchfile",
+      "[START_DIR]/garnet/patches.json",
       "/path/to/tmp/json"
     ],
-    "name": "read .patchfile",
+    "name": "read patches-json",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
@@ -176,7 +176,7 @@
       "failure": {
         "step": ""
       },
-      "humanReason": "Found patch that ovewrites a previous patch. These changes should betested together locally instead of through the patchfile:\nOriginal:  PatchInput(ref='refs/changes/cc/aabbcc/1', host='fuchsia-review.googlesource.com', project='zircon')\nDuplicate: PatchInput(ref='refs/changes/ff/ddeeff/2', host='fuchsia-review.googlesource.com', project='zircon')."
+      "humanReason": "Found patch that ovewrites a previous patch. These changes should betested together locally instead of through patches.json:\nOriginal:  PatchInput(ref='refs/changes/cc/aabbcc/1', host='fuchsia-review.googlesource.com', project='zircon')\nDuplicate: PatchInput(ref='refs/changes/ff/ddeeff/2', host='fuchsia-review.googlesource.com', project='zircon')."
     },
     "name": "$result"
   }

@@ -151,10 +151,10 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/garnet/.patchfile",
+      "[START_DIR]/garnet/patches.json",
       "/path/to/tmp/json"
     ],
-    "name": "read .patchfile",
+    "name": "read patches-json",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
@@ -171,7 +171,7 @@
       "failure": {
         "step": ""
       },
-      "humanReason": "This patch overwrites the original gerrit change: PatchInput(ref='refs/changes/cc/aabbcc/1', host='fuchsia-review.googlesource.com', project='garnet')\nInline this patch into the change instead of specifying in .patchfile"
+      "humanReason": "This patch overwrites the original gerrit change: PatchInput(ref='refs/changes/cc/aabbcc/1', host='fuchsia-review.googlesource.com', project='garnet')\nInline this patch into the change instead of specifying in patches.json"
     },
     "name": "$result"
   }

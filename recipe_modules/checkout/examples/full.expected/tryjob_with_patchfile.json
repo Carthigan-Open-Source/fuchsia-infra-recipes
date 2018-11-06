@@ -151,10 +151,10 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/garnet/.patchfile",
+      "[START_DIR]/garnet/patches.json",
       "/path/to/tmp/json"
     ],
-    "name": "read .patchfile",
+    "name": "read patches-json",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",

@@ -7,7 +7,7 @@ from urlparse import urlparse
 import collections
 
 # PatchInput describes the input to a `jiri patch` command. These are decoded from the
-# list of JSON objects in a .patchfile (see below).
+# list of JSON objects in a patchfile (see below).
 #
 # Properties:
 #   ref (str): The gerrit change ref (e.g refs/changes/aa/aabbcc/n)
@@ -15,7 +15,7 @@ import collections
 #   project (str): The patch project (e.g. garnet)
 #
 # Usage:
-#   These inputs are typically specified within a .patchfile at the root of a project's
+#   These inputs are typically specified within a patchfile at the root of a project's
 #   directory.  When checking out from a gerrit patchset (i.e. when running on CQ),
 #   CheckoutApi will patch any changes listed in this file.
 PatchInput = collections.namedtuple('PatchInput', 'ref host project')
@@ -24,7 +24,7 @@ PatchInput = collections.namedtuple('PatchInput', 'ref host project')
 class PatchFile:
   """A file used to patch one or more changes from unrelated projects into a workspace.
 
-  The patchfile should contain a list of JSON objects with the following structure:
+  The PatchFile should contain a list of JSON objects with the following structure:
 
     [
         {
@@ -74,11 +74,11 @@ class PatchFile:
     for patch_input in self.patch_inputs:
       patch_key = create_key(patch_input.project, patch_input.host)
 
-      # User cannot use the patchfile to overwrite the original gerrit change.
+      # User cannot use patches.json to overwrite the original gerrit change.
       if patch_key == gerrit_patch_key:
         return ValueError((
             "This patch overwrites the original gerrit change: %s\n"
-            "Inline this patch into the change instead of specifying in .patchfile"
+            "Inline this patch into the change instead of specifying in patches.json"
         ) % str(patch_input))
 
       # User cannot patch multiple changes to the same project. Those changes should
@@ -86,7 +86,7 @@ class PatchFile:
       if validated.get(patch_key, None):
         return ValueError((
             "Found patch that ovewrites a previous patch. These changes should be"
-            "tested together locally instead of through the patchfile:\n"
+            "tested together locally instead of through patches.json:\n"
             "Original:  %(original)s\nDuplicate: %(duplicate)s.") % dict(
                 original=str(validated[patch_key]),
                 duplicate=str(patch_input),
@@ -185,7 +185,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         rebase=True,
     )
 
-    # Handle the patchfile, if present.
+    # Handle patches.json, if present.
     self._apply_patchfile(gerrit_change)
 
     self.m.jiri.update(
@@ -240,10 +240,10 @@ class CheckoutApi(recipe_api.RecipeApi):
       self.m.jiri.run_hooks()
 
   def _apply_patchfile(self, gerrit_change):
-    """Parses and applies the patchfile for the given gerrit change."""
-    # Verify the patchfile exists.
+    """Parses and applies the PatchFile for the given gerrit change."""
+    # Verify patches.json exists.
     patchfile_path = self.m.path['start_dir'].join(gerrit_change.project,
-                                                   '.patchfile')
+                                                   'patches.json')
     if not self.m.path.exists(patchfile_path):
       return
 
@@ -297,9 +297,9 @@ class CheckoutApi(recipe_api.RecipeApi):
     )
 
   def _parse_patchfile(self, patchfile_path):
-    """Parses a .patchfile from the given path"""
+    """Parses a PatchFile from the given path"""
     js = self.m.json.read(
-        'read .patchfile',
+        'read patches-json',
         patchfile_path,
     ).json.output
     return PatchFile.from_json(js)

@@ -56,10 +56,10 @@ def RunSteps(api, project, manifest, remote):
 
 
 def ensure_no_patchfile(api, project):
-  default_path = api.path['start_dir'].join(project, '.patchfile')
+  default_path = api.path['start_dir'].join(project, 'patches.json')
   if api.path.exists(default_path):
     raise api.step.StepFailure(
-        'Cannot check in .patchfile, found at %s' % default_path)
+        'Cannot check in patches.json, found at %s' % default_path)
 
 
 def GenTests(api):
@@ -90,8 +90,8 @@ def GenTests(api):
 
   #yapf:disable
   yield (api.test('when_patchfile_is_present') +
-         api.path.exists(api.path['start_dir'].join(project, '.patchfile')) +
-         api.step.step_data('read .patchfile', api.json.output([{
+         api.path.exists(api.path['start_dir'].join(project, 'patches.json')) +
+         api.step.step_data('read patches-json', api.json.output([{
            'ref': 'refs/changes/ff/ddeeff/2',
            'host': 'fuchsia-review.googlesource.com',
            'project': 'zircon',
