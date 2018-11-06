@@ -12,7 +12,6 @@ import collections
 
 DEPS = [
     'infra/bazel',
-    'infra/cipd',
     'infra/fuchsia',
     'infra/go',
     'infra/gsutil',
@@ -20,6 +19,7 @@ DEPS = [
     'infra/jiri',
     'infra/tar',
     'recipe_engine/buildbucket',
+    'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',
     'recipe_engine/json',
@@ -183,10 +183,9 @@ def upload_raw_sdk(api, sdk_name, pkg_name, archive_path, remote, revision,
 # Given an SDK |sdk_name| with artifacts found in |staging_dir|, upload a
 # corresponding .cipd file to CIPD and GCS.
 def UploadPackage(api, sdk_name, staging_dir, remote, revision):
-  sdk_subpath = 'sdk/%s/%s' % (sdk_name,  api.cipd.platform_suffix())
-  cipd_pkg_name = 'fuchsia/%s' % sdk_subpath
-  step = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if step.json.output['result']:
+  cipd_pkg_name = 'fuchsia/sdk/%s/${platform}' % sdk_name
+  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
+  if len(pins) > 0:
     api.step('Package is up-to-date', cmd=None)
     return
 
@@ -203,7 +202,7 @@ def UploadPackage(api, sdk_name, staging_dir, remote, revision):
       pkg_def=pkg_def,
       output_package=cipd_pkg_file,
   )
-  step_result = api.cipd.register(
+  pin = api.cipd.register(
       package_name=cipd_pkg_name,
       package_path=cipd_pkg_file,
       refs=['latest'],
@@ -212,11 +211,11 @@ def UploadPackage(api, sdk_name, staging_dir, remote, revision):
       }
   )
 
-  instance_id = step_result.json.output['result']['instance_id']
+  gcs_bucket_path = 'sdk/%s/%s-amd64' % (sdk_name, api.platform.name)
   api.gsutil.upload(
       'fuchsia',
       cipd_pkg_file,
-      api.gsutil.join(sdk_subpath, instance_id),
+      api.gsutil.join(gcs_bucket_path, pin.instance_id),
       unauthenticated_url=True
   )
 
@@ -224,9 +223,9 @@ def UploadPackage(api, sdk_name, staging_dir, remote, revision):
 def UploadArchive(api, pkg_name, sdk, out_dir, remote, revision, upload_digest):
   digest = api.hash.sha1('hash archive', sdk)
   if pkg_name:
-    archive_base_location = 'sdk/%s/%s' % (pkg_name, api.cipd.platform_suffix())
+    archive_base_location = 'sdk/%s/%s-amd64' % (pkg_name, api.platform.name)
   else:
-    archive_base_location = 'sdk/%s' % api.cipd.platform_suffix()
+    archive_base_location = 'sdk/%s-amd64' % api.platform.name
   archive_bucket = 'fuchsia'
   api.gsutil.upload(
       bucket=archive_bucket,
@@ -262,9 +261,9 @@ def UploadArchive(api, pkg_name, sdk, out_dir, remote, revision, upload_digest):
         unauthenticated_url=True)
 
   # Upload the SDK to CIPD as well.
-  cipd_pkg_name = 'fuchsia/sdk/' + api.cipd.platform_suffix()
-  step = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if step.json.output['result']:
+  cipd_pkg_name = 'fuchsia/sdk/${platform}'
+  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
+  if len(pins) > 0:
     api.step('Package is up-to-date', cmd=None)
     return
 
@@ -328,7 +327,7 @@ def GenTests(api):
   yield (api.test('garnet_global_ci') + garnet_global_ci)
   yield (api.test('garnet_global_ci_new_upload') +
       garnet_global_ci +
-      api.step_data('upload chromium-sdk.cipd search fuchsia/sdk/linux-amd64 ' +
+      api.step_data('upload chromium-sdk.cipd search fuchsia/sdk/${platform} ' +
                     'git_revision:%s' % revision,
                      api.json.output({'result': []}))
 
@@ -337,10 +336,10 @@ def GenTests(api):
   yield (api.test('topaz_global_ci') + topaz_global_ci)
   yield (api.test('topaz_global_ci_new_upload') +
       topaz_global_ci +
-      api.step_data('upload raw-topaz-sdk.cipd search fuchsia/sdk/linux-amd64 ' +
+      api.step_data('upload raw-topaz-sdk.cipd search fuchsia/sdk/${platform} ' +
                     'git_revision:%s' % revision,
                      api.json.output({'result': []})) +
-      api.step_data('upload bazel sdk.cipd search fuchsia/sdk/bazel/linux-amd64 ' +
+      api.step_data('upload bazel sdk.cipd search fuchsia/sdk/bazel/${platform} ' +
                   'git_revision:%s' % revision,
                    api.json.output({'result': []}))
 
