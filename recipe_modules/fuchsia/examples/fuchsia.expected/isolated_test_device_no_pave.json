@@ -314,7 +314,7 @@
       "[START_DIR]/scripts/build-zircon.sh",
       "-v",
       "-t",
-      "arm64",
+      "x64",
       "-j",
       "20",
       "GOMACC=[CACHE]/goma/client/gomacc"
@@ -335,9 +335,9 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/out/debug-arm64",
+      "[START_DIR]/out/debug-x64",
       "--check",
-      "--args=target_cpu=\"arm64\" use_goma=true goma_dir=\"[CACHE]/goma/client\" is_debug=true fuchsia_packages=[\"topaz/packages/default\"]",
+      "--args=target_cpu=\"x64\" use_goma=true goma_dir=\"[CACHE]/goma/client\" is_debug=true fuchsia_packages=[\"topaz/packages/default\"]",
       "--tracelog=[CLEANUP]/gn_trace.json"
     ],
     "name": "build.build fuchsia.gn gen",
@@ -350,7 +350,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/debug-arm64/images.json",
+      "[START_DIR]/out/debug-x64/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read image manifest",
@@ -405,7 +405,7 @@
     "cmd": [
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/debug-arm64",
+      "[START_DIR]/out/debug-x64",
       "-j",
       "20",
       "fuchsia.zbi",
@@ -504,7 +504,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/debug-arm64/build-archive.zip",
+      "[START_DIR]/out/debug-x64/build-archive.zip",
       "gs://###fuchsia-build###/builds/5555555555/build-archive.zip"
     ],
     "infra_step": true,
@@ -560,10 +560,10 @@
       "[START_DIR]/garnet/go/src/amber",
       "keys",
       "-C",
-      "[START_DIR]/out/debug-arm64",
+      "[START_DIR]/out/debug-x64",
       "host_x64/pm",
       "-C",
-      "[START_DIR]/out/debug-arm64/amber-files/repository",
+      "[START_DIR]/out/debug-x64/amber-files/repository",
       "targets",
       "blobs"
     ],
@@ -645,7 +645,7 @@
     "cmd": [
       "[START_DIR]/cipd/ninjatrace",
       "-filename",
-      "[START_DIR]/out/debug-arm64/.ninja_log",
+      "[START_DIR]/out/debug-x64/.ninja_log",
       "-trace-json",
       "[CLEANUP]/ninja_trace.json"
     ],
@@ -754,7 +754,7 @@
       "-bloaty",
       "[START_DIR]/cipd/bloaty",
       "-input",
-      "[START_DIR]/out/debug-arm64/ids.txt",
+      "[START_DIR]/out/debug-x64/ids.txt",
       "-output",
       "[CLEANUP]/bloaty.html",
       "-top-files",
@@ -814,8 +814,8 @@
     "cmd": [
       "[START_DIR]/out/build-zircon/tools/zbi",
       "-o",
-      "[START_DIR]/out/debug-arm64/test-infra.zbi",
-      "[START_DIR]/out/debug-arm64/netboot.zbi",
+      "[START_DIR]/out/debug-x64/test-infra.zbi",
+      "[START_DIR]/out/debug-x64/netboot.zbi",
       "-e",
       "infra/runcmds=[CLEANUP]/runcmds"
     ],
@@ -896,7 +896,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-files",
-      "[START_DIR]/out/debug-arm64:test-infra.zbi"
+      "[START_DIR]/out/debug-x64:test-infra.zbi"
     ],
     "name": "archive"
   },
@@ -907,7 +907,7 @@
       "-server",
       "https://chromium-swarm.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"expiration_secs\": \"300\", \"name\": \"all tests\", \"priority\": \"200\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/infra/botanist/linux-amd64\", \"path\": \"botanist\", \"version\": \"latest\"}]}, \"command\": [\"./botanist/botanist\", \"zedboot\", \"-properties\", \"/etc/botanist/config.json\", \"-kernel\", \"test-infra.zbi\", \"-results-dir\", \"/tmp/infra-test-output\", \"-out\", \"out.tar\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"dimensions\": [{\"key\": \"device_type\", \"value\": \"Intel NUC Kit NUC6i3SYK\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"execution_timeout_secs\": \"2400\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"out.tar\"]}}]}",
+      "{\"requests\": [{\"expiration_secs\": \"300\", \"name\": \"all tests\", \"priority\": \"200\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/infra/botanist/linux-amd64\", \"path\": \"botanist\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/infra/external/fastboot/linux-amd64\", \"path\": \"fastboot\", \"version\": \"latest\"}]}, \"command\": [\"./botanist/botanist\", \"zedboot\", \"-properties\", \"/etc/botanist/config.json\", \"-kernel\", \"test-infra.zbi\", \"-results-dir\", \"/tmp/infra-test-output\", \"-out\", \"out.tar\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"dimensions\": [{\"key\": \"device_type\", \"value\": \"Intel NUC Kit NUC6i3SYK\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"execution_timeout_secs\": \"2400\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"out.tar\"]}}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -927,6 +927,11 @@
       "@@@STEP_LOG_LINE@json.output@              {@@@",
       "@@@STEP_LOG_LINE@json.output@                \"package_name\": \"fuchsia/infra/botanist/linux-amd64\", @@@",
       "@@@STEP_LOG_LINE@json.output@                \"path\": \"botanist\", @@@",
+      "@@@STEP_LOG_LINE@json.output@                \"version\": \"latest\"@@@",
+      "@@@STEP_LOG_LINE@json.output@              }, @@@",
+      "@@@STEP_LOG_LINE@json.output@              {@@@",
+      "@@@STEP_LOG_LINE@json.output@                \"package_name\": \"fuchsia/infra/external/fastboot/linux-amd64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@                \"path\": \"fastboot\", @@@",
       "@@@STEP_LOG_LINE@json.output@                \"version\": \"latest\"@@@",
       "@@@STEP_LOG_LINE@json.output@              }@@@",
       "@@@STEP_LOG_LINE@json.output@            ]@@@",
@@ -981,7 +986,7 @@
       "-output-dir",
       "[TMP_BASE]/swarming_tmp_1",
       "-requests-json",
-      "{\"tasks\": [{\"request\": {\"expiration_secs\": \"3600\", \"name\": \"all tests\", \"priority\": \"100\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/infra/botanist/linux-amd64\", \"path\": \"botanist\", \"version\": \"latest\"}]}, \"command\": [\"./botanist/botanist\", \"zedboot\", \"-properties\", \"/etc/botanist/config.json\", \"-kernel\", \"test-infra.zbi\", \"-results-dir\", \"/tmp/infra-test-output\", \"-out\", \"out.tar\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"dimensions\": [{\"key\": \"device_type\", \"value\": \"Intel NUC Kit NUC6i3SYK\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"execution_timeout_secs\": \"3600\", \"grace_period_secs\": \"30\", \"io_timeout_secs\": \"1200\"}, \"user\": \"luci\"}, \"task_id\": \"39927049b6ee7010\"}]}"
+      "{\"tasks\": [{\"request\": {\"expiration_secs\": \"3600\", \"name\": \"all tests\", \"priority\": \"100\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/infra/botanist/linux-amd64\", \"path\": \"botanist\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/infra/external/fastboot/linux-amd64\", \"path\": \"fastboot\", \"version\": \"latest\"}]}, \"command\": [\"./botanist/botanist\", \"zedboot\", \"-properties\", \"/etc/botanist/config.json\", \"-kernel\", \"test-infra.zbi\", \"-results-dir\", \"/tmp/infra-test-output\", \"-out\", \"out.tar\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"dimensions\": [{\"key\": \"device_type\", \"value\": \"Intel NUC Kit NUC6i3SYK\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"execution_timeout_secs\": \"3600\", \"grace_period_secs\": \"30\", \"io_timeout_secs\": \"1200\"}, \"user\": \"luci\"}, \"task_id\": \"39927049b6ee7010\"}]}"
     ],
     "infra_step": true,
     "name": "collect",
@@ -1032,7 +1037,7 @@
       "[START_DIR]/zircon/scripts/symbolize",
       "--no-echo",
       "--build-dir",
-      "[START_DIR]/out/debug-arm64"
+      "[START_DIR]/out/debug-x64"
     ],
     "name": "task results.symbolize",
     "stdin": "hello world!",
@@ -1045,7 +1050,7 @@
     "cmd": [
       "[START_DIR]/zircon/prebuilt/downloads/symbolize",
       "-ids",
-      "[START_DIR]/out/debug-arm64/ids.txt",
+      "[START_DIR]/out/debug-x64/ids.txt",
       "-llvm-symbolizer",
       "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
       "-json-output",

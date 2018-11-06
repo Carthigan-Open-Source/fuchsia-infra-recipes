@@ -255,7 +255,7 @@ def GenTests(api):
   yield api.fuchsia.test(
       'isolated_tests_device',
       properties=dict(
-          target='arm64',
+          target='x64',
           device_type='Intel NUC Kit NUC6i3SYK',
           run_tests=True,
       ),
@@ -263,8 +263,25 @@ def GenTests(api):
   yield api.fuchsia.test(
       'isolated_test_device_no_pave',
       properties=dict(
-          target='arm64',
+          target='x64',
           device_type='Intel NUC Kit NUC6i3SYK',
+          run_tests=True,
+          pave=False,
+      ),
+  )
+  yield api.fuchsia.test(
+      'isolated_tests_device_arm64',
+      properties=dict(
+          target='arm64',
+          device_type='Khadas Vim2 Max',
+          run_tests=True,
+      ),
+  )
+  yield api.fuchsia.test(
+      'isolated_test_device_arm64_no_pave',
+      properties=dict(
+          target='arm64',
+          device_type='Khadas Vim2 Max',
           run_tests=True,
           pave=False,
       ),

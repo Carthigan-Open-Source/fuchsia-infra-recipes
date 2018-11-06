@@ -931,21 +931,51 @@ class FuchsiaApi(recipe_api.RecipeApi):
         zbi_path,
     ]
 
+    if build.target == 'arm64':
+      # Create a Zedboot image for flashing physical hardware.
+      # Zedboot can be trivialized as Zircon + netsvc.netboot=true.
+      zedboot_img_name = 'boot.img'
+      # TODO(http://crbug/902575) This should be in `cleanup` but Path#is_parent_of()
+      # doesn't handle the `cleanup` base path correctly.
+      zedboot_dir_path = self.m.path['start_dir'].join('zedboot')
+
+      self.m.file.ensure_directory('create zedboot directory', zedboot_dir_path)
+
+      zedboot_img_path = zedboot_dir_path.join(zedboot_img_name)
+      cmdline_file_path = zedboot_dir_path.join('cmdline.txt')
+
+      self.m.file.write_raw(
+          name='write cmdline file',
+          dest=cmdline_file_path,
+          data='netsvc.netboot=true')
+      self.m.zbi.copy_and_overwrite_cmdline(
+          step_name='create boot img',
+          input_image=zbi_path,
+          output_image=zedboot_img_path,
+          cmdline_file=cmdline_file_path)
+
+      image_paths.append(zedboot_img_path)
+
+      botanist_cmd.extend(['-fastboot', '-zedboot', zedboot_img_name])
+
     # If we're paving, ensure we add the additional necessary artifacts.
     if pave:
-      efi_path = build.images['efi']
-      efi_name = self.m.path.basename(efi_path)
+      if build.target == 'x64':
+        efi_path = build.images['efi']
+        efi_name = self.m.path.basename(efi_path)
+
+        image_paths.append(efi_path)
+
+        botanist_cmd.extend([
+            '-efi',
+            efi_name,
+        ])
 
       storage_sparse_path = build.images['storage-sparse']
       storage_sparse_name = self.m.path.basename(storage_sparse_path)
 
-      image_paths.extend([
-          efi_path,
-          storage_sparse_path,
-      ])
+      image_paths.append(storage_sparse_path)
       botanist_cmd.extend([
-          '-efi',
-          efi_name,
           '-fvm',
           storage_sparse_name,
       ])
@@ -969,7 +999,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
         hard_timeout_secs=timeout_secs,
         outputs=[output_archive_name],
         cipd_packages=[('botanist', 'fuchsia/infra/botanist/linux-amd64',
-                        'latest')],
+                        'latest'), ('fastboot', 'fuchsia/infra/external/fastboot/linux-amd64', 'latest')],
     )
 
   def _extract_test_results(self, device_type, archive_path, shard_name='', leak_to=None):
