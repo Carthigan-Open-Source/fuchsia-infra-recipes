@@ -12,11 +12,10 @@ from itertools import product
 
 
 DEPS = [
-  'infra/cipd',
   'infra/git',
   'infra/gitiles',
-  'infra/gsutil',
   'infra/jiri',
+  'recipe_engine/cipd',
   'recipe_engine/context',
   'recipe_engine/json',
   'recipe_engine/path',
@@ -101,34 +100,32 @@ rustflags = [
 
 def RunSteps(api, url, ref, revision):
   api.gitiles.ensure_gitiles()
-  api.gsutil.ensure_gsutil()
   api.jiri.ensure_jiri()
 
   if not revision:
     revision = api.gitiles.refs(url).get(ref, None)
-  cipd_pkg_name = 'fuchsia/rust/' + api.cipd.platform_suffix()
-  step = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if step.json.output['result']:
+  cipd_pkg_name = 'fuchsia/rust/${platform}'
+  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
+  if len(pins) > 0:
     api.step('Package is up-to-date', cmd=None)
     return
 
   with api.step.nest('ensure_packages'):
     with api.context(infra_steps=True):
+      pkgs = api.cipd.EnsureFile()
+      pkgs.add_package('infra/cmake/${platform}', 'version:3.9.2')
+      pkgs.add_package('infra/ninja/${platform}', 'version:1.8.2')
+      pkgs.add_package('infra/swig/${platform}', 'version:3.0.12')
+      pkgs.add_package('fuchsia/clang/${platform}', 'goma')
       cipd_dir = api.path['start_dir'].join('cipd')
-      api.cipd.ensure(cipd_dir, {
-        'infra/cmake/${platform}': 'version:3.9.2',
-        'infra/ninja/${platform}': 'version:1.8.2',
-        'infra/swig/${platform}': 'version:3.0.12',
-        'fuchsia/clang/${platform}': 'goma',
-      })
+      api.cipd.ensure(cipd_dir, pkgs)
 
   with api.step.nest('ensure_sdk'):
     with api.context(infra_steps=True):
+      pkgs = api.cipd.EnsureFile()
+      pkgs.add_package('fuchsia/sdk/${platform}', 'latest')
       sdk_dir = api.path['start_dir'].join('sdk')
-      packages = {
-        'fuchsia/sdk/${platform}': 'latest',
-      }
-      api.cipd.ensure(sdk_dir, packages)
+      api.cipd.ensure(sdk_dir, pkgs)
 
   with api.context(infra_steps=True):
     rust_dir = api.path['start_dir'].join('rust')
@@ -225,15 +222,6 @@ def RunSteps(api, url, ref, revision):
       },
   )
 
-  instance_id = step_result.json.output['result']['instance_id']
-  api.gsutil.upload(
-      'fuchsia',
-      cipd_pkg_file,
-      api.gsutil.join('rust', api.cipd.platform_suffix(), instance_id),
-      unauthenticated_url=True
-  )
-
-
 def GenTests(api):
   revision = '75b05681239cb309a23fcb4f8864f177e5aa62da'
   for platform in ('linux', 'mac'):
@@ -243,6 +231,6 @@ def GenTests(api):
     yield (api.test(platform + '_new') +
            api.platform.name(platform) +
            api.gitiles.refs('refs', ('refs/heads/master', revision)) +
-           api.step_data('cipd search fuchsia/rust/' + platform + '-amd64 ' +
-                         'git_revision:'+revision,
+           api.step_data('cipd search fuchsia/rust/${platform} ' +
+                         'git_revision:'+ revision,
                          api.json.output({'result': []})))
