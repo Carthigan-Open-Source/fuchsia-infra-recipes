@@ -35,7 +35,7 @@ def GenTests(api):
   yield api.checkout.test('default')
 
   yield api.checkout.test(
-      'global integration tryjob',
+      'global_integration_tryjob',
       properties=dict(
           project='integration',
           override=False,
@@ -44,7 +44,7 @@ def GenTests(api):
   )
 
   yield api.checkout.test(
-      'global integration ci',
+      'global_integration_ci',
       properties=dict(
           project='integration',
           override=False,
@@ -53,7 +53,7 @@ def GenTests(api):
   )
 
   yield api.checkout.test(
-      'local integration tryjob',
+      'local_integration_tryjob',
       properties=dict(
           project='garnet',
           override=True,
@@ -62,7 +62,7 @@ def GenTests(api):
   )
 
   yield api.checkout.test(
-      'local integration ci',
+      'local_integration_ci',
       properties=dict(
           project='garnet',
           override=True,
