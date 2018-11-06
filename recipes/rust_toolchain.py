@@ -61,39 +61,40 @@ sysconfdir = "etc"
 [rust]
 optimize = true
 channel = "nightly"
+lld = true
 
 [target.x86_64-fuchsia]
 cc = "{cc}"
 cxx = "{cxx}"
 ar = "{ar}"
-linker = "{cc}"
+linker = "{linker}"
 
 [target.aarch64-fuchsia]
 cc = "{cc}"
 cxx = "{cxx}"
 ar = "{ar}"
-linker = "{cc}"
+linker = "{linker}"
 
 [dist]
 '''
 
 CARGO_CONFIG = '''
 [target.x86_64-fuchsia]
-linker = "{linker}"
 ar = "{ar}"
 rustflags = [
-  "-C", "link-arg=--target=x86_64-fuchsia",
   "-C", "link-arg=--sysroot={x86_64_sysroot}",
+  "-C", "link-arg=-L{x86_64_sysroot}/lib",
   "-C", "link-arg=-L{x86_64_lib}",
+  "-C", "link-arg=-L{clang_resource_dir}/x86_64-fuchsia/lib",
 ]
 
 [target.aarch64-fuchsia]
-linker = "{linker}"
 ar = "{ar}"
 rustflags = [
-  "-C", "link-arg=--target=aarch64-fuchsia",
   "-C", "link-arg=--sysroot={aarch64_sysroot}",
+  "-C", "link-arg=-L{aarch64_sysroot}/lib",
   "-C", "link-arg=-L{aarch64_lib}",
+  "-C", "link-arg=-L{clang_resource_dir}/aarch64-fuchsia/lib",
 ]
 '''
 
@@ -131,6 +132,15 @@ def RunSteps(api, url, ref, revision):
     rust_dir = api.path['start_dir'].join('rust')
     api.git.checkout(url, rust_dir, ref=revision, recursive=True)
 
+  # get clang resource dir path (for libunwind)
+  step_result = api.step(
+    'clang resource dir',
+    [cipd_dir.join('bin', 'clang'), '-print-resource-dir'],
+    stdout=api.raw_io.output(name='resource-dir', add_output_log=True),
+    step_test_data=lambda: api.raw_io.test_api.stream_output(
+        str(cipd_dir.join('lib', 'clang', '8.0.0'))))
+  clang_resource_dir = step_result.stdout.strip()
+
   # build rust
   staging_dir = api.path.mkdtemp('rust')
   build_dir = staging_dir.join('build')
@@ -143,6 +153,7 @@ def RunSteps(api, url, ref, revision):
       config_file,
       BUILD_CONFIG.format(
           prefix=pkg_dir,
+          linker=cipd_dir.join('bin', 'ld.lld'),
           cc=cipd_dir.join('bin', 'clang'),
           cxx=cipd_dir.join('bin', 'clang++'),
           ar=cipd_dir.join('bin', 'llvm-ar'),
@@ -154,12 +165,12 @@ def RunSteps(api, url, ref, revision):
   api.file.write_text('write config',
       cargo_dir.join('config'),
       CARGO_CONFIG.format(
-          linker=cipd_dir.join('bin', 'clang'),
           ar=cipd_dir.join('bin', 'llvm-ar'),
           x86_64_sysroot=sdk_dir.join('arch', 'x64', 'sysroot'),
           aarch64_sysroot=sdk_dir.join('arch', 'arm64', 'sysroot'),
           x86_64_lib=sdk_dir.join('arch', 'x64', 'lib'),
           aarch64_lib=sdk_dir.join('arch', 'arm64', 'lib'),
+          clang_resource_dir=clang_resource_dir,
       ),
   )
 

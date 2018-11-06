@@ -282,6 +282,18 @@
   },
   {
     "cmd": [
+      "[START_DIR]/cipd/bin/clang",
+      "-print-resource-dir"
+    ],
+    "name": "clang resource dir",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output[resource-dir]@[START_DIR]/cipd/lib/clang/8.0.0@@@",
+      "@@@STEP_LOG_END@raw_io.output[resource-dir]@@@"
+    ]
+  },
+  {
+    "cmd": [
       "python",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -318,7 +330,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "\n[llvm]\noptimize = true\nstatic-libstdcpp = true\nninja = true\ntargets = \"X86;AArch64\"\n\n[build]\ntarget = [\"x86_64-fuchsia\", \"aarch64-fuchsia\"]\ndocs = false\nextended = true\ncargo-native-static = true\n\n[install]\nprefix = \"[TMP_BASE]/rust_tmp_1/rust\"\nsysconfdir = \"etc\"\n\n[rust]\noptimize = true\nchannel = \"nightly\"\n\n[target.x86_64-fuchsia]\ncc = \"[START_DIR]/cipd/bin/clang\"\ncxx = \"[START_DIR]/cipd/bin/clang++\"\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nlinker = \"[START_DIR]/cipd/bin/clang\"\n\n[target.aarch64-fuchsia]\ncc = \"[START_DIR]/cipd/bin/clang\"\ncxx = \"[START_DIR]/cipd/bin/clang++\"\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nlinker = \"[START_DIR]/cipd/bin/clang\"\n\n[dist]\n",
+      "\n[llvm]\noptimize = true\nstatic-libstdcpp = true\nninja = true\ntargets = \"X86;AArch64\"\n\n[build]\ntarget = [\"x86_64-fuchsia\", \"aarch64-fuchsia\"]\ndocs = false\nextended = true\ncargo-native-static = true\n\n[install]\nprefix = \"[TMP_BASE]/rust_tmp_1/rust\"\nsysconfdir = \"etc\"\n\n[rust]\noptimize = true\nchannel = \"nightly\"\nlld = true\n\n[target.x86_64-fuchsia]\ncc = \"[START_DIR]/cipd/bin/clang\"\ncxx = \"[START_DIR]/cipd/bin/clang++\"\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nlinker = \"[START_DIR]/cipd/bin/ld.lld\"\n\n[target.aarch64-fuchsia]\ncc = \"[START_DIR]/cipd/bin/clang\"\ncxx = \"[START_DIR]/cipd/bin/clang++\"\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nlinker = \"[START_DIR]/cipd/bin/ld.lld\"\n\n[dist]\n",
       "[TMP_BASE]/rust_tmp_1/build/config.toml"
     ],
     "infra_step": true,
@@ -347,7 +359,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "\n[target.x86_64-fuchsia]\nlinker = \"[START_DIR]/cipd/bin/clang\"\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nrustflags = [\n  \"-C\", \"link-arg=--target=x86_64-fuchsia\",\n  \"-C\", \"link-arg=--sysroot=[START_DIR]/sdk/arch/x64/sysroot\",\n  \"-C\", \"link-arg=-L[START_DIR]/sdk/arch/x64/lib\",\n]\n\n[target.aarch64-fuchsia]\nlinker = \"[START_DIR]/cipd/bin/clang\"\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nrustflags = [\n  \"-C\", \"link-arg=--target=aarch64-fuchsia\",\n  \"-C\", \"link-arg=--sysroot=[START_DIR]/sdk/arch/arm64/sysroot\",\n  \"-C\", \"link-arg=-L[START_DIR]/sdk/arch/arm64/lib\",\n]\n",
+      "\n[target.x86_64-fuchsia]\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nrustflags = [\n  \"-C\", \"link-arg=--sysroot=[START_DIR]/sdk/arch/x64/sysroot\",\n  \"-C\", \"link-arg=-L[START_DIR]/sdk/arch/x64/sysroot/lib\",\n  \"-C\", \"link-arg=-L[START_DIR]/sdk/arch/x64/lib\",\n  \"-C\", \"link-arg=-L[START_DIR]/cipd/lib/clang/8.0.0/x86_64-fuchsia/lib\",\n]\n\n[target.aarch64-fuchsia]\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nrustflags = [\n  \"-C\", \"link-arg=--sysroot=[START_DIR]/sdk/arch/arm64/sysroot\",\n  \"-C\", \"link-arg=-L[START_DIR]/sdk/arch/arm64/sysroot/lib\",\n  \"-C\", \"link-arg=-L[START_DIR]/sdk/arch/arm64/lib\",\n  \"-C\", \"link-arg=-L[START_DIR]/cipd/lib/clang/8.0.0/aarch64-fuchsia/lib\",\n]\n",
       "[TMP_BASE]/rust_tmp_1/.cargo/config"
     ],
     "infra_step": true,

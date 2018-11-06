@@ -1823,7 +1823,7 @@ Recipe for automatically creating jiri snapshots from manifest commit.
 
 Recipe for building Rust toolchain.
 
-&mdash; **def [RunSteps](/recipes/rust_toolchain.py#101)(api, url, ref, revision):**
+&mdash; **def [RunSteps](/recipes/rust_toolchain.py#102)(api, url, ref, revision):**
 ### *recipes* / [sdk](/recipes/sdk.py)
 
 [DEPS](/recipes/sdk.py#13): [bazel](#recipe_modules-bazel), [fuchsia](#recipe_modules-fuchsia), [go](#recipe_modules-go), [gsutil](#recipe_modules-gsutil), [hash](#recipe_modules-hash), [jiri](#recipe_modules-jiri), [tar](#recipe_modules-tar), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]
