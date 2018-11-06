@@ -10,12 +10,11 @@ from recipe_engine import config
 from collections import namedtuple
 
 DEPS = [
-    'infra/cipd',
     'infra/jiri',
     'infra/git',
     'infra/go',
-    'infra/gsutil',
     'recipe_engine/buildbucket',
+    'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/json',
     'recipe_engine/path',
@@ -46,9 +45,9 @@ GO_OS_ARCH = (
 
 
 def upload_package(api, name, platform, staging_dir, revision, remote):
-  cipd_pkg_name = 'fuchsia/tools/%s/%s' % (name, platform)
-  api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if api.step.active_result.json.output['result']:
+  cipd_pkg_name = 'fuchsia/tools/%s/${platform}' % name
+  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
+  if len(pins) > 0:
     api.step('Package is up-to-date', cmd=None)
     return
 
@@ -75,21 +74,10 @@ def upload_package(api, name, platform, staging_dir, revision, remote):
       },
   )
 
-  api.gsutil.upload(
-      'fuchsia',
-      cipd_pkg_file,
-      api.gsutil.join('tools', name,
-                      api.cipd.platform_suffix(),
-                      step_result.json.output['result']['instance_id']),
-      unauthenticated_url=True,
-      ok_ret=(0, 1),
-  )
-
 
 def RunSteps(api, project, manifest, remote, packages):
   api.jiri.ensure_jiri()
   api.go.ensure_go()
-  api.gsutil.ensure_gsutil()
 
   build_input = api.buildbucket.build.input
 
@@ -136,9 +124,8 @@ def GenTests(api):
       platform = '%s-%s' % (goos.replace('darwin', 'mac'), goarch)
       cipd_search_step_data.append(
           api.step_data(
-              '{0}.{1}.cipd search fuchsia/tools/{2}/{1} git_revision:{3}'.
-              format(pkg, platform, pkg.split('/')[-1],
-                     api.jiri.example_revision),
+              '%s.%s.cipd search fuchsia/tools/%s/${platform} git_revision:%s' % (
+              pkg, platform, pkg.split('/')[-1], api.jiri.example_revision),
               api.json.output({
                   'result': []
               })))

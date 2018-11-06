@@ -60,38 +60,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "ensure_gsutil"
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd/gsutil",
-      "-ensure-file",
-      "infra/tools/gsutil latest",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "ensure_gsutil.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/gsutil\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/cipd/jiri/jiri",
       "init",
@@ -293,7 +261,7 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/tools/gndoc/linux-amd64",
+      "fuchsia/tools/gndoc/${platform}",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-json-output",
@@ -305,7 +273,7 @@
       "GOOS": "linux",
       "GOPATH": "[START_DIR]/go"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.linux-amd64.cipd search fuchsia/tools/gndoc/linux-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "fuchsia.googlesource.com/tools/gndoc.linux-amd64.cipd search fuchsia/tools/gndoc/${platform} git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -319,9 +287,11 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"gndoc\"}, {\"version_file\": \".versions/gndoc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/gndoc/linux-amd64\", \"root\": \"[TMP_BASE]/tools_tmp_1\"}",
+      "{\"data\": [{\"file\": \"gndoc\"}, {\"version_file\": \".versions/gndoc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/gndoc/${platform}\", \"root\": \"[TMP_BASE]/tools_tmp_1\"}",
       "-out",
       "[CLEANUP]/gndoc.cipd",
+      "-hash-algo",
+      "sha256",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -331,13 +301,13 @@
       "GOOS": "linux",
       "GOPATH": "[START_DIR]/go"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.linux-amd64.build fuchsia/tools/gndoc/linux-amd64",
+    "name": "fuchsia.googlesource.com/tools/gndoc.linux-amd64.build fuchsia/tools/gndoc/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -348,14 +318,14 @@
       "cipd",
       "pkg-register",
       "[CLEANUP]/gndoc.cipd",
-      "-json-output",
-      "/path/to/tmp/json",
       "-ref",
       "latest",
       "-tag",
       "git_repository:https://fuchsia.googlesource.com/tools",
       "-tag",
-      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
+      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
@@ -363,42 +333,16 @@
       "GOOS": "linux",
       "GOPATH": "[START_DIR]/go"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.linux-amd64.register fuchsia/tools/gndoc/linux-amd64",
+    "name": "fuchsia.googlesource.com/tools/gndoc.linux-amd64.register fuchsia/tools/gndoc/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[CLEANUP]/gndoc.cipd",
-      "gs://fuchsia/tools/gndoc/linux-amd64/40-chars-fake-of-the-package-instance_id"
-    ],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
-    },
-    "infra_step": true,
-    "name": "fuchsia.googlesource.com/tools/gndoc.linux-amd64.gsutil cp",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia/tools/gndoc/linux-amd64/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -448,7 +392,7 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/tools/symbolizer/linux-amd64",
+      "fuchsia/tools/symbolizer/${platform}",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-json-output",
@@ -460,7 +404,7 @@
       "GOOS": "linux",
       "GOPATH": "[START_DIR]/go"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-amd64.cipd search fuchsia/tools/symbolizer/linux-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-amd64.cipd search fuchsia/tools/symbolizer/${platform} git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -474,9 +418,11 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"symbolizer\"}, {\"version_file\": \".versions/symbolizer.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/symbolizer/linux-amd64\", \"root\": \"[TMP_BASE]/tools_tmp_1\"}",
+      "{\"data\": [{\"file\": \"symbolizer\"}, {\"version_file\": \".versions/symbolizer.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/symbolizer/${platform}\", \"root\": \"[TMP_BASE]/tools_tmp_1\"}",
       "-out",
       "[CLEANUP]/symbolizer.cipd",
+      "-hash-algo",
+      "sha256",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -486,13 +432,13 @@
       "GOOS": "linux",
       "GOPATH": "[START_DIR]/go"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-amd64.build fuchsia/tools/symbolizer/linux-amd64",
+    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-amd64.build fuchsia/tools/symbolizer/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/symbolizer/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/symbolizer/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -503,14 +449,14 @@
       "cipd",
       "pkg-register",
       "[CLEANUP]/symbolizer.cipd",
-      "-json-output",
-      "/path/to/tmp/json",
       "-ref",
       "latest",
       "-tag",
       "git_repository:https://fuchsia.googlesource.com/tools",
       "-tag",
-      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
+      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
@@ -518,42 +464,16 @@
       "GOOS": "linux",
       "GOPATH": "[START_DIR]/go"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-amd64.register fuchsia/tools/symbolizer/linux-amd64",
+    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-amd64.register fuchsia/tools/symbolizer/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/symbolizer/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/symbolizer/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[CLEANUP]/symbolizer.cipd",
-      "gs://fuchsia/tools/symbolizer/linux-amd64/40-chars-fake-of-the-package-instance_id"
-    ],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
-    },
-    "infra_step": true,
-    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-amd64.gsutil cp",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia/tools/symbolizer/linux-amd64/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -603,7 +523,7 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/tools/gndoc/linux-arm64",
+      "fuchsia/tools/gndoc/${platform}",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-json-output",
@@ -615,7 +535,7 @@
       "GOOS": "linux",
       "GOPATH": "[START_DIR]/go"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.linux-arm64.cipd search fuchsia/tools/gndoc/linux-arm64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "fuchsia.googlesource.com/tools/gndoc.linux-arm64.cipd search fuchsia/tools/gndoc/${platform} git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -629,9 +549,11 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"gndoc\"}, {\"version_file\": \".versions/gndoc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/gndoc/linux-arm64\", \"root\": \"[TMP_BASE]/tools_tmp_1\"}",
+      "{\"data\": [{\"file\": \"gndoc\"}, {\"version_file\": \".versions/gndoc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/gndoc/${platform}\", \"root\": \"[TMP_BASE]/tools_tmp_1\"}",
       "-out",
       "[CLEANUP]/gndoc.cipd",
+      "-hash-algo",
+      "sha256",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -641,13 +563,13 @@
       "GOOS": "linux",
       "GOPATH": "[START_DIR]/go"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.linux-arm64.build fuchsia/tools/gndoc/linux-arm64",
+    "name": "fuchsia.googlesource.com/tools/gndoc.linux-arm64.build fuchsia/tools/gndoc/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -658,14 +580,14 @@
       "cipd",
       "pkg-register",
       "[CLEANUP]/gndoc.cipd",
-      "-json-output",
-      "/path/to/tmp/json",
       "-ref",
       "latest",
       "-tag",
       "git_repository:https://fuchsia.googlesource.com/tools",
       "-tag",
-      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
+      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
@@ -673,42 +595,16 @@
       "GOOS": "linux",
       "GOPATH": "[START_DIR]/go"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.linux-arm64.register fuchsia/tools/gndoc/linux-arm64",
+    "name": "fuchsia.googlesource.com/tools/gndoc.linux-arm64.register fuchsia/tools/gndoc/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[CLEANUP]/gndoc.cipd",
-      "gs://fuchsia/tools/gndoc/linux-amd64/40-chars-fake-of-the-package-instance_id"
-    ],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "arm64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
-    },
-    "infra_step": true,
-    "name": "fuchsia.googlesource.com/tools/gndoc.linux-arm64.gsutil cp",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia/tools/gndoc/linux-amd64/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -758,7 +654,7 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/tools/symbolizer/linux-arm64",
+      "fuchsia/tools/symbolizer/${platform}",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-json-output",
@@ -770,7 +666,7 @@
       "GOOS": "linux",
       "GOPATH": "[START_DIR]/go"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-arm64.cipd search fuchsia/tools/symbolizer/linux-arm64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-arm64.cipd search fuchsia/tools/symbolizer/${platform} git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -784,9 +680,11 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"symbolizer\"}, {\"version_file\": \".versions/symbolizer.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/symbolizer/linux-arm64\", \"root\": \"[TMP_BASE]/tools_tmp_1\"}",
+      "{\"data\": [{\"file\": \"symbolizer\"}, {\"version_file\": \".versions/symbolizer.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/symbolizer/${platform}\", \"root\": \"[TMP_BASE]/tools_tmp_1\"}",
       "-out",
       "[CLEANUP]/symbolizer.cipd",
+      "-hash-algo",
+      "sha256",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -796,13 +694,13 @@
       "GOOS": "linux",
       "GOPATH": "[START_DIR]/go"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-arm64.build fuchsia/tools/symbolizer/linux-arm64",
+    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-arm64.build fuchsia/tools/symbolizer/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/symbolizer/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/symbolizer/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -813,14 +711,14 @@
       "cipd",
       "pkg-register",
       "[CLEANUP]/symbolizer.cipd",
-      "-json-output",
-      "/path/to/tmp/json",
       "-ref",
       "latest",
       "-tag",
       "git_repository:https://fuchsia.googlesource.com/tools",
       "-tag",
-      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
+      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
@@ -828,42 +726,16 @@
       "GOOS": "linux",
       "GOPATH": "[START_DIR]/go"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-arm64.register fuchsia/tools/symbolizer/linux-arm64",
+    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-arm64.register fuchsia/tools/symbolizer/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/symbolizer/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/symbolizer/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[CLEANUP]/symbolizer.cipd",
-      "gs://fuchsia/tools/symbolizer/linux-amd64/40-chars-fake-of-the-package-instance_id"
-    ],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "arm64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
-    },
-    "infra_step": true,
-    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-arm64.gsutil cp",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia/tools/symbolizer/linux-amd64/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -913,7 +785,7 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/tools/gndoc/mac-amd64",
+      "fuchsia/tools/gndoc/${platform}",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-json-output",
@@ -925,7 +797,7 @@
       "GOOS": "darwin",
       "GOPATH": "[START_DIR]/go"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.mac-amd64.cipd search fuchsia/tools/gndoc/mac-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "fuchsia.googlesource.com/tools/gndoc.mac-amd64.cipd search fuchsia/tools/gndoc/${platform} git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -939,9 +811,11 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"gndoc\"}, {\"version_file\": \".versions/gndoc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/gndoc/mac-amd64\", \"root\": \"[TMP_BASE]/tools_tmp_1\"}",
+      "{\"data\": [{\"file\": \"gndoc\"}, {\"version_file\": \".versions/gndoc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/gndoc/${platform}\", \"root\": \"[TMP_BASE]/tools_tmp_1\"}",
       "-out",
       "[CLEANUP]/gndoc.cipd",
+      "-hash-algo",
+      "sha256",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -951,13 +825,13 @@
       "GOOS": "darwin",
       "GOPATH": "[START_DIR]/go"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.mac-amd64.build fuchsia/tools/gndoc/mac-amd64",
+    "name": "fuchsia.googlesource.com/tools/gndoc.mac-amd64.build fuchsia/tools/gndoc/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -968,14 +842,14 @@
       "cipd",
       "pkg-register",
       "[CLEANUP]/gndoc.cipd",
-      "-json-output",
-      "/path/to/tmp/json",
       "-ref",
       "latest",
       "-tag",
       "git_repository:https://fuchsia.googlesource.com/tools",
       "-tag",
-      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
+      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
@@ -983,42 +857,16 @@
       "GOOS": "darwin",
       "GOPATH": "[START_DIR]/go"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.mac-amd64.register fuchsia/tools/gndoc/mac-amd64",
+    "name": "fuchsia.googlesource.com/tools/gndoc.mac-amd64.register fuchsia/tools/gndoc/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[CLEANUP]/gndoc.cipd",
-      "gs://fuchsia/tools/gndoc/linux-amd64/40-chars-fake-of-the-package-instance_id"
-    ],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin",
-      "GOPATH": "[START_DIR]/go"
-    },
-    "infra_step": true,
-    "name": "fuchsia.googlesource.com/tools/gndoc.mac-amd64.gsutil cp",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia/tools/gndoc/linux-amd64/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -1068,7 +916,7 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/tools/symbolizer/mac-amd64",
+      "fuchsia/tools/symbolizer/${platform}",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-json-output",
@@ -1080,7 +928,7 @@
       "GOOS": "darwin",
       "GOPATH": "[START_DIR]/go"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.mac-amd64.cipd search fuchsia/tools/symbolizer/mac-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "fuchsia.googlesource.com/tools/symbolizer.mac-amd64.cipd search fuchsia/tools/symbolizer/${platform} git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1094,9 +942,11 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"symbolizer\"}, {\"version_file\": \".versions/symbolizer.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/symbolizer/mac-amd64\", \"root\": \"[TMP_BASE]/tools_tmp_1\"}",
+      "{\"data\": [{\"file\": \"symbolizer\"}, {\"version_file\": \".versions/symbolizer.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/symbolizer/${platform}\", \"root\": \"[TMP_BASE]/tools_tmp_1\"}",
       "-out",
       "[CLEANUP]/symbolizer.cipd",
+      "-hash-algo",
+      "sha256",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1106,13 +956,13 @@
       "GOOS": "darwin",
       "GOPATH": "[START_DIR]/go"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.mac-amd64.build fuchsia/tools/symbolizer/mac-amd64",
+    "name": "fuchsia.googlesource.com/tools/symbolizer.mac-amd64.build fuchsia/tools/symbolizer/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/symbolizer/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/symbolizer/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -1123,14 +973,14 @@
       "cipd",
       "pkg-register",
       "[CLEANUP]/symbolizer.cipd",
-      "-json-output",
-      "/path/to/tmp/json",
       "-ref",
       "latest",
       "-tag",
       "git_repository:https://fuchsia.googlesource.com/tools",
       "-tag",
-      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
+      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
@@ -1138,42 +988,16 @@
       "GOOS": "darwin",
       "GOPATH": "[START_DIR]/go"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.mac-amd64.register fuchsia/tools/symbolizer/mac-amd64",
+    "name": "fuchsia.googlesource.com/tools/symbolizer.mac-amd64.register fuchsia/tools/symbolizer/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/symbolizer/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/symbolizer/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[CLEANUP]/symbolizer.cipd",
-      "gs://fuchsia/tools/symbolizer/linux-amd64/40-chars-fake-of-the-package-instance_id"
-    ],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin",
-      "GOPATH": "[START_DIR]/go"
-    },
-    "infra_step": true,
-    "name": "fuchsia.googlesource.com/tools/symbolizer.mac-amd64.gsutil cp",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia/tools/symbolizer/linux-amd64/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
