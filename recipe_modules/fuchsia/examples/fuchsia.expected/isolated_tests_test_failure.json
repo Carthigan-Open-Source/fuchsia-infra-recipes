@@ -43,7 +43,6 @@
       "init",
       "-vv",
       "-time",
-      "-j=10",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
@@ -62,7 +61,6 @@
       "import",
       "-vv",
       "-time",
-      "-j=10",
       "-name",
       "integration",
       "-revision",
@@ -82,7 +80,6 @@
       "override",
       "-vv",
       "-time",
-      "-j=10",
       "-revision",
       "a1b2c3",
       "topaz",
@@ -100,7 +97,6 @@
       "update",
       "-vv",
       "-time",
-      "-j=10",
       "-autoupdate=false",
       "-attempts=3",
       "-run-hooks=false"
@@ -118,7 +114,6 @@
       "run-hooks",
       "-vv",
       "-time",
-      "-j=10",
       "-attempts=3"
     ],
     "infra_step": true,
@@ -133,7 +128,6 @@
       "source-manifest",
       "-vv",
       "-time",
-      "-j=10",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
@@ -159,7 +153,6 @@
       "snapshot",
       "-vv",
       "-time",
-      "-j=10",
       "[CLEANUP]/jiri.snapshot"
     ],
     "infra_step": true,

@@ -10,7 +10,6 @@ from urlparse import urlparse
 COMMON_FLAGS = [
     '-vv',
     '-time',
-    '-j=10',
 ]
 
 
