@@ -38,7 +38,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/gndoc",
+      "[START_DIR]/cipd",
       "-ensure-file",
       "fuchsia/tools/gndoc/${platform} latest",
       "-json-output",

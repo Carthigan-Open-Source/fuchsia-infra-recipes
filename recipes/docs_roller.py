@@ -102,7 +102,7 @@ def RunSteps(api, project, manifest, remote, packages, run_gndoc):
     with api.context(infra_steps=True):
       pkgs = api.cipd.EnsureFile()
       pkgs.add_package('fuchsia/tools/gndoc/${platform}', 'latest')
-      cipd_dir = api.path['start_dir'].join('cipd', 'gndoc')
+      cipd_dir = api.path['start_dir'].join('cipd')
       api.cipd.ensure(cipd_dir, pkgs)
 
   api.fuchsia.checkout(
