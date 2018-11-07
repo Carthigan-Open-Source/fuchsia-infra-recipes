@@ -977,13 +977,13 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/sdk/${platform}",
+      "fuchsia/sdk/topaz/${platform}",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "upload raw-topaz-sdk.cipd search fuchsia/sdk/${platform} git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "upload raw-topaz-sdk.cipd search fuchsia/sdk/topaz/${platform} git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -997,7 +997,7 @@
       "cipd",
       "create",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}], \"install_mode\": \"copy\", \"package\": \"fuchsia/sdk/${platform}\", \"root\": \"[CLEANUP]/raw-topaz-sdk\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}], \"install_mode\": \"copy\", \"package\": \"fuchsia/sdk/topaz/${platform}\", \"root\": \"[CLEANUP]/raw-topaz-sdk\"}",
       "-hash-algo",
       "sha256",
       "-ref",
@@ -1009,14 +1009,14 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "upload raw-topaz-sdk.create fuchsia/sdk/${platform}",
+    "name": "upload raw-topaz-sdk.create fuchsia/sdk/topaz/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@</br>pkg: fuchsia/sdk/resolved-platform</br>id: 40-chars-fake-of-the-package-instance_id@@@",
+      "@@@STEP_TEXT@</br>pkg: fuchsia/sdk/topaz/resolved-platform</br>id: 40-chars-fake-of-the-package-instance_id@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/sdk/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/sdk/topaz/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"

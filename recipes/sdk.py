@@ -123,10 +123,14 @@ def RunSteps(api, project, manifest, remote, repo):
     # integration CI once Bazel SDK consumers can differentiate between local
     # and global uploads.
     if revision and global_integration:
+      gcs_archive_path = api.path.join('sdk', 'topaz',
+                                       '%s-amd64' % api.platform.name)
+      cipd_pkg_name = 'fuchsia/sdk/topaz/${platform}'
       upload_raw_sdk(
           api,
           sdk_name='raw-topaz-sdk',
-          pkg_name='topaz',
+          gcs_archive_path=gcs_archive_path,
+          cipd_pkg_name=cipd_pkg_name,
           archive_path=full_archive_path,
           remote=remote,
           revision=revision,
@@ -141,10 +145,13 @@ def RunSteps(api, project, manifest, remote, repo):
   if repo == 'garnet':
     if revision:
       # Only upload digest during global integration CI.
+      gcs_archive_path = api.path.join('sdk', '%s-amd64' % api.platform.name)
+      cipd_pkg_name = 'fuchsia/sdk/${platform}'
       upload_raw_sdk(
           api,
           sdk_name='chromium-sdk',
-          pkg_name=None,
+          gcs_archive_path=gcs_archive_path,
+          cipd_pkg_name=cipd_pkg_name,
           archive_path=full_archive_path,
           remote=remote,
           revision=revision,
@@ -152,8 +159,8 @@ def RunSteps(api, project, manifest, remote, repo):
       )
 
 
-def upload_raw_sdk(api, sdk_name, pkg_name, archive_path, remote, revision,
-                   upload_digest):
+def upload_raw_sdk(api, sdk_name, gcs_archive_path, cipd_pkg_name, archive_path,
+                   remote, revision, upload_digest):
   sdk_dir = api.path['cleanup'].join(sdk_name)
 
   # Extract the archive to a directory for CIPD processing.
@@ -172,7 +179,8 @@ def upload_raw_sdk(api, sdk_name, pkg_name, archive_path, remote, revision,
       # upload_digest is true.
       UploadArchive(
           api,
-          pkg_name=pkg_name,
+          gcs_archive_path=gcs_archive_path,
+          cipd_pkg_name=cipd_pkg_name,
           sdk=archive_path,
           out_dir=sdk_dir,
           remote=remote,
@@ -220,17 +228,14 @@ def UploadPackage(api, sdk_name, staging_dir, remote, revision):
   )
 
 
-def UploadArchive(api, pkg_name, sdk, out_dir, remote, revision, upload_digest):
+def UploadArchive(api, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote,
+                  revision, upload_digest):
   digest = api.hash.sha1('hash archive', sdk)
-  if pkg_name:
-    archive_base_location = 'sdk/%s/%s-amd64' % (pkg_name, api.platform.name)
-  else:
-    archive_base_location = 'sdk/%s-amd64' % api.platform.name
   archive_bucket = 'fuchsia'
   api.gsutil.upload(
       bucket=archive_bucket,
       src=sdk,
-      dst='%s/%s' % (archive_base_location, digest),
+      dst='%s/%s' % (gcs_archive_path, digest),
       link_name='archive',
       name='upload fuchsia-sdk %s' % digest,
       unauthenticated_url=True)
@@ -255,13 +260,12 @@ def UploadArchive(api, pkg_name, sdk, out_dir, remote, revision, upload_digest):
     api.gsutil.upload(
         bucket=archive_bucket,
         src=digest_path,
-        dst='%s/LATEST_ARCHIVE' % archive_base_location,
+        dst='%s/LATEST_ARCHIVE' % gcs_archive_path,
         link_name='LATEST_ARCHIVE',
         name='upload latest digest',
         unauthenticated_url=True)
 
   # Upload the SDK to CIPD as well.
-  cipd_pkg_name = 'fuchsia/sdk/${platform}'
   pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
   if len(pins) > 0:
     api.step('Package is up-to-date', cmd=None)
@@ -336,7 +340,7 @@ def GenTests(api):
   yield (api.test('topaz_global_ci') + topaz_global_ci)
   yield (api.test('topaz_global_ci_new_upload') +
       topaz_global_ci +
-      api.step_data('upload raw-topaz-sdk.cipd search fuchsia/sdk/${platform} ' +
+      api.step_data('upload raw-topaz-sdk.cipd search fuchsia/sdk/topaz/${platform} ' +
                     'git_revision:%s' % revision,
                      api.json.output({'result': []})) +
       api.step_data('upload bazel sdk.cipd search fuchsia/sdk/bazel/${platform} ' +
