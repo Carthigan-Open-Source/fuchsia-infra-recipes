@@ -32,10 +32,10 @@ PROPERTIES = {
             kind=bool,
             help='Whether to upload docs to firebase.',
             default=False),
+    # TODO(juliehockett): Replace `basestring` with Enum(*GENERATORS) once crbug/903469 is resolved.
     'generators':
         Property(
-            kind=List(Enum(*GENERATORS)),
-            help='Packages to build',
+            kind=List(basestring), help='Packages to build',
             default=GENERATORS),
     'project':
         Property(
