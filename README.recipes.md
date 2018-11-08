@@ -254,7 +254,7 @@ Args:
 
 &mdash; **def [from\_commit](/recipe_modules/checkout/api.py#201)(self, manifest, remote, commit, project, run_hooks, override, timeout_secs):**
 
-Initializes and populates a Jiri checkout from a remote manifest and Gerrit change.
+Initializes and populates a Jiri checkout from a remote manifest and Gitiles commmit.
 
 Args:
     manifest (str): Relative path to the manifest in the remote repository.
