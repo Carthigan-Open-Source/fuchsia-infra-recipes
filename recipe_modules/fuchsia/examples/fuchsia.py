@@ -117,11 +117,6 @@ PROPERTIES = {
             kind=str,
             help='GCS bucket for uploading checkout, build, and test results',
             default=''),
-    'upload_breakpad_symbols':
-        Property(
-            kind=bool,
-            help='Whether to upload breakpad_symbols',
-            default=False),
 }
 
 
@@ -129,7 +124,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
              build_type, packages, variants, gn_args, ninja_targets, run_tests,
              runtests_args, device_type, run_host_tests, networking_for_tests,
              requires_secrets, pave, boards, products, zircon_args,
-             test_in_shards, gcs_bucket, upload_breakpad_symbols):
+             test_in_shards, gcs_bucket):
   upload_results = not api.properties.get('tryjob') and gcs_bucket
   build = api.buildbucket.build
 
@@ -174,7 +169,10 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
 
   # Upload checkout results (i.e., the jiri snapshot) if not a tryjob.
   if upload_results:
-    build.upload_results(gcs_bucket, upload_breakpad_symbols)
+    build.upload_results(
+        gcs_bucket=gcs_bucket,
+        include_breakpad_symbols=True,
+    )
 
   if run_tests:
     if test_in_shards:
@@ -491,19 +489,6 @@ def GenTests(api):
       element_type='project',
       element_name='topaz',
       test_output={'path': 'topaz'})
-
-  # Test cases for generating symbol files during the build.
-  yield api.fuchsia.test(
-      'upload_breakpad_symbols',
-      properties=dict(
-          # build_type and target determine the path used in the key of
-          # fuchsia.breakpad_symbol_summary below.
-          build_type='release',
-          target='x64',
-          ninja_targets=['//build/gn:breakpad_symbols'],
-          upload_breakpad_symbols=True,
-      ),
-  )
 
   # Test case for generating build traces and bloaty analysis
   yield api.fuchsia.test(

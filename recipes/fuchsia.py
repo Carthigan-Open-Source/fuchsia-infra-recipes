@@ -5,7 +5,7 @@
 
 from contextlib import contextmanager
 
-from recipe_engine.config import Enum, List, ReturnSchema, Single
+from recipe_engine.config import Enum, List, ReturnSchema, Single, Set
 from recipe_engine.recipe_api import Property
 
 import re
@@ -73,8 +73,8 @@ PROPERTIES = {
             kind=List(basestring), help='Extra args to pass to GN', default=[]),
     'ninja_targets':
         Property(
-            kind=List(basestring),
-            help='Extra target args to pass to ninja',
+            kind=Set(basestring),
+            help='A set of extra target args to pass to ninja',
             default=[]),
     'boards':
         Property(kind=List(basestring), help='Boards to build', default=[]),
@@ -142,10 +142,10 @@ PROPERTIES = {
               kind=str,
               help='GCS bucket for uploading checkout, build, and test results',
               default=''),
-      'upload_breakpad_symbols':
+      'include_breakpad_symbols':
           Property(
               kind=bool,
-              help='Whether to upload breakpad_symbols',
+              help='Whether to build and upload breakpad_symbols',
               default=False),
 }
 
@@ -155,7 +155,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
              runtests_args, run_host_tests, device_type, networking_for_tests,
              pave, ninja_targets, test_timeout_secs, requires_secrets,
              test_in_shards, boards, products, zircon_args, gcs_bucket,
-             upload_breakpad_symbols):
+             include_breakpad_symbols):
   tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and gcs_bucket
 
@@ -242,6 +242,12 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
               validator,
           ])
 
+  # Convert to Set to avoid adding duplicate targets by mistake. Revert to list afterward.
+  ninja_targets = set(ninja_targets)
+  if include_breakpad_symbols:
+      ninja_targets.add('build/gn:breakpad_symbols')
+  ninja_targets = list(ninja_targets)
+
   build = api.fuchsia.build(
       target=target,
       build_type=build_type,
@@ -265,7 +271,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
   )
 
   if upload_results:
-    build.upload_results(gcs_bucket, upload_breakpad_symbols)
+    build.upload_results(gcs_bucket, include_breakpad_symbols)
 
   if run_tests:
     if test_in_shards:
@@ -386,14 +392,14 @@ def GenTests(api):
 
   # Test cases for generating symbol files as part of the build
   yield api.fuchsia.test(
-      'upload_breakpad_symbols',
+      'include_breakpad_symbols',
       properties=dict(
           # build_type and target determine the path used in the key of
           # fuchsia.breakpad_symbol_summary below.
           build_type='release',
           target='x64',
           ninja_targets=['build/gn:breakpad_symbols'],
-          upload_breakpad_symbols=True,
+          include_breakpad_symbols=True,
       ),
   )
 

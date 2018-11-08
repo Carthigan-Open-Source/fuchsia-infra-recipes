@@ -134,11 +134,13 @@ class FuchsiaBuildResults(object):
   def includes_package_archive(self, value):
     self._includes_package_archive = value
 
-  def upload_results(self, gcs_bucket, upload_breakpad_symbols=False):
+  def upload_results(self,
+                     gcs_bucket,
+                     include_breakpad_symbols=False):
     """Upload build results to a given GCS bucket."""
     assert gcs_bucket
     with self._api.m.step.nest('upload build results'):
-      self._api._upload_build_results(self, gcs_bucket, upload_breakpad_symbols)
+      self._api._upload_build_results(self, gcs_bucket, include_breakpad_symbols)
 
 
 class FuchsiaApi(recipe_api.RecipeApi):
@@ -1557,7 +1559,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
   def _upload_build_results(self,
                            build_results,
                            gcs_bucket,
-                           upload_breakpad_symbols=False):
+                           include_breakpad_symbols=False):
     """Uploads artifacts from the build to Google Cloud Storage.
 
     More specifically, provided archive_gcs_bucket is set, this method uploads
@@ -1572,7 +1574,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
       build_results (FuchsiaBuildResults): The Fuchsia build results to get
         artifacts from.
       gcs_bucket (str): GCS bucket name to upload build results to.
-      upload_breakpad_symbols (bool): Whether to upload breakpad symbols.
+      include_breakpad_symbols (bool): Whether to include breakpad symbols.
     """
     assert gcs_bucket
     self.m.gsutil.ensure_gsutil()
@@ -1589,7 +1591,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     self._run_bloaty(build_results, gcs_bucket)
 
     # Upload breakpad symbol files.
-    if upload_breakpad_symbols:
+    if include_breakpad_symbols:
       symbol_files = self._get_breakpad_symbol_files(build_results)
       if symbol_files:
         archive = self._tar_breakpad_symbols(symbol_files,
@@ -1619,7 +1621,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
         path=build_results.fuchsia_build_dir.join('breakpad_symbols',
                                                   'symbol_file_mappings.json'),
         step_test_data=lambda:self.m.json.test_api.output({
-          '/path/to/bin': '[START_DIR]/out/release-x64/bin.sym',
+          '/path/to/bin': str(build_results.fuchsia_build_dir.join('bin.sym')),
         }),
     ).json.output
 
