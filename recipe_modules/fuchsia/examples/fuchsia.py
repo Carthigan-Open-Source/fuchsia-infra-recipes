@@ -167,11 +167,11 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
       build_package_archive=upload_results,
   )
 
-  # Upload checkout results (i.e., the jiri snapshot) if not a tryjob.
   if upload_results:
     build.upload_results(
         gcs_bucket=gcs_bucket,
         include_breakpad_symbols=True,
+        include_symbol_archive=True,
     )
 
   if run_tests:

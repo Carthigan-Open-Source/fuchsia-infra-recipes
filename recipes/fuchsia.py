@@ -147,6 +147,11 @@ PROPERTIES = {
               kind=bool,
               help='Whether to build and upload breakpad_symbols',
               default=False),
+      'include_symbol_archive':
+          Property(
+             kind=bool,
+             help='Whether to build and upload a tar archive of all symbolized binaries',
+             default=False),
 }
 
 
@@ -155,7 +160,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
              runtests_args, run_host_tests, device_type, networking_for_tests,
              pave, ninja_targets, test_timeout_secs, requires_secrets,
              test_in_shards, boards, products, zircon_args, gcs_bucket,
-             include_breakpad_symbols):
+             include_breakpad_symbols, include_symbol_archive):
   tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and gcs_bucket
 
@@ -244,8 +249,12 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
 
   # Convert to Set to avoid adding duplicate targets by mistake. Revert to list afterward.
   ninja_targets = set(ninja_targets)
+
   if include_breakpad_symbols:
       ninja_targets.add('build/gn:breakpad_symbols')
+  if include_symbol_archive:
+      ninja_targets.add('symbol-archive.tgz')
+
   ninja_targets = list(ninja_targets)
 
   build = api.fuchsia.build(
@@ -271,7 +280,11 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
   )
 
   if upload_results:
-    build.upload_results(gcs_bucket, include_breakpad_symbols)
+    build.upload_results(
+        gcs_bucket=gcs_bucket,
+        include_breakpad_symbols=include_breakpad_symbols,
+        include_symbol_archive=include_symbol_archive,
+    )
 
   if run_tests:
     if test_in_shards:
@@ -400,6 +413,14 @@ def GenTests(api):
           target='x64',
           ninja_targets=['build/gn:breakpad_symbols'],
           include_breakpad_symbols=True,
+      ),
+  )
+  yield api.fuchsia.test(
+      'include_symbol_archive',
+      properties=dict(
+          build_type='release',
+          target='x64',
+          include_symbol_archive=True,
       ),
   )
 

@@ -136,11 +136,13 @@ class FuchsiaBuildResults(object):
 
   def upload_results(self,
                      gcs_bucket,
-                     include_breakpad_symbols=False):
+                     include_breakpad_symbols=False,
+                     include_symbol_archive=False):
     """Upload build results to a given GCS bucket."""
     assert gcs_bucket
     with self._api.m.step.nest('upload build results'):
-      self._api._upload_build_results(self, gcs_bucket, include_breakpad_symbols)
+      self._api._upload_build_results(self,
+        gcs_bucket, include_breakpad_symbols, include_symbol_archive)
 
 
 class FuchsiaApi(recipe_api.RecipeApi):
@@ -1559,7 +1561,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
   def _upload_build_results(self,
                            build_results,
                            gcs_bucket,
-                           include_breakpad_symbols=False):
+                           include_breakpad_symbols=False,
+                           include_symbol_archive=False):
     """Uploads artifacts from the build to Google Cloud Storage.
 
     More specifically, provided archive_gcs_bucket is set, this method uploads
@@ -1575,6 +1578,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
         artifacts from.
       gcs_bucket (str): GCS bucket name to upload build results to.
       include_breakpad_symbols (bool): Whether to include breakpad symbols.
+      include_symbol_archive (bool): Whether to include the symbolized binary archive.
     """
     assert gcs_bucket
     self.m.gsutil.ensure_gsutil()
@@ -1597,6 +1601,12 @@ class FuchsiaApi(recipe_api.RecipeApi):
         archive = self._tar_breakpad_symbols(symbol_files,
                                              build_results.fuchsia_build_dir)
         self._upload_file_to_gcs(archive, gcs_bucket)
+
+    # Upload archive of symbolized binaries.
+    if include_symbol_archive:
+      archive = build_results.fuchsia_build_dir.join('symbols-archive.tgz')
+      self._upload_file_to_gcs(archive, gcs_bucket)
+
 
   def _get_breakpad_symbol_files(self, build_results):
     """Extracts the list of generated symbol files.
