@@ -66,12 +66,29 @@
       "-name",
       "third_party/ffmpeg",
       "-revision",
-      "a1b2c3",
+      "HEAD",
       "manifest/ffmpeg",
       "https://fuchsia.googlesource.com/third_party/ffmpeg"
     ],
     "infra_step": true,
     "name": "checkout.jiri import",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "override",
+      "-vv",
+      "-time",
+      "-revision",
+      "a1b2c3",
+      "third_party/ffmpeg",
+      "https://fuchsia.googlesource.com/third_party/ffmpeg"
+    ],
+    "infra_step": true,
+    "name": "checkout.jiri override",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

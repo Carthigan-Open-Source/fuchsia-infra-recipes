@@ -64,12 +64,29 @@
       "-vv",
       "-time",
       "-revision",
-      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "HEAD",
       "fuchsia",
       "https://fuchsia.googlesource.com/manifest"
     ],
     "infra_step": true,
     "name": "checkout.jiri import",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "override",
+      "-vv",
+      "-time",
+      "-revision",
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "topaz",
+      "https://fuchsia.googlesource.com/topaz"
+    ],
+    "infra_step": true,
+    "name": "checkout.jiri override",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
