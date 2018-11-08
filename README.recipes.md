@@ -1637,17 +1637,18 @@ packages are uploaded.
 This recipe uses golang/dep to manage dependencies, so the given project is
 expected to have a Gopkg.toml file specifying its dependency restrictions.
 
-&mdash; **def [RunSteps](/recipes/infra.py#93)(api, project, manifest, remote, packages):**
+&mdash; **def [RunSteps](/recipes/infra.py#96)(api, cipd_path, project, manifest, remote, packages):**
 
-&mdash; **def [UploadPackage](/recipes/infra.py#60)(api, bin_name, bin_dir, revision, remote, platform):**
+&mdash; **def [UploadPackage](/recipes/infra.py#62)(api, bin_name, bin_dir, cipd_path, revision, remote, platform):**
 
 Creates and uploads a CIPD package containing the tool at bin_dir/bin_name.
 
-The tool is published to CIPD under the path 'fuchsia/infra/$bin_name/$platform'
+The tool is published to CIPD under the path '$cipd_path/$bin_name/$platform'
 
 Args:
   bin_dir: The absolute path to the parent directory of bin_name.
   bin_name: The name of the tool binary
+  cipd_path: The CIPD base path to use for package uploads
 ### *recipes* / [isolated:examples/full](/recipe_modules/isolated/examples/full.py)
 
 [DEPS](/recipe_modules/isolated/examples/full.py#5): [isolated](#recipe_modules-isolated), [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/step][recipe_engine/recipe_modules/step]

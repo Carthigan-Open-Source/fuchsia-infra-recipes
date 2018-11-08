@@ -44,6 +44,8 @@ PROPERTIES = {
         Property(kind=str, help='Remote manifest repository'),
     'packages':
         Property(kind=List(str), help='The list of packages to build'),
+    'cipd_path':
+        Property(kind=str, help='The CIPD base path to use for package uploads', default='fuchsia/infra'),
 }
 
 # The tag referencing the golang/dep CIPD package used to install dependencies.
@@ -57,18 +59,19 @@ DEP_VERSION = 'version:0.3.2'
 PKG_NAME = 'fuchsia.googlesource.com/infra/infra'
 
 
-def UploadPackage(api, bin_name, bin_dir, revision, remote, platform):
+def UploadPackage(api, bin_name, bin_dir, cipd_path, revision, remote, platform):
   """
   Creates and uploads a CIPD package containing the tool at bin_dir/bin_name.
 
-  The tool is published to CIPD under the path 'fuchsia/infra/$bin_name/$platform'
+  The tool is published to CIPD under the path '$cipd_path/$bin_name/$platform'
 
   Args:
     bin_dir: The absolute path to the parent directory of bin_name.
     bin_name: The name of the tool binary
+    cipd_path: The CIPD base path to use for package uploads
   """
 
-  cipd_pkg_name = 'fuchsia/infra/%s/%s' % (bin_name, platform)
+  cipd_pkg_name = '%s/%s/%s' % (cipd_path, bin_name, platform)
   pins = api.cipd.search(cipd_pkg_name, 'git_revision:%s' % revision)
   if len(pins) > 0:
     api.step('Package is up-to-date', cmd=None)
@@ -90,7 +93,7 @@ def UploadPackage(api, bin_name, bin_dir, revision, remote, platform):
   )
 
 
-def RunSteps(api, project, manifest, remote, packages):
+def RunSteps(api, cipd_path, project, manifest, remote, packages):
   api.jiri.ensure_jiri()
   api.go.ensure_go()
 
@@ -139,7 +142,7 @@ def RunSteps(api, project, manifest, remote, packages):
           if not api.properties.get('tryjob', False):
             revision = str(build_input.gitiles_commit.id)
             assert revision
-            UploadPackage(api, bin_name, bin_dir, revision, remote, 'linux-%s' % arch)
+            UploadPackage(api, bin_name, bin_dir, cipd_path, revision, remote, 'linux-%s' % arch)
 
 
 def GenTests(api):
