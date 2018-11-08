@@ -40,6 +40,7 @@ def RunSteps(api, config_project, manifest, remote):
     api.checkout(
         manifest=manifest,
         remote=remote,
+        project=config_project,
         build_input=api.buildbucket.build.input)
 
   # Find the required jiri projects.
