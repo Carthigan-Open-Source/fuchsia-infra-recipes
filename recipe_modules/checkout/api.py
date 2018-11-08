@@ -125,14 +125,15 @@ class CheckoutApi(recipe_api.RecipeApi):
     self.m.jiri.init()
 
     if build_input and build_input.gerrit_changes:
-      assert len(build_input.gerrit_changes) == 1
+      gerrit_change, rest = build_input.gerrit_changes[0], build_input.gerrit_changes[1:]
+      assert rest == [], "build information contains more than one patchset"
       self.from_patchset(
           manifest=manifest,
           remote=remote,
           project=project,
           run_hooks=run_hooks,
           timeout_secs=timeout_secs,
-          gerrit_change=build_input.gerrit_changes[0])
+          gerrit_change=gerrit_change)
     else:
       commit = None
       if build_input and build_input.gitiles_commit.id:
