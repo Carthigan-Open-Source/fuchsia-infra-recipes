@@ -848,6 +848,9 @@
       "deploy"
     ],
     "cwd": "[START_DIR]/firebase",
+    "env": {
+      "PATH": "[START_DIR]/cipd/bin"
+    },
     "name": "firebase deploy"
   },
   {

@@ -220,14 +220,6 @@ def gen_rustdoc(api, out_dir, docs_dir, cipd_dir, build_dir):
   step_result.presentation.logs['skipped'] = skipped
 
 
-def push_to_firebase(api, node_modules_dir, docs_dir):
-  with api.context(cwd=docs_dir):
-    api.step('firebase deploy', [
-        node_modules_dir.join('.bin', 'firebase'),
-        'deploy',
-    ])
-
-
 def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
              packages, generators):
   api.jiri.ensure_jiri()
@@ -278,7 +270,11 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
       gen_rustdoc(api, out_dir, docs_dir, cipd_dir, build.fuchsia_build_dir)
 
   if not dry_run:
-    push_to_firebase(api, node_modules_dir, docs_dir)
+    with api.context(cwd=docs_dir, env={'PATH': cipd_dir.join('bin')}):
+      api.step('firebase deploy', [
+          node_modules_dir.join('.bin', 'firebase'),
+          'deploy',
+      ])
 
 
 def GenTests(api):
