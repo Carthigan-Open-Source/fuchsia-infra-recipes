@@ -23,47 +23,14 @@ PROPERTIES = {
                  help='Whether to override the imported manifest with '+
                  'commit\'s given revision.',
                  default=False),
-    'checkout_from_snapshot':
-        Property(kind=bool, help='Checkout from snapshot', default=False),
 }
 
 
-def RunSteps(api, tryjob, override, checkout_from_snapshot):
+def RunSteps(api, tryjob, override):
   # First, ensure we have jiri.
   api.jiri.ensure_jiri()
   assert api.jiri.jiri
 
-  if checkout_from_snapshot:
-    # Check out from snapshot.
-    api.jiri.checkout_snapshot('snapshot')
-  else:
-    if tryjob:
-      build_input = api.buildbucket.build_pb2.Build.Input(
-          gerrit_changes=[
-              api.buildbucket.common_pb2.GerritChange(
-                  host='fuchsia-review.googlesource.com',
-                  project='garnet',
-                  change=100,
-                  patchset=5,
-              ),
-          ],
-      )
-    else:
-      build_input = api.buildbucket.build_pb2.Build.Input(
-          gitiles_commit=api.buildbucket.common_pb2.GitilesCommit(
-              host='fuchsia.googlesource.com',
-              project='garnet',
-              ref='refs/heads/master',
-              id='a1b2c3',
-          ),
-      )
-    api.jiri.checkout(
-        manifest='minimal',
-        remote='https://fuchsia.googlesource.com/manifest',
-        project='garnet',
-        build_input=build_input,
-        override=override,
-    )
   # Setup a new jiri root.
   api.jiri.init('dir')
 
@@ -75,6 +42,22 @@ def RunSteps(api, tryjob, override, checkout_from_snapshot):
       revision='c22471f4e3f842ae18dd9adec82ed9eb78ed1127',
       overwrite=True
   )
+
+  # Import the manifest with a remote branch.
+  api.jiri.import_manifest(
+      'minimal',
+      'https://fuchsia.googlesource.com',
+      name='manifest',
+      revision='c22471f4e3f842ae18dd9adec82ed9eb78ed1127',
+      remote_branch='master',
+      overwrite=True
+  )
+
+  if override:
+    api.jiri.override(
+        project='garnet',
+        remote='https://fuchsia.googlesource.com/garnet',
+        new_revision='abcd1234')
 
   # Download all projects.
   api.jiri.update(gc=True, snapshot='snapshot', local_manifest=True)
@@ -129,6 +112,7 @@ def RunSteps(api, tryjob, override, checkout_from_snapshot):
 
   # Emit source manifest.
   api.jiri.source_manifest()
+  api.jiri.emit_source_manifest()
 
   # Get information about the project.
   api.jiri.project(['test'])
@@ -174,19 +158,6 @@ def GenTests(api):
 
   yield (api.test('basic_cq') +
       api.properties(tryjob=True) +
-      api.jiri.read_manifest_element(api,
-          manifest='minimal',
-          element_type='import',
-          element_name='test/import',
-          test_output=api.jiri.read_manifest_project_output) +
-      api.jiri.read_manifest_element(api,
-          manifest='minimal',
-          element_type='project',
-          element_name='test/project',
-          test_output=api.jiri.read_manifest_project_output))
-
-  yield (api.test('checkout_from_snapshot') +
-      api.properties(checkout_from_snapshot=True) +
       api.jiri.read_manifest_element(api,
           manifest='minimal',
           element_type='import',

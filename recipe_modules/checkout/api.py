@@ -240,6 +240,25 @@ class CheckoutApi(recipe_api.RecipeApi):
     if run_hooks:
       self.m.jiri.run_hooks()
 
+  def from_snapshot(self, snapshot, timeout_secs=None):
+    """Initializes and populates a jiri checkout from a snapshot.
+
+    Additionally emits a source manifest for the build.
+
+    Args:
+      snapshot (Path): Path to the jiri snapshot.
+      timeout_secs (int): A timeout for jiri update in seconds.
+    """
+    self.m.jiri.ensure_jiri()
+    self.m.jiri.init()
+    # Hooks must be run during update for a snapshot, otherwise it will be
+    # impossible to run them later. It's impossible because jiri doesn't record
+    # the hooks anywhere when it updates from a snapshot, so the only way to
+    # run hooks inside of the snapshot is to re-run update, which is redundant.
+    self.m.jiri.update(run_hooks=True, snapshot=snapshot, timeout=timeout_secs)
+    self.m.source_manifest.set_json_manifest('checkout',
+                                             self.m.jiri.source_manifest())
+
   def _apply_patchfile(self, gerrit_change):
     """Parses and applies the PatchFile for the given gerrit change."""
     # Verify patches.json exists.

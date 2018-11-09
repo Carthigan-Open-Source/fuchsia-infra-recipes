@@ -18,17 +18,22 @@ PROPERTIES = {
         Property(kind=str, help='The git project', default='garnet'),
     'override':
         Property(kind=bool, help='Whether to override $project', default=False),
+    'checkout_from_snapshot':
+        Property(kind=bool, help='Checkout from snapshot', default=False),
 }
 
 
-def RunSteps(api, project, override):
-  api.checkout(
-      manifest='minimal',
-      remote='https://fuchsia.googlesource.com/manifest',
-      project=project,
-      build_input=api.buildbucket.build.input,
-      override=override,
-  )
+def RunSteps(api, project, override, checkout_from_snapshot):
+  if checkout_from_snapshot:
+    api.checkout.from_snapshot('snapshot')
+  else:
+    api.checkout(
+        manifest='minimal',
+        remote='https://fuchsia.googlesource.com/manifest',
+        project=project,
+        build_input=api.buildbucket.build.input,
+        override=override,
+    )
 
 
 def GenTests(api):
@@ -133,3 +138,11 @@ def GenTests(api):
           'host': 'https://fuchsia-review.googlesource.com',
           'project': 'topaz',
       }]) + api.step_data('jiri project', api.json.output([]))
+
+  yield api.checkout.test(
+      'from_snapshot',
+      properties=dict(
+          project='garnet',
+          tryjob=True,
+          checkout_from_snapshot=True,
+      ))

@@ -395,15 +395,13 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
       return self._checkout_snapshot(snapshot_repo_dir=snapshot_repo_dir)
 
-  # TODO(IN-690): DEPRECATED. Do not extend this method. Move it to CheckoutApi.
   def _checkout_snapshot(self, snapshot_repo_dir):
     # Read the snapshot so it shows up in the step presentation.
     snapshot_file = snapshot_repo_dir.join('snapshot')
     cherrypick_file = snapshot_repo_dir.join('cherrypick.json')
 
-    # Perform a jiri checkout from the snapshot.
-    self.m.jiri.ensure_jiri()
-    self.m.jiri.checkout_snapshot(snapshot_file)
+    # Create a checkout from the snapshot.
+    self.m.checkout.from_snapshot(snapshot_file)
 
     # Perform cherrypicks if there is a cherrypick file.
     if self.m.path.exists(cherrypick_file):
@@ -436,10 +434,11 @@ class FuchsiaApi(recipe_api.RecipeApi):
     snapshot_step_logs = self.m.step.active_result.presentation.logs
     snapshot_step_logs['snapshot_contents'] = snapshot_contents.split('\n')
 
-    # TODO(dbort): Add some or all of the jiri.checkout() params if they
-    # become useful.
     return FuchsiaCheckoutResults(
-        api=self, root_dir=self.m.path['start_dir'], snapshot_file=snapshot_file)
+        api=self,
+        root_dir=self.m.path['start_dir'],
+        snapshot_file=snapshot_file,
+    )
 
   def _build_zircon(self, target, variants, zircon_args):
     """Builds zircon for the specified target."""
