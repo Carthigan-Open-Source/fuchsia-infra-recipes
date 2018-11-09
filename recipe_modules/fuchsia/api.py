@@ -1603,7 +1603,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
     # Upload archive of symbolized binaries.
     if include_symbol_archive:
-      archive = build_results.fuchsia_build_dir.join('symbols-archive.tgz')
+      archive = build_results.fuchsia_build_dir.join('symbol-archive.tgz')
       self._upload_file_to_gcs(archive, gcs_bucket)
 
 

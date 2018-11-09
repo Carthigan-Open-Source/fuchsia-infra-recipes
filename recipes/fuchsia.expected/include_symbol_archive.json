@@ -857,14 +857,14 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/release-x64/symbols-archive.tgz",
-      "gs://###fuchsia-build###/builds/5555555555/symbols-archive.tgz"
+      "[START_DIR]/out/release-x64/symbol-archive.tgz",
+      "gs://###fuchsia-build###/builds/5555555555/symbol-archive.tgz"
     ],
     "infra_step": true,
-    "name": "upload build results.upload symbols-archive.tgz to ###fuchsia-build###",
+    "name": "upload build results.upload symbol-archive.tgz to ###fuchsia-build###",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@symbols-archive.tgz@https://storage.cloud.google.com/###fuchsia-build###/builds/5555555555/symbols-archive.tgz@@@"
+      "@@@STEP_LINK@symbol-archive.tgz@https://storage.cloud.google.com/###fuchsia-build###/builds/5555555555/symbol-archive.tgz@@@"
     ]
   },
   {
