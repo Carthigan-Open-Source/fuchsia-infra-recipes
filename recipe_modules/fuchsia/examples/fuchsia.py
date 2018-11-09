@@ -446,6 +446,11 @@ def GenTests(api):
   )
   yield api.fuchsia.test(
       'products',
+      properties=dict(products=['topaz/products/default.gni']),
+  )
+
+  yield api.fuchsia.test(
+      'deprecated_products',
       properties=dict(products=['topaz/products/default']),
   )
 
