@@ -1484,7 +1484,7 @@ Recipe for building FFmpeg and uploading it and required source files.
 
 Recipe for generating docs for upload to Firebase.
 
-&mdash; **def [RunSteps](/recipes/firebase_docs.py#231)(api, dry_run, project, manifest, remote, target, build_type, packages, generators):**
+&mdash; **def [RunSteps](/recipes/firebase_docs.py#223)(api, dry_run, project, manifest, remote, target, build_type, packages, generators):**
 
 &mdash; **def [gen\_dartdoc](/recipes/firebase_docs.py#71)(api, out_dir, docs_dir, cipd_dir):**
 
@@ -1511,8 +1511,6 @@ Args:
   out_dir (Path) - The output directory for generated files.
   docs_dir (Path) - The output directory for documentation.
   cipd_dir (Path) - The cipd directory.
-
-&mdash; **def [push\_to\_firebase](/recipes/firebase_docs.py#223)(api, cipd_dir, docs_dir):**
 ### *recipes* / [fuchsia](/recipes/fuchsia.py)
 
 [DEPS](/recipes/fuchsia.py#21): [fuchsia](#recipe_modules-fuchsia), [gsutil](#recipe_modules-gsutil), [hash](#recipe_modules-hash), [jiri](#recipe_modules-jiri), [tar](#recipe_modules-tar), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]

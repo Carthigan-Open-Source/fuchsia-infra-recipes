@@ -46,7 +46,7 @@ GO_OS_ARCH = (
 
 
 def upload_package(api, name, platform, staging_dir, revision, remote):
-  cipd_pkg_name = 'fuchsia/tools/%s/${platform}' % name
+  cipd_pkg_name = 'fuchsia/tools/%s/%s' % (name, platform)
   pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
   if len(pins) > 0:
     api.step('Package is up-to-date', cmd=None)
@@ -125,8 +125,8 @@ def GenTests(api):
       platform = '%s-%s' % (goos.replace('darwin', 'mac'), goarch)
       cipd_search_step_data.append(
           api.step_data(
-              '%s.%s.cipd search fuchsia/tools/%s/${platform} git_revision:%s' % (
-              pkg, platform, pkg.split('/')[-1], api.jiri.example_revision),
+              '{0}.{1}.cipd search fuchsia/tools/{2}/{1} git_revision:{3}'.
+              format(pkg, platform, pkg.split('/')[-1], api.jiri.example_revision),
               api.json.output({
                   'result': []
               })))
