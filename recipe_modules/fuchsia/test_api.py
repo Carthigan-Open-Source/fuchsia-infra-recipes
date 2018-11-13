@@ -202,6 +202,16 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
 
     ])
 
+  def mock_zedboot_image_manifest(self):
+    """Returns a mock zedboot image manifest."""
+    return self.m.json.output([
+        {
+            'name': 'zircon-r',
+            'type': 'zbi',
+            'path': 'zircon-r.zbi'
+        }
+    ])
+
   def task_mock_data(self,
                      id='39927049b6ee7010',
                      name='test',

@@ -54,6 +54,7 @@ IMAGES_FOR_TESTING = [
     # Boot images.
     'zircon-a',
     'netboot',
+    'zircon-r',
 
     # Images needed for running QEMU
     'qemu-kernel',
@@ -501,6 +502,14 @@ class FuchsiaApi(recipe_api.RecipeApi):
           step_test_data=lambda: self.test_api.mock_image_manifest(),
       ).json.output
 
+      zedboot_image_manifest = self.m.json.read(
+          'read zedboot image manifest',
+          build.fuchsia_build_dir.join('zedboot_images.json'),
+          step_test_data=lambda: self.test_api.mock_zedboot_image_manifest(),
+      ).json.output
+
+      image_manifest.extend(zedboot_image_manifest)
+
       for image in image_manifest:
         name = image['name']
         path = image['path']
@@ -935,31 +944,13 @@ class FuchsiaApi(recipe_api.RecipeApi):
     ]
 
     if build.target == 'arm64':
-      # Create a Zedboot image for flashing physical hardware.
-      # Zedboot can be trivialized as Zircon + netsvc.netboot=true.
-      zedboot_img_name = 'boot.img'
-      # TODO(http://crbug/902575) This should be in `cleanup` but Path#is_parent_of()
-      # doesn't handle the `cleanup` base path correctly.
-      zedboot_dir_path = self.m.path['start_dir'].join('zedboot')
+      # zircon-r is Zedboot
+      zircon_r_path = build.images['zircon-r']
+      zircon_r_name = self.m.path.basename(zircon_r_path)
 
-      self.m.file.ensure_directory('create zedboot directory', zedboot_dir_path)
+      image_paths.append(zircon_r_path)
 
-      zedboot_img_path = zedboot_dir_path.join(zedboot_img_name)
-      cmdline_file_path = zedboot_dir_path.join('cmdline.txt')
-
-      self.m.file.write_raw(
-          name='write cmdline file',
-          dest=cmdline_file_path,
-          data='netsvc.netboot=true')
-      self.m.zbi.copy_and_overwrite_cmdline(
-          step_name='create boot img',
-          input_image=zbi_path,
-          output_image=zedboot_img_path,
-          cmdline_file=cmdline_file_path)
-
-      image_paths.append(zedboot_img_path)
-
-      botanist_cmd.extend(['-fastboot', '-zedboot', zedboot_img_name])
+      botanist_cmd.extend(['-fastboot', '-zedboot', zircon_r_name])
 
     # If we're paving, ensure we add the additional necessary artifacts.
     if pave:
