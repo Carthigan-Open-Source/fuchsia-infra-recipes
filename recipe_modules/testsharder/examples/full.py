@@ -14,8 +14,6 @@ def RunSteps(api):
   # Run the test sharder.
   shards = api.testsharder.execute(
       'shard test specs',
-      target_arch='x64',
-      platforms_file=api.path['start_dir'].join('platforms.json'),
       fuchsia_build_dir=api.path['start_dir'].join('out'),
       output_file=api.path['start_dir'].join('leak_output_here'),
   )
@@ -32,8 +30,6 @@ def RunSteps(api):
   # You can add a shard prefix also.
   shards = api.testsharder.execute(
       'shard test specs with shard prefix',
-      target_arch='x64',
-      platforms_file=api.path['start_dir'].join('platforms.json'),
       fuchsia_build_dir=api.path['start_dir'].join('out'),
       output_file=api.path['start_dir'].join('leak_output_here'),
       shard_prefix='garnet',

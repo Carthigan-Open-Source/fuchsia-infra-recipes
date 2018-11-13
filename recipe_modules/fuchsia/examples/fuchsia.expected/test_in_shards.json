@@ -916,10 +916,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd/testsharder/testsharder",
-      "-target-arch",
-      "x64",
-      "-platforms-file",
-      "[{\"arch\": \"*\", \"name\": \"QEMU\"}, {\"arch\": \"x64\", \"name\": \"Intel NUC Kit NUC6i3SYK\"}, {\"arch\": \"x64\", \"name\": \"Intel NUC Kit NUC7i5DNHE\"}]",
       "-fuchsia-build-dir",
       "[START_DIR]/out/debug-x64",
       "-output-file",

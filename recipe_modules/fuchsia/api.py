@@ -1199,14 +1199,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
     self.m.testsharder.ensure_testsharder()
     shards = self.m.testsharder.execute(
         'create test shards',
-        target_arch=build.target,
-        # TODO(IN-647): Write a real platforms file that's part of the Fuchsia
-        # source.
-        platforms_file=self.m.json.input([
-            {'name': 'QEMU', 'arch': '*'},
-            {'name': 'Intel NUC Kit NUC6i3SYK', 'arch': 'x64'},
-            {'name': 'Intel NUC Kit NUC7i5DNHE', 'arch': 'x64'},
-        ]),
         fuchsia_build_dir=build.fuchsia_build_dir,
     )
 

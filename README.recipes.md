@@ -362,7 +362,7 @@ Returns:
 
 APIs for checking out, building, and testing Fuchsia.
 
-&mdash; **def [analyze\_collect\_result](/recipe_modules/fuchsia/api.py#1325)(self, step_name, result, build_dir):**
+&mdash; **def [analyze\_collect\_result](/recipe_modules/fuchsia/api.py#1317)(self, step_name, result, build_dir):**
 
 Analyzes a swarming.CollectResult and reports results as a step.
 
@@ -375,7 +375,7 @@ Raises:
   A StepFailure if a kernel panic is detected, or if the tests timed out.
   An InfraFailure if the swarming task failed for a different reason.
 
-&mdash; **def [analyze\_test\_results](/recipe_modules/fuchsia/api.py#1383)(self, test_results):**
+&mdash; **def [analyze\_test\_results](/recipe_modules/fuchsia/api.py#1375)(self, test_results):**
 
 Analyzes test results represented by FuchsiaTestResults objects.
 
@@ -461,7 +461,7 @@ Args:
 Returns:
   A FuchsiaCheckoutResults containing details of the checkout.
 
-&mdash; **def [report\_test\_results](/recipe_modules/fuchsia/api.py#1409)(self, test_results):**
+&mdash; **def [report\_test\_results](/recipe_modules/fuchsia/api.py#1401)(self, test_results):**
 
 Logs individual test results in separate steps.
 
@@ -1219,35 +1219,26 @@ Args:
 Recipe module that wraps the testsharder tool, which searches a Fuchsia
 build for test specifications and groups them into shards.
 
-The tool accepts a platforms file, which it uses for policy checking, and
-assigns a unique name to each produced shard.
-
-Platforms file definition:
-https://fuchsia.googlesource.com/infra/infra/+/master/fuchsia/testexec/test_platforms.go
+The tool assigns a unique name to each produced shard.
 
 Testsharder tool:
 https://fuchsia.googlesource.com/infra/infra/+/master/cmd/testsharder/
 
-#### **class [TestsharderApi](/recipe_modules/testsharder/api.py#89)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+#### **class [TestsharderApi](/recipe_modules/testsharder/api.py#85)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 Module for interacting with the Testsharder tool.
 
 The testsharder tool accepts a set of test specifications and produces
 a file containing shards of execution.
 
-&mdash; **def [ensure\_testsharder](/recipe_modules/testsharder/api.py#99)(self, version='latest'):**
+&mdash; **def [ensure\_testsharder](/recipe_modules/testsharder/api.py#95)(self, version='latest'):**
 
-&mdash; **def [execute](/recipe_modules/testsharder/api.py#109)(self, step_name, target_arch, platforms_file, fuchsia_build_dir, output_file=None, shard_prefix=None):**
+&mdash; **def [execute](/recipe_modules/testsharder/api.py#105)(self, step_name, fuchsia_build_dir, output_file=None, shard_prefix=None):**
 
 Executes the testsharder tool.
 
 Args:
   step_name (str): name of the step.
-  target_arch (str): the target architecture which Fuchsia tests were built
-    for.
-  platforms_file (Path): path to a file containing the set of valid
-    platforms for testing Fuchsia. See
-    https://fuchsia.googlesource.com/infra/infra/+/master/fuchsia/testexec/test_platforms.go
   fuchsia_build_dir (Path): path to a Fuchsia build output directory for
     which GN has been run (ninja need not have been executed).
   output_file (Path): optional file path to leak output to.

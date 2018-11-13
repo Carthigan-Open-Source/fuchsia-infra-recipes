@@ -34,10 +34,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd/testsharder/testsharder",
-      "-target-arch",
-      "x64",
-      "-platforms-file",
-      "[START_DIR]/platforms.json",
       "-fuchsia-build-dir",
       "[START_DIR]/out",
       "-output-file",
@@ -83,10 +79,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd/testsharder/testsharder",
-      "-target-arch",
-      "x64",
-      "-platforms-file",
-      "[START_DIR]/platforms.json",
       "-fuchsia-build-dir",
       "[START_DIR]/out",
       "-output-file",
