@@ -105,8 +105,7 @@ class TestsharderApi(recipe_api.RecipeApi):
   def execute(self,
                step_name,
                fuchsia_build_dir,
-               output_file=None,
-               shard_prefix=None):
+               output_file=None):
     """Executes the testsharder tool.
 
     Args:
@@ -114,7 +113,6 @@ class TestsharderApi(recipe_api.RecipeApi):
       fuchsia_build_dir (Path): path to a Fuchsia build output directory for
         which GN has been run (ninja need not have been executed).
       output_file (Path): optional file path to leak output to.
-      shard_prefix (str): optional prefix for shard names.
 
     Returns:
       A list of Shards, each representing one test shard.
@@ -125,7 +123,5 @@ class TestsharderApi(recipe_api.RecipeApi):
         '-fuchsia-build-dir', fuchsia_build_dir,
         '-output-file', self.m.json.output(leak_to=output_file),
     ]
-    if shard_prefix:
-      cmd.extend(['-shard-prefix', shard_prefix])
     result = self.m.step(step_name, cmd).json.output
     return [Shard.from_json(shard) for shard in result]

@@ -1233,7 +1233,7 @@ a file containing shards of execution.
 
 &mdash; **def [ensure\_testsharder](/recipe_modules/testsharder/api.py#95)(self, version='latest'):**
 
-&mdash; **def [execute](/recipe_modules/testsharder/api.py#105)(self, step_name, fuchsia_build_dir, output_file=None, shard_prefix=None):**
+&mdash; **def [execute](/recipe_modules/testsharder/api.py#105)(self, step_name, fuchsia_build_dir, output_file=None):**
 
 Executes the testsharder tool.
 
@@ -1242,7 +1242,6 @@ Args:
   fuchsia_build_dir (Path): path to a Fuchsia build output directory for
     which GN has been run (ninja need not have been executed).
   output_file (Path): optional file path to leak output to.
-  shard_prefix (str): optional prefix for shard names.
 
 Returns:
   A list of Shards, each representing one test shard.

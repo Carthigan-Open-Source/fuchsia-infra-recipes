@@ -27,15 +27,6 @@ def RunSteps(api):
       test.name
       test.location
 
-  # You can add a shard prefix also.
-  shards = api.testsharder.execute(
-      'shard test specs with shard prefix',
-      fuchsia_build_dir=api.path['start_dir'].join('out'),
-      output_file=api.path['start_dir'].join('leak_output_here'),
-      shard_prefix='garnet',
-  )
-
-
 def GenTests(api):
   step_data = lambda name: api.testsharder.execute(
        step_name=name,
@@ -53,6 +44,5 @@ def GenTests(api):
             name='test1', location='/path/to/test1')],
       ),
   ])
-  yield (api.test('basic') +
-         step_data('shard test specs') +
-         step_data('shard test specs with shard prefix'))
+  yield (api.test('basic') + step_data('shard test specs'))
+
