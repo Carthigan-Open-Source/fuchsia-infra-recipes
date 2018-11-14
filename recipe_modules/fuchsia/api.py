@@ -622,26 +622,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
     return build
 
-  def _symbolize_compat(self, build_dir, data):
-    """Invokes zircon's symbolization script to symbolize the given data."""
-    symbolize_cmd = [
-        self.m.path['start_dir'].join('zircon', 'scripts', 'symbolize'),
-        '--no-echo',
-        '--build-dir',
-        build_dir,
-    ]
-    symbolize_result = self.m.step(
-        'symbolize',
-        symbolize_cmd,
-        stdin=self.m.raw_io.input(data=data),
-        stdout=self.m.raw_io.output(),
-        step_test_data=lambda: self.m.raw_io.test_api.stream_output(''))
-    symbolized_lines = symbolize_result.stdout.splitlines()
-    if symbolized_lines:
-      symbolize_result.presentation.logs[
-          'symbolized backtraces'] = symbolized_lines
-
-  def _symbolize_filter(self, build_dir, data, json_output=None):
+  def _symbolize(self, build_dir, data, json_output=None):
     """Invokes zircon's symbolization script to symbolize the given data."""
     downloads_dir = self.m.path['start_dir'].join('zircon', 'prebuilt',
                                                   'downloads')
@@ -664,12 +645,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
     symbolized_lines = symbolize_result.stdout.splitlines()
     if symbolized_lines:
       symbolize_result.presentation.logs['symbolized logs'] = symbolized_lines
-    self.m.step('print file', ['cat', json_output])
-
-  def _symbolize(self, build_dir, data, json_output=None):
-    # Do both old and new symbolization styles for now.
-    self._symbolize_compat(build_dir, data)
-    self._symbolize_filter(build_dir, data, json_output)
 
   def _isolate_files_at_isolated_root(self, files):
     """Isolates a set of files such that they all appear at the top-level.

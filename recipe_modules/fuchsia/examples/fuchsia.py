@@ -291,7 +291,7 @@ def GenTests(api):
       steps=[
           api.fuchsia.tasks_step_data(api.fuchsia.task_mock_data()),
           api.fuchsia.test_step_data(failure=True),
-          api.step_data('task results.symbolize',
+          api.step_data('task results.symbolize logs',
                         api.raw_io.stream_output('bt1\nbt2\n'))
       ])
   yield api.fuchsia.test(

@@ -719,20 +719,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/zircon/scripts/symbolize",
-      "--no-echo",
-      "--build-dir",
-      "[START_DIR]/zircon/build-x64-lto"
-    ],
-    "name": "core tests task results.symbolize",
-    "stdin": "core-tests succeeded RZMm59f7zOSs6aZUIXZR",
-    "stdout": "/path/to/tmp/",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/zircon/prebuilt/downloads/symbolize",
       "-ids",
       "[START_DIR]/zircon/build-x64-lto/ids.txt",
@@ -752,35 +738,11 @@
     ]
   },
   {
-    "cmd": [
-      "cat",
-      "[CLEANUP]/symbolize-dump.json"
-    ],
-    "name": "core tests task results.print file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "booted tests task results",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
       "@@@STEP_LOG_END@kernel log@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/zircon/scripts/symbolize",
-      "--no-echo",
-      "--build-dir",
-      "[START_DIR]/zircon/build-x64-lto"
-    ],
-    "name": "booted tests task results.symbolize",
-    "stdin": "hello world!",
-    "stdout": "/path/to/tmp/",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -801,16 +763,6 @@
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_END@symbolized logs@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cat",
-      "[CLEANUP]/symbolize-dump.json"
-    ],
-    "name": "booted tests task results.print file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

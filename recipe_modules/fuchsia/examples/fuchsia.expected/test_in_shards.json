@@ -1435,21 +1435,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/zircon/scripts/symbolize",
-      "--no-echo",
-      "--build-dir",
-      "[START_DIR]/out/debug-x64"
-    ],
-    "infra_step": true,
-    "name": "fuchsia-0000 task results.symbolize",
-    "stdin": "hello world!",
-    "stdout": "/path/to/tmp/",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/zircon/prebuilt/downloads/symbolize",
       "-ids",
       "[START_DIR]/out/debug-x64/ids.txt",
@@ -1467,17 +1452,6 @@
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_END@symbolized logs@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cat",
-      "[CLEANUP]/symbolize-dump.json"
-    ],
-    "infra_step": true,
-    "name": "fuchsia-0000 task results.print file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -1502,21 +1476,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/zircon/scripts/symbolize",
-      "--no-echo",
-      "--build-dir",
-      "[START_DIR]/out/debug-x64"
-    ],
-    "infra_step": true,
-    "name": "fuchsia-0001 task results.symbolize",
-    "stdin": "hello world!",
-    "stdout": "/path/to/tmp/",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/zircon/prebuilt/downloads/symbolize",
       "-ids",
       "[START_DIR]/out/debug-x64/ids.txt",
@@ -1534,17 +1493,6 @@
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_END@symbolized logs@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cat",
-      "[CLEANUP]/symbolize-dump.json"
-    ],
-    "infra_step": true,
-    "name": "fuchsia-0001 task results.print file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
