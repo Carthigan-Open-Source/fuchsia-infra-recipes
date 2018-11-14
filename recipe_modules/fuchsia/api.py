@@ -1792,12 +1792,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
           fuchsia_packages_format % ','.join('"%s"' % pkg for pkg in packages))
 
     if products:
-      if products[0].endswith('.gni'):
-          for product in products:
-            args.append('import("//%s") ' % product)
-      else: # TODO(IN-782): Remove once all configs are updated to .gni form
-        args.append('fuchsia_products=[%s]' % ','.join(
-            '"%s"' % product for product in products))
+      for product in products:
+        args.append('import("//%s") ' % product)
 
 
     args.extend({
