@@ -87,8 +87,10 @@ def RunSteps(api, repository, branch, revision, platform):
       pkgs.add_package('infra/cmake/${platform}', 'version:3.9.2')
       pkgs.add_package('infra/ninja/${platform}', 'version:1.8.2')
       pkgs.add_package('fuchsia/clang/${platform}', 'goma')
+      pkgs.add_package('fuchsia/sysroot/linux-386', 'latest', 'linux-i386')
       pkgs.add_package('fuchsia/sysroot/linux-amd64', 'latest', 'linux-amd64')
       pkgs.add_package('fuchsia/sysroot/linux-arm64', 'latest', 'linux-arm64')
+      pkgs.add_package('fuchsia/sysroot/linux-armv6l', 'latest', 'linux-armhf')
       pkgs.add_package('fuchsia/sdk/${platform}', 'latest', 'sdk')
       api.cipd.ensure(cipd_dir, pkgs)
 
@@ -214,7 +216,9 @@ def RunSteps(api, repository, branch, revision, platform):
         '-DCMAKE_INSTALL_PREFIX=',
         '-DLLVM_ENABLE_PROJECTS=clang;lld',
         '-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind',
+        '-DSTAGE2_LINUX_i386_SYSROOT=%s' % cipd_dir.join('linux-i386'),
         '-DSTAGE2_LINUX_aarch64_SYSROOT=%s' % cipd_dir.join('linux-arm64'),
+        '-DSTAGE2_LINUX_armhf_SYSROOT=%s' % cipd_dir.join('linux-armhf'),
         '-DSTAGE2_LINUX_x86_64_SYSROOT=%s' % cipd_dir.join('linux-amd64'),
         '-DSTAGE2_FUCHSIA_SDK=%s' % cipd_dir.join('sdk'),
       ] + extra_options + [
