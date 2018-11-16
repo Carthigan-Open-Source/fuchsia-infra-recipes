@@ -202,6 +202,16 @@ def RunSteps(api, repository, branch, revision, platform):
       'mac': [],
     }[api.platform.name]
 
+    if host_triple != target_triple:
+      extra_options.extend({
+        'linux': [
+          '-DBOOTSTRAP_CMAKE_SYSTEM_NAME=Linux',
+          '-DBOOTSTRAP_CMAKE_C_COMPILER_TARGET=%s' % target_triple,
+          '-DBOOTSTRAP_CMAKE_CXX_COMPILER_TARGET=%s' % target_triple,
+        ],
+        'mac': [],
+      }[target_platform.split('-')[0]])
+
     with api.step.nest('clang'), api.context(cwd=build_dir):
       api.step('configure', [
         cipd_dir.join('bin', 'cmake'),
@@ -325,15 +335,15 @@ def RunSteps(api, repository, branch, revision, platform):
 
 def GenTests(api):
   revision = '75b05681239cb309a23fcb4f8864f177e5aa62da'
-  for platform in ('linux', 'mac'):
+  for platform in ('linux-amd64', 'linux-arm64', 'mac-amd64'):
     yield (api.test(platform) +
-           api.platform.name(platform) +
-           api.properties(platform='%s-amd64' % platform) +
+           api.platform.name(platform.split('-')[0]) +
+           api.properties(platform=platform) +
            api.gitiles.refs('refs', ('refs/heads/master', revision)))
     yield (api.test(platform + '_new') +
-           api.platform.name(platform) +
-           api.properties(platform='%s-amd64' % platform) +
+           api.platform.name(platform.split('-')[0]) +
+           api.properties(platform=platform) +
            api.gitiles.refs('refs', ('refs/heads/master', revision)) +
-           api.step_data('cipd search fuchsia/clang/' + platform + '-amd64 ' +
+           api.step_data('cipd search fuchsia/clang/' + platform + ' ' +
                          'git_revision:' + revision,
-                         api.cipd.example_search('fuchsia/clang/' + platform + '-amd64 ', [])))
+                         api.cipd.example_search('fuchsia/clang/' + platform, [])))
