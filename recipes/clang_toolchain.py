@@ -216,9 +216,9 @@ def RunSteps(api, repository, branch, revision, platform):
         '-DCMAKE_INSTALL_PREFIX=',
         '-DLLVM_ENABLE_PROJECTS=clang;lld',
         '-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind',
-        '-DSTAGE2_LINUX_i386-linux-gnu_SYSROOT=%s' % cipd_dir.join('linux-i386'),
         '-DSTAGE2_LINUX_aarch64-linux-gnu_SYSROOT=%s' % cipd_dir.join('linux-arm64'),
-        '-DSTAGE2_LINUX_arm-linux-gnueabi_SYSROOT=%s' % cipd_dir.join('linux-armhf'),
+        '-DSTAGE2_LINUX_armv7-linux-gnueabihf_SYSROOT=%s' % cipd_dir.join('linux-armhf'),
+        '-DSTAGE2_LINUX_i386-linux-gnu_SYSROOT=%s' % cipd_dir.join('linux-i386'),
         '-DSTAGE2_LINUX_x86_64-linux-gnu_SYSROOT=%s' % cipd_dir.join('linux-amd64'),
         '-DSTAGE2_FUCHSIA_SDK=%s' % cipd_dir.join('sdk'),
       ] + extra_options + [
