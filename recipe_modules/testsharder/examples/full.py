@@ -41,13 +41,13 @@ def GenTests(api):
        step_name=name,
        shards=[
           api.testsharder.shard(
-        name='0000',
+        name='QEMU',
         device_type='QEMU',
         tests=[api.testsharder.test(
             name='test1', location='/path/to/test1')],
       ),
       api.testsharder.shard(
-        name='0001',
+        name='NUC',
         device_type='NUC',
         tests=[api.testsharder.test(
             name='test1', location='/path/to/test1')],

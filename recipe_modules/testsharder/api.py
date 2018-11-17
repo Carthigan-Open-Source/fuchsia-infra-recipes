@@ -128,4 +128,4 @@ class TestsharderApi(recipe_api.RecipeApi):
     if shard_prefix:
       cmd.extend(['-shard-prefix', shard_prefix])
     result = self.m.step(step_name, cmd).json.output
-    return [Shard.from_json(shard) for shard in result['shards']]
+    return [Shard.from_json(shard) for shard in result]
