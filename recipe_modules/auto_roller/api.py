@@ -126,7 +126,12 @@ class AutoRollerApi(recipe_api.RecipeApi):
         self.m.git.commit(message=updated_message, all_files=True)
       else:
         self.m.git.commit(message=updated_message, all_tracked=True)
-      self.m.git.push('HEAD:refs/for/%s' % UPSTREAM_REF)
+
+      try:
+        self.m.git.push('HEAD:refs/for/%s' % UPSTREAM_REF)
+      except:
+        # Revive the existing roll attempt.
+        self.m.gerrit.restore_change('restoring previous roll attempt', change_id)
 
       # Surface a link to the change by querying gerrit for the change ID. If
       # it's the only commit with that change ID (highly likely) then it will

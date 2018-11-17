@@ -116,3 +116,12 @@ def GenTests(api):
                         poll_interval_secs=1,
                         poll_timeout_secs=1) +
          api.step_data('check if done (0)', api.auto_roller.success()))
+
+  # Test a successful roll of zircon with integral arguments to poll_*_secs.
+  # This tests for any regression in supporting integral values for
+  # polling-related properties.
+  yield (api.test('zircon_existing_roll') +
+         api.properties(project='garnet',
+                        remote='https://fuchsia.googlesource.com/garnet') +
+         api.step_data('git push', retcode=1) +
+         api.step_data('check if done (0)', api.auto_roller.success()))
