@@ -803,7 +803,11 @@
       "[START_DIR]/test_results/target/39927049b6ee7010"
     ],
     "infra_step": true,
-    "name": "extract results",
+    "name": "extract results"
+  },
+  {
+    "cmd": [],
+    "name": "all test results",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",

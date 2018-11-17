@@ -233,9 +233,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
         contents.
       """
       matches = collections.OrderedDict()
-
       # TODO(kjharland): Sort test names first.
-      for test in self.summary['tests']:
+      for test in self.summary.get('tests', ()):
         if test['result'] == result:
           # By convention we use the full path to the test binary as the 'name'
           # field in the summary.  The 'output_file' field is a path to the file
@@ -1348,7 +1347,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
              'Swarming task failed:\n%s' % result.output)
 
   def analyze_test_results(self, test_results):
-    """Analyzes test results represented by FuchsiaTestResults objects.
+    """Analyzes test results represented by FuchsiaTestResults objects
+    Logs individual test results in separate steps.
 
     Args:
       test_results (FuchsiaTestResults): Fuchsia test result object
@@ -1357,8 +1357,41 @@ class FuchsiaApi(recipe_api.RecipeApi):
       A StepFailure if any of the discovered tests failed.
     """
     with self.m.step.nest('%s test results' % test_results.name):
-      # Log the results of each test.
-      self.report_test_results(test_results)
+      if not test_results.summary:
+        # Halt with step failure if summary file is missing.
+        raise self.m.step.StepFailure(
+            'Test summary JSON not found, see kernel log for details')
+
+      # Log the summary file's contents.
+      raw_summary_log = test_results.raw_summary.split('\n')
+      self.m.step.active_result.presentation.logs[
+          'summary.json'] = raw_summary_log
+
+      # Log the contents of each output file mentioned in the summary.
+      # Note this assumes the outputs are all valid unicode (See IN-656).
+      for output_name, output_path in test_results.summary.get('outputs',
+                                                               {}).iteritems():
+        output_str = test_results.outputs[output_path]
+        self.m.step.active_result.presentation.logs[output_name] = (
+            output_str.split('\n'))
+
+      root_dir = str(self.m.path['start_dir'])
+
+      def report_test_result(test, output, passed):
+        # For host paths, replace the Fuchsia root with '//', the standard
+        # shorthand used in GN and documentation.
+        if test.startswith(root_dir):
+          test = '//%s' % os.path.relpath(test, root_dir)
+        step_result = self.m.step(test, None)
+        step_result.presentation.logs['stdio'] = output.split('\n')
+        if not passed:
+          step_result.presentation.status = self.m.step.FAILURE
+
+    for test, output in test_results.failed_test_outputs.iteritems():
+      report_test_result(test, output, passed=False)
+    with self.m.step.nest('all passed tests'):
+      for test, output in test_results.passed_test_outputs.iteritems():
+        report_test_result(test, output, passed=True)
 
       if self._test_coverage_gcs_bucket:
         symbolize_dump = self.m.path['cleanup'].join('symbolize-dump.json')
@@ -1368,48 +1401,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
     if failed_tests:
       # Halt with a step failure.
       raise self.m.step.StepFailure('Test failure(s): ' + ', '.join(failed_tests))
-
-  def report_test_results(self, test_results):
-    """Logs individual test results in separate steps.
-
-    Args:
-      test_results (FuchsiaTestResults): The test results.
-    """
-    if not test_results.summary:
-      # Halt with step failure if summary file is missing.
-      raise self.m.step.StepFailure(
-          'Test summary JSON not found, see kernel log for details')
-
-    # Log the summary file's contents.
-    raw_summary_log = test_results.raw_summary.split('\n')
-    self.m.step.active_result.presentation.logs[
-        'summary.json'] = raw_summary_log
-
-    # Log the contents of each output file mentioned in the summary.
-    # Note this assumes the outputs are all plain text.
-    for output_name, output_path in test_results.summary.get('outputs',
-                                                             {}).iteritems():
-      output_str = test_results.outputs[output_path]
-      self.m.step.active_result.presentation.logs[output_name] = (
-          output_str.split('\n'))
-
-    root_dir = str(self.m.path['start_dir'])
-
-    def report_test_result(test, output, passed):
-      # For host paths, replace the Fuchsia root with '//', the standard
-      # shorthand used in GN and documentation.
-      if test.startswith(root_dir):
-        test = '//%s' % os.path.relpath(test, root_dir)
-      step_result = self.m.step(test, None)
-      step_result.presentation.logs['stdio'] = output.split('\n')
-      if not passed:
-        step_result.presentation.status = self.m.step.FAILURE
-
-    for test, output in test_results.failed_test_outputs.iteritems():
-      report_test_result(test, output, passed=False)
-    with self.m.step.nest('all passed tests'):
-      for test, output in test_results.passed_test_outputs.iteritems():
-        report_test_result(test, output, passed=True)
 
   def _tar_fuchsia_packages(self, build_results):
     """Collects Fuchsia packages generated by the build into a tarball.
