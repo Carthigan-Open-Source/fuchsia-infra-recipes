@@ -380,7 +380,7 @@ Raises:
 Analyzes test results represented by FuchsiaTestResults objects.
 
 Args:
-  test_results (list(FuchsiaTestResults)): List of test result sets.
+  test_results (FuchsiaTestResults): Fuchsia test result object
 
 Raises:
   A StepFailure if any of the discovered tests failed.
@@ -461,7 +461,7 @@ Args:
 Returns:
   A FuchsiaCheckoutResults containing details of the checkout.
 
-&mdash; **def [report\_test\_results](/recipe_modules/fuchsia/api.py#1376)(self, test_results):**
+&mdash; **def [report\_test\_results](/recipe_modules/fuchsia/api.py#1372)(self, test_results):**
 
 Logs individual test results in separate steps.
 
