@@ -171,3 +171,24 @@ class GerritApi(recipe_api.RecipeApi):
         gerrit_host=gerrit_host,
         test_data=test_data,
     )
+
+  def restore_change(self, name, change_id, message=None, test_data=None):
+    """Restores a change.
+
+    Returns the details of the change, after attempting to restore.
+
+    Args:
+      name (str): The name of the step.
+      change_id (str): A change ID that uniquely defines a change on the host.
+      message (str): An optional message explaining the reason for restoring the change.
+      test_data (recipe_test_api.StepTestData): Test JSON output data for this step.
+    """
+    input_json = {'change_id': change_id}
+    if message:
+      input_json['input'] = {'message': message}
+    return self(
+        name=name,
+        subcmd='restore',
+        input_json=input_json,
+        test_data=test_data,
+    )

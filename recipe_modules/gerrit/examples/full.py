@@ -54,6 +54,9 @@ def RunSteps(api):
   # Abandon.
   api.gerrit.abandon('abandon', change_id, message='bad CL')
 
+  # Restore.
+  api.gerrit.restore_change('restore', change_id, message='retry')
+
 
 def GenTests(api):
   yield api.test('basic')

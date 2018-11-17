@@ -565,6 +565,18 @@ Args:
 
 &emsp; **@host.setter**<br>&mdash; **def [host](/recipe_modules/gerrit/api.py#56)(self, host):**
 
+&mdash; **def [restore\_change](/recipe_modules/gerrit/api.py#175)(self, name, change_id, message=None, test_data=None):**
+
+Restores a change.
+
+Returns the details of the change, after attempting to restore.
+
+Args:
+  name (str): The name of the step.
+  change_id (str): A change ID that uniquely defines a change on the host.
+  message (str): An optional message explaining the reason for restoring the change.
+  test_data (recipe_test_api.StepTestData): Test JSON output data for this step.
+
 &mdash; **def [set\_review](/recipe_modules/gerrit/api.py#110)(self, name, change_id, labels=None, reviewers=None, ccs=None, revision='current', test_data=None):**
 
 Sets a change at a revision for review. Can optionally set labels,
