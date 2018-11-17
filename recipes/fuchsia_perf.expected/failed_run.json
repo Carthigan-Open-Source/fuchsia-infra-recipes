@@ -830,6 +830,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "all passed tests"
+  },
+  {
     "failure": {
       "failure": {
         "step": ""

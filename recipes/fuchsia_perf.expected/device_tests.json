@@ -823,16 +823,22 @@
   },
   {
     "cmd": [],
-    "name": "/hello",
+    "name": "all passed tests"
+  },
+  {
+    "cmd": [],
+    "name": "all passed tests./hello",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdio@hello@@@",
       "@@@STEP_LOG_END@stdio@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "benchmark.catapult_json",
+    "name": "all passed tests.benchmark.catapult_json",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdio@[\"dummy_catapult_data\"]@@@",
       "@@@STEP_LOG_END@stdio@@@"
     ]

@@ -1217,6 +1217,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "all test results.all passed tests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {
         "step": ""

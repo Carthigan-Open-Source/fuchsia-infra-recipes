@@ -1518,18 +1518,25 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia-0000 test results./hello",
+    "name": "fuchsia-0000 test results.all passed tests",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia-0000 test results.all passed tests./hello",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@stdio@hello@@@",
       "@@@STEP_LOG_END@stdio@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "fuchsia-0000 test results.benchmark.catapult_json",
+    "name": "fuchsia-0000 test results.all passed tests.benchmark.catapult_json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@stdio@[\"dummy_catapult_data\"]@@@",
       "@@@STEP_LOG_END@stdio@@@"
     ]
@@ -1546,18 +1553,25 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia-0001 test results./hello",
+    "name": "fuchsia-0001 test results.all passed tests",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia-0001 test results.all passed tests./hello",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@stdio@hello@@@",
       "@@@STEP_LOG_END@stdio@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "fuchsia-0001 test results.benchmark.catapult_json",
+    "name": "fuchsia-0001 test results.all passed tests.benchmark.catapult_json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@stdio@[\"dummy_catapult_data\"]@@@",
       "@@@STEP_LOG_END@stdio@@@"
     ]
