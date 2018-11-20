@@ -177,21 +177,21 @@
       "--json-output",
       "/path/to/tmp/json",
       "glob",
-      "[START_DIR]/config/config/services",
+      "[START_DIR]/config/services",
       "*buildbucket*.cfg"
     ],
     "infra_step": true,
     "name": "glob buildbucket configs",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/config/config/services/cr-buildbucket.cfg@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/config/services/cr-buildbucket.cfg@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
   {
     "cmd": [
       "[START_DIR]/fuchsia-infra/prebuilt/tools/flatten_buildbucket_cfg/flatten_buildbucket_cfg",
-      "[START_DIR]/config/config/services/cr-buildbucket.cfg"
+      "[START_DIR]/config/services/cr-buildbucket.cfg"
     ],
     "name": "flatten cr-buildbucket.cfg",
     "stdout": "/path/to/tmp/"
@@ -204,7 +204,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/config/config/services/generated/cr-buildbucket.cfg",
+      "[START_DIR]/config/services/generated/cr-buildbucket.cfg",
       "/path/to/tmp/"
     ],
     "infra_step": true,

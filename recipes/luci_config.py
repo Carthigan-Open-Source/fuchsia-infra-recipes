@@ -61,7 +61,7 @@ def RunSteps(api, config_project, manifest, remote):
       'flatten_buildbucket_cfg')
 
   services_path = api.path['start_dir'].join(config_jiri_project['path'],
-                                             'config', 'services')
+                                             'services')
   buildbucket_config_paths = api.file.glob_paths(
       name='glob buildbucket configs',
       source=services_path,

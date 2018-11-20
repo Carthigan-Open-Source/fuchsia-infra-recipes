@@ -177,7 +177,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "glob",
-      "[START_DIR]/config/config/services",
+      "[START_DIR]/config/services",
       "*buildbucket*.cfg"
     ],
     "infra_step": true,
@@ -192,7 +192,7 @@
       "failure": {
         "step": ""
       },
-      "humanReason": "Found no buildbucket configs under [START_DIR]/config/config/services"
+      "humanReason": "Found no buildbucket configs under [START_DIR]/config/services"
     },
     "name": "$result"
   }
