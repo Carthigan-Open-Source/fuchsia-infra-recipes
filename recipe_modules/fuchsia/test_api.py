@@ -13,7 +13,6 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
            clear_default_steps=False,
            tryjob=False,
            expect_failure=False,
-           upload_test_coverage=False,
            properties={},
            steps=(),
            paths=()):  # pragma: no cover
@@ -109,11 +108,6 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
               gerrit_project=project,
               tryjob=True,
           ))
-    final_properties['$infra/fuchsia'] = {}
-
-    if upload_test_coverage:
-      final_properties['$infra/fuchsia']['test_coverage_gcs_bucket'] = (
-          '###fuchsia-build###')
 
     # Provided properties override the defaults.
     final_properties.update(properties)

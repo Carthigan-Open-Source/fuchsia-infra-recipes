@@ -119,6 +119,11 @@ PROPERTIES = {
   'run_host_tests': Property(kind=bool,
                              help='Run host tests after building',
                              default=False),
+  'gcs_bucket':
+     Property(
+         kind=str,
+         help='GCS bucket for uploading test results',
+         default=''),
 }
 
 
@@ -127,6 +132,8 @@ def RunTestsOnHost(api, build_dir):
 
   Args:
     build_dir (Path): Path to the build directory.
+  Returns:
+    A FuchsiaTestResults representing the completed test.
   """
   runtests = build_dir.join('tools', 'runtests')
   host_test_dir = build_dir.join('host_tests')
@@ -157,7 +164,7 @@ def RunTestsOnHost(api, build_dir):
 
   # Extract test results.
   test_results_map = api.step.active_result.raw_io.output_dir
-  test_results = api.fuchsia.FuchsiaTestResults(
+  return api.fuchsia.FuchsiaTestResults(
       name='host',
       build_dir=build_dir,
       results_dir=test_results_dir,
@@ -165,7 +172,6 @@ def RunTestsOnHost(api, build_dir):
       outputs=test_results_map,
       api=api,
   )
-  test_results.raise_failures()
 
 
 def RunTestsOnDevice(api, target, build_dir, device_type):
@@ -176,6 +182,8 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
     target (str): The zircon target architecture to execute tests on.
     build_dir (Path): Path to the build directory.
     device_type (Enum(*DEVICES)): The type of device to run tests on.
+  Returns:
+    A FuchsiaTestResults representing the completed test.
   """
   output_archive_name = 'out.tar'
   botanist_cmd = [
@@ -251,7 +259,7 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
     ).raw_io.output_dir
 
   # Analyze the test results and report them in the presentation.
-  test_results = api.fuchsia.FuchsiaTestResults(
+  return api.fuchsia.FuchsiaTestResults(
       name='booted',
       build_dir=build_dir,
       results_dir=test_results_dir,
@@ -259,7 +267,6 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
       outputs=test_results_map,
       api=api,
   )
-  test_results.raise_failures()
 
 def RunTestsInQEMU(api, target, build_dir, use_kvm):
   """Executes Zircon tests in QEMU on a different machine.
@@ -269,6 +276,9 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
     target (str): The zircon target architecture to execute tests on.
     build_dir (Path): Path to the build directory.
     use_kvm (bool): Whether or not to enable KVM with QEMU when testing.
+
+  Returns:
+    A FuchsiaTestResults representing the completed test.
   """
   arch = TARGET_TO_ARCH[target]
   assert arch in ARCHS
@@ -342,7 +352,7 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
   )
 
   # Collect task results and analyze.
-  FinalizeTestsTasks(api, core_task, booted_task, minfs_image_name, build_dir)
+  return FinalizeTestsTasks(api, core_task, booted_task, minfs_image_name, build_dir)
 
 def TriggerTestsTask(api, name, cmd, arch, use_kvm, isolated_hash, output='',
                      timeout_secs=60*60):
@@ -456,7 +466,7 @@ def FinalizeTestsTasks(api, core_task, booted_task, booted_task_output_image,
   ).raw_io.output_dir
 
   # Analyze the test results and report them in the presentation.
-  test_results = api.fuchsia.FuchsiaTestResults(
+  return api.fuchsia.FuchsiaTestResults(
       name='booted',
       build_dir=build_dir,
       results_dir=test_results_dir,
@@ -464,7 +474,6 @@ def FinalizeTestsTasks(api, core_task, booted_task, booted_task_output_image,
       outputs=test_results_map,
       api=api,
   )
-  test_results.raise_failures()
 
 
 def _BlockDeviceTestExtraUserManifestLines(api, tmp_dir, block_device_path):
@@ -585,7 +594,8 @@ def Build(api, target, toolchain, make_args, src_dir, test_cmd, needs_blkdev,
 
 
 def RunSteps(api, project, manifest, remote, target, toolchain, make_args,
-             use_kvm, run_tests, runtests_args, device_type, run_host_tests):
+             use_kvm, run_tests, runtests_args, device_type, run_host_tests,
+             gcs_bucket):
   api.goma.ensure_goma()
 
   with api.context(infra_steps=True):
@@ -613,6 +623,7 @@ def RunSteps(api, project, manifest, remote, target, toolchain, make_args,
       device_type=device_type,
   )
 
+
   if run_tests:
     api.qemu.ensure_qemu()
     api.swarming.ensure_swarming(version='latest')
@@ -623,11 +634,18 @@ def RunSteps(api, project, manifest, remote, target, toolchain, make_args,
       api.minfs.minfs_path = build_dir.join('tools', 'minfs')
 
       # Execute tests.
-      RunTestsInQEMU(api, target, build_dir, use_kvm)
+      test_results = RunTestsInQEMU(api, target, build_dir, use_kvm)
     else:
-      RunTestsOnDevice(api, target, build_dir, device_type)
+      test_results = RunTestsOnDevice(api, target, build_dir, device_type)
+    if gcs_bucket and not api.properties.get('tryjob'):
+      test_results.upload_results(
+          gcs_bucket=gcs_bucket,
+          process_coverage_data=(toolchain=='profile'),
+      )
+    test_results.raise_failures()
   if run_host_tests:
-    RunTestsOnHost(api, build_dir)
+    test_results = RunTestsOnHost(api, build_dir)
+    test_results.raise_failures()
 
 
 def GenTests(api):
@@ -801,6 +819,16 @@ def GenTests(api):
                     target='x64',
                     toolchain='thinlto',
                     run_tests=True) +
+      test_data)
+  yield (api.test('profile') +
+     ci_build +
+     api.properties(project='zircon',
+                    manifest='manifest',
+                    remote='https://fuchsia.googlesource.com/zircon',
+                    target='x64',
+                    toolchain='profile',
+                    run_tests=True,
+                    gcs_bucket='fuchsia-build') +
       test_data)
   yield (api.test('cq_try') +
      try_build +

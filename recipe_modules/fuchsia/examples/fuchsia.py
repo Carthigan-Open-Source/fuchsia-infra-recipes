@@ -177,12 +177,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
 
   if run_tests:
     if test_in_shards:
-      all_results = api.fuchsia.test_in_shards(
-          test_pool='fuchsia.tests',
-          build=build)
-      with api.step.defer_results():
-        for test_results in all_results:
-          test_results.raise_failures()
+      all_results = api.fuchsia.test_in_shards(test_pool='fuchsia.tests', build=build)
     else:
       test_results = api.fuchsia.test(
           build=build,
@@ -198,7 +193,16 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
       # Ensure passed_test_outputs gets filled out when tests pass.
       if test_results.summary and test_results.passed_test_outputs:
         assert test_results.passed_test_outputs['/hello']
-      test_results.raise_failures()
+      all_results = [test_results]
+
+    with api.step.defer_results():
+      for test_results in all_results:
+        if upload_results:
+            test_results.upload_results(
+              gcs_bucket=gcs_bucket,
+              process_coverage_data='profile' in variants,
+            )
+        test_results.raise_failures()
 
   if run_host_tests:
     test_results = api.fuchsia.test_on_host(build)
@@ -506,10 +510,10 @@ def GenTests(api):
   # Test case for generating test coverage
   yield api.fuchsia.test(
       'upload_test_coverage',
-      upload_test_coverage=True,
       properties=dict(
           build_type='release',
           target='x64',
+          variants=['profile'],
           run_tests=True,
       ),
   )
