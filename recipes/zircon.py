@@ -246,7 +246,13 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
     # If this assert fails, it indicates a fatal error in our stack.
     assert len(results) == 1
     result = results[0]
-  api.fuchsia.analyze_collect_result('task results', result, build_dir)
+  symbolizer_output = api.path['cleanup'].join('symbolizer-output.json')
+  api.fuchsia.analyze_collect_result(
+      'task results',
+      result,
+      build_dir,
+      symbolizer_output,
+  )
 
   # Extract test results.
   test_results_dir = api.fuchsia.results_dir_on_host.join('target')
@@ -266,6 +272,7 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
       zircon_kernel_log=result.output,
       outputs=test_results_map,
       api=api,
+      symbolizer_output=symbolizer_output,
   )
 
 def RunTestsInQEMU(api, target, build_dir, use_kvm):
@@ -434,10 +441,12 @@ def FinalizeTestsTasks(api, core_task, booted_task, booted_task_output_image,
   results_map = {r.id: r for r in collect_results}
 
   # Analyze core tests results.
+  symbolizer_output = api.path['cleanup'].join('symbolizer-output.json')
   api.fuchsia.analyze_collect_result(
       'core tests task results',
       results_map[core_task],
       build_dir,
+      symbolizer_output,
   )
 
   # Because of the way these tests run (they are the only user-mode process in
@@ -455,6 +464,7 @@ def FinalizeTestsTasks(api, core_task, booted_task, booted_task_output_image,
       'booted tests task results',
       booted_result,
       build_dir,
+      symbolizer_output,
   )
 
   # Extract test results from the MinFS image.
@@ -473,6 +483,7 @@ def FinalizeTestsTasks(api, core_task, booted_task, booted_task_output_image,
       zircon_kernel_log=booted_result.output,
       outputs=test_results_map,
       api=api,
+      symbolizer_output=symbolizer_output,
   )
 
 

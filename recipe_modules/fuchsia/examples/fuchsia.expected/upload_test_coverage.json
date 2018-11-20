@@ -1163,7 +1163,7 @@
       "-llvm-symbolizer",
       "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
       "-json-output",
-      "[CLEANUP]/symbolize-dump.json"
+      "[CLEANUP]/symbolizer-output.json"
     ],
     "name": "task results.symbolize logs",
     "stdin": "hello world!",
@@ -1255,8 +1255,8 @@
       "[START_DIR]/test_results/target/39927049b6ee7010/summary.json",
       "-ids",
       "[START_DIR]/out/release-x64/ids.txt",
-      "-symbolize-dump",
-      "[CLEANUP]/symbolize-dump.json",
+      "-symbolizer-output",
+      "[CLEANUP]/symbolizer-output.json",
       "-output-dir",
       "[CLEANUP]/coverage",
       "-llvm-profdata",

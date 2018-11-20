@@ -155,13 +155,14 @@ class FuchsiaTestResults(object):
   _TEST_RESULT_FAIL = 'FAIL'
 
   def __init__(self, name, build_dir, results_dir, zircon_kernel_log,
-               outputs, api):
+               outputs, api, symbolizer_output=None):
     self._name = name
     self._build_dir = build_dir
     self._results_dir = results_dir
     self._zircon_kernel_log = zircon_kernel_log
     self._outputs = outputs
     self._api = api
+    self._symbolizer_output = symbolizer_output
 
     # Default to empty values if the summary file is missing.
     if 'summary.json' in outputs:
@@ -246,8 +247,8 @@ class FuchsiaTestResults(object):
     """Upload select test results (e.g., coverage data) to a given GCS bucket."""
     assert gcs_bucket
     if process_coverage_data:
-      symbolize_dump = self._api.path['cleanup'].join('symbolize-dump.json')
-      self._api.fuchsia._process_coverage(self, gcs_bucket, symbolize_dump)
+      assert self._symbolizer_output
+      self._api.fuchsia._process_coverage(self, gcs_bucket, self._symbolizer_output)
 
   def raise_failures(self):
     """Raises a step failure if there were test failures."""
@@ -1146,7 +1147,14 @@ class FuchsiaApi(recipe_api.RecipeApi):
           tasks_json=self.m.json.input(tasks_json))
       assert len(results) == 1, 'len(%s) != 1' % repr(results)
       result = results[0]
-    self.analyze_collect_result('task results', result, build.fuchsia_build_dir)
+
+    symbolizer_output = self.m.path['cleanup'].join('symbolizer-output.json')
+    self.analyze_collect_result(
+        'task results',
+        result=result,
+        build_dir=build.fuchsia_build_dir,
+        symbolizer_output=symbolizer_output,
+    )
 
     with self.m.context(infra_steps=True):
       # result.outputs contains the file outputs produced by the Swarming task,
@@ -1173,6 +1181,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
         zircon_kernel_log=result.output,
         outputs=test_results_map,
         api=self.m,
+        symbolizer_output=symbolizer_output,
     )
 
   # TODO(mknyszek): Rename to test and delete test when this is stable.
@@ -1282,6 +1291,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
     # Iterate over all task results, check them, and collect test results.
     fuchsia_test_results = []
+    symbolizer_output = self.m.path['cleanup'].join('symbolizer-output.json')
     with self.m.step.defer_results():
       for result in results:
         with self.m.context(infra_steps=True):
@@ -1290,6 +1300,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
               step_name='%s task results' % result.name,
               result=result,
               build_dir=build.fuchsia_build_dir,
+              symbolizer_output=symbolizer_output,
           )
           # Extract results if the task was not subject to an infra failure;
           # otherwise, a step failure will raised on exiting the defer_results()
@@ -1321,18 +1332,21 @@ class FuchsiaApi(recipe_api.RecipeApi):
                     zircon_kernel_log=result.output,
                     outputs=test_results_map.get_result(),
                     api=self.m,
+                    symbolizer_output=symbolizer_output,
                 )
                 fuchsia_test_results.append(test_results)
 
     return fuchsia_test_results
 
-  def analyze_collect_result(self, step_name, result, build_dir):
+  def analyze_collect_result(self, step_name, result, build_dir,
+                             symbolizer_output=None):
     """Analyzes a swarming.CollectResult and reports results as a step.
 
     Args:
       step_name (str): The display name of the step for this analysis.
       result (swarming.CollectResult): The swarming collection result to analyze.
       build_dir (Path): A path to the build directory for symbolization artifacts.
+      symbolizer_output (Path|None): A path to a file to write symbolized output.
 
     Raises:
       A StepFailure if a kernel panic is detected, or if the tests timed out.
@@ -1353,10 +1367,9 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
     with self.m.step.nest(step_name) as step_result:
       if result.output:
-        # TODO: We should store this path somewhere.
-        symbolize_dump = self.m.path['cleanup'].join('symbolize-dump.json')
-        # Always symbolize the result output if present.
-        self._symbolize(build_dir, result.output, symbolize_dump)
+        if symbolizer_output:
+          # Always symbolize the result output if present in this case.
+          self._symbolize(build_dir, result.output, symbolizer_output)
       kernel_output_lines = result.output.split('\n')
       step_result.presentation.logs['kernel log'] = kernel_output_lines
 
@@ -1603,7 +1616,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     return list(
         map(self.m.path.abs_to_path, binary_to_symbol_file.itervalues()))
 
-  def _process_coverage(self, test_results, gcs_bucket, symbolize_dump):
+  def _process_coverage(self, test_results, gcs_bucket, symbolizer_output):
     self.m.gsutil.ensure_gsutil()
 
     with self.m.context(infra_steps=True):
@@ -1628,8 +1641,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
             # to this method rather than constructing it manually.
             '-ids',
             test_results.build_dir.join('ids.txt'),
-            '-symbolize-dump',
-            symbolize_dump,
+            '-symbolizer-output',
+            symbolizer_output,
             '-output-dir',
             output_dir,
             '-llvm-profdata',

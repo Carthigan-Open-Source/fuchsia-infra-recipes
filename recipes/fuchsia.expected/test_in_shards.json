@@ -1433,7 +1433,7 @@
       "-llvm-symbolizer",
       "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
       "-json-output",
-      "[CLEANUP]/symbolize-dump.json"
+      "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "fuchsia-0000 task results.symbolize logs",
@@ -1509,7 +1509,7 @@
       "-llvm-symbolizer",
       "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
       "-json-output",
-      "[CLEANUP]/symbolize-dump.json"
+      "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "fuchsia-0001 task results.symbolize logs",

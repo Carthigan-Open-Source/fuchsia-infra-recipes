@@ -741,7 +741,7 @@
       "-llvm-symbolizer",
       "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
       "-json-output",
-      "[CLEANUP]/symbolize-dump.json"
+      "[CLEANUP]/symbolizer-output.json"
     ],
     "name": "core tests task results.symbolize logs",
     "stdin": "core-tests succeeded RZMm59f7zOSs6aZUIXZR",
@@ -769,7 +769,7 @@
       "-llvm-symbolizer",
       "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
       "-json-output",
-      "[CLEANUP]/symbolize-dump.json"
+      "[CLEANUP]/symbolizer-output.json"
     ],
     "name": "booted tests task results.symbolize logs",
     "stdin": "hello world!",
@@ -892,8 +892,8 @@
       "[START_DIR]/test_results/target/summary.json",
       "-ids",
       "[START_DIR]/zircon/build-x64-profile/ids.txt",
-      "-symbolize-dump",
-      "[CLEANUP]/symbolize-dump.json",
+      "-symbolizer-output",
+      "[CLEANUP]/symbolizer-output.json",
       "-output-dir",
       "[CLEANUP]/coverage",
       "-llvm-profdata",
