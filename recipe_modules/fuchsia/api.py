@@ -145,104 +145,119 @@ class FuchsiaBuildResults(object):
       self._api._upload_build_results(self,
         gcs_bucket, include_breakpad_symbols, include_symbol_archive)
 
+class FuchsiaTestResults(object):
+  """Represents the result of testing of a Fuchsia build."""
+
+  # Constants representing the result of running a test. These enumerate the
+  # values of the 'results' field of the entries in the summary.json file
+  # obtained from the target device.
+  _TEST_RESULT_PASS = 'PASS'
+  _TEST_RESULT_FAIL = 'FAIL'
+
+  def __init__(self, name, build_dir, results_dir, zircon_kernel_log,
+               outputs, api):
+    self._name = name
+    self._build_dir = build_dir
+    self._results_dir = results_dir
+    self._zircon_kernel_log = zircon_kernel_log
+    self._outputs = outputs
+    self._api = api
+
+    # Default to empty values if the summary file is missing.
+    if 'summary.json' in outputs:
+      # Cache the summary file if present.
+      self._raw_summary = outputs['summary.json']
+      # TODO(kjharland): Raise explicit step failure when parsing fails so
+      # that it's clear that the summary file is malformed.
+      self._summary = api.json.loads(outputs['summary.json'])
+      api.fuchsia._analyze_test_results(self)
+    else:
+      self._raw_summary = ''
+      self._summary = {}
+
+  @property
+  def name(self):
+    """The unique name for this set of test results."""
+    return self._name
+
+  @property
+  def build_dir(self):
+    """A path to the build directory for symbolization artifacts."""
+    return self._build_dir
+
+  @property
+  def results_dir(self):
+    """A path to the directory that contains test results."""
+    return self._results_dir
+
+  @property
+  def outputs(self):
+    """A dict that maps test outputs to their contents.
+
+    The output paths are relative paths to files containing stdout+stderr data
+    and the values are strings containing those contents.
+    """
+    return self._outputs
+
+  @property
+  def raw_summary(self):
+    """The raw contents of the JSON summary file or "" if missing."""
+    return self._raw_summary
+
+  @property
+  def summary(self):
+    """The parsed summary file as a Dict or {} if missing."""
+    return self._summary
+
+  @property
+  def passed_test_outputs(self):
+    """All entries in |self.outputs| for tests that passed."""
+    return self._filter_outputs_by_test_result(self._TEST_RESULT_PASS)
+
+  @property
+  def failed_test_outputs(self):
+    """All entries in |self.outputs| for tests that failed."""
+    return self._filter_outputs_by_test_result(self._TEST_RESULT_FAIL)
+
+  def _filter_outputs_by_test_result(self, result):
+    """Returns all entries in |self.outputs| whose result is |result|.
+
+    Args:
+      result (String): one of the _TEST_RESULT_* constants from this class.
+
+    Returns:
+      A dict whose keys are paths to the files containing each test's
+      stderr+stdout data and whose values are strings containing those
+      contents.
+    """
+    matches = collections.OrderedDict()
+    # TODO(kjharland): Sort test names first.
+    for test in self.summary.get('tests', ()):
+      if test['result'] == result:
+        # By convention we use the full path to the test binary as the 'name'
+        # field in the summary.  The 'output_file' field is a path to the file
+        # containing the stderr+stdout data for the test, and we inline the
+        # contents of that file as the value in the returned dict.
+        matches[test['name']] = self.outputs[test['output_file']]
+
+    return matches
+
+  def raise_failures(self):
+    """Raises a step failure if there were test failures."""
+    if not self._summary:
+      # Halt with step failure if summary file is missing.
+      raise self._api.step.StepFailure(
+          'Test summary JSON not found, see kernel log for details')
+
+    failed_tests = self.failed_test_outputs.keys()
+    if failed_tests:
+      # Halt with a step failure.
+      raise self._api.step.StepFailure('Test failure(s): ' + ', '.join(failed_tests))
 
 class FuchsiaApi(recipe_api.RecipeApi):
   """APIs for checking out, building, and testing Fuchsia."""
 
-  class FuchsiaTestResults(object):
-    """Represents the result of testing of a Fuchsia build."""
-
-    # Constants representing the result of running a test. These enumerate the
-    # values of the 'results' field of the entries in the summary.json file
-    # obtained from the target device.
-    _TEST_RESULT_PASS = 'PASS'
-    _TEST_RESULT_FAIL = 'FAIL'
-
-    def __init__(self, name, build_dir, results_dir, zircon_kernel_log,
-                 outputs, json_api):
-      self._name = name
-      self._build_dir = build_dir
-      self._results_dir = results_dir
-      self._zircon_kernel_log = zircon_kernel_log
-      self._outputs = outputs
-
-      # Default to empty values if the summary file is missing.
-      if 'summary.json' not in outputs:
-        self._raw_summary = ''
-        self._summary = {}
-      else:
-        # Cache the summary file if present.
-        self._raw_summary = outputs['summary.json']
-        # TODO(kjharland): Raise explicit step failure when parsing fails so
-        # that it's clear that the summary file is malformed.
-        self._summary = json_api.loads(outputs['summary.json'])
-
-    @property
-    def name(self):
-      """The unique name for this set of test results."""
-      return self._name
-
-    @property
-    def build_dir(self):
-      """A path to the build directory for symbolization artifacts."""
-      return self._build_dir
-
-    @property
-    def results_dir(self):
-      """A path to the directory that contains test results."""
-      return self._results_dir
-
-    @property
-    def outputs(self):
-      """A dict that maps test outputs to their contents.
-
-      The output paths are relative paths to files containing stdout+stderr data
-      and the values are strings containing those contents.
-      """
-      return self._outputs
-
-    @property
-    def raw_summary(self):
-      """The raw contents of the JSON summary file or "" if missing."""
-      return self._raw_summary
-
-    @property
-    def summary(self):
-      """The parsed summary file as a Dict or {} if missing."""
-      return self._summary
-
-    @property
-    def passed_test_outputs(self):
-      """All entries in |self.outputs| for tests that passed."""
-      return self._filter_outputs_by_test_result(self._TEST_RESULT_PASS)
-
-    @property
-    def failed_test_outputs(self):
-      """All entries in |self.outputs| for tests that failed."""
-      return self._filter_outputs_by_test_result(self._TEST_RESULT_FAIL)
-
-    def _filter_outputs_by_test_result(self, result):
-      """Returns all entries in |self.outputs| whose result is |result|.
-
-      Args:
-        result (String): one of the _TEST_RESULT_* constants from this class.
-
-      Returns:
-        A dict whose keys are paths to the files containing each test's
-        stderr+stdout data and whose values are strings containing those
-        contents.
-      """
-      matches = collections.OrderedDict()
-      # TODO(kjharland): Sort test names first.
-      for test in self.summary.get('tests', ()):
-        if test['result'] == result:
-          # By convention we use the full path to the test binary as the 'name'
-          # field in the summary.  The 'output_file' field is a path to the file
-          # containing the stderr+stdout data for the test, and we inline the
-          # contents of that file as the value in the returned dict.
-          matches[test['name']] = self.outputs[test['output_file']]
-
-      return matches
+  FuchsiaTestResults = FuchsiaTestResults
 
   def __init__(self, fuchsia_properties, *args, **kwargs):
     super(FuchsiaApi, self).__init__(*args, **kwargs)
@@ -732,13 +747,13 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
     # Extract test results.
     test_results_map = self.m.step.active_result.raw_io.output_dir
-    return self.FuchsiaTestResults(
+    return FuchsiaTestResults(
         name='host',
         build_dir=build.fuchsia_build_dir,
         results_dir=test_results_dir,
         zircon_kernel_log=None,  # We did not run tests on target.
         outputs=test_results_map,
-        json_api=self.m.json,
+        api=self.m,
     )
 
   def _create_runcmds_script(self, device_type, test_cmds, output_path):
@@ -1144,13 +1159,13 @@ class FuchsiaApi(recipe_api.RecipeApi):
           leak_to=test_results_dir,
       )
 
-    return self.FuchsiaTestResults(
+    return FuchsiaTestResults(
         name='all',
         build_dir=build.fuchsia_build_dir,
         results_dir=test_results_dir,
         zircon_kernel_log=result.output,
         outputs=test_results_map,
-        json_api=self.m.json,
+        api=self.m,
     )
 
   # TODO(mknyszek): Rename to test and delete test when this is stable.
@@ -1278,14 +1293,15 @@ class FuchsiaApi(recipe_api.RecipeApi):
             # so as not to collide with host test results.
             leak_to=results_dir,
         )
-        fuchsia_test_results.append(self.FuchsiaTestResults(
-            name=result.name,
-            build_dir=build.fuchsia_build_dir,
-            results_dir=results_dir,
-            zircon_kernel_log=result.output,
-            outputs=test_results_map,
-            json_api=self.m.json,
-        ))
+        with self.m.context(infra_steps=False):
+          fuchsia_test_results.append(FuchsiaTestResults(
+              name=result.name,
+              build_dir=build.fuchsia_build_dir,
+              results_dir=results_dir,
+              zircon_kernel_log=result.output,
+              outputs=test_results_map,
+              api=self.m,
+          ))
     return fuchsia_test_results
 
   def analyze_collect_result(self, step_name, result, build_dir):
@@ -1346,22 +1362,15 @@ class FuchsiaApi(recipe_api.RecipeApi):
          raise self.m.step.InfraFailure(
              'Swarming task failed:\n%s' % result.output)
 
-  def analyze_test_results(self, test_results):
+  def _analyze_test_results(self, test_results):
     """Analyzes test results represented by FuchsiaTestResults objects
     Logs individual test results in separate steps.
 
     Args:
       test_results (FuchsiaTestResults): Fuchsia test result object
-
-    Raises:
-      A StepFailure if any of the discovered tests failed.
     """
+    assert test_results.summary
     with self.m.step.nest('%s test results' % test_results.name):
-      if not test_results.summary:
-        # Halt with step failure if summary file is missing.
-        raise self.m.step.StepFailure(
-            'Test summary JSON not found, see kernel log for details')
-
       # Log the summary file's contents.
       raw_summary_log = test_results.raw_summary.split('\n')
       self.m.step.active_result.presentation.logs[
@@ -1396,11 +1405,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
         if self._test_coverage_gcs_bucket:
           symbolize_dump = self.m.path['cleanup'].join('symbolize-dump.json')
           self._process_coverage(test_results, symbolize_dump)
-
-    failed_tests = test_results.failed_test_outputs.keys()
-    if failed_tests:
-      # Halt with a step failure.
-      raise self.m.step.StepFailure('Test failure(s): ' + ', '.join(failed_tests))
 
   def _tar_fuchsia_packages(self, build_results):
     """Collects Fuchsia packages generated by the build into a tarball.

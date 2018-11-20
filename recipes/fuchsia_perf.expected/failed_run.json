@@ -847,7 +847,7 @@
       "failure": {
         "step": ""
       },
-      "humanReason": "The following benchmarks failed. See kernel log and individual steps for details: ['/hello', 'benchmark.catapult_json']"
+      "humanReason": "Test failure(s): /hello, benchmark.catapult_json"
     },
     "name": "$result"
   }

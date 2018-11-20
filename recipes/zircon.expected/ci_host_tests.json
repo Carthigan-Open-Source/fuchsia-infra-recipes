@@ -378,10 +378,6 @@
     "name": "run host tests"
   },
   {
-    "cmd": [],
-    "name": "host test results"
-  },
-  {
     "failure": {
       "failure": {
         "step": ""

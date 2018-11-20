@@ -25,6 +25,7 @@ DEPS = [
     'recipe_engine/path',
     'recipe_engine/properties',
     'recipe_engine/raw_io',
+    'recipe_engine/step',
 ]
 
 PROPERTIES = {
@@ -179,8 +180,9 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
       all_results = api.fuchsia.test_in_shards(
           test_pool='fuchsia.tests',
           build=build)
-      for test_results in all_results:
-        api.fuchsia.analyze_test_results(test_results)
+      with api.step.defer_results():
+        for test_results in all_results:
+          test_results.raise_failures()
     else:
       test_results = api.fuchsia.test(
           build=build,
@@ -196,7 +198,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
       # Ensure passed_test_outputs gets filled out when tests pass.
       if test_results.summary and test_results.passed_test_outputs:
         assert test_results.passed_test_outputs['/hello']
-      api.fuchsia.analyze_test_results(test_results)
+      test_results.raise_failures()
 
   if run_host_tests:
     test_results = api.fuchsia.test_on_host(build)
@@ -206,7 +208,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
     # Ensure passed_test_outputs gets filled out when tests pass.
     if test_results.summary and test_results.passed_test_outputs:
       assert test_results.passed_test_outputs['[START_DIR]/hello']
-    api.fuchsia.analyze_test_results(test_results)
+    test_results.raise_failures()
 
 
 def GenTests(api):

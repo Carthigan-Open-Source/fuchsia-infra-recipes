@@ -192,34 +192,22 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       device_type=device_type,
   )
 
-  # Prevents failures from being raised until after catapult upload.
-  with api.step.defer_results():
-    # Log the results of each benchmark.
-    api.fuchsia.analyze_test_results(test_results)
+  # Upload results for all of the benchmarks that ran successfully.
+  for test_filepath, file_data in test_results.passed_test_outputs.iteritems():
+    step_name = 'upload %s' % api.path.basename(test_filepath)
+    _, extension = api.path.splitext(api.path.basename(test_filepath))
 
-    # Upload results for all of the benchmarks that ran successfully.
-    for test_filepath, file_data in test_results.passed_test_outputs.iteritems():
-      step_name = 'upload %s' % api.path.basename(test_filepath)
-      _, extension = api.path.splitext(api.path.basename(test_filepath))
-
-      # Only look at the Catapult HistogramSet JSON files.
-      #
-      # The other files are the raw Fuchsia perf test results files (in
-      # JSON format), which are returned as test results so that they
-      # get archived, but which we skip here.
-      if (extension == '.catapult_json' and not api.properties.get('tryjob') and
-          upload_to_dashboard):
-        with api.step.nest(step_name):
-          api.catapult.upload(
-              input_file=api.raw_io.input_text(file_data), url=catapult_url, timeout='60s')
-
-    # Fail if any benchmarks failed.
-    if len(test_results.failed_test_outputs) > 0:
-      raise api.step.StepFailure(
-          "The following benchmarks failed. "
-          "See kernel log and individual steps for details: %s" %
-          test_results.failed_test_outputs.keys())
-
+    # Only look at the Catapult HistogramSet JSON files.
+    #
+    # The other files are the raw Fuchsia perf test results files (in
+    # JSON format), which are returned as test results so that they
+    # get archived, but which we skip here.
+    if (extension == '.catapult_json' and not api.properties.get('tryjob') and
+        upload_to_dashboard):
+      with api.step.nest(step_name):
+        api.catapult.upload(
+            input_file=api.raw_io.input_text(file_data), url=catapult_url, timeout='60s')
+  test_results.raise_failures()
 
 def GenTests(api):
   # Test API response for a call to the BuildBucket API's `get` method, which

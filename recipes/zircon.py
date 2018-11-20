@@ -157,16 +157,15 @@ def RunTestsOnHost(api, build_dir):
 
   # Extract test results.
   test_results_map = api.step.active_result.raw_io.output_dir
-  api.fuchsia.analyze_test_results(
-      api.fuchsia.FuchsiaTestResults(
-          name='host',
-          build_dir=build_dir,
-          results_dir=test_results_dir,
-          zircon_kernel_log=None,  # We did not run tests on target.
-          outputs=test_results_map,
-          json_api=api.json,
-      )
+  test_results = api.fuchsia.FuchsiaTestResults(
+      name='host',
+      build_dir=build_dir,
+      results_dir=test_results_dir,
+      zircon_kernel_log=None,  # We did not run tests on target.
+      outputs=test_results_map,
+      api=api,
   )
+  test_results.raise_failures()
 
 
 def RunTestsOnDevice(api, target, build_dir, device_type):
@@ -252,16 +251,15 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
     ).raw_io.output_dir
 
   # Analyze the test results and report them in the presentation.
-  api.fuchsia.analyze_test_results(
-    api.fuchsia.FuchsiaTestResults(
-        name='booted',
-        build_dir=build_dir,
-        results_dir=test_results_dir,
-        zircon_kernel_log=result.output,
-        outputs=test_results_map,
-        json_api=api.json,
-    )
+  test_results = api.fuchsia.FuchsiaTestResults(
+      name='booted',
+      build_dir=build_dir,
+      results_dir=test_results_dir,
+      zircon_kernel_log=result.output,
+      outputs=test_results_map,
+      api=api,
   )
+  test_results.raise_failures()
 
 def RunTestsInQEMU(api, target, build_dir, use_kvm):
   """Executes Zircon tests in QEMU on a different machine.
@@ -458,16 +456,15 @@ def FinalizeTestsTasks(api, core_task, booted_task, booted_task_output_image,
   ).raw_io.output_dir
 
   # Analyze the test results and report them in the presentation.
-  api.fuchsia.analyze_test_results(
-    api.fuchsia.FuchsiaTestResults(
-        name='booted',
-        build_dir=build_dir,
-        results_dir=test_results_dir,
-        zircon_kernel_log=booted_result.output,
-        outputs=test_results_map,
-        json_api=api.json,
-    )
+  test_results = api.fuchsia.FuchsiaTestResults(
+      name='booted',
+      build_dir=build_dir,
+      results_dir=test_results_dir,
+      zircon_kernel_log=booted_result.output,
+      outputs=test_results_map,
+      api=api,
   )
+  test_results.raise_failures()
 
 
 def _BlockDeviceTestExtraUserManifestLines(api, tmp_dir, block_device_path):

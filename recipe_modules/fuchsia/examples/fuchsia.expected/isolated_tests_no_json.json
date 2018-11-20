@@ -1187,10 +1187,6 @@
     "name": "extract results"
   },
   {
-    "cmd": [],
-    "name": "all test results"
-  },
-  {
     "failure": {
       "failure": {
         "step": ""

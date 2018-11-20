@@ -309,12 +309,13 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
           external_network=networking_for_tests,
           requires_secrets=requires_secrets,
       )]
-    for test_results in all_results:
-      api.fuchsia.analyze_test_results(test_results)
+    with api.step.defer_results():
+      for test_results in all_results:
+        test_results.raise_failures()
 
   if run_host_tests:
     test_results = api.fuchsia.test_on_host(build)
-    api.fuchsia.analyze_test_results(test_results)
+    test_results.raise_failures()
 
 
 def GenTests(api):

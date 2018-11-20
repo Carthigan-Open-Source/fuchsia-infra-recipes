@@ -806,15 +806,11 @@
     "name": "extract results"
   },
   {
-    "cmd": [],
-    "name": "all test results"
-  },
-  {
     "failure": {
       "failure": {
-        "step": "Aggregate step failure."
+        "step": ""
       },
-      "humanReason": "1 out of 1 aggregated steps failed. Failures: Test summary JSON not found, see kernel log for details"
+      "humanReason": "Test summary JSON not found, see kernel log for details"
     },
     "name": "$result"
   }
