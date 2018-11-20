@@ -792,7 +792,54 @@
   },
   {
     "cmd": [],
-    "name": "booted test results"
+    "name": "booted test results",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_END@summary.json@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "booted test results.all passed tests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "booted test results.all passed tests./hello",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@stdio@hello@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "booted test results.all passed tests.benchmark.catapult_json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@stdio@[\"dummy_catapult_data\"]@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/zircon/build-x64/tools/runtests",
+      "-o",
+      "[START_DIR]/test_results/host",
+      "[START_DIR]/zircon/build-x64/host_tests"
+    ],
+    "env": {
+      "ASAN_SYMBOLIZER_PATH": "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer"
+    },
+    "name": "run host tests"
+  },
+  {
+    "cmd": [],
+    "name": "host test results"
   },
   {
     "failure": {

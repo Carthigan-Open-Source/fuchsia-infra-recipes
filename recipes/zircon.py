@@ -667,6 +667,11 @@ def GenTests(api):
           task_id='10',
       ),
   )
+  test_data = (core_tests_trigger_data +
+      booted_tests_trigger_data +
+      collect_data +
+      api.fuchsia.test_step_data()
+  )
   yield (api.test('ci_arm64') +
       ci_build +
       api.properties(project='zircon',
@@ -675,9 +680,7 @@ def GenTests(api):
                      target='arm64',
                      toolchain='gcc',
                      run_tests=True) +
-      core_tests_trigger_data +
-      booted_tests_trigger_data +
-      collect_data)
+      test_data)
   yield (api.test('ci_arm64_nokvm') +
       ci_build +
       api.properties(project='zircon',
@@ -687,9 +690,7 @@ def GenTests(api):
                      toolchain='gcc',
                      use_kvm=False,
                      run_tests=True) +
-      core_tests_trigger_data +
-      booted_tests_trigger_data +
-      collect_data)
+      test_data)
   yield (api.test('ci_host_tests') +
       ci_build +
       api.properties(project='zircon',
@@ -707,9 +708,7 @@ def GenTests(api):
                      toolchain='gcc',
                      run_tests=True,
                      run_host_tests=True) +
-      core_tests_trigger_data +
-      booted_tests_trigger_data +
-      collect_data)
+      test_data)
   yield (api.test('ci_x86') +
       ci_build +
       api.properties(project='zircon',
@@ -718,9 +717,7 @@ def GenTests(api):
                      target='x64',
                      toolchain='gcc',
                      run_tests=True) +
-      core_tests_trigger_data +
-      booted_tests_trigger_data +
-      collect_data)
+      test_data)
   yield (api.test('ci_x86_with_args') +
       ci_build +
       api.properties(project='zircon',
@@ -730,9 +727,7 @@ def GenTests(api):
                      runtests_args='-L',
                      toolchain='gcc',
                      run_tests=True) +
-      core_tests_trigger_data +
-      booted_tests_trigger_data +
-      collect_data)
+      test_data)
   yield (api.test('ci_x86_nokvm') +
       ci_build +
       api.properties(project='zircon',
@@ -742,9 +737,7 @@ def GenTests(api):
                      toolchain='gcc',
                      use_kvm=False,
                      run_tests=True) +
-      core_tests_trigger_data +
-      booted_tests_trigger_data +
-      collect_data)
+      test_data)
 
   # Exercise all device types, since some recipe logic changes for certain
   # devices.
@@ -768,7 +761,8 @@ def GenTests(api):
         booted_tests_trigger_data +
         api.step_data('collect', api.swarming.collect(
             task_data=[api.swarming.task_data(outputs=['out.tar'])],
-        )))
+        )) +
+        api.fuchsia.test_step_data())
 
   yield (api.test('task_failure') +
       ci_build +
@@ -793,9 +787,7 @@ def GenTests(api):
                     target='x64',
                     toolchain='asan',
                     run_tests=True) +
-      core_tests_trigger_data +
-      booted_tests_trigger_data +
-      collect_data)
+      test_data)
   yield (api.test('lto') +
      api.properties(project='zircon',
                     manifest='manifest',
@@ -803,9 +795,7 @@ def GenTests(api):
                     target='x64',
                     toolchain='lto',
                     run_tests=True) +
-      core_tests_trigger_data +
-      booted_tests_trigger_data +
-      collect_data)
+      test_data)
   yield (api.test('thinlto') +
      ci_build +
      api.properties(project='zircon',
@@ -814,9 +804,7 @@ def GenTests(api):
                     target='x64',
                     toolchain='thinlto',
                     run_tests=True) +
-      core_tests_trigger_data +
-      booted_tests_trigger_data +
-      collect_data)
+      test_data)
   yield (api.test('cq_try') +
      try_build +
      api.properties.tryserver(
@@ -826,9 +814,7 @@ def GenTests(api):
          target='x64',
          toolchain='clang',
          run_tests=True) +
-      core_tests_trigger_data +
-      booted_tests_trigger_data +
-      collect_data)
+      test_data)
   yield (api.test('no_run_tests') +
      try_build +
      api.properties.tryserver(
