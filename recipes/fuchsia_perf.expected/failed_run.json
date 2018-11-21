@@ -817,8 +817,9 @@
   },
   {
     "cmd": [],
-    "name": "/hello",
+    "name": "all test results./hello",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdio@hello@@@",
       "@@@STEP_LOG_END@stdio@@@",
       "@@@STEP_FAILURE@@@"
@@ -826,8 +827,9 @@
   },
   {
     "cmd": [],
-    "name": "benchmark.catapult_json",
+    "name": "all test results.benchmark.catapult_json",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdio@[\"dummy_catapult_data\"]@@@",
       "@@@STEP_LOG_END@stdio@@@",
       "@@@STEP_FAILURE@@@"
@@ -835,7 +837,10 @@
   },
   {
     "cmd": [],
-    "name": "all passed tests"
+    "name": "all test results.all passed tests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "failure": {

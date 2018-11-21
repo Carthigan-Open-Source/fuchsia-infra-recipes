@@ -1387,15 +1387,15 @@ class FuchsiaApi(recipe_api.RecipeApi):
         if not passed:
           step_result.presentation.status = self.m.step.FAILURE
 
-    for test, output in test_results.failed_test_outputs.iteritems():
-      report_test_result(test, output, passed=False)
-    with self.m.step.nest('all passed tests'):
-      for test, output in test_results.passed_test_outputs.iteritems():
-        report_test_result(test, output, passed=True)
+      for test, output in test_results.failed_test_outputs.iteritems():
+        report_test_result(test, output, passed=False)
+      with self.m.step.nest('all passed tests'):
+        for test, output in test_results.passed_test_outputs.iteritems():
+          report_test_result(test, output, passed=True)
 
-      if self._test_coverage_gcs_bucket:
-        symbolize_dump = self.m.path['cleanup'].join('symbolize-dump.json')
-        self._process_coverage(test_results, symbolize_dump)
+        if self._test_coverage_gcs_bucket:
+          symbolize_dump = self.m.path['cleanup'].join('symbolize-dump.json')
+          self._process_coverage(test_results, symbolize_dump)
 
     failed_tests = test_results.failed_test_outputs.keys()
     if failed_tests:
