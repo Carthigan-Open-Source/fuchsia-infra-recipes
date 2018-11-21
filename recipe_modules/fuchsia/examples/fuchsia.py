@@ -516,7 +516,7 @@ def GenTests(api):
 
   # Test cases for testing in shards.
   yield api.fuchsia.test(
-      'test_in_shards',
+      'test_in_shards_success',
       clear_default_steps=True,
       properties=dict(
           run_tests=True,
@@ -547,4 +547,49 @@ def GenTests(api):
           ),
           api.fuchsia.test_step_data(shard_name='fuchsia-0000'),
           api.fuchsia.test_step_data(shard_name='fuchsia-0001'),
+      ])
+
+  yield api.fuchsia.test(
+      'test_in_shards_mixed_failure',
+      clear_default_steps=True,
+      properties=dict(
+          run_tests=True,
+          test_in_shards=True,
+      ),
+      steps=[
+          api.fuchsia.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='fuchsia-0000',
+                  tests=[api.testsharder.test(
+                      name='test0',
+                      location='/path/to/test0',
+                  )],
+                  device_type='QEMU',
+              ),
+              api.testsharder.shard(
+                  name='fuchsia-0001',
+                  tests=[api.testsharder.test(
+                      name='test1',
+                      location='/path/to/test1',
+                  )],
+                  device_type='NUC',
+              ),
+              api.testsharder.shard(
+                  name='fuchsia-0002',
+                  tests=[api.testsharder.test(
+                      name='test2',
+                      location='/path/to/test2',
+                  )],
+                  device_type='QEMU',
+              ),
+          ]),
+          api.fuchsia.tasks_step_data(
+              api.fuchsia.task_mock_data(id='610', name='fuchsia-0000'),
+              api.fuchsia.task_mock_data(id='710', name='fuchsia-0001',
+                                         state=api.swarming.TaskState.TASK_FAILURE),
+              api.fuchsia.task_mock_data(id='810', name='fuchsia-0002',
+                                         state=api.swarming.TaskState.TIMED_OUT,),
+          ),
+          api.fuchsia.test_step_data(shard_name='fuchsia-0000'),
+          api.fuchsia.test_step_data(shard_name='fuchsia-0001', failure=True),
       ])

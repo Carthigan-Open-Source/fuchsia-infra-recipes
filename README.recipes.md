@@ -362,7 +362,7 @@ Returns:
 
 APIs for checking out, building, and testing Fuchsia.
 
-&mdash; **def [analyze\_collect\_result](/recipe_modules/fuchsia/api.py#1307)(self, step_name, result, build_dir):**
+&mdash; **def [analyze\_collect\_result](/recipe_modules/fuchsia/api.py#1322)(self, step_name, result, build_dir):**
 
 Analyzes a swarming.CollectResult and reports results as a step.
 
@@ -499,7 +499,8 @@ Args:
     execute before giving up.
 
 Returns:
-  A list of FuchsiaTestResults representing the completed test tasks.
+  A list of FuchsiaTestResults representing the completed test tasks that
+  were not subject to an infra failure.
 
 &mdash; **def [test\_on\_host](/recipe_modules/fuchsia/api.py#707)(self, build):**
 

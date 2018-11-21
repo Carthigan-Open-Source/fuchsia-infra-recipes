@@ -1182,7 +1182,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
         execute before giving up.
 
     Returns:
-      A list of FuchsiaTestResults representing the completed test tasks.
+      A list of FuchsiaTestResults representing the completed test tasks that
+      were not subject to an infra failure.
     """
     # Run the testsharder to collect test specifications and shard them.
     self.m.testsharder.ensure_testsharder()
@@ -1272,36 +1273,50 @@ class FuchsiaApi(recipe_api.RecipeApi):
       results = self.m.swarming.collect(
           tasks_json=self.m.json.input(tasks_json))
 
-      # Iterate over all task results, check them, and collect test results.
-      fuchsia_test_results = []
+    # Iterate over all task results, check them, and collect test results.
+    fuchsia_test_results = []
+    with self.m.step.defer_results():
       for result in results:
-        # Figure out what happened to the swarming tasks.
-        self.analyze_collect_result(
-            step_name='%s task results' % result.name,
-            result=result,
-            build_dir=build.fuchsia_build_dir,
-        )
-        # Extract test results (there should only be one archive).
-        assert len(result.outputs) == 1
-        archive_name = result.outputs.keys()[0]
-        results_dir = self.results_dir_on_host.join(result.id)
-        test_results_map = self._extract_test_results(
-            shard_name=result.name,
-            device_type=shard_name_to_device_type[result.name],
-            archive_path=result.outputs[archive_name],
-            # Write test results to the a subdirectory of |results_dir_on_host|
-            # so as not to collide with host test results.
-            leak_to=results_dir,
-        )
-        with self.m.context(infra_steps=False):
-          fuchsia_test_results.append(FuchsiaTestResults(
-              name=result.name,
+        with self.m.context(infra_steps=True):
+          # Figure out what happened to the swarming tasks.
+          self.analyze_collect_result(
+              step_name='%s task results' % result.name,
+              result=result,
               build_dir=build.fuchsia_build_dir,
-              results_dir=results_dir,
-              zircon_kernel_log=result.output,
-              outputs=test_results_map,
-              api=self.m,
-          ))
+          )
+          # Extract results if the task was not subject to an infra failure;
+          # otherwise, a step failure will raised on exiting the defer_results()
+          # scope.
+          if result.state in [
+            self.m.swarming.TaskState.SUCCESS,
+            self.m.swarming.TaskState.TASK_FAILURE]:
+            # Extract test results (there should only be one archive).
+            assert len(result.outputs) == 1
+            archive_name = result.outputs.keys()[0]
+            results_dir = self.results_dir_on_host.join(result.id)
+            test_results_map = self._extract_test_results(
+                shard_name=result.name,
+                device_type=shard_name_to_device_type[result.name],
+                archive_path=result.outputs[archive_name],
+                # Write test results to the a subdirectory of |results_dir_on_host|
+                # so as not to collide with host test results.
+                leak_to=results_dir,
+            )
+
+            # Analyze results if extraction was successful; otherwise, a step
+            # failure will raised on exiting the defer_results() scope.
+            if test_results_map.is_ok:
+              with self.m.context(infra_steps=False):
+                test_results = FuchsiaTestResults(
+                    name=result.name,
+                    build_dir=build.fuchsia_build_dir,
+                    results_dir=results_dir,
+                    zircon_kernel_log=result.output,
+                    outputs=test_results_map.get_result(),
+                    api=self.m,
+                )
+                fuchsia_test_results.append(test_results)
+
     return fuchsia_test_results
 
   def analyze_collect_result(self, step_name, result, build_dir):

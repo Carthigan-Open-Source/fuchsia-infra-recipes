@@ -293,8 +293,11 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
           build=build,
           timeout_secs=test_timeout_secs,
       )
+      with api.step.defer_results():
+        for test_results in all_results:
+          test_results.raise_failures()
     else:
-      all_results = [api.fuchsia.test(
+      test_results = api.fuchsia.test(
           build=build,
           test_pool=test_pool,
           timeout_secs=test_timeout_secs,
@@ -308,10 +311,8 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
           device_type=device_type,
           external_network=networking_for_tests,
           requires_secrets=requires_secrets,
-      )]
-    with api.step.defer_results():
-      for test_results in all_results:
-        test_results.raise_failures()
+      )
+      test_results.raise_failures()
 
   if run_host_tests:
     test_results = api.fuchsia.test_on_host(build)
