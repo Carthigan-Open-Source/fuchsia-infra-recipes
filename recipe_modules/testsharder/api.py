@@ -55,7 +55,7 @@ class Shard(object):
     return Shard(
         name=jsond['name'],
         tests=[Test.from_json(test) for test in jsond['tests']],
-        device_type=jsond['environment']['device']['type'])
+        device_type=jsond['environment']['dimensions']['device_type'])
 
   def __init__(self, name, tests, device_type):
     """Initializes a Shard.
@@ -78,7 +78,7 @@ class Shard(object):
     return {
         'name': self.name,
         'tests': [test.render_to_json() for test in self.tests],
-        'environment': {'device': {'type': self.device_type}},
+        'environment': {'dimensions': {'device_type': self.device_type}},
     }
 
 
