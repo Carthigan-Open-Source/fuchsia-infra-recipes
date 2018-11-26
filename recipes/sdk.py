@@ -251,7 +251,7 @@ def UploadArchive(api, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote,
       dst=digest,
       link_name='jiri.snapshot',
       name='upload jiri.snapshot',
-      unauthenticated_url=True)
+      unauthenticated_url=False)
 
   if upload_digest:
     # Record the digest of the most recently uploaded archive for downstream autorollers.
@@ -263,7 +263,7 @@ def UploadArchive(api, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote,
         dst='%s/LATEST_ARCHIVE' % gcs_archive_path,
         link_name='LATEST_ARCHIVE',
         name='upload latest digest',
-        unauthenticated_url=True)
+        unauthenticated_url=False)
 
   # Upload the SDK to CIPD as well.
   pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)

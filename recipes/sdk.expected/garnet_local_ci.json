@@ -992,7 +992,7 @@
     "name": "upload chromium-sdk.upload jiri.snapshot",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@jiri.snapshot@https://storage.googleapis.com/fuchsia-snapshots/c22471f4e3f842ae18dd9adec82ed9eb78ed1127@@@"
+      "@@@STEP_LINK@jiri.snapshot@https://storage.cloud.google.com/fuchsia-snapshots/c22471f4e3f842ae18dd9adec82ed9eb78ed1127@@@"
     ]
   },
   {

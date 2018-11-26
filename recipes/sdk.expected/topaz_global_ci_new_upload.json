@@ -975,7 +975,7 @@
     "name": "upload raw-topaz-sdk.upload jiri.snapshot",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@jiri.snapshot@https://storage.googleapis.com/fuchsia-snapshots/@@@"
+      "@@@STEP_LINK@jiri.snapshot@https://storage.cloud.google.com/fuchsia-snapshots/@@@"
     ]
   },
   {
@@ -1012,7 +1012,7 @@
     "name": "upload raw-topaz-sdk.upload latest digest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@LATEST_ARCHIVE@https://storage.googleapis.com/fuchsia/sdk/topaz/linux-amd64/LATEST_ARCHIVE@@@"
+      "@@@STEP_LINK@LATEST_ARCHIVE@https://storage.cloud.google.com/fuchsia/sdk/topaz/linux-amd64/LATEST_ARCHIVE@@@"
     ]
   },
   {
