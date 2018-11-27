@@ -17,23 +17,28 @@ class CollectResult(object):
     self._raw_results = raw_results
     self._outputs = {}
 
-    self._state = TaskState.SUCCESS
     if 'error' in raw_results:
       self._state = TaskState.RPC_FAILURE
-    elif 'failure' in raw_results['results']:
-      self._state = TaskState.TASK_FAILURE
-    elif raw_results['results']['state'] == 'TIMED_OUT':
-      self._state = TaskState.TIMED_OUT
-    elif raw_results['results']['state'] == 'EXPIRED':
-      self._state = TaskState.EXPIRED
-    elif raw_results['results']['state'] == 'NO_RESOURCE':
-      self._state = TaskState.NO_RESOURCE
-    elif raw_results['results']['state'] == 'BOT_DIED':
-      self._state = TaskState.BOT_DIED
-    elif raw_results['results']['state'] == 'CANCELED':
-      self._state = TaskState.CANCELED
-    elif raw_results['results']['state'] == 'KILLED':
-      self._state = TaskState.KILLED
+    else:
+      state = raw_results['results']['state']
+      failure = raw_results['results'].get('failure', False)
+
+      if state == 'COMPLETED' and failure:
+        self._state = TaskState.TASK_FAILURE
+      elif state == 'COMPLETED' and not failure:
+        self._state = TaskState.SUCCESS
+      elif state == 'TIMED_OUT':
+        self._state = TaskState.TIMED_OUT
+      elif state == 'EXPIRED':
+        self._state = TaskState.EXPIRED
+      elif state == 'NO_RESOURCE':
+        self._state = TaskState.NO_RESOURCE
+      elif state == 'BOT_DIED':
+        self._state = TaskState.BOT_DIED
+      elif state == 'CANCELED':
+        self._state = TaskState.CANCELED
+      elif state == 'KILLED':
+        self._state = TaskState.KILLED
 
     if self._state == TaskState.RPC_FAILURE:
       self._output = raw_results['error']

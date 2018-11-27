@@ -160,10 +160,8 @@ class SwarmingTestApi(recipe_test_api.RecipeTestApi):
     }
 
     if state == TaskState.SUCCESS:
-      raw_results['results']['exit_code'] = '0'
       raw_results['results']['state'] = 'COMPLETED'
     elif state == TaskState.TASK_FAILURE:
-      raw_results['results']['exit_code'] = '1'
       raw_results['results']['state'] = 'COMPLETED'
       raw_results['results']['failure'] = True
     elif state == TaskState.TIMED_OUT:

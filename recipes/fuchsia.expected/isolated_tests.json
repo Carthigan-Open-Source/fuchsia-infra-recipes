@@ -1120,7 +1120,6 @@
       "@@@STEP_LOG_LINE@json.output@      \"completed_ts\": \"2017-11-01T22:06:11.538070\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"created_ts\": \"2017-11-01T22:06:08.298510\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 0.06629300117492676, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"exit_code\": \"0\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"modified_ts\": \"2017-11-01T22:06:11.538070\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"name\": \"test\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"run_id\": \"39927049b6ee7011\", @@@",
