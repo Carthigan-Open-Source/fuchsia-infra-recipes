@@ -589,8 +589,7 @@ def GenTests(api):
           ]),
           api.fuchsia.tasks_step_data(
               api.fuchsia.task_mock_data(id='610', name='fuchsia-0000'),
-              api.fuchsia.task_mock_data(id='710', name='fuchsia-0001',
-                                         state=api.swarming.TaskState.TASK_FAILURE),
+              api.fuchsia.task_mock_data(id='710', name='fuchsia-0001'),
               api.fuchsia.task_mock_data(id='810', name='fuchsia-0002',
                                          state=api.swarming.TaskState.TIMED_OUT,),
           ),

@@ -1577,7 +1577,6 @@
       "@@@STEP_LOG_LINE@json.output@      \"completed_ts\": \"2017-11-01T22:06:11.538070\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"created_ts\": \"2017-11-01T22:06:08.298510\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 0.06629300117492676, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"failure\": true, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"modified_ts\": \"2017-11-01T22:06:11.538070\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia-0001\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"run_id\": \"39927049b6ee7011\", @@@",
@@ -1741,8 +1740,7 @@
     "name": "fuchsia-0001 task results",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
-      "@@@STEP_LOG_END@kernel log@@@",
-      "@@@STEP_EXCEPTION@@@"
+      "@@@STEP_LOG_END@kernel log@@@"
     ]
   },
   {
@@ -1821,7 +1819,7 @@
       "failure": {
         "step": "Aggregate step failure."
       },
-      "humanReason": "2 out of 7 aggregated steps failed. Failures: Step Timeout: Step('I/O timed out. Last 10 lines of kernel output:\\nhello world!') timed out after 180 seconds, Swarming task failed:\nhello world!"
+      "humanReason": "1 out of 7 aggregated steps failed. Failures: Step Timeout: Step('I/O timed out. Last 10 lines of kernel output:\\nhello world!') timed out after 180 seconds"
     },
     "name": "$result"
   }

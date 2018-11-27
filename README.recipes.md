@@ -362,7 +362,7 @@ Returns:
 
 APIs for checking out, building, and testing Fuchsia.
 
-&mdash; **def [analyze\_collect\_result](/recipe_modules/fuchsia/api.py#1344)(self, step_name, result, build_dir, symbolizer_output=None):**
+&mdash; **def [analyze\_collect\_result](/recipe_modules/fuchsia/api.py#1339)(self, step_name, result, build_dir, symbolizer_output=None):**
 
 Analyzes a swarming.CollectResult and reports results as a step.
 

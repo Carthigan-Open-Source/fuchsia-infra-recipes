@@ -1305,14 +1305,9 @@ class FuchsiaApi(recipe_api.RecipeApi):
           # Extract results if the task was not subject to an infra failure;
           # otherwise, a step failure will raised on exiting the defer_results()
           # scope.
-          if result.state in [
-            self.m.swarming.TaskState.SUCCESS,
-            self.m.swarming.TaskState.TASK_FAILURE]:
-
-            # TODO(joshuaseaton): The message to be printed in event of an
-            # assertion failure is for temporary debugging purposes; remove
-            # afterward.
-            assert len(result.outputs) == 1, 'result.state = %s' % repr(result.state)
+          if result.state == self.m.swarming.TaskState.SUCCESS:
+            # There should only be one archive.
+            assert len(result.outputs) == 1, 'len(%s) != 1' % repr(result.outputs)
             archive_name = result.outputs.keys()[0]
             results_dir = self.results_dir_on_host.join(result.id)
             test_results_map = self._extract_test_results(
