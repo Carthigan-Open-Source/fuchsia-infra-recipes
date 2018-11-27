@@ -1291,7 +1291,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
             self.m.swarming.TaskState.SUCCESS,
             self.m.swarming.TaskState.TASK_FAILURE]:
             # Extract test results (there should only be one archive).
-            assert len(result.outputs) == 1
+            assert len(result.outputs) == 1, 'len(%s) != 1' % repr(result.outputs)
             archive_name = result.outputs.keys()[0]
             results_dir = self.results_dir_on_host.join(result.id)
             test_results_map = self._extract_test_results(
