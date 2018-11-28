@@ -84,7 +84,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"zircon~100\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"zircon~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -109,7 +109,7 @@
       "-vv",
       "-time",
       "-name",
-      "garnet",
+      "zircon",
       "-remote-branch",
       "master",
       "minimal",

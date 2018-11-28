@@ -67,7 +67,7 @@
       "-vv",
       "-time",
       "-revision",
-      "a1b2c3",
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
       "garnet",
       "https://fuchsia.googlesource.com/garnet"
     ],
