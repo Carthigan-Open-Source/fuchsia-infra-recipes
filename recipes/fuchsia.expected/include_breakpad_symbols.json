@@ -83,7 +83,7 @@
       "-vv",
       "-time",
       "-revision",
-      "a1b2c3",
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
       "topaz",
       "https://fuchsia.googlesource.com/topaz"
     ],
@@ -232,13 +232,13 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[CLEANUP]/jiri.snapshot",
-      "gs://###fuchsia-build###/builds/5555555555/jiri.snapshot"
+      "gs://###fuchsia-build###/builds/8945511751514863184/jiri.snapshot"
     ],
     "infra_step": true,
     "name": "upload checkout results.upload jiri.snapshot to ###fuchsia-build###",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@jiri.snapshot@https://storage.cloud.google.com/###fuchsia-build###/builds/5555555555/jiri.snapshot@@@"
+      "@@@STEP_LINK@jiri.snapshot@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/jiri.snapshot@@@"
     ]
   },
   {
@@ -582,13 +582,13 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[START_DIR]/out/release-x64/build-archive.zip",
-      "gs://###fuchsia-build###/builds/5555555555/build-archive.zip"
+      "gs://###fuchsia-build###/builds/8945511751514863184/build-archive.zip"
     ],
     "infra_step": true,
     "name": "upload build results.upload build-archive.zip to ###fuchsia-build###",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@build-archive.zip@https://storage.cloud.google.com/###fuchsia-build###/builds/5555555555/build-archive.zip@@@"
+      "@@@STEP_LINK@build-archive.zip@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/build-archive.zip@@@"
     ]
   },
   {
@@ -660,13 +660,13 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[CLEANUP]/packages.tar.gz",
-      "gs://###fuchsia-build###/builds/5555555555/packages.tar.gz"
+      "gs://###fuchsia-build###/builds/8945511751514863184/packages.tar.gz"
     ],
     "infra_step": true,
     "name": "upload build results.upload packages.tar.gz to ###fuchsia-build###",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@packages.tar.gz@https://storage.cloud.google.com/###fuchsia-build###/builds/5555555555/packages.tar.gz@@@"
+      "@@@STEP_LINK@packages.tar.gz@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/packages.tar.gz@@@"
     ]
   },
   {
@@ -757,13 +757,13 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[CLEANUP]/gn_trace.html",
-      "gs://###fuchsia-build###/builds/5555555555/gn_trace.html"
+      "gs://###fuchsia-build###/builds/8945511751514863184/gn_trace.html"
     ],
     "infra_step": true,
     "name": "upload build results.upload gn_trace.html to ###fuchsia-build###",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@gn_trace.html@https://storage.cloud.google.com/###fuchsia-build###/builds/5555555555/gn_trace.html@@@"
+      "@@@STEP_LINK@gn_trace.html@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/gn_trace.html@@@"
     ]
   },
   {
@@ -777,13 +777,13 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[CLEANUP]/ninja_trace.html",
-      "gs://###fuchsia-build###/builds/5555555555/ninja_trace.html"
+      "gs://###fuchsia-build###/builds/8945511751514863184/ninja_trace.html"
     ],
     "infra_step": true,
     "name": "upload build results.upload ninja_trace.html to ###fuchsia-build###",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@ninja_trace.html@https://storage.cloud.google.com/###fuchsia-build###/builds/5555555555/ninja_trace.html@@@"
+      "@@@STEP_LINK@ninja_trace.html@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/ninja_trace.html@@@"
     ]
   },
   {
@@ -859,13 +859,13 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[CLEANUP]/bloaty.html",
-      "gs://###fuchsia-build###/builds/5555555555/bloaty.html"
+      "gs://###fuchsia-build###/builds/8945511751514863184/bloaty.html"
     ],
     "infra_step": true,
     "name": "upload build results.upload bloaty.html to ###fuchsia-build###",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@bloaty.html@https://storage.cloud.google.com/###fuchsia-build###/builds/5555555555/bloaty.html@@@"
+      "@@@STEP_LINK@bloaty.html@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/bloaty.html@@@"
     ]
   },
   {
@@ -912,13 +912,13 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[CLEANUP]/breakpad_symbols.tar.gz",
-      "gs://###fuchsia-build###/builds/5555555555/breakpad_symbols.tar.gz"
+      "gs://###fuchsia-build###/builds/8945511751514863184/breakpad_symbols.tar.gz"
     ],
     "infra_step": true,
     "name": "upload build results.upload breakpad_symbols.tar.gz to ###fuchsia-build###",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@breakpad_symbols.tar.gz@https://storage.cloud.google.com/###fuchsia-build###/builds/5555555555/breakpad_symbols.tar.gz@@@"
+      "@@@STEP_LINK@breakpad_symbols.tar.gz@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/breakpad_symbols.tar.gz@@@"
     ]
   },
   {

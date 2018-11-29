@@ -39,8 +39,7 @@
     "cmd": [
       "git",
       "fetch",
-      "origin",
-      "a1b2c3"
+      "origin"
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
     "infra_step": true,
@@ -51,7 +50,7 @@
       "git",
       "checkout",
       "-f",
-      "FETCH_HEAD"
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
     "infra_step": true,

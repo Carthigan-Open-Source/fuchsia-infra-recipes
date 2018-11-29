@@ -65,40 +65,6 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
           'Test "%s": Do not specify a "buildbucket" property; '
           'the test API should provide it.' % name)  # pragma: no cover
 
-    # Used by api.buildbucket.
-    if tryjob:
-      input = {
-        'gerrit_changes': [
-          {
-            'host': 'fuchsia-review.googlesource.com',
-            'project': project,
-            'change': 100,
-            'patchset': 5,
-          },
-        ]
-      }
-    else:
-      input = {
-        'gitiles_commit' : {
-            'host': 'fuchsia.googlesource.com',
-            'project': project,
-            'ref': 'refs/heads/master',
-            'id': 'a1b2c3',
-        }
-      }
-
-    final_properties['$recipe_engine/buildbucket'] = {
-        'build': {
-            'builder': {
-              'bucket': '###buildbucket-bucket###'
-            },
-            'id': '5555555555',
-            'project': '###buildbucket-project###',
-            'tags': ['builder:###buildbucket-builder###'],
-            'input': input
-        },
-    }
-
     if tryjob:
       final_properties.update(
           dict(
@@ -139,6 +105,13 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
       ret += self.m.properties.tryserver(**final_properties)
     else:
       ret += self.m.properties(**final_properties)
+
+    # Add buildbucket properties
+    git_repo = "https://fuchsia.googlesource.com/" + project
+    if tryjob:
+      ret += self.m.buildbucket.try_build(project=project, git_repo=git_repo)
+    else:
+      ret += self.m.buildbucket.ci_build(project=project, git_repo=git_repo)
 
     for path in paths:
       ret += self.m.path.exists(path)
