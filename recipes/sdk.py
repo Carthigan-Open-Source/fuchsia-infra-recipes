@@ -30,6 +30,7 @@ DEPS = [
     'recipe_engine/step',
 ]
 
+# TODO(DX-717): Remove garnet once customers have migrated.
 REPOS = ['garnet', 'topaz']
 
 BUILD_TYPE = 'release'
@@ -123,6 +124,20 @@ def RunSteps(api, project, manifest, remote, repo):
     # integration CI once Bazel SDK consumers can differentiate between local
     # and global uploads.
     if revision and global_integration:
+      gcs_archive_path = api.path.join('sdk', 'core',
+                                       '%s-amd64' % api.platform.name)
+      cipd_pkg_name = 'fuchsia/sdk/core/${platform}'
+      upload_raw_sdk(
+          api,
+          sdk_name='raw-core-sdk',
+          gcs_archive_path=gcs_archive_path,
+          cipd_pkg_name=cipd_pkg_name,
+          archive_path=full_archive_path,
+          remote=remote,
+          revision=revision,
+          upload_digest=True,
+      )
+      # TODO(DX-717): Remove once customers have migrated to fuchsia/sdk/core.
       gcs_archive_path = api.path.join('sdk', 'topaz',
                                        '%s-amd64' % api.platform.name)
       cipd_pkg_name = 'fuchsia/sdk/topaz/${platform}'
@@ -144,6 +159,7 @@ def RunSteps(api, project, manifest, remote, repo):
   # Publish the unprocessed SDK for Garnet.
   if repo == 'garnet':
     if revision:
+      # TODO(DX-717): Remove once customers have migrated to fuchsia/sdk/core.
       # Only upload digest during global integration CI.
       gcs_archive_path = api.path.join('sdk', '%s-amd64' % api.platform.name)
       cipd_pkg_name = 'fuchsia/sdk/${platform}'
