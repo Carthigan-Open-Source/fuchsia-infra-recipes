@@ -37,7 +37,9 @@
       "-fuchsia-build-dir",
       "[START_DIR]/out",
       "-output-file",
-      "[START_DIR]/leak_output_here"
+      "[START_DIR]/leak_output_here",
+      "-label",
+      "a-test-label"
     ],
     "name": "shard test specs",
     "~followup_annotations": [

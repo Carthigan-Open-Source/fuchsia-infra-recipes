@@ -15,6 +15,7 @@ def RunSteps(api):
   shards = api.testsharder.execute(
       'shard test specs',
       fuchsia_build_dir=api.path['start_dir'].join('out'),
+      label='a-test-label',
       output_file=api.path['start_dir'].join('leak_output_here'),
   )
 
@@ -45,4 +46,3 @@ def GenTests(api):
       ),
   ])
   yield (api.test('basic') + step_data('shard test specs'))
-
