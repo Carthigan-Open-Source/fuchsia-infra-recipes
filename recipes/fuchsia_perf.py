@@ -54,8 +54,7 @@ PROPERTIES = {
             kind=Enum(*BUILD_TYPES), help='The build type', default='debug'),
     'packages':
         Property(kind=List(basestring), help='Packages to build', default=[]),
-    # TODO(mknyszek): Rename to 'variants' since this property is a list.
-    'variant':
+    'variants':
         Property(
             kind=List(basestring),
             help='--variant arguments to GN in `select_variant`',
@@ -135,7 +134,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, project, manifest, remote, target, build_type, packages,
-             variant, gn_args, ninja_targets, test_pool, catapult_url,
+             variants, gn_args, ninja_targets, test_pool, catapult_url,
              device_type, pave, dashboard_masters_name, dashboard_bots_name,
              upload_to_dashboard, benchmarks_package, boards, products, test_timeout_secs):
   api.catapult.ensure_catapult()
@@ -176,7 +175,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       target=target,
       build_type=build_type,
       packages=packages,
-      variants=variant,
+      variants=variants,
       gn_args=gn_args,
       ninja_targets=ninja_targets,
       boards=boards,
