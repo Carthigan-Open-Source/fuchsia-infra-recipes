@@ -12,9 +12,7 @@ DEPS = [
   'infra/jiri',
   'recipe_engine/context',
   'recipe_engine/path',
-  'recipe_engine/properties',
-  'recipe_engine/raw_io',
-  'recipe_engine/step',
+  'recipe_engine/python',
 ]
 
 
@@ -27,14 +25,15 @@ def RunSteps(api):
                              'https://fuchsia.googlesource.com/manifest')
     api.jiri.update()
 
-  cmd = [
+  api.python(
+    'verify licenses',
     api.path['start_dir'].join('scripts', 'rust', 'check_rust_licenses.py'),
-    '--verify',
-    '--directory',
-    api.path['start_dir'].join(
-        'third_party', 'rust-crates', 'rustc_deps', 'vendor'),
-  ]
-  api.step('verify licenses', cmd)
+    args=[
+      '--verify',
+      '--directory',
+      api.path['start_dir'].join(
+          'third_party', 'rust-crates', 'rustc_deps', 'vendor'),
+    ])
 
 
 def GenTests(api):

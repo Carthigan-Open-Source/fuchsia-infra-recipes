@@ -72,6 +72,8 @@
   },
   {
     "cmd": [
+      "python",
+      "-u",
       "[START_DIR]/scripts/rust/check_rust_licenses.py",
       "--verify",
       "--directory",
