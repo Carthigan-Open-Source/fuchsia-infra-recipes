@@ -53,6 +53,7 @@
   * [firebase_docs](#recipes-firebase_docs) &mdash; Recipe for generating docs for upload to Firebase.
   * [fuchsia](#recipes-fuchsia) &mdash; Recipe for building Fuchsia and running tests.
   * [fuchsia:examples/fuchsia](#recipes-fuchsia_examples_fuchsia) &mdash; Recipe for building Fuchsia and running tests.
+  * [fuchsia_connectivity_hacky](#recipes-fuchsia_connectivity_hacky) &mdash; Recipe for building Fuchsia and running connectivity tests.
   * [fuchsia_perf](#recipes-fuchsia_perf) &mdash; Recipe for building Fuchsia and running performance tests.
   * [fuchsia_roller](#recipes-fuchsia_roller) &mdash; Recipe for rolling Fuchsia layers into upper layers.
   * [gcc_toolchain](#recipes-gcc_toolchain) &mdash; Recipe for building GCC toolchain.
@@ -362,7 +363,7 @@ Returns:
 
 APIs for checking out, building, and testing Fuchsia.
 
-&mdash; **def [analyze\_collect\_result](/recipe_modules/fuchsia/api.py#1339)(self, step_name, result, build_dir, symbolizer_output=None):**
+&mdash; **def [analyze\_collect\_result](/recipe_modules/fuchsia/api.py#1359)(self, step_name, result, build_dir, symbolizer_output=None):**
 
 Analyzes a swarming.CollectResult and reports results as a step.
 
@@ -464,7 +465,7 @@ separate subdirectories so as not to collide.
 
 The directory on target to which target test results will be written.
 
-&mdash; **def [test](/recipe_modules/fuchsia/api.py#1069)(self, build, test_pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False):**
+&mdash; **def [test](/recipe_modules/fuchsia/api.py#1080)(self, build, test_pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
 
 Tests a Fuchsia build on the specified device.
 
@@ -482,11 +483,13 @@ Args:
     ignored if device_type == 'QEMU'.
   pave (bool): Whether to pave the image to disk. Ignored if
     device_type == 'QEMU'.
+  extra_dimensions (dict): Additional dimensions for swarming allocation
+  host_cmd (List(string)): Command to run on host after paving
 
 Returns:
   A FuchsiaTestResults representing the completed test.
 
-&mdash; **def [test\_in\_shards](/recipe_modules/fuchsia/api.py#1188)(self, test_pool, build, timeout_secs=(40 \* 60)):**
+&mdash; **def [test\_in\_shards](/recipe_modules/fuchsia/api.py#1208)(self, test_pool, build, timeout_secs=(40 \* 60)):**
 
 Tests a Fuchsia build by sharding.
 
@@ -1512,7 +1515,21 @@ Recipe for building Fuchsia and running tests.
 
 Recipe for building Fuchsia and running tests.
 
-&mdash; **def [RunSteps](/recipe_modules/fuchsia/examples/fuchsia.py#124)(api, project, manifest, remote, checkout_snapshot, target, build_type, packages, variants, gn_args, ninja_targets, run_tests, runtests_args, device_type, run_host_tests, networking_for_tests, requires_secrets, pave, boards, products, zircon_args, test_in_shards, gcs_bucket):**
+&mdash; **def [RunSteps](/recipe_modules/fuchsia/examples/fuchsia.py#129)(api, project, manifest, remote, checkout_snapshot, target, build_type, packages, variants, gn_args, ninja_targets, run_tests, runtests_args, device_type, run_host_tests, networking_for_tests, requires_secrets, pave, boards, products, zircon_args, test_in_shards, gcs_bucket, host_cmd):**
+### *recipes* / [fuchsia\_connectivity\_hacky](/recipes/fuchsia_connectivity_hacky.py)
+
+[DEPS](/recipes/fuchsia_connectivity_hacky.py#14): [fuchsia](#recipe_modules-fuchsia), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket]
+
+Recipe for building Fuchsia and running connectivity tests.
+
+TODO(IN-831): This will be replaced when host-target-interaction infra
+is in place.
+
+This differs from the fuchsia recipe in the following ways:
+* Host-side connectivity tests are run instead of unit tests.
+* Tests are always run.
+
+&mdash; **def [RunSteps](/recipes/fuchsia_connectivity_hacky.py#19)(api):**
 ### *recipes* / [fuchsia\_perf](/recipes/fuchsia_perf.py)
 
 [DEPS](/recipes/fuchsia_perf.py#27): [catapult](#recipe_modules-catapult), [fuchsia](#recipe_modules-fuchsia), [minfs](#recipe_modules-minfs), [swarming](#recipe_modules-swarming), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/time][recipe_engine/recipe_modules/time]

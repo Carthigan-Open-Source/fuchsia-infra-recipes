@@ -898,7 +898,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
     )
 
   def _construct_device_task_request(self, task_name, device_type, zbi_path,
-                                     build, test_pool, pave, timeout_secs):
+                                     build, test_pool, pave, timeout_secs,
+                                     extra_dimensions={}, host_cmd=[]):
     """Constructs a Swarming task request to run Fuchsia tests on a device.
 
     Expects the build and artifacts to be at the same place they were at
@@ -910,11 +911,15 @@ class FuchsiaApi(recipe_api.RecipeApi):
       pave (bool): Whether or not the build artifacts should be paved.
       timeout_secs (int): The amount of seconds to wait for the tests to
         execute before giving up.
+      extra_dimensions (dict): Additional dimensions for swarming allocation
+      host_cmd (List(string)): Command to run on host after paving
 
     Returns:
       An api.swarming.TaskRequest representing the swarming task request.
     """
     # TODO(BLD-253): images in doc string should point to the schema once there is one.
+    # TODO(IN-831): Remove "extra_dimensions" and "host_cmd" once ACTS is migrated to
+    #               use standard host-target-interation test infra
 
     self.m.swarming.ensure_swarming(version='latest')
 
@@ -971,6 +976,9 @@ class FuchsiaApi(recipe_api.RecipeApi):
           storage_sparse_name,
       ])
 
+    if host_cmd:
+      botanist_cmd.extend(['-hacky-host-cmd'] + host_cmd)
+
     # Add the kernel command line arg for invoking runcmds.
     botanist_cmd.append(
         'zircon.autorun.system=/boot/bin/sh+/boot/%s' % RUNCMDS_BOOTFS_PATH)
@@ -978,14 +986,17 @@ class FuchsiaApi(recipe_api.RecipeApi):
     # Isolate all the necessary artifacts used by the botanist command.
     isolated_hash = self._isolate_files_at_isolated_root(image_paths)
 
+    dimensions = {
+        'pool': test_pool,
+        'device_type': device_type,
+    }
+    dimensions.update(extra_dimensions)
+
     return self.m.swarming.task_request(
         name=task_name,
         cmd=botanist_cmd,
         isolated=isolated_hash,
-        dimensions={
-            'pool': test_pool,
-            'device_type': device_type,
-        },
+        dimensions=dimensions,
         io_timeout_secs=TEST_IO_TIMEOUT_SECS,
         hard_timeout_secs=timeout_secs,
         outputs=[output_archive_name],
@@ -1074,7 +1085,9 @@ class FuchsiaApi(recipe_api.RecipeApi):
            timeout_secs=40 * 60,
            pave=True,
            external_network=False,
-           requires_secrets=False):
+           requires_secrets=False,
+           extra_dimensions={},
+           host_cmd=[]):
     """Tests a Fuchsia build on the specified device.
 
     Expects the build and artifacts to be at the same place they were at
@@ -1091,10 +1104,15 @@ class FuchsiaApi(recipe_api.RecipeApi):
         ignored if device_type == 'QEMU'.
       pave (bool): Whether to pave the image to disk. Ignored if
         device_type == 'QEMU'.
+      extra_dimensions (dict): Additional dimensions for swarming allocation
+      host_cmd (List(string)): Command to run on host after paving
 
     Returns:
       A FuchsiaTestResults representing the completed test.
     """
+    # TODO(IN-831): Remove "extra_dimensions" and "host_cmd" once ACTS is migrated to
+    #               use standard host-target-interation test infra
+
     assert bool(test_cmds)
     assert bool(device_type)
 
@@ -1136,6 +1154,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
           test_pool=test_pool,
           pave=pave,
           timeout_secs=timeout_secs,
+          extra_dimensions=extra_dimensions,
+          host_cmd=host_cmd,
       )
 
     with self.m.context(infra_steps=True):

@@ -84,6 +84,11 @@ PROPERTIES = {
             kind=str,
             help='Arguments to pass to the executable running tests',
             default=''),
+    'host_cmd':
+        Property(
+            kind=List(basestring),
+            help='Command to run on host after paving',
+            default=[]),
     'device_type':
         Property(
             kind=str, help='The type of device to run tests on',
@@ -125,7 +130,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
              build_type, packages, variants, gn_args, ninja_targets, run_tests,
              runtests_args, device_type, run_host_tests, networking_for_tests,
              requires_secrets, pave, boards, products, zircon_args,
-             test_in_shards, gcs_bucket):
+             test_in_shards, gcs_bucket, host_cmd):
   upload_results = not api.properties.get('tryjob') and gcs_bucket
   build = api.buildbucket.build
 
@@ -186,7 +191,8 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
           device_type=device_type,
           test_cmds=['runtests' + runtests_args] if run_tests else None,
           external_network=networking_for_tests,
-          requires_secrets=requires_secrets)
+          requires_secrets=requires_secrets,
+          host_cmd=host_cmd)
       # Ensure failed_test_outputs gets filled out when tests fail.
       if test_results.summary and test_results.failed_test_outputs:
         assert test_results.failed_test_outputs['/hello']
@@ -263,6 +269,15 @@ def GenTests(api):
           target='x64',
           device_type='Intel NUC Kit NUC6i3SYK',
           run_tests=True,
+      ),
+  )
+  yield api.fuchsia.test(
+      'host_cmd_test_device',
+      properties=dict(
+          target='x64',
+          device_type='Intel NUC Kit NUC6i3SYK',
+          run_tests=True,
+          host_cmd=['echo', 'hello'],
       ),
   )
   yield api.fuchsia.test(
