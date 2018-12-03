@@ -11,27 +11,37 @@ class ClangTidyApi(recipe_api.RecipeApi):
 
   def __init__(self, *args, **kwargs):
     super(ClangTidyApi, self).__init__(*args, **kwargs)
+    self._cipd_dir = None
 
-  def ensure_clang(self):
+  def _ensure(self):
+    if self._cipd_dir:
+      return  # pragma: no cover
+    self._cipd_dir = self.m.path['cleanup'].join('cipd', 'clang-tidy')
     with self.m.context(infra_steps=True):
-      cipd_dir = self.m.path['start_dir'].join('cipd')
       pkgs = self.m.cipd.EnsureFile()
       pkgs.add_package('fuchsia/clang/${platform}', 'goma')
-      pkgs.add_package('fuchsia/buildtools/ninja/${platform}', 'latest')
       pkgs.add_package('gn/gn/${platform}', 'latest')
-      self.m.cipd.ensure(cipd_dir, pkgs)
+      self.m.cipd.ensure(self._cipd_dir, pkgs)
 
-  def gen_compile_commands(self, checkout_dir):
-    build_dir = self.m.path['cleanup'].join('out', 'Default')
+  def gen_compile_commands(self, build_dir, project):
+    self._ensure()
     compile_commands = build_dir.join('compile_commands.json')
     with self.m.step.nest('generate compile_commands.json'):
-      with self.m.context(cwd=checkout_dir):
-        self.m.step('gn gen', [
-            self.m.path['start_dir'].join('cipd', 'gn'),
-            'gen',
-            build_dir,
-            '--export-compile-commands',
-        ])
+      self.m.step(
+          'gn gen',
+          [
+              self._cipd_dir.join('gn'),
+              'gen',
+              build_dir,
+              # TODO(juliehockett): We really need sane defaults.
+              '--args=%s' % ' '.join([
+                  'target_cpu="x64"',
+                  'is_debug=true',
+                  'import("//%s/boards/x64.gni")' % project,
+                  'import("//%s/products/default.gni")' % project,
+              ]),
+              '--export-compile-commands',
+          ])
 
     return compile_commands
 
@@ -61,32 +71,52 @@ newlineoutput''')
         char += 1
     return 0, 0
 
-  def run(self, step_name, filename, compile_commands, checks=['*']):
-    """Runs clang-tidy on the specified file and returns parsed json output.
-
-    TODO(juliehockett): Consider packaging and using the run_clang_tidy script.
+  def run(self, name, path, compile_commands, checks=['*']):
+    """Runs clang-tidy on the most recent commit and returns parsed json output.
 
     Args:
-      filename (str): Path to file on which clang-tidy should be run.
-      compile_commands (str): Path to dir containing compile_commands.json.
-      checks (List): List of checks to run for clang-tidy (default is whatever
+      name (str): Name of the top-level step to present.
+      path (Path): Path to the git respository to get the most recent commit.
+      compile_commands (Path): Path to dir containing compile_commands.json.
+      checks (List(str)): List of checks to run for clang-tidy (default is whatever
         is specified in the .clang-tidy file).
     """
     assert type(checks) == list
     assert len(checks) > 0
-    with self.m.step.nest(step_name):
-      warnings_file = self.m.path['cleanup'].join('clang_tidy_fixes.yaml')
-      clang_tidy_cmd = [
-          self.m.path['start_dir'].join('cipd', 'clang', 'bin', 'clang-tidy'),
-          '-p',
-          compile_commands,
-          '--checks=%s' % ','.join(checks),
-          '--export-fixes',
-          warnings_file,
-          filename,
-      ]
+    self._ensure()
+    clang_tidy = self._cipd_dir.join('share', 'clang', 'clang-tidy-diff.py')
+    warnings_file = self.m.path['cleanup'].join('clang_tidy_fixes.yaml')
 
-      step_result = self.m.step('clang-tidy %s' % filename, clang_tidy_cmd)
+    with self.m.step.nest(name):
+      with self.m.context(cwd=path):
+        diff = self.m.git(
+            'diff',
+            '-U0',
+            '--no-color',
+            'HEAD^',
+            name='get changed files',
+            stdout=self.m.raw_io.output())
+        step_result = self.m.python(
+            name='clang-tidy-diff.py',
+            script=clang_tidy,
+            args=[
+                '-p1',
+                '-path',
+                compile_commands,
+                '-checks',
+                '"%s"' % ','.join(checks),
+                '-export-fixes',
+                warnings_file,
+            ],
+            stdin=self.m.raw_io.input_text(data=diff.stdout),
+            # This script may return 1 if there are compile
+            # errors -- that's okay, since this is a linter
+            # check. We'll log them below.
+            ok_ret='any')
+
+      assert (step_result.retcode in (0, 1))
+      if step_result.retcode == 1:
+        self.m.step.active_result.presentation.status = 'WARNING'
       return self._parse_warnings(warnings_file)
 
   def _parse_warnings(self, warnings_file):
@@ -133,6 +163,9 @@ newlineoutput''')
             '<other check name>': [ ... ]
           }
     """
+    self.m.path.mock_add_paths(warnings_file)
+    if not self.m.path.exists(warnings_file):
+      return {}  # pragma: no cover
     parsed_results = self.m.python(
         'load yaml',
         self.resource('parse_yaml.py'),
@@ -142,7 +175,7 @@ newlineoutput''')
     if not parsed_results:
       return {}
     all_warnings = {}
-    for warning in parsed_results:
+    for warning in parsed_results['Diagnostics']:
       if warning['DiagnosticName'] not in all_warnings:
         all_warnings[warning['DiagnosticName']] = []
       all_warnings[warning['DiagnosticName']].append(warning)

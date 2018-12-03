@@ -40,7 +40,6 @@
   * [catapult:examples/full](#recipes-catapult_examples_full)
   * [checkout:examples/full](#recipes-checkout_examples_full)
   * [chromium_roller](#recipes-chromium_roller) &mdash; Recipe for rolling chromium prebuilts into Fuchsia.
-  * [clang_tidy](#recipes-clang_tidy) &mdash; Recipe for running CQ-blocking clang-tidy checks.
   * [clang_tidy:examples/full](#recipes-clang_tidy_examples_full)
   * [clang_toolchain](#recipes-clang_toolchain) &mdash; Recipe for building Clang toolchain.
   * [cloudkms:examples/full](#recipes-cloudkms_examples_full)
@@ -312,17 +311,15 @@ Args:
     gerrit_change: An element from buildbucket.build_pb2.Build.Input.gerrit_changes.
 ### *recipe_modules* / [clang\_tidy](/recipe_modules/clang_tidy)
 
-[DEPS](/recipe_modules/clang_tidy/__init__.py#1): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+[DEPS](/recipe_modules/clang_tidy/__init__.py#1): [git](#recipe_modules-git), [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
 #### **class [ClangTidyApi](/recipe_modules/clang_tidy/api.py#9)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 ClangTidyApi provides support for ClangTidy.
 
-&mdash; **def [ensure\_clang](/recipe_modules/clang_tidy/api.py#15)(self):**
+&mdash; **def [gen\_compile\_commands](/recipe_modules/clang_tidy/api.py#26)(self, build_dir, project):**
 
-&mdash; **def [gen\_compile\_commands](/recipe_modules/clang_tidy/api.py#24)(self, checkout_dir):**
-
-&mdash; **def [get\_line\_from\_offset](/recipe_modules/clang_tidy/api.py#38)(self, f, offset):**
+&mdash; **def [get\_line\_from\_offset](/recipe_modules/clang_tidy/api.py#48)(self, f, offset):**
 
 Get the file line and char number from a file offset.
 
@@ -334,16 +331,15 @@ Args:
   filename (str): Path to file.
   offset (int): Offset to convert.
 
-&mdash; **def [run](/recipe_modules/clang_tidy/api.py#64)(self, step_name, filename, compile_commands, checks=['\*']):**
+&mdash; **def [run](/recipe_modules/clang_tidy/api.py#74)(self, name, path, compile_commands, checks=['\*']):**
 
-Runs clang-tidy on the specified file and returns parsed json output.
-
-TODO(juliehockett): Consider packaging and using the run_clang_tidy script.
+Runs clang-tidy on the most recent commit and returns parsed json output.
 
 Args:
-  filename (str): Path to file on which clang-tidy should be run.
-  compile_commands (str): Path to dir containing compile_commands.json.
-  checks (List): List of checks to run for clang-tidy (default is whatever
+  name (str): Name of the top-level step to present.
+  path (Path): Path to the git respository to get the most recent commit.
+  compile_commands (Path): Path to dir containing compile_commands.json.
+  checks (List(str)): List of checks to run for clang-tidy (default is whatever
     is specified in the .clang-tidy file).
 ### *recipe_modules* / [cloudkms](/recipe_modules/cloudkms)
 
@@ -1367,18 +1363,11 @@ Recipe for rolling chromium prebuilts into Fuchsia.
 &mdash; **def [GetVersionsFromCIPD](/recipes/chromium_roller.py#38)(api, cipd_pkg):**
 
 &mdash; **def [RunSteps](/recipes/chromium_roller.py#46)(api, dry_run):**
-### *recipes* / [clang\_tidy](/recipes/clang_tidy.py)
-
-[DEPS](/recipes/clang_tidy.py#11): [clang\_tidy](#recipe_modules-clang_tidy), [fuchsia](#recipe_modules-fuchsia), [git](#recipe_modules-git), [goma](#recipe_modules-goma), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/tricium][recipe_engine/recipe_modules/tricium]
-
-Recipe for running CQ-blocking clang-tidy checks.
-
-&mdash; **def [RunSteps](/recipes/clang_tidy.py#44)(api, project, manifest, remote, checks):**
 ### *recipes* / [clang\_tidy:examples/full](/recipe_modules/clang_tidy/examples/full.py)
 
-[DEPS](/recipe_modules/clang_tidy/examples/full.py#5): [clang\_tidy](#recipe_modules-clang_tidy), [fuchsia](#recipe_modules-fuchsia), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+[DEPS](/recipe_modules/clang_tidy/examples/full.py#5): [clang\_tidy](#recipe_modules-clang_tidy), [fuchsia](#recipe_modules-fuchsia), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
-&mdash; **def [RunSteps](/recipe_modules/clang_tidy/examples/full.py#15)(api):**
+&mdash; **def [RunSteps](/recipe_modules/clang_tidy/examples/full.py#16)(api):**
 ### *recipes* / [clang\_toolchain](/recipes/clang_toolchain.py)
 
 [DEPS](/recipes/clang_toolchain.py#13): [git](#recipe_modules-git), [gitiles](#recipe_modules-gitiles), [goma](#recipe_modules-goma), [gsutil](#recipe_modules-gsutil), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/runtime][recipe_engine/recipe_modules/runtime], [recipe\_engine/scheduler][recipe_engine/recipe_modules/scheduler], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/tempfile][recipe_engine/recipe_modules/tempfile]
@@ -1899,11 +1888,11 @@ Recipe for building and publishing tools.
 &mdash; **def [upload\_package](/recipes/tools.py#48)(api, name, platform, staging_dir, revision, remote):**
 ### *recipes* / [tricium/clang\_tidy](/recipes/tricium/clang_tidy.py)
 
-[DEPS](/recipes/tricium/clang_tidy.py#10): [checkout](#recipe_modules-checkout), [clang\_tidy](#recipe_modules-clang_tidy), [git](#recipe_modules-git), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/tricium][recipe_engine/recipe_modules/tricium]
+[DEPS](/recipes/tricium/clang_tidy.py#10): [checkout](#recipe_modules-checkout), [clang\_tidy](#recipe_modules-clang_tidy), [git](#recipe_modules-git), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/tricium][recipe_engine/recipe_modules/tricium]
 
 Recipe for running Tricium clang-format analyzer.
 
-&mdash; **def [RunSteps](/recipes/tricium/clang_tidy.py#41)(api, project, manifest, checks):**
+&mdash; **def [RunSteps](/recipes/tricium/clang_tidy.py#44)(api, project, manifest, remote, name, checks):**
 ### *recipes* / [tricium/format](/recipes/tricium/format.py)
 
 [DEPS](/recipes/tricium/format.py#12): [checkout](#recipe_modules-checkout), [git](#recipe_modules-git), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/tricium][recipe_engine/recipe_modules/tricium]

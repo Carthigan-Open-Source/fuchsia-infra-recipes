@@ -1,40 +1,5 @@
 [
   {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd",
-      "-ensure-file",
-      "fuchsia/clang/${platform} goma\nfuchsia/buildtools/ninja/${platform} latest\ngn/gn/${platform} latest",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/buildtools/ninja/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-goma------------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/clang/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"gn/gn/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "checkout"
   },
@@ -302,14 +267,46 @@
     ]
   },
   {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CLEANUP]/cipd/clang-tidy",
+      "-ensure-file",
+      "fuchsia/clang/${platform} goma\ngn/gn/${platform} latest",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-goma------------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/clang/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"gn/gn/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "generate compile_commands.json"
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/gn",
+      "[CLEANUP]/cipd/clang-tidy/gn",
       "gen",
-      "[CLEANUP]/out/Default",
+      "[START_DIR]/out",
+      "--args=target_cpu=\"x64\" is_debug=true import(\"//project/boards/x64.gni\") import(\"//project/products/default.gni\")",
       "--export-compile-commands"
     ],
     "name": "generate compile_commands.json.gn gen",
@@ -323,15 +320,32 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/clang/bin/clang-tidy",
-      "-p",
-      "[CLEANUP]/out/Default/compile_commands.json",
-      "--checks=*",
-      "--export-fixes",
-      "[CLEANUP]/clang_tidy_fixes.yaml",
-      "path/to/file"
+      "git",
+      "diff",
+      "-U0",
+      "--no-color",
+      "HEAD^"
     ],
-    "name": "step one.clang-tidy path/to/file",
+    "name": "step one.get changed files",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[CLEANUP]/cipd/clang-tidy/share/clang/clang-tidy-diff.py",
+      "-p1",
+      "-path",
+      "[START_DIR]/out/compile_commands.json",
+      "-checks",
+      "\"*\"",
+      "-export-fixes",
+      "[CLEANUP]/clang_tidy_fixes.yaml"
+    ],
+    "name": "step one.clang-tidy-diff.py",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -349,14 +363,16 @@
     "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"DiagnosticName\": \"check\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"FileOffset\": 1, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"FilePath\": \"path/to/file\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"Message\": \"error\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"Diagnostics\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"DiagnosticName\": \"check\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"FileOffset\": 1, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"FilePath\": \"path/to/file\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"Message\": \"error\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
@@ -366,15 +382,32 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/clang/bin/clang-tidy",
-      "-p",
-      "[CLEANUP]/out/Default/compile_commands.json",
-      "--checks=-*,fuchsia-default-arguments",
-      "--export-fixes",
-      "[CLEANUP]/clang_tidy_fixes.yaml",
-      "other/path/to/file"
+      "git",
+      "diff",
+      "-U0",
+      "--no-color",
+      "HEAD^"
     ],
-    "name": "step two.clang-tidy other/path/to/file",
+    "name": "step two.get changed files",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[CLEANUP]/cipd/clang-tidy/share/clang/clang-tidy-diff.py",
+      "-p1",
+      "-path",
+      "[START_DIR]/out/compile_commands.json",
+      "-checks",
+      "\"-*,fuchsia-default-arguments\"",
+      "-export-fixes",
+      "[CLEANUP]/clang_tidy_fixes.yaml"
+    ],
+    "name": "step two.clang-tidy-diff.py",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
