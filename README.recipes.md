@@ -1061,7 +1061,7 @@ Returns:
 The path to the minfs command.
 ### *recipe_modules* / [ninja](/recipe_modules/ninja)
 
-[DEPS](/recipe_modules/ninja/__init__.py#1): [recipe\_engine/step][recipe_engine/recipe_modules/step]
+[DEPS](/recipe_modules/ninja/__init__.py#1): [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io]
 
 #### **class [NinjaApi](/recipe_modules/ninja/api.py#8)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
@@ -1085,7 +1085,7 @@ Args:
 Returns:
   The step result of running Ninja.
 
-&mdash; **def [set\_path](/recipe_modules/ninja/api.py#60)(self, path):**
+&mdash; **def [set\_path](/recipe_modules/ninja/api.py#91)(self, path):**
 
 Sets the path to the Ninja executable.
 ### *recipe_modules* / [qemu](/recipe_modules/qemu)

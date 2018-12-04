@@ -445,6 +445,14 @@
   },
   {
     "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
       "[START_DIR]/out/debug-x64",

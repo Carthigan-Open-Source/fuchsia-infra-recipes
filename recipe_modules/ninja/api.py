@@ -38,24 +38,55 @@ class NinjaApi(recipe_api.RecipeApi):
     """
     assert self._exe, "missing executable. Did you call set_path?"
 
-    args = [
+    # Construct command for ninja
+    ninja_command = [
         self._exe,
         '-C',
         build_dir,
     ]
 
     if job_count:
-      args.extend(['-j', job_count])
+      ninja_command.extend(['-j', job_count])
     if build_file:
-      args.extend(['-f', build_file])
+      ninja_command.extend(['-f', build_file])
     if fail_threshold:
-      args.extend(['-k', fail_threshold])
+      ninja_command.extend(['-k', fail_threshold])
     if verbose:
-      args.append('-v')
+      ninja_command.append('-v')
 
-    args.extend(targets)
+    ninja_command.extend(targets)
 
-    return self.m.step('ninja', args)
+    # Use ninja_wrapper to run ninja build
+    ninja_wrapper_args = [
+        '--ninja_info_output',
+        self.m.json.output(
+            add_json_log='on_failure', name='failure_json_summary'),
+        '--failure_output',
+        self.m.raw_io.output(
+            add_output_log='on_failure', name='failure_raw_summary'),
+    ]
+    ninja_wrapper_args.append('--')
+    ninja_wrapper_args.extend(ninja_command)
+
+    test_json = {
+        'failures': [{
+            'output_nodes': ['a.o'],
+            'rule': 'CXX',
+            'output': 'error info',
+            'dependencies': ['b/a.cc']
+        }]
+    }
+    test_failure_output = '[1/1] CXX a.o\nerror info\n'
+    step_test_data = (lambda: self.m.json.test_api.output(
+                            test_json, name='ninja_info') +
+                        self.m.raw_io.test_api.output(
+                            test_failure_output, name='failure_summary'))
+
+    return self.m.python(
+        'ninja',
+        script=self.resource('ninja_wrapper.py'),
+        args=ninja_wrapper_args,
+        step_test_data=step_test_data)
 
   def set_path(self, path):
     """Sets the path to the Ninja executable."""
