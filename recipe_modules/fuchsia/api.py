@@ -267,10 +267,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
   FuchsiaTestResults = FuchsiaTestResults
 
-  def __init__(self, fuchsia_properties, *args, **kwargs):
+  def __init__(self, *args, **kwargs):
     super(FuchsiaApi, self).__init__(*args, **kwargs)
-    gcs_bucket = fuchsia_properties.get(
-        'test_coverage_gcs_bucket')
 
   def checkout(self,
                build,

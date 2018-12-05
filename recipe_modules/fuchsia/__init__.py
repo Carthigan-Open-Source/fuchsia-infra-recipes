@@ -27,25 +27,3 @@ DEPS = [
     'recipe_engine/raw_io',
     'recipe_engine/step',
 ]
-
-from recipe_engine.recipe_api import Property
-from recipe_engine.config import ConfigGroup, Single
-
-PROPERTIES = {
-    '$infra/fuchsia': Property(
-        help='Properties specifically for the fuchsia module',
-        param_name='fuchsia_properties',
-        kind=ConfigGroup(
-          # The GCS bucket to upload a jiri snapshot of the build to.
-          snapshot_gcs_bucket=Single(str),
-          # The GCS bucket to upload build artifacts to.
-          archive_gcs_bucket=Single(str),
-          # The GCS bucket to upload build tracing data to.
-          build_metrics_gcs_bucket=Single(str),
-          # The GCS bucket to upload code coverage artifacts to.
-          test_coverage_gcs_bucket=Single(str),
-          # Whether to upload breakpad symbol files
-          upload_breakpad_symbols=Single(bool),
-        ), default={},
-      ),
-}
