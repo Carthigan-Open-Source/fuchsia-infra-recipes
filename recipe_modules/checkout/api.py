@@ -125,7 +125,8 @@ class CheckoutApi(recipe_api.RecipeApi):
     self.m.jiri.init()
 
     if build_input and build_input.gerrit_changes:
-      gerrit_change, rest = build_input.gerrit_changes[0], build_input.gerrit_changes[1:]
+      gerrit_change = build_input.gerrit_changes[0]
+      rest = build_input.gerrit_changes[1:]
       assert rest == [], "build information contains more than one patchset"
       self.from_patchset(
           manifest=manifest,
@@ -280,6 +281,8 @@ class CheckoutApi(recipe_api.RecipeApi):
       project_exists = len(
           self.m.jiri.project([patch_input.project]).json.output) > 0
       if not project_exists:
+        warning = 'Warning: skipping patch for %s which is not in the checkout' % patch_input.project
+        self.m.step(warning, [])
         continue
 
       # Strip protocol if present.

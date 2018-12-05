@@ -253,7 +253,7 @@ Args:
     override (bool): Whether to override the imported manifest with a commit's
         given revision.
 
-&mdash; **def [from\_commit](/recipe_modules/checkout/api.py#202)(self, manifest, remote, commit, project, run_hooks, override, timeout_secs):**
+&mdash; **def [from\_commit](/recipe_modules/checkout/api.py#203)(self, manifest, remote, commit, project, run_hooks, override, timeout_secs):**
 
 Initializes and populates a Jiri checkout from a remote manifest and Gitiles commmit.
 
@@ -269,7 +269,7 @@ Args:
     override (bool): Whether to override the imported manifest with a commit's
         given revision.
 
-&mdash; **def [from\_patchset](/recipe_modules/checkout/api.py#153)(self, manifest, remote, project, run_hooks, timeout_secs, gerrit_change):**
+&mdash; **def [from\_patchset](/recipe_modules/checkout/api.py#154)(self, manifest, remote, project, run_hooks, timeout_secs, gerrit_change):**
 
 Initializes and populates a Jiri checkout from a remote manifest and Gerrit change.
 
@@ -282,7 +282,7 @@ Args:
     timeout_secs (int): A timeout for jiri update in seconds.
     gerrit_change: An element from buildbucket.build_pb2.Build.Input.gerrit_changes.
 
-&mdash; **def [from\_snapshot](/recipe_modules/checkout/api.py#243)(self, snapshot, timeout_secs=None):**
+&mdash; **def [from\_snapshot](/recipe_modules/checkout/api.py#244)(self, snapshot, timeout_secs=None):**
 
 Initializes and populates a jiri checkout from a snapshot.
 

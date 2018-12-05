@@ -181,6 +181,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "Warning: skipping patch for topaz which is not in the checkout"
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd/jiri/jiri",
       "update",
