@@ -1203,7 +1203,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
     )
 
   # TODO(mknyszek): Rename to test and delete test when this is stable.
-  def test_in_shards(self, test_pool, build, timeout_secs=40 * 60):
+  def test_in_shards(self, test_pool, build, environment_label='',
+                     timeout_secs=40 * 60):
     """Tests a Fuchsia build by sharding.
 
     Expects the build and artifacts to be at the same place they were at
@@ -1212,6 +1213,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
     Args:
       test_pool (str): The Swarming pool to schedule test tasks in.
       build (FuchsiaBuildResults): The Fuchsia build to test.
+      environment_label (str): test environment label on which the testsharder
+        will key.
       timeout_secs (int): The amount of seconds to wait for the tests to
         execute before giving up.
 
@@ -1224,6 +1227,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     shards = self.m.testsharder.execute(
         'create test shards',
         fuchsia_build_dir=build.fuchsia_build_dir,
+        label=environment_label,
     )
 
     self.m.swarming.ensure_swarming(version='latest')

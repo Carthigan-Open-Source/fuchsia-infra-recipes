@@ -115,6 +115,11 @@ PROPERTIES = {
             kind=str,
             help='Swarming pool from which a test task will be drawn',
             default='fuchsia.tests'),
+    'environment_label':
+        Property(
+            kind=str,
+            help='A label of environments on which the testsharder will key',
+            default=''),
     'device_type':
         Property(
             kind=Enum(*DEVICES),
@@ -161,8 +166,8 @@ def RunSteps(api,
              boards, products, zircon_args, include_breakpad_symbols,
              include_symbol_archive,
              test_in_shards, run_tests, runtests_args, run_host_tests,
-             test_pool, device_type, networking_for_tests, pave,
-             test_timeout_secs, requires_secrets,
+             test_pool, environment_label, device_type, networking_for_tests,
+             pave, test_timeout_secs, requires_secrets,
              gcs_bucket):
   tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and gcs_bucket
@@ -294,6 +299,7 @@ def RunSteps(api,
       all_results = api.fuchsia.test_in_shards(
           test_pool=test_pool,
           build=build,
+          environment_label=environment_label,
           timeout_secs=test_timeout_secs,
       )
       with api.step.defer_results():
