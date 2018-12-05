@@ -36,7 +36,7 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    # Properties for checking out code from a Jiri manifest.
+    # -----------------------CHECKOUT-related properties------------------------
     # NOTE: These properties are ignored if checkout_snapshot is True.
     'project':
         Property(kind=str, help='Jiri remote manifest project', default=None),
@@ -46,8 +46,6 @@ PROPERTIES = {
         Property(kind=str, help='Remote manifest repository', default=None),
     'repo':
         Property(kind=str, help='Repo to checkout, build, and test', default=None),
-
-    # Properties for checking out code from a snapshot.
     'checkout_snapshot':
         Property(
             kind=bool,
@@ -55,7 +53,7 @@ PROPERTIES = {
             ' Snapshot is expected to be found at revision in repository.',
             default=False),
 
-    # Properties pertaining to the build.
+    # --------------------------BUILD-related properties------------------------
     'target':
         Property(kind=Enum(*TARGETS), help='Target to build'),
     'build_type':
@@ -86,13 +84,23 @@ PROPERTIES = {
             help=
             'Additional args to pass to zircon build using standard FOO=bar syntax.',
             default=[]),
-
-    # Properties pertaining to testing.
-    'test_pool':
+    'include_breakpad_symbols':
         Property(
-            kind=str,
-            help='Swarming pool from which a test task will be drawn',
-            default='fuchsia.tests'),
+            kind=bool,
+            help='Whether to build and upload breakpad_symbols',
+            default=False),
+    'include_symbol_archive':
+        Property(
+           kind=bool,
+           help='Whether to build and upload a tar archive of all symbolized binaries',
+           default=False),
+
+    # ---------------------------TEST-related properties------------------------
+    'test_in_shards':
+        Property(
+            kind=bool,
+            help='Whether to run tests as shards',
+            default=False),
     'run_tests':
         Property(kind=bool, help='Whether to run target tests', default=False),
     'runtests_args':
@@ -102,6 +110,11 @@ PROPERTIES = {
             default=''),
     'run_host_tests':
         Property(kind=bool, help='Whether to run host tests', default=False),
+    'test_pool':
+        Property(
+            kind=str,
+            help='Swarming pool from which a test task will be drawn',
+            default='fuchsia.tests'),
     'device_type':
         Property(
             kind=Enum(*DEVICES),
@@ -132,35 +145,25 @@ PROPERTIES = {
             kind=bool,
             help='Whether any plaintext needs to be supplied to the tests',
             default=False),
-    'test_in_shards':
+
+    # ---------------------------UPLOAD-related properties----------------------
+    'gcs_bucket':
         Property(
-            kind=bool,
-            help='Whether to run tests as shards',
-            default=False),
-      'gcs_bucket':
-          Property(
-              kind=str,
-              help='GCS bucket for uploading checkout, build, and test results',
-              default=''),
-      'include_breakpad_symbols':
-          Property(
-              kind=bool,
-              help='Whether to build and upload breakpad_symbols',
-              default=False),
-      'include_symbol_archive':
-          Property(
-             kind=bool,
-             help='Whether to build and upload a tar archive of all symbolized binaries',
-             default=False),
+            kind=str,
+            help='GCS bucket for uploading checkout, build, and test results',
+            default=''),
 }
 
 
-def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
-             build_type, packages, variants, gn_args, test_pool, run_tests,
-             runtests_args, run_host_tests, device_type, networking_for_tests,
-             pave, ninja_targets, test_timeout_secs, requires_secrets,
-             test_in_shards, boards, products, zircon_args, gcs_bucket,
-             include_breakpad_symbols, include_symbol_archive):
+def RunSteps(api,
+             project, manifest, remote, repo, checkout_snapshot,
+             target, build_type, packages, variants, gn_args, ninja_targets,
+             boards, products, zircon_args, include_breakpad_symbols,
+             include_symbol_archive,
+             test_in_shards, run_tests, runtests_args, run_host_tests,
+             test_pool, device_type, networking_for_tests, pave,
+             test_timeout_secs, requires_secrets,
+             gcs_bucket):
   tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and gcs_bucket
 
