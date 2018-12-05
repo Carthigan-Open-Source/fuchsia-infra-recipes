@@ -78,6 +78,10 @@ PROPERTIES = {
         Property(kind=List(basestring), help='Boards to build', default=[]),
     'products':
         Property(kind=List(basestring), help='Products to build', default=[]),
+    'board':
+        Property(kind=str, help='Board to build', default=None),
+    'product':
+        Property(kind=str, help='Product to build', default=None),
     'zircon_args':
         Property(
             kind=List(basestring),
@@ -163,8 +167,8 @@ PROPERTIES = {
 def RunSteps(api,
              project, manifest, remote, repo, checkout_snapshot,
              target, build_type, packages, variants, gn_args, ninja_targets,
-             boards, products, zircon_args, include_breakpad_symbols,
-             include_symbol_archive,
+             boards, products, board, product, zircon_args,
+             include_breakpad_symbols, include_symbol_archive,
              test_in_shards, run_tests, runtests_args, run_host_tests,
              test_pool, environment_label, device_type, networking_for_tests,
              pave, test_timeout_secs, requires_secrets,
@@ -274,6 +278,8 @@ def RunSteps(api,
       ninja_targets=ninja_targets,
       boards=boards,
       products=products,
+      board=board,
+      product=product,
       zircon_args=zircon_args,
       collect_build_metrics=upload_results,
       build_for_testing=run_tests or test_in_shards,

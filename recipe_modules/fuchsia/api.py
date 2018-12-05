@@ -482,7 +482,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     self.m.step('zircon', cmd)
 
   def _build_fuchsia(self, build, build_type, packages, variants, gn_args,
-                     ninja_targets, boards, products, collect_build_metrics,
+                     ninja_targets, boards, products, board, product, collect_build_metrics,
                      build_for_testing, build_archive, build_package_archive):
     """Builds fuchsia given a FuchsiaBuildResults and other GN options."""
     with self.m.step.nest('build fuchsia'):
@@ -492,11 +492,13 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
       fuchsia_gn_args = self._gn_args(
           boards=boards,
+          board=board,
           build_type=build_type,
           goma_dir=self.m.goma.goma_dir,
           is_debug=build_type == 'debug',
           packages=packages,
           products=products,
+          product=product,
           target=build.target,
           variants=variants,
       ) + list(gn_args)
@@ -574,6 +576,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
             ninja_targets=(),
             boards=[],
             products=[],
+            board=None,
+            product=None,
             zircon_args=[],
             collect_build_metrics=False,
             build_for_testing=False,
@@ -593,6 +597,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
       ninja_targets (sequence[str]): Additional target args to pass to ninja
       boards (sequence[str]): A sequence of boards to pass to GN to build
       products (sequence[str]): A sequence of products to pass to GN to build
+      board (str): A board to pass to GN to build
+      product (str): A product to pass to GN to build
       zircon_args (sequence[str]): A sequence of Make arguments to pass when
         building zircon.
       collect_build_metrics (bool): Whether to collect build metrics.
@@ -632,6 +638,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
             ninja_targets=list(ninja_targets),
             boards=boards,
             products=products,
+            board=board,
+            product=product,
             collect_build_metrics=collect_build_metrics,
             build_for_testing=build_for_testing,
             build_archive=build_archive,
@@ -1803,9 +1811,11 @@ class FuchsiaApi(recipe_api.RecipeApi):
                target,
                is_debug=False,
                boards=(),
+               board=None,
                build_type=None,
                packages=(),
                products=(),
+               product=None,
                variants=()):
     """Creates Fuchsia-specific GN command line arguments.
 
@@ -1819,22 +1829,25 @@ class FuchsiaApi(recipe_api.RecipeApi):
       'is_debug=%s' % ('true' if is_debug else 'false'),
     ]
 
-    if boards:
+    if board:
+      args.append('import(//%s) ' % board)
+    elif boards:
       args.append(' '.join('import("//%s")' % board for board in boards))
 
     if packages:
       fuchsia_packages_format = 'fuchsia_packages=[%s]'
       # if boards is set, append to fuchsia_packages.
       # boards set fuchsia_packages, we don't want to overwrite.
-      if boards:
+      if board or boards:
         fuchsia_packages_format = 'fuchsia_packages+=[%s]'
 
       args.append(
           fuchsia_packages_format % ','.join('"%s"' % pkg for pkg in packages))
 
-    if products:
-      for product in products:
-        args.append('import("//%s") ' % product)
+    if product:
+      args.append('import(//%s) ' % product)
+    elif products:
+      args.append(' '.join('import("//%s")' % product for product in products))
 
 
     args.extend({
