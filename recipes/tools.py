@@ -97,11 +97,12 @@ def RunSteps(api, project, manifest, remote, packages):
     # Run all the tests.
     api.go('test', '-v', './...')
 
-    for goos, goarch in GO_OS_ARCH:
-      with api.context(env={'GOOS': goos, 'GOARCH': goarch}):
-        platform = '%s-%s' % (goos.replace('darwin', 'mac'), goarch)
-        for pkg in packages:
-          with api.step.nest(pkg), api.step.nest(platform):
+    for pkg in packages:
+      with api.step.nest(pkg):
+        for goos, goarch in GO_OS_ARCH:
+          env = {'GOOS': goos, 'GOARCH': goarch}
+          platform = '%s-%s' % (goos.replace('darwin', 'mac'), goarch)
+          with api.context(env=env), api.step.nest(platform):
             output = pkg.split('/')[-1]
 
             # Build the package.
@@ -125,45 +126,34 @@ def GenTests(api):
       cipd_search_step_data.append(
           api.step_data(
               '{0}.{1}.cipd search fuchsia/tools/{2}/{1} git_revision:{3}'.
-              format(pkg, platform, pkg.split('/')[-1], api.jiri.example_revision),
+              format(pkg, platform,
+                     pkg.split('/')[-1], api.jiri.example_revision),
               api.json.output({
                   'result': []
               })))
-  yield (api.test('ci_new') +
-    api.buildbucket.ci_build(
-        git_repo='https://fuchsia.googlesource.com/tools',
-        revision = api.jiri.example_revision,
-    ) +
-    api.properties(
+  yield (api.test('ci_new') + api.buildbucket.ci_build(
+      git_repo='https://fuchsia.googlesource.com/tools',
+      revision=api.jiri.example_revision,
+  ) + api.properties(
       project='tools',
       manifest='tools',
       remote='https://fuchsia.googlesource.com/tools',
-      packages=packages
-    ) +
-    reduce(lambda a, b: a + b, cipd_search_step_data)
-  )
+      packages=packages) + reduce(lambda a, b: a + b, cipd_search_step_data))
 
-  yield (api.test('ci') +
-    api.buildbucket.ci_build(
-        git_repo='https://fuchsia.googlesource.com/tools',
-        revision=api.jiri.example_revision,
-    ) +
-    api.properties(
+  yield (api.test('ci') + api.buildbucket.ci_build(
+      git_repo='https://fuchsia.googlesource.com/tools',
+      revision=api.jiri.example_revision,
+  ) + api.properties(
       project='tools',
       manifest='tools',
       remote='https://fuchsia.googlesource.com/tools',
-      packages=packages)
-  )
+      packages=packages))
 
-  yield (api.test('cq_try') +
-    api.buildbucket.try_build(
-        git_repo='https://fuchsia.googlesource.com/tools',
-    ) +
-    api.properties(
-      project='tools',
-      manifest='tools',
-      remote='https://fuchsia.googlesource.com/tools',
-      packages=packages,
-      tryjob=True,
-    )
-  )
+  yield (api.test('cq_try') + api.buildbucket.try_build(
+      git_repo='https://fuchsia.googlesource.com/tools',) + api.properties(
+          project='tools',
+          manifest='tools',
+          remote='https://fuchsia.googlesource.com/tools',
+          packages=packages,
+          tryjob=True,
+      ))

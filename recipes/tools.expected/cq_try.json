@@ -338,10 +338,6 @@
   {
     "cmd": [],
     "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "linux"
-    },
     "name": "fuchsia.googlesource.com/tools/gndoc"
   },
   {
@@ -379,9 +375,67 @@
     "cmd": [],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
-      "GOARCH": "amd64",
+      "GOARCH": "arm64",
       "GOOS": "linux"
     },
+    "name": "fuchsia.googlesource.com/tools/gndoc.linux-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
+      "build",
+      "-o",
+      "[TMP_BASE]/tools_tmp_1/gndoc",
+      "fuchsia.googlesource.com/tools/gndoc"
+    ],
+    "cwd": "[START_DIR]/path/to/tools",
+    "env": {
+      "GOARCH": "arm64",
+      "GOOS": "linux",
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "name": "fuchsia.googlesource.com/tools/gndoc.linux-arm64.go build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "cwd": "[START_DIR]/path/to/tools",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "darwin"
+    },
+    "name": "fuchsia.googlesource.com/tools/gndoc.mac-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
+      "build",
+      "-o",
+      "[TMP_BASE]/tools_tmp_1/gndoc",
+      "fuchsia.googlesource.com/tools/gndoc"
+    ],
+    "cwd": "[START_DIR]/path/to/tools",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "darwin",
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "name": "fuchsia.googlesource.com/tools/gndoc.mac-amd64.go build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "cwd": "[START_DIR]/path/to/tools",
     "name": "fuchsia.googlesource.com/tools/symbolizer"
   },
   {
@@ -422,55 +476,6 @@
       "GOARCH": "arm64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc (2)"
-  },
-  {
-    "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "arm64",
-      "GOOS": "linux"
-    },
-    "name": "fuchsia.googlesource.com/tools/gndoc.linux-arm64",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/go/bin/go",
-      "build",
-      "-o",
-      "[TMP_BASE]/tools_tmp_1/gndoc",
-      "fuchsia.googlesource.com/tools/gndoc"
-    ],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "arm64",
-      "GOOS": "linux",
-      "GOROOT": "[START_DIR]/cipd/go"
-    },
-    "name": "fuchsia.googlesource.com/tools/gndoc.linux-arm64.go build",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "arm64",
-      "GOOS": "linux"
-    },
-    "name": "fuchsia.googlesource.com/tools/symbolizer (2)"
-  },
-  {
-    "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "arm64",
-      "GOOS": "linux"
-    },
     "name": "fuchsia.googlesource.com/tools/symbolizer.linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -494,55 +499,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
-  },
-  {
-    "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin"
-    },
-    "name": "fuchsia.googlesource.com/tools/gndoc (3)"
-  },
-  {
-    "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin"
-    },
-    "name": "fuchsia.googlesource.com/tools/gndoc.mac-amd64",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/go/bin/go",
-      "build",
-      "-o",
-      "[TMP_BASE]/tools_tmp_1/gndoc",
-      "fuchsia.googlesource.com/tools/gndoc"
-    ],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin",
-      "GOROOT": "[START_DIR]/cipd/go"
-    },
-    "name": "fuchsia.googlesource.com/tools/gndoc.mac-amd64.go build",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin"
-    },
-    "name": "fuchsia.googlesource.com/tools/symbolizer (3)"
   },
   {
     "cmd": [],
