@@ -69,10 +69,6 @@ PROPERTIES = {
         Property(kind=List(basestring), help='Boards to build', default=[]),
     'products':
         Property(kind=List(basestring), help='Products to build', default=[]),
-    'board':
-        Property(kind=str, help='Board to build', default=None),
-    'product':
-        Property(kind=str, help='Product to build', default=None),
     'zircon_args':
         Property(
             kind=List(basestring),
@@ -133,7 +129,7 @@ PROPERTIES = {
 def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
              build_type, packages, variants, gn_args, ninja_targets, run_tests,
              runtests_args, device_type, run_host_tests, networking_for_tests,
-             requires_secrets, pave, boards, products, board, product, zircon_args,
+             requires_secrets, pave, boards, products, zircon_args,
              test_in_shards, gcs_bucket, host_cmd):
   upload_results = not api.properties.get('tryjob') and gcs_bucket
   build = api.buildbucket.build
@@ -170,8 +166,6 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
       ninja_targets=ninja_targets,
       boards=boards,
       products=products,
-      board=board,
-      product=product,
       zircon_args=zircon_args,
       collect_build_metrics=upload_results,
       build_for_testing=run_tests or test_in_shards,
@@ -467,28 +461,14 @@ def GenTests(api):
       properties=dict(boards=['path/to/board1.gni', 'path/to/board2.gni']),
   )
   yield api.fuchsia.test(
-      'board',
-      properties=dict(board='path/to/board1.gni'),
-  )
-  yield api.fuchsia.test(
       'boards_with_packages',
       properties=dict(
           boards=['path/to/board1.gni', 'path/to/board2.gni'],
           packages=['topaz/packages/default']),
   )
   yield api.fuchsia.test(
-      'board_with_packages',
-      properties=dict(
-          board='path/to/board1.gni',
-          packages=['topaz/packages/default']),
-  )
-  yield api.fuchsia.test(
       'products',
       properties=dict(products=['topaz/products/default.gni']),
-  )
-  yield api.fuchsia.test(
-      'product',
-      properties=dict(product='topaz/products/default.gni'),
   )
 
   # Test cases for checking out Fuchsia from a snapshot.
