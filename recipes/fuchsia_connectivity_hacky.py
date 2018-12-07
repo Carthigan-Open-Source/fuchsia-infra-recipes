@@ -29,7 +29,7 @@ def RunSteps(api):
       target='x64',
       build_type='debug',
       packages=['garnet/packages/tools/sl4f', 'garnet/packages/garnet'],
-      boards=['garnet/boards/x64.gni'],
+      board='garnet/boards/x64.gni',
       build_for_testing=True,
   )
 

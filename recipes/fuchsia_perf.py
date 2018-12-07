@@ -67,10 +67,6 @@ PROPERTIES = {
             kind=List(basestring),
             help='Extra target args to pass to ninja',
             default=[]),
-    'boards':
-        Property(kind=List(basestring), help='Boards to build', default=[]),
-    'products':
-        Property(kind=List(basestring), help='Products to build', default=[]),
     'board':
         Property(kind=str, help='Board to build', default=None),
     'product':
@@ -140,8 +136,8 @@ PROPERTIES = {
 def RunSteps(api, project, manifest, remote, target, build_type, packages,
              variants, gn_args, ninja_targets, test_pool, catapult_url,
              device_type, pave, dashboard_masters_name, dashboard_bots_name,
-             upload_to_dashboard, benchmarks_package, boards, products,
-             board, product, test_timeout_secs):
+             upload_to_dashboard, benchmarks_package, board, product,
+             test_timeout_secs):
   api.catapult.ensure_catapult()
 
   api.fuchsia.checkout(
@@ -183,8 +179,6 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       variants=variants,
       gn_args=gn_args,
       ninja_targets=ninja_targets,
-      boards=boards,
-      products=products,
       board=board,
       product=product,
       build_for_testing=True,

@@ -74,10 +74,6 @@ PROPERTIES = {
             kind=Set(basestring),
             help='A set of extra target args to pass to ninja',
             default=[]),
-    'boards':
-        Property(kind=List(basestring), help='Boards to build', default=[]),
-    'products':
-        Property(kind=List(basestring), help='Products to build', default=[]),
     'board':
         Property(kind=str, help='Board to build', default=None),
     'product':
@@ -167,11 +163,10 @@ PROPERTIES = {
 def RunSteps(api,
              project, manifest, remote, repo, checkout_snapshot,
              target, build_type, packages, variants, gn_args, ninja_targets,
-             boards, products, board, product, zircon_args,
-             include_breakpad_symbols, include_symbol_archive,
-             test_in_shards, run_tests, runtests_args, run_host_tests,
-             test_pool, environment_label, device_type, networking_for_tests,
-             pave, test_timeout_secs, requires_secrets,
+             board, product, zircon_args, include_breakpad_symbols,
+             include_symbol_archive, test_in_shards, run_tests, runtests_args,
+             run_host_tests, test_pool, environment_label, device_type,
+             networking_for_tests, pave, test_timeout_secs, requires_secrets,
              gcs_bucket):
   tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and gcs_bucket
@@ -276,8 +271,6 @@ def RunSteps(api,
       variants=variants,
       gn_args=gn_args,
       ninja_targets=ninja_targets,
-      boards=boards,
-      products=products,
       board=board,
       product=product,
       zircon_args=zircon_args,
