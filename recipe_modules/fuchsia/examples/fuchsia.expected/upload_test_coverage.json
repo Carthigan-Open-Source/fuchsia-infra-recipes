@@ -1262,7 +1262,7 @@
       "[START_DIR]/test_results/target/39927049b6ee7010/summary.json",
       "-ids",
       "[START_DIR]/out/release-x64/ids.txt",
-      "-symbolizer-output",
+      "-symbolize-dump",
       "[CLEANUP]/symbolizer-output.json",
       "-output-dir",
       "[CLEANUP]/coverage",

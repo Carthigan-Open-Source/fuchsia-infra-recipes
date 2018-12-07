@@ -1661,7 +1661,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
             # to this method rather than constructing it manually.
             '-ids',
             test_results.build_dir.join('ids.txt'),
-            '-symbolizer-output',
+            '-symbolize-dump',
             symbolizer_output,
             '-output-dir',
             output_dir,
