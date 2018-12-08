@@ -1156,8 +1156,10 @@
   },
   {
     "failure": {
-      "failure": {
-        "step": ""
+      "exception": {
+        "traceback": [
+          "<omitted by recipe engine>"
+        ]
       },
       "humanReason": "The task was canceled before it could run"
     },

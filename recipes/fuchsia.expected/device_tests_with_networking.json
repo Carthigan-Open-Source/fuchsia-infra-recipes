@@ -1,8 +1,10 @@
 [
   {
     "failure": {
-      "failure": {
-        "step": ""
+      "exception": {
+        "traceback": [
+          "<omitted by recipe engine>"
+        ]
       },
       "humanReason": "networking for tests is not available for tryjobs and is not yet implemented for non-QEMU tests"
     },

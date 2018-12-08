@@ -181,8 +181,10 @@
   },
   {
     "failure": {
-      "failure": {
-        "step": "pre_goma.start_goma"
+      "exception": {
+        "traceback": [
+          "<omitted by recipe engine>"
+        ]
       },
       "humanReason": "Infra Failure: Step('pre_goma.start_goma') returned 1"
     },
