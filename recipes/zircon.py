@@ -236,7 +236,7 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
         hard_timeout=40*60, # 40 minute hard timeout
         outputs=[output_archive_name],
         cipd_packages=[
-          ('botanist', 'fuchsia/infra/botanist/linux-amd64', 'latest'),
+          ('botanist', 'fuchsia/tools/botanist/linux-amd64', 'latest'),
           ('fastboot', 'fuchsia/infra/external/fastboot/linux-amd64', 'latest')
         ],
     )
@@ -419,7 +419,7 @@ def TriggerTestsTask(api, name, cmd, arch, use_kvm, isolated_hash, output='',
         hard_timeout=timeout_secs,
         io_timeout=TEST_IO_TIMEOUT_SECS,
         cipd_packages=[('qemu', 'fuchsia/qemu/linux-%s' % cipd_arch, 'latest'),
-                       ('botanist', 'fuchsia/infra/botanist/linux-%s' % cipd_arch, 'latest')],
+                       ('botanist', 'fuchsia/tools/botanist/linux-%s' % cipd_arch, 'latest')],
         outputs=[output] if output else None,
     ).json.output
     assert 'tasks' in trigger_result and len(trigger_result['tasks']) == 1

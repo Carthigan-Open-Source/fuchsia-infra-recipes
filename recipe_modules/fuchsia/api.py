@@ -890,7 +890,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
         outputs=[minfs_image_name],
         cipd_packages=[
             ('qemu', 'fuchsia/qemu/linux-%s' % cipd_arch, 'latest'),
-            ('botanist', 'fuchsia/infra/botanist/linux-%s' % cipd_arch,
+            ('botanist', 'fuchsia/tools/botanist/linux-%s' % cipd_arch,
              'latest'),
         ],
     )
@@ -998,7 +998,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
         io_timeout_secs=TEST_IO_TIMEOUT_SECS,
         hard_timeout_secs=timeout_secs,
         outputs=[output_archive_name],
-        cipd_packages=[('botanist', 'fuchsia/infra/botanist/linux-amd64',
+        cipd_packages=[('botanist', 'fuchsia/tools/botanist/linux-amd64',
                         'latest'), ('fastboot', 'fuchsia/infra/external/fastboot/linux-amd64', 'latest')],
     )
 
