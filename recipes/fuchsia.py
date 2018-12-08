@@ -3,12 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia and running tests."""
 
-from contextlib import contextmanager
-
-from recipe_engine.config import Enum, List, ReturnSchema, Single, Set
+from recipe_engine.config import Enum, List, Set
 from recipe_engine.recipe_api import Property
-
-import re
 
 TARGETS = ['arm64', 'x64']
 

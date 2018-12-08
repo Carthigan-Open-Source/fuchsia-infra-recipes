@@ -9,12 +9,8 @@ This differs from the fuchsia recipe in the following ways:
 * Test results are uploaded to the catapult dashboard after execution.
 """
 
-from contextlib import contextmanager
-
-from recipe_engine.config import Enum, List, ReturnSchema, Single
+from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
-
-import re
 
 TARGETS = ['arm64', 'x64']
 
