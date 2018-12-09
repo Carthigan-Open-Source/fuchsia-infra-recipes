@@ -222,7 +222,7 @@
     ],
     "cwd": "[START_DIR]/go/src",
     "env": {
-      "GOARCH": "amd64",
+      "GOARCH": "arm64",
       "GOOS": "linux",
       "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
     },
@@ -247,7 +247,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/go.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/go/linux-amd64\", \"root\": \"[START_DIR]/go\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/go.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/go/linux-arm64\", \"root\": \"[START_DIR]/go\"}",
       "-out",
       "[CLEANUP]/go.cipd",
       "-hash-algo",
@@ -255,12 +255,12 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "build fuchsia/go/linux-amd64",
+    "name": "build fuchsia/go/linux-arm64",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/go/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/go/linux-arm64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -270,65 +270,28 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/go/linux-amd64",
+      "fuchsia/go/linux-arm64",
       "-tag",
       "git_revision:c6c554304e6d268f34ed510a36e77071830352cc",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd search fuchsia/go/linux-amd64 git_revision:c6c554304e6d268f34ed510a36e77071830352cc",
+    "name": "cipd search fuchsia/go/linux-arm64 git_revision:c6c554304e6d268f34ed510a36e77071830352cc",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/go/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
-    "cmd": [
-      "cipd",
-      "pkg-register",
-      "[CLEANUP]/go.cipd",
-      "-ref",
-      "latest",
-      "-tag",
-      "git_repository:https://fuchsia.googlesource.com/third_party/go",
-      "-tag",
-      "git_revision:c6c554304e6d268f34ed510a36e77071830352cc",
-      "-tag",
-      "version:go1.8",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "name": "register fuchsia/go/linux-amd64",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/go/linux-amd64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[CLEANUP]/go.cipd",
-      "gs://fuchsia/go/linux-amd64/40-chars-fake-of-the-package-instance_id"
-    ],
-    "infra_step": true,
-    "name": "gsutil cp",
-    "~followup_annotations": [
-      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia/go/linux-amd64/40-chars-fake-of-the-package-instance_id@@@"
-    ]
+    "cmd": [],
+    "name": "Package is up-to-date"
   },
   {
     "jsonResult": null,

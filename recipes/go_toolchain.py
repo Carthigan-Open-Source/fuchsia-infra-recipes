@@ -69,6 +69,8 @@ def RunSteps(api, repository, branch, revision, platform):
 
   with api.context(cwd=go_dir.join('src'), env=env):
     api.step('build', [go_dir.join('src', 'make.bash')])
+    if host_platform == target_platform:
+      api.step('test', [go_dir.join('src', 'run.bash'), '--no-rebuild'])
 
   go_version = api.file.read_text('read go version',
                                   go_dir.join('VERSION'),
@@ -115,14 +117,16 @@ def RunSteps(api, repository, branch, revision, platform):
 
 
 def GenTests(api):
-  go_rev = 'c6c554304e6d268f34ed510a36e77071830352cc'
-  for platform in ('linux', 'mac'):
+  revision = 'c6c554304e6d268f34ed510a36e77071830352cc'
+  for platform in ('linux-amd64', 'linux-arm64', 'mac-amd64'):
     yield (api.test(platform) +
-           api.platform.name(platform) +
-           api.gitiles.refs('refs', ('refs/heads/master', go_rev)))
+           api.platform.name(platform.split('-')[0]) +
+           api.properties(platform=platform) +
+           api.gitiles.refs('refs', ('refs/heads/master', revision)))
     yield (api.test(platform + '_new') +
-           api.platform.name(platform) +
-           api.gitiles.refs('refs', ('refs/heads/master', go_rev)) +
-           api.step_data('cipd search fuchsia/go/%s-amd64 git_revision:%s' %
-                         (platform, go_rev),
-                         api.cipd.example_search('fuchsia/go/%s-amd64' % platform, [])))
+           api.platform.name(platform.split('-')[0]) +
+           api.properties(platform=platform) +
+           api.gitiles.refs('refs', ('refs/heads/master', revision)) +
+           api.step_data('cipd search fuchsia/go/' + platform + ' ' +
+                         'git_revision:' + revision,
+                         api.cipd.example_search('fuchsia/go/' + platform, [])))
