@@ -100,6 +100,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
       # Gerrit-generated change IDs are 40-character hex digests prefixed with
       # "I", so we do that here too.
 
+      # We need to commit untracked files before the `git diff`, if only untracked
+      # files are modified then the Change-Id will be identical.
+      if commit_untracked:
+        self.m.git("add", "-A")
+
       # Compute the git diff for the uncommitted changes in the tree.
       diff_step = self.m.git('diff',
                  stdout=self.m.raw_io.output(),
@@ -122,10 +127,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
       # Update message with a Change-Id line and push the roll.
       updated_message = commit_message + ("\nChange-Id: %s\n" % change_id)
-      if commit_untracked:
-        self.m.git.commit(message=updated_message, all_files=True)
-      else:
-        self.m.git.commit(message=updated_message, all_tracked=True)
+
+      self.m.git.commit(message=updated_message, all_tracked=True)
 
       try:
         self.m.git.push('HEAD:refs/for/%s' % UPSTREAM_REF)

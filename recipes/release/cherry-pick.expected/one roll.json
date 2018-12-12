@@ -220,6 +220,16 @@
   {
     "cmd": [
       "git",
+      "add",
+      "-A"
+    ],
+    "cwd": "[START_DIR]/releases",
+    "infra_step": true,
+    "name": "git add"
+  },
+  {
+    "cmd": [
+      "git",
       "diff"
     ],
     "cwd": "[START_DIR]/releases",
@@ -241,19 +251,10 @@
   {
     "cmd": [
       "git",
-      "add",
-      "-A"
-    ],
-    "cwd": "[START_DIR]/releases",
-    "infra_step": true,
-    "name": "git add"
-  },
-  {
-    "cmd": [
-      "git",
       "commit",
       "-m",
-      "[cherrypick] Cherry-pick onto 20180830_00_RC00\n\nCherry-picks:\n\nPin rolls:\ntopaz/fc4dc762688d2263b254208f444f5c0a4b91bc07\n\nChange-Id: Iabc123\n"
+      "[cherrypick] Cherry-pick onto 20180830_00_RC00\n\nCherry-picks:\n\nPin rolls:\ntopaz/fc4dc762688d2263b254208f444f5c0a4b91bc07\n\nChange-Id: Iabc123\n",
+      "-a"
     ],
     "cwd": "[START_DIR]/releases",
     "infra_step": true,

@@ -248,6 +248,16 @@
   {
     "cmd": [
       "git",
+      "add",
+      "-A"
+    ],
+    "cwd": "[START_DIR]/third_party/dart-pkg/pub",
+    "infra_step": true,
+    "name": "git add"
+  },
+  {
+    "cmd": [
+      "git",
       "diff"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
@@ -269,19 +279,10 @@
   {
     "cmd": [
       "git",
-      "add",
-      "-A"
-    ],
-    "cwd": "[START_DIR]/third_party/dart-pkg/pub",
-    "infra_step": true,
-    "name": "git add"
-  },
-  {
-    "cmd": [
-      "git",
       "commit",
       "-m",
-      "[roll] Update 3p packages\n\n\n\nTest: CQ\n\nChange-Id: Iabc123\n"
+      "[roll] Update 3p packages\n\n\n\nTest: CQ\n\nChange-Id: Iabc123\n",
+      "-a"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,

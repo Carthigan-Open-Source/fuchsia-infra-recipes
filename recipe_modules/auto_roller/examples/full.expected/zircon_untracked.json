@@ -148,6 +148,15 @@
   {
     "cmd": [
       "git",
+      "add",
+      "-A"
+    ],
+    "cwd": "[START_DIR]/garnet",
+    "name": "git add"
+  },
+  {
+    "cmd": [
+      "git",
       "diff"
     ],
     "cwd": "[START_DIR]/garnet",
@@ -167,18 +176,10 @@
   {
     "cmd": [
       "git",
-      "add",
-      "-A"
-    ],
-    "cwd": "[START_DIR]/garnet",
-    "name": "git add"
-  },
-  {
-    "cmd": [
-      "git",
       "commit",
       "-m",
-      "hello world!\nChange-Id: Iabc123\n"
+      "hello world!\nChange-Id: Iabc123\n",
+      "-a"
     ],
     "cwd": "[START_DIR]/garnet",
     "name": "git commit"
