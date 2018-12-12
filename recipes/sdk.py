@@ -30,9 +30,6 @@ DEPS = [
     'recipe_engine/step',
 ]
 
-# TODO(DX-717): Remove garnet once customers have migrated.
-REPOS = ['garnet', 'topaz']
-
 BUILD_TYPE = 'release'
 
 PROPERTIES = {
@@ -42,11 +39,9 @@ PROPERTIES = {
         Property(kind=str, help='Jiri manifest to use'),
     'remote':
         Property(kind=str, help='Remote manifest repository'),
-    'repo':
-        Property(kind=Enum(*REPOS), help='Repo to checkout, build', default=None),
 }
 
-def RunSteps(api, project, manifest, remote, repo):
+def RunSteps(api, project, manifest, remote):
   api.go.ensure_go()
   api.gsutil.ensure_gsutil()
 
@@ -64,7 +59,7 @@ def RunSteps(api, project, manifest, remote, repo):
   builds = {}
   for target in ('arm64', 'x64'):
     with api.step.nest('build ' + target):
-      sdk_build_package = '%s/packages/sdk/%s' % (repo, repo)
+      sdk_build_package = 'topaz/packages/sdk/topaz'
       builds[target] = api.fuchsia.build(
           target=target,
           build_type=BUILD_TYPE,
@@ -80,11 +75,10 @@ def RunSteps(api, project, manifest, remote, repo):
       merge_path,
       args=[
         '--alpha-archive',
-        builds['x64'].fuchsia_build_dir.join('sdk', 'archive', '%s.tar.gz' %
-                                             repo),
+        builds['x64'].fuchsia_build_dir.join('sdk', 'archive', 'topaz.tar.gz'),
         '--beta-archive',
-        builds['arm64'].fuchsia_build_dir.join('sdk', 'archive', '%s.tar.gz' %
-                                               repo),
+        builds['arm64'].fuchsia_build_dir.join('sdk', 'archive',
+                                               'topaz.tar.gz'),
         '--output-archive',
         full_archive_path,
       ])
@@ -118,61 +112,27 @@ def RunSteps(api, project, manifest, remote, repo):
         ],
     )
 
-  # Publish both the unprocessed SDK and the resulting Bazel SDK for Topaz.
-  if repo == 'topaz':
-    # TODO(nsylvain): Remove restriction on uploading only for global
-    # integration CI once Bazel SDK consumers can differentiate between local
-    # and global uploads.
-    if revision and global_integration:
-      gcs_archive_path = api.path.join('sdk', 'core',
-                                       '%s-amd64' % api.platform.name)
-      cipd_pkg_name = 'fuchsia/sdk/core/${platform}'
-      upload_raw_sdk(
-          api,
-          sdk_name='raw-core-sdk',
-          gcs_archive_path=gcs_archive_path,
-          cipd_pkg_name=cipd_pkg_name,
-          archive_path=full_archive_path,
-          remote=remote,
-          revision=revision,
-          upload_digest=True,
-      )
-      # TODO(DX-717): Remove once customers have migrated to fuchsia/sdk/core.
-      gcs_archive_path = api.path.join('sdk', 'topaz',
-                                       '%s-amd64' % api.platform.name)
-      cipd_pkg_name = 'fuchsia/sdk/topaz/${platform}'
-      upload_raw_sdk(
-          api,
-          sdk_name='raw-topaz-sdk',
-          gcs_archive_path=gcs_archive_path,
-          cipd_pkg_name=cipd_pkg_name,
-          archive_path=full_archive_path,
-          remote=remote,
-          revision=revision,
-          upload_digest=True,
-      )
+  # TODO(nsylvain): Remove restriction on uploading only for global
+  # integration CI once Bazel SDK consumers can differentiate between local
+  # and global uploads.
+  if revision and global_integration:
+    gcs_archive_path = api.path.join('sdk', 'core',
+                                     '%s-amd64' % api.platform.name)
+    cipd_pkg_name = 'fuchsia/sdk/core/${platform}'
+    upload_raw_sdk(
+        api,
+        sdk_name='raw-core-sdk',
+        gcs_archive_path=gcs_archive_path,
+        cipd_pkg_name=cipd_pkg_name,
+        archive_path=full_archive_path,
+        remote=remote,
+        revision=revision,
+        upload_digest=True,
+    )
 
-      with api.step.nest('upload bazel sdk'):
-        # Upload the SDK to CIPD and GCS.
-        UploadPackage(api, 'bazel', sdk_dir, remote, revision)
-
-  # Publish the unprocessed SDK for Garnet.
-  if repo == 'garnet':
-    if revision:
-      # TODO(DX-717): Remove once customers have migrated to fuchsia/sdk/core.
-      # Only upload digest during global integration CI.
-      gcs_archive_path = api.path.join('sdk', '%s-amd64' % api.platform.name)
-      cipd_pkg_name = 'fuchsia/sdk/${platform}'
-      upload_raw_sdk(
-          api,
-          sdk_name='chromium-sdk',
-          gcs_archive_path=gcs_archive_path,
-          cipd_pkg_name=cipd_pkg_name,
-          archive_path=full_archive_path,
-          remote=remote,
-          revision=revision,
-          upload_digest=global_integration,
-      )
+    with api.step.nest('upload bazel sdk'):
+      # Upload the SDK to CIPD and GCS.
+      UploadPackage(api, 'bazel', sdk_dir, remote, revision)
 
 
 def upload_raw_sdk(api, sdk_name, gcs_archive_path, cipd_pkg_name, archive_path,
@@ -306,32 +266,11 @@ def UploadArchive(api, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote,
 # yapf: disable
 def GenTests(api):
   revision = api.jiri.example_revision
-  garnet_properties = api.properties(
-      project='integration',
-      repo='garnet',
-      manifest='fuchsia/garnet/garnet',
-      remote='https://fuchsia.googlesource.com/integration')
   topaz_properties = api.properties(
       project='integration',
       repo='topaz',
       manifest='fuchsia/topaz/topaz',
       remote='https://fuchsia.googlesource.com/integration')
-
-  garnet_local_ci = (garnet_properties +
-    api.buildbucket.ci_build(
-      git_repo="https://fuchsia.googlesource.com/garnet",
-      revision=revision,
-    ) +
-    api.step_data('upload chromium-sdk.hash archive', api.hash(revision))
-  )
-  garnet_global_ci = (garnet_properties +
-    api.buildbucket.ci_build(
-      git_repo="https://fuchsia.googlesource.com/garnet",
-      revision=revision,
-      bucket="###global-integration-bucket###"
-    ) +
-    api.step_data('upload chromium-sdk.hash archive', api.hash(revision))
-  )
 
   topaz_local_ci = topaz_properties + api.buildbucket.ci_build(
     git_repo="https://fuchsia.googlesource.com/topaz",
@@ -343,20 +282,11 @@ def GenTests(api):
     bucket="###global-integration-bucket###"
   )
 
-  yield (api.test('garnet_local_ci') + garnet_local_ci)
-  yield (api.test('garnet_global_ci') + garnet_global_ci)
-  yield (api.test('garnet_global_ci_new_upload') +
-      garnet_global_ci +
-      api.step_data('upload chromium-sdk.cipd search fuchsia/sdk/${platform} ' +
-                    'git_revision:%s' % revision,
-                     api.json.output({'result': []}))
-
-  )
   yield (api.test('topaz_local_ci') + topaz_local_ci)
   yield (api.test('topaz_global_ci') + topaz_global_ci)
   yield (api.test('topaz_global_ci_new_upload') +
       topaz_global_ci +
-      api.step_data('upload raw-topaz-sdk.cipd search fuchsia/sdk/topaz/${platform} ' +
+      api.step_data('upload raw-core-sdk.cipd search fuchsia/sdk/core/${platform} ' +
                     'git_revision:%s' % revision,
                      api.json.output({'result': []})) +
       api.step_data('upload bazel sdk.cipd search fuchsia/sdk/bazel/${platform} ' +
