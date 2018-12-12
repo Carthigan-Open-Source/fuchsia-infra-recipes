@@ -95,7 +95,7 @@ def RunSteps(api, branch, cherry_picks, pins, remote, gerrit_project, version):
 
         # For each cherry pick passed as a recipe property
         for cherry_pick in cherry_picks:
-            project, ref = cherry_pick.split("/")
+            project, ref = cherry_pick.rsplit("/", 1)
             # If the project doesn't exist add it
             if project not in existing_cherry_picks:
                 existing_cherry_picks[project] = []
@@ -110,7 +110,7 @@ def RunSteps(api, branch, cherry_picks, pins, remote, gerrit_project, version):
         snapshot_file = release_path.join('snapshot')
         project_edits = []
         for pin in pins:
-            project, ref = pin.split("/")
+            project, ref = pin.rsplit("/", 1)
             project_edits.append((project, ref))
         api.jiri.edit_manifest(snapshot_file, projects=project_edits)
 
