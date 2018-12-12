@@ -33,7 +33,7 @@ def RunSteps(api):
       build_for_testing=True,
   )
 
-  api.fuchsia.test(
+  test_results = api.fuchsia.test(
       build=build,
       test_pool='fuchsia.tests',
       timeout_secs=60*60,
@@ -48,8 +48,7 @@ def RunSteps(api):
       host_cmd=['/etc/connectivity/host_cmds.sh']
   )
 
-  # TODO(chok) - Add failure step on ACTS test failure
-  # Fail on non-zero exit for ACTS. See Perf tests for example
+  test_results.raise_failures()
 
 
 def GenTests(api):
