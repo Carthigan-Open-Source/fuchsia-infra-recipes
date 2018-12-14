@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia and running tests."""
 
-from recipe_engine.config import Enum, List, Set
+from recipe_engine.config import Enum, List, Set, Single
 from recipe_engine.recipe_api import Property
 
 TARGETS = ['arm64', 'x64']
@@ -138,7 +138,7 @@ PROPERTIES = {
             default=True),
     'test_timeout_secs':
         Property(
-            kind=int,
+            kind=Single((int, float)),
             help='How long to wait until timing out on tests',
             default=40 * 60),
     'requires_secrets':
@@ -164,6 +164,7 @@ def RunSteps(api,
              run_host_tests, test_pool, environment_label, device_type,
              networking_for_tests, pave, test_timeout_secs, requires_secrets,
              gcs_bucket):
+  test_timeout_secs = int(test_timeout_secs)
   tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and gcs_bucket
 
