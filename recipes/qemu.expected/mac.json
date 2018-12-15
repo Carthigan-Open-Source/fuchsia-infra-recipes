@@ -187,7 +187,31 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/zlib_src_tmp_1"
+      "[START_DIR]/zlib/src"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "infra_step": true,
+    "name": "zlib.zlib/src",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/zlib/src"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -206,7 +230,7 @@
       "git",
       "init"
     ],
-    "cwd": "[CLEANUP]/zlib_src_tmp_1",
+    "cwd": "[START_DIR]/zlib/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -226,7 +250,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/zlib"
     ],
-    "cwd": "[CLEANUP]/zlib_src_tmp_1",
+    "cwd": "[START_DIR]/zlib/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -245,7 +269,7 @@
       "origin",
       "v1.2.11"
     ],
-    "cwd": "[CLEANUP]/zlib_src_tmp_1",
+    "cwd": "[START_DIR]/zlib/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -264,7 +288,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[CLEANUP]/zlib_src_tmp_1",
+    "cwd": "[START_DIR]/zlib/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -282,7 +306,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[CLEANUP]/zlib_src_tmp_1",
+    "cwd": "[START_DIR]/zlib/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -304,7 +328,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[CLEANUP]/zlib_src_tmp_1",
+    "cwd": "[START_DIR]/zlib/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -318,10 +342,34 @@
   },
   {
     "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/zlib/build"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "infra_step": true,
+    "name": "zlib.zlib/build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "xcrun",
       "--show-sdk-path"
     ],
-    "cwd": "[CLEANUP]/zlib_build_tmp_2",
+    "cwd": "[START_DIR]/zlib/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -349,9 +397,9 @@
       "-DCMAKE_INSTALL_PREFIX=",
       "-DCMAKE_BUILD_TYPE=Release",
       "-DBUILD_SHARED_LIBS=OFF",
-      "[CLEANUP]/zlib_src_tmp_1"
+      "[START_DIR]/zlib/src"
     ],
-    "cwd": "[CLEANUP]/zlib_build_tmp_2",
+    "cwd": "[START_DIR]/zlib/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -367,7 +415,7 @@
     "cmd": [
       "[START_DIR]/cipd/ninja"
     ],
-    "cwd": "[CLEANUP]/zlib_build_tmp_2",
+    "cwd": "[START_DIR]/zlib/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -384,7 +432,7 @@
       "[START_DIR]/cipd/ninja",
       "install"
     ],
-    "cwd": "[CLEANUP]/zlib_build_tmp_2",
+    "cwd": "[START_DIR]/zlib/build",
     "env": {
       "DESTDIR": "[START_DIR]/pkgconfig",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -417,7 +465,31 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/pixman_src_tmp_3"
+      "[START_DIR]/pixman/src"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "infra_step": true,
+    "name": "pixman.pixman/src",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/pixman/src"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -436,7 +508,7 @@
       "git",
       "init"
     ],
-    "cwd": "[CLEANUP]/pixman_src_tmp_3",
+    "cwd": "[START_DIR]/pixman/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -456,7 +528,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/pixman"
     ],
-    "cwd": "[CLEANUP]/pixman_src_tmp_3",
+    "cwd": "[START_DIR]/pixman/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -475,7 +547,7 @@
       "origin",
       "upstream/master"
     ],
-    "cwd": "[CLEANUP]/pixman_src_tmp_3",
+    "cwd": "[START_DIR]/pixman/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -494,7 +566,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[CLEANUP]/pixman_src_tmp_3",
+    "cwd": "[START_DIR]/pixman/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -512,7 +584,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[CLEANUP]/pixman_src_tmp_3",
+    "cwd": "[START_DIR]/pixman/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -534,7 +606,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[CLEANUP]/pixman_src_tmp_3",
+    "cwd": "[START_DIR]/pixman/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -548,9 +620,33 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/pixman_src_tmp_3/autogen.sh"
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/pixman/build"
     ],
-    "cwd": "[CLEANUP]/pixman_src_tmp_3",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "infra_step": true,
+    "name": "pixman.pixman/build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/pixman/src/autogen.sh"
+    ],
+    "cwd": "[START_DIR]/pixman/src",
     "env": {
       "NOCONFIGURE": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -568,7 +664,7 @@
       "xcrun",
       "--show-sdk-path"
     ],
-    "cwd": "[CLEANUP]/pixman_build_tmp_4",
+    "cwd": "[START_DIR]/pixman/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -585,7 +681,7 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/pixman_src_tmp_3/configure",
+      "[START_DIR]/pixman/src/configure",
       "--build=x86_64-apple-darwin",
       "--host=x86_64-apple-darwin",
       "--disable-dependency-tracking",
@@ -601,7 +697,7 @@
       "LDFLAGS=--target=x86_64-apple-darwin --sysroot=/some/xcode/path",
       "CFLAGS=--target=x86_64-apple-darwin --sysroot=/some/xcode/path"
     ],
-    "cwd": "[CLEANUP]/pixman_build_tmp_4",
+    "cwd": "[START_DIR]/pixman/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -618,7 +714,7 @@
       "make",
       "-j20"
     ],
-    "cwd": "[CLEANUP]/pixman_build_tmp_4",
+    "cwd": "[START_DIR]/pixman/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -636,7 +732,7 @@
       "install",
       "DESTDIR=[START_DIR]/pkgconfig"
     ],
-    "cwd": "[CLEANUP]/pixman_build_tmp_4",
+    "cwd": "[START_DIR]/pixman/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -668,7 +764,31 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/libffi_src_tmp_5"
+      "[START_DIR]/libffi/src"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "infra_step": true,
+    "name": "libffi.libffi/src",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/libffi/src"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -687,7 +807,7 @@
       "git",
       "init"
     ],
-    "cwd": "[CLEANUP]/libffi_src_tmp_5",
+    "cwd": "[START_DIR]/libffi/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -707,7 +827,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/libffi"
     ],
-    "cwd": "[CLEANUP]/libffi_src_tmp_5",
+    "cwd": "[START_DIR]/libffi/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -726,7 +846,7 @@
       "origin",
       "refs/tags/v3.3-rc0"
     ],
-    "cwd": "[CLEANUP]/libffi_src_tmp_5",
+    "cwd": "[START_DIR]/libffi/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -745,7 +865,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[CLEANUP]/libffi_src_tmp_5",
+    "cwd": "[START_DIR]/libffi/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -763,7 +883,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[CLEANUP]/libffi_src_tmp_5",
+    "cwd": "[START_DIR]/libffi/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -785,7 +905,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[CLEANUP]/libffi_src_tmp_5",
+    "cwd": "[START_DIR]/libffi/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -799,9 +919,33 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/libffi_src_tmp_5/autogen.sh"
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/libffi/build"
     ],
-    "cwd": "[CLEANUP]/libffi_src_tmp_5",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "infra_step": true,
+    "name": "libffi.libffi/build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/libffi/src/autogen.sh"
+    ],
+    "cwd": "[START_DIR]/libffi/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -818,7 +962,7 @@
       "xcrun",
       "--show-sdk-path"
     ],
-    "cwd": "[CLEANUP]/libffi_build_tmp_6",
+    "cwd": "[START_DIR]/libffi/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -835,7 +979,7 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/libffi_src_tmp_5/configure",
+      "[START_DIR]/libffi/src/configure",
       "--build=x86_64-apple-darwin",
       "--host=x86_64-apple-darwin",
       "--disable-debug",
@@ -851,7 +995,7 @@
       "LDFLAGS=--target=x86_64-apple-darwin --sysroot=/some/xcode/path",
       "CFLAGS=--target=x86_64-apple-darwin --sysroot=/some/xcode/path"
     ],
-    "cwd": "[CLEANUP]/libffi_build_tmp_6",
+    "cwd": "[START_DIR]/libffi/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -868,7 +1012,7 @@
       "make",
       "-j20"
     ],
-    "cwd": "[CLEANUP]/libffi_build_tmp_6",
+    "cwd": "[START_DIR]/libffi/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -886,7 +1030,7 @@
       "install",
       "DESTDIR=[START_DIR]/pkgconfig"
     ],
-    "cwd": "[CLEANUP]/libffi_build_tmp_6",
+    "cwd": "[START_DIR]/libffi/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -918,7 +1062,31 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/gettext_src_tmp_7"
+      "[START_DIR]/gettext/src"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "infra_step": true,
+    "name": "gettext.gettext/src",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/gettext/src"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -937,7 +1105,7 @@
       "git",
       "init"
     ],
-    "cwd": "[CLEANUP]/gettext_src_tmp_7",
+    "cwd": "[START_DIR]/gettext/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -957,7 +1125,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/gettext"
     ],
-    "cwd": "[CLEANUP]/gettext_src_tmp_7",
+    "cwd": "[START_DIR]/gettext/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -976,7 +1144,7 @@
       "origin",
       "master"
     ],
-    "cwd": "[CLEANUP]/gettext_src_tmp_7",
+    "cwd": "[START_DIR]/gettext/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -995,7 +1163,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[CLEANUP]/gettext_src_tmp_7",
+    "cwd": "[START_DIR]/gettext/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1013,7 +1181,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[CLEANUP]/gettext_src_tmp_7",
+    "cwd": "[START_DIR]/gettext/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1035,7 +1203,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[CLEANUP]/gettext_src_tmp_7",
+    "cwd": "[START_DIR]/gettext/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1053,7 +1221,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[CLEANUP]/gettext_src_tmp_7",
+    "cwd": "[START_DIR]/gettext/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1072,7 +1240,7 @@
       "update",
       "--init"
     ],
-    "cwd": "[CLEANUP]/gettext_src_tmp_7",
+    "cwd": "[START_DIR]/gettext/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1086,9 +1254,33 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/gettext_src_tmp_7/autogen.sh"
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/gettext/build"
     ],
-    "cwd": "[CLEANUP]/gettext_src_tmp_7",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "infra_step": true,
+    "name": "gettext.gettext/build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/gettext/src/autogen.sh"
+    ],
+    "cwd": "[START_DIR]/gettext/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1105,7 +1297,7 @@
       "xcrun",
       "--show-sdk-path"
     ],
-    "cwd": "[CLEANUP]/gettext_build_tmp_8",
+    "cwd": "[START_DIR]/gettext/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1122,7 +1314,7 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/gettext_src_tmp_7/configure",
+      "[START_DIR]/gettext/src/configure",
       "--build=x86_64-apple-darwin",
       "--host=x86_64-apple-darwin",
       "--disable-dependency-tracking",
@@ -1148,7 +1340,7 @@
       "LDFLAGS=--target=x86_64-apple-darwin --sysroot=/some/xcode/path",
       "CFLAGS=--target=x86_64-apple-darwin --sysroot=/some/xcode/path"
     ],
-    "cwd": "[CLEANUP]/gettext_build_tmp_8",
+    "cwd": "[START_DIR]/gettext/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1165,7 +1357,7 @@
       "make",
       "-j20"
     ],
-    "cwd": "[CLEANUP]/gettext_build_tmp_8",
+    "cwd": "[START_DIR]/gettext/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1183,7 +1375,7 @@
       "install",
       "DESTDIR=[START_DIR]/pkgconfig"
     ],
-    "cwd": "[CLEANUP]/gettext_build_tmp_8",
+    "cwd": "[START_DIR]/gettext/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1215,7 +1407,31 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/glib_src_tmp_9"
+      "[START_DIR]/glib/src"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "infra_step": true,
+    "name": "glib.glib/src",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/glib/src"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -1234,7 +1450,7 @@
       "git",
       "init"
     ],
-    "cwd": "[CLEANUP]/glib_src_tmp_9",
+    "cwd": "[START_DIR]/glib/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1254,7 +1470,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/glib"
     ],
-    "cwd": "[CLEANUP]/glib_src_tmp_9",
+    "cwd": "[START_DIR]/glib/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1273,7 +1489,7 @@
       "origin",
       "refs/tags/2.57.2"
     ],
-    "cwd": "[CLEANUP]/glib_src_tmp_9",
+    "cwd": "[START_DIR]/glib/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1292,7 +1508,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[CLEANUP]/glib_src_tmp_9",
+    "cwd": "[START_DIR]/glib/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1310,7 +1526,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[CLEANUP]/glib_src_tmp_9",
+    "cwd": "[START_DIR]/glib/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1332,7 +1548,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[CLEANUP]/glib_src_tmp_9",
+    "cwd": "[START_DIR]/glib/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1346,9 +1562,33 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/glib_src_tmp_9/autogen.sh"
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/glib/build"
     ],
-    "cwd": "[CLEANUP]/glib_src_tmp_9",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "infra_step": true,
+    "name": "glib.glib/build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/glib/src/autogen.sh"
+    ],
+    "cwd": "[START_DIR]/glib/src",
     "env": {
       "NOCONFIGURE": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -1366,7 +1606,7 @@
       "xcrun",
       "--show-sdk-path"
     ],
-    "cwd": "[CLEANUP]/glib_build_tmp_10",
+    "cwd": "[START_DIR]/glib/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1383,7 +1623,7 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/glib_src_tmp_9/configure",
+      "[START_DIR]/glib/src/configure",
       "--build=x86_64-apple-darwin",
       "--host=x86_64-apple-darwin",
       "--disable-dependency-tracking",
@@ -1402,7 +1642,7 @@
       "LDFLAGS=--target=x86_64-apple-darwin --sysroot=/some/xcode/path",
       "CFLAGS=--target=x86_64-apple-darwin --sysroot=/some/xcode/path"
     ],
-    "cwd": "[CLEANUP]/glib_build_tmp_10",
+    "cwd": "[START_DIR]/glib/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1419,7 +1659,7 @@
       "make",
       "-j20"
     ],
-    "cwd": "[CLEANUP]/glib_build_tmp_10",
+    "cwd": "[START_DIR]/glib/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1437,7 +1677,7 @@
       "install",
       "DESTDIR=[START_DIR]/pkgconfig"
     ],
-    "cwd": "[CLEANUP]/glib_build_tmp_10",
+    "cwd": "[START_DIR]/glib/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1469,7 +1709,31 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/qemu_src_tmp_11"
+      "[START_DIR]/qemu/src"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "infra_step": true,
+    "name": "qemu.qemu/src",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/qemu/src"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -1488,7 +1752,7 @@
       "git",
       "init"
     ],
-    "cwd": "[CLEANUP]/qemu_src_tmp_11",
+    "cwd": "[START_DIR]/qemu/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1508,7 +1772,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/qemu"
     ],
-    "cwd": "[CLEANUP]/qemu_src_tmp_11",
+    "cwd": "[START_DIR]/qemu/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1527,7 +1791,7 @@
       "origin",
       "master"
     ],
-    "cwd": "[CLEANUP]/qemu_src_tmp_11",
+    "cwd": "[START_DIR]/qemu/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1546,7 +1810,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[CLEANUP]/qemu_src_tmp_11",
+    "cwd": "[START_DIR]/qemu/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1564,7 +1828,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[CLEANUP]/qemu_src_tmp_11",
+    "cwd": "[START_DIR]/qemu/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1586,7 +1850,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[CLEANUP]/qemu_src_tmp_11",
+    "cwd": "[START_DIR]/qemu/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1604,7 +1868,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[CLEANUP]/qemu_src_tmp_11",
+    "cwd": "[START_DIR]/qemu/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1623,7 +1887,7 @@
       "update",
       "--init"
     ],
-    "cwd": "[CLEANUP]/qemu_src_tmp_11",
+    "cwd": "[START_DIR]/qemu/src",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1637,7 +1901,55 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/qemu_src_tmp_11/configure",
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/qemu/build"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "infra_step": true,
+    "name": "qemu.qemu/build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/qemu/install"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "infra_step": true,
+    "name": "qemu.qemu/install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/qemu/src/configure",
       "--prefix=",
       "--target-list=aarch64-softmmu,x86_64-softmmu",
       "--without-system-fdt",
@@ -1687,7 +1999,7 @@
       "--disable-xen",
       "--enable-cocoa"
     ],
-    "cwd": "[CLEANUP]/qemu_build_tmp_12",
+    "cwd": "[START_DIR]/qemu/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1704,7 +2016,7 @@
       "make",
       "-j2"
     ],
-    "cwd": "[CLEANUP]/qemu_build_tmp_12",
+    "cwd": "[START_DIR]/qemu/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1720,9 +2032,9 @@
     "cmd": [
       "make",
       "install",
-      "DESTDIR=[CLEANUP]/qemu_install_tmp_13"
+      "DESTDIR=[START_DIR]/qemu/install"
     ],
-    "cwd": "[CLEANUP]/qemu_build_tmp_12",
+    "cwd": "[START_DIR]/qemu/build",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1742,7 +2054,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/qemu_src_tmp_11/VERSION",
+      "[START_DIR]/qemu/src/VERSION",
       "/path/to/tmp/"
     ],
     "env": {
@@ -1762,7 +2074,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/fuchsia/third_party/qemu/mac-amd64.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/qemu/mac-amd64\", \"root\": \"[CLEANUP]/qemu_install_tmp_13\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/fuchsia/third_party/qemu/mac-amd64.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/qemu/mac-amd64\", \"root\": \"[START_DIR]/qemu/install\"}",
       "-out",
       "[CLEANUP]/third_party_qemu_mac-amd64.cipd",
       "-hash-algo",

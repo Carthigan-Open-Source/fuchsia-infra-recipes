@@ -152,10 +152,12 @@ def upload_package(api, pkg_name, pkg_dir, repository, revision):
 
 
 def build_zlib(api, cipd_dir, pkg_dir, platform):
-  src_dir = api.path.mkdtemp('zlib_src')
+  src_dir = api.path['start_dir'].join('zlib', 'src')
+  api.file.ensure_directory('zlib/src', src_dir)
   api.git.checkout('https://fuchsia.googlesource.com/third_party/zlib',
                    src_dir, 'v1.2.11', submodules=False)
-  build_dir = api.path.mkdtemp('zlib_build')
+  build_dir = api.path['start_dir'].join('zlib', 'build')
+  api.file.ensure_directory('zlib/build', build_dir)
 
   with api.context(cwd=build_dir):
     cmake(api, cipd_dir, src_dir, platform, [
@@ -169,10 +171,12 @@ def build_zlib(api, cipd_dir, pkg_dir, platform):
 
 
 def build_pixman(api, cipd_dir, pkg_dir, platform, host):
-  src_dir = api.path.mkdtemp('pixman_src')
+  src_dir = api.path['start_dir'].join('pixman', 'src')
+  api.file.ensure_directory('pixman/src', src_dir)
   api.git.checkout('https://fuchsia.googlesource.com/third_party/pixman',
                    src_dir, ref='upstream/master', submodules=False)
-  build_dir = api.path.mkdtemp('pixman_build')
+  build_dir = api.path['start_dir'].join('pixman', 'build')
+  api.file.ensure_directory('pixman/build', build_dir)
 
   with api.context(cwd=src_dir, env={'NOCONFIGURE': '1'}):
     api.step('autogen', [src_dir.join('autogen.sh')])
@@ -191,10 +195,12 @@ def build_pixman(api, cipd_dir, pkg_dir, platform, host):
 
 
 def build_sdl(api, cipd_dir, pkg_dir, platform, env={}):
-  src_dir = api.path.mkdtemp('sdl_src')
+  src_dir = api.path['start_dir'].join('sdl', 'src')
+  api.file.ensure_directory('sdl/src', src_dir)
   api.git.checkout('https://fuchsia.googlesource.com/third_party/sdl',
                    src_dir, ref='refs/tags/release-2.0.5', submodules=False)
-  build_dir = api.path.mkdtemp('sdl_build')
+  build_dir = api.path['start_dir'].join('sdl', 'build')
+  api.file.ensure_directory('sdl/build', build_dir)
 
   with api.context(cwd=build_dir):
     cmake(api, cipd_dir, src_dir, platform, [
@@ -210,10 +216,12 @@ def build_sdl(api, cipd_dir, pkg_dir, platform, env={}):
 
 
 def build_libffi(api, cipd_dir, pkg_dir, platform, host):
-  src_dir = api.path.mkdtemp('libffi_src')
+  src_dir = api.path['start_dir'].join('libffi', 'src')
+  api.file.ensure_directory('libffi/src', src_dir)
   api.git.checkout('https://fuchsia.googlesource.com/third_party/libffi',
                    src_dir, ref='refs/tags/v3.3-rc0', submodules=False)
-  build_dir = api.path.mkdtemp('libffi_build')
+  build_dir = api.path['start_dir'].join('libffi', 'build')
+  api.file.ensure_directory('libffi/build', build_dir)
 
   with api.context(cwd=src_dir):
     api.step('autogen', [src_dir.join('autogen.sh')])
@@ -232,10 +240,12 @@ def build_libffi(api, cipd_dir, pkg_dir, platform, host):
 
 
 def build_gettext(api, cipd_dir, pkg_dir, platform, host):
-  src_dir = api.path.mkdtemp('gettext_src')
+  src_dir = api.path['start_dir'].join('gettext', 'src')
+  api.file.ensure_directory('gettext/src', src_dir)
   api.git.checkout('https://fuchsia.googlesource.com/third_party/gettext',
                    src_dir, submodules=True)
-  build_dir = api.path.mkdtemp('gettext_build')
+  build_dir = api.path['start_dir'].join('gettext', 'build')
+  api.file.ensure_directory('gettext/build', build_dir)
 
   with api.context(cwd=src_dir):
     api.step('autogen', [src_dir.join('autogen.sh')])
@@ -264,10 +274,12 @@ def build_gettext(api, cipd_dir, pkg_dir, platform, host):
 
 
 def build_glib(api, cipd_dir, pkg_dir, platform, host):
-  src_dir = api.path.mkdtemp('glib_src')
+  src_dir = api.path['start_dir'].join('glib', 'src')
+  api.file.ensure_directory('glib/src', src_dir)
   api.git.checkout('https://fuchsia.googlesource.com/third_party/glib',
                    src_dir, ref='refs/tags/2.57.2', submodules=False)
-  build_dir = api.path.mkdtemp('glib_build')
+  build_dir = api.path['start_dir'].join('glib', 'build')
+  api.file.ensure_directory('glib/build', build_dir)
 
   with api.context(cwd=src_dir, env={'NOCONFIGURE': '1'}):
     api.step('autogen', [src_dir.join('autogen.sh')])
@@ -289,11 +301,14 @@ def build_glib(api, cipd_dir, pkg_dir, platform, host):
 
 
 def build_qemu(api, cipd_dir, pkg_dir, platform, host):
-  src_dir = api.path.mkdtemp('qemu_src')
+  src_dir = api.path['start_dir'].join('qemu', 'src')
+  api.file.ensure_directory('qemu/src', src_dir)
   repository = 'https://fuchsia.googlesource.com/third_party/qemu'
   revision = api.git.checkout(repository, src_dir, submodules=True)
-  build_dir = api.path.mkdtemp('qemu_build')
-  install_dir = api.path.mkdtemp('qemu_install')
+  build_dir = api.path['start_dir'].join('qemu', 'build')
+  api.file.ensure_directory('qemu/build', build_dir)
+  install_dir = api.path['start_dir'].join('qemu', 'install')
+  api.file.ensure_directory('qemu/install', install_dir)
 
   target = PLATFORM_TO_TRIPLE[platform]
 
