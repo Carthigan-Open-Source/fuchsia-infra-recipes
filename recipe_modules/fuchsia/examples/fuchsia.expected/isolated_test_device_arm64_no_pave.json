@@ -965,7 +965,7 @@
       "-files",
       "[START_DIR]/out/debug-arm64:zircon-r.zbi"
     ],
-    "name": "archive"
+    "name": "isolate artifacts"
   },
   {
     "cmd": [

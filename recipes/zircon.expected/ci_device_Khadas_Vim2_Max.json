@@ -498,7 +498,7 @@
       "-files",
       "[CLEANUP]:boot.img"
     ],
-    "name": "archive"
+    "name": "isolate zircon artifacts"
   },
   {
     "cmd": [

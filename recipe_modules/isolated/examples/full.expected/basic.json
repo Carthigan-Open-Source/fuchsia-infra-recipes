@@ -84,7 +84,20 @@
       "-dirs",
       "[TMP_BASE]/isolated-example_tmp_1:sub/dir"
     ],
-    "name": "archive"
+    "name": "archiving..."
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/isolated/isolated",
+      "download",
+      "-isolate-server",
+      "isolateserver.appspot.com",
+      "-isolated",
+      "abc123",
+      "-output-dir",
+      "[START_DIR]"
+    ],
+    "name": "downloading..."
   },
   {
     "cmd": [

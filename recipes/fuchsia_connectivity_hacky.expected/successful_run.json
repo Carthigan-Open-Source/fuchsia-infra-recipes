@@ -564,7 +564,7 @@
       "-files",
       "[START_DIR]/out/debug-x64:fvm.sparse.blk"
     ],
-    "name": "archive"
+    "name": "isolate artifacts"
   },
   {
     "cmd": [

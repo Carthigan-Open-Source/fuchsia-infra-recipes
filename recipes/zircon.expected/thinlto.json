@@ -489,7 +489,7 @@
       "-files",
       "[START_DIR]:output.fs"
     ],
-    "name": "archive"
+    "name": "isolate zircon artifacts"
   },
   {
     "cmd": [

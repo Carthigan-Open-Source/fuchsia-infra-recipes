@@ -981,7 +981,7 @@
       "-files",
       "[START_DIR]/out/release-x64:boot.bin"
     ],
-    "name": "archive"
+    "name": "isolate artifacts"
   },
   {
     "cmd": [

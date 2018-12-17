@@ -963,7 +963,7 @@
       "-files",
       "[START_DIR]/out/debug-x64:test-infra.zbi"
     ],
-    "name": "archive"
+    "name": "isolate artifacts"
   },
   {
     "cmd": [

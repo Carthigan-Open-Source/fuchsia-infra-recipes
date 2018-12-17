@@ -1102,7 +1102,7 @@
       "-files",
       "[START_DIR]/out/debug-x64:boot.bin"
     ],
-    "name": "shard fuchsia-0000.archive",
+    "name": "shard fuchsia-0000.isolate artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1183,7 +1183,7 @@
       "-files",
       "[START_DIR]/out/debug-x64:fvm.sparse.blk"
     ],
-    "name": "shard fuchsia-0001.archive",
+    "name": "shard fuchsia-0001.isolate artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1281,7 +1281,7 @@
       "-files",
       "[START_DIR]/out/debug-x64:boot.bin"
     ],
-    "name": "shard fuchsia-0002.archive",
+    "name": "shard fuchsia-0002.isolate artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

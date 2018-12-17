@@ -1008,7 +1008,7 @@
       "-files",
       "[START_DIR]/out/debug-x64:boot.bin"
     ],
-    "name": "archive"
+    "name": "isolate artifacts"
   },
   {
     "cmd": [

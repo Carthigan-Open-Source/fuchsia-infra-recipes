@@ -29,13 +29,19 @@ def RunSteps(api):
 
   api.isolated.isolate_server = 'isolateserver.appspot.com'
 
-  # Create an isolated.
   isolated = api.isolated.isolated()
+
+  # Create an isolated.
   isolated.add_file(temp.join('a'), temp)
   with api.context(cwd=temp):
     isolated.add_file(temp.join('b'))
   isolated.add_dir(temp.join('sub', 'dir'), temp)
   isolated.archive('archiving...')
+
+  # Download an isolated.
+  isolated.download(step_name='downloading...',
+      isolated_hash="abc123",
+      output_dir=api.path['start_dir'])
 
   # You can also run an arbitrary command.
   api.isolated('version')

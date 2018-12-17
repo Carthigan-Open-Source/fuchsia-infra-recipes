@@ -103,7 +103,7 @@ class Isolated(object):
     assert wd.is_parent_of(path)
     self._dirs.setdefault(str(wd), []).append(str(path))
 
-  def archive(self, step_name):
+  def archive(self, step_name='archive'):
     """Step to archive all staged files and directories."""
     assert self._module._isolated_client
     cmd = [
@@ -120,7 +120,22 @@ class Isolated(object):
       for d in dirs:
         cmd.extend(['-dirs', wd + ':' + os.path.relpath(d, wd)])
     return self._module.m.step(
-        'archive',
+        step_name,
         cmd,
         step_test_data=lambda: self._module.test_api.archive(),
     ).raw_io.output_text
+
+  def download(self, step_name='download', isolated_hash='', output_dir=''):
+    assert self._module._isolated_client
+    """Step to download an isolated tree from the isolate server."""
+    cmd = [
+        self._module._isolated_client,
+        'download',
+        '-isolate-server', self._module.isolate_server,
+        '-isolated', isolated_hash,
+        '-output-dir', output_dir,
+    ]
+    return self._module.m.step(
+      step_name,
+      cmd,
+    )
