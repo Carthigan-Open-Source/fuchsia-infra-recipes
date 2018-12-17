@@ -26,6 +26,10 @@ PROPERTIES = {
 def RunSteps(api, project, override, checkout_from_snapshot):
   if checkout_from_snapshot:
     api.checkout.from_snapshot('snapshot')
+    checkout = api.checkout.finalize_checkout('snapshot')
+    assert checkout.root_dir
+    assert checkout.snapshot_file
+    checkout.upload_results('gcs_bucket')
   else:
     api.checkout(
         manifest='minimal',

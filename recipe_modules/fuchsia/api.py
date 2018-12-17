@@ -65,31 +65,6 @@ IMAGES_FOR_TESTING = [
     'storage-sparse',
 ]
 
-class FuchsiaCheckoutResults(object):
-  """Represents a Fuchsia source checkout."""
-
-  def __init__(self, api, root_dir, snapshot_file):
-    self._api = api
-    self._root_dir = root_dir
-    self._snapshot_file = snapshot_file
-
-  @property
-  def root_dir(self):
-    """The path to the root directory of the jiri checkout."""
-    return self._root_dir
-
-  @property
-  def snapshot_file(self):
-    """The path to the jiri snapshot file."""
-    return self._snapshot_file
-
-  def upload_results(self, gcs_bucket):
-    """Upload snapshot to a given GCS bucket."""
-    assert gcs_bucket
-    with self._api.m.step.nest('upload checkout results'):
-      self._api._upload_file_to_gcs(self.snapshot_file, gcs_bucket)
-
-
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
 
@@ -278,7 +253,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
                timeout_secs=40 * 60):
     """Uses Jiri to check out a Fuchsia project.
 
-    The root of the checkout is returned via FuchsiaCheckoutResults.root_dir.
+    The root of the checkout is returned via CheckoutResults.root_dir.
 
     Args:
       build (buildbucket.build_pb2.Build): A buildbucket build.
@@ -289,7 +264,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
           before failing
 
     Returns:
-      A FuchsiaCheckoutResults containing details of the checkout.
+      A CheckoutResults containing details of the checkout.
     """
     with self.m.step.nest("checkout"):
       with self.m.context(infra_steps=True):
@@ -305,7 +280,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
         snapshot_file = self.m.path['cleanup'].join('jiri.snapshot')
         self.m.jiri.snapshot(snapshot_file)
-        return self._finalize_checkout(snapshot_file=snapshot_file)
+        return self.m.checkout.finalize_checkout(snapshot_file=snapshot_file)
 
   def checkout_snapshot(self,
                         repository=None,
@@ -314,7 +289,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
                         timeout_secs=20 * 60):
     """Uses Jiri to check out Fuchsia from a Jiri snapshot.
 
-    The root of the checkout is returned via FuchsiaCheckoutResults.root_dir.
+    The root of the checkout is returned via CheckoutResults.root_dir.
 
     Args:
       repository (str): A URL to the remote repository containing the snapshot.
@@ -326,7 +301,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
           before failing.
 
     Returns:
-      A FuchsiaCheckoutResults containing details of the checkout.
+      A CheckoutResults containing details of the checkout.
     """
     if gitiles_commit:
       repository = repository or 'https://%s/%s' % (
@@ -352,7 +327,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
                                 gerrit_change,
                                 timeout_secs=20 * 60):
     """Uses Jiri to check out Fuchsia from a Jiri snapshot from a Gerrit patch.
-    The root of the checkout is returned via FuchsiaCheckoutResults.root_dir.
+    The root of the checkout is returned via CheckoutResults.root_dir.
 
     Args:
       gerrit_change (buildbucket.common_pb2.GerritChange): A Gerrit change.
@@ -360,7 +335,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
           before failing
 
     Returns:
-      A FuchsiaCheckoutResults containing details of the checkout.
+      A CheckoutResults containing details of the checkout.
     """
     with self.m.context(infra_steps=True):
       snapshot_repo_dir = self.m.path['cleanup'].join('snapshot_repo')
@@ -444,22 +419,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
           self.m.git('-C', project_path, 'cherry-pick', cherrypick,
                      '--keep-redundant-commits')
 
-    return self._finalize_checkout(snapshot_file=snapshot_file)
-
-  def _finalize_checkout(self, snapshot_file):
-    """Finalizes a Fuchsia checkout; constructs a FuchsiaCheckoutResults object."""
-
-    snapshot_contents = self.m.file.read_text('read snapshot', snapshot_file)
-    # Always log snapshot contents (even if uploading to GCS) to help debug
-    # things like tryjob failures during roller-commits.
-    snapshot_step_logs = self.m.step.active_result.presentation.logs
-    snapshot_step_logs['snapshot_contents'] = snapshot_contents.split('\n')
-
-    return FuchsiaCheckoutResults(
-        api=self,
-        root_dir=self.m.path['start_dir'],
-        snapshot_file=snapshot_file,
-    )
+    return self.m.checkout.finalize_checkout(snapshot_file=snapshot_file)
 
   def _build_zircon(self, target, variants, zircon_args):
     """Builds zircon for the specified target."""
@@ -1487,8 +1447,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
     # Add the keys used to sign the OTA metadata.
     # TODO(jmatt): This is a near-term solution for shuffling keys around, we'll
     #   do something better in the future.
-    # TODO(dbort): Get the source root from a FuchsiaCheckoutResults instead
-    #   of hard-coding. See if we can stuff the FuchsiaCheckoutResults in the
+    # TODO(dbort): Get the source root from a CheckoutResults instead
+    #   of hard-coding. See if we can stuff the CheckoutResults in the
     #   FuchsiaBuildResults; maybe even move the api.build() method onto the
     #   checkout. That may let us remove most 'start_dir' hard-coding from this
     #   module.
@@ -1531,31 +1491,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
     # Return a path to the tarball.
     return archive.path
 
-  def _upload_file_to_gcs(self, path, bucket, hash=True):
-    """Uploads a file to a GCS bucket, using the appropriate naming scheme.
-
-    Args:
-      path (Path): A path to the file to upload.
-      bucket (str): The name of the GCS bucket to upload to.
-
-    Returns:
-      The upload step.
-    """
-    self.m.gsutil.ensure_gsutil()
-
-    # The destination path is based on the buildbucket ID and the basename
-    # of the local file.
-    if not self.m.buildbucket.build_id:  # pragma: no cover
-      raise self.m.step.StepFailure('buildbucket.build_id is not set')
-    basename = self.m.path.basename(path)
-    dst = 'builds/%s/%s' % (self.m.buildbucket.build_id, basename)
-    return self.m.gsutil.upload(
-        bucket=bucket,
-        src=path,
-        dst=dst,
-        link_name=basename,
-        name='upload %s to %s' % (basename, bucket))
-
   def _upload_build_results(self,
                            build_results,
                            gcs_bucket,
@@ -1581,12 +1516,12 @@ class FuchsiaApi(recipe_api.RecipeApi):
     assert gcs_bucket
     self.m.gsutil.ensure_gsutil()
     if 'archive' in build_results.images:
-      self._upload_file_to_gcs(build_results.images['archive'], gcs_bucket)
+      self.m.gsutil.upload_file_to_gcs(build_results.images['archive'], gcs_bucket)
 
     # Upload fuchsia packages.
     if build_results.includes_package_archive:
       archive = self._tar_fuchsia_packages(build_results)
-      self._upload_file_to_gcs(archive, gcs_bucket)
+      self.m.gsutil.upload_file_to_gcs(archive, gcs_bucket)
 
     # Upload build metrics.
     self._upload_tracing_data(build_results, gcs_bucket)
@@ -1598,12 +1533,12 @@ class FuchsiaApi(recipe_api.RecipeApi):
       if symbol_files:
         archive = self._tar_breakpad_symbols(symbol_files,
                                              build_results.fuchsia_build_dir)
-        self._upload_file_to_gcs(archive, gcs_bucket)
+        self.m.gsutil.upload_file_to_gcs(archive, gcs_bucket)
 
     # Upload archive of symbolized binaries.
     if include_symbol_archive:
       archive = build_results.fuchsia_build_dir.join('symbol-archive.tgz')
-      self._upload_file_to_gcs(archive, gcs_bucket)
+      self.m.gsutil.upload_file_to_gcs(archive, gcs_bucket)
 
 
   def _get_breakpad_symbol_files(self, build_results):
@@ -1693,8 +1628,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
     # Only upload if the bucket is specified.
     gn_data = self._extract_gn_tracing_data(build_results)
     ninja_data = self._extract_ninja_tracing_data(build_results)
-    self._upload_file_to_gcs(gn_data, gcs_bucket, hash=False)
-    self._upload_file_to_gcs(ninja_data, gcs_bucket, hash=False)
+    self.m.gsutil.upload_file_to_gcs(gn_data, gcs_bucket, hash=False)
+    self.m.gsutil.upload_file_to_gcs(ninja_data, gcs_bucket, hash=False)
 
   def _extract_gn_tracing_data(self, build_results):
     """Extracts the tracing data from this GN run.
@@ -1796,7 +1731,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
             '-jobs',
             str(min(self.m.platform.cpu_count, 32)),
         ])
-    self._upload_file_to_gcs(bloaty_file, gcs_bucket, hash=False)
+    self.m.gsutil.upload_file_to_gcs(bloaty_file, gcs_bucket, hash=False)
 
   def _gn_args(self,
                goma_dir,

@@ -218,7 +218,12 @@
     "name": "gsutil cat"
   },
   {
-    "jsonResult": null,
+    "failure": {
+      "failure": {
+        "step": ""
+      },
+      "humanReason": "buildbucket.build_id is not set"
+    },
     "name": "$result"
   }
 ]

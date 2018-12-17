@@ -94,6 +94,30 @@ class PatchFile:
 
       validated[patch_key] = patch_input
 
+class CheckoutResults(object):
+  """Represents a Fuchsia source checkout."""
+
+  def __init__(self, api, root_dir, snapshot_file):
+    self._api = api
+    self._root_dir = root_dir
+    self._snapshot_file = snapshot_file
+
+  @property
+  def root_dir(self):
+    """The path to the root directory of the jiri checkout."""
+    return self._root_dir
+
+  @property
+  def snapshot_file(self):
+    """The path to the jiri snapshot file."""
+    return self._snapshot_file
+
+  def upload_results(self, gcs_bucket):
+    """Upload snapshot to a given GCS bucket."""
+    assert gcs_bucket
+    with self._api.m.step.nest('upload checkout results'):
+      self._api.m.gsutil.upload_file_to_gcs(self.snapshot_file, gcs_bucket)
+
 
 class CheckoutApi(recipe_api.RecipeApi):
   """An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds."""
@@ -326,3 +350,18 @@ class CheckoutApi(recipe_api.RecipeApi):
         patchfile_path,
     ).json.output
     return PatchFile.from_json(js)
+
+  def finalize_checkout(self, snapshot_file):
+    """Finalizes a checkout; constructs a CheckoutResults object."""
+
+    snapshot_contents = self.m.file.read_text('read snapshot', snapshot_file)
+    # Always log snapshot contents (even if uploading to GCS) to help debug
+    # things like tryjob failures during roller-commits.
+    snapshot_step_logs = self.m.step.active_result.presentation.logs
+    snapshot_step_logs['snapshot_contents'] = snapshot_contents.split('\n')
+
+    return CheckoutResults(
+        api=self,
+        root_dir=self.m.path['start_dir'],
+        snapshot_file=snapshot_file,
+    )

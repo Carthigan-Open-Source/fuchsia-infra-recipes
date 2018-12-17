@@ -5,6 +5,7 @@
 DEPS = [
   'gsutil',
   'recipe_engine/path',
+  'recipe_engine/buildbucket',
 ]
 
 
@@ -70,6 +71,11 @@ def RunSteps(api):
 
   api.gsutil('cat', 'gs://%s/foo' % bucket)
 
+  anyFile = api.gsutil.join('path/', 'to/', 'file/')
+  api.gsutil.upload_file_to_gcs(anyFile, "bucket")
+
+
 
 def GenTests(api):
   yield api.test('basic')
+  yield api.test('tryjob with build info') + api.m.buildbucket.try_build()

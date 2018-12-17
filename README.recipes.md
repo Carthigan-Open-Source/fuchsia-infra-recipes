@@ -230,13 +230,13 @@ Returns:
   A step to execute the upload subcommand.
 ### *recipe_modules* / [checkout](/recipe_modules/checkout)
 
-[DEPS](/recipe_modules/checkout/__init__.py#1): [gerrit](#recipe_modules-gerrit), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/source\_manifest][recipe_engine/recipe_modules/source_manifest], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+[DEPS](/recipe_modules/checkout/__init__.py#1): [gerrit](#recipe_modules-gerrit), [gsutil](#recipe_modules-gsutil), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/source\_manifest][recipe_engine/recipe_modules/source_manifest], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
-#### **class [CheckoutApi](/recipe_modules/checkout/api.py#98)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+#### **class [CheckoutApi](/recipe_modules/checkout/api.py#122)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds.
 
-&mdash; **def [\_\_call\_\_](/recipe_modules/checkout/api.py#101)(self, manifest, remote, project=None, build_input=None, timeout_secs=None, run_hooks=True, override=False):**
+&mdash; **def [\_\_call\_\_](/recipe_modules/checkout/api.py#125)(self, manifest, remote, project=None, build_input=None, timeout_secs=None, run_hooks=True, override=False):**
 
 Initializes and populates a jiri checkout from a remote manifest.
 
@@ -253,7 +253,11 @@ Args:
     override (bool): Whether to override the imported manifest with a commit's
         given revision.
 
-&mdash; **def [from\_commit](/recipe_modules/checkout/api.py#203)(self, manifest, remote, commit, project, run_hooks, override, timeout_secs):**
+&mdash; **def [finalize\_checkout](/recipe_modules/checkout/api.py#354)(self, snapshot_file):**
+
+Finalizes a checkout; constructs a CheckoutResults object.
+
+&mdash; **def [from\_commit](/recipe_modules/checkout/api.py#227)(self, manifest, remote, commit, project, run_hooks, override, timeout_secs):**
 
 Initializes and populates a Jiri checkout from a remote manifest and Gitiles commmit.
 
@@ -269,7 +273,7 @@ Args:
     override (bool): Whether to override the imported manifest with a commit's
         given revision.
 
-&mdash; **def [from\_patchset](/recipe_modules/checkout/api.py#154)(self, manifest, remote, project, run_hooks, timeout_secs, gerrit_change):**
+&mdash; **def [from\_patchset](/recipe_modules/checkout/api.py#178)(self, manifest, remote, project, run_hooks, timeout_secs, gerrit_change):**
 
 Initializes and populates a Jiri checkout from a remote manifest and Gerrit change.
 
@@ -282,7 +286,7 @@ Args:
     timeout_secs (int): A timeout for jiri update in seconds.
     gerrit_change: An element from buildbucket.build_pb2.Build.Input.gerrit_changes.
 
-&mdash; **def [from\_snapshot](/recipe_modules/checkout/api.py#244)(self, snapshot, timeout_secs=None):**
+&mdash; **def [from\_snapshot](/recipe_modules/checkout/api.py#268)(self, snapshot, timeout_secs=None):**
 
 Initializes and populates a jiri checkout from a snapshot.
 
@@ -359,11 +363,11 @@ Returns:
 
 [DEPS](/recipe_modules/fuchsia/__init__.py#1): [checkout](#recipe_modules-checkout), [cloudkms](#recipe_modules-cloudkms), [gerrit](#recipe_modules-gerrit), [git](#recipe_modules-git), [gn](#recipe_modules-gn), [goma](#recipe_modules-goma), [gsutil](#recipe_modules-gsutil), [isolated](#recipe_modules-isolated), [jiri](#recipe_modules-jiri), [minfs](#recipe_modules-minfs), [ninja](#recipe_modules-ninja), [qemu](#recipe_modules-qemu), [swarming](#recipe_modules-swarming), [tar](#recipe_modules-tar), [testsharder](#recipe_modules-testsharder), [zbi](#recipe_modules-zbi), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
-#### **class [FuchsiaApi](/recipe_modules/fuchsia/api.py#265)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+#### **class [FuchsiaApi](/recipe_modules/fuchsia/api.py#240)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 APIs for checking out, building, and testing Fuchsia.
 
-&mdash; **def [analyze\_collect\_result](/recipe_modules/fuchsia/api.py#1361)(self, step_name, result, build_dir, symbolizer_output=None):**
+&mdash; **def [analyze\_collect\_result](/recipe_modules/fuchsia/api.py#1321)(self, step_name, result, build_dir, symbolizer_output=None):**
 
 Analyzes a swarming.CollectResult and reports results as a step.
 
@@ -377,7 +381,7 @@ Raises:
   A StepFailure if a kernel panic is detected, or if the tests timed out.
   An InfraFailure if the swarming task failed for a different reason.
 
-&mdash; **def [build](/recipe_modules/fuchsia/api.py#568)(self, target, build_type, packages, variants=(), gn_args=[], ninja_targets=(), board=None, product=None, zircon_args=[], collect_build_metrics=False, build_for_testing=False, build_archive=False, build_package_archive=False):**
+&mdash; **def [build](/recipe_modules/fuchsia/api.py#528)(self, target, build_type, packages, variants=(), gn_args=[], ninja_targets=(), board=None, product=None, zircon_args=[], collect_build_metrics=False, build_for_testing=False, build_archive=False, build_package_archive=False):**
 
 Builds Fuchsia from a Jiri checkout.
 
@@ -405,11 +409,11 @@ Args:
 Returns:
   A FuchsiaBuildResults, representing the recently completed build.
 
-&mdash; **def [checkout](/recipe_modules/fuchsia/api.py#273)(self, build, manifest, remote, project=None, timeout_secs=(40 \* 60)):**
+&mdash; **def [checkout](/recipe_modules/fuchsia/api.py#248)(self, build, manifest, remote, project=None, timeout_secs=(40 \* 60)):**
 
 Uses Jiri to check out a Fuchsia project.
 
-The root of the checkout is returned via FuchsiaCheckoutResults.root_dir.
+The root of the checkout is returned via CheckoutResults.root_dir.
 
 Args:
   build (buildbucket.build_pb2.Build): A buildbucket build.
@@ -420,12 +424,12 @@ Args:
       before failing
 
 Returns:
-  A FuchsiaCheckoutResults containing details of the checkout.
+  A CheckoutResults containing details of the checkout.
 
-&mdash; **def [checkout\_patched\_snapshot](/recipe_modules/fuchsia/api.py#351)(self, gerrit_change, timeout_secs=(20 \* 60)):**
+&mdash; **def [checkout\_patched\_snapshot](/recipe_modules/fuchsia/api.py#326)(self, gerrit_change, timeout_secs=(20 \* 60)):**
 
 Uses Jiri to check out Fuchsia from a Jiri snapshot from a Gerrit patch.
-The root of the checkout is returned via FuchsiaCheckoutResults.root_dir.
+The root of the checkout is returned via CheckoutResults.root_dir.
 
 Args:
   gerrit_change (buildbucket.common_pb2.GerritChange): A Gerrit change.
@@ -433,13 +437,13 @@ Args:
       before failing
 
 Returns:
-  A FuchsiaCheckoutResults containing details of the checkout.
+  A CheckoutResults containing details of the checkout.
 
-&mdash; **def [checkout\_snapshot](/recipe_modules/fuchsia/api.py#310)(self, repository=None, revision=None, gitiles_commit=None, timeout_secs=(20 \* 60)):**
+&mdash; **def [checkout\_snapshot](/recipe_modules/fuchsia/api.py#285)(self, repository=None, revision=None, gitiles_commit=None, timeout_secs=(20 \* 60)):**
 
 Uses Jiri to check out Fuchsia from a Jiri snapshot.
 
-The root of the checkout is returned via FuchsiaCheckoutResults.root_dir.
+The root of the checkout is returned via CheckoutResults.root_dir.
 
 Args:
   repository (str): A URL to the remote repository containing the snapshot.
@@ -451,9 +455,9 @@ Args:
       before failing.
 
 Returns:
-  A FuchsiaCheckoutResults containing details of the checkout.
+  A CheckoutResults containing details of the checkout.
 
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/fuchsia/api.py#703)(self):**
+&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/fuchsia/api.py#663)(self):**
 
 The directory on host to which host and target test results will be written.
 
@@ -461,11 +465,11 @@ Target test results will be copied over to this location and host test
 results will be written here. Host and target tests on should write to
 separate subdirectories so as not to collide.
 
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_target](/recipe_modules/fuchsia/api.py#698)(self):**
+&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_target](/recipe_modules/fuchsia/api.py#658)(self):**
 
 The directory on target to which target test results will be written.
 
-&mdash; **def [test](/recipe_modules/fuchsia/api.py#1078)(self, build, test_pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
+&mdash; **def [test](/recipe_modules/fuchsia/api.py#1038)(self, build, test_pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
 
 Tests a Fuchsia build on the specified device.
 
@@ -489,7 +493,7 @@ Args:
 Returns:
   A FuchsiaTestResults representing the completed test.
 
-&mdash; **def [test\_in\_shards](/recipe_modules/fuchsia/api.py#1206)(self, test_pool, build, environment_label='', timeout_secs=(40 \* 60)):**
+&mdash; **def [test\_in\_shards](/recipe_modules/fuchsia/api.py#1166)(self, test_pool, build, environment_label='', timeout_secs=(40 \* 60)):**
 
 Tests a Fuchsia build by sharding.
 
@@ -508,7 +512,7 @@ Returns:
   A list of FuchsiaTestResults representing the completed test tasks that
   were not subject to an infra failure.
 
-&mdash; **def [test\_on\_host](/recipe_modules/fuchsia/api.py#713)(self, build):**
+&mdash; **def [test\_on\_host](/recipe_modules/fuchsia/api.py#673)(self, build):**
 
 Tests a Fuchsia build from the host machine.
 
@@ -788,7 +792,7 @@ Raises:
     StepFailure if it fails to stop goma.
 ### *recipe_modules* / [gsutil](/recipe_modules/gsutil)
 
-[DEPS](/recipe_modules/gsutil/__init__.py#1): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+[DEPS](/recipe_modules/gsutil/__init__.py#1): [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
 #### **class [GSUtilApi](/recipe_modules/gsutil/api.py#10)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
@@ -811,6 +815,17 @@ Constructs a GS path from composite parts.
 Normalize a GS URL using the gs:// URL prefix.
 
 &mdash; **def [upload](/recipe_modules/gsutil/api.py#112)(self, bucket, src, dst, link_name='gsutil.upload', unauthenticated_url=False, \*\*kwargs):**
+
+&mdash; **def [upload\_file\_to\_gcs](/recipe_modules/gsutil/api.py#131)(self, path, bucket, hash=True):**
+
+Uploads a file to a GCS bucket, using the appropriate naming scheme.
+
+Args:
+  path (Path): A path to the file to upload.
+  bucket (str): The name of the GCS bucket to upload to.
+
+Returns:
+  The upload step.
 ### *recipe_modules* / [hash](/recipe_modules/hash)
 
 [DEPS](/recipe_modules/hash/__init__.py#1): [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io]
@@ -1603,9 +1618,9 @@ Recipe for building Go toolchain.
 &mdash; **def [RunSteps](/recipe_modules/goma/examples/full.py#14)(api):**
 ### *recipes* / [gsutil:examples/full](/recipe_modules/gsutil/examples/full.py)
 
-[DEPS](/recipe_modules/gsutil/examples/full.py#5): [gsutil](#recipe_modules-gsutil), [recipe\_engine/path][recipe_engine/recipe_modules/path]
+[DEPS](/recipe_modules/gsutil/examples/full.py#5): [gsutil](#recipe_modules-gsutil), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/path][recipe_engine/recipe_modules/path]
 
-&mdash; **def [RunSteps](/recipe_modules/gsutil/examples/full.py#11)(api):**
+&mdash; **def [RunSteps](/recipe_modules/gsutil/examples/full.py#12)(api):**
 ### *recipes* / [hash:examples/full](/recipe_modules/hash/examples/full.py)
 
 [DEPS](/recipe_modules/hash/examples/full.py#5): [hash](#recipe_modules-hash), [recipe\_engine/path][recipe_engine/recipe_modules/path]
