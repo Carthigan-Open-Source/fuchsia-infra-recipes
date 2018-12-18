@@ -9,7 +9,7 @@ This differs from the fuchsia recipe in the following ways:
 * Test results are uploaded to the catapult dashboard after execution.
 """
 
-from recipe_engine.config import Enum, List
+from recipe_engine.config import Enum, List, Single
 from recipe_engine.recipe_api import Property
 
 TARGETS = ['arm64', 'x64']
@@ -123,7 +123,7 @@ PROPERTIES = {
             default=True),
     'test_timeout_secs':
         Property(
-            kind=int,
+            kind=Single((int, float)),
             help='How long to wait until timing out on tests',
             default=40 * 60),
 }
@@ -134,6 +134,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
              device_type, pave, dashboard_masters_name, dashboard_bots_name,
              upload_to_dashboard, benchmarks_package, board, product,
              test_timeout_secs):
+  test_timeout_secs = int(test_timeout_secs)
   api.catapult.ensure_catapult()
 
   api.fuchsia.checkout(
