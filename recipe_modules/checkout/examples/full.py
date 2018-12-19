@@ -7,6 +7,7 @@ import collections
 
 DEPS = [
     'infra/checkout',
+    'infra/jiri',
     'recipe_engine/buildbucket',
     'recipe_engine/json',
     'recipe_engine/properties',
@@ -25,8 +26,7 @@ PROPERTIES = {
 
 def RunSteps(api, project, override, checkout_from_snapshot):
   if checkout_from_snapshot:
-    api.checkout.from_snapshot('snapshot')
-    checkout = api.checkout.finalize_checkout('snapshot')
+    checkout = api.checkout.checkout_snapshot(api.path['cleanup'].join('snapshot_repo'))
     assert checkout.root_dir
     assert checkout.snapshot_file
     checkout.upload_results('gcs_bucket')
@@ -149,4 +149,12 @@ def GenTests(api):
           project='garnet',
           tryjob=True,
           checkout_from_snapshot=True,
-      ))
+      ),
+      paths=[api.path['cleanup'].join('snapshot_repo', 'cherrypick.json')],
+  ) + api.jiri.read_manifest_element(
+      api=api,
+      manifest=api.path['cleanup'].join('snapshot_repo', 'snapshot'),
+      element_type='project',
+      element_name='topaz',
+      test_output={'path': 'topaz'})
+

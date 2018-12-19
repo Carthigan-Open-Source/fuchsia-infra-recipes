@@ -494,23 +494,6 @@ def GenTests(api):
           packages=['topaz/packages/default'],
       ),
   )
-  yield api.fuchsia.test(
-      'checkout_snapshot_with_cherrypicks',
-      clear_default_properties=True,
-      properties=dict(
-          project='snapshots',
-          checkout_snapshot=True,
-          target='x64',
-          packages=['topaz/packages/default'],
-          gcs_bucket='###fuchsia-build###',
-      ),
-      paths=[api.path['cleanup'].join('snapshot_repo', 'cherrypick.json')],
-  ) + api.jiri.read_manifest_element(
-      api=api,
-      manifest=api.path['cleanup'].join('snapshot_repo', 'snapshot'),
-      element_type='project',
-      element_name='topaz',
-      test_output={'path': 'topaz'})
 
   # Test case for generating build traces and bloaty analysis
   yield api.fuchsia.test(

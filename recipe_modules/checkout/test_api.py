@@ -7,7 +7,7 @@ from recipe_engine import recipe_test_api
 
 class CheckoutTestApi(recipe_test_api.RecipeTestApi):
 
-  def test(self, name, properties=None, patchfile=None):
+  def test(self, name, properties=None, patchfile=None, paths=()):
     """Creates a CheckoutApi test case
 
     Args:
@@ -39,5 +39,8 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
       patchfile_path = self.m.path['start_dir'].join(project, 'patches.json')
       ret += self.m.path.exists(patchfile_path)
       ret += self.step_data('read patches-json', self.m.json.output(patchfile))
+
+    if paths:
+      ret += self.m.path.exists(*paths)
 
     return ret

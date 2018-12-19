@@ -321,7 +321,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
           path=snapshot_repo_dir,
       )
 
-      return self._checkout_snapshot(snapshot_repo_dir=snapshot_repo_dir)
+      return self.m.checkout.checkout_snapshot(snapshot_repo_dir=snapshot_repo_dir)
 
   def checkout_patched_snapshot(self,
                                 gerrit_change,
@@ -389,37 +389,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
         )
         self.m.git('rebase', 'FETCH_HEAD')
 
-      return self._checkout_snapshot(snapshot_repo_dir=snapshot_repo_dir)
-
-  def _checkout_snapshot(self, snapshot_repo_dir):
-    # Read the snapshot so it shows up in the step presentation.
-    snapshot_file = snapshot_repo_dir.join('snapshot')
-    cherrypick_file = snapshot_repo_dir.join('cherrypick.json')
-
-    # Create a checkout from the snapshot.
-    self.m.checkout.from_snapshot(snapshot_file)
-
-    # Perform cherrypicks if there is a cherrypick file.
-    if self.m.path.exists(cherrypick_file):
-      # Get the cherrypick json
-      cherrypick_json = self.m.file.read_raw(
-          'read cherrypick file', cherrypick_file, '{\"topaz\":[\"test\"]}')
-      cherrypick_dict = self.m.json.loads(cherrypick_json)
-
-      for project, cherrypicks in cherrypick_dict.items():
-        # Get the project relative checkout path and join it to the start_dir.
-        # path always exists in the snapshot file, so we don't need to check for its existance.
-        project_path = self.m.path['start_dir'].join(
-            self.m.jiri.read_manifest_element(
-                manifest=snapshot_file,
-                element_type='project',
-                element_name=project)['path'])
-
-        for cherrypick in cherrypicks:
-          self.m.git('-C', project_path, 'cherry-pick', cherrypick,
-                     '--keep-redundant-commits')
-
-    return self.m.checkout.finalize_checkout(snapshot_file=snapshot_file)
+      return self.m.checkout.checkout_snapshot(snapshot_repo_dir=snapshot_repo_dir)
 
   def _build_zircon(self, target, variants, zircon_args):
     """Builds zircon for the specified target."""

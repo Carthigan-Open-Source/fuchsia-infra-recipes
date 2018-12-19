@@ -53,7 +53,7 @@
       "-time",
       "-autoupdate=false",
       "-attempts=3",
-      "snapshot"
+      "[CLEANUP]/snapshot_repo/snapshot"
     ],
     "name": "jiri update"
   },
@@ -88,7 +88,58 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "snapshot",
+      "[CLEANUP]/snapshot_repo/cherrypick.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read cherrypick file"
+  },
+  {
+    "cmd": [],
+    "name": "read_manifest_topaz"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "manifest",
+      "-vv",
+      "-time",
+      "-element",
+      "topaz",
+      "-template",
+      "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
+      "[CLEANUP]/snapshot_repo/snapshot"
+    ],
+    "name": "read_manifest_topaz.jiri manifest",
+    "stdout": "/path/to/tmp/json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"path\": \"topaz\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "-C",
+      "[START_DIR]/topaz",
+      "cherry-pick",
+      "test",
+      "--keep-redundant-commits"
+    ],
+    "name": "git -C"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/snapshot_repo/snapshot",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -147,7 +198,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "snapshot",
+      "[CLEANUP]/snapshot_repo/snapshot",
       "gs://gcs_bucket/builds/8945511751514863184/snapshot"
     ],
     "infra_step": true,

@@ -1,5 +1,6 @@
 DEPS = [
     'infra/jiri',
+    'infra/git',
     'infra/gerrit',
     'infra/gsutil',
     'recipe_engine/buildbucket',

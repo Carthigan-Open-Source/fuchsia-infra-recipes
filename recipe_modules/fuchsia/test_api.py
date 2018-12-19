@@ -14,8 +14,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
            tryjob=False,
            expect_failure=False,
            properties={},
-           steps=(),
-           paths=()):  # pragma: no cover
+           steps=()):  # pragma: no cover
     """Returns a test case appropriate for yielding from GenTests().
 
     Provides default property values for the common cases.
@@ -33,8 +32,6 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
       properties: A required dict of properties to override for this test.
       steps: An optional sequence of RecipeTestApi.step_data objects to append to
           the output of this function.
-      paths: An optional sequence of PathApi paths to mark as existing and to append
-          to the output of this function.
 
     Returns:
       TestData object.
@@ -112,9 +109,6 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
       ret += self.m.buildbucket.try_build(project=project, git_repo=git_repo)
     else:
       ret += self.m.buildbucket.ci_build(project=project, git_repo=git_repo)
-
-    for path in paths:
-      ret += self.m.path.exists(path)
 
     for s in extra_steps:
       ret += s

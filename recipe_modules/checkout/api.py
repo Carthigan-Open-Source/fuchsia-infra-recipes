@@ -265,24 +265,43 @@ class CheckoutApi(recipe_api.RecipeApi):
     if run_hooks:
       self.m.jiri.run_hooks()
 
-  def from_snapshot(self, snapshot, timeout_secs=None):
-    """Initializes and populates a jiri checkout from a snapshot.
+  def checkout_snapshot(self, snapshot_repo_dir):
+    # Read the snapshot so it shows up in the step presentation.
+    snapshot_file = snapshot_repo_dir.join('snapshot')
+    cherrypick_file = snapshot_repo_dir.join('cherrypick.json')
 
-    Additionally emits a source manifest for the build.
-
-    Args:
-      snapshot (Path): Path to the jiri snapshot.
-      timeout_secs (int): A timeout for jiri update in seconds.
-    """
+    # Create a checkout from the snapshot.
     self.m.jiri.ensure_jiri()
     self.m.jiri.init()
     # Hooks must be run during update for a snapshot, otherwise it will be
     # impossible to run them later. It's impossible because jiri doesn't record
     # the hooks anywhere when it updates from a snapshot, so the only way to
     # run hooks inside of the snapshot is to re-run update, which is redundant.
-    self.m.jiri.update(run_hooks=True, snapshot=snapshot, timeout=timeout_secs)
+    self.m.jiri.update(run_hooks=True, snapshot=snapshot_file, timeout=None)
     self.m.source_manifest.set_json_manifest('checkout',
                                              self.m.jiri.source_manifest())
+
+    # Perform cherrypicks if there is a cherrypick file.
+    if self.m.path.exists(cherrypick_file):
+      # Get the cherrypick json
+      cherrypick_json = self.m.file.read_raw(
+          'read cherrypick file', cherrypick_file, '{\"topaz\":[\"test\"]}')
+      cherrypick_dict = self.m.json.loads(cherrypick_json)
+
+      for project, cherrypicks in cherrypick_dict.items():
+        # Get the project relative checkout path and join it to the start_dir.
+        # path always exists in the snapshot file, so we don't need to check for its existance.
+        project_path = self.m.path['start_dir'].join(
+            self.m.jiri.read_manifest_element(
+                manifest=snapshot_file,
+                element_type='project',
+                element_name=project)['path'])
+
+        for cherrypick in cherrypicks:
+          self.m.git('-C', project_path, 'cherry-pick', cherrypick,
+                     '--keep-redundant-commits')
+
+    return self.finalize_checkout(snapshot_file=snapshot_file)
 
   def _apply_patchfile(self, gerrit_change):
     """Parses and applies the PatchFile for the given gerrit change."""
