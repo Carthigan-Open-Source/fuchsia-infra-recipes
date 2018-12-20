@@ -270,7 +270,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/sandbox-flutter-dart_tmp_1/flutter"
+      "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter"
     ],
     "infra_step": true,
     "name": "makedirs"
@@ -280,7 +280,7 @@
       "git",
       "init"
     ],
-    "cwd": "[TMP_BASE]/sandbox-flutter-dart_tmp_1/flutter",
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
     "name": "git init"
   },
@@ -292,7 +292,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/flutter"
     ],
-    "cwd": "[TMP_BASE]/sandbox-flutter-dart_tmp_1/flutter",
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
     "name": "git remote"
   },
@@ -303,7 +303,7 @@
       "origin",
       "abc123"
     ],
-    "cwd": "[TMP_BASE]/sandbox-flutter-dart_tmp_1/flutter",
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
     "name": "git fetch"
   },
@@ -314,7 +314,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[TMP_BASE]/sandbox-flutter-dart_tmp_1/flutter",
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
     "name": "git checkout"
   },
@@ -324,7 +324,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[TMP_BASE]/sandbox-flutter-dart_tmp_1/flutter",
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
     "name": "git rev-parse",
     "stdout": "/path/to/tmp/",
@@ -340,7 +340,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[TMP_BASE]/sandbox-flutter-dart_tmp_1/flutter",
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
     "name": "git clean"
   },
@@ -350,7 +350,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[TMP_BASE]/sandbox-flutter-dart_tmp_1/flutter",
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
     "name": "submodule sync"
   },
@@ -361,7 +361,7 @@
       "update",
       "--init"
     ],
-    "cwd": "[TMP_BASE]/sandbox-flutter-dart_tmp_1/flutter",
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
     "name": "submodule update"
   },
@@ -373,7 +373,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[TMP_BASE]/sandbox-flutter-dart_tmp_1/flutter/bin/internal/engine.version",
+      "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter/bin/internal/engine.version",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -544,7 +544,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/sandbox-flutter-dart_tmp_1/engine"
+      "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine"
     ],
     "infra_step": true,
     "name": "makedirs (2)"
@@ -554,7 +554,7 @@
       "git",
       "init"
     ],
-    "cwd": "[TMP_BASE]/sandbox-flutter-dart_tmp_1/engine",
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
     "name": "git init (2)"
   },
@@ -566,7 +566,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/flutter"
     ],
-    "cwd": "[TMP_BASE]/sandbox-flutter-dart_tmp_1/engine",
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
     "name": "git remote (2)"
   },
@@ -577,7 +577,7 @@
       "origin",
       "xyz000"
     ],
-    "cwd": "[TMP_BASE]/sandbox-flutter-dart_tmp_1/engine",
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
     "name": "git fetch (2)"
   },
@@ -588,7 +588,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[TMP_BASE]/sandbox-flutter-dart_tmp_1/engine",
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
     "name": "git checkout (2)"
   },
@@ -598,7 +598,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[TMP_BASE]/sandbox-flutter-dart_tmp_1/engine",
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
     "name": "git rev-parse (2)",
     "stdout": "/path/to/tmp/",
@@ -614,7 +614,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[TMP_BASE]/sandbox-flutter-dart_tmp_1/engine",
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
     "name": "git clean (2)"
   },
@@ -624,7 +624,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[TMP_BASE]/sandbox-flutter-dart_tmp_1/engine",
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
     "name": "submodule sync (2)"
   },
@@ -635,7 +635,7 @@
       "update",
       "--init"
     ],
-    "cwd": "[TMP_BASE]/sandbox-flutter-dart_tmp_1/engine",
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
     "name": "submodule update (2)"
   },
@@ -647,7 +647,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[TMP_BASE]/sandbox-flutter-dart_tmp_1/engine/DEPS",
+      "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine/DEPS",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -852,10 +852,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[TMP_BASE]/sandbox-flutter-dart_tmp_1"
+      "[CLEANUP]/sandbox-flutter-dart_tmp_1"
     ],
     "infra_step": true,
-    "name": "rmtree [TMP_BASE]/sandbox-flutter-dart_tmp_1"
+    "name": "rmtree [CLEANUP]/sandbox-flutter-dart_tmp_1"
   },
   {
     "jsonResult": null,

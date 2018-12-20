@@ -272,7 +272,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[TMP_BASE]/jiri_tmp_1/jiri",
+      "[CLEANUP]/jiri_tmp_1/jiri",
       "-ldflags",
       "-X \"fuchsia.googlesource.com/jiri/version.GitCommit=c22471f4e3f842ae18dd9adec82ed9eb78ed1127\" -X \"fuchsia.googlesource.com/jiri/version.BuildTime=2012-05-14T12:53:21.500000\"",
       "fuchsia.googlesource.com/jiri/cmd/jiri"
@@ -354,7 +354,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[TMP_BASE]/jiri_tmp_1/jiri",
+      "[CLEANUP]/jiri_tmp_1/jiri",
       "gs://fuchsia-build/jiri/linux-amd64/c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
     ],
     "env": {
@@ -393,7 +393,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[TMP_BASE]/jiri_tmp_1/jiri",
+      "[CLEANUP]/jiri_tmp_1/jiri",
       "-ldflags",
       "-X \"fuchsia.googlesource.com/jiri/version.GitCommit=c22471f4e3f842ae18dd9adec82ed9eb78ed1127\" -X \"fuchsia.googlesource.com/jiri/version.BuildTime=2012-05-14T12:53:23\"",
       "fuchsia.googlesource.com/jiri/cmd/jiri"
@@ -475,7 +475,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[TMP_BASE]/jiri_tmp_1/jiri",
+      "[CLEANUP]/jiri_tmp_1/jiri",
       "gs://fuchsia-build/jiri/linux-arm64/c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
     ],
     "env": {
@@ -514,7 +514,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[TMP_BASE]/jiri_tmp_1/jiri",
+      "[CLEANUP]/jiri_tmp_1/jiri",
       "-ldflags",
       "-X \"fuchsia.googlesource.com/jiri/version.GitCommit=c22471f4e3f842ae18dd9adec82ed9eb78ed1127\" -X \"fuchsia.googlesource.com/jiri/version.BuildTime=2012-05-14T12:53:24.500000\"",
       "fuchsia.googlesource.com/jiri/cmd/jiri"
@@ -596,7 +596,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[TMP_BASE]/jiri_tmp_1/jiri",
+      "[CLEANUP]/jiri_tmp_1/jiri",
       "gs://fuchsia-build/jiri/darwin-amd64/c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
     ],
     "env": {

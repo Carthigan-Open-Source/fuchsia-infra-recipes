@@ -192,7 +192,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/clang_tmp_1/clang-linux"
+      "[CLEANUP]/clang_tmp_1/clang-linux"
     ],
     "infra_step": true,
     "name": "create pkg dir"
@@ -311,7 +311,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/clang_tmp_1/lib_install"
+      "[CLEANUP]/clang_tmp_1/lib_install"
     ],
     "infra_step": true,
     "name": "create lib_install_dir"
@@ -448,7 +448,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/clang_tmp_1/zlib_build_dir"
+      "[CLEANUP]/clang_tmp_1/zlib_build_dir"
     ],
     "infra_step": true,
     "name": "zlib.create build dir",
@@ -462,7 +462,7 @@
       "--prefix=",
       "--static"
     ],
-    "cwd": "[TMP_BASE]/clang_tmp_1/zlib_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/zlib_build_dir",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
@@ -480,7 +480,7 @@
       "make",
       "-j20"
     ],
-    "cwd": "[TMP_BASE]/clang_tmp_1/zlib_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/zlib_build_dir",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
@@ -497,9 +497,9 @@
     "cmd": [
       "make",
       "install",
-      "DESTDIR=[TMP_BASE]/clang_tmp_1/lib_install"
+      "DESTDIR=[CLEANUP]/clang_tmp_1/lib_install"
     ],
-    "cwd": "[TMP_BASE]/clang_tmp_1/zlib_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/zlib_build_dir",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
@@ -635,7 +635,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/clang_tmp_1/libxml2_build_dir"
+      "[CLEANUP]/clang_tmp_1/libxml2_build_dir"
     ],
     "infra_step": true,
     "name": "libxml2.create build dir",
@@ -651,7 +651,7 @@
       "--host=aarch64-linux-gnu",
       "--disable-shared",
       "--enable-static",
-      "--with-zlib=[TMP_BASE]/clang_tmp_1/lib_install",
+      "--with-zlib=[CLEANUP]/clang_tmp_1/lib_install",
       "--without-icu",
       "--without-lzma",
       "--without-python",
@@ -661,7 +661,7 @@
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "CFLAGS=-O3 -fPIC --target=aarch64-linux-gnu --sysroot=[START_DIR]/cipd/linux-arm64"
     ],
-    "cwd": "[TMP_BASE]/clang_tmp_1/libxml2_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/libxml2_build_dir",
     "name": "libxml2.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -672,7 +672,7 @@
       "make",
       "-j20"
     ],
-    "cwd": "[TMP_BASE]/clang_tmp_1/libxml2_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/libxml2_build_dir",
     "name": "libxml2.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -682,9 +682,9 @@
     "cmd": [
       "make",
       "install",
-      "DESTDIR=[TMP_BASE]/clang_tmp_1/lib_install"
+      "DESTDIR=[CLEANUP]/clang_tmp_1/lib_install"
     ],
-    "cwd": "[TMP_BASE]/clang_tmp_1/libxml2_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/libxml2_build_dir",
     "name": "libxml2.install",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -700,7 +700,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/clang_tmp_1/llvm_build_dir"
+      "[CLEANUP]/clang_tmp_1/llvm_build_dir"
     ],
     "infra_step": true,
     "name": "create llvm build dir"
@@ -737,11 +737,11 @@
       "-DCMAKE_OBJDUMP=[START_DIR]/cipd/bin/llvm-objdump",
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip",
-      "-DBOOTSTRAP_CMAKE_C_FLAGS=-I[TMP_BASE]/clang_tmp_1/lib_install/include -I[TMP_BASE]/clang_tmp_1/lib_install/include/libxml2",
-      "-DBOOTSTRAP_CMAKE_CXX_FLAGS=-I[TMP_BASE]/clang_tmp_1/lib_install/include -I[TMP_BASE]/clang_tmp_1/lib_install/include/libxml2",
-      "-DBOOTSTRAP_CMAKE_SHARED_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L[START_DIR]/cipd/linux-arm64/lib -L[TMP_BASE]/clang_tmp_1/lib_install/lib",
-      "-DBOOTSTRAP_CMAKE_MODULE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L[START_DIR]/cipd/linux-arm64/lib -L[TMP_BASE]/clang_tmp_1/lib_install/lib",
-      "-DBOOTSTRAP_CMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L[START_DIR]/cipd/linux-arm64/lib -L[TMP_BASE]/clang_tmp_1/lib_install/lib",
+      "-DBOOTSTRAP_CMAKE_C_FLAGS=-I[CLEANUP]/clang_tmp_1/lib_install/include -I[CLEANUP]/clang_tmp_1/lib_install/include/libxml2",
+      "-DBOOTSTRAP_CMAKE_CXX_FLAGS=-I[CLEANUP]/clang_tmp_1/lib_install/include -I[CLEANUP]/clang_tmp_1/lib_install/include/libxml2",
+      "-DBOOTSTRAP_CMAKE_SHARED_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L[START_DIR]/cipd/linux-arm64/lib -L[CLEANUP]/clang_tmp_1/lib_install/lib",
+      "-DBOOTSTRAP_CMAKE_MODULE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L[START_DIR]/cipd/linux-arm64/lib -L[CLEANUP]/clang_tmp_1/lib_install/lib",
+      "-DBOOTSTRAP_CMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L[START_DIR]/cipd/linux-arm64/lib -L[CLEANUP]/clang_tmp_1/lib_install/lib",
       "-DBOOTSTRAP_CMAKE_SYSROOT=[START_DIR]/cipd/linux-arm64",
       "-DBOOTSTRAP_LLVM_DEFAULT_TARGET_TRIPLE=aarch64-linux-gnu",
       "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L[START_DIR]/cipd/lib",
@@ -755,7 +755,7 @@
       "[START_DIR]/llvm-project/clang/cmake/caches/Fuchsia.cmake",
       "[START_DIR]/llvm-project/llvm"
     ],
-    "cwd": "[TMP_BASE]/clang_tmp_1/llvm_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
     "name": "clang.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -766,7 +766,7 @@
       "[START_DIR]/cipd/ninja",
       "stage2-distribution"
     ],
-    "cwd": "[TMP_BASE]/clang_tmp_1/llvm_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
     "name": "clang.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -777,9 +777,9 @@
       "[START_DIR]/cipd/ninja",
       "stage2-install-distribution"
     ],
-    "cwd": "[TMP_BASE]/clang_tmp_1/llvm_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
     "env": {
-      "DESTDIR": "[TMP_BASE]/clang_tmp_1/clang-linux"
+      "DESTDIR": "[CLEANUP]/clang_tmp_1/clang-linux"
     },
     "name": "clang.install",
     "~followup_annotations": [
@@ -858,7 +858,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[TMP_BASE]/clang_tmp_1/llvm_build_dir/tools/clang/stage2-bins/tools/clang/include/clang/Basic/Version.inc",
+      "[CLEANUP]/clang_tmp_1/llvm_build_dir/tools/clang/stage2-bins/tools/clang/include/clang/Basic/Version.inc",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -870,7 +870,7 @@
       "-u",
       "RECIPE[infra::clang_toolchain].resources/create_symlink.py",
       "x86_64-fuchsia",
-      "[TMP_BASE]/clang_tmp_1/clang-linux/lib/clang/8.0.0/x86_64-unknown-fuchsia"
+      "[CLEANUP]/clang_tmp_1/clang-linux/lib/clang/8.0.0/x86_64-unknown-fuchsia"
     ],
     "name": "create x86_64-unknown-fuchsia symlink"
   },
@@ -880,7 +880,7 @@
       "-u",
       "RECIPE[infra::clang_toolchain].resources/create_symlink.py",
       "aarch64-fuchsia",
-      "[TMP_BASE]/clang_tmp_1/clang-linux/lib/clang/8.0.0/aarch64-unknown-fuchsia"
+      "[CLEANUP]/clang_tmp_1/clang-linux/lib/clang/8.0.0/aarch64-unknown-fuchsia"
     ],
     "name": "create aarch64-unknown-fuchsia symlink"
   },
@@ -890,7 +890,7 @@
       "-u",
       "RECIPE[infra::clang_toolchain].resources/create_symlink.py",
       "aarch64-linux-gnu",
-      "[TMP_BASE]/clang_tmp_1/clang-linux/lib/clang/8.0.0/aarch64-unknown-linux-gnu"
+      "[CLEANUP]/clang_tmp_1/clang-linux/lib/clang/8.0.0/aarch64-unknown-linux-gnu"
     ],
     "name": "create aarch64-unknown-linux-gnu symlink"
   },
@@ -900,7 +900,7 @@
       "-u",
       "RECIPE[infra::clang_toolchain].resources/create_symlink.py",
       "x86_64-linux-gnu",
-      "[TMP_BASE]/clang_tmp_1/clang-linux/lib/clang/8.0.0/x86_64-unknown-linux-gnu"
+      "[CLEANUP]/clang_tmp_1/clang-linux/lib/clang/8.0.0/x86_64-unknown-linux-gnu"
     ],
     "name": "create x86_64-unknown-linux-gnu symlink"
   },
@@ -913,7 +913,7 @@
       "/path/to/tmp/json",
       "copy",
       "lib/libclang_rt.asan.so=clang/8.0.0/x86_64-fuchsia/lib/libclang_rt.asan.so\nlib/libclang_rt.ubsan_standalone.so=clang/8.0.0/x86_64-fuchsia/lib/libclang_rt.ubsan_standalone.so\nlib/libclang_rt.scudo.so=clang/8.0.0/x86_64-fuchsia/lib/libclang_rt.scudo.so\nlib/libc++.so.2=clang/8.0.0/x86_64-fuchsia/lib/libc++.so.2\nlib/libc++abi.so.1=clang/8.0.0/x86_64-fuchsia/lib/libc++abi.so.1\nlib/libunwind.so.1=clang/8.0.0/x86_64-fuchsia/lib/libunwind.so.1\nlib/asan/libc++.so.2=clang/8.0.0/x86_64-fuchsia/lib/asan/libc++.so.2\nlib/asan/libc++abi.so.1=clang/8.0.0/x86_64-fuchsia/lib/asan/libc++abi.so.1\nlib/asan/libunwind.so.1=clang/8.0.0/x86_64-fuchsia/lib/asan/libunwind.so.1\n",
-      "[TMP_BASE]/clang_tmp_1/clang-linux/lib/x86_64-fuchsia.manifest"
+      "[CLEANUP]/clang_tmp_1/clang-linux/lib/x86_64-fuchsia.manifest"
     ],
     "infra_step": true,
     "name": "write x86_64-fuchsia.manifest"
@@ -927,7 +927,7 @@
       "/path/to/tmp/json",
       "copy",
       "lib/libclang_rt.asan.so=clang/8.0.0/aarch64-fuchsia/lib/libclang_rt.asan.so\nlib/libclang_rt.ubsan_standalone.so=clang/8.0.0/aarch64-fuchsia/lib/libclang_rt.ubsan_standalone.so\nlib/libclang_rt.scudo.so=clang/8.0.0/aarch64-fuchsia/lib/libclang_rt.scudo.so\nlib/libc++.so.2=clang/8.0.0/aarch64-fuchsia/lib/libc++.so.2\nlib/libc++abi.so.1=clang/8.0.0/aarch64-fuchsia/lib/libc++abi.so.1\nlib/libunwind.so.1=clang/8.0.0/aarch64-fuchsia/lib/libunwind.so.1\nlib/asan/libc++.so.2=clang/8.0.0/aarch64-fuchsia/lib/asan/libc++.so.2\nlib/asan/libc++abi.so.1=clang/8.0.0/aarch64-fuchsia/lib/asan/libc++abi.so.1\nlib/asan/libunwind.so.1=clang/8.0.0/aarch64-fuchsia/lib/asan/libunwind.so.1\n",
-      "[TMP_BASE]/clang_tmp_1/clang-linux/lib/aarch64-fuchsia.manifest"
+      "[CLEANUP]/clang_tmp_1/clang-linux/lib/aarch64-fuchsia.manifest"
     ],
     "infra_step": true,
     "name": "write aarch64-fuchsia.manifest"
@@ -937,7 +937,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/clang.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/clang/linux-arm64\", \"root\": \"[TMP_BASE]/clang_tmp_1/clang-linux\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/clang.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/clang/linux-arm64\", \"root\": \"[CLEANUP]/clang_tmp_1/clang-linux\"}",
       "-out",
       "[CLEANUP]/clang.cipd",
       "-hash-algo",

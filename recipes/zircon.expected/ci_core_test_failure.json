@@ -659,7 +659,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[TMP_BASE]/swarming_tmp_1",
+      "[CLEANUP]/swarming_tmp_1",
       "10",
       "11"
     ],

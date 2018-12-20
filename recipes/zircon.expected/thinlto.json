@@ -661,7 +661,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[TMP_BASE]/swarming_tmp_1",
+      "[CLEANUP]/swarming_tmp_1",
       "10",
       "11"
     ],
@@ -784,7 +784,7 @@
   {
     "cmd": [
       "[START_DIR]/zircon/build-x64-thinlto/tools/minfs",
-      "[TMP_BASE]/swarming_tmp_1/11/output.fs",
+      "[CLEANUP]/swarming_tmp_1/11/output.fs",
       "cp",
       "::",
       "[START_DIR]/test_results/target"

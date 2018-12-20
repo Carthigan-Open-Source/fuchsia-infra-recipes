@@ -168,7 +168,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/llvm_tmp_1/root"
+      "[CLEANUP]/llvm_tmp_1/root"
     ],
     "infra_step": true,
     "name": "create pkg root dir"
@@ -308,7 +308,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/llvm_tmp_1/llvm_x86_64_fuchsia_build_dir"
+      "[CLEANUP]/llvm_tmp_1/llvm_x86_64_fuchsia_build_dir"
     ],
     "infra_step": true,
     "name": "create x86_64-fuchsia llvm build dir"
@@ -323,7 +323,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/llvm_tmp_1/llvm_x86_64_fuchsia_install_dir"
+      "[CLEANUP]/llvm_tmp_1/llvm_x86_64_fuchsia_install_dir"
     ],
     "infra_step": true,
     "name": "create x86_64-fuchsia llvm install dir"
@@ -364,7 +364,7 @@
       "-DCMAKE_SYSTEM_NAME=Fuchsia",
       "[START_DIR]/llvm-project/llvm"
     ],
-    "cwd": "[TMP_BASE]/llvm_tmp_1/llvm_x86_64_fuchsia_build_dir",
+    "cwd": "[CLEANUP]/llvm_tmp_1/llvm_x86_64_fuchsia_build_dir",
     "name": "configure x86_64-fuchsia llvm"
   },
   {
@@ -373,7 +373,7 @@
       "distribution",
       "-j20"
     ],
-    "cwd": "[TMP_BASE]/llvm_tmp_1/llvm_x86_64_fuchsia_build_dir",
+    "cwd": "[CLEANUP]/llvm_tmp_1/llvm_x86_64_fuchsia_build_dir",
     "name": "build x86_64-fuchsia llvm"
   },
   {
@@ -381,9 +381,9 @@
       "[START_DIR]/cipd/ninja",
       "install-distribution"
     ],
-    "cwd": "[TMP_BASE]/llvm_tmp_1/llvm_x86_64_fuchsia_build_dir",
+    "cwd": "[CLEANUP]/llvm_tmp_1/llvm_x86_64_fuchsia_build_dir",
     "env": {
-      "DESTDIR": "[TMP_BASE]/llvm_tmp_1/llvm_x86_64_fuchsia_install_dir"
+      "DESTDIR": "[CLEANUP]/llvm_tmp_1/llvm_x86_64_fuchsia_install_dir"
     },
     "name": "install x86_64-fuchsia llvm"
   },
@@ -395,8 +395,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[TMP_BASE]/llvm_tmp_1/llvm_x86_64_fuchsia_install_dir/lib",
-      "[TMP_BASE]/llvm_tmp_1/root/arch/x64/lib"
+      "[CLEANUP]/llvm_tmp_1/llvm_x86_64_fuchsia_install_dir/lib",
+      "[CLEANUP]/llvm_tmp_1/root/arch/x64/lib"
     ],
     "infra_step": true,
     "name": "copy x86_64-fuchsia libs"
@@ -411,7 +411,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/llvm_tmp_1/llvm_aarch64_fuchsia_build_dir"
+      "[CLEANUP]/llvm_tmp_1/llvm_aarch64_fuchsia_build_dir"
     ],
     "infra_step": true,
     "name": "create aarch64-fuchsia llvm build dir"
@@ -426,7 +426,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/llvm_tmp_1/llvm_aarch64_fuchsia_install_dir"
+      "[CLEANUP]/llvm_tmp_1/llvm_aarch64_fuchsia_install_dir"
     ],
     "infra_step": true,
     "name": "create aarch64-fuchsia llvm install dir"
@@ -467,7 +467,7 @@
       "-DCMAKE_SYSTEM_NAME=Fuchsia",
       "[START_DIR]/llvm-project/llvm"
     ],
-    "cwd": "[TMP_BASE]/llvm_tmp_1/llvm_aarch64_fuchsia_build_dir",
+    "cwd": "[CLEANUP]/llvm_tmp_1/llvm_aarch64_fuchsia_build_dir",
     "name": "configure aarch64-fuchsia llvm"
   },
   {
@@ -476,7 +476,7 @@
       "distribution",
       "-j20"
     ],
-    "cwd": "[TMP_BASE]/llvm_tmp_1/llvm_aarch64_fuchsia_build_dir",
+    "cwd": "[CLEANUP]/llvm_tmp_1/llvm_aarch64_fuchsia_build_dir",
     "name": "build aarch64-fuchsia llvm"
   },
   {
@@ -484,9 +484,9 @@
       "[START_DIR]/cipd/ninja",
       "install-distribution"
     ],
-    "cwd": "[TMP_BASE]/llvm_tmp_1/llvm_aarch64_fuchsia_build_dir",
+    "cwd": "[CLEANUP]/llvm_tmp_1/llvm_aarch64_fuchsia_build_dir",
     "env": {
-      "DESTDIR": "[TMP_BASE]/llvm_tmp_1/llvm_aarch64_fuchsia_install_dir"
+      "DESTDIR": "[CLEANUP]/llvm_tmp_1/llvm_aarch64_fuchsia_install_dir"
     },
     "name": "install aarch64-fuchsia llvm"
   },
@@ -498,8 +498,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copytree",
-      "[TMP_BASE]/llvm_tmp_1/llvm_aarch64_fuchsia_install_dir/lib",
-      "[TMP_BASE]/llvm_tmp_1/root/arch/arm64/lib"
+      "[CLEANUP]/llvm_tmp_1/llvm_aarch64_fuchsia_install_dir/lib",
+      "[CLEANUP]/llvm_tmp_1/root/arch/arm64/lib"
     ],
     "infra_step": true,
     "name": "copy aarch64-fuchsia libs"
@@ -510,13 +510,13 @@
       "-u",
       "RECIPE[infra::llvm].resources/merge_headers.py",
       "--out",
-      "[TMP_BASE]/llvm_tmp_1/root/pkg/llvm/include",
+      "[CLEANUP]/llvm_tmp_1/root/pkg/llvm/include",
       "--def1",
       "__aarch64__",
       "--def2",
       "__x86_64__",
-      "[TMP_BASE]/llvm_tmp_1/llvm_x86_64_fuchsia_install_dir/include",
-      "[TMP_BASE]/llvm_tmp_1/llvm_aarch64_fuchsia_install_dir/include"
+      "[CLEANUP]/llvm_tmp_1/llvm_x86_64_fuchsia_install_dir/include",
+      "[CLEANUP]/llvm_tmp_1/llvm_aarch64_fuchsia_install_dir/include"
     ],
     "name": "merge headers"
   },
@@ -592,7 +592,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[TMP_BASE]/llvm_tmp_1/root/pkg/llvm/include/llvm/Config/llvm-config.h",
+      "[CLEANUP]/llvm_tmp_1/root/pkg/llvm/include/llvm/Config/llvm-config.h",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -603,7 +603,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/llvm.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/lib/llvm/fuchsia\", \"root\": \"[TMP_BASE]/llvm_tmp_1/root\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/llvm.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/lib/llvm/fuchsia\", \"root\": \"[CLEANUP]/llvm_tmp_1/root\"}",
       "-out",
       "[CLEANUP]/llvm.cipd",
       "-hash-algo",

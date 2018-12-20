@@ -266,7 +266,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[TMP_BASE]/infra_tmp_1/catapult",
+      "[CLEANUP]/infra_tmp_1/catapult",
       "fuchsia.googlesource.com/infra/infra/cmd/catapult"
     ],
     "env": {
@@ -305,7 +305,7 @@
       "cipd",
       "create",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"catapult\"}], \"install_mode\": \"\", \"package\": \"fuchsia/infra/catapult/linux-amd64\", \"root\": \"[TMP_BASE]/infra_tmp_1\"}",
+      "{\"data\": [{\"file\": \"catapult\"}], \"install_mode\": \"\", \"package\": \"fuchsia/infra/catapult/linux-amd64\", \"root\": \"[CLEANUP]/infra_tmp_1\"}",
       "-hash-algo",
       "sha256",
       "-ref",
@@ -339,7 +339,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[TMP_BASE]/infra_tmp_1/catapult",
+      "[CLEANUP]/infra_tmp_1/catapult",
       "fuchsia.googlesource.com/infra/infra/cmd/catapult"
     ],
     "env": {

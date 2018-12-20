@@ -458,7 +458,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/gcc_tmp_1/gcc-darwin"
+      "[CLEANUP]/gcc_tmp_1/gcc-darwin"
     ],
     "infra_step": true,
     "name": "create pkg dir"
@@ -494,7 +494,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/gcc_tmp_1/binutils_aarch64_build_dir"
+      "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir"
     ],
     "infra_step": true,
     "name": "create binutils aarch64 build dir"
@@ -518,7 +518,7 @@
       "--disable-nls",
       "--with-included-gettext"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
     "name": "configure aarch64 binutils"
   },
   {
@@ -530,7 +530,7 @@
       "all-ld",
       "all-gold"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
     "name": "build aarch64 binutils"
   },
   {
@@ -543,20 +543,20 @@
       "check-ld",
       "check-gold"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
     "name": "test aarch64 binutils"
   },
   {
     "cmd": [
       "make",
       "-j1",
-      "DESTDIR=[TMP_BASE]/gcc_tmp_1/gcc-darwin",
+      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-darwin",
       "install-strip-binutils",
       "install-strip-gas",
       "install-strip-ld",
       "install-strip-gold"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
     "name": "install aarch64 binutils"
   },
   {
@@ -569,7 +569,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir"
+      "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir"
     ],
     "infra_step": true,
     "name": "create gcc aarch64 build dir"
@@ -595,10 +595,10 @@
       "--disable-nls",
       "--with-included-gettext"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
       ]
     },
     "name": "configure aarch64 gcc"
@@ -611,10 +611,10 @@
       "all-gcc",
       "all-target-libgcc"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
       ]
     },
     "name": "build aarch64 gcc"
@@ -626,10 +626,10 @@
       "MAKEOVERRIDES=USE_GCC_STDINT=provide",
       "check-gcc"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
       ]
     },
     "name": "test aarch64 gcc"
@@ -642,13 +642,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir/gcc/testsuite/gcc/gcc.log",
+      "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir/gcc/testsuite/gcc/gcc.log",
       "/path/to/tmp/"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
       ]
     },
     "infra_step": true,
@@ -662,13 +662,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir/gcc/testsuite/g++/g++.log",
+      "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir/gcc/testsuite/g++/g++.log",
       "/path/to/tmp/"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
       ]
     },
     "infra_step": true,
@@ -676,10 +676,10 @@
   },
   {
     "cmd": [],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
       ]
     },
     "name": "test aarch64 gcc logs",
@@ -693,14 +693,14 @@
       "make",
       "-j1",
       "MAKEOVERRIDES=USE_GCC_STDINT=provide",
-      "DESTDIR=[TMP_BASE]/gcc_tmp_1/gcc-darwin",
+      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-darwin",
       "install-strip-gcc",
       "install-strip-target-libgcc"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
       ]
     },
     "name": "install aarch64 gcc"
@@ -715,7 +715,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/gcc_tmp_1/binutils_x86_64_build_dir"
+      "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir"
     ],
     "infra_step": true,
     "name": "create binutils x86_64 build dir"
@@ -739,7 +739,7 @@
       "--disable-nls",
       "--with-included-gettext"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
     "name": "configure x86_64 binutils"
   },
   {
@@ -751,7 +751,7 @@
       "all-ld",
       "all-gold"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
     "name": "build x86_64 binutils"
   },
   {
@@ -764,20 +764,20 @@
       "check-ld",
       "check-gold"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
     "name": "test x86_64 binutils"
   },
   {
     "cmd": [
       "make",
       "-j1",
-      "DESTDIR=[TMP_BASE]/gcc_tmp_1/gcc-darwin",
+      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-darwin",
       "install-strip-binutils",
       "install-strip-gas",
       "install-strip-ld",
       "install-strip-gold"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
     "name": "install x86_64 binutils"
   },
   {
@@ -790,7 +790,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/gcc_tmp_1/gcc_x86_64_build_dir"
+      "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir"
     ],
     "infra_step": true,
     "name": "create gcc x86_64 build dir"
@@ -816,10 +816,10 @@
       "--disable-nls",
       "--with-included-gettext"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_x86_64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
       ]
     },
     "name": "configure x86_64 gcc"
@@ -832,10 +832,10 @@
       "all-gcc",
       "all-target-libgcc"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_x86_64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
       ]
     },
     "name": "build x86_64 gcc"
@@ -847,10 +847,10 @@
       "MAKEOVERRIDES=USE_GCC_STDINT=provide",
       "check-gcc"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_x86_64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
       ]
     },
     "name": "test x86_64 gcc"
@@ -863,13 +863,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[TMP_BASE]/gcc_tmp_1/gcc_x86_64_build_dir/gcc/testsuite/gcc/gcc.log",
+      "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir/gcc/testsuite/gcc/gcc.log",
       "/path/to/tmp/"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_x86_64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
       ]
     },
     "infra_step": true,
@@ -883,13 +883,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[TMP_BASE]/gcc_tmp_1/gcc_x86_64_build_dir/gcc/testsuite/g++/g++.log",
+      "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir/gcc/testsuite/g++/g++.log",
       "/path/to/tmp/"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_x86_64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
       ]
     },
     "infra_step": true,
@@ -897,10 +897,10 @@
   },
   {
     "cmd": [],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_x86_64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
       ]
     },
     "name": "test x86_64 gcc logs",
@@ -914,14 +914,14 @@
       "make",
       "-j1",
       "MAKEOVERRIDES=USE_GCC_STDINT=provide",
-      "DESTDIR=[TMP_BASE]/gcc_tmp_1/gcc-darwin",
+      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-darwin",
       "install-strip-gcc",
       "install-strip-target-libgcc"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_x86_64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
       ]
     },
     "name": "install x86_64 gcc"
@@ -1023,7 +1023,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/gcc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/gcc/${platform}\", \"root\": \"[TMP_BASE]/gcc_tmp_1/gcc-darwin\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/gcc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/gcc/${platform}\", \"root\": \"[CLEANUP]/gcc_tmp_1/gcc-darwin\"}",
       "-out",
       "[CLEANUP]/gcc.cipd",
       "-hash-algo",

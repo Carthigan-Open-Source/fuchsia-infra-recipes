@@ -192,7 +192,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/clang_tmp_1/clang-darwin"
+      "[CLEANUP]/clang_tmp_1/clang-darwin"
     ],
     "infra_step": true,
     "name": "create pkg dir"
@@ -311,7 +311,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/clang_tmp_1/lib_install"
+      "[CLEANUP]/clang_tmp_1/lib_install"
     ],
     "infra_step": true,
     "name": "create lib_install_dir"
@@ -460,7 +460,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/clang_tmp_1/zlib_build_dir"
+      "[CLEANUP]/clang_tmp_1/zlib_build_dir"
     ],
     "infra_step": true,
     "name": "zlib.create build dir",
@@ -474,7 +474,7 @@
       "--prefix=",
       "--static"
     ],
-    "cwd": "[TMP_BASE]/clang_tmp_1/zlib_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/zlib_build_dir",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
@@ -492,7 +492,7 @@
       "make",
       "-j20"
     ],
-    "cwd": "[TMP_BASE]/clang_tmp_1/zlib_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/zlib_build_dir",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
@@ -509,9 +509,9 @@
     "cmd": [
       "make",
       "install",
-      "DESTDIR=[TMP_BASE]/clang_tmp_1/lib_install"
+      "DESTDIR=[CLEANUP]/clang_tmp_1/lib_install"
     ],
-    "cwd": "[TMP_BASE]/clang_tmp_1/zlib_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/zlib_build_dir",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
@@ -647,7 +647,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/clang_tmp_1/libxml2_build_dir"
+      "[CLEANUP]/clang_tmp_1/libxml2_build_dir"
     ],
     "infra_step": true,
     "name": "libxml2.create build dir",
@@ -663,7 +663,7 @@
       "--host=x86_64-apple-darwin",
       "--disable-shared",
       "--enable-static",
-      "--with-zlib=[TMP_BASE]/clang_tmp_1/lib_install",
+      "--with-zlib=[CLEANUP]/clang_tmp_1/lib_install",
       "--without-icu",
       "--without-lzma",
       "--without-python",
@@ -673,7 +673,7 @@
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "CFLAGS=-O3 -fPIC --target=x86_64-apple-darwin --sysroot=/some/xcode/path"
     ],
-    "cwd": "[TMP_BASE]/clang_tmp_1/libxml2_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/libxml2_build_dir",
     "name": "libxml2.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -684,7 +684,7 @@
       "make",
       "-j20"
     ],
-    "cwd": "[TMP_BASE]/clang_tmp_1/libxml2_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/libxml2_build_dir",
     "name": "libxml2.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -694,9 +694,9 @@
     "cmd": [
       "make",
       "install",
-      "DESTDIR=[TMP_BASE]/clang_tmp_1/lib_install"
+      "DESTDIR=[CLEANUP]/clang_tmp_1/lib_install"
     ],
-    "cwd": "[TMP_BASE]/clang_tmp_1/libxml2_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/libxml2_build_dir",
     "name": "libxml2.install",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -712,7 +712,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/clang_tmp_1/llvm_build_dir"
+      "[CLEANUP]/clang_tmp_1/llvm_build_dir"
     ],
     "infra_step": true,
     "name": "create llvm build dir"
@@ -746,7 +746,7 @@
       "[START_DIR]/llvm-project/clang/cmake/caches/Fuchsia.cmake",
       "[START_DIR]/llvm-project/llvm"
     ],
-    "cwd": "[TMP_BASE]/clang_tmp_1/llvm_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
     "name": "clang.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -757,7 +757,7 @@
       "[START_DIR]/cipd/ninja",
       "stage2-distribution"
     ],
-    "cwd": "[TMP_BASE]/clang_tmp_1/llvm_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
     "name": "clang.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -768,7 +768,7 @@
       "[START_DIR]/cipd/ninja",
       "stage2-check-llvm"
     ],
-    "cwd": "[TMP_BASE]/clang_tmp_1/llvm_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
     "name": "clang.check-llvm",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -779,7 +779,7 @@
       "[START_DIR]/cipd/ninja",
       "stage2-check-clang"
     ],
-    "cwd": "[TMP_BASE]/clang_tmp_1/llvm_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
     "name": "clang.check-clang",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -790,9 +790,9 @@
       "[START_DIR]/cipd/ninja",
       "stage2-install-distribution"
     ],
-    "cwd": "[TMP_BASE]/clang_tmp_1/llvm_build_dir",
+    "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
     "env": {
-      "DESTDIR": "[TMP_BASE]/clang_tmp_1/clang-darwin"
+      "DESTDIR": "[CLEANUP]/clang_tmp_1/clang-darwin"
     },
     "name": "clang.install",
     "~followup_annotations": [
@@ -871,7 +871,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[TMP_BASE]/clang_tmp_1/llvm_build_dir/tools/clang/stage2-bins/tools/clang/include/clang/Basic/Version.inc",
+      "[CLEANUP]/clang_tmp_1/llvm_build_dir/tools/clang/stage2-bins/tools/clang/include/clang/Basic/Version.inc",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -883,7 +883,7 @@
       "-u",
       "RECIPE[infra::clang_toolchain].resources/create_symlink.py",
       "x86_64-fuchsia",
-      "[TMP_BASE]/clang_tmp_1/clang-darwin/lib/clang/8.0.0/x86_64-unknown-fuchsia"
+      "[CLEANUP]/clang_tmp_1/clang-darwin/lib/clang/8.0.0/x86_64-unknown-fuchsia"
     ],
     "name": "create x86_64-unknown-fuchsia symlink"
   },
@@ -893,7 +893,7 @@
       "-u",
       "RECIPE[infra::clang_toolchain].resources/create_symlink.py",
       "aarch64-fuchsia",
-      "[TMP_BASE]/clang_tmp_1/clang-darwin/lib/clang/8.0.0/aarch64-unknown-fuchsia"
+      "[CLEANUP]/clang_tmp_1/clang-darwin/lib/clang/8.0.0/aarch64-unknown-fuchsia"
     ],
     "name": "create aarch64-unknown-fuchsia symlink"
   },
@@ -906,7 +906,7 @@
       "/path/to/tmp/json",
       "copy",
       "lib/libclang_rt.asan.so=clang/8.0.0/x86_64-fuchsia/lib/libclang_rt.asan.so\nlib/libclang_rt.ubsan_standalone.so=clang/8.0.0/x86_64-fuchsia/lib/libclang_rt.ubsan_standalone.so\nlib/libclang_rt.scudo.so=clang/8.0.0/x86_64-fuchsia/lib/libclang_rt.scudo.so\nlib/libc++.so.2=clang/8.0.0/x86_64-fuchsia/lib/libc++.so.2\nlib/libc++abi.so.1=clang/8.0.0/x86_64-fuchsia/lib/libc++abi.so.1\nlib/libunwind.so.1=clang/8.0.0/x86_64-fuchsia/lib/libunwind.so.1\nlib/asan/libc++.so.2=clang/8.0.0/x86_64-fuchsia/lib/asan/libc++.so.2\nlib/asan/libc++abi.so.1=clang/8.0.0/x86_64-fuchsia/lib/asan/libc++abi.so.1\nlib/asan/libunwind.so.1=clang/8.0.0/x86_64-fuchsia/lib/asan/libunwind.so.1\n",
-      "[TMP_BASE]/clang_tmp_1/clang-darwin/lib/x86_64-fuchsia.manifest"
+      "[CLEANUP]/clang_tmp_1/clang-darwin/lib/x86_64-fuchsia.manifest"
     ],
     "infra_step": true,
     "name": "write x86_64-fuchsia.manifest"
@@ -920,7 +920,7 @@
       "/path/to/tmp/json",
       "copy",
       "lib/libclang_rt.asan.so=clang/8.0.0/aarch64-fuchsia/lib/libclang_rt.asan.so\nlib/libclang_rt.ubsan_standalone.so=clang/8.0.0/aarch64-fuchsia/lib/libclang_rt.ubsan_standalone.so\nlib/libclang_rt.scudo.so=clang/8.0.0/aarch64-fuchsia/lib/libclang_rt.scudo.so\nlib/libc++.so.2=clang/8.0.0/aarch64-fuchsia/lib/libc++.so.2\nlib/libc++abi.so.1=clang/8.0.0/aarch64-fuchsia/lib/libc++abi.so.1\nlib/libunwind.so.1=clang/8.0.0/aarch64-fuchsia/lib/libunwind.so.1\nlib/asan/libc++.so.2=clang/8.0.0/aarch64-fuchsia/lib/asan/libc++.so.2\nlib/asan/libc++abi.so.1=clang/8.0.0/aarch64-fuchsia/lib/asan/libc++abi.so.1\nlib/asan/libunwind.so.1=clang/8.0.0/aarch64-fuchsia/lib/asan/libunwind.so.1\n",
-      "[TMP_BASE]/clang_tmp_1/clang-darwin/lib/aarch64-fuchsia.manifest"
+      "[CLEANUP]/clang_tmp_1/clang-darwin/lib/aarch64-fuchsia.manifest"
     ],
     "infra_step": true,
     "name": "write aarch64-fuchsia.manifest"
@@ -930,7 +930,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/clang.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/clang/mac-amd64\", \"root\": \"[TMP_BASE]/clang_tmp_1/clang-darwin\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/clang.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/clang/mac-amd64\", \"root\": \"[CLEANUP]/clang_tmp_1/clang-darwin\"}",
       "-out",
       "[CLEANUP]/clang.cipd",
       "-hash-algo",

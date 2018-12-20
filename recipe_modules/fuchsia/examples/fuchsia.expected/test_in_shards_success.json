@@ -1362,7 +1362,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[TMP_BASE]/swarming_tmp_1",
+      "[CLEANUP]/swarming_tmp_1",
       "-requests-json",
       "{\"tasks\": [{\"request\": {\"expiration_secs\": \"3600\", \"name\": \"fuchsia-0000\", \"priority\": \"100\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/qemu/linux-amd64\", \"path\": \"qemu\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/tools/botanist/linux-amd64\", \"path\": \"botanist\", \"version\": \"latest\"}]}, \"command\": [\"./botanist/botanist\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-qemu-kernel\", \"boot.bin\", \"-zircon-a\", \"fuchsia-fuchsia-0000.zbi\", \"-storage-full\", \"fvm.blk\", \"-arch\", \"x64\", \"-minfs\", \"output.fs\", \"-pci-addr\", \"06.0\", \"-use-kvm\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"dimensions\": [{\"key\": \"cpu\", \"value\": \"x86-64\"}, {\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"execution_timeout_secs\": \"3600\", \"grace_period_secs\": \"30\", \"io_timeout_secs\": \"1200\"}, \"user\": \"luci\"}, \"task_id\": \"39927049b6ee7010\"}, {\"request\": {\"expiration_secs\": \"3600\", \"name\": \"fuchsia-0001\", \"priority\": \"100\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/linux-amd64\", \"path\": \"botanist\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/infra/external/fastboot/linux-amd64\", \"path\": \"fastboot\", \"version\": \"latest\"}]}, \"command\": [\"./botanist/botanist\", \"zedboot\", \"-properties\", \"/etc/botanist/config.json\", \"-kernel\", \"fuchsia-fuchsia-0001.zbi\", \"-results-dir\", \"/tmp/infra-test-output\", \"-out\", \"out.tar\", \"-efi\", \"efi.blk\", \"-fvm\", \"fvm.sparse.blk\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"dimensions\": [{\"key\": \"device_type\", \"value\": \"NUC\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"execution_timeout_secs\": \"3600\", \"grace_period_secs\": \"30\", \"io_timeout_secs\": \"1200\"}, \"user\": \"luci\"}, \"task_id\": \"39927049b6ee7011\"}]}"
     ],
@@ -1461,7 +1461,7 @@
   {
     "cmd": [
       "[START_DIR]/out/build-zircon/tools/minfs",
-      "[TMP_BASE]/swarming_tmp_1/610/output.fs",
+      "[CLEANUP]/swarming_tmp_1/610/output.fs",
       "cp",
       "::",
       "[START_DIR]/test_results/610"
@@ -1540,7 +1540,7 @@
       "--extract",
       "--verbose",
       "-f",
-      "[TMP_BASE]/swarming_tmp_1/710/output.fs",
+      "[CLEANUP]/swarming_tmp_1/710/output.fs",
       "-C",
       "[START_DIR]/test_results/710"
     ],

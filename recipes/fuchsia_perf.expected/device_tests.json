@@ -709,7 +709,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[TMP_BASE]/swarming_tmp_1",
+      "[CLEANUP]/swarming_tmp_1",
       "-requests-json",
       "{\"tasks\": [{\"request\": {\"expiration_secs\": \"3600\", \"name\": \"all tests\", \"priority\": \"100\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/linux-amd64\", \"path\": \"botanist\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/infra/external/fastboot/linux-amd64\", \"path\": \"fastboot\", \"version\": \"latest\"}]}, \"command\": [\"./botanist/botanist\", \"zedboot\", \"-properties\", \"/etc/botanist/config.json\", \"-kernel\", \"test-infra.zbi\", \"-results-dir\", \"/tmp/infra-test-output\", \"-out\", \"out.tar\", \"-efi\", \"efi.blk\", \"-fvm\", \"fvm.sparse.blk\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"dimensions\": [{\"key\": \"device_type\", \"value\": \"Intel NUC Kit NUC6i3SYK\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"execution_timeout_secs\": \"3600\", \"grace_period_secs\": \"30\", \"io_timeout_secs\": \"1200\"}, \"user\": \"luci\"}, \"task_id\": \"39927049b6ee7010\"}]}"
     ],
@@ -815,7 +815,7 @@
       "--extract",
       "--verbose",
       "-f",
-      "[TMP_BASE]/swarming_tmp_1/39927049b6ee7010/out.tar",
+      "[CLEANUP]/swarming_tmp_1/39927049b6ee7010/out.tar",
       "-C",
       "[START_DIR]/test_results/target/39927049b6ee7010"
     ],

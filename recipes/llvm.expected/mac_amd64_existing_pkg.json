@@ -162,7 +162,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/llvm_tmp_1/root"
+      "[CLEANUP]/llvm_tmp_1/root"
     ],
     "infra_step": true,
     "name": "create pkg root dir"
@@ -302,7 +302,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/llvm_tmp_1/llvm_x86_64_apple_darwin_build_dir"
+      "[CLEANUP]/llvm_tmp_1/llvm_x86_64_apple_darwin_build_dir"
     ],
     "infra_step": true,
     "name": "create x86_64-apple-darwin llvm build dir"
@@ -347,7 +347,7 @@
       "-DCMAKE_SYSTEM_NAME=Darwin",
       "[START_DIR]/llvm-project/llvm"
     ],
-    "cwd": "[TMP_BASE]/llvm_tmp_1/llvm_x86_64_apple_darwin_build_dir",
+    "cwd": "[CLEANUP]/llvm_tmp_1/llvm_x86_64_apple_darwin_build_dir",
     "name": "configure x86_64-apple-darwin llvm"
   },
   {
@@ -356,7 +356,7 @@
       "distribution",
       "-j20"
     ],
-    "cwd": "[TMP_BASE]/llvm_tmp_1/llvm_x86_64_apple_darwin_build_dir",
+    "cwd": "[CLEANUP]/llvm_tmp_1/llvm_x86_64_apple_darwin_build_dir",
     "name": "build x86_64-apple-darwin llvm"
   },
   {
@@ -364,9 +364,9 @@
       "[START_DIR]/cipd/ninja",
       "install-distribution"
     ],
-    "cwd": "[TMP_BASE]/llvm_tmp_1/llvm_x86_64_apple_darwin_build_dir",
+    "cwd": "[CLEANUP]/llvm_tmp_1/llvm_x86_64_apple_darwin_build_dir",
     "env": {
-      "DESTDIR": "[TMP_BASE]/llvm_tmp_1/root"
+      "DESTDIR": "[CLEANUP]/llvm_tmp_1/root"
     },
     "name": "install x86_64-apple-darwin llvm"
   },
@@ -442,7 +442,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[TMP_BASE]/llvm_tmp_1/root/include/llvm/Config/llvm-config.h",
+      "[CLEANUP]/llvm_tmp_1/root/include/llvm/Config/llvm-config.h",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -453,7 +453,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/llvm.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/lib/llvm/mac-amd64\", \"root\": \"[TMP_BASE]/llvm_tmp_1/root\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/llvm.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/lib/llvm/mac-amd64\", \"root\": \"[CLEANUP]/llvm_tmp_1/root\"}",
       "-out",
       "[CLEANUP]/llvm.cipd",
       "-hash-algo",

@@ -163,10 +163,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[TMP_BASE]/sandbox-flutter-dart_tmp_1"
+      "[CLEANUP]/sandbox-flutter-dart_tmp_1"
     ],
     "infra_step": true,
-    "name": "rmtree [TMP_BASE]/sandbox-flutter-dart_tmp_1"
+    "name": "rmtree [CLEANUP]/sandbox-flutter-dart_tmp_1"
   },
   {
     "jsonResult": null,

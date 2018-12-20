@@ -265,7 +265,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[TMP_BASE]/tools_tmp_1/gndoc",
+      "[CLEANUP]/tools_tmp_1/gndoc",
       "fuchsia.googlesource.com/tools/gndoc"
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -337,7 +337,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[TMP_BASE]/tools_tmp_1/gndoc",
+      "[CLEANUP]/tools_tmp_1/gndoc",
       "fuchsia.googlesource.com/tools/gndoc"
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -409,7 +409,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[TMP_BASE]/tools_tmp_1/gndoc",
+      "[CLEANUP]/tools_tmp_1/gndoc",
       "fuchsia.googlesource.com/tools/gndoc"
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -486,7 +486,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[TMP_BASE]/tools_tmp_1/symbolizer",
+      "[CLEANUP]/tools_tmp_1/symbolizer",
       "fuchsia.googlesource.com/tools/symbolizer"
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -558,7 +558,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[TMP_BASE]/tools_tmp_1/symbolizer",
+      "[CLEANUP]/tools_tmp_1/symbolizer",
       "fuchsia.googlesource.com/tools/symbolizer"
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -630,7 +630,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[TMP_BASE]/tools_tmp_1/symbolizer",
+      "[CLEANUP]/tools_tmp_1/symbolizer",
       "fuchsia.googlesource.com/tools/symbolizer"
     ],
     "cwd": "[START_DIR]/path/to/tools",

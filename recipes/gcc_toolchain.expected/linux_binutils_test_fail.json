@@ -450,7 +450,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/gcc_tmp_1/gcc-linux"
+      "[CLEANUP]/gcc_tmp_1/gcc-linux"
     ],
     "infra_step": true,
     "name": "create pkg dir"
@@ -486,7 +486,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/gcc_tmp_1/binutils_aarch64_build_dir"
+      "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir"
     ],
     "infra_step": true,
     "name": "create binutils aarch64 build dir"
@@ -510,7 +510,7 @@
       "--disable-nls",
       "--with-included-gettext"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
     "name": "configure aarch64 binutils"
   },
   {
@@ -522,7 +522,7 @@
       "all-ld",
       "all-gold"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
     "name": "build aarch64 binutils"
   },
   {
@@ -535,20 +535,20 @@
       "check-ld",
       "check-gold"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
     "name": "test aarch64 binutils"
   },
   {
     "cmd": [
       "make",
       "-j1",
-      "DESTDIR=[TMP_BASE]/gcc_tmp_1/gcc-linux",
+      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-linux",
       "install-strip-binutils",
       "install-strip-gas",
       "install-strip-ld",
       "install-strip-gold"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
     "name": "install aarch64 binutils"
   },
   {
@@ -561,7 +561,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir"
+      "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir"
     ],
     "infra_step": true,
     "name": "create gcc aarch64 build dir"
@@ -587,10 +587,10 @@
       "--disable-nls",
       "--with-included-gettext"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-linux/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "configure aarch64 gcc"
@@ -603,10 +603,10 @@
       "all-gcc",
       "all-target-libgcc"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-linux/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "build aarch64 gcc"
@@ -618,10 +618,10 @@
       "MAKEOVERRIDES=USE_GCC_STDINT=provide",
       "check-gcc"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-linux/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "test aarch64 gcc"
@@ -634,13 +634,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir/gcc/testsuite/gcc/gcc.log",
+      "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir/gcc/testsuite/gcc/gcc.log",
       "/path/to/tmp/"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-linux/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "infra_step": true,
@@ -654,13 +654,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir/gcc/testsuite/g++/g++.log",
+      "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir/gcc/testsuite/g++/g++.log",
       "/path/to/tmp/"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-linux/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "infra_step": true,
@@ -668,10 +668,10 @@
   },
   {
     "cmd": [],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-linux/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "test aarch64 gcc logs",
@@ -685,14 +685,14 @@
       "make",
       "-j1",
       "MAKEOVERRIDES=USE_GCC_STDINT=provide",
-      "DESTDIR=[TMP_BASE]/gcc_tmp_1/gcc-linux",
+      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-linux",
       "install-strip-gcc",
       "install-strip-target-libgcc"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-linux/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "install aarch64 gcc"
@@ -707,7 +707,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/gcc_tmp_1/binutils_x86_64_build_dir"
+      "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir"
     ],
     "infra_step": true,
     "name": "create binutils x86_64 build dir"
@@ -731,7 +731,7 @@
       "--disable-nls",
       "--with-included-gettext"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
     "name": "configure x86_64 binutils"
   },
   {
@@ -743,7 +743,7 @@
       "all-ld",
       "all-gold"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
     "name": "build x86_64 binutils"
   },
   {
@@ -756,7 +756,7 @@
       "check-ld",
       "check-gold"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
     "name": "test x86_64 binutils",
     "~followup_annotations": [
       "step returned non-zero exit code: 1",
@@ -771,10 +771,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[TMP_BASE]/gcc_tmp_1/binutils_x86_64_build_dir/gas/testsuite/gas.log",
+      "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir/gas/testsuite/gas.log",
       "/path/to/tmp/"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
     "infra_step": true,
     "name": "binutils x86_64 gas/testsuite/gas.log"
   },
@@ -786,10 +786,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[TMP_BASE]/gcc_tmp_1/binutils_x86_64_build_dir/binutils/binutils.log",
+      "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir/binutils/binutils.log",
       "/path/to/tmp/"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
     "infra_step": true,
     "name": "binutils x86_64 binutils/binutils.log"
   },
@@ -801,10 +801,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[TMP_BASE]/gcc_tmp_1/binutils_x86_64_build_dir/ld/ld.log",
+      "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir/ld/ld.log",
       "/path/to/tmp/"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
     "infra_step": true,
     "name": "binutils x86_64 ld/ld.log"
   },
@@ -816,16 +816,16 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[TMP_BASE]/gcc_tmp_1/binutils_x86_64_build_dir/gold/testsuite/test-suite.log",
+      "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir/gold/testsuite/test-suite.log",
       "/path/to/tmp/"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
     "infra_step": true,
     "name": "binutils x86_64 gold/testsuite/test-suite.log"
   },
   {
     "cmd": [],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
     "name": "binutils test failure",
     "~followup_annotations": [
       "@@@STEP_LOG_END@ld@@@",

@@ -450,7 +450,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/gcc_tmp_1/gcc-linux"
+      "[CLEANUP]/gcc_tmp_1/gcc-linux"
     ],
     "infra_step": true,
     "name": "create pkg dir"
@@ -486,7 +486,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/gcc_tmp_1/binutils_aarch64_build_dir"
+      "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir"
     ],
     "infra_step": true,
     "name": "create binutils aarch64 build dir"
@@ -510,7 +510,7 @@
       "--disable-nls",
       "--with-included-gettext"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
     "name": "configure aarch64 binutils"
   },
   {
@@ -522,7 +522,7 @@
       "all-ld",
       "all-gold"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
     "name": "build aarch64 binutils"
   },
   {
@@ -535,20 +535,20 @@
       "check-ld",
       "check-gold"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
     "name": "test aarch64 binutils"
   },
   {
     "cmd": [
       "make",
       "-j1",
-      "DESTDIR=[TMP_BASE]/gcc_tmp_1/gcc-linux",
+      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-linux",
       "install-strip-binutils",
       "install-strip-gas",
       "install-strip-ld",
       "install-strip-gold"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/binutils_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
     "name": "install aarch64 binutils"
   },
   {
@@ -561,7 +561,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir"
+      "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir"
     ],
     "infra_step": true,
     "name": "create gcc aarch64 build dir"
@@ -587,10 +587,10 @@
       "--disable-nls",
       "--with-included-gettext"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-linux/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "configure aarch64 gcc"
@@ -603,10 +603,10 @@
       "all-gcc",
       "all-target-libgcc"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-linux/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "build aarch64 gcc"
@@ -618,10 +618,10 @@
       "MAKEOVERRIDES=USE_GCC_STDINT=provide",
       "check-gcc"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-linux/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "test aarch64 gcc",
@@ -638,13 +638,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir/gcc/testsuite/gcc/gcc.log",
+      "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir/gcc/testsuite/gcc/gcc.log",
       "/path/to/tmp/"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-linux/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "infra_step": true,
@@ -658,13 +658,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir/gcc/testsuite/g++/g++.log",
+      "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir/gcc/testsuite/g++/g++.log",
       "/path/to/tmp/"
     ],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-linux/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "infra_step": true,
@@ -672,10 +672,10 @@
   },
   {
     "cmd": [],
-    "cwd": "[TMP_BASE]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[TMP_BASE]/gcc_tmp_1/gcc-linux/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "test aarch64 gcc logs",

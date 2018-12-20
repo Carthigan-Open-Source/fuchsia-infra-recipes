@@ -629,7 +629,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[TMP_BASE]/swarming_tmp_1",
+      "[CLEANUP]/swarming_tmp_1",
       "-requests-json",
       "{\"tasks\": [{\"request\": {\"expiration_secs\": \"3600\", \"name\": \"booted tests\", \"priority\": \"100\", \"properties\": {\"cipd_input\": {\"packages\": []}, \"command\": \"qemu\", \"dimensions\": [], \"execution_timeout_secs\": \"3600\", \"grace_period_secs\": \"30\", \"io_timeout_secs\": \"1200\"}, \"user\": \"luci\"}, \"task_id\": \"11\"}]}"
     ],
@@ -735,7 +735,7 @@
       "--extract",
       "--verbose",
       "-f",
-      "[TMP_BASE]/swarming_tmp_1/39927049b6ee7010/out.tar",
+      "[CLEANUP]/swarming_tmp_1/39927049b6ee7010/out.tar",
       "-C",
       "[START_DIR]/test_results/target"
     ],

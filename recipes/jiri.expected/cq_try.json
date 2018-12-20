@@ -364,7 +364,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[TMP_BASE]/jiri_tmp_1/jiri",
+      "[CLEANUP]/jiri_tmp_1/jiri",
       "fuchsia.googlesource.com/jiri/cmd/jiri"
     ],
     "env": {
@@ -402,7 +402,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[TMP_BASE]/jiri_tmp_1/jiri",
+      "[CLEANUP]/jiri_tmp_1/jiri",
       "fuchsia.googlesource.com/jiri/cmd/jiri"
     ],
     "env": {
@@ -440,7 +440,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[TMP_BASE]/jiri_tmp_1/jiri",
+      "[CLEANUP]/jiri_tmp_1/jiri",
       "fuchsia.googlesource.com/jiri/cmd/jiri"
     ],
     "env": {

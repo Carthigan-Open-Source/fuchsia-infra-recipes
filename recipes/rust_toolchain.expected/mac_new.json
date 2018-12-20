@@ -302,7 +302,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/rust_tmp_1/build"
+      "[CLEANUP]/rust_tmp_1/build"
     ],
     "infra_step": true,
     "name": "build"
@@ -317,7 +317,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/rust_tmp_1/rust"
+      "[CLEANUP]/rust_tmp_1/rust"
     ],
     "infra_step": true,
     "name": "create pkg_dir"
@@ -330,8 +330,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "\n[llvm]\noptimize = true\nstatic-libstdcpp = true\nninja = true\ntargets = \"X86;AArch64\"\n\n[build]\ntarget = [\"x86_64-fuchsia\", \"aarch64-fuchsia\"]\ndocs = false\nextended = true\ncargo-native-static = true\n\n[install]\nprefix = \"[TMP_BASE]/rust_tmp_1/rust\"\nsysconfdir = \"etc\"\n\n[rust]\noptimize = true\nchannel = \"nightly\"\nlld = true\n\n[target.x86_64-fuchsia]\ncc = \"[START_DIR]/cipd/bin/clang\"\ncxx = \"[START_DIR]/cipd/bin/clang++\"\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nlinker = \"[START_DIR]/cipd/bin/ld.lld\"\n\n[target.aarch64-fuchsia]\ncc = \"[START_DIR]/cipd/bin/clang\"\ncxx = \"[START_DIR]/cipd/bin/clang++\"\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nlinker = \"[START_DIR]/cipd/bin/ld.lld\"\n\n[dist]\n",
-      "[TMP_BASE]/rust_tmp_1/build/config.toml"
+      "\n[llvm]\noptimize = true\nstatic-libstdcpp = true\nninja = true\ntargets = \"X86;AArch64\"\n\n[build]\ntarget = [\"x86_64-fuchsia\", \"aarch64-fuchsia\"]\ndocs = false\nextended = true\ncargo-native-static = true\n\n[install]\nprefix = \"[CLEANUP]/rust_tmp_1/rust\"\nsysconfdir = \"etc\"\n\n[rust]\noptimize = true\nchannel = \"nightly\"\nlld = true\n\n[target.x86_64-fuchsia]\ncc = \"[START_DIR]/cipd/bin/clang\"\ncxx = \"[START_DIR]/cipd/bin/clang++\"\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nlinker = \"[START_DIR]/cipd/bin/ld.lld\"\n\n[target.aarch64-fuchsia]\ncc = \"[START_DIR]/cipd/bin/clang\"\ncxx = \"[START_DIR]/cipd/bin/clang++\"\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nlinker = \"[START_DIR]/cipd/bin/ld.lld\"\n\n[dist]\n",
+      "[CLEANUP]/rust_tmp_1/build/config.toml"
     ],
     "infra_step": true,
     "name": "write config.toml"
@@ -346,7 +346,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/rust_tmp_1/.cargo"
+      "[CLEANUP]/rust_tmp_1/.cargo"
     ],
     "infra_step": true,
     "name": ".cargo"
@@ -360,7 +360,7 @@
       "/path/to/tmp/json",
       "copy",
       "\n[target.x86_64-fuchsia]\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nrustflags = [\n  \"-C\", \"link-arg=--sysroot=[START_DIR]/sdk/arch/x64/sysroot\",\n  \"-C\", \"link-arg=-L[START_DIR]/sdk/arch/x64/sysroot/lib\",\n  \"-C\", \"link-arg=-L[START_DIR]/sdk/arch/x64/lib\",\n  \"-C\", \"link-arg=-L[START_DIR]/cipd/lib/clang/8.0.0/x86_64-fuchsia/lib\",\n]\n\n[target.aarch64-fuchsia]\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nrustflags = [\n  \"-C\", \"link-arg=--sysroot=[START_DIR]/sdk/arch/arm64/sysroot\",\n  \"-C\", \"link-arg=-L[START_DIR]/sdk/arch/arm64/sysroot/lib\",\n  \"-C\", \"link-arg=-L[START_DIR]/sdk/arch/arm64/lib\",\n  \"-C\", \"link-arg=-L[START_DIR]/cipd/lib/clang/8.0.0/aarch64-fuchsia/lib\",\n]\n",
-      "[TMP_BASE]/rust_tmp_1/.cargo/config"
+      "[CLEANUP]/rust_tmp_1/.cargo/config"
     ],
     "infra_step": true,
     "name": "write config"
@@ -372,11 +372,11 @@
       "[START_DIR]/rust/x.py",
       "install",
       "--config",
-      "[TMP_BASE]/rust_tmp_1/build/config.toml"
+      "[CLEANUP]/rust_tmp_1/build/config.toml"
     ],
-    "cwd": "[TMP_BASE]/rust_tmp_1/build",
+    "cwd": "[CLEANUP]/rust_tmp_1/build",
     "env": {
-      "CARGO_HOME": "[TMP_BASE]/rust_tmp_1/.cargo",
+      "CARGO_HOME": "[CLEANUP]/rust_tmp_1/.cargo",
       "CFG_VERSION": "75b05681239cb309a23fcb4f8864f177e5aa62da",
       "CFLAGS_aarch64-fuchsia": "--target=aarch64-fuchsia --sysroot=[START_DIR]/sdk/arch/arm64/sysroot -I[START_DIR]/sdk/pkg/fdio/include",
       "CFLAGS_x86_64-fuchsia": "--target=x86_64-fuchsia --sysroot=[START_DIR]/sdk/arch/x64/sysroot -I[START_DIR]/sdk/pkg/fdio/include",
@@ -393,7 +393,7 @@
   },
   {
     "cmd": [
-      "[TMP_BASE]/rust_tmp_1/rust/bin/rustc",
+      "[CLEANUP]/rust_tmp_1/rust/bin/rustc",
       "--version"
     ],
     "name": "rust version",
@@ -404,7 +404,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/rust.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/rust/${platform}\", \"root\": \"[TMP_BASE]/rust_tmp_1/rust\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/rust.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/rust/${platform}\", \"root\": \"[CLEANUP]/rust_tmp_1/rust\"}",
       "-out",
       "[CLEANUP]/rust.cipd",
       "-hash-algo",

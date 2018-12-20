@@ -34,14 +34,14 @@
   {
     "cmd": [
       "touch",
-      "[TMP_BASE]/isolated-example_tmp_1/a"
+      "[CLEANUP]/isolated-example_tmp_1/a"
     ],
     "name": "touch a"
   },
   {
     "cmd": [
       "touch",
-      "[TMP_BASE]/isolated-example_tmp_1/b"
+      "[CLEANUP]/isolated-example_tmp_1/b"
     ],
     "name": "touch b"
   },
@@ -55,7 +55,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/isolated-example_tmp_1/sub/dir"
+      "[CLEANUP]/isolated-example_tmp_1/sub/dir"
     ],
     "infra_step": true,
     "name": "mkdirs"
@@ -63,7 +63,7 @@
   {
     "cmd": [
       "touch",
-      "[TMP_BASE]/isolated-example_tmp_1/sub/dir/c"
+      "[CLEANUP]/isolated-example_tmp_1/sub/dir/c"
     ],
     "name": "touch c"
   },
@@ -78,11 +78,11 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-files",
-      "[TMP_BASE]/isolated-example_tmp_1:a",
+      "[CLEANUP]/isolated-example_tmp_1:a",
       "-files",
-      "[TMP_BASE]/isolated-example_tmp_1:b",
+      "[CLEANUP]/isolated-example_tmp_1:b",
       "-dirs",
-      "[TMP_BASE]/isolated-example_tmp_1:sub/dir"
+      "[CLEANUP]/isolated-example_tmp_1:sub/dir"
     ],
     "name": "archiving..."
   },

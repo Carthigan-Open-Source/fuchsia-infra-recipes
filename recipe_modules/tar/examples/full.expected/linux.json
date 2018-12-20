@@ -34,14 +34,14 @@
   {
     "cmd": [
       "touch",
-      "[TMP_BASE]/tar-example_tmp_1/a"
+      "[CLEANUP]/tar-example_tmp_1/a"
     ],
     "name": "touch a"
   },
   {
     "cmd": [
       "touch",
-      "[TMP_BASE]/tar-example_tmp_1/b"
+      "[CLEANUP]/tar-example_tmp_1/b"
     ],
     "name": "touch b"
   },
@@ -55,7 +55,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/tar-example_tmp_1/sub/dir"
+      "[CLEANUP]/tar-example_tmp_1/sub/dir"
     ],
     "infra_step": true,
     "name": "mkdirs"
@@ -63,7 +63,7 @@
   {
     "cmd": [
       "touch",
-      "[TMP_BASE]/tar-example_tmp_1/sub/dir/c"
+      "[CLEANUP]/tar-example_tmp_1/sub/dir/c"
     ],
     "name": "touch c"
   },
@@ -72,14 +72,14 @@
       "[START_DIR]/cipd/bsdtar/bsdtar",
       "--create",
       "-f",
-      "[TMP_BASE]/tar-example_tmp_1/more.tar.gz",
+      "[CLEANUP]/tar-example_tmp_1/more.tar.gz",
       "--gzip",
       "-C",
-      "[TMP_BASE]/tar-example_tmp_1",
+      "[CLEANUP]/tar-example_tmp_1",
       "a",
       "b",
       "-C",
-      "[TMP_BASE]/tar-example_tmp_1/sub",
+      "[CLEANUP]/tar-example_tmp_1/sub",
       "dir/c"
     ],
     "name": "taring more"
@@ -87,7 +87,7 @@
   {
     "cmd": [
       "echo",
-      "[TMP_BASE]/tar-example_tmp_1/more.tar.gz"
+      "[CLEANUP]/tar-example_tmp_1/more.tar.gz"
     ],
     "name": "report"
   },
@@ -97,9 +97,9 @@
       "--extract",
       "--verbose",
       "-f",
-      "[TMP_BASE]/tar-example_tmp_1/output.tar",
+      "[CLEANUP]/tar-example_tmp_1/output.tar",
       "-C",
-      "[TMP_BASE]/tar-example_tmp_1/output",
+      "[CLEANUP]/tar-example_tmp_1/output",
       "--strip-components",
       "1"
     ],
@@ -109,7 +109,7 @@
     "cmd": [
       "find"
     ],
-    "cwd": "[TMP_BASE]/tar-example_tmp_1/output",
+    "cwd": "[CLEANUP]/tar-example_tmp_1/output",
     "name": "listing"
   },
   {
@@ -120,10 +120,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "rmtree",
-      "[TMP_BASE]/tar-example_tmp_1"
+      "[CLEANUP]/tar-example_tmp_1"
     ],
     "infra_step": true,
-    "name": "rmtree [TMP_BASE]/tar-example_tmp_1"
+    "name": "rmtree [CLEANUP]/tar-example_tmp_1"
   },
   {
     "jsonResult": null,

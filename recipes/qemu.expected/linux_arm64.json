@@ -193,7 +193,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/sdl_src_tmp_1"
+      "[CLEANUP]/sdl_src_tmp_1"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -212,7 +212,7 @@
       "git",
       "init"
     ],
-    "cwd": "[TMP_BASE]/sdl_src_tmp_1",
+    "cwd": "[CLEANUP]/sdl_src_tmp_1",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -232,7 +232,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/sdl"
     ],
-    "cwd": "[TMP_BASE]/sdl_src_tmp_1",
+    "cwd": "[CLEANUP]/sdl_src_tmp_1",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -251,7 +251,7 @@
       "origin",
       "refs/tags/release-2.0.5"
     ],
-    "cwd": "[TMP_BASE]/sdl_src_tmp_1",
+    "cwd": "[CLEANUP]/sdl_src_tmp_1",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -270,7 +270,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[TMP_BASE]/sdl_src_tmp_1",
+    "cwd": "[CLEANUP]/sdl_src_tmp_1",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -288,7 +288,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[TMP_BASE]/sdl_src_tmp_1",
+    "cwd": "[CLEANUP]/sdl_src_tmp_1",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -310,7 +310,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[TMP_BASE]/sdl_src_tmp_1",
+    "cwd": "[CLEANUP]/sdl_src_tmp_1",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -343,9 +343,9 @@
       "-DCMAKE_OBJDUMP=[START_DIR]/cipd/bin/llvm-objdump",
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip",
-      "[TMP_BASE]/sdl_src_tmp_1"
+      "[CLEANUP]/sdl_src_tmp_1"
     ],
-    "cwd": "[TMP_BASE]/sdl_build_tmp_2",
+    "cwd": "[CLEANUP]/sdl_build_tmp_2",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -361,7 +361,7 @@
     "cmd": [
       "[START_DIR]/cipd/ninja"
     ],
-    "cwd": "[TMP_BASE]/sdl_build_tmp_2",
+    "cwd": "[CLEANUP]/sdl_build_tmp_2",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -378,7 +378,7 @@
       "[START_DIR]/cipd/ninja",
       "install"
     ],
-    "cwd": "[TMP_BASE]/sdl_build_tmp_2",
+    "cwd": "[CLEANUP]/sdl_build_tmp_2",
     "env": {
       "DESTDIR": "[START_DIR]/pkgconfig",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -411,7 +411,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/zlib_src_tmp_3"
+      "[CLEANUP]/zlib_src_tmp_3"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -430,7 +430,7 @@
       "git",
       "init"
     ],
-    "cwd": "[TMP_BASE]/zlib_src_tmp_3",
+    "cwd": "[CLEANUP]/zlib_src_tmp_3",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -450,7 +450,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/zlib"
     ],
-    "cwd": "[TMP_BASE]/zlib_src_tmp_3",
+    "cwd": "[CLEANUP]/zlib_src_tmp_3",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -469,7 +469,7 @@
       "origin",
       "v1.2.11"
     ],
-    "cwd": "[TMP_BASE]/zlib_src_tmp_3",
+    "cwd": "[CLEANUP]/zlib_src_tmp_3",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -488,7 +488,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[TMP_BASE]/zlib_src_tmp_3",
+    "cwd": "[CLEANUP]/zlib_src_tmp_3",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -506,7 +506,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[TMP_BASE]/zlib_src_tmp_3",
+    "cwd": "[CLEANUP]/zlib_src_tmp_3",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -528,7 +528,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[TMP_BASE]/zlib_src_tmp_3",
+    "cwd": "[CLEANUP]/zlib_src_tmp_3",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -559,9 +559,9 @@
       "-DCMAKE_OBJDUMP=[START_DIR]/cipd/bin/llvm-objdump",
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip",
-      "[TMP_BASE]/zlib_src_tmp_3"
+      "[CLEANUP]/zlib_src_tmp_3"
     ],
-    "cwd": "[TMP_BASE]/zlib_build_tmp_4",
+    "cwd": "[CLEANUP]/zlib_build_tmp_4",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -577,7 +577,7 @@
     "cmd": [
       "[START_DIR]/cipd/ninja"
     ],
-    "cwd": "[TMP_BASE]/zlib_build_tmp_4",
+    "cwd": "[CLEANUP]/zlib_build_tmp_4",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -594,7 +594,7 @@
       "[START_DIR]/cipd/ninja",
       "install"
     ],
-    "cwd": "[TMP_BASE]/zlib_build_tmp_4",
+    "cwd": "[CLEANUP]/zlib_build_tmp_4",
     "env": {
       "DESTDIR": "[START_DIR]/pkgconfig",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -627,7 +627,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/pixman_src_tmp_5"
+      "[CLEANUP]/pixman_src_tmp_5"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -646,7 +646,7 @@
       "git",
       "init"
     ],
-    "cwd": "[TMP_BASE]/pixman_src_tmp_5",
+    "cwd": "[CLEANUP]/pixman_src_tmp_5",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -666,7 +666,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/pixman"
     ],
-    "cwd": "[TMP_BASE]/pixman_src_tmp_5",
+    "cwd": "[CLEANUP]/pixman_src_tmp_5",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -685,7 +685,7 @@
       "origin",
       "upstream/master"
     ],
-    "cwd": "[TMP_BASE]/pixman_src_tmp_5",
+    "cwd": "[CLEANUP]/pixman_src_tmp_5",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -704,7 +704,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[TMP_BASE]/pixman_src_tmp_5",
+    "cwd": "[CLEANUP]/pixman_src_tmp_5",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -722,7 +722,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[TMP_BASE]/pixman_src_tmp_5",
+    "cwd": "[CLEANUP]/pixman_src_tmp_5",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -744,7 +744,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[TMP_BASE]/pixman_src_tmp_5",
+    "cwd": "[CLEANUP]/pixman_src_tmp_5",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -758,9 +758,9 @@
   },
   {
     "cmd": [
-      "[TMP_BASE]/pixman_src_tmp_5/autogen.sh"
+      "[CLEANUP]/pixman_src_tmp_5/autogen.sh"
     ],
-    "cwd": "[TMP_BASE]/pixman_src_tmp_5",
+    "cwd": "[CLEANUP]/pixman_src_tmp_5",
     "env": {
       "NOCONFIGURE": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -775,7 +775,7 @@
   },
   {
     "cmd": [
-      "[TMP_BASE]/pixman_src_tmp_5/configure",
+      "[CLEANUP]/pixman_src_tmp_5/configure",
       "--build=x86_64-linux-gnu",
       "--host=aarch64-linux-gnu",
       "--disable-dependency-tracking",
@@ -796,7 +796,7 @@
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "NM=[START_DIR]/cipd/bin/llvm-nm"
     ],
-    "cwd": "[TMP_BASE]/pixman_build_tmp_6",
+    "cwd": "[CLEANUP]/pixman_build_tmp_6",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -813,7 +813,7 @@
       "make",
       "-j20"
     ],
-    "cwd": "[TMP_BASE]/pixman_build_tmp_6",
+    "cwd": "[CLEANUP]/pixman_build_tmp_6",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -831,7 +831,7 @@
       "install",
       "DESTDIR=[START_DIR]/pkgconfig"
     ],
-    "cwd": "[TMP_BASE]/pixman_build_tmp_6",
+    "cwd": "[CLEANUP]/pixman_build_tmp_6",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -863,7 +863,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/libffi_src_tmp_7"
+      "[CLEANUP]/libffi_src_tmp_7"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -882,7 +882,7 @@
       "git",
       "init"
     ],
-    "cwd": "[TMP_BASE]/libffi_src_tmp_7",
+    "cwd": "[CLEANUP]/libffi_src_tmp_7",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -902,7 +902,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/libffi"
     ],
-    "cwd": "[TMP_BASE]/libffi_src_tmp_7",
+    "cwd": "[CLEANUP]/libffi_src_tmp_7",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -921,7 +921,7 @@
       "origin",
       "refs/tags/v3.3-rc0"
     ],
-    "cwd": "[TMP_BASE]/libffi_src_tmp_7",
+    "cwd": "[CLEANUP]/libffi_src_tmp_7",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -940,7 +940,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[TMP_BASE]/libffi_src_tmp_7",
+    "cwd": "[CLEANUP]/libffi_src_tmp_7",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -958,7 +958,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[TMP_BASE]/libffi_src_tmp_7",
+    "cwd": "[CLEANUP]/libffi_src_tmp_7",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -980,7 +980,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[TMP_BASE]/libffi_src_tmp_7",
+    "cwd": "[CLEANUP]/libffi_src_tmp_7",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -994,9 +994,9 @@
   },
   {
     "cmd": [
-      "[TMP_BASE]/libffi_src_tmp_7/autogen.sh"
+      "[CLEANUP]/libffi_src_tmp_7/autogen.sh"
     ],
-    "cwd": "[TMP_BASE]/libffi_src_tmp_7",
+    "cwd": "[CLEANUP]/libffi_src_tmp_7",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1010,7 +1010,7 @@
   },
   {
     "cmd": [
-      "[TMP_BASE]/libffi_src_tmp_7/configure",
+      "[CLEANUP]/libffi_src_tmp_7/configure",
       "--build=x86_64-linux-gnu",
       "--host=aarch64-linux-gnu",
       "--disable-debug",
@@ -1031,7 +1031,7 @@
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "NM=[START_DIR]/cipd/bin/llvm-nm"
     ],
-    "cwd": "[TMP_BASE]/libffi_build_tmp_8",
+    "cwd": "[CLEANUP]/libffi_build_tmp_8",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1048,7 +1048,7 @@
       "make",
       "-j20"
     ],
-    "cwd": "[TMP_BASE]/libffi_build_tmp_8",
+    "cwd": "[CLEANUP]/libffi_build_tmp_8",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1066,7 +1066,7 @@
       "install",
       "DESTDIR=[START_DIR]/pkgconfig"
     ],
-    "cwd": "[TMP_BASE]/libffi_build_tmp_8",
+    "cwd": "[CLEANUP]/libffi_build_tmp_8",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1098,7 +1098,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/gettext_src_tmp_9"
+      "[CLEANUP]/gettext_src_tmp_9"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -1117,7 +1117,7 @@
       "git",
       "init"
     ],
-    "cwd": "[TMP_BASE]/gettext_src_tmp_9",
+    "cwd": "[CLEANUP]/gettext_src_tmp_9",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1137,7 +1137,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/gettext"
     ],
-    "cwd": "[TMP_BASE]/gettext_src_tmp_9",
+    "cwd": "[CLEANUP]/gettext_src_tmp_9",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1156,7 +1156,7 @@
       "origin",
       "master"
     ],
-    "cwd": "[TMP_BASE]/gettext_src_tmp_9",
+    "cwd": "[CLEANUP]/gettext_src_tmp_9",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1175,7 +1175,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[TMP_BASE]/gettext_src_tmp_9",
+    "cwd": "[CLEANUP]/gettext_src_tmp_9",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1193,7 +1193,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[TMP_BASE]/gettext_src_tmp_9",
+    "cwd": "[CLEANUP]/gettext_src_tmp_9",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1215,7 +1215,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[TMP_BASE]/gettext_src_tmp_9",
+    "cwd": "[CLEANUP]/gettext_src_tmp_9",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1233,7 +1233,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[TMP_BASE]/gettext_src_tmp_9",
+    "cwd": "[CLEANUP]/gettext_src_tmp_9",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1252,7 +1252,7 @@
       "update",
       "--init"
     ],
-    "cwd": "[TMP_BASE]/gettext_src_tmp_9",
+    "cwd": "[CLEANUP]/gettext_src_tmp_9",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1266,9 +1266,9 @@
   },
   {
     "cmd": [
-      "[TMP_BASE]/gettext_src_tmp_9/autogen.sh"
+      "[CLEANUP]/gettext_src_tmp_9/autogen.sh"
     ],
-    "cwd": "[TMP_BASE]/gettext_src_tmp_9",
+    "cwd": "[CLEANUP]/gettext_src_tmp_9",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1282,7 +1282,7 @@
   },
   {
     "cmd": [
-      "[TMP_BASE]/gettext_src_tmp_9/configure",
+      "[CLEANUP]/gettext_src_tmp_9/configure",
       "--build=x86_64-linux-gnu",
       "--host=aarch64-linux-gnu",
       "--disable-dependency-tracking",
@@ -1313,7 +1313,7 @@
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "NM=[START_DIR]/cipd/bin/llvm-nm"
     ],
-    "cwd": "[TMP_BASE]/gettext_build_tmp_10",
+    "cwd": "[CLEANUP]/gettext_build_tmp_10",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1330,7 +1330,7 @@
       "make",
       "-j20"
     ],
-    "cwd": "[TMP_BASE]/gettext_build_tmp_10",
+    "cwd": "[CLEANUP]/gettext_build_tmp_10",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1348,7 +1348,7 @@
       "install",
       "DESTDIR=[START_DIR]/pkgconfig"
     ],
-    "cwd": "[TMP_BASE]/gettext_build_tmp_10",
+    "cwd": "[CLEANUP]/gettext_build_tmp_10",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1380,7 +1380,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/glib_src_tmp_11"
+      "[CLEANUP]/glib_src_tmp_11"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -1399,7 +1399,7 @@
       "git",
       "init"
     ],
-    "cwd": "[TMP_BASE]/glib_src_tmp_11",
+    "cwd": "[CLEANUP]/glib_src_tmp_11",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1419,7 +1419,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/glib"
     ],
-    "cwd": "[TMP_BASE]/glib_src_tmp_11",
+    "cwd": "[CLEANUP]/glib_src_tmp_11",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1438,7 +1438,7 @@
       "origin",
       "refs/tags/2.57.2"
     ],
-    "cwd": "[TMP_BASE]/glib_src_tmp_11",
+    "cwd": "[CLEANUP]/glib_src_tmp_11",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1457,7 +1457,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[TMP_BASE]/glib_src_tmp_11",
+    "cwd": "[CLEANUP]/glib_src_tmp_11",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1475,7 +1475,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[TMP_BASE]/glib_src_tmp_11",
+    "cwd": "[CLEANUP]/glib_src_tmp_11",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1497,7 +1497,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[TMP_BASE]/glib_src_tmp_11",
+    "cwd": "[CLEANUP]/glib_src_tmp_11",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1511,9 +1511,9 @@
   },
   {
     "cmd": [
-      "[TMP_BASE]/glib_src_tmp_11/autogen.sh"
+      "[CLEANUP]/glib_src_tmp_11/autogen.sh"
     ],
-    "cwd": "[TMP_BASE]/glib_src_tmp_11",
+    "cwd": "[CLEANUP]/glib_src_tmp_11",
     "env": {
       "NOCONFIGURE": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -1528,7 +1528,7 @@
   },
   {
     "cmd": [
-      "[TMP_BASE]/glib_src_tmp_11/configure",
+      "[CLEANUP]/glib_src_tmp_11/configure",
       "--build=x86_64-linux-gnu",
       "--host=aarch64-linux-gnu",
       "--disable-dependency-tracking",
@@ -1552,7 +1552,7 @@
       "OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
       "NM=[START_DIR]/cipd/bin/llvm-nm"
     ],
-    "cwd": "[TMP_BASE]/glib_build_tmp_12",
+    "cwd": "[CLEANUP]/glib_build_tmp_12",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1569,7 +1569,7 @@
       "make",
       "-j20"
     ],
-    "cwd": "[TMP_BASE]/glib_build_tmp_12",
+    "cwd": "[CLEANUP]/glib_build_tmp_12",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1587,7 +1587,7 @@
       "install",
       "DESTDIR=[START_DIR]/pkgconfig"
     ],
-    "cwd": "[TMP_BASE]/glib_build_tmp_12",
+    "cwd": "[CLEANUP]/glib_build_tmp_12",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1619,7 +1619,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[TMP_BASE]/qemu_src_tmp_13"
+      "[CLEANUP]/qemu_src_tmp_13"
     ],
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
@@ -1638,7 +1638,7 @@
       "git",
       "init"
     ],
-    "cwd": "[TMP_BASE]/qemu_src_tmp_13",
+    "cwd": "[CLEANUP]/qemu_src_tmp_13",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1658,7 +1658,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/qemu"
     ],
-    "cwd": "[TMP_BASE]/qemu_src_tmp_13",
+    "cwd": "[CLEANUP]/qemu_src_tmp_13",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1677,7 +1677,7 @@
       "origin",
       "master"
     ],
-    "cwd": "[TMP_BASE]/qemu_src_tmp_13",
+    "cwd": "[CLEANUP]/qemu_src_tmp_13",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1696,7 +1696,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[TMP_BASE]/qemu_src_tmp_13",
+    "cwd": "[CLEANUP]/qemu_src_tmp_13",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1714,7 +1714,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[TMP_BASE]/qemu_src_tmp_13",
+    "cwd": "[CLEANUP]/qemu_src_tmp_13",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1736,7 +1736,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[TMP_BASE]/qemu_src_tmp_13",
+    "cwd": "[CLEANUP]/qemu_src_tmp_13",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1754,7 +1754,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[TMP_BASE]/qemu_src_tmp_13",
+    "cwd": "[CLEANUP]/qemu_src_tmp_13",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1773,7 +1773,7 @@
       "update",
       "--init"
     ],
-    "cwd": "[TMP_BASE]/qemu_src_tmp_13",
+    "cwd": "[CLEANUP]/qemu_src_tmp_13",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1787,7 +1787,7 @@
   },
   {
     "cmd": [
-      "[TMP_BASE]/qemu_src_tmp_13/configure",
+      "[CLEANUP]/qemu_src_tmp_13/configure",
       "--prefix=",
       "--target-list=aarch64-softmmu,x86_64-softmmu",
       "--without-system-fdt",
@@ -1847,7 +1847,7 @@
       "--enable-sdl",
       "--enable-kvm"
     ],
-    "cwd": "[TMP_BASE]/qemu_build_tmp_14",
+    "cwd": "[CLEANUP]/qemu_build_tmp_14",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1864,7 +1864,7 @@
       "make",
       "-j2"
     ],
-    "cwd": "[TMP_BASE]/qemu_build_tmp_14",
+    "cwd": "[CLEANUP]/qemu_build_tmp_14",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1880,9 +1880,9 @@
     "cmd": [
       "make",
       "install",
-      "DESTDIR=[TMP_BASE]/qemu_install_tmp_15"
+      "DESTDIR=[CLEANUP]/qemu_install_tmp_15"
     ],
-    "cwd": "[TMP_BASE]/qemu_build_tmp_14",
+    "cwd": "[CLEANUP]/qemu_build_tmp_14",
     "env": {
       "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
       "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
@@ -1902,7 +1902,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[TMP_BASE]/qemu_src_tmp_13/VERSION",
+      "[CLEANUP]/qemu_src_tmp_13/VERSION",
       "/path/to/tmp/"
     ],
     "env": {
@@ -1922,7 +1922,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/fuchsia/third_party/qemu/linux-arm64.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/qemu/linux-arm64\", \"root\": \"[TMP_BASE]/qemu_install_tmp_15\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/fuchsia/third_party/qemu/linux-arm64.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/qemu/linux-arm64\", \"root\": \"[CLEANUP]/qemu_install_tmp_15\"}",
       "-out",
       "[CLEANUP]/third_party_qemu_linux-arm64.cipd",
       "-hash-algo",
