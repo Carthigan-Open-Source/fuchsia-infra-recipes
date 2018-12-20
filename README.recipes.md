@@ -51,6 +51,7 @@
   * [docs_roller](#recipes-docs_roller) &mdash; Recipe for generating docs.
   * [ffmpeg](#recipes-ffmpeg) &mdash; Recipe for building FFmpeg and uploading it and required source files.
   * [firebase_docs](#recipes-firebase_docs) &mdash; Recipe for generating docs for upload to Firebase.
+  * [fonts](#recipes-fonts) &mdash; Recipe for downloading and packaging fonts.
   * [fuchsia](#recipes-fuchsia) &mdash; Recipe for building Fuchsia and running tests.
   * [fuchsia:examples/fuchsia](#recipes-fuchsia_examples_fuchsia) &mdash; Recipe for building Fuchsia and running tests.
   * [fuchsia_connectivity_hacky](#recipes-fuchsia_connectivity_hacky) &mdash; Recipe for building Fuchsia and running connectivity tests.
@@ -1516,6 +1517,13 @@ Args:
   out_dir (Path) - The output directory for generated files.
   docs_dir (Path) - The output directory for documentation.
   cipd_dir (Path) - The cipd directory.
+### *recipes* / [fonts](/recipes/fonts.py)
+
+[DEPS](/recipes/fonts.py#10): [git](#recipe_modules-git), [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+
+Recipe for downloading and packaging fonts.
+
+&mdash; **def [RunSteps](/recipes/fonts.py#131)(api):**
 ### *recipes* / [fuchsia](/recipes/fuchsia.py)
 
 [DEPS](/recipes/fuchsia.py#17): [fuchsia](#recipe_modules-fuchsia), [gsutil](#recipe_modules-gsutil), [hash](#recipe_modules-hash), [jiri](#recipe_modules-jiri), [tar](#recipe_modules-tar), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]
