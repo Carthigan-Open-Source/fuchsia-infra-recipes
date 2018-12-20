@@ -5,6 +5,7 @@
 **[Recipe Modules](#Recipe-Modules)**
   * [auto_roller](#recipe_modules-auto_roller)
   * [bazel](#recipe_modules-bazel)
+  * [bqupload](#recipe_modules-bqupload)
   * [buildsetlookup](#recipe_modules-buildsetlookup)
   * [catapult](#recipe_modules-catapult)
   * [checkout](#recipe_modules-checkout)
@@ -33,6 +34,7 @@
   * [auto_roller:examples/full](#recipes-auto_roller_examples_full) &mdash; Example recipe for auto-rolling.
   * [bazel:examples/full](#recipes-bazel_examples_full)
   * [bloaty](#recipes-bloaty) &mdash; Recipe for building Bloaty.
+  * [bqupload:examples/full](#recipes-bqupload_examples_full)
   * [breakpad_tools](#recipes-breakpad_tools) &mdash; Recipe for building some Breakpad tools.
   * [buildsetlookup:examples/full](#recipes-buildsetlookup_examples_full)
   * [catapult:examples/full](#recipes-catapult_examples_full)
@@ -92,6 +94,7 @@
   * [tools](#recipes-tools) &mdash; Recipe for building and publishing tools.
   * [tricium/clang_tidy](#recipes-tricium_clang_tidy) &mdash; Recipe for running Tricium clang-format analyzer.
   * [tricium/format](#recipes-tricium_format) &mdash; Recipe for running Tricium FuchsiaFormat analyzer.
+  * [upload_to_table](#recipes-upload_to_table)
   * [vulkan_sdk](#recipes-vulkan_sdk) &mdash; Recipe for downloading and packaging Vulkan SDK.
   * [web_view](#recipes-web_view) &mdash; Recipe for building libwebkit.
   * [zbi:examples/full](#recipes-zbi_examples_full)
@@ -174,6 +177,25 @@ Returns:
 Raises:
   AssertionError: if this method has already been called with a different
       version.
+### *recipe_modules* / [bqupload](/recipe_modules/bqupload)
+
+[DEPS](/recipe_modules/bqupload/__init__.py#1): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+
+#### **class [BquploadApi](/recipe_modules/bqupload/api.py#10)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+
+BquploadApi provides support for BigQuery upload.
+
+&mdash; **def [insert](/recipe_modules/bqupload/api.py#37)(self, step_name, project, dataset, table, data_file):**
+
+Inserts a data file into a BigQuery table.
+
+Args:
+  step_name (str): name of the step.
+  project (str): id of the gcloud project.
+  dataset (str): name of the BigQuery dataset.
+  table (str): name of the BigQuery table.
+  data_file (Path|Placeholder): path to the json file that contains
+    data to insert into a BigQuery table.
 ### *recipe_modules* / [buildsetlookup](/recipe_modules/buildsetlookup)
 
 [DEPS](/recipe_modules/buildsetlookup/__init__.py#5): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
@@ -1308,6 +1330,11 @@ Recipe for building Bloaty.
 &mdash; **def [platform\_sysroot](/recipes/bloaty.py#49)(api, cipd_dir, platform):**
 
 &mdash; **def [upload\_package](/recipes/bloaty.py#90)(api, pkg_name, pkg_file, pkg_dir, repository, revision):**
+### *recipes* / [bqupload:examples/full](/recipe_modules/bqupload/examples/full.py)
+
+[DEPS](/recipe_modules/bqupload/examples/full.py#5): [bqupload](#recipe_modules-bqupload), [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+
+&mdash; **def [RunSteps](/recipe_modules/bqupload/examples/full.py#14)(api):**
 ### *recipes* / [breakpad\_tools](/recipes/breakpad_tools.py)
 
 [DEPS](/recipes/breakpad_tools.py#9): [git](#recipe_modules-git), [gitiles](#recipe_modules-gitiles), [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
@@ -1879,6 +1906,11 @@ don't need this, since other languages standardize their formats.
 Args:
   filename (str): Path to file.
   offset (int): Offset to convert.
+### *recipes* / [upload\_to\_table](/recipes/upload_to_table.py)
+
+[DEPS](/recipes/upload_to_table.py#5): [bqupload](#recipe_modules-bqupload), [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+
+&mdash; **def [RunSteps](/recipes/upload_to_table.py#14)(api):**
 ### *recipes* / [vulkan\_sdk](/recipes/vulkan_sdk.py)
 
 [DEPS](/recipes/vulkan_sdk.py#9): [recipe\_engine/archive][recipe_engine/recipe_modules/archive], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/url][recipe_engine/recipe_modules/url]
