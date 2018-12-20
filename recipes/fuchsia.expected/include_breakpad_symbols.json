@@ -878,6 +878,39 @@
   },
   {
     "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[START_DIR]/out/release-x64/breakpad_symbols/symbol_file_mappings.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "upload build results.read symbol file summary",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"/path/to/bin\": \"[START_DIR]/out/release-x64/bin.sym\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/bsdtar/bsdtar",
+      "--create",
+      "-f",
+      "[CLEANUP]/breakpad_symbols.tar.gz",
+      "--gzip",
+      "-C",
+      "[START_DIR]/out/release-x64",
+      "bin.sym"
+    ],
+    "name": "upload build results.tar breakpad symbols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython",
       "-vpython-spec",
       "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
@@ -886,7 +919,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/release-x64/breakpad_symbols/breakpad_symbols.tar.gz",
+      "[CLEANUP]/breakpad_symbols.tar.gz",
       "gs://###fuchsia-build###/builds/8945511751514863184/breakpad_symbols.tar.gz"
     ],
     "infra_step": true,
