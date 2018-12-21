@@ -14,6 +14,8 @@ https://fuchsia.googlesource.com/infra/infra/+/master/cmd/testsharder/
 
 from recipe_engine import recipe_api
 
+# Test the fuchsia recipe locally or with led when updating this pin.
+TESTSHARDER_CIPD_VERSION = 'git_revision:9d7e0ca8e7b5f89f44260ae779cef0bff1c19c96'
 
 class Test(object):
   """Represents a test binary which tests Fuchsia."""
@@ -92,15 +94,16 @@ class TestsharderApi(recipe_api.RecipeApi):
     super(TestsharderApi, self).__init__(*args, **kwargs)
     self._testsharder_path = None
 
-  def ensure_testsharder(self, version='latest'):
-    with self.m.step.nest('ensure_testsharder'):
-      with self.m.context(infra_steps=True):
-        pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('fuchsia/infra/testsharder/${platform}', version)
-        cipd_dir = self.m.path['start_dir'].join('cipd', 'testsharder')
-        self.m.cipd.ensure(cipd_dir, pkgs)
-        self._testsharder_path = cipd_dir.join('testsharder')
-        return self._testsharder_path
+  def _ensure_testsharder(self):
+    if not self._testsharder_path:
+      with self.m.step.nest('ensure_testsharder'):
+        with self.m.context(infra_steps=True):
+          pkgs = self.m.cipd.EnsureFile()
+          pkgs.add_package('fuchsia/infra/testsharder/${platform}',
+                           TESTSHARDER_CIPD_VERSION)
+          cipd_dir = self.m.path['start_dir'].join('cipd', 'testsharder')
+          self.m.cipd.ensure(cipd_dir, pkgs)
+          self._testsharder_path = cipd_dir.join('testsharder')
 
   def execute(self,
                step_name,
@@ -119,7 +122,7 @@ class TestsharderApi(recipe_api.RecipeApi):
     Returns:
       A list of Shards, each representing one test shard.
     """
-    assert self._testsharder_path
+    self._ensure_testsharder()
     cmd = [
         self._testsharder_path,
         '-fuchsia-build-dir', fuchsia_build_dir,

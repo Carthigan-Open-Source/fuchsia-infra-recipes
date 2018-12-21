@@ -362,7 +362,7 @@ Returns:
 
 APIs for checking out, building, and testing Fuchsia.
 
-&mdash; **def [analyze\_collect\_result](/recipe_modules/fuchsia/api.py#1301)(self, step_name, result, build_dir, symbolizer_output=None):**
+&mdash; **def [analyze\_collect\_result](/recipe_modules/fuchsia/api.py#1300)(self, step_name, result, build_dir, symbolizer_output=None):**
 
 Analyzes a swarming.CollectResult and reports results as a step.
 
@@ -1240,16 +1240,14 @@ The tool assigns a unique name to each produced shard.
 Testsharder tool:
 https://fuchsia.googlesource.com/infra/infra/+/master/cmd/testsharder/
 
-#### **class [TestsharderApi](/recipe_modules/testsharder/api.py#85)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+#### **class [TestsharderApi](/recipe_modules/testsharder/api.py#87)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 Module for interacting with the Testsharder tool.
 
 The testsharder tool accepts a set of test specifications and produces
 a file containing shards of execution.
 
-&mdash; **def [ensure\_testsharder](/recipe_modules/testsharder/api.py#95)(self, version='latest'):**
-
-&mdash; **def [execute](/recipe_modules/testsharder/api.py#105)(self, step_name, fuchsia_build_dir, label='', output_file=None):**
+&mdash; **def [execute](/recipe_modules/testsharder/api.py#108)(self, step_name, fuchsia_build_dir, label='', output_file=None):**
 
 Executes the testsharder tool.
 

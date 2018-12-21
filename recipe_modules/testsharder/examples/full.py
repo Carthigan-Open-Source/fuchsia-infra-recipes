@@ -8,9 +8,6 @@ DEPS = [
 ]
 
 def RunSteps(api):
-  # Ensure that the testsharder is installed.
-  api.testsharder.ensure_testsharder()
-
   # Run the test sharder.
   shards = api.testsharder.execute(
       'shard test specs',

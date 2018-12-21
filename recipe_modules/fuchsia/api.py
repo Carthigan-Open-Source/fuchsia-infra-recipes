@@ -1163,7 +1163,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
       were not subject to an infra failure.
     """
     # Run the testsharder to collect test specifications and shard them.
-    self.m.testsharder.ensure_testsharder()
     shards = self.m.testsharder.execute(
         'create test shards',
         fuchsia_build_dir=build.fuchsia_build_dir,
