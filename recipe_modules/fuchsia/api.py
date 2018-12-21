@@ -65,6 +65,9 @@ IMAGES_FOR_TESTING = [
     'storage-sparse',
 ]
 
+# Please use led to test zircon and fuchsia recipe runs when updating this pin.
+BOTANIST_CIPD_VERSION = 'git_revision:eff1e0ad7f0c03fc9c61abe7e0bf4a4db4c2a258'
+
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
 
@@ -626,6 +629,11 @@ class FuchsiaApi(recipe_api.RecipeApi):
     return isolated.archive('isolate artifacts')
 
   @property
+  def botanist_version(self):
+    """The current version of botanist being used."""
+    return BOTANIST_CIPD_VERSION
+
+  @property
   def results_dir_on_target(self):
     """The directory on target to which target test results will be written."""
     return '/tmp/infra-test-output'
@@ -821,7 +829,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
         cipd_packages=[
             ('qemu', 'fuchsia/qemu/linux-%s' % cipd_arch, 'latest'),
             ('botanist', 'fuchsia/tools/botanist/linux-%s' % cipd_arch,
-             'latest'),
+             self.botanist_version),
         ],
     )
 
@@ -928,8 +936,10 @@ class FuchsiaApi(recipe_api.RecipeApi):
         io_timeout_secs=TEST_IO_TIMEOUT_SECS,
         hard_timeout_secs=timeout_secs,
         outputs=[output_archive_name],
-        cipd_packages=[('botanist', 'fuchsia/tools/botanist/linux-amd64',
-                        'latest'), ('fastboot', 'fuchsia/infra/external/fastboot/linux-amd64', 'latest')],
+        cipd_packages=[
+          ('botanist', 'fuchsia/tools/botanist/linux-amd64', self.botanist_version),
+          ('fastboot', 'fuchsia/infra/external/fastboot/linux-amd64', 'latest'),
+        ],
     )
 
   def _extract_test_results(self, device_type, archive_path, shard_name='', leak_to=None):
