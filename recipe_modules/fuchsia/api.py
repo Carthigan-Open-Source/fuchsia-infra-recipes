@@ -49,21 +49,6 @@ VARIANTS_ZIRCON = [
     #('asan', '-A'),
 ]
 
-# Images needed for testing.
-IMAGES_FOR_TESTING = [
-    # Boot images.
-    'zircon-a',
-    'netboot',
-    'zircon-r',
-
-    # Images needed for running QEMU
-    'qemu-kernel',
-    'storage-full',
-
-    # Images needed for paving.
-    'efi',
-    'storage-sparse',
-]
 
 # Please use led to test zircon and fuchsia recipe runs when updating this pin.
 BOTANIST_CIPD_VERSION = 'git_revision:eff1e0ad7f0c03fc9c61abe7e0bf4a4db4c2a258'
@@ -468,22 +453,29 @@ class FuchsiaApi(recipe_api.RecipeApi):
         path = image['path']
         type = image['type']
 
-        include_image = build_for_testing and name in IMAGES_FOR_TESTING
-        include_image = include_image or (
-            name == 'archive' and type == 'zip' and build_archive
+        # If an image is used in paving or netbooting, its manifest entry will
+        # specify what flags to pass to the bootserver when doing so;
+        # conversely, if these arguments are present, we know the image is
+        # needed for this.
+        used_for_testing = (
+          image.get('bootserver_pave', []) or # used to pave
+          image.get('bootserver_netboot', []) or # used to netboot
+          name in ['qemu-kernel', 'storage-full'] # used for qemu
         )
-        # There might be multiple images under the name "netboot"; only take
-        # netboot.zbi.
-        if build_for_testing and name == 'netboot':
-          include_image = type == 'zbi'
+        include_image = build_for_testing and used_for_testing
 
-        if include_image:
+        include_archive = (
+            build_archive and name == 'archive' and type == 'zip'
+        )
+
+        if include_image or include_archive:
           ninja_targets.append(path)
           build.images[name] = (
               self.m.path.abs_to_path(self.m.path.realpath(
                   build.fuchsia_build_dir.join(path))
               )
           )
+
       # ids.txt is needed for symbolization.
       if build_for_testing:
         ninja_targets.append('ids.txt')

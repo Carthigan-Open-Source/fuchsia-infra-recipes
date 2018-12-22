@@ -123,42 +123,46 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
         {
             'name': 'zircon-a',
             'type': 'zbi',
-            'path': 'fuchsia.zbi'
+            'path': 'fuchsia.zbi',
+            "bootserver_pave": ["--boot", "--zircona"],
         },
         {
             'name': 'storage-full',
             'type': 'blk',
-            'path': 'fvm.blk'
+            'path': 'fvm.blk',
         },
         {
             'name': 'storage-sparse',
             'type': 'blk',
-            'path': 'fvm.sparse.blk'
+            'path': 'fvm.sparse.blk',
+            "bootserver_pave": ["--fvm"],
         },
         {
             'name': 'qemu-kernel',
             'type': 'bin',
-            'path': 'boot.bin'
+            'path': 'boot.bin',
         },
         {
             'name': 'efi',
             'type': 'blk',
-            'path': 'efi.blk'
+            'path': 'fuchsia.esp.blk',
+            'bootserver_pave': ['--efi'],
         },
         {
             'name': 'netboot',
             'type': 'zbi',
-            'path': 'netboot.zbi'
+            'path': 'netboot.zbi',
+            'bootserver_netboot': ['--boot'],
         },
         {
           "name": "archive",
           "path": "build-archive.tgz",
-          "type": "tgz"
+          "type": "tgz",
         },
         {
           "name": "archive",
           "path": "build-archive.zip",
-          "type": "zip"
+          "type": "zip",
         }
 
     ])
@@ -169,7 +173,8 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
         {
             'name': 'zircon-r',
             'type': 'zbi',
-            'path': 'zircon-r.zbi'
+            'path': 'zircon-r.zbi',
+            'bootserver_pave': ['--zircon-r'],
         }
     ])
 
