@@ -451,7 +451,7 @@
       "[START_DIR]/out/debug-x64",
       "-j",
       "20",
-      "build-archive.zip",
+      "build-archive.tgz",
       "updates"
     ],
     "name": "build.build fuchsia.ninja",

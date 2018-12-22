@@ -465,7 +465,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
         include_image = build_for_testing and used_for_testing
 
         include_archive = (
-            build_archive and name == 'archive' and type == 'zip'
+            build_archive and name == 'archive' and type == 'tgz'
         )
 
         if include_image or include_archive:

@@ -516,7 +516,7 @@
       "-j",
       "20",
       "build/gn:breakpad_symbols",
-      "build-archive.zip",
+      "build-archive.tgz",
       "updates"
     ],
     "name": "build.build fuchsia.ninja",
@@ -605,14 +605,14 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/release-x64/build-archive.zip",
-      "gs://###fuchsia-build###/builds/8945511751514863184/build-archive.zip"
+      "[START_DIR]/out/release-x64/build-archive.tgz",
+      "gs://###fuchsia-build###/builds/8945511751514863184/build-archive.tgz"
     ],
     "infra_step": true,
-    "name": "upload build results.upload build-archive.zip to ###fuchsia-build###",
+    "name": "upload build results.upload build-archive.tgz to ###fuchsia-build###",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@build-archive.zip@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/build-archive.zip@@@"
+      "@@@STEP_LINK@build-archive.tgz@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/build-archive.tgz@@@"
     ]
   },
   {
