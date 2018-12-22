@@ -885,28 +885,28 @@
   },
   {
     "cmd": [],
-    "name": "ensure_isolated"
+    "name": "ensure isolated"
   },
   {
     "cmd": [
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/isolated",
+      "[CACHE]/isolated_client",
       "-ensure-file",
-      "infra/tools/luci/isolated/${platform} latest",
+      "infra/tools/luci/isolated/${platform} git_revision:2fc3e2bd6c5b7e42a1ccedf808f90ffe3ca086cd",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure_isolated.ensure_installed",
+    "name": "ensure isolated.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:2fc\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/isolated/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -917,22 +917,30 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/isolated/isolated",
+      "[CACHE]/isolated_client/isolated",
       "archive",
       "-isolate-server",
-      "https://isolateserver.appspot.com",
+      "https://example.isolateserver.appspot.com",
       "-namespace",
       "default-gzip",
       "-dump-hash",
       "/path/to/tmp/",
       "-files",
+      "[START_DIR]/out/debug-x64:boot-created_by_recipe.bin",
+      "-files",
+      "[START_DIR]/out/debug-x64:fvm.sparse.blk",
+      "-files",
       "[START_DIR]/out/debug-x64:test-infra.zbi",
       "-files",
       "[START_DIR]/out/debug-x64:fuchsia.esp.blk",
       "-files",
-      "[START_DIR]/out/debug-x64:fvm.sparse.blk"
+      "[START_DIR]/out/debug-x64:zircon-r.zbi",
+      "-files",
+      "[START_DIR]/out/debug-x64:netboot.zbi",
+      "-files",
+      "[START_DIR]/out/debug-x64:fvm.blk"
     ],
-    "name": "isolate artifacts"
+    "name": "isolate images"
   },
   {
     "cmd": [
