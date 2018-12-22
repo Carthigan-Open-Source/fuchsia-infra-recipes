@@ -187,11 +187,10 @@ def RunSteps(api,
           'when networking for tests enabled, and ' + 'and on QEMU')
 
   build = api.buildbucket.build
-  if api.properties.get('tryjob'):
-    assert len(build.input.gerrit_changes) == 1
 
   if checkout_snapshot:
     if api.properties.get('tryjob'):
+      assert len(build.input.gerrit_changes) == 1
       checkout = api.fuchsia.checkout_patched_snapshot(
           gerrit_change=build.input.gerrit_changes[0],)
     else:
