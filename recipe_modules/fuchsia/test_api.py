@@ -163,6 +163,11 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
           "name": "archive",
           "path": "build-archive.zip",
           "type": "zip",
+        },
+        {
+          "name": "symbol-archive",
+          "path": "symbol-archive.tgz",
+          "type": "tgz",
         }
 
     ])

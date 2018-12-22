@@ -250,15 +250,19 @@ def RunSteps(api,
               validator,
           ])
 
-  # Convert to Set to avoid adding duplicate targets by mistake. Revert to list afterward.
-  ninja_targets = set(ninja_targets)
-
+  archives_to_build = []
+  # Mac builders cannot handle the strain of building the archive, so
+  # cleanest just to turn off building the archives when running host tests.
+  #
+  # In all other situations, we build the archives even though we might not
+  # upload or use them; this is so that CQ and CI compilations exercise
+  # the same code, a trade-off to avoid surprise CI breakages.
+  if not run_host_tests:
+    archives_to_build.extend(['archive', 'package-archive'])
   if include_breakpad_symbols:
-      ninja_targets.add('build/gn:breakpad_symbols')
+    archives_to_build.append('breakpad-symbol-archive')
   if include_symbol_archive:
-      ninja_targets.add('symbol-archive.tgz')
-
-  ninja_targets = list(ninja_targets)
+    archives_to_build.append('symbol-archive')
 
   build = api.fuchsia.build(
       target=target,
@@ -266,28 +270,17 @@ def RunSteps(api,
       packages=packages,
       variants=variants,
       gn_args=gn_args,
-      ninja_targets=ninja_targets,
+      ninja_targets=list(ninja_targets),
       board=board,
       product=product,
       zircon_args=zircon_args,
       collect_build_metrics=upload_results,
       build_for_testing=run_tests or test_in_shards,
-      # Mac builders cannot handle the strain of building the archive, so
-      # cleanest just to turn off building the archives when running host tests.
-      #
-      # In all other situations, we build the archives even though we might not
-      # upload or use them; this is so that CQ and CI compilations exercise
-      # the same code, a trade-off to avoid surprise CI breakages.
-      build_archive=not run_host_tests,
-      build_package_archive=not run_host_tests,
+      archives_to_build=tuple(archives_to_build),
   )
 
   if upload_results:
-    build.upload_results(
-        gcs_bucket=gcs_bucket,
-        include_breakpad_symbols=include_breakpad_symbols,
-        include_symbol_archive=include_symbol_archive,
-    )
+    build.upload_results(gcs_bucket=gcs_bucket)
 
   if run_tests:
     if test_in_shards:

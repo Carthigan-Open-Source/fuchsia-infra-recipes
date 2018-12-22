@@ -157,6 +157,11 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
   assert checkout.root_dir
   assert checkout.snapshot_file
 
+  if upload_results:
+    archives_to_build = (
+      'archive', 'package-archive', 'symbol-archive', 'breakpad-symbol-archive')
+  else:
+    archives_to_build = ()
   build = api.fuchsia.build(
       target=target,
       build_type=build_type,
@@ -169,16 +174,11 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
       zircon_args=zircon_args,
       collect_build_metrics=upload_results,
       build_for_testing=run_tests or test_in_shards,
-      build_archive=upload_results,
-      build_package_archive=upload_results,
+      archives_to_build=archives_to_build,
   )
 
   if upload_results:
-    build.upload_results(
-        gcs_bucket=gcs_bucket,
-        include_breakpad_symbols=True,
-        include_symbol_archive=True,
-    )
+    build.upload_results(gcs_bucket=gcs_bucket)
 
   if run_tests:
     if test_in_shards:

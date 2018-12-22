@@ -404,6 +404,11 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"archive\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"build-archive.zip\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"zip\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"symbol-archive\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"symbol-archive.tgz\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"type\": \"tgz\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -451,7 +456,9 @@
       "//target:one",
       "//target:two",
       "build-archive.tgz",
-      "updates"
+      "symbol-archive.tgz",
+      "updates",
+      "build/gn:breakpad_symbols"
     ],
     "name": "build.build fuchsia.ninja",
     "~followup_annotations": [
@@ -539,14 +546,14 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/debug-x64/build-archive.tgz",
-      "gs://###fuchsia-build###/builds/8945511751514863184/build-archive.tgz"
+      "[START_DIR]/out/debug-x64/breakpad_symbols/breakpad_symbols.tar.gz",
+      "gs://###fuchsia-build###/builds/8945511751514863184/breakpad_symbols.tar.gz"
     ],
     "infra_step": true,
-    "name": "upload build results.upload build-archive.tgz to ###fuchsia-build###",
+    "name": "upload build results.upload breakpad_symbols.tar.gz to ###fuchsia-build###",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@build-archive.tgz@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/build-archive.tgz@@@"
+      "@@@STEP_LINK@breakpad_symbols.tar.gz@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/breakpad_symbols.tar.gz@@@"
     ]
   },
   {
@@ -625,6 +632,46 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@packages.tar.gz@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/packages.tar.gz@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[START_DIR]/out/debug-x64/build-archive.tgz",
+      "gs://###fuchsia-build###/builds/8945511751514863184/build-archive.tgz"
+    ],
+    "infra_step": true,
+    "name": "upload build results.upload build-archive.tgz to ###fuchsia-build###",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@build-archive.tgz@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/build-archive.tgz@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[START_DIR]/out/debug-x64/symbol-archive.tgz",
+      "gs://###fuchsia-build###/builds/8945511751514863184/symbol-archive.tgz"
+    ],
+    "infra_step": true,
+    "name": "upload build results.upload symbol-archive.tgz to ###fuchsia-build###",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@symbol-archive.tgz@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/symbol-archive.tgz@@@"
     ]
   },
   {
@@ -824,46 +871,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@bloaty.html@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/bloaty.html@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[START_DIR]/out/debug-x64/breakpad_symbols/breakpad_symbols.tar.gz",
-      "gs://###fuchsia-build###/builds/8945511751514863184/breakpad_symbols.tar.gz"
-    ],
-    "infra_step": true,
-    "name": "upload build results.upload breakpad_symbols.tar.gz to ###fuchsia-build###",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@breakpad_symbols.tar.gz@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/breakpad_symbols.tar.gz@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[START_DIR]/out/debug-x64/symbol-archive.tgz",
-      "gs://###fuchsia-build###/builds/8945511751514863184/symbol-archive.tgz"
-    ],
-    "infra_step": true,
-    "name": "upload build results.upload symbol-archive.tgz to ###fuchsia-build###",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@symbol-archive.tgz@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/symbol-archive.tgz@@@"
     ]
   },
   {

@@ -22,6 +22,14 @@ TARGETS = ['x64', 'arm64']
 # List of available build types.
 BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
+# List of canonical names for archives that the build can produce.
+ARCHIVES = [
+    'archive', # Images and scripts for paving/netbooting.
+    'package-archive', # Package metadata, blobs, and tools.
+    'symbol-archive', # Metadata for symbolization.
+    'breakpad-symbol-archive', # Breakpad symbols.
+]
+
 # The FVM block name.
 FVM_BLOCK_NAME = 'fvm.blk'
 
@@ -63,7 +71,7 @@ class FuchsiaBuildResults(object):
     self._fuchsia_build_dir = fuchsia_build_dir
     self._target = target
     self._images = {}
-    self._includes_package_archive = False
+    self._archives = {}
 
   @property
   def target(self):
@@ -91,22 +99,16 @@ class FuchsiaBuildResults(object):
     return self._images
 
   @property
-  def includes_package_archive(self):
-    return self._includes_package_archive
+  def archives(self):
+    """Mapping between the canonical name of an archive produced by the Fuchsia
+       build to the path to that archive on the local disk."""
+    return self._archives
 
-  @includes_package_archive.setter
-  def includes_package_archive(self, value):
-    self._includes_package_archive = value
-
-  def upload_results(self,
-                     gcs_bucket,
-                     include_breakpad_symbols=False,
-                     include_symbol_archive=False):
+  def upload_results(self, gcs_bucket):
     """Upload build results to a given GCS bucket."""
     assert gcs_bucket
     with self._api.m.step.nest('upload build results'):
-      self._api._upload_build_results(self,
-        gcs_bucket, include_breakpad_symbols, include_symbol_archive)
+      self._api._upload_build_results(self, gcs_bucket)
 
 class FuchsiaTestResults(object):
   """Represents the result of testing of a Fuchsia build."""
@@ -401,7 +403,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
   def _build_fuchsia(self, build, build_type, packages, variants, gn_args,
                      ninja_targets, board, product, collect_build_metrics,
-                     build_for_testing, build_archive, build_package_archive):
+                     build_for_testing, archives_to_build):
     """Builds fuchsia given a FuchsiaBuildResults and other GN options."""
     with self.m.step.nest('build fuchsia'):
       # Set the path to GN and Ninja executables since they are not installed from CIPD.
@@ -464,13 +466,12 @@ class FuchsiaApi(recipe_api.RecipeApi):
         )
         include_image = build_for_testing and used_for_testing
 
-        include_archive = (
-            build_archive and name == 'archive' and type == 'tgz'
-        )
+        include_archive = name in archives_to_build and type == 'tgz'
 
         if include_image or include_archive:
           ninja_targets.append(path)
-          build.images[name] = (
+          build_manifest = build.images if include_image else build.archives
+          build_manifest[name] = (
               self.m.path.abs_to_path(self.m.path.realpath(
                   build.fuchsia_build_dir.join(path))
               )
@@ -480,9 +481,22 @@ class FuchsiaApi(recipe_api.RecipeApi):
       if build_for_testing:
         ninja_targets.append('ids.txt')
 
-      if build_package_archive:
+      # TODO(IN-882): Once the following two archives are added to images.json,
+      # the following logic will happen automatically in the above for-loop.
+      if 'package-archive' in archives_to_build:
+        # TODO(INTK-881): Once the build actually produces this archive directly,
+        # update to the appropriate ninja target and output path.
         ninja_targets.append('updates')
-        build.includes_package_archive = True
+        build.archives['package-archive'] = (
+            self.m.path['cleanup'].join('packages.tar.gz')
+        )
+
+      if 'breakpad-symbol-archive' in archives_to_build:
+        ninja_targets.append('build/gn:breakpad_symbols')
+        build.archives['breakpad-symbols-archive'] = (
+            build.fuchsia_build_dir.join('breakpad_symbols',
+                                         'breakpad_symbols.tar.gz')
+        )
 
       self.m.ninja(
           build_dir=build.fuchsia_build_dir,
@@ -502,8 +516,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
             zircon_args=[],
             collect_build_metrics=False,
             build_for_testing=False,
-            build_archive=False,
-            build_package_archive=False):
+            archives_to_build=()):
     """Builds Fuchsia from a Jiri checkout.
 
     Expects a Fuchsia Jiri checkout at api.path['start_dir'].
@@ -523,15 +536,15 @@ class FuchsiaApi(recipe_api.RecipeApi):
       collect_build_metrics (bool): Whether to collect build metrics.
       build_for_testing (bool): Whether to build the basic images needed to boot
         and test on fuchsia.
-      build_archive (bool): Whether to build an image archive to be uploaded.
-      build_package_archive (bool): Whether to build a package archive to be
-        uploaded, to be used for updating.
+      archives_to_build (seq(str)): A tuple of canonical names of archives to
+        build.
 
     Returns:
       A FuchsiaBuildResults, representing the recently completed build.
     """
     assert target in TARGETS
     assert build_type in BUILD_TYPES
+    assert all(archive in ARCHIVES for archive in archives_to_build)
 
     if build_type == 'debug':
       build_dir = 'debug'
@@ -559,8 +572,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
             product=product,
             collect_build_metrics=collect_build_metrics,
             build_for_testing=build_for_testing,
-            build_archive=build_archive,
-            build_package_archive=build_package_archive,
+            archives_to_build=archives_to_build,
         )
     self.m.minfs.minfs_path = out_dir.join('build-zircon', 'tools', 'minfs')
     self.m.zbi.zbi_path = out_dir.join('build-zircon', 'tools', 'zbi')
@@ -1394,14 +1406,13 @@ class FuchsiaApi(recipe_api.RecipeApi):
     Args:
       build_results (FuchsiaBuildResults): The Fuchsia build results to get
         artifacts from.
-
-    Returns:
-      A Path to a tarball containing Fuchsia packages.
     """
     # Begin creating Fuchsia packages archive.
     self.m.tar.ensure_tar()
     archive = self.m.tar.create(
-        self.m.path['cleanup'].join('packages.tar.gz'), compression='gzip')
+        build_results.archives['package-archive'], compression='gzip')
+
+    # self.m.path['cleanup'].join('packages.tar.gz')
 
     # Add targets and blobs under 'targets' and 'blobs'. These directories
     # together make up complete Fuchsia packages which may be pushed into the
@@ -1430,14 +1441,9 @@ class FuchsiaApi(recipe_api.RecipeApi):
     # Tar the files.
     archive.tar('tar fuchsia packages')
 
-    # Return a Path to the tarball.
-    return archive.path
-
   def _upload_build_results(self,
                            build_results,
-                           gcs_bucket,
-                           include_breakpad_symbols=False,
-                           include_symbol_archive=False):
+                           gcs_bucket):
     """Uploads artifacts from the build to Google Cloud Storage.
 
     More specifically, provided archive_gcs_bucket is set, this method uploads
@@ -1452,33 +1458,21 @@ class FuchsiaApi(recipe_api.RecipeApi):
       build_results (FuchsiaBuildResults): The Fuchsia build results to get
         artifacts from.
       gcs_bucket (str): GCS bucket name to upload build results to.
-      include_breakpad_symbols (bool): Whether to include breakpad symbols.
-      include_symbol_archive (bool): Whether to include the symbolized binary archive.
     """
     assert gcs_bucket
     self.m.gsutil.ensure_gsutil()
-    if 'archive' in build_results.images:
-      self.m.gsutil.upload_file_to_gcs(build_results.images['archive'], gcs_bucket)
 
-    # Upload fuchsia packages.
-    if build_results.includes_package_archive:
-      archive = self._tar_fuchsia_packages(build_results)
-      self.m.gsutil.upload_file_to_gcs(archive, gcs_bucket)
+    # Upload archives.
+    for name, path in build_results.archives.iteritems():
+      # TODO(INTK-881): Soon the build will actually present this archive and
+      # we will no longer need to do the tarring ourselves here.
+      if name == 'package-archive':
+        self._tar_fuchsia_packages(build_results)
+      self.m.gsutil.upload_file_to_gcs(path, gcs_bucket)
 
     # Upload build metrics.
     self._upload_tracing_data(build_results, gcs_bucket)
     self._run_bloaty(build_results, gcs_bucket)
-
-    # Upload breakpad symbol files.
-    if include_breakpad_symbols:
-      archive = build_results.fuchsia_build_dir.join('breakpad_symbols',
-                                                     'breakpad_symbols.tar.gz')
-      self.m.gsutil.upload_file_to_gcs(archive, gcs_bucket)
-
-    # Upload archive of symbolized binaries.
-    if include_symbol_archive:
-      archive = build_results.fuchsia_build_dir.join('symbol-archive.tgz')
-      self.m.gsutil.upload_file_to_gcs(archive, gcs_bucket)
 
   def _process_coverage(self, test_results, gcs_bucket, symbolizer_output):
     self.m.gsutil.ensure_gsutil()
