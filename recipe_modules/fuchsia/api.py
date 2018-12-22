@@ -95,13 +95,13 @@ class FuchsiaBuildResults(object):
   @property
   def images(self):
     """Mapping between the canonical name of an image produced by the Fuchsia
-       build to the path to that image on the local disk."""
+       build to the absolute path to that image on the local disk."""
     return self._images
 
   @property
   def archives(self):
     """Mapping between the canonical name of an archive produced by the Fuchsia
-       build to the path to that archive on the local disk."""
+       build to the absolute path to that archive on the local disk."""
     return self._archives
 
   def upload_results(self, gcs_bucket):
@@ -439,7 +439,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
       image_manifest = self.m.json.read(
           'read image manifest',
           build.fuchsia_build_dir.join('images.json'),
-          step_test_data=lambda: self.test_api.mock_image_manifest(),
+          step_test_data=lambda: self.test_api.mock_image_manifest(build.target),
       ).json.output
 
       zedboot_image_manifest = self.m.json.read(
@@ -470,12 +470,13 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
         if include_image or include_archive:
           ninja_targets.append(path)
-          build_manifest = build.images if include_image else build.archives
-          build_manifest[name] = (
-              self.m.path.abs_to_path(self.m.path.realpath(
-                  build.fuchsia_build_dir.join(path))
+          full_path = self.m.path.abs_to_path(
+              self.m.path.realpath(
+                  build.fuchsia_build_dir.join(path)
               )
           )
+          build_manifest = build.images if include_image else build.archives
+          build_manifest[name] = full_path
 
       # ids.txt is needed for symbolization.
       if build_for_testing:
@@ -503,6 +504,24 @@ class FuchsiaApi(recipe_api.RecipeApi):
           targets=ninja_targets,
           job_count=self.m.goma.jobs
       )
+
+      # NOTE: Until zircon is built with GN and we have a unified build
+      # directory, we simulate this by symlinking* zircon images into the
+      # fuchsia build directory. The upstream isolated recipe module
+      # requires isolating files at a fixed root, and this is most conveniently
+      # taken to be the fuchsia build directory.
+      # TODO(crbug.com/917604): *Actually we copy instead of symlink until the
+      # attached isolated symlinking bug is fixed, which prevents symlinked
+      # files from registering as downloadable from the isolate server.
+      for name, current_path in build.images.iteritems():
+        if build.zircon_build_dir.is_parent_of(current_path):
+          filename = self.m.path.basename(current_path)
+          new_filename = '%s-created_by_recipe%s' % (os.path.splitext(filename))
+          new_path = build.fuchsia_build_dir.join(new_filename)
+          self.m.file.copy('copy %s to fuchsia build dir' % name,
+                           current_path, new_path)
+          build.images[name] = new_path
+
 
   def build(self,
             target,

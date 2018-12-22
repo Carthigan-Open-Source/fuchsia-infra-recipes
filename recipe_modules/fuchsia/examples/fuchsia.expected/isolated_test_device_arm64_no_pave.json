@@ -376,7 +376,7 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"qemu-kernel\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"boot.bin\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../build-zircon/build-arm64/boot.bin\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"bin\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
@@ -456,7 +456,7 @@
       "fuchsia.zbi",
       "fvm.blk",
       "fvm.sparse.blk",
-      "boot.bin",
+      "../build-zircon/build-arm64/boot.bin",
       "fuchsia.esp.blk",
       "netboot.zbi",
       "build-archive.tgz",
@@ -467,6 +467,23 @@
       "build/gn:breakpad_symbols"
     ],
     "name": "build.build fuchsia.ninja",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/build-zircon/build-arm64/boot.bin",
+      "[START_DIR]/out/debug-arm64/boot-created_by_recipe.bin"
+    ],
+    "infra_step": true,
+    "name": "build.build fuchsia.copy qemu-kernel to fuchsia build dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

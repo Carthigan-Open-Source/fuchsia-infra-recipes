@@ -117,8 +117,12 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
       ret += s
     return ret
 
-  def mock_image_manifest(self):
-    """Returns a mock image manifest."""
+  def mock_image_manifest(self, arch):
+    """Returns a mock image manifest.
+
+    Args:
+      arch (str): The target architecture of the build.
+    """
     return self.m.json.output([
         {
             'name': 'zircon-a',
@@ -140,7 +144,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
         {
             'name': 'qemu-kernel',
             'type': 'bin',
-            'path': 'boot.bin',
+            'path': '../build-zircon/build-%s/boot.bin' % arch,
         },
         {
             'name': 'efi',
