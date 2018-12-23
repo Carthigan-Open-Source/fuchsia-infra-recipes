@@ -59,7 +59,7 @@ VARIANTS_ZIRCON = [
 
 
 # Please use led to test zircon and fuchsia recipe runs when updating this pin.
-BOTANIST_CIPD_VERSION = 'git_revision:eff1e0ad7f0c03fc9c61abe7e0bf4a4db4c2a258'
+BOTANIST_CIPD_VERSION = 'git_revision:c4fcb89a36f3bd58c7a00e8edab08097cdd76145'
 
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
@@ -472,7 +472,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
         if include_image or include_archive:
           ninja_targets.append(path)
           if include_image:
-            build.images[name] = path
+            build.images[name] = image
           else:
             full_path = self.m.path.abs_to_path(
                 self.m.path.abspath(
@@ -516,10 +516,10 @@ class FuchsiaApi(recipe_api.RecipeApi):
       # TODO(crbug.com/917604): *Actually we copy instead of symlink until the
       # attached isolated symlinking bug is fixed, which prevents symlinked
       # files from registering as downloadable from the isolate server.
-      for name, relpath in build.images.iteritems():
+      for name, image in build.images.iteritems():
         current_path = self.m.path.abs_to_path(
             self.m.path.abspath(
-                build.fuchsia_build_dir.join(relpath)
+                build.fuchsia_build_dir.join(image['path'])
             )
         )
         if build.zircon_build_dir.is_parent_of(current_path):
@@ -528,7 +528,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
           new_path = build.fuchsia_build_dir.join(new_filename)
           self.m.file.copy('copy %s to fuchsia build dir' % name,
                            current_path, new_path)
-          build.images[name] = new_filename
+          build.images[name]['path'] = new_filename
 
 
   def build(self,
@@ -630,11 +630,13 @@ class FuchsiaApi(recipe_api.RecipeApi):
     if symbolized_lines:
       symbolize_result.presentation.logs['symbolized logs'] = symbolized_lines
 
-  def _isolate_images(self, build, extra_files=()):
-    """Isolates the images in a build.
+  def _isolate_images(self, build, image_manifest_name, extra_files=()):
+    """Isolates a manifest of the images in a build and the images themselves.
 
     Args:
       build (FuchsiaBuildResults): The result of a fuchsia build.
+      image_manifest_name (str): The basename the image manifest to be written
+        to the top-level of the fuchsia build directory.
       extra_files (seq[str]): Extra paths in the fuchsia build directory to
         isolated.
 
@@ -642,11 +644,23 @@ class FuchsiaApi(recipe_api.RecipeApi):
       The isolated hash that may be used to reference and download the
       artifacts.
     """
+    image_list = build.images.values()
+    # TODO(crbug.com/917604): Create in a fresh directory once we can isolate a
+    # tree of symlinks.
+    image_manifest_path = build.fuchsia_build_dir.join(image_manifest_name)
+    image_list_raw = self.m.json.dumps(image_list, indent=2)
+    self.m.file.write_raw('write image manifest', image_manifest_path,
+                          image_list_raw)
+    self.m.step.active_result.presentation.logs[image_manifest_name] = (
+        image_list_raw.splitlines()
+    )
+
     isolated = self.m.isolated.isolated(build.fuchsia_build_dir)
     isolated.add_files([
-        build.fuchsia_build_dir.join(path) for path in build.images.values()
+        build.fuchsia_build_dir.join(image['path']) for image in image_list
     ])
-    isolated.add_files(list(extra_files))
+    isolated.add_files([image_manifest_path] + list(extra_files))
+
     return isolated.archive('isolate images')
 
   @property
@@ -781,13 +795,12 @@ class FuchsiaApi(recipe_api.RecipeApi):
     minfs_image_path = build.fuchsia_build_dir.join(minfs_image_name)
     self.m.minfs.create(minfs_image_path, '1G', name='create test image')
 
+    image_manifest_name = 'images-%s.json' % task_name
     botanist_cmd = [
       './botanist/botanist',
       'qemu',
       '-qemu-dir', './qemu/bin',
-      '-qemu-kernel', build.images['qemu-kernel'],
-      '-zircon-a', build.images['zircon-a'],
-      '-storage-full', build.images['storage-full'],
+      '-images', image_manifest_name,
       '-arch', build.target,
       '-minfs', minfs_image_name,
       '-pci-addr', TEST_FS_PCI_ADDR,
@@ -800,7 +813,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
     botanist_cmd.append(
         'zircon.autorun.system=/boot/bin/sh+/boot/%s' % RUNCMDS_BOOTFS_PATH)
 
-    isolated_hash = self._isolate_images(build, (minfs_image_path,))
+    isolated_hash = self._isolate_images(
+        build, image_manifest_name, (minfs_image_path,))
 
     cipd_arch = {
         'arm64': 'arm64',
@@ -860,34 +874,21 @@ class FuchsiaApi(recipe_api.RecipeApi):
     self.m.swarming.ensure_swarming(version='latest')
 
     # Construct the botanist command.
+    image_manifest_name = 'images-%s.json' % task_name
     output_archive_name = 'out.tar'
-    zbi_path = build.images['zircon-a'] if pave else build.images['netboot']
     botanist_cmd = [
       './botanist/botanist',
       'zedboot',
       '-properties', '/etc/botanist/config.json',
-      '-kernel', zbi_path,
+      '-images', image_manifest_name,
       '-results-dir', self.results_dir_on_target,
       '-out', output_archive_name,
     ] # yapf: disable
 
     if build.target == 'arm64':
-      # zircon-r is Zedboot
-      botanist_cmd.extend(['-fastboot', '-zedboot', build.images['zircon-r']])
-
-    # If we're paving, ensure we add the additional necessary artifacts.
-    if pave:
-      if build.target == 'x64':
-        botanist_cmd.extend([
-            '-efi',
-            build.images['efi'],
-        ])
-
-      botanist_cmd.extend([
-          '-fvm',
-          build.images['storage-sparse'],
-      ])
-
+      botanist_cmd.append('-fastboot')
+    if not pave:
+      botanist_cmd.append('-netboot')
     if host_cmd:
       botanist_cmd.extend(['-hacky-host-cmd'] + host_cmd)
 
@@ -895,7 +896,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     botanist_cmd.append(
         'zircon.autorun.system=/boot/bin/sh+/boot/%s' % RUNCMDS_BOOTFS_PATH)
 
-    isolated_hash = self._isolate_images(build)
+    isolated_hash = self._isolate_images(build, image_manifest_name)
 
     dimensions = {
         'pool': test_pool,
@@ -1041,11 +1042,11 @@ class FuchsiaApi(recipe_api.RecipeApi):
     new_zbi_path = build.fuchsia_build_dir.join(new_zbi_filename)
     self.m.zbi.copy_and_extend(
         step_name='create test zbi',
-        input_image=build.fuchsia_build_dir.join(build.images[zbi_name]),
+        input_image=build.fuchsia_build_dir.join(build.images[zbi_name]['path']),
         output_image=new_zbi_path,
         manifest={RUNCMDS_BOOTFS_PATH: runcmds_path},
     )
-    build.images[zbi_name] = new_zbi_filename
+    build.images[zbi_name]['path'] = new_zbi_filename
 
     if device_type == 'QEMU':
       secret_bytes = ''
@@ -1186,14 +1187,14 @@ class FuchsiaApi(recipe_api.RecipeApi):
           step_name='create zbi',
           # TODO(IN-655): Add support for using the netboot image in non-paving
           # cases.
-          input_image=build.fuchsia_build_dir.join(build.images['zircon-a']),
+          input_image=build.fuchsia_build_dir.join(build.images['zircon-a']['path']),
           output_image=shard_zbi_path,
           manifest={
               RUNCMDS_BOOTFS_PATH: runcmds_path,
               runtests_file_bootfs_path: runtests_file,
           },
         )
-        build.images['zircon-a'] = shard_zbi_filename
+        build.images['zircon-a']['path'] = shard_zbi_filename
 
         if shard.device_type == 'QEMU':
           task_requests.append(self._construct_qemu_task_request(
