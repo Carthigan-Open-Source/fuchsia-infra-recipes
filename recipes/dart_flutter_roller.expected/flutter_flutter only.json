@@ -85,9 +85,9 @@
       "-vv",
       "-time",
       "-name",
-      "topaz",
-      "manifest/minimal",
-      "https://fuchsia.googlesource.com/topaz"
+      "integration",
+      "topaz/topaz",
+      "https://fuchsia.googlesource.com/integration"
     ],
     "infra_step": true,
     "name": "jiri import"
@@ -120,7 +120,7 @@
       "external/github.com/flutter/flutter",
       "-template",
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
-      "[START_DIR]/topaz/manifest/flutter"
+      "[START_DIR]/integration/topaz/flutter"
     ],
     "infra_step": true,
     "name": "read_manifest_external/github.com/flutter/flutter.jiri manifest",
@@ -143,7 +143,7 @@
       "/path/to/tmp/json",
       "-project",
       "external/github.com/flutter/flutter=abc123",
-      "[START_DIR]/topaz/manifest/flutter"
+      "[START_DIR]/integration/topaz/flutter"
     ],
     "infra_step": true,
     "name": "jiri edit external/github.com/flutter/flutter",
@@ -394,7 +394,7 @@
       "external/github.com/flutter/engine",
       "-template",
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
-      "[START_DIR]/topaz/manifest/flutter"
+      "[START_DIR]/integration/topaz/flutter"
     ],
     "infra_step": true,
     "name": "read_manifest_external/github.com/flutter/engine.jiri manifest",
@@ -417,7 +417,7 @@
       "/path/to/tmp/json",
       "-project",
       "external/github.com/flutter/engine=xyz000",
-      "[START_DIR]/topaz/manifest/flutter"
+      "[START_DIR]/integration/topaz/flutter"
     ],
     "infra_step": true,
     "name": "jiri edit external/github.com/flutter/engine",
@@ -470,7 +470,7 @@
       "--deleted",
       "--exclude-standard"
     ],
-    "cwd": "[START_DIR]/topaz",
+    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "check for no-op commit",
     "stdout": "/path/to/tmp/",
@@ -484,7 +484,7 @@
       "git",
       "diff"
     ],
-    "cwd": "[START_DIR]/topaz",
+    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "git diff",
     "stdout": "/path/to/tmp/"
@@ -495,7 +495,7 @@
       "hash-object",
       "a diff"
     ],
-    "cwd": "[START_DIR]/topaz",
+    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "git hash-object",
     "stdout": "/path/to/tmp/"
@@ -508,7 +508,7 @@
       "[roll] Update external/github.com/flutter/flutter\n\nexternal/github.com/flutter/flutter abc123..def456 (3 commits)\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\n\nTest: CQ\n\nChange-Id: Iabc123\n",
       "-a"
     ],
-    "cwd": "[START_DIR]/topaz",
+    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "git commit"
   },
@@ -519,7 +519,7 @@
       "origin",
       "HEAD:refs/for/master"
     ],
-    "cwd": "[START_DIR]/topaz",
+    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "git push",
     "~followup_annotations": [
@@ -533,7 +533,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"topaz~master~Iabc123\", \"input\": {\"labels\": {\"Code-Review\": 2, \"Commit-Queue\": 2}}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"integration~master~Iabc123\", \"input\": {\"labels\": {\"Code-Review\": 2, \"Commit-Queue\": 2}}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -552,7 +552,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"topaz~master~Iabc123\"}",
+      "{\"change_id\": \"integration~master~Iabc123\"}",
       "-output",
       "/path/to/tmp/json"
     ],

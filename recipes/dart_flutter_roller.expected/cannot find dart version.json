@@ -85,9 +85,9 @@
       "-vv",
       "-time",
       "-name",
-      "topaz",
-      "manifest/minimal",
-      "https://fuchsia.googlesource.com/topaz"
+      "integration",
+      "topaz/topaz",
+      "https://fuchsia.googlesource.com/integration"
     ],
     "infra_step": true,
     "name": "jiri import"
@@ -120,7 +120,7 @@
       "external/github.com/flutter/flutter",
       "-template",
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
-      "[START_DIR]/topaz/manifest/flutter"
+      "[START_DIR]/integration/topaz/flutter"
     ],
     "infra_step": true,
     "name": "read_manifest_external/github.com/flutter/flutter.jiri manifest",
@@ -143,7 +143,7 @@
       "/path/to/tmp/json",
       "-project",
       "external/github.com/flutter/flutter=abc123",
-      "[START_DIR]/topaz/manifest/flutter"
+      "[START_DIR]/integration/topaz/flutter"
     ],
     "infra_step": true,
     "name": "jiri edit external/github.com/flutter/flutter",
@@ -394,7 +394,7 @@
       "external/github.com/flutter/engine",
       "-template",
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
-      "[START_DIR]/topaz/manifest/flutter"
+      "[START_DIR]/integration/topaz/flutter"
     ],
     "infra_step": true,
     "name": "read_manifest_external/github.com/flutter/engine.jiri manifest",
@@ -417,7 +417,7 @@
       "/path/to/tmp/json",
       "-project",
       "external/github.com/flutter/engine=xyz000",
-      "[START_DIR]/topaz/manifest/flutter"
+      "[START_DIR]/integration/topaz/flutter"
     ],
     "infra_step": true,
     "name": "jiri edit external/github.com/flutter/engine",

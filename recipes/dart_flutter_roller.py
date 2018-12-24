@@ -28,6 +28,16 @@ DEPS = [
 
 
 PROPERTIES = {
+    'manifest':
+        Property(kind=str, help='Jiri manifest to use', default='topaz/topaz'),
+    'remote':
+        Property(kind=str, help='Remote manifest repository', default='https://fuchsia.googlesource.com/integration'),
+    'flutter_manifest':
+        Property(kind=str, help='Jiri manifest for flutter', default='topaz/flutter'),
+    'dart_manifest':
+        Property(kind=str, help='Jiri manifest for dart', default='topaz/dart'),
+    'dart_third_party_pkg_manifest':
+        Property(kind=str, help='Jiri manifest for dart_third_party_pkg', default='topaz/dart_third_party_pkg'),
     'revision':
         Property(kind=str, help='flutter/flutter revision'),
 }
@@ -150,29 +160,28 @@ def RollChanges(api, path, updated_deps):
 
   # Land the changes.
   api.auto_roller.attempt_roll(
-      gerrit_project='topaz',
-      repo_dir=api.path['start_dir'].join('topaz'),
+      gerrit_project='integration',
+      repo_dir=api.path['start_dir'].join('integration'),
       commit_message=commit_message,
   )
 
 
-def RunSteps(api, revision):
+def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest, dart_third_party_pkg_manifest):
   api.gitiles.ensure_gitiles()
   api.jiri.ensure_jiri()
 
   with api.context(infra_steps=True):
-    # Check out Topaz with minimal dependencies.
     api.jiri.init()
     api.jiri.import_manifest(
-        manifest='manifest/minimal',
-        remote='https://fuchsia.googlesource.com/topaz',
-        name='topaz',
+        manifest=manifest,
+        remote=remote,
+        name='integration',
     )
     api.jiri.update(run_hooks=False)
 
-    manifest_repo = api.path['start_dir'].join('topaz')
-    flutter_manifest = manifest_repo.join('manifest', 'flutter')
-    dart_manifest = manifest_repo.join('manifest', 'dart')
+    manifest_repo = api.path['start_dir'].join('integration')
+    flutter_manifest_path = manifest_repo.join(*flutter_manifest.split('/'))
+    dart_manifest_path = manifest_repo.join(*dart_manifest.split('/'))
 
     updated_deps = OrderedDict()
 
@@ -182,7 +191,7 @@ def RunSteps(api, revision):
       # Attempt to update the manifest with a new flutter revision.
       flutter_log, flutter_remote = UpdateManifestProject(
           api=api,
-          manifest=flutter_manifest,
+          manifest=flutter_manifest_path,
           project_name=FLUTTER_NAME,
           revision=revision,
       )
@@ -206,7 +215,7 @@ def RunSteps(api, revision):
       # Attempt to update the manifest with a new engine revision.
       engine_log, engine_remote = UpdateManifestProject(
           api=api,
-          manifest=flutter_manifest,
+          manifest=flutter_manifest_path,
           project_name=ENGINE_NAME,
           revision=engine_revision,
       )
@@ -226,7 +235,7 @@ def RunSteps(api, revision):
 
       dart_log, dart_remote = UpdateManifestProject(
           api=api,
-          manifest=dart_manifest,
+          manifest=dart_manifest_path,
           project_name=DART_SDK_NAME,
           revision=dart_revision,
       )
@@ -246,11 +255,7 @@ def RunSteps(api, revision):
       # Update the package manifests.
       UpdatePkgManifest(api,
         dart_path=dart_path,
-        manifest_path=manifest_repo.join('manifest', 'dart_third_party_pkg'),
-      )
-      UpdatePkgManifest(api,
-        dart_path=dart_path,
-        manifest_path=manifest_repo.join('manifest', 'dart_third_party_pkg_head'),
+        manifest_path=manifest_repo.join(*dart_third_party_pkg_manifest.split('/')),
       )
 
     # Land the changes.
@@ -262,7 +267,7 @@ def GenTests(api):
 
   flutter_check_data = api.jiri.read_manifest_element(
       api=api,
-      manifest='manifest/flutter',
+      manifest='topaz/flutter',
       element_name=FLUTTER_NAME,
       element_type='project',
       test_output={
@@ -272,7 +277,7 @@ def GenTests(api):
 
   engine_check_data = api.jiri.read_manifest_element(
       api=api,
-      manifest='manifest/flutter',
+      manifest='topaz/flutter',
       element_name=ENGINE_NAME,
       element_type='project',
       test_output={
@@ -282,7 +287,7 @@ def GenTests(api):
 
   dart_sdk_check_data = api.jiri.read_manifest_element(
       api=api,
-      manifest='manifest/dart',
+      manifest='topaz/dart',
       element_name=DART_SDK_NAME,
       element_type='project',
       test_output={
