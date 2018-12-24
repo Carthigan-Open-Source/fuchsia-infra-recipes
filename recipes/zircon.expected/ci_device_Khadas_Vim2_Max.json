@@ -426,38 +426,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "ensure_isolated"
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd/isolated",
-      "-ensure-file",
-      "infra/tools/luci/isolated/${platform} latest",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "ensure_isolated.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/isolated/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
     "cmd": [
       "python",
       "-u",
@@ -475,20 +443,89 @@
     "cmd": [
       "[START_DIR]/zircon/build-arm64/tools/zbi",
       "-o",
-      "[CLEANUP]/boot.img",
+      "[START_DIR]/zircon/build-arm64/zedboot-created_by_recipe.zbi",
       "[START_DIR]/zircon/build-arm64/zircon.zbi",
       "-T",
       "cmdline",
       "[CLEANUP]/cmdline.txt"
     ],
-    "name": "create boot img"
+    "name": "create zedboot image"
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/isolated/isolated",
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[\n  {\n    \"bootserver_pave\": [\n      \"--boot\"\n    ], \n    \"name\": \"zircon-a\", \n    \"path\": \"zircon.zbi\"\n  }, \n  {\n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"name\": \"netboot\", \n    \"path\": \"zircon.zbi\"\n  }, \n  {\n    \"name\": \"zircon-r\", \n    \"path\": \"zedboot-created_by_recipe.zbi\"\n  }\n]",
+      "[START_DIR]/zircon/build-arm64/images-created_by_recipe.json"
+    ],
+    "infra_step": true,
+    "name": "write image manifest",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@[@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@  {@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@      \"--boot\"@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    ], @@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"name\": \"zircon-a\", @@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"path\": \"zircon.zbi\"@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@  {@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"bootserver_netboot\": [@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@      \"--boot\"@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    ], @@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"name\": \"netboot\", @@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"path\": \"zircon.zbi\"@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@  {@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"name\": \"zircon-r\", @@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"path\": \"zedboot-created_by_recipe.zbi\"@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@  }@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@]@@@",
+      "@@@STEP_LOG_END@images-created_by_recipe.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure isolated"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/isolated_client",
+      "-ensure-file",
+      "infra/tools/luci/isolated/${platform} git_revision:2fc3e2bd6c5b7e42a1ccedf808f90ffe3ca086cd",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure isolated.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:2fc\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/isolated/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/isolated_client/isolated",
       "archive",
       "-isolate-server",
-      "https://isolateserver.appspot.com",
+      "https://example.isolateserver.appspot.com",
       "-namespace",
       "default-gzip",
       "-dump-hash",
@@ -496,9 +533,11 @@
       "-files",
       "[START_DIR]/zircon/build-arm64:zircon.zbi",
       "-files",
-      "[CLEANUP]:boot.img"
+      "[START_DIR]/zircon/build-arm64:zedboot-created_by_recipe.zbi",
+      "-files",
+      "[START_DIR]/zircon/build-arm64:images-created_by_recipe.json"
     ],
-    "name": "isolate zircon artifacts"
+    "name": "isolate zircon images"
   },
   {
     "cmd": [
@@ -534,15 +573,14 @@
       "--",
       "./botanist/botanist",
       "zedboot",
-      "-kernel",
-      "zircon.zbi",
+      "-netboot",
+      "-images",
+      "images-created_by_recipe.json",
       "-results-dir",
       "/tmp/infra-test-output",
       "-out",
       "out.tar",
       "-fastboot",
-      "-zedboot",
-      "boot.img",
       "zircon.autorun.boot=/boot/bin/sh+/boot/infra/runcmds"
     ],
     "infra_step": true,

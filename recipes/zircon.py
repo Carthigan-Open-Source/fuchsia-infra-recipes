@@ -16,7 +16,6 @@ DEPS = [
   'infra/fuchsia',
   'infra/goma',
   'infra/jiri',
-  'infra/isolated',
   'infra/minfs',
   'infra/qemu',
   'infra/swarming',
@@ -25,6 +24,7 @@ DEPS = [
   'recipe_engine/buildbucket',
   'recipe_engine/context',
   'recipe_engine/file',
+  'recipe_engine/isolated',
   'recipe_engine/json',
   'recipe_engine/path',
   'recipe_engine/platform',
@@ -174,6 +174,75 @@ def RunTestsOnHost(api, build_dir):
   )
 
 
+def IsolateImages(api, build_dir, image_manifest_name, kernel_relpath,
+                  zedboot_relpath=None, qemu_kernel_relpath=None,
+                  extra_files=()):
+  """Isolates a manifest of the images in a build and the images themselves.
+
+  Args:
+    build_dir (Path): The zircon build directory.
+    image_manifest_name (str): The basename the image manifest to be written
+      to the top level of the zircon build directory.
+    kernel_relpath (str): The relative path to the kernel image from within the
+      build directory.
+    zedboot_relpath (str|None): The relative path to a zedboot image from within the
+      build directory.
+    qemu_kernel_relpath (str|None): The relative path to a QEMU kernel image from
+      within the build directory.
+    extra_files (seq[str]): Extra paths in the build directory to
+      isolate.
+
+  Returns:
+    The hash of the isolated files.
+  """
+
+  isolated = api.isolated.isolated(build_dir)
+  isolated.add_file(build_dir.join(kernel_relpath))
+
+  # Note: Until zircon shares a build directory with the rest of fuchsia and
+  # images.json is at our disposal, we synthesize a minimal image manifest.
+  images = [
+    # Kernel for testing in QEMU.
+    {
+      'name': 'zircon-a',
+      'path': kernel_relpath,
+      'bootserver_pave': ['--boot'],
+    },
+    # Kernel for testing on hardware.
+    {
+      'name': 'netboot',
+      'path': kernel_relpath,
+      'bootserver_netboot': ['--boot'],
+    },
+  ]
+  if zedboot_relpath:
+    isolated.add_file(build_dir.join(zedboot_relpath))
+    images.append(
+        {
+        'name': 'zircon-r',
+        'path': zedboot_relpath,
+        }
+    )
+  if qemu_kernel_relpath:
+    isolated.add_file(build_dir.join(qemu_kernel_relpath))
+    images.append({
+        'name': 'qemu-kernel',
+        'path': qemu_kernel_relpath,
+    })
+
+  # TODO(crbug.com/917604): Create in a fresh directory once we can isolate a
+  # tree of symlinks.
+  image_manifest_path = build_dir.join(image_manifest_name)
+  images_raw = api.json.dumps(images, indent=2)
+  api.file.write_raw('write image manifest', image_manifest_path,
+                     images_raw)
+  api.step.active_result.presentation.logs[image_manifest_name] = (
+      images_raw.splitlines()
+  )
+  isolated.add_files([image_manifest_path] + list(extra_files))
+  return isolated.archive('isolate zircon images')
+
+
 def RunTestsOnDevice(api, target, build_dir, device_type):
   """Executes Zircon tests on a hardware device.
 
@@ -186,41 +255,45 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
     A FuchsiaTestResults representing the completed test.
   """
   output_archive_name = 'out.tar'
+  # TODO(crbug.com/917604): An image manifest is to be created in the zircon
+  # build directory. Once we can isolate a tree of symlinks, create it in a
+  # fresh directory.
+  image_manifest_name = 'images-created_by_recipe.json'
   botanist_cmd = [
     './botanist/botanist',
     'zedboot',
-    '-kernel', ZIRCON_ZBI_NAME,
+    '-netboot',
+    '-images', image_manifest_name,
     '-results-dir', api.fuchsia.results_dir_on_target,
     '-out', output_archive_name,
   ]
 
+  zedboot_name = None
   if target == 'arm64':
     # Create a Zedboot image for flashing physical hardware.
     # Zedboot can be trivialized as Zircon + netsvc.netboot=true.
     cmdline_file = api.path['cleanup'].join('cmdline.txt')
-    zedboot_img_name = 'boot.img'
-    zedboot_img_path = api.path['cleanup'].join(zedboot_img_name)
+    # TODO(crbug.com/917604): Create in a fresh directory once we can isolate a
+    # tree of symlinks.
+    zedboot_name = 'zedboot-created_by_recipe.zbi'
+    zedboot_path = build_dir.join(zedboot_name)
     api.file.write_raw(
         name='write cmdline file',
         dest=cmdline_file,
         data='netsvc.netboot=true')
     api.zbi.zbi_path = build_dir.join('tools', 'zbi')
     api.zbi.copy_and_overwrite_cmdline(
-        step_name='create boot img',
+        step_name='create zedboot image',
         input_image=build_dir.join(ZIRCON_ZBI_NAME),
-        output_image=zedboot_img_path,
+        output_image=zedboot_path,
         cmdline_file=cmdline_file)
-    botanist_cmd.extend(['-fastboot', '-zedboot', zedboot_img_name])
+    botanist_cmd.extend(['-fastboot'])
 
   # Botanist args must be added after all flags are set
   botanist_cmd.append('zircon.autorun.boot=/boot/bin/sh+/boot/' + RUNCMDS_BOOTFS_PATH)
 
-  # Isolate all necessary build artifacts.
-  isolated = api.isolated.isolated()
-  isolated.add_file(build_dir.join(ZIRCON_ZBI_NAME), wd=build_dir)
-  if target == 'arm64':
-    isolated.add_file(zedboot_img_path, wd=api.path['cleanup'])
-  digest = isolated.archive('isolate zircon artifacts')
+  digest = IsolateImages(api, build_dir, image_manifest_name, ZIRCON_ZBI_NAME,
+                         zedboot_relpath=zedboot_name)
 
   with api.context(infra_steps=True):
     # Trigger task.
@@ -290,6 +363,11 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
   arch = TARGET_TO_ARCH[target]
   assert arch in ARCHS
 
+  # TODO(crbug.com/917604): An image manifest is to be created in the zircon
+  # build directory. Once we can isolate a tree of symlinks, create it in a
+  # fresh directory.
+  image_manifest_name = 'images-created_by_recipe.json'
+
   # Generate a MinFS image which will hold test results. This will later be
   # declared as a block device to QEMU and will then be mounted by the
   # runcmds script. The size of the MinFS should be large enough to
@@ -298,8 +376,11 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
   # the space used is very roughly on the order of a megabyte). Having a
   # larger-image-than-necessary isn't a big deal for isolate, which
   # compresses the image before uploading.
-  minfs_image_name = 'output.fs'
-  minfs_image = api.path['start_dir'].join(minfs_image_name)
+  #
+  # HACK(crbug.com/917604): Create in a fresh directory one we can isolate a
+  # tree of symlinks.
+  minfs_image_name = 'output-created_by_recipe.fs'
+  minfs_image = build_dir.join(minfs_image_name)
   api.minfs.create(minfs_image, '1G', name='create minfs image')
 
   # Generate the botanist QEMU commands.
@@ -307,8 +388,7 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
     './botanist/botanist',
     'qemu',
     '-qemu-dir', './qemu/bin',
-    '-qemu-kernel', TARGET_TO_KERNEL_IMAGE[target],
-    '-zircon-a', ZIRCON_ZBI_NAME,
+    '-images', image_manifest_name,
     '-arch', target,
   ] # yapf: disable
   if use_kvm:
@@ -328,12 +408,9 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
       'zircon.autorun.boot=/boot/bin/sh+/boot/%s' % RUNCMDS_BOOTFS_PATH,
   ] # yapf: disable
 
-  # Isolate all necessary build artifacts as well as the MinFS image.
-  isolated = api.isolated.isolated()
-  isolated.add_file(build_dir.join(TARGET_TO_KERNEL_IMAGE[target]), wd=build_dir)
-  isolated.add_file(build_dir.join(ZIRCON_ZBI_NAME), wd=build_dir)
-  isolated.add_file(minfs_image, wd=api.path['start_dir'])
-  digest = isolated.archive('isolate zircon artifacts')
+  digest = IsolateImages(api, build_dir, image_manifest_name, ZIRCON_ZBI_NAME,
+                         qemu_kernel_relpath=TARGET_TO_KERNEL_IMAGE[target],
+                         extra_files=(minfs_image,))
 
   # Trigger a task that runs the core tests in place of userspace at boot.
   core_task = TriggerTestsTask(
@@ -639,7 +716,6 @@ def RunSteps(api, project, manifest, remote, target, toolchain, make_args,
   if run_tests:
     api.qemu.ensure_qemu()
     api.swarming.ensure_swarming(version='latest')
-    api.isolated.ensure_isolated(version='latest')
     if device_type == 'QEMU':
       # The MinFS tool is generated during the Zircon build, so only after we
       # build may we set the recipe module's tool path.
@@ -680,9 +756,9 @@ def GenTests(api):
   # Step test data for collecting core and booted tasks.
   core_task_datum = api.swarming.task_data(
       id='10', state=api.swarming.TaskState.SUCCESS,
-      output=CORE_TESTS_SUCCESS_STR, outputs=['output.fs'])
+      output=CORE_TESTS_SUCCESS_STR, outputs=['output-created_by_recipe.fs'])
   booted_task_datum = api.swarming.task_data(
-      id='11', state=api.swarming.TaskState.SUCCESS, outputs=['output.fs'])
+      id='11', state=api.swarming.TaskState.SUCCESS, outputs=['output-created_by_recipe.fs'])
   collect_data = api.step_data('collect', api.swarming.collect(
       task_data=(core_task_datum, booted_task_datum)))
   # Step test data for triggering the core tests task.
