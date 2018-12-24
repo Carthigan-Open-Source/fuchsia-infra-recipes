@@ -24,9 +24,14 @@ DEPS = [
 ]
 
 
-# Note that this recipe accepts no properties because the recipe itself is quite
-# specific, and its required configuration is encoded entirely in the logic.
-PROPERTIES = {}
+PROPERTIES = {
+    'manifest':
+        Property(kind=str, help='Jiri manifest to use', default='topaz/topaz'),
+    'remote':
+        Property(kind=str, help='Remote manifest repository', default='https://fuchsia.googlesource.com/integration'),
+    'dart_pkg_manifest':
+        Property(kind=str, help='Jiri manifest for dart-pkg', default='topaz/dart-pkg')
+}
 
 
 COMMIT_MESSAGE = """\
@@ -38,20 +43,20 @@ Test: CQ
 """
 
 
-def RunSteps(api):
+def RunSteps(api, manifest, remote, dart_pkg_manifest):
   api.jiri.ensure_jiri()
 
   with api.context(infra_steps=True):
     # Check out Topaz, as the update script depends on it.
     api.checkout(
-        manifest='manifest/topaz',
-        remote='https://fuchsia.googlesource.com/topaz',
-        project='topaz',
+        manifest=manifest,
+        remote=remote,
+        project='integration',
     )
 
     # Read the dart-pkg entry in the dart manifest.
     dart_pkg_entry = api.jiri.read_manifest_element(
-        manifest=api.path['start_dir'].join('topaz', 'manifest', 'dart'),
+        manifest=api.path['start_dir'].join('integration', *dart_pkg_manifest.split('/')),
         element_type='project',
         element_name='third_party/dart-pkg',
     )
