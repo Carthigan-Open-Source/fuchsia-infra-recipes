@@ -71,7 +71,7 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
         }
     }
 
-  def example_edit(self, imports, projects):
+  def example_edit(self, imports, projects, packages):
     """Creates example JSON output for the Jiri edit subcommand.
 
     The data returned by this command is similar to the data generated when
@@ -82,6 +82,8 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
          imports to update in the manifest.
       projects (List(tuple)): A list of (name, revision) tuples representing
          projects to update in the manifest.
+      packages (List(tuple)): A list of (name, version) tuples representing
+         packages to update in the manifest.
 
     Returns:
       A dict representing JSON that matches the output of the Jiri edit
@@ -107,10 +109,18 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
             },
             ...
           ],
+          'packages': [
+            {
+              'name': ...
+              'old_version': ...
+              'new_version': ...
+            },
+            ...
+          ],
         }
 
-      Where each entry in imports and projects is a dict representing an edit to
-      an import or project, respectively.
+      Where each entry in imports, projects and packages is a dict representing
+      an edit to an import, project and package, respectively.
     """
     project_edits = []
     for project in projects:
@@ -133,7 +143,16 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
           'new_revision': revision,
       })
 
-    return {'projects': project_edits, 'imports': import_edits}
+    package_edits = []
+    for package in packages:
+      name, version = package
+      package_edits.append({
+          'name': name,
+          'old_version': '[OLD_VERSION]',
+          'new_version': version,
+      })
+
+    return {'projects': project_edits, 'imports': import_edits, 'packages': package_edits}
 
   def project(self, projects):
     """Provides test mock for the `project` method."""

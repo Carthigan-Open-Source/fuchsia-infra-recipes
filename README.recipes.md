@@ -855,7 +855,7 @@ Return a jiri command step.
 
 &mdash; **def [clean](/recipe_modules/jiri/api.py#144)(self, all=False, \*\*kwargs):**
 
-&mdash; **def [edit\_manifest](/recipe_modules/jiri/api.py#190)(self, manifest, projects=None, imports=None, test_data=None, \*\*kwargs):**
+&mdash; **def [edit\_manifest](/recipe_modules/jiri/api.py#190)(self, manifest, projects=None, imports=None, packages=None, test_data=None, \*\*kwargs):**
 
 Creates a step to edit a Jiri manifest.
 
@@ -867,11 +867,13 @@ Args:
     * A (name, revision) tuple representing a project to edit.
   imports (List): The same as projects, except each list entry represents an
     import to edit.
+  packages (List): A heterogeneous list whose entries are a (name, version)
+    tuple representing a project to edit.
 
 Returns:
   A step to edit the manifest.
 
-&mdash; **def [emit\_source\_manifest](/recipe_modules/jiri/api.py#326)(self):**
+&mdash; **def [emit\_source\_manifest](/recipe_modules/jiri/api.py#340)(self):**
 
 Emits a source manifest for this build for the current jiri checkout.
 
@@ -896,7 +898,7 @@ Returns:
 
 &emsp; **@property**<br>&mdash; **def [jiri](/recipe_modules/jiri/api.py#44)(self):**
 
-&mdash; **def [override](/recipe_modules/jiri/api.py#281)(self, project, remote, new_revision='HEAD'):**
+&mdash; **def [override](/recipe_modules/jiri/api.py#295)(self, project, remote, new_revision='HEAD'):**
 
 Overrides a given project entry with a new revision.
 
@@ -905,7 +907,7 @@ Args:
   remote (str): URL to the remote repository.
   new_revision (str|None): new revision to override the project's current.
 
-&mdash; **def [patch](/recipe_modules/jiri/api.py#256)(self, ref, host=None, project=None, delete=False, force=False, rebase=False, cherrypick=False):**
+&mdash; **def [patch](/recipe_modules/jiri/api.py#270)(self, ref, host=None, project=None, delete=False, force=False, rebase=False, cherrypick=False):**
 
 &mdash; **def [project](/recipe_modules/jiri/api.py#62)(self, projects=[], out=None, test_data=None):**
 
@@ -932,13 +934,14 @@ Args:
 Returns:
   A step to provide structured info on existing projects and branches.
 
-&mdash; **def [read\_manifest\_element](/recipe_modules/jiri/api.py#331)(self, manifest, element_type, element_name):**
+&mdash; **def [read\_manifest\_element](/recipe_modules/jiri/api.py#345)(self, manifest, element_type, element_name):**
 
-Reads information about a <project> or <import> from a manifest file.
+Reads information about a <project>, <import> or <package> from a
+manifest file.
 
 Args:
   manifest (str|Path): Path to the manifest file.
-  element_type (str): One of 'import' or 'project'.
+  element_type (str): One of 'import', 'project' or 'package'.
   element_name (str): The name of the element.
 
 Returns:
@@ -954,9 +957,9 @@ Returns:
 
 &mdash; **def [run\_hooks](/recipe_modules/jiri/api.py#135)(self, local_manifest=False, attempts=3):**
 
-&mdash; **def [snapshot](/recipe_modules/jiri/api.py#292)(self, file=None, test_data=None, \*\*kwargs):**
+&mdash; **def [snapshot](/recipe_modules/jiri/api.py#306)(self, file=None, test_data=None, \*\*kwargs):**
 
-&mdash; **def [source\_manifest](/recipe_modules/jiri/api.py#305)(self, file=None, test_data=None, \*\*kwargs):**
+&mdash; **def [source\_manifest](/recipe_modules/jiri/api.py#319)(self, file=None, test_data=None, \*\*kwargs):**
 
 Generates a source manifest JSON file.
 

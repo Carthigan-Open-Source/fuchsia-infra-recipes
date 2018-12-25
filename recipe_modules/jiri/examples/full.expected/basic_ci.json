@@ -108,6 +108,8 @@
       "a",
       "-project",
       "b=c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "-package",
+      "e=z1R_-lysycEAb35RDsLgM0YfqCwIT4zvu5_lCVPV37gC",
       "minimal"
     ],
     "name": "jiri edit",
@@ -125,6 +127,13 @@
       "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"fc4dc762688d2263b254208f444f5c0a4b91bc07\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"old_revision\": \"[OLD_REVISION]\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"remote\": \"http://example.com\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"packages\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"e\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"z1R_-lysycEAb35RDsLgM0YfqCwIT4zvu5_lCVPV37gC\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ], @@@",
       "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
@@ -196,6 +205,38 @@
       "minimal"
     ],
     "name": "read_manifest_test/import.jiri manifest",
+    "stdout": "/path/to/tmp/json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"gerrithost\": \"project_gerrit_host\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"githooks\": \"project_githooks\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"historydepth\": \"project_historydepth\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"name\": \"project_name\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"path\": \"project_path\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"project_remote\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"revision\": \"project_revision\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "read_manifest_test/package"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "manifest",
+      "-vv",
+      "-time",
+      "-element",
+      "test/package",
+      "-template",
+      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n      }\n      ",
+      "minimal"
+    ],
+    "name": "read_manifest_test/package.jiri manifest",
     "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

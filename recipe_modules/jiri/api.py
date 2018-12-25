@@ -191,6 +191,7 @@ class JiriApi(recipe_api.RecipeApi):
                     manifest,
                     projects=None,
                     imports=None,
+                    packages=None,
                     test_data=None,
                     **kwargs):
     """Creates a step to edit a Jiri manifest.
@@ -203,6 +204,8 @@ class JiriApi(recipe_api.RecipeApi):
         * A (name, revision) tuple representing a project to edit.
       imports (List): The same as projects, except each list entry represents an
         import to edit.
+      packages (List): A heterogeneous list whose entries are a (name, version)
+        tuple representing a project to edit.
 
     Returns:
       A step to edit the manifest.
@@ -238,6 +241,16 @@ class JiriApi(recipe_api.RecipeApi):
         elif type(p) is tuple:
           cmd.extend(['-project', '%s=%s' % p])
           test_projects.append(p)
+
+    # Test data consisting of (name, version) tuples of packages to edit in the
+    # given manifest.
+    test_packages = []
+
+    if packages:
+      for p in packages:
+        cmd.extend(['-package', '%s=%s' % p])
+        test_packages.append(p)
+
     cmd.extend([manifest])
 
     # Generate test data
@@ -245,6 +258,7 @@ class JiriApi(recipe_api.RecipeApi):
       test_data = self.test_api.example_edit(
           imports=test_imports,
           projects=test_projects,
+          packages=test_packages,
       )
 
     step = self(
@@ -329,11 +343,12 @@ class JiriApi(recipe_api.RecipeApi):
     self.m.source_manifest.set_json_manifest('checkout', manifest)
 
   def read_manifest_element(self, manifest, element_type, element_name):
-    """Reads information about a <project> or <import> from a manifest file.
+    """Reads information about a <project>, <import> or <package> from a
+    manifest file.
 
     Args:
       manifest (str|Path): Path to the manifest file.
-      element_type (str): One of 'import' or 'project'.
+      element_type (str): One of 'import', 'project' or 'package'.
       element_name (str): The name of the element.
 
     Returns:
@@ -365,8 +380,7 @@ class JiriApi(recipe_api.RecipeApi):
         "revision": "{{.Revision}}"
       }
       '''
-    else:
-      assert element_type == 'import'
+    elif element_type == 'import':
       # This template contains the fields in a manifest <import>. See
       # //jiri/project/manifest.go for the original definition.
       template = '''
@@ -377,6 +391,18 @@ class JiriApi(recipe_api.RecipeApi):
         "revision": "{{.Revision}}",
         "remotebranch": "{{.RemoteBranch}}",
         "root": "{{.Root}}"
+      }
+      '''
+    else:
+      assert element_type == 'package'
+      # This template contains the fields in a manifest <package>. See
+      # //jiri/project/manifest.go for the original definition.
+      template = '''
+      {
+        "name": "{{.Name}}",
+        "version": "{{.Version}}",
+        "path": "{{.Path}}",
+        "internal": "{{.Internal}}",
       }
       '''
     # Parse the result as JSON
@@ -392,15 +418,16 @@ class JiriApi(recipe_api.RecipeApi):
     return {k: v.strip() for k, v in element_json.iteritems() if v.strip()}
 
   def __manifest(self, manifest, element_name, template, **kwargs):
-    """Reads information about a <project> or <import> from a manifest file.
+    """Reads information about a supported element (project, import, or package)
+    from a manifest file.
 
-    The template argument is a Go template string matching the schema defined in
-    pkg/text/template: https://golang.org/pkg/text/template/#hdr-Examples.
+    The template argument is a Go template string matching the schema defined
+    in pkg/text/template: https://golang.org/pkg/text/template/#hdr-Examples.
 
-    Any of a project's or import's fields may be specified in the template. See
-    https://fuchsia.googlesource.com/jiri/+/master/project/project.go for a list
-    of all project fields.  For a list of all import fields, see:
-    https://fuchsia.googlesource.com/jiri/+/master/project/manifest.go.
+    Any of the elements's fields may be specified in the template.
+
+    See https://fuchsia.googlesource.com/jiri/+/master/project/project.go for a
+    list of all of the elements' fields.
 
     Example Usage:
 
@@ -419,13 +446,13 @@ class JiriApi(recipe_api.RecipeApi):
 
     Args:
       manifest (str|Path): Path to the manifest file.
-      element_name (str): The name of the <project> or <import> to read from.
+      element_name (str): The name of the element to read from.
       template (str): A Go template string matching pkg/text/template.
 
     Returns:
-      The filled-in template string.  If the <project> or <import> did not have
-      a value for some field in the template, the empty string is filled-in for
-      that field.
+      The filled-in template string.  If the element did not have a value for
+      some field in the template, the empty string is filled-in for that
+      field.
     """
     return self('manifest', '-element', element_name, '-template', template,
                 manifest, **kwargs)

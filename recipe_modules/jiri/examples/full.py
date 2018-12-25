@@ -66,7 +66,8 @@ def RunSteps(api, tryjob, override):
   api.jiri.edit_manifest(
       'minimal',
       projects=['a', ('b', 'c22471f4e3f842ae18dd9adec82ed9eb78ed1127')],
-      imports=['c', ('d', 'fc4dc762688d2263b254208f444f5c0a4b91bc07')])
+      imports=['c', ('d', 'fc4dc762688d2263b254208f444f5c0a4b91bc07')],
+      packages=[('e', 'z1R_-lysycEAb35RDsLgM0YfqCwIT4zvu5_lCVPV37gC')])
 
   # Read a project from the manifest
   project_dict = api.jiri.read_manifest_element(
@@ -88,7 +89,7 @@ def RunSteps(api, tryjob, override):
     }
   else:
     # Otherwise just assert no info was found and the dict is empty.
-    assert project_dict == {}
+    assert not project_dict
 
   # Read an import from the manifest.
   element_dict = api.jiri.read_manifest_element(
@@ -98,10 +99,20 @@ def RunSteps(api, tryjob, override):
   )
   # Just assert the dict is either empty or non-empty rather than repeat the
   # above checks with more mock data.
-  if element_dict.get('name'):
-    assert element_dict != {}
-  else:
-    assert element_dict == {}
+  if not element_dict.get('name'):
+    assert not element_dict
+
+
+  # Read a package from the manifest.
+  element_dict = api.jiri.read_manifest_element(
+      manifest='minimal',
+      element_type='package',
+      element_name='test/package',
+  )
+  # Just assert the dict is either empty or non-empty rather than repeat the
+  # above checks with more mock data.
+  if not element_dict.get('name'):
+    assert not element_dict
 
   # Run hooks separately.
   api.jiri.update(rebase_tracked=True, run_hooks=False)
@@ -141,6 +152,11 @@ def GenTests(api):
           manifest='minimal',
           element_type='project',
           element_name='test/project',
+          test_output=api.jiri.read_manifest_project_output) +
+      api.jiri.read_manifest_element(api,
+          manifest='minimal',
+          element_type='package',
+          element_name='test/package',
           test_output=api.jiri.read_manifest_project_output))
 
   yield (api.test('ci_with_override') +
@@ -154,6 +170,11 @@ def GenTests(api):
           manifest='minimal',
           element_type='project',
           element_name='test/project',
+          test_output=api.jiri.read_manifest_project_output) +
+      api.jiri.read_manifest_element(api,
+          manifest='minimal',
+          element_type='package',
+          element_name='test/package',
           test_output=api.jiri.read_manifest_project_output))
 
   yield (api.test('basic_cq') +
@@ -167,6 +188,11 @@ def GenTests(api):
           manifest='minimal',
           element_type='project',
           element_name='test/project',
+          test_output=api.jiri.read_manifest_project_output) +
+      api.jiri.read_manifest_element(api,
+          manifest='minimal',
+          element_type='package',
+          element_name='test/package',
           test_output=api.jiri.read_manifest_project_output))
 
   yield (api.test('missing_manifest_project_data') +
@@ -179,4 +205,9 @@ def GenTests(api):
           manifest='minimal',
           element_type='project',
           element_name='test/project',
+          test_output={}) +
+      api.jiri.read_manifest_element(api,
+          manifest='minimal',
+          element_type='package',
+          element_name='test/package',
           test_output={}))
