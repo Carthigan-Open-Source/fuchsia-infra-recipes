@@ -241,8 +241,8 @@ def RunSteps(api, repository, branch, revision, platform):
       # Don't run tests when cross-compiling.
       if host_platform == target_platform:
         # TODO: we should be running stage2-check-all
-        api.step('check-llvm', [cipd_dir.join('ninja'), 'stage2-check-llvm'])
-        api.step('check-clang', [cipd_dir.join('ninja'), 'stage2-check-clang'])
+        projects = ['llvm', 'clang', 'lld']
+        api.step('test', [cipd_dir.join('ninja')] + ['stage2-check-%s' % p for p in projects])
       with api.context(env={'DESTDIR': pkg_dir}):
         api.step('install',
                  [cipd_dir.join('ninja'), 'stage2-install-distribution'])
