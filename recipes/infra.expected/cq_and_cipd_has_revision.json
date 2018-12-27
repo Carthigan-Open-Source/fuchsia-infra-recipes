@@ -268,38 +268,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "ensure_packages"
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd",
-      "-ensure-file",
-      "go/cmd/github.com/golang/dep/${platform} version:0.3.2",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "ensure_packages.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:0.3.2---\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"go/cmd/github.com/golang/dep/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/cipd/jiri/jiri",
       "project",
@@ -309,9 +277,6 @@
       "/path/to/tmp/json",
       "infra/infra"
     ],
-    "env": {
-      "GOPATH": "[START_DIR]/go"
-    },
     "name": "jiri project",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -331,24 +296,13 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/dep",
-      "ensure",
-      "-v"
+      "[START_DIR]/cipd/go/bin/go",
+      "test",
+      "-v",
+      "./..."
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
-      "GOPATH": "[START_DIR]/go"
-    },
-    "name": "dep_ensure"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/go/bin/go",
-      "test",
-      "fuchsia.googlesource.com/infra/infra/..."
-    ],
-    "env": {
-      "GOPATH": "[START_DIR]/go",
       "GOROOT": "[START_DIR]/cipd/go"
     },
     "name": "go test"
@@ -361,10 +315,10 @@
       "[CLEANUP]/infra_tmp_1/catapult",
       "fuchsia.googlesource.com/infra/infra/cmd/catapult"
     ],
+    "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go",
       "GOROOT": "[START_DIR]/cipd/go"
     },
     "name": "go build"
@@ -377,10 +331,10 @@
       "[CLEANUP]/infra_tmp_1/catapult",
       "fuchsia.googlesource.com/infra/infra/cmd/catapult"
     ],
+    "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
       "GOARCH": "arm64",
       "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go",
       "GOROOT": "[START_DIR]/cipd/go"
     },
     "name": "go build (2)"
