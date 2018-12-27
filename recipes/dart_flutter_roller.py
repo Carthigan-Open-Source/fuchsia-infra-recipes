@@ -15,6 +15,7 @@ DEPS = [
   'infra/git',
   'infra/gitiles',
   'infra/jiri',
+  'recipe_engine/buildbucket',
   'recipe_engine/context',
   'recipe_engine/file',
   'recipe_engine/json',
@@ -39,7 +40,7 @@ PROPERTIES = {
     'dart_third_party_pkg_manifest':
         Property(kind=str, help='Jiri manifest for dart_third_party_pkg', default='topaz/dart_third_party_pkg'),
     'revision':
-        Property(kind=str, help='flutter/flutter revision'),
+        Property(kind=str, help='flutter/flutter revision', default=''),
 }
 
 
@@ -185,6 +186,9 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest, d
 
     updated_deps = OrderedDict()
 
+    if not revision:
+        revision = api.buildbucket.build.input.gitiles_commit.id
+
     # Set up a temporary sandbox directory to do the required manipulations to
     # roll flutter, flutter engine, and dart.
     with api.tempfile.temp_dir('sandbox-flutter-dart') as sandbox_dir:
@@ -327,3 +331,10 @@ def GenTests(api):
          engine_check_data + engine_log_data +
          dart_sdk_check_data + dart_sdk_log_data +
          api.step_data('check if done (0)', api.auto_roller.success()))
+
+  yield (api.test('no revision') +
+         flutter_check_data + flutter_log_data +
+         engine_check_data + engine_log_data +
+         dart_sdk_check_data + dart_sdk_log_data +
+         api.step_data('check if done (0)', api.auto_roller.success()) +
+         api.buildbucket.ci_build(revision='321abc'))
