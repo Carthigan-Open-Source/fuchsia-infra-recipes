@@ -49,7 +49,7 @@ REPOSITORIES = [
                 files=[
                     'RobotoCondensed-BoldItalic.ttf',
                     'RobotoCondensed-Bold.ttf',
-                    'RobotoCondensed-Italic.ttf'
+                    'RobotoCondensed-Italic.ttf',
                     'RobotoCondensed-LightItalic.ttf',
                     'RobotoCondensed-Light.ttf',
                     'RobotoCondensed-Regular.ttf',

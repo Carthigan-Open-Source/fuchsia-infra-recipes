@@ -44,7 +44,10 @@ def RunSteps(api, version):
       api.archive.extract('extract sdk', sdk_tarball, sdk_path)
 
       cipd_pkg_name = 'fuchsia/third_party/vulkansdk/%s' % platform
-      pkg_dir = sdk_path.join(version)
+      pkg_dir = sdk_path.join({
+        'linux-amd64': version,
+        'mac-amd64': 'vulkansdk-macos-' + version,
+      }[platform])
       pkg_def = api.cipd.PackageDefinition(
           package_name=cipd_pkg_name, package_root=pkg_dir, install_mode='copy')
       pkg_def.add_dir(pkg_dir)
@@ -59,7 +62,7 @@ def RunSteps(api, version):
       cipd_pins = api.cipd.search(cipd_pkg_name, 'version:' + version)
       if cipd_pins:
         api.step('Package is up-to-date', cmd=None)
-        return
+        continue
 
       cipd_pin = api.cipd.register(
           package_name=cipd_pkg_name,

@@ -160,7 +160,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/vulkansdk.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/vulkansdk/mac-amd64\", \"root\": \"[START_DIR]/vulkansdk-mac-amd64/1.2.30.4\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/vulkansdk.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/vulkansdk/mac-amd64\", \"root\": \"[START_DIR]/vulkansdk-mac-amd64/vulkansdk-macos-1.2.30.4\"}",
       "-out",
       "[CLEANUP]/mac-amd64.cipd",
       "-hash-algo",

@@ -452,11 +452,28 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/src/fonts/apache/robotocondensed/RobotoCondensed-Italic.ttfRobotoCondensed-LightItalic.ttf",
+      "[START_DIR]/src/fonts/apache/robotocondensed/RobotoCondensed-Italic.ttf",
       "[START_DIR]/fonts/robotocondensed"
     ],
     "infra_step": true,
-    "name": "fonts.robotocondensed.RobotoCondensed-Italic.ttfRobotoCondensed-LightItalic.ttf",
+    "name": "fonts.robotocondensed.RobotoCondensed-Italic.ttf",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/src/fonts/apache/robotocondensed/RobotoCondensed-LightItalic.ttf",
+      "[START_DIR]/fonts/robotocondensed"
+    ],
+    "infra_step": true,
+    "name": "fonts.robotocondensed.RobotoCondensed-LightItalic.ttf",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
