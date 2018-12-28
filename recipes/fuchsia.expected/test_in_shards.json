@@ -922,6 +922,55 @@
     ]
   },
   {
+    "cmd": [
+      "[START_DIR]/out/build-zircon/build-x64/tools/fvm",
+      "[START_DIR]/out/debug-x64/fvm.sparse.blk",
+      "size"
+    ],
+    "name": "upload build results.fvm size",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"build_create_time_seconds\": 1527292217, \"build_id\": 8945511751514863184, \"builder_name\": \"builder\", \"gitiles_commit_host\": \"fuchsia.googlesource.com\", \"gitiles_commit_id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"gitiles_commit_project\": \"topaz\", \"image_name\": \"storage-sparse\", \"image_size\": 123}",
+      "[CLEANUP]/fvm_size.json"
+    ],
+    "infra_step": true,
+    "name": "upload build results.write fvm size",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/fvm_size.json",
+      "gs://###fuchsia-build###/builds/8945511751514863184/fvm_size.json"
+    ],
+    "infra_step": true,
+    "name": "upload build results.upload fvm_size.json to ###fuchsia-build###",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@fvm_size.json@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/fvm_size.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "ensure_testsharder"
   },

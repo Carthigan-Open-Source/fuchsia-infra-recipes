@@ -1444,6 +1444,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     # Upload build metrics.
     self._upload_tracing_data(build_results, gcs_bucket)
     self._run_bloaty(build_results, gcs_bucket)
+    self._upload_fvm_size(build_results, gcs_bucket)
 
   def _process_coverage(self, test_results, gcs_bucket, symbolizer_output):
     self.m.gsutil.ensure_gsutil()
@@ -1606,6 +1607,39 @@ class FuchsiaApi(recipe_api.RecipeApi):
             str(min(self.m.platform.cpu_count, 32)),
         ])
     self.m.gsutil.upload_file_to_gcs(bloaty_file, gcs_bucket, hash=False)
+
+  def _upload_fvm_size(self, build_results, gcs_bucket):
+    """Calculates the fvm size and uploads it to |gcs_bucket|.
+
+    The upload also includes metadata about this build so that the data can
+    be used to create a self-contained BigQuery table. See INTK-709 for context.
+    """
+    image_name = 'storage-sparse'
+    if image_name not in build_results.images:
+      return
+    fvm_tool_path = build_results.zircon_build_dir.join('tools', 'fvm')
+    image_path = build_results.fuchsia_build_dir.join(
+        build_results.images[image_name]['path'])
+    fvm_size_result = self.m.step('fvm size',
+        [fvm_tool_path, image_path, 'size'],
+        stdout=self.m.raw_io.output(),
+        step_test_data=lambda: self.m.raw_io.test_api.stream_output('123'))
+    fvm_size_data = {
+      'builder_name': self.m.buildbucket.builder_name,
+      'build_id': self.m.buildbucket.build.id,
+      'build_create_time_seconds': self.m.buildbucket.build.create_time.seconds,
+      'gitiles_commit_host': self.m.buildbucket.gitiles_commit.host,
+      'gitiles_commit_id': self.m.buildbucket.gitiles_commit.id,
+      'gitiles_commit_project': self.m.buildbucket.gitiles_commit.project,
+      'image_name': image_name,
+      'image_size': int(fvm_size_result.stdout),
+    }
+    fvm_size_path = self.m.path['cleanup'].join('fvm_size.json')
+    self.m.file.write_raw('write fvm size',
+                          fvm_size_path,
+                          self.m.json.dumps(fvm_size_data))
+    self.m.gsutil.upload_file_to_gcs(fvm_size_path, gcs_bucket, hash=False)
+
 
   def _gn_args(self,
                goma_dir,
