@@ -40,10 +40,13 @@ PROPERTIES = {
     'remote':
         Property(kind=str, help='Remote manifest repository'),
     'packages':
-        Property(kind=List(str), help='The list of packages to build'),
+        Property(kind=List(str), help='The list of packages to build', default=[]),
     'cipd_path':
         Property(kind=str, help='The CIPD base path to use for package uploads', default='fuchsia/infra'),
 }
+
+# A JSON file at the root of the git project which lists the packages to publish.
+PACKAGES_TO_PUBLISH_FILE = "packages_to_publish.json"
 
 def UploadPackage(api, bin_name, bin_dir, cipd_path, revision, remote, platform):
   """
@@ -99,6 +102,13 @@ def RunSteps(api, cipd_path, project, manifest, remote, packages):
     # Run all tests in the project.
     api.go('test', '-v', './...')
     bin_dir = api.path.mkdtemp('infra')
+
+    # Load packages from PACKAGES_TO_PUBLISH_FILE if present.
+    if api.path.exists(api.path.join(api.context.cwd, PACKAGES_TO_PUBLISH_FILE)):
+      step_result = api.json.read('read packages', PACKAGES_TO_PUBLISH_FILE)
+      packages_to_publish = step_result.json.output
+      if packages_to_publish:
+        packages = packages_to_publish
 
     # Build all tools for both x64 and arm64.
     for arch in ['amd64', 'arm64']:
@@ -156,6 +166,19 @@ def GenTests(api):
   )
 
   # Tests execution in the event that this is a tryjob.
+  yield (api.test('read_packages_from_file') +
+    ci_build +
+    api.path.exists(api.path['start_dir'].join(
+      'path', 'to', 'infra', 'infra', PACKAGES_TO_PUBLISH_FILE)) +
+    api.step_data('read packages', api.json.output(['fx/pkg1', 'fx/pkg2'])) +
+    api.properties(
+      project='infra/infra',
+      manifest='infra/infra',
+      tryjob=True,
+      remote='https://fuchsia.googlesource.com/infra/infra')
+  )
+
+  # Tests execution in the event that this is a tryjob.
   yield (api.test('cq_and_cipd_has_revision') +
     try_build +
     api.properties(
@@ -165,3 +188,4 @@ def GenTests(api):
       remote='https://fuchsia.googlesource.com/infra/infra',
       packages=['fuchsia.googlesource.com/infra/infra/cmd/catapult'])
   )
+
