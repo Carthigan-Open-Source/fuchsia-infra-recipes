@@ -1612,9 +1612,9 @@ publishes them all to CIPD.  If one or more tests for any package in the
 project fail, or one or more packages fail to build, execution stops and no
 packages are uploaded.
 
-&mdash; **def [RunSteps](/recipes/infra.py#85)(api, cipd_path, project, manifest, remote, packages):**
+&mdash; **def [RunSteps](/recipes/infra.py#83)(api, cipd_path, project, manifest, remote):**
 
-&mdash; **def [UploadPackage](/recipes/infra.py#51)(api, bin_name, bin_dir, cipd_path, revision, remote, platform):**
+&mdash; **def [UploadPackage](/recipes/infra.py#49)(api, bin_name, bin_dir, cipd_path, revision, remote, platform):**
 
 Creates and uploads a CIPD package containing the tool at bin_dir/bin_name.
 

@@ -217,6 +217,23 @@
   },
   {
     "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "packages_to_publish.json",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/path/to/infra/infra",
+    "name": "read packages",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"fuchsia.googlesource.com/infra/infra/cmd/catapult\"@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
