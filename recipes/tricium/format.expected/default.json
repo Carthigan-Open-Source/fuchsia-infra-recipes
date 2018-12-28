@@ -239,6 +239,7 @@
       "--no-color",
       "HEAD^"
     ],
+    "cwd": "[START_DIR]/topaz",
     "name": "clang-format.get changed files",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
@@ -253,6 +254,7 @@
       "-p1",
       "-i"
     ],
+    "cwd": "[START_DIR]/topaz",
     "name": "clang-format.clang-format-diff.py",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -264,6 +266,7 @@
       "diff",
       "--name-only"
     ],
+    "cwd": "[START_DIR]/topaz",
     "name": "clang-format.check file formatting",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [

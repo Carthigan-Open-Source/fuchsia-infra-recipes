@@ -83,7 +83,7 @@ PROPERTIES = {
 }
 
 
-def run_clang_format(api, cipd_dir, formatter):
+def run_clang_format(api, project_dir, cipd_dir, formatter):
   """Runs clang-format over the specified file and filters by changed line.
 
   Since C/C++ formatting is so contentious, this special-cases the clang-format
@@ -95,25 +95,26 @@ def run_clang_format(api, cipd_dir, formatter):
     offset (int): Offset to convert.
   """
   with api.step.nest('clang-format'):
-    paths = api.git(
-        'diff',
-        '-U0',
-        '--no-color',
-        'HEAD^',
-        name='get changed files',
-        stdout=api.raw_io.output())
+    with api.context(cwd=project_dir):
+      paths = api.git(
+          'diff',
+          '-U0',
+          '--no-color',
+          'HEAD^',
+          name='get changed files',
+          stdout=api.raw_io.output())
 
-    api.python(
-        name='clang-format-diff.py',
-        script=cipd_dir.join(*formatter.path),
-        args=['-p1', '-i'],
-        stdin=api.raw_io.input_text(data=paths.stdout))
+      api.python(
+          name='clang-format-diff.py',
+          script=cipd_dir.join(*formatter.path),
+          args=['-p1', '-i'],
+          stdin=api.raw_io.input_text(data=paths.stdout))
 
-    diff_result = api.git(
-        'diff',
-        '--name-only',
-        name='check file formatting',
-        stdout=api.raw_io.output()).stdout.strip().split('\n')
+      diff_result = api.git(
+          'diff',
+          '--name-only',
+          name='check file formatting',
+          stdout=api.raw_io.output()).stdout.strip().split('\n')
 
     for f in diff_result:
       api.tricium.add_comment('Format/%s' % formatter.category,
@@ -148,7 +149,7 @@ def RunSteps(api, project, manifest, remote, formatters, name):
   project_dir = api.path['start_dir'].join(*name.split('/'))
 
   if 'ClangFormat' in formatters:
-    run_clang_format(api, cipd_dir, ClangFormat)
+    run_clang_format(api, project_dir, cipd_dir, ClangFormat)
 
   with api.context(cwd=project_dir):
     paths = api.git(

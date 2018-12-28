@@ -1903,9 +1903,9 @@ Recipe for running Tricium clang-format analyzer.
 
 Recipe for running Tricium FuchsiaFormat analyzer.
 
-&mdash; **def [RunSteps](/recipes/tricium/format.py#123)(api, project, manifest, remote, formatters, name):**
+&mdash; **def [RunSteps](/recipes/tricium/format.py#124)(api, project, manifest, remote, formatters, name):**
 
-&mdash; **def [run\_clang\_format](/recipes/tricium/format.py#86)(api, cipd_dir, formatter):**
+&mdash; **def [run\_clang\_format](/recipes/tricium/format.py#86)(api, project_dir, cipd_dir, formatter):**
 
 Runs clang-format over the specified file and filters by changed line.
 
