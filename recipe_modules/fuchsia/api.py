@@ -59,7 +59,7 @@ VARIANTS_ZIRCON = [
 
 
 # Please use led to test zircon and fuchsia recipe runs when updating this pin.
-BOTANIST_CIPD_VERSION = 'git_revision:c4fcb89a36f3bd58c7a00e8edab08097cdd76145'
+BOTANIST_CIPD_VERSION = 'git_revision:ef3ef67f83242e5e51c42e3b3d2148743c192b09'
 
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
