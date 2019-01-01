@@ -29,8 +29,8 @@ PROPERTIES = {
         Property(kind=str, help='Jiri manifest to use', default='topaz/topaz'),
     'remote':
         Property(kind=str, help='Remote manifest repository', default='https://fuchsia.googlesource.com/integration'),
-    'dart_pkg_manifest':
-        Property(kind=str, help='Jiri manifest for dart-pkg', default='topaz/dart-pkg')
+    'dart_manifest':
+        Property(kind=str, help='Jiri manifest for dart', default='topaz/dart')
 }
 
 
@@ -43,7 +43,7 @@ Test: CQ
 """
 
 
-def RunSteps(api, manifest, remote, dart_pkg_manifest):
+def RunSteps(api, manifest, remote, dart_manifest):
   api.jiri.ensure_jiri()
 
   with api.context(infra_steps=True):
@@ -56,7 +56,7 @@ def RunSteps(api, manifest, remote, dart_pkg_manifest):
 
     # Read the dart-pkg entry in the dart manifest.
     dart_pkg_entry = api.jiri.read_manifest_element(
-        manifest=api.path['start_dir'].join('integration', *dart_pkg_manifest.split('/')),
+        manifest=api.path['start_dir'].join('integration', *dart_manifest.split('/')),
         element_type='project',
         element_name='third_party/dart-pkg',
     )

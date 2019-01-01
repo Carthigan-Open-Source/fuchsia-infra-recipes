@@ -158,7 +158,7 @@
       "third_party/dart-pkg",
       "-template",
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
-      "[START_DIR]/integration/topaz/dart-pkg"
+      "[START_DIR]/integration/topaz/dart"
     ],
     "infra_step": true,
     "name": "read_manifest_third_party/dart-pkg.jiri manifest",
