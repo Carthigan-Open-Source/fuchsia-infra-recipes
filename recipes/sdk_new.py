@@ -139,18 +139,21 @@ def RunSteps(api, project, manifest, remote, worker, include_images, sdk_id):
   if include_images:
     image_defs = []
 
-    # Force images to be built on Linux even if this is a Mac SDK build
-    image_tags = api.buildbucket.tags_for_child_build
-    image_tags['swarming_dimension'] = 'os:Linux'
-    image_tags['swarming_tag'] = 'os:Linux'
-
     for image_builder in include_images.values():
         image_defs.append({
         'bucket': 'luci.%s.%s' % (build.builder.project, build.builder.bucket),
         'parameters': {
-            'builder_name': image_builder
+            'builder_name': image_builder,
+            # Force images to be built on Linux even if this is a Mac SDK build
+            'swarming': {
+                'override_builder_cfg': {
+                    'dimensions': [
+                        'os:Linux'
+                    ]
+                }
+            }
         },
-        'tags': image_tags
+        'tags': api.buildbucket.tags_for_child_build
         })
 
     # Dispatch builds
@@ -169,7 +172,7 @@ def RunSteps(api, project, manifest, remote, worker, include_images, sdk_id):
            'builder_name': 'sdk-%s' % target,
            'properties': {
                'worker': True,
-               'sdk_id': build.id
+               'sdk_id': '%s' % build.id
            }
        },
        'tags': api.buildbucket.tags_for_child_build

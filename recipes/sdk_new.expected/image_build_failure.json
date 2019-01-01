@@ -69,7 +69,7 @@
       "put",
       "-host",
       "cr-buildbucket.appspot.com",
-      "{\"bucket\": \"luci.project.###global-integration-bucket###\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"###BUILDER_NAME###\\\"}\", \"tags\": [\"builder:###BUILDER_NAME###\", \"buildset:commit/gitiles/fuchsia.googlesource.com/topaz/+/c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:builder\", \"swarming_dimension:os:Linux\", \"swarming_tag:os:Linux\", \"user_agent:recipe\"]}"
+      "{\"bucket\": \"luci.project.###global-integration-bucket###\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"###BUILDER_NAME###\\\", \\\"swarming\\\": {\\\"override_builder_cfg\\\": {\\\"dimensions\\\": [\\\"os:Linux\\\"]}}}\", \"tags\": [\"builder:###BUILDER_NAME###\", \"buildset:commit/gitiles/fuchsia.googlesource.com/topaz/+/c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:builder\", \"user_agent:recipe\"]}"
     ],
     "infra_step": true,
     "name": "buildbucket.put",
@@ -94,8 +94,8 @@
       "put",
       "-host",
       "cr-buildbucket.appspot.com",
-      "{\"bucket\": \"luci.project.###global-integration-bucket###\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"sdk-arm64\\\", \\\"properties\\\": {\\\"sdk_id\\\": 8945511751514863184, \\\"worker\\\": true}}\", \"tags\": [\"builder:sdk-arm64\", \"buildset:commit/gitiles/fuchsia.googlesource.com/topaz/+/c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:builder\", \"user_agent:recipe\"]}",
-      "{\"bucket\": \"luci.project.###global-integration-bucket###\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"sdk-x64\\\", \\\"properties\\\": {\\\"sdk_id\\\": 8945511751514863184, \\\"worker\\\": true}}\", \"tags\": [\"builder:sdk-x64\", \"buildset:commit/gitiles/fuchsia.googlesource.com/topaz/+/c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:builder\", \"user_agent:recipe\"]}"
+      "{\"bucket\": \"luci.project.###global-integration-bucket###\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"sdk-arm64\\\", \\\"properties\\\": {\\\"sdk_id\\\": \\\"8945511751514863184\\\", \\\"worker\\\": true}}\", \"tags\": [\"builder:sdk-arm64\", \"buildset:commit/gitiles/fuchsia.googlesource.com/topaz/+/c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:builder\", \"user_agent:recipe\"]}",
+      "{\"bucket\": \"luci.project.###global-integration-bucket###\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"sdk-x64\\\", \\\"properties\\\": {\\\"sdk_id\\\": \\\"8945511751514863184\\\", \\\"worker\\\": true}}\", \"tags\": [\"builder:sdk-x64\", \"buildset:commit/gitiles/fuchsia.googlesource.com/topaz/+/c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:builder\", \"user_agent:recipe\"]}"
     ],
     "infra_step": true,
     "name": "buildbucket.put (2)",

@@ -1815,13 +1815,13 @@ Recipe for building Fuchsia SDKs.
 
 &mdash; **def [RunSteps](/recipes/sdk_new.py#107)(api, project, manifest, remote, worker, include_images, sdk_id):**
 
-&mdash; **def [UploadArchive](/recipes/sdk_new.py#352)(api, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote, revision, upload_digest):**
+&mdash; **def [UploadArchive](/recipes/sdk_new.py#355)(api, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote, revision, upload_digest):**
 
-&mdash; **def [UploadPackage](/recipes/sdk_new.py#314)(api, sdk_name, staging_dir, remote, revision):**
+&mdash; **def [UploadPackage](/recipes/sdk_new.py#317)(api, sdk_name, staging_dir, remote, revision):**
 
 &mdash; **def [WaitForBuilds](/recipes/sdk_new.py#67)(api, build_ids):**
 
-&mdash; **def [upload\_raw\_sdk](/recipes/sdk_new.py#283)(api, sdk_name, gcs_archive_path, cipd_pkg_name, archive_path, remote, revision, upload_digest):**
+&mdash; **def [upload\_raw\_sdk](/recipes/sdk_new.py#286)(api, sdk_name, gcs_archive_path, cipd_pkg_name, archive_path, remote, revision, upload_digest):**
 ### *recipes* / [swarming:examples/full](/recipe_modules/swarming/examples/full.py)
 
 [DEPS](/recipe_modules/swarming/examples/full.py#8): [swarming](#recipe_modules-swarming), [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties]
