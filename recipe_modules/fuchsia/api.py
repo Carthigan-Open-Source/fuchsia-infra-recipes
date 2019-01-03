@@ -6,6 +6,7 @@ from recipe_engine import recipe_api
 
 import collections
 import os
+import re
 import pipes
 
 # Host architecture -> number of bits -> host platform name.
@@ -1692,7 +1693,10 @@ class FuchsiaApi(recipe_api.RecipeApi):
     }.get(build_type, []))
 
     if variants:
+      # Apply double-quotes to `select_variant_shortcut`s (a string;
+      # e.g host-asan), but do not for `selector`s (a scope;
+      # e.g {variant="asan-fuzzer" target_type=["fuzzed_executable"]})
       args.append(
-          'select_variant=[%s]' % ','.join(['"%s"' % v for v in variants]))
+          'select_variant=[%s]' % ','.join(['%s' % v if re.match('^{.*}$', v) else '"%s"' % v for v in variants]))
 
     return args
