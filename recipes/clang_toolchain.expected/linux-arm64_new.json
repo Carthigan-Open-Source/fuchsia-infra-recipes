@@ -351,7 +351,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/zlib"
+      "[START_DIR]/zlib/src"
     ],
     "infra_step": true,
     "name": "zlib.makedirs",
@@ -364,7 +364,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/zlib",
+    "cwd": "[START_DIR]/zlib/src",
     "name": "zlib.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -378,7 +378,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/zlib"
     ],
-    "cwd": "[START_DIR]/zlib",
+    "cwd": "[START_DIR]/zlib/src",
     "name": "zlib.git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -391,7 +391,7 @@
       "origin",
       "refs/tags/v1.2.9"
     ],
-    "cwd": "[START_DIR]/zlib",
+    "cwd": "[START_DIR]/zlib/src",
     "name": "zlib.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -404,7 +404,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/zlib",
+    "cwd": "[START_DIR]/zlib/src",
     "name": "zlib.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -416,7 +416,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/zlib",
+    "cwd": "[START_DIR]/zlib/src",
     "name": "zlib.git rev-parse",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
@@ -432,7 +432,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/zlib",
+    "cwd": "[START_DIR]/zlib/src",
     "name": "zlib.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -448,21 +448,21 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/clang_tmp_1/zlib_build_dir"
+      "[START_DIR]/zlib/obj"
     ],
     "infra_step": true,
-    "name": "zlib.create build dir",
+    "name": "zlib.make objdir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/zlib/configure",
+      "[START_DIR]/zlib/src/configure",
       "--prefix=",
       "--static"
     ],
-    "cwd": "[CLEANUP]/clang_tmp_1/zlib_build_dir",
+    "cwd": "[START_DIR]/zlib/obj",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
@@ -480,7 +480,7 @@
       "make",
       "-j20"
     ],
-    "cwd": "[CLEANUP]/clang_tmp_1/zlib_build_dir",
+    "cwd": "[START_DIR]/zlib/obj",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
@@ -499,7 +499,7 @@
       "install",
       "DESTDIR=[CLEANUP]/clang_tmp_1/lib_install"
     ],
-    "cwd": "[CLEANUP]/clang_tmp_1/zlib_build_dir",
+    "cwd": "[START_DIR]/zlib/obj",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
@@ -526,7 +526,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/libxml2"
+      "[START_DIR]/libxml2/src"
     ],
     "infra_step": true,
     "name": "libxml2.makedirs",
@@ -539,7 +539,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/libxml2",
+    "cwd": "[START_DIR]/libxml2/src",
     "name": "libxml2.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -553,7 +553,7 @@
       "origin",
       "https://fuchsia.googlesource.com/third_party/libxml2"
     ],
-    "cwd": "[START_DIR]/libxml2",
+    "cwd": "[START_DIR]/libxml2/src",
     "name": "libxml2.git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -566,7 +566,7 @@
       "origin",
       "refs/tags/v2.9.8"
     ],
-    "cwd": "[START_DIR]/libxml2",
+    "cwd": "[START_DIR]/libxml2/src",
     "name": "libxml2.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -579,7 +579,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/libxml2",
+    "cwd": "[START_DIR]/libxml2/src",
     "name": "libxml2.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -591,7 +591,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/libxml2",
+    "cwd": "[START_DIR]/libxml2/src",
     "name": "libxml2.git rev-parse",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
@@ -607,7 +607,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/libxml2",
+    "cwd": "[START_DIR]/libxml2/src",
     "name": "libxml2.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -619,7 +619,7 @@
       "-i",
       "-f"
     ],
-    "cwd": "[START_DIR]/libxml2",
+    "cwd": "[START_DIR]/libxml2/src",
     "name": "libxml2.autoconf",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -635,17 +635,17 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/clang_tmp_1/libxml2_build_dir"
+      "[START_DIR]/libxml2/obj"
     ],
     "infra_step": true,
-    "name": "libxml2.create build dir",
+    "name": "libxml2.make objdir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/libxml2/configure",
+      "[START_DIR]/libxml2/src/configure",
       "--prefix=",
       "--build=x86_64-linux-gnu",
       "--host=aarch64-linux-gnu",
@@ -661,7 +661,7 @@
       "NM=[START_DIR]/cipd/bin/llvm-nm",
       "CFLAGS=-O3 -fPIC --target=aarch64-linux-gnu --sysroot=[START_DIR]/cipd/linux-arm64"
     ],
-    "cwd": "[CLEANUP]/clang_tmp_1/libxml2_build_dir",
+    "cwd": "[START_DIR]/libxml2/obj",
     "name": "libxml2.configure",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -672,7 +672,7 @@
       "make",
       "-j20"
     ],
-    "cwd": "[CLEANUP]/clang_tmp_1/libxml2_build_dir",
+    "cwd": "[START_DIR]/libxml2/obj",
     "name": "libxml2.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -684,7 +684,7 @@
       "install",
       "DESTDIR=[CLEANUP]/clang_tmp_1/lib_install"
     ],
-    "cwd": "[CLEANUP]/clang_tmp_1/libxml2_build_dir",
+    "cwd": "[START_DIR]/libxml2/obj",
     "name": "libxml2.install",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

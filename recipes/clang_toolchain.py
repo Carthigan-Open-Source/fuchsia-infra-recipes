@@ -59,6 +59,49 @@ PROPERTIES = {
 }
 
 
+def build_zlib(api, host, target, destdir, env=None):
+  with api.step.nest('zlib'):
+    zlib_dir = api.path['start_dir'].join('zlib')
+    src_dir = zlib_dir.join('src')
+    api.git.checkout(ZLIB_GIT, src_dir, ref='refs/tags/v1.2.9', submodules=False)
+    obj_dir = zlib_dir.join('obj')
+    api.file.ensure_directory('make objdir', obj_dir)
+    with api.context(cwd=obj_dir, env=env):
+      api.step('configure', [
+        src_dir.join('configure'),
+        '--prefix=',
+        '--static',
+      ])
+      api.step('build', ['make', '-j%d' % api.goma.jobs])
+      api.step('install', ['make', 'install', 'DESTDIR=%s' % destdir])
+
+
+def build_libxml2(api, host, target, destdir, env=None):
+  with api.step.nest('libxml2'):
+    libxml2_dir = api.path['start_dir'].join('libxml2')
+    src_dir = libxml2_dir.join('src')
+    api.git.checkout(LIBXML2_GIT, src_dir, ref='refs/tags/v2.9.8', submodules=False)
+    with api.context(cwd=src_dir):
+      api.step('autoconf', ['autoreconf', '-i', '-f'])
+    obj_dir = libxml2_dir.join('obj')
+    api.file.ensure_directory('make objdir', obj_dir)
+    with api.context(cwd=obj_dir):
+      api.step('configure', [
+        src_dir.join('configure'),
+        '--prefix=',
+        '--build=%s' % host,
+        '--host=%s' % target,
+        '--disable-shared',
+        '--enable-static',
+        '--with-zlib=%s' % destdir,
+        '--without-icu',
+        '--without-lzma',
+        '--without-python',
+      ] + ['%s=%s' % (k, v) for k, v in env.iteritems()])
+      api.step('build', ['make', '-j%d' % api.goma.jobs])
+      api.step('install', ['make', 'install', 'DESTDIR=%s' % destdir])
+
+
 def RunSteps(api, repository, branch, revision, platform):
   api.gitiles.ensure_gitiles()
   api.goma.ensure_goma()
@@ -124,7 +167,7 @@ def RunSteps(api, repository, branch, revision, platform):
     assert false, "unsupported platform"
 
   with api.goma.build_with_goma():
-    vars = {
+    env = {
       'CC': '%s %s' % (api.goma.goma_dir.join('gomacc'), cipd_dir.join('bin', 'clang')),
       'CFLAGS': '-O3 -fPIC --target=%s --sysroot=%s' % (target_triple, target_sysroot),
       'AR': cipd_dir.join('bin', 'llvm-ar'),
@@ -132,44 +175,8 @@ def RunSteps(api, repository, branch, revision, platform):
       'RANLIB': cipd_dir.join('bin', 'llvm-ranlib'),
     }
 
-    # build zlib
-    with api.step.nest('zlib'):
-      zlib_dir = api.path['start_dir'].join('zlib')
-      api.git.checkout(ZLIB_GIT, zlib_dir, ref='refs/tags/v1.2.9', submodules=False)
-      build_dir = staging_dir.join('zlib_build_dir')
-      api.file.ensure_directory('create build dir', build_dir)
-      with api.context(cwd=build_dir, env=vars):
-        api.step('configure', [
-          zlib_dir.join('configure'),
-          '--prefix=',
-          '--static',
-        ])
-        api.step('build', ['make', '-j%d' % api.goma.jobs])
-        api.step('install', ['make', 'install', 'DESTDIR=%s' % lib_install_dir])
-
-    # build libxml2
-    with api.step.nest('libxml2'):
-      libxml2_dir = api.path['start_dir'].join('libxml2')
-      api.git.checkout(LIBXML2_GIT, libxml2_dir, ref='refs/tags/v2.9.8', submodules=False)
-      with api.context(cwd=libxml2_dir):
-        api.step('autoconf', ['autoreconf', '-i', '-f'])
-      build_dir = staging_dir.join('libxml2_build_dir')
-      api.file.ensure_directory('create build dir', build_dir)
-      with api.context(cwd=build_dir):
-        api.step('configure', [
-          libxml2_dir.join('configure'),
-          '--prefix=',
-          '--build=%s' % host_triple,
-          '--host=%s' % target_triple,
-          '--disable-shared',
-          '--enable-static',
-          '--with-zlib=%s' % lib_install_dir,
-          '--without-icu',
-          '--without-lzma',
-          '--without-python',
-        ] + ['%s=%s' % (k, v) for k, v in vars.iteritems()])
-        api.step('build', ['make', '-j%d' % api.goma.jobs])
-        api.step('install', ['make', 'install', 'DESTDIR=%s' % lib_install_dir])
+    build_zlib(api, host_triple, target_triple, lib_install_dir, env)
+    build_libxml2(api, host_triple, target_triple, lib_install_dir, env)
 
     # build clang+llvm
     build_dir = staging_dir.join('llvm_build_dir')
