@@ -49,6 +49,7 @@
   * [dart_flutter_roller](#recipes-dart_flutter_roller) &mdash; Recipe for automatically updating Flutter, flutter/engine, and Dart.
   * [dart_pkg_roller](#recipes-dart_pkg_roller) &mdash; Recipe for automatically updating Dart 3p packages.
   * [dart_toolchain](#recipes-dart_toolchain) &mdash; Recipe for building Dart toolchain.
+  * [doc_checker](#recipes-doc_checker) &mdash; Recipe for checking docs are properly formatted.
   * [docs_roller](#recipes-docs_roller) &mdash; Recipe for generating docs.
   * [ffmpeg](#recipes-ffmpeg) &mdash; Recipe for building FFmpeg and uploading it and required source files.
   * [firebase_docs](#recipes-firebase_docs) &mdash; Recipe for generating docs for upload to Firebase.
@@ -1476,6 +1477,14 @@ Recipe for automatically updating Dart 3p packages.
 Recipe for building Dart toolchain.
 
 &mdash; **def [RunSteps](/recipes/dart_toolchain.py#55)(api, repository, branch, revision, host_cpu, host_os):**
+### *recipes* / [doc\_checker](/recipes/doc_checker.py)
+
+[DEPS](/recipes/doc_checker.py#10): [fuchsia](#recipe_modules-fuchsia), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+
+Recipe for checking docs are properly formatted.
+Requires topaz source to be present in the manifest.
+
+&mdash; **def [RunSteps](/recipes/doc_checker.py#52)(api, project, remote, manifest):**
 ### *recipes* / [docs\_roller](/recipes/docs_roller.py)
 
 [DEPS](/recipes/docs_roller.py#19): [auto\_roller](#recipe_modules-auto_roller), [fuchsia](#recipe_modules-fuchsia), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
