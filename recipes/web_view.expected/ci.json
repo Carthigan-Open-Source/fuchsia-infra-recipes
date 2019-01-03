@@ -214,16 +214,9 @@
   },
   {
     "cmd": [],
-    "name": "build arm64.build",
+    "name": "build arm64.ensure_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build arm64.build.ensure_goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -238,9 +231,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build arm64.build.ensure_goma.ensure_installed",
+    "name": "build arm64.ensure_goma.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -252,6 +245,13 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build arm64.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -306,7 +306,7 @@
       "gen",
       "[START_DIR]/out/release-arm64",
       "--check",
-      "--args=target_cpu=\"arm64\" use_goma=true goma_dir=\"[CACHE]/goma/client\" is_debug=false fuchsia_packages=[\"third_party/webkit/packages/webkit\"]"
+      "--args=target_cpu=\"arm64\" is_debug=false fuchsia_packages=[\"third_party/webkit/packages/webkit\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
     "name": "build arm64.build.build fuchsia.gn gen",
     "~followup_annotations": [
@@ -506,16 +506,9 @@
   },
   {
     "cmd": [],
-    "name": "build x64.build",
+    "name": "build x64.ensure_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build x64.build.ensure_goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -530,9 +523,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build x64.build.ensure_goma.ensure_installed",
+    "name": "build x64.ensure_goma.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -544,6 +537,13 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build x64.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -598,7 +598,7 @@
       "gen",
       "[START_DIR]/out/release-x64",
       "--check",
-      "--args=target_cpu=\"x64\" use_goma=true goma_dir=\"[CACHE]/goma/client\" is_debug=false fuchsia_packages=[\"third_party/webkit/packages/webkit\"]"
+      "--args=target_cpu=\"x64\" is_debug=false fuchsia_packages=[\"third_party/webkit/packages/webkit\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
     "name": "build x64.build.build fuchsia.gn gen",
     "~followup_annotations": [

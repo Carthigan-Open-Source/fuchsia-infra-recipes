@@ -184,14 +184,7 @@
   },
   {
     "cmd": [],
-    "name": "build"
-  },
-  {
-    "cmd": [],
-    "name": "build.ensure_goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "ensure_goma"
   },
   {
     "cmd": [
@@ -205,9 +198,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build.ensure_goma.ensure_installed",
+    "name": "ensure_goma.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -220,6 +213,10 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "build"
   },
   {
     "cmd": [],
@@ -273,7 +270,7 @@
       "gen",
       "[START_DIR]/out/debug-x64",
       "--check",
-      "--args=target_cpu=\"x64\" use_goma=true goma_dir=\"[CACHE]/goma/client\" is_debug=true import(\"//garnet/boards/x64.gni\")  fuchsia_packages+=[\"garnet/packages/tools/sl4f\",\"garnet/packages/garnet\"]"
+      "--args=target_cpu=\"x64\" is_debug=true import(\"//garnet/boards/x64.gni\")  fuchsia_packages+=[\"garnet/packages/tools/sl4f\",\"garnet/packages/garnet\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
     "name": "build.build fuchsia.gn gen",
     "~followup_annotations": [

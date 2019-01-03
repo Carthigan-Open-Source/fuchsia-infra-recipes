@@ -21,6 +21,7 @@ DEPS = [
     'infra/swarming',
     'infra/testsharder',
     'recipe_engine/buildbucket',
+    'recipe_engine/cipd',
     'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/properties',
@@ -514,6 +515,32 @@ def GenTests(api):
           variants=['profile'],
           run_tests=True,
       ),
+  )
+
+  # Test case for custom Clang toolchain.
+  yield api.fuchsia.test(
+      'clang_toolchain_from_cipd',
+      properties={
+        'target': 'x64',
+        '$infra/fuchsia': {
+          'clang_toolchain': {
+            'type': 'cipd',
+            'instance': api.cipd.make_resolved_version(None),
+          },
+        },
+      },
+  )
+  yield api.fuchsia.test(
+      'clang_toolchain_from_isolate',
+      properties={
+        'target': 'x64',
+        '$infra/fuchsia': {
+          'clang_toolchain': {
+            'type': 'isolated',
+            'instance': 'abc123',
+          },
+        },
+      },
   )
 
   # Test cases for testing in shards.

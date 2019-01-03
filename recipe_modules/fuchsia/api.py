@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from contextlib import contextmanager
+
 from recipe_engine import recipe_api
 
 import collections
@@ -233,8 +235,10 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
   FuchsiaTestResults = FuchsiaTestResults
 
-  def __init__(self, *args, **kwargs):
+  def __init__(self, fuchsia_properties, *args, **kwargs):
     super(FuchsiaApi, self).__init__(*args, **kwargs)
+
+    self._clang_toolchain = fuchsia_properties.get('clang_toolchain', None)
 
   def checkout(self,
                build,
@@ -382,7 +386,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
       return self.m.checkout.checkout_snapshot(snapshot_repo_dir=snapshot_repo_dir)
 
-  def _build_zircon(self, target, variants, zircon_args):
+  def _build_zircon(self, target, variants, zircon_args, jobs):
     """Builds zircon for the specified target."""
     cmd = [
         self.m.path['start_dir'].join('scripts', 'build-zircon.sh'),
@@ -390,21 +394,18 @@ class FuchsiaApi(recipe_api.RecipeApi):
         '-t',
         target,
     ]
-    for variant, switch in VARIANTS_ZIRCON:
-      if variant in variants:
-        cmd.append(switch)
-    cmd += [
-        '-j',
-        self.m.goma.jobs,
-        'GOMACC=%s' % self.m.goma.goma_dir.join('gomacc'),
-    ]
+    if variants:
+      for variant, switch in VARIANTS_ZIRCON:
+        if variant in variants:
+          cmd.append(switch)
+    cmd.extend(['-j', jobs])
     if zircon_args:
-      cmd.append(' '.join(zircon_arg for zircon_arg in zircon_args))
+      cmd.extend(zircon_args)
     self.m.step('zircon', cmd)
 
   def _build_fuchsia(self, build, build_type, packages, variants, gn_args,
                      ninja_targets, board, product, collect_build_metrics,
-                     build_for_testing, archives_to_build):
+                     build_for_testing, archives_to_build, jobs):
     """Builds fuchsia given a FuchsiaBuildResults and other GN options."""
     with self.m.step.nest('build fuchsia'):
       # Set the path to GN and Ninja executables since they are not installed from CIPD.
@@ -414,7 +415,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
       fuchsia_gn_args = self._gn_args(
           board=board,
           build_type=build_type,
-          goma_dir=self.m.goma.goma_dir,
           is_debug=build_type == 'debug',
           packages=packages,
           product=product,
@@ -506,7 +506,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
       self.m.ninja(
           build_dir=build.fuchsia_build_dir,
           targets=ninja_targets,
-          job_count=self.m.goma.jobs
+          job_count=jobs,
       )
 
       # NOTE: Until zircon is built with GN and we have a unified build
@@ -531,17 +531,52 @@ class FuchsiaApi(recipe_api.RecipeApi):
                            current_path, new_path)
           build.images[name]['path'] = new_filename
 
+  def _setup_toolchain(self, zircon_args, gn_args):
+    if self._clang_toolchain:
+      with self.m.step.nest('clang_toolchain'), self.m.context(infra_steps=True):
+        clang_instance = self._clang_toolchain['instance']
+        clang_dir = self.m.path.mkdtemp('clang')
+
+        def cipd():
+          pkgs = self.m.cipd.EnsureFile()
+          pkgs.add_package('fuchsia/clang/${platform}', clang_instance)
+          self.m.cipd.ensure(clang_dir, pkgs)
+
+        def isolated():
+          self.m.isolated.download(
+              'download', isolated_hash=clang_instance, output_dir=clang_dir)
+
+        {
+          'cipd': cipd,
+          'isolated': isolated,
+        }[self._clang_toolchain['type']]()
+
+        zircon_args.append('CLANG_TOOLCHAIN_PREFIX=%s/' % clang_dir.join('bin'))
+        gn_args.append('clang_prefix=%s' % clang_dir.join('bin'))
+
+      @contextmanager
+      def goma_context():
+        yield
+
+      return goma_context, self.m.platform.cpu_count
+    else:
+      self.m.goma.ensure_goma()
+
+      zircon_args.append('GOMACC=%s' % self.m.goma.goma_dir.join('gomacc'))
+      gn_args.extend(['use_goma=true', 'goma_dir="%s"' % self.m.goma.goma_dir]),
+
+      return self.m.goma.build_with_goma, self.m.goma.jobs
 
   def build(self,
             target,
             build_type,
             packages,
             variants=(),
-            gn_args=[],
+            gn_args=None,
             ninja_targets=(),
             board=None,
             product=None,
-            zircon_args=[],
+            zircon_args=None,
             collect_build_metrics=False,
             build_for_testing=False,
             archives_to_build=()):
@@ -585,10 +620,16 @@ class FuchsiaApi(recipe_api.RecipeApi):
         zircon_build_dir=out_dir.join('build-zircon', 'build-%s' % target),
         fuchsia_build_dir=out_dir.join('%s-%s' % (build_dir, target)),
     )
+
+    # We need to modify the arguments when setting up toolchain so make a copy.
+    zircon_args = zircon_args[:] if zircon_args else []
+    gn_args = gn_args[:] if gn_args else []
+
+    goma_context, goma_jobs = self._setup_toolchain(zircon_args, gn_args)
+
     with self.m.step.nest('build'):
-      self.m.goma.ensure_goma()
-      with self.m.goma.build_with_goma():
-        self._build_zircon(target, variants, zircon_args)
+      with goma_context():
+        self._build_zircon(target, variants, zircon_args, goma_jobs)
         self._build_fuchsia(
             build=build,
             build_type=build_type,
@@ -601,6 +642,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
             collect_build_metrics=collect_build_metrics,
             build_for_testing=build_for_testing,
             archives_to_build=archives_to_build,
+            jobs=goma_jobs,
         )
     self.m.minfs.minfs_path = out_dir.join('build-zircon', 'tools', 'minfs')
     self.m.zbi.zbi_path = out_dir.join('build-zircon', 'tools', 'zbi')
@@ -1643,7 +1685,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
 
   def _gn_args(self,
-               goma_dir,
                target,
                is_debug=False,
                board=None,
@@ -1658,8 +1699,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
     """
     args = [
       'target_cpu="%s"' % target,
-      'use_goma=true',
-      'goma_dir="%s"' % goma_dir,
       'is_debug=%s' % ('true' if is_debug else 'false'),
     ]
 
