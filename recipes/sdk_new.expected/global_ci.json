@@ -573,13 +573,13 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "gs://###BUCKET###/builds/###BUILD_ID###/build-archive.zip",
-      "gs://test-fuchsia-sdk/8945511751514863184/###IMAGE###.zip"
+      "gs://###BUCKET###/builds/###BUILD_ID###/build-archive.tgz",
+      "gs://test-fuchsia-sdk/8945511751514863184/###IMAGE###.tgz"
     ],
     "infra_step": true,
     "name": "gsutil cp",
     "~followup_annotations": [
-      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/test-fuchsia-sdk/8945511751514863184/###IMAGE###.zip@@@"
+      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/test-fuchsia-sdk/8945511751514863184/###IMAGE###.tgz@@@"
     ]
   },
   {

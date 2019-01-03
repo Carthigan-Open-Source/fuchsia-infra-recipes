@@ -251,9 +251,9 @@ def RunSteps(api, project, manifest, remote, worker, include_images, sdk_id):
             build_gcs_bucket = build_properties['gcs_bucket']
             api.gsutil.copy(
                 src_bucket=build_gcs_bucket,
-                src='builds/%s/build-archive.zip' % image_build_id,
+                src='builds/%s/build-archive.tgz' % image_build_id,
                 dst_bucket='test-fuchsia-sdk',
-                dst='%s/%s.zip' % (build.id, image),
+                dst='%s/%s.tgz' % (build.id, image),
                 link_name='gsutil.copy',
                 unauthenticated_url=False)
         else:
