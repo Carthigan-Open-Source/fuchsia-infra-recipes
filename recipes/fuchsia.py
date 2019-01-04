@@ -275,7 +275,9 @@ def RunSteps(api,
       product=product,
       zircon_args=zircon_args,
       collect_build_metrics=upload_results,
-      build_for_testing=run_tests or test_in_shards,
+      # If we are only running host-side tests then we do not need the full
+      # set of images used to boot and test fuchsia.
+      build_for_testing=(not run_host_tests or run_tests),
       archives_to_build=tuple(archives_to_build),
   )
 
