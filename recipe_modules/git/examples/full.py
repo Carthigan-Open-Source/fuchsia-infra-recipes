@@ -26,7 +26,8 @@ def RunSteps(api):
       submodules=True,
       submodule_force=True,
       remote=api.properties.get('remote'),
-      file=api.properties.get('checkout_file'))
+      file=api.properties.get('checkout_file'),
+      cache=api.properties.get('cache'))
 
   root_dir = api.properties.get('path') or api.path['start_dir'].join('fuchsia')
 
@@ -69,3 +70,11 @@ def GenTests(api):
   yield api.test('basic_hash') + api.properties(
       revision='abcdef0123456789abcdef0123456789abcdef01')
   yield api.test('basic_file') + api.properties(checkout_file='README.md')
+  yield api.test('basic_cache') + api.properties(cache=True)
+  yield api.test('basic_ref_cache') + api.properties(
+      revision='refs/foo/bar', cache=True)
+  yield api.test('basic_branch_cache') + api.properties(
+      revision='refs/heads/testing', cache=True)
+  yield api.test('basic_hash_cache') + api.properties(
+      revision='abcdef0123456789abcdef0123456789abcdef01', cache=True)
+

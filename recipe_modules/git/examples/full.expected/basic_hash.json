@@ -37,6 +37,7 @@
     "cmd": [
       "git",
       "fetch",
+      "origin",
       "--recurse-submodules"
     ],
     "cwd": "[START_DIR]/fuchsia",

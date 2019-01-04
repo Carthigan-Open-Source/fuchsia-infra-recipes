@@ -626,15 +626,15 @@ Args:
 
 [DEPS](/recipe_modules/git/__init__.py#1): [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
-#### **class [GitApi](/recipe_modules/git/api.py#10)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+#### **class [GitApi](/recipe_modules/git/api.py#12)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 GitApi provides support for Git.
 
-&mdash; **def [\_\_call\_\_](/recipe_modules/git/api.py#18)(self, \*args, \*\*kwargs):**
+&mdash; **def [\_\_call\_\_](/recipe_modules/git/api.py#22)(self, \*args, \*\*kwargs):**
 
 Return a git command step.
 
-&mdash; **def [checkout](/recipe_modules/git/api.py#26)(self, url, path=None, ref=None, recursive=False, submodules=True, submodule_force=False, remote='origin', file=None, \*\*kwargs):**
+&mdash; **def [checkout](/recipe_modules/git/api.py#30)(self, url, path=None, ref=None, recursive=False, submodules=True, submodule_force=False, remote='origin', file=None, cache=False, \*\*kwargs):**
 
 Checkout a given ref and return the checked out revision.
 
@@ -647,8 +647,9 @@ Args:
   submodule_force (bool): whether to update submodules with --force
   remote (str): name of the remote to use
   file (str): optional path to a single file to checkout
+  cache (bool): whether to use the reference cache
 
-&mdash; **def [commit](/recipe_modules/git/api.py#94)(self, message, files=(), all_tracked=False, all_files=False, \*\*kwargs):**
+&mdash; **def [commit](/recipe_modules/git/api.py#120)(self, message, files=(), all_tracked=False, all_files=False, \*\*kwargs):**
 
 Runs git commit in the current working directory.
 Args:
@@ -659,17 +660,17 @@ Args:
   all_files (bool): Stage all files (even untracked) before committing. If
     True, files must be empty and all_tracked must be False.
 
-&mdash; **def [get\_hash](/recipe_modules/git/api.py#126)(self, commit='HEAD', \*\*kwargs):**
+&mdash; **def [get\_hash](/recipe_modules/git/api.py#152)(self, commit='HEAD', \*\*kwargs):**
 
 Find and return the hash of the given commit.
 
-&mdash; **def [get\_timestamp](/recipe_modules/git/api.py#133)(self, commit='HEAD', test_data=None, \*\*kwargs):**
+&mdash; **def [get\_timestamp](/recipe_modules/git/api.py#159)(self, commit='HEAD', test_data=None, \*\*kwargs):**
 
 Find and return the timestamp of the given commit.
 
-&mdash; **def [push](/recipe_modules/git/api.py#115)(self, ref, remote='origin', \*\*kwargs):**
+&mdash; **def [push](/recipe_modules/git/api.py#141)(self, ref, remote='origin', \*\*kwargs):**
 
-&mdash; **def [rebase](/recipe_modules/git/api.py#118)(self, branch='master', remote='origin', \*\*kwargs):**
+&mdash; **def [rebase](/recipe_modules/git/api.py#144)(self, branch='master', remote='origin', \*\*kwargs):**
 
 Run rebase HEAD onto branch
 ### *recipe_modules* / [gitiles](/recipe_modules/gitiles)

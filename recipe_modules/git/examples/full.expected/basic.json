@@ -37,6 +37,7 @@
     "cmd": [
       "git",
       "fetch",
+      "origin",
       "master",
       "--recurse-submodules"
     ],

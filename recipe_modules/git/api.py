@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from urlparse import urlparse
+
 import itertools
 import re
 
@@ -12,8 +14,10 @@ class GitApi(recipe_api.RecipeApi):
 
   _GIT_HASH_RE = re.compile('[0-9a-f]{40}', re.IGNORECASE)
 
-  def __init__(self, *args, **kwargs):
+  def __init__(self, git_properties, *args, **kwargs):
     super(GitApi, self).__init__(*args, **kwargs)
+
+    self._cache_path = git_properties.get('cache_path', 'git')
 
   def __call__(self, *args, **kwargs):
     """Return a git command step."""
@@ -25,7 +29,7 @@ class GitApi(recipe_api.RecipeApi):
 
   def checkout(self, url, path=None, ref=None, recursive=False,
                submodules=True, submodule_force=False, remote='origin',
-               file=None, **kwargs):
+               file=None, cache=False, **kwargs):
     """Checkout a given ref and return the checked out revision.
 
     Args:
@@ -37,6 +41,7 @@ class GitApi(recipe_api.RecipeApi):
       submodule_force (bool): whether to update submodules with --force
       remote (str): name of the remote to use
       file (str): optional path to a single file to checkout
+      cache (bool): whether to use the reference cache
     """
     if not path:
       path = url.rsplit('/', 1)[-1]
@@ -54,6 +59,27 @@ class GitApi(recipe_api.RecipeApi):
         self('init', **kwargs)
       self('remote', 'add', remote or 'origin', url)
 
+      if cache:
+        o = urlparse(url)
+        dirname = o.hostname + o.path.replace('-', '--').replace('/', '-')
+        cache_path = self.m.path['cache'].join(self._cache_path, dirname)
+
+        self.m.file.ensure_directory('makedirs', cache_path)
+
+        with self.m.context(cwd=cache_path):
+          if self.m.path.exists(cache_path.join('objects')): # pragma: no cover
+            self('config', '--remove-section', 'remote.%s' % remote, **kwargs)
+          else:
+            self('init', '--bare', **kwargs)
+          self('config', 'remote.%s.url' % remote or 'origin', url)
+
+          self('fetch', '--prune', remote or 'origin', **kwargs)
+
+        info = path.join('.git', 'objects', 'info')
+        self.m.file.ensure_directory('makedirs', info)
+        self.m.file.write_text('alternates', info.join('alternates'),
+                               '%s\n' % cache_path.join('objects'))
+
       if not ref:
         fetch_ref = self.m.properties.get('branch') or 'master'
         checkout_ref = 'FETCH_HEAD'
@@ -66,7 +92,7 @@ class GitApi(recipe_api.RecipeApi):
       else:
         fetch_ref = ref
         checkout_ref = 'FETCH_HEAD'
-      fetch_args = [x for x in (remote, fetch_ref) if x]
+      fetch_args = [x for x in (remote or 'origin', fetch_ref) if x]
       if recursive:
         fetch_args.append('--recurse-submodules')
       self('fetch', *fetch_args, **kwargs)
