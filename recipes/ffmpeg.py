@@ -127,6 +127,7 @@ def RunSteps(api, project):
   cipd_pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
   if cipd_pins:
     api.step('Package is up-to-date', cmd=None)
+    return
 
   cipd_pin = api.cipd.register(
       package_name=cipd_pkg_name,

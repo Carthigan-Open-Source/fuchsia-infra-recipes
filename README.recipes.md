@@ -94,7 +94,6 @@
   * [tools](#recipes-tools) &mdash; Recipe for building and publishing tools.
   * [tricium/clang_tidy](#recipes-tricium_clang_tidy) &mdash; Recipe for running Tricium clang-format analyzer.
   * [tricium/format](#recipes-tricium_format) &mdash; Recipe for running Tricium FuchsiaFormat analyzer.
-  * [upload_to_table](#recipes-upload_to_table)
   * [vulkan_sdk](#recipes-vulkan_sdk) &mdash; Recipe for downloading and packaging Vulkan SDK.
   * [web_view](#recipes-web_view) &mdash; Recipe for building libwebkit.
   * [zbi:examples/full](#recipes-zbi_examples_full)
@@ -382,7 +381,7 @@ Returns:
 
 APIs for checking out, building, and testing Fuchsia.
 
-&mdash; **def [analyze\_collect\_result](/recipe_modules/fuchsia/api.py#1317)(self, step_name, result, build_dir, symbolizer_output=None):**
+&mdash; **def [analyze\_collect\_result](/recipe_modules/fuchsia/api.py#1318)(self, step_name, result, build_dir, symbolizer_output=None):**
 
 Analyzes a swarming.CollectResult and reports results as a step.
 
@@ -396,7 +395,7 @@ Raises:
   A StepFailure if a kernel panic is detected, or if the tests timed out.
   An InfraFailure if the swarming task failed for a different reason.
 
-&emsp; **@property**<br>&mdash; **def [botanist\_version](/recipe_modules/fuchsia/api.py#708)(self):**
+&emsp; **@property**<br>&mdash; **def [botanist\_version](/recipe_modules/fuchsia/api.py#709)(self):**
 
 The current version of botanist being used.
 
@@ -475,7 +474,7 @@ Args:
 Returns:
   A CheckoutResults containing details of the checkout.
 
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/fuchsia/api.py#718)(self):**
+&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/fuchsia/api.py#719)(self):**
 
 The directory on host to which host and target test results will be written.
 
@@ -483,11 +482,11 @@ Target test results will be copied over to this location and host test
 results will be written here. Host and target tests on should write to
 separate subdirectories so as not to collide.
 
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_target](/recipe_modules/fuchsia/api.py#713)(self):**
+&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_target](/recipe_modules/fuchsia/api.py#714)(self):**
 
 The directory on target to which target test results will be written.
 
-&mdash; **def [test](/recipe_modules/fuchsia/api.py#1036)(self, build, test_pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
+&mdash; **def [test](/recipe_modules/fuchsia/api.py#1037)(self, build, test_pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
 
 Tests a Fuchsia build on the specified device.
 
@@ -511,7 +510,7 @@ Args:
 Returns:
   A FuchsiaTestResults representing the completed test.
 
-&mdash; **def [test\_in\_shards](/recipe_modules/fuchsia/api.py#1164)(self, test_pool, build, environment_label='', timeout_secs=(40 \* 60)):**
+&mdash; **def [test\_in\_shards](/recipe_modules/fuchsia/api.py#1165)(self, test_pool, build, environment_label='', timeout_secs=(40 \* 60)):**
 
 Tests a Fuchsia build by sharding.
 
@@ -530,7 +529,7 @@ Returns:
   A list of FuchsiaTestResults representing the completed test tasks that
   were not subject to an infra failure.
 
-&mdash; **def [test\_on\_host](/recipe_modules/fuchsia/api.py#728)(self, build):**
+&mdash; **def [test\_on\_host](/recipe_modules/fuchsia/api.py#729)(self, build):**
 
 Tests a Fuchsia build from the host machine.
 
@@ -1910,11 +1909,6 @@ don't need this, since other languages standardize their formats.
 Args:
   filename (str): Path to file.
   offset (int): Offset to convert.
-### *recipes* / [upload\_to\_table](/recipes/upload_to_table.py)
-
-[DEPS](/recipes/upload_to_table.py#5): [bqupload](#recipe_modules-bqupload), [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
-
-&mdash; **def [RunSteps](/recipes/upload_to_table.py#14)(api):**
 ### *recipes* / [vulkan\_sdk](/recipes/vulkan_sdk.py)
 
 [DEPS](/recipes/vulkan_sdk.py#9): [recipe\_engine/archive][recipe_engine/recipe_modules/archive], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/url][recipe_engine/recipe_modules/url]

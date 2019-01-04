@@ -1817,31 +1817,6 @@
     "name": "Package is up-to-date"
   },
   {
-    "cmd": [
-      "cipd",
-      "pkg-register",
-      "[CLEANUP]/ffmpeg.cipd",
-      "-ref",
-      "latest",
-      "-tag",
-      "git_repository:https://fuchsia.googlesource.com/third_party/ffmpeg",
-      "-tag",
-      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "name": "register fuchsia/lib/ffmpeg/fuchsia",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/lib/ffmpeg/fuchsia\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
     "jsonResult": null,
     "name": "$result"
   }
