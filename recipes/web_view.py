@@ -14,6 +14,7 @@ DEPS = [
     'infra/jiri',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
+    'recipe_engine/path',
     'recipe_engine/properties',
     'recipe_engine/step',
 ]
@@ -30,6 +31,7 @@ def RunSteps(api):
   checkout = api.fuchsia.checkout(
       # jiri manifest lives in fuchsia/manifests, if this
       # is a CI build, we just want to checkout at HEAD
+      path=api.path['start_dir'],
       build=None if revision else build,
       manifest='webkit',
       remote='https://fuchsia.googlesource.com/manifest',
@@ -50,6 +52,7 @@ def RunSteps(api):
   for target in TARGETS:
     with api.step.nest('build ' + target):
       builds[target] = api.fuchsia.build(
+          checkout_root=checkout.root_dir,
           target=target,
           build_type='release',
           packages=['third_party/webkit/packages/webkit'],

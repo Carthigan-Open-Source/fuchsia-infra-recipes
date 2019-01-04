@@ -745,7 +745,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd",
+      "[CLEANUP]/cipd",
       "-ensure-file",
       "fuchsia/tools/ninjatrace/${platform} latest",
       "-json-output",
@@ -848,7 +848,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd",
+      "[CLEANUP]/cipd",
       "-ensure-file",
       "fuchsia/tools/bloatalyzer/${platform} latest\nfuchsia/third_party/bloaty/${platform} latest",
       "-json-output",
@@ -1314,7 +1314,7 @@
       "-f",
       "[CLEANUP]/swarming_tmp_1/39927049b6ee7010/out.tar",
       "-C",
-      "[START_DIR]/test_results/target/39927049b6ee7010"
+      "[CLEANUP]/test_results/target/39927049b6ee7010"
     ],
     "infra_step": true,
     "name": "extract results"

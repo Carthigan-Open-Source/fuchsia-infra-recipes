@@ -105,14 +105,15 @@ def RunSteps(api, project, manifest, remote, packages, run_gndoc):
       cipd_dir = api.path['start_dir'].join('cipd')
       api.cipd.ensure(cipd_dir, pkgs)
 
-  api.fuchsia.checkout(
+  checkout = api.fuchsia.checkout(
+      path=api.path['start_dir'],
       build=api.buildbucket.build,
       manifest=manifest,
       remote=remote,
       project=project,
   )
 
-  project_dir = api.path['start_dir'].join(*project.split('/'))
+  project_dir = checkout.root_dir.join(*project.split('/'))
 
   if run_gndoc:
     with api.step.nest('gndoc'):

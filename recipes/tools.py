@@ -84,10 +84,11 @@ def RunSteps(api, project, manifest, remote, packages):
 
   with api.context(infra_steps=True):
     api.checkout(
+        path=api.path['start_dir'],
         manifest=manifest,
         remote=remote,
         project=project,
-        build_input=build_input)
+        build_input=build_input,)
     revision = api.jiri.project([project]).json.output[0]['revision']
 
   path = api.jiri.project([project]).json.output[0]['path']

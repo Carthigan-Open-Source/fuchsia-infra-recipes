@@ -49,10 +49,12 @@ def RunSteps(api, project, manifest, checks):
     api.buildbucket.build.input.gerrit_changes[0].project = project
 
     api.checkout(
+        path=api.path['start_dir'],
         manifest=manifest,
         remote=api.tricium.repository,
         project=project,
-        build_input=api.buildbucket.build.input)
+        build_input=api.buildbucket.build.input,
+    )
 
   checkout_dir = api.path['start_dir'].join(project)
   compile_commands = api.clang_tidy.gen_compile_commands(checkout_dir)
