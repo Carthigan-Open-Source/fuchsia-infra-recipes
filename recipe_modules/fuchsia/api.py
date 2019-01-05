@@ -552,7 +552,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
         }[self._clang_toolchain['type']]()
 
         zircon_args.append('CLANG_TOOLCHAIN_PREFIX=%s/' % clang_dir.join('bin'))
-        gn_args.append('clang_prefix=%s' % clang_dir.join('bin'))
+        gn_args.append('clang_prefix="%s"' % clang_dir.join('bin'))
 
       @contextmanager
       def goma_context():
