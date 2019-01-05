@@ -1,67 +1,7 @@
 [
   {
     "cmd": [],
-    "name": "ensure_go"
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd/go",
-      "-ensure-file",
-      "infra/go/${platform} latest",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "ensure_go.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/go/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "ensure_gsutil"
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd/gsutil",
-      "-ensure-file",
-      "infra/tools/gsutil latest",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "ensure_gsutil.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/gsutil\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
+    "name": "create sdk builds"
   },
   {
     "cmd": [
@@ -69,44 +9,23 @@
       "put",
       "-host",
       "cr-buildbucket.appspot.com",
-      "{\"bucket\": \"luci.project.ci\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"###BUILDER_NAME###\\\", \\\"swarming\\\": {\\\"override_builder_cfg\\\": {\\\"dimensions\\\": [\\\"os:Linux\\\"]}}}\", \"tags\": [\"builder:###BUILDER_NAME###\", \"buildset:commit/gitiles/fuchsia.googlesource.com/topaz/+/c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:builder\", \"user_agent:recipe\"]}"
+      "{\"bucket\": \"luci.project.ci\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"sdk-arm64\\\", \\\"properties\\\": {\\\"sdk_id\\\": \\\"8945511751514863184\\\"}, \\\"swarming\\\": {\\\"override_builder_cfg\\\": {\\\"dimensions\\\": [\\\"os:Mac\\\", \\\"mac_model:VMware7,1\\\"]}}}\", \"tags\": [\"builder:sdk-arm64\", \"buildset:commit/gitiles/fuchsia.googlesource.com/topaz/+/c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:builder\", \"user_agent:recipe\"]}",
+      "{\"bucket\": \"luci.project.ci\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"sdk-x64\\\", \\\"properties\\\": {\\\"sdk_id\\\": \\\"8945511751514863184\\\"}, \\\"swarming\\\": {\\\"override_builder_cfg\\\": {\\\"dimensions\\\": [\\\"os:Mac\\\", \\\"mac_model:VMware7,1\\\"]}}}\", \"tags\": [\"builder:sdk-x64\", \"buildset:commit/gitiles/fuchsia.googlesource.com/topaz/+/c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:builder\", \"user_agent:recipe\"]}"
     ],
     "infra_step": true,
-    "name": "buildbucket.put",
+    "name": "create sdk builds.buildbucket.put",
     "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"results\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"build\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"id\": \"###BUILD_ID###\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"parameters_json\": \"{\\\"builder_name\\\": \\\"###BUILDER_NAME###\\\"}\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "buildbucket",
-      "put",
-      "-host",
-      "cr-buildbucket.appspot.com",
-      "{\"bucket\": \"luci.project.ci\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"sdk-arm64\\\", \\\"properties\\\": {\\\"sdk_id\\\": \\\"8945511751514863184\\\", \\\"worker\\\": true}}\", \"tags\": [\"builder:sdk-arm64\", \"buildset:commit/gitiles/fuchsia.googlesource.com/topaz/+/c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:builder\", \"user_agent:recipe\"]}",
-      "{\"bucket\": \"luci.project.ci\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"sdk-x64\\\", \\\"properties\\\": {\\\"sdk_id\\\": \\\"8945511751514863184\\\", \\\"worker\\\": true}}\", \"tags\": [\"builder:sdk-x64\", \"buildset:commit/gitiles/fuchsia.googlesource.com/topaz/+/c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:builder\", \"user_agent:recipe\"]}"
-    ],
-    "infra_step": true,
-    "name": "buildbucket.put (2)",
-    "stdout": "/path/to/tmp/json",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"results\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"build\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"id\": \"###BUILD_ID###\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"parameters_json\": \"{\\\"builder_name\\\": \\\"###BUILDER_NAME###\\\"}\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"parameters_json\": \"{\\\"builder_name\\\": \\\"###BUILDER_NAME###\\\"}\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"tags\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"swarming_task_id:###SWARMING_TASK_ID###\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ]@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
@@ -299,45 +218,31 @@
   },
   {
     "cmd": [],
-    "name": "Waiting for builds..."
+    "name": "ensure_swarming"
   },
   {
     "cmd": [
-      "buildbucket",
-      "get",
-      "-host",
-      "cr-buildbucket.appspot.com",
-      "###BUILD_ID###"
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/swarming",
+      "-ensure-file",
+      "infra/tools/luci/swarming/${platform} latest",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "Waiting for builds....buildbucket.get",
-    "stdout": "/path/to/tmp/json",
+    "name": "ensure_swarming.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"build\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"status\": \"STARTED\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "buildbucket",
-      "get",
-      "-host",
-      "cr-buildbucket.appspot.com",
-      "###BUILD_ID###"
-    ],
-    "infra_step": true,
-    "name": "Waiting for builds....buildbucket.get (2)",
-    "stdout": "/path/to/tmp/json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"build\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"status\": \"COMPLETED\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/swarming/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -345,36 +250,64 @@
   },
   {
     "cmd": [],
-    "name": "Waiting for builds....Removing ###BUILD_ID###; Status COMPLETED",
+    "name": "fetch sdk build results"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/swarming/swarming",
+      "collect",
+      "-server",
+      "https://chromium-swarm.appspot.com",
+      "-task-summary-json",
+      "/path/to/tmp/json",
+      "-task-output-stdout",
+      "json",
+      "-output-dir",
+      "[CLEANUP]/swarming_tmp_1",
+      "###SWARMING_TASK_ID###"
+    ],
+    "infra_step": true,
+    "name": "fetch sdk build results.collect",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"###SWARMING_TASK_ID###\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"fuchsia-test-vm\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"bot_version\": \"f5f38a01bce09e3491fbd51c5974a03707915d0d7ebd5f9ee0186051895c47f2\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"completed_ts\": \"2017-11-01T22:06:11.538070\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"created_ts\": \"2017-11-01T22:06:08.298510\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"duration\": 0.06629300117492676, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"modified_ts\": \"2017-11-01T22:06:11.538070\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"test\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"hash\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"run_id\": \"39927049b6ee7011\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"started_ts\": \"2017-11-01T22:06:09.155530\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"tags\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os:Debian\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"pool:Fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      ], @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"###SWARMING_TASK_ID###\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"try_number\": \"1\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"user\": \"luci\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@Swarming task output: test@hello world!@@@",
+      "@@@STEP_LOG_END@Swarming task output: test@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fetch sdk build results.###BUILDER_NAME###",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "Getting sub-build artifacts..."
-  },
-  {
-    "cmd": [
-      "buildbucket",
-      "get",
-      "-host",
-      "cr-buildbucket.appspot.com",
-      "###BUILD_ID###"
-    ],
-    "infra_step": true,
-    "name": "Getting sub-build artifacts....buildbucket.get",
-    "stdout": "/path/to/tmp/json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"build\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"result\": \"SUCCESS\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"result_details_json\": \"{\\\"properties\\\": {\\\"isolated_output_hash\\\": \\\"###BUILDER_NAME###\\\"}}\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"status\": \"COMPLETED\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -387,19 +320,19 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/archives/###BUILDER_NAME###"
+      "[START_DIR]/isolated/###SWARMING_TASK_ID###"
     ],
     "infra_step": true,
-    "name": "Getting sub-build artifacts....ensure output directory",
+    "name": "fetch sdk build results.###BUILDER_NAME###.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "Getting sub-build artifacts....ensure isolated",
+    "name": "fetch sdk build results.###BUILDER_NAME###.ensure isolated",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -414,9 +347,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "Getting sub-build artifacts....ensure isolated.ensure_installed",
+    "name": "fetch sdk build results.###BUILDER_NAME###.ensure isolated.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -437,13 +370,90 @@
       "-isolate-server",
       "https://example.isolateserver.appspot.com",
       "-isolated",
-      "###BUILDER_NAME###",
+      "hash",
+      "-output-dir",
+      "[START_DIR]/isolated/###SWARMING_TASK_ID###"
+    ],
+    "name": "fetch sdk build results.###BUILDER_NAME###.download task results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[START_DIR]/isolated/###SWARMING_TASK_ID###/build-run-result.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "fetch sdk build results.###BUILDER_NAME###.read task results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"annotations\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"status\": \"SUCCESS\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"substep\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"step\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"name\": \"isolate artifacts\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"property\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@            {@@@",
+      "@@@STEP_LOG_LINE@json.output@              \"name\": \"isolated_output_hash\", @@@",
+      "@@@STEP_LOG_LINE@json.output@              \"value\": \"###ISOLATE_HASH###\"@@@",
+      "@@@STEP_LOG_LINE@json.output@            }@@@",
+      "@@@STEP_LOG_LINE@json.output@          ]@@@",
+      "@@@STEP_LOG_LINE@json.output@        }@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fetch sdk artifacts"
+  },
+  {
+    "cmd": [],
+    "name": "fetch sdk artifacts.###BUILDER_NAME###",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/archives/###BUILDER_NAME###"
+    ],
+    "infra_step": true,
+    "name": "fetch sdk artifacts.###BUILDER_NAME###.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/isolated_client/isolated",
+      "download",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-isolated",
+      "###ISOLATE_HASH###",
       "-output-dir",
       "[START_DIR]/archives/###BUILDER_NAME###"
     ],
-    "name": "Getting sub-build artifacts....download ###BUILDER_NAME### archive",
+    "name": "fetch sdk artifacts.###BUILDER_NAME###.download ###BUILDER_NAME### archive",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -524,79 +534,6 @@
     "name": "test sdk.run tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "Waiting for builds... (2)"
-  },
-  {
-    "cmd": [
-      "buildbucket",
-      "get",
-      "-host",
-      "cr-buildbucket.appspot.com",
-      "###BUILD_ID###"
-    ],
-    "infra_step": true,
-    "name": "Waiting for builds....buildbucket.get (3)",
-    "stdout": "/path/to/tmp/json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"build\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"status\": \"COMPLETED\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "Waiting for builds....Removing ###BUILD_ID###; Status COMPLETED (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "buildbucket",
-      "get",
-      "-host",
-      "cr-buildbucket.appspot.com",
-      "###BUILD_ID###"
-    ],
-    "infra_step": true,
-    "name": "buildbucket.get",
-    "stdout": "/path/to/tmp/json",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"build\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"result\": \"SUCCESS\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"result_details_json\": \"{\\\"properties\\\": {\\\"gcs_bucket\\\": \\\"###BUCKET###\\\"}}\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"status\": \"COMPLETED\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "gs://###BUCKET###/builds/###BUILD_ID###/build-archive.tgz",
-      "gs://test-fuchsia-sdk/8945511751514863184/###IMAGE###.tgz"
-    ],
-    "infra_step": true,
-    "name": "gsutil cp",
-    "~followup_annotations": [
-      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/test-fuchsia-sdk/8945511751514863184/###IMAGE###.tgz@@@"
     ]
   },
   {

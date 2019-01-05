@@ -97,8 +97,10 @@ def RunSteps(api, spawn_tasks):
     results[0].id
     # You can grab the task's output.
     results[0].output
-    # You can also grab the outputs of the Swarming task as a map.
+    # You can grab the outputs of the Swarming task as a map.
     results[0].outputs
+    # You can grab the results of the Swarming task as a dict.
+    results[0].results
   except:
     pass
 
