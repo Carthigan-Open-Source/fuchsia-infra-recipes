@@ -15,9 +15,11 @@ DEPS = [
   'infra/gitiles',
   'infra/goma',
   'infra/gsutil',
+  'recipe_engine/buildbucket',
   'recipe_engine/cipd',
   'recipe_engine/context',
   'recipe_engine/file',
+  'recipe_engine/isolated',
   'recipe_engine/json',
   'recipe_engine/path',
   'recipe_engine/platform',
@@ -56,6 +58,8 @@ PROPERTIES = {
   'platform':
       Property(
           kind=str, help='CIPD platform for the target', default=None),
+  'prod':
+      Property(kind=bool, help='Whether to do production build', default=True),
 }
 
 
@@ -102,7 +106,60 @@ def build_libxml2(api, host, target, destdir, env=None):
       api.step('install', ['make', 'install', 'DESTDIR=%s' % destdir])
 
 
-def RunSteps(api, repository, branch, revision, platform):
+def upload_isolated(api, staging_dir):
+  isolated = api.isolated.isolated(staging_dir)
+  # TODO(crbug.com/919330): we should be able to simply add the entire pkg_dir
+  # like we do for the cipd package, this is a limitation of the isolated module.
+  directories = api.file.listdir(
+      'ls', staging_dir, test_data=('bin', 'include', 'lib', 'share'))
+  for d in directories:
+    isolated.add_dir(d)
+  return isolated.archive('isolate')
+
+
+def upload_package(api, name, platform, staging_dir, version, revision, remote):
+  cipd_pkg_name = 'fuchsia/%s/%s' % (name, platform)
+  pkg_def = api.cipd.PackageDefinition(
+      package_name=cipd_pkg_name,
+      package_root=staging_dir,
+      install_mode='copy')
+  pkg_def.add_dir(staging_dir)
+  pkg_def.add_version_file('.versions/clang.cipd_version')
+
+  cipd_pkg_file = api.path['cleanup'].join('clang.cipd')
+
+  api.cipd.build_from_pkg(
+      pkg_def=pkg_def,
+      output_package=cipd_pkg_file,
+  )
+
+  cipd_pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
+  if cipd_pins:
+    api.step('Package is up-to-date', cmd=None)
+    return
+
+  cipd_pin = api.cipd.register(
+      package_name=cipd_pkg_name,
+      package_path=cipd_pkg_file,
+      refs=['latest'],
+      tags={
+        'version': version,
+        'git_repository': remote,
+        'git_revision': revision,
+      },
+  )
+
+  api.gsutil.upload(
+      'fuchsia',
+      cipd_pkg_file,
+      api.gsutil.join(name, platform, cipd_pin.instance_id),
+      unauthenticated_url=True
+  )
+
+  return cipd_pin.instance_id
+
+
+def RunSteps(api, repository, branch, revision, platform, prod):
   api.gitiles.ensure_gitiles()
   api.goma.ensure_goma()
   api.gsutil.ensure_gsutil()
@@ -182,83 +239,136 @@ def RunSteps(api, repository, branch, revision, platform):
     build_dir = staging_dir.join('llvm_build_dir')
     api.file.ensure_directory('create llvm build dir', build_dir)
 
-    extra_options = {
+    arguments = {
+      'cc': cipd_dir.join('bin', 'clang'),
+      'cxx': cipd_dir.join('bin', 'clang++'),
+      'ar': cipd_dir.join('bin', 'llvm-ar'),
+      'ld': cipd_dir.join('bin', 'ld.lld'),
+      'nm': cipd_dir.join('bin', 'llvm-nm'),
+      'objcopy': cipd_dir.join('bin', 'llvm-objcopy'),
+      'objdump': cipd_dir.join('bin', 'llvm-objdump'),
+      'ranlib': cipd_dir.join('bin', 'llvm-ranlib'),
+      'strip': cipd_dir.join('bin', 'llvm-strip'),
+      'gomacc': api.goma.goma_dir.join('gomacc'),
+      'ninja': cipd_dir.join('ninja'),
+      'target_triple': target_triple,
+      'host_triple': host_triple,
+      'target_sysroot': target_sysroot,
+      'host_sysroot': host_sysroot,
+      'pkgroot_include_dir': lib_install_dir.join('include'),
+      'libxml2_include_dir': lib_install_dir.join('include', 'libxml2'),
+      'platform_lib_dir': cipd_dir.join(target_platform, 'lib'),
+      'pkgroot_lib_dir': lib_install_dir.join('lib'),
+      'linux_arm64_sysroot': cipd_dir.join('linux-arm64'),
+      'linux_armhf_sysroot': cipd_dir.join('linux-armhf'),
+      'linux_i386_sysroot': cipd_dir.join('linux-i386'),
+      'linux_amd64_sysroot': cipd_dir.join('linux-amd64'),
+      'fuchsia_sdk': cipd_dir.join('sdk'),
+    }
+
+    arguments.update({
+      'BOOTSTRAP_': 'BOOTSTRAP_',
+      'STAGE2_': 'STAGE2_',
+    } if prod else {
+      'BOOTSTRAP_': '',
+      'STAGE2_': '',
+    })
+
+    options = [
+      '-GNinja',
+      '-DCMAKE_C_COMPILER_LAUNCHER={gomacc}',
+      '-DCMAKE_CXX_COMPILER_LAUNCHER={gomacc}',
+      '-DCMAKE_ASM_COMPILER_LAUNCHER={gomacc}',
+      '-DCMAKE_C_COMPILER={cc}',
+      '-DCMAKE_CXX_COMPILER={cxx}',
+      '-DCMAKE_ASM_COMPILER={cc}',
+      '-DCMAKE_MAKE_PROGRAM={ninja}',
+      '-DCMAKE_INSTALL_PREFIX=',
+      '-DLLVM_ENABLE_PROJECTS=clang;lld',
+      '-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind',
+    ]
+
+    options.extend({
       'linux': [
-        # Generic flags used by both stages.
-        '-DCMAKE_AR=%s' % cipd_dir.join('bin', 'llvm-ar'),
-        '-DCMAKE_LINKER=%s' % cipd_dir.join('bin', 'ld.lld'),
-        '-DCMAKE_NM=%s' % cipd_dir.join('bin', 'llvm-nm'),
-        '-DCMAKE_OBJCOPY=%s' % cipd_dir.join('bin', 'llvm-objcopy'),
-        '-DCMAKE_OBJDUMP=%s' % cipd_dir.join('bin', 'llvm-objdump'),
-        '-DCMAKE_RANLIB=%s' % cipd_dir.join('bin', 'llvm-ranlib'),
-        '-DCMAKE_STRIP=%s' % cipd_dir.join('bin', 'llvm-strip'),
-        # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
-        '-DBOOTSTRAP_CMAKE_C_FLAGS=-I%s -I%s' % (lib_install_dir.join('include'), lib_install_dir.join('include', 'libxml2')),
-        '-DBOOTSTRAP_CMAKE_CXX_FLAGS=-I%s -I%s' % (lib_install_dir.join('include'), lib_install_dir.join('include', 'libxml2')),
-        '-DBOOTSTRAP_CMAKE_SHARED_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L%s -L%s' % (cipd_dir.join(target_platform, 'lib'), lib_install_dir.join('lib')),
-        '-DBOOTSTRAP_CMAKE_MODULE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L%s -L%s' % (cipd_dir.join(target_platform, 'lib'), lib_install_dir.join('lib')),
-        '-DBOOTSTRAP_CMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L%s -L%s' % (cipd_dir.join(target_platform, 'lib'), lib_install_dir.join('lib')),
-        '-DBOOTSTRAP_CMAKE_SYSROOT=%s' % target_sysroot,
-        '-DBOOTSTRAP_LLVM_DEFAULT_TARGET_TRIPLE=%s' % target_triple,
-        # Unprefixed flags are only used by the first stage compiler.
-        '-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L%s' % cipd_dir.join('lib'),
-        '-DCMAKE_EXE_SHARED_FLAGS=-static-libstdc++ -ldl -lpthread -L%s' % cipd_dir.join('lib'),
-        '-DCMAKE_SYSROOT=%s' % host_sysroot,
-        '-DLLVM_DEFAULT_TARGET_TRIPLE=%s' % host_triple,
+        '-DCMAKE_AR={ar}',
+        '-DCMAKE_LINKER={ld}',
+        '-DCMAKE_NM={nm}',
+        '-DCMAKE_OBJCOPY={objcopy}',
+        '-DCMAKE_OBJDUMP={objdump}',
+        '-DCMAKE_RANLIB={ranlib}',
+        '-DCMAKE_STRIP={strip}',
       ],
       'mac': [],
-    }[api.platform.name]
+    }[api.platform.name])
 
-    if host_triple != target_triple:
-      extra_options.extend({
-        'linux': [
-          '-DBOOTSTRAP_CMAKE_SYSTEM_NAME=Linux',
-          '-DBOOTSTRAP_CMAKE_C_COMPILER_TARGET=%s' % target_triple,
-          '-DBOOTSTRAP_CMAKE_CXX_COMPILER_TARGET=%s' % target_triple,
-        ],
-        'mac': [],
-      }[target_platform.split('-')[0]])
+    if api.platform.name == 'linux':
+      options.extend([
+        # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
+        '-D{BOOTSTRAP_}CMAKE_C_FLAGS=-I{pkgroot_include_dir} -I{libxml2_include_dir}',
+        '-D{BOOTSTRAP_}CMAKE_CXX_FLAGS=-I{pkgroot_include_dir} -I{libxml2_include_dir}',
+        '-D{BOOTSTRAP_}CMAKE_SHARED_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L{platform_lib_dir} -L{pkgroot_lib_dir}',
+        '-D{BOOTSTRAP_}CMAKE_MODULE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L{platform_lib_dir} -L{pkgroot_lib_dir}',
+        '-D{BOOTSTRAP_}CMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L{platform_lib_dir} -L{pkgroot_lib_dir}',
+        '-D{BOOTSTRAP_}CMAKE_SYSROOT={target_sysroot}',
+        '-D{BOOTSTRAP_}LLVM_DEFAULT_TARGET_TRIPLE={target_triple}',
+      ])
+
+      if prod:
+        options.extend([
+          # Unprefixed flags are used by the first stage compiler.
+          '-DCMAKE_SHARED_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
+          '-DCMAKE_MODULE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
+          '-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
+          '-DCMAKE_SYSROOT={host_sysroot}',
+          '-DLLVM_DEFAULT_TARGET_TRIPLE={host_triple}',
+        ])
+      else:
+        options.extend([
+          '-DLLVM_ENABLE_LTO=OFF',
+        ])
+
+      if host_triple != target_triple:
+        options.extend([
+          '-D{BOOTSTRAP_}CMAKE_SYSTEM_NAME=Linux',
+          '-D{BOOTSTRAP_}CMAKE_C_COMPILER_TARGET={target_triple}',
+          '-D{BOOTSTRAP_}CMAKE_CXX_COMPILER_TARGET={target_triple}',
+        ])
+
+    # STAGE2_ prefixed flags are passed to the second stage by the first stage build.
+    options.extend([
+      # TODO(TC-289): CMake build is currently ignoring this value so this will
+      # likely need to be addressed first on the LLVM side.
+      # '-D{STAGE2_}CLANG_REPOSITORY_STRING=%s' % repository,
+      # '-D{STAGE2_}SVN_REVISION=%s' % revision,
+      '-D{STAGE2_}LINUX_aarch64-linux-gnu_SYSROOT={linux_arm64_sysroot}',
+      '-D{STAGE2_}LINUX_armv7-linux-gnueabihf_SYSROOT={linux_armhf_sysroot}',
+      '-D{STAGE2_}LINUX_i386-linux-gnu_SYSROOT={linux_i386_sysroot}',
+      '-D{STAGE2_}LINUX_x86_64-linux-gnu_SYSROOT={linux_amd64_sysroot}',
+      '-D{STAGE2_}FUCHSIA_SDK={fuchsia_sdk}',
+    ])
 
     with api.step.nest('clang'), api.context(cwd=build_dir):
-      api.step('configure', [
-        cipd_dir.join('bin', 'cmake'),
-        '-GNinja',
-        '-DCMAKE_C_COMPILER_LAUNCHER=%s' % api.goma.goma_dir.join('gomacc'),
-        '-DCMAKE_CXX_COMPILER_LAUNCHER=%s' % api.goma.goma_dir.join('gomacc'),
-        '-DCMAKE_ASM_COMPILER_LAUNCHER=%s' % api.goma.goma_dir.join('gomacc'),
-        '-DCMAKE_C_COMPILER=%s' % cipd_dir.join('bin', 'clang'),
-        '-DCMAKE_CXX_COMPILER=%s' % cipd_dir.join('bin', 'clang++'),
-        '-DCMAKE_ASM_COMPILER=%s' % cipd_dir.join('bin', 'clang'),
-        '-DCMAKE_MAKE_PROGRAM=%s' % cipd_dir.join('ninja'),
-        '-DCMAKE_INSTALL_PREFIX=',
-        '-DLLVM_ENABLE_PROJECTS=clang;lld',
-        '-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind',
-        '-DSTAGE2_CLANG_REPOSITORY_STRING=%s' % repository,
-        '-DSTAGE2_SVN_REVISION=%s' % revision,
-        '-DSTAGE2_LINUX_aarch64-linux-gnu_SYSROOT=%s' % cipd_dir.join('linux-arm64'),
-        '-DSTAGE2_LINUX_armv7-linux-gnueabihf_SYSROOT=%s' % cipd_dir.join('linux-armhf'),
-        '-DSTAGE2_LINUX_i386-linux-gnu_SYSROOT=%s' % cipd_dir.join('linux-i386'),
-        '-DSTAGE2_LINUX_x86_64-linux-gnu_SYSROOT=%s' % cipd_dir.join('linux-amd64'),
-        '-DSTAGE2_FUCHSIA_SDK=%s' % cipd_dir.join('sdk'),
-      ] + extra_options + [
-        '-C', llvm_dir.join('clang', 'cmake', 'caches', 'Fuchsia.cmake'),
-        llvm_dir.join('llvm'),
-      ])
-      api.step('build', [cipd_dir.join('ninja'), 'stage2-distribution'])
+      api.step('configure',
+               [cipd_dir.join('bin', 'cmake')] +
+               [option.format(**arguments) for option in options] +
+               ['-C', llvm_dir.join('clang', 'cmake', 'caches', 'Fuchsia%s.cmake' % ('' if prod else '-stage2')), llvm_dir.join('llvm')])
+      target_prefix = 'stage2-' if prod else ''
+      api.step('build', [cipd_dir.join('ninja'), target_prefix + 'distribution'])
       # Don't run tests when cross-compiling.
       if host_platform == target_platform:
         # TODO: we should be running stage2-check-all
         projects = ['llvm', 'clang', 'lld']
-        api.step('test', [cipd_dir.join('ninja')] + ['stage2-check-%s' % p for p in projects])
+        api.step('test', [cipd_dir.join('ninja')] + [
+          target_prefix + 'check-%s' % project for project in projects
+        ])
       with api.context(env={'DESTDIR': pkg_dir}):
         api.step('install',
-                 [cipd_dir.join('ninja'), 'stage2-install-distribution'])
+                 [cipd_dir.join('ninja'), target_prefix + 'install-distribution'])
 
   step_result = api.file.read_text(
       'Version.inc',
-      build_dir.join(
-          'tools', 'clang', 'stage2-bins',
-          'tools', 'clang', 'include', 'clang', 'Basic', 'Version.inc'),
+      build_dir.join(*((['tools', 'clang', 'stage2-bins'] if prod else []) +
+        ['tools', 'clang', 'include', 'clang', 'Basic', 'Version.inc'])),
       test_data='#define CLANG_VERSION_STRING "8.0.0"')
   m = re.search(r'CLANG_VERSION_STRING "([a-zA-Z0-9.-]+)"', step_result)
   assert m, 'Cannot determine Clang version'
@@ -303,43 +413,49 @@ def RunSteps(api, repository, branch, revision, platform):
                         pkg_dir.join('lib', manifest_file),
                         manifest_format.format(arch=arch, clang_version=clang_version))
 
-  cipd_pkg_name = 'fuchsia/clang/' + target_platform
-  pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name,
-      package_root=pkg_dir,
-      install_mode='copy')
-  pkg_def.add_dir(pkg_dir)
-  pkg_def.add_version_file('.versions/clang.cipd_version')
+  if prod:
+    upload_package(
+      api, 'clang', target_platform, pkg_dir, clang_version, revision, repository)
+  else:
+    isolated_hash = upload_isolated(api, pkg_dir)
 
-  cipd_pkg_file = api.path['cleanup'].join('clang.cipd')
+    # Trigger the production build. Since the continuous build finished without
+    # errors, we should build the fully-optimized production toolchain.
+    builds = [{
+      'bucket': 'luci.fuchsia.prod',
+      'parameters': {
+        'builder_name': 'clang-' + {
+          'linux-amd64': 'x64-linux',
+          'linux-arm64': 'arm64-linux',
+          'mac-amd64': 'x64-mac',
+        }[platform],
+        'properties': {
+          'prod': True,
+          'revision': revision,
+        },
+      }
+    }]
+    if platform == 'linux-amd64':
+      # Trigger full integration build. This will use the just-built toolchain
+      # to build all of Fuchsia to check whether there are any regressions.
+      builds.append( {
+        'bucket': 'luci.fuchsia.try',
+        'parameters': {
+          # TODO: we should have a dedicated, beefier integration builder,
+          # but for now lets just use whatever is available.
+          'builder_name': 'topaz-x64-debug',
+          'properties': {
+            '$infra/fuchsia': {
+              'clang_toolchain': {
+                'type': 'isolated',
+                'instance': isolated_hash,
+              },
+            },
+          },
+        }
+      })
 
-  api.cipd.build_from_pkg(
-      pkg_def=pkg_def,
-      output_package=cipd_pkg_file,
-  )
-
-  cipd_pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if cipd_pins:
-    api.step('Package is up-to-date', cmd=None)
-    return
-
-  cipd_pin = api.cipd.register(
-      package_name=cipd_pkg_name,
-      package_path=cipd_pkg_file,
-      refs=['latest'],
-      tags={
-        'version': clang_version,
-        'git_repository': repository,
-        'git_revision': revision,
-      },
-  )
-
-  api.gsutil.upload(
-      'fuchsia',
-      cipd_pkg_file,
-      api.gsutil.join('clang', target_platform, cipd_pin.instance_id),
-      unauthenticated_url=True
-  )
+    api.buildbucket.put(builds)
 
 
 def GenTests(api):
@@ -356,3 +472,7 @@ def GenTests(api):
            api.step_data('cipd search fuchsia/clang/' + platform + ' ' +
                          'git_revision:' + revision,
                          api.cipd.example_search('fuchsia/clang/' + platform, [])))
+  yield (api.test('non_prod') +
+         api.platform.name('linux') +
+         api.properties(platform='linux-amd64', prod=False) +
+         api.gitiles.refs('refs', ('refs/heads/master', revision)))
