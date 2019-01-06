@@ -1380,19 +1380,19 @@ Recipe for running CQ-blocking clang-tidy checks.
 &mdash; **def [RunSteps](/recipe_modules/clang_tidy/examples/full.py#15)(api):**
 ### *recipes* / [clang\_toolchain](/recipes/clang_toolchain.py)
 
-[DEPS](/recipes/clang_toolchain.py#13): [git](#recipe_modules-git), [gitiles](#recipe_modules-gitiles), [goma](#recipe_modules-goma), [gsutil](#recipe_modules-gsutil), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/tempfile][recipe_engine/recipe_modules/tempfile]
+[DEPS](/recipes/clang_toolchain.py#13): [git](#recipe_modules-git), [gitiles](#recipe_modules-gitiles), [goma](#recipe_modules-goma), [gsutil](#recipe_modules-gsutil), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/runtime][recipe_engine/recipe_modules/runtime], [recipe\_engine/scheduler][recipe_engine/recipe_modules/scheduler], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/tempfile][recipe_engine/recipe_modules/tempfile]
 
 Recipe for building Clang toolchain.
 
-&mdash; **def [RunSteps](/recipes/clang_toolchain.py#162)(api, repository, branch, revision, platform, prod):**
+&mdash; **def [RunSteps](/recipes/clang_toolchain.py#164)(api, repository, branch, revision, platform, prod):**
 
-&mdash; **def [build\_libxml2](/recipes/clang_toolchain.py#83)(api, host, target, destdir, env=None):**
+&mdash; **def [build\_libxml2](/recipes/clang_toolchain.py#85)(api, host, target, destdir, env=None):**
 
-&mdash; **def [build\_zlib](/recipes/clang_toolchain.py#66)(api, host, target, destdir, env=None):**
+&mdash; **def [build\_zlib](/recipes/clang_toolchain.py#68)(api, host, target, destdir, env=None):**
 
-&mdash; **def [upload\_isolated](/recipes/clang_toolchain.py#109)(api, staging_dir):**
+&mdash; **def [upload\_isolated](/recipes/clang_toolchain.py#111)(api, staging_dir):**
 
-&mdash; **def [upload\_package](/recipes/clang_toolchain.py#120)(api, name, platform, staging_dir, version, revision, remote):**
+&mdash; **def [upload\_package](/recipes/clang_toolchain.py#122)(api, name, platform, staging_dir, version, revision, remote):**
 ### *recipes* / [cloudkms:examples/full](/recipe_modules/cloudkms/examples/full.py)
 
 [DEPS](/recipe_modules/cloudkms/examples/full.py#5): [cloudkms](#recipe_modules-cloudkms), [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io]
@@ -2046,6 +2046,8 @@ Returns:
 [recipe_engine/recipe_modules/properties]: https://chromium.googlesource.com/infra/luci/recipes-py.git/+/77f5f049d615d9086198660ebe9539ce7abbf7ff/README.recipes.md#recipe_modules-properties
 [recipe_engine/recipe_modules/python]: https://chromium.googlesource.com/infra/luci/recipes-py.git/+/77f5f049d615d9086198660ebe9539ce7abbf7ff/README.recipes.md#recipe_modules-python
 [recipe_engine/recipe_modules/raw_io]: https://chromium.googlesource.com/infra/luci/recipes-py.git/+/77f5f049d615d9086198660ebe9539ce7abbf7ff/README.recipes.md#recipe_modules-raw_io
+[recipe_engine/recipe_modules/runtime]: https://chromium.googlesource.com/infra/luci/recipes-py.git/+/77f5f049d615d9086198660ebe9539ce7abbf7ff/README.recipes.md#recipe_modules-runtime
+[recipe_engine/recipe_modules/scheduler]: https://chromium.googlesource.com/infra/luci/recipes-py.git/+/77f5f049d615d9086198660ebe9539ce7abbf7ff/README.recipes.md#recipe_modules-scheduler
 [recipe_engine/recipe_modules/source_manifest]: https://chromium.googlesource.com/infra/luci/recipes-py.git/+/77f5f049d615d9086198660ebe9539ce7abbf7ff/README.recipes.md#recipe_modules-source_manifest
 [recipe_engine/recipe_modules/step]: https://chromium.googlesource.com/infra/luci/recipes-py.git/+/77f5f049d615d9086198660ebe9539ce7abbf7ff/README.recipes.md#recipe_modules-step
 [recipe_engine/recipe_modules/tempfile]: https://chromium.googlesource.com/infra/luci/recipes-py.git/+/77f5f049d615d9086198660ebe9539ce7abbf7ff/README.recipes.md#recipe_modules-tempfile

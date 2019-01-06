@@ -25,7 +25,9 @@ DEPS = [
   'recipe_engine/platform',
   'recipe_engine/properties',
   'recipe_engine/python',
+  'recipe_engine/runtime',
   'recipe_engine/raw_io',
+  'recipe_engine/scheduler',
   'recipe_engine/step',
   'recipe_engine/tempfile',
 ]
@@ -417,28 +419,10 @@ def RunSteps(api, repository, branch, revision, platform, prod):
     upload_package(
       api, 'clang', target_platform, pkg_dir, clang_version, revision, repository)
   else:
-    isolated_hash = upload_isolated(api, pkg_dir)
-
-    # Trigger the production build. Since the continuous build finished without
-    # errors, we should build the fully-optimized production toolchain.
-    builds = [{
-      'bucket': 'luci.fuchsia.prod',
-      'parameters': {
-        'builder_name': 'clang-' + {
-          'linux-amd64': 'x64-linux',
-          'linux-arm64': 'arm64-linux',
-          'mac-amd64': 'x64-mac',
-        }[platform],
-        'properties': {
-          'prod': True,
-          'revision': revision,
-        },
-      }
-    }]
     if platform == 'linux-amd64':
-      # Trigger full integration build. This will use the just-built toolchain
+      # Do a full integration build. This will use the just-built toolchain
       # to build all of Fuchsia to check whether there are any regressions.
-      builds.append( {
+      api.buildbucket.put([{
         'bucket': 'luci.fuchsia.try',
         'parameters': {
           # TODO: we should have a dedicated, beefier integration builder,
@@ -448,14 +432,22 @@ def RunSteps(api, repository, branch, revision, platform, prod):
             '$infra/fuchsia': {
               'clang_toolchain': {
                 'type': 'isolated',
-                'instance': isolated_hash,
+                'instance': upload_isolated(api, pkg_dir),
               },
             },
           },
         }
-      })
+      }])
 
-    api.buildbucket.put(builds)
+    # Trigger the production build. Since the continuous build finished without
+    # errors, we should build the fully-optimized production toolchain.
+    api.scheduler.emit_trigger(
+        api.scheduler.BuildbucketTrigger(
+          properties={'revision': revision}
+        ),
+        project='fuchsia',
+        jobs=['prod-' + api.buildbucket.build.builder.builder],
+    )
 
 
 def GenTests(api):
@@ -473,6 +465,8 @@ def GenTests(api):
                          'git_revision:' + revision,
                          api.cipd.example_search('fuchsia/clang/' + platform, [])))
   yield (api.test('non_prod') +
+         api.runtime(is_luci=True, is_experimental=False) +
+         api.buildbucket.ci_build(builder='clang-x64-linux') +
          api.platform.name('linux') +
          api.properties(platform='linux-amd64', prod=False) +
          api.gitiles.refs('refs', ('refs/heads/master', revision)))

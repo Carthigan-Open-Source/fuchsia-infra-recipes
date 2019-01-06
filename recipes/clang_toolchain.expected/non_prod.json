@@ -1017,8 +1017,7 @@
       "put",
       "-host",
       "cr-buildbucket.appspot.com",
-      "{\"bucket\": \"luci.fuchsia.prod\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"clang-x64-linux\\\", \\\"properties\\\": {\\\"prod\\\": true, \\\"revision\\\": \\\"75b05681239cb309a23fcb4f8864f177e5aa62da\\\"}}\", \"tags\": [\"builder:clang-x64-linux\", \"user_agent:recipe\"]}",
-      "{\"bucket\": \"luci.fuchsia.try\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"topaz-x64-debug\\\", \\\"properties\\\": {\\\"$infra/fuchsia\\\": {\\\"clang_toolchain\\\": {\\\"instance\\\": \\\"[dummy hash]\\\", \\\"type\\\": \\\"isolated\\\"}}}}\", \"tags\": [\"builder:topaz-x64-debug\", \"user_agent:recipe\"]}"
+      "{\"bucket\": \"luci.fuchsia.try\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"topaz-x64-debug\\\", \\\"properties\\\": {\\\"$infra/fuchsia\\\": {\\\"clang_toolchain\\\": {\\\"instance\\\": \\\"[dummy hash]\\\", \\\"type\\\": \\\"isolated\\\"}}}}\", \"tags\": [\"builder:topaz-x64-debug\", \"buildset:commit/gitiles/chromium.googlesource.com/project/+/2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:clang-x64-linux\", \"user_agent:recipe\"]}"
     ],
     "infra_step": true,
     "name": "buildbucket.put",
@@ -1027,6 +1026,49 @@
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "prpc",
+      "call",
+      "-format=json",
+      "luci-scheduler.appspot.com",
+      "scheduler.Scheduler.EmitTriggers"
+    ],
+    "infra_step": true,
+    "name": "luci-scheduler.EmitTriggers",
+    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"prod-clang-x64-linux\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"revision\": \"75b05681239cb309a23fcb4f8864f177e5aa62da\"}, \"tags\": [\"buildset:commit/gitiles/chromium.googlesource.com/project/+/2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:clang-x64-linux\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"None/None\"}}], \"timestamp\": 1337000001500000}",
+    "stdout": "/path/to/tmp/json",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@input {",
+      "    \"batches\": [",
+      "        {",
+      "            \"jobs\": [",
+      "                {",
+      "                    \"job\": \"prod-clang-x64-linux\", ",
+      "                    \"project\": \"fuchsia\"",
+      "                }",
+      "            ], ",
+      "            \"trigger\": {",
+      "                \"buildbucket\": {",
+      "                    \"properties\": {",
+      "                        \"revision\": \"75b05681239cb309a23fcb4f8864f177e5aa62da\"",
+      "                    }, ",
+      "                    \"tags\": [",
+      "                        \"buildset:commit/gitiles/chromium.googlesource.com/project/+/2d72510e447ab60a9728aeea2362d8be2cbd7789\", ",
+      "                        \"gitiles_ref:refs/heads/master\", ",
+      "                        \"parent_buildername:clang-x64-linux\", ",
+      "                        \"user_agent:recipe\"",
+      "                    ]",
+      "                }, ",
+      "                \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", ",
+      "                \"title\": \"None/None\"",
+      "            }",
+      "        }",
+      "    ], ",
+      "    \"timestamp\": 1337000001500000",
+      "}@@@"
     ]
   },
   {
