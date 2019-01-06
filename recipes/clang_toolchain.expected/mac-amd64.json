@@ -235,13 +235,92 @@
   },
   {
     "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project"
+    ],
+    "cwd": "[START_DIR]/llvm-project",
+    "infra_step": true,
+    "name": "makedirs (2)"
+  },
+  {
+    "cmd": [
+      "git",
+      "init",
+      "--bare"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
+    "infra_step": true,
+    "name": "git init (2)"
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://fuchsia.googlesource.com/third_party/llvm-project"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
+    "infra_step": true,
+    "name": "git config"
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "origin"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
+    "infra_step": true,
+    "name": "git fetch"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/llvm-project/.git/objects/info"
+    ],
+    "cwd": "[START_DIR]/llvm-project",
+    "infra_step": true,
+    "name": "makedirs (3)"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project/objects\n",
+      "[START_DIR]/llvm-project/.git/objects/info/alternates"
+    ],
+    "cwd": "[START_DIR]/llvm-project",
+    "infra_step": true,
+    "name": "alternates"
+  },
+  {
+    "cmd": [
       "git",
       "fetch",
       "origin"
     ],
     "cwd": "[START_DIR]/llvm-project",
     "infra_step": true,
-    "name": "git fetch"
+    "name": "git fetch (2)"
   },
   {
     "cmd": [
@@ -398,13 +477,107 @@
   },
   {
     "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib"
+    ],
+    "cwd": "[START_DIR]/zlib/src",
+    "infra_step": true,
+    "name": "zlib.makedirs (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init",
+      "--bare"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
+    "name": "zlib.git init (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://fuchsia.googlesource.com/third_party/zlib"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
+    "name": "zlib.git config",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "origin"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
+    "name": "zlib.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/zlib/src/.git/objects/info"
+    ],
+    "cwd": "[START_DIR]/zlib/src",
+    "infra_step": true,
+    "name": "zlib.makedirs (3)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib/objects\n",
+      "[START_DIR]/zlib/src/.git/objects/info/alternates"
+    ],
+    "cwd": "[START_DIR]/zlib/src",
+    "infra_step": true,
+    "name": "zlib.alternates",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "git",
       "fetch",
       "origin",
       "refs/tags/v1.2.9"
     ],
     "cwd": "[START_DIR]/zlib/src",
-    "name": "zlib.git fetch",
+    "name": "zlib.git fetch (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -573,13 +746,107 @@
   },
   {
     "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2"
+    ],
+    "cwd": "[START_DIR]/libxml2/src",
+    "infra_step": true,
+    "name": "libxml2.makedirs (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init",
+      "--bare"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
+    "name": "libxml2.git init (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://fuchsia.googlesource.com/third_party/libxml2"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
+    "name": "libxml2.git config",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "origin"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
+    "name": "libxml2.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/libxml2/src/.git/objects/info"
+    ],
+    "cwd": "[START_DIR]/libxml2/src",
+    "infra_step": true,
+    "name": "libxml2.makedirs (3)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2/objects\n",
+      "[START_DIR]/libxml2/src/.git/objects/info/alternates"
+    ],
+    "cwd": "[START_DIR]/libxml2/src",
+    "infra_step": true,
+    "name": "libxml2.alternates",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "git",
       "fetch",
       "origin",
       "refs/tags/v2.9.8"
     ],
     "cwd": "[START_DIR]/libxml2/src",
-    "name": "libxml2.git fetch",
+    "name": "libxml2.git fetch (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
