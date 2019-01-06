@@ -56,8 +56,6 @@ PROPERTIES = {
   'platform':
       Property(
           kind=str, help='CIPD platform for the target', default=None),
-  'prod':
-      Property(kind=bool, help='Whether to do production build', default=True),
 }
 
 
@@ -150,9 +148,12 @@ def upload_package(api, name, platform, staging_dir, version, revision, remote):
   return cipd_pin.instance_id
 
 
-def RunSteps(api, repository, platform, prod):
+def RunSteps(api, repository, platform):
   api.goma.ensure_goma()
   api.gsutil.ensure_gsutil()
+
+  prod = api.buildbucket.builder_id.bucket == 'prod'
+  ci = api.buildbucket.builder_id.bucket == 'ci'
 
   build_input = api.buildbucket.build_input
   revision = build_input.gitiles_commit.id
@@ -413,68 +414,99 @@ def RunSteps(api, repository, platform, prod):
                         pkg_dir.join('lib', manifest_file),
                         manifest_format.format(arch=arch, clang_version=clang_version))
 
-  if prod:
-    upload_package(
-      api, 'clang', target_platform, pkg_dir, clang_version, revision, repository)
-  else:
-    if platform == 'linux-amd64':
-      # Do a full integration build. This will use the just-built toolchain
-      # to build all of Fuchsia to check whether there are any regressions.
-      api.buildbucket.put([{
-          'bucket': 'luci.fuchsia.try',
-          'parameters': {
-              # TODO: we should have a dedicated, beefier integration builder,
-              # but for now lets just use whatever is available.
-              'builder_name': 'topaz-x64-debug',
-              'properties': {
-                  'build.clang_toolchain': {
-                      'type': 'isolated',
-                      'instance': upload_isolated(api, pkg_dir),
-                  },
-              },
-           },
-      }])
+  properties = {
+    'build': [
+      api.buildbucket.build.id
+    ]
+  }
+  if ci:
+    properties.update({
+      'build.clang_toolchain': {
+        'type': 'isolated',
+        'instance': upload_isolated(api, pkg_dir),
+      },
+    })
+  elif prod:
+    properties.update({
+      'build.clang_toolchain': {
+        'type': 'cipd',
+        'instance': upload_package(api, 'clang', target_platform, pkg_dir,
+                                   clang_version, revision, repository),
+      },
+    })
 
-    # Trigger the production build. Since the continuous build finished without
-    # errors, we should build the fully-optimized production toolchain.
+  if target_platform == 'linux-amd64':
+    # Do a full integration build. This will use the just-built toolchain
+    # to build all of Fuchsia to check whether there are any regressions.
     api.scheduler.emit_trigger(
-        api.scheduler.BuildbucketTrigger(
-          properties={'revision': revision}
-        ),
-        project='fuchsia',
-        jobs=['prod-' + api.buildbucket.build.builder.builder],
+      api.scheduler.BuildbucketTrigger(
+        properties=properties,
+      ),
+      project='fuchsia',
+      jobs=(name % 'ci' if ci else 'prod' for name in (
+        'fuchsia-arm64-debug-%s_clang',
+        'fuchsia-arm64-release-%s_clang',
+        'fuchsia-x64-debug-%s_clang',
+        'fuchsia-x64-release-%s_clang',
+      )),
     )
 
 
 def GenTests(api):
-  revision = '75b05681239cb309a23fcb4f8864f177e5aa62da'
-  for platform in ('linux-amd64', 'linux-arm64', 'mac-amd64'):
-    yield (api.test(platform) +
-           api.buildbucket.ci_build(
-             project='fuchsia',
-             bucket='ci',
-             git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
-             revision='a' * 40) +
-           api.platform.name(platform.split('-')[0]) +
-           api.properties(platform=platform))
-    yield (api.test(platform + '_new') +
-           api.buildbucket.ci_build(
-             project='fuchsia',
-             bucket='ci',
-             git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
-             revision='a' * 40) +
-           api.platform.name(platform.split('-')[0]) +
-           api.properties(platform=platform) +
-           api.step_data('cipd search fuchsia/clang/' + platform + ' ' +
-                         'git_revision:' + 'a' * 40,
-                         api.cipd.example_search('fuchsia/clang/' + platform, [])))
-  yield (api.test('non_prod') +
+  yield (api.test('ci') +
          api.buildbucket.ci_build(
            project='fuchsia',
            bucket='ci',
-           builder='clang-x64-linux',
            git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
-           revision='a' * 40) +
+           revision='a' * 40,
+         ) +
          api.runtime(is_luci=True, is_experimental=False) +
          api.platform.name('linux') +
-         api.properties(platform='linux-amd64', prod=False))
+         api.properties(platform='linux-amd64'))
+
+  yield (api.test('prod') +
+         api.buildbucket.ci_build(
+           project='fuchsia',
+           bucket='prod',
+           git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
+           revision='a' * 40,
+         ) +
+         api.runtime(is_luci=True, is_experimental=False) +
+         api.platform.name('linux') +
+         api.properties(platform='linux-amd64'))
+
+  yield (api.test('cipd') +
+         api.buildbucket.ci_build(
+           project='fuchsia',
+           bucket='prod',
+           git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
+           revision='a' * 40,
+         ) +
+         api.runtime(is_luci=True, is_experimental=False) +
+         api.platform.name('linux') +
+         api.properties(platform='linux-amd64') +
+         api.step_data('cipd search fuchsia/clang/linux-amd64 ' +
+                       'git_revision:' + 'a' * 40,
+                       api.cipd.example_search('fuchsia/clang/linux-amd64', [])))
+
+  yield (api.test('arm64') +
+         api.buildbucket.ci_build(
+           project='fuchsia',
+           bucket='ci',
+           git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
+           revision='a' * 40,
+         ) +
+         api.runtime(is_luci=True, is_experimental=False) +
+         api.platform.name('linux') +
+         api.properties(platform='linux-arm64'))
+
+  yield (api.test('mac') +
+         api.buildbucket.ci_build(
+           project='fuchsia',
+           bucket='ci',
+           git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
+           revision='a' * 40,
+         ) +
+         api.runtime(is_luci=True, is_experimental=False) +
+         api.platform.name('mac') +
+         api.properties(platform='mac-amd64'))

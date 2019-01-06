@@ -143,7 +143,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/clang_tmp_1/clang-darwin"
+      "[CLEANUP]/clang_tmp_1/clang-linux"
     ],
     "infra_step": true,
     "name": "create pkg dir"
@@ -396,18 +396,6 @@
     ],
     "infra_step": true,
     "name": "create lib_install_dir"
-  },
-  {
-    "cmd": [
-      "xcrun",
-      "--show-sdk-path"
-    ],
-    "name": "xcrun",
-    "stdout": "/path/to/tmp/",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@raw_io.output[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output[sdk-path]@@@"
-    ]
   },
   {
     "cmd": [],
@@ -710,7 +698,7 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
-      "CFLAGS": "-O3 -fPIC --target=x86_64-apple-darwin --sysroot=/some/xcode/path",
+      "CFLAGS": "-O3 -fPIC --target=aarch64-linux-gnu --sysroot=[START_DIR]/cipd/linux-arm64",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
     },
@@ -728,7 +716,7 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
-      "CFLAGS": "-O3 -fPIC --target=x86_64-apple-darwin --sysroot=/some/xcode/path",
+      "CFLAGS": "-O3 -fPIC --target=aarch64-linux-gnu --sysroot=[START_DIR]/cipd/linux-arm64",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
     },
@@ -747,7 +735,7 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
-      "CFLAGS": "-O3 -fPIC --target=x86_64-apple-darwin --sysroot=/some/xcode/path",
+      "CFLAGS": "-O3 -fPIC --target=aarch64-linux-gnu --sysroot=[START_DIR]/cipd/linux-arm64",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
     },
@@ -1042,8 +1030,8 @@
     "cmd": [
       "[START_DIR]/libxml2/src/configure",
       "--prefix=",
-      "--build=x86_64-apple-darwin",
-      "--host=x86_64-apple-darwin",
+      "--build=x86_64-linux-gnu",
+      "--host=aarch64-linux-gnu",
       "--disable-shared",
       "--enable-static",
       "--with-zlib=[CLEANUP]/clang_tmp_1/lib_install",
@@ -1054,7 +1042,7 @@
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
-      "CFLAGS=-O3 -fPIC --target=x86_64-apple-darwin --sysroot=/some/xcode/path"
+      "CFLAGS=-O3 -fPIC --target=aarch64-linux-gnu --sysroot=[START_DIR]/cipd/linux-arm64"
     ],
     "cwd": "[START_DIR]/libxml2/obj",
     "name": "libxml2.configure",
@@ -1118,13 +1106,31 @@
       "-DCMAKE_INSTALL_PREFIX=",
       "-DLLVM_ENABLE_PROJECTS=clang;clang-tools-extra;lld",
       "-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind",
-      "-DSTAGE2_LINUX_aarch64-linux-gnu_SYSROOT=[START_DIR]/cipd/linux-arm64",
-      "-DSTAGE2_LINUX_armv7-linux-gnueabihf_SYSROOT=[START_DIR]/cipd/linux-armhf",
-      "-DSTAGE2_LINUX_i386-linux-gnu_SYSROOT=[START_DIR]/cipd/linux-i386",
-      "-DSTAGE2_LINUX_x86_64-linux-gnu_SYSROOT=[START_DIR]/cipd/linux-amd64",
-      "-DSTAGE2_FUCHSIA_SDK=[START_DIR]/cipd/sdk",
+      "-DCMAKE_AR=[START_DIR]/cipd/bin/llvm-ar",
+      "-DCMAKE_LINKER=[START_DIR]/cipd/bin/ld.lld",
+      "-DCMAKE_NM=[START_DIR]/cipd/bin/llvm-nm",
+      "-DCMAKE_OBJCOPY=[START_DIR]/cipd/bin/llvm-objcopy",
+      "-DCMAKE_OBJDUMP=[START_DIR]/cipd/bin/llvm-objdump",
+      "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip",
+      "-DCMAKE_C_FLAGS=-I[CLEANUP]/clang_tmp_1/lib_install/include -I[CLEANUP]/clang_tmp_1/lib_install/include/libxml2",
+      "-DCMAKE_CXX_FLAGS=-I[CLEANUP]/clang_tmp_1/lib_install/include -I[CLEANUP]/clang_tmp_1/lib_install/include/libxml2",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L[START_DIR]/cipd/linux-arm64/lib -L[CLEANUP]/clang_tmp_1/lib_install/lib",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L[START_DIR]/cipd/linux-arm64/lib -L[CLEANUP]/clang_tmp_1/lib_install/lib",
+      "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L[START_DIR]/cipd/linux-arm64/lib -L[CLEANUP]/clang_tmp_1/lib_install/lib",
+      "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux-arm64",
+      "-DLLVM_DEFAULT_TARGET_TRIPLE=aarch64-linux-gnu",
+      "-DLLVM_ENABLE_LTO=OFF",
+      "-DCMAKE_SYSTEM_NAME=Linux",
+      "-DCMAKE_C_COMPILER_TARGET=aarch64-linux-gnu",
+      "-DCMAKE_CXX_COMPILER_TARGET=aarch64-linux-gnu",
+      "-DLINUX_aarch64-linux-gnu_SYSROOT=[START_DIR]/cipd/linux-arm64",
+      "-DLINUX_armv7-linux-gnueabihf_SYSROOT=[START_DIR]/cipd/linux-armhf",
+      "-DLINUX_i386-linux-gnu_SYSROOT=[START_DIR]/cipd/linux-i386",
+      "-DLINUX_x86_64-linux-gnu_SYSROOT=[START_DIR]/cipd/linux-amd64",
+      "-DFUCHSIA_SDK=[START_DIR]/cipd/sdk",
       "-C",
-      "[START_DIR]/llvm-project/clang/cmake/caches/Fuchsia.cmake",
+      "[START_DIR]/llvm-project/clang/cmake/caches/Fuchsia-stage2.cmake",
       "[START_DIR]/llvm-project/llvm"
     ],
     "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
@@ -1162,7 +1168,7 @@
     "cmd": [
       "[START_DIR]/cipd/ninja",
       "-j20",
-      "stage2-distribution"
+      "distribution"
     ],
     "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
     "name": "clang.distribution",
@@ -1173,11 +1179,11 @@
   {
     "cmd": [
       "[START_DIR]/cipd/ninja",
-      "stage2-install-distribution"
+      "install-distribution"
     ],
     "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
     "env": {
-      "DESTDIR": "[CLEANUP]/clang_tmp_1/clang-darwin"
+      "DESTDIR": "[CLEANUP]/clang_tmp_1/clang-linux"
     },
     "name": "clang.install",
     "~followup_annotations": [
@@ -1256,7 +1262,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/clang_tmp_1/llvm_build_dir/tools/clang/stage2-bins/tools/clang/include/clang/Basic/Version.inc",
+      "[CLEANUP]/clang_tmp_1/llvm_build_dir/tools/clang/include/clang/Basic/Version.inc",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1268,7 +1274,7 @@
       "-u",
       "RECIPE[infra::clang_toolchain].resources/create_symlink.py",
       "x86_64-fuchsia",
-      "[CLEANUP]/clang_tmp_1/clang-darwin/lib/clang/8.0.0/x86_64-unknown-fuchsia"
+      "[CLEANUP]/clang_tmp_1/clang-linux/lib/clang/8.0.0/x86_64-unknown-fuchsia"
     ],
     "name": "create x86_64-unknown-fuchsia symlink"
   },
@@ -1278,9 +1284,29 @@
       "-u",
       "RECIPE[infra::clang_toolchain].resources/create_symlink.py",
       "aarch64-fuchsia",
-      "[CLEANUP]/clang_tmp_1/clang-darwin/lib/clang/8.0.0/aarch64-unknown-fuchsia"
+      "[CLEANUP]/clang_tmp_1/clang-linux/lib/clang/8.0.0/aarch64-unknown-fuchsia"
     ],
     "name": "create aarch64-unknown-fuchsia symlink"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE[infra::clang_toolchain].resources/create_symlink.py",
+      "aarch64-linux-gnu",
+      "[CLEANUP]/clang_tmp_1/clang-linux/lib/clang/8.0.0/aarch64-unknown-linux-gnu"
+    ],
+    "name": "create aarch64-unknown-linux-gnu symlink"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE[infra::clang_toolchain].resources/create_symlink.py",
+      "x86_64-linux-gnu",
+      "[CLEANUP]/clang_tmp_1/clang-linux/lib/clang/8.0.0/x86_64-unknown-linux-gnu"
+    ],
+    "name": "create x86_64-unknown-linux-gnu symlink"
   },
   {
     "cmd": [
@@ -1291,7 +1317,7 @@
       "/path/to/tmp/json",
       "copy",
       "lib/libclang_rt.asan.so=clang/8.0.0/x86_64-fuchsia/lib/libclang_rt.asan.so\nlib/libclang_rt.ubsan_standalone.so=clang/8.0.0/x86_64-fuchsia/lib/libclang_rt.ubsan_standalone.so\nlib/libclang_rt.scudo.so=clang/8.0.0/x86_64-fuchsia/lib/libclang_rt.scudo.so\nlib/libc++.so.2=clang/8.0.0/x86_64-fuchsia/lib/libc++.so.2\nlib/libc++abi.so.1=clang/8.0.0/x86_64-fuchsia/lib/libc++abi.so.1\nlib/libunwind.so.1=clang/8.0.0/x86_64-fuchsia/lib/libunwind.so.1\nlib/asan/libc++.so.2=clang/8.0.0/x86_64-fuchsia/lib/asan/libc++.so.2\nlib/asan/libc++abi.so.1=clang/8.0.0/x86_64-fuchsia/lib/asan/libc++abi.so.1\nlib/asan/libunwind.so.1=clang/8.0.0/x86_64-fuchsia/lib/asan/libunwind.so.1\n",
-      "[CLEANUP]/clang_tmp_1/clang-darwin/lib/x86_64-fuchsia.manifest"
+      "[CLEANUP]/clang_tmp_1/clang-linux/lib/x86_64-fuchsia.manifest"
     ],
     "infra_step": true,
     "name": "write x86_64-fuchsia.manifest"
@@ -1305,30 +1331,38 @@
       "/path/to/tmp/json",
       "copy",
       "lib/libclang_rt.asan.so=clang/8.0.0/aarch64-fuchsia/lib/libclang_rt.asan.so\nlib/libclang_rt.ubsan_standalone.so=clang/8.0.0/aarch64-fuchsia/lib/libclang_rt.ubsan_standalone.so\nlib/libclang_rt.scudo.so=clang/8.0.0/aarch64-fuchsia/lib/libclang_rt.scudo.so\nlib/libc++.so.2=clang/8.0.0/aarch64-fuchsia/lib/libc++.so.2\nlib/libc++abi.so.1=clang/8.0.0/aarch64-fuchsia/lib/libc++abi.so.1\nlib/libunwind.so.1=clang/8.0.0/aarch64-fuchsia/lib/libunwind.so.1\nlib/asan/libc++.so.2=clang/8.0.0/aarch64-fuchsia/lib/asan/libc++.so.2\nlib/asan/libc++abi.so.1=clang/8.0.0/aarch64-fuchsia/lib/asan/libc++abi.so.1\nlib/asan/libunwind.so.1=clang/8.0.0/aarch64-fuchsia/lib/asan/libunwind.so.1\n",
-      "[CLEANUP]/clang_tmp_1/clang-darwin/lib/aarch64-fuchsia.manifest"
+      "[CLEANUP]/clang_tmp_1/clang-linux/lib/aarch64-fuchsia.manifest"
     ],
     "infra_step": true,
     "name": "write aarch64-fuchsia.manifest"
   },
   {
+    "cmd": [],
+    "name": "ensure isolated"
+  },
+  {
     "cmd": [
       "cipd",
-      "pkg-build",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/clang.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/clang/mac-amd64\", \"root\": \"[CLEANUP]/clang_tmp_1/clang-darwin\"}",
-      "-out",
-      "[CLEANUP]/clang.cipd",
-      "-hash-algo",
-      "sha256",
+      "ensure",
+      "-root",
+      "[CACHE]/isolated_client",
+      "-ensure-file",
+      "infra/tools/luci/isolated/${platform} git_revision:2688eb5af15b6d28ca9f0322ff7019aab384e342",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "build fuchsia/clang/mac-amd64",
+    "infra_step": true,
+    "name": "ensure isolated.ensure_installed",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/clang/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:268\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/isolated/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -1336,30 +1370,23 @@
   },
   {
     "cmd": [
-      "cipd",
-      "search",
-      "fuchsia/clang/mac-amd64",
-      "-tag",
-      "git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "-json-output",
-      "/path/to/tmp/json"
+      "[CACHE]/isolated_client/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-dirs",
+      "[CLEANUP]/clang_tmp_1/clang-linux:."
     ],
-    "name": "cipd search fuchsia/clang/mac-amd64 git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "infra_step": true,
+    "name": "isolate",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/clang/mac-amd64\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
     ]
-  },
-  {
-    "cmd": [],
-    "name": "Package is up-to-date"
   },
   {
     "jsonResult": null,
