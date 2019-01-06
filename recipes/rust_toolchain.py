@@ -14,6 +14,7 @@ from itertools import product
 DEPS = [
   'infra/git',
   'infra/gitiles',
+  'infra/goma',
   'infra/jiri',
   'recipe_engine/cipd',
   'recipe_engine/context',
@@ -28,25 +29,42 @@ DEPS = [
   'recipe_engine/url',
 ]
 
-TARGETS = [
-  ('aarch64', 'arm64'),
-  ('x86_64', 'x64'),
-]
+TARGET_TO_ARCH = {
+  'x64': 'x86_64',
+  'arm64': 'aarch64',
+}
+TARGETS = TARGET_TO_ARCH.keys()
 
-RUST_FUCHSIA_GIT = 'https://fuchsia.googlesource.com/third_party/rust'
+PLATFORM_TO_TRIPLE = {
+  'linux-amd64': 'x86_64-unknown-linux-gnu',
+  'linux-arm64': 'aarch64-unknown-linux-gnu',
+  'mac-amd64': 'x86_64-apple-darwin',
+}
+PLATFORMS = PLATFORM_TO_TRIPLE.keys()
 
 PROPERTIES = {
-  'url': Property(kind=str, help='Git repository URL', default=RUST_FUCHSIA_GIT),
-  'ref': Property(kind=str, help='Git reference', default='refs/heads/master'),
-  'revision': Property(kind=str, help='Revision', default=None),
+  'repository':
+      Property(
+          kind=str, help='Git repository URL',
+          default='https://fuchsia.googlesource.com/third_party/rust'),
+  'branch':
+      Property(kind=str, help='Git branch', default='refs/heads/master'),
+  'revision':
+      Property(kind=str, help='Revision', default=None),
+  'platform':
+      Property(
+          kind=str, help='CIPD platform for the target', default=None),
 }
 
 BUILD_CONFIG = '''
 [llvm]
 optimize = true
-static-libstdcpp = true
+thin-lto = true
+ccache = "{gomacc}"
 ninja = true
 targets = "X86;AArch64"
+ldflags = "-static-libstdc++ -ldl -lpthread"
+use-libcxx = true
 
 [build]
 target = ["x86_64-fuchsia", "aarch64-fuchsia"]
@@ -62,18 +80,26 @@ sysconfdir = "etc"
 optimize = true
 channel = "nightly"
 lld = true
+llvm-libunwind = true
+
+[target.{host_triple}]
+cc = "{cc}"
+cxx = "{cxx}"
+linker = "{linker}"
+ar = "{ar}"
+ranlib = "{ranlib}"
 
 [target.x86_64-fuchsia]
 cc = "{cc}"
 cxx = "{cxx}"
 ar = "{ar}"
-linker = "{linker}"
+ranlib = "{ranlib}"
 
 [target.aarch64-fuchsia]
 cc = "{cc}"
 cxx = "{cxx}"
 ar = "{ar}"
-linker = "{linker}"
+ranlib = "{ranlib}"
 
 [dist]
 '''
@@ -99,17 +125,26 @@ rustflags = [
 '''
 
 
-def RunSteps(api, url, ref, revision):
+def RunSteps(api, repository, branch, revision, platform):
   api.gitiles.ensure_gitiles()
+  api.goma.ensure_goma()
   api.jiri.ensure_jiri()
 
   if not revision:
-    revision = api.gitiles.refs(url).get(ref, None)
-  cipd_pkg_name = 'fuchsia/rust/${platform}'
-  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if len(pins) > 0:
-    api.step('Package is up-to-date', cmd=None)
-    return
+    revision = api.gitiles.refs(repository).get(branch, None)
+
+  # TODO: factor this out into a host_build recipe module.
+  host_platform = '%s-%s' % (api.platform.name.replace('win', 'windows'), {
+      'intel': {
+          32: '386',
+          64: 'amd64',
+      },
+      'arm': {
+          32: 'armv6',
+          64: 'arm64',
+      },
+  }[api.platform.arch][api.platform.bits])
+  target_platform = platform or host_platform
 
   with api.step.nest('ensure_packages'):
     with api.context(infra_steps=True):
@@ -130,7 +165,7 @@ def RunSteps(api, url, ref, revision):
 
   with api.context(infra_steps=True):
     rust_dir = api.path['start_dir'].join('rust')
-    api.git.checkout(url, rust_dir, ref=revision, recursive=True)
+    api.git.checkout(repository, rust_dir, ref=revision, recursive=True)
 
   # get clang resource dir path (for libunwind)
   step_result = api.step(
@@ -153,10 +188,13 @@ def RunSteps(api, url, ref, revision):
       config_file,
       BUILD_CONFIG.format(
           prefix=pkg_dir,
-          linker=cipd_dir.join('bin', 'ld.lld'),
+          linker=cipd_dir.join('bin', 'clang'),
           cc=cipd_dir.join('bin', 'clang'),
           cxx=cipd_dir.join('bin', 'clang++'),
           ar=cipd_dir.join('bin', 'llvm-ar'),
+          ranlib=cipd_dir.join('bin', 'llvm-ranlib'),
+          gomacc=api.goma.goma_dir.join('gomacc'),
+          host_triple=PLATFORM_TO_TRIPLE[host_platform],
       )
   )
 
@@ -175,8 +213,17 @@ def RunSteps(api, url, ref, revision):
   )
 
   env = {}
-  for tc_arch, gn_arch in TARGETS:
+  for gn_arch, tc_arch in TARGET_TO_ARCH.iteritems():
+    env['CC_%s-fuchsia' % tc_arch] = cipd_dir.join('bin', 'clang')
+    env['CXX_%s-fuchsia' % tc_arch] = cipd_dir.join('bin', 'clang++')
     env['CFLAGS_%s-fuchsia' % tc_arch] = (
+      '--target=%s-fuchsia --sysroot=%s -I%s' % (
+        tc_arch,
+        sdk_dir.join('arch', gn_arch, 'sysroot'),
+        sdk_dir.join('pkg', 'fdio', 'include'),
+      )
+    )
+    env['CXXFLAGS_%s-fuchsia' % tc_arch] = (
       '--target=%s-fuchsia --sysroot=%s -I%s' % (
         tc_arch,
         sdk_dir.join('arch', gn_arch, 'sysroot'),
@@ -193,11 +240,12 @@ def RunSteps(api, url, ref, revision):
   env['CARGO_HOME'] = cargo_dir
   env['CFG_VERSION'] = revision
   env_prefixes = {'PATH': [cipd_dir, cipd_dir.join('bin')]}
-  with api.context(cwd=build_dir, env=env, env_prefixes=env_prefixes):
-    api.python(
-      'rust install',
-      rust_dir.join('x.py'),
-      args=['install', '--config', config_file])
+  with api.goma.build_with_goma():
+    with api.context(cwd=build_dir, env=env, env_prefixes=env_prefixes):
+      api.python(
+        'rust install',
+        rust_dir.join('x.py'),
+        args=['install', '--config', config_file])
 
   # package rust
   step_result = api.step('rust version',
@@ -209,6 +257,7 @@ def RunSteps(api, url, ref, revision):
   assert m, 'Cannot determine Rust version'
   version = m.group(1)
 
+  cipd_pkg_name = 'fuchsia/rust/${platform}'
   pkg_def = api.cipd.PackageDefinition(
       package_name=cipd_pkg_name,
       package_root=pkg_dir,
@@ -222,13 +271,19 @@ def RunSteps(api, url, ref, revision):
       pkg_def=pkg_def,
       output_package=cipd_pkg_file,
   )
+
+  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
+  if pins:
+    api.step('Package is up-to-date', cmd=None)
+    return
+
   step_result = api.cipd.register(
       package_name=cipd_pkg_name,
       package_path=cipd_pkg_file,
       refs=['latest'],
       tags={
         'version': version,
-        'git_repository': RUST_FUCHSIA_GIT,
+        'git_repository': repository,
         'git_revision': revision,
       },
   )
