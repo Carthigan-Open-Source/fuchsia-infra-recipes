@@ -356,7 +356,13 @@ def RunSteps(api, repository, branch, revision, platform, prod):
                [option.format(**arguments) for option in options] +
                ['-C', llvm_dir.join('clang', 'cmake', 'caches', 'Fuchsia%s.cmake' % ('' if prod else '-stage2')), llvm_dir.join('llvm')])
       target_prefix = 'stage2-' if prod else ''
-      api.step('build', [cipd_dir.join('ninja'), target_prefix + 'distribution'])
+      api.step('build', [
+          cipd_dir.join('ninja'),
+          target_prefix + 'distribution',
+          # This on;y applies to the first stage, second stage is invoked by
+          # CMake as a subprocess and will use Ninja's default.
+          '-j%d' % api.goma.jobs
+      ])
       # Don't run tests when cross-compiling.
       if host_platform == target_platform:
         # TODO: we should be running stage2-check-all

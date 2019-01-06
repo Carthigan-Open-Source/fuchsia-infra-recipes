@@ -1027,7 +1027,8 @@
   {
     "cmd": [
       "[START_DIR]/cipd/ninja",
-      "stage2-distribution"
+      "stage2-distribution",
+      "-j20"
     ],
     "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
     "name": "clang.build",
