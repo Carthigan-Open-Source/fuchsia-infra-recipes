@@ -1206,27 +1206,6 @@
     "name": "write aarch64-fuchsia.manifest"
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "listdir",
-      "[CLEANUP]/clang_tmp_1/clang-linux"
-    ],
-    "infra_step": true,
-    "name": "ls",
-    "stdout": "/path/to/tmp/",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/clang_tmp_1/clang-linux/bin@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/clang_tmp_1/clang-linux/include@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/clang_tmp_1/clang-linux/lib@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/clang_tmp_1/clang-linux/share@@@",
-      "@@@STEP_LOG_END@listdir@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "ensure isolated"
   },
@@ -1269,13 +1248,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/clang_tmp_1/clang-linux:bin",
-      "-dirs",
-      "[CLEANUP]/clang_tmp_1/clang-linux:include",
-      "-dirs",
-      "[CLEANUP]/clang_tmp_1/clang-linux:lib",
-      "-dirs",
-      "[CLEANUP]/clang_tmp_1/clang-linux:share"
+      "[CLEANUP]/clang_tmp_1:clang-linux"
     ],
     "name": "isolate"
   },

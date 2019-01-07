@@ -1385,7 +1385,7 @@ Recipe for running CQ-blocking clang-tidy checks.
 
 Recipe for building Clang toolchain.
 
-&mdash; **def [RunSteps](/recipes/clang_toolchain.py#162)(api, repository, branch, revision, platform, prod):**
+&mdash; **def [RunSteps](/recipes/clang_toolchain.py#157)(api, repository, branch, revision, platform, prod):**
 
 &mdash; **def [build\_libxml2](/recipes/clang_toolchain.py#84)(api, host, target, destdir, env=None):**
 
@@ -1393,7 +1393,7 @@ Recipe for building Clang toolchain.
 
 &mdash; **def [upload\_isolated](/recipes/clang_toolchain.py#109)(api, staging_dir):**
 
-&mdash; **def [upload\_package](/recipes/clang_toolchain.py#120)(api, name, platform, staging_dir, version, revision, remote):**
+&mdash; **def [upload\_package](/recipes/clang_toolchain.py#115)(api, name, platform, staging_dir, version, revision, remote):**
 ### *recipes* / [cloudkms:examples/full](/recipe_modules/cloudkms/examples/full.py)
 
 [DEPS](/recipe_modules/cloudkms/examples/full.py#5): [cloudkms](#recipe_modules-cloudkms), [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io]

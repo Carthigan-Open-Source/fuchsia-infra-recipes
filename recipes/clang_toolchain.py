@@ -108,12 +108,7 @@ def build_libxml2(api, host, target, destdir, env=None):
 
 def upload_isolated(api, staging_dir):
   isolated = api.isolated.isolated(staging_dir)
-  # TODO(crbug.com/919330): we should be able to simply add the entire pkg_dir
-  # like we do for the cipd package, this is a limitation of the isolated module.
-  directories = api.file.listdir(
-      'ls', staging_dir, test_data=('bin', 'include', 'lib', 'share'))
-  for d in directories:
-    isolated.add_dir(d)
+  isolated.add_dir(staging_dir)
   return isolated.archive('isolate')
 
 
