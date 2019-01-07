@@ -62,7 +62,7 @@ VARIANTS_ZIRCON = [
 
 
 # Please use led to test zircon and fuchsia recipe runs when updating this pin.
-BOTANIST_CIPD_VERSION = 'git_revision:ef3ef67f83242e5e51c42e3b3d2148743c192b09'
+BOTANIST_CIPD_VERSION = 'git_revision:a68164eeb027ff1071bddf751ea71671fea9383d'
 
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
@@ -928,8 +928,14 @@ class FuchsiaApi(recipe_api.RecipeApi):
       '-out', output_archive_name,
     ] # yapf: disable
 
+    cipd_packages=[
+        ('botanist', 'fuchsia/tools/botanist/linux-amd64', self.botanist_version),
+    ]
     if build.target == 'arm64':
-      botanist_cmd.append('-fastboot')
+      botanist_cmd.extend(['-fastboot', './fastboot/fastboot'])
+      cipd_packages.append(
+          ('fastboot', 'fuchsia/infra/external/fastboot/linux-amd64', 'latest'),
+      )
     if not pave:
       botanist_cmd.append('-netboot')
     if host_cmd:
@@ -955,10 +961,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
         io_timeout_secs=TEST_IO_TIMEOUT_SECS,
         hard_timeout_secs=timeout_secs,
         outputs=[output_archive_name],
-        cipd_packages=[
-          ('botanist', 'fuchsia/tools/botanist/linux-amd64', self.botanist_version),
-          ('fastboot', 'fuchsia/infra/external/fastboot/linux-amd64', 'latest'),
-        ],
+        cipd_packages=cipd_packages,
     )
 
   def _extract_test_results(self, device_type, archive_path, shard_name='', leak_to=None):

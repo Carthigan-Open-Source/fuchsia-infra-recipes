@@ -268,6 +268,9 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
     '-out', output_archive_name,
   ]
 
+  cipd_packages=[
+      ('botanist', 'fuchsia/tools/botanist/linux-amd64', api.fuchsia.botanist_version),
+  ]
   zedboot_name = None
   if target == 'arm64':
     # Create a Zedboot image for flashing physical hardware.
@@ -287,7 +290,10 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
         input_image=build_dir.join(ZIRCON_ZBI_NAME),
         output_image=zedboot_path,
         cmdline_file=cmdline_file)
-    botanist_cmd.extend(['-fastboot'])
+    botanist_cmd.extend(['-fastboot', './fastboot/fastboot'])
+    cipd_packages.append(
+        ('fastboot', 'fuchsia/infra/external/fastboot/linux-amd64', 'latest'),
+    )
 
   # Botanist args must be added after all flags are set
   botanist_cmd.append('zircon.autorun.boot=/boot/bin/sh+/boot/' + RUNCMDS_BOOTFS_PATH)
@@ -308,10 +314,7 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
         io_timeout=TEST_IO_TIMEOUT_SECS,
         hard_timeout=40*60, # 40 minute hard timeout
         outputs=[output_archive_name],
-        cipd_packages=[
-          ('botanist', 'fuchsia/tools/botanist/linux-amd64', api.fuchsia.botanist_version),
-          ('fastboot', 'fuchsia/infra/external/fastboot/linux-amd64', 'latest')
-        ],
+        cipd_packages=cipd_packages,
     )
     # Collect results.
     results = api.swarming.collect(tasks_json=api.json.input(trigger_result.json.output))

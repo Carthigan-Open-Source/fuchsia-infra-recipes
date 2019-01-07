@@ -564,7 +564,7 @@
       "-hard-timeout",
       "2400",
       "-cipd-package",
-      "botanist:fuchsia/tools/botanist/linux-amd64=git_revision:ef3ef67f83242e5e51c42e3b3d2148743c192b09",
+      "botanist:fuchsia/tools/botanist/linux-amd64=git_revision:a68164eeb027ff1071bddf751ea71671fea9383d",
       "-cipd-package",
       "fastboot:fuchsia/infra/external/fastboot/linux-amd64=latest",
       "-output",
@@ -581,6 +581,7 @@
       "-out",
       "out.tar",
       "-fastboot",
+      "./fastboot/fastboot",
       "zircon.autorun.boot=/boot/bin/sh+/boot/infra/runcmds"
     ],
     "infra_step": true,
