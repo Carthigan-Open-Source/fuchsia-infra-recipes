@@ -1514,7 +1514,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     # Upload build metrics.
     self._upload_tracing_data(build_results, gcs_bucket)
     self._run_bloaty(build_results, gcs_bucket)
-    self._upload_fvm_size(build_results, gcs_bucket)
+    self._upload_fvm_size(build_results)
 
   def _process_coverage(self, test_results, gcs_bucket, symbolizer_output):
     self.m.gsutil.ensure_gsutil()
@@ -1679,8 +1679,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
         ])
     self.m.gsutil.upload_file_to_gcs(bloaty_file, gcs_bucket, hash=False)
 
-  def _upload_fvm_size(self, build_results, gcs_bucket):
-    """Calculates the fvm size and uploads it to |gcs_bucket|.
+  def _upload_fvm_size(self, build_results):
+    """Calculates the fvm size and uploads it to BigQuery.
 
     The upload also includes metadata about this build so that the data can
     be used to create a self-contained BigQuery table. See INTK-709 for context.
@@ -1709,7 +1709,9 @@ class FuchsiaApi(recipe_api.RecipeApi):
     self.m.file.write_raw('write fvm size',
                           fvm_size_path,
                           self.m.json.dumps(fvm_size_data))
-    self.m.gsutil.upload_file_to_gcs(fvm_size_path, gcs_bucket, hash=False)
+    self.m.bqupload.insert(
+        'upload fvm size', 'fuchsia-infra', 'fuchsia_build', 'fvm_size',
+        fvm_size_path)
 
 
   def _gn_args(self,
