@@ -60,25 +60,30 @@ class GitApi(recipe_api.RecipeApi):
       self('remote', 'add', remote or 'origin', url)
 
       if cache:
-        o = urlparse(url)
-        dirname = o.hostname + o.path.replace('-', '--').replace('/', '-')
-        cache_path = self.m.path['cache'].join(self._cache_path, dirname)
+        with self.m.step.nest('cache'):
+          o = urlparse(url)
+          dirname = o.hostname + o.path.replace('-', '--').replace('/', '-')
+          cache_path = self.m.path['cache'].join(self._cache_path, dirname)
 
-        self.m.file.ensure_directory('makedirs', cache_path)
+          self.m.file.ensure_directory('makedirs', cache_path)
 
-        with self.m.context(cwd=cache_path):
-          if self.m.path.exists(cache_path.join('objects')): # pragma: no cover
-            self('config', '--remove-section', 'remote.%s' % remote, **kwargs)
-          else:
-            self('init', '--bare', **kwargs)
-          self('config', 'remote.%s.url' % remote or 'origin', url)
+          with self.m.context(cwd=cache_path):
+            objects_path = cache_path.join('objects')
+            if self.m.path.exists(objects_path): # pragma: no cover
+              self('config', '--remove-section', 'remote.%s' % remote, **kwargs)
+            else:
+              self('init', '--bare', **kwargs)
+            self('config', 'remote.%s.url' % remote or 'origin', url)
 
-          self('fetch', '--prune', remote or 'origin', **kwargs)
+            self('config', '--replace-all', 'remote.origin.fetch',
+                 '+refs/heads/*:refs/heads/*', r'\+refs/heads/\*:.*', **kwargs)
 
-        info = path.join('.git', 'objects', 'info')
-        self.m.file.ensure_directory('makedirs', info)
-        self.m.file.write_text('alternates', info.join('alternates'),
-                               '%s\n' % cache_path.join('objects'))
+            self('fetch', '--prune', remote or 'origin', **kwargs)
+
+          info = path.join('.git', 'objects', 'info')
+          self.m.file.ensure_directory('makedirs', info)
+          self.m.file.write_text('alternates', info.join('alternates'),
+                                 '%s\n' % objects_path)
 
       if not ref:
         fetch_ref = self.m.properties.get('branch') or 'master'

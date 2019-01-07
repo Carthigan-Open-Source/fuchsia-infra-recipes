@@ -650,7 +650,7 @@ Args:
   file (str): optional path to a single file to checkout
   cache (bool): whether to use the reference cache
 
-&mdash; **def [commit](/recipe_modules/git/api.py#120)(self, message, files=(), all_tracked=False, all_files=False, \*\*kwargs):**
+&mdash; **def [commit](/recipe_modules/git/api.py#125)(self, message, files=(), all_tracked=False, all_files=False, \*\*kwargs):**
 
 Runs git commit in the current working directory.
 Args:
@@ -661,17 +661,17 @@ Args:
   all_files (bool): Stage all files (even untracked) before committing. If
     True, files must be empty and all_tracked must be False.
 
-&mdash; **def [get\_hash](/recipe_modules/git/api.py#152)(self, commit='HEAD', \*\*kwargs):**
+&mdash; **def [get\_hash](/recipe_modules/git/api.py#157)(self, commit='HEAD', \*\*kwargs):**
 
 Find and return the hash of the given commit.
 
-&mdash; **def [get\_timestamp](/recipe_modules/git/api.py#159)(self, commit='HEAD', test_data=None, \*\*kwargs):**
+&mdash; **def [get\_timestamp](/recipe_modules/git/api.py#164)(self, commit='HEAD', test_data=None, \*\*kwargs):**
 
 Find and return the timestamp of the given commit.
 
-&mdash; **def [push](/recipe_modules/git/api.py#141)(self, ref, remote='origin', \*\*kwargs):**
+&mdash; **def [push](/recipe_modules/git/api.py#146)(self, ref, remote='origin', \*\*kwargs):**
 
-&mdash; **def [rebase](/recipe_modules/git/api.py#144)(self, branch='master', remote='origin', \*\*kwargs):**
+&mdash; **def [rebase](/recipe_modules/git/api.py#149)(self, branch='master', remote='origin', \*\*kwargs):**
 
 Run rebase HEAD onto branch
 ### *recipe_modules* / [gitiles](/recipe_modules/gitiles)

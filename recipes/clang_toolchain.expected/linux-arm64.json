@@ -234,6 +234,12 @@
     "name": "git remote"
   },
   {
+    "cmd": [],
+    "cwd": "[START_DIR]/llvm-project",
+    "infra_step": true,
+    "name": "cache"
+  },
+  {
     "cmd": [
       "python",
       "-u",
@@ -247,7 +253,10 @@
     ],
     "cwd": "[START_DIR]/llvm-project",
     "infra_step": true,
-    "name": "makedirs (2)"
+    "name": "cache.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -257,7 +266,10 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
     "infra_step": true,
-    "name": "git init (2)"
+    "name": "cache.git init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -268,7 +280,26 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
     "infra_step": true,
-    "name": "git config"
+    "name": "cache.git config",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
+    "infra_step": true,
+    "name": "cache.git config (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -279,7 +310,10 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
     "infra_step": true,
-    "name": "git fetch"
+    "name": "cache.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -295,7 +329,10 @@
     ],
     "cwd": "[START_DIR]/llvm-project",
     "infra_step": true,
-    "name": "makedirs (3)"
+    "name": "cache.makedirs (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -310,7 +347,10 @@
     ],
     "cwd": "[START_DIR]/llvm-project",
     "infra_step": true,
-    "name": "alternates"
+    "name": "cache.alternates",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -320,7 +360,7 @@
     ],
     "cwd": "[START_DIR]/llvm-project",
     "infra_step": true,
-    "name": "git fetch (2)"
+    "name": "git fetch"
   },
   {
     "cmd": [
@@ -464,6 +504,14 @@
     ]
   },
   {
+    "cmd": [],
+    "cwd": "[START_DIR]/zlib/src",
+    "name": "zlib.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "python",
       "-u",
@@ -477,9 +525,9 @@
     ],
     "cwd": "[START_DIR]/zlib/src",
     "infra_step": true,
-    "name": "zlib.makedirs (2)",
+    "name": "zlib.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -489,9 +537,9 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
-    "name": "zlib.git init (2)",
+    "name": "zlib.cache.git init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -502,9 +550,24 @@
       "https://fuchsia.googlesource.com/third_party/zlib"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
-    "name": "zlib.git config",
+    "name": "zlib.cache.git config",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
+    "name": "zlib.cache.git config (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -515,9 +578,9 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
-    "name": "zlib.git fetch",
+    "name": "zlib.cache.git fetch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -534,9 +597,9 @@
     ],
     "cwd": "[START_DIR]/zlib/src",
     "infra_step": true,
-    "name": "zlib.makedirs (3)",
+    "name": "zlib.cache.makedirs (2)",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -552,9 +615,9 @@
     ],
     "cwd": "[START_DIR]/zlib/src",
     "infra_step": true,
-    "name": "zlib.alternates",
+    "name": "zlib.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -565,7 +628,7 @@
       "refs/tags/v1.2.9"
     ],
     "cwd": "[START_DIR]/zlib/src",
-    "name": "zlib.git fetch (2)",
+    "name": "zlib.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -733,6 +796,14 @@
     ]
   },
   {
+    "cmd": [],
+    "cwd": "[START_DIR]/libxml2/src",
+    "name": "libxml2.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "python",
       "-u",
@@ -746,9 +817,9 @@
     ],
     "cwd": "[START_DIR]/libxml2/src",
     "infra_step": true,
-    "name": "libxml2.makedirs (2)",
+    "name": "libxml2.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -758,9 +829,9 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
-    "name": "libxml2.git init (2)",
+    "name": "libxml2.cache.git init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -771,9 +842,24 @@
       "https://fuchsia.googlesource.com/third_party/libxml2"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
-    "name": "libxml2.git config",
+    "name": "libxml2.cache.git config",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
+    "name": "libxml2.cache.git config (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -784,9 +870,9 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
-    "name": "libxml2.git fetch",
+    "name": "libxml2.cache.git fetch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -803,9 +889,9 @@
     ],
     "cwd": "[START_DIR]/libxml2/src",
     "infra_step": true,
-    "name": "libxml2.makedirs (3)",
+    "name": "libxml2.cache.makedirs (2)",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -821,9 +907,9 @@
     ],
     "cwd": "[START_DIR]/libxml2/src",
     "infra_step": true,
-    "name": "libxml2.alternates",
+    "name": "libxml2.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -834,7 +920,7 @@
       "refs/tags/v2.9.8"
     ],
     "cwd": "[START_DIR]/libxml2/src",
-    "name": "libxml2.git fetch (2)",
+    "name": "libxml2.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

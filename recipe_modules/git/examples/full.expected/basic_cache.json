@@ -34,6 +34,11 @@
     "name": "git remote"
   },
   {
+    "cmd": [],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "cache"
+  },
+  {
     "cmd": [
       "python",
       "-u",
@@ -47,7 +52,10 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
-    "name": "makedirs (2)"
+    "name": "cache.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -56,7 +64,10 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git",
-    "name": "git init (2)"
+    "name": "cache.git init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -66,7 +77,25 @@
       "https://fuchsia.googlesource.com/fuchsia.git"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git",
-    "name": "git config"
+    "name": "cache.git config",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git",
+    "name": "cache.git config (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -76,7 +105,10 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git",
-    "name": "git fetch"
+    "name": "cache.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -92,7 +124,10 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
-    "name": "makedirs (3)"
+    "name": "cache.makedirs (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -107,7 +142,10 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
-    "name": "alternates"
+    "name": "cache.alternates",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -118,7 +156,7 @@
       "--recurse-submodules"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git fetch (2)"
+    "name": "git fetch"
   },
   {
     "cmd": [
