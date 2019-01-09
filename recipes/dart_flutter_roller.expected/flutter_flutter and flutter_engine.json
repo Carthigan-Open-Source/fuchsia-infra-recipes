@@ -651,7 +651,71 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "read DEPS file"
+    "name": "read DEPS file for skia"
+  },
+  {
+    "cmd": [],
+    "infra_step": true,
+    "name": "read_manifest_external/skia.googlesource.com/skia"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "manifest",
+      "-vv",
+      "-time",
+      "-element",
+      "external/skia.googlesource.com/skia",
+      "-template",
+      "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
+      "[START_DIR]/integration/topaz/skia"
+    ],
+    "infra_step": true,
+    "name": "read_manifest_external/skia.googlesource.com/skia.jiri manifest",
+    "stdout": "/path/to/tmp/json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/third_party/skia\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "edit",
+      "-vv",
+      "-time",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-project",
+      "external/skia.googlesource.com/skia=abcdeabcdeabcdeabcdeabcdeabcdeabcdeabcde",
+      "[START_DIR]/integration/topaz/skia"
+    ],
+    "infra_step": true,
+    "name": "jiri edit external/skia.googlesource.com/skia",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@manifest up-to-date, nothing to roll@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"projects\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine/DEPS",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read DEPS file for dart"
   },
   {
     "cmd": [],

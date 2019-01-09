@@ -45,7 +45,7 @@
   * [cloudkms:examples/full](#recipes-cloudkms_examples_full)
   * [cobalt](#recipes-cobalt) &mdash; Recipe for building and testing Cobalt.
   * [cut_release](#recipes-cut_release) &mdash; Recipe for automatically cutting new release branches.
-  * [dart_flutter_roller](#recipes-dart_flutter_roller) &mdash; Recipe for automatically updating Flutter, flutter/engine, and Dart.
+  * [dart_flutter_roller](#recipes-dart_flutter_roller) &mdash; Recipe for automatically updating Flutter, flutter/engine, Skia and Dart.
   * [dart_pkg_roller](#recipes-dart_pkg_roller) &mdash; Recipe for automatically updating Dart 3p packages.
   * [dart_toolchain](#recipes-dart_toolchain) &mdash; Recipe for building Dart toolchain.
   * [doc_checker](#recipes-doc_checker) &mdash; Recipe for checking docs are properly formatted.
@@ -1408,21 +1408,21 @@ Recipe for automatically cutting new release branches.
 &mdash; **def [RunSteps](/recipes/cut_release.py#48)(api, release_repository, release_names, release_targets, reference_builders):**
 ### *recipes* / [dart\_flutter\_roller](/recipes/dart_flutter_roller.py)
 
-[DEPS](/recipes/dart_flutter_roller.py#13): [auto\_roller](#recipe_modules-auto_roller), [git](#recipe_modules-git), [gitiles](#recipe_modules-gitiles), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/tempfile][recipe_engine/recipe_modules/tempfile]
+[DEPS](/recipes/dart_flutter_roller.py#12): [auto\_roller](#recipe_modules-auto_roller), [git](#recipe_modules-git), [gitiles](#recipe_modules-gitiles), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/tempfile][recipe_engine/recipe_modules/tempfile]
 
-Recipe for automatically updating Flutter, flutter/engine, and Dart.
+Recipe for automatically updating Flutter, flutter/engine, Skia and Dart.
 
-&mdash; **def [ExtractDartVersionFromDEPS](/recipes/dart_flutter_roller.py#113)(api, deps_path):**
+&mdash; **def [ExtractDependencyVersionFromDEPS](/recipes/dart_flutter_roller.py#125)(api, deps_path, dependency):**
 
-Extracts the dart_version from a flutter/engine's DEPS file.
+Extracts the dependency version from a flutter/engine's DEPS file.
 
 Args:
   api (RecipeApi): Recipe API object.
-  deps_path (Path): A path to the DEPS file for dart third party
-    dependencies.
+  deps_path (Path): A path to a DEPS file.
   manifest_path (Path): A path to the Jiri manifest to overwrite.
+  dependency (str): The name of a dependency to extract from the DEPS file.
 
-&mdash; **def [RollChanges](/recipes/dart_flutter_roller.py#149)(api, path, updated_deps):**
+&mdash; **def [RollChanges](/recipes/dart_flutter_roller.py#165)(api, path, updated_deps):**
 
 Rolls manifest changes in a git repository.
 
@@ -1431,9 +1431,9 @@ Args:
   updated_deps (dict[str]str): A map of dependencies that were updated to
   a log string, summarizing the update.
 
-&mdash; **def [RunSteps](/recipes/dart_flutter_roller.py#170)(api, manifest, remote, revision, dart_manifest, flutter_manifest, dart_third_party_pkg_manifest):**
+&mdash; **def [RunSteps](/recipes/dart_flutter_roller.py#186)(api, manifest, remote, revision, dart_manifest, flutter_manifest, dart_third_party_pkg_manifest, skia_manifest):**
 
-&mdash; **def [UpdateManifestProject](/recipes/dart_flutter_roller.py#65)(api, manifest, project_name, revision):**
+&mdash; **def [UpdateManifestProject](/recipes/dart_flutter_roller.py#73)(api, manifest, project_name, revision):**
 
 Updates the revision for a project in a manifest.
 
@@ -1448,7 +1448,7 @@ Returns:
   A formatted log string summarizing the updates as well as the project's
   remote property.
 
-&mdash; **def [UpdatePkgManifest](/recipes/dart_flutter_roller.py#133)(api, dart_path, manifest_path):**
+&mdash; **def [UpdatePkgManifest](/recipes/dart_flutter_roller.py#150)(api, dart_path, manifest_path):**
 
 Overwrites a dart third party package manifest.
 
