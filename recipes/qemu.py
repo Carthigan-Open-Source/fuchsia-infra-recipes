@@ -424,7 +424,9 @@ def RunSteps(api, repository, branch, revision, platform):
       pkgs.add_package('infra/ninja/${platform}', 'version:1.8.2')
       pkgs.add_package('fuchsia/clang/${platform}', 'goma')
       if target_platform.startswith('linux'):
-        pkgs.add_package('fuchsia/sysroot/%s' % target_platform, 'latest', 'sysroot')
+        pkgs.add_package('fuchsia/sysroot/%s' % target_platform,
+                         'git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6',
+                         'sysroot')
       api.cipd.ensure(cipd_dir, pkgs)
 
   pkg_dir = api.path['start_dir'].join('pkgconfig')
