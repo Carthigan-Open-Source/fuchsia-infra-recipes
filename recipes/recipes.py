@@ -27,10 +27,11 @@ PROPERTIES = {
 
 def RunSteps(api, project, manifest, remote):
   with api.context(infra_steps=True):
-    api.checkout(manifest=manifest,
+    api.checkout(path=api.path['start_dir'],
+                 manifest=manifest,
                  remote=remote,
                  project=project,
-                 build_input=api.buildbucket.build.input)
+                 build_input=api.buildbucket.build.input,)
 
   with api.context(cwd=api.path['start_dir'].join('infra', 'recipes')):
     api.python('test', api.context.cwd.join('recipes.py'),

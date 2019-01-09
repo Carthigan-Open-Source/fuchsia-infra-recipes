@@ -171,6 +171,7 @@ def RunTestsOnHost(api, build_dir):
       zircon_kernel_log=None,  # We did not run tests on target.
       outputs=test_results_map,
       api=api,
+      checkout_root=api.path['start_dir'],
   )
 
 
@@ -327,6 +328,7 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
       'task results',
       result,
       build_dir,
+      api.path['start_dir'],
       symbolizer_output,
   )
 
@@ -349,6 +351,7 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
       outputs=test_results_map,
       api=api,
       symbolizer_output=symbolizer_output,
+      checkout_root=api.path['start_dir'],
   )
 
 def RunTestsInQEMU(api, target, build_dir, use_kvm):
@@ -527,6 +530,7 @@ def FinalizeTestsTasks(api, core_task, booted_task, booted_task_output_image,
       'core tests task results',
       results_map[core_task],
       build_dir,
+      api.path['start_dir'],
       symbolizer_output,
   )
 
@@ -545,6 +549,7 @@ def FinalizeTestsTasks(api, core_task, booted_task, booted_task_output_image,
       'booted tests task results',
       booted_result,
       build_dir,
+      api.path['start_dir'],
       symbolizer_output,
   )
 
@@ -565,6 +570,7 @@ def FinalizeTestsTasks(api, core_task, booted_task, booted_task_output_image,
       outputs=test_results_map,
       api=api,
       symbolizer_output=symbolizer_output,
+      checkout_root=api.path['start_dir'],
   )
 
 
@@ -694,6 +700,7 @@ def RunSteps(api, project, manifest, remote, target, toolchain, make_args,
     assert manifest
     assert remote
     api.fuchsia.checkout(
+        path=api.path['start_dir'],
         build=api.buildbucket.build,
         manifest=manifest,
         remote=remote,

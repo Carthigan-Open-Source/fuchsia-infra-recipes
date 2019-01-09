@@ -123,6 +123,7 @@ class CheckoutApi(recipe_api.RecipeApi):
   """An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds."""
 
   def __call__(self,
+               path,
                manifest,
                remote,
                project=None,
@@ -135,6 +136,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     Emits a source manifest for the build.
 
     Args:
+        path (Path): The Fuchsia checkout root.
         manifest (str): Relative path to the manifest in the remote repository.
         remote (str): URL to the remote repository.
         project (str): The name that jiri should assign to the project.
@@ -153,6 +155,7 @@ class CheckoutApi(recipe_api.RecipeApi):
       rest = build_input.gerrit_changes[1:]
       assert rest == [], "build information contains more than one patchset"
       self.from_patchset(
+          path=path,
           manifest=manifest,
           remote=remote,
           project=project,
@@ -175,11 +178,12 @@ class CheckoutApi(recipe_api.RecipeApi):
 
     self.m.jiri.emit_source_manifest()
 
-  def from_patchset(self, manifest, remote, project, run_hooks, timeout_secs,
+  def from_patchset(self, path, manifest, remote, project, run_hooks, timeout_secs,
                     gerrit_change):
     """Initializes and populates a Jiri checkout from a remote manifest and Gerrit change.
 
     Args:
+        path (Path): The Fuchsia checkout root.
         manifest (str): Relative path to the manifest in the remote repository.
         remote (str): URL to the remote repository.
         project (str): The name that jiri should assign to the project.
@@ -212,7 +216,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     )
 
     # Handle patches.json, if present.
-    self._apply_patchfile(gerrit_change)
+    self._apply_patchfile(path, gerrit_change)
 
     self.m.jiri.update(
         gc=True,
@@ -265,7 +269,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     if run_hooks:
       self.m.jiri.run_hooks()
 
-  def checkout_snapshot(self, snapshot_repo_dir):
+  def checkout_snapshot(self, path, snapshot_repo_dir):
     # Read the snapshot so it shows up in the step presentation.
     snapshot_file = snapshot_repo_dir.join('snapshot')
     cherrypick_file = snapshot_repo_dir.join('cherrypick.json')
@@ -289,9 +293,9 @@ class CheckoutApi(recipe_api.RecipeApi):
       cherrypick_dict = self.m.json.loads(cherrypick_json)
 
       for project, cherrypicks in cherrypick_dict.items():
-        # Get the project relative checkout path and join it to the start_dir.
+        # Get the project relative checkout path and join it to the path.
         # path always exists in the snapshot file, so we don't need to check for its existance.
-        project_path = self.m.path['start_dir'].join(
+        project_path = path.join(
             self.m.jiri.read_manifest_element(
                 manifest=snapshot_file,
                 element_type='project',
@@ -301,13 +305,12 @@ class CheckoutApi(recipe_api.RecipeApi):
           self.m.git('-C', project_path, 'cherry-pick', cherrypick,
                      '--keep-redundant-commits')
 
-    return self.finalize_checkout(snapshot_file=snapshot_file)
+    return self.finalize_checkout(path=path, snapshot_file=snapshot_file)
 
-  def _apply_patchfile(self, gerrit_change):
+  def _apply_patchfile(self, path, gerrit_change):
     """Parses and applies the PatchFile for the given gerrit change."""
     # Verify patches.json exists.
-    patchfile_path = self.m.path['start_dir'].join(gerrit_change.project,
-                                                   'patches.json')
+    patchfile_path = path.join(gerrit_change.project, 'patches.json')
     if not self.m.path.exists(patchfile_path):
       return
 
@@ -370,7 +373,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     ).json.output
     return PatchFile.from_json(js)
 
-  def finalize_checkout(self, snapshot_file):
+  def finalize_checkout(self, path, snapshot_file):
     """Finalizes a checkout; constructs a CheckoutResults object."""
 
     snapshot_contents = self.m.file.read_text('read snapshot', snapshot_file)
@@ -381,6 +384,6 @@ class CheckoutApi(recipe_api.RecipeApi):
 
     return CheckoutResults(
         api=self,
-        root_dir=self.m.path['start_dir'],
+        root_dir=path,
         snapshot_file=snapshot_file,
     )
