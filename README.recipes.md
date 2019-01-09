@@ -1705,7 +1705,7 @@ Recipe for building LLVM.
 
 Recipe for testing LUCI configs.
 
-&mdash; **def [RunSteps](/recipes/luci_config.py#36)(api, config_project, manifest, remote):**
+&mdash; **def [RunSteps](/recipes/luci_config.py#40)(api, config_project, config_set, manifest, remote):**
 ### *recipes* / [minfs:examples/full](/recipe_modules/minfs/examples/full.py)
 
 [DEPS](/recipe_modules/minfs/examples/full.py#5): [minfs](#recipe_modules-minfs), [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/step][recipe_engine/recipe_modules/step]

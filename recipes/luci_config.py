@@ -22,8 +22,12 @@ PROPERTIES = {
     'config_project':
         Property(
             kind=str,
-            help='Jiri remote manifest project containing the luci configs',
-            default=None),
+            help='Jiri remote manifest project containing the luci configs'),
+    'config_set':
+        Property(
+            kind=str,
+            help='LUCI config set to validate against. Should '
+            'appear on https://luci-config.appspot.com/'),
     'manifest':
         Property(kind=str, help='Jiri manifest to use'),
     'remote':
@@ -33,7 +37,7 @@ PROPERTIES = {
 _PREBUILT_PROJECT_REMOTE = 'https://fuchsia.googlesource.com/infra/prebuilt'
 
 
-def RunSteps(api, config_project, manifest, remote):
+def RunSteps(api, config_project, config_set, manifest, remote):
   api.jiri.ensure_jiri()
 
   with api.context(infra_steps=True):
@@ -71,7 +75,6 @@ def RunSteps(api, config_project, manifest, remote):
     raise api.step.StepFailure(
         'Found no buildbucket configs under %s' % services_path)
 
-
   for buildbucket_config_path in buildbucket_config_paths:
     # Flatten the existing config. Fails if it is not a valid config proto.
     basename = api.path.basename(buildbucket_config_path)
@@ -102,10 +105,20 @@ def RunSteps(api, config_project, manifest, remote):
         raise api.step.StepFailure('Found diff')
       api.step.active_result.presentation.step_text = 'no diff'
 
+  # Needs to be kept in sync with //infra/prebuilt/tools/cipd.ensure.
+  lucicfg_path = api.path['start_dir'].join(prebuilt_jiri_project['path'],
+                                            'tools', 'lucicfg')
+
+  api.step('validate', [
+      lucicfg_path, 'validate', '-fail-on-warnings', '-config-set', config_set,
+      services_path
+  ])
+
 
 def GenTests(api):
   properties = api.properties(
       config_project='fuchsia-infra/config',
+      config_set='projects/fuchsia',
       manifest='manifest/infra',
       remote='https://fuchsia.googlesource.com/manifest',
   )
