@@ -128,11 +128,12 @@ def RunSteps(api, project, manifest, remote, formatters, name):
     api.buildbucket.build.input.gerrit_changes[0].project = name
 
     api.checkout(
+        path=api.path['start_dir'],
         manifest=manifest,
         remote=remote,
         project=project,
         build_input=api.buildbucket.build.input,
-        run_hooks=False)
+        run_hooks=False,)
 
   with api.step.nest('ensure_packages'):
     with api.context(infra_steps=True):

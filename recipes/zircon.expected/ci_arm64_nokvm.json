@@ -813,7 +813,7 @@
       "[CLEANUP]/swarming_tmp_1/11/output-created_by_recipe.fs",
       "cp",
       "::",
-      "[START_DIR]/test_results/target"
+      "[CLEANUP]/test_results/target"
     ],
     "name": "extract results"
   },

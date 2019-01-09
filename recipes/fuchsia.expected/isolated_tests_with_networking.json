@@ -745,7 +745,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd",
+      "[CLEANUP]/cipd",
       "-ensure-file",
       "fuchsia/tools/ninjatrace/${platform} latest",
       "-json-output",
@@ -770,7 +770,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/ninjatrace",
+      "[CLEANUP]/cipd/ninjatrace",
       "-filename",
       "[START_DIR]/out/debug-x64/.ninja_log",
       "-trace-json",
@@ -848,7 +848,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd",
+      "[CLEANUP]/cipd",
       "-ensure-file",
       "fuchsia/tools/bloatalyzer/${platform} latest\nfuchsia/third_party/bloaty/${platform} latest",
       "-json-output",
@@ -877,9 +877,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/bloatalyzer",
+      "[CLEANUP]/cipd/bloatalyzer",
       "-bloaty",
-      "[START_DIR]/cipd/bloaty",
+      "[CLEANUP]/cipd/bloaty",
       "-input",
       "[START_DIR]/out/debug-x64/ids.txt",
       "-output",
@@ -1369,7 +1369,7 @@
       "[CLEANUP]/swarming_tmp_1/39927049b6ee7010/output.fs",
       "cp",
       "::",
-      "[START_DIR]/test_results/target/39927049b6ee7010"
+      "[CLEANUP]/test_results/target/39927049b6ee7010"
     ],
     "infra_step": true,
     "name": "extract results"

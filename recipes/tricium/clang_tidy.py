@@ -49,10 +49,12 @@ def RunSteps(api, project, manifest, remote, name, checks):
     api.buildbucket.build.input.gerrit_changes[0].project = name
 
     api.checkout(
+        path=api.path['start_dir'],
         manifest=manifest,
         remote=remote,
         project=project,
-        build_input=api.buildbucket.build.input)
+        build_input=api.buildbucket.build.input,
+    )
 
   checkout_dir = api.path['start_dir'].join(name)
   build_dir = api.path['start_dir'].join('out', 'x64')

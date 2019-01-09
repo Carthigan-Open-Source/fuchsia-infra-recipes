@@ -15,6 +15,7 @@ DEPS = [
 
 def RunSteps(api):
   checkout_dir = api.fuchsia.checkout(
+      path=api.path['start_dir'],
       build=api.buildbucket.build,
       manifest='manifest/minimal',
       remote='tools',
