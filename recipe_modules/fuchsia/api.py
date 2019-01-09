@@ -1672,7 +1672,10 @@ class FuchsiaApi(recipe_api.RecipeApi):
         step_test_data=lambda: self.m.raw_io.test_api.stream_output('123'))
     fvm_size_data = {
       'builder_name': self.m.buildbucket.builder_name,
-      'build_id': self.m.buildbucket.build.id,
+      # This field is set to a string in the BQ table schema because it's just
+      # an opaque ID. The conversion from int to string that happens on the
+      # BigQuery side is not what we want, so convert here.
+      'build_id': str(self.m.buildbucket.build.id),
       'build_create_time_seconds': self.m.buildbucket.build.create_time.seconds,
       'gitiles_commit_host': self.m.buildbucket.gitiles_commit.host,
       'gitiles_commit_id': self.m.buildbucket.gitiles_commit.id,
