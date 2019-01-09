@@ -38,7 +38,6 @@ PROPERTIES = {
 
 def RunSteps(api, project):
   checkout = api.fuchsia.checkout(
-      path=api.path['start_dir'],
       build=api.buildbucket.build,
       manifest='manifest/ffmpeg',
       remote=REPOSITORY,
@@ -56,7 +55,6 @@ def RunSteps(api, project):
       for variant in VARIANTS:
         ninja_targets.append('%s-%s-shared/libffmpeg.so' % (target, variant))
       build_results = api.fuchsia.build(
-          checkout_root=checkout.root_dir,
           target=target,
           build_type='release',
           packages=['third_party/ffmpeg/packages/ffmpeg'],

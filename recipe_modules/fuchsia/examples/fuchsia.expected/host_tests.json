@@ -695,7 +695,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CLEANUP]/cipd",
+      "[START_DIR]/cipd",
       "-ensure-file",
       "fuchsia/tools/ninjatrace/${platform} latest",
       "-json-output",
@@ -798,7 +798,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CLEANUP]/cipd",
+      "[START_DIR]/cipd",
       "-ensure-file",
       "fuchsia/tools/bloatalyzer/${platform} latest\nfuchsia/third_party/bloaty/${platform} latest",
       "-json-output",
@@ -874,7 +874,7 @@
       "[START_DIR]/buildtools/linux-x64/clang/bin",
       "[START_DIR]/out/build-zircon/build-x64/tools/runtests",
       "-o",
-      "[CLEANUP]/test_results/host",
+      "[START_DIR]/test_results/host",
       "[START_DIR]/out/debug-x64/host_tests"
     ],
     "name": "run host tests"

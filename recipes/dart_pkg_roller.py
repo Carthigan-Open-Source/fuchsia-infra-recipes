@@ -49,7 +49,6 @@ def RunSteps(api, manifest, remote, dart_manifest):
   with api.context(infra_steps=True):
     # Check out Topaz, as the update script depends on it.
     api.checkout(
-        path=api.path['start_dir'],
         manifest=manifest,
         remote=remote,
         project='integration',

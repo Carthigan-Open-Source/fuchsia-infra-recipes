@@ -26,14 +26,12 @@ PROPERTIES = {
 
 def RunSteps(api, project, override, checkout_from_snapshot):
   if checkout_from_snapshot:
-    checkout = api.checkout.checkout_snapshot(path=api.path['start_dir'],
-                                              snapshot_repo_dir=api.path['cleanup'].join('snapshot_repo'))
+    checkout = api.checkout.checkout_snapshot(api.path['cleanup'].join('snapshot_repo'))
     assert checkout.root_dir
     assert checkout.snapshot_file
     checkout.upload_results('gcs_bucket')
   else:
     api.checkout(
-        path=api.path['start_dir'],
         manifest='minimal',
         remote='https://fuchsia.googlesource.com/manifest',
         project=project,

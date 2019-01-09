@@ -1004,7 +1004,7 @@
       "[CLEANUP]/swarming_tmp_1/39927049b6ee7010/output.fs",
       "cp",
       "::",
-      "[CLEANUP]/test_results/target/39927049b6ee7010"
+      "[START_DIR]/test_results/target/39927049b6ee7010"
     ],
     "infra_step": true,
     "name": "extract results"

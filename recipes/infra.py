@@ -88,11 +88,10 @@ def RunSteps(api, cipd_path, project, manifest, remote):
 
   # Checkout the project at the specified patch.
   with api.context(infra_steps=True):
-    api.checkout(path=api.path['start_dir'],
-                 manifest=manifest,
+    api.checkout(manifest=manifest,
                  remote=remote,
                  project=project,
-                 build_input=build_input,)
+                 build_input=build_input)
 
   # A string representing the absolute path where Jiri places the project.
   path = api.jiri.project([project]).json.output[0]['path']

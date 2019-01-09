@@ -14,13 +14,11 @@ This differs from the fuchsia recipe in the following ways:
 DEPS = [
     'infra/fuchsia',
     'recipe_engine/buildbucket',
-    'recipe_engine/path',
 ]
 
 def RunSteps(api):
 
-  checkout = api.fuchsia.checkout(
-      path=api.path['start_dir'],
+  api.fuchsia.checkout(
       build=api.buildbucket.build,
       manifest='garnet/garnet',
       remote='https://fuchsia.googlesource.com/integration',
@@ -28,7 +26,6 @@ def RunSteps(api):
   )
 
   build = api.fuchsia.build(
-      checkout_root=checkout.root_dir,
       target='x64',
       build_type='debug',
       packages=['garnet/packages/tools/sl4f', 'garnet/packages/garnet'],
@@ -48,7 +45,7 @@ def RunSteps(api):
           # "bt_rf_chamber: True"
           'id': 'fuchsia-tests-x64-lab01-0001--ocean-drank-wick-spot',
       },
-      host_cmd=['/etc/connectivity/host_cmds.sh'],
+      host_cmd=['/etc/connectivity/host_cmds.sh']
   )
 
   test_results.raise_failures()

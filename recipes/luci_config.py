@@ -38,11 +38,10 @@ def RunSteps(api, config_project, manifest, remote):
 
   with api.context(infra_steps=True):
     api.checkout(
-        path=api.path['start_dir'],
         manifest=manifest,
         remote=remote,
         project=config_project,
-        build_input=api.buildbucket.build.input,)
+        build_input=api.buildbucket.build.input)
 
   # Find the required jiri projects.
   config_jiri_project, prebuilt_jiri_project = None, None

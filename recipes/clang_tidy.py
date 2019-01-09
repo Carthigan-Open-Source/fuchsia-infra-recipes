@@ -46,7 +46,6 @@ def RunSteps(api, project, manifest, remote, checks):
   api.clang_tidy.ensure_clang()
 
   checkout_dir = api.fuchsia.checkout(
-      path=api.path['start_dir'],
       build=api.buildbucket.build,
       manifest=manifest,
       remote=remote,

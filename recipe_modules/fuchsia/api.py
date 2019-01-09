@@ -67,7 +67,7 @@ BOTANIST_CIPD_VERSION = 'git_revision:a68164eeb027ff1071bddf751ea71671fea9383d'
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
 
-  def __init__(self, api, target, zircon_build_dir, fuchsia_build_dir, checkout_root):
+  def __init__(self, api, target, zircon_build_dir, fuchsia_build_dir):
     assert target in TARGETS
     self._api = api
     self._zircon_build_dir = zircon_build_dir
@@ -75,7 +75,6 @@ class FuchsiaBuildResults(object):
     self._target = target
     self._images = {}
     self._archives = {}
-    self._checkout_root = checkout_root
 
   @property
   def target(self):
@@ -108,16 +107,11 @@ class FuchsiaBuildResults(object):
        build to the absolute path to that archive on the local disk."""
     return self._archives
 
-  @property
-  def checkout_root(self):
-    """The Fuchsia checkout root."""
-    return self._checkout_root
-
   def upload_results(self, gcs_bucket):
     """Upload build results to a given GCS bucket."""
     assert gcs_bucket
-    with self._api.step.nest('upload build results'):
-      self._api.fuchsia._upload_build_results(self, gcs_bucket)
+    with self._api.m.step.nest('upload build results'):
+      self._api._upload_build_results(self, gcs_bucket)
 
 class FuchsiaTestResults(object):
   """Represents the result of testing of a Fuchsia build."""
@@ -129,7 +123,7 @@ class FuchsiaTestResults(object):
   _TEST_RESULT_FAIL = 'FAIL'
 
   def __init__(self, name, build_dir, results_dir, zircon_kernel_log,
-               outputs, api, checkout_root, symbolizer_output=None):
+               outputs, api, symbolizer_output=None):
     self._name = name
     self._build_dir = build_dir
     self._results_dir = results_dir
@@ -137,7 +131,6 @@ class FuchsiaTestResults(object):
     self._outputs = outputs
     self._api = api
     self._symbolizer_output = symbolizer_output
-    self._checkout_root = checkout_root
 
     # Default to empty values if the summary file is missing.
     if 'summary.json' in outputs:
@@ -195,11 +188,6 @@ class FuchsiaTestResults(object):
     """All entries in |self.outputs| for tests that failed."""
     return self._filter_outputs_by_test_result(self._TEST_RESULT_FAIL)
 
-  @property
-  def checkout_root(self):
-    """The Fuchsia checkout root."""
-    return self._checkout_root
-
   def _filter_outputs_by_test_result(self, result):
     """Returns all entries in |self.outputs| whose result is |result|.
 
@@ -253,7 +241,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
     self._clang_toolchain = fuchsia_properties.get('clang_toolchain', None)
 
   def checkout(self,
-               path,
                build,
                manifest,
                remote,
@@ -264,7 +251,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
     The root of the checkout is returned via CheckoutResults.root_dir.
 
     Args:
-      path (Path): The Fuchsia checkout root.
       build (buildbucket.build_pb2.Build): A buildbucket build.
       manifest (str): A path to the manifest in the remote (e.g. manifest/minimal)
       remote (str): A URL to the remote repository which Jiri will be pointed at
@@ -279,7 +265,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
       with self.m.context(infra_steps=True):
         is_global_integration = project == 'integration' and 'global' in build.builder.bucket
         self.m.checkout(
-            path,
             manifest,
             remote,
             project=project,
@@ -290,11 +275,9 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
         snapshot_file = self.m.path['cleanup'].join('jiri.snapshot')
         self.m.jiri.snapshot(snapshot_file)
-        return self.m.checkout.finalize_checkout(path=path,
-                                                 snapshot_file=snapshot_file)
+        return self.m.checkout.finalize_checkout(snapshot_file=snapshot_file)
 
   def checkout_snapshot(self,
-                        path,
                         repository=None,
                         revision=None,
                         gitiles_commit=None,
@@ -304,7 +287,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
     The root of the checkout is returned via CheckoutResults.root_dir.
 
     Args:
-      path (Path): The Fuchsia checkout root.
       repository (str): A URL to the remote repository containing the snapshot.
         The snapshot should be available at the top-level in a file called
         'snapshot'.
@@ -334,18 +316,15 @@ class FuchsiaApi(recipe_api.RecipeApi):
           path=snapshot_repo_dir,
       )
 
-      return self.m.checkout.checkout_snapshot(path=path,
-                                               snapshot_repo_dir=snapshot_repo_dir)
+      return self.m.checkout.checkout_snapshot(snapshot_repo_dir=snapshot_repo_dir)
 
   def checkout_patched_snapshot(self,
-                                path,
                                 gerrit_change,
                                 timeout_secs=20 * 60):
     """Uses Jiri to check out Fuchsia from a Jiri snapshot from a Gerrit patch.
     The root of the checkout is returned via CheckoutResults.root_dir.
 
     Args:
-      path (Path): The Fuchsia checkout root.
       gerrit_change (buildbucket.common_pb2.GerritChange): A Gerrit change.
       timeout_secs (int): How long to wait for the checkout to complete
           before failing
@@ -405,14 +384,12 @@ class FuchsiaApi(recipe_api.RecipeApi):
         )
         self.m.git('rebase', 'FETCH_HEAD')
 
-      return self.m.checkout.checkout_snapshot(path=path,
-                                               snapshot_repo_dir=snapshot_repo_dir)
+      return self.m.checkout.checkout_snapshot(snapshot_repo_dir=snapshot_repo_dir)
 
-
-  def _build_zircon(self, target, variants, zircon_args, jobs, checkout_root):
+  def _build_zircon(self, target, variants, zircon_args, jobs):
     """Builds zircon for the specified target."""
     cmd = [
-        checkout_root.join('scripts', 'build-zircon.sh'),
+        self.m.path['start_dir'].join('scripts', 'build-zircon.sh'),
         '-v', # level one verbosity
         '-t',
         target,
@@ -432,8 +409,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
     """Builds fuchsia given a FuchsiaBuildResults and other GN options."""
     with self.m.step.nest('build fuchsia'):
       # Set the path to GN and Ninja executables since they are not installed from CIPD.
-      self.m.gn.set_path(build.checkout_root.join('buildtools', 'gn'))
-      self.m.ninja.set_path(build.checkout_root.join('buildtools', 'ninja'))
+      self.m.gn.set_path(self.m.path['start_dir'].join('buildtools', 'gn'))
+      self.m.ninja.set_path(self.m.path['start_dir'].join('buildtools', 'ninja'))
 
       fuchsia_gn_args = self._gn_args(
           board=board,
@@ -591,7 +568,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
       return self.m.goma.build_with_goma, self.m.goma.jobs
 
   def build(self,
-            checkout_root,
             target,
             build_type,
             packages,
@@ -606,8 +582,9 @@ class FuchsiaApi(recipe_api.RecipeApi):
             archives_to_build=()):
     """Builds Fuchsia from a Jiri checkout.
 
+    Expects a Fuchsia Jiri checkout at api.path['start_dir'].
+
     Args:
-      checkout_root (Path): The Fuchsia checkout root.
       target (str): The build target, see TARGETS for allowed targets
       build_type (str): One of the build types in BUILD_TYPES
       packages (sequence[str]): A sequence of packages to pass to GN to build
@@ -636,13 +613,12 @@ class FuchsiaApi(recipe_api.RecipeApi):
       build_dir = 'debug'
     else:
       build_dir = 'release'
-    out_dir = checkout_root.join('out')
+    out_dir = self.m.path['start_dir'].join('out')
     build = FuchsiaBuildResults(
-        api=self.m,
+        api=self,
         target=target,
         zircon_build_dir=out_dir.join('build-zircon', 'build-%s' % target),
         fuchsia_build_dir=out_dir.join('%s-%s' % (build_dir, target)),
-        checkout_root=checkout_root,
     )
 
     # We need to modify the arguments when setting up toolchain so make a copy.
@@ -653,7 +629,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
     with self.m.step.nest('build'):
       with goma_context():
-        self._build_zircon(target, variants, zircon_args, goma_jobs, checkout_root)
+        self._build_zircon(target, variants, zircon_args, goma_jobs)
         self._build_fuchsia(
             build=build,
             build_type=build_type,
@@ -673,9 +649,9 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
     return build
 
-  def _symbolize(self, build_dir, data, checkout_root, json_output=None):
+  def _symbolize(self, build_dir, data, json_output=None):
     """Invokes zircon's symbolization script to symbolize the given data."""
-    downloads_dir = checkout_root.join('zircon', 'prebuilt',
+    downloads_dir = self.m.path['start_dir'].join('zircon', 'prebuilt',
                                                   'downloads')
     symbolize_cmd = [
         downloads_dir.join('symbolize'),
@@ -748,7 +724,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     results will be written here. Host and target tests on should write to
     separate subdirectories so as not to collide.
     """
-    return self.m.path['cleanup'].join('test_results')
+    return self.m.path['start_dir'].join('test_results')
 
   def test_on_host(self, build):
     """Tests a Fuchsia build from the host machine.
@@ -772,8 +748,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
     # command.
     host_platform = HOST_PLATFORMS[self.m.platform.arch][self.m.platform.bits]
     set_vars_and_run_cmd = [
-        build.checkout_root.join('build', 'gn_run_binary.sh'),
-        build.checkout_root.join(
+        self.m.path['start_dir'].join('build', 'gn_run_binary.sh'),
+        self.m.path['start_dir'].join(
             'buildtools', '%s-%s' % (self.m.platform.name, host_platform),
             'clang', 'bin'),
     ]
@@ -800,7 +776,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
         zircon_kernel_log=None,  # We did not run tests on target.
         outputs=test_results_map,
         api=self.m,
-        checkout_root=build.checkout_root,
     )
 
   def _create_runcmds_script(self, device_type, test_cmds, output_path):
@@ -1159,7 +1134,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
         result=result,
         build_dir=build.fuchsia_build_dir,
         symbolizer_output=symbolizer_output,
-        checkout_root=build.checkout_root,
     )
 
     with self.m.context(infra_steps=True):
@@ -1187,13 +1161,11 @@ class FuchsiaApi(recipe_api.RecipeApi):
         zircon_kernel_log=result.output,
         outputs=test_results_map,
         api=self.m,
-        checkout_root=build.checkout_root,
         symbolizer_output=symbolizer_output,
-
     )
 
   # TODO(mknyszek): Rename to test and delete test when this is stable.
-  def test_in_shards(self, test_pool, build, environment_label='', 
+  def test_in_shards(self, test_pool, build, environment_label='',
                      timeout_secs=40 * 60):
     """Tests a Fuchsia build by sharding.
 
@@ -1311,7 +1283,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
               result=result,
               build_dir=build.fuchsia_build_dir,
               symbolizer_output=symbolizer_output,
-              checkout_root=build.checkout_root,
           )
           # Extract results if the task was not subject to an infra failure;
           # otherwise, a step failure will raised on exiting the defer_results()
@@ -1341,7 +1312,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
                     zircon_kernel_log=result.output,
                     outputs=test_results_map.get_result(),
                     api=self.m,
-                    checkout_root=build.checkout_root,
                     symbolizer_output=symbolizer_output,
                 )
                 fuchsia_test_results.append(test_results)
@@ -1349,7 +1319,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     return fuchsia_test_results
 
   def analyze_collect_result(self, step_name, result, build_dir,
-                             checkout_root, symbolizer_output=None):
+                             symbolizer_output=None):
     """Analyzes a swarming.CollectResult and reports results as a step.
 
     Args:
@@ -1379,7 +1349,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
       if result.output:
         if symbolizer_output:
           # Always symbolize the result output if present in this case.
-          self._symbolize(build_dir, result.output, checkout_root, symbolizer_output)
+          self._symbolize(build_dir, result.output, symbolizer_output)
       kernel_output_lines = result.output.split('\n')
       step_result.presentation.logs['kernel log'] = kernel_output_lines
 
@@ -1429,7 +1399,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
         self.m.step.active_result.presentation.logs[output_name] = (
             output_str.split('\n'))
 
-      root_dir = str(test_results.checkout_root)
+      root_dir = str(self.m.path['start_dir'])
 
       def report_test_result(test, output, passed):
         # For host paths, replace the Fuchsia root with '//', the standard
@@ -1476,7 +1446,13 @@ class FuchsiaApi(recipe_api.RecipeApi):
     # Add the keys used to sign the OTA metadata.
     # TODO(jmatt): This is a near-term solution for shuffling keys around, we'll
     #   do something better in the future.
-    amber_src_dir = build_results.checkout_root.join('garnet', 'go', 'src', 'amber')
+    # TODO(dbort): Get the source root from a CheckoutResults instead
+    #   of hard-coding. See if we can stuff the CheckoutResults in the
+    #   FuchsiaBuildResults; maybe even move the api.build() method onto the
+    #   checkout. That may let us remove most 'start_dir' hard-coding from this
+    #   module.
+    root_dir = self.m.path['start_dir']
+    amber_src_dir = root_dir.join('garnet', 'go', 'src', 'amber')
     archive.add(amber_src_dir.join('keys'), amber_src_dir)
 
     # Tar the files.
@@ -1520,13 +1496,13 @@ class FuchsiaApi(recipe_api.RecipeApi):
     self.m.gsutil.ensure_gsutil()
 
     with self.m.context(infra_steps=True):
-      cipd_dir = self.m.path['cleanup'].join('cipd')
+      cipd_dir = self.m.path['start_dir'].join('cipd')
       pkgs = self.m.cipd.EnsureFile()
       pkgs.add_package('fuchsia/tools/covargs/${platform}', 'latest')
       self.m.cipd.ensure(cipd_dir, pkgs)
 
     host_platform = HOST_PLATFORMS[self.m.platform.arch][self.m.platform.bits]
-    downloads_dir = test_results.checkout_root.join('zircon', 'prebuilt',
+    downloads_dir = self.m.path['start_dir'].join('zircon', 'prebuilt',
                                                   'downloads')
     clang_dir = downloads_dir.join('clang', 'bin')
 
@@ -1588,8 +1564,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     """
     return self._trace2html('gn trace2html',
                             self.m.path['cleanup'].join('gn_trace.json'),
-                            self.m.path['cleanup'].join('gn_trace.html'),
-                            build_results.checkout_root)
+                            self.m.path['cleanup'].join('gn_trace.html'))
 
   def _extract_ninja_tracing_data(self, build_results):
     """Extracts the tracing data from the .ninja_log.
@@ -1603,7 +1578,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     """
     with self.m.step.nest('ensure ninjatrace'):
       with self.m.context(infra_steps=True):
-        cipd_dir = self.m.path['cleanup'].join('cipd')
+        cipd_dir = self.m.path['start_dir'].join('cipd')
         pkgs = self.m.cipd.EnsureFile()
         pkgs.add_package('fuchsia/tools/ninjatrace/${platform}', 'latest')
         self.m.cipd.ensure(cipd_dir, pkgs)
@@ -1612,16 +1587,16 @@ class FuchsiaApi(recipe_api.RecipeApi):
     html = self.m.path['cleanup'].join('ninja_trace.html')
     self.m.step(
         'ninja tracing', [
-            build_results.checkout_root.join('cipd').join('ninjatrace'),
+            self.m.path['start_dir'].join('cipd').join('ninjatrace'),
             '-filename',
             build_results.fuchsia_build_dir.join('.ninja_log'),
             '-trace-json',
             trace,
         ],
         stdout=self.m.raw_io.output(leak_to=trace))
-    return self._trace2html('ninja trace2html', trace, html, build_results.checkout_root)
+    return self._trace2html('ninja trace2html', trace, html)
 
-  def _trace2html(self, name, trace, html, checkout_root):
+  def _trace2html(self, name, trace, html):
     """Converts an about:tracing file to HTML using the trace2html tool"""
 
     # Catapult is imported in manifest/garnet, so we abort if it wasn't included
@@ -1630,8 +1605,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
     #     return
     self.m.python(
         name=name,
-        script=checkout_root.join('third_party', 'catapult',
-                                  'tracing', 'bin', 'trace2html'),
+        script=self.m.path['start_dir'].join('third_party', 'catapult',
+                                             'tracing', 'bin', 'trace2html'),
         args=['--output', html, trace])
     return html
 
@@ -1649,7 +1624,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     assert gcs_bucket
     with self.m.step.nest('ensure bloaty'):
       with self.m.context(infra_steps=True):
-        cipd_dir = self.m.path['cleanup'].join('cipd')
+        cipd_dir = self.m.path['start_dir'].join('cipd')
         pkgs = self.m.cipd.EnsureFile()
         pkgs.add_package('fuchsia/tools/bloatalyzer/${platform}', 'latest')
         pkgs.add_package('fuchsia/third_party/bloaty/${platform}', 'latest')
@@ -1659,9 +1634,9 @@ class FuchsiaApi(recipe_api.RecipeApi):
     self.m.step(
         'bloaty',
         [
-            build_results.checkout_root.join('cipd', 'bloatalyzer'),
+            self.m.path['start_dir'].join('cipd', 'bloatalyzer'),
             '-bloaty',
-            build_results.checkout_root.join('cipd', 'bloaty'),
+            self.m.path['start_dir'].join('cipd', 'bloaty'),
             '-input',
             build_results.ids,
             '-output',
