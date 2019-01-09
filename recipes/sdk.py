@@ -46,12 +46,11 @@ def RunSteps(api, project, manifest, remote):
   api.gsutil.ensure_gsutil()
 
   build = api.buildbucket.build
-  checkout = api.fuchsia.checkout(
-      path=api.path['start_dir'],
+  api.fuchsia.checkout(
       build=build,
       manifest=manifest,
       remote=remote,
-      project=project,)
+      project=project)
 
   revision = build.input.gitiles_commit.id
   global_integration = 'global' in build.builder.bucket
@@ -62,11 +61,11 @@ def RunSteps(api, project, manifest, remote):
     with api.step.nest('build ' + target):
       sdk_build_package = 'topaz/packages/sdk/topaz'
       builds[target] = api.fuchsia.build(
-          checkout_root=checkout.root_dir,
           target=target,
           build_type=BUILD_TYPE,
           packages=[sdk_build_package],
           gn_args=['build_sdk_archives=true'])
+
   # Merge the SDK archives for each target into a single archive.
   # Note that "alpha" and "beta" below have no particular meaning.
   merge_path = api.path['start_dir'].join('scripts', 'sdk', 'merger',

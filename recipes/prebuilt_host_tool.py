@@ -13,7 +13,6 @@ DEPS = [
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/json',
-    'recipe_engine/path',
     'recipe_engine/properties',
     'recipe_engine/step',
 ]
@@ -101,8 +100,7 @@ def RunSteps(api, cipd_pkg_prefix, manifest, ninja_targets, packages,
     assert manifest
     assert remote
     build = api.buildbucket.build
-    checkout = api.fuchsia.checkout(
-        path=api.path['start_dir'],
+    api.fuchsia.checkout(
         manifest=manifest,
         remote=remote,
         project=project,
@@ -113,7 +111,6 @@ def RunSteps(api, cipd_pkg_prefix, manifest, ninja_targets, packages,
 
   # TODO(IN-580): Extract ninja build functionality into its own recipe_module
   build = api.fuchsia.build(
-      checkout_root=checkout.root_dir,
       target='x64',
       build_type='release',
       packages=packages,

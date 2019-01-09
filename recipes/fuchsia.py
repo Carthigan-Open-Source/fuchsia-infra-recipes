@@ -192,15 +192,13 @@ def RunSteps(api,
     if api.properties.get('tryjob'):
       assert len(build.input.gerrit_changes) == 1
       checkout = api.fuchsia.checkout_patched_snapshot(
-          path=api.path['start_dir'], gerrit_change=build.input.gerrit_changes[0])
+          gerrit_change=build.input.gerrit_changes[0],)
     else:
-      checkout = api.fuchsia.checkout_snapshot(path=api.path['start_dir'],
-                                               gitiles_commit=build.input.gitiles_commit)
+      checkout = api.fuchsia.checkout_snapshot(gitiles_commit=build.input.gitiles_commit,)
   else:
     assert manifest
     assert remote
     checkout = api.fuchsia.checkout(
-        path=api.path['start_dir'],
         build=build,
         manifest=manifest,
         remote=remote,
@@ -267,7 +265,6 @@ def RunSteps(api,
     archives_to_build.append('symbol-archive')
 
   build = api.fuchsia.build(
-      checkout_root=checkout.root_dir,
       target=target,
       build_type=build_type,
       packages=packages,
@@ -293,7 +290,7 @@ def RunSteps(api,
           test_pool=test_pool,
           build=build,
           environment_label=environment_label,
-          timeout_secs=test_timeout_secs
+          timeout_secs=test_timeout_secs,
       )
       with api.step.defer_results():
         for test_results in all_results:

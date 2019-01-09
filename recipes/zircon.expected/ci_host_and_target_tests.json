@@ -819,7 +819,7 @@
       "[CLEANUP]/swarming_tmp_1/11/output-created_by_recipe.fs",
       "cp",
       "::",
-      "[CLEANUP]/test_results/target"
+      "[START_DIR]/test_results/target"
     ],
     "name": "extract results"
   },
@@ -862,7 +862,7 @@
     "cmd": [
       "[START_DIR]/zircon/build-x64/tools/runtests",
       "-o",
-      "[CLEANUP]/test_results/host",
+      "[START_DIR]/test_results/host",
       "[START_DIR]/zircon/build-x64/host_tests"
     ],
     "env": {

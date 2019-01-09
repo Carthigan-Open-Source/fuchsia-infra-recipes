@@ -137,8 +137,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
   test_timeout_secs = int(test_timeout_secs)
   api.catapult.ensure_catapult()
 
-  checkout = api.fuchsia.checkout(
-      path=api.path['start_dir'],
+  api.fuchsia.checkout(
       build=api.buildbucket.build,
       manifest=manifest,
       remote=remote,
@@ -171,7 +170,6 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
   # yapf: enable
 
   build = api.fuchsia.build(
-      checkout_root=checkout.root_dir,
       target=target,
       build_type=build_type,
       packages=packages,

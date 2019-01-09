@@ -243,8 +243,7 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
   api.git.checkout(
       'https://fuchsia.googlesource.com/api-docs-resources', path=resources_dir)
 
-  checkout = api.fuchsia.checkout(
-      path=api.path['start_dir'],
+  api.fuchsia.checkout(
       manifest=manifest,
       remote=remote,
       project=project,
@@ -252,7 +251,6 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
   )
 
   build = api.fuchsia.build(
-      checkout_root=checkout.root_dir,
       target=target,
       build_type=build_type,
       packages=packages,

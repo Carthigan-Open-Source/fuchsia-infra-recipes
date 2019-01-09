@@ -26,10 +26,9 @@ PROPERTIES = {
 
 def RunSteps(api, manifest, remote):
   with api.context(infra_steps=True):
-    api.checkout(path=api.path['start_dir'],
-                 manifest=manifest,
+    api.checkout(manifest=manifest,
                  remote=remote,
-                 build_input=api.buildbucket.build.input,)
+                 build_input=api.buildbucket.build.input)
 
   # Start the cobalt build process.
   with api.context(cwd=api.path['start_dir'].join('cobalt')):

@@ -720,7 +720,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CLEANUP]/cipd",
+      "[START_DIR]/cipd",
       "-ensure-file",
       "fuchsia/tools/ninjatrace/${platform} latest",
       "-json-output",
@@ -823,7 +823,7 @@
       "cipd",
       "ensure",
       "-root",
-      "[CLEANUP]/cipd",
+      "[START_DIR]/cipd",
       "-ensure-file",
       "fuchsia/tools/bloatalyzer/${platform} latest\nfuchsia/third_party/bloaty/${platform} latest",
       "-json-output",
@@ -2010,7 +2010,7 @@
       "[CLEANUP]/swarming_tmp_1/610/output.fs",
       "cp",
       "::",
-      "[CLEANUP]/test_results/610"
+      "[START_DIR]/test_results/610"
     ],
     "infra_step": true,
     "name": "extract fuchsia-0000 results"
@@ -2088,7 +2088,7 @@
       "-f",
       "[CLEANUP]/swarming_tmp_1/710/output.fs",
       "-C",
-      "[CLEANUP]/test_results/710"
+      "[START_DIR]/test_results/710"
     ],
     "infra_step": true,
     "name": "extract fuchsia-0001 results"

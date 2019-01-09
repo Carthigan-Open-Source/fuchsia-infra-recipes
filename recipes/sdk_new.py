@@ -111,11 +111,10 @@ def RunSteps(api, project, manifest, remote, worker, include_images, sdk_id):
   global_integration = 'global' in build.builder.bucket
 
   if worker:
-    checkout = api.fuchsia.checkout(path=api.path['start_dir'], build=build, manifest=manifest, 
-                                    remote=remote, project=project)
+    api.fuchsia.checkout(
+      build=build, manifest=manifest, remote=remote, project=project)
 
     build_output = api.fuchsia.build(
-      checkout_root=checkout.root_dir,
       target=api.properties.get('target'),
       build_type='release',
       packages=['topaz/packages/sdk/topaz'],
@@ -187,7 +186,6 @@ def RunSteps(api, project, manifest, remote, worker, include_images, sdk_id):
       subbuild_dict.update(ExtractBuilderBuildId(api, result))
 
   api.fuchsia.checkout(
-    path=api.path['start_dir'],
     build=build,
     manifest=manifest,
     remote=remote,
