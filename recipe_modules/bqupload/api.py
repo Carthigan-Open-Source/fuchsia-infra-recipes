@@ -5,7 +5,7 @@
 from recipe_engine import recipe_api
 
 BQUPLOAD_CIPD_VERSION = \
-  'git_revision:07be6b423db6f47d3781c191dc1ee2418ecedeba'
+  'git_revision:d85fe78f303c3e969f815121e17c8b08868039ef'
 
 class BquploadApi(recipe_api.RecipeApi):
   """BquploadApi provides support for BigQuery upload."""
