@@ -95,6 +95,8 @@ def RunSteps(api, project, manifest, remote):
   gopath = api.path['start_dir'].join('go')
   with api.context(env={'GOPATH': gopath},
                    env_prefixes={'PATH': [api.go.go_root.join('bin')]}):
+    # Fetch missing dependencies
+    api.go('get', '-v', '-d', '-t', 'fuchsia.googlesource.com/jiri/...')
     # Run all the tests.
     api.go('test', '-v', 'fuchsia.googlesource.com/jiri/...')
 

@@ -330,6 +330,26 @@
   {
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
+      "get",
+      "-v",
+      "-d",
+      "-t",
+      "fuchsia.googlesource.com/jiri/..."
+    ],
+    "env": {
+      "GOPATH": "[START_DIR]/go",
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/go/bin"
+      ]
+    },
+    "name": "go get"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
       "test",
       "-v",
       "fuchsia.googlesource.com/jiri/..."
