@@ -454,7 +454,7 @@
       "//target:two",
       "build-archive.tgz",
       "symbol-archive.tgz",
-      "updates",
+      "build/gn:package_archive",
       "build/gn:breakpad_symbols"
     ],
     "name": "build.build fuchsia.ninja",
@@ -554,64 +554,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "upload build results.ensure bsdtar",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd/bsdtar",
-      "-ensure-file",
-      "fuchsia/tools/bsdtar/${platform} latest",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "upload build results.ensure bsdtar.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/bsdtar/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/bsdtar/bsdtar",
-      "--create",
-      "-f",
-      "[CLEANUP]/packages.tar.gz",
-      "--gzip",
-      "-C",
-      "[START_DIR]/garnet/go/src/amber",
-      "keys",
-      "-C",
-      "[START_DIR]/out/debug-x64",
-      "host_x64/pm",
-      "-C",
-      "[START_DIR]/out/debug-x64/amber-files/repository",
-      "targets",
-      "blobs"
-    ],
-    "name": "upload build results.tar fuchsia packages",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython",
       "-vpython-spec",
@@ -621,7 +563,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[CLEANUP]/packages.tar.gz",
+      "[START_DIR]/out/debug-x64/packages.tar.gz",
       "gs://###fuchsia-build###/builds/8945511751514863184/packages.tar.gz"
     ],
     "infra_step": true,

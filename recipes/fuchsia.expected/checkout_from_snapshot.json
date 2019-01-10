@@ -462,7 +462,7 @@
       "build-archive.tgz",
       "zircon-r.zbi",
       "ids.txt",
-      "updates"
+      "build/gn:package_archive"
     ],
     "name": "build.build fuchsia.ninja",
     "~followup_annotations": [
