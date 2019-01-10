@@ -9,40 +9,45 @@ import re
 from recipe_engine.config import Enum, Single
 from recipe_engine.recipe_api import Property
 
-
 DEPS = [
-  'infra/auto_roller',
-  'infra/git',
-  'infra/gitiles',
-  'infra/jiri',
-  'recipe_engine/buildbucket',
-  'recipe_engine/context',
-  'recipe_engine/file',
-  'recipe_engine/json',
-  'recipe_engine/path',
-  'recipe_engine/properties',
-  'recipe_engine/python',
-  'recipe_engine/raw_io',
-  'recipe_engine/step',
-  'recipe_engine/tempfile',
+    'infra/auto_roller',
+    'infra/git',
+    'infra/gitiles',
+    'infra/jiri',
+    'recipe_engine/buildbucket',
+    'recipe_engine/context',
+    'recipe_engine/file',
+    'recipe_engine/json',
+    'recipe_engine/path',
+    'recipe_engine/properties',
+    'recipe_engine/python',
+    'recipe_engine/raw_io',
+    'recipe_engine/step',
+    'recipe_engine/tempfile',
 ]
-
 
 PROPERTIES = {
     'manifest':
         Property(kind=str, help='Jiri manifest to use', default='topaz/topaz'),
     'remote':
-        Property(kind=str, help='Remote manifest repository', default='https://fuchsia.googlesource.com/integration'),
+        Property(
+            kind=str,
+            help='Remote manifest repository',
+            default='https://fuchsia.googlesource.com/integration'),
     'flutter_manifest':
-        Property(kind=str, help='Jiri manifest for flutter', default='topaz/flutter'),
+        Property(
+            kind=str, help='Jiri manifest for flutter',
+            default='topaz/flutter'),
     'dart_manifest':
         Property(kind=str, help='Jiri manifest for dart', default='topaz/dart'),
     'dart_third_party_pkg_manifest':
-        Property(kind=str, help='Jiri manifest for dart_third_party_pkg', default='topaz/dart_third_party_pkg'),
+        Property(
+            kind=str,
+            help='Jiri manifest for dart_third_party_pkg',
+            default='topaz/dart_third_party_pkg'),
     'revision':
         Property(kind=str, help='flutter/flutter revision', default=''),
 }
-
 
 FLUTTER_NAME = 'external/github.com/flutter/flutter'
 ENGINE_NAME = 'external/github.com/flutter/engine'
@@ -85,7 +90,10 @@ def UpdateManifestProject(api, manifest, project_name, revision):
       manifest=manifest,
       projects=[(project_name, revision)],
       test_data={
-          'projects': [{'old_revision': 'abc123', 'new_revision': 'def456'}],
+          'projects': [{
+              'old_revision': 'abc123',
+              'new_revision': 'def456'
+          }],
       },
       name='jiri edit %s' % project_name,
   )
@@ -94,7 +102,8 @@ def UpdateManifestProject(api, manifest, project_name, revision):
     return None, None
   old_rev = changes['projects'][0]['old_revision']
   new_rev = changes['projects'][0]['new_revision']
-  log = api.gitiles.log(remote, '%s..%s' % (old_rev, new_rev), step_name='log %s' % project_name)
+  log = api.gitiles.log(
+      remote, '%s..%s' % (old_rev, new_rev), step_name='log %s' % project_name)
   formatted_log = LOG_FORMAT.format(
       project=project_name,
       old=old_rev[:7],
@@ -122,7 +131,8 @@ def ExtractDartVersionFromDEPS(api, deps_path):
   contents = api.file.read_text(
       name='read DEPS file',
       source=deps_path,
-      test_data='\'dart_revision\': \'abcdeabcdeabcdeabcdeabcdeabcdeabcdeabcde\'',
+      test_data=
+      '\'dart_revision\': \'abcdeabcdeabcdeabcdeabcdeabcdeabcdeabcde\'',
   )
   m = re.search('\'dart_revision\':\s*\'(?P<revision>[0-9a-f]{40})\'', contents)
   if not m:
@@ -141,8 +151,7 @@ def UpdatePkgManifest(api, dart_path, manifest_path):
   api.python(
       name='update %s' % api.path.basename(manifest_path),
       script=dart_path.join('tools', 'create_pkg_manifest.py'),
-      args=['-d', dart_path.join('DEPS'),
-            '-o', manifest_path],
+      args=['-d', dart_path.join('DEPS'), '-o', manifest_path],
   )
 
 
@@ -167,7 +176,8 @@ def RollChanges(api, path, updated_deps):
   )
 
 
-def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest, dart_third_party_pkg_manifest):
+def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
+             dart_third_party_pkg_manifest):
   api.gitiles.ensure_gitiles()
   api.jiri.ensure_jiri()
 
@@ -187,7 +197,7 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest, d
     updated_deps = OrderedDict()
 
     if not revision:
-        revision = api.buildbucket.build.input.gitiles_commit.id
+      revision = api.buildbucket.build.input.gitiles_commit.id
 
     # Set up a temporary sandbox directory to do the required manipulations to
     # roll flutter, flutter engine, and dart.
@@ -257,9 +267,11 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest, d
       )
 
       # Update the package manifests.
-      UpdatePkgManifest(api,
-        dart_path=dart_path,
-        manifest_path=manifest_repo.join(*dart_third_party_pkg_manifest.split('/')),
+      UpdatePkgManifest(
+          api,
+          dart_path=dart_path,
+          manifest_path=manifest_repo.join(
+              *dart_third_party_pkg_manifest.split('/')),
       )
 
     # Land the changes.
@@ -275,7 +287,7 @@ def GenTests(api):
       element_name=FLUTTER_NAME,
       element_type='project',
       test_output={
-        'remote': 'https://fuchsia.googlesource.com/third_party/flutter',
+          'remote': 'https://fuchsia.googlesource.com/third_party/flutter',
       })
   flutter_log_data = api.gitiles.log('log %s' % FLUTTER_NAME, 'A')
 
@@ -285,7 +297,7 @@ def GenTests(api):
       element_name=ENGINE_NAME,
       element_type='project',
       test_output={
-        'remote': 'https://fuchsia.googlesource.com/third_party/flutter',
+          'remote': 'https://fuchsia.googlesource.com/third_party/flutter',
       })
   engine_log_data = api.gitiles.log('log %s' % ENGINE_NAME, 'A')
 
@@ -295,10 +307,11 @@ def GenTests(api):
       element_name=DART_SDK_NAME,
       element_type='project',
       test_output={
-        'remote': 'https://fuchsia.googlesource.com/third_party/dart',
+          'remote': 'https://fuchsia.googlesource.com/third_party/dart',
       })
   dart_sdk_log_data = api.gitiles.log('log %s' % DART_SDK_NAME, 'A')
 
+  # yapf: disable
   yield (api.test('noop roll') +
          api.properties(revision='abc123') +
          flutter_check_data +
@@ -338,3 +351,4 @@ def GenTests(api):
          dart_sdk_check_data + dart_sdk_log_data +
          api.step_data('check if done (0)', api.auto_roller.success()) +
          api.buildbucket.ci_build(revision='321abc'))
+  # yapf: enable
