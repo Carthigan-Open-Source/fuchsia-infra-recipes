@@ -249,7 +249,8 @@
     "cmd": [
       "git",
       "add",
-      "-A"
+      "--all",
+      "--intent-to-add"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,

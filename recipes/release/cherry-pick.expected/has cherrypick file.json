@@ -221,7 +221,8 @@
     "cmd": [
       "git",
       "add",
-      "-A"
+      "--all",
+      "--intent-to-add"
     ],
     "cwd": "[START_DIR]/releases",
     "infra_step": true,

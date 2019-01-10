@@ -100,10 +100,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
       # Gerrit-generated change IDs are 40-character hex digests prefixed with
       # "I", so we do that here too.
 
-      # We need to commit untracked files before the `git diff`, if only untracked
-      # files are modified then the Change-Id will be identical.
+      # Call `git add --all --intend-to-add` to move any new files in the
+      # working tree into a 'tracked' state.  `git diff` does not compare
+      # 'untracked' files as there is no base in the index.
       if commit_untracked:
-        self.m.git("add", "-A")
+        self.m.git('add', '--all', '--intent-to-add')
 
       # Compute the git diff for the uncommitted changes in the tree.
       diff_step = self.m.git('diff',
