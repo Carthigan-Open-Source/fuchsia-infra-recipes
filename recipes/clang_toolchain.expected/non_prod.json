@@ -1334,7 +1334,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/clang_tmp_1:clang-linux"
+      "[CLEANUP]/clang_tmp_1/clang-linux:."
     ],
     "name": "isolate"
   },
