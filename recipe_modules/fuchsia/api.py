@@ -55,7 +55,7 @@ VARIANTS_ZIRCON = [
 
 
 # Please use led to test zircon and fuchsia recipe runs when updating this pin.
-BOTANIST_CIPD_VERSION = 'git_revision:a68164eeb027ff1071bddf751ea71671fea9383d'
+BOTANIST_CIPD_VERSION = 'git_revision:7b3bb08ce0a70cb99995fb9c3d9e42990d034ffe'
 
 
 # Name of BigQuery project and table for uploading artifacts.
