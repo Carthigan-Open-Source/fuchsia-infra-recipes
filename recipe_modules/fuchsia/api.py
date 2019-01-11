@@ -33,13 +33,6 @@ ARCHIVES = [
     'breakpad-symbol-archive', # Breakpad symbols.
 ]
 
-# The FVM block name.
-FVM_BLOCK_NAME = 'fvm.blk'
-
-# The GUID string for the system partition.
-# Defined in //zircon/system/public/zircon/hw/gpt.h
-GUID_SYSTEM_STRING = '606B000B-B7C7-4653-A7D5-B737332C899D'
-
 # The PCI address to use for the block device to contain test results.
 TEST_FS_PCI_ADDR = '06.0'
 
