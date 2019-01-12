@@ -564,7 +564,7 @@
       "-hard-timeout",
       "2400",
       "-cipd-package",
-      "botanist:fuchsia/tools/botanist/linux-amd64=git_revision:7b3bb08ce0a70cb99995fb9c3d9e42990d034ffe",
+      "botanist:fuchsia/tools/botanist/linux-amd64=git_revision:03587ff54cc1bcf03f9b2bcd9c7ad8fbaa4c39cf",
       "-cipd-package",
       "fastboot:fuchsia/infra/external/fastboot/linux-amd64=latest",
       "-output",
