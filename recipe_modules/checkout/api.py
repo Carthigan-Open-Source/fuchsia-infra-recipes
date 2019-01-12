@@ -245,6 +245,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             given revision.
     """
     revision = commit.id if commit else 'HEAD'
+
     if override and commit:
       self.m.jiri.import_manifest(
           manifest, remote, name=project, revision='HEAD')
@@ -269,7 +270,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     if run_hooks:
       self.m.jiri.run_hooks()
 
-  def checkout_snapshot(self, path, snapshot_repo_dir):
+  def _checkout_snapshot(self, path, snapshot_repo_dir):
     # Read the snapshot so it shows up in the step presentation.
     snapshot_file = snapshot_repo_dir.join('snapshot')
     cherrypick_file = snapshot_repo_dir.join('cherrypick.json')
@@ -387,3 +388,164 @@ class CheckoutApi(recipe_api.RecipeApi):
         root_dir=path,
         snapshot_file=snapshot_file,
     )
+
+  # This method is the new way of doing api.fuchsia.checkout.
+  # It will be renamed soon once we finished migrating the checkout code
+  def deprecated_fuchsia_checkout(self,
+                                  path,
+                                  build,
+                                  manifest,
+                                  remote,
+                                  project=None,
+                                  timeout_secs=40 * 60):
+    """Uses Jiri to check out a Fuchsia project.
+
+    The root of the checkout is returned via CheckoutResults.root_dir.
+
+    Args:
+      path (Path): The Fuchsia checkout root.
+      build (buildbucket.build_pb2.Build): A buildbucket build.
+      manifest (str): A path to the manifest in the remote (e.g. manifest/minimal)
+      remote (str): A URL to the remote repository which Jiri will be pointed at
+      project (str): The name of the project
+      timeout_secs (int): How long to wait for the checkout to complete
+          before failing
+
+    Returns:
+      A CheckoutResults containing details of the checkout.
+    """
+    with self.m.step.nest("checkout"):
+      with self.m.context(infra_steps=True):
+        is_global_integration = project == 'integration' and 'global' == build.builder.bucket
+        self(
+            path,
+            manifest,
+            remote,
+            project=project,
+            build_input=build.input if build else None,
+            timeout_secs=timeout_secs,
+            override=not is_global_integration,
+        )
+
+        snapshot_file = self.m.path['cleanup'].join('jiri.snapshot')
+        self.m.jiri.snapshot(snapshot_file)
+        return self.finalize_checkout(path=path,
+                                                 snapshot_file=snapshot_file)
+
+  # TODO(tonglisayhi): Rename this method to from_commit_snapshot
+  # in a later CL
+  def checkout_snapshot(self,
+                        path,
+                        repository=None,
+                        revision=None,
+                        gitiles_commit=None,
+                        timeout_secs=20 * 60):
+    """Uses Jiri to check out Fuchsia from a Jiri snapshot.
+
+    The root of the checkout is returned via CheckoutResults.root_dir.
+
+    Args:
+      path (Path): The Fuchsia checkout root.
+      repository (str): A URL to the remote repository containing the snapshot.
+        The snapshot should be available at the top-level in a file called
+        'snapshot'.
+      revision (str): The git revision to check out from the repository.
+      gitiles_commit (buildbucket.common_pb2.GitilesCommit): A Gitiles commit.
+      timeout_secs (int): How long to wait for the checkout to complete
+          before failing.
+
+    Returns:
+      A CheckoutResults containing details of the checkout.
+    """
+    if gitiles_commit:
+      repository = repository or 'https://%s/%s' % (
+          gitiles_commit.host,
+          gitiles_commit.project,
+      )
+      revision = revision or gitiles_commit.id
+
+    with self.m.context(infra_steps=True):
+      snapshot_repo_dir = self.m.path['cleanup'].join('snapshot_repo')
+
+      # Without any patch information, we just want to fetch whatever we're
+      # told via repository and revision.
+      self.m.git.checkout(
+          url=repository,
+          ref=revision,
+          path=snapshot_repo_dir,
+      )
+
+      return self._checkout_snapshot(path=path, snapshot_repo_dir=snapshot_repo_dir)
+
+  # TODO(tonglisayhi): Rename this method to from_patchset_snapshot
+  # in a later CL
+  def checkout_patched_snapshot(self,
+                                path,
+                                gerrit_change,
+                                timeout_secs=20 * 60):
+    """Uses Jiri to check out Fuchsia from a Jiri snapshot from a Gerrit patch.
+    The root of the checkout is returned via CheckoutResults.root_dir.
+
+    Args:
+      path (Path): The Fuchsia checkout root.
+      gerrit_change (buildbucket.common_pb2.GerritChange): A Gerrit change.
+      timeout_secs (int): How long to wait for the checkout to complete
+          before failing
+
+    Returns:
+      A CheckoutResults containing details of the checkout.
+    """
+    with self.m.context(infra_steps=True):
+      snapshot_repo_dir = self.m.path['cleanup'].join('snapshot_repo')
+
+      # 1) Check out the patch from Gerrit (initializing the repo also).
+      # 2) Learn the destination branch for the Gerrit change.
+      # 3) Fetch and rebase the patch against the destination branch.
+      #
+      # Firstly, we want to rebase on top of the upstream branch because when
+      # we're testing, we want to test the rebased change to make the tryjob as
+      # accurate as possible before submitting.
+      #
+      # Secondly, we need to fetch the destination branch for a Gerrit change
+      # via the Gerrit recipe module because CQ does not provide this
+      # information. This is the canonical way in which other Chrome Infra
+      # tryjob recipes are able to rebase onto the destination branch.
+      self.m.gerrit.ensure_gerrit()
+      details = self.m.gerrit.change_details(
+          name='get change details',
+          change_id='%s~%s' % (gerrit_change.project, gerrit_change.change),
+          gerrit_host='https://%s' % gerrit_change.host,
+          query_params=["CURRENT_REVISION"],
+          test_data=self.m.json.test_api.output({
+              'branch': 'master',
+              'current_revision': 'a1b2c3',
+              'revisions': {
+                  'a1b2c3': {
+                      'ref': 'refs/changes/00/100/5'
+                  }
+              }
+          }),
+      )
+
+      current_revision = details['current_revision']
+
+      self.m.git.checkout(
+          url='https://%s/%s' % (gerrit_change.host, gerrit_change.project),
+          ref=details['revisions'][current_revision]['ref'],
+          path=snapshot_repo_dir,
+      )
+
+      with self.m.context(cwd=snapshot_repo_dir):
+        git_host = gerrit_change.host
+        gs_suffix = '-review.googlesource.com'
+        assert git_host.endswith(gs_suffix)
+        git_host = '%s.googlesource.com' % git_host[:-len(gs_suffix)]
+        self.m.git(
+          'fetch',
+          'https://%s/%s' % (git_host, gerrit_change.project),
+          details['branch'],
+        )
+        self.m.git('rebase', 'FETCH_HEAD')
+
+      return self._checkout_snapshot(path=path, snapshot_repo_dir=snapshot_repo_dir)
+

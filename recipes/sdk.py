@@ -12,6 +12,7 @@ import json
 
 DEPS = [
     'infra/bazel',
+    'infra/checkout',
     'infra/fuchsia',
     'infra/gsutil',
     'infra/hash',
@@ -252,7 +253,7 @@ def RunSteps(api, project, manifest, remote, include_images, publish):
                                    api.buildbucket.put(sdk_build_defs).stdout,
                                    'sdk'))
 
-  checkout = api.fuchsia.checkout(
+  checkout = api.checkout.deprecated_fuchsia_checkout(
       path=api.path['start_dir'],
       build=build,
       manifest=manifest,

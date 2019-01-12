@@ -15,6 +15,7 @@ DEVICES = [
 ]
 
 DEPS = [
+    'infra/checkout',
     'infra/fuchsia',
     'infra/gsutil',
     'infra/hash',
@@ -191,15 +192,15 @@ def RunSteps(api,
   if checkout_snapshot:
     if api.properties.get('tryjob'):
       assert len(build.input.gerrit_changes) == 1
-      checkout = api.fuchsia.checkout_patched_snapshot(
+      checkout = api.checkout.checkout_patched_snapshot(
           path=api.path['start_dir'], gerrit_change=build.input.gerrit_changes[0])
     else:
-      checkout = api.fuchsia.checkout_snapshot(path=api.path['start_dir'],
+      checkout = api.checkout.checkout_snapshot(path=api.path['start_dir'],
                                                gitiles_commit=build.input.gitiles_commit)
   else:
     assert manifest
     assert remote
-    checkout = api.fuchsia.checkout(
+    checkout = api.checkout.deprecated_fuchsia_checkout(
         path=api.path['start_dir'],
         build=build,
         manifest=manifest,
