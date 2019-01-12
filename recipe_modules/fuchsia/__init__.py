@@ -44,4 +44,10 @@ PROPERTIES = {
       )
     ), default={},
   ),
+  'test.swarming_expiration_timeout_secs' : Property(
+      help='How long to wait for Swarming to find a bot on which to test',
+      param_name='swarming_expiration_timeout_secs',
+      kind=Single((int, float)),
+      default=10*60,
+    ),
 }

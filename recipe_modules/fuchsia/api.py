@@ -259,10 +259,11 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
   FuchsiaTestResults = FuchsiaTestResults
 
-  def __init__(self, fuchsia_properties, *args, **kwargs):
+  def __init__(self, fuchsia_properties, swarming_expiration_timeout_secs, *args, **kwargs):
     super(FuchsiaApi, self).__init__(*args, **kwargs)
 
     self._clang_toolchain = fuchsia_properties.get('clang_toolchain', None)
+    self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
 
   def _build_zircon(self, target, variants, zircon_args, jobs, checkout_root):
     """Builds zircon for the specified target."""
@@ -839,6 +840,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
         cmd=botanist_cmd,
         isolated=isolated_hash,
         dimensions=dimensions,
+        expiration_secs=self._swarming_expiration_timeout_secs,
         io_timeout_secs=TEST_IO_TIMEOUT_SECS,
         hard_timeout_secs=timeout_secs,
         outputs=[output_archive_name],
