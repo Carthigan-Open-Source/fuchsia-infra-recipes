@@ -1,0 +1,84 @@
+# Copyright 2019 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+"""Recipe for building Fuchsia SDKs."""
+
+from contextlib import contextmanager
+from copy import deepcopy
+
+from recipe_engine.config import Enum
+from recipe_engine.recipe_api import Property
+
+import collections
+import json
+
+DEPS = [
+    'infra/fuchsia',
+    'infra/gsutil',
+    'infra/jiri',
+    'recipe_engine/buildbucket',
+    'recipe_engine/isolated',
+    'recipe_engine/path',
+    'recipe_engine/properties',
+    'recipe_engine/step',
+]
+
+# These represent the location of the isolated hash in the output of this
+# recipe.  They need to be kept in sync with sdk.py
+ISOLATE_STEP_NAME = 'isolate artifacts'
+ISOLATED_OUTPUT_KEY = 'isolated_output_hash'
+
+PROPERTIES = {
+    'project': Property(kind=str, help='Jiri remote manifest project'),
+    'manifest': Property(kind=str, help='Jiri manifest to use'),
+    'remote': Property(kind=str, help='Remote manifest repository'),
+    'sdk_id': Property(kind=str, help='SDK version id')
+}
+
+
+def RunSteps(api, project, manifest, remote, sdk_id):
+  build = api.buildbucket.build
+
+  revision = build.input.gitiles_commit.id
+
+  checkout = api.fuchsia.checkout(
+      path=api.path['start_dir'],
+      build=build,
+      manifest=manifest,
+      remote=remote,
+      project=project)
+
+  build_output = api.fuchsia.build(
+      checkout_root=checkout.root_dir,
+      target=api.properties.get('target'),
+      build_type='release',
+      packages=['topaz/packages/sdk/topaz'],
+      gn_args=['build_sdk_archives=true',
+               'sdk_id=%s' % sdk_id])
+
+  sdk_archive_path = build_output.fuchsia_build_dir.join(
+      'sdk', 'archive', 'topaz.tar.gz')
+
+  isolated = api.isolated.isolated(
+      api.path.abs_to_path(api.path.dirname(sdk_archive_path)))
+
+  isolated.add_file(path=sdk_archive_path)
+
+  # Archive the isolated.
+  sdk_archive_isolated_hash = isolated.archive(ISOLATE_STEP_NAME)
+
+  api.step.active_result.presentation.properties[
+      ISOLATED_OUTPUT_KEY] = sdk_archive_isolated_hash
+
+
+def GenTests(api):
+  revision = api.jiri.example_revision
+
+  topaz_properties = api.properties(
+      project='integration',
+      manifest='fuchsia/topaz/topaz',
+      remote='https://fuchsia.googlesource.com/integration',
+      sdk_id='###SDK_ID###',
+  )
+
+  yield (api.test('basic') + topaz_properties + api.properties(target='x64'))
