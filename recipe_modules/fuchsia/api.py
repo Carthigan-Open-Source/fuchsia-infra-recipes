@@ -57,16 +57,10 @@ VARIANTS_ZIRCON = [
 # Please use led to test zircon and fuchsia recipe runs when updating this pin.
 BOTANIST_CIPD_VERSION = 'git_revision:7b3bb08ce0a70cb99995fb9c3d9e42990d034ffe'
 
-
-# Name of BigQuery project and table for uploading artifacts.
-BIGQUERY_PROJECT='fuchsia-infra'
-BIGQUERY_ARTIFACTS_DATASET='artifacts'
-
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
 
-  def __init__(self, api, target, zircon_build_dir, fuchsia_build_dir,
-               checkout_root, board, product):
+  def __init__(self, api, target, zircon_build_dir, fuchsia_build_dir, checkout_root):
     assert target in TARGETS
     self._api = api
     self._zircon_build_dir = zircon_build_dir
@@ -75,8 +69,6 @@ class FuchsiaBuildResults(object):
     self._images = {}
     self._archives = {}
     self._checkout_root = checkout_root
-    self._board=board
-    self._product=product
 
   @property
   def target(self):
@@ -110,26 +102,15 @@ class FuchsiaBuildResults(object):
     return self._archives
 
   @property
-  def board(self):
-    """The build target for this build."""
-    return self._board
-
-  @property
-  def product(self):
-    """The build target for this build."""
-    return self._product
-
-  @property
   def checkout_root(self):
     """The Fuchsia checkout root."""
     return self._checkout_root
 
-  def upload_results(self, gcs_bucket, repo):
+  def upload_results(self, gcs_bucket):
     """Upload build results to a given GCS bucket."""
     assert gcs_bucket
     with self._api.step.nest('upload build results'):
       self._api.fuchsia._upload_build_results(self, gcs_bucket)
-      self._api.fuchsia._upload_package_snapshot(self, repo)
 
 class FuchsiaTestResults(object):
   """Represents the result of testing of a Fuchsia build."""
@@ -655,8 +636,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
         zircon_build_dir=out_dir.join('build-zircon', 'build-%s' % target),
         fuchsia_build_dir=out_dir.join('%s-%s' % (build_dir, target)),
         checkout_root=checkout_root,
-        board=board,
-        product=product,
     )
 
     # We need to modify the arguments when setting up toolchain so make a copy.
@@ -1530,49 +1509,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
     self._run_bloaty(build_results, gcs_bucket)
     self._upload_fvm_size(build_results)
 
-  def _upload_package_snapshot(self, build_results, repo):
-    # Upload a new table row describing this particular build. Other tables' rows
-    # are linked into this table using the build id as a foreign key.
-    builds_entry = {
-      'bucket':self.m.buildbucket.bucket_v1,
-      'builder':self.m.buildbucket.builder_name,
-      'build_id':self.m.buildbucket.build.id,
-      'gitiles_commit': [self.m.buildbucket.gitiles_commit.id],
-      'datetime':str(self.m.buildbucket.build.create_time.ToDatetime()),
-      'start_time':str(self.m.buildbucket.build.start_time.ToDatetime()),
-      'repo':repo,
-      'arch':build_results.target,
-      'product':build_results.product,
-      'board':build_results.board,
-      'channel':[''],
-    }
-
-    self.m.bqupload.insert(
-        step_name='add table row: %s/%s/builds_beta' % (BIGQUERY_PROJECT,
-                                                        BIGQUERY_ARTIFACTS_DATASET),
-        project=BIGQUERY_PROJECT,
-        dataset=BIGQUERY_ARTIFACTS_DATASET,
-        table='builds_beta',
-        data_file=self.m.json.input(builds_entry),
-    )
-
-    # Upload a new table row for the system snapshot data generated during this build
-    snapshot_path = build_results.fuchsia_build_dir.join('obj', 'build',
-                                                         'images', 'system.snapshot')
-    snapshot = self.m.file.read_raw('read package snapshot file', snapshot_path)
-    build_packages_entry = {
-      'build_id':self.m.buildbucket.build.id,
-      'snapshot':snapshot,
-    }
-    self.m.bqupload.insert(
-        step_name='add table row: %s/%s/build_packages_beta' % (BIGQUERY_PROJECT,
-                                                                BIGQUERY_ARTIFACTS_DATASET),
-        project=BIGQUERY_PROJECT,
-        dataset=BIGQUERY_ARTIFACTS_DATASET,
-        table='build_packages_beta',
-        data_file=self.m.json.input(build_packages_entry),
-    )
-
   def _process_coverage(self, test_results, gcs_bucket, symbolizer_output):
     self.m.gsutil.ensure_gsutil()
 
@@ -1772,6 +1708,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     self.m.bqupload.insert(
         'upload fvm size', 'fuchsia-infra', 'fuchsia_build', 'fvm_size',
         fvm_size_path)
+
 
   def _gn_args(self,
                target,

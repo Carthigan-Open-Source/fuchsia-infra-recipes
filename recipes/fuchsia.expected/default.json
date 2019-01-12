@@ -994,45 +994,6 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/cipd/bqupload/bqupload",
-      "fuchsia-infra.artifacts.builds_beta",
-      "{\"arch\": \"x64\", \"board\": null, \"bucket\": \"luci.topaz.ci\", \"build_id\": 8945511751514863184, \"builder\": \"builder\", \"channel\": [\"\"], \"datetime\": \"2018-05-25 23:50:17\", \"gitiles_commit\": [\"2d72510e447ab60a9728aeea2362d8be2cbd7789\"], \"product\": null, \"repo\": \"topaz\", \"start_time\": \"1970-01-01 00:00:00\"}"
-    ],
-    "name": "upload build results.add table row: fuchsia-infra/artifacts/builds_beta",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/debug-x64/obj/build/images/system.snapshot",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "upload build results.read package snapshot file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/bqupload/bqupload",
-      "fuchsia-infra.artifacts.build_packages_beta",
-      "{\"build_id\": 8945511751514863184, \"snapshot\": \"\"}"
-    ],
-    "name": "upload build results.add table row: fuchsia-infra/artifacts/build_packages_beta",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "jsonResult": null,
     "name": "$result"
   }

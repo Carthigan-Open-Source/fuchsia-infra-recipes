@@ -37,8 +37,6 @@ PROPERTIES = {
         Property(kind=str, help='Jiri manifest to use', default=None),
     'remote':
         Property(kind=str, help='Remote manifest repository', default=None),
-    'repo':
-        Property(kind=str, help='Repo to checkout, build, and test', default=None),
 
     # Properties for checking out from a jiri snapshot.
     'checkout_snapshot':
@@ -129,7 +127,7 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
+def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
              build_type, packages, variants, gn_args, ninja_targets, run_tests,
              runtests_args, device_type, run_host_tests, networking_for_tests,
              requires_secrets, pave, board, product, zircon_args,
@@ -185,7 +183,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
   )
 
   if upload_results:
-    build.upload_results(gcs_bucket=gcs_bucket, repo=repo)
+    build.upload_results(gcs_bucket=gcs_bucket)
 
   if run_tests:
     if test_in_shards:
