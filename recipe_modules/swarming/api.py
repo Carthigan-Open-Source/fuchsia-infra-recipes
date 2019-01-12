@@ -49,7 +49,6 @@ class CollectResult(object):
             output: m.path.join(outdir, id, output)
             for output in self._raw_results['outputs']
         }
-      self._results = raw_results['results']
 
   @property
   def name(self):
@@ -72,10 +71,6 @@ class CollectResult(object):
   @property
   def outputs(self):
     return self._outputs
-
-  @property
-  def results(self):
-    return self._results
 
 
 class TaskRequest(object):

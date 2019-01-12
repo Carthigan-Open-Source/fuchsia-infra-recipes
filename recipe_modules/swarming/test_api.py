@@ -142,9 +142,6 @@ class SwarmingTestApi(recipe_test_api.RecipeTestApi):
                 '2017-11-01T22:06:11.538070',
             'name':
                 name,
-            'outputs_ref': {
-                'isolated': 'hash'
-            },
             'run_id':
                 '39927049b6ee7011',
             'started_ts':

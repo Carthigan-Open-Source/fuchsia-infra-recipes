@@ -86,7 +86,7 @@
   * [release/snapshot](#recipes-release_snapshot) &mdash; Recipe for automatically creating jiri snapshots from manifest commit.
   * [rust_toolchain](#recipes-rust_toolchain) &mdash; Recipe for building Rust toolchain.
   * [sdk](#recipes-sdk) &mdash; Recipe for building Fuchsia SDKs.
-  * [sdk_subbuild](#recipes-sdk_subbuild) &mdash; Recipe for building Fuchsia SDKs.
+  * [sdk_new](#recipes-sdk_new) &mdash; Recipe for building Fuchsia SDKs.
   * [swarming:examples/full](#recipes-swarming_examples_full)
   * [tar:examples/full](#recipes-tar_examples_full)
   * [testsharder:examples/full](#recipes-testsharder_examples_full)
@@ -1123,15 +1123,15 @@ Args:
 
 [DEPS](/recipe_modules/swarming/__init__.py#1): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
-#### **class [SwarmingApi](/recipe_modules/swarming/api.py#189)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+#### **class [SwarmingApi](/recipe_modules/swarming/api.py#184)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 APIs for interacting with swarming.
 
-&mdash; **def [\_\_call\_\_](/recipe_modules/swarming/api.py#198)(self, \*args, \*\*kwargs):**
+&mdash; **def [\_\_call\_\_](/recipe_modules/swarming/api.py#193)(self, \*args, \*\*kwargs):**
 
 Return a swarming command step.
 
-&mdash; **def [collect](/recipe_modules/swarming/api.py#345)(self, timeout=None, tasks_json=None, tasks=[]):**
+&mdash; **def [collect](/recipe_modules/swarming/api.py#340)(self, timeout=None, tasks_json=None, tasks=[]):**
 
 Waits on a set of Swarming tasks.
 
@@ -1142,11 +1142,11 @@ Args:
   tasks_json: load details about the task(s) from the json file.
   tasks: list of task ids to wait on.
 
-&mdash; **def [ensure\_swarming](/recipe_modules/swarming/api.py#204)(self, version=None):**
+&mdash; **def [ensure\_swarming](/recipe_modules/swarming/api.py#199)(self, version=None):**
 
 Ensures that swarming client is installed.
 
-&mdash; **def [spawn\_tasks](/recipe_modules/swarming/api.py#304)(self, tasks=(), json_output=None):**
+&mdash; **def [spawn\_tasks](/recipe_modules/swarming/api.py#299)(self, tasks=(), json_output=None):**
 
 Spawns a set of Swarming tasks.
 
@@ -1160,20 +1160,20 @@ Returns:
   A Python dict representing the JSON spawn response that may be passed into
     collect().
 
-&emsp; **@property**<br>&mdash; **def [swarming\_client](/recipe_modules/swarming/api.py#218)(self):**
+&emsp; **@property**<br>&mdash; **def [swarming\_client](/recipe_modules/swarming/api.py#213)(self):**
 
-&emsp; **@swarming_server.setter**<br>&mdash; **def [swarming\_server](/recipe_modules/swarming/api.py#227)(self, value):**
+&emsp; **@swarming_server.setter**<br>&mdash; **def [swarming\_server](/recipe_modules/swarming/api.py#222)(self, value):**
 
 Changes URL of Swarming server to use.
 
-&mdash; **def [task\_request](/recipe_modules/swarming/api.py#295)(self, \*args, \*\*kwargs):**
+&mdash; **def [task\_request](/recipe_modules/swarming/api.py#290)(self, \*args, \*\*kwargs):**
 
 Creates a new TaskRequest object.
 
 Passes down all arguments to the TaskRequest constructor with the exception
 of isolate_server, which is provided by the isolated recipe module.
 
-&mdash; **def [trigger](/recipe_modules/swarming/api.py#232)(self, name, raw_cmd, isolated=None, dump_json=None, dimensions=None, expiration=None, io_timeout=None, hard_timeout=None, idempotent=False, cipd_packages=None, outputs=None):**
+&mdash; **def [trigger](/recipe_modules/swarming/api.py#227)(self, name, raw_cmd, isolated=None, dump_json=None, dimensions=None, expiration=None, io_timeout=None, hard_timeout=None, idempotent=False, cipd_packages=None, outputs=None):**
 
 Triggers a Swarming task.
 
@@ -1827,36 +1827,38 @@ Recipe for building Rust toolchain.
 &mdash; **def [RunSteps](/recipes/rust_toolchain.py#102)(api, url, ref, revision):**
 ### *recipes* / [sdk](/recipes/sdk.py)
 
-[DEPS](/recipes/sdk.py#15): [bazel](#recipe_modules-bazel), [fuchsia](#recipe_modules-fuchsia), [gsutil](#recipe_modules-gsutil), [hash](#recipe_modules-hash), [jiri](#recipe_modules-jiri), [swarming](#recipe_modules-swarming), [tar](#recipe_modules-tar), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/time][recipe_engine/recipe_modules/time]
+[DEPS](/recipes/sdk.py#13): [bazel](#recipe_modules-bazel), [fuchsia](#recipe_modules-fuchsia), [go](#recipe_modules-go), [gsutil](#recipe_modules-gsutil), [hash](#recipe_modules-hash), [jiri](#recipe_modules-jiri), [tar](#recipe_modules-tar), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
 Recipe for building Fuchsia SDKs.
 
-&mdash; **def [BuildbucketJsonToBuildInfo](/recipes/sdk.py#67)(api, buildbucket_json, build_type):**
+&mdash; **def [RunSteps](/recipes/sdk.py#44)(api, project, manifest, remote):**
 
-&mdash; **def [FetchSdkArtifacts](/recipes/sdk.py#114)(api, builds):**
+&mdash; **def [UploadArchive](/recipes/sdk.py#208)(api, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote, revision, upload_digest):**
 
-&mdash; **def [FilterByBuildType](/recipes/sdk.py#164)(api, builds, build_type):**
+&mdash; **def [UploadPackage](/recipes/sdk.py#170)(api, sdk_name, staging_dir, remote, revision):**
 
-&mdash; **def [PopulateBuildInfoResults](/recipes/sdk.py#85)(api, builds, build_type):**
+&mdash; **def [upload\_raw\_sdk](/recipes/sdk.py#139)(api, sdk_name, gcs_archive_path, cipd_pkg_name, archive_path, remote, revision, upload_digest):**
+### *recipes* / [sdk\_new](/recipes/sdk_new.py)
 
-&mdash; **def [PropertyFromStep](/recipes/sdk.py#168)(api, steps, step_name, property_name):**
-
-&mdash; **def [RelocateImages](/recipes/sdk.py#137)(api, builds, include_images, sdk_id):**
-
-&mdash; **def [RunSteps](/recipes/sdk.py#181)(api, project, manifest, remote, include_images, publish):**
-
-&mdash; **def [UploadArchive](/recipes/sdk.py#396)(api, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote, revision, upload_digest):**
-
-&mdash; **def [UploadPackage](/recipes/sdk.py#362)(api, sdk_name, staging_dir, remote, revision):**
-
-&mdash; **def [UploadRawSdk](/recipes/sdk.py#330)(api, sdk_name, gcs_archive_path, cipd_pkg_name, archive_path, remote, revision, upload_digest):**
-### *recipes* / [sdk\_subbuild](/recipes/sdk_subbuild.py)
-
-[DEPS](/recipes/sdk_subbuild.py#15): [fuchsia](#recipe_modules-fuchsia), [gsutil](#recipe_modules-gsutil), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+[DEPS](/recipes/sdk_new.py#15): [bazel](#recipe_modules-bazel), [fuchsia](#recipe_modules-fuchsia), [go](#recipe_modules-go), [gsutil](#recipe_modules-gsutil), [hash](#recipe_modules-hash), [jiri](#recipe_modules-jiri), [tar](#recipe_modules-tar), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/time][recipe_engine/recipe_modules/time]
 
 Recipe for building Fuchsia SDKs.
 
-&mdash; **def [RunSteps](/recipes/sdk_subbuild.py#39)(api, project, manifest, remote, sdk_id):**
+&mdash; **def [CheckBuildBucketSuccess](/recipes/sdk_new.py#100)(api, build_result):**
+
+&mdash; **def [ExtractBuilderBuildId](/recipes/sdk_new.py#59)(api, buildbucket_json):**
+
+&mdash; **def [GetSubBuildOutput](/recipes/sdk_new.py#83)(api, subbuild_dict):**
+
+&mdash; **def [RunSteps](/recipes/sdk_new.py#107)(api, project, manifest, remote, worker, include_images, sdk_id):**
+
+&mdash; **def [UploadArchive](/recipes/sdk_new.py#357)(api, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote, revision, upload_digest):**
+
+&mdash; **def [UploadPackage](/recipes/sdk_new.py#319)(api, sdk_name, staging_dir, remote, revision):**
+
+&mdash; **def [WaitForBuilds](/recipes/sdk_new.py#67)(api, build_ids):**
+
+&mdash; **def [upload\_raw\_sdk](/recipes/sdk_new.py#288)(api, sdk_name, gcs_archive_path, cipd_pkg_name, archive_path, remote, revision, upload_digest):**
 ### *recipes* / [swarming:examples/full](/recipe_modules/swarming/examples/full.py)
 
 [DEPS](/recipe_modules/swarming/examples/full.py#8): [swarming](#recipe_modules-swarming), [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties]
