@@ -1106,7 +1106,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd/ninja",
-      "stage2-distribution",
       "-j20"
     ],
     "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
@@ -1118,12 +1117,25 @@
   {
     "cmd": [
       "[START_DIR]/cipd/ninja",
-      "stage2-check-llvm",
-      "stage2-check-clang",
-      "stage2-check-lld"
+      "-j20",
+      "check-llvm",
+      "check-clang",
+      "check-lld"
     ],
     "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
     "name": "clang.test",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/ninja",
+      "-j20",
+      "stage2-distribution"
+    ],
+    "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
+    "name": "clang.distribution",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

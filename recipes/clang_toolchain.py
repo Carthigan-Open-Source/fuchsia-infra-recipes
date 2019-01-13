@@ -350,24 +350,27 @@ def RunSteps(api, repository, branch, revision, platform, prod):
                [cipd_dir.join('bin', 'cmake')] +
                [option.format(**arguments) for option in options] +
                ['-C', llvm_dir.join('clang', 'cmake', 'caches', 'Fuchsia%s.cmake' % ('' if prod else '-stage2')), llvm_dir.join('llvm')])
-      target_prefix = 'stage2-' if prod else ''
-      api.step('build', [
-          cipd_dir.join('ninja'),
-          target_prefix + 'distribution',
-          # This on;y applies to the first stage, second stage is invoked by
-          # CMake as a subprocess and will use Ninja's default.
-          '-j%d' % api.goma.jobs
+      # Build and run tests.
+      # TODO: we should be running check-all
+      projects = ['llvm', 'clang', 'lld']
+      api.step('build', [cipd_dir.join('ninja'), '-j%d' % api.goma.jobs])
+      api.step('test', [cipd_dir.join('ninja'), '-j%d' % api.goma.jobs] + [
+        'check-%s' % project for project in projects
       ])
-      # Don't run tests when cross-compiling.
-      if host_platform == target_platform:
-        # TODO: we should be running stage2-check-all
-        projects = ['llvm', 'clang', 'lld']
-        api.step('test', [cipd_dir.join('ninja')] + [
-          target_prefix + 'check-%s' % project for project in projects
-        ])
+      # Build the full (two-stage) distribution.
+      target_prefix = 'stage2-' if prod else ''
+      api.step('distribution', [
+          cipd_dir.join('ninja'),
+          # This only applies to the first stage, second stage is invoked by
+          # CMake as a subprocess and will use Ninja's default.
+          '-j%d' % api.goma.jobs,
+          target_prefix + 'distribution',
+      ])
       with api.context(env={'DESTDIR': pkg_dir}):
-        api.step('install',
-                 [cipd_dir.join('ninja'), target_prefix + 'install-distribution'])
+        api.step('install', [
+          cipd_dir.join('ninja'),
+          target_prefix + 'install-distribution',
+        ])
 
   step_result = api.file.read_text(
       'Version.inc',
