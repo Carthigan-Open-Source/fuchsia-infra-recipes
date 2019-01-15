@@ -1206,7 +1206,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     )
 
   # TODO(mknyszek): Rename to test and delete test when this is stable.
-  def test_in_shards(self, test_pool, build, environment_label='', 
+  def test_in_shards(self, test_pool, build, environment_label='',
                      timeout_secs=40 * 60):
     """Tests a Fuchsia build by sharding.
 
@@ -1228,7 +1228,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     # Run the testsharder to collect test specifications and shard them.
     shards = self.m.testsharder.execute(
         'create test shards',
-        fuchsia_build_dir=build.fuchsia_build_dir,
+        build_dir=build.fuchsia_build_dir,
         label=environment_label,
     )
 
@@ -1238,6 +1238,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     task_requests = []
     shard_name_to_device_type = {}
     for shard in shards:
+      assert shard.device_type, 'device_type dimension must be present'
       with self.m.step.nest('shard %s' % shard.name):
         shard_name_to_device_type[shard.name] = shard.device_type
 

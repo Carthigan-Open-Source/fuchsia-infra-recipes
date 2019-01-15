@@ -108,7 +108,7 @@
 
 API for writing auto-roller recipes.
 
-&mdash; **def [attempt\_roll](/recipe_modules/auto_roller/api.py#230)(self, gerrit_project, repo_dir, commit_message, commit_untracked=False, dry_run=False):**
+&mdash; **def [attempt\_roll](/recipe_modules/auto_roller/api.py#231)(self, gerrit_project, repo_dir, commit_message, commit_untracked=False, dry_run=False):**
 
 Attempts to submit local edits via the CQ.
 
@@ -380,7 +380,7 @@ Returns:
 
 APIs for checking out, building, and testing Fuchsia.
 
-&mdash; **def [analyze\_collect\_result](/recipe_modules/fuchsia/api.py#1364)(self, step_name, result, build_dir, checkout_root, symbolizer_output=None):**
+&mdash; **def [analyze\_collect\_result](/recipe_modules/fuchsia/api.py#1365)(self, step_name, result, build_dir, checkout_root, symbolizer_output=None):**
 
 Analyzes a swarming.CollectResult and reports results as a step.
 
@@ -1235,22 +1235,22 @@ build for test specifications and groups them into shards.
 The tool assigns a unique name to each produced shard.
 
 Testsharder tool:
-https://fuchsia.googlesource.com/infra/infra/+/master/cmd/testsharder/
+https://fuchsia.googlesource.com/tools/+/master/cmd/testsharder/
 
-#### **class [TestsharderApi](/recipe_modules/testsharder/api.py#87)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+#### **class [TestsharderApi](/recipe_modules/testsharder/api.py#103)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 Module for interacting with the Testsharder tool.
 
 The testsharder tool accepts a set of test specifications and produces
 a file containing shards of execution.
 
-&mdash; **def [execute](/recipe_modules/testsharder/api.py#108)(self, step_name, fuchsia_build_dir, label='', output_file=None):**
+&mdash; **def [execute](/recipe_modules/testsharder/api.py#124)(self, step_name, build_dir, label='', output_file=None):**
 
 Executes the testsharder tool.
 
 Args:
   step_name (str): name of the step.
-  fuchsia_build_dir (Path): path to a Fuchsia build output directory for
+  build_dir (Path): path to a Fuchsia build directory root, in
     which GN has been run (ninja need not have been executed).
   label (str): a label on which to filter test specs.
   output_file (Path): optional file path to leak output to.
@@ -1845,11 +1845,11 @@ Recipe for building Fuchsia SDKs.
 
 &mdash; **def [RunSteps](/recipes/sdk.py#185)(api, project, manifest, remote, include_images, publish):**
 
-&mdash; **def [UploadArchive](/recipes/sdk.py#410)(api, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote, revision, upload_digest):**
+&mdash; **def [UploadArchive](/recipes/sdk.py#413)(api, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote, revision, upload_digest):**
 
-&mdash; **def [UploadPackage](/recipes/sdk.py#376)(api, sdk_name, staging_dir, remote, revision):**
+&mdash; **def [UploadPackage](/recipes/sdk.py#379)(api, sdk_name, staging_dir, remote, revision):**
 
-&mdash; **def [UploadRawSdk](/recipes/sdk.py#344)(api, sdk_name, gcs_archive_path, cipd_pkg_name, archive_path, remote, revision, upload_digest):**
+&mdash; **def [UploadRawSdk](/recipes/sdk.py#347)(api, sdk_name, gcs_archive_path, cipd_pkg_name, archive_path, remote, revision, upload_digest):**
 ### *recipes* / [sdk\_subbuild](/recipes/sdk_subbuild.py)
 
 [DEPS](/recipes/sdk_subbuild.py#15): [fuchsia](#recipe_modules-fuchsia), [gsutil](#recipe_modules-gsutil), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]

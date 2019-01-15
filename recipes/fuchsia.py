@@ -499,26 +499,27 @@ def GenTests(api):
       steps=[
           api.fuchsia.shards_step_data(shards=[
               api.testsharder.shard(
-                  name='fuchsia-0000',
+                  name='QEMU',
                   tests=[api.testsharder.test(
                       name='test0',
                       location='/path/to/test0',
+                      os='fuchsia',
                   )],
-                  device_type='QEMU',
-              ),
+                  dimensions=dict(device_type='QEMU'),                  ),
               api.testsharder.shard(
-                  name='fuchsia-0001',
+                  name='NUC',
                   tests=[api.testsharder.test(
                       name='test1',
                       location='/path/to/test1',
+                      os='linux',
                   )],
-                  device_type='NUC',
+                  dimensions=dict(device_type='NUC'),
               ),
           ]),
           api.fuchsia.tasks_step_data(
-              api.fuchsia.task_mock_data(id='610', name='fuchsia-0000'),
-              api.fuchsia.task_mock_data(id='710', name='fuchsia-0001'),
+              api.fuchsia.task_mock_data(id='610', name='QEMU'),
+              api.fuchsia.task_mock_data(id='710', name='NUC'),
           ),
-          api.fuchsia.test_step_data(shard_name='fuchsia-0000'),
-          api.fuchsia.test_step_data(shard_name='fuchsia-0001'),
+          api.fuchsia.test_step_data(shard_name='QEMU'),
+          api.fuchsia.test_step_data(shard_name='NUC'),
       ])

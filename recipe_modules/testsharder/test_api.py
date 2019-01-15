@@ -25,4 +25,4 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
         as the result for an execute call.
     """
     return self.step_data(step_name, self.m.json.output(
-       [shard.render_to_json() for shard in shards]))
+       [shard.render_to_jsonish() for shard in shards]))
