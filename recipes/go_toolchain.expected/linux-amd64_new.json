@@ -239,6 +239,11 @@
       "GOOS": "linux",
       "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
     },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/go/bin"
+      ]
+    },
     "name": "test"
   },
   {
