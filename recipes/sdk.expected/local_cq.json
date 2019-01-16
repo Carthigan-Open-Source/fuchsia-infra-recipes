@@ -486,7 +486,7 @@
       "@@@STEP_LOG_LINE@json.output@          \"property\": [@@@",
       "@@@STEP_LOG_LINE@json.output@            {@@@",
       "@@@STEP_LOG_LINE@json.output@              \"name\": \"isolated_output_hash\", @@@",
-      "@@@STEP_LOG_LINE@json.output@              \"value\": \"###ISOLATE_HASH###\"@@@",
+      "@@@STEP_LOG_LINE@json.output@              \"value\": \"\\\"###ISOLATE_HASH###\\\"\"@@@",
       "@@@STEP_LOG_LINE@json.output@            }@@@",
       "@@@STEP_LOG_LINE@json.output@          ]@@@",
       "@@@STEP_LOG_LINE@json.output@        }@@@",

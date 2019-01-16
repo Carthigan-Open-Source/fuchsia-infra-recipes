@@ -152,7 +152,7 @@ def RelocateImages(api, builds, include_images, sdk_id):
               api=api,
               steps=build.results['annotations']['substep'],
               step_name='setup_build',
-              property_name='gcs_bucket')
+              property_name='gcs_bucket').strip('"')
           api.gsutil.copy(
               src_bucket=build_gcs_bucket,
               src='builds/%s/build-archive.tgz' % build.buildbucket_id,
@@ -500,7 +500,7 @@ def GenTests(api):
                               ISOLATE_STEP_NAME,
                           'property': [{
                               'name': ISOLATED_OUTPUT_KEY,
-                              'value': '###ISOLATE_HASH###'
+                              'value': '\"###ISOLATE_HASH###\"'
                           }]
                       }
                   }]
@@ -542,7 +542,7 @@ def GenTests(api):
                               'setup_build',
                           'property': [{
                               'name': 'gcs_bucket',
-                              'value': '###BUILD_GCS_BUCKET###'
+                              'value': '\"###BUILD_GCS_BUCKET###\"'
                           }]
                       }
                   }]
