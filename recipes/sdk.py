@@ -227,7 +227,7 @@ def RunSteps(api, project, manifest, remote, include_images, publish):
   # TODO(crbug.com/859231): Use `api.buildbucket.build.infra.swarming.task_dimensions` instead
   dimensions = []
   if api.platform.is_mac:
-    dimensions = ['os:Mac', 'mac_model:VMware7,1']
+    dimensions = ['os:Mac', '120:mac_model:VMware7,1']
 
   # Create build definitions for each target.
   sdk_build_defs = []
