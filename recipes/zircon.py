@@ -13,7 +13,6 @@ from recipe_engine.recipe_api import Property, StepFailure
 
 
 DEPS = [
-  'infra/checkout',
   'infra/fuchsia',
   'infra/goma',
   'infra/jiri',
@@ -700,7 +699,7 @@ def RunSteps(api, project, manifest, remote, target, toolchain, make_args,
   with api.context(infra_steps=True):
     assert manifest
     assert remote
-    api.checkout.deprecated_fuchsia_checkout(
+    api.fuchsia.checkout(
         path=api.path['start_dir'],
         build=api.buildbucket.build,
         manifest=manifest,

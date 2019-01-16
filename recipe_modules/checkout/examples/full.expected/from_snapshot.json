@@ -1,111 +1,6 @@
 [
   {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CLEANUP]/snapshot_repo"
-    ],
-    "infra_step": true,
-    "name": "makedirs"
-  },
-  {
-    "cmd": [
-      "git",
-      "init"
-    ],
-    "cwd": "[CLEANUP]/snapshot_repo",
-    "infra_step": true,
-    "name": "git init"
-  },
-  {
-    "cmd": [
-      "git",
-      "remote",
-      "add",
-      "origin",
-      "https://fuchsia.googlesource.com/garnet"
-    ],
-    "cwd": "[CLEANUP]/snapshot_repo",
-    "infra_step": true,
-    "name": "git remote"
-  },
-  {
-    "cmd": [
-      "git",
-      "fetch",
-      "origin"
-    ],
-    "cwd": "[CLEANUP]/snapshot_repo",
-    "infra_step": true,
-    "name": "git fetch"
-  },
-  {
-    "cmd": [
-      "git",
-      "checkout",
-      "-f",
-      "2d72510e447ab60a9728aeea2362d8be2cbd7789"
-    ],
-    "cwd": "[CLEANUP]/snapshot_repo",
-    "infra_step": true,
-    "name": "git checkout"
-  },
-  {
-    "cmd": [
-      "git",
-      "rev-parse",
-      "HEAD"
-    ],
-    "cwd": "[CLEANUP]/snapshot_repo",
-    "infra_step": true,
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@got_revision@\"deadbeef\"@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "clean",
-      "-f",
-      "-d",
-      "-x"
-    ],
-    "cwd": "[CLEANUP]/snapshot_repo",
-    "infra_step": true,
-    "name": "git clean"
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "sync"
-    ],
-    "cwd": "[CLEANUP]/snapshot_repo",
-    "infra_step": true,
-    "name": "submodule sync"
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "update",
-      "--init"
-    ],
-    "cwd": "[CLEANUP]/snapshot_repo",
-    "infra_step": true,
-    "name": "submodule update"
-  },
-  {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure_jiri"
   },
   {
@@ -148,7 +43,6 @@
       "[CACHE]/git",
       "-shared"
     ],
-    "infra_step": true,
     "name": "jiri init"
   },
   {
@@ -161,7 +55,6 @@
       "-attempts=3",
       "[CLEANUP]/snapshot_repo/snapshot"
     ],
-    "infra_step": true,
     "name": "jiri update"
   },
   {
@@ -172,7 +65,6 @@
       "-time",
       "/path/to/tmp/json"
     ],
-    "infra_step": true,
     "name": "jiri source-manifest",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output[source manifest]@{@@@",
@@ -204,7 +96,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "read_manifest_topaz"
   },
   {
@@ -219,7 +110,6 @@
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
       "[CLEANUP]/snapshot_repo/snapshot"
     ],
-    "infra_step": true,
     "name": "read_manifest_topaz.jiri manifest",
     "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
@@ -239,7 +129,6 @@
       "test",
       "--keep-redundant-commits"
     ],
-    "infra_step": true,
     "name": "git -C"
   },
   {

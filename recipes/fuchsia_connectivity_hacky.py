@@ -12,7 +12,6 @@ This differs from the fuchsia recipe in the following ways:
 """
 
 DEPS = [
-    'infra/checkout',
     'infra/fuchsia',
     'recipe_engine/buildbucket',
     'recipe_engine/path',
@@ -20,7 +19,7 @@ DEPS = [
 
 def RunSteps(api):
 
-  checkout = api.checkout.deprecated_fuchsia_checkout(
+  checkout = api.fuchsia.checkout(
       path=api.path['start_dir'],
       build=api.buildbucket.build,
       manifest='garnet/garnet',

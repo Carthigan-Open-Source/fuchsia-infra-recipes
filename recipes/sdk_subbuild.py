@@ -13,7 +13,6 @@ import collections
 import json
 
 DEPS = [
-    'infra/checkout',
     'infra/fuchsia',
     'infra/gsutil',
     'infra/jiri',
@@ -42,7 +41,7 @@ def RunSteps(api, project, manifest, remote, sdk_id):
 
   revision = build.input.gitiles_commit.id
 
-  checkout = api.checkout.deprecated_fuchsia_checkout(
+  checkout = api.fuchsia.checkout(
       path=api.path['start_dir'],
       build=build,
       manifest=manifest,

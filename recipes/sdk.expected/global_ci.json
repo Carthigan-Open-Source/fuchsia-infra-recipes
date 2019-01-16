@@ -133,29 +133,12 @@
       "-name",
       "integration",
       "-revision",
-      "HEAD",
+      "c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "fuchsia/topaz/topaz",
       "https://fuchsia.googlesource.com/integration"
     ],
     "infra_step": true,
     "name": "checkout.jiri import",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/jiri/jiri",
-      "override",
-      "-vv",
-      "-time",
-      "-revision",
-      "c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
-      "topaz",
-      "https://fuchsia.googlesource.com/topaz"
-    ],
-    "infra_step": true,
-    "name": "checkout.jiri override",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

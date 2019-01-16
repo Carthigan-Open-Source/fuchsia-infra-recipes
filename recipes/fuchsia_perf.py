@@ -22,7 +22,6 @@ DEVICES = ['QEMU', 'Intel NUC Kit NUC6i3SYK', 'Intel NUC Kit NUC7i5DNHE', 'Khada
 
 DEPS = [
     'infra/catapult',
-    'infra/checkout',
     'infra/fuchsia',
     'infra/minfs',
     'infra/swarming',
@@ -138,7 +137,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
   test_timeout_secs = int(test_timeout_secs)
   api.catapult.ensure_catapult()
 
-  checkout = api.checkout.deprecated_fuchsia_checkout(
+  checkout = api.fuchsia.checkout(
       path=api.path['start_dir'],
       build=api.buildbucket.build,
       manifest=manifest,

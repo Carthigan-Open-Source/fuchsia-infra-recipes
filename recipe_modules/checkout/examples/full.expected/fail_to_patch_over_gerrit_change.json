@@ -1,15 +1,7 @@
 [
   {
     "cmd": [],
-    "name": "checkout"
-  },
-  {
-    "cmd": [],
-    "infra_step": true,
-    "name": "checkout.ensure_jiri",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "ensure_jiri"
   },
   {
     "cmd": [
@@ -23,9 +15,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "checkout.ensure_jiri.ensure_installed",
+    "name": "ensure_jiri.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -51,19 +43,11 @@
       "[CACHE]/git",
       "-shared"
     ],
-    "infra_step": true,
-    "name": "checkout.jiri init",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "jiri init"
   },
   {
     "cmd": [],
-    "infra_step": true,
-    "name": "checkout.ensure_gerrit",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "ensure_gerrit"
   },
   {
     "cmd": [
@@ -77,9 +61,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "checkout.ensure_gerrit.ensure_installed",
+    "name": "ensure_gerrit.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -104,10 +88,8 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "infra_step": true,
-    "name": "checkout.get change details",
+    "name": "get change details",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"branch\": \"master\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"a1b2c3\", @@@",
@@ -133,11 +115,7 @@
       "minimal",
       "https://fuchsia.googlesource.com/manifest"
     ],
-    "infra_step": true,
-    "name": "checkout.jiri import",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "jiri import"
   },
   {
     "cmd": [
@@ -149,12 +127,7 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
-    "infra_step": true,
-    "name": "checkout.jiri update",
-    "timeout": 2400,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "jiri update"
   },
   {
     "cmd": [
@@ -169,11 +142,7 @@
       "-rebase=true",
       "refs/changes/00/100/5"
     ],
-    "infra_step": true,
-    "name": "checkout.jiri patch",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "jiri patch"
   },
   {
     "cmd": [
@@ -183,10 +152,8 @@
       "[START_DIR]/garnet/patches.json",
       "/path/to/tmp/json"
     ],
-    "infra_step": true,
-    "name": "checkout.read patches-json",
+    "name": "read patches-json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"host\": \"fuchsia-review.googlesource.com\", @@@",

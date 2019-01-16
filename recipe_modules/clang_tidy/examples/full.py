@@ -4,7 +4,7 @@
 
 DEPS = [
     'clang_tidy',
-    'checkout',
+    'fuchsia',
     'recipe_engine/buildbucket',
     'recipe_engine/json',
     'recipe_engine/path',
@@ -14,7 +14,7 @@ DEPS = [
 
 
 def RunSteps(api):
-  checkout_dir = api.checkout.deprecated_fuchsia_checkout(
+  checkout_dir = api.fuchsia.checkout(
       path=api.path['start_dir'],
       build=api.buildbucket.build,
       manifest='manifest/minimal',

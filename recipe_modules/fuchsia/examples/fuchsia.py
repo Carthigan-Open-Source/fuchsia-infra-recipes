@@ -15,7 +15,6 @@ TARGETS = ['arm64', 'x64']
 BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
 DEPS = [
-    'infra/checkout',
     'infra/fuchsia',
     'infra/goma',
     'infra/jiri',
@@ -141,15 +140,15 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
   if checkout_snapshot:
     if api.properties.get('tryjob'):
       assert len(build.input.gerrit_changes) == 1
-      checkout = api.checkout.checkout_patched_snapshot(
+      checkout = api.fuchsia.checkout_patched_snapshot(
           path=api.path['start_dir'],
           gerrit_change=build.input.gerrit_changes[0])
     else:
-      checkout = api.checkout.checkout_snapshot(
+      checkout = api.fuchsia.checkout_snapshot(
           path=api.path['start_dir'],
           gitiles_commit=build.input.gitiles_commit)
   else:
-    checkout = api.checkout.deprecated_fuchsia_checkout(
+    checkout = api.fuchsia.checkout(
         path=api.path['start_dir'],
         build=build,
         manifest=manifest,
