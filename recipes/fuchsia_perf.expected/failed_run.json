@@ -96,7 +96,7 @@
       "-vv",
       "-time",
       "-name",
-      "integration",
+      "topaz",
       "-revision",
       "HEAD",
       "manifest/minimal",

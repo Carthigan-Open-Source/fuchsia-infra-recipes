@@ -43,6 +43,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
                        'use the tryjob arg.' % name)  # pragma: no cover
 
     project = properties.get('project', 'topaz')
+    properties['project'] = project
     if clear_default_properties:
       final_properties = {}
     else:
@@ -74,6 +75,13 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
 
     # Provided properties override the defaults.
     final_properties.update(properties)
+
+    if 'checkout.project' in final_properties:
+      final_properties['project'] = None
+      final_properties['checkout.manifest'] = final_properties.get('manifest', None)
+      final_properties['checkout.remote'] = final_properties.get('remote', None)
+      final_properties['checkout.use_snapshot'] = final_properties.get('checkout_snapshot', None)
+
 
     # Add implicit steps.
     extra_steps = []

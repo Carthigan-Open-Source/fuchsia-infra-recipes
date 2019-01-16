@@ -13,3 +13,29 @@ DEPS = [
     'recipe_engine/source_manifest',
     'recipe_engine/step',
 ]
+
+from recipe_engine.recipe_api import Property
+
+PROPERTIES = {
+    'checkout.project': Property(
+        param_name="project",
+        kind=str,
+        help='Jiri remote manifest project',
+        default=None),
+    'checkout.manifest': Property(
+        param_name="manifest",
+        kind=str,
+        help='Jiri manifest to use',
+        default=None),
+    'checkout.remote': Property(
+        param_name="remote",
+        kind=str,
+        help='Remote manifest repository',
+        default=None),
+    'checkout.use_snapshot': Property(
+        param_name="use_snapshot",
+        kind=bool,
+        help='Whether or not to checkout from a Jiri snapshot.'
+        ' Snapshot is expected to be found at revision in repository.',
+        default=False),
+}

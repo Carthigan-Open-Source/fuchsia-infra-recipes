@@ -183,26 +183,28 @@ def RunSteps(api,
           'the secrets pipeline is only supported in tryjobs, ' +
           'when networking for tests enabled, and ' + 'and on QEMU')
 
-  build = api.buildbucket.build
-
-  if checkout_snapshot:
-    if api.properties.get('tryjob'):
-      assert len(build.input.gerrit_changes) == 1
-      checkout = api.checkout.checkout_patched_snapshot(
-          path=api.path['start_dir'], gerrit_change=build.input.gerrit_changes[0])
-    else:
-      checkout = api.checkout.checkout_snapshot(path=api.path['start_dir'],
-                                               gitiles_commit=build.input.gitiles_commit)
+  if not project:
+    checkout = api.checkout()
   else:
-    assert manifest
-    assert remote
-    checkout = api.checkout.deprecated_fuchsia_checkout(
-        path=api.path['start_dir'],
-        build=build,
-        manifest=manifest,
-        remote=remote,
-        project=project,
-    )
+    build = api.buildbucket.build
+    if checkout_snapshot:
+      if tryjob:
+        assert len(build.input.gerrit_changes) == 1
+        checkout = api.checkout.checkout_patched_snapshot(path=api.path['start_dir'],
+                                                          gerrit_change=build.input.gerrit_changes[0])
+      else:
+        checkout = api.checkout.checkout_snapshot(path=api.path['start_dir'],
+                                                  gitiles_commit=build.input.gitiles_commit)
+    else:
+      assert manifest
+      assert remote
+      checkout = api.checkout.deprecated_fuchsia_checkout(
+          path=api.path['start_dir'],
+          build=build,
+          manifest=manifest,
+          remote=remote,
+          project=project,
+      )
 
   if upload_results:
     checkout.upload_results(gcs_bucket)
@@ -404,6 +406,17 @@ def GenTests(api):
           target='x64',
           packages=['topaz/packages/default'],
       ),
+  )
+  yield api.fuchsia.test(
+      'checkout_snapshot_new_api',
+      clear_default_properties=True,
+      properties={
+          'checkout_snapshot':True,
+          'checkout.project':'snapshots',
+          'target':'x64',
+          'packages':['topaz/packages/default'],
+          'gcs_bucket':'###fuchsia-build###',
+      },
   )
 
   # Test the 'vendor/x' case of verifying build packages.

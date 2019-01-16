@@ -41,7 +41,7 @@ def RunSteps(api, config_project, config_set, manifest, remote):
   api.jiri.ensure_jiri()
 
   with api.context(infra_steps=True):
-    api.checkout(
+    api.checkout.deprecated_checkout(
         path=api.path['start_dir'],
         manifest=manifest,
         remote=remote,

@@ -159,7 +159,7 @@
       "-vv",
       "-time",
       "-name",
-      "integration",
+      "topaz",
       "-remote-branch",
       "master",
       "manifest/minimal",

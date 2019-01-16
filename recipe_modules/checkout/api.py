@@ -122,15 +122,48 @@ class CheckoutResults(object):
 class CheckoutApi(recipe_api.RecipeApi):
   """An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds."""
 
-  def __call__(self,
-               path,
-               manifest,
-               remote,
-               project=None,
-               build_input=None,
-               timeout_secs=None,
-               run_hooks=True,
-               override=False):
+  def __init__(self, project, manifest, remote, use_snapshot, *args, **kwargs):
+    super(CheckoutApi, self).__init__(*args, **kwargs)
+    self._project = project
+    self._manifest = manifest
+    self._remote = remote
+    self._use_snapshot = use_snapshot
+
+  def __call__(self):
+    build = self.m.buildbucket.build
+    if self._use_snapshot:
+      if self.m.properties.get('tryjob'):
+        assert len(build.input.gerrit_changes) == 1
+        checkout = self.checkout_patched_snapshot(
+            path=self.m.path['start_dir'], gerrit_change=build.input.gerrit_changes[0])
+      else:
+        checkout = self.checkout_snapshot(path=self.m.path['start_dir'],
+                                                     gitiles_commit=build.input.gitiles_commit)
+    else:
+      assert self._manifest
+      assert self._remote
+      assert self._project
+      checkout = self.deprecated_fuchsia_checkout(
+          path=self.m.path['start_dir'],
+          build=build,
+          manifest=self._manifest,
+          remote=self._remote,
+          project=self._project,
+      )
+
+    return checkout
+
+  # TODO(tonglisayhi): Inline this method with deprecated_fuchsia_checkout() to make
+  # the checkoutApi cleaner in the future.
+  def deprecated_checkout(self,
+                          path,
+                          manifest,
+                          remote,
+                          project=None,
+                          build_input=None,
+                          timeout_secs=None,
+                          run_hooks=True,
+                          override=False):
     """Initializes and populates a jiri checkout from a remote manifest.
 
     Emits a source manifest for the build.
@@ -417,7 +450,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     with self.m.step.nest("checkout"):
       with self.m.context(infra_steps=True):
         is_global_integration = project == 'integration' and 'global' in build.builder.bucket
-        self(
+        self.deprecated_checkout(
             path,
             manifest,
             remote,
