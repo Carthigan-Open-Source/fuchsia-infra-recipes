@@ -847,29 +847,26 @@ class FuchsiaApi(recipe_api.RecipeApi):
         cipd_packages=cipd_packages,
     )
 
-  def _extract_test_results(self, device_type, archive_path, shard_name='', leak_to=None):
+  def _extract_test_results(self, step_name, is_qemu, archive_path, leak_to=None):
     """Extracts test results from an archive.
 
     The format of the archive depends on device_type, so that is used to
     determine the method we use to extract test results.
 
     Args:
-      device_type (str): The type of device tests were run on.
+      step_name (str): The name of the step.
+      is_qemu (bool): Whether it is QEMU test results that are to be extracted,
+        in which case it is assumed that the archive in question is a minfs
+        image; else, it is assumed that it is a tar file.
       archive_path (Path): The path to the archive which contains test results.
       leak_to (Path): Optionally leak the contents of the archive to a
         directory.
-      shard_name (str): The optional name of the shard for which we're
-        extracting test results. This will be included in the step name for
-        testing purposes.
 
     Returns:
       A dict mapping a filepath relative to the root of the archive to the
       contents of that file in the archive.
     """
-    step_name = 'extract results'
-    if shard_name:
-      step_name = 'extract %s results' % shard_name
-    if device_type == 'QEMU':
+    if is_qemu:
       return self.m.minfs.copy_image(
           step_name=step_name,
           image_path=archive_path,
@@ -1031,7 +1028,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
       test_results_dir = self.results_dir_on_host.join('target', result.id)
       test_results_map = self._extract_test_results(
-          device_type=device_type,
+          step_name='extract results',
+          is_qemu=device_type == 'QEMU',
           archive_path=result.outputs[archive_name],
           # Write test results to a subdirectory of |results_dir_on_host|
           # so as not to collide with host test results.
@@ -1081,11 +1079,11 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
     # Generate Swarming task requests.
     task_requests = []
-    shard_name_to_device_type = {}
+    is_qemu = {}
     for shard in shards:
       assert shard.device_type, 'device_type dimension must be present'
       with self.m.step.nest('shard %s' % shard.name):
-        shard_name_to_device_type[shard.name] = shard.device_type
+        is_qemu[shard.name] = shard.device_type == 'QEMU'
 
         # Produce runtests file for shard.
         test_locations = []
@@ -1181,8 +1179,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
             archive_name = result.outputs.keys()[0]
             results_dir = self.results_dir_on_host.join(result.id)
             test_results_map = self._extract_test_results(
-                shard_name=result.name,
-                device_type=shard_name_to_device_type[result.name],
+                step_name='extract %s results' % result.name,
+                is_qemu=is_qemu[result.name],
                 archive_path=result.outputs[archive_name],
                 # Write test results to the a subdirectory of |results_dir_on_host|
                 # so as not to collide with host test results.
