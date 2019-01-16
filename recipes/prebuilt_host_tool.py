@@ -7,6 +7,7 @@ from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    'infra/checkout',
     'infra/fuchsia',
     'infra/jiri',
     'recipe_engine/buildbucket',
@@ -101,7 +102,7 @@ def RunSteps(api, cipd_pkg_prefix, manifest, ninja_targets, packages,
     assert manifest
     assert remote
     build = api.buildbucket.build
-    checkout = api.fuchsia.checkout(
+    checkout = api.checkout.deprecated_fuchsia_checkout(
         path=api.path['start_dir'],
         manifest=manifest,
         remote=remote,

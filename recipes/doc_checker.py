@@ -8,7 +8,7 @@ Requires topaz source to be present in the manifest.
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/fuchsia',
+    'infra/checkout',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
     'recipe_engine/file',
@@ -50,7 +50,7 @@ dependency_overrides:
 """
 
 def RunSteps(api, project, remote, manifest):
-  checkout = api.fuchsia.checkout(
+  checkout = api.checkout.deprecated_fuchsia_checkout(
       path=api.path['start_dir'],
       build=api.buildbucket.build,
       manifest=manifest,

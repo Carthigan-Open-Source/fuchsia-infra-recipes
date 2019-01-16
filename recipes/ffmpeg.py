@@ -7,6 +7,7 @@ from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    'infra/checkout',
     'infra/fuchsia',
     'infra/gsutil',
     'infra/jiri',
@@ -37,7 +38,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, project):
-  checkout = api.fuchsia.checkout(
+  checkout = api.checkout.deprecated_fuchsia_checkout(
       path=api.path['start_dir'],
       build=api.buildbucket.build,
       manifest='manifest/ffmpeg',
@@ -122,7 +123,7 @@ def RunSteps(api, project):
     return
 
   with api.context(infra_steps=True):
-    # api.fuchsia.checkout() will have ensured that jiri exists.
+    # api.checkout.deprecated_fuchsia_checkout() will have ensured that jiri exists.
     revision = api.jiri.project(
         ['third_party/ffmpeg']).json.output[0]['revision']
 

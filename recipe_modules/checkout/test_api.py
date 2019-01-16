@@ -30,15 +30,19 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
     # Set buildbucket properties.
     git_repo = "https://fuchsia.googlesource.com/" + project
     if tryjob:
-      ret += self.m.buildbucket.try_build(project=project, git_repo=git_repo)
+      ret += self.m.buildbucket.try_build(project=project, git_repo=git_repo,
+                                          bucket=properties.get('bucket', 'try'))
     else:
-      ret += self.m.buildbucket.ci_build(project=project, git_repo=git_repo)
+      ret += self.m.buildbucket.ci_build(project=project, git_repo=git_repo,
+                                         bucket=properties.get('bucket', 'ci'))
 
     # Add test patchfile if specified.
     if patchfile is not None:
       patchfile_path = self.m.path['start_dir'].join(project, 'patches.json')
       ret += self.m.path.exists(patchfile_path)
-      ret += self.step_data('read patches-json', self.m.json.output(patchfile))
+      # TODO(tonglisayhi): Figure out a way to inject this step_data with
+      # whatever nesting this step is
+      ret += self.step_data('checkout.read patches-json', self.m.json.output(patchfile))
 
     if paths:
       ret += self.m.path.exists(*paths)

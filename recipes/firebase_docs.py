@@ -8,6 +8,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     'infra/auto_roller',
+    'infra/checkout',
     'infra/fuchsia',
     'infra/git',
     'infra/jiri',
@@ -243,7 +244,7 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
   api.git.checkout(
       'https://fuchsia.googlesource.com/api-docs-resources', path=resources_dir)
 
-  checkout = api.fuchsia.checkout(
+  checkout = api.checkout.deprecated_fuchsia_checkout(
       path=api.path['start_dir'],
       manifest=manifest,
       remote=remote,

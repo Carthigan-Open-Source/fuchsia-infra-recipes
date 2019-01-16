@@ -7,6 +7,7 @@ from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    'infra/checkout',
     'infra/fuchsia',
     'infra/gitiles',
     'infra/gsutil',
@@ -28,7 +29,7 @@ def RunSteps(api):
   build = api.buildbucket.build
   revision = build.input.gitiles_commit.id
 
-  checkout = api.fuchsia.checkout(
+  checkout = api.checkout.deprecated_fuchsia_checkout(
       # jiri manifest lives in fuchsia/manifests, if this
       # is a CI build, we just want to checkout at HEAD
       path=api.path['start_dir'],
@@ -64,7 +65,7 @@ def RunSteps(api):
     return
 
   # Upload the built library to Google Cloud Storage.
-  # api.fuchsia.checkout() doesn't always ensure that gsutil exists.
+  # api.checkout.deprecated_fuchsia_checkout() doesn't always ensure that gsutil exists.
   api.gsutil.ensure_gsutil()
 
   for target in TARGETS:

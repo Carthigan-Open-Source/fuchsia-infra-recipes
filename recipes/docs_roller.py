@@ -18,7 +18,7 @@ Test: CQ
 
 DEPS = [
     'infra/auto_roller',
-    'infra/fuchsia',
+    'infra/checkout',
     'infra/jiri',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
@@ -105,7 +105,7 @@ def RunSteps(api, project, manifest, remote, packages, run_gndoc):
       cipd_dir = api.path['start_dir'].join('cipd')
       api.cipd.ensure(cipd_dir, pkgs)
 
-  checkout = api.fuchsia.checkout(
+  checkout = api.checkout.deprecated_fuchsia_checkout(
       path=api.path['start_dir'],
       build=api.buildbucket.build,
       manifest=manifest,
