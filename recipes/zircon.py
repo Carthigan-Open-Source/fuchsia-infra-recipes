@@ -54,9 +54,6 @@ TARGET_TO_KERNEL_IMAGE = dict(zip(
 ))
 ARCHS = ('x86_64', 'aarch64')
 
-# Supported device types for testing.
-DEVICES = ('QEMU', 'Intel NUC Kit NUC7i5DNHE', 'Khadas Vim2 Max')
-
 # toolchain: (['make', 'args'], 'builddir-suffix')
 TOOLCHAINS = {
   'gcc': ([], ''),
@@ -114,7 +111,7 @@ PROPERTIES = {
   'use_kvm': Property(kind=bool,
                       help='Whether to use KVM when running tests in QEMU',
                       default=True),
-  'device_type': Property(kind=Enum(*DEVICES),
+  'device_type': Property(kind=str,
                           help='The type of device to execute tests on',
                           default='QEMU'),
   'run_host_tests': Property(kind=bool,
@@ -252,7 +249,7 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
     api (recipe_engine.Api): The recipe engine API for this recipe.
     target (str): The zircon target architecture to execute tests on.
     build_dir (Path): Path to the build directory.
-    device_type (Enum(*DEVICES)): The type of device to run tests on.
+    device_type (str): The type of device to run tests on.
   Returns:
     A FuchsiaTestResults representing the completed test.
   """
@@ -853,30 +850,35 @@ def GenTests(api):
                      run_tests=True) +
       test_data)
 
-  # Exercise all device types, since some recipe logic changes for certain
-  # devices.
-  for device_type in DEVICES:
-    target = 'x64'
-    if device_type == 'QEMU':
-      # QEMU is the default, well-exercised by other tests.
-      continue
-    if device_type == 'Khadas Vim2 Max':
-      target = 'arm64'
-    test_name = 'ci_device_' + re.sub(r'\s+', '_', device_type)
-    yield (api.test(test_name) +
-        ci_build +
-        api.properties(project='zircon',
-                       manifest='manifest',
-                       remote='https://fuchsia.googlesource.com/zircon',
-                       target=target,
-                       toolchain='gcc',
-                       device_type=device_type,
-                       run_tests=True) +
-        booted_tests_trigger_data +
-        api.step_data('collect', api.swarming.collect(
-            task_data=[api.swarming.task_data(outputs=['out.tar'])],
-        )) +
-        api.fuchsia.test_step_data())
+  yield (api.test('ci_device_Intel_NUC_Kit_NUC7i5DNHE') +
+      ci_build +
+      api.properties(project='zircon',
+                      manifest='manifest',
+                      remote='https://fuchsia.googlesource.com/zircon',
+                      target='x64',
+                      toolchain='gcc',
+                      device_type='Intel NUC Kit NUC7i5DNHE',
+                      run_tests=True) +
+      booted_tests_trigger_data +
+      api.step_data('collect', api.swarming.collect(
+          task_data=[api.swarming.task_data(outputs=['out.tar'])],
+      )) +
+      api.fuchsia.test_step_data())
+
+  yield (api.test('ci_device_Khadas_Vim2_Max') +
+      ci_build +
+      api.properties(project='zircon',
+                      manifest='manifest',
+                      remote='https://fuchsia.googlesource.com/zircon',
+                      target='arm64',
+                      toolchain='gcc',
+                      device_type='Khadas Vim2 Max',
+                      run_tests=True) +
+      booted_tests_trigger_data +
+      api.step_data('collect', api.swarming.collect(
+          task_data=[api.swarming.task_data(outputs=['out.tar'])],
+      )) +
+      api.fuchsia.test_step_data())
 
   yield (api.test('task_failure') +
       ci_build +

@@ -18,8 +18,6 @@ DEFAULT_CATAPULT_URL = 'https://chromeperf.appspot.com'
 
 BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
-DEVICES = ['QEMU', 'Intel NUC Kit NUC6i3SYK', 'Intel NUC Kit NUC7i5DNHE', 'Khadas Vim2 Max',]
-
 DEPS = [
     'infra/catapult',
     'infra/checkout',
@@ -80,7 +78,7 @@ PROPERTIES = {
             default=DEFAULT_CATAPULT_URL),
     'device_type':
         Property(
-            kind=Enum(*DEVICES),
+            kind=str,
             help='The type of device to execute tests on, if the value is'
             ' not QEMU it will be passed to Swarming as the device_type'
             ' dimension',
@@ -279,7 +277,7 @@ def GenTests(api):
           dashboard_bots_name='topaz-builder',
           benchmarks_package='topaz_benchmarks',
           run_tests=True,
-          device_type='Intel NUC Kit NUC6i3SYK',
+          device_type='Intel NUC Kit NUC7i5DNHE',
       ),
       steps=[
         buildbucket_get_response,

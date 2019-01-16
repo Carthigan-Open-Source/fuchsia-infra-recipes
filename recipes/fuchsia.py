@@ -10,10 +10,6 @@ TARGETS = ['arm64', 'x64']
 
 BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
-DEVICES = [
-    'QEMU', 'Intel NUC Kit NUC7i5DNHE', 'Khadas Vim2 Max',
-]
-
 DEPS = [
     'infra/checkout',
     'infra/fuchsia',
@@ -119,7 +115,7 @@ PROPERTIES = {
             default=''),
     'device_type':
         Property(
-            kind=Enum(*DEVICES),
+            kind=str,
             help='The type of device to execute tests on, if the value is'
             ' not QEMU it will be passed to Swarming as the device_type'
             ' dimension',
