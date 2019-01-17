@@ -42,7 +42,7 @@ def RunSteps(api):
       test_pool='fuchsia.tests',
       timeout_secs=60*60,
       pave=True,
-      test_cmds=['run sl4f'],
+      test_cmds=['run fuchsia-pkg://fuchsia.com/sl4f#meta/sl4f.cmx'],
       device_type='Intel NUC Kit NUC6i3SYK',
       extra_dimensions={
           # TODO(chok) - Replace this with a more generic dimension such as

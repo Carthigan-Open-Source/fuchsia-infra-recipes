@@ -496,14 +496,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "mkdir /tmp/infra-test-output\nrun sl4f",
+      "mkdir /tmp/infra-test-output\nrun fuchsia-pkg://fuchsia.com/sl4f#meta/sl4f.cmx",
       "[CLEANUP]/runcmds"
     ],
     "infra_step": true,
     "name": "write runcmds",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@runcmds@mkdir /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds@run sl4f@@@",
+      "@@@STEP_LOG_LINE@runcmds@run fuchsia-pkg://fuchsia.com/sl4f#meta/sl4f.cmx@@@",
       "@@@STEP_LOG_END@runcmds@@@"
     ]
   },
