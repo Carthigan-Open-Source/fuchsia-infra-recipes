@@ -460,7 +460,6 @@
       "symbol-archive.tgz",
       "zircon-r.zbi",
       "ids.txt",
-      "build/images:system_snapshot",
       "build/gn:package_archive",
       "build/gn:breakpad_symbols"
     ],

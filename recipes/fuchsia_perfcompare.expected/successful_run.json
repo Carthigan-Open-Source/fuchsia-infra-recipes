@@ -440,8 +440,7 @@
       "fuchsia.esp.blk",
       "netboot.zbi",
       "zircon-r.zbi",
-      "ids.txt",
-      "build/images:system_snapshot"
+      "ids.txt"
     ],
     "name": "before.build.build fuchsia.ninja",
     "~followup_annotations": [
@@ -791,8 +790,7 @@
       "fuchsia.esp.blk",
       "netboot.zbi",
       "zircon-r.zbi",
-      "ids.txt",
-      "build/images:system_snapshot"
+      "ids.txt"
     ],
     "name": "after.build.build fuchsia.ninja",
     "~followup_annotations": [
