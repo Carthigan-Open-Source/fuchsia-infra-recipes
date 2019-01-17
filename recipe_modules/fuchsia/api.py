@@ -246,13 +246,15 @@ class FuchsiaApi(recipe_api.RecipeApi):
     self._clang_toolchain = fuchsia_properties.get('clang_toolchain', None)
     self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
 
-  def _build_zircon(self, target, variants, zircon_args, jobs, checkout_root):
+  def _build_zircon(self, out_dir, target, variants, zircon_args, jobs, checkout_root):
     """Builds zircon for the specified target."""
     cmd = [
         checkout_root.join('scripts', 'build-zircon.sh'),
         '-v', # level one verbosity
         '-t',
         target,
+        '-o',
+        out_dir,
     ]
     if variants:
       for variant, switch in VARIANTS_ZIRCON:
@@ -488,7 +490,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
     with self.m.step.nest('build'):
       with goma_context():
-        self._build_zircon(target, variants, zircon_args, goma_jobs, checkout_root)
+        self._build_zircon(out_dir, target, variants, zircon_args, goma_jobs, checkout_root)
         self._build_fuchsia(
             build=build,
             build_type=build_type,

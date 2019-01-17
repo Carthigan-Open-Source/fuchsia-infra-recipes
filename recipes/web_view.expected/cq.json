@@ -387,6 +387,8 @@
       "-v",
       "-t",
       "arm64",
+      "-o",
+      "[START_DIR]/out",
       "-j",
       "20",
       "GOMACC=[CACHE]/goma/client/gomacc"
@@ -679,6 +681,8 @@
       "-v",
       "-t",
       "x64",
+      "-o",
+      "[START_DIR]/out",
       "-j",
       "20",
       "GOMACC=[CACHE]/goma/client/gomacc"

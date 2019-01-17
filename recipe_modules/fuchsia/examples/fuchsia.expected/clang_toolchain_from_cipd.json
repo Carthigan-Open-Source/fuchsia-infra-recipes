@@ -283,6 +283,8 @@
       "-v",
       "-t",
       "x64",
+      "-o",
+      "[START_DIR]/out",
       "-j",
       "2",
       "CLANG_TOOLCHAIN_PREFIX=[CLEANUP]/clang_tmp_1/bin/"
