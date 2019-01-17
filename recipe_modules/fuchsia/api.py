@@ -56,6 +56,14 @@ VARIANTS_ZIRCON = [
 # Please use led to test zircon and fuchsia recipe runs when updating this pin.
 BOTANIST_CIPD_VERSION = 'git_revision:03587ff54cc1bcf03f9b2bcd9c7ad8fbaa4c39cf'
 
+# Name of BigQuery project and table for uploading artifacts.
+BIGQUERY_PROJECT='fuchsia-infra'
+BIGQUERY_ARTIFACTS_DATASET='artifacts'
+
+# Image manifest names produced by the build.
+IMAGES_JSON = 'images.json'
+ZEDBOOT_IMAGES_JSON = 'zedboot_images.json'
+
 
 class FuchsiaTestResults(object):
   """Represents the result of testing of a Fuchsia build."""
@@ -247,13 +255,13 @@ class FuchsiaApi(recipe_api.RecipeApi):
       # TODO(BLD-253): Point to the schema once there is one.
       image_manifest = self.m.json.read(
           'read image manifest',
-          build.fuchsia_build_dir.join('images.json'),
+          build.fuchsia_build_dir.join(IMAGES_JSON),
           step_test_data=lambda: self.test_api.mock_image_manifest(build.target),
       ).json.output
 
       zedboot_image_manifest = self.m.json.read(
           'read zedboot image manifest',
-          build.fuchsia_build_dir.join('zedboot_images.json'),
+          build.fuchsia_build_dir.join(ZEDBOOT_IMAGES_JSON),
           step_test_data=lambda: self.test_api.mock_zedboot_image_manifest(),
       ).json.output
 
@@ -481,38 +489,39 @@ class FuchsiaApi(recipe_api.RecipeApi):
     if symbolized_lines:
       symbolize_result.presentation.logs['symbolized logs'] = symbolized_lines
 
-  def _isolate_images(self, build, image_manifest_name, extra_files=()):
-    """Isolates a manifest of the images in a build and the images themselves.
+  def _isolate_build_artifacts(self, build, isolate_tree):
+    """Populates a tree with build artifacts and isolates it.
+
+    Specifically, the images in the build are linked into the tree and a
+    manifest of them is created in the root.
 
     Args:
       build (FuchsiaBuildResults): The result of a fuchsia build.
-      image_manifest_name (str): The basename the image manifest to be written
-        to the top-level of the fuchsia build directory.
-      extra_files (seq[str]): Extra paths in the fuchsia build directory to
-        isolated.
+      isolate_tree (api.file.SymlinkTree): A tree into which artifacts may be
+        linked.
 
     Returns:
       The isolated hash that may be used to reference and download the
       artifacts.
     """
     image_list = build.images.values()
-    # TODO(crbug.com/917604): Create in a fresh directory once we can isolate a
-    # tree of symlinks.
-    image_manifest_path = build.fuchsia_build_dir.join(image_manifest_name)
+    image_manifest_path = isolate_tree.root.join(IMAGES_JSON)
     image_list_raw = self.m.json.dumps(image_list, indent=2)
     self.m.file.write_raw('write image manifest', image_manifest_path,
                           image_list_raw)
-    self.m.step.active_result.presentation.logs[image_manifest_name] = (
+    self.m.step.active_result.presentation.logs[IMAGES_JSON] = (
         image_list_raw.splitlines()
     )
 
-    isolated = self.m.isolated.isolated(build.fuchsia_build_dir)
-    isolated.add_files([
-        build.fuchsia_build_dir.join(image['path']) for image in image_list
-    ])
-    isolated.add_files([image_manifest_path] + list(extra_files))
+    for image in image_list:
+      isolate_tree.register_link(
+        target=build.fuchsia_build_dir.join(image['path']),
+        linkname=isolate_tree.root.join(image['path']),
+      )
 
-    return isolated.archive('isolate images')
+    isolated = self.m.isolated.isolated(isolate_tree.root)
+    isolate_tree.create_links('create tree of build artifacts')
+    return isolated.archive('isolate build artifacts')
 
   @property
   def botanist_version(self):
@@ -635,24 +644,30 @@ class FuchsiaApi(recipe_api.RecipeApi):
       An api.swarming.TaskRequest representing the swarming task request.
     """
     self.m.swarming.ensure_swarming(version='latest')
+
+    # To freely archive files from the build directory, the source, and those we
+    # dynamically create, we create a tree of symlinks in a fresh directory and
+    # isolate that. This solves the problems of (a) finding a root directory
+    # that works for all artifacts, (b) being able to create files in that
+    # directory without fear of collision, and (c) not having to isolate
+    # extraneous files.
+    isolate_tree = self.m.file.symlink_tree(root=self.m.path.mkdtemp('isolate'))
+
     # As part of running tests, we'll send a MinFS image over to another machine
     # which will be declared as a block device in QEMU, at which point
     # Fuchsia will mount it and write test output to. We choose 1G for the
     # MinFS image arbitrarily, as it appears it can hold our test output
     # comfortably without going overboard on size.
     #
-    # TODO(crbug.com/917604): Create in a fresh directory once we can isolate a
-    # tree of symlinks.
-    minfs_image_name = 'output-created_by_recipe.fs'
-    minfs_image_path = build.fuchsia_build_dir.join(minfs_image_name)
+    minfs_image_name = 'output.fs'
+    minfs_image_path = isolate_tree.root.join(minfs_image_name)
     self.m.minfs.create(minfs_image_path, '1G', name='create test image')
 
-    image_manifest_name = 'images-%s.json' % task_name
     botanist_cmd = [
       './botanist/botanist',
       'qemu',
       '-qemu-dir', './qemu/bin',
-      '-images', image_manifest_name,
+      '-images', IMAGES_JSON,
       '-arch', build.target,
       '-minfs', minfs_image_name,
       '-pci-addr', TEST_FS_PCI_ADDR,
@@ -665,8 +680,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     botanist_cmd.append(
         'zircon.autorun.system=/boot/bin/sh+/boot/%s' % RUNCMDS_BOOTFS_PATH)
 
-    isolated_hash = self._isolate_images(
-        build, image_manifest_name, (minfs_image_path,))
+    isolated_hash = self._isolate_build_artifacts(build, isolate_tree)
 
     cipd_arch = {
         'arm64': 'arm64',
@@ -726,13 +740,12 @@ class FuchsiaApi(recipe_api.RecipeApi):
     self.m.swarming.ensure_swarming(version='latest')
 
     # Construct the botanist command.
-    image_manifest_name = 'images-%s.json' % task_name
     output_archive_name = 'out.tar'
     botanist_cmd = [
       './botanist/botanist',
       'zedboot',
       '-properties', '/etc/botanist/config.json',
-      '-images', image_manifest_name,
+      '-images', IMAGES_JSON,
       '-results-dir', self.results_dir_on_target,
       '-out', output_archive_name,
     ] # yapf: disable
@@ -754,7 +767,14 @@ class FuchsiaApi(recipe_api.RecipeApi):
     botanist_cmd.append(
         'zircon.autorun.system=/boot/bin/sh+/boot/%s' % RUNCMDS_BOOTFS_PATH)
 
-    isolated_hash = self._isolate_images(build, image_manifest_name)
+    # To freely archive files from the build directory, the source, and those we
+    # dynamically create, we create a tree of symlinks in a fresh directory and
+    # isolate that. This solves the problems of (a) finding a root directory
+    # that works for all artifacts, (b) being able to create files in that
+    # directory without fear of collision, and (c) not having to isolate
+    # extraneous files.
+    isolate_tree = self.m.file.symlink_tree(root=self.m.path.mkdtemp('isolate'))
+    isolated_hash = self._isolate_build_artifacts(build, isolate_tree)
 
     dimensions = {
         'pool': test_pool,
