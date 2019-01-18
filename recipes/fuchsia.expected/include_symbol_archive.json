@@ -64,7 +64,7 @@
       "-vv",
       "-time",
       "-name",
-      "topaz",
+      "integration",
       "-revision",
       "HEAD",
       "manifest/minimal",
