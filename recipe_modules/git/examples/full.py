@@ -34,6 +34,7 @@ def RunSteps(api):
   with api.context(cwd=root_dir):
     api.git.get_hash()
     api.git.get_timestamp()
+    api.git.get_commit_message()
 
     # You can invoke arbitrary command on api.git.
     api.git('status', config={'foo': 'bar'})

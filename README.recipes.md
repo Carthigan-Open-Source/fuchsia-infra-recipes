@@ -27,6 +27,7 @@
   * [minfs](#recipe_modules-minfs)
   * [ninja](#recipe_modules-ninja)
   * [qemu](#recipe_modules-qemu)
+  * [release](#recipe_modules-release)
   * [swarming](#recipe_modules-swarming)
   * [tar](#recipe_modules-tar)
   * [testsharder](#recipe_modules-testsharder) &mdash; Recipe module that wraps the testsharder tool, which searches a Fuchsia build for test specifications and groups them into shards.
@@ -90,6 +91,7 @@
   * [recipes](#recipes-recipes) &mdash; Recipe for testing Recipes.
   * [release/cherry-pick](#recipes-release_cherry-pick) &mdash; Recipe for cherry-picking changes into a release.
   * [release/snapshot](#recipes-release_snapshot) &mdash; Recipe for automatically creating jiri snapshots from manifest commit.
+  * [release:examples/full](#recipes-release_examples_full)
   * [rust_toolchain](#recipes-rust_toolchain) &mdash; Recipe for building Rust toolchain.
   * [sdk](#recipes-sdk) &mdash; Recipe for building Fuchsia SDKs.
   * [sdk_subbuild](#recipes-sdk_subbuild) &mdash; Recipe for building Fuchsia SDKs.
@@ -662,7 +664,7 @@ GitApi provides support for Git.
 
 Return a git command step.
 
-&mdash; **def [checkout](/recipe_modules/git/api.py#30)(self, url, path=None, ref=None, recursive=False, submodules=True, submodule_force=False, remote='origin', file=None, cache=False, \*\*kwargs):**
+&mdash; **def [checkout](/recipe_modules/git/api.py#32)(self, url, path=None, ref=None, recursive=False, submodules=True, submodule_force=False, remote='origin', file=None, cache=False, \*\*kwargs):**
 
 Checkout a given ref and return the checked out revision.
 
@@ -677,7 +679,7 @@ Args:
   file (str): optional path to a single file to checkout
   cache (bool): whether to use the reference cache
 
-&mdash; **def [commit](/recipe_modules/git/api.py#125)(self, message, files=(), all_tracked=False, all_files=False, \*\*kwargs):**
+&mdash; **def [commit](/recipe_modules/git/api.py#127)(self, message, files=(), all_tracked=False, all_files=False, \*\*kwargs):**
 
 Runs git commit in the current working directory.
 Args:
@@ -688,17 +690,21 @@ Args:
   all_files (bool): Stage all files (even untracked) before committing. If
     True, files must be empty and all_tracked must be False.
 
-&mdash; **def [get\_hash](/recipe_modules/git/api.py#157)(self, commit='HEAD', \*\*kwargs):**
+&mdash; **def [get\_commit\_message](/recipe_modules/git/api.py#179)(self, commit='HEAD', \*\*kwargs):**
+
+Returns the message of the given commit.
+
+&mdash; **def [get\_hash](/recipe_modules/git/api.py#159)(self, commit='HEAD', \*\*kwargs):**
 
 Find and return the hash of the given commit.
 
-&mdash; **def [get\_timestamp](/recipe_modules/git/api.py#164)(self, commit='HEAD', test_data=None, \*\*kwargs):**
+&mdash; **def [get\_timestamp](/recipe_modules/git/api.py#169)(self, commit='HEAD', \*\*kwargs):**
 
 Find and return the timestamp of the given commit.
 
-&mdash; **def [push](/recipe_modules/git/api.py#146)(self, ref, remote='origin', \*\*kwargs):**
+&mdash; **def [push](/recipe_modules/git/api.py#148)(self, ref, remote='origin', \*\*kwargs):**
 
-&mdash; **def [rebase](/recipe_modules/git/api.py#149)(self, branch='master', remote='origin', \*\*kwargs):**
+&mdash; **def [rebase](/recipe_modules/git/api.py#151)(self, branch='master', remote='origin', \*\*kwargs):**
 
 Run rebase HEAD onto branch
 ### *recipe_modules* / [gitiles](/recipe_modules/gitiles)
@@ -1156,6 +1162,11 @@ Args:
 &mdash; **def [ensure\_qemu](/recipe_modules/qemu/api.py#17)(self, version=None):**
 
 &emsp; **@property**<br>&mdash; **def [qemu\_img](/recipe_modules/qemu/api.py#27)(self):**
+### *recipe_modules* / [release](/recipe_modules/release)
+
+#### **class [ReleaseApi](/recipe_modules/release/api.py#10)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+
+ReleaseApi supports release automation.
 ### *recipe_modules* / [swarming](/recipe_modules/swarming)
 
 [DEPS](/recipe_modules/swarming/__init__.py#1): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
@@ -1585,11 +1596,11 @@ Recipe for downloading and packaging fonts.
 &mdash; **def [RunSteps](/recipes/fonts.py#131)(api):**
 ### *recipes* / [fuchsia](/recipes/fuchsia.py)
 
-[DEPS](/recipes/fuchsia.py#13): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [experimental](#recipe_modules-experimental), [fuchsia](#recipe_modules-fuchsia), [gsutil](#recipe_modules-gsutil), [hash](#recipe_modules-hash), [jiri](#recipe_modules-jiri), [tar](#recipe_modules-tar), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+[DEPS](/recipes/fuchsia.py#15): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [experimental](#recipe_modules-experimental), [fuchsia](#recipe_modules-fuchsia), [git](#recipe_modules-git), [gsutil](#recipe_modules-gsutil), [hash](#recipe_modules-hash), [jiri](#recipe_modules-jiri), [release](#recipe_modules-release), [tar](#recipe_modules-tar), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
 Recipe for building Fuchsia and running tests.
 
-&mdash; **def [RunSteps](/recipes/fuchsia.py#158)(api, project, manifest, remote, repo, checkout_snapshot, target, build_type, packages, variants, gn_args, ninja_targets, board, product, zircon_args, include_breakpad_symbols, include_symbol_archive, test_in_shards, run_tests, runtests_args, run_host_tests, test_pool, environment_label, device_type, networking_for_tests, pave, test_timeout_secs, requires_secrets, gcs_bucket):**
+&mdash; **def [RunSteps](/recipes/fuchsia.py#163)(api, project, manifest, remote, repo, checkout_snapshot, target, build_type, packages, variants, gn_args, ninja_targets, board, product, zircon_args, include_breakpad_symbols, include_symbol_archive, test_in_shards, run_tests, runtests_args, run_host_tests, test_pool, environment_label, device_type, networking_for_tests, pave, test_timeout_secs, requires_secrets, gcs_bucket):**
 ### *recipes* / [fuchsia:examples/fuchsia](/recipe_modules/fuchsia/examples/fuchsia.py)
 
 [DEPS](/recipe_modules/fuchsia/examples/fuchsia.py#17): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [goma](#recipe_modules-goma), [jiri](#recipe_modules-jiri), [swarming](#recipe_modules-swarming), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
@@ -1896,13 +1907,18 @@ Recipe for cherry-picking changes into a release.
 &mdash; **def [RunSteps](/recipes/release/cherry-pick.py#70)(api, branch, cherry_picks, pins, remote, gerrit_project, version):**
 ### *recipes* / [release/snapshot](/recipes/release/snapshot.py)
 
-[DEPS](/recipes/release/snapshot.py#11): [git](#recipe_modules-git), [lkgs](#recipe_modules-lkgs), [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/time][recipe_engine/recipe_modules/time]
+[DEPS](/recipes/release/snapshot.py#11): [git](#recipe_modules-git), [lkgs](#recipe_modules-lkgs), [release](#recipe_modules-release), [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/time][recipe_engine/recipe_modules/time]
 
 Recipe for automatically creating jiri snapshots from manifest commit.
 
-&mdash; **def [GetNextReleaseTag](/recipes/release/snapshot.py#48)(api, remote):**
+&mdash; **def [GetNextReleaseTag](/recipes/release/snapshot.py#45)(api, remote):**
 
-&mdash; **def [RunSteps](/recipes/release/snapshot.py#77)(api, branch, builders, remote):**
+&mdash; **def [RunSteps](/recipes/release/snapshot.py#76)(api, branch, builders, remote):**
+### *recipes* / [release:examples/full](/recipe_modules/release/examples/full.py)
+
+[DEPS](/recipe_modules/release/examples/full.py#7): [release](#recipe_modules-release)
+
+&mdash; **def [RunSteps](/recipe_modules/release/examples/full.py#12)(api):**
 ### *recipes* / [rust\_toolchain](/recipes/rust_toolchain.py)
 
 [DEPS](/recipes/rust_toolchain.py#14): [git](#recipe_modules-git), [gitiles](#recipe_modules-gitiles), [jiri](#recipe_modules-jiri), [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/url][recipe_engine/recipe_modules/url]

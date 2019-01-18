@@ -240,6 +240,18 @@
   {
     "cmd": [
       "git",
+      "show",
+      "HEAD",
+      "--format=%B",
+      "--no-patch"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git show (3)",
+    "stdout": "/path/to/tmp/"
+  },
+  {
+    "cmd": [
+      "git",
       "-c",
       "foo=bar",
       "status"

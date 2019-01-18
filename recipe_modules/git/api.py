@@ -25,7 +25,9 @@ class GitApi(recipe_api.RecipeApi):
     git_cmd = ['git']
     for k, v in sorted(kwargs.pop('config', {}).iteritems()):
       git_cmd.extend(['-c', '%s=%s' % (k, v)])
-    return self.m.step(name, git_cmd + list(args), **kwargs)
+
+    return self.m.step(
+        name, git_cmd + list(args), **kwargs)
 
   def checkout(self, url, path=None, ref=None, recursive=False,
                submodules=True, submodule_force=False, remote='origin',
@@ -156,14 +158,29 @@ class GitApi(recipe_api.RecipeApi):
 
   def get_hash(self, commit='HEAD', **kwargs):
     """Find and return the hash of the given commit."""
+    step_test_data = kwargs.pop(
+        'step_test_data',
+        lambda: self.m.raw_io.test_api.stream_output('deadbeef'))
+    # TODO(garymm): Use --no-patch instead of -s
     return self('show', commit, '--format=%H', '-s',
-                step_test_data=lambda:
-                    self.m.raw_io.test_api.stream_output('deadbeef'),
+                step_test_data=step_test_data,
                 stdout=self.m.raw_io.output(), **kwargs).stdout.strip()
 
-  def get_timestamp(self, commit='HEAD', test_data=None, **kwargs):
+  def get_timestamp(self, commit='HEAD', **kwargs):
     """Find and return the timestamp of the given commit."""
+    step_test_data = kwargs.pop(
+        'step_test_data',
+        lambda: self.m.raw_io.test_api.stream_output('1473312770'))
+    # TODO(garymm): Use --no-patch instead of -s
     return self('show', commit, '--format=%at', '-s',
-                step_test_data=lambda:
-                    self.m.raw_io.test_api.stream_output('1473312770'),
+                step_test_data=step_test_data,
+                stdout=self.m.raw_io.output(), **kwargs).stdout.strip()
+
+  def get_commit_message(self, commit='HEAD', **kwargs):
+    """Returns the message of the given commit."""
+    step_test_data = kwargs.pop(
+        'step_test_data',
+        lambda: self.m.raw_io.test_api.stream_output('[foo] bar\nbaz\n'))
+    return self('show', commit, '--format=%B', '--no-patch',
+                step_test_data=step_test_data,
                 stdout=self.m.raw_io.output(), **kwargs).stdout.strip()

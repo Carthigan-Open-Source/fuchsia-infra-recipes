@@ -11,6 +11,7 @@ import re
 DEPS = [
     'infra/git',
     'infra/lkgs',
+    'infra/release',
     'recipe_engine/context',
     'recipe_engine/path',
     'recipe_engine/properties',
@@ -40,10 +41,6 @@ TAG_FORMAT = """{date}_{release:0>2}_RC{release_candidate:0>2}"""
 
 LATEST_ROLLUP_TAG = """LATEST_ROLLUP"""
 
-COMMIT_MESSAGE = """\
-[release] {tag}
-"""
-
 
 def GetNextReleaseTag(api, remote):
   date = api.time.utcnow().date().strftime('%Y%m%d')
@@ -63,7 +60,9 @@ def GetNextReleaseTag(api, remote):
       2bdcf7c40c23c3526092f708e28b0ba98f8fe4cd	refs/tags/20180920_00_RC01'''))
   step_result.presentation.logs['stdout'] = step_result.stdout.split('\n')
   # Find all the current release_versions
-  m = re.findall(r'\d{8}_(\d{2})_RC00$', step_result.stdout, re.MULTILINE)
+  m = re.findall(
+      r'%s$' % api.release.CANDIDATE_NAME_PATTERN, step_result.stdout,
+      re.MULTILINE)
   # Find the max release_version
   release_version = -1
   for match in m:
@@ -95,7 +94,8 @@ def RunSteps(api, branch, builders, remote):
         output_file=snapshot_file,
     )
 
-    # TODO(nmulcahey): Fetch previous snapshot, ensure today's is newer, else exit.
+    # TODO(nmulcahey): Fetch previous snapshot, ensure today's is newer, else
+    # exit.
 
     tag = GetNextReleaseTag(api, remote)
     # Commit and push the snapshot.
@@ -104,7 +104,8 @@ def RunSteps(api, branch, builders, remote):
       # Remove an existing cherrypick file if it exists
       if api.path.exists(cherry_pick_file):
         api.git('rm', cherry_pick_file)
-      api.git.commit(message=COMMIT_MESSAGE.format(tag=tag))
+      api.git.commit(
+          message='%s%s\n' % (api.release.COMMIT_MESSAGE_PREFIX, tag))
       api.git('tag', tag)
       api.git('push', 'origin', 'HEAD:%s' % branch)
 

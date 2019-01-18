@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia and running tests."""
 
+import re
+
 from recipe_engine.config import Enum, List, Set, Single
 from recipe_engine.recipe_api import Property
 
@@ -15,9 +17,11 @@ DEPS = [
     'infra/checkout',
     'infra/experimental',
     'infra/fuchsia',
+    'infra/git',
     'infra/gsutil',
     'infra/hash',
     'infra/jiri',
+    'infra/release',
     'infra/tar',
     'infra/testsharder',
     'recipe_engine/buildbucket',
@@ -27,6 +31,7 @@ DEPS = [
     'recipe_engine/path',
     'recipe_engine/properties',
     'recipe_engine/python',
+    'recipe_engine/raw_io',
     'recipe_engine/step',
 ]
 
@@ -200,6 +205,21 @@ def RunSteps(api,
             path=api.path['start_dir'],
             gitiles_commit=buildbucket_build.input.gitiles_commit
         )
+      # Special handling for release snapshots
+      with api.step.nest('get build_info_version'):
+        # In the case of releases, the snapshot file is produced by a commit
+        # with a well defined message format. If we can extract the release
+        # name, we pass it into to the build as the version string.
+        snapshot_dir = api.path.dirname(checkout.snapshot_file)
+        with api.context(cwd=api.path.abs_to_path(snapshot_dir)):
+          commit_msg = api.git.get_commit_message(
+              step_test_data=lambda: api.raw_io.test_api.stream_output(
+                  '[release] 19700101_00_RC07\nother stuff'))
+        match = re.match(api.release.COMMIT_MESSAGE_PATTERN, commit_msg)
+        if match:
+          gn_args.append(
+              'build_info_version="%s"' % match.group('candidate_name'))
+
     else:
       assert manifest
       assert remote
