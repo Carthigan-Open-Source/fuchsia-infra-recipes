@@ -11,6 +11,7 @@
   * [checkout](#recipe_modules-checkout)
   * [clang_tidy](#recipe_modules-clang_tidy)
   * [cloudkms](#recipe_modules-cloudkms)
+  * [experimental](#recipe_modules-experimental)
   * [fuchsia](#recipe_modules-fuchsia)
   * [gerrit](#recipe_modules-gerrit)
   * [git](#recipe_modules-git)
@@ -50,6 +51,7 @@
   * [dart_toolchain](#recipes-dart_toolchain) &mdash; Recipe for building Dart toolchain.
   * [doc_checker](#recipes-doc_checker) &mdash; Recipe for checking docs are properly formatted.
   * [docs_roller](#recipes-docs_roller) &mdash; Recipe for generating docs.
+  * [experimental:examples/full](#recipes-experimental_examples_full)
   * [ffmpeg](#recipes-ffmpeg) &mdash; Recipe for building FFmpeg and uploading it and required source files.
   * [firebase_docs](#recipes-firebase_docs) &mdash; Recipe for generating docs for upload to Firebase.
   * [fonts](#recipes-fonts) &mdash; Recipe for downloading and packaging fonts.
@@ -422,6 +424,26 @@ Returns:
   A step to perform the decryption.
 
 &mdash; **def [ensure\_cloudkms](/recipe_modules/cloudkms/api.py#19)(self, version=None):**
+### *recipe_modules* / [experimental](/recipe_modules/experimental)
+
+#### **class [ExperimentalApi](/recipe_modules/experimental/api.py#15)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+
+Experimental Fuchsia flags.
+
+This module is a collection of read-only flags that builders may set to opt-in to
+specific experimental features.  It is a standalone module so that other modules can
+depend on feature flags without creating circular dependencies, and so that different
+recipes can opt-in to the same experiments.
+
+Using explicit property flags prevents accidental breakages that arise from making
+assumptions about whether a specific feature should be enabled based on some other
+recipe-specific properties.
+
+New experiments should only be added to this module with an attached Bug.  When an
+experiment is "launched", meaning all existing builders are stable using the experiment
+in production, it should be deleted from this module.
+
+&emsp; **@property**<br>&mdash; **def [builder\_tester](/recipe_modules/experimental/api.py#37)(self):**
 ### *recipe_modules* / [fuchsia](/recipe_modules/fuchsia)
 
 [DEPS](/recipe_modules/fuchsia/__init__.py#1): [bqupload](#recipe_modules-bqupload), [checkout](#recipe_modules-checkout), [cloudkms](#recipe_modules-cloudkms), [gerrit](#recipe_modules-gerrit), [git](#recipe_modules-git), [gn](#recipe_modules-gn), [goma](#recipe_modules-goma), [gsutil](#recipe_modules-gsutil), [jiri](#recipe_modules-jiri), [minfs](#recipe_modules-minfs), [ninja](#recipe_modules-ninja), [qemu](#recipe_modules-qemu), [swarming](#recipe_modules-swarming), [tar](#recipe_modules-tar), [testsharder](#recipe_modules-testsharder), [zbi](#recipe_modules-zbi), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
@@ -1486,6 +1508,11 @@ Recipe for generating docs.
 &mdash; **def [RunSteps](/recipes/docs_roller.py#98)(api, project, manifest, remote, packages, run_gndoc):**
 
 &mdash; **def [gen\_gndoc](/recipes/docs_roller.py#47)(api, packages, project_dir):**
+### *recipes* / [experimental:examples/full](/recipe_modules/experimental/examples/full.py)
+
+[DEPS](/recipe_modules/experimental/examples/full.py#5): [experimental](#recipe_modules-experimental), [recipe\_engine/properties][recipe_engine/recipe_modules/properties]
+
+&mdash; **def [RunSteps](/recipe_modules/experimental/examples/full.py#11)(api):**
 ### *recipes* / [ffmpeg](/recipes/ffmpeg.py)
 
 [DEPS](/recipes/ffmpeg.py#9): [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [gsutil](#recipe_modules-gsutil), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]

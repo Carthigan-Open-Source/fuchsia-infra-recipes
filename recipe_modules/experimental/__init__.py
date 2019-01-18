@@ -1,0 +1,15 @@
+# Copyright 2019 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+from recipe_engine.recipe_api import Property
+
+PROPERTIES = {
+    'experimental.builder_tester':
+        Property(
+            help='Enables the builder_tester feature',
+            param_name='builder_tester',
+            kind=bool,
+            default=False,
+        ),
+}
