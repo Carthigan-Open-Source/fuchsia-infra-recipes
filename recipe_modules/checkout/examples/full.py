@@ -7,6 +7,7 @@ import collections
 
 DEPS = [
     'infra/checkout',
+    'infra/experimental',
     'infra/jiri',
     'recipe_engine/buildbucket',
     'recipe_engine/json',
@@ -19,31 +20,34 @@ PROPERTIES = {
         Property(kind=str, help='The git project', default='garnet'),
     'override':
         Property(kind=bool, help='Whether to override $project', default=False),
-    'checkout_from_snapshot':
+    'use_snapshot':
         Property(kind=bool, help='Checkout from snapshot', default=False),
 }
 
 
-def RunSteps(api, project, override, checkout_from_snapshot):
-  build = api.buildbucket.build
-  if checkout_from_snapshot:
-    if api.properties.get('tryjob'):
-      assert len(build.input.gerrit_changes) == 1
-      checkout = api.checkout.checkout_patched_snapshot(
-          path=api.path['start_dir'],
-          gerrit_change=build.input.gerrit_changes[0])
-    else:
-      checkout = api.checkout.checkout_snapshot(
-          path=api.path['start_dir'],
-          gitiles_commit=build.input.gitiles_commit)
+def RunSteps(api, project, override, use_snapshot):
+  if api.experimental.builder_tester:
+    checkout = api.checkout()
   else:
-    checkout = api.checkout.deprecated_fuchsia_checkout(
-        path=api.path['start_dir'],
-        build=build,
-        manifest='minimal',
-        remote='https://fuchsia.googlesource.com/manifest',
-        project=project,
-    )
+    build = api.buildbucket.build
+    if use_snapshot:
+      if api.properties.get('tryjob'):
+        assert len(build.input.gerrit_changes) == 1
+        checkout = api.checkout.checkout_patched_snapshot(
+            path=api.path['start_dir'],
+            gerrit_change=build.input.gerrit_changes[0])
+      else:
+        checkout = api.checkout.checkout_snapshot(
+            path=api.path['start_dir'],
+            gitiles_commit=build.input.gitiles_commit)
+    else:
+      checkout = api.checkout.deprecated_fuchsia_checkout(
+          path=api.path['start_dir'],
+          build=build,
+          manifest='minimal',
+          remote='https://fuchsia.googlesource.com/manifest',
+          project=project,
+      )
   assert checkout.root_dir
   assert checkout.snapshot_file
   checkout.upload_results('gcs_bucket')
@@ -53,10 +57,20 @@ def GenTests(api):
   yield api.checkout.test('default')
 
   yield api.checkout.test(
+      'global_integration_tryjob_builder_tester',
+      properties=dict({
+          'checkout.project':'integration',
+          'checkout.manifest':'minimal',
+          'checkout.remote':'https://fuchsia.googlesource.com/manifest',
+          'experimental.builder_tester':True,
+          'tryjob':True,
+      }),
+  )
+
+  yield api.checkout.test(
       'global_integration_tryjob',
       properties=dict(
           project='integration',
-          override=False,
           tryjob=True,
       ),
   )
@@ -65,7 +79,6 @@ def GenTests(api):
       'global_integration_ci',
       properties=dict(
           project='integration',
-          override=False,
           tryjob=False,
           bucket='global',
       ),
@@ -75,7 +88,6 @@ def GenTests(api):
       'local_integration_tryjob',
       properties=dict(
           project='garnet',
-          override=True,
           tryjob=True,
       ),
   )
@@ -84,7 +96,6 @@ def GenTests(api):
       'local_integration_ci',
       properties=dict(
           project='garnet',
-          override=True,
           tryjob=False,
       ),
   )
@@ -160,7 +171,7 @@ def GenTests(api):
       properties=dict(
           project='garnet',
           tryjob=True,
-          checkout_from_snapshot=True,
+          use_snapshot=True,
       ),
       paths=[api.path['cleanup'].join('snapshot_repo', 'cherrypick.json')],
   ) + api.jiri.read_manifest_element(
@@ -175,7 +186,7 @@ def GenTests(api):
       properties=dict(
           project='garnet',
           tryjob=False,
-          checkout_from_snapshot=True,
+          use_snapshot=True,
       ),
       paths=[api.path['cleanup'].join('snapshot_repo', 'cherrypick.json')],
   ) + api.jiri.read_manifest_element(
@@ -185,3 +196,34 @@ def GenTests(api):
       element_name='topaz',
       test_output={'path': 'topaz'})
 
+  yield api.checkout.test(
+      'from_snapshot_tryjob_builder_tester',
+      properties=dict({
+          'checkout.project':'garnet',
+          'tryjob':True,
+          'checkout.use_snapshot':True,
+          'experimental.builder_tester':True,
+      }),
+      paths=[api.path['cleanup'].join('snapshot_repo', 'cherrypick.json')],
+  ) + api.jiri.read_manifest_element(
+      api=api,
+      manifest=api.path['cleanup'].join('snapshot_repo', 'snapshot'),
+      element_type='project',
+      element_name='topaz',
+      test_output={'path': 'topaz'})
+
+  yield api.checkout.test(
+      'from_snapshot_not_tryjob_builder_tester',
+      properties=dict({
+          'checkout.project':'garnet',
+          'tryjob':False,
+          'checkout.use_snapshot':True,
+          'experimental.builder_tester':True,
+      }),
+      paths=[api.path['cleanup'].join('snapshot_repo', 'cherrypick.json')],
+  ) + api.jiri.read_manifest_element(
+      api=api,
+      manifest=api.path['cleanup'].join('snapshot_repo', 'snapshot'),
+      element_type='project',
+      element_name='topaz',
+      test_output={'path': 'topaz'})

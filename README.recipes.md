@@ -261,25 +261,7 @@ Returns:
 
 An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds.
 
-&mdash; **def [\_\_call\_\_](/recipe_modules/checkout/api.py#125)(self, path, manifest, remote, project=None, build_input=None, timeout_secs=None, run_hooks=True, override=False):**
-
-Initializes and populates a jiri checkout from a remote manifest.
-
-Emits a source manifest for the build.
-
-Args:
-    path (Path): The Fuchsia checkout root.
-    manifest (str): Relative path to the manifest in the remote repository.
-    remote (str): URL to the remote repository.
-    project (str): The name that jiri should assign to the project.
-    build_input (buildbucket.build_pb2.Build.Input): The input to a buildbucket
-        build.
-    timeout_secs (int): A timeout for jiri update in seconds.
-    run_hooks (bool): Whether or not to run the hooks.
-    override (bool): Whether to override the imported manifest with a commit's
-        given revision.
-
-&mdash; **def [checkout\_patched\_snapshot](/recipe_modules/checkout/api.py#482)(self, path, gerrit_change, timeout_secs=(20 \* 60)):**
+&mdash; **def [checkout\_patched\_snapshot](/recipe_modules/checkout/api.py#514)(self, path, gerrit_change, timeout_secs=(20 \* 60)):**
 
 Uses Jiri to check out Fuchsia from a Jiri snapshot from a Gerrit patch.
 The root of the checkout is returned via CheckoutResults.root_dir.
@@ -293,7 +275,7 @@ Args:
 Returns:
   A CheckoutResults containing details of the checkout.
 
-&mdash; **def [checkout\_snapshot](/recipe_modules/checkout/api.py#437)(self, path, repository=None, revision=None, gitiles_commit=None, timeout_secs=(20 \* 60)):**
+&mdash; **def [checkout\_snapshot](/recipe_modules/checkout/api.py#469)(self, path, repository=None, revision=None, gitiles_commit=None, timeout_secs=(20 \* 60)):**
 
 Uses Jiri to check out Fuchsia from a Jiri snapshot.
 
@@ -312,7 +294,25 @@ Args:
 Returns:
   A CheckoutResults containing details of the checkout.
 
-&mdash; **def [deprecated\_fuchsia\_checkout](/recipe_modules/checkout/api.py#394)(self, path, build, manifest, remote, project=None, timeout_secs=(40 \* 60)):**
+&mdash; **def [deprecated\_checkout](/recipe_modules/checkout/api.py#157)(self, path, manifest, remote, project=None, build_input=None, timeout_secs=None, run_hooks=True, override=False):**
+
+Initializes and populates a jiri checkout from a remote manifest.
+
+Emits a source manifest for the build.
+
+Args:
+    path (Path): The Fuchsia checkout root.
+    manifest (str): Relative path to the manifest in the remote repository.
+    remote (str): URL to the remote repository.
+    project (str): The name that jiri should assign to the project.
+    build_input (buildbucket.build_pb2.Build.Input): The input to a buildbucket
+        build.
+    timeout_secs (int): A timeout for jiri update in seconds.
+    run_hooks (bool): Whether or not to run the hooks.
+    override (bool): Whether to override the imported manifest with a commit's
+        given revision.
+
+&mdash; **def [deprecated\_fuchsia\_checkout](/recipe_modules/checkout/api.py#426)(self, path, build, manifest, remote, project=None, timeout_secs=(40 \* 60)):**
 
 Uses Jiri to check out a Fuchsia project.
 
@@ -330,11 +330,11 @@ Args:
 Returns:
   A CheckoutResults containing details of the checkout.
 
-&mdash; **def [finalize\_checkout](/recipe_modules/checkout/api.py#377)(self, path, snapshot_file):**
+&mdash; **def [finalize\_checkout](/recipe_modules/checkout/api.py#409)(self, path, snapshot_file):**
 
 Finalizes a checkout; constructs a CheckoutResults object.
 
-&mdash; **def [from\_commit](/recipe_modules/checkout/api.py#231)(self, manifest, remote, commit, project, run_hooks, override, timeout_secs):**
+&mdash; **def [from\_commit](/recipe_modules/checkout/api.py#263)(self, manifest, remote, commit, project, run_hooks, override, timeout_secs):**
 
 Initializes and populates a Jiri checkout from a remote manifest and Gitiles commmit.
 
@@ -350,7 +350,7 @@ Args:
     override (bool): Whether to override the imported manifest with a commit's
         given revision.
 
-&mdash; **def [from\_patchset](/recipe_modules/checkout/api.py#181)(self, path, manifest, remote, project, run_hooks, timeout_secs, gerrit_change):**
+&mdash; **def [from\_patchset](/recipe_modules/checkout/api.py#213)(self, path, manifest, remote, project, run_hooks, timeout_secs, gerrit_change):**
 
 Initializes and populates a Jiri checkout from a remote manifest and Gerrit change.
 
@@ -1376,9 +1376,9 @@ Recipe for building some Breakpad tools.
 &mdash; **def [RunSteps](/recipe_modules/catapult/examples/full.py#13)(api):**
 ### *recipes* / [checkout:examples/full](/recipe_modules/checkout/examples/full.py)
 
-[DEPS](/recipe_modules/checkout/examples/full.py#8): [checkout](#recipe_modules-checkout), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties]
+[DEPS](/recipe_modules/checkout/examples/full.py#8): [checkout](#recipe_modules-checkout), [experimental](#recipe_modules-experimental), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties]
 
-&mdash; **def [RunSteps](/recipe_modules/checkout/examples/full.py#27)(api, project, override, checkout_from_snapshot):**
+&mdash; **def [RunSteps](/recipe_modules/checkout/examples/full.py#28)(api, project, override, use_snapshot):**
 ### *recipes* / [chromium\_roller](/recipes/chromium_roller.py)
 
 [DEPS](/recipes/chromium_roller.py#11): [auto\_roller](#recipe_modules-auto_roller), [git](#recipe_modules-git), [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
@@ -1562,11 +1562,11 @@ Recipe for downloading and packaging fonts.
 &mdash; **def [RunSteps](/recipes/fonts.py#131)(api):**
 ### *recipes* / [fuchsia](/recipes/fuchsia.py)
 
-[DEPS](/recipes/fuchsia.py#13): [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [gsutil](#recipe_modules-gsutil), [hash](#recipe_modules-hash), [jiri](#recipe_modules-jiri), [tar](#recipe_modules-tar), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+[DEPS](/recipes/fuchsia.py#13): [checkout](#recipe_modules-checkout), [experimental](#recipe_modules-experimental), [fuchsia](#recipe_modules-fuchsia), [gsutil](#recipe_modules-gsutil), [hash](#recipe_modules-hash), [jiri](#recipe_modules-jiri), [tar](#recipe_modules-tar), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
 Recipe for building Fuchsia and running tests.
 
-&mdash; **def [RunSteps](/recipes/fuchsia.py#156)(api, project, manifest, remote, repo, checkout_snapshot, target, build_type, packages, variants, gn_args, ninja_targets, board, product, zircon_args, include_breakpad_symbols, include_symbol_archive, test_in_shards, run_tests, runtests_args, run_host_tests, test_pool, environment_label, device_type, networking_for_tests, pave, test_timeout_secs, requires_secrets, gcs_bucket):**
+&mdash; **def [RunSteps](/recipes/fuchsia.py#157)(api, project, manifest, remote, repo, checkout_snapshot, target, build_type, packages, variants, gn_args, ninja_targets, board, product, zircon_args, include_breakpad_symbols, include_symbol_archive, test_in_shards, run_tests, runtests_args, run_host_tests, test_pool, environment_label, device_type, networking_for_tests, pave, test_timeout_secs, requires_secrets, gcs_bucket):**
 ### *recipes* / [fuchsia:examples/fuchsia](/recipe_modules/fuchsia/examples/fuchsia.py)
 
 [DEPS](/recipe_modules/fuchsia/examples/fuchsia.py#17): [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [goma](#recipe_modules-goma), [jiri](#recipe_modules-jiri), [swarming](#recipe_modules-swarming), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]

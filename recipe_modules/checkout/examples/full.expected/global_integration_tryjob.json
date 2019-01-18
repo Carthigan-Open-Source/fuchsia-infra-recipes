@@ -100,7 +100,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"garnet~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -165,7 +165,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-project",
-      "integration",
+      "garnet",
       "-rebase=true",
       "refs/changes/00/100/5"
     ],

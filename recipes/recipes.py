@@ -27,7 +27,7 @@ PROPERTIES = {
 
 def RunSteps(api, project, manifest, remote):
   with api.context(infra_steps=True):
-    api.checkout(path=api.path['start_dir'],
+    api.checkout.deprecated_checkout(path=api.path['start_dir'],
                  manifest=manifest,
                  remote=remote,
                  project=project,

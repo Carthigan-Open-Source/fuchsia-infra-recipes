@@ -500,7 +500,6 @@ def GenTests(api):
           packages=['topaz/packages/default'],
       ),
   )
-
   # Test case for generating build traces and bloaty analysis
   yield api.fuchsia.test(
       'upload_build_metrics',

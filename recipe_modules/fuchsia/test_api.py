@@ -43,6 +43,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
                        'use the tryjob arg.' % name)  # pragma: no cover
 
     project = properties.get('project', 'topaz')
+
     if clear_default_properties:
       final_properties = {}
     else:
