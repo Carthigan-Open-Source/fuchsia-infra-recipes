@@ -221,11 +221,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     """
     image_list = build.images.values()
     image_manifest_path = isolate_tree.root.join(IMAGES_JSON)
-    image_list_raw = self.m.json.dumps(image_list, indent=2)
-    self.m.file.write_raw('write image manifest', image_manifest_path,
-                          image_list_raw)
-    self.m.step.active_result.presentation.logs[IMAGES_JSON] = (
-        image_list_raw.splitlines())
+    self._write_json('write image manifest', image_list, image_manifest_path)
 
     for image in image_list:
       isolate_tree.register_link(
@@ -1041,3 +1037,19 @@ class FuchsiaApi(recipe_api.RecipeApi):
         multithreaded=True)
     step_result.presentation.links['index.html'] = self.m.gsutil._http_url(
         gcs_bucket, self.m.gsutil.join(dst, 'index.html'), True)
+
+  # This method cannot live in api.json, as it makes use of api.file, which
+  # already depends on api.json.
+  def _write_json(self, step_name, obj, path):
+    """Write a python object to JSON.
+
+    Args:
+      step_name (str): The name of the step.
+      obj (Python object): Python object to be written as JSON.
+      path (Path): The path at which to write the file.
+    """
+    obj_raw = self.m.json.dumps(obj, indent=2)
+    self.m.file.write_raw(step_name, path, obj_raw)
+    self.m.step.active_result.presentation.logs[self.m.path.basename(path)] = (
+        obj_raw.splitlines()
+    )
