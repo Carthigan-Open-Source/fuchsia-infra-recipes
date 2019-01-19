@@ -1898,11 +1898,11 @@ Recipe for building Fuchsia SDKs.
 
 &mdash; **def [RunSteps](/recipes/sdk.py#186)(api, project, manifest, remote, include_images, publish):**
 
-&mdash; **def [UploadArchive](/recipes/sdk.py#414)(api, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote, revision, upload_digest):**
+&mdash; **def [UploadArchive](/recipes/sdk.py#407)(api, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote, revision, upload_digest):**
 
-&mdash; **def [UploadPackage](/recipes/sdk.py#380)(api, sdk_name, staging_dir, remote, revision):**
+&mdash; **def [UploadPackage](/recipes/sdk.py#373)(api, sdk_name, staging_dir, remote, revision):**
 
-&mdash; **def [UploadRawSdk](/recipes/sdk.py#348)(api, sdk_name, gcs_archive_path, cipd_pkg_name, archive_path, remote, revision, upload_digest):**
+&mdash; **def [UploadRawSdk](/recipes/sdk.py#341)(api, sdk_name, gcs_archive_path, cipd_pkg_name, archive_path, remote, revision, upload_digest):**
 ### *recipes* / [sdk\_subbuild](/recipes/sdk_subbuild.py)
 
 [DEPS](/recipes/sdk_subbuild.py#15): [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [gsutil](#recipe_modules-gsutil), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]

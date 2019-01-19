@@ -9,8 +9,8 @@
       "put",
       "-host",
       "cr-buildbucket.appspot.com",
-      "{\"bucket\": \"luci.project.try\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"sdk-arm64\\\", \\\"properties\\\": {\\\"patch_gerrit_url\\\": \\\"###patch_gerrit_url###\\\", \\\"patch_issue\\\": \\\"###patch_issue###\\\", \\\"patch_project\\\": \\\"###patch_project###\\\", \\\"patch_set\\\": \\\"###patch_set###\\\", \\\"patch_storage\\\": \\\"###patch_storage###\\\", \\\"sdk_id\\\": \\\"8945511751514863184\\\", \\\"tryjob\\\": true}, \\\"swarming\\\": {\\\"override_builder_cfg\\\": {\\\"dimensions\\\": []}}}\", \"tags\": [\"builder:sdk-arm64\", \"buildset:patch/gerrit/chromium-review.googlesource.com/123456/7\", \"parent_buildername:builder\", \"user_agent:recipe\"]}",
-      "{\"bucket\": \"luci.project.try\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"sdk-x64\\\", \\\"properties\\\": {\\\"patch_gerrit_url\\\": \\\"###patch_gerrit_url###\\\", \\\"patch_issue\\\": \\\"###patch_issue###\\\", \\\"patch_project\\\": \\\"###patch_project###\\\", \\\"patch_set\\\": \\\"###patch_set###\\\", \\\"patch_storage\\\": \\\"###patch_storage###\\\", \\\"sdk_id\\\": \\\"8945511751514863184\\\", \\\"tryjob\\\": true}, \\\"swarming\\\": {\\\"override_builder_cfg\\\": {\\\"dimensions\\\": []}}}\", \"tags\": [\"builder:sdk-x64\", \"buildset:patch/gerrit/chromium-review.googlesource.com/123456/7\", \"parent_buildername:builder\", \"user_agent:recipe\"]}"
+      "{\"bucket\": \"luci.project.try\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"sdk-subbuild-arm64-linux\\\", \\\"properties\\\": {\\\"patch_gerrit_url\\\": \\\"###patch_gerrit_url###\\\", \\\"patch_issue\\\": \\\"###patch_issue###\\\", \\\"patch_project\\\": \\\"###patch_project###\\\", \\\"patch_set\\\": \\\"###patch_set###\\\", \\\"patch_storage\\\": \\\"###patch_storage###\\\", \\\"sdk_id\\\": \\\"8945511751514863184\\\", \\\"tryjob\\\": true}}\", \"tags\": [\"builder:sdk-subbuild-arm64-linux\", \"buildset:patch/gerrit/chromium-review.googlesource.com/123456/7\", \"parent_buildername:builder\", \"user_agent:recipe\"]}",
+      "{\"bucket\": \"luci.project.try\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"sdk-subbuild-x64-linux\\\", \\\"properties\\\": {\\\"patch_gerrit_url\\\": \\\"###patch_gerrit_url###\\\", \\\"patch_issue\\\": \\\"###patch_issue###\\\", \\\"patch_project\\\": \\\"###patch_project###\\\", \\\"patch_set\\\": \\\"###patch_set###\\\", \\\"patch_storage\\\": \\\"###patch_storage###\\\", \\\"sdk_id\\\": \\\"8945511751514863184\\\", \\\"tryjob\\\": true}}\", \"tags\": [\"builder:sdk-subbuild-x64-linux\", \"buildset:patch/gerrit/chromium-review.googlesource.com/123456/7\", \"parent_buildername:builder\", \"user_agent:recipe\"]}"
     ],
     "infra_step": true,
     "name": "create sdk builds.buildbucket.put",
@@ -556,9 +556,9 @@
       "-u",
       "[START_DIR]/scripts/sdk/merger/merge.py",
       "--alpha-archive",
-      "[START_DIR]/archives/sdk-x64/topaz.tar.gz",
+      "[START_DIR]/archives/sdk-subbuild-arm64-linux/topaz.tar.gz",
       "--beta-archive",
-      "[START_DIR]/archives/sdk-arm64/topaz.tar.gz",
+      "[START_DIR]/archives/sdk-subbuild-x64-linux/topaz.tar.gz",
       "--output-archive",
       "[CLEANUP]/merged_sdk_archive.tar.gz"
     ],

@@ -42,8 +42,8 @@
       "put",
       "-host",
       "cr-buildbucket.appspot.com",
-      "{\"bucket\": \"luci.project.###global-integration-bucket###\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"sdk-arm64\\\", \\\"properties\\\": {\\\"revision\\\": \\\"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\\\", \\\"sdk_id\\\": \\\"8945511751514863184\\\"}, \\\"swarming\\\": {\\\"override_builder_cfg\\\": {\\\"dimensions\\\": []}}}\", \"tags\": [\"builder:sdk-arm64\", \"buildset:commit/gitiles/fuchsia.googlesource.com/topaz/+/c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:builder\", \"user_agent:recipe\"]}",
-      "{\"bucket\": \"luci.project.###global-integration-bucket###\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"sdk-x64\\\", \\\"properties\\\": {\\\"revision\\\": \\\"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\\\", \\\"sdk_id\\\": \\\"8945511751514863184\\\"}, \\\"swarming\\\": {\\\"override_builder_cfg\\\": {\\\"dimensions\\\": []}}}\", \"tags\": [\"builder:sdk-x64\", \"buildset:commit/gitiles/fuchsia.googlesource.com/topaz/+/c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:builder\", \"user_agent:recipe\"]}"
+      "{\"bucket\": \"luci.project.###global-integration-bucket###\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"sdk-subbuild-arm64-linux\\\", \\\"properties\\\": {\\\"revision\\\": \\\"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\\\", \\\"sdk_id\\\": \\\"8945511751514863184\\\"}}\", \"tags\": [\"builder:sdk-subbuild-arm64-linux\", \"buildset:commit/gitiles/fuchsia.googlesource.com/topaz/+/c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:builder\", \"user_agent:recipe\"]}",
+      "{\"bucket\": \"luci.project.###global-integration-bucket###\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"sdk-subbuild-x64-linux\\\", \\\"properties\\\": {\\\"revision\\\": \\\"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\\\", \\\"sdk_id\\\": \\\"8945511751514863184\\\"}}\", \"tags\": [\"builder:sdk-subbuild-x64-linux\", \"buildset:commit/gitiles/fuchsia.googlesource.com/topaz/+/c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:builder\", \"user_agent:recipe\"]}"
     ],
     "infra_step": true,
     "name": "create sdk builds.buildbucket.put",
@@ -484,9 +484,9 @@
       "-u",
       "[START_DIR]/scripts/sdk/merger/merge.py",
       "--alpha-archive",
-      "[START_DIR]/archives/sdk-x64/topaz.tar.gz",
+      "[START_DIR]/archives/sdk-subbuild-arm64-linux/topaz.tar.gz",
       "--beta-archive",
-      "[START_DIR]/archives/sdk-arm64/topaz.tar.gz",
+      "[START_DIR]/archives/sdk-subbuild-x64-linux/topaz.tar.gz",
       "--output-archive",
       "[CLEANUP]/merged_sdk_archive.tar.gz"
     ],

@@ -223,25 +223,16 @@ def RunSteps(api, project, manifest, remote, include_images, publish):
               api,
               api.buildbucket.put(image_build_defs).stdout, 'images'))
 
-  # Force SDK arch sub-builds to run on Mac if the parent is Mac
-  # TODO(crbug.com/859231): Use `api.buildbucket.build.infra.swarming.task_dimensions` instead
-  dimensions = []
-  if api.platform.is_mac:
-    dimensions = ['os:Mac', '120:mac_model:VMware7,1']
-
   # Create build definitions for each target.
   sdk_build_defs = []
-  for target in TARGETS:
+  builder_names = [
+      'sdk-subbuild-%s-%s' % (target, api.platform.name) for target in TARGETS]
+  for builder_name in builder_names:
     sdk_build_defs.append({
         'bucket': bucket,
         'parameters': {
-            'builder_name': 'sdk-%s' % target,
+            'builder_name': builder_name,
             'properties': properties,
-            'swarming': {
-                'override_builder_cfg': {
-                    'dimensions': dimensions
-                }
-            }
         },
         'tags': api.buildbucket.tags_for_child_build
     })
@@ -275,9 +266,11 @@ def RunSteps(api, project, manifest, remote, include_images, publish):
       merge_path,
       args=[
           '--alpha-archive',
-          api.path['start_dir'].join('archives', 'sdk-x64', 'topaz.tar.gz'),
+          api.path['start_dir'].join(
+              'archives', builder_names[0], 'topaz.tar.gz'),
           '--beta-archive',
-          api.path['start_dir'].join('archives', 'sdk-arm64', 'topaz.tar.gz'),
+          api.path['start_dir'].join(
+              'archives', builder_names[1], 'topaz.tar.gz'),
           '--output-archive',
           full_archive_path,
       ])
