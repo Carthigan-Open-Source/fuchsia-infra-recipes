@@ -244,6 +244,19 @@
     "name": "go test"
   },
   {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
+      "list",
+      "./cmd/..."
+    ],
+    "cwd": "[START_DIR]/path/to/tools",
+    "env": {
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "name": "go list",
+    "stdout": "/path/to/tmp/"
+  },
+  {
     "cmd": [],
     "cwd": "[START_DIR]/path/to/tools",
     "name": "fuchsia.googlesource.com/tools/gndoc"

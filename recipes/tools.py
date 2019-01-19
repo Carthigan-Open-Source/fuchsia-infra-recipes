@@ -33,8 +33,6 @@ PROPERTIES = {
         Property(kind=str, help='Jiri manifest to use'),
     'remote':
         Property(kind=str, help='Remote manifest repository'),
-    'packages':
-        Property(kind=List(str), help='The list of Go packages to build'),
 }
 
 # The current list of platforms that we build for.
@@ -76,7 +74,7 @@ def upload_package(api, name, platform, staging_dir, revision, remote):
   )
 
 
-def RunSteps(api, project, manifest, remote, packages):
+def RunSteps(api, project, manifest, remote):
   api.jiri.ensure_jiri()
   api.go.ensure_go()
 
@@ -88,7 +86,8 @@ def RunSteps(api, project, manifest, remote, packages):
         manifest=manifest,
         remote=remote,
         project=project,
-        build_input=build_input,)
+        build_input=build_input,
+    )
     revision = api.jiri.project([project]).json.output[0]['revision']
 
   path = api.jiri.project([project]).json.output[0]['path']
@@ -98,7 +97,8 @@ def RunSteps(api, project, manifest, remote, packages):
     # Run all the tests.
     api.go('test', '-v', './...')
 
-    for pkg in packages:
+    step_result = api.go('list', './cmd/...', stdout=api.raw_io.output())
+    for pkg in step_result.stdout.splitlines():
       with api.step.nest(pkg):
         for goos, goarch in GO_OS_ARCH:
           env = {'GOOS': goos, 'GOARCH': goarch}
@@ -120,15 +120,17 @@ def GenTests(api):
       'fuchsia.googlesource.com/tools/gndoc',
       'fuchsia.googlesource.com/tools/symbolizer'
   ]
+  list_step_data = api.step_data(
+      'go list', stdout=api.raw_io.output('\n'.join(packages)))
   cipd_search_step_data = []
   for goos, goarch in GO_OS_ARCH:
     for pkg in packages:
       platform = '%s-%s' % (goos.replace('darwin', 'mac'), goarch)
       cipd_search_step_data.append(
           api.step_data(
-              '{0}.{1}.cipd search fuchsia/tools/{2}/{1} git_revision:{3}'.
-              format(pkg, platform,
-                     pkg.split('/')[-1], api.jiri.example_revision),
+              '{0}.{1}.cipd search fuchsia/tools/{2}/{1} git_revision:{3}'
+              .format(pkg, platform,
+                      pkg.split('/')[-1], api.jiri.example_revision),
               api.json.output({
                   'result': []
               })))
@@ -139,7 +141,8 @@ def GenTests(api):
       project='tools',
       manifest='tools',
       remote='https://fuchsia.googlesource.com/tools',
-      packages=packages) + reduce(lambda a, b: a + b, cipd_search_step_data))
+      packages=packages) + list_step_data + reduce(lambda a, b: a + b,
+                                                   cipd_search_step_data))
 
   yield (api.test('ci') + api.buildbucket.ci_build(
       git_repo='https://fuchsia.googlesource.com/tools',
@@ -148,7 +151,7 @@ def GenTests(api):
       project='tools',
       manifest='tools',
       remote='https://fuchsia.googlesource.com/tools',
-      packages=packages))
+      packages=packages) + list_step_data)
 
   yield (api.test('cq_try') + api.buildbucket.try_build(
       git_repo='https://fuchsia.googlesource.com/tools',) + api.properties(
@@ -157,4 +160,4 @@ def GenTests(api):
           remote='https://fuchsia.googlesource.com/tools',
           packages=packages,
           tryjob=True,
-      ))
+      ) + list_step_data)

@@ -1922,9 +1922,9 @@ Recipe for checking licenses in the repo hosting third-party Rust crates.
 
 Recipe for building and publishing tools.
 
-&mdash; **def [RunSteps](/recipes/tools.py#79)(api, project, manifest, remote, packages):**
+&mdash; **def [RunSteps](/recipes/tools.py#77)(api, project, manifest, remote):**
 
-&mdash; **def [upload\_package](/recipes/tools.py#48)(api, name, platform, staging_dir, revision, remote):**
+&mdash; **def [upload\_package](/recipes/tools.py#46)(api, name, platform, staging_dir, revision, remote):**
 ### *recipes* / [tricium/clang\_tidy](/recipes/tricium/clang_tidy.py)
 
 [DEPS](/recipes/tricium/clang_tidy.py#10): [checkout](#recipe_modules-checkout), [clang\_tidy](#recipe_modules-clang_tidy), [git](#recipe_modules-git), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/tricium][recipe_engine/recipe_modules/tricium]
