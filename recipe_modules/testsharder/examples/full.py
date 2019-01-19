@@ -20,7 +20,9 @@ def RunSteps(api):
   # Python object.
   for shard in shards:
     shard.name
-    # One may access underlying swarming dimensions.
+    # One may access all of the underlying swarming dimensions...
+    shard.dimensions
+    # ...or any of them individually.
     shard.device_type
     shard.os
     shard.any_swarming_dimension
@@ -28,7 +30,7 @@ def RunSteps(api):
       test.name
       test.location
       test.os
-      test.cmd
+      test.command
       test.deps
 
 def GenTests(api):
@@ -38,13 +40,21 @@ def GenTests(api):
           api.testsharder.shard(
         name='QEMU',
         tests=[api.testsharder.test(
-            name='test1', location='/path/to/test1', os='fuchsia')],
+            name='test1',
+            location='/path/to/test1',
+            os='fuchsia',
+            command=['run', 'fuchsia-pkg://my-uri'],
+        )],
         dimensions=dict(device_type='QEMU'),
       ),
       api.testsharder.shard(
-        name='NUC',
+        name='Linux',
         tests=[api.testsharder.test(
-            name='test2', location='/path/to/test2', os='linux')],
+            name='test2',
+            location='/path/to/test2',
+            os='linux',
+            deps=['/path/to/a/runtime/dep'],
+        )],
         dimensions=dict(os='Linux'),
       ),
   ])

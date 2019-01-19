@@ -15,7 +15,7 @@ https://fuchsia.googlesource.com/tools/+/master/cmd/testsharder/
 from recipe_engine import recipe_api
 
 # Test the fuchsia recipe locally or with led when updating this pin.
-TESTSHARDER_CIPD_VERSION = 'git_revision:dd16bbf4965f3331f31f4b9358dae85a86ee7663'
+TESTSHARDER_CIPD_VERSION = 'git_revision:64a20edc18bec5de658d8d097b58ca4ff3408888'
 
 class Test(object):
   """Represents a test defined within the Fuchsia project."""
@@ -27,22 +27,66 @@ class Test(object):
         name=jsond['name'],
         location=jsond['location'],
         os=jsond['os'],
-        cmd=jsond.get('command', []),
+        command=jsond.get('command', []),
         deps=jsond.get('deps', []),
     )
 
-  def __init__(self, name, location, os, cmd=None, deps=None):
+  def __init__(self, name, location, os, command=[], deps=[]):
     """Initializes a Test.
 
     Args:
       name (str): The name of the test.
       location (str): The path to the test.
+      os (str): The OS on which the test is intended to run.
+      command (list(str)): The command used to invoke the test.
+      deps (list(str)): The runtime dependencies of the test given as
+        relative paths within the build directory. This field only makes sense
+        for Linux and Mac tests.
     """
-    self.name = name
-    self.location = location
-    self.os = os
-    self.cmd = cmd
-    self.deps = deps
+    assert isinstance(name, str)
+    self._name = name
+    assert isinstance(location, str)
+    self._location = location
+    assert os in ['fuchsia', 'linux', 'mac'], 'OS "%s" is not supported' % os
+    self._os = os
+    assert all(isinstance(e, str) for e in command)
+    self._command = command
+    assert all(isinstance(dep, str) for dep in deps)
+    self._deps = deps
+
+  @property
+  def name(self):
+    """The name (str) of the test."""
+    return self._name
+
+  @property
+  def location(self):
+    """The path (str) to the test.
+
+    In the case of Fuchsia, this a path on target; in the case of Linux and
+    Mac, the path is on disk, relative to the build directory."""
+    return self._location
+
+  @property
+  def os(self):
+    """The OS (str) on which the test is intended to run.
+
+    Returns one of "fuchsia", "linux", or "mac".
+    """
+    return self._os
+
+  @property
+  def command(self):
+    """The command (list(str)) used to invoke the test."""
+    return self._command
+
+  @property
+  def deps(self):
+    """The runtime dependencies (list(str)) of the test.
+
+    The dependencies are given as relative paths within the build directory and
+    are only specified when test's OS is Linux or Mac."""
+    return self._deps
 
   def render_to_jsonish(self):
     """Returns a JSON-compatible dict representing the Test.
@@ -50,13 +94,16 @@ class Test(object):
     The format follows the format of testsharder.Test found here:
     https://fuchsia.googlesource.com/tools/+/master/testsharder/test_spec.go
     """
-    return {
+    ret = {
         'name': self.name,
         'location': self.location,
-        'command': self.cmd,
         'os': self.os,
-        'deps': self.deps,
     }
+    if self.command:
+      ret['command'] = self.command
+    if self.deps:
+      ret['deps'] = self.deps
+    return ret
 
 class Shard(object):
   """Represents a shard of several tests with one common environment."""
@@ -79,9 +126,28 @@ class Shard(object):
       dimensions (dict[str]str): A dictionary of Swarming dimensions, mapping
         name to value.
     """
-    self.name=name
-    self.tests=tests
-    self._dimensions = dimensions
+    assert isinstance(name, str)
+    self._name = name
+    self._tests = tests
+    self._dimensions = {}
+    for k, v in dimensions.iteritems():
+      assert isinstance(k, str)
+      self._dimensions[k] = str(v)
+
+  @property
+  def name(self):
+    """The name (str) of the shard."""
+    return self._name
+
+  @property
+  def tests(self):
+    """The list of tests (list(Test)) in the shard."""
+    return self._tests
+
+  @property
+  def dimensions(self):
+    """The Swarming dimensions (dict[str]str) specified by the shard."""
+    return self._dimensions.copy()
 
   def __getattr__(self, dimension):
     """Returns the value of a given dimension is set in the shard; else, None."""
@@ -96,7 +162,7 @@ class Shard(object):
     return {
         'name': self.name,
         'tests': [test.render_to_jsonish() for test in self.tests],
-        'environment': { 'dimensions': self._dimensions },
+        'environment': { 'dimensions': self.dimensions },
     }
 
 
