@@ -49,27 +49,27 @@ PROPERTIES = {
 
 def platform_sysroot(api, cipd_dir, platform):
   if platform.startswith('linux'):
-    return cipd_dir.join('sysroot')
+    return cipd_dir.join(platform)
   elif platform.startswith('mac'): # pragma: no cover
     # TODO(IN-148): Eventually use our own hermetic sysroot as for Linux.
     step_result = api.step(
-        'xcrun', ['xcrun', '--show-sdk-path'],
+        'xcrun', ['xcrun', '--sdk', 'macosx', '--show-sdk-path'],
         stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
         step_test_data=lambda: api.raw_io.test_api.stream_output(
             '/some/xcode/path'))
     return step_result.stdout.strip()
 
 
-def configure(api, cipd_dir, src_dir, platform, host, flags=[], step_name='configure'):
-  target = PLATFORM_TO_TRIPLE[platform]
-  sysroot = platform_sysroot(api, cipd_dir, platform)
-
+def environment(api, cipd_dir, platform, host, cflags=(), cxxflags=(), ldflags=()):
+  sysroot = ['--sysroot=%s' % platform_sysroot(api, cipd_dir, platform)]
+  target = ['--target=%s' % PLATFORM_TO_TRIPLE[platform]] if platform != host else []
   variables = {
     'CC': cipd_dir.join('bin', 'clang'),
     'CXX': cipd_dir.join('bin', 'clang++'),
-    'CFLAGS': '--target=%s --sysroot=%s' % (target, sysroot),
-    'CXXFLAGS': '--target=%s --sysroot=%s' % (target, sysroot),
-    'LDFLAGS': '--target=%s --sysroot=%s' % (target, sysroot),
+    'CFLAGS': ' '.join(sysroot + target + list(cflags)),
+    'CPPFLAGS': ' '.join(sysroot + target + list(cflags)),
+    'CXXFLAGS': ' '.join(sysroot + target + list(cxxflags)),
+    'LDFLAGS': ' '.join(sysroot + target + list(ldflags)),
   }
   if platform.startswith('linux'):
     variables.update({
@@ -80,10 +80,19 @@ def configure(api, cipd_dir, src_dir, platform, host, flags=[], step_name='confi
       'OBJCOPY': cipd_dir.join('bin', 'llvm-objcopy'),
     })
 
+  return variables
+
+
+def configure(api, cipd_dir, src_dir, platform, host, flags=(), cflags=(), cxxflags=(), ldflags=(), step_name='configure'):
+  target = PLATFORM_TO_TRIPLE[platform]
+  variables = environment(api, cipd_dir, platform, host, cflags, cxxflags, ldflags)
+  if platform != host:
+    flags.extend([
+      '--build=%s' % PLATFORM_TO_TRIPLE[host],
+      '--host=%s' % target,
+    ])
   return api.step(step_name, [
     src_dir.join('configure'),
-    '--build=%s' % PLATFORM_TO_TRIPLE[host],
-    '--host=%s' % target,
   ] + flags + ['%s=%s' % (k, v) for k, v in variables.iteritems()])
 
 
@@ -151,35 +160,80 @@ def upload_package(api, pkg_name, pkg_dir, repository, revision):
   )
 
 
-def build_zlib(api, cipd_dir, pkg_dir, platform):
-  src_dir = api.path['start_dir'].join('zlib', 'src')
-  api.file.ensure_directory('zlib/src', src_dir)
-  api.git.checkout('https://fuchsia.googlesource.com/third_party/zlib',
-                   src_dir, 'v1.2.11', submodules=False)
-  build_dir = api.path['start_dir'].join('zlib', 'build')
-  api.file.ensure_directory('zlib/build', build_dir)
+def automake(api, name, cipd_dir, pkg_dir, platform, host):
+  src_dir = cipd_dir.join('source', name)
+  build_dir = api.path['start_dir'].join(name)
+  api.file.ensure_directory(name, build_dir)
 
   with api.context(cwd=build_dir):
-    cmake(api, cipd_dir, src_dir, platform, [
-      '-DCMAKE_INSTALL_PREFIX=',
-      '-DCMAKE_BUILD_TYPE=Release',
-      '-DBUILD_SHARED_LIBS=OFF',
+    configure(api, cipd_dir, src_dir, platform, host, [
+      '--prefix=%s' % pkg_dir,
     ])
-    api.step('build', [cipd_dir.join('ninja')])
-    with api.context(env={'DESTDIR': pkg_dir}):
-      api.step('install', [cipd_dir.join('ninja'), 'install'])
+    api.step('build', ['make', '-j%d' % api.goma.jobs])
+    api.step('install', ['make', 'install'])
+
+
+def build_make(api, cipd_dir, pkg_dir, platform, host):
+  automake(api, 'make', cipd_dir, pkg_dir, platform, host)
+
+
+def build_m4(api, cipd_dir, pkg_dir, platform, host):
+  automake(api, 'm4', cipd_dir, pkg_dir, platform, host)
+
+
+def build_autoconf(api, cipd_dir, pkg_dir, platform, host):
+  automake(api, 'autoconf', cipd_dir, pkg_dir, platform, host)
+
+
+def build_automake(api, cipd_dir, pkg_dir, platform, host):
+  automake(api, 'automake', cipd_dir, pkg_dir, platform, host)
+
+
+def build_libtool(api, cipd_dir, pkg_dir, platform, host):
+  automake(api, 'libtool', cipd_dir, pkg_dir, platform, host)
+
+
+def build_pkg_config(api, cipd_dir, pkg_dir, platform, host):
+  src_dir = cipd_dir.join('source', 'pkg-config')
+  build_dir = api.path['start_dir'].join('pkg-config')
+  api.file.ensure_directory('pkg-config', build_dir)
+
+  ldflags = ()
+  if host.startswith('mac'):
+    ldflags = ('-framework CoreFoundation', '-framework CoreServices')
+
+  with api.context(cwd=build_dir):
+    configure(api, cipd_dir, src_dir, platform, host, [
+      '--prefix=%s' % pkg_dir,
+      '--with-internal-glib',
+      '--disable-host-tool',
+      '--disable-debug',
+    ], ldflags=ldflags)
+    api.step('build', ['make', '-j%d' % api.goma.jobs])
+    api.step('install', ['make', 'install'])
+
+
+def build_zlib(api, cipd_dir, pkg_dir, platform, host):
+  src_dir = cipd_dir.join('source', 'zlib')
+  build_dir = api.path['start_dir'].join('zlib')
+  api.file.ensure_directory('zlib', build_dir)
+
+  variables = environment(api, cipd_dir, platform, host, cflags=('-fPIC',))
+  with api.context(cwd=build_dir, env=variables):
+    api.step('configure', [
+      src_dir.join('configure'),
+      '--prefix=',
+      '--static',
+    ])
+    api.step('build', ['make', '-j%d' % api.goma.jobs])
+    api.step('install', ['make', 'install', 'DESTDIR=%s' % pkg_dir])
 
 
 def build_pixman(api, cipd_dir, pkg_dir, platform, host):
-  src_dir = api.path['start_dir'].join('pixman', 'src')
-  api.file.ensure_directory('pixman/src', src_dir)
-  api.git.checkout('https://fuchsia.googlesource.com/third_party/pixman',
-                   src_dir, ref='upstream/master', submodules=False)
-  build_dir = api.path['start_dir'].join('pixman', 'build')
-  api.file.ensure_directory('pixman/build', build_dir)
+  src_dir = cipd_dir.join('source', 'pixman')
+  build_dir = api.path['start_dir'].join('pixman')
+  api.file.ensure_directory('pixman', build_dir)
 
-  with api.context(cwd=src_dir, env={'NOCONFIGURE': '1'}):
-    api.step('autogen', [src_dir.join('autogen.sh')])
   with api.context(cwd=build_dir):
     configure(api, cipd_dir, src_dir, platform, host, [
       '--disable-dependency-tracking',
@@ -194,13 +248,10 @@ def build_pixman(api, cipd_dir, pkg_dir, platform, host):
     api.step('install', ['make', 'install', 'DESTDIR=%s' % pkg_dir])
 
 
-def build_sdl(api, cipd_dir, pkg_dir, platform, env={}):
-  src_dir = api.path['start_dir'].join('sdl', 'src')
-  api.file.ensure_directory('sdl/src', src_dir)
-  api.git.checkout('https://fuchsia.googlesource.com/third_party/sdl',
-                   src_dir, ref='refs/tags/release-2.0.5', submodules=False)
-  build_dir = api.path['start_dir'].join('sdl', 'build')
-  api.file.ensure_directory('sdl/build', build_dir)
+def build_sdl(api, cipd_dir, pkg_dir, platform, host, env={}):
+  src_dir = cipd_dir.join('source', 'sdl')
+  build_dir = api.path['start_dir'].join('sdl')
+  api.file.ensure_directory('sdl', build_dir)
 
   with api.context(cwd=build_dir):
     cmake(api, cipd_dir, src_dir, platform, [
@@ -216,15 +267,10 @@ def build_sdl(api, cipd_dir, pkg_dir, platform, env={}):
 
 
 def build_libffi(api, cipd_dir, pkg_dir, platform, host):
-  src_dir = api.path['start_dir'].join('libffi', 'src')
-  api.file.ensure_directory('libffi/src', src_dir)
-  api.git.checkout('https://fuchsia.googlesource.com/third_party/libffi',
-                   src_dir, ref='refs/tags/v3.3-rc0', submodules=False)
-  build_dir = api.path['start_dir'].join('libffi', 'build')
-  api.file.ensure_directory('libffi/build', build_dir)
+  src_dir = cipd_dir.join('source', 'libffi')
+  build_dir = api.path['start_dir'].join('libffi')
+  api.file.ensure_directory('libffi', build_dir)
 
-  with api.context(cwd=src_dir):
-    api.step('autogen', [src_dir.join('autogen.sh')])
   with api.context(cwd=build_dir):
     configure(api, cipd_dir, src_dir, platform, host, [
       '--disable-debug',
@@ -240,24 +286,21 @@ def build_libffi(api, cipd_dir, pkg_dir, platform, host):
 
 
 def build_gettext(api, cipd_dir, pkg_dir, platform, host):
-  src_dir = api.path['start_dir'].join('gettext', 'src')
-  api.file.ensure_directory('gettext/src', src_dir)
-  api.git.checkout('https://fuchsia.googlesource.com/third_party/gettext',
-                   src_dir, submodules=True)
-  build_dir = api.path['start_dir'].join('gettext', 'build')
-  api.file.ensure_directory('gettext/build', build_dir)
+  src_dir = cipd_dir.join('source', 'gettext')
+  build_dir = api.path['start_dir'].join('gettext')
+  api.file.ensure_directory('gettext', build_dir)
 
-  with api.context(cwd=src_dir):
-    api.step('autogen', [src_dir.join('autogen.sh')])
   with api.context(cwd=build_dir):
     configure(api, cipd_dir, src_dir, platform, host, [
       '--disable-dependency-tracking',
       '--disable-silent-rules',
       '--disable-debug',
       '--disable-shared',
-      '--disable-nls',
       '--disable-java',
       '--disable-csharp',
+      '--disable-c++',
+      '--disable-openmp',
+      '--disable-curses',
       '--enable-static',
       '--prefix=',
       '--with-pic',
@@ -274,12 +317,21 @@ def build_gettext(api, cipd_dir, pkg_dir, platform, host):
 
 
 def build_glib(api, cipd_dir, pkg_dir, platform, host):
-  src_dir = api.path['start_dir'].join('glib', 'src')
-  api.file.ensure_directory('glib/src', src_dir)
-  api.git.checkout('https://fuchsia.googlesource.com/third_party/glib',
-                   src_dir, ref='refs/tags/2.57.2', submodules=False)
-  build_dir = api.path['start_dir'].join('glib', 'build')
-  api.file.ensure_directory('glib/build', build_dir)
+  src_dir = cipd_dir.join('source', 'glib')
+  build_dir = api.path['start_dir'].join('glib')
+  api.file.ensure_directory('glib', build_dir)
+
+  extra_args = []
+  if platform != host:
+    api.file.write_text('cache',
+        build_dir.join('%s.cache' % platform),
+'''
+glib_cv_long_long_format=ll
+glib_cv_stack_grows=no
+glib_cv_uscore=no
+'''
+    )
+    extra_args.append('--cache-file=%s.cache' % platform)
 
   with api.context(cwd=src_dir, env={'NOCONFIGURE': '1'}):
     api.step('autogen', [src_dir.join('autogen.sh')])
@@ -295,7 +347,10 @@ def build_glib(api, cipd_dir, pkg_dir, platform, host):
       '--prefix=',
       '--with-pic',
       '--with-pcre=internal',
-    ])
+    ] + extra_args,
+              cflags=('-I%s' % pkg_dir.join('include'),),
+              cxxflags=('-I%s' % pkg_dir.join('include'),),
+              ldflags=('-L%s' % pkg_dir.join('lib'),))
     api.step('build', ['make', '-j%d' % api.goma.jobs])
     api.step('install', ['make', 'install', 'DESTDIR=%s' % pkg_dir])
 
@@ -318,12 +373,12 @@ def build_qemu(api, cipd_dir, pkg_dir, platform, host):
       '--cxx=%s' % cipd_dir.join('bin', 'clang++'),
       '--build=%s' % PLATFORM_TO_TRIPLE[host],
       '--host=%s' % target,
-      '--extra-cflags=--target=%s --sysroot=%s' % (target, cipd_dir.join('sysroot')),
-      '--extra-cxxflags=--target=%s --sysroot=%s' % (target, cipd_dir.join('sysroot')),
+      '--extra-cflags=--target=%s --sysroot=%s' % (target, cipd_dir.join(platform)),
+      '--extra-cxxflags=--target=%s --sysroot=%s' % (target, cipd_dir.join(platform)),
       # Supress warning about the unused arguments because QEMU ignores
       # --disable-werror at configure time which triggers an error because
       # -static-libstdc++ is unused when linking C code.
-      '--extra-ldflags=--target=%s --sysroot=%s -static-libstdc++ -Qunused-arguments -ldl -lpthread' % (target, cipd_dir.join('sysroot')),
+      '--extra-ldflags=--target=%s --sysroot=%s -static-libstdc++ -Qunused-arguments -ldl -lpthread' % (target, cipd_dir.join(platform)),
       '--disable-gtk',
       '--disable-x11',
       '--enable-sdl',
@@ -334,7 +389,17 @@ def build_qemu(api, cipd_dir, pkg_dir, platform, host):
     ],
   }[platform.split('-')[0]]
 
-  with api.context(cwd=build_dir):
+  variables = {}
+  if platform.startswith('linux'):
+    variables.update({
+      'AR': cipd_dir.join('bin', 'llvm-ar'),
+      'RANLIB': cipd_dir.join('bin', 'llvm-ranlib'),
+      'NM': cipd_dir.join('bin', 'llvm-nm'),
+      'STRIP': cipd_dir.join('bin', 'llvm-strip'),
+      'OBJCOPY': cipd_dir.join('bin', 'llvm-objcopy'),
+    })
+
+  with api.context(cwd=build_dir, env=variables):
     api.step('configure qemu', [
       src_dir.join('configure'),
       '--prefix=',
@@ -424,9 +489,27 @@ def RunSteps(api, repository, branch, revision, platform):
       pkgs.add_package('infra/ninja/${platform}', 'version:1.8.2')
       pkgs.add_package('fuchsia/clang/${platform}', 'goma')
       if target_platform.startswith('linux'):
-        pkgs.add_package('fuchsia/sysroot/%s' % target_platform,
+        pkgs.add_package('fuchsia/sysroot/linux-amd64',
                          'git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6',
-                         'sysroot')
+                         'linux-amd64')
+        pkgs.add_package('fuchsia/sysroot/linux-arm64',
+                         'git_revision:a96053c799a0f1ad0b7e8ab8199edbfa18adcbb6',
+                         'linux-arm64')
+
+      pkgs.add_package('fuchsia/third_party/source/m4', 'version:1.4.18', 'source/m4')
+      pkgs.add_package('fuchsia/third_party/source/autoconf', 'version:2.69', 'source/autoconf')
+      pkgs.add_package('fuchsia/third_party/source/automake', 'version:1.16', 'source/automake')
+      pkgs.add_package('fuchsia/third_party/source/libtool', 'version:2.4.6', 'source/libtool')
+      pkgs.add_package('fuchsia/third_party/source/make', 'version:4.2.1', 'source/make')
+      pkgs.add_package('fuchsia/third_party/source/pkg-config', 'version:0.29', 'source/pkg-config')
+
+      pkgs.add_package('fuchsia/third_party/source/gettext', 'version:0.19.8.1', 'source/gettext')
+      pkgs.add_package('fuchsia/third_party/source/glib', 'version:2.58.2', 'source/glib')
+      pkgs.add_package('fuchsia/third_party/source/libffi', 'version:3.3-rc0', 'source/libffi')
+      pkgs.add_package('fuchsia/third_party/source/pixman', 'version:0.36.0', 'source/pixman')
+      pkgs.add_package('fuchsia/third_party/source/sdl', 'version:2.0.9', 'source/sdl')
+      pkgs.add_package('fuchsia/third_party/source/zlib', 'version:1.2.11', 'source/zlib')
+
       api.cipd.ensure(cipd_dir, pkgs)
 
   pkg_dir = api.path['start_dir'].join('pkgconfig')
@@ -434,7 +517,7 @@ def RunSteps(api, repository, branch, revision, platform):
 
   target = PLATFORM_TO_TRIPLE[target_platform]
 
-  env = {
+  variables = {
     'PKG_CONFIG_SYSROOT_DIR': pkg_dir,
     'PKG_CONFIG_ALLOW_SYSTEM_CFLAGS': 1,
     'PKG_CONFIG_ALLOW_SYSTEM_LIBS': 1,
@@ -442,13 +525,31 @@ def RunSteps(api, repository, branch, revision, platform):
                                    str(pkg_dir.join('lib', 'pkgconfig'))]),
   }
 
-  with api.context(env=env):
+  with api.context(env=variables, env_prefixes={'PATH': [pkg_dir.join('bin')]}):
+    with api.step.nest('make'):
+      build_make(api, cipd_dir, pkg_dir, host_platform, host_platform)
+
+    with api.step.nest('m4'):
+      build_m4(api, cipd_dir, pkg_dir, host_platform, host_platform)
+
+    with api.step.nest('autoconf'):
+      build_autoconf(api, cipd_dir, pkg_dir, host_platform, host_platform)
+
+    with api.step.nest('automake'):
+      build_automake(api, cipd_dir, pkg_dir, host_platform, host_platform)
+
+    with api.step.nest('libtool'):
+      build_libtool(api, cipd_dir, pkg_dir, host_platform, host_platform)
+
+    with api.step.nest('pkg-config'):
+      build_pkg_config(api, cipd_dir, pkg_dir, host_platform, host_platform)
+
     if target_platform.startswith('linux'):
       with api.step.nest('sdl'):
-        build_sdl(api, cipd_dir, pkg_dir, target_platform)
+        build_sdl(api, cipd_dir, pkg_dir, target_platform, host_platform)
 
     with api.step.nest('zlib'):
-      build_zlib(api, cipd_dir, pkg_dir, target_platform)
+      build_zlib(api, cipd_dir, pkg_dir, target_platform, host_platform)
 
     with api.step.nest('pixman'):
       build_pixman(api, cipd_dir, pkg_dir, target_platform, host_platform)
@@ -456,8 +557,9 @@ def RunSteps(api, repository, branch, revision, platform):
     with api.step.nest('libffi'):
       build_libffi(api, cipd_dir, pkg_dir, target_platform, host_platform)
 
-    with api.step.nest('gettext'):
-      build_gettext(api, cipd_dir, pkg_dir, target_platform, host_platform)
+    if target_platform.startswith('mac'):
+      with api.step.nest('gettext'):
+        build_gettext(api, cipd_dir, pkg_dir, target_platform, host_platform)
 
     with api.step.nest('glib'):
       build_glib(api, cipd_dir, pkg_dir, target_platform, host_platform)

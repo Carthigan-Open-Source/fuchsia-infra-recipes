@@ -1804,29 +1804,45 @@ Args:
 
 Recipe for building QEMU.
 
-&mdash; **def [RunSteps](/recipes/qemu.py#398)(api, repository, branch, revision, platform):**
+&mdash; **def [RunSteps](/recipes/qemu.py#463)(api, repository, branch, revision, platform):**
 
-&mdash; **def [build\_gettext](/recipes/qemu.py#242)(api, cipd_dir, pkg_dir, platform, host):**
+&mdash; **def [automake](/recipes/qemu.py#163)(api, name, cipd_dir, pkg_dir, platform, host):**
 
-&mdash; **def [build\_glib](/recipes/qemu.py#276)(api, cipd_dir, pkg_dir, platform, host):**
+&mdash; **def [build\_autoconf](/recipes/qemu.py#184)(api, cipd_dir, pkg_dir, platform, host):**
 
-&mdash; **def [build\_libffi](/recipes/qemu.py#218)(api, cipd_dir, pkg_dir, platform, host):**
+&mdash; **def [build\_automake](/recipes/qemu.py#188)(api, cipd_dir, pkg_dir, platform, host):**
 
-&mdash; **def [build\_pixman](/recipes/qemu.py#173)(api, cipd_dir, pkg_dir, platform, host):**
+&mdash; **def [build\_gettext](/recipes/qemu.py#288)(api, cipd_dir, pkg_dir, platform, host):**
 
-&mdash; **def [build\_qemu](/recipes/qemu.py#303)(api, cipd_dir, pkg_dir, platform, host):**
+&mdash; **def [build\_glib](/recipes/qemu.py#319)(api, cipd_dir, pkg_dir, platform, host):**
 
-&mdash; **def [build\_sdl](/recipes/qemu.py#197)(api, cipd_dir, pkg_dir, platform, env={}):**
+&mdash; **def [build\_libffi](/recipes/qemu.py#269)(api, cipd_dir, pkg_dir, platform, host):**
 
-&mdash; **def [build\_zlib](/recipes/qemu.py#154)(api, cipd_dir, pkg_dir, platform):**
+&mdash; **def [build\_libtool](/recipes/qemu.py#192)(api, cipd_dir, pkg_dir, platform, host):**
 
-&mdash; **def [cmake](/recipes/qemu.py#90)(api, cipd_dir, src_dir, platform, options=[], step_name='cmake'):**
+&mdash; **def [build\_m4](/recipes/qemu.py#180)(api, cipd_dir, pkg_dir, platform, host):**
 
-&mdash; **def [configure](/recipes/qemu.py#63)(api, cipd_dir, src_dir, platform, host, flags=[], step_name='configure'):**
+&mdash; **def [build\_make](/recipes/qemu.py#176)(api, cipd_dir, pkg_dir, platform, host):**
+
+&mdash; **def [build\_pixman](/recipes/qemu.py#232)(api, cipd_dir, pkg_dir, platform, host):**
+
+&mdash; **def [build\_pkg\_config](/recipes/qemu.py#196)(api, cipd_dir, pkg_dir, platform, host):**
+
+&mdash; **def [build\_qemu](/recipes/qemu.py#358)(api, cipd_dir, pkg_dir, platform, host):**
+
+&mdash; **def [build\_sdl](/recipes/qemu.py#251)(api, cipd_dir, pkg_dir, platform, host, env={}):**
+
+&mdash; **def [build\_zlib](/recipes/qemu.py#216)(api, cipd_dir, pkg_dir, platform, host):**
+
+&mdash; **def [cmake](/recipes/qemu.py#99)(api, cipd_dir, src_dir, platform, options=[], step_name='cmake'):**
+
+&mdash; **def [configure](/recipes/qemu.py#86)(api, cipd_dir, src_dir, platform, host, flags=(), cflags=(), cxxflags=(), ldflags=(), step_name='configure'):**
+
+&mdash; **def [environment](/recipes/qemu.py#63)(api, cipd_dir, platform, host, cflags=(), cxxflags=(), ldflags=()):**
 
 &mdash; **def [platform\_sysroot](/recipes/qemu.py#50)(api, cipd_dir, platform):**
 
-&mdash; **def [upload\_package](/recipes/qemu.py#116)(api, pkg_name, pkg_dir, repository, revision):**
+&mdash; **def [upload\_package](/recipes/qemu.py#125)(api, pkg_name, pkg_dir, repository, revision):**
 ### *recipes* / [qemu:examples/full](/recipe_modules/qemu/examples/full.py)
 
 [DEPS](/recipe_modules/qemu/examples/full.py#7): [qemu](#recipe_modules-qemu), [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties]
