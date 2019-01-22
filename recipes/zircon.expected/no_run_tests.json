@@ -78,6 +78,7 @@
       "init",
       "-vv",
       "-time",
+      "-j=50",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
@@ -159,6 +160,7 @@
       "import",
       "-vv",
       "-time",
+      "-j=50",
       "-remote-branch",
       "master",
       "manifest",
@@ -176,6 +178,7 @@
       "update",
       "-vv",
       "-time",
+      "-j=50",
       "-autoupdate=false",
       "-attempts=3",
       "-run-hooks=false"
@@ -193,6 +196,7 @@
       "patch",
       "-vv",
       "-time",
+      "-j=50",
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-project",
@@ -212,6 +216,7 @@
       "update",
       "-vv",
       "-time",
+      "-j=50",
       "-autoupdate=false",
       "-attempts=3",
       "-gc=true",
@@ -232,6 +237,7 @@
       "run-hooks",
       "-vv",
       "-time",
+      "-j=50",
       "-attempts=3",
       "-local-manifest=true"
     ],
@@ -247,6 +253,7 @@
       "source-manifest",
       "-vv",
       "-time",
+      "-j=50",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
@@ -272,6 +279,7 @@
       "snapshot",
       "-vv",
       "-time",
+      "-j=50",
       "[CLEANUP]/jiri.snapshot"
     ],
     "infra_step": true,

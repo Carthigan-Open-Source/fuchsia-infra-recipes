@@ -7,10 +7,7 @@ from recipe_engine import recipe_api
 from urlparse import urlparse
 
 # Flags added to all jiri commands.
-COMMON_FLAGS = [
-    '-vv',
-    '-time',
-]
+COMMON_FLAGS = ['-vv', '-time', '-j=50']
 
 
 class JiriApi(recipe_api.RecipeApi):

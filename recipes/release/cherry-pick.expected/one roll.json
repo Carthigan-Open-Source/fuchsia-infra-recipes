@@ -142,6 +142,7 @@
       "edit",
       "-vv",
       "-time",
+      "-j=50",
       "-json-output",
       "/path/to/tmp/json",
       "-project",

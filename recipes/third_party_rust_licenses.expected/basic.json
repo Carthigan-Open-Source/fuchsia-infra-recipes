@@ -37,6 +37,7 @@
       "init",
       "-vv",
       "-time",
+      "-j=50",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
@@ -52,6 +53,7 @@
       "import",
       "-vv",
       "-time",
+      "-j=50",
       "third_party_rust_crates",
       "https://fuchsia.googlesource.com/manifest"
     ],
@@ -64,6 +66,7 @@
       "update",
       "-vv",
       "-time",
+      "-j=50",
       "-autoupdate=false",
       "-attempts=3"
     ],

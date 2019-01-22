@@ -142,6 +142,7 @@
       "init",
       "-vv",
       "-time",
+      "-j=50",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
@@ -157,6 +158,7 @@
       "update",
       "-vv",
       "-time",
+      "-j=50",
       "-autoupdate=false",
       "-attempts=3",
       "[CLEANUP]/snapshot_repo/snapshot"
@@ -170,6 +172,7 @@
       "source-manifest",
       "-vv",
       "-time",
+      "-j=50",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
