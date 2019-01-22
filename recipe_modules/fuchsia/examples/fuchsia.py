@@ -167,7 +167,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
       'archive', 'package-archive', 'symbol-archive', 'breakpad-symbol-archive')
   else:
     archives_to_build = ()
-  build = api.fuchsia.build(
+  build = api.fuchsia.deprecated_build(
       checkout_root=checkout.root_dir,
       target=target,
       build_type=build_type,

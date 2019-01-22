@@ -28,7 +28,7 @@ def RunSteps(api):
       project='garnet',
   )
 
-  build = api.fuchsia.build(
+  build = api.fuchsia.deprecated_build(
       checkout_root=checkout.root_dir,
       target='x64',
       build_type='debug',

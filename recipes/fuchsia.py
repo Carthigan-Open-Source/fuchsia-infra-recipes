@@ -266,7 +266,7 @@ def RunSteps(api,
   if include_symbol_archive:
     archives_to_build.append('symbol-archive')
 
-  build = api.fuchsia.build(
+  build = api.fuchsia.deprecated_build(
       checkout_root=checkout.root_dir,
       target=target,
       build_type=build_type,

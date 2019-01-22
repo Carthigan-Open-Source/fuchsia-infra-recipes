@@ -49,7 +49,7 @@ def RunSteps(api, project, manifest, remote, sdk_id):
       remote=remote,
       project=project)
 
-  build_output = api.fuchsia.build(
+  build_output = api.fuchsia.deprecated_build(
       checkout_root=checkout.root_dir,
       target=api.properties.get('target'),
       build_type='release',

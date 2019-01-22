@@ -92,7 +92,7 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
   def TestVersion(before_or_after, git_rev):
     with api.step.nest(before_or_after):
       GitCheckout(api, repo, git_rev)
-      build = api.fuchsia.build(
+      build = api.fuchsia.deprecated_build(
           checkout_root=checkout.root_dir,
           target=target,
           build_type=build_type,

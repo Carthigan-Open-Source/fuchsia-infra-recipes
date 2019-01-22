@@ -113,7 +113,7 @@ def RunSteps(api, cipd_pkg_prefix, manifest, ninja_targets, packages,
     assert revision
 
   # TODO(IN-580): Extract ninja build functionality into its own recipe_module
-  build = api.fuchsia.build(
+  build = api.fuchsia.deprecated_build(
       checkout_root=checkout.root_dir,
       target='x64',
       build_type='release',

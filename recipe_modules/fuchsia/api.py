@@ -427,7 +427,9 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
       return self.m.goma.build_with_goma, self.m.goma.jobs
 
-  def build(self,
+  # TODO(tonglisayhi): Rename this method once the builder_tester split
+  # is done.
+  def deprecated_build(self,
             checkout_root,
             target,
             build_type,

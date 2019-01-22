@@ -52,7 +52,7 @@ def RunSteps(api):
   builds = {}  # keyed by target string
   for target in TARGETS:
     with api.step.nest('build ' + target):
-      builds[target] = api.fuchsia.build(
+      builds[target] = api.fuchsia.deprecated_build(
           checkout_root=checkout.root_dir,
           target=target,
           build_type='release',
