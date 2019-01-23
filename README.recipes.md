@@ -59,6 +59,7 @@
   * [fonts](#recipes-fonts) &mdash; Recipe for downloading and packaging fonts.
   * [fuchsia](#recipes-fuchsia) &mdash; Recipe for building Fuchsia and running tests.
   * [fuchsia:examples/fuchsia](#recipes-fuchsia_examples_fuchsia) &mdash; Recipe for building Fuchsia and running tests.
+  * [fuchsia_cipd_roller](#recipes-fuchsia_cipd_roller) &mdash; Recipe for rolling CIPD prebuilts into Fuchsia.
   * [fuchsia_connectivity_hacky](#recipes-fuchsia_connectivity_hacky) &mdash; Recipe for building Fuchsia and running connectivity tests.
   * [fuchsia_perf](#recipes-fuchsia_perf) &mdash; Recipe for building Fuchsia and running performance tests.
   * [fuchsia_perfcompare](#recipes-fuchsia_perfcompare) &mdash; Recipe for comparing performance between two revisions of Fuchsia.
@@ -1596,6 +1597,15 @@ Recipe for building Fuchsia and running tests.
 Recipe for building Fuchsia and running tests.
 
 &mdash; **def [RunSteps](/recipe_modules/fuchsia/examples/fuchsia.py#132)(api, project, manifest, remote, checkout_snapshot, target, build_type, packages, variants, gn_args, ninja_targets, run_tests, runtests_args, device_type, run_host_tests, networking_for_tests, requires_secrets, pave, board, product, zircon_args, test_in_shards, gcs_bucket, host_cmd):**
+### *recipes* / [fuchsia\_cipd\_roller](/recipes/fuchsia_cipd_roller.py)
+
+[DEPS](/recipes/fuchsia_cipd_roller.py#9): [auto\_roller](#recipe_modules-auto_roller), [jiri](#recipe_modules-jiri), [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+
+Recipe for rolling CIPD prebuilts into Fuchsia.
+
+&mdash; **def [GetTagsFromCIPD](/recipes/fuchsia_cipd_roller.py#60)(api, cipd_pkg, tag):**
+
+&mdash; **def [RunSteps](/recipes/fuchsia_cipd_roller.py#66)(api, project, manifest, remote, import_in, packages, dry_run, tag):**
 ### *recipes* / [fuchsia\_connectivity\_hacky](/recipes/fuchsia_connectivity_hacky.py)
 
 [DEPS](/recipes/fuchsia_connectivity_hacky.py#14): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/path][recipe_engine/recipe_modules/path]
