@@ -2,6 +2,7 @@ DEPS = [
     'infra/bqupload',
     'infra/checkout',
     'infra/cloudkms',
+    'infra/build',
     'infra/gerrit',
     'infra/git',
     'infra/gn',
