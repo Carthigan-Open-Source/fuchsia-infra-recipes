@@ -448,11 +448,11 @@ in production, it should be deleted from this module.
 
 [DEPS](/recipe_modules/fuchsia/__init__.py#1): [bqupload](#recipe_modules-bqupload), [checkout](#recipe_modules-checkout), [cloudkms](#recipe_modules-cloudkms), [gerrit](#recipe_modules-gerrit), [git](#recipe_modules-git), [gn](#recipe_modules-gn), [goma](#recipe_modules-goma), [gsutil](#recipe_modules-gsutil), [jiri](#recipe_modules-jiri), [minfs](#recipe_modules-minfs), [ninja](#recipe_modules-ninja), [qemu](#recipe_modules-qemu), [swarming](#recipe_modules-swarming), [tar](#recipe_modules-tar), [testsharder](#recipe_modules-testsharder), [zbi](#recipe_modules-zbi), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
-#### **class [FuchsiaApi](/recipe_modules/fuchsia/api.py#238)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+#### **class [FuchsiaApi](/recipe_modules/fuchsia/api.py#259)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 APIs for checking out, building, and testing Fuchsia.
 
-&mdash; **def [analyze\_collect\_result](/recipe_modules/fuchsia/api.py#1190)(self, step_name, result, build_dir, checkout_root, symbolizer_output=None):**
+&mdash; **def [analyze\_collect\_result](/recipe_modules/fuchsia/api.py#1211)(self, step_name, result, build_dir, checkout_root, symbolizer_output=None):**
 
 Analyzes a swarming.CollectResult and reports results as a step.
 
@@ -466,11 +466,11 @@ Raises:
   A StepFailure if a kernel panic is detected, or if the tests timed out.
   An InfraFailure if the swarming task failed for a different reason.
 
-&emsp; **@property**<br>&mdash; **def [botanist\_version](/recipe_modules/fuchsia/api.py#572)(self):**
+&emsp; **@property**<br>&mdash; **def [botanist\_version](/recipe_modules/fuchsia/api.py#593)(self):**
 
 The current version of botanist being used.
 
-&mdash; **def [deprecated\_build](/recipe_modules/fuchsia/api.py#432)(self, checkout_root, target, build_type, packages, variants=(), gn_args=None, ninja_targets=(), board=None, product=None, zircon_args=None, collect_build_metrics=False, build_for_testing=False, archives_to_build=()):**
+&mdash; **def [deprecated\_build](/recipe_modules/fuchsia/api.py#453)(self, checkout_root, target, build_type, packages, variants=(), gn_args=None, ninja_targets=(), board=None, product=None, zircon_args=None, collect_build_metrics=False, build_for_testing=False, archives_to_build=()):**
 
 Builds Fuchsia from a Jiri checkout.
 
@@ -496,7 +496,7 @@ Args:
 Returns:
   A FuchsiaBuildResults, representing the recently completed build.
 
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/fuchsia/api.py#582)(self):**
+&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/fuchsia/api.py#603)(self):**
 
 The directory on host to which host and target test results will be written.
 
@@ -504,11 +504,11 @@ Target test results will be copied over to this location and host test
 results will be written here. Host and target tests on should write to
 separate subdirectories so as not to collide.
 
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_target](/recipe_modules/fuchsia/api.py#577)(self):**
+&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_target](/recipe_modules/fuchsia/api.py#598)(self):**
 
 The directory on target to which target test results will be written.
 
-&mdash; **def [test](/recipe_modules/fuchsia/api.py#902)(self, build, test_pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
+&mdash; **def [test](/recipe_modules/fuchsia/api.py#923)(self, build, test_pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
 
 Tests a Fuchsia build on the specified device.
 
@@ -532,7 +532,7 @@ Args:
 Returns:
   A FuchsiaTestResults representing the completed test.
 
-&mdash; **def [test\_in\_shards](/recipe_modules/fuchsia/api.py#1034)(self, test_pool, build, environment_label='', timeout_secs=(40 \* 60)):**
+&mdash; **def [test\_in\_shards](/recipe_modules/fuchsia/api.py#1055)(self, test_pool, build, environment_label='', timeout_secs=(40 \* 60)):**
 
 Tests a Fuchsia build by sharding.
 
@@ -551,7 +551,7 @@ Returns:
   A list of FuchsiaTestResults representing the completed test tasks that
   were not subject to an infra failure.
 
-&mdash; **def [test\_on\_host](/recipe_modules/fuchsia/api.py#592)(self, build):**
+&mdash; **def [test\_on\_host](/recipe_modules/fuchsia/api.py#613)(self, build):**
 
 Tests a Fuchsia build from the host machine.
 

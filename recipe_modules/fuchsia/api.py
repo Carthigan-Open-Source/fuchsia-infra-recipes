@@ -53,9 +53,11 @@ VARIANTS_ZIRCON = [
     #('asan', '-A'),
 ]
 
-
 # Please use led to test zircon and fuchsia recipe runs when updating this pin.
 BOTANIST_CIPD_VERSION = 'git_revision:03587ff54cc1bcf03f9b2bcd9c7ad8fbaa4c39cf'
+
+# Canonical name for fvm.sparse.blk.
+FVM_SPARSE_BLK_NAME = 'storage-sparse'
 
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
@@ -69,6 +71,7 @@ class FuchsiaBuildResults(object):
     self._images = {}
     self._archives = {}
     self._checkout_root = checkout_root
+    self._fvm_size = None
 
   @property
   def target(self):
@@ -105,6 +108,24 @@ class FuchsiaBuildResults(object):
   def checkout_root(self):
     """The Fuchsia checkout root."""
     return self._checkout_root
+
+  @property
+  def fvm_size(self):
+    """Size of the fvm.sparse.blk produced by the build."""
+    if self._fvm_size:
+      return self._fvm_size
+
+    if FVM_SPARSE_BLK_NAME not in self.images:
+      return None
+    fvm_tool_path = self.zircon_build_dir.join('tools', 'fvm')
+    image_path = self.fuchsia_build_dir.join(
+        self.images[FVM_SPARSE_BLK_NAME]['path'])
+    fvm_size_result = self._api.step('fvm size',
+        [fvm_tool_path, image_path, 'size'],
+        stdout=self._api.raw_io.output(),
+        step_test_data=lambda: self._api.raw_io.test_api.stream_output('123'))
+    self._fvm_size = int(fvm_size_result.stdout)
+    return self._fvm_size
 
   def upload_results(self, gcs_bucket):
     """Upload build results to a given GCS bucket."""
@@ -1485,16 +1506,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
     The upload also includes metadata about this build so that the data can
     be used to create a self-contained BigQuery table. See INTK-709 for context.
     """
-    image_name = 'storage-sparse'
-    if image_name not in build_results.images:
+    if not build_results.fvm_size:
       return
-    fvm_tool_path = build_results.zircon_build_dir.join('tools', 'fvm')
-    image_path = build_results.fuchsia_build_dir.join(
-        build_results.images[image_name]['path'])
-    fvm_size_result = self.m.step('fvm size',
-        [fvm_tool_path, image_path, 'size'],
-        stdout=self.m.raw_io.output(),
-        step_test_data=lambda: self.m.raw_io.test_api.stream_output('123'))
     fvm_size_data = {
       'builder_name': self.m.buildbucket.builder_name,
       # This field is set to a string in the BQ table schema because it's just
@@ -1505,8 +1518,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
       'gitiles_commit_host': self.m.buildbucket.gitiles_commit.host,
       'gitiles_commit_id': self.m.buildbucket.gitiles_commit.id,
       'gitiles_commit_project': self.m.buildbucket.gitiles_commit.project,
-      'image_name': image_name,
-      'image_size': int(fvm_size_result.stdout),
+      'image_name': FVM_SPARSE_BLK_NAME,
+      'image_size': build_results.fvm_size,
     }
     fvm_size_path = self.m.path['cleanup'].join('fvm_size.json')
     self.m.file.write_raw('write fvm size',
