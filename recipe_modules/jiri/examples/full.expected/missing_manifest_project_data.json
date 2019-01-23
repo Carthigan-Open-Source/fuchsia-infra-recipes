@@ -43,6 +43,7 @@
       "-cache",
       "[CACHE]/git",
       "-shared",
+      "-enable-lockfile=true",
       "dir"
     ],
     "name": "jiri init"
@@ -160,6 +161,20 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "resolve",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-local-manifest=true",
+      "-output",
+      "[CLEANUP]",
+      "topaz/topaz"
+    ],
+    "name": "jiri resolve"
   },
   {
     "cmd": [],

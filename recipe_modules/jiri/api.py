@@ -42,7 +42,7 @@ class JiriApi(recipe_api.RecipeApi):
   def jiri(self):
     return self._jiri_executable
 
-  def init(self, dir=None, **kwargs):
+  def init(self, dir=None, use_lock_file=False, **kwargs):
     cmd = [
         'init',
         '-analytics-opt=false',
@@ -51,6 +51,8 @@ class JiriApi(recipe_api.RecipeApi):
         self.m.path['cache'].join('git'),
         '-shared',
     ]
+    if use_lock_file:
+      cmd.append('-enable-lockfile=true')
     if dir:
       cmd.append(dir)
 
@@ -298,6 +300,26 @@ class JiriApi(recipe_api.RecipeApi):
       new_revision (str|None): new revision to override the project's current.
     """
     cmd = ['override', '-revision', new_revision, project, remote]
+    return self(*cmd)
+
+  def resolve(self, local_manifest=False, output=None, manifests=[]):
+    """Generate jiri lockfile in json format for <manifest ...>. If no manifest
+    provided, jiri will use .jiri_manifest by default.
+
+    Args:
+      local_manifest (bool): use local manifest.
+      output (Path): path to the generated lockfile.
+      manifests (List): list of manifests to generate a lock file for.
+    """
+    cmd = [
+        'resolve',
+    ]
+    if local_manifest:
+      cmd.append('-local-manifest=true')
+    if output:
+      cmd.extend(['-output', output])
+    if manifests:
+      cmd.extend(manifests)
     return self(*cmd)
 
   def snapshot(self, file=None, test_data=None, **kwargs):

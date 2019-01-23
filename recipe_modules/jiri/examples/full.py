@@ -15,14 +15,15 @@ DEPS = [
     'recipe_engine/step',
 ]
 
-
 PROPERTIES = {
-    'tryjob': Property(kind=bool, help='', default=False),
+    'tryjob':
+        Property(kind=bool, help='', default=False),
     'override':
-        Property(kind=bool,
-                 help='Whether to override the imported manifest with '+
-                 'commit\'s given revision.',
-                 default=False),
+        Property(
+            kind=bool,
+            help='Whether to override the imported manifest with ' +
+            'commit\'s given revision.',
+            default=False),
 }
 
 
@@ -32,7 +33,7 @@ def RunSteps(api, tryjob, override):
   assert api.jiri.jiri
 
   # Setup a new jiri root.
-  api.jiri.init('dir')
+  api.jiri.init('dir', use_lock_file=True)
 
   # Import the manifest.
   api.jiri.import_manifest(
@@ -40,8 +41,7 @@ def RunSteps(api, tryjob, override):
       'https://fuchsia.googlesource.com',
       name='manifest',
       revision='c22471f4e3f842ae18dd9adec82ed9eb78ed1127',
-      overwrite=True
-  )
+      overwrite=True)
 
   # Import the manifest with a remote branch.
   api.jiri.import_manifest(
@@ -50,8 +50,7 @@ def RunSteps(api, tryjob, override):
       name='manifest',
       revision='c22471f4e3f842ae18dd9adec82ed9eb78ed1127',
       remote_branch='master',
-      overwrite=True
-  )
+      overwrite=True)
 
   if override:
     api.jiri.override(
@@ -69,7 +68,15 @@ def RunSteps(api, tryjob, override):
       imports=['c', ('d', 'fc4dc762688d2263b254208f444f5c0a4b91bc07')],
       packages=[('e', 'z1R_-lysycEAb35RDsLgM0YfqCwIT4zvu5_lCVPV37gC')])
 
-  # Read a project from the manifest
+  # Resolve CIPD lock file.
+  api.jiri.resolve(
+      local_manifest=True,
+      output=api.path['cleanup'],
+      manifests=[
+          'topaz/topaz',
+      ])
+
+  # Read a project from the manifest.
   project_dict = api.jiri.read_manifest_element(
       manifest='minimal',
       element_type='project',
@@ -101,7 +108,6 @@ def RunSteps(api, tryjob, override):
   # above checks with more mock data.
   if not element_dict.get('name'):
     assert not element_dict
-
 
   # Read a package from the manifest.
   element_dict = api.jiri.read_manifest_element(
