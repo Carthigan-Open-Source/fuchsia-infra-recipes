@@ -1533,6 +1533,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     args = [
       'target_cpu="%s"' % target,
       'is_debug=%s' % ('true' if is_debug else 'false'),
+      'gocache_dir=%s' % self.m.path['cache'].join('go'),
     ]
 
     if board:
