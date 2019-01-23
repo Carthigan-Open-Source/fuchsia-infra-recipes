@@ -139,11 +139,11 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
   if checkout_snapshot:
     if api.properties.get('tryjob'):
       assert len(build.input.gerrit_changes) == 1
-      checkout = api.checkout.checkout_patched_snapshot(
+      checkout = api.checkout.from_patchset_snapshot(
           path=api.path['start_dir'],
           gerrit_change=build.input.gerrit_changes[0])
     else:
-      checkout = api.checkout.checkout_snapshot(
+      checkout = api.checkout.from_commit_snapshot(
           path=api.path['start_dir'],
           gitiles_commit=build.input.gitiles_commit)
   else:

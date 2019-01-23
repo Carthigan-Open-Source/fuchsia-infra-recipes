@@ -270,39 +270,6 @@ Returns:
 
 An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds.
 
-&mdash; **def [checkout\_patched\_snapshot](/recipe_modules/checkout/api.py#514)(self, path, gerrit_change, timeout_secs=(20 \* 60)):**
-
-Uses Jiri to check out Fuchsia from a Jiri snapshot from a Gerrit patch.
-The root of the checkout is returned via CheckoutResults.root_dir.
-
-Args:
-  path (Path): The Fuchsia checkout root.
-  gerrit_change (buildbucket.common_pb2.GerritChange): A Gerrit change.
-  timeout_secs (int): How long to wait for the checkout to complete
-      before failing
-
-Returns:
-  A CheckoutResults containing details of the checkout.
-
-&mdash; **def [checkout\_snapshot](/recipe_modules/checkout/api.py#469)(self, path, repository=None, revision=None, gitiles_commit=None, timeout_secs=(20 \* 60)):**
-
-Uses Jiri to check out Fuchsia from a Jiri snapshot.
-
-The root of the checkout is returned via CheckoutResults.root_dir.
-
-Args:
-  path (Path): The Fuchsia checkout root.
-  repository (str): A URL to the remote repository containing the snapshot.
-    The snapshot should be available at the top-level in a file called
-    'snapshot'.
-  revision (str): The git revision to check out from the repository.
-  gitiles_commit (buildbucket.common_pb2.GitilesCommit): A Gitiles commit.
-  timeout_secs (int): How long to wait for the checkout to complete
-      before failing.
-
-Returns:
-  A CheckoutResults containing details of the checkout.
-
 &mdash; **def [deprecated\_checkout](/recipe_modules/checkout/api.py#157)(self, path, manifest, remote, project=None, build_input=None, timeout_secs=None, run_hooks=True, override=False):**
 
 Initializes and populates a jiri checkout from a remote manifest.
@@ -359,6 +326,21 @@ Args:
     override (bool): Whether to override the imported manifest with a commit's
         given revision.
 
+&mdash; **def [from\_commit\_snapshot](/recipe_modules/checkout/api.py#467)(self, path, gitiles_commit, timeout_secs=(20 \* 60)):**
+
+Uses Jiri to check out Fuchsia from a Jiri snapshot and Gitiles commit.
+
+The root of the checkout is returned via CheckoutResults.root_dir.
+
+Args:
+  path (Path): The Fuchsia checkout root.
+  gitiles_commit (buildbucket.common_pb2.GitilesCommit): A Gitiles commit.
+  timeout_secs (int): How long to wait for the checkout to complete
+      before failing.
+
+Returns:
+  A CheckoutResults containing details of the checkout.
+
 &mdash; **def [from\_patchset](/recipe_modules/checkout/api.py#213)(self, path, manifest, remote, project, run_hooks, timeout_secs, gerrit_change):**
 
 Initializes and populates a Jiri checkout from a remote manifest and Gerrit change.
@@ -372,6 +354,20 @@ Args:
         build.
     timeout_secs (int): A timeout for jiri update in seconds.
     gerrit_change: An element from buildbucket.build_pb2.Build.Input.gerrit_changes.
+
+&mdash; **def [from\_patchset\_snapshot](/recipe_modules/checkout/api.py#503)(self, path, gerrit_change, timeout_secs=(20 \* 60)):**
+
+Uses Jiri to check out Fuchsia from a Jiri snapshot from a Gerrit patch.
+The root of the checkout is returned via CheckoutResults.root_dir.
+
+Args:
+  path (Path): The Fuchsia checkout root.
+  gerrit_change (buildbucket.common_pb2.GerritChange): A Gerrit change.
+  timeout_secs (int): How long to wait for the checkout to complete
+      before failing
+
+Returns:
+  A CheckoutResults containing details of the checkout.
 ### *recipe_modules* / [clang\_tidy](/recipe_modules/clang_tidy)
 
 [DEPS](/recipe_modules/clang_tidy/__init__.py#1): [git](#recipe_modules-git), [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]

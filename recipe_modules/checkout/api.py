@@ -134,11 +134,11 @@ class CheckoutApi(recipe_api.RecipeApi):
     if self._use_snapshot:
       if self.m.properties.get('tryjob'):
         assert len(build.input.gerrit_changes) == 1
-        checkout = self.checkout_patched_snapshot(
-            path=self.m.path['start_dir'], gerrit_change=build.input.gerrit_changes[0])
+        checkout = self.from_patchset_snapshot(path=self.m.path['start_dir'], 
+                                               gerrit_change=build.input.gerrit_changes[0])
       else:
-        checkout = self.checkout_snapshot(path=self.m.path['start_dir'],
-                                                     gitiles_commit=build.input.gitiles_commit)
+        checkout = self.from_commit_snapshot(path=self.m.path['start_dir'],
+                                             gitiles_commit=build.input.gitiles_commit)
     else:
       assert self._manifest
       assert self._remote
@@ -464,24 +464,16 @@ class CheckoutApi(recipe_api.RecipeApi):
         return self.finalize_checkout(path=path,
                                       snapshot_file=snapshot_file)
 
-  # TODO(tonglisayhi): Rename this method to from_commit_snapshot
-  # in a later CL
-  def checkout_snapshot(self,
-                        path,
-                        repository=None,
-                        revision=None,
-                        gitiles_commit=None,
-                        timeout_secs=20 * 60):
-    """Uses Jiri to check out Fuchsia from a Jiri snapshot.
+  def from_commit_snapshot(self,
+                           path,
+                           gitiles_commit,
+                           timeout_secs=20 * 60):
+    """Uses Jiri to check out Fuchsia from a Jiri snapshot and Gitiles commit.
 
     The root of the checkout is returned via CheckoutResults.root_dir.
 
     Args:
       path (Path): The Fuchsia checkout root.
-      repository (str): A URL to the remote repository containing the snapshot.
-        The snapshot should be available at the top-level in a file called
-        'snapshot'.
-      revision (str): The git revision to check out from the repository.
       gitiles_commit (buildbucket.common_pb2.GitilesCommit): A Gitiles commit.
       timeout_secs (int): How long to wait for the checkout to complete
           before failing.
@@ -489,12 +481,11 @@ class CheckoutApi(recipe_api.RecipeApi):
     Returns:
       A CheckoutResults containing details of the checkout.
     """
-    if gitiles_commit:
-      repository = repository or 'https://%s/%s' % (
-          gitiles_commit.host,
-          gitiles_commit.project,
-      )
-      revision = revision or gitiles_commit.id
+    repository = 'https://%s/%s' % (
+        gitiles_commit.host,
+        gitiles_commit.project,
+    )
+    revision = gitiles_commit.id
 
     with self.m.context(infra_steps=True):
       snapshot_repo_dir = self.m.path['cleanup'].join('snapshot_repo')
@@ -509,12 +500,10 @@ class CheckoutApi(recipe_api.RecipeApi):
 
       return self._checkout_snapshot(path=path, snapshot_repo_dir=snapshot_repo_dir)
 
-  # TODO(tonglisayhi): Rename this method to from_patchset_snapshot
-  # in a later CL
-  def checkout_patched_snapshot(self,
-                                path,
-                                gerrit_change,
-                                timeout_secs=20 * 60):
+  def from_patchset_snapshot(self,
+                             path,
+                             gerrit_change,
+                             timeout_secs=20 * 60):
     """Uses Jiri to check out Fuchsia from a Jiri snapshot from a Gerrit patch.
     The root of the checkout is returned via CheckoutResults.root_dir.
 
