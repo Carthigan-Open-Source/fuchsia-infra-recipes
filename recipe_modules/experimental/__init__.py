@@ -19,4 +19,11 @@ PROPERTIES = {
             kind=bool,
             default=False,
         ),
+    'experimental.host_driven':
+        Property(
+            help='Enables the host-driven testing feature',
+            param_name='host_driven',
+            kind=bool,
+            default=False,
+        ),
 }

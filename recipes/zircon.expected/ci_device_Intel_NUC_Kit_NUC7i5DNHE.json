@@ -636,7 +636,7 @@
       "-hard-timeout",
       "2400",
       "-cipd-package",
-      "botanist:fuchsia/tools/botanist/linux-amd64=git_revision:03587ff54cc1bcf03f9b2bcd9c7ad8fbaa4c39cf",
+      "botanist:fuchsia/tools/botanist/linux-amd64=git_revision:64a20edc18bec5de658d8d097b58ca4ff3408888",
       "-output",
       "out.tar",
       "-raw-cmd",

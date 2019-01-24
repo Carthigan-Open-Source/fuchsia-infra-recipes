@@ -27,8 +27,8 @@ TEST_IO_TIMEOUT_SECS = 180
 RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 
 # Please use led to test zircon and fuchsia recipe runs when updating these pins.
-BOTANIST_CIPD_VERSION = 'git_revision:03587ff54cc1bcf03f9b2bcd9c7ad8fbaa4c39cf'
-TESTRUNNER_CIPD_VERSION = 'git_revision:ff5cf19bcd7e49a64d236e1e1eeca8555af170a3'
+BOTANIST_CIPD_VERSION = 'git_revision:64a20edc18bec5de658d8d097b58ca4ff3408888'
+TESTRUNNER_CIPD_VERSION = 'git_revision:64a20edc18bec5de658d8d097b58ca4ff3408888'
 FASTBOOT_CIPD_VERSION = 'version:28.0.1-4986621'
 
 # Name of BigQuery project and table for uploading artifacts.
@@ -360,10 +360,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
     Returns:
       An api.swarming.TaskRequest representing the swarming task request.
     """
-    # TODO(IN-931): Only valid for Linux/Mac tests. Extend to device tests as
-    # well.
-    assert not shard.targets_fuchsia
-
     # To freely archive files from the build directory, the source, and those we
     # dynamically create, we create a tree of symlinks in a fresh directory and
     # isolate that. This solves the problems of (a) finding a root directory
@@ -377,26 +373,53 @@ class FuchsiaApi(recipe_api.RecipeApi):
                      [test.render_to_jsonish() for test in shard.tests],
                      isolate_tree.root.join(test_manifest))
 
-    testrunner_cmd = [
-        './testrunner/testrunner',
-        '-archive',
-        TEST_RESULTS_ARCHIVE_NAME,
-        test_manifest,
-    ]
-    outputs = [TEST_RESULTS_ARCHIVE_NAME]
+    cmd = []
+    outputs = []
+    cipd_packages = []
+
+    if shard.targets_fuchsia:
+      testrunner_stdout = 'testrunner-stdout.txt'
+      testrunner_stderr = 'testrunner-stderr.txt'
+      botanist_cmd = [
+          './botanist/botanist',
+          'run',
+          '-images', IMAGES_JSON,
+          '-stdout', testrunner_stdout,
+          '-stderr', testrunner_stderr,
+      ]
+      outputs.extend([testrunner_stdout, testrunner_stderr])
+
+      if build.target == 'arm64':
+        botanist_cmd.extend(['-fastboot', './fastboot/fastboot'])
+        cipd_packages.append(
+          ('fastboot', 'fuchsia/infra/external/fastboot/linux-amd64', FASTBOOT_CIPD_VERSION),
+        )
+      cipd_packages.append(
+          ('botanist', 'fuchsia/tools/botanist/linux-amd64', self.botanist_version),
+      )
+      cmd.extend(botanist_cmd)
+
+    cmd.extend([
+      './testrunner/testrunner',
+      '-archive', TEST_RESULTS_ARCHIVE_NAME,
+      test_manifest,
+    ])
+    outputs.append(TEST_RESULTS_ARCHIVE_NAME)
 
     isolated_hash = self._isolate_build_artifacts(isolate_tree, build, shard)
     dimensions = {'pool': 'fuchsia.tests'}
     dimensions.update(shard.dimensions)
 
-    cipd_packages = [
-        ('testrunner', 'fuchsia/tools/testrunner/linux-amd64',
+    # If not targeting fuchsia, the task will run a machine with the same OS
+    # as the current.
+    cipd_packages.append(
+        ('testrunner', 'fuchsia/tools/testrunner/%s-amd64' % self.m.platform.name,
          self.testrunner_version),
-    ]
+    )
 
     return self.m.swarming.task_request(
         name=shard.name,
-        cmd=testrunner_cmd,
+        cmd=cmd,
         isolated=isolated_hash,
         dimensions=dimensions,
         expiration_secs=self._swarming_expiration_timeout_secs,
@@ -694,28 +717,26 @@ class FuchsiaApi(recipe_api.RecipeApi):
         )
         build.images['zircon-a']['path'] = shard_zbi_filename
 
-        # TODO(IN-931): Move device tests over to using
-        # _construct_test_task_request as well.
-        if not shard.targets_fuchsia:
-          task_requests.append(
+        if shard.device_type == 'QEMU':
+          task_requests.append(self._construct_qemu_task_request(
+              task_name=shard.name,
+              test_pool=test_pool,
+              build=build,
+              timeout_secs=timeout_secs,
+              # TODO(IN-654): Add support for external_network and secret_bytes.
+              external_network=False,
+              secret_bytes='',
+          ))
+        else:
+          if self.m.experimental.host_driven or not shard.targets_fuchsia:
+            task_requests.append(
               self._construct_test_task_request(
                   build=build,
                   shard=shard,
                   timeout_secs=timeout_secs,
-              ))
-        elif shard.device_type == 'QEMU':
-          task_requests.append(
-              self._construct_qemu_task_request(
-                  task_name=shard.name,
-                  test_pool=test_pool,
-                  build=build,
-                  timeout_secs=timeout_secs,
-                  # TODO(IN-654): Add support for external_network and secret_bytes.
-                  external_network=False,
-                  secret_bytes='',
-              ))
-        else:
-          task_requests.append(
+            ))
+          else:
+            task_requests.append(
               self._construct_device_task_request(
                   task_name=shard.name,
                   test_pool=test_pool,
@@ -752,21 +773,32 @@ class FuchsiaApi(recipe_api.RecipeApi):
           # otherwise, a step failure will raised on exiting the defer_results()
           # scope.
           if result.state == self.m.swarming.TaskState.SUCCESS:
-            assert len(
-                result.outputs) == 1, 'len(%s) != 1' % repr(result.outputs)
-            archive_name = result.outputs.keys()[0]
-            results_dir = self.results_dir_on_host.join(result.id)
-            test_results_map = self._extract_test_results(
-                step_name='extract %s results' % result.name,
-                is_qemu=is_qemu[result.name],
-                archive_path=result.outputs[archive_name],
-                # Write test results to the a subdirectory of |results_dir_on_host|
-                # so as not to collide with host test results.
-                leak_to=results_dir,
-            )
+            test_results_map = None
+            for name, path in result.outputs.iteritems():
+              if name in [TEST_RESULTS_ARCHIVE_NAME, TEST_RESULTS_MINFS_NAME]:
+                results_dir = self.results_dir_on_host.join(result.id)
+                test_results_map = self._extract_test_results(
+                  step_name='extract %s results' % result.name,
+                  is_qemu=is_qemu[result.name],
+                  archive_path=path,
+                  # Write test results to the a subdirectory of |results_dir_on_host|
+                  # so as not to collide with host test results.
+                  leak_to=results_dir,
+                )
+              else:
+                contents = self.m.file.read_text(
+                    'read %s' % name, path, test_data='extra log contents',
+                ).get_result()
+                self.m.step.active_result.presentation.logs[name] = (
+                    contents.splitlines()
+                )
+
 
             # Analyze results if extraction was successful; otherwise, a step
             # failure will raised on exiting the defer_results() scope.
+            assert test_results_map, (
+                'test archive not found amongst outputs of task %s' % result.name,
+            )
             if test_results_map.is_ok:
               with self.m.context(infra_steps=False):
                 test_results = self.m.testing.FuchsiaTestResults(

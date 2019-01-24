@@ -701,7 +701,7 @@
       "-server",
       "https://chromium-swarm.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"expiration_secs\": \"600\", \"name\": \"all tests\", \"priority\": \"200\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/linux-amd64\", \"path\": \"botanist\", \"version\": \"git_revision:03587ff54cc1bcf03f9b2bcd9c7ad8fbaa4c39cf\"}]}, \"command\": [\"./botanist/botanist\", \"zedboot\", \"-properties\", \"/etc/botanist/config.json\", \"-images\", \"images.json\", \"-results-dir\", \"/tmp/infra-test-output\", \"-out\", \"out.tar\", \"-hacky-host-cmd\", \"/etc/connectivity/host_cmds.sh\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"dimensions\": [{\"key\": \"device_type\", \"value\": \"Intel NUC Kit NUC6i3SYK\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}, {\"key\": \"id\", \"value\": \"fuchsia-tests-x64-lab01-0001--ocean-drank-wick-spot\"}], \"execution_timeout_secs\": \"3600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"out.tar\"]}}]}",
+      "{\"requests\": [{\"expiration_secs\": \"600\", \"name\": \"all tests\", \"priority\": \"200\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/linux-amd64\", \"path\": \"botanist\", \"version\": \"git_revision:64a20edc18bec5de658d8d097b58ca4ff3408888\"}]}, \"command\": [\"./botanist/botanist\", \"zedboot\", \"-properties\", \"/etc/botanist/config.json\", \"-images\", \"images.json\", \"-results-dir\", \"/tmp/infra-test-output\", \"-out\", \"out.tar\", \"-hacky-host-cmd\", \"/etc/connectivity/host_cmds.sh\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"dimensions\": [{\"key\": \"device_type\", \"value\": \"Intel NUC Kit NUC6i3SYK\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}, {\"key\": \"id\", \"value\": \"fuchsia-tests-x64-lab01-0001--ocean-drank-wick-spot\"}], \"execution_timeout_secs\": \"3600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"out.tar\"]}}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -721,7 +721,7 @@
       "@@@STEP_LOG_LINE@json.output@              {@@@",
       "@@@STEP_LOG_LINE@json.output@                \"package_name\": \"fuchsia/tools/botanist/linux-amd64\", @@@",
       "@@@STEP_LOG_LINE@json.output@                \"path\": \"botanist\", @@@",
-      "@@@STEP_LOG_LINE@json.output@                \"version\": \"git_revision:03587ff54cc1bcf03f9b2bcd9c7ad8fbaa4c39cf\"@@@",
+      "@@@STEP_LOG_LINE@json.output@                \"version\": \"git_revision:64a20edc18bec5de658d8d097b58ca4ff3408888\"@@@",
       "@@@STEP_LOG_LINE@json.output@              }@@@",
       "@@@STEP_LOG_LINE@json.output@            ]@@@",
       "@@@STEP_LOG_LINE@json.output@          }, @@@",
@@ -781,7 +781,7 @@
       "-output-dir",
       "[CLEANUP]/swarming_tmp_2",
       "-requests-json",
-      "{\"tasks\": [{\"request\": {\"expiration_secs\": \"3600\", \"name\": \"all tests\", \"priority\": \"100\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/linux-amd64\", \"path\": \"botanist\", \"version\": \"git_revision:03587ff54cc1bcf03f9b2bcd9c7ad8fbaa4c39cf\"}]}, \"command\": [\"./botanist/botanist\", \"zedboot\", \"-properties\", \"/etc/botanist/config.json\", \"-images\", \"images.json\", \"-results-dir\", \"/tmp/infra-test-output\", \"-out\", \"out.tar\", \"-hacky-host-cmd\", \"/etc/connectivity/host_cmds.sh\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"dimensions\": [{\"key\": \"device_type\", \"value\": \"Intel NUC Kit NUC6i3SYK\"}, {\"key\": \"id\", \"value\": \"fuchsia-tests-x64-lab01-0001--ocean-drank-wick-spot\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"execution_timeout_secs\": \"3600\", \"grace_period_secs\": \"30\", \"io_timeout_secs\": \"1200\"}, \"user\": \"luci\"}, \"task_id\": \"39927049b6ee7010\"}]}"
+      "{\"tasks\": [{\"request\": {\"expiration_secs\": \"3600\", \"name\": \"all tests\", \"priority\": \"100\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/linux-amd64\", \"path\": \"botanist\", \"version\": \"git_revision:64a20edc18bec5de658d8d097b58ca4ff3408888\"}]}, \"command\": [\"./botanist/botanist\", \"zedboot\", \"-properties\", \"/etc/botanist/config.json\", \"-images\", \"images.json\", \"-results-dir\", \"/tmp/infra-test-output\", \"-out\", \"out.tar\", \"-hacky-host-cmd\", \"/etc/connectivity/host_cmds.sh\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"dimensions\": [{\"key\": \"device_type\", \"value\": \"Intel NUC Kit NUC6i3SYK\"}, {\"key\": \"id\", \"value\": \"fuchsia-tests-x64-lab01-0001--ocean-drank-wick-spot\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"execution_timeout_secs\": \"3600\", \"grace_period_secs\": \"30\", \"io_timeout_secs\": \"1200\"}, \"user\": \"luci\"}, \"task_id\": \"39927049b6ee7010\"}]}"
     ],
     "infra_step": true,
     "name": "collect",

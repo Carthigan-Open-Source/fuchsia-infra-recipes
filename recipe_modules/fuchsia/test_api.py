@@ -122,6 +122,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
                      name='test',
                      state=None,
                      output='hello world!',
+                     outputs=None,
                      device=False):
     """Returns mock data for task results.
 
@@ -131,12 +132,13 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
     Args:
       state (api.swarming.TaskState): The collected task's state.
       output (str): The mock task's stdout/stderr.
+      outputs (list(str)|None): Outputs of the task.
       device (bool): Whether we're mocking testing on a hardware device.
 
     Returns:
       Mock data for a Swarming task result which ran Fuchsia tests.
     """
-    outputs = ['out.tar'] if device else ['output.fs']
+    outputs = outputs or (['out.tar'] if device else ['output.fs'])
     return self.m.swarming.task_data(
         id=id,
         name=name,
