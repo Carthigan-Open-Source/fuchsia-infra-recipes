@@ -501,7 +501,8 @@
       "arm64-thinlto-shared/libffmpeg.so",
       "arm64-profile-shared/libffmpeg.so",
       "arm64-asan-shared/libffmpeg.so",
-      "arm64-ubsan-shared/libffmpeg.so"
+      "arm64-ubsan-shared/libffmpeg.so",
+      "build/gn:host_tests"
     ],
     "name": "arm64.build.build fuchsia.ninja",
     "~followup_annotations": [
@@ -1260,7 +1261,8 @@
       "x64-thinlto-shared/libffmpeg.so",
       "x64-profile-shared/libffmpeg.so",
       "x64-asan-shared/libffmpeg.so",
-      "x64-ubsan-shared/libffmpeg.so"
+      "x64-ubsan-shared/libffmpeg.so",
+      "build/gn:host_tests"
     ],
     "name": "x64.build.build fuchsia.ninja",
     "~followup_annotations": [

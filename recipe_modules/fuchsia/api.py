@@ -28,8 +28,9 @@ TEST_IO_TIMEOUT_SECS = 180
 # The path in the BootFS manifest that we want runcmds to show up at.
 RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 
-# Please use led to test zircon and fuchsia recipe runs when updating this pin.
+# Please use led to test zircon and fuchsia recipe runs when updating these pins.
 BOTANIST_CIPD_VERSION = 'git_revision:03587ff54cc1bcf03f9b2bcd9c7ad8fbaa4c39cf'
+TESTRUNNER_CIPD_VERSION = 'git_revision:ff5cf19bcd7e49a64d236e1e1eeca8555af170a3'
 
 # Name of BigQuery project and table for uploading artifacts.
 BIGQUERY_PROJECT = 'fuchsia-infra'
@@ -37,6 +38,9 @@ BIGQUERY_ARTIFACTS_DATASET = 'artifacts'
 
 # Image manifest names produced by the build.
 IMAGES_JSON = 'images.json'
+
+TEST_RESULTS_ARCHIVE_NAME = 'out.tar'
+TEST_RESULTS_MINFS_NAME = 'output.fs'
 
 
 class FuchsiaTestResults(object):
@@ -204,33 +208,51 @@ class FuchsiaApi(recipe_api.RecipeApi):
     if symbolized_lines:
       symbolize_result.presentation.logs['symbolized logs'] = symbolized_lines
 
-  def _isolate_build_artifacts(self, build, isolate_tree):
+  def _isolate_build_artifacts(self, isolate_tree, build, shard=None):
     """Populates a tree with build artifacts and isolates it.
 
-    Specifically, the images in the build are linked into the tree and a
-    manifest of them is created in the root.
+    Specifically, the following is linked into or created within the tree:
+      - The images in the build are linked in and manifest of them is created
+        in the root, if targeting a fuchsia device;
+      - The Linux/Mac tests in the shard and their runtime dependencies.
 
     Args:
-      build (FuchsiaBuildResults): The result of a fuchsia build.
       isolate_tree (api.file.SymlinkTree): A tree into which artifacts may be
         linked.
+      build (FuchsiaBuildResults): The result of a fuchsia build.
+      shard (api.testsharder.Shard|None): A test shard.
 
     Returns:
       The isolated hash that may be used to reference and download the
       artifacts.
     """
-    image_list = build.images.values()
-    image_manifest_path = isolate_tree.root.join(IMAGES_JSON)
-    self._write_json('write image manifest', image_list, image_manifest_path)
-
-    for image in image_list:
+    def register_link(relpath):
+      """Prepares a symlink of a relative path within the build directory to the tree."""
       isolate_tree.register_link(
-          target=build.fuchsia_build_dir.join(image['path']),
-          linkname=isolate_tree.root.join(image['path']),
+          target=build.fuchsia_build_dir.join(relpath),
+          linkname=isolate_tree.root.join(relpath),
       )
 
-    isolated = self.m.isolated.isolated(isolate_tree.root)
+    # TODO(IN-931): Remove `shard is None` condition once device and QEMU
+    # codepaths are passing shard and using _construct_test_task_request().
+    if shard is None or shard.targets_fuchsia:
+      image_list = build.images.values()
+      image_manifest_path = isolate_tree.root.join(IMAGES_JSON)
+      self._write_json('write image manifest', image_list, image_manifest_path)
+      for image in image_list:
+        register_link(image['path'])
+
+    if shard:
+      for test in shard.tests:
+        if test.os in ['linux', 'mac']:
+          register_link(test.location)
+          for dep in test.deps:
+            # GN might record a test as its own runtime dependency.
+            if dep != test.location:
+              register_link(dep)
+
     isolate_tree.create_links('create tree of build artifacts')
+    isolated = self.m.isolated.isolated(isolate_tree.root)
     isolated.add_dir(isolate_tree.root)
     return isolated.archive('isolate build artifacts')
 
@@ -238,6 +260,11 @@ class FuchsiaApi(recipe_api.RecipeApi):
   def botanist_version(self):
     """The current version of botanist being used."""
     return BOTANIST_CIPD_VERSION
+
+  @property
+  def testrunner_version(self):
+    """The current version of testrunner being used."""
+    return TESTRUNNER_CIPD_VERSION
 
   @property
   def results_dir_on_target(self):
@@ -370,8 +397,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     # MinFS image arbitrarily, as it appears it can hold our test output
     # comfortably without going overboard on size.
     #
-    minfs_image_name = 'output.fs'
-    minfs_image_path = isolate_tree.root.join(minfs_image_name)
+    minfs_image_path = isolate_tree.root.join(TEST_RESULTS_MINFS_NAME)
     self.m.minfs.create(minfs_image_path, '1G', name='create test image')
 
     botanist_cmd = [
@@ -380,7 +406,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
       '-qemu-dir', './qemu/bin',
       '-images', IMAGES_JSON,
       '-arch', build.target,
-      '-minfs', minfs_image_name,
+      '-minfs', TEST_RESULTS_MINFS_NAME,
       '-pci-addr', TEST_FS_PCI_ADDR,
       '-use-kvm'
     ] # yapf: disable
@@ -391,7 +417,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     botanist_cmd.append(
         'zircon.autorun.system=/boot/bin/sh+/boot/%s' % RUNCMDS_BOOTFS_PATH)
 
-    isolated_hash = self._isolate_build_artifacts(build, isolate_tree)
+    isolated_hash = self._isolate_build_artifacts(isolate_tree, build)
 
     cipd_arch = {
         'arm64': 'arm64',
@@ -416,7 +442,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
         io_timeout_secs=TEST_IO_TIMEOUT_SECS,
         hard_timeout_secs=timeout_secs,
         secret_bytes=secret_bytes,
-        outputs=[minfs_image_name],
+        outputs=[TEST_RESULTS_MINFS_NAME],
         cipd_packages=[
             ('qemu', 'fuchsia/qemu/linux-%s' % cipd_arch, 'latest'),
             ('botanist', 'fuchsia/tools/botanist/linux-%s' % cipd_arch,
@@ -457,14 +483,13 @@ class FuchsiaApi(recipe_api.RecipeApi):
     self.m.swarming.ensure_swarming(version='latest')
 
     # Construct the botanist command.
-    output_archive_name = 'out.tar'
     botanist_cmd = [
       './botanist/botanist',
       'zedboot',
       '-properties', '/etc/botanist/config.json',
       '-images', IMAGES_JSON,
       '-results-dir', self.results_dir_on_target,
-      '-out', output_archive_name,
+      '-out', TEST_RESULTS_ARCHIVE_NAME,
     ] # yapf: disable
 
     cipd_packages = [
@@ -492,7 +517,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     # directory without fear of collision, and (c) not having to isolate
     # extraneous files.
     isolate_tree = self.m.file.symlink_tree(root=self.m.path.mkdtemp('isolate'))
-    isolated_hash = self._isolate_build_artifacts(build, isolate_tree)
+    isolated_hash = self._isolate_build_artifacts(isolate_tree, build)
 
     dimensions = {
         'pool': test_pool,
@@ -508,7 +533,63 @@ class FuchsiaApi(recipe_api.RecipeApi):
         expiration_secs=self._swarming_expiration_timeout_secs,
         io_timeout_secs=TEST_IO_TIMEOUT_SECS,
         hard_timeout_secs=timeout_secs,
-        outputs=[output_archive_name],
+        outputs=[TEST_RESULTS_ARCHIVE_NAME],
+        cipd_packages=cipd_packages,
+    )
+
+  def _construct_test_task_request(self, build, shard, timeout_secs):
+    """Constructs a Swarming task request to run Fuchsia tests.
+
+    Args:
+      build (FuchsiaBuildResults): The Fuchsia build to test.
+      shard (api.testsharder.Shard): A shard of tests.
+      timeout_secs (int): The amount of seconds to wait for the tests to
+        execute before giving up.
+
+    Returns:
+      An api.swarming.TaskRequest representing the swarming task request.
+    """
+    # TODO(IN-931): Only valid for Linux/Mac tests. Extend to device tests as
+    # well.
+    assert not shard.targets_fuchsia
+
+    # To freely archive files from the build directory, the source, and those we
+    # dynamically create, we create a tree of symlinks in a fresh directory and
+    # isolate that. This solves the problems of (a) finding a root directory
+    # that works for all artifacts, (b) being able to create files in that
+    # directory without fear of collision, and (c) not having to isolate
+    # extraneous files.
+    isolate_tree = self.m.file.symlink_tree(root=self.m.path.mkdtemp('isolate'))
+
+    test_manifest = 'tests.json'
+    self._write_json('write test manifest',
+                     [test.render_to_jsonish() for test in shard.tests],
+                     isolate_tree.root.join(test_manifest))
+
+    testrunner_cmd = [
+      './testrunner/testrunner',
+      '-archive', TEST_RESULTS_ARCHIVE_NAME,
+      test_manifest,
+    ]
+    outputs = [ TEST_RESULTS_ARCHIVE_NAME ]
+
+    isolated_hash = self._isolate_build_artifacts(isolate_tree, build, shard)
+    dimensions = {'pool': 'fuchsia.tests'}
+    dimensions.update(shard.dimensions)
+
+    cipd_packages=[
+        ('testrunner', 'fuchsia/tools/testrunner/linux-amd64', self.testrunner_version),
+    ]
+
+    return self.m.swarming.task_request(
+        name=shard.name,
+        cmd=testrunner_cmd,
+        isolated=isolated_hash,
+        dimensions=dimensions,
+        expiration_secs=self._swarming_expiration_timeout_secs,
+        io_timeout_secs=TEST_IO_TIMEOUT_SECS,
+        hard_timeout_secs=timeout_secs,
+        outputs=outputs,
         cipd_packages=cipd_packages,
     )
 
@@ -753,7 +834,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
     task_requests = []
     is_qemu = {}
     for shard in shards:
-      assert shard.device_type, 'device_type dimension must be present'
       with self.m.step.nest('shard %s' % shard.name):
         is_qemu[shard.name] = shard.device_type == 'QEMU'
 
@@ -801,17 +881,24 @@ class FuchsiaApi(recipe_api.RecipeApi):
         )
         build.images['zircon-a']['path'] = shard_zbi_filename
 
-        if shard.device_type == 'QEMU':
-          task_requests.append(
-              self._construct_qemu_task_request(
-                  task_name=shard.name,
-                  test_pool=test_pool,
-                  build=build,
-                  timeout_secs=timeout_secs,
-                  # TODO(IN-654): Add support for external_network and secret_bytes.
-                  external_network=False,
-                  secret_bytes='',
-              ))
+        # TODO(IN-931): Move device tests over to using
+        # _construct_test_task_request as well.
+        if not shard.targets_fuchsia:
+          task_requests.append(self._construct_test_task_request(
+              build=build,
+              shard=shard,
+              timeout_secs=timeout_secs,
+          ))
+        elif shard.device_type == 'QEMU':
+          task_requests.append(self._construct_qemu_task_request(
+              task_name=shard.name,
+              test_pool=test_pool,
+              build=build,
+              timeout_secs=timeout_secs,
+              # TODO(IN-654): Add support for external_network and secret_bytes.
+              external_network=False,
+              secret_bytes='',
+          ))
         else:
           task_requests.append(
               self._construct_device_task_request(
@@ -850,18 +937,16 @@ class FuchsiaApi(recipe_api.RecipeApi):
           # otherwise, a step failure will raised on exiting the defer_results()
           # scope.
           if result.state == self.m.swarming.TaskState.SUCCESS:
-            # There should only be one archive.
-            assert len(
-                result.outputs) == 1, 'len(%s) != 1' % repr(result.outputs)
+            assert len(result.outputs) == 1, 'len(%s) != 1' % repr(result.outputs)
             archive_name = result.outputs.keys()[0]
             results_dir = self.results_dir_on_host.join(result.id)
             test_results_map = self._extract_test_results(
-                step_name='extract %s results' % result.name,
-                is_qemu=is_qemu[result.name],
-                archive_path=result.outputs[archive_name],
-                # Write test results to the a subdirectory of |results_dir_on_host|
-                # so as not to collide with host test results.
-                leak_to=results_dir,
+              step_name='extract %s results' % result.name,
+              is_qemu=is_qemu[result.name],
+              archive_path=result.outputs[archive_name],
+              # Write test results to the a subdirectory of |results_dir_on_host|
+              # so as not to collide with host test results.
+              leak_to=results_dir,
             )
 
             # Analyze results if extraction was successful; otherwise, a step

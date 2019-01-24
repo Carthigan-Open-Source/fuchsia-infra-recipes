@@ -537,7 +537,8 @@
       "zircon-r.zbi",
       "ids.txt",
       "build/gn:package_archive",
-      "build/gn:breakpad_symbols"
+      "build/gn:breakpad_symbols",
+      "build/gn:host_tests"
     ],
     "name": "build.build fuchsia.ninja",
     "~followup_annotations": [

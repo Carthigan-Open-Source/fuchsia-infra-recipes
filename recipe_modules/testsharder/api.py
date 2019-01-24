@@ -153,6 +153,11 @@ class Shard(object):
     """Returns the value of a given dimension is set in the shard; else, None."""
     return self._dimensions.get(dimension)
 
+  @property
+  def targets_fuchsia(self):
+    """Returns whether the shard of tests is meant to run on or against fuchsia."""
+    return self.os not in ['Linux', 'Mac']
+
   def render_to_jsonish(self):
     """Returns a JSON-compatible dict representing the Shard.
 

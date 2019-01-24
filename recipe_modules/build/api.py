@@ -390,6 +390,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             build.fuchsia_build_dir.join('breakpad_symbols',
                                          'breakpad_symbols.tar.gz'))
 
+      # Ensures that all linux/mac tests included in the GN dependency graph are
+      # built.
+      ninja_targets.append('build/gn:host_tests')
+
       self.m.ninja(
           build_dir=build.fuchsia_build_dir,
           targets=ninja_targets,

@@ -210,7 +210,8 @@
       "-j",
       "20",
       "//target:one",
-      "//target:two"
+      "//target:two",
+      "build/gn:host_tests"
     ],
     "name": "build.build fuchsia.ninja",
     "~followup_annotations": [

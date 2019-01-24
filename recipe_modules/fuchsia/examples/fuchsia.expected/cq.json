@@ -485,7 +485,8 @@
       "-C",
       "[START_DIR]/out/debug-x64",
       "-j",
-      "20"
+      "20",
+      "build/gn:host_tests"
     ],
     "name": "build.build fuchsia.ninja",
     "~followup_annotations": [

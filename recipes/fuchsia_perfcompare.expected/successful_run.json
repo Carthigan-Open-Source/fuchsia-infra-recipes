@@ -449,7 +449,8 @@
       "fuchsia.esp.blk",
       "netboot.zbi",
       "zircon-r.zbi",
-      "ids.txt"
+      "ids.txt",
+      "build/gn:host_tests"
     ],
     "name": "before.build.build fuchsia.ninja",
     "~followup_annotations": [
@@ -801,7 +802,8 @@
       "fuchsia.esp.blk",
       "netboot.zbi",
       "zircon-r.zbi",
-      "ids.txt"
+      "ids.txt",
+      "build/gn:host_tests"
     ],
     "name": "after.build.build fuchsia.ninja",
     "~followup_annotations": [

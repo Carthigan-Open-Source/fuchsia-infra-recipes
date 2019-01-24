@@ -562,7 +562,8 @@
       "build-archive.tgz",
       "zircon-r.zbi",
       "ids.txt",
-      "build/gn:package_archive"
+      "build/gn:package_archive",
+      "build/gn:host_tests"
     ],
     "name": "build.build fuchsia.ninja",
     "~followup_annotations": [

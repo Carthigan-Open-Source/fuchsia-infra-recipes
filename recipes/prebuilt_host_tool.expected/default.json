@@ -400,7 +400,8 @@
       "[START_DIR]/out/release-x64",
       "-j",
       "20",
-      "tools/json_validator"
+      "tools/json_validator",
+      "build/gn:host_tests"
     ],
     "name": "build.build fuchsia.ninja",
     "~followup_annotations": [

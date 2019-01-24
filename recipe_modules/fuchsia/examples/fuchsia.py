@@ -556,14 +556,12 @@ def GenTests(api):
               ),
               api.testsharder.shard(
                   name='fuchsia-0001',
-                  tests=[
-                      api.testsharder.test(
-                          name='test1',
-                          location='/path/to/test1',
-                          os='linux',
-                      )
-                  ],
-                  dimensions=dict(device_type='NUC'),
+                  tests=[api.testsharder.test(
+                      name='test1',
+                      location='/path/to/test1',
+                      os='linux',
+                  )],
+                  dimensions=dict(os='Linux'),
               ),
           ]),
           api.fuchsia.tasks_step_data(
@@ -572,6 +570,33 @@ def GenTests(api):
           ),
           api.fuchsia.test_step_data(shard_name='fuchsia-0000'),
           api.fuchsia.test_step_data(shard_name='fuchsia-0001'),
+      ])
+
+  # Test cases for testing in shards.
+  yield api.fuchsia.test(
+      'test_with_Linux_shard',
+      clear_default_steps=True,
+      properties=dict(
+          run_tests=True,
+          test_in_shards=True,
+      ),
+      steps=[
+          api.fuchsia.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='Linux',
+                  tests=[api.testsharder.test(
+                      name='test',
+                      location='/path/to/test',
+                      os='linux',
+                      deps=['/path/to/dep'],
+                  )],
+                  dimensions=dict(os='Linux'),
+              ),
+          ]),
+          api.fuchsia.tasks_step_data(
+              api.fuchsia.task_mock_data(id='1', name='Linux'),
+          ),
+          api.fuchsia.test_step_data(shard_name='Linux'),
       ])
 
   yield api.fuchsia.test(

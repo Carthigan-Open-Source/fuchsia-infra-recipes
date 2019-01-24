@@ -26,6 +26,7 @@ def RunSteps(api):
     shard.device_type
     shard.os
     shard.any_swarming_dimension
+    shard.targets_fuchsia
     for test in shard.tests:
       test.name
       test.location
