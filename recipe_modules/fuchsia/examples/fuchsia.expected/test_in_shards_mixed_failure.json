@@ -1252,7 +1252,9 @@
       "-namespace",
       "default-gzip",
       "-dump-hash",
-      "/path/to/tmp/"
+      "/path/to/tmp/",
+      "-dirs",
+      "[CLEANUP]/isolate_tmp_1:."
     ],
     "name": "shard fuchsia-0000.isolate build artifacts",
     "~followup_annotations": [
@@ -1412,7 +1414,9 @@
       "-namespace",
       "default-gzip",
       "-dump-hash",
-      "/path/to/tmp/"
+      "/path/to/tmp/",
+      "-dirs",
+      "[CLEANUP]/isolate_tmp_2:."
     ],
     "name": "shard fuchsia-0001.isolate build artifacts",
     "~followup_annotations": [
@@ -1587,7 +1591,9 @@
       "-namespace",
       "default-gzip",
       "-dump-hash",
-      "/path/to/tmp/"
+      "/path/to/tmp/",
+      "-dirs",
+      "[CLEANUP]/isolate_tmp_3:."
     ],
     "name": "shard fuchsia-0002.isolate build artifacts",
     "~followup_annotations": [

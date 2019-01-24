@@ -1260,7 +1260,9 @@
       "-namespace",
       "default-gzip",
       "-dump-hash",
-      "/path/to/tmp/"
+      "/path/to/tmp/",
+      "-dirs",
+      "[CLEANUP]/isolate_tmp_1:."
     ],
     "name": "shard QEMU.isolate build artifacts",
     "~followup_annotations": [
@@ -1420,7 +1422,9 @@
       "-namespace",
       "default-gzip",
       "-dump-hash",
-      "/path/to/tmp/"
+      "/path/to/tmp/",
+      "-dirs",
+      "[CLEANUP]/isolate_tmp_2:."
     ],
     "name": "shard NUC.isolate build artifacts",
     "~followup_annotations": [

@@ -521,6 +521,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
     isolated = self.m.isolated.isolated(isolate_tree.root)
     isolate_tree.create_links('create tree of build artifacts')
+    isolated.add_dir(isolate_tree.root)
     return isolated.archive('isolate build artifacts')
 
   @property

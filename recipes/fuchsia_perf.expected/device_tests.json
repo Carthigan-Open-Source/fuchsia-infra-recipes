@@ -736,7 +736,9 @@
       "-namespace",
       "default-gzip",
       "-dump-hash",
-      "/path/to/tmp/"
+      "/path/to/tmp/",
+      "-dirs",
+      "[CLEANUP]/isolate_tmp_1:."
     ],
     "name": "isolate build artifacts"
   },
