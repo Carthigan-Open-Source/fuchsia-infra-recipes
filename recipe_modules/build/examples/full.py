@@ -28,12 +28,20 @@ PROPERTIES = {
 
 
 def RunSteps(api, has_image):
+  target='arm64'
+  checkout_root=api.path['start_dir']
+  api.build._build_zircon(out_dir=api.path['start_dir'].join('out'),
+                          target=target,
+                          variants=['host_asan', 'asan'],
+                          zircon_args=['FOO=BAR'],
+                          jobs=3,
+                          checkout_root=checkout_root,)
   build = api.build.FuchsiaBuildResults(
       api=api,
       zircon_build_dir=api.path['start_dir'].join('out', 'zircon'),
       fuchsia_build_dir=api.path['start_dir'].join('out', 'fuchsia'),
-      target='arm64',
-      checkout_root=api.path['start_dir'],
+      target=target,
+      checkout_root=checkout_root,
   )
   build.target
   if has_image:

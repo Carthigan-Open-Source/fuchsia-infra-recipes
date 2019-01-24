@@ -11,6 +11,16 @@ TARGETS = ['x64', 'arm64']
 # Canonical name for fvm.sparse.blk.
 FVM_SPARSE_BLK_NAME = 'storage-sparse'
 
+# (variant_name, switch) mapping Fuchsia GN variant names (as used in the
+# variant property) to build-zircon.sh switches.
+VARIANTS_ZIRCON = [
+    ('host_asan', '-H'),
+    # TODO(ZX-2197): Don't build Zircon with ASan when building Fuchsia
+    # with ASan due to linking problems.  Long run, unclear whether we
+    # want to enable ASan in Zircon pieces on Fuchsia ASan bots.
+    #('asan', '-A'),
+]
+
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
 
@@ -93,6 +103,25 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
   def __init__(self, *args, **kwargs):
     super(FuchsiaBuildApi, self).__init__(*args, **kwargs)
+
+  def _build_zircon(self, out_dir, target, variants, zircon_args, jobs, checkout_root):
+    """Builds zircon for the specified target."""
+    cmd = [
+        checkout_root.join('scripts', 'build-zircon.sh'),
+        '-v', # level one verbosity
+        '-t',
+        target,
+        '-o',
+        out_dir,
+    ]
+    if variants:
+      for variant, switch in VARIANTS_ZIRCON:
+        if variant in variants:
+          cmd.append(switch)
+    cmd.extend(['-j', jobs])
+    if zircon_args:
+      cmd.extend(zircon_args)
+    self.m.step('zircon', cmd)
 
   def _upload_build_results(self,
                            build_results,

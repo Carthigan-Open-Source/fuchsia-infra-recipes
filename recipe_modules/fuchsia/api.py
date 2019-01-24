@@ -43,15 +43,7 @@ TEST_IO_TIMEOUT_SECS = 180
 # The path in the BootFS manifest that we want runcmds to show up at.
 RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 
-# (variant_name, switch) mapping Fuchsia GN variant names (as used in the
-# variant property) to build-zircon.sh switches.
-VARIANTS_ZIRCON = [
-    ('host_asan', '-H'),
-    # TODO(ZX-2197): Don't build Zircon with ASan when building Fuchsia
-    # with ASan due to linking problems.  Long run, unclear whether we
-    # want to enable ASan in Zircon pieces on Fuchsia ASan bots.
-    #('asan', '-A'),
-]
+
 
 # Please use led to test zircon and fuchsia recipe runs when updating this pin.
 BOTANIST_CIPD_VERSION = 'git_revision:03587ff54cc1bcf03f9b2bcd9c7ad8fbaa4c39cf'
@@ -199,24 +191,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     self._clang_toolchain = fuchsia_properties.get('clang_toolchain', None)
     self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
 
-  def _build_zircon(self, out_dir, target, variants, zircon_args, jobs, checkout_root):
-    """Builds zircon for the specified target."""
-    cmd = [
-        checkout_root.join('scripts', 'build-zircon.sh'),
-        '-v', # level one verbosity
-        '-t',
-        target,
-        '-o',
-        out_dir,
-    ]
-    if variants:
-      for variant, switch in VARIANTS_ZIRCON:
-        if variant in variants:
-          cmd.append(switch)
-    cmd.extend(['-j', jobs])
-    if zircon_args:
-      cmd.extend(zircon_args)
-    self.m.step('zircon', cmd)
+
 
   def _build_fuchsia(self, build, build_type, packages, variants, gn_args,
                      ninja_targets, board, product, collect_build_metrics,
@@ -445,7 +420,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
     with self.m.step.nest('build'):
       with goma_context():
-        self._build_zircon(out_dir, target, variants, zircon_args, goma_jobs, checkout_root)
+        self.m.build._build_zircon(out_dir, target, variants, zircon_args, goma_jobs, checkout_root)
         self._build_fuchsia(
             build=build,
             build_type=build_type,

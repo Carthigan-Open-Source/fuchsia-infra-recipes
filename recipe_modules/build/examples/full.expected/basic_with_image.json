@@ -1,5 +1,20 @@
 [
   {
+    "cmd": [
+      "[START_DIR]/scripts/build-zircon.sh",
+      "-v",
+      "-t",
+      "arm64",
+      "-o",
+      "[START_DIR]/out",
+      "-H",
+      "-j",
+      "3",
+      "FOO=BAR"
+    ],
+    "name": "zircon"
+  },
+  {
     "cmd": [],
     "name": "upload build results"
   },
