@@ -4,6 +4,8 @@
 
 from recipe_engine import recipe_api
 
+import os
+import re
 
 # List of available targets.
 TARGETS = ['x64', 'arm64']
@@ -20,6 +22,10 @@ VARIANTS_ZIRCON = [
     # want to enable ASan in Zircon pieces on Fuchsia ASan bots.
     #('asan', '-A'),
 ]
+
+# Image manifest names produced by the build.
+IMAGES_JSON = 'images.json'
+ZEDBOOT_IMAGES_JSON = 'zedboot_images.json'
 
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
@@ -122,6 +128,132 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     if zircon_args:
       cmd.extend(zircon_args)
     self.m.step('zircon', cmd)
+
+  def _build_fuchsia(self, build, build_type, packages, variants, gn_args,
+                     ninja_targets, board, product, collect_build_metrics,
+                     build_for_testing, archives_to_build, jobs):
+    """Builds fuchsia given a FuchsiaBuildResults and other GN options."""
+    with self.m.step.nest('build fuchsia'):
+      # Set the path to GN and Ninja executables since they are not installed from CIPD.
+      self.m.gn.set_path(build.checkout_root.join('buildtools', 'gn'))
+      self.m.ninja.set_path(build.checkout_root.join('buildtools', 'ninja'))
+
+      fuchsia_gn_args = self._gn_args(
+          board=board,
+          build_type=build_type,
+          is_debug=build_type == 'debug',
+          packages=packages,
+          product=product,
+          target=build.target,
+          variants=variants,
+      ) + list(gn_args)
+
+      full_gn_args =  [
+        build.fuchsia_build_dir,
+        '--check',
+        '--args=%s' % ' '.join(fuchsia_gn_args),
+      ]
+
+      if collect_build_metrics:
+        tracelog_path = str(self.m.path['cleanup'].join('gn_trace.json'))
+        full_gn_args.append('--tracelog=%s' % tracelog_path)
+
+      self.m.gn('gen', *full_gn_args)
+
+      # gn gen will have produced the image manifest. Read it in, ensure that
+      # images needed for testing will be built, and record the paths on disk
+      # where the produced images will be found.
+      # TODO(BLD-253): Point to the schema once there is one.
+      image_manifest = self.m.json.read(
+          'read image manifest',
+          build.fuchsia_build_dir.join(IMAGES_JSON),
+          step_test_data=lambda: self.test_api.mock_image_manifest(build.target),
+      ).json.output
+
+      zedboot_image_manifest = self.m.json.read(
+          'read zedboot image manifest',
+          build.fuchsia_build_dir.join(ZEDBOOT_IMAGES_JSON),
+          step_test_data=lambda: self.test_api.mock_zedboot_image_manifest(),
+      ).json.output
+
+      image_manifest.extend(zedboot_image_manifest)
+
+      for image in image_manifest:
+        name = image['name']
+        path = image['path']
+        type = image['type']
+
+        # If an image is used in paving or netbooting, its manifest entry will
+        # specify what flags to pass to the bootserver when doing so;
+        # conversely, if these arguments are present, we know the image is
+        # needed for this.
+        used_for_testing = (
+          image.get('bootserver_pave', []) or # used to pave
+          image.get('bootserver_netboot', []) or # used to netboot
+          name in ['qemu-kernel', 'storage-full'] # used for qemu
+        )
+        include_image = build_for_testing and used_for_testing
+
+        include_archive = name in archives_to_build and type == 'tgz'
+
+        if include_image or include_archive:
+          ninja_targets.append(path)
+          if include_image:
+            build.images[name] = image
+          else:
+            full_path = self.m.path.abs_to_path(
+                self.m.path.abspath(
+                    build.fuchsia_build_dir.join(path)
+                )
+            )
+            build.archives[name] = full_path
+
+      # ids.txt is needed for symbolization.
+      if build_for_testing:
+        ninja_targets.append('ids.txt')
+
+      # TODO(IN-882): Once the following two archives are added to images.json,
+      # the following logic will happen automatically in the above for-loop.
+      if 'package-archive' in archives_to_build:
+        ninja_targets.append('build/gn:package_archive')
+        build.archives['package-archive'] = (
+            build.fuchsia_build_dir.join('packages.tar.gz')
+        )
+
+      if 'breakpad-symbol-archive' in archives_to_build:
+        ninja_targets.append('build/gn:breakpad_symbols')
+        build.archives['breakpad-symbols-archive'] = (
+            build.fuchsia_build_dir.join('breakpad_symbols',
+                                         'breakpad_symbols.tar.gz')
+        )
+
+      self.m.ninja(
+          build_dir=build.fuchsia_build_dir,
+          targets=ninja_targets,
+          job_count=jobs,
+      )
+
+      # NOTE: Until zircon is built with GN and we have a unified build
+      # directory, we simulate this by symlinking* zircon images into the
+      # fuchsia build directory. The upstream isolated recipe module
+      # requires isolating files at a fixed root, and this is most conveniently
+      # taken to be the fuchsia build directory.
+      # TODO(crbug.com/917604): *Actually we copy instead of symlink until the
+      # attached isolated symlinking bug is fixed, which prevents symlinked
+      # files from registering as downloadable from the isolate server.
+      for name, image in build.images.iteritems():
+        current_path = self.m.path.abs_to_path(
+            self.m.path.abspath(
+                build.fuchsia_build_dir.join(image['path'])
+            )
+        )
+        if build.zircon_build_dir.is_parent_of(current_path):
+          filename = self.m.path.basename(current_path)
+          new_filename = '%s-created_by_recipe%s' % (os.path.splitext(filename))
+          new_path = build.fuchsia_build_dir.join(new_filename)
+          self.m.file.copy('copy %s to fuchsia build dir' % name,
+                           current_path, new_path)
+          build.images[name]['path'] = new_filename
 
   def _upload_build_results(self,
                            build_results,
@@ -290,3 +422,60 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                                   'tracing', 'bin', 'trace2html'),
         args=['--output', html, trace])
     return html
+
+  def _gn_args(self,
+               target,
+               is_debug=False,
+               board=None,
+               build_type=None,
+               packages=(),
+               product=None,
+               variants=()):
+    """Creates Fuchsia-specific GN command line arguments.
+
+    GN's declare_args() macro allows the GN client to define their own command line flags.
+    This adapter converts Fuchia's declared args to a list of strings for GN.
+    """
+    args = [
+      'target_cpu="%s"' % target,
+      'is_debug=%s' % ('true' if is_debug else 'false'),
+      'gocache_dir="%s"' % self.m.path['cache'].join('go'),
+    ]
+
+    if board:
+      args.append('import("//%s") ' % board)
+
+    if packages:
+      fuchsia_packages_format = 'fuchsia_packages=[%s]'
+      # if board is set, append to fuchsia_packages.
+      # board set fuchsia_packages, we don't want to overwrite.
+      if board:
+        fuchsia_packages_format = 'fuchsia_packages+=[%s]'
+
+      args.append(
+          fuchsia_packages_format % ','.join('"%s"' % pkg for pkg in packages))
+
+    if product:
+      args.append('import("//%s") ' % product)
+
+
+    args.extend({
+      'lto': [
+          'use_lto=true',
+          'use_thinlto=false',
+      ],
+      'thinlto': [
+          'use_lto=true',
+          'use_thinlto=true',
+          'thinlto_cache_dir="%s"' % self.m.path['cache'].join('thinlto'),
+      ],
+    }.get(build_type, []))
+
+    if variants:
+      # Apply double-quotes to `select_variant_shortcut`s (a string;
+      # e.g host-asan), but do not for `selector`s (a scope;
+      # e.g {variant="asan-fuzzer" target_type=["fuzzed_executable"]})
+      args.append(
+          'select_variant=[%s]' % ','.join(['%s' % v if re.match('^{.*}$', v) else '"%s"' % v for v in variants]))
+
+    return args

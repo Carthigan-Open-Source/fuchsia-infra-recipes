@@ -22,32 +22,44 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    'has_image': Property(
-        kind=bool, help="Whether or not has image.", default=False),
+    'build_for_testing': Property(
+        kind=bool, help="Whether or not build for testing.", default=False),
 }
 
 
-def RunSteps(api, has_image):
+
+def RunSteps(api, build_for_testing):
   target='arm64'
   checkout_root=api.path['start_dir']
+  build = api.build.FuchsiaBuildResults(
+      api=api,
+      zircon_build_dir=api.path['start_dir'].join('out', 'build-zircon', 'build-%s' % target),
+      fuchsia_build_dir=api.path['start_dir'].join('out', 'debug-%s' % target),
+      target=target,
+      checkout_root=checkout_root,
+  )
   api.build._build_zircon(out_dir=api.path['start_dir'].join('out'),
                           target=target,
                           variants=['host_asan', 'asan'],
                           zircon_args=['FOO=BAR'],
                           jobs=3,
                           checkout_root=checkout_root,)
-  build = api.build.FuchsiaBuildResults(
-      api=api,
-      zircon_build_dir=api.path['start_dir'].join('out', 'zircon'),
-      fuchsia_build_dir=api.path['start_dir'].join('out', 'fuchsia'),
-      target=target,
-      checkout_root=checkout_root,
+  api.build._build_fuchsia(
+      build=build,
+      build_type='debug',
+      packages=['topaz/packages/default'],
+      variants=['profile'],
+      gn_args=['super_arg=false', 'less_super_arg=true'],
+      ninja_targets=['//target:one', '//target:two'],
+      board='topaz/boards/x64.gni',
+      product='topaz/products/default.gni',
+      collect_build_metrics=True,
+      build_for_testing=build_for_testing,
+      archives_to_build=('archive', 'package-archive', 'symbol-archive', 'breakpad-symbol-archive'),
+      jobs=3,
   )
+
   build.target
-  if has_image:
-    build.images['storage-sparse'] =  {
-      'path':'packages.tar.gz'
-    }
   build.archives['package-archive'] = (
       build.fuchsia_build_dir.join('packages.tar.gz')
   )
@@ -62,9 +74,9 @@ def GenTests(api):
       git_repo="https://fuchsia.googlesource.com/garnet")
   )
   yield (
-    api.test('basic_with_image') +
+    api.test('basic_with_testing') +
     api.buildbucket.try_build(
       project='garnet',
       git_repo="https://fuchsia.googlesource.com/garnet") +
-    api.properties(has_image=True)
+    api.properties(build_for_testing=True)
   )
