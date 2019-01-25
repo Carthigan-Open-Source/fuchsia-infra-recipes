@@ -12,6 +12,7 @@ This differs from the fuchsia recipe in the following ways:
 """
 
 DEPS = [
+    'infra/build',
     'infra/checkout',
     'infra/fuchsia',
     'recipe_engine/buildbucket',
@@ -28,7 +29,7 @@ def RunSteps(api):
       project='garnet',
   )
 
-  build = api.fuchsia.deprecated_build(
+  build = api.build.deprecated_build(
       checkout_root=checkout.root_dir,
       target='x64',
       build_type='debug',

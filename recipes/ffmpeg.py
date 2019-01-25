@@ -7,6 +7,7 @@ from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    'infra/build',
     'infra/checkout',
     'infra/fuchsia',
     'infra/gsutil',
@@ -56,7 +57,7 @@ def RunSteps(api, project):
       ninja_targets = ['%s-shared/libffmpeg.so' % target]
       for variant in VARIANTS:
         ninja_targets.append('%s-%s-shared/libffmpeg.so' % (target, variant))
-      build_results = api.fuchsia.deprecated_build(
+      build_results = api.build.deprecated_build(
           checkout_root=checkout.root_dir,
           target=target,
           build_type='release',

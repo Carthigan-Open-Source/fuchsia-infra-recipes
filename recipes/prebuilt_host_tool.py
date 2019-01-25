@@ -7,6 +7,7 @@ from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    'infra/build',
     'infra/checkout',
     'infra/fuchsia',
     'infra/jiri',
@@ -113,7 +114,7 @@ def RunSteps(api, cipd_pkg_prefix, manifest, ninja_targets, packages,
     assert revision
 
   # TODO(IN-580): Extract ninja build functionality into its own recipe_module
-  build = api.fuchsia.deprecated_build(
+  build = api.build.deprecated_build(
       checkout_root=checkout.root_dir,
       target='x64',
       build_type='release',

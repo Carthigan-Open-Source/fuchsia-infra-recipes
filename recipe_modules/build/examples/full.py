@@ -3,83 +3,197 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia."""
 
+from contextlib import contextmanager
+
+from recipe_engine.config import Enum, List, ReturnSchema, Single
 from recipe_engine.recipe_api import Property
 
+import re
+
+from recipe_engine.recipe_api import Property
+from recipe_engine.config import ConfigGroup, Single, Enum
+
+TARGETS = ['arm64', 'x64']
+
+BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
+
 DEPS = [
-    'infra/checkout',
     'infra/build',
-    'infra/goma',
-    'infra/jiri',
-    'infra/swarming',
-    'infra/testsharder',
-    'recipe_engine/buildbucket',
     'recipe_engine/cipd',
-    'recipe_engine/file',
-    'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/properties',
-    'recipe_engine/raw_io',
-    'recipe_engine/step',
 ]
 
 PROPERTIES = {
-    'build_for_testing': Property(
-        kind=bool, help="Whether or not build for testing.", default=False),
+    # Properties controlling a Fuchsia build.
+    'target':
+        Property(kind=Enum(*TARGETS), help='Target to build'),
+    'build_type':
+        Property(
+            kind=Enum(*BUILD_TYPES), help='The build type', default='debug'),
+    'packages':
+        Property(kind=List(basestring), help='Packages to build', default=[]),
+    'variants':
+        Property(
+            kind=List(basestring),
+            help='--variant arguments to gen.py',
+            default=[]),
+    'gn_args':
+        Property(
+            kind=List(basestring), help='Extra args to pass to GN', default=[]),
+    'ninja_targets':
+        Property(
+            kind=List(basestring),
+            help='Extra target args to pass to ninja',
+            default=[]),
+    'board':
+        Property(kind=str, help='Board to build', default=None),
+    'product':
+        Property(kind=str, help='Product to build', default=None),
+    'zircon_args':
+        Property(
+            kind=List(basestring),
+            help=
+            'Additional args to pass to zircon build using standard FOO=bar syntax.',
+            default=[]),
+    'build_for_testing':
+        Property(
+            kind=bool,
+            help='Whether the build is for testing.',
+            default=False),
+    'gcs_bucket':
+        Property(
+            kind=str,
+            help='GCS bucket for uploading checkout, build, and test results',
+            default=''),
 }
 
 
+def RunSteps(api, target, build_type, packages, variants, gn_args, ninja_targets,
+             board, product, zircon_args, build_for_testing, gcs_bucket):
+  upload_results = gcs_bucket
 
-def RunSteps(api, build_for_testing):
-  target='arm64'
-  checkout_root=api.path['start_dir']
-  build = api.build.FuchsiaBuildResults(
-      api=api,
-      zircon_build_dir=api.path['start_dir'].join('out', 'build-zircon', 'build-%s' % target),
-      fuchsia_build_dir=api.path['start_dir'].join('out', 'debug-%s' % target),
+  if upload_results:
+    archives_to_build = (
+      'archive', 'package-archive', 'symbol-archive', 'breakpad-symbol-archive')
+  else:
+    archives_to_build = ()
+
+  build = api.build.deprecated_build(
+      checkout_root=api.path['start_dir'],
       target=target,
-      checkout_root=checkout_root,
-  )
-  api.build._build_zircon(out_dir=api.path['start_dir'].join('out'),
-                          target=target,
-                          variants=['host_asan', 'asan'],
-                          zircon_args=['FOO=BAR'],
-                          jobs=3,
-                          checkout_root=checkout_root,)
-  api.build._build_fuchsia(
-      build=build,
-      build_type='debug',
-      packages=['topaz/packages/default'],
-      variants=['profile'],
-      gn_args=['super_arg=false', 'less_super_arg=true'],
-      ninja_targets=['//target:one', '//target:two'],
-      board='topaz/boards/x64.gni',
-      product='topaz/products/default.gni',
-      collect_build_metrics=True,
+      build_type=build_type,
+      packages=packages,
+      variants=variants,
+      gn_args=gn_args,
+      ninja_targets=ninja_targets,
+      board=board,
+      product=product,
+      zircon_args=zircon_args,
+      collect_build_metrics=upload_results,
       build_for_testing=build_for_testing,
-      archives_to_build=('archive', 'package-archive', 'symbol-archive', 'breakpad-symbol-archive'),
-      jobs=3,
+      archives_to_build=archives_to_build,
   )
-
-  build.target
-  build.archives['package-archive'] = (
-      build.fuchsia_build_dir.join('packages.tar.gz')
-  )
-  build.upload_results(gcs_bucket='###fuchsia-build###')
 
   build.check_fvm_size()
 
+  if upload_results:
+    build.upload_results(gcs_bucket=gcs_bucket)
 
 def GenTests(api):
-  yield (
-    api.test('basic') +
-    api.buildbucket.try_build(
-      project='garnet',
-      git_repo="https://fuchsia.googlesource.com/garnet")
+  # Test cases that run no tests.
+  yield api.build.test('default', properties={})
+
+  # Various property edge cases.
+  yield api.build.test(
+      'goma_local_cache',
+      properties=dict(goma_local_cache=True),
   )
-  yield (
-    api.test('basic_with_testing') +
-    api.buildbucket.try_build(
-      project='garnet',
-      git_repo="https://fuchsia.googlesource.com/garnet") +
-    api.properties(build_for_testing=True)
+  yield api.build.test(
+      'release',
+      properties=dict(build_type='release'),
+  )
+  yield api.build.test(
+      'lto',
+      properties=dict(build_type='lto'),
+  )
+  yield api.build.test(
+      'thinlto',
+      properties=dict(build_type='thinlto'),
+  )
+  yield api.build.test(
+      'host_asan',
+      properties=dict(variants=['host_asan']),
+  )
+  yield api.build.test(
+      'asan',
+      properties=dict(
+          target='arm64',
+          variants=['host_asan', 'asan'],
+          build_for_testing=True,
+          gcs_bucket='###fuchsia-build###',
+      ),
+  )
+  yield api.build.test(
+      'zircon_args',
+      properties=dict(zircon_args=['FOO=BAR']),
+  )
+  yield api.build.test(
+      'gn_args',
+      properties=dict(gn_args=['super_arg=false', 'less_super_arg=true']),
+  )
+  yield api.build.test(
+      'ninja_targets',
+      properties=dict(ninja_targets=['//target:one', '//target:two']),
+  )
+  yield api.build.test(
+      'board',
+      properties=dict(board='topaz/boards/x64.gni'),
+  )
+  yield api.build.test(
+      'board_with_packages',
+      properties=dict(
+          board='topaz/boards/x64.gni',
+          packages=['topaz/packages/default']),
+          gcs_bucket='###fuchsia-build###',
+  )
+  yield api.build.test(
+      'product',
+      properties=dict(product='topaz/products/default.gni'),
+  )
+
+  # Test case for generating build traces and bloaty analysis
+  yield api.build.test(
+      'upload_build_metrics',
+      properties=dict(
+          build_type='release',
+          target='x64',
+          run_tests=True,
+      ),
+  )
+
+  # Test case for custom Clang toolchain.
+  yield api.build.test(
+      'clang_toolchain_from_cipd',
+      properties={
+        'target': 'x64',
+        '$infra/build': {
+          'clang_toolchain': {
+            'type': 'cipd',
+            'instance': api.cipd.make_resolved_version(None),
+          },
+        },
+      },
+  )
+  yield api.build.test(
+      'clang_toolchain_from_isolate',
+      properties={
+        'target': 'x64',
+        '$infra/build': {
+          'clang_toolchain': {
+            'type': 'isolated',
+            'instance': 'abc123',
+          },
+        },
+      },
   )

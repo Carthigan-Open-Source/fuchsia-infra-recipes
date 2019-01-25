@@ -1,9 +1,6 @@
 # Copyright 2018 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-
-from contextlib import contextmanager
-
 from recipe_engine import recipe_api
 
 import collections
@@ -20,17 +17,6 @@ HOST_PLATFORMS = {
 
 # List of available targets.
 TARGETS = ['x64', 'arm64']
-
-# List of available build types.
-BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
-
-# List of canonical names for archives that the build can produce.
-ARCHIVES = [
-    'archive', # Images and scripts for paving/netbooting.
-    'package-archive', # Package metadata, blobs, and tools.
-    'symbol-archive', # Metadata for symbolization.
-    'breakpad-symbol-archive', # Breakpad symbols.
-]
 
 # The PCI address to use for the block device to contain test results.
 TEST_FS_PCI_ADDR = '06.0'
@@ -184,133 +170,9 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
   FuchsiaTestResults = FuchsiaTestResults
 
-  def __init__(self, fuchsia_properties, swarming_expiration_timeout_secs, *args, **kwargs):
+  def __init__(self, swarming_expiration_timeout_secs, *args, **kwargs):
     super(FuchsiaApi, self).__init__(*args, **kwargs)
-
-    self._clang_toolchain = fuchsia_properties.get('clang_toolchain', None)
     self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
-
-
-  def _setup_toolchain(self, zircon_args, gn_args):
-    if self._clang_toolchain:
-      with self.m.step.nest('clang_toolchain'), self.m.context(infra_steps=True):
-        clang_instance = self._clang_toolchain['instance']
-        clang_dir = self.m.path.mkdtemp('clang')
-
-        def cipd():
-          pkgs = self.m.cipd.EnsureFile()
-          pkgs.add_package('fuchsia/clang/${platform}', clang_instance)
-          self.m.cipd.ensure(clang_dir, pkgs)
-
-        def isolated():
-          self.m.isolated.download(
-              'download', isolated_hash=clang_instance, output_dir=clang_dir)
-
-        {
-          'cipd': cipd,
-          'isolated': isolated,
-        }[self._clang_toolchain['type']]()
-
-        zircon_args.append('CLANG_TOOLCHAIN_PREFIX=%s/' % clang_dir.join('bin'))
-        gn_args.append('clang_prefix="%s"' % clang_dir.join('bin'))
-
-      @contextmanager
-      def goma_context():
-        yield
-
-      return goma_context, self.m.platform.cpu_count
-    else:
-      self.m.goma.ensure_goma()
-
-      zircon_args.append('GOMACC=%s' % self.m.goma.goma_dir.join('gomacc'))
-      gn_args.extend(['use_goma=true', 'goma_dir="%s"' % self.m.goma.goma_dir]),
-
-      return self.m.goma.build_with_goma, self.m.goma.jobs
-
-  # TODO(tonglisayhi): Rename this method once the builder_tester split
-  # is done.
-  def deprecated_build(self,
-            checkout_root,
-            target,
-            build_type,
-            packages,
-            variants=(),
-            gn_args=None,
-            ninja_targets=(),
-            board=None,
-            product=None,
-            zircon_args=None,
-            collect_build_metrics=False,
-            build_for_testing=False,
-            archives_to_build=()):
-    """Builds Fuchsia from a Jiri checkout.
-
-    Args:
-      checkout_root (Path): The Fuchsia checkout root.
-      target (str): The build target, see TARGETS for allowed targets
-      build_type (str): One of the build types in BUILD_TYPES
-      packages (sequence[str]): A sequence of packages to pass to GN to build
-      variants (sequence[str]): A sequence of build variant selectors to pass
-        to GN in `select_variant`
-      gn_args (sequence[str]): Additional arguments to pass to GN
-      ninja_targets (sequence[str]): Additional target args to pass to ninja
-      board (str): A board to pass to GN to build
-      product (str): A product to pass to GN to build
-      zircon_args (sequence[str]): A sequence of Make arguments to pass when
-        building zircon.
-      collect_build_metrics (bool): Whether to collect build metrics.
-      build_for_testing (bool): Whether to build the basic images needed to boot
-        and test on fuchsia.
-      archives_to_build (seq(str)): A tuple of canonical names of archives to
-        build.
-
-    Returns:
-      A FuchsiaBuildResults, representing the recently completed build.
-    """
-    assert target in TARGETS
-    assert build_type in BUILD_TYPES
-    assert all(archive in ARCHIVES for archive in archives_to_build)
-
-    if build_type == 'debug':
-      build_dir = 'debug'
-    else:
-      build_dir = 'release'
-    out_dir = checkout_root.join('out')
-    build = self.m.build.FuchsiaBuildResults(
-        api=self.m,
-        target=target,
-        zircon_build_dir=out_dir.join('build-zircon', 'build-%s' % target),
-        fuchsia_build_dir=out_dir.join('%s-%s' % (build_dir, target)),
-        checkout_root=checkout_root,
-    )
-
-    # We need to modify the arguments when setting up toolchain so make a copy.
-    zircon_args = zircon_args[:] if zircon_args else []
-    gn_args = gn_args[:] if gn_args else []
-
-    goma_context, goma_jobs = self._setup_toolchain(zircon_args, gn_args)
-
-    with self.m.step.nest('build'):
-      with goma_context():
-        self.m.build._build_zircon(out_dir, target, variants, zircon_args, goma_jobs, checkout_root)
-        self.m.build._build_fuchsia(
-            build=build,
-            build_type=build_type,
-            packages=packages,
-            variants=variants,
-            gn_args=gn_args,
-            ninja_targets=list(ninja_targets),
-            board=board,
-            product=product,
-            collect_build_metrics=collect_build_metrics,
-            build_for_testing=build_for_testing,
-            archives_to_build=archives_to_build,
-            jobs=goma_jobs,
-        )
-    self.m.minfs.minfs_path = out_dir.join('build-zircon', 'tools', 'minfs')
-    self.m.zbi.zbi_path = out_dir.join('build-zircon', 'tools', 'zbi')
-
-    return build
 
   def _symbolize(self, build_dir, data, checkout_root, json_output=None):
     """Invokes zircon's symbolization script to symbolize the given data."""

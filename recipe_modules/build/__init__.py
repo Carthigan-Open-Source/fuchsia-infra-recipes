@@ -1,19 +1,10 @@
 DEPS = [
     'infra/bqupload',
-    'infra/checkout',
-    'infra/cloudkms',
-    'infra/gerrit',
-    'infra/git',
     'infra/gn',
     'infra/goma',
     'infra/gsutil',
-    'infra/jiri',
     'infra/minfs',
     'infra/ninja',
-    'infra/qemu',
-    'infra/swarming',
-    'infra/tar',
-    'infra/testsharder',
     'infra/zbi',
     'recipe_engine/cipd',
     'recipe_engine/buildbucket',
@@ -28,3 +19,20 @@ DEPS = [
     'recipe_engine/raw_io',
     'recipe_engine/step',
 ]
+
+from recipe_engine.recipe_api import Property
+from recipe_engine.config import ConfigGroup, Single, Enum
+
+PROPERTIES = {
+  '$infra/build': Property(
+    help='Properties specifically for the fuchsia module',
+    param_name='fuchsia_properties',
+    kind=ConfigGroup(
+      # Use custom Clang toolchain.
+      clang_toolchain=ConfigGroup(
+        type=Enum('cipd', 'isolated'),
+        instance=Single(str)
+      )
+    ), default={},
+  ),
+}

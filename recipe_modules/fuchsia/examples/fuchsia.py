@@ -15,6 +15,7 @@ TARGETS = ['arm64', 'x64']
 BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
 DEPS = [
+    'infra/build',
     'infra/checkout',
     'infra/fuchsia',
     'infra/goma',
@@ -167,7 +168,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
       'archive', 'package-archive', 'symbol-archive', 'breakpad-symbol-archive')
   else:
     archives_to_build = ()
-  build = api.fuchsia.deprecated_build(
+  build = api.build.deprecated_build(
       checkout_root=checkout.root_dir,
       target=target,
       build_type=build_type,
@@ -526,7 +527,7 @@ def GenTests(api):
       'clang_toolchain_from_cipd',
       properties={
         'target': 'x64',
-        '$infra/fuchsia': {
+        '$infra/build': {
           'clang_toolchain': {
             'type': 'cipd',
             'instance': api.cipd.make_resolved_version(None),
@@ -538,7 +539,7 @@ def GenTests(api):
       'clang_toolchain_from_isolate',
       properties={
         'target': 'x64',
-        '$infra/fuchsia': {
+        '$infra/build': {
           'clang_toolchain': {
             'type': 'isolated',
             'instance': 'abc123',

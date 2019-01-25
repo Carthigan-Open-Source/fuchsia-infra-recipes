@@ -13,6 +13,7 @@ BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 DEVICES = ['QEMU', 'Intel NUC Kit NUC6i3SYK', 'Intel NUC Kit NUC7i5DNHE', 'Khadas Vim2 Max',]
 
 DEPS = [
+    'infra/build',
     'infra/checkout',
     'infra/fuchsia',
     'recipe_engine/buildbucket',
@@ -92,7 +93,7 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
   def TestVersion(before_or_after, git_rev):
     with api.step.nest(before_or_after):
       GitCheckout(api, repo, git_rev)
-      build = api.fuchsia.deprecated_build(
+      build = api.build.deprecated_build(
           checkout_root=checkout.root_dir,
           target=target,
           build_type=build_type,

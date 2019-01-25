@@ -8,6 +8,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     'infra/auto_roller',
+    'infra/build',
     'infra/checkout',
     'infra/fuchsia',
     'infra/git',
@@ -252,7 +253,7 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
       build=api.buildbucket.build,
   )
 
-  build = api.fuchsia.deprecated_build(
+  build = api.build.deprecated_build(
       checkout_root=checkout.root_dir,
       target=target,
       build_type=build_type,

@@ -1,4 +1,4 @@
-# Copyright 2019 The Fuchsia Authors. All rights reserved.
+# Copyright 2018 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
@@ -6,6 +6,44 @@ from recipe_engine import recipe_test_api
 
 
 class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
+
+  def test(self,
+           name,
+           gcs_bucket='',
+           properties={}):
+    """Returns a test case appropriate for yielding from GenTests().
+
+    Provides default property values for the common cases.
+
+    Args:
+      name: Test name.
+      gcs_bucket: A gcs_bucket to upload result
+      properties: A required dict of properties to override for this test.
+
+    Returns:
+      TestData object.
+    """
+    project = properties.get('project', 'topaz')
+
+    final_properties = dict(
+        target='x64',
+        packages=['%s/packages/default' % project],
+        gcs_bucket=gcs_bucket,
+    )
+
+    # Provided properties override the defaults.
+    final_properties.update(properties)
+
+    # Assemble the return value.
+    ret = super(FuchsiaBuildTestApi, self).test(name)
+
+    ret += self.m.properties(**final_properties)
+
+    # Add buildbucket properties
+    git_repo = "https://fuchsia.googlesource.com/" + project
+    ret += self.m.buildbucket.ci_build(project=project, git_repo=git_repo)
+
+    return ret
 
   def mock_image_manifest(self, arch):
     """Returns a mock image manifest.

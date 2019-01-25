@@ -11,6 +11,7 @@ TARGETS = ['arm64', 'x64']
 BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
 DEPS = [
+    'infra/build',
     'infra/checkout',
     'infra/experimental',
     'infra/fuchsia',
@@ -269,7 +270,7 @@ def RunSteps(api,
   if include_symbol_archive:
     archives_to_build.append('symbol-archive')
 
-  build = api.fuchsia.deprecated_build(
+  build = api.build.deprecated_build(
       checkout_root=checkout.root_dir,
       target=target,
       build_type=build_type,

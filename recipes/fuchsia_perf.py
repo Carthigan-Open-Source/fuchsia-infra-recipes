@@ -19,6 +19,7 @@ DEFAULT_CATAPULT_URL = 'https://chromeperf.appspot.com'
 BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
 DEPS = [
+    'infra/build',
     'infra/catapult',
     'infra/checkout',
     'infra/fuchsia',
@@ -169,7 +170,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
   ]
   # yapf: enable
 
-  build = api.fuchsia.deprecated_build(
+  build = api.build.deprecated_build(
       checkout_root=checkout.root_dir,
       target=target,
       build_type=build_type,

@@ -13,6 +13,7 @@ import collections
 import json
 
 DEPS = [
+    'infra/build',
     'infra/checkout',
     'infra/fuchsia',
     'infra/gsutil',
@@ -49,7 +50,7 @@ def RunSteps(api, project, manifest, remote, sdk_id):
       remote=remote,
       project=project)
 
-  build_output = api.fuchsia.deprecated_build(
+  build_output = api.build.deprecated_build(
       checkout_root=checkout.root_dir,
       target=api.properties.get('target'),
       build_type='release',

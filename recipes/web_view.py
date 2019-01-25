@@ -7,6 +7,7 @@ from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    'infra/build',
     'infra/checkout',
     'infra/fuchsia',
     'infra/gitiles',
@@ -52,7 +53,7 @@ def RunSteps(api):
   builds = {}  # keyed by target string
   for target in TARGETS:
     with api.step.nest('build ' + target):
-      builds[target] = api.fuchsia.deprecated_build(
+      builds[target] = api.build.deprecated_build(
           checkout_root=checkout.root_dir,
           target=target,
           build_type='release',
