@@ -204,7 +204,7 @@ Args:
 
 [DEPS](/recipe_modules/build/__init__.py#1): [bqupload](#recipe_modules-bqupload), [checkout](#recipe_modules-checkout), [cloudkms](#recipe_modules-cloudkms), [gerrit](#recipe_modules-gerrit), [git](#recipe_modules-git), [gn](#recipe_modules-gn), [goma](#recipe_modules-goma), [gsutil](#recipe_modules-gsutil), [jiri](#recipe_modules-jiri), [minfs](#recipe_modules-minfs), [ninja](#recipe_modules-ninja), [qemu](#recipe_modules-qemu), [swarming](#recipe_modules-swarming), [tar](#recipe_modules-tar), [testsharder](#recipe_modules-testsharder), [zbi](#recipe_modules-zbi), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
-#### **class [FuchsiaBuildApi](/recipe_modules/build/api.py#105)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+#### **class [FuchsiaBuildApi](/recipe_modules/build/api.py#123)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 APIs for building Fuchsia.
 ### *recipe_modules* / [buildsetlookup](/recipe_modules/buildsetlookup)
@@ -1371,11 +1371,11 @@ Recipe for building some Breakpad tools.
 &mdash; **def [RunSteps](/recipes/breakpad_tools.py#34)(api, url, ref):**
 ### *recipes* / [build:examples/full](/recipe_modules/build/examples/full.py)
 
-[DEPS](/recipe_modules/build/examples/full.py#8): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [goma](#recipe_modules-goma), [jiri](#recipe_modules-jiri), [swarming](#recipe_modules-swarming), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+[DEPS](/recipe_modules/build/examples/full.py#8): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [goma](#recipe_modules-goma), [jiri](#recipe_modules-jiri), [swarming](#recipe_modules-swarming), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
 Recipe for building Fuchsia.
 
-&mdash; **def [RunSteps](/recipe_modules/build/examples/full.py#31)(api, build_for_testing):**
+&mdash; **def [RunSteps](/recipe_modules/build/examples/full.py#32)(api, build_for_testing):**
 ### *recipes* / [buildsetlookup:examples/full](/recipe_modules/buildsetlookup/examples/full.py)
 
 [DEPS](/recipe_modules/buildsetlookup/examples/full.py#5): [buildsetlookup](#recipe_modules-buildsetlookup), [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io]

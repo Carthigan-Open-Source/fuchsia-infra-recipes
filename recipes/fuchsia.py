@@ -187,21 +187,24 @@ def RunSteps(api,
   if api.experimental.builder_tester:
     checkout = api.checkout()
   else:
-    build = api.buildbucket.build
+    buildbucket_build = api.buildbucket.build
     if checkout_snapshot:
       if api.properties.get('tryjob'):
-        assert len(build.input.gerrit_changes) == 1
-        checkout = api.checkout.from_patchset_snapshot(path=api.path['start_dir'],
-                                                          gerrit_change=build.input.gerrit_changes[0])
+        assert len(buildbucket_build.input.gerrit_changes) == 1
+        checkout = api.checkout.from_patchset_snapshot(
+            path=api.path['start_dir'],
+            gerrit_change=buildbucket_build.input.gerrit_changes[0])
       else:
-        checkout = api.checkout.from_commit_snapshot(path=api.path['start_dir'],
-                                                  gitiles_commit=build.input.gitiles_commit)
+        checkout = api.checkout.from_commit_snapshot(
+            path=api.path['start_dir'],
+            gitiles_commit=buildbucket_build.input.gitiles_commit
+        )
     else:
       assert manifest
       assert remote
       checkout = api.checkout.deprecated_fuchsia_checkout(
           path=api.path['start_dir'],
-          build=build,
+          build=buildbucket_build,
           manifest=manifest,
           remote=remote,
           project=project,
@@ -328,6 +331,11 @@ def RunSteps(api,
   if run_host_tests:
     test_results = api.fuchsia.test_on_host(build)
     test_results.raise_failures()
+
+  # If run_tests is true, then tests are included in the image, and we only care
+  # about the size of the production image without tests.
+  if build_type == 'release' and not run_tests:
+    build.check_fvm_size()
 
 def GenTests(api):
   # Tests using the defaults provided by fuchsia.test().

@@ -576,6 +576,27 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "check fvm size"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/debug-arm64/max_fvm_size.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "check fvm size.read size",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "jsonResult": null,
     "name": "$result"
   }

@@ -12,6 +12,8 @@ TARGETS = ['x64', 'arm64']
 
 # Canonical name for fvm.sparse.blk.
 FVM_SPARSE_BLK_NAME = 'storage-sparse'
+# File in build in which the max allowable fvm.sparse.blk size is written.
+MAX_FVM_SIZE_FILENAME = 'max_fvm_size.txt'
 
 # (variant_name, switch) mapping Fuchsia GN variant names (as used in the
 # variant property) to build-zircon.sh switches.
@@ -94,6 +96,22 @@ class FuchsiaBuildResults(object):
         step_test_data=lambda: self._api.raw_io.test_api.stream_output('123'))
     self._fvm_size = int(fvm_size_result.stdout)
     return self._fvm_size
+
+  def check_fvm_size(self):
+    """Verifies that the fvm size does not exceed the maximum."""
+    with self._api.step.nest('check fvm size'):
+      max_fvm_size_file = self.fuchsia_build_dir.join(MAX_FVM_SIZE_FILENAME)
+      max_size = int(self._api.file.read_text(
+          'read size',
+          source=max_fvm_size_file,
+          test_data='1000',
+      ))
+      # A max size of zero by convention means that there is no maximum.
+      if max_size > 0:
+        assert self.fvm_size < max_size, '%s has size %d; must be under %d' % (
+            FVM_SPARSE_BLK_NAME, self._fvm_size, max_size
+        )
+
 
   def upload_results(self, gcs_bucket):
     """Upload build results to a given GCS bucket."""

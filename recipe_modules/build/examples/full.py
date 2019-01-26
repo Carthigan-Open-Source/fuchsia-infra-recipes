@@ -14,6 +14,7 @@ DEPS = [
     'infra/testsharder',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
+    'recipe_engine/file',
     'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/properties',
@@ -64,6 +65,8 @@ def RunSteps(api, build_for_testing):
       build.fuchsia_build_dir.join('packages.tar.gz')
   )
   build.upload_results(gcs_bucket='###fuchsia-build###')
+
+  build.check_fvm_size()
 
 
 def GenTests(api):
