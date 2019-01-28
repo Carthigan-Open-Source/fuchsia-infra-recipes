@@ -288,7 +288,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       self.m.gn.set_path(build.checkout_root.join('buildtools', 'gn'))
       self.m.ninja.set_path(build.checkout_root.join('buildtools', 'ninja'))
 
-      fuchsia_gn_args = self._gn_args(
+      fuchsia_gn_args = self._prepare_gn_args(
           board=board,
           build_type=build_type,
           is_debug=build_type == 'debug',
@@ -573,14 +573,14 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         args=['--output', html, trace])
     return html
 
-  def _gn_args(self,
-               target,
-               is_debug=False,
-               board=None,
-               build_type=None,
-               packages=(),
-               product=None,
-               variants=()):
+  def _prepare_gn_args(self,
+                       target,
+                       is_debug=False,
+                       board=None,
+                       build_type=None,
+                       packages=(),
+                       product=None,
+                       variants=()):
     """Creates Fuchsia-specific GN command line arguments.
 
     GN's declare_args() macro allows the GN client to define their own command line flags.
