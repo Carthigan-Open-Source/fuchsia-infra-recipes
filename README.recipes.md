@@ -211,7 +211,7 @@ Args:
 
 APIs for building Fuchsia.
 
-&mdash; **def [deprecated\_build](/recipe_modules/build/api.py#144)(self, checkout_root, target, build_type, packages, variants=(), gn_args=None, ninja_targets=(), board=None, product=None, zircon_args=None, collect_build_metrics=False, build_for_testing=False, archives_to_build=()):**
+&mdash; **def [deprecated\_build](/recipe_modules/build/api.py#157)(self, checkout_root, target, build_type, packages, variants=(), gn_args=None, ninja_targets=(), board=None, product=None, zircon_args=None, collect_build_metrics=False, build_for_testing=False, archives_to_build=()):**
 
 Builds Fuchsia from a Jiri checkout.
 

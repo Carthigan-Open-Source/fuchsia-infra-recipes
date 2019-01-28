@@ -21,18 +21,78 @@ DEPS = [
 ]
 
 from recipe_engine.recipe_api import Property
-from recipe_engine.config import ConfigGroup, Single, Enum
+from recipe_engine.config import ConfigGroup, Single, Enum, List, Set
+
+# List of available targets.
+TARGETS = ['x64', 'arm64']
+
+# List of available build types.
+BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
 PROPERTIES = {
-  '$infra/build': Property(
-    help='Properties specifically for the fuchsia module',
-    param_name='fuchsia_properties',
-    kind=ConfigGroup(
-      # Use custom Clang toolchain.
-      clang_toolchain=ConfigGroup(
-        type=Enum('cipd', 'isolated'),
-        instance=Single(str)
-      )
-    ), default={},
-  ),
+   'build.clang_toolchain': Property(
+        help='clang toolchain used to build fuchsia',
+        param_name='clang_toolchain',
+        kind=ConfigGroup(
+          type=Enum('cipd', 'isolated'),
+          instance=Single(str)
+        ),
+        default={},
+    ),
+    'build.target': Property(
+        param_name="target",
+        kind=Enum(*TARGETS),
+        help='Target to build',
+        default='x64'),
+    'build.build_type': Property(
+        param_name="build_type",
+        kind=Enum(*BUILD_TYPES),
+        help='The build type',
+        default='debug'),
+    'build.packages': Property(
+        param_name="packages",
+        kind=List(basestring),
+        help='Packages to build',
+        default=[]),
+    'build.variants': Property(
+        param_name="variants",
+        kind=List(basestring),
+        help='--variant arguments to GN in `select_variant`',
+        default=[]),
+    'build.gn_args': Property(
+        param_name="gn_args",
+        kind=List(basestring),
+        help='Extra args to pass to GN',
+        default=[]),
+    'build.ninja_targets': Property(
+        param_name="ninja_targets",
+        kind=Set(basestring),
+        help='A set of extra target args to pass to ninja',
+        default=[]),
+    'build.board': Property(
+        param_name="board",
+        kind=str,
+        help='Board to build',
+        default=None),
+    'build.product': Property(
+        param_name="product",
+        kind=str,
+        help='Product to build',
+        default=None),
+    'build.zircon_args': Property(
+        param_name="zircon_args",
+        kind=List(basestring),
+        help=
+        'Additional args to pass to zircon build using standard FOO=bar syntax.',
+        default=[]),
+    'build.include_breakpad_symbols': Property(
+        param_name="include_breakpad_symbols",
+        kind=bool,
+        help='Whether to build and upload breakpad_symbols',
+        default=False),
+    'build.include_symbol_archive': Property(
+        param_name="include_symbol_archive",
+        kind=bool,
+        help='Whether to build and upload a tar archive of all symbolized binaries',
+        default=False),
 }

@@ -137,9 +137,22 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
   FuchsiaBuildResults = FuchsiaBuildResults
 
-  def __init__(self, fuchsia_properties, *args, **kwargs):
+  def __init__(self, clang_toolchain, target, build_type, packages,
+               variants, gn_args, ninja_targets, board, product, zircon_args,
+               include_breakpad_symbols, include_symbol_archive, *args, **kwargs):
     super(FuchsiaBuildApi, self).__init__(*args, **kwargs)
-    self._clang_toolchain = fuchsia_properties.get('clang_toolchain', None)
+    self._clang_toolchain = clang_toolchain
+    self._target = target
+    self._build_type = build_type
+    self._packages = packages
+    self._variants = variants
+    self._gn_args = gn_args
+    self._ninja_targets = ninja_targets
+    self._board = board
+    self._product = product
+    self._zircon_args = zircon_args
+    self._include_breakpad_symbols = include_breakpad_symbols
+    self._include_symbol_archive = include_symbol_archive
 
   def deprecated_build(self,
                        checkout_root,

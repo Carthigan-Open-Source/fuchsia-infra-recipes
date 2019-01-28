@@ -177,11 +177,9 @@ def GenTests(api):
       'clang_toolchain_from_cipd',
       properties={
         'target': 'x64',
-        '$infra/build': {
-          'clang_toolchain': {
-            'type': 'cipd',
-            'instance': api.cipd.make_resolved_version(None),
-          },
+        'build.clang_toolchain': {
+          'type': 'cipd',
+          'instance': api.cipd.make_resolved_version(None),
         },
       },
   )
@@ -189,11 +187,9 @@ def GenTests(api):
       'clang_toolchain_from_isolate',
       properties={
         'target': 'x64',
-        '$infra/build': {
-          'clang_toolchain': {
-            'type': 'isolated',
-            'instance': 'abc123',
-          },
+        'build.clang_toolchain': {
+          'type': 'isolated',
+          'instance': 'abc123',
         },
       },
   )
