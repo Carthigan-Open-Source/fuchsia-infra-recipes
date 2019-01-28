@@ -213,6 +213,7 @@
       "chromium/fuchsia/fidl=version:70.0.3538.30",
       "chromium/chromium"
     ],
+    "cwd": "[START_DIR]/integration",
     "name": "jiri edit",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -223,6 +224,7 @@
   },
   {
     "cmd": [],
+    "cwd": "[START_DIR]/integration",
     "name": "manifest up-to-date; nothing to roll"
   },
   {

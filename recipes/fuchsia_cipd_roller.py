@@ -90,22 +90,23 @@ def RunSteps(api, project, manifest, remote, import_in, packages, dry_run, tag):
   # Take the first one.
   version = list(tags)[0]
 
-  changes = api.jiri.edit_manifest(
-      import_in, packages=[(package, version) for package in packages])
+  with api.context(cwd=project_dir):
+    changes = api.jiri.edit_manifest(
+        import_in, packages=[(package, version) for package in packages])
 
-  if len(changes['packages']) == 0:
-    api.step('manifest up-to-date; nothing to roll', None)
-    return
+    if len(changes['packages']) == 0:
+      api.step('manifest up-to-date; nothing to roll', None)
+      return
 
-  message = COMMIT_MESSAGE.format(packages=packages, version=version)
+    message = COMMIT_MESSAGE.format(packages=packages, version=version)
 
-  # Land the changes.
-  api.auto_roller.attempt_roll(
-      gerrit_project=project,
-      repo_dir=project_dir,
-      commit_message=message,
-      dry_run=dry_run,
-  )
+    # Land the changes.
+    api.auto_roller.attempt_roll(
+        gerrit_project=project,
+        repo_dir=project_dir,
+        commit_message=message,
+        dry_run=dry_run,
+    )
 
 
 def GenTests(api):

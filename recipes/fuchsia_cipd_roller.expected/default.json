@@ -218,6 +218,7 @@
       "chromium/fuchsia/fidl=version:70.0.3538.30",
       "chromium/chromium"
     ],
+    "cwd": "[START_DIR]/integration",
     "name": "jiri edit",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -246,6 +247,7 @@
   },
   {
     "cmd": [],
+    "cwd": "[START_DIR]/integration",
     "name": "ensure_gerrit"
   },
   {
@@ -259,6 +261,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "ensure_gerrit.ensure_installed",
     "~followup_annotations": [
@@ -346,6 +349,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/integration",
     "name": "submit to commit queue",
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output (invalid)@@@",
@@ -364,6 +368,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "check if done (0)",
     "~followup_annotations": [
@@ -387,6 +392,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/integration",
     "name": "abandon roll: CQ failed",
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output (invalid)@@@",
