@@ -50,6 +50,13 @@ PROPERTIES = {
         Property(kind=str, help='Jiri manifest to use'),
     'remote':
         Property(kind=str, help='Remote manifest repository'),
+    'checkout_snapshot':
+        Property(
+            kind=bool,
+            help='Whether or not to checkout from a Jiri snapshot.'
+            ' Snapshot is expected to be found at the location specified by'
+            ' BuildBucket input.',
+            default=False),
     'include_images':
         Property(
             kind=dict,
@@ -212,7 +219,8 @@ def TriggerSubBuilds(api, step_name, build_defs, build_type):
       )
     return builds
 
-def RunSteps(api, project, manifest, remote, include_images, publish):
+def RunSteps(api, project, manifest, remote, checkout_snapshot, include_images,
+             publish):
   build = api.buildbucket.build
 
   revision = build.input.gitiles_commit.id
@@ -253,7 +261,8 @@ def RunSteps(api, project, manifest, remote, include_images, publish):
   # Create build definitions for each target.
   sdk_build_defs = []
   builder_names = [
-      'sdk-subbuild-%s-%s' % (target, api.platform.name) for target in TARGETS]
+      'sdk-subbuild-%s-%s' % (target, api.platform.name) for target in TARGETS
+  ]
   for builder_name in builder_names:
     sdk_build_defs.append({
         'bucket': bucket,
@@ -268,12 +277,26 @@ def RunSteps(api, project, manifest, remote, include_images, publish):
       TriggerSubBuilds(api, 'create sdk builds', sdk_build_defs, 'sdk')
   )
 
-  checkout = api.checkout.deprecated_fuchsia_checkout(
-      path=api.path['start_dir'],
-      build=build,
-      manifest=manifest,
-      remote=remote,
-      project=project)
+  if checkout_snapshot:
+    if api.properties.get('tryjob'):
+      assert len(build.input.gerrit_changes) == 1
+      checkout = api.checkout.from_patchset_snapshot(
+          path=api.path['start_dir'],
+          gerrit_change=build.input.gerrit_changes[0])
+    else:
+      checkout = api.checkout.from_commit_snapshot(
+          path=api.path['start_dir'],
+          gitiles_commit=build.input.gitiles_commit)
+  else:
+    assert manifest
+    assert remote
+    checkout = api.checkout.deprecated_fuchsia_checkout(
+        path=api.path['start_dir'],
+        build=build,
+        manifest=manifest,
+        remote=remote,
+        project=project,
+    )
 
   # Wait for builds to complete, then populate their result metadata
   builds = PopulateBuildInfoResults(api, builds, 'sdk')
@@ -290,11 +313,11 @@ def RunSteps(api, project, manifest, remote, include_images, publish):
       merge_path,
       args=[
           '--alpha-archive',
-          api.path['start_dir'].join(
-              'archives', builder_names[0], 'topaz.tar.gz'),
+          api.path['start_dir'].join('archives', builder_names[0],
+                                     'topaz.tar.gz'),
           '--beta-archive',
-          api.path['start_dir'].join(
-              'archives', builder_names[1], 'topaz.tar.gz'),
+          api.path['start_dir'].join('archives', builder_names[1],
+                                     'topaz.tar.gz'),
           '--output-archive',
           full_archive_path,
       ])
@@ -613,6 +636,10 @@ def GenTests(api):
 
   yield (api.test('local_ci') + topaz_local_ci + default_flow)
   yield (api.test('local_cq') + topaz_local_cq + default_flow)
+  yield (api.test('snapshot_ci') + topaz_local_ci + default_flow +
+         api.properties(checkout_snapshot=True))
+  yield (api.test('snapshot_cq') + topaz_local_cq + default_flow +
+         api.properties(checkout_snapshot=True))
   yield (api.test('local_ci_mac') + topaz_local_ci + default_flow +
          api.platform.name('mac'))
   yield (api.test('global_ci') + topaz_global_ci + publish_flow + default_flow)

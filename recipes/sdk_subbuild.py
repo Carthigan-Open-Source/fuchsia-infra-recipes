@@ -31,26 +31,48 @@ ISOLATE_STEP_NAME = 'isolate artifacts'
 ISOLATED_OUTPUT_KEY = 'isolated_output_hash'
 
 PROPERTIES = {
-    'project': Property(kind=str, help='Jiri remote manifest project'),
-    'manifest': Property(kind=str, help='Jiri manifest to use'),
-    'remote': Property(kind=str, help='Remote manifest repository'),
-    'sdk_id': Property(kind=str, help='SDK version id')
+    'project':
+        Property(kind=str, help='Jiri remote manifest project'),
+    'manifest':
+        Property(kind=str, help='Jiri manifest to use'),
+    'remote':
+        Property(kind=str, help='Remote manifest repository'),
+    'checkout_snapshot':
+        Property(
+            kind=bool,
+            help='Whether or not to checkout from a Jiri snapshot.'
+            ' Snapshot is expected to be found at the location specified by'
+            ' BuildBucket input.',
+            default=False),
+    'sdk_id':
+        Property(kind=str, help='SDK version id')
 }
 
 
-def RunSteps(api, project, manifest, remote, sdk_id):
+def RunSteps(api, project, manifest, remote, checkout_snapshot, sdk_id):
   build = api.buildbucket.build
 
   revision = build.input.gitiles_commit.id
 
-  checkout = api.checkout.deprecated_fuchsia_checkout(
-      path=api.path['start_dir'],
-      build=build,
-      manifest=manifest,
-      remote=remote,
-      project=project,
-  )
-
+  if checkout_snapshot:
+    if api.properties.get('tryjob'):
+      assert len(build.input.gerrit_changes) == 1
+      checkout = api.checkout.from_patchset_snapshot(
+          path=api.path['start_dir'],
+          gerrit_change=build.input.gerrit_changes[0])
+    else:
+      checkout = api.checkout.from_commit_snapshot(
+          path=api.path['start_dir'], gitiles_commit=build.input.gitiles_commit)
+  else:
+    assert manifest
+    assert remote
+    checkout = api.checkout.deprecated_fuchsia_checkout(
+        path=api.path['start_dir'],
+        build=build,
+        manifest=manifest,
+        remote=remote,
+        project=project,
+    )
 
   build_output = api.build.deprecated_build(
       build_dir=api.path['start_dir'].join('out'),
@@ -89,3 +111,8 @@ def GenTests(api):
   )
 
   yield (api.test('basic') + topaz_properties + api.properties(target='x64'))
+  yield (api.test('snapshot') + topaz_properties + api.properties(
+      target='x64', checkout_snapshot=True) + api.buildbucket.ci_build())
+  yield (api.test('snapshot_cq') + topaz_properties + api.properties(
+      target='x64', checkout_snapshot=True, tryjob=True) +
+         api.buildbucket.try_build())
