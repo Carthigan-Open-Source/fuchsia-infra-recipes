@@ -118,9 +118,7 @@ PROPERTIES = {
             default=True),
     'test_in_shards':
         Property(
-            kind=bool,
-            help='Whether to run tests in shards',
-            default=False),
+            kind=bool, help='Whether to run tests in shards', default=False),
     'gcs_bucket':
         Property(
             kind=str,
@@ -145,8 +143,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
           gerrit_change=build.input.gerrit_changes[0])
     else:
       checkout = api.checkout.from_commit_snapshot(
-          path=api.path['start_dir'],
-          gitiles_commit=build.input.gitiles_commit)
+          path=api.path['start_dir'], gitiles_commit=build.input.gitiles_commit)
   else:
     checkout = api.checkout.deprecated_fuchsia_checkout(
         path=api.path['start_dir'],
@@ -164,8 +161,8 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
   assert checkout.snapshot_file
 
   if upload_results:
-    archives_to_build = (
-      'archive', 'package-archive', 'symbol-archive', 'breakpad-symbol-archive')
+    archives_to_build = ('archive', 'package-archive', 'symbol-archive',
+                         'breakpad-symbol-archive')
   else:
     archives_to_build = ()
   build = api.build.deprecated_build(
@@ -189,7 +186,8 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
 
   if run_tests:
     if test_in_shards:
-      all_results = api.fuchsia.test_in_shards(test_pool='fuchsia.tests', build=build)
+      all_results = api.fuchsia.test_in_shards(
+          test_pool='fuchsia.tests', build=build)
     else:
       test_results = api.fuchsia.test(
           build=build,
@@ -211,10 +209,10 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
     with api.step.defer_results():
       for test_results in all_results:
         if upload_results:
-            test_results.upload_results(
+          test_results.upload_results(
               gcs_bucket=gcs_bucket,
               process_coverage_data='profile' in variants,
-            )
+          )
         test_results.raise_failures()
 
   if run_host_tests:
@@ -335,7 +333,7 @@ def GenTests(api):
       steps=[
           api.fuchsia.tasks_step_data(
               api.fuchsia.task_mock_data(
-                state=api.swarming.TaskState.TASK_FAILURE)),
+                  state=api.swarming.TaskState.TASK_FAILURE)),
       ])
   yield api.fuchsia.test(
       'isolated_tests_task_timed_out',
@@ -344,8 +342,7 @@ def GenTests(api):
       steps=[
           api.fuchsia.tasks_step_data(
               api.fuchsia.task_mock_data(
-                state=api.swarming.TaskState.TIMED_OUT,
-              )),
+                  state=api.swarming.TaskState.TIMED_OUT,)),
       ])
   yield api.fuchsia.test(
       'isolated_tests_task_expired',
@@ -354,8 +351,7 @@ def GenTests(api):
       steps=[
           api.fuchsia.tasks_step_data(
               api.fuchsia.task_mock_data(
-                state=api.swarming.TaskState.EXPIRED,
-              )),
+                  state=api.swarming.TaskState.EXPIRED,)),
       ])
   yield api.fuchsia.test(
       'isolated_tests_no_resource',
@@ -364,8 +360,7 @@ def GenTests(api):
       steps=[
           api.fuchsia.tasks_step_data(
               api.fuchsia.task_mock_data(
-                state=api.swarming.TaskState.NO_RESOURCE,
-              )),
+                  state=api.swarming.TaskState.NO_RESOURCE,)),
       ])
   yield api.fuchsia.test(
       'isolated_tests_bot_died',
@@ -374,8 +369,7 @@ def GenTests(api):
       steps=[
           api.fuchsia.tasks_step_data(
               api.fuchsia.task_mock_data(
-                state=api.swarming.TaskState.BOT_DIED,
-              )),
+                  state=api.swarming.TaskState.BOT_DIED,)),
       ])
   yield api.fuchsia.test(
       'isolated_tests_canceled',
@@ -384,8 +378,7 @@ def GenTests(api):
       steps=[
           api.fuchsia.tasks_step_data(
               api.fuchsia.task_mock_data(
-                state=api.swarming.TaskState.CANCELED,
-              )),
+                  state=api.swarming.TaskState.CANCELED,)),
       ])
   yield api.fuchsia.test(
       'isolated_tests_killed',
@@ -393,9 +386,7 @@ def GenTests(api):
       properties=dict(run_tests=True),
       steps=[
           api.fuchsia.tasks_step_data(
-              api.fuchsia.task_mock_data(
-                state=api.swarming.TaskState.KILLED,
-              )),
+              api.fuchsia.task_mock_data(state=api.swarming.TaskState.KILLED,)),
       ])
   yield api.fuchsia.test(
       'isolated_tests_kernel_panic',
@@ -404,8 +395,8 @@ def GenTests(api):
       steps=[
           api.fuchsia.tasks_step_data(
               api.fuchsia.task_mock_data(
-                state=api.swarming.TaskState.TIMED_OUT,
-                output='KERNEL PANIC',
+                  state=api.swarming.TaskState.TIMED_OUT,
+                  output='KERNEL PANIC',
               )),
       ])
   yield api.fuchsia.test(
@@ -415,8 +406,7 @@ def GenTests(api):
       steps=[
           api.fuchsia.tasks_step_data(
               api.fuchsia.task_mock_data(
-                state=api.swarming.TaskState.RPC_FAILURE,
-              )),
+                  state=api.swarming.TaskState.RPC_FAILURE,)),
       ])
 
   # Test cases that run no tests.
@@ -470,8 +460,7 @@ def GenTests(api):
   yield api.fuchsia.test(
       'board_with_packages',
       properties=dict(
-          board='topaz/boards/x64.gni',
-          packages=['topaz/packages/default']),
+          board='topaz/boards/x64.gni', packages=['topaz/packages/default']),
   )
   yield api.fuchsia.test(
       'product',
@@ -526,21 +515,21 @@ def GenTests(api):
   yield api.fuchsia.test(
       'clang_toolchain_from_cipd',
       properties={
-        'target': 'x64',
-        'build.clang_toolchain': {
-          'type': 'cipd',
-          'instance': api.cipd.make_resolved_version(None),
-        },
+          'target': 'x64',
+          'build.clang_toolchain': {
+              'type': 'cipd',
+              'instance': api.cipd.make_resolved_version(None),
+          },
       },
   )
   yield api.fuchsia.test(
       'clang_toolchain_from_isolate',
       properties={
-        'target': 'x64',
-        'build.clang_toolchain': {
-          'type': 'isolated',
-          'instance': 'abc123',
-        },
+          'target': 'x64',
+          'build.clang_toolchain': {
+              'type': 'isolated',
+              'instance': 'abc123',
+          },
       },
   )
 
@@ -556,20 +545,24 @@ def GenTests(api):
           api.fuchsia.shards_step_data(shards=[
               api.testsharder.shard(
                   name='fuchsia-0000',
-                  tests=[api.testsharder.test(
-                      name='test0',
-                      location='/path/to/test0',
-                      os='fuchsia',
-                  )],
+                  tests=[
+                      api.testsharder.test(
+                          name='test0',
+                          location='/path/to/test0',
+                          os='fuchsia',
+                      )
+                  ],
                   dimensions=dict(device_type='QEMU'),
               ),
               api.testsharder.shard(
                   name='fuchsia-0001',
-                  tests=[api.testsharder.test(
-                      name='test1',
-                      location='/path/to/test1',
-                      os='linux',
-                  )],
+                  tests=[
+                      api.testsharder.test(
+                          name='test1',
+                          location='/path/to/test1',
+                          os='linux',
+                      )
+                  ],
                   dimensions=dict(device_type='NUC'),
               ),
           ]),
@@ -592,37 +585,46 @@ def GenTests(api):
           api.fuchsia.shards_step_data(shards=[
               api.testsharder.shard(
                   name='fuchsia-0000',
-                  tests=[api.testsharder.test(
-                      name='test0',
-                      location='/path/to/test0',
-                      os='fuchsia',
-                  )],
+                  tests=[
+                      api.testsharder.test(
+                          name='test0',
+                          location='/path/to/test0',
+                          os='fuchsia',
+                      )
+                  ],
                   dimensions=dict(device_type='QEMU'),
               ),
               api.testsharder.shard(
                   name='fuchsia-0001',
-                  tests=[api.testsharder.test(
-                      name='test1',
-                      location='/path/to/test1',
-                      os='fuchsia',
-                  )],
+                  tests=[
+                      api.testsharder.test(
+                          name='test1',
+                          location='/path/to/test1',
+                          os='fuchsia',
+                      )
+                  ],
                   dimensions=dict(device_type='NUC'),
               ),
               api.testsharder.shard(
                   name='fuchsia-0002',
-                  tests=[api.testsharder.test(
-                      name='test2',
-                      location='/path/to/test2',
-                      os='fuchsia',
-                  )],
+                  tests=[
+                      api.testsharder.test(
+                          name='test2',
+                          location='/path/to/test2',
+                          os='fuchsia',
+                      )
+                  ],
                   dimensions=dict(device_type='QEMU'),
               ),
           ]),
           api.fuchsia.tasks_step_data(
               api.fuchsia.task_mock_data(id='610', name='fuchsia-0000'),
               api.fuchsia.task_mock_data(id='710', name='fuchsia-0001'),
-              api.fuchsia.task_mock_data(id='810', name='fuchsia-0002',
-                                         state=api.swarming.TaskState.TIMED_OUT,),
+              api.fuchsia.task_mock_data(
+                  id='810',
+                  name='fuchsia-0002',
+                  state=api.swarming.TaskState.TIMED_OUT,
+              ),
           ),
           api.fuchsia.test_step_data(shard_name='fuchsia-0000'),
           api.fuchsia.test_step_data(shard_name='fuchsia-0001', failure=True),

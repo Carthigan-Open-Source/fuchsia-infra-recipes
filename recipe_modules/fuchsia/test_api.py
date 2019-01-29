@@ -139,8 +139,11 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
     """
     outputs = ['out.tar'] if device else ['output.fs']
     return self.m.swarming.task_data(
-          id=id, name=name, state=state or self.m.swarming.TaskState.SUCCESS,
-          output=output, outputs=outputs)
+        id=id,
+        name=name,
+        state=state or self.m.swarming.TaskState.SUCCESS,
+        output=output,
+        outputs=outputs)
 
   def tasks_step_data(self, *task_data):
     """Returns mock step data for collecting Swarming test tasks.
@@ -154,8 +157,8 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
     Returns:
       RecipeTestApi.step_data for the collect step.
     """
-    return self.step_data(
-        'collect', self.m.swarming.collect(task_data=task_data))
+    return self.step_data('collect',
+                          self.m.swarming.collect(task_data=task_data))
 
   def shards_step_data(self, shards):
     """Returns mock step data for test shards.
@@ -171,8 +174,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
       RecipeTestApi.step_data for the extract_results step.
     """
     return self.m.testsharder.execute(
-        step_name='create test shards',
-        shards=shards)
+        step_name='create test shards', shards=shards)
 
   def test_step_data(self, failure=False, host_results=False, shard_name=''):
     """Returns mock step data for test results.
@@ -204,11 +206,12 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
             'name': '%s/hello' % test_name_prefix,
             'output_file': 'hello.out',
             'result': result
-        }, {
-            'name': 'benchmark.catapult_json',
-            'output_file': 'benchmark.catapult_json',
-            'result': result
-        }],
+        },
+                  {
+                      'name': 'benchmark.catapult_json',
+                      'output_file': 'benchmark.catapult_json',
+                      'result': result
+                  }],
         'outputs': {
             'goodbye-txt': 'goodbye.txt'
         }

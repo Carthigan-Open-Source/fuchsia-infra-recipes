@@ -58,9 +58,7 @@ PROPERTIES = {
             default=[]),
     'build_for_testing':
         Property(
-            kind=bool,
-            help='Whether the build is for testing.',
-            default=False),
+            kind=bool, help='Whether the build is for testing.', default=False),
     'gcs_bucket':
         Property(
             kind=str,
@@ -69,13 +67,14 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, target, build_type, packages, variants, gn_args, ninja_targets,
-             board, product, zircon_args, build_for_testing, gcs_bucket):
+def RunSteps(api, target, build_type, packages, variants, gn_args,
+             ninja_targets, board, product, zircon_args, build_for_testing,
+             gcs_bucket):
   upload_results = gcs_bucket
 
   if upload_results:
-    archives_to_build = (
-      'archive', 'package-archive', 'symbol-archive', 'breakpad-symbol-archive')
+    archives_to_build = ('archive', 'package-archive', 'symbol-archive',
+                         'breakpad-symbol-archive')
   else:
     archives_to_build = ()
 
@@ -99,6 +98,7 @@ def RunSteps(api, target, build_type, packages, variants, gn_args, ninja_targets
 
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket)
+
 
 def GenTests(api):
   # Test cases that run no tests.
@@ -154,8 +154,9 @@ def GenTests(api):
       'board_with_packages',
       properties=dict(
           board='topaz/boards/x64.gni',
-          packages=['topaz/packages/default']),
+          packages=['topaz/packages/default'],
           gcs_bucket='###fuchsia-build###',
+      ),
   )
   yield api.build.test(
       'product',
@@ -176,20 +177,20 @@ def GenTests(api):
   yield api.build.test(
       'clang_toolchain_from_cipd',
       properties={
-        'target': 'x64',
-        'build.clang_toolchain': {
-          'type': 'cipd',
-          'instance': api.cipd.make_resolved_version(None),
-        },
+          'target': 'x64',
+          'build.clang_toolchain': {
+              'type': 'cipd',
+              'instance': api.cipd.make_resolved_version(None),
+          },
       },
   )
   yield api.build.test(
       'clang_toolchain_from_isolate',
       properties={
-        'target': 'x64',
-        'build.clang_toolchain': {
-          'type': 'isolated',
-          'instance': 'abc123',
-        },
+          'target': 'x64',
+          'build.clang_toolchain': {
+              'type': 'isolated',
+              'instance': 'abc123',
+          },
       },
   )

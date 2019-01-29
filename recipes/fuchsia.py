@@ -45,7 +45,8 @@ PROPERTIES = {
     'remote':
         Property(kind=str, help='Remote manifest repository', default=None),
     'repo':
-        Property(kind=str, help='Repo to checkout, build, and test', default=None),
+        Property(
+            kind=str, help='Repo to checkout, build, and test', default=None),
     'checkout_snapshot':
         Property(
             kind=bool,
@@ -91,16 +92,15 @@ PROPERTIES = {
             default=False),
     'include_symbol_archive':
         Property(
-           kind=bool,
-           help='Whether to build and upload a tar archive of all symbolized binaries',
-           default=False),
+            kind=bool,
+            help=
+            'Whether to build and upload a tar archive of all symbolized binaries',
+            default=False),
 
     # ---------------------------TEST-related properties------------------------
     'test_in_shards':
         Property(
-            kind=bool,
-            help='Whether to run tests as shards',
-            default=False),
+            kind=bool, help='Whether to run tests as shards', default=False),
     'run_tests':
         Property(kind=bool, help='Whether to run target tests', default=False),
     'runtests_args':
@@ -160,10 +160,9 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api,
-             project, manifest, remote, repo, checkout_snapshot,
-             target, build_type, packages, variants, gn_args, ninja_targets,
-             board, product, zircon_args, include_breakpad_symbols,
+def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
+             build_type, packages, variants, gn_args, ninja_targets, board,
+             product, zircon_args, include_breakpad_symbols,
              include_symbol_archive, test_in_shards, run_tests, runtests_args,
              run_host_tests, test_pool, environment_label, device_type,
              networking_for_tests, pave, test_timeout_secs, requires_secrets,
@@ -203,8 +202,7 @@ def RunSteps(api,
       else:
         checkout = api.checkout.from_commit_snapshot(
             path=api.path['start_dir'],
-            gitiles_commit=buildbucket_build.input.gitiles_commit
-        )
+            gitiles_commit=buildbucket_build.input.gitiles_commit)
       # Special handling for release snapshots
       with api.step.nest('get build_info_version'):
         # In the case of releases, the snapshot file is produced by a commit
@@ -213,8 +211,9 @@ def RunSteps(api,
         snapshot_dir = api.path.dirname(checkout.snapshot_file)
         with api.context(cwd=api.path.abs_to_path(snapshot_dir)):
           commit_msg = api.git.get_commit_message(
-              step_test_data=lambda: api.raw_io.test_api.stream_output(
-                  '[release] 19700101_00_RC07\nother stuff'))
+              step_test_data=
+              lambda: api.raw_io.test_api.stream_output('[release] 19700101_00_RC07\nother stuff')
+          )
         match = re.match(api.release.COMMIT_MESSAGE_PATTERN, commit_msg)
         if match:
           gn_args.append(
@@ -317,37 +316,37 @@ def RunSteps(api,
           test_pool=test_pool,
           build=build,
           environment_label=environment_label,
-          timeout_secs=test_timeout_secs
-      )
+          timeout_secs=test_timeout_secs)
       with api.step.defer_results():
         for test_results in all_results:
           test_results.raise_failures()
     else:
-      all_results = [api.fuchsia.test(
-          build=build,
-          test_pool=test_pool,
-          timeout_secs=test_timeout_secs,
-          pave=pave,
-          test_cmds=[
-              'runtests -o %s %s' % (
-                  api.fuchsia.results_dir_on_target,
-                  runtests_args,
-              ),
-          ],
-          device_type=device_type,
-          external_network=networking_for_tests,
-          requires_secrets=requires_secrets,
-      )]
+      all_results = [
+          api.fuchsia.test(
+              build=build,
+              test_pool=test_pool,
+              timeout_secs=test_timeout_secs,
+              pave=pave,
+              test_cmds=[
+                  'runtests -o %s %s' % (
+                      api.fuchsia.results_dir_on_target,
+                      runtests_args,
+                  ),
+              ],
+              device_type=device_type,
+              external_network=networking_for_tests,
+              requires_secrets=requires_secrets,
+          )
+      ]
       all_results[0]
 
     for test_results in all_results:
       if upload_results:
-          test_results.upload_results(
+        test_results.upload_results(
             gcs_bucket=gcs_bucket,
             process_coverage_data='profile' in variants,
-          )
+        )
       test_results.raise_failures()
-
 
   if run_host_tests:
     test_results = api.fuchsia.test_on_host(build)
@@ -357,6 +356,7 @@ def RunSteps(api,
   # about the size of the production image without tests.
   if build_type == 'release' and not run_tests:
     build.check_fvm_size()
+
 
 def GenTests(api):
   # Tests using the defaults provided by fuchsia.test().
@@ -441,12 +441,12 @@ def GenTests(api):
       'checkout_snapshot_new_builder_tester_api',
       clear_default_properties=True,
       properties={
-          'experimental.builder_tester':True,
-          'checkout.use_snapshot':True,
-          'checkout.project':'snapshots',
-          'target':'x64',
-          'packages':['topaz/packages/default'],
-          'gcs_bucket':'###fuchsia-build###',
+          'experimental.builder_tester': True,
+          'checkout.use_snapshot': True,
+          'checkout.project': 'snapshots',
+          'target': 'x64',
+          'packages': ['topaz/packages/default'],
+          'gcs_bucket': '###fuchsia-build###',
       },
   )
 
@@ -541,19 +541,24 @@ def GenTests(api):
           api.fuchsia.shards_step_data(shards=[
               api.testsharder.shard(
                   name='QEMU',
-                  tests=[api.testsharder.test(
-                      name='test0',
-                      location='/path/to/test0',
-                      os='fuchsia',
-                  )],
-                  dimensions=dict(device_type='QEMU'),                  ),
+                  tests=[
+                      api.testsharder.test(
+                          name='test0',
+                          location='/path/to/test0',
+                          os='fuchsia',
+                      )
+                  ],
+                  dimensions=dict(device_type='QEMU'),
+              ),
               api.testsharder.shard(
                   name='NUC',
-                  tests=[api.testsharder.test(
-                      name='test1',
-                      location='/path/to/test1',
-                      os='linux',
-                  )],
+                  tests=[
+                      api.testsharder.test(
+                          name='test1',
+                          location='/path/to/test1',
+                          os='linux',
+                      )
+                  ],
                   dimensions=dict(device_type='NUC'),
               ),
           ]),

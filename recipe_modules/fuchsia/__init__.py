@@ -26,10 +26,11 @@ from recipe_engine.recipe_api import Property
 from recipe_engine.config import Single
 
 PROPERTIES = {
-  'test.swarming_expiration_timeout_secs' : Property(
-      help='How long to wait for Swarming to find a bot on which to test',
-      param_name='swarming_expiration_timeout_secs',
-      kind=Single((int, float)),
-      default=10*60,
-    ),
+    'test.swarming_expiration_timeout_secs':
+        Property(
+            help='How long to wait for Swarming to find a bot on which to test',
+            param_name='swarming_expiration_timeout_secs',
+            kind=Single((int, float)),
+            default=10 * 60,
+        ),
 }

@@ -16,10 +16,10 @@ BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
 # List of canonical names for archives that the build can produce.
 ARCHIVES = [
-    'archive', # Images and scripts for paving/netbooting.
-    'package-archive', # Package metadata, blobs, and tools.
-    'symbol-archive', # Metadata for symbolization.
-    'breakpad-symbol-archive', # Breakpad symbols.
+    'archive',  # Images and scripts for paving/netbooting.
+    'package-archive',  # Package metadata, blobs, and tools.
+    'symbol-archive',  # Metadata for symbolization.
+    'breakpad-symbol-archive',  # Breakpad symbols.
 ]
 
 # Canonical name for fvm.sparse.blk.
@@ -41,10 +41,12 @@ VARIANTS_ZIRCON = [
 IMAGES_JSON = 'images.json'
 ZEDBOOT_IMAGES_JSON = 'zedboot_images.json'
 
+
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
 
-  def __init__(self, api, target, zircon_build_dir, fuchsia_build_dir, checkout_root):
+  def __init__(self, api, target, zircon_build_dir, fuchsia_build_dir,
+               checkout_root):
     assert target in TARGETS
     self._api = api
     self._zircon_build_dir = zircon_build_dir
@@ -102,8 +104,8 @@ class FuchsiaBuildResults(object):
     fvm_tool_path = self.zircon_build_dir.join('tools', 'fvm')
     image_path = self.fuchsia_build_dir.join(
         self.images[FVM_SPARSE_BLK_NAME]['path'])
-    fvm_size_result = self._api.step('fvm size',
-        [fvm_tool_path, image_path, 'size'],
+    fvm_size_result = self._api.step(
+        'fvm size', [fvm_tool_path, image_path, 'size'],
         stdout=self._api.raw_io.output(),
         step_test_data=lambda: self._api.raw_io.test_api.stream_output('123'))
     self._fvm_size = int(fvm_size_result.stdout)
@@ -113,17 +115,16 @@ class FuchsiaBuildResults(object):
     """Verifies that the fvm size does not exceed the maximum."""
     with self._api.step.nest('check fvm size'):
       max_fvm_size_file = self.fuchsia_build_dir.join(MAX_FVM_SIZE_FILENAME)
-      max_size = int(self._api.file.read_text(
-          'read size',
-          source=max_fvm_size_file,
-          test_data='1000',
-      ))
+      max_size = int(
+          self._api.file.read_text(
+              'read size',
+              source=max_fvm_size_file,
+              test_data='1000',
+          ))
       # A max size of zero by convention means that there is no maximum.
       if max_size > 0:
         assert self.fvm_size < max_size, '%s has size %d; must be under %d' % (
-            FVM_SPARSE_BLK_NAME, self._fvm_size, max_size
-        )
-
+            FVM_SPARSE_BLK_NAME, self._fvm_size, max_size)
 
   def upload_results(self, gcs_bucket):
     """Upload build results to a given GCS bucket."""
@@ -137,9 +138,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
   FuchsiaBuildResults = FuchsiaBuildResults
 
-  def __init__(self, clang_toolchain, target, build_type, packages,
-               variants, gn_args, ninja_targets, board, product, zircon_args,
-               include_breakpad_symbols, include_symbol_archive, *args, **kwargs):
+  def __init__(self, clang_toolchain, target, build_type, packages, variants,
+               gn_args, ninja_targets, board, product, zircon_args,
+               include_breakpad_symbols, include_symbol_archive, *args,
+               **kwargs):
     super(FuchsiaBuildApi, self).__init__(*args, **kwargs)
     self._clang_toolchain = clang_toolchain
     self._target = target
@@ -217,7 +219,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     with self.m.step.nest('build'):
       with goma_context():
-        self._build_zircon(out_dir, target, variants, zircon_args, goma_jobs, checkout_root)
+        self._build_zircon(out_dir, target, variants, zircon_args, goma_jobs,
+                           checkout_root)
         self._build_fuchsia(
             build=build,
             build_type=build_type,
@@ -239,7 +242,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
   def _setup_toolchain(self, zircon_args, gn_args):
     if self._clang_toolchain:
-      with self.m.step.nest('clang_toolchain'), self.m.context(infra_steps=True):
+      with self.m.step.nest('clang_toolchain'), self.m.context(
+          infra_steps=True):
         clang_instance = self._clang_toolchain['instance']
         clang_dir = self.m.path.mkdtemp('clang')
 
@@ -253,8 +257,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
               'download', isolated_hash=clang_instance, output_dir=clang_dir)
 
         {
-          'cipd': cipd,
-          'isolated': isolated,
+            'cipd': cipd,
+            'isolated': isolated,
         }[self._clang_toolchain['type']]()
 
         zircon_args.append('CLANG_TOOLCHAIN_PREFIX=%s/' % clang_dir.join('bin'))
@@ -273,11 +277,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
       return self.m.goma.build_with_goma, self.m.goma.jobs
 
-  def _build_zircon(self, out_dir, target, variants, zircon_args, jobs, checkout_root):
+  def _build_zircon(self, out_dir, target, variants, zircon_args, jobs,
+                    checkout_root):
     """Builds zircon for the specified target."""
     cmd = [
         checkout_root.join('scripts', 'build-zircon.sh'),
-        '-v', # level one verbosity
+        '-v',  # level one verbosity
         '-t',
         target,
         '-o',
@@ -311,10 +316,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           variants=variants,
       ) + list(gn_args)
 
-      full_gn_args =  [
-        build.fuchsia_build_dir,
-        '--check',
-        '--args=%s' % ' '.join(fuchsia_gn_args),
+      full_gn_args = [
+          build.fuchsia_build_dir,
+          '--check',
+          '--args=%s' % ' '.join(fuchsia_gn_args),
       ]
 
       if collect_build_metrics:
@@ -351,9 +356,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # conversely, if these arguments are present, we know the image is
         # needed for this.
         used_for_testing = (
-          image.get('bootserver_pave', []) or # used to pave
-          image.get('bootserver_netboot', []) or # used to netboot
-          name in ['qemu-kernel', 'storage-full'] # used for qemu
+            image.get('bootserver_pave', []) or  # used to pave
+            image.get('bootserver_netboot', []) or  # used to netboot
+            name in ['qemu-kernel', 'storage-full']  # used for qemu
         )
         include_image = build_for_testing and used_for_testing
 
@@ -365,10 +370,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             build.images[name] = image
           else:
             full_path = self.m.path.abs_to_path(
-                self.m.path.abspath(
-                    build.fuchsia_build_dir.join(path)
-                )
-            )
+                self.m.path.abspath(build.fuchsia_build_dir.join(path)))
             build.archives[name] = full_path
 
       # ids.txt is needed for symbolization.
@@ -380,15 +382,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       if 'package-archive' in archives_to_build:
         ninja_targets.append('build/gn:package_archive')
         build.archives['package-archive'] = (
-            build.fuchsia_build_dir.join('packages.tar.gz')
-        )
+            build.fuchsia_build_dir.join('packages.tar.gz'))
 
       if 'breakpad-symbol-archive' in archives_to_build:
         ninja_targets.append('build/gn:breakpad_symbols')
         build.archives['breakpad-symbols-archive'] = (
             build.fuchsia_build_dir.join('breakpad_symbols',
-                                         'breakpad_symbols.tar.gz')
-        )
+                                         'breakpad_symbols.tar.gz'))
 
       self.m.ninja(
           build_dir=build.fuchsia_build_dir,
@@ -406,21 +406,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       # files from registering as downloadable from the isolate server.
       for name, image in build.images.iteritems():
         current_path = self.m.path.abs_to_path(
-            self.m.path.abspath(
-                build.fuchsia_build_dir.join(image['path'])
-            )
-        )
+            self.m.path.abspath(build.fuchsia_build_dir.join(image['path'])))
         if build.zircon_build_dir.is_parent_of(current_path):
           filename = self.m.path.basename(current_path)
           new_filename = '%s-created_by_recipe%s' % (os.path.splitext(filename))
           new_path = build.fuchsia_build_dir.join(new_filename)
-          self.m.file.copy('copy %s to fuchsia build dir' % name,
-                           current_path, new_path)
+          self.m.file.copy('copy %s to fuchsia build dir' % name, current_path,
+                           new_path)
           build.images[name]['path'] = new_filename
 
-  def _upload_build_results(self,
-                           build_results,
-                           gcs_bucket):
+  def _upload_build_results(self, build_results, gcs_bucket):
     """Uploads artifacts from the build to Google Cloud Storage.
 
     More specifically, provided archive_gcs_bucket is set, this method uploads
@@ -499,25 +494,31 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     if not build_results.fvm_size:
       return
     fvm_size_data = {
-      'builder_name': self.m.buildbucket.builder_name,
-      # This field is set to a string in the BQ table schema because it's just
-      # an opaque ID. The conversion from int to string that happens on the
-      # BigQuery side is not what we want, so convert here.
-      'build_id': str(self.m.buildbucket.build.id),
-      'build_create_time_seconds': self.m.buildbucket.build.create_time.seconds,
-      'gitiles_commit_host': self.m.buildbucket.gitiles_commit.host,
-      'gitiles_commit_id': self.m.buildbucket.gitiles_commit.id,
-      'gitiles_commit_project': self.m.buildbucket.gitiles_commit.project,
-      'image_name': FVM_SPARSE_BLK_NAME,
-      'image_size': build_results.fvm_size,
+        'builder_name':
+            self.m.buildbucket.builder_name,
+        # This field is set to a string in the BQ table schema because it's just
+        # an opaque ID. The conversion from int to string that happens on the
+        # BigQuery side is not what we want, so convert here.
+        'build_id':
+            str(self.m.buildbucket.build.id),
+        'build_create_time_seconds':
+            self.m.buildbucket.build.create_time.seconds,
+        'gitiles_commit_host':
+            self.m.buildbucket.gitiles_commit.host,
+        'gitiles_commit_id':
+            self.m.buildbucket.gitiles_commit.id,
+        'gitiles_commit_project':
+            self.m.buildbucket.gitiles_commit.project,
+        'image_name':
+            FVM_SPARSE_BLK_NAME,
+        'image_size':
+            build_results.fvm_size,
     }
     fvm_size_path = self.m.path['cleanup'].join('fvm_size.json')
-    self.m.file.write_raw('write fvm size',
-                          fvm_size_path,
+    self.m.file.write_raw('write fvm size', fvm_size_path,
                           self.m.json.dumps(fvm_size_data))
-    self.m.bqupload.insert(
-        'upload fvm size', 'fuchsia-infra', 'fuchsia_build', 'fvm_size',
-        fvm_size_path)
+    self.m.bqupload.insert('upload fvm size', 'fuchsia-infra', 'fuchsia_build',
+                           'fvm_size', fvm_size_path)
 
   def _upload_tracing_data(self, build_results, gcs_bucket):
     """Uploads GN and ninja tracing results for this build to GCS"""
@@ -555,7 +556,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             trace,
         ],
         stdout=self.m.raw_io.output(leak_to=trace))
-    return self._trace2html('ninja trace2html', trace, html, build_results.checkout_root)
+    return self._trace2html('ninja trace2html', trace, html,
+                            build_results.checkout_root)
 
   def _extract_gn_tracing_data(self, build_results):
     """Extracts the tracing data from this GN run.
@@ -581,8 +583,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     #     return
     self.m.python(
         name=name,
-        script=checkout_root.join('third_party', 'catapult',
-                                  'tracing', 'bin', 'trace2html'),
+        script=checkout_root.join('third_party', 'catapult', 'tracing', 'bin',
+                                  'trace2html'),
         args=['--output', html, trace])
     return html
 
@@ -600,9 +602,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     This adapter converts Fuchia's declared args to a list of strings for GN.
     """
     args = [
-      'target_cpu="%s"' % target,
-      'is_debug=%s' % ('true' if is_debug else 'false'),
-      'gocache_dir="%s"' % self.m.path['cache'].join('go'),
+        'target_cpu="%s"' % target,
+        'is_debug=%s' % ('true' if is_debug else 'false'),
+        'gocache_dir="%s"' % self.m.path['cache'].join('go'),
     ]
 
     if board:
@@ -621,24 +623,24 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     if product:
       args.append('import("//%s") ' % product)
 
-
     args.extend({
-      'lto': [
-          'use_lto=true',
-          'use_thinlto=false',
-      ],
-      'thinlto': [
-          'use_lto=true',
-          'use_thinlto=true',
-          'thinlto_cache_dir="%s"' % self.m.path['cache'].join('thinlto'),
-      ],
+        'lto': [
+            'use_lto=true',
+            'use_thinlto=false',
+        ],
+        'thinlto': [
+            'use_lto=true',
+            'use_thinlto=true',
+            'thinlto_cache_dir="%s"' % self.m.path['cache'].join('thinlto'),
+        ],
     }.get(build_type, []))
 
     if variants:
       # Apply double-quotes to `select_variant_shortcut`s (a string;
       # e.g host-asan), but do not for `selector`s (a scope;
       # e.g {variant="asan-fuzzer" target_type=["fuzzed_executable"]})
-      args.append(
-          'select_variant=[%s]' % ','.join(['%s' % v if re.match('^{.*}$', v) else '"%s"' % v for v in variants]))
+      args.append('select_variant=[%s]' % ','.join([
+          '%s' % v if re.match('^{.*}$', v) else '"%s"' % v for v in variants
+      ]))
 
     return args

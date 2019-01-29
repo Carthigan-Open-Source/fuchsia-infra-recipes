@@ -28,18 +28,15 @@ TEST_IO_TIMEOUT_SECS = 180
 # The path in the BootFS manifest that we want runcmds to show up at.
 RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 
-
-
 # Please use led to test zircon and fuchsia recipe runs when updating this pin.
 BOTANIST_CIPD_VERSION = 'git_revision:03587ff54cc1bcf03f9b2bcd9c7ad8fbaa4c39cf'
 
 # Name of BigQuery project and table for uploading artifacts.
-BIGQUERY_PROJECT='fuchsia-infra'
-BIGQUERY_ARTIFACTS_DATASET='artifacts'
+BIGQUERY_PROJECT = 'fuchsia-infra'
+BIGQUERY_ARTIFACTS_DATASET = 'artifacts'
 
 # Image manifest names produced by the build.
 IMAGES_JSON = 'images.json'
-
 
 
 class FuchsiaTestResults(object):
@@ -51,8 +48,15 @@ class FuchsiaTestResults(object):
   _TEST_RESULT_PASS = 'PASS'
   _TEST_RESULT_FAIL = 'FAIL'
 
-  def __init__(self, name, build_dir, results_dir, zircon_kernel_log,
-               outputs, api, checkout_root, symbolizer_output=None):
+  def __init__(self,
+               name,
+               build_dir,
+               results_dir,
+               zircon_kernel_log,
+               outputs,
+               api,
+               checkout_root,
+               symbolizer_output=None):
     self._name = name
     self._build_dir = build_dir
     self._results_dir = results_dir
@@ -151,7 +155,8 @@ class FuchsiaTestResults(object):
     assert gcs_bucket
     if process_coverage_data:
       assert self._symbolizer_output
-      self._api.fuchsia._process_coverage(self, gcs_bucket, self._symbolizer_output)
+      self._api.fuchsia._process_coverage(self, gcs_bucket,
+                                          self._symbolizer_output)
 
   def raise_failures(self):
     """Raises a step failure if there were test failures."""
@@ -163,7 +168,9 @@ class FuchsiaTestResults(object):
     failed_tests = self.failed_test_outputs.keys()
     if failed_tests:
       # Halt with a step failure.
-      raise self._api.step.StepFailure('Test failure(s): ' + ', '.join(failed_tests))
+      raise self._api.step.StepFailure('Test failure(s): ' +
+                                       ', '.join(failed_tests))
+
 
 class FuchsiaApi(recipe_api.RecipeApi):
   """APIs for checking out, building, and testing Fuchsia."""
@@ -176,8 +183,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
   def _symbolize(self, build_dir, data, checkout_root, json_output=None):
     """Invokes zircon's symbolization script to symbolize the given data."""
-    downloads_dir = checkout_root.join('zircon', 'prebuilt',
-                                                  'downloads')
+    downloads_dir = checkout_root.join('zircon', 'prebuilt', 'downloads')
     symbolize_cmd = [
         downloads_dir.join('symbolize'),
         '-ids',
@@ -219,13 +225,12 @@ class FuchsiaApi(recipe_api.RecipeApi):
     self.m.file.write_raw('write image manifest', image_manifest_path,
                           image_list_raw)
     self.m.step.active_result.presentation.logs[IMAGES_JSON] = (
-        image_list_raw.splitlines()
-    )
+        image_list_raw.splitlines())
 
     for image in image_list:
       isolate_tree.register_link(
-        target=build.fuchsia_build_dir.join(image['path']),
-        linkname=isolate_tree.root.join(image['path']),
+          target=build.fuchsia_build_dir.join(image['path']),
+          linkname=isolate_tree.root.join(image['path']),
       )
 
     isolated = self.m.isolated.isolated(isolate_tree.root)
@@ -423,9 +428,15 @@ class FuchsiaApi(recipe_api.RecipeApi):
         ],
     )
 
-  def _construct_device_task_request(self, task_name, device_type, build,
-                                     test_pool, pave, timeout_secs,
-                                     extra_dimensions={}, host_cmd=[]):
+  def _construct_device_task_request(self,
+                                     task_name,
+                                     device_type,
+                                     build,
+                                     test_pool,
+                                     pave,
+                                     timeout_secs,
+                                     extra_dimensions={},
+                                     host_cmd=[]):
     """Constructs a Swarming task request to run Fuchsia tests on a device.
 
     Expects the build and artifacts to be at the same place they were at
@@ -460,14 +471,15 @@ class FuchsiaApi(recipe_api.RecipeApi):
       '-out', output_archive_name,
     ] # yapf: disable
 
-    cipd_packages=[
-        ('botanist', 'fuchsia/tools/botanist/linux-amd64', self.botanist_version),
+    cipd_packages = [
+        ('botanist', 'fuchsia/tools/botanist/linux-amd64',
+         self.botanist_version),
     ]
     if build.target == 'arm64':
       botanist_cmd.extend(['-fastboot', './fastboot/fastboot'])
       cipd_packages.append(
-          ('fastboot', 'fuchsia/infra/external/fastboot/linux-amd64', 'latest'),
-      )
+          ('fastboot', 'fuchsia/infra/external/fastboot/linux-amd64',
+           'latest'),)
     if not pave:
       botanist_cmd.append('-netboot')
     if host_cmd:
@@ -504,7 +516,11 @@ class FuchsiaApi(recipe_api.RecipeApi):
         cipd_packages=cipd_packages,
     )
 
-  def _extract_test_results(self, step_name, is_qemu, archive_path, leak_to=None):
+  def _extract_test_results(self,
+                            step_name,
+                            is_qemu,
+                            archive_path,
+                            leak_to=None):
     """Extracts test results from an archive.
 
     The format of the archive depends on device_type, so that is used to
@@ -625,7 +641,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
     new_zbi_path = build.fuchsia_build_dir.join(new_zbi_filename)
     self.m.zbi.copy_and_extend(
         step_name='create test zbi',
-        input_image=build.fuchsia_build_dir.join(build.images[zbi_name]['path']),
+        input_image=build.fuchsia_build_dir.join(
+            build.images[zbi_name]['path']),
         output_image=new_zbi_path,
         manifest={RUNCMDS_BOOTFS_PATH: runcmds_path},
     )
@@ -702,11 +719,13 @@ class FuchsiaApi(recipe_api.RecipeApi):
         api=self.m,
         checkout_root=build.checkout_root,
         symbolizer_output=symbolizer_output,
-
     )
 
   # TODO(mknyszek): Rename to test and delete test when this is stable.
-  def test_in_shards(self, test_pool, build, environment_label='',
+  def test_in_shards(self,
+                     test_pool,
+                     build,
+                     environment_label='',
                      timeout_secs=40 * 60):
     """Tests a Fuchsia build by sharding.
 
@@ -752,7 +771,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
             dest=runtests_file,
             text_data='\n'.join(test_locations) + '\n',
         )
-        self.m.step.active_result.presentation.logs['tests-%s' % shard.name] = test_locations
+        self.m.step.active_result.presentation.logs['tests-%s' %
+                                                    shard.name] = test_locations
 
         # Produce runcmds script for shard.
         runtests_file_bootfs_path = 'infra/shard.run'
@@ -772,38 +792,41 @@ class FuchsiaApi(recipe_api.RecipeApi):
         shard_zbi_filename = 'fuchsia-%s.zbi' % shard.name
         shard_zbi_path = build.fuchsia_build_dir.join(shard_zbi_filename)
         self.m.zbi.copy_and_extend(
-          step_name='create zbi',
-          # TODO(IN-655): Add support for using the netboot image in non-paving
-          # cases.
-          input_image=build.fuchsia_build_dir.join(build.images['zircon-a']['path']),
-          output_image=shard_zbi_path,
-          manifest={
-              RUNCMDS_BOOTFS_PATH: runcmds_path,
-              runtests_file_bootfs_path: runtests_file,
-          },
+            step_name='create zbi',
+            # TODO(IN-655): Add support for using the netboot image in non-paving
+            # cases.
+            input_image=build.fuchsia_build_dir.join(
+                build.images['zircon-a']['path']),
+            output_image=shard_zbi_path,
+            manifest={
+                RUNCMDS_BOOTFS_PATH: runcmds_path,
+                runtests_file_bootfs_path: runtests_file,
+            },
         )
         build.images['zircon-a']['path'] = shard_zbi_filename
 
         if shard.device_type == 'QEMU':
-          task_requests.append(self._construct_qemu_task_request(
-              task_name=shard.name,
-              test_pool=test_pool,
-              build=build,
-              timeout_secs=timeout_secs,
-              # TODO(IN-654): Add support for external_network and secret_bytes.
-              external_network=False,
-              secret_bytes='',
-          ))
+          task_requests.append(
+              self._construct_qemu_task_request(
+                  task_name=shard.name,
+                  test_pool=test_pool,
+                  build=build,
+                  timeout_secs=timeout_secs,
+                  # TODO(IN-654): Add support for external_network and secret_bytes.
+                  external_network=False,
+                  secret_bytes='',
+              ))
         else:
-          task_requests.append(self._construct_device_task_request(
-              task_name=shard.name,
-              test_pool=test_pool,
-              device_type=shard.device_type,
-              build=build,
-              timeout_secs=timeout_secs,
-              # TODO(IN-655): Add support for non-paving tests.
-              pave=True,
-          ))
+          task_requests.append(
+              self._construct_device_task_request(
+                  task_name=shard.name,
+                  test_pool=test_pool,
+                  device_type=shard.device_type,
+                  build=build,
+                  timeout_secs=timeout_secs,
+                  # TODO(IN-655): Add support for non-paving tests.
+                  pave=True,
+              ))
 
     with self.m.context(infra_steps=True):
       # Spawn tasks.
@@ -832,7 +855,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
           # scope.
           if result.state == self.m.swarming.TaskState.SUCCESS:
             # There should only be one archive.
-            assert len(result.outputs) == 1, 'len(%s) != 1' % repr(result.outputs)
+            assert len(
+                result.outputs) == 1, 'len(%s) != 1' % repr(result.outputs)
             archive_name = result.outputs.keys()[0]
             results_dir = self.results_dir_on_host.join(result.id)
             test_results_map = self._extract_test_results(
@@ -862,8 +886,12 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
     return fuchsia_test_results
 
-  def analyze_collect_result(self, step_name, result, build_dir,
-                             checkout_root, symbolizer_output=None):
+  def analyze_collect_result(self,
+                             step_name,
+                             result,
+                             build_dir,
+                             checkout_root,
+                             symbolizer_output=None):
     """Analyzes a swarming.CollectResult and reports results as a step.
 
     Args:
@@ -885,7 +913,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
     elif result.state == self.m.swarming.TaskState.BOT_DIED:
       raise self.m.step.InfraFailure('The bot running this task died')
     elif result.state == self.m.swarming.TaskState.CANCELED:
-      raise self.m.step.InfraFailure('The task was canceled before it could run')
+      raise self.m.step.InfraFailure(
+          'The task was canceled before it could run')
     elif result.state == self.m.swarming.TaskState.KILLED:
       raise self.m.step.InfraFailure('The task was killed mid-execution')
 
@@ -893,7 +922,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
       if result.output:
         if symbolizer_output:
           # Always symbolize the result output if present in this case.
-          self._symbolize(build_dir, result.output, checkout_root, symbolizer_output)
+          self._symbolize(build_dir, result.output, checkout_root,
+                          symbolizer_output)
       kernel_output_lines = result.output.split('\n')
       step_result.presentation.logs['kernel log'] = kernel_output_lines
 
@@ -917,9 +947,9 @@ class FuchsiaApi(recipe_api.RecipeApi):
                                       '%s seconds' % TEST_IO_TIMEOUT_SECS)
 
       elif result.state == self.m.swarming.TaskState.TASK_FAILURE:
-         step_result.presentation.status = self.m.step.EXCEPTION
-         raise self.m.step.InfraFailure(
-             'Swarming task failed:\n%s' % result.output)
+        step_result.presentation.status = self.m.step.EXCEPTION
+        raise self.m.step.InfraFailure(
+            'Swarming task failed:\n%s' % result.output)
 
   def _analyze_test_results(self, test_results):
     """Analyzes test results represented by FuchsiaTestResults objects
@@ -972,7 +1002,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
     host_platform = HOST_PLATFORMS[self.m.platform.arch][self.m.platform.bits]
     downloads_dir = test_results.checkout_root.join('zircon', 'prebuilt',
-                                                  'downloads')
+                                                    'downloads')
     clang_dir = downloads_dir.join('clang', 'bin')
 
     output_dir = self.m.path['cleanup'].join('coverage')
@@ -1010,7 +1040,4 @@ class FuchsiaApi(recipe_api.RecipeApi):
         name='upload coverage',
         multithreaded=True)
     step_result.presentation.links['index.html'] = self.m.gsutil._http_url(
-        gcs_bucket, self.m.gsutil.join(dst, 'index.html'),
-        True)
-
-
+        gcs_bucket, self.m.gsutil.join(dst, 'index.html'), True)

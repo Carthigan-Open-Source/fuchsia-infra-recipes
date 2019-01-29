@@ -94,6 +94,7 @@ class PatchFile:
 
       validated[patch_key] = patch_input
 
+
 class CheckoutResults(object):
   """Represents a Fuchsia source checkout."""
 
@@ -134,11 +135,13 @@ class CheckoutApi(recipe_api.RecipeApi):
     if self._use_snapshot:
       if self.m.properties.get('tryjob'):
         assert len(build.input.gerrit_changes) == 1
-        checkout = self.from_patchset_snapshot(path=self.m.path['start_dir'], 
-                                               gerrit_change=build.input.gerrit_changes[0])
+        checkout = self.from_patchset_snapshot(
+            path=self.m.path['start_dir'],
+            gerrit_change=build.input.gerrit_changes[0])
       else:
-        checkout = self.from_commit_snapshot(path=self.m.path['start_dir'],
-                                             gitiles_commit=build.input.gitiles_commit)
+        checkout = self.from_commit_snapshot(
+            path=self.m.path['start_dir'],
+            gitiles_commit=build.input.gitiles_commit)
     else:
       assert self._manifest
       assert self._remote
@@ -210,8 +213,8 @@ class CheckoutApi(recipe_api.RecipeApi):
 
     self.m.jiri.emit_source_manifest()
 
-  def from_patchset(self, path, manifest, remote, project, run_hooks, timeout_secs,
-                    gerrit_change):
+  def from_patchset(self, path, manifest, remote, project, run_hooks,
+                    timeout_secs, gerrit_change):
     """Initializes and populates a Jiri checkout from a remote manifest and Gerrit change.
 
     Args:
@@ -461,13 +464,9 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         snapshot_file = self.m.path['cleanup'].join('jiri.snapshot')
         self.m.jiri.snapshot(snapshot_file)
-        return self.finalize_checkout(path=path,
-                                      snapshot_file=snapshot_file)
+        return self.finalize_checkout(path=path, snapshot_file=snapshot_file)
 
-  def from_commit_snapshot(self,
-                           path,
-                           gitiles_commit,
-                           timeout_secs=20 * 60):
+  def from_commit_snapshot(self, path, gitiles_commit, timeout_secs=20 * 60):
     """Uses Jiri to check out Fuchsia from a Jiri snapshot and Gitiles commit.
 
     The root of the checkout is returned via CheckoutResults.root_dir.
@@ -498,12 +497,10 @@ class CheckoutApi(recipe_api.RecipeApi):
           path=snapshot_repo_dir,
       )
 
-      return self._checkout_snapshot(path=path, snapshot_repo_dir=snapshot_repo_dir)
+      return self._checkout_snapshot(
+          path=path, snapshot_repo_dir=snapshot_repo_dir)
 
-  def from_patchset_snapshot(self,
-                             path,
-                             gerrit_change,
-                             timeout_secs=20 * 60):
+  def from_patchset_snapshot(self, path, gerrit_change, timeout_secs=20 * 60):
     """Uses Jiri to check out Fuchsia from a Jiri snapshot from a Gerrit patch.
     The root of the checkout is returned via CheckoutResults.root_dir.
 
@@ -562,11 +559,11 @@ class CheckoutApi(recipe_api.RecipeApi):
         assert git_host.endswith(gs_suffix)
         git_host = '%s.googlesource.com' % git_host[:-len(gs_suffix)]
         self.m.git(
-          'fetch',
-          'https://%s/%s' % (git_host, gerrit_change.project),
-          details['branch'],
+            'fetch',
+            'https://%s/%s' % (git_host, gerrit_change.project),
+            details['branch'],
         )
         self.m.git('rebase', 'FETCH_HEAD')
 
-      return self._checkout_snapshot(path=path, snapshot_repo_dir=snapshot_repo_dir)
-
+      return self._checkout_snapshot(
+          path=path, snapshot_repo_dir=snapshot_repo_dir)

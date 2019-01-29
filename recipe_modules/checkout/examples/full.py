@@ -59,11 +59,11 @@ def GenTests(api):
   yield api.checkout.test(
       'global_integration_tryjob_builder_tester',
       properties=dict({
-          'checkout.project':'integration',
-          'checkout.manifest':'minimal',
-          'checkout.remote':'https://fuchsia.googlesource.com/manifest',
-          'experimental.builder_tester':True,
-          'tryjob':True,
+          'checkout.project': 'integration',
+          'checkout.manifest': 'minimal',
+          'checkout.remote': 'https://fuchsia.googlesource.com/manifest',
+          'experimental.builder_tester': True,
+          'tryjob': True,
       }),
   )
 
@@ -134,11 +134,12 @@ def GenTests(api):
           'ref': 'refs/changes/cc/aabbcc/1',
           'host': 'fuchsia-review.googlesource.com',
           'project': 'zircon',
-      }, {
-          'ref': 'refs/changes/ff/ddeeff/2',
-          'host': 'fuchsia-review.googlesource.com',
-          'project': 'zircon',
-      }])
+      },
+                 {
+                     'ref': 'refs/changes/ff/ddeeff/2',
+                     'host': 'fuchsia-review.googlesource.com',
+                     'project': 'zircon',
+                 }])
 
   yield api.checkout.test(
       'when_patchfile_host_has_protocol',
@@ -199,10 +200,10 @@ def GenTests(api):
   yield api.checkout.test(
       'from_snapshot_tryjob_builder_tester',
       properties=dict({
-          'checkout.project':'garnet',
-          'tryjob':True,
-          'checkout.use_snapshot':True,
-          'experimental.builder_tester':True,
+          'checkout.project': 'garnet',
+          'tryjob': True,
+          'checkout.use_snapshot': True,
+          'experimental.builder_tester': True,
       }),
       paths=[api.path['cleanup'].join('snapshot_repo', 'cherrypick.json')],
   ) + api.jiri.read_manifest_element(
@@ -215,10 +216,10 @@ def GenTests(api):
   yield api.checkout.test(
       'from_snapshot_not_tryjob_builder_tester',
       properties=dict({
-          'checkout.project':'garnet',
-          'tryjob':False,
-          'checkout.use_snapshot':True,
-          'experimental.builder_tester':True,
+          'checkout.project': 'garnet',
+          'tryjob': False,
+          'checkout.use_snapshot': True,
+          'experimental.builder_tester': True,
       }),
       paths=[api.path['cleanup'].join('snapshot_repo', 'cherrypick.json')],
   ) + api.jiri.read_manifest_element(
