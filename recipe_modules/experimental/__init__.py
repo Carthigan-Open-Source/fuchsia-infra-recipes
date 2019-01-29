@@ -12,4 +12,11 @@ PROPERTIES = {
             kind=bool,
             default=False,
         ),
+    'experimental.resultstore':
+        Property(
+            help='Enables uploading test results to resultstore',
+            param_name='resultstore',
+            kind=bool,
+            default=False,
+        ),
 }

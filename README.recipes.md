@@ -477,7 +477,9 @@ New experiments should only be added to this module with an attached Bug.  When 
 experiment is "launched", meaning all existing builders are stable using the experiment
 in production, it should be deleted from this module.
 
-&emsp; **@property**<br>&mdash; **def [builder\_tester](/recipe_modules/experimental/api.py#37)(self):**
+&emsp; **@property**<br>&mdash; **def [builder\_tester](/recipe_modules/experimental/api.py#38)(self):**
+
+&emsp; **@property**<br>&mdash; **def [resultstore](/recipe_modules/experimental/api.py#43)(self):**
 ### *recipe_modules* / [fuchsia](/recipe_modules/fuchsia)
 
 [DEPS](/recipe_modules/fuchsia/__init__.py#1): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [cloudkms](#recipe_modules-cloudkms), [gn](#recipe_modules-gn), [gsutil](#recipe_modules-gsutil), [minfs](#recipe_modules-minfs), [swarming](#recipe_modules-swarming), [tar](#recipe_modules-tar), [testsharder](#recipe_modules-testsharder), [zbi](#recipe_modules-zbi), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
