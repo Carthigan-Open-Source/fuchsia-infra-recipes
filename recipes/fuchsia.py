@@ -56,7 +56,7 @@ PROPERTIES = {
 
     # --------------------------BUILD-related properties------------------------
     'target':
-        Property(kind=Enum(*TARGETS), help='Target to build'),
+        Property(kind=Enum(*TARGETS), help='Target to build', default='arm64'),
     'build_type':
         Property(
             kind=Enum(*BUILD_TYPES), help='The build type', default='debug'),
@@ -275,37 +275,45 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
               validator,
           ])
 
-  archives_to_build = []
-  # Mac builders cannot handle the strain of building the archive, so
-  # cleanest just to turn off building the archives when running host tests.
-  #
-  # In all other situations, we build the archives even though we might not
-  # upload or use them; this is so that CQ and CI compilations exercise
-  # the same code, a trade-off to avoid surprise CI breakages.
-  if not run_host_tests:
-    archives_to_build.extend(['archive', 'package-archive'])
-  if include_breakpad_symbols:
-    archives_to_build.append('breakpad-symbol-archive')
-  if include_symbol_archive:
-    archives_to_build.append('symbol-archive')
+  should_build_archive = not run_host_tests
+  should_collect_metrics = upload_results
+  # If we are only running host-side tests then we do not need the full
+  # set of images used to boot and test fuchsia.
+  should_build_for_testing = (not run_host_tests or run_tests)
 
-  build = api.build.deprecated_build(
-      checkout_root=checkout.root_dir,
-      target=target,
-      build_type=build_type,
-      packages=packages,
-      variants=variants,
-      gn_args=gn_args,
-      ninja_targets=list(ninja_targets),
-      board=board,
-      product=product,
-      zircon_args=zircon_args,
-      collect_build_metrics=upload_results,
-      # If we are only running host-side tests then we do not need the full
-      # set of images used to boot and test fuchsia.
-      build_for_testing=(not run_host_tests or run_tests),
-      archives_to_build=tuple(archives_to_build),
-  )
+  if api.experimental.builder_tester:
+    build = api.build(checkout, should_build_archive,
+                      should_collect_metrics, should_build_for_testing)
+  else:
+    archives_to_build = []
+    # Mac builders cannot handle the strain of building the archive, so
+    # cleanest just to turn off building the archives when running host tests.
+    #
+    # In all other situations, we build the archives even though we might not
+    # upload or use them; this is so that CQ and CI compilations exercise
+    # the same code, a trade-off to avoid surprise CI breakages.
+    if should_build_archive:
+      archives_to_build.extend(['archive', 'package-archive'])
+    if include_breakpad_symbols:
+      archives_to_build.append('breakpad-symbol-archive')
+    if include_symbol_archive:
+      archives_to_build.append('symbol-archive')
+
+    build = api.build.deprecated_build(
+        checkout_root=checkout.root_dir,
+        target=target,
+        build_type=build_type,
+        packages=packages,
+        variants=variants,
+        gn_args=gn_args,
+        ninja_targets=list(ninja_targets),
+        board=board,
+        product=product,
+        zircon_args=zircon_args,
+        collect_build_metrics=should_collect_metrics,
+        build_for_testing=should_build_for_testing,
+        archives_to_build=tuple(archives_to_build),
+    )
 
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket)
@@ -444,8 +452,8 @@ def GenTests(api):
           'experimental.builder_tester': True,
           'checkout.use_snapshot': True,
           'checkout.project': 'snapshots',
-          'target': 'x64',
-          'packages': ['topaz/packages/default'],
+          'build.target': 'x64',
+          'build.packages': ['topaz/packages/default'],
           'gcs_bucket': '###fuchsia-build###',
       },
   )

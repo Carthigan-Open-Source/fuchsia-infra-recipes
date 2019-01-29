@@ -123,6 +123,8 @@ class CheckoutResults(object):
 class CheckoutApi(recipe_api.RecipeApi):
   """An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds."""
 
+  CheckoutResults = CheckoutResults
+
   def __init__(self, project, manifest, remote, use_snapshot, *args, **kwargs):
     super(CheckoutApi, self).__init__(*args, **kwargs)
     self._project = project

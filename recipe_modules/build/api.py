@@ -156,6 +156,51 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._include_breakpad_symbols = include_breakpad_symbols
     self._include_symbol_archive = include_symbol_archive
 
+  def __call__(self, checkout_result, should_build_archive,
+               should_collect_metrics, should_build_for_testing):
+    """Builds Fuchsia from a Jiri checkout
+
+    Args:
+      checkout_result (CheckoutApi.CheckoutResults): The Fuchsia checkout.
+      should_build_archive (bool): Whether to build the package-archive.
+      should_collect_metrics (bool): Whether to upload build metrics to cloud storage.
+      should_build_for_testing (bool): Whether to build images need to boot and test Fuchsia.
+
+    Returns:
+      A FuchsiaBuildResults, representing the build.
+    """
+    archives_to_build = []
+    # Mac builders cannot handle the strain of building the archive, so
+    # cleanest just to turn off building the archives when running host tests.
+    #
+    # In all other situations, we build the archives even though we might not
+    # upload or use them; this is so that CQ and CI compilations exercise
+    # the same code, a trade-off to avoid surprise CI breakages.
+    if should_build_archive:
+      archives_to_build.extend(['archive', 'package-archive'])
+    if self._include_breakpad_symbols:
+      archives_to_build.append('breakpad-symbol-archive')
+    if self._include_symbol_archive:
+      archives_to_build.append('symbol-archive')
+
+    build = self.deprecated_build(
+        checkout_root=checkout_result.root_dir,
+        target=self._target,
+        build_type=self._build_type,
+        packages=self._packages,
+        variants=self._variants,
+        gn_args=self._gn_args,
+        ninja_targets=list(self._ninja_targets),
+        board=self._board,
+        product=self._product,
+        zircon_args=self._zircon_args,
+        collect_build_metrics=should_collect_metrics,
+        build_for_testing=should_build_for_testing,
+        archives_to_build=tuple(archives_to_build),
+    )
+
+    return build
+
   def deprecated_build(self,
                        checkout_root,
                        target,

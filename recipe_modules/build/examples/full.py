@@ -19,6 +19,8 @@ BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
 DEPS = [
     'infra/build',
+    'infra/checkout',
+    'infra/experimental',
     'recipe_engine/cipd',
     'recipe_engine/path',
     'recipe_engine/properties',
@@ -78,21 +80,31 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
   else:
     archives_to_build = ()
 
-  build = api.build.deprecated_build(
-      checkout_root=api.path['start_dir'],
-      target=target,
-      build_type=build_type,
-      packages=packages,
-      variants=variants,
-      gn_args=gn_args,
-      ninja_targets=ninja_targets,
-      board=board,
-      product=product,
-      zircon_args=zircon_args,
-      collect_build_metrics=upload_results,
-      build_for_testing=build_for_testing,
-      archives_to_build=archives_to_build,
-  )
+  checkout = api.checkout.CheckoutResults(
+      api=api, root_dir=api.path['start_dir'], snapshot_file=None)
+
+  if api.experimental.builder_tester:
+    build = api.build(
+        checkout,
+        should_build_archive=True,
+        should_collect_metrics=True,
+        should_build_for_testing=True)
+  else:
+    build = api.build.deprecated_build(
+        checkout_root=api.path['start_dir'],
+        target=target,
+        build_type=build_type,
+        packages=packages,
+        variants=variants,
+        gn_args=gn_args,
+        ninja_targets=ninja_targets,
+        board=board,
+        product=product,
+        zircon_args=zircon_args,
+        collect_build_metrics=upload_results,
+        build_for_testing=build_for_testing,
+        archives_to_build=archives_to_build,
+    )
 
   build.check_fvm_size()
 
@@ -158,6 +170,18 @@ def GenTests(api):
           gcs_bucket='###fuchsia-build###',
       ),
   )
+  yield api.build.test(
+      'board_with_packages_builder_tester_api',
+      properties=dict({
+          'experimental.builder_tester': True,
+          'build.board': 'topaz/boards/x64.gni',
+          'build.packages': ['topaz/packages/default'],
+          'build.include_breakpad_symbols': True,
+          'build.include_symbol_archive': True,
+          'gcs_bucket': '###fuchsia-build###',
+      }),
+  )
+
   yield api.build.test(
       'product',
       properties=dict(product='topaz/products/default.gni'),
