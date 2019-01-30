@@ -1361,7 +1361,7 @@
       "put",
       "-host",
       "cr-buildbucket.appspot.com",
-      "{\"bucket\": \"luci.fuchsia.try\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"topaz-x64-debug\\\", \\\"properties\\\": {\\\"$infra/fuchsia\\\": {\\\"clang_toolchain\\\": {\\\"instance\\\": \\\"[dummy hash]\\\", \\\"type\\\": \\\"isolated\\\"}}}}\", \"tags\": [\"builder:topaz-x64-debug\", \"buildset:commit/gitiles/chromium.googlesource.com/project/+/2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:clang-x64-linux\", \"user_agent:recipe\"]}"
+      "{\"bucket\": \"luci.fuchsia.try\", \"experimental\": false, \"parameters_json\": \"{\\\"builder_name\\\": \\\"topaz-x64-debug\\\", \\\"properties\\\": {\\\"build.clang_toolchain\\\": {\\\"instance\\\": \\\"[dummy hash]\\\", \\\"type\\\": \\\"isolated\\\"}}}\", \"tags\": [\"builder:topaz-x64-debug\", \"buildset:commit/gitiles/chromium.googlesource.com/project/+/2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:clang-x64-linux\", \"user_agent:recipe\"]}"
     ],
     "infra_step": true,
     "name": "buildbucket.put",

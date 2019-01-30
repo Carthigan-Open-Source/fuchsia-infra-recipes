@@ -428,20 +428,18 @@ def RunSteps(api, repository, branch, revision, platform, prod):
       # Do a full integration build. This will use the just-built toolchain
       # to build all of Fuchsia to check whether there are any regressions.
       api.buildbucket.put([{
-        'bucket': 'luci.fuchsia.try',
-        'parameters': {
-          # TODO: we should have a dedicated, beefier integration builder,
-          # but for now lets just use whatever is available.
-          'builder_name': 'topaz-x64-debug',
-          'properties': {
-            '$infra/fuchsia': {
-              'clang_toolchain': {
-                'type': 'isolated',
-                'instance': upload_isolated(api, pkg_dir),
+          'bucket': 'luci.fuchsia.try',
+          'parameters': {
+              # TODO: we should have a dedicated, beefier integration builder,
+              # but for now lets just use whatever is available.
+              'builder_name': 'topaz-x64-debug',
+              'properties': {
+                  'build.clang_toolchain': {
+                      'type': 'isolated',
+                      'instance': upload_isolated(api, pkg_dir),
+                  },
               },
-            },
-          },
-        }
+           },
       }])
 
     # Trigger the production build. Since the continuous build finished without
