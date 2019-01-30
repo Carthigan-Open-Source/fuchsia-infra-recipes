@@ -374,6 +374,7 @@
     "cmd": [
       "[CACHE]/isolated_client/isolated",
       "download",
+      "-verbose",
       "-isolate-server",
       "https://example.isolateserver.appspot.com",
       "-isolated",
@@ -451,6 +452,7 @@
     "cmd": [
       "[CACHE]/isolated_client/isolated",
       "download",
+      "-verbose",
       "-isolate-server",
       "https://example.isolateserver.appspot.com",
       "-isolated",

@@ -517,6 +517,7 @@
     "cmd": [
       "[CACHE]/isolated_client/isolated",
       "archive",
+      "-verbose",
       "-isolate-server",
       "https://example.isolateserver.appspot.com",
       "-namespace",
