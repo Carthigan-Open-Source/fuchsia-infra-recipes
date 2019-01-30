@@ -92,3 +92,7 @@ __pycache__/
 
 # Recipe dependencies
 .recipe_deps/
+
+# Recipe testing utilities
+test.json
+task.json
