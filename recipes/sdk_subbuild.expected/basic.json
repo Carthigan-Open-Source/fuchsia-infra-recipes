@@ -381,7 +381,7 @@
       "[START_DIR]/out/release-x64",
       "-j",
       "20",
-      "sdk/archive/topaz/tar.gz",
+      "sdk/archive/topaz.tar.gz",
       "fuchsia.zbi",
       "fvm.blk",
       "fvm.sparse.blk",
