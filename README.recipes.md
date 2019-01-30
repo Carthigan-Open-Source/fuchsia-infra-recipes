@@ -330,7 +330,7 @@ Args:
     override (bool): Whether to override the imported manifest with a commit's
         given revision.
 
-&mdash; **def [deprecated\_fuchsia\_checkout](/recipe_modules/checkout/api.py#344)(self, path, build, manifest, remote, project=None, timeout_secs=(40 \* 60)):**
+&mdash; **def [deprecated\_fuchsia\_checkout](/recipe_modules/checkout/api.py#225)(self, path, build, manifest, remote, project=None, timeout_secs=(40 \* 60)):**
 
 Uses Jiri to check out a Fuchsia project.
 
@@ -348,7 +348,7 @@ Args:
 Returns:
   A CheckoutResults containing details of the checkout.
 
-&mdash; **def [finalize\_checkout](/recipe_modules/checkout/api.py#327)(self, path, snapshot_file):**
+&mdash; **def [finalize\_checkout](/recipe_modules/checkout/api.py#471)(self, path, snapshot_file):**
 
 Finalizes a checkout; constructs a CheckoutResults object.
 
@@ -368,7 +368,7 @@ Args:
     override (bool): Whether to override the imported manifest with a commit's
         given revision.
 
-&mdash; **def [from\_commit\_snapshot](/recipe_modules/checkout/api.py#384)(self, path, gitiles_commit, timeout_secs=(20 \* 60)):**
+&mdash; **def [from\_commit\_snapshot](/recipe_modules/checkout/api.py#265)(self, path, gitiles_commit, timeout_secs=(20 \* 60)):**
 
 Uses Jiri to check out Fuchsia from a Jiri snapshot and Gitiles commit.
 
@@ -397,7 +397,7 @@ Args:
     timeout_secs (int): A timeout for jiri update in seconds.
     gerrit_change: An element from buildbucket.build_pb2.Build.Input.gerrit_changes.
 
-&mdash; **def [from\_patchset\_snapshot](/recipe_modules/checkout/api.py#418)(self, path, gerrit_change, timeout_secs=(20 \* 60)):**
+&mdash; **def [from\_patchset\_snapshot](/recipe_modules/checkout/api.py#299)(self, path, gerrit_change, timeout_secs=(20 \* 60)):**
 
 Uses Jiri to check out Fuchsia from a Jiri snapshot from a Gerrit patch.
 The root of the checkout is returned via CheckoutResults.root_dir.

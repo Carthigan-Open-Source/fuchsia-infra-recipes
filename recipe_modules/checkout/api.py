@@ -220,125 +220,6 @@ class CheckoutApi(recipe_api.RecipeApi):
     if run_hooks:
       self.m.jiri.run_hooks()
 
-  def _checkout_snapshot(self, path, snapshot_repo_dir):
-    # Read the snapshot so it shows up in the step presentation.
-    snapshot_file = snapshot_repo_dir.join('snapshot')
-    cherrypick_file = snapshot_repo_dir.join('cherrypick.json')
-
-    # Create a checkout from the snapshot.
-    self.m.jiri.ensure_jiri()
-    self.m.jiri.init()
-    # Hooks must be run during update for a snapshot, otherwise it will be
-    # impossible to run them later. It's impossible because jiri doesn't record
-    # the hooks anywhere when it updates from a snapshot, so the only way to
-    # run hooks inside of the snapshot is to re-run update, which is redundant.
-    self.m.jiri.update(run_hooks=True, snapshot=snapshot_file, timeout=None)
-    self.m.source_manifest.set_json_manifest('checkout',
-                                             self.m.jiri.source_manifest())
-
-    # Perform cherrypicks if there is a cherrypick file.
-    if self.m.path.exists(cherrypick_file):
-      # Get the cherrypick json
-      cherrypick_json = self.m.file.read_raw(
-          'read cherrypick file', cherrypick_file, '{\"topaz\":[\"test\"]}')
-      cherrypick_dict = self.m.json.loads(cherrypick_json)
-
-      for project, cherrypicks in cherrypick_dict.items():
-        # Get the project relative checkout path and join it to the path.
-        # path always exists in the snapshot file, so we don't need to check for its existance.
-        project_path = path.join(
-            self.m.jiri.read_manifest_element(
-                manifest=snapshot_file,
-                element_type='project',
-                element_name=project)['path'])
-
-        for cherrypick in cherrypicks:
-          self.m.git('-C', project_path, 'cherry-pick', cherrypick,
-                     '--keep-redundant-commits')
-
-    return self.finalize_checkout(path=path, snapshot_file=snapshot_file)
-
-  def _apply_patchfile(self, path, gerrit_change):
-    """Parses and applies the PatchFile for the given gerrit change."""
-    # Verify patches.json exists.
-    patchfile_path = path.join(gerrit_change.project, 'patches.json')
-    if not self.m.path.exists(patchfile_path):
-      return
-
-    patch_file = self._parse_patchfile(patchfile_path)
-
-    # Ensure patchfile is valid.
-    validation_err = patch_file.validate(gerrit_change)
-    if validation_err is not None:
-      raise self.m.step.StepFailure(str(validation_err))
-
-    for patch_input in patch_file.inputs:
-      # If the patch pulls in a project that's not in the workspace already, the patch
-      # would not affect this build / test run.  Skip this patch.
-      project_exists = len(
-          self.m.jiri.project([patch_input.project]).json.output) > 0
-      if not project_exists:
-        warning = 'Warning: skipping patch for %s which is not in the checkout' % patch_input.project
-        self.m.step(warning, [])
-        continue
-
-      # Strip protocol if present.
-      host = patch_input.host
-      host_url = urlparse(host)
-      if host_url.scheme:
-        host = host_url.hostname
-
-      # Patch in the change
-      self.m.jiri.patch(
-          ref=patch_input.ref,
-          host='https://%s' % host,
-          project=patch_input.project,
-          rebase=True)
-
-  def _get_change_details(self, gerrit_change):
-    """Fetches the details of a Gerrit change"""
-    return self.m.gerrit.change_details(
-        name='get change details',
-        change_id='%s~%s' % (
-            gerrit_change.project,
-            gerrit_change.change,
-        ),
-        gerrit_host='https://%s' % gerrit_change.host,
-        query_params=['CURRENT_REVISION'],
-        test_data=self.m.json.test_api.output({
-            'branch': 'master',
-            'current_revision': 'a1b2c3',
-            'revisions': {
-                'a1b2c3': {
-                    'ref': 'refs/changes/00/100/5'
-                }
-            }
-        }),
-    )
-
-  def _parse_patchfile(self, patchfile_path):
-    """Parses a PatchFile from the given path"""
-    js = self.m.json.read(
-        'read patches-json',
-        patchfile_path,
-    ).json.output
-    return patch.PatchFile.from_json(js)
-
-  def finalize_checkout(self, path, snapshot_file):
-    """Finalizes a checkout; constructs a CheckoutResults object."""
-
-    snapshot_contents = self.m.file.read_text('read snapshot', snapshot_file)
-    # Always log snapshot contents (even if uploading to GCS) to help debug
-    # things like tryjob failures during roller-commits.
-    snapshot_step_logs = self.m.step.active_result.presentation.logs
-    snapshot_step_logs['snapshot_contents'] = snapshot_contents.split('\n')
-
-    return CheckoutResults(
-        api=self,
-        root_dir=path,
-        snapshot_file=snapshot_file,
-    )
-
   # This method is the new way of doing api.fuchsia.checkout.
   # It will be renamed soon once we finished migrating the checkout code
   def deprecated_fuchsia_checkout(self,
@@ -482,3 +363,122 @@ class CheckoutApi(recipe_api.RecipeApi):
 
       return self._checkout_snapshot(
           path=path, snapshot_repo_dir=snapshot_repo_dir)
+
+  def _checkout_snapshot(self, path, snapshot_repo_dir):
+    # Read the snapshot so it shows up in the step presentation.
+    snapshot_file = snapshot_repo_dir.join('snapshot')
+    cherrypick_file = snapshot_repo_dir.join('cherrypick.json')
+
+    # Create a checkout from the snapshot.
+    self.m.jiri.ensure_jiri()
+    self.m.jiri.init()
+    # Hooks must be run during update for a snapshot, otherwise it will be
+    # impossible to run them later. It's impossible because jiri doesn't record
+    # the hooks anywhere when it updates from a snapshot, so the only way to
+    # run hooks inside of the snapshot is to re-run update, which is redundant.
+    self.m.jiri.update(run_hooks=True, snapshot=snapshot_file, timeout=None)
+    self.m.source_manifest.set_json_manifest('checkout',
+                                             self.m.jiri.source_manifest())
+
+    # Perform cherrypicks if there is a cherrypick file.
+    if self.m.path.exists(cherrypick_file):
+      # Get the cherrypick json
+      cherrypick_json = self.m.file.read_raw(
+          'read cherrypick file', cherrypick_file, '{\"topaz\":[\"test\"]}')
+      cherrypick_dict = self.m.json.loads(cherrypick_json)
+
+      for project, cherrypicks in cherrypick_dict.items():
+        # Get the project relative checkout path and join it to the path.
+        # path always exists in the snapshot file, so we don't need to check for its existance.
+        project_path = path.join(
+            self.m.jiri.read_manifest_element(
+                manifest=snapshot_file,
+                element_type='project',
+                element_name=project)['path'])
+
+        for cherrypick in cherrypicks:
+          self.m.git('-C', project_path, 'cherry-pick', cherrypick,
+                     '--keep-redundant-commits')
+
+    return self.finalize_checkout(path=path, snapshot_file=snapshot_file)
+
+  def _apply_patchfile(self, path, gerrit_change):
+    """Parses and applies the PatchFile for the given gerrit change."""
+    # Verify patches.json exists.
+    patchfile_path = path.join(gerrit_change.project, 'patches.json')
+    if not self.m.path.exists(patchfile_path):
+      return
+
+    patch_file = self._parse_patchfile(patchfile_path)
+
+    # Ensure patchfile is valid.
+    validation_err = patch_file.validate(gerrit_change)
+    if validation_err is not None:
+      raise self.m.step.StepFailure(str(validation_err))
+
+    for patch_input in patch_file.inputs:
+      # If the patch pulls in a project that's not in the workspace already, the patch
+      # would not affect this build / test run.  Skip this patch.
+      project_exists = len(
+          self.m.jiri.project([patch_input.project]).json.output) > 0
+      if not project_exists:
+        warning = 'Warning: skipping patch for %s which is not in the checkout' % patch_input.project
+        self.m.step(warning, [])
+        continue
+
+      # Strip protocol if present.
+      host = patch_input.host
+      host_url = urlparse(host)
+      if host_url.scheme:
+        host = host_url.hostname
+
+      # Patch in the change
+      self.m.jiri.patch(
+          ref=patch_input.ref,
+          host='https://%s' % host,
+          project=patch_input.project,
+          rebase=True)
+
+  def _get_change_details(self, gerrit_change):
+    """Fetches the details of a Gerrit change"""
+    return self.m.gerrit.change_details(
+        name='get change details',
+        change_id='%s~%s' % (
+            gerrit_change.project,
+            gerrit_change.change,
+        ),
+        gerrit_host='https://%s' % gerrit_change.host,
+        query_params=['CURRENT_REVISION'],
+        test_data=self.m.json.test_api.output({
+            'branch': 'master',
+            'current_revision': 'a1b2c3',
+            'revisions': {
+                'a1b2c3': {
+                    'ref': 'refs/changes/00/100/5'
+                }
+            }
+        }),
+    )
+
+  def _parse_patchfile(self, patchfile_path):
+    """Parses a PatchFile from the given path"""
+    js = self.m.json.read(
+        'read patches-json',
+        patchfile_path,
+    ).json.output
+    return patch.PatchFile.from_json(js)
+
+  def finalize_checkout(self, path, snapshot_file):
+    """Finalizes a checkout; constructs a CheckoutResults object."""
+
+    snapshot_contents = self.m.file.read_text('read snapshot', snapshot_file)
+    # Always log snapshot contents (even if uploading to GCS) to help debug
+    # things like tryjob failures during roller-commits.
+    snapshot_step_logs = self.m.step.active_result.presentation.logs
+    snapshot_step_logs['snapshot_contents'] = snapshot_contents.split('\n')
+
+    return CheckoutResults(
+        api=self,
+        root_dir=path,
+        snapshot_file=snapshot_file,
+    )
