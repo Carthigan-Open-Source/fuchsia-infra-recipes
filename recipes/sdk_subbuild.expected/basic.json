@@ -527,6 +527,7 @@
     ],
     "name": "isolate artifacts",
     "~followup_annotations": [
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@",
       "@@@SET_BUILD_PROPERTY@isolated_output_hash@\"[dummy hash]\"@@@"
     ]
   },

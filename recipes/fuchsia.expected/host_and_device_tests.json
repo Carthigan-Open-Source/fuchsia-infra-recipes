@@ -1091,7 +1091,10 @@
       "-dirs",
       "[CLEANUP]/isolate_tmp_1:."
     ],
-    "name": "isolate build artifacts"
+    "name": "isolate build artifacts",
+    "~followup_annotations": [
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+    ]
   },
   {
     "cmd": [

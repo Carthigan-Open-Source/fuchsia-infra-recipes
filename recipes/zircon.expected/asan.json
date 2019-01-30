@@ -533,7 +533,10 @@
       "-files",
       "[START_DIR]/zircon/build-x64-asan:output-created_by_recipe.fs"
     ],
-    "name": "isolate zircon images"
+    "name": "isolate zircon images",
+    "~followup_annotations": [
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+    ]
   },
   {
     "cmd": [

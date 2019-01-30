@@ -1348,7 +1348,10 @@
       "-dirs",
       "[CLEANUP]/clang_tmp_1/clang-linux:."
     ],
-    "name": "isolate"
+    "name": "isolate",
+    "~followup_annotations": [
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+    ]
   },
   {
     "cmd": [
