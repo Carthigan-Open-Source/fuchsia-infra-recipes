@@ -48,7 +48,8 @@ def RunSteps(api, project, manifest, remote, sdk_id):
       build=build,
       manifest=manifest,
       remote=remote,
-      project=project)
+      project=project,
+  )
 
   build_output = api.build.deprecated_build(
       checkout_root=checkout.root_dir,
@@ -56,7 +57,9 @@ def RunSteps(api, project, manifest, remote, sdk_id):
       build_type='release',
       packages=['topaz/packages/sdk/topaz'],
       gn_args=['build_sdk_archives=true',
-               'sdk_id=%s' % sdk_id])
+               'sdk_id=%s' % sdk_id],
+      build_for_testing=True,
+  )
 
   sdk_archive_path = build_output.fuchsia_build_dir.join(
       'sdk', 'archive', 'topaz.tar.gz')
