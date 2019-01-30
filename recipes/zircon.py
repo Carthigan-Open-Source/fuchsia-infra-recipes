@@ -21,6 +21,7 @@ DEPS = [
   'infra/qemu',
   'infra/swarming',
   'infra/tar',
+  'infra/testing',
   'infra/zbi',
   'recipe_engine/buildbucket',
   'recipe_engine/context',
@@ -163,7 +164,7 @@ def RunTestsOnHost(api, build_dir):
 
   # Extract test results.
   test_results_map = api.step.active_result.raw_io.output_dir
-  return api.fuchsia.FuchsiaTestResults(
+  return api.testing.FuchsiaTestResults(
       name='host',
       build_dir=build_dir,
       results_dir=test_results_dir,
@@ -342,7 +343,7 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
     ).raw_io.output_dir
 
   # Analyze the test results and report them in the presentation.
-  return api.fuchsia.FuchsiaTestResults(
+  return api.testing.FuchsiaTestResults(
       name='booted',
       build_dir=build_dir,
       results_dir=test_results_dir,
@@ -561,7 +562,7 @@ def FinalizeTestsTasks(api, core_task, booted_task, booted_task_output_image,
   ).raw_io.output_dir
 
   # Analyze the test results and report them in the presentation.
-  return api.fuchsia.FuchsiaTestResults(
+  return api.testing.FuchsiaTestResults(
       name='booted',
       build_dir=build_dir,
       results_dir=test_results_dir,
