@@ -17,7 +17,6 @@ DEPS = [
     'infra/gsutil',
     'infra/hash',
     'infra/jiri',
-    'infra/swarming',
     'infra/tar',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
@@ -31,6 +30,7 @@ DEPS = [
     'recipe_engine/python',
     'recipe_engine/raw_io',
     'recipe_engine/step',
+    'recipe_engine/swarming',
     'recipe_engine/time',
 ]
 
@@ -86,26 +86,30 @@ def BuildbucketJsonToBuildInfo(api, buildbucket_json, build_type):
 
 
 def PopulateBuildInfoResults(api, builds, build_type):
-  api.swarming.ensure_swarming(version='latest')
   with api.step.nest('fetch %s build results' % build_type):
-    swarming_outputs = api.swarming.collect(tasks=[
-        build.swarming_task_id
-        for build in FilterByBuildType(api, builds, build_type)
-    ])
+    swarming_outputs = api.swarming.collect(
+        'collect',
+        tasks=[
+            build.swarming_task_id
+            for build in FilterByBuildType(api, builds, build_type)
+        ],
+    )
     isolated_output_path = api.path['start_dir'].join('isolated')
     for swarming_output in swarming_outputs:
+      swarming_output.analyze()
       task_id = swarming_output.id
-      results = swarming_output.results
       builder_name = [
           build for build in builds if build.swarming_task_id == task_id
       ][0].builder_name
       with api.step.nest(builder_name):
-        isolated_output = results['outputs_ref']['isolated']
+        assert swarming_output.isolated_outputs is not None, (
+            'build-run-result.json must have been isolated',
+        )
         output_dir = isolated_output_path.join(task_id)
         api.file.ensure_directory('makedirs', dest=output_dir)
         api.isolated.download(
             step_name='download task results',
-            isolated_hash=isolated_output,
+            isolated_hash=swarming_output.isolated_outputs.hash,
             output_dir=output_dir)
         recipe_result = api.json.read(
             name='read task results',
@@ -481,7 +485,12 @@ def GenTests(api):
       api.step_data(
           'fetch sdk build results.collect',
           api.swarming.collect(
-              task_data=[api.swarming.task_data(id='###SWARMING_TASK_ID###')]))
+              task_results=[api.swarming.task_result(
+                  id='###SWARMING_TASK_ID###',
+                  name="sdk-build-results",
+              )]
+          )
+      )
       + api.step_data(
           'fetch sdk build results.###BUILDER_NAME###.read task results',
           api.json.output({
@@ -521,8 +530,11 @@ def GenTests(api):
                   }]
               }))) + api.step_data(
                   'fetch images build results.collect',
-                  api.swarming.collect(task_data=[
-                      api.swarming.task_data(id='###SDK_SWARMING_TASK_ID###')
+                  api.swarming.collect(task_results=[
+                      api.swarming.task_result(
+                          id='###SDK_SWARMING_TASK_ID###',
+                          name="sdk-build-results",
+                      )
                   ])) +
       api.step_data(
           'fetch images build results.###SDK_IMAGE_BUILDER###.read task results',
