@@ -51,6 +51,7 @@ def RunSteps(api, project, manifest, remote, sdk_id):
       project=project,
   )
 
+
   build_output = api.build.deprecated_build(
       checkout_root=checkout.root_dir,
       target=api.properties.get('target'),
@@ -58,6 +59,7 @@ def RunSteps(api, project, manifest, remote, sdk_id):
       packages=['topaz/packages/sdk/topaz'],
       gn_args=['build_sdk_archives=true',
                'sdk_id=%s' % sdk_id],
+      ninja_targets=['sdk/archive/topaz/tar.gz'],
       build_for_testing=True,
   )
 
