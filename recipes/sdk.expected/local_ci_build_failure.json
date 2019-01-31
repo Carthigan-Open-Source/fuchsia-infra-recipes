@@ -364,6 +364,7 @@
       "-output-dir",
       "[START_DIR]/isolated/###SWARMING_TASK_ID###"
     ],
+    "infra_step": true,
     "name": "fetch sdk build results.###BUILDER_NAME###.download task results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"

@@ -534,6 +534,7 @@
       "-files",
       "[START_DIR]/zircon/build-x64-clang:output-created_by_recipe.fs"
     ],
+    "infra_step": true,
     "name": "isolate zircon images",
     "~followup_annotations": [
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"

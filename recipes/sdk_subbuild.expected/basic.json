@@ -527,6 +527,7 @@
       "-files",
       "[START_DIR]/out/release-x64/sdk/archive:topaz.tar.gz"
     ],
+    "infra_step": true,
     "name": "isolate artifacts",
     "~followup_annotations": [
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@",

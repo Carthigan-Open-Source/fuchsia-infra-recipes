@@ -1237,6 +1237,7 @@
       "-dirs",
       "[CLEANUP]/isolate_tmp_1:."
     ],
+    "infra_step": true,
     "name": "shard fuchsia-0000.isolate build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1355,6 +1356,7 @@
       "-dirs",
       "[CLEANUP]/isolate_tmp_2:."
     ],
+    "infra_step": true,
     "name": "shard fuchsia-0001.isolate build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

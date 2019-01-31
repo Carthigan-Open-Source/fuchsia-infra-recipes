@@ -1167,6 +1167,7 @@
       "-dirs",
       "[CLEANUP]/isolate_tmp_1:."
     ],
+    "infra_step": true,
     "name": "shard Linux.isolate build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

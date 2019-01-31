@@ -1262,6 +1262,7 @@
       "-dirs",
       "[CLEANUP]/isolate_tmp_1:."
     ],
+    "infra_step": true,
     "name": "shard QEMU.isolate build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1426,6 +1427,7 @@
       "-dirs",
       "[CLEANUP]/isolate_tmp_2:."
     ],
+    "infra_step": true,
     "name": "shard NUC.isolate build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

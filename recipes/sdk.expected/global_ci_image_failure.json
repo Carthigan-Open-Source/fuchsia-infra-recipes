@@ -397,6 +397,7 @@
       "-output-dir",
       "[START_DIR]/isolated/###SWARMING_TASK_ID###"
     ],
+    "infra_step": true,
     "name": "fetch sdk build results.###BUILDER_NAME###.download task results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -475,6 +476,7 @@
       "-output-dir",
       "[START_DIR]/archives/###BUILDER_NAME###"
     ],
+    "infra_step": true,
     "name": "fetch sdk artifacts.###BUILDER_NAME###.download ###BUILDER_NAME### archive",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -684,6 +686,7 @@
       "-output-dir",
       "[START_DIR]/isolated/###SDK_SWARMING_TASK_ID###"
     ],
+    "infra_step": true,
     "name": "fetch images build results.###SDK_IMAGE_BUILDER###.download task results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
