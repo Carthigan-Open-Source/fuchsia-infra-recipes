@@ -1947,29 +1947,29 @@ Recipe for building Rust toolchain.
 &mdash; **def [RunSteps](/recipes/rust_toolchain.py#102)(api, url, ref, revision):**
 ### *recipes* / [sdk](/recipes/sdk.py)
 
-[DEPS](/recipes/sdk.py#13): [bazel](#recipe_modules-bazel), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [gsutil](#recipe_modules-gsutil), [hash](#recipe_modules-hash), [jiri](#recipe_modules-jiri), [tar](#recipe_modules-tar), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming], [recipe\_engine/time][recipe_engine/recipe_modules/time]
+[DEPS](/recipes/sdk.py#13): [bazel](#recipe_modules-bazel), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [gsutil](#recipe_modules-gsutil), [hash](#recipe_modules-hash), [jiri](#recipe_modules-jiri), [swarming](#recipe_modules-swarming), [tar](#recipe_modules-tar), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/time][recipe_engine/recipe_modules/time]
 
 Recipe for building Fuchsia SDKs.
 
 &mdash; **def [BuildbucketJsonToBuildInfo](/recipes/sdk.py#69)(api, buildbucket_json, build_type):**
 
-&mdash; **def [FetchSdkArtifacts](/recipes/sdk.py#123)(api, builds):**
+&mdash; **def [FetchSdkArtifacts](/recipes/sdk.py#119)(api, builds):**
 
-&mdash; **def [FilterByBuildType](/recipes/sdk.py#173)(api, builds, build_type):**
+&mdash; **def [FilterByBuildType](/recipes/sdk.py#169)(api, builds, build_type):**
 
 &mdash; **def [PopulateBuildInfoResults](/recipes/sdk.py#88)(api, builds, build_type):**
 
-&mdash; **def [PropertyFromStep](/recipes/sdk.py#177)(api, steps, step_name, property_name):**
+&mdash; **def [PropertyFromStep](/recipes/sdk.py#173)(api, steps, step_name, property_name):**
 
-&mdash; **def [RelocateImages](/recipes/sdk.py#146)(api, builds, include_images, sdk_id):**
+&mdash; **def [RelocateImages](/recipes/sdk.py#142)(api, builds, include_images, sdk_id):**
 
-&mdash; **def [RunSteps](/recipes/sdk.py#190)(api, project, manifest, remote, include_images, publish):**
+&mdash; **def [RunSteps](/recipes/sdk.py#186)(api, project, manifest, remote, include_images, publish):**
 
-&mdash; **def [UploadArchive](/recipes/sdk.py#411)(api, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote, revision, upload_digest):**
+&mdash; **def [UploadArchive](/recipes/sdk.py#407)(api, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote, revision, upload_digest):**
 
-&mdash; **def [UploadPackage](/recipes/sdk.py#377)(api, sdk_name, staging_dir, remote, revision):**
+&mdash; **def [UploadPackage](/recipes/sdk.py#373)(api, sdk_name, staging_dir, remote, revision):**
 
-&mdash; **def [UploadRawSdk](/recipes/sdk.py#345)(api, sdk_name, gcs_archive_path, cipd_pkg_name, archive_path, remote, revision, upload_digest):**
+&mdash; **def [UploadRawSdk](/recipes/sdk.py#341)(api, sdk_name, gcs_archive_path, cipd_pkg_name, archive_path, remote, revision, upload_digest):**
 ### *recipes* / [sdk\_subbuild](/recipes/sdk_subbuild.py)
 
 [DEPS](/recipes/sdk_subbuild.py#15): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [gsutil](#recipe_modules-gsutil), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]
@@ -2170,7 +2170,6 @@ Returns:
 [recipe_engine/recipe_modules/scheduler]: https://chromium.googlesource.com/infra/luci/recipes-py.git/+/b43b34c89db8cf545ab79adfddb3710882dade30/README.recipes.md#recipe_modules-scheduler
 [recipe_engine/recipe_modules/source_manifest]: https://chromium.googlesource.com/infra/luci/recipes-py.git/+/b43b34c89db8cf545ab79adfddb3710882dade30/README.recipes.md#recipe_modules-source_manifest
 [recipe_engine/recipe_modules/step]: https://chromium.googlesource.com/infra/luci/recipes-py.git/+/b43b34c89db8cf545ab79adfddb3710882dade30/README.recipes.md#recipe_modules-step
-[recipe_engine/recipe_modules/swarming]: https://chromium.googlesource.com/infra/luci/recipes-py.git/+/b43b34c89db8cf545ab79adfddb3710882dade30/README.recipes.md#recipe_modules-swarming
 [recipe_engine/recipe_modules/tempfile]: https://chromium.googlesource.com/infra/luci/recipes-py.git/+/b43b34c89db8cf545ab79adfddb3710882dade30/README.recipes.md#recipe_modules-tempfile
 [recipe_engine/recipe_modules/time]: https://chromium.googlesource.com/infra/luci/recipes-py.git/+/b43b34c89db8cf545ab79adfddb3710882dade30/README.recipes.md#recipe_modules-time
 [recipe_engine/recipe_modules/tricium]: https://chromium.googlesource.com/infra/luci/recipes-py.git/+/b43b34c89db8cf545ab79adfddb3710882dade30/README.recipes.md#recipe_modules-tricium
