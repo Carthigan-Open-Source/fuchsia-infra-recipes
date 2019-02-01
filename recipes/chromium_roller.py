@@ -36,12 +36,12 @@ Test: CQ
 """
 
 def GetVersionsFromCIPD(api, cipd_pkg):
-    return set([
-        getattr(tag, 'tag')
-        for tag in getattr(
-            api.cipd.describe(cipd_pkg, 'latest'), 'tags')
-        if getattr(tag, 'tag').startswith('version:')
-    ])
+  return set([
+      getattr(tag, 'tag')
+      for tag in getattr(
+          api.cipd.describe(cipd_pkg, 'latest'), 'tags')
+      if getattr(tag, 'tag').startswith('version:')
+  ])
 
 def RunSteps(api, dry_run):
   topaz_path = api.path['start_dir'].join('topaz')
@@ -54,9 +54,9 @@ def RunSteps(api, dry_run):
     )
 
     chromium_cipd_pkgs = [
-        'chromium/fuchsia/webrunner-arm64',
-        'chromium/fuchsia/webrunner-amd64',
-        'chromium/fuchsia/fidl'
+        'chromium/fuchsia/webrunner-arm64', 'chromium/fuchsia/webrunner-amd64',
+        'chromium/fuchsia/castrunner-arm64',
+        'chromium/fuchsia/castrunner-amd64', 'chromium/fuchsia/fidl'
     ]
 
     # Populate the set of versions
@@ -76,8 +76,8 @@ def RunSteps(api, dry_run):
     pins = dict()
     # Query CIPD for the Pin for each 'version' and extract the 'instance_id'
     for cipd_pkg in chromium_cipd_pkgs:
-        pins[cipd_pkg] = getattr(
-            api.cipd.search(cipd_pkg, version)[0], 'instance_id')
+      pins[cipd_pkg] = getattr(
+          api.cipd.search(cipd_pkg, version)[0], 'instance_id')
 
     ensure_file = topaz_path.join('tools', 'cipd.ensure')
     ensure_contents = api.file.read_text(
@@ -86,21 +86,21 @@ def RunSteps(api, dry_run):
     cipd_api_ensure_file = api.cipd.EnsureFile()
 
     for cipd_pkg in chromium_cipd_pkgs:
-        with api.step.nest('update %s' % cipd_pkg):
-            # Extract 'subdir' for each package
-            subdir_pattern = re.compile(
-                r'@Subdir (?P<subdir>[A-Za-z0-9\.\/\_]+)\n' + re.escape(cipd_pkg), re.MULTILINE)
-            subdir = re.search(subdir_pattern, ensure_contents).group('subdir')
+      with api.step.nest('update %s' % cipd_pkg):
+        # Extract 'subdir' for each package
+        subdir_pattern = re.compile(
+            r'@Subdir (?P<subdir>[A-Za-z0-9\.\/\_]+)\n' + re.escape(cipd_pkg), re.MULTILINE)
+        subdir = re.search(subdir_pattern, ensure_contents).group('subdir')
 
-            # Replace the CIPD instance_id for each package
-            version_instance_id = pins[cipd_pkg]
-            version_pattern = re.compile(
-                re.escape(cipd_pkg) + r' [A-Za-z0-9_\-]+', re.MULTILINE)
-            repl = cipd_pkg + ' ' + version_instance_id
-            ensure_contents = re.sub(version_pattern, repl, ensure_contents)
+        # Replace the CIPD instance_id for each package
+        version_instance_id = pins[cipd_pkg]
+        version_pattern = re.compile(
+            re.escape(cipd_pkg) + r' [A-Za-z0-9_\-]+', re.MULTILINE)
+        repl = cipd_pkg + ' ' + version_instance_id
+        ensure_contents = re.sub(version_pattern, repl, ensure_contents)
 
-            # Add each package to CipdApi EnsureFile object
-            cipd_api_ensure_file.add_package(name=cipd_pkg, version=version_instance_id, subdir=subdir)
+        # Add each package to CipdApi EnsureFile object
+        cipd_api_ensure_file.add_package(name=cipd_pkg, version=version_instance_id, subdir=subdir)
 
     api.file.write_text(
         name='write cipd.ensure',
@@ -131,13 +131,21 @@ ENSURE_FILE_TEST = """
 @Subdir third_party/chromium/fidl/chromium.web
 chromium/fuchsia/fidl EOsmhnsgGIcps05Hs4hEf9-BHp4z8pATEdrheLPYUKsC
 
-# Chromium amd64 / x64 implementation
+# Chromium and web_runner amd64 / x64 implementation
 @Subdir third_party/chromium/arch/x64
-chromium/fuchsia/webrunner-amd64 3vLSLn5TGO2xs9yJsrFKu_zV6ymZUsSf9vsoKia8hLYC
+chromium/fuchsia/webrunner-amd64 sRdNn0KqxhsJnp2rHC7oAhJmoKMVVelqTb_al9YEd-sC
 
-# Chromium arm64 / aarch64 implementation
+# Chromium and web_runner arm64 / aarch64 implementation
 @Subdir third_party/chromium/arch/arm64
-chromium/fuchsia/webrunner-arm64 MJ7UtEYtf-TrPBUAQ_xM0MKgzxM4ZAwYas-Uw-AfGW4C
+chromium/fuchsia/webrunner-arm64 obZkq-TWoQF027HmErJP7LfKYcIUQhlkAnVd_qrkWewC
+
+# cast_runner amd64 / x64 implementation
+@Subdir third_party/cast_runner/arch/x64
+chromium/fuchsia/castrunner-amd64 jSJ2y2-IA3pRujz9_NZgYQlvgT_hvp5-R2srynxps9oC
+
+# cast_runner arm64 / aarch64 implementation
+@Subdir third_party/cast_runner/arch/arm64
+chromium/fuchsia/castrunner-arm64 NXQPyc-bE2f-QpuJ5WR7X3bFUs7UWUoUP-_2eAXQu8IC
 """
 
 
@@ -148,64 +156,29 @@ def GenTests(api):
           "result": {
               "pin": {
                   "package": "chromium/fuchsia/fidl",
-                  "instance_id": "GDGGW7Xs89z2apGaYf1mDvbQuHfYIoPexfedNzvKodUC"
+                  "instance_id": "B8eRYoKdEDjoEYQ5H5XnAvMrC__U6TrZ7qDcNN_MehYC"
               },
               "registered_by":
                   "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
               "registered_ts":
-                  1537235671,
+                  1548914579,
               "refs": [{
                   "ref":
                       "latest",
                   "instance_id":
-                      "GDGGW7Xs89z2apGaYf1mDvbQuHfYIoPexfedNzvKodUC",
+                      "B8eRYoKdEDjoEYQ5H5XnAvMrC__U6TrZ7qDcNN_MehYC",
                   "modified_by":
                       "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
                   "modified_ts":
-                      1537667650
+                      1548914579
               }],
               "tags": [{
                   "tag":
-                      "version:70.0.3538.30",
+                      "version:74.0.3689.0",
                   "registered_by":
                       "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
                   "registered_ts":
-                      1537667650
-              }, {
-                  "tag":
-                      "version:70.0.3538.29",
-                  "registered_by":
-                      "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
-                  "registered_ts":
-                      1537581345
-              }, {
-                  "tag":
-                      "version:70.0.3538.28",
-                  "registered_by":
-                      "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
-                  "registered_ts":
-                      1537494981
-              }, {
-                  "tag":
-                      "version:70.0.3538.27",
-                  "registered_by":
-                      "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
-                  "registered_ts":
-                      1537410782
-              }, {
-                  "tag":
-                      "version:70.0.3538.25",
-                  "registered_by":
-                      "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
-                  "registered_ts":
-                      1537322098
-              }, {
-                  "tag":
-                      "version:70.0.3538.22",
-                  "registered_by":
-                      "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
-                  "registered_ts":
-                      1537235671
+                      1548914579
               }]
           }
       }),
@@ -215,29 +188,29 @@ def GenTests(api):
           "result": {
               "pin": {
                   "package": "chromium/fuchsia/webrunner-amd64",
-                  "instance_id": "r2S5xldLzzfJa2VzOYgoC6TsIWePSDLBI5FRywd_gHAC"
+                  "instance_id": "sRdNn0KqxhsJnp2rHC7oAhJmoKMVVelqTb_al9YEd-sC"
               },
               "registered_by":
                   "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
               "registered_ts":
-                  1537667675,
+                  1548914603,
               "refs": [{
                   "ref":
                       "latest",
                   "instance_id":
-                      "r2S5xldLzzfJa2VzOYgoC6TsIWePSDLBI5FRywd_gHAC",
+                      "sRdNn0KqxhsJnp2rHC7oAhJmoKMVVelqTb_al9YEd-sC",
                   "modified_by":
                       "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
                   "modified_ts":
-                      1537667675
+                      1548914604
               }],
               "tags": [{
                   "tag":
-                      "version:70.0.3538.30",
+                      "version:74.0.3689.0",
                   "registered_by":
                       "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
                   "registered_ts":
-                      1537667675
+                      1548914604
               }]
           }
       }),
@@ -247,54 +220,134 @@ def GenTests(api):
           "result": {
               "pin": {
                   "package": "chromium/fuchsia/webrunner-arm64",
-                  "instance_id": "mKI1nni0SW4F1cQAuYnkYU_RtDv47noSKO9vGHJVjzYC"
+                  "instance_id": "obZkq-TWoQF027HmErJP7LfKYcIUQhlkAnVd_qrkWewC"
               },
               "registered_by":
                   "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
               "registered_ts":
-                  1537667742,
+                  1548914900,
               "refs": [{
                   "ref":
                       "latest",
                   "instance_id":
-                      "mKI1nni0SW4F1cQAuYnkYU_RtDv47noSKO9vGHJVjzYC",
+                      "obZkq-TWoQF027HmErJP7LfKYcIUQhlkAnVd_qrkWewC",
                   "modified_by":
                       "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
                   "modified_ts":
-                      1537667742
+                      1548914900
               }],
               "tags": [{
                   "tag":
-                      "version:70.0.3538.30",
+                      "version:74.0.3689.0",
                   "registered_by":
                       "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
                   "registered_ts":
-                      1537667742
+                      1548914900
               }]
           }
       }),
   ) + api.step_data(
-      'cipd search chromium/fuchsia/webrunner-arm64 version:70.0.3538.30',
+      'cipd describe chromium/fuchsia/castrunner-amd64',
+      api.json.output({
+          "result": {
+              "pin": {
+                  "package": "chromium/fuchsia/castrunner-amd64",
+                  "instance_id": "jSJ2y2-IA3pRujz9_NZgYQlvgT_hvp5-R2srynxps9oC"
+              },
+              "registered_by":
+                  "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
+              "registered_ts":
+                  1548914584,
+              "refs": [{
+                  "ref":
+                      "latest",
+                  "instance_id":
+                      "jSJ2y2-IA3pRujz9_NZgYQlvgT_hvp5-R2srynxps9oC",
+                  "modified_by":
+                      "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
+                  "modified_ts":
+                      1548914585
+              }],
+              "tags": [{
+                  "tag":
+                      "version:74.0.3689.0",
+                  "registered_by":
+                      "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
+                  "registered_ts":
+                      1548914585
+              }]
+          }
+      }),
+  ) + api.step_data(
+      'cipd describe chromium/fuchsia/castrunner-arm64',
+      api.json.output({
+          "result": {
+              "pin": {
+                  "package": "chromium/fuchsia/castrunner-arm64",
+                  "instance_id": "NXQPyc-bE2f-QpuJ5WR7X3bFUs7UWUoUP-_2eAXQu8IC"
+              },
+              "registered_by":
+                  "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
+              "registered_ts":
+                  1548914871,
+              "refs": [{
+                  "ref":
+                      "latest",
+                  "instance_id":
+                      "NXQPyc-bE2f-QpuJ5WR7X3bFUs7UWUoUP-_2eAXQu8IC",
+                  "modified_by":
+                      "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
+                  "modified_ts":
+                      1548914872
+              }],
+              "tags": [{
+                  "tag":
+                      "version:74.0.3689.0",
+                  "registered_by":
+                      "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
+                  "registered_ts":
+                      1548914871
+              }]
+          }
+      }),
+  ) + api.step_data(
+      'cipd search chromium/fuchsia/webrunner-arm64 version:74.0.3689.0',
       api.json.output({
           "result": [{
               "package": "chromium/fuchsia/webrunner-arm64",
-              "instance_id": "mKI1nni0SW4F1cQAuYnkYU_RtDv47noSKO9vGHJVjzYC"
+              "instance_id": "obZkq-TWoQF027HmErJP7LfKYcIUQhlkAnVd_qrkWewC"
           }]
       }),
   ) + api.step_data(
-      'cipd search chromium/fuchsia/webrunner-amd64 version:70.0.3538.30',
+      'cipd search chromium/fuchsia/webrunner-amd64 version:74.0.3689.0',
       api.json.output({
           "result": [{
               "package": "chromium/fuchsia/webrunner-amd64",
-              "instance_id": "r2S5xldLzzfJa2VzOYgoC6TsIWePSDLBI5FRywd_gHAC"
+              "instance_id": "sRdNn0KqxhsJnp2rHC7oAhJmoKMVVelqTb_al9YEd-sC"
           }]
       }),
   ) + api.step_data(
-      'cipd search chromium/fuchsia/fidl version:70.0.3538.30',
+      'cipd search chromium/fuchsia/castrunner-arm64 version:74.0.3689.0',
+      api.json.output({
+          "result": [{
+              "package": "chromium/fuchsia/castrunner-arm64",
+              "instance_id": "NXQPyc-bE2f-QpuJ5WR7X3bFUs7UWUoUP-_2eAXQu8IC"
+          }]
+      }),
+  ) + api.step_data(
+      'cipd search chromium/fuchsia/castrunner-amd64 version:74.0.3689.0',
+      api.json.output({
+          "result": [{
+              "package": "chromium/fuchsia/castrunner-amd64",
+              "instance_id": "jSJ2y2-IA3pRujz9_NZgYQlvgT_hvp5-R2srynxps9oC"
+          }]
+      }),
+  ) + api.step_data(
+      'cipd search chromium/fuchsia/fidl version:74.0.3689.0',
       api.json.output({
           "result": [{
               "package": "chromium/fuchsia/fidl",
-              "instance_id": "GDGGW7Xs89z2apGaYf1mDvbQuHfYIoPexfedNzvKodUC"
+              "instance_id": "B8eRYoKdEDjoEYQ5H5XnAvMrC__U6TrZ7qDcNN_MehYC"
           }]
       }),
   ) + api.step_data(
@@ -308,29 +361,29 @@ def GenTests(api):
           "result": {
               "pin": {
                   "package": "chromium/fuchsia/fidl",
-                  "instance_id": "GDGGW7Xs89z2apGaYf1mDvbQuHfYIoPexfedNzvKodUC"
+                  "instance_id": "B8eRYoKdEDjoEYQ5H5XnAvMrC__U6TrZ7qDcNN_MehYC"
               },
               "registered_by":
                   "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
               "registered_ts":
-                  1537235671,
+                  1548914579,
               "refs": [{
                   "ref":
                       "latest",
                   "instance_id":
-                      "GDGGW7Xs89z2apGaYf1mDvbQuHfYIoPexfedNzvKodUC",
+                      "B8eRYoKdEDjoEYQ5H5XnAvMrC__U6TrZ7qDcNN_MehYC",
                   "modified_by":
                       "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
                   "modified_ts":
-                      1537667650
+                      1548914579
               }],
               "tags": [{
                   "tag":
-                      "version:70.0.3538.30",
+                      "version:74.0.3689.0",
                   "registered_by":
                       "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
                   "registered_ts":
-                      1537667650
+                      1548914579
               }]
           }
       }),
@@ -340,29 +393,29 @@ def GenTests(api):
           "result": {
               "pin": {
                   "package": "chromium/fuchsia/webrunner-amd64",
-                  "instance_id": "r2S5xldLzzfJa2VzOYgoC6TsIWePSDLBI5FRywd_gHAC"
+                  "instance_id": "sRdNn0KqxhsJnp2rHC7oAhJmoKMVVelqTb_al9YEd-sC"
               },
               "registered_by":
                   "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
               "registered_ts":
-                  1537667675,
+                  1548914603,
               "refs": [{
                   "ref":
                       "latest",
                   "instance_id":
-                      "r2S5xldLzzfJa2VzOYgoC6TsIWePSDLBI5FRywd_gHAC",
+                      "sRdNn0KqxhsJnp2rHC7oAhJmoKMVVelqTb_al9YEd-sC",
                   "modified_by":
                       "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
                   "modified_ts":
-                      1537667675
+                      1548914604
               }],
               "tags": [{
                   "tag":
-                      "version:70.0.3538.30",
+                      "version:74.0.3689.0",
                   "registered_by":
                       "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
                   "registered_ts":
-                      1537667675
+                      1548914604
               }]
           }
       }),
@@ -371,30 +424,30 @@ def GenTests(api):
       api.json.output({
           "result": {
               "pin": {
-                  "package": "chromium/fuchsia/webrunner-arm64",
-                  "instance_id": "mKI1nni0SW4F1cQAuYnkYU_RtDv47noSKO9vGHJVjzYC"
+                  "package": "chromium/fuchsia/webrunner-amd64",
+                  "instance_id": "sRdNn0KqxhsJnp2rHC7oAhJmoKMVVelqTb_al9YEd-sC"
               },
               "registered_by":
                   "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
               "registered_ts":
-                  1537667742,
+                  1548914603,
               "refs": [{
                   "ref":
                       "latest",
                   "instance_id":
-                      "mKI1nni0SW4F1cQAuYnkYU_RtDv47noSKO9vGHJVjzYC",
+                      "sRdNn0KqxhsJnp2rHC7oAhJmoKMVVelqTb_al9YEd-sC",
                   "modified_by":
                       "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
                   "modified_ts":
-                      1537667742
+                      1548914604
               }],
               "tags": [{
                   "tag":
-                      "version:70.0.3538.29",
+                      "version:74.0.3689.0",
                   "registered_by":
                       "user:official-cipd-upload@chops-service-accounts.iam.gserviceaccount.com",
                   "registered_ts":
-                      1537667742
+                      1548914604
               }]
           }
       }),
