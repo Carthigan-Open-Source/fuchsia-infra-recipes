@@ -30,6 +30,7 @@ DEPS = [
   'recipe_engine/path',
   'recipe_engine/platform',
   'recipe_engine/properties',
+  'recipe_engine/python',
   'recipe_engine/raw_io',
   'recipe_engine/source_manifest',
   'recipe_engine/step',
@@ -704,6 +705,13 @@ def RunSteps(api, project, manifest, remote, target, toolchain, make_args,
         remote=remote,
         project=project,
     )
+
+  with api.step.nest('validate checkout'):
+    api.python(
+        'validate FIDL namespaces',
+        api.path['start_dir'].join('scripts', 'style',
+                                   'verify-fidl-libraries.py'),
+        args=['--layer', 'zircon'])
 
   src_dir = api.path['start_dir'].join('zircon')
   build_dir = Build(

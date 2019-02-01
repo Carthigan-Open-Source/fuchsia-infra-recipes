@@ -308,6 +308,23 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "validate checkout"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[START_DIR]/scripts/style/verify-fidl-libraries.py",
+      "--layer",
+      "zircon"
+    ],
+    "name": "validate checkout.validate FIDL namespaces",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "python",
       "-u",
