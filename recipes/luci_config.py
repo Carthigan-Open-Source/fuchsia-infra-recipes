@@ -60,13 +60,23 @@ def RunSteps(api, config_project, config_set, manifest, remote):
   assert prebuilt_jiri_project, (
       'Failed to find project with remote %s' % _PREBUILT_PROJECT_REMOTE)
 
+  services_path = api.path['start_dir'].join(config_jiri_project['path'],
+                                             'services')
+
+  # Needs to be kept in sync with //infra/prebuilt/tools/cipd.ensure.
+  lucicfg_path = api.path['start_dir'].join(prebuilt_jiri_project['path'],
+                                            'tools', 'lucicfg')
+
+  api.step('validate', [
+      lucicfg_path, 'validate', '-fail-on-warnings', '-config-set', config_set,
+      services_path
+  ])
+
   # Needs to be kept in sync with //infra/prebuilt/tools/cipd.ensure.
   flatten_buildbucket_path = api.path['start_dir'].join(
       prebuilt_jiri_project['path'], 'tools', 'flatten_buildbucket_cfg',
       'flatten_buildbucket_cfg')
 
-  services_path = api.path['start_dir'].join(config_jiri_project['path'],
-                                             'services')
   buildbucket_config_paths = api.file.glob_paths(
       name='glob buildbucket configs',
       source=services_path,
@@ -104,15 +114,6 @@ def RunSteps(api, config_project, config_set, manifest, remote):
         api.step.active_result.presentation.logs['flattened'] = flattened_lines
         raise api.step.StepFailure('Found diff')
       api.step.active_result.presentation.step_text = 'no diff'
-
-  # Needs to be kept in sync with //infra/prebuilt/tools/cipd.ensure.
-  lucicfg_path = api.path['start_dir'].join(prebuilt_jiri_project['path'],
-                                            'tools', 'lucicfg')
-
-  api.step('validate', [
-      lucicfg_path, 'validate', '-fail-on-warnings', '-config-set', config_set,
-      services_path
-  ])
 
 
 def GenTests(api):

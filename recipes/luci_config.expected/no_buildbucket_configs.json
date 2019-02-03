@@ -177,6 +177,17 @@
   },
   {
     "cmd": [
+      "[START_DIR]/fuchsia-infra/prebuilt/tools/lucicfg",
+      "validate",
+      "-fail-on-warnings",
+      "-config-set",
+      "projects/fuchsia",
+      "[START_DIR]/config/services"
+    ],
+    "name": "validate"
+  },
+  {
+    "cmd": [
       "python",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
