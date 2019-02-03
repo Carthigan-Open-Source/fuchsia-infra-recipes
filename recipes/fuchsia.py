@@ -244,36 +244,43 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
     validator = cipd_dir.join('json_validator')
 
     if repo:
-      if repo.startswith('vendor/'):
-        vendor = repo[len('vendor/'):]
-        layer_args = [
-            '--vendor-layer',
-            vendor,
-        ]
-        namespace_args = [
-            '--namespaces',
-            vendor,
-        ]
+      # Garnet & Peridot merged into the Fuchsia stem, this logic represents
+      # their current state pending further unification inside a single repo.
+      if repo is 'fuchsia':
+          layers = ['garnet', 'peridot']
       else:
-        layer_args = [
-            '--layer',
-            repo,
-        ]
-        namespace_args = []
+          layers = [repo]
+      for layer in layers:
+        if layer.startswith('vendor/'):
+            vendor = layer[len('vendor/'):]
+            layer_args = [
+                '--vendor-layer',
+                vendor,
+            ]
+            namespace_args = [
+                '--namespaces',
+                vendor,
+            ]
+        else:
+            layer_args = [
+                '--layer',
+                layer,
+            ]
+            namespace_args = []
 
-      api.python(
-          'validate FIDL namespaces',
-          api.path['start_dir'].join('scripts', 'style',
-                                     'verify-fidl-libraries.py'),
-          args=layer_args + namespace_args)
+        api.python(
+            'validate %s FIDL namespaces' % layer,
+            api.path['start_dir'].join('scripts', 'style',
+                                        'verify-fidl-libraries.py'),
+            args=layer_args + namespace_args)
 
-      api.python(
-          'validate build packages',
-          api.path['start_dir'].join('scripts', 'packages', 'verify_layer.py'),
-          args=layer_args + [
-              '--json-validator',
-              validator,
-          ])
+        api.python(
+            'validate %s build packages' % layer,
+            api.path['start_dir'].join('scripts', 'packages', 'verify_layer.py'),
+            args=layer_args + [
+                '--json-validator',
+                validator,
+            ])
 
   should_build_archive = not run_host_tests
   should_collect_metrics = upload_results

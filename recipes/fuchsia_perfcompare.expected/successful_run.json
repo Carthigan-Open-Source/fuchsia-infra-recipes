@@ -87,8 +87,8 @@
       "-j=50",
       "-revision",
       "2d72510e447ab60a9728aeea2362d8be2cbd7789",
-      "topaz",
-      "https://fuchsia.googlesource.com/topaz"
+      "garnet",
+      "https://fuchsia.googlesource.com/garnet"
     ],
     "infra_step": true,
     "name": "checkout.jiri override",
@@ -195,7 +195,7 @@
       "rev-parse",
       "HEAD^"
     ],
-    "cwd": "[START_DIR]/topaz",
+    "cwd": "[START_DIR]/fuchsia",
     "name": "get \"before\" revision",
     "stdout": "/path/to/tmp/"
   },
@@ -205,7 +205,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/topaz",
+    "cwd": "[START_DIR]/fuchsia",
     "name": "get \"after\" revision",
     "stdout": "/path/to/tmp/"
   },
@@ -219,7 +219,7 @@
       "checkout",
       ""
     ],
-    "cwd": "[START_DIR]/topaz",
+    "cwd": "[START_DIR]/fuchsia",
     "name": "before.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -321,7 +321,7 @@
       "gen",
       "[START_DIR]/out/debug-x64",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"topaz/packages/default\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
+      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"garnet/packages/default\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
     "name": "before.build.build fuchsia.gn gen",
     "~followup_annotations": [
@@ -572,7 +572,7 @@
       "checkout",
       ""
     ],
-    "cwd": "[START_DIR]/topaz",
+    "cwd": "[START_DIR]/fuchsia",
     "name": "after.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -674,7 +674,7 @@
       "gen",
       "[START_DIR]/out/debug-x64",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"topaz/packages/default\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
+      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"garnet/packages/default\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
     "name": "after.build.build fuchsia.gn gen",
     "~followup_annotations": [

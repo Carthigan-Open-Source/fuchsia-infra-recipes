@@ -101,7 +101,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"topaz~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"garnet~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -169,7 +169,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-project",
-      "topaz",
+      "garnet",
       "-rebase=true",
       "refs/changes/00/100/5"
     ],
@@ -321,9 +321,9 @@
       "-u",
       "[START_DIR]/scripts/style/verify-fidl-libraries.py",
       "--layer",
-      "topaz"
+      "garnet"
     ],
-    "name": "validate checkout.validate FIDL namespaces",
+    "name": "validate checkout.validate garnet FIDL namespaces",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -334,11 +334,39 @@
       "-u",
       "[START_DIR]/scripts/packages/verify_layer.py",
       "--layer",
-      "topaz",
+      "garnet",
       "--json-validator",
       "[START_DIR]/cipd/json_validator/json_validator"
     ],
-    "name": "validate checkout.validate build packages",
+    "name": "validate checkout.validate garnet build packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[START_DIR]/scripts/style/verify-fidl-libraries.py",
+      "--layer",
+      "peridot"
+    ],
+    "name": "validate checkout.validate peridot FIDL namespaces",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[START_DIR]/scripts/packages/verify_layer.py",
+      "--layer",
+      "peridot",
+      "--json-validator",
+      "[START_DIR]/cipd/json_validator/json_validator"
+    ],
+    "name": "validate checkout.validate peridot build packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -433,7 +461,7 @@
       "gen",
       "[START_DIR]/out/debug-x64",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"topaz/packages/default\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
+      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"garnet/packages/default\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
     "name": "build.build fuchsia.gn gen",
     "~followup_annotations": [

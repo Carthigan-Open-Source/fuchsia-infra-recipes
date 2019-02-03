@@ -39,7 +39,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"topaz~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"garnet~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -88,7 +88,7 @@
       "remote",
       "add",
       "origin",
-      "https://fuchsia-review.googlesource.com/topaz"
+      "https://fuchsia-review.googlesource.com/garnet"
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
     "infra_step": true,
@@ -167,7 +167,7 @@
     "cmd": [
       "git",
       "fetch",
-      "https://fuchsia.googlesource.com/topaz",
+      "https://fuchsia.googlesource.com/garnet",
       "master"
     ],
     "cwd": "[CLEANUP]/snapshot_repo",

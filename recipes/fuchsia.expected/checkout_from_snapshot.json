@@ -29,7 +29,7 @@
       "remote",
       "add",
       "origin",
-      "https://fuchsia.googlesource.com/topaz"
+      "https://fuchsia.googlesource.com/garnet"
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
     "infra_step": true,

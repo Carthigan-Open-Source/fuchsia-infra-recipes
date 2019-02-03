@@ -87,8 +87,8 @@
       "-j=50",
       "-revision",
       "2d72510e447ab60a9728aeea2362d8be2cbd7789",
-      "topaz",
-      "https://fuchsia.googlesource.com/topaz"
+      "garnet",
+      "https://fuchsia.googlesource.com/garnet"
     ],
     "infra_step": true,
     "name": "checkout.jiri override",
@@ -339,7 +339,7 @@
       "gen",
       "[START_DIR]/out/debug-x64",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"topaz/packages/default\"] select_variant=[\"host_asan\"] use_goma=true goma_dir=\"[CACHE]/goma/client\"",
+      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"garnet/packages/default\"] select_variant=[\"host_asan\"] use_goma=true goma_dir=\"[CACHE]/goma/client\"",
       "--tracelog=[CLEANUP]/gn_trace.json"
     ],
     "name": "build.build fuchsia.gn gen",

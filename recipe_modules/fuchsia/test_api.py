@@ -42,7 +42,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
       raise ValueError('Test "%s": Do not specify a "tryjob" property; '
                        'use the tryjob arg.' % name)  # pragma: no cover
 
-    project = properties.get('project', 'topaz')
+    project = properties.get('project', 'garnet')
 
     if clear_default_properties:
       final_properties = {}
@@ -50,7 +50,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
       final_properties = dict(
           manifest='manifest/minimal',
           remote='https://fuchsia.googlesource.com/integration',
-          repo='topaz',
+          repo='fuchsia',
           project='integration',
           target='x64',
           packages=['%s/packages/default' % project],
