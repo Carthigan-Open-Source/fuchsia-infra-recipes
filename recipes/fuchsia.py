@@ -246,7 +246,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
     if repo:
       # Garnet & Peridot merged into the Fuchsia stem, this logic represents
       # their current state pending further unification inside a single repo.
-      if repo is 'fuchsia':
+      if repo == 'fuchsia':
           layers = ['garnet', 'peridot']
       else:
           layers = [repo]
