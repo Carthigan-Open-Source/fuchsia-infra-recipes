@@ -150,7 +150,16 @@ def FetchSdkArtifacts(api, builds):
           raise api.step.StepFailure('build %s failed' % build.builder_name)
 
 
-def RelocateImages(api, builds, include_images, sdk_id):
+def RelocateArtifacts(api, builds, include_images, sdk_id):
+  def RelocateArtifact(api, src_bucket, src_path, dst_path):
+    api.gsutil.copy(
+        src_bucket=src_bucket,
+        src=src_path,
+        dst_bucket='fuchsia-sdk',
+        dst=dst_path,
+        link_name='gsutil.copy',
+        unauthenticated_url=False)
+
   with api.step.nest('relocate sdk image(s)'):
     for build in FilterByBuildType(api, builds, 'images'):
       image_name = [
@@ -165,13 +174,18 @@ def RelocateImages(api, builds, include_images, sdk_id):
               steps=build.results['annotations']['substep'],
               step_name='setup_build',
               property_name='gcs_bucket').strip('"')
-          api.gsutil.copy(
+          # build-archive.tgz
+          RelocateArtifact(api=api,
               src_bucket=build_gcs_bucket,
-              src='builds/%s/build-archive.tgz' % build.buildbucket_id,
-              dst_bucket='fuchsia-sdk',
-              dst='%s/images/%s.tgz' % (sdk_id, image_name),
-              link_name='gsutil.copy',
-              unauthenticated_url=False)
+              src_path='builds/%s/build-archive.tgz' % build.buildbucket_id,
+              dst_path='%s/images/%s.tgz' % (sdk_id, image_name),
+          )
+          # packages.tar.gz
+          RelocateArtifact(api=api,
+              src_bucket=build_gcs_bucket,
+              src_path='builds/%s/packages.tar.gz' % build.buildbucket_id,
+              dst_path='%s/packages/%s.tar.gz' % (sdk_id, image_name),
+          )
         else:
           # TODO(IN-887): Inline step failure into this build
           raise api.step.StepFailure('build %s failed' % build.builder_name)
@@ -360,11 +374,12 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, include_images,
 
   api.gsutil.ensure_gsutil()
   if include_images:
-    # Wait for builds to complete, then populate their result metadata
+    # Wait for builds to complete, then populate their result metadata.
     builds = PopulateBuildInfoResults(api, builds, 'images')
 
-    # Relocate the image build output into a well-known location based on sdk_id
-    RelocateImages(api, builds, include_images, build.id)
+    # Relocate the image build outputs into a well-known location based on
+    # sdk_id.
+    RelocateArtifacts(api, builds, include_images, build.id)
 
   gcs_archive_path = api.path.join('sdk', 'core',
                                    '%s-amd64' % api.platform.name)

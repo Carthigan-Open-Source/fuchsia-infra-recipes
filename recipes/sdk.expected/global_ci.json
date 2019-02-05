@@ -741,6 +741,26 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "gs://###BUILD_GCS_BUCKET###/builds/###SDK_BUILD_ID###/packages.tar.gz",
+      "gs://fuchsia-sdk/8945511751514863184/packages/###SDK_IMAGE###.tar.gz"
+    ],
+    "infra_step": true,
+    "name": "relocate sdk image(s).###SDK_IMAGE###.gsutil cp (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@gsutil.copy@https://storage.cloud.google.com/fuchsia-sdk/8945511751514863184/packages/###SDK_IMAGE###.tar.gz@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "extract raw-core-sdk"
   },
