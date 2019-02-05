@@ -600,6 +600,7 @@
       "netboot.zbi",
       "zircon-r.zbi",
       "ids.txt",
+      "build/images:system_snapshot",
       "build/gn:host_tests"
     ],
     "name": "build.build fuchsia.ninja",

@@ -88,6 +88,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
       The isolated hash that may be used to reference and download the
       artifacts.
     """
+
     def register_link(relpath):
       """Prepares a symlink of a relative path within the build directory to the tree."""
       isolate_tree.register_link(
@@ -376,18 +377,20 @@ class FuchsiaApi(recipe_api.RecipeApi):
                      isolate_tree.root.join(test_manifest))
 
     testrunner_cmd = [
-      './testrunner/testrunner',
-      '-archive', TEST_RESULTS_ARCHIVE_NAME,
-      test_manifest,
+        './testrunner/testrunner',
+        '-archive',
+        TEST_RESULTS_ARCHIVE_NAME,
+        test_manifest,
     ]
-    outputs = [ TEST_RESULTS_ARCHIVE_NAME ]
+    outputs = [TEST_RESULTS_ARCHIVE_NAME]
 
     isolated_hash = self._isolate_build_artifacts(isolate_tree, build, shard)
     dimensions = {'pool': 'fuchsia.tests'}
     dimensions.update(shard.dimensions)
 
-    cipd_packages=[
-        ('testrunner', 'fuchsia/tools/testrunner/linux-amd64', self.testrunner_version),
+    cipd_packages = [
+        ('testrunner', 'fuchsia/tools/testrunner/linux-amd64',
+         self.testrunner_version),
     ]
 
     return self.m.swarming.task_request(
@@ -693,21 +696,23 @@ class FuchsiaApi(recipe_api.RecipeApi):
         # TODO(IN-931): Move device tests over to using
         # _construct_test_task_request as well.
         if not shard.targets_fuchsia:
-          task_requests.append(self._construct_test_task_request(
-              build=build,
-              shard=shard,
-              timeout_secs=timeout_secs,
-          ))
+          task_requests.append(
+              self._construct_test_task_request(
+                  build=build,
+                  shard=shard,
+                  timeout_secs=timeout_secs,
+              ))
         elif shard.device_type == 'QEMU':
-          task_requests.append(self._construct_qemu_task_request(
-              task_name=shard.name,
-              test_pool=test_pool,
-              build=build,
-              timeout_secs=timeout_secs,
-              # TODO(IN-654): Add support for external_network and secret_bytes.
-              external_network=False,
-              secret_bytes='',
-          ))
+          task_requests.append(
+              self._construct_qemu_task_request(
+                  task_name=shard.name,
+                  test_pool=test_pool,
+                  build=build,
+                  timeout_secs=timeout_secs,
+                  # TODO(IN-654): Add support for external_network and secret_bytes.
+                  external_network=False,
+                  secret_bytes='',
+              ))
         else:
           task_requests.append(
               self._construct_device_task_request(
@@ -746,16 +751,17 @@ class FuchsiaApi(recipe_api.RecipeApi):
           # otherwise, a step failure will raised on exiting the defer_results()
           # scope.
           if result.state == self.m.swarming.TaskState.SUCCESS:
-            assert len(result.outputs) == 1, 'len(%s) != 1' % repr(result.outputs)
+            assert len(
+                result.outputs) == 1, 'len(%s) != 1' % repr(result.outputs)
             archive_name = result.outputs.keys()[0]
             results_dir = self.results_dir_on_host.join(result.id)
             test_results_map = self._extract_test_results(
-              step_name='extract %s results' % result.name,
-              is_qemu=is_qemu[result.name],
-              archive_path=result.outputs[archive_name],
-              # Write test results to the a subdirectory of |results_dir_on_host|
-              # so as not to collide with host test results.
-              leak_to=results_dir,
+                step_name='extract %s results' % result.name,
+                is_qemu=is_qemu[result.name],
+                archive_path=result.outputs[archive_name],
+                # Write test results to the a subdirectory of |results_dir_on_host|
+                # so as not to collide with host test results.
+                leak_to=results_dir,
             )
 
             # Analyze results if extraction was successful; otherwise, a step
@@ -854,5 +860,4 @@ class FuchsiaApi(recipe_api.RecipeApi):
     obj_raw = self.m.json.dumps(obj, indent=2)
     self.m.file.write_raw(step_name, path, obj_raw)
     self.m.step.active_result.presentation.logs[self.m.path.basename(path)] = (
-        obj_raw.splitlines()
-    )
+        obj_raw.splitlines())

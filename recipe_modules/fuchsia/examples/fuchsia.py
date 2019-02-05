@@ -184,7 +184,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
   )
 
   if upload_results:
-    build.upload_results(gcs_bucket=gcs_bucket)
+    build.upload_results(gcs_bucket=gcs_bucket, repo='vender/foobar')
 
   if run_tests:
     if test_in_shards:
@@ -558,11 +558,13 @@ def GenTests(api):
               ),
               api.testsharder.shard(
                   name='fuchsia-0001',
-                  tests=[api.testsharder.test(
-                      name='test1',
-                      location='/path/to/test1',
-                      os='linux',
-                  )],
+                  tests=[
+                      api.testsharder.test(
+                          name='test1',
+                          location='/path/to/test1',
+                          os='linux',
+                      )
+                  ],
                   dimensions=dict(os='Linux'),
               ),
           ]),
@@ -586,18 +588,19 @@ def GenTests(api):
           api.fuchsia.shards_step_data(shards=[
               api.testsharder.shard(
                   name='Linux',
-                  tests=[api.testsharder.test(
-                      name='test',
-                      location='/path/to/test',
-                      os='linux',
-                      deps=['/path/to/dep'],
-                  )],
+                  tests=[
+                      api.testsharder.test(
+                          name='test',
+                          location='/path/to/test',
+                          os='linux',
+                          deps=['/path/to/dep'],
+                      )
+                  ],
                   dimensions=dict(os='Linux'),
               ),
           ]),
           api.fuchsia.tasks_step_data(
-              api.fuchsia.task_mock_data(id='1', name='Linux'),
-          ),
+              api.fuchsia.task_mock_data(id='1', name='Linux'),),
           api.fuchsia.test_step_data(shard_name='Linux'),
       ])
 

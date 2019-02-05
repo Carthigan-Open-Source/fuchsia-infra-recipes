@@ -319,7 +319,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
     )
 
   if upload_results:
-    build.upload_results(gcs_bucket=gcs_bucket)
+    build.upload_results(gcs_bucket=gcs_bucket, repo=repo)
 
   if run_tests:
     if test_in_shards:

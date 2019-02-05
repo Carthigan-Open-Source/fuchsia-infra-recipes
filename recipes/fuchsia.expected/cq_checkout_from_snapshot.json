@@ -567,6 +567,7 @@
       "build-archive.tgz",
       "zircon-r.zbi",
       "ids.txt",
+      "build/images:system_snapshot",
       "build/gn:package_archive",
       "build/gn:host_tests"
     ],

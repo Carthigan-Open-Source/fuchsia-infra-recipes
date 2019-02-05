@@ -450,6 +450,7 @@
       "netboot.zbi",
       "zircon-r.zbi",
       "ids.txt",
+      "build/images:system_snapshot",
       "build/gn:host_tests"
     ],
     "name": "before.build.build fuchsia.ninja",
@@ -803,6 +804,7 @@
       "netboot.zbi",
       "zircon-r.zbi",
       "ids.txt",
+      "build/images:system_snapshot",
       "build/gn:host_tests"
     ],
     "name": "after.build.build fuchsia.ninja",

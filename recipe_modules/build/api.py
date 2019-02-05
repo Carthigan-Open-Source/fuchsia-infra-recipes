@@ -42,11 +42,16 @@ IMAGES_JSON = 'images.json'
 ZEDBOOT_IMAGES_JSON = 'zedboot_images.json'
 
 
+# Name of BigQuery project and table for uploading artifacts.
+BIGQUERY_PROJECT='fuchsia-infra'
+BIGQUERY_ARTIFACTS_DATASET='artifacts'
+
+
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
 
   def __init__(self, api, target, zircon_build_dir, fuchsia_build_dir,
-               checkout_root):
+               checkout_root, board, product):
     assert target in TARGETS
     self._api = api
     self._zircon_build_dir = zircon_build_dir
@@ -56,6 +61,8 @@ class FuchsiaBuildResults(object):
     self._archives = {}
     self._checkout_root = checkout_root
     self._fvm_size = None
+    self._board = board
+    self._product = product
 
   @property
   def target(self):
@@ -94,6 +101,16 @@ class FuchsiaBuildResults(object):
     return self._checkout_root
 
   @property
+  def board(self):
+    """The board for this build."""
+    return self._board
+
+  @property
+  def product(self):
+    """The product for this build."""
+    return self._product
+
+  @property
   def fvm_size(self):
     """Size of the fvm.sparse.blk produced by the build."""
     if self._fvm_size:
@@ -126,11 +143,12 @@ class FuchsiaBuildResults(object):
         assert self.fvm_size < max_size, '%s has size %d; must be under %d' % (
             FVM_SPARSE_BLK_NAME, self._fvm_size, max_size)
 
-  def upload_results(self, gcs_bucket):
+  def upload_results(self, gcs_bucket, repo):
     """Upload build results to a given GCS bucket."""
     assert gcs_bucket
     with self._api.step.nest('upload build results'):
       self._api.build._upload_build_results(self, gcs_bucket)
+      self._api.build._upload_package_snapshot(self, gcs_bucket, repo)
 
 
 class FuchsiaBuildApi(recipe_api.RecipeApi):
@@ -246,6 +264,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         zircon_build_dir=build_dir.join('build-zircon', 'build-%s' % target),
         fuchsia_build_dir=build_dir.join(target),
         checkout_root=checkout_root,
+        board=board,
+        product=product,
     )
 
     # We need to modify the arguments when setting up toolchain so make a copy.
@@ -413,6 +433,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       # ids.txt is needed for symbolization.
       if build_images:
         ninja_targets.append('ids.txt')
+        ninja_targets.append('build/images:system_snapshot')
 
       # TODO(IN-882): Once the following two archives are added to images.json,
       # the following logic will happen automatically in the above for-loop.
@@ -481,6 +502,56 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._upload_tracing_data(build_results, gcs_bucket)
     self._run_bloaty(build_results, gcs_bucket)
     self._upload_fvm_size(build_results)
+
+  def _upload_package_snapshot(self, build_results, gcs_bucket, repo):
+    assert gcs_bucket
+    snapshot_path = build_results.fuchsia_build_dir.join(
+        'obj', 'build', 'images', 'system.snapshot')
+    if not self.m.path.exists(snapshot_path):
+      return
+
+    # Upload a new table row for the system snapshot data generated during this build
+    snapshot = self.m.file.read_raw('read package snapshot file', snapshot_path)
+    build_packages_entry = {
+        'build_id': self.m.buildbucket.build.id,
+        'snapshot': snapshot,
+    }
+
+    build_packages_entry_file = self.m.path['tmp_base'].join(
+        'system.snapshot.json')
+
+    self.m.step(
+        'write build_packages_entry_file',
+        ['cat', self.m.json.input(build_packages_entry)],
+        stdout=self.m.raw_io.output(leak_to=build_packages_entry_file))
+
+    self.m.gsutil.upload_file_to_gcs(
+        build_packages_entry_file, gcs_bucket, hash=False)
+
+    # Upload a new table row describing this particular build. Other tables' rows
+    # are linked into this table using the build id as a foreign key.
+    builds_entry = {
+        'bucket': self.m.buildbucket.bucket_v1,
+        'builder': self.m.buildbucket.builder_name,
+        'build_id': self.m.buildbucket.build.id,
+        'gitiles_commit': [self.m.buildbucket.gitiles_commit.id],
+        'datetime': str(self.m.buildbucket.build.create_time.ToDatetime()),
+        'start_time': str(self.m.buildbucket.build.start_time.ToDatetime()),
+        'repo': repo,
+        'arch': build_results.target,
+        'product': build_results.product,
+        'board': build_results.board,
+        'channel': [''],
+    }
+
+    self.m.bqupload.insert(
+        step_name='add table row: %s/%s/builds_beta' %
+        (BIGQUERY_PROJECT, BIGQUERY_ARTIFACTS_DATASET),
+        project=BIGQUERY_PROJECT,
+        dataset=BIGQUERY_ARTIFACTS_DATASET,
+        table='builds_beta',
+        data_file=self.m.json.input(builds_entry),
+    )
 
   def _run_bloaty(self, build_results, gcs_bucket):
     """Runs bloaty on the specified build results.

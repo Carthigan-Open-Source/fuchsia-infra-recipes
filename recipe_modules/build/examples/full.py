@@ -108,7 +108,7 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
   build.check_fvm_size()
 
   if upload_results:
-    build.upload_results(gcs_bucket=gcs_bucket)
+    build.upload_results(gcs_bucket=gcs_bucket, repo='vendor/foobar')
 
 
 def GenTests(api):
@@ -193,8 +193,10 @@ def GenTests(api):
           build_type='release',
           target='x64',
           run_tests=True,
+          gcs_bucket='###fuchsia-build###',
       ),
-  )
+  ) + api.path.exists(api.path['start_dir'].join(
+      'out', 'x64', 'obj', 'build', 'images', 'system.snapshot'))
 
   # Test case for custom Clang toolchain.
   yield api.build.test(
