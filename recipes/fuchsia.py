@@ -24,6 +24,7 @@ DEPS = [
     'infra/release',
     'infra/tar',
     'infra/testsharder',
+    'infra/testing',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -364,7 +365,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
       test_results.raise_failures()
 
   if run_host_tests:
-    test_results = api.fuchsia.test_on_host(build)
+    test_results = api.testing.test_on_host(build)
     test_results.raise_failures()
 
   # If run_tests is true, then tests are included in the image, and we only care

@@ -10,6 +10,7 @@ from recipe_engine.recipe_api import Property
 import re
 
 DEPS = [
+    'infra/build',
     'infra/testing',
     'recipe_engine/json',
     'recipe_engine/path',
@@ -42,6 +43,14 @@ SUMMARY_JSON = {
 }
 
 def RunSteps(api, with_summary):
+  build = api.build.deprecated_build(
+      checkout_root=api.path['start_dir'],
+      target='x64',
+      build_type='debug',
+      packages=['topaz/packages/default'],
+  )
+  api.testing.test_on_host(build)
+
   if with_summary:
     outputs = {
         'summary.json': api.json.dumps(SUMMARY_JSON),

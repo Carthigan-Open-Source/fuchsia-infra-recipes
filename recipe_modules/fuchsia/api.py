@@ -143,59 +143,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
     """
     return self.m.path['cleanup'].join('test_results')
 
-  def test_on_host(self, build):
-    """Tests a Fuchsia build from the host machine.
-
-    Args:
-      build (FuchsiaBuildResults): The Fuchsia build to test.
-
-    Returns:
-      A FuchsiaTestResults representing the completed test.
-    """
-    runtests = build.zircon_build_dir.join('tools', 'runtests')
-    host_test_dir = build.fuchsia_build_dir.join('host_tests')
-
-    # Write test results to the 'host' subdirectory of |results_dir_on_host|
-    # so as not to collide with target test results.
-    test_results_dir = self.results_dir_on_host.join('host')
-
-    # The following executes a script that (1) sets sanitizer-related environment
-    # variables, given a path to the clang pre-built binaries as its first
-    # argument, and then (2) executes the remaining arguments as an appended
-    # command.
-    host_platform = HOST_PLATFORMS[self.m.platform.arch][self.m.platform.bits]
-    set_vars_and_run_cmd = [
-        build.checkout_root.join('build', 'gn_run_binary.sh'),
-        build.checkout_root.join(
-            'buildtools', '%s-%s' % (self.m.platform.name, host_platform),
-            'clang', 'bin'),
-    ]
-
-    # Allow the runtests invocation to fail without resulting in a step failure.
-    # The relevant, individual test failures will be reported during the
-    # processing of summary.json - and an early step failure will prevent this.
-    self.m.step(
-        'run host tests',
-        set_vars_and_run_cmd + [
-            runtests,
-            '-o',
-            self.m.raw_io.output_dir(leak_to=test_results_dir),
-            host_test_dir,
-        ],
-        ok_ret='any')
-
-    # Extract test results.
-    test_results_map = self.m.step.active_result.raw_io.output_dir
-    return self.m.testing.FuchsiaTestResults(
-        name='host',
-        build_dir=build.fuchsia_build_dir,
-        results_dir=test_results_dir,
-        zircon_kernel_log=None,  # We did not run tests on target.
-        outputs=test_results_map,
-        api=self.m,
-        checkout_root=build.checkout_root,
-    )
-
   def _create_runcmds_script(self, device_type, test_cmds, output_path):
     """Creates a script for running tests on boot."""
     # The device topological path is the toplogical path to the block device
