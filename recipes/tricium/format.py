@@ -54,7 +54,14 @@ GNFormat = Formatter(
     'File not formatted properly.\nRun the following to format:\n\ngn format %s',
 )
 
-FORMATTERS = [ClangFormat]
+RustFmt = Formatter(
+    category='RustFmt',
+    args=[],
+    path=['bin', 'rustfmt'],
+    warning='''File nor formatted properly.
+Run the following to format, where <GN target> is the target containing %s:
+fx rustfmt <GN target>''',
+)
 
 EXT_TO_FORMATTER = {
     '.c': [ClangFormat],
@@ -65,9 +72,14 @@ EXT_TO_FORMATTER = {
     '.hpp': [ClangFormat],
     '.gn': [GNFormat],
     '.gni': [GNFormat],
+    '.rs': [RustFmt],
     '.ts': [ClangFormat],
 }
 
+# NOTE: If these properties need to change, the configuration is not in
+# services/cr-buildbucket.cfg. Rather, the property definitions live in
+# internal configs in Chromium and the repo-specific overrides live in
+# repositories/<repo>/tricium-[dev|prod].cfg.
 PROPERTIES = {
     'project':
         Property(kind=str, help='Manifest project name', default=None),
@@ -117,8 +129,11 @@ def run_clang_format(api, project_dir, cipd_dir, formatter):
           stdout=api.raw_io.output()).stdout.strip().split('\n')
 
     for f in diff_result:
-      api.tricium.add_comment('Format/%s' % formatter.category,
-                              formatter.warning % f, f)
+      # Only report issues with Clang files.
+      _, ext = api.path.splitext(f)
+      if ClangFormat in EXT_TO_FORMATTER.get(ext, []):
+        api.tricium.add_comment('Format/%s' % formatter.category,
+                                formatter.warning % f, f)
 
 
 def RunSteps(api, project, manifest, remote, formatters, name):
@@ -134,7 +149,8 @@ def RunSteps(api, project, manifest, remote, formatters, name):
         remote=remote,
         project=project,
         build_input=api.buildbucket.build.input,
-        run_hooks=False,)
+        run_hooks=False,
+    )
 
   with api.step.nest('ensure_packages'):
     with api.context(infra_steps=True):
@@ -144,9 +160,13 @@ def RunSteps(api, project, manifest, remote, formatters, name):
         pkgs.add_package('fuchsia/clang/${platform}', 'goma')
       if 'GNFormat' in formatters:
         pkgs.add_package('gn/gn/${platform}', 'latest')
+      if 'RustFmt' in formatters:
+        pkgs.add_package('fuchsia/rust/${platform}', 'latest')
       api.cipd.ensure(cipd_dir, pkgs)
 
   project_dir = api.path['start_dir'].join(*name.split('/'))
+  if name == 'fuchsia':
+    project_dir = api.path['start_dir']
 
   if 'ClangFormat' in formatters:
     run_clang_format(api, project_dir, cipd_dir, ClangFormat)
@@ -164,6 +184,7 @@ def RunSteps(api, project, manifest, remote, formatters, name):
       api.path.mock_add_paths('path/to/file.h')
       api.path.mock_add_paths('other/path/to/file.c')
       api.path.mock_add_paths('BUILD.gn')
+      api.path.mock_add_paths('path/to/lib.rs')
       if not api.path.exists(f):
         continue
 
@@ -231,3 +252,29 @@ def GenTests(api):
           remote='https://fuchsia.googlesource.com/tools',
           ref='refs/changes/12345/2',
           paths=['path/to/file.cpp']))
+
+  yield (api.test('clang') + api.buildbucket.try_build(
+      git_repo='https://fuchsia.googlesource.com/fuchsia',) + api.properties(
+          manifest='stem',
+          project='integration',
+          name='fuchsia',
+          remote='https://fuchsia.googlesource.com/integration',
+          ref='refs/changes/12345/2',
+          formatters=['ClangFormat']) + api.step_data(
+              'get changed files',
+              api.raw_io.stream_output('path/to/foo.rs\npath/to/foo.c')) +
+         api.step_data(
+             'clang-format.check file formatting',
+             api.raw_io.stream_output('path/to/foo.rs\npath/to/foo.c')))
+
+  yield (api.test('rust') + api.buildbucket.try_build(
+      git_repo='https://fuchsia.googlesource.com/fuchsia',) + api.properties(
+          manifest='stem',
+          project='integration',
+          name='fuchsia',
+          remote='https://fuchsia.googlesource.com/integration',
+          ref='refs/changes/12345/2',
+          formatters=['RustFmt']) + api.step_data(
+              'get changed files', api.raw_io.stream_output('path/to/lib.rs')) +
+         api.step_data('RustFmt path/to/lib.rs.check path/to/lib.rs formatting',
+                       api.raw_io.stream_output(diff_output)))

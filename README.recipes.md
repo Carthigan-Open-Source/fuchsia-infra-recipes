@@ -2028,16 +2028,16 @@ Recipe for building and publishing tools.
 
 Recipe for running Tricium clang-format analyzer.
 
-&mdash; **def [RunSteps](/recipes/tricium/clang_tidy.py#44)(api, project, manifest, remote, name, checks):**
+&mdash; **def [RunSteps](/recipes/tricium/clang_tidy.py#48)(api, project, manifest, remote, name, checks):**
 ### *recipes* / [tricium/format](/recipes/tricium/format.py)
 
 [DEPS](/recipes/tricium/format.py#12): [checkout](#recipe_modules-checkout), [git](#recipe_modules-git), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/tricium][recipe_engine/recipe_modules/tricium]
 
 Recipe for running Tricium FuchsiaFormat analyzer.
 
-&mdash; **def [RunSteps](/recipes/tricium/format.py#124)(api, project, manifest, remote, formatters, name):**
+&mdash; **def [RunSteps](/recipes/tricium/format.py#139)(api, project, manifest, remote, formatters, name):**
 
-&mdash; **def [run\_clang\_format](/recipes/tricium/format.py#86)(api, project_dir, cipd_dir, formatter):**
+&mdash; **def [run\_clang\_format](/recipes/tricium/format.py#98)(api, project_dir, cipd_dir, formatter):**
 
 Runs clang-format over the specified file and filters by changed line.
 
