@@ -44,6 +44,7 @@ SUMMARY_JSON = {
 
 def RunSteps(api, with_summary):
   build = api.build.deprecated_build(
+      build_dir=api.path['start_dir'].join('out'),
       checkout_root=api.path['start_dir'],
       target='x64',
       build_type='debug',
@@ -61,7 +62,7 @@ def RunSteps(api, with_summary):
     outputs = {}
   test_results = api.testing.FuchsiaTestResults(
       name='result.name',
-      build_dir=api.path['start_dir'].join('out', 'debug-x64'),
+      build_dir=build.fuchsia_build_dir,
       results_dir=api.path['start_dir'].join('tests', 'results_dir'),
       zircon_kernel_log='Fake logs',
       outputs=outputs,

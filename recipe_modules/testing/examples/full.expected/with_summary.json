@@ -87,7 +87,7 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/out/debug-x64",
+      "[START_DIR]/out/x64",
       "--check",
       "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"topaz/packages/default\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
@@ -101,7 +101,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/debug-x64/images.json",
+      "[START_DIR]/out/x64/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read image manifest",
@@ -175,7 +175,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/debug-x64/zedboot_images.json",
+      "[START_DIR]/out/x64/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read zedboot image manifest",
@@ -206,7 +206,7 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/debug-x64",
+      "[START_DIR]/out/x64",
       "-j",
       "20",
       "fuchsia.zbi",
@@ -233,7 +233,7 @@
       "/path/to/tmp/json",
       "copy",
       "[START_DIR]/out/build-zircon/build-x64/boot.bin",
-      "[START_DIR]/out/debug-x64/boot-created_by_recipe.bin"
+      "[START_DIR]/out/x64/boot-created_by_recipe.bin"
     ],
     "infra_step": true,
     "name": "build.build fuchsia.copy qemu-kernel to fuchsia build dir",
@@ -315,7 +315,7 @@
       "[START_DIR]/out/build-zircon/build-x64/tools/runtests",
       "-o",
       "[CLEANUP]/test_results/host",
-      "[START_DIR]/out/debug-x64/host_tests"
+      "[START_DIR]/out/x64/host_tests"
     ],
     "name": "run host tests"
   },
@@ -420,7 +420,7 @@
       "-summary",
       "[START_DIR]/tests/results_dir/summary.json",
       "-ids",
-      "[START_DIR]/out/debug-x64/ids.txt",
+      "[START_DIR]/out/x64/ids.txt",
       "-symbolize-dump",
       "[CLEANUP]/symbolizer-output.json",
       "-output-dir",

@@ -88,7 +88,7 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/out/debug-arm64",
+      "[START_DIR]/out/arm64",
       "--check",
       "--args=target_cpu=\"arm64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"topaz/packages/default\"] select_variant=[\"host_asan\",\"asan\"] use_goma=true goma_dir=\"[CACHE]/goma/client\"",
       "--tracelog=[CLEANUP]/gn_trace.json"
@@ -103,7 +103,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/debug-arm64/images.json",
+      "[START_DIR]/out/arm64/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read image manifest",
@@ -177,7 +177,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/debug-arm64/zedboot_images.json",
+      "[START_DIR]/out/arm64/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read zedboot image manifest",
@@ -208,7 +208,7 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/debug-arm64",
+      "[START_DIR]/out/arm64",
       "-j",
       "20",
       "fuchsia.zbi",
@@ -239,7 +239,7 @@
       "/path/to/tmp/json",
       "copy",
       "[START_DIR]/out/build-zircon/build-arm64/boot.bin",
-      "[START_DIR]/out/debug-arm64/boot-created_by_recipe.bin"
+      "[START_DIR]/out/arm64/boot-created_by_recipe.bin"
     ],
     "infra_step": true,
     "name": "build.build fuchsia.copy qemu-kernel to fuchsia build dir",
@@ -326,7 +326,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/debug-arm64/max_fvm_size.txt",
+      "[START_DIR]/out/arm64/max_fvm_size.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -338,7 +338,7 @@
   {
     "cmd": [
       "[START_DIR]/out/build-zircon/build-arm64/tools/fvm",
-      "[START_DIR]/out/debug-arm64/fvm.sparse.blk",
+      "[START_DIR]/out/arm64/fvm.sparse.blk",
       "size"
     ],
     "name": "check fvm size.fvm size",
@@ -396,7 +396,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/debug-arm64/breakpad_symbols/breakpad_symbols.tar.gz",
+      "[START_DIR]/out/arm64/breakpad_symbols/breakpad_symbols.tar.gz",
       "gs://###fuchsia-build###/builds/8945511751514863184/breakpad_symbols.tar.gz"
     ],
     "infra_step": true,
@@ -416,7 +416,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/debug-arm64/packages.tar.gz",
+      "[START_DIR]/out/arm64/packages.tar.gz",
       "gs://###fuchsia-build###/builds/8945511751514863184/packages.tar.gz"
     ],
     "infra_step": true,
@@ -436,7 +436,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/debug-arm64/build-archive.tgz",
+      "[START_DIR]/out/arm64/build-archive.tgz",
       "gs://###fuchsia-build###/builds/8945511751514863184/build-archive.tgz"
     ],
     "infra_step": true,
@@ -456,7 +456,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/debug-arm64/symbol-archive.tgz",
+      "[START_DIR]/out/arm64/symbol-archive.tgz",
       "gs://###fuchsia-build###/builds/8945511751514863184/symbol-archive.tgz"
     ],
     "infra_step": true,
@@ -519,7 +519,7 @@
     "cmd": [
       "[CLEANUP]/cipd/ninjatrace",
       "-filename",
-      "[START_DIR]/out/debug-arm64/.ninja_log",
+      "[START_DIR]/out/arm64/.ninja_log",
       "-trace-json",
       "[CLEANUP]/ninja_trace.json"
     ],
@@ -628,7 +628,7 @@
       "-bloaty",
       "[CLEANUP]/cipd/bloaty",
       "-input",
-      "[START_DIR]/out/debug-arm64/ids.txt",
+      "[START_DIR]/out/arm64/ids.txt",
       "-output",
       "[CLEANUP]/bloaty.html",
       "-top-files",

@@ -179,6 +179,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       archives_to_build.append('symbol-archive')
 
     build = self.deprecated_build(
+        build_dir=self.m.path['start_dir'].join('out'),
         checkout_root=checkout.root_dir,
         target=self._target,
         build_type=self._build_type,
@@ -197,6 +198,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     return build
 
   def deprecated_build(self,
+                       build_dir,
                        checkout_root,
                        target,
                        build_type,
@@ -238,16 +240,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     assert build_type in BUILD_TYPES
     assert all(archive in ARCHIVES for archive in archives_to_build)
 
-    if build_type == 'debug':
-      build_dir = 'debug'
-    else:
-      build_dir = 'release'
-    out_dir = checkout_root.join('out')
     build = self.FuchsiaBuildResults(
         api=self.m,
         target=target,
-        zircon_build_dir=out_dir.join('build-zircon', 'build-%s' % target),
-        fuchsia_build_dir=out_dir.join('%s-%s' % (build_dir, target)),
+        zircon_build_dir=build_dir.join('build-zircon', 'build-%s' % target),
+        fuchsia_build_dir=build_dir.join(target),
         checkout_root=checkout_root,
     )
 
@@ -259,7 +256,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     with self.m.step.nest('build'):
       with goma_context():
-        self._build_zircon(out_dir, target, variants, zircon_args, goma_jobs,
+        self._build_zircon(build_dir, target, variants, zircon_args, goma_jobs,
                            checkout_root)
         self._build_fuchsia(
             build=build,
@@ -275,8 +272,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             archives_to_build=archives_to_build,
             jobs=goma_jobs,
         )
-    self.m.minfs.minfs_path = out_dir.join('build-zircon', 'tools', 'minfs')
-    self.m.zbi.zbi_path = out_dir.join('build-zircon', 'tools', 'zbi')
+    self.m.minfs.minfs_path = build_dir.join('build-zircon', 'tools', 'minfs')
+    self.m.zbi.zbi_path = build_dir.join('build-zircon', 'tools', 'zbi')
 
     return build
 

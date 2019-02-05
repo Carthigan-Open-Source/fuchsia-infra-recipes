@@ -87,7 +87,7 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/out/debug-x64",
+      "[START_DIR]/out/x64",
       "--check",
       "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"topaz/packages/default\"] super_arg=false less_super_arg=true use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
@@ -101,7 +101,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/debug-x64/images.json",
+      "[START_DIR]/out/x64/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read image manifest",
@@ -175,7 +175,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/debug-x64/zedboot_images.json",
+      "[START_DIR]/out/x64/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read zedboot image manifest",
@@ -206,7 +206,7 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/debug-x64",
+      "[START_DIR]/out/x64",
       "-j",
       "20",
       "build/gn:host_tests"
@@ -295,7 +295,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/debug-x64/max_fvm_size.txt",
+      "[START_DIR]/out/x64/max_fvm_size.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,

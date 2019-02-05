@@ -53,6 +53,7 @@ def RunSteps(api, project, manifest, remote, sdk_id):
 
 
   build_output = api.build.deprecated_build(
+      build_dir=api.path['start_dir'].join('out'),
       checkout_root=checkout.root_dir,
       target=api.properties.get('target'),
       build_type='release',

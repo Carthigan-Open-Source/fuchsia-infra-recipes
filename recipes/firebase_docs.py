@@ -129,7 +129,7 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir):
 
   # TODO(juliehockett): Remove this once we have a story for generated pubspec.yaml files.
   fidl_fuchsia_sys_path = api.path['start_dir'].join(
-      'out', 'release-x64', 'dartlang', 'gen', 'garnet', 'public', 'fidl',
+      'out', 'x64', 'dartlang', 'gen', 'garnet', 'public', 'fidl',
       'fuchsia.sys', 'fuchsia.sys_package')
   api.file.write_text('write fidl_fuchsia_sys pubspec.yaml',
                       fidl_fuchsia_sys_path.join('pubspec.yaml'),
@@ -197,11 +197,12 @@ def gen_rustdoc(api, out_dir, docs_dir, cipd_dir, build_dir):
     if not outputs[0].endswith('Cargo.toml'):
       continue
 
+    
     output = api.path['start_dir'].join(*outputs[0].split('/'))
-
     if not api.path.exists(output):
       skipped.append(target)
       continue
+
 
     api.step('rustdoc %s' % target, [
         api.path['start_dir'].join('scripts', 'devshell', 'rustdoc'),
@@ -254,6 +255,7 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
   )
 
   build = api.build.deprecated_build(
+      build_dir=api.path['start_dir'].join('out'),
       checkout_root=checkout.root_dir,
       target=target,
       build_type=build_type,
@@ -290,16 +292,16 @@ def GenTests(api):
              'rustdoc.gn desc',
              stdout=api.json.output({
                  "//topaz/target:target_cargo": {
-                     "outputs": ["//out/release-x64/target/Cargo.toml"]
+                     "outputs": ["//out/x64/target/Cargo.toml"]
                  },
                  "//topaz/not_target:not_target": {
                      "outputs": [
-                         "//out/release-x64/not_target.h",
-                         "//out/release-x64/not_target.cc"
+                         "//out/x64/not_target.h",
+                         "//out/x64/not_target.cc"
                      ]
                  },
                  "//topaz/target:missing_outputs": {
-                     "outputs": ["//out/release-x64/missing/Cargo.toml"]
+                     "outputs": ["//out/x64/missing/Cargo.toml"]
                  },
                  "//topaz/not_target:no_outputs": {}
              })))

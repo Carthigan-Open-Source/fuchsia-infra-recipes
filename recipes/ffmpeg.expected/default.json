@@ -287,7 +287,7 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/out/release-arm64",
+      "[START_DIR]/out/arm64",
       "--check",
       "--args=target_cpu=\"arm64\" is_debug=false gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"third_party/ffmpeg/packages/ffmpeg\"] select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
@@ -301,7 +301,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/release-arm64/images.json",
+      "[START_DIR]/out/arm64/images.json",
       "/path/to/tmp/json"
     ],
     "name": "arm64.build.build fuchsia.read image manifest",
@@ -375,7 +375,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/release-arm64/zedboot_images.json",
+      "[START_DIR]/out/arm64/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "arm64.build.build fuchsia.read zedboot image manifest",
@@ -406,7 +406,7 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/release-arm64",
+      "[START_DIR]/out/arm64",
       "-j",
       "20",
       "arm64-shared/libffmpeg.so",
@@ -515,7 +515,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-arm64/arm64-shared/libffmpeg.so",
+      "[START_DIR]/out/arm64/arm64-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/lib"
     ],
     "infra_step": true,
@@ -550,7 +550,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-arm64/arm64-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/arm64/arm64-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/debug"
     ],
     "infra_step": true,
@@ -593,7 +593,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-arm64/arm64-lto-shared/libffmpeg.so",
+      "[START_DIR]/out/arm64/arm64-lto-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/lib/lto"
     ],
     "infra_step": true,
@@ -628,7 +628,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-arm64/arm64-lto-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/arm64/arm64-lto-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/debug/lto"
     ],
     "infra_step": true,
@@ -671,7 +671,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-arm64/arm64-thinlto-shared/libffmpeg.so",
+      "[START_DIR]/out/arm64/arm64-thinlto-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/lib/thinlto"
     ],
     "infra_step": true,
@@ -706,7 +706,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-arm64/arm64-thinlto-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/arm64/arm64-thinlto-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/debug/thinlto"
     ],
     "infra_step": true,
@@ -749,7 +749,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-arm64/arm64-profile-shared/libffmpeg.so",
+      "[START_DIR]/out/arm64/arm64-profile-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/lib/profile"
     ],
     "infra_step": true,
@@ -784,7 +784,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-arm64/arm64-profile-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/arm64/arm64-profile-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/debug/profile"
     ],
     "infra_step": true,
@@ -827,7 +827,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-arm64/arm64-asan-shared/libffmpeg.so",
+      "[START_DIR]/out/arm64/arm64-asan-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/lib/asan"
     ],
     "infra_step": true,
@@ -862,7 +862,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-arm64/arm64-asan-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/arm64/arm64-asan-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/debug/asan"
     ],
     "infra_step": true,
@@ -905,7 +905,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-arm64/arm64-ubsan-shared/libffmpeg.so",
+      "[START_DIR]/out/arm64/arm64-ubsan-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/lib/ubsan"
     ],
     "infra_step": true,
@@ -940,7 +940,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-arm64/arm64-ubsan-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/arm64/arm64-ubsan-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/debug/ubsan"
     ],
     "infra_step": true,
@@ -1047,7 +1047,7 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/out/release-x64",
+      "[START_DIR]/out/x64",
       "--check",
       "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"third_party/ffmpeg/packages/ffmpeg\"] select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
@@ -1061,7 +1061,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/release-x64/images.json",
+      "[START_DIR]/out/x64/images.json",
       "/path/to/tmp/json"
     ],
     "name": "x64.build.build fuchsia.read image manifest",
@@ -1135,7 +1135,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/release-x64/zedboot_images.json",
+      "[START_DIR]/out/x64/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "x64.build.build fuchsia.read zedboot image manifest",
@@ -1166,7 +1166,7 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/release-x64",
+      "[START_DIR]/out/x64",
       "-j",
       "20",
       "x64-shared/libffmpeg.so",
@@ -1275,7 +1275,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-x64/x64-shared/libffmpeg.so",
+      "[START_DIR]/out/x64/x64-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/lib"
     ],
     "infra_step": true,
@@ -1310,7 +1310,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-x64/x64-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/x64/x64-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/debug"
     ],
     "infra_step": true,
@@ -1353,7 +1353,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-x64/x64-lto-shared/libffmpeg.so",
+      "[START_DIR]/out/x64/x64-lto-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/lib/lto"
     ],
     "infra_step": true,
@@ -1388,7 +1388,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-x64/x64-lto-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/x64/x64-lto-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/debug/lto"
     ],
     "infra_step": true,
@@ -1431,7 +1431,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-x64/x64-thinlto-shared/libffmpeg.so",
+      "[START_DIR]/out/x64/x64-thinlto-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/lib/thinlto"
     ],
     "infra_step": true,
@@ -1466,7 +1466,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-x64/x64-thinlto-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/x64/x64-thinlto-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/debug/thinlto"
     ],
     "infra_step": true,
@@ -1509,7 +1509,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-x64/x64-profile-shared/libffmpeg.so",
+      "[START_DIR]/out/x64/x64-profile-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/lib/profile"
     ],
     "infra_step": true,
@@ -1544,7 +1544,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-x64/x64-profile-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/x64/x64-profile-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/debug/profile"
     ],
     "infra_step": true,
@@ -1587,7 +1587,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-x64/x64-asan-shared/libffmpeg.so",
+      "[START_DIR]/out/x64/x64-asan-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/lib/asan"
     ],
     "infra_step": true,
@@ -1622,7 +1622,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-x64/x64-asan-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/x64/x64-asan-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/debug/asan"
     ],
     "infra_step": true,
@@ -1665,7 +1665,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-x64/x64-ubsan-shared/libffmpeg.so",
+      "[START_DIR]/out/x64/x64-ubsan-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/lib/ubsan"
     ],
     "infra_step": true,
@@ -1700,7 +1700,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/release-x64/x64-ubsan-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/x64/x64-ubsan-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/debug/ubsan"
     ],
     "infra_step": true,

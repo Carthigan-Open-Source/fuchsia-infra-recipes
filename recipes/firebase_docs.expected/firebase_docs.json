@@ -470,7 +470,7 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/out/release-x64",
+      "[START_DIR]/out/x64",
       "--check",
       "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"topaz/packages/default\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
@@ -484,7 +484,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/release-x64/images.json",
+      "[START_DIR]/out/x64/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read image manifest",
@@ -558,7 +558,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/release-x64/zedboot_images.json",
+      "[START_DIR]/out/x64/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read zedboot image manifest",
@@ -589,7 +589,7 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/release-x64",
+      "[START_DIR]/out/x64",
       "-j",
       "20",
       "fuchsia.zbi",
@@ -616,7 +616,7 @@
       "/path/to/tmp/json",
       "copy",
       "[START_DIR]/out/build-zircon/build-x64/boot.bin",
-      "[START_DIR]/out/release-x64/boot-created_by_recipe.bin"
+      "[START_DIR]/out/x64/boot-created_by_recipe.bin"
     ],
     "infra_step": true,
     "name": "build.build fuchsia.copy qemu-kernel to fuchsia build dir",
@@ -788,7 +788,7 @@
       "/path/to/tmp/json",
       "copy",
       "name: fidl_fuchsia_sys\nenvironment:\n  sdk: '>=2.0.0 <3.0.0'\n",
-      "[START_DIR]/out/release-x64/dartlang/gen/garnet/public/fidl/fuchsia.sys/fuchsia.sys_package/pubspec.yaml"
+      "[START_DIR]/out/x64/dartlang/gen/garnet/public/fidl/fuchsia.sys/fuchsia.sys_package/pubspec.yaml"
     ],
     "infra_step": true,
     "name": "dartdoc.write fidl_fuchsia_sys pubspec.yaml",
@@ -804,7 +804,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "name: Fuchsia\nhomepage: https://fuchsia-docs.firebaseapp.com/dart\ndescription: API documentation for fuchsia\ndependencies:\n fuchsia:\n    path: [START_DIR]/topaz/public/dart/fuchsia/\n fidl_fuchsia_sys:\n    path: [START_DIR]/out/release-x64/dartlang/gen/garnet/public/fidl/fuchsia.sys/fuchsia.sys_package/\n",
+      "name: Fuchsia\nhomepage: https://fuchsia-docs.firebaseapp.com/dart\ndescription: API documentation for fuchsia\ndependencies:\n fuchsia:\n    path: [START_DIR]/topaz/public/dart/fuchsia/\n fidl_fuchsia_sys:\n    path: [START_DIR]/out/x64/dartlang/gen/garnet/public/fidl/fuchsia.sys/fuchsia.sys_package/\n",
       "[START_DIR]/docs_out/pubspec.yaml"
     ],
     "infra_step": true,
@@ -866,7 +866,7 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "desc",
-      "[START_DIR]/out/release-x64",
+      "[START_DIR]/out/x64",
       "//*",
       "outputs",
       "--type=action",
@@ -880,18 +880,18 @@
       "@@@STEP_LOG_LINE@json.output@  \"//topaz/not_target:no_outputs\": {}, @@@",
       "@@@STEP_LOG_LINE@json.output@  \"//topaz/not_target:not_target\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"//out/release-x64/not_target.h\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"//out/release-x64/not_target.cc\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"//out/x64/not_target.h\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"//out/x64/not_target.cc\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  \"//topaz/target:missing_outputs\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"//out/release-x64/missing/Cargo.toml\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"//out/x64/missing/Cargo.toml\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  \"//topaz/target:target_cargo\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"//out/release-x64/target/Cargo.toml\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"//out/x64/target/Cargo.toml\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -901,10 +901,10 @@
   {
     "cmd": [
       "[START_DIR]/scripts/devshell/rustdoc",
-      "[START_DIR]/out/release-x64/target/Cargo.toml",
+      "[START_DIR]/out/x64/target/Cargo.toml",
       "--no-deps",
       "--out-dir",
-      "[START_DIR]/out/release-x64"
+      "[START_DIR]/out/x64"
     ],
     "name": "rustdoc.rustdoc //topaz/target:target_cargo",
     "~followup_annotations": [

@@ -431,7 +431,7 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/out/debug-x64",
+      "[START_DIR]/out/x64",
       "--check",
       "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"garnet/packages/default\"] use_goma=true goma_dir=\"[CACHE]/goma/client\"",
       "--tracelog=[CLEANUP]/gn_trace.json"
@@ -446,7 +446,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/debug-x64/images.json",
+      "[START_DIR]/out/x64/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read image manifest",
@@ -520,7 +520,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/debug-x64/zedboot_images.json",
+      "[START_DIR]/out/x64/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read zedboot image manifest",
@@ -551,7 +551,7 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/debug-x64",
+      "[START_DIR]/out/x64",
       "-j",
       "20",
       "build/gn:host_tests",
@@ -686,7 +686,7 @@
     "cmd": [
       "[CLEANUP]/cipd/ninjatrace",
       "-filename",
-      "[START_DIR]/out/debug-x64/.ninja_log",
+      "[START_DIR]/out/x64/.ninja_log",
       "-trace-json",
       "[CLEANUP]/ninja_trace.json"
     ],
@@ -795,7 +795,7 @@
       "-bloaty",
       "[CLEANUP]/cipd/bloaty",
       "-input",
-      "[START_DIR]/out/debug-x64/ids.txt",
+      "[START_DIR]/out/x64/ids.txt",
       "-output",
       "[CLEANUP]/bloaty.html",
       "-top-files",
@@ -839,7 +839,7 @@
       "[START_DIR]/out/build-zircon/build-x64/tools/runtests",
       "-o",
       "[CLEANUP]/test_results/host",
-      "[START_DIR]/out/debug-x64/host_tests"
+      "[START_DIR]/out/x64/host_tests"
     ],
     "name": "run host tests"
   },

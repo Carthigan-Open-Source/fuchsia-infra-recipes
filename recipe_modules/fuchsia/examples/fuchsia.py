@@ -167,6 +167,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
   else:
     archives_to_build = ()
   build = api.build.deprecated_build(
+      build_dir=api.path['start_dir'].join('out'),
       checkout_root=checkout.root_dir,
       target=target,
       build_type=build_type,

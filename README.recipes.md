@@ -225,7 +225,7 @@ Args:
 Returns:
   A FuchsiaBuildResults, representing the build.
 
-&mdash; **def [deprecated\_build](/recipe_modules/build/api.py#199)(self, checkout_root, target, build_type, packages, variants=(), gn_args=None, ninja_targets=(), board=None, product=None, zircon_args=None, collect_build_metrics=False, build_images=True, archives_to_build=()):**
+&mdash; **def [deprecated\_build](/recipe_modules/build/api.py#200)(self, build_dir, checkout_root, target, build_type, packages, variants=(), gn_args=None, ninja_targets=(), board=None, product=None, zircon_args=None, collect_build_metrics=False, build_images=True, archives_to_build=()):**
 
 Builds Fuchsia from a Jiri checkout.
 
@@ -1595,7 +1595,7 @@ Recipe for building FFmpeg and uploading it and required source files.
 
 Recipe for generating docs for upload to Firebase.
 
-&mdash; **def [RunSteps](/recipes/firebase_docs.py#225)(api, dry_run, project, manifest, remote, target, build_type, packages, generators):**
+&mdash; **def [RunSteps](/recipes/firebase_docs.py#226)(api, dry_run, project, manifest, remote, target, build_type, packages, generators):**
 
 &mdash; **def [gen\_dartdoc](/recipes/firebase_docs.py#73)(api, out_dir, docs_dir, cipd_dir):**
 

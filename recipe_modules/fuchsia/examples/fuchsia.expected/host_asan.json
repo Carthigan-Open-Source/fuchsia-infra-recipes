@@ -337,7 +337,7 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/out/debug-x64",
+      "[START_DIR]/out/x64",
       "--check",
       "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"garnet/packages/default\"] select_variant=[\"host_asan\"] use_goma=true goma_dir=\"[CACHE]/goma/client\"",
       "--tracelog=[CLEANUP]/gn_trace.json"
@@ -352,7 +352,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/debug-x64/images.json",
+      "[START_DIR]/out/x64/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read image manifest",
@@ -426,7 +426,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/debug-x64/zedboot_images.json",
+      "[START_DIR]/out/x64/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read zedboot image manifest",
@@ -457,7 +457,7 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/debug-x64",
+      "[START_DIR]/out/x64",
       "-j",
       "20",
       "build-archive.tgz",
@@ -552,7 +552,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/debug-x64/breakpad_symbols/breakpad_symbols.tar.gz",
+      "[START_DIR]/out/x64/breakpad_symbols/breakpad_symbols.tar.gz",
       "gs://###fuchsia-build###/builds/8945511751514863184/breakpad_symbols.tar.gz"
     ],
     "infra_step": true,
@@ -572,7 +572,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/debug-x64/packages.tar.gz",
+      "[START_DIR]/out/x64/packages.tar.gz",
       "gs://###fuchsia-build###/builds/8945511751514863184/packages.tar.gz"
     ],
     "infra_step": true,
@@ -592,7 +592,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/debug-x64/build-archive.tgz",
+      "[START_DIR]/out/x64/build-archive.tgz",
       "gs://###fuchsia-build###/builds/8945511751514863184/build-archive.tgz"
     ],
     "infra_step": true,
@@ -612,7 +612,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/debug-x64/symbol-archive.tgz",
+      "[START_DIR]/out/x64/symbol-archive.tgz",
       "gs://###fuchsia-build###/builds/8945511751514863184/symbol-archive.tgz"
     ],
     "infra_step": true,
@@ -675,7 +675,7 @@
     "cmd": [
       "[CLEANUP]/cipd/ninjatrace",
       "-filename",
-      "[START_DIR]/out/debug-x64/.ninja_log",
+      "[START_DIR]/out/x64/.ninja_log",
       "-trace-json",
       "[CLEANUP]/ninja_trace.json"
     ],
@@ -784,7 +784,7 @@
       "-bloaty",
       "[CLEANUP]/cipd/bloaty",
       "-input",
-      "[START_DIR]/out/debug-x64/ids.txt",
+      "[START_DIR]/out/x64/ids.txt",
       "-output",
       "[CLEANUP]/bloaty.html",
       "-top-files",

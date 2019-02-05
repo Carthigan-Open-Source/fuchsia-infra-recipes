@@ -278,7 +278,7 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/out/release-x64",
+      "[START_DIR]/out/x64",
       "--check",
       "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"build/packages/json_validator\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
@@ -292,7 +292,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/release-x64/images.json",
+      "[START_DIR]/out/x64/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read image manifest",
@@ -366,7 +366,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/release-x64/zedboot_images.json",
+      "[START_DIR]/out/x64/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read zedboot image manifest",
@@ -397,7 +397,7 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/release-x64",
+      "[START_DIR]/out/x64",
       "-j",
       "20",
       "tools/json_validator",
@@ -498,7 +498,7 @@
       "cipd",
       "create",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"json_validator\"}], \"install_mode\": \"\", \"package\": \"fuchsia/tools/json_validator/${platform}\", \"root\": \"[START_DIR]/out/release-x64/tools\"}",
+      "{\"data\": [{\"file\": \"json_validator\"}], \"install_mode\": \"\", \"package\": \"fuchsia/tools/json_validator/${platform}\", \"root\": \"[START_DIR]/out/x64/tools\"}",
       "-hash-algo",
       "sha256",
       "-ref",
