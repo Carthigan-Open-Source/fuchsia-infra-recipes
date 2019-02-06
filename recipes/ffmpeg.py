@@ -59,7 +59,7 @@ def RunSteps(api, project):
         ninja_targets.append('%s-%s-shared/libffmpeg.so' % (target, variant))
       build_results = api.build.deprecated_build(
           build_dir=api.path['start_dir'].join('out'),
-          checkout_root=checkout.root_dir,
+          checkout=checkout,
           target=target,
           build_type='release',
           packages=['third_party/ffmpeg/packages/ffmpeg'],

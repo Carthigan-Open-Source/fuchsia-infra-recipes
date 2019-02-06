@@ -31,7 +31,7 @@ def RunSteps(api):
 
   build = api.build.deprecated_build(
       build_dir=api.path['start_dir'].join('out'),
-      checkout_root=checkout.root_dir,
+      checkout=checkout,
       target='x64',
       build_type='debug',
       packages=['garnet/packages/tools/sl4f', 'garnet/packages/garnet'],

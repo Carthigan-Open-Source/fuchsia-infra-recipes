@@ -225,7 +225,7 @@ Args:
 Returns:
   A FuchsiaBuildResults, representing the build.
 
-&mdash; **def [deprecated\_build](/recipe_modules/build/api.py#218)(self, build_dir, checkout_root, target, build_type, packages, variants=(), gn_args=None, ninja_targets=(), board=None, product=None, zircon_args=None, collect_build_metrics=False, build_images=True, archives_to_build=()):**
+&mdash; **def [deprecated\_build](/recipe_modules/build/api.py#218)(self, build_dir, checkout, target, build_type, packages, variants=(), gn_args=None, ninja_targets=(), board=None, product=None, zircon_args=None, collect_build_metrics=False, build_images=True, archives_to_build=()):**
 
 Builds Fuchsia from a Jiri checkout.
 
@@ -2007,9 +2007,9 @@ Recipe for building Fuchsia SDKs.
 &mdash; **def [RunSteps](/recipe_modules/tar/examples/full.py#15)(api):**
 ### *recipes* / [testing:examples/full](/recipe_modules/testing/examples/full.py)
 
-[DEPS](/recipe_modules/testing/examples/full.py#12): [build](#recipe_modules-build), [testing](#recipe_modules-testing), [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+[DEPS](/recipe_modules/testing/examples/full.py#12): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [testing](#recipe_modules-testing), [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
-&mdash; **def [RunSteps](/recipe_modules/testing/examples/full.py#45)(api, with_summary):**
+&mdash; **def [RunSteps](/recipe_modules/testing/examples/full.py#46)(api, with_summary):**
 ### *recipes* / [testsharder:examples/full](/recipe_modules/testsharder/examples/full.py)
 
 [DEPS](/recipe_modules/testsharder/examples/full.py#5): [testsharder](#recipe_modules-testsharder), [recipe\_engine/path][recipe_engine/recipe_modules/path]

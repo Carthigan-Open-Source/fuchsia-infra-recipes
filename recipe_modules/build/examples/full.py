@@ -90,7 +90,7 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
   else:
     build = api.build.deprecated_build(
         build_dir=api.path['start_dir'].join('out'),
-        checkout_root=api.path['start_dir'],
+        checkout=checkout,
         target=target,
         build_type=build_type,
         packages=packages,

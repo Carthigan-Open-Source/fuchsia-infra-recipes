@@ -11,6 +11,7 @@ import re
 
 DEPS = [
     'infra/build',
+    'infra/checkout',
     'infra/testing',
     'recipe_engine/json',
     'recipe_engine/path',
@@ -43,9 +44,11 @@ SUMMARY_JSON = {
 }
 
 def RunSteps(api, with_summary):
+  checkout = api.checkout.CheckoutResults(
+      api=api, root_dir=api.path['start_dir'], snapshot_file=None)
   build = api.build.deprecated_build(
       build_dir=api.path['start_dir'].join('out'),
-      checkout_root=api.path['start_dir'],
+      checkout=checkout,
       target='x64',
       build_type='debug',
       packages=['topaz/packages/default'],

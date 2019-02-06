@@ -303,7 +303,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
 
     build = api.build.deprecated_build(
         build_dir=api.path['start_dir'].join('out'),
-        checkout_root=checkout.root_dir,
+        checkout=checkout,
         target=target,
         build_type=build_type,
         packages=packages,

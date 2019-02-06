@@ -95,7 +95,7 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
       GitCheckout(api, repo, git_rev)
       build = api.build.deprecated_build(
           build_dir=api.path['start_dir'].join('out'),
-          checkout_root=checkout.root_dir,
+          checkout=checkout,
           target=target,
           build_type=build_type,
           packages=packages,

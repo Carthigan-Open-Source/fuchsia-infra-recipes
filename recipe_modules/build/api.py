@@ -198,7 +198,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     build = self.deprecated_build(
         build_dir=self.m.path['start_dir'].join('out'),
-        checkout_root=checkout.root_dir,
+        checkout=checkout,
         target=self._target,
         build_type=self._build_type,
         packages=self._packages,
@@ -217,7 +217,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
   def deprecated_build(self,
                        build_dir,
-                       checkout_root,
+                       checkout,
                        target,
                        build_type,
                        packages,
@@ -263,7 +263,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         target=target,
         zircon_build_dir=build_dir.join('build-zircon', 'build-%s' % target),
         fuchsia_build_dir=build_dir.join(target),
-        checkout_root=checkout_root,
+        checkout_root=checkout.root_dir,
         board=board,
         product=product,
     )
@@ -277,7 +277,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     with self.m.step.nest('build'):
       with goma_context():
         self._build_zircon(build_dir, target, variants, zircon_args, goma_jobs,
-                           checkout_root)
+                           checkout.root_dir)
         self._build_fuchsia(
             build=build,
             build_type=build_type,
