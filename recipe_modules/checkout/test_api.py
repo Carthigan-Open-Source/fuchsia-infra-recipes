@@ -7,8 +7,7 @@ from recipe_engine import recipe_test_api
 
 class CheckoutTestApi(recipe_test_api.RecipeTestApi):
 
-  # TODO(tonglisayhi): Make tryjob a parameter to test()
-  def test(self, name, properties=None, patchfile=None, paths=()):
+  def test(self, name, tryjob=True, properties=None, patchfile=None, paths=()):
     """Creates a CheckoutApi test case
 
     Args:
@@ -19,11 +18,13 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
     """
     if not properties:
       properties = dict()
-    tryjob = properties.get('tryjob', False)
+
     project = properties.get('checkout.project', 'garnet')
 
     # Create return value.
     ret = super(CheckoutTestApi, self).test(name)
+
+    properties['tryjob'] = tryjob
 
     # Overwrite default properties with input properties.
     ret += self.m.properties(**properties)

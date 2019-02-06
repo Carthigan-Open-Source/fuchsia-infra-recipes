@@ -63,7 +63,6 @@ def GenTests(api):
           'checkout.manifest': 'minimal',
           'checkout.remote': 'https://fuchsia.googlesource.com/manifest',
           'experimental.builder_tester': True,
-          'tryjob': True,
       }),
   )
 
@@ -71,15 +70,14 @@ def GenTests(api):
       'global_integration_tryjob',
       properties=dict(
           project='integration',
-          tryjob=True,
       ),
   )
 
   yield api.checkout.test(
       'global_integration_ci',
+      tryjob=False,
       properties=dict(
           project='integration',
-          tryjob=False,
           bucket='global',
       ),
   )
@@ -88,15 +86,14 @@ def GenTests(api):
       'local_integration_tryjob',
       properties=dict(
           project='garnet',
-          tryjob=True,
       ),
   )
 
   yield api.checkout.test(
       'local_integration_ci',
+      tryjob=False,
       properties=dict(
           project='garnet',
-          tryjob=False,
       ),
   )
 
@@ -104,7 +101,6 @@ def GenTests(api):
       'tryjob_with_patchfile',
       properties=dict(
           project='garnet',
-          tryjob=True,
       ),
       patchfile=[{
           'ref': 'refs/changes/cc/aabbcc/1',
@@ -116,7 +112,6 @@ def GenTests(api):
       'fail_to_patch_over_gerrit_change',
       properties=dict(
           project='garnet',
-          tryjob=True,
       ),
       patchfile=[{
           'ref': 'refs/changes/cc/aabbcc/1',
@@ -128,7 +123,6 @@ def GenTests(api):
       'fail_to_patch_same_project_many_times',
       properties=dict(
           project='garnet',
-          tryjob=True,
       ),
       patchfile=[{
           'ref': 'refs/changes/cc/aabbcc/1',
@@ -145,7 +139,6 @@ def GenTests(api):
       'when_patchfile_host_has_protocol',
       properties=dict(
           project='garnet',
-          tryjob=True,
       ),
       patchfile=[{
           'ref': 'refs/changes/cc/aabbcc/1',
@@ -157,7 +150,6 @@ def GenTests(api):
       'should_ignore_patches_for_non_dependant_projects',
       properties=dict(
           project='zircon',
-          tryjob=True,
       ),
       patchfile=[{
           'ref': 'refs/changes/cc/aabbcc/1',
@@ -171,7 +163,6 @@ def GenTests(api):
       'from_snapshot_tryjob',
       properties=dict(
           project='garnet',
-          tryjob=True,
           use_snapshot=True,
       ),
       paths=[api.path['cleanup'].join('snapshot_repo', 'cherrypick.json')],
@@ -184,9 +175,9 @@ def GenTests(api):
 
   yield api.checkout.test(
       'from_snapshot_not_tryjob',
+      tryjob=False,
       properties=dict(
           project='garnet',
-          tryjob=False,
           use_snapshot=True,
       ),
       paths=[api.path['cleanup'].join('snapshot_repo', 'cherrypick.json')],
@@ -201,7 +192,6 @@ def GenTests(api):
       'from_snapshot_tryjob_builder_tester',
       properties=dict({
           'checkout.project': 'garnet',
-          'tryjob': True,
           'checkout.use_snapshot': True,
           'experimental.builder_tester': True,
       }),
@@ -215,9 +205,9 @@ def GenTests(api):
 
   yield api.checkout.test(
       'from_snapshot_not_tryjob_builder_tester',
+      tryjob=False,
       properties=dict({
           'checkout.project': 'garnet',
-          'tryjob': False,
           'checkout.use_snapshot': True,
           'experimental.builder_tester': True,
       }),
