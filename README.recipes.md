@@ -105,7 +105,6 @@
   * [tricium/clang_tidy](#recipes-tricium_clang_tidy) &mdash; Recipe for running Tricium clang-format analyzer.
   * [tricium/format](#recipes-tricium_format) &mdash; Recipe for running Tricium FuchsiaFormat analyzer.
   * [vulkan_sdk](#recipes-vulkan_sdk) &mdash; Recipe for downloading and packaging Vulkan SDK.
-  * [web_view](#recipes-web_view) &mdash; Recipe for building libwebkit.
   * [zbi:examples/full](#recipes-zbi_examples_full)
   * [zircon](#recipes-zircon) &mdash; Recipe for building Zircon.
 ## Recipe Modules
@@ -2063,13 +2062,6 @@ Args:
 Recipe for downloading and packaging Vulkan SDK.
 
 &mdash; **def [RunSteps](/recipes/vulkan_sdk.py#35)(api, version):**
-### *recipes* / [web\_view](/recipes/web_view.py)
-
-[DEPS](/recipes/web_view.py#9): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [gitiles](#recipe_modules-gitiles), [gsutil](#recipe_modules-gsutil), [hash](#recipe_modules-hash), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]
-
-Recipe for building libwebkit.so.
-
-&mdash; **def [RunSteps](/recipes/web_view.py#27)(api):**
 ### *recipes* / [zbi:examples/full](/recipe_modules/zbi/examples/full.py)
 
 [DEPS](/recipe_modules/zbi/examples/full.py#5): [zbi](#recipe_modules-zbi), [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
