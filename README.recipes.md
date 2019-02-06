@@ -83,6 +83,7 @@
   * [licenses](#recipes-licenses) &mdash; Recipe for checking license text in the source code.
   * [lkgs:examples/full](#recipes-lkgs_examples_full)
   * [llvm](#recipes-llvm) &mdash; Recipe for building LLVM.
+  * [llvm_test_suite](#recipes-llvm_test_suite) &mdash; Recipe for building and running LLVM test-suite.
   * [luci_config](#recipes-luci_config) &mdash; Recipe for testing LUCI configs.
   * [minfs:examples/full](#recipes-minfs_examples_full)
   * [ninja:examples/full](#recipes-ninja_examples_full)
@@ -1810,6 +1811,13 @@ Requires topaz source to be present in the manifest.
 Recipe for building LLVM.
 
 &mdash; **def [RunSteps](/recipes/llvm.py#57)(api, repository, branch, revision, platform):**
+### *recipes* / [llvm\_test\_suite](/recipes/llvm_test_suite.py)
+
+[DEPS](/recipes/llvm_test_suite.py#9): [git](#recipe_modules-git), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+
+Recipe for building and running LLVM test-suite.
+
+&mdash; **def [RunSteps](/recipes/llvm_test_suite.py#42)(api, repository, platform, clang_toolchain):**
 ### *recipes* / [luci\_config](/recipes/luci_config.py)
 
 [DEPS](/recipes/luci_config.py#9): [checkout](#recipe_modules-checkout), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
