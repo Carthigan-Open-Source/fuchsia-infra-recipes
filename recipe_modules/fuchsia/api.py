@@ -29,6 +29,7 @@ RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 # Please use led to test zircon and fuchsia recipe runs when updating these pins.
 BOTANIST_CIPD_VERSION = 'git_revision:03587ff54cc1bcf03f9b2bcd9c7ad8fbaa4c39cf'
 TESTRUNNER_CIPD_VERSION = 'git_revision:ff5cf19bcd7e49a64d236e1e1eeca8555af170a3'
+FASTBOOT_CIPD_VERSION = 'version:28.0.1-4986621'
 
 # Name of BigQuery project and table for uploading artifacts.
 BIGQUERY_PROJECT = 'fuchsia-infra'
@@ -309,8 +310,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
     if build.target == 'arm64':
       botanist_cmd.extend(['-fastboot', './fastboot/fastboot'])
       cipd_packages.append(
-          ('fastboot', 'fuchsia/infra/external/fastboot/linux-amd64',
-           'latest'),)
+        ('fastboot', 'fuchsia/infra/external/fastboot/linux-amd64', FASTBOOT_CIPD_VERSION)
+      )
     if not pave:
       botanist_cmd.append('-netboot')
     if host_cmd:
