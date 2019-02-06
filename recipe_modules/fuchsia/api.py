@@ -307,7 +307,8 @@ class FuchsiaApi(recipe_api.RecipeApi):
         ('botanist', 'fuchsia/tools/botanist/linux-amd64',
          self.botanist_version),
     ]
-    if build.target == 'arm64':
+    # Only use fastboot paths for the Vim2.
+    if device_type == 'Khadas Vim2 Max':
       botanist_cmd.extend(['-fastboot', './fastboot/fastboot'])
       cipd_packages.append(
         ('fastboot', 'fuchsia/infra/external/fastboot/linux-amd64', FASTBOOT_CIPD_VERSION)
