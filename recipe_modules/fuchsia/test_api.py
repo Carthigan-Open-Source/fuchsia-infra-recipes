@@ -88,11 +88,10 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
 
       if requires_secrets:
         extra_steps.extend(self.secrets_step_data())
-      if run_tests:
-        if not expect_failure:
-          extra_steps.append(
-              self.tasks_step_data(self.task_mock_data(device=on_device)))
-          extra_steps.append(self.test_step_data())
+      if run_tests and not expect_failure:
+        extra_steps.append(
+            self.tasks_step_data(self.task_mock_data(device=on_device)))
+        extra_steps.append(self.test_step_data())
       if run_host_tests and not expect_failure:
         extra_steps.append(self.test_step_data(host_results=True))
 
