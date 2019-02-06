@@ -131,9 +131,9 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir):
   fidl_fuchsia_sys_path = api.path['start_dir'].join(
       'out', 'release-x64', 'dartlang', 'gen', 'garnet', 'public', 'fidl',
       'fuchsia.sys', 'fuchsia.sys_package')
-  api.file.write_text(
-      'write fidl_fuchsia_sys pubspec.yaml',
-      fidl_fuchsia_sys_path.join('pubspec.yaml'), """name: fidl_fuchsia_sys
+  api.file.write_text('write fidl_fuchsia_sys pubspec.yaml',
+                      fidl_fuchsia_sys_path.join('pubspec.yaml'),
+                      """name: fidl_fuchsia_sys
 environment:
   sdk: '>=2.0.0 <3.0.0'
 """)
@@ -258,6 +258,7 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
       target=target,
       build_type=build_type,
       packages=packages,
+      build_for_testing=True,
   )
 
   out_dir = api.path['start_dir'].join('docs_out')

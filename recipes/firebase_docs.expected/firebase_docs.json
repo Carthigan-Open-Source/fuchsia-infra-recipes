@@ -592,9 +592,34 @@
       "[START_DIR]/out/release-x64",
       "-j",
       "20",
+      "fuchsia.zbi",
+      "fvm.blk",
+      "fvm.sparse.blk",
+      "../build-zircon/build-x64/boot.bin",
+      "fuchsia.esp.blk",
+      "netboot.zbi",
+      "zircon-r.zbi",
+      "ids.txt",
       "build/gn:host_tests"
     ],
     "name": "build.build fuchsia.ninja",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/build-zircon/build-x64/boot.bin",
+      "[START_DIR]/out/release-x64/boot-created_by_recipe.bin"
+    ],
+    "infra_step": true,
+    "name": "build.build fuchsia.copy qemu-kernel to fuchsia build dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
