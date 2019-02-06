@@ -119,7 +119,9 @@ def RunSteps(api, cipd_pkg_prefix, manifest, ninja_targets, packages,
       target='x64',
       build_type='release',
       packages=packages,
-      ninja_targets=ninja_targets)
+      ninja_targets=ninja_targets,
+      build_images=False,
+  )
 
   if not api.properties.get('tryjob', False):
     for ninja_target in ninja_targets:

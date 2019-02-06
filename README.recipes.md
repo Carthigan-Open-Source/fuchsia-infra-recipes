@@ -212,20 +212,20 @@ Args:
 
 APIs for building Fuchsia.
 
-&mdash; **def [\_\_call\_\_](/recipe_modules/build/api.py#159)(self, checkout_result, should_build_archive, should_collect_metrics, should_build_for_testing):**
+&mdash; **def [\_\_call\_\_](/recipe_modules/build/api.py#159)(self, checkout, collect_build_metrics, build_images=True):**
 
 Builds Fuchsia from a Jiri checkout
 
 Args:
-  checkout_result (CheckoutApi.CheckoutResults): The Fuchsia checkout.
-  should_build_archive (bool): Whether to build the package-archive.
-  should_collect_metrics (bool): Whether to upload build metrics to cloud storage.
-  should_build_for_testing (bool): Whether to build images need to boot and test Fuchsia.
+  checkout (CheckoutApi.CheckoutResults): The Fuchsia checkout.
+  collect_build_metrics (bool): Whether to upload build metrics to cloud
+    storage.
+  build_images (bool): Whether to build images need to boot and test Fuchsia.
 
 Returns:
   A FuchsiaBuildResults, representing the build.
 
-&mdash; **def [deprecated\_build](/recipe_modules/build/api.py#204)(self, checkout_root, target, build_type, packages, variants=(), gn_args=None, ninja_targets=(), board=None, product=None, zircon_args=None, collect_build_metrics=False, build_for_testing=False, archives_to_build=()):**
+&mdash; **def [deprecated\_build](/recipe_modules/build/api.py#199)(self, checkout_root, target, build_type, packages, variants=(), gn_args=None, ninja_targets=(), board=None, product=None, zircon_args=None, collect_build_metrics=False, build_images=True, archives_to_build=()):**
 
 Builds Fuchsia from a Jiri checkout.
 
@@ -243,7 +243,7 @@ Args:
   zircon_args (sequence[str]): A sequence of Make arguments to pass when
     building zircon.
   collect_build_metrics (bool): Whether to collect build metrics.
-  build_for_testing (bool): Whether to build the basic images needed to boot
+  build_images (bool): Whether to build the basic images needed to boot
     and test on fuchsia.
   archives_to_build (seq(str)): A tuple of canonical names of archives to
     build.
@@ -1432,7 +1432,7 @@ Recipe for building some Breakpad tools.
 
 Recipe for building Fuchsia.
 
-&mdash; **def [RunSteps](/recipe_modules/build/examples/full.py#72)(api, target, build_type, packages, variants, gn_args, ninja_targets, board, product, zircon_args, build_for_testing, gcs_bucket):**
+&mdash; **def [RunSteps](/recipe_modules/build/examples/full.py#74)(api, target, build_type, packages, variants, gn_args, ninja_targets, board, product, zircon_args, build_images, gcs_bucket):**
 ### *recipes* / [buildsetlookup:examples/full](/recipe_modules/buildsetlookup/examples/full.py)
 
 [DEPS](/recipe_modules/buildsetlookup/examples/full.py#5): [buildsetlookup](#recipe_modules-buildsetlookup), [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io]

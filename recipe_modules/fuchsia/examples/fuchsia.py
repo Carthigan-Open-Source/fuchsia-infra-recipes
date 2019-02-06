@@ -178,7 +178,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
       product=product,
       zircon_args=zircon_args,
       collect_build_metrics=upload_results,
-      build_for_testing=run_tests or test_in_shards,
+      build_images=run_tests or test_in_shards,
       archives_to_build=archives_to_build,
   )
 

@@ -64,6 +64,7 @@ def RunSteps(api, project):
           packages=['third_party/ffmpeg/packages/ffmpeg'],
           ninja_targets=ninja_targets,
           variants=VARIANTS,
+          build_images=False,
       )
       with api.context(infra_steps=True):
         shared_build_dir = build_results.fuchsia_build_dir.join(

@@ -60,7 +60,6 @@ def RunSteps(api, project, manifest, remote, sdk_id):
       gn_args=['build_sdk_archives=true',
                'sdk_id=%s' % sdk_id],
       ninja_targets=['sdk/archive/topaz.tar.gz'],
-      build_for_testing=True,
   )
 
   sdk_archive_path = build_output.fuchsia_build_dir.join(

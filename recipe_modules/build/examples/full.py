@@ -58,9 +58,11 @@ PROPERTIES = {
             help=
             'Additional args to pass to zircon build using standard FOO=bar syntax.',
             default=[]),
-    'build_for_testing':
+    'build_images':
         Property(
-            kind=bool, help='Whether the build is for testing.', default=False),
+            kind=bool,
+            help='Whether to build images needed to boot and test fuchsia.',
+            default=False),
     'gcs_bucket':
         Property(
             kind=str,
@@ -70,7 +72,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, target, build_type, packages, variants, gn_args,
-             ninja_targets, board, product, zircon_args, build_for_testing,
+             ninja_targets, board, product, zircon_args, build_images,
              gcs_bucket):
   upload_results = gcs_bucket
 
@@ -84,11 +86,7 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
       api=api, root_dir=api.path['start_dir'], snapshot_file=None)
 
   if api.experimental.builder_tester:
-    build = api.build(
-        checkout,
-        should_build_archive=True,
-        should_collect_metrics=True,
-        should_build_for_testing=True)
+    build = api.build(checkout, collect_build_metrics=True)
   else:
     build = api.build.deprecated_build(
         checkout_root=api.path['start_dir'],
@@ -102,7 +100,7 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
         product=product,
         zircon_args=zircon_args,
         collect_build_metrics=upload_results,
-        build_for_testing=build_for_testing,
+        build_images=build_images,
         archives_to_build=archives_to_build,
     )
 
@@ -142,7 +140,7 @@ def GenTests(api):
       properties=dict(
           target='arm64',
           variants=['host_asan', 'asan'],
-          build_for_testing=True,
+          build_images=True,
           gcs_bucket='###fuchsia-build###',
       ),
   )

@@ -35,7 +35,6 @@ def RunSteps(api):
       build_type='debug',
       packages=['garnet/packages/tools/sl4f', 'garnet/packages/garnet'],
       board='garnet/boards/x64.gni',
-      build_for_testing=True,
   )
 
   test_results = api.fuchsia.test(

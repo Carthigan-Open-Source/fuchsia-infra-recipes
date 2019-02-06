@@ -156,27 +156,22 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._include_breakpad_symbols = include_breakpad_symbols
     self._include_symbol_archive = include_symbol_archive
 
-  def __call__(self, checkout_result, should_build_archive,
-               should_collect_metrics, should_build_for_testing):
+  def __call__(self, checkout, collect_build_metrics, build_images=True):
     """Builds Fuchsia from a Jiri checkout
 
     Args:
-      checkout_result (CheckoutApi.CheckoutResults): The Fuchsia checkout.
-      should_build_archive (bool): Whether to build the package-archive.
-      should_collect_metrics (bool): Whether to upload build metrics to cloud storage.
-      should_build_for_testing (bool): Whether to build images need to boot and test Fuchsia.
+      checkout (CheckoutApi.CheckoutResults): The Fuchsia checkout.
+      collect_build_metrics (bool): Whether to upload build metrics to cloud
+        storage.
+      build_images (bool): Whether to build images need to boot and test Fuchsia.
 
     Returns:
       A FuchsiaBuildResults, representing the build.
     """
     archives_to_build = []
-    # Mac builders cannot handle the strain of building the archive, so
-    # cleanest just to turn off building the archives when running host tests.
-    #
-    # In all other situations, we build the archives even though we might not
-    # upload or use them; this is so that CQ and CI compilations exercise
-    # the same code, a trade-off to avoid surprise CI breakages.
-    if should_build_archive:
+    # If we are not building images, then we need not build package-related
+    # targets.
+    if build_images:
       archives_to_build.extend(['archive', 'package-archive'])
     if self._include_breakpad_symbols:
       archives_to_build.append('breakpad-symbol-archive')
@@ -184,7 +179,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       archives_to_build.append('symbol-archive')
 
     build = self.deprecated_build(
-        checkout_root=checkout_result.root_dir,
+        checkout_root=checkout.root_dir,
         target=self._target,
         build_type=self._build_type,
         packages=self._packages,
@@ -194,8 +189,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         board=self._board,
         product=self._product,
         zircon_args=self._zircon_args,
-        collect_build_metrics=should_collect_metrics,
-        build_for_testing=should_build_for_testing,
+        collect_build_metrics=collect_build_metrics,
+        build_images=build_images,
         archives_to_build=tuple(archives_to_build),
     )
 
@@ -213,7 +208,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                        product=None,
                        zircon_args=None,
                        collect_build_metrics=False,
-                       build_for_testing=False,
+                       build_images=True,
                        archives_to_build=()):
     """Builds Fuchsia from a Jiri checkout.
 
@@ -231,7 +226,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       zircon_args (sequence[str]): A sequence of Make arguments to pass when
         building zircon.
       collect_build_metrics (bool): Whether to collect build metrics.
-      build_for_testing (bool): Whether to build the basic images needed to boot
+      build_images (bool): Whether to build the basic images needed to boot
         and test on fuchsia.
       archives_to_build (seq(str)): A tuple of canonical names of archives to
         build.
@@ -276,7 +271,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             board=board,
             product=product,
             collect_build_metrics=collect_build_metrics,
-            build_for_testing=build_for_testing,
+            build_images=build_images,
             archives_to_build=archives_to_build,
             jobs=goma_jobs,
         )
@@ -344,7 +339,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
   def _build_fuchsia(self, build, build_type, packages, variants, gn_args,
                      ninja_targets, board, product, collect_build_metrics,
-                     build_for_testing, archives_to_build, jobs):
+                     build_images, archives_to_build, jobs):
     """Builds fuchsia given a FuchsiaBuildResults and other GN options."""
     with self.m.step.nest('build fuchsia'):
       # Set the path to GN and Ninja executables since they are not installed from CIPD.
@@ -405,7 +400,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             image.get('bootserver_netboot', []) or  # used to netboot
             name in ['qemu-kernel', 'storage-full']  # used for qemu
         )
-        include_image = build_for_testing and used_for_testing
+        include_image = build_images and used_for_testing
 
         include_archive = name in archives_to_build and type == 'tgz'
 
@@ -419,7 +414,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             build.archives[name] = full_path
 
       # ids.txt is needed for symbolization.
-      if build_for_testing:
+      if build_images:
         ninja_targets.append('ids.txt')
 
       # TODO(IN-882): Once the following two archives are added to images.json,

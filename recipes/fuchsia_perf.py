@@ -180,7 +180,6 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       ninja_targets=ninja_targets,
       board=board,
       product=product,
-      build_for_testing=True,
   )
   test_results = api.fuchsia.test(
       build=build,

@@ -103,7 +103,6 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
           ninja_targets=ninja_targets,
           board=board,
           product=product,
-          build_for_testing=True,
       )
       snapshot_file = build.fuchsia_build_dir.join(snapshot_target)
       copied_file = api.path['start_dir'].join(before_or_after)

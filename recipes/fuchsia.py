@@ -283,24 +283,18 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
                 validator,
             ])
 
-  should_build_archive = not run_host_tests
-  should_collect_metrics = upload_results
+  collect_build_metrics = upload_results
   # If we are only running host-side tests then we do not need the full
   # set of images used to boot and test fuchsia.
-  should_build_for_testing = (not run_host_tests or run_tests)
+  build_images = (not run_host_tests or run_tests)
 
   if api.experimental.builder_tester:
-    build = api.build(checkout, should_build_archive,
-                      should_collect_metrics, should_build_for_testing)
+    build = api.build(checkout, collect_build_metrics, build_images)
   else:
     archives_to_build = []
-    # Mac builders cannot handle the strain of building the archive, so
-    # cleanest just to turn off building the archives when running host tests.
-    #
-    # In all other situations, we build the archives even though we might not
-    # upload or use them; this is so that CQ and CI compilations exercise
-    # the same code, a trade-off to avoid surprise CI breakages.
-    if should_build_archive:
+    # If we are not building images, then we need not build package-related
+    # targets.
+    if build_images:
       archives_to_build.extend(['archive', 'package-archive'])
     if include_breakpad_symbols:
       archives_to_build.append('breakpad-symbol-archive')
@@ -318,8 +312,8 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
         board=board,
         product=product,
         zircon_args=zircon_args,
-        collect_build_metrics=should_collect_metrics,
-        build_for_testing=should_build_for_testing,
+        collect_build_metrics=collect_build_metrics,
+        build_images=build_images,
         archives_to_build=tuple(archives_to_build),
     )
 
