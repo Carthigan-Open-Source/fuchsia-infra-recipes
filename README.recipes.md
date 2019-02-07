@@ -1164,7 +1164,7 @@ Args:
 
 An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds.
 
-&mdash; **def [analyze\_task\_result](/recipe_modules/testing/api.py#1141)(self, step_name, result, build_dir, checkout_root, symbolizer_output=None):**
+&mdash; **def [analyze\_task\_result](/recipe_modules/testing/api.py#1161)(self, step_name, result, build_dir, checkout_root, symbolizer_output=None):**
 
 Analyzes a swarming.TaskResult and reports results as a step.
 
@@ -1225,7 +1225,7 @@ The directory on target to which target test results will be written.
 
 &mdash; **def [test](/recipe_modules/testing/api.py#207)(self, build, shards=None):**
 
-&mdash; **def [test\_in\_shards](/recipe_modules/testing/api.py#966)(self, test_pool, build, shards, timeout_secs=(40 \* 60)):**
+&mdash; **def [test\_in\_shards](/recipe_modules/testing/api.py#976)(self, test_pool, build, shards, timeout_secs=(40 \* 60)):**
 
 Tests a Fuchsia build by sharding.
 

@@ -313,7 +313,7 @@
       "[START_DIR]/scripts/build-zircon.sh",
       "-v",
       "-t",
-      "x64",
+      "arm64",
       "-o",
       "[START_DIR]/out",
       "-j",
@@ -336,9 +336,9 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/arm64",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"garnet/packages/default\"] use_goma=true goma_dir=\"[CACHE]/goma/client\"",
+      "--args=target_cpu=\"arm64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"garnet/packages/default\"] use_goma=true goma_dir=\"[CACHE]/goma/client\"",
       "--tracelog=[CLEANUP]/gn_trace.json"
     ],
     "name": "build.build fuchsia.gn gen",
@@ -351,7 +351,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/images.json",
+      "[START_DIR]/out/arm64/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read image manifest",
@@ -382,7 +382,7 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"qemu-kernel\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../build-zircon/build-x64/boot.bin\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../build-zircon/build-arm64/boot.bin\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"bin\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
@@ -425,7 +425,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/zedboot_images.json",
+      "[START_DIR]/out/arm64/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read zedboot image manifest",
@@ -449,7 +449,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/tests.json",
+      "[START_DIR]/out/arm64/tests.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read test spec manifest",
@@ -486,13 +486,13 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/arm64",
       "-j",
       "20",
       "fuchsia.zbi",
       "fvm.blk",
       "fvm.sparse.blk",
-      "../build-zircon/build-x64/boot.bin",
+      "../build-zircon/build-arm64/boot.bin",
       "fuchsia.esp.blk",
       "netboot.zbi",
       "build-archive.tgz",
@@ -517,8 +517,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/build-zircon/build-x64/boot.bin",
-      "[START_DIR]/out/x64/boot-created_by_recipe.bin"
+      "[START_DIR]/out/build-zircon/build-arm64/boot.bin",
+      "[START_DIR]/out/arm64/boot-created_by_recipe.bin"
     ],
     "infra_step": true,
     "name": "build.build fuchsia.copy qemu-kernel to fuchsia build dir",
@@ -607,7 +607,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/x64/breakpad_symbols/breakpad_symbols.tar.gz",
+      "[START_DIR]/out/arm64/breakpad_symbols/breakpad_symbols.tar.gz",
       "gs://###fuchsia-build###/builds/8945511751514863184/breakpad_symbols.tar.gz"
     ],
     "infra_step": true,
@@ -627,7 +627,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/x64/packages.tar.gz",
+      "[START_DIR]/out/arm64/packages.tar.gz",
       "gs://###fuchsia-build###/builds/8945511751514863184/packages.tar.gz"
     ],
     "infra_step": true,
@@ -647,7 +647,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/x64/build-archive.tgz",
+      "[START_DIR]/out/arm64/build-archive.tgz",
       "gs://###fuchsia-build###/builds/8945511751514863184/build-archive.tgz"
     ],
     "infra_step": true,
@@ -667,7 +667,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/x64/symbol-archive.tgz",
+      "[START_DIR]/out/arm64/symbol-archive.tgz",
       "gs://###fuchsia-build###/builds/8945511751514863184/symbol-archive.tgz"
     ],
     "infra_step": true,
@@ -730,7 +730,7 @@
     "cmd": [
       "[CLEANUP]/cipd/ninjatrace",
       "-filename",
-      "[START_DIR]/out/x64/.ninja_log",
+      "[START_DIR]/out/arm64/.ninja_log",
       "-trace-json",
       "[CLEANUP]/ninja_trace.json"
     ],
@@ -839,7 +839,7 @@
       "-bloaty",
       "[CLEANUP]/cipd/bloaty",
       "-input",
-      "[START_DIR]/out/x64/ids.txt",
+      "[START_DIR]/out/arm64/ids.txt",
       "-output",
       "[CLEANUP]/bloaty.html",
       "-top-files",
@@ -879,7 +879,7 @@
   {
     "cmd": [
       "[START_DIR]/out/build-zircon/tools/fvm",
-      "[START_DIR]/out/x64/fvm.sparse.blk",
+      "[START_DIR]/out/arm64/fvm.sparse.blk",
       "size"
     ],
     "name": "upload build results.fvm size",
@@ -987,7 +987,7 @@
     "cmd": [
       "[START_DIR]/cipd/testsharder/testsharder",
       "-build-dir",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/arm64",
       "-output-file",
       "/path/to/tmp/json",
       "-label",
@@ -999,7 +999,7 @@
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"environment\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"dimensions\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"device_type\": \"QEMU\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"device_type\": \"Generic Hardware\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia-0000\", @@@",
@@ -1014,7 +1014,7 @@
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"environment\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"dimensions\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"os\": \"Linux\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"device_type\": \"QEMU\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia-0001\", @@@",
@@ -1022,6 +1022,21 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"location\": \"/path/to/test1\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"name\": \"test1\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"environment\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"dimensions\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"Linux\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    }, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia-0002\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"location\": \"/path/to/test2\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test2\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"os\": \"linux\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -1061,7 +1076,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "mkdir /tmp/infra-test-output\nwaitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000\nmount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output\nruntests -o /tmp/infra-test-output -f /boot/infra/shard.run\numount /tmp/infra-test-output\ndm poweroff",
+      "mkdir /tmp/infra-test-output\nruntests -o /tmp/infra-test-output -f /boot/infra/shard.run",
       "[CLEANUP]/runcmds-fuchsia-0000"
     ],
     "infra_step": true,
@@ -1069,11 +1084,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@runcmds@mkdir /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds@waitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000@@@",
-      "@@@STEP_LOG_LINE@runcmds@mount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output@@@",
       "@@@STEP_LOG_LINE@runcmds@runtests -o /tmp/infra-test-output -f /boot/infra/shard.run@@@",
-      "@@@STEP_LOG_LINE@runcmds@umount /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds@dm poweroff@@@",
       "@@@STEP_LOG_END@runcmds@@@"
     ]
   },
@@ -1081,8 +1092,8 @@
     "cmd": [
       "[START_DIR]/out/build-zircon/tools/zbi",
       "-o",
-      "[START_DIR]/out/x64/fuchsia-fuchsia-0000.zbi",
-      "[START_DIR]/out/x64/fuchsia.zbi",
+      "[START_DIR]/out/arm64/fuchsia-fuchsia-0000.zbi",
+      "[START_DIR]/out/arm64/fuchsia.zbi",
       "-e",
       "infra/runcmds=[CLEANUP]/runcmds-fuchsia-0000",
       "-e",
@@ -1095,24 +1106,13 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/build-zircon/tools/minfs",
-      "[CLEANUP]/isolate_tmp_1/output.fs@1G",
-      "create"
-    ],
-    "name": "shard fuchsia-0000.create test image",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "python",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"name\": \"qemu-kernel\", \n    \"path\": \"boot-created_by_recipe.bin\", \n    \"type\": \"bin\"\n  }, \n  {\n    \"bootserver_pave\": [\n      \"--fvm\"\n    ], \n    \"name\": \"storage-sparse\", \n    \"path\": \"fvm.sparse.blk\", \n    \"type\": \"blk\"\n  }, \n  {\n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ], \n    \"name\": \"zircon-a\", \n    \"path\": \"fuchsia-fuchsia-0000.zbi\", \n    \"type\": \"zbi\"\n  }, \n  {\n    \"bootserver_pave\": [\n      \"--efi\"\n    ], \n    \"name\": \"efi\", \n    \"path\": \"fuchsia.esp.blk\", \n    \"type\": \"blk\"\n  }, \n  {\n    \"bootserver_pave\": [\n      \"--zircon-r\"\n    ], \n    \"name\": \"zircon-r\", \n    \"path\": \"zircon-r.zbi\", \n    \"type\": \"zbi\"\n  }, \n  {\n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"name\": \"netboot\", \n    \"path\": \"netboot.zbi\", \n    \"type\": \"zbi\"\n  }, \n  {\n    \"name\": \"storage-full\", \n    \"path\": \"fvm.blk\", \n    \"type\": \"blk\"\n  }\n]",
+      "[\n  {\n    \"name\": \"qemu-kernel\", \n    \"path\": \"boot-created_by_recipe.bin\", \n    \"type\": \"bin\"\n  }, \n  {\n    \"bootserver_pave\": [\n      \"--fvm\"\n    ], \n    \"name\": \"storage-sparse\", \n    \"path\": \"fvm.sparse.blk\", \n    \"type\": \"blk\"\n  }, \n  {\n    \"bootserver_pave\": [\n      \"--boot\"\n    ], \n    \"name\": \"zircon-a\", \n    \"path\": \"fuchsia-fuchsia-0000.zbi\", \n    \"type\": \"zbi\"\n  }, \n  {\n    \"bootserver_pave\": [\n      \"--efi\"\n    ], \n    \"name\": \"efi\", \n    \"path\": \"fuchsia.esp.blk\", \n    \"type\": \"blk\"\n  }, \n  {\n    \"bootserver_pave\": [\n      \"--zircon-r\"\n    ], \n    \"name\": \"zircon-r\", \n    \"path\": \"zircon-r.zbi\", \n    \"type\": \"zbi\"\n  }, \n  {\n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"name\": \"netboot\", \n    \"path\": \"netboot.zbi\", \n    \"type\": \"zbi\"\n  }, \n  {\n    \"name\": \"storage-full\", \n    \"path\": \"fvm.blk\", \n    \"type\": \"blk\"\n  }\n]",
       "[CLEANUP]/isolate_tmp_1/images.json"
     ],
     "infra_step": true,
@@ -1135,8 +1135,7 @@
       "@@@STEP_LOG_LINE@images.json@  }, @@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",
       "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
-      "@@@STEP_LOG_LINE@images.json@      \"--boot\", @@@",
-      "@@@STEP_LOG_LINE@images.json@      \"--zircona\"@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--boot\"@@@",
       "@@@STEP_LOG_LINE@images.json@    ], @@@",
       "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-a\", @@@",
       "@@@STEP_LOG_LINE@images.json@    \"path\": \"fuchsia-fuchsia-0000.zbi\", @@@",
@@ -1181,7 +1180,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/x64/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_1/boot-created_by_recipe.bin\"], \"[START_DIR]/out/x64/fuchsia-fuchsia-0000.zbi\": [\"[CLEANUP]/isolate_tmp_1/fuchsia-fuchsia-0000.zbi\"], \"[START_DIR]/out/x64/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_1/fuchsia.esp.blk\"], \"[START_DIR]/out/x64/fvm.blk\": [\"[CLEANUP]/isolate_tmp_1/fvm.blk\"], \"[START_DIR]/out/x64/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_1/fvm.sparse.blk\"], \"[START_DIR]/out/x64/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_1/netboot.zbi\"], \"[START_DIR]/out/x64/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_1/zircon-r.zbi\"]}"
+      "{\"[START_DIR]/out/arm64/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_1/boot-created_by_recipe.bin\"], \"[START_DIR]/out/arm64/fuchsia-fuchsia-0000.zbi\": [\"[CLEANUP]/isolate_tmp_1/fuchsia-fuchsia-0000.zbi\"], \"[START_DIR]/out/arm64/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_1/fuchsia.esp.blk\"], \"[START_DIR]/out/arm64/fvm.blk\": [\"[CLEANUP]/isolate_tmp_1/fvm.blk\"], \"[START_DIR]/out/arm64/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_1/fvm.sparse.blk\"], \"[START_DIR]/out/arm64/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_1/netboot.zbi\"], \"[START_DIR]/out/arm64/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_1/zircon-r.zbi\"]}"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0000.create tree of build artifacts",
@@ -1276,7 +1275,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "mkdir /tmp/infra-test-output\nruntests -o /tmp/infra-test-output -f /boot/infra/shard.run",
+      "mkdir /tmp/infra-test-output\nwaitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000\nmount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output\nruntests -o /tmp/infra-test-output -f /boot/infra/shard.run\numount /tmp/infra-test-output\ndm poweroff",
       "[CLEANUP]/runcmds-fuchsia-0001"
     ],
     "infra_step": true,
@@ -1284,7 +1283,11 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@runcmds@mkdir /tmp/infra-test-output@@@",
+      "@@@STEP_LOG_LINE@runcmds@waitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000@@@",
+      "@@@STEP_LOG_LINE@runcmds@mount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output@@@",
       "@@@STEP_LOG_LINE@runcmds@runtests -o /tmp/infra-test-output -f /boot/infra/shard.run@@@",
+      "@@@STEP_LOG_LINE@runcmds@umount /tmp/infra-test-output@@@",
+      "@@@STEP_LOG_LINE@runcmds@dm poweroff@@@",
       "@@@STEP_LOG_END@runcmds@@@"
     ]
   },
@@ -1292,8 +1295,8 @@
     "cmd": [
       "[START_DIR]/out/build-zircon/tools/zbi",
       "-o",
-      "[START_DIR]/out/x64/fuchsia-fuchsia-0001.zbi",
-      "[START_DIR]/out/x64/fuchsia-fuchsia-0000.zbi",
+      "[START_DIR]/out/arm64/fuchsia-fuchsia-0001.zbi",
+      "[START_DIR]/out/arm64/fuchsia-fuchsia-0000.zbi",
       "-e",
       "infra/runcmds=[CLEANUP]/runcmds-fuchsia-0001",
       "-e",
@@ -1306,27 +1309,83 @@
   },
   {
     "cmd": [
+      "[START_DIR]/out/build-zircon/tools/minfs",
+      "[CLEANUP]/isolate_tmp_2/output.fs@1G",
+      "create"
+    ],
+    "name": "shard fuchsia-0001.create test image",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "python",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"location\": \"/path/to/test1\", \n    \"name\": \"test1\", \n    \"os\": \"linux\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_2/tests.json"
+      "[\n  {\n    \"name\": \"qemu-kernel\", \n    \"path\": \"boot-created_by_recipe.bin\", \n    \"type\": \"bin\"\n  }, \n  {\n    \"bootserver_pave\": [\n      \"--fvm\"\n    ], \n    \"name\": \"storage-sparse\", \n    \"path\": \"fvm.sparse.blk\", \n    \"type\": \"blk\"\n  }, \n  {\n    \"bootserver_pave\": [\n      \"--boot\"\n    ], \n    \"name\": \"zircon-a\", \n    \"path\": \"fuchsia-fuchsia-0001.zbi\", \n    \"type\": \"zbi\"\n  }, \n  {\n    \"bootserver_pave\": [\n      \"--efi\"\n    ], \n    \"name\": \"efi\", \n    \"path\": \"fuchsia.esp.blk\", \n    \"type\": \"blk\"\n  }, \n  {\n    \"bootserver_pave\": [\n      \"--zircon-r\"\n    ], \n    \"name\": \"zircon-r\", \n    \"path\": \"zircon-r.zbi\", \n    \"type\": \"zbi\"\n  }, \n  {\n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"name\": \"netboot\", \n    \"path\": \"netboot.zbi\", \n    \"type\": \"zbi\"\n  }, \n  {\n    \"name\": \"storage-full\", \n    \"path\": \"fvm.blk\", \n    \"type\": \"blk\"\n  }\n]",
+      "[CLEANUP]/isolate_tmp_2/images.json"
     ],
     "infra_step": true,
-    "name": "shard fuchsia-0001.write test manifest",
+    "name": "shard fuchsia-0001.write image manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tests.json@[@@@",
-      "@@@STEP_LOG_LINE@tests.json@  {@@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"location\": \"/path/to/test1\", @@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test1\", @@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"linux\"@@@",
-      "@@@STEP_LOG_LINE@tests.json@  }@@@",
-      "@@@STEP_LOG_LINE@tests.json@]@@@",
-      "@@@STEP_LOG_END@tests.json@@@"
+      "@@@STEP_LOG_LINE@images.json@[@@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"qemu-kernel\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"boot-created_by_recipe.bin\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"bin\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--fvm\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ], @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"storage-sparse\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fvm.sparse.blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"blk\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--boot\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ], @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-a\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fuchsia-fuchsia-0001.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--efi\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ], @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"efi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fuchsia.esp.blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"blk\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--zircon-r\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ], @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-r\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"zircon-r.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_netboot\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--boot\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ], @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"netboot\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"netboot.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"storage-full\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fvm.blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"blk\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }@@@",
+      "@@@STEP_LOG_LINE@images.json@]@@@",
+      "@@@STEP_LOG_END@images.json@@@"
     ]
   },
   {
@@ -1335,7 +1394,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"/path/to/test1\": [\"/path/to/test1\"]}"
+      "{\"[START_DIR]/out/arm64/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_2/boot-created_by_recipe.bin\"], \"[START_DIR]/out/arm64/fuchsia-fuchsia-0001.zbi\": [\"[CLEANUP]/isolate_tmp_2/fuchsia-fuchsia-0001.zbi\"], \"[START_DIR]/out/arm64/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_2/fuchsia.esp.blk\"], \"[START_DIR]/out/arm64/fvm.blk\": [\"[CLEANUP]/isolate_tmp_2/fvm.blk\"], \"[START_DIR]/out/arm64/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_2/fvm.sparse.blk\"], \"[START_DIR]/out/arm64/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_2/netboot.zbi\"], \"[START_DIR]/out/arm64/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_2/zircon-r.zbi\"]}"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0001.create tree of build artifacts",
@@ -1359,6 +1418,125 @@
     ],
     "infra_step": true,
     "name": "shard fuchsia-0001.isolate build artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "shard fuchsia-0002"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "/path/to/test2\n",
+      "[CLEANUP]/tests-fuchsia-0002"
+    ],
+    "infra_step": true,
+    "name": "shard fuchsia-0002.write test list",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tests-fuchsia-0002@/path/to/test2@@@",
+      "@@@STEP_LOG_END@tests-fuchsia-0002@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "mkdir /tmp/infra-test-output\nruntests -o /tmp/infra-test-output -f /boot/infra/shard.run",
+      "[CLEANUP]/runcmds-fuchsia-0002"
+    ],
+    "infra_step": true,
+    "name": "shard fuchsia-0002.write runcmds",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@runcmds@mkdir /tmp/infra-test-output@@@",
+      "@@@STEP_LOG_LINE@runcmds@runtests -o /tmp/infra-test-output -f /boot/infra/shard.run@@@",
+      "@@@STEP_LOG_END@runcmds@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/build-zircon/tools/zbi",
+      "-o",
+      "[START_DIR]/out/arm64/fuchsia-fuchsia-0002.zbi",
+      "[START_DIR]/out/arm64/fuchsia-fuchsia-0001.zbi",
+      "-e",
+      "infra/runcmds=[CLEANUP]/runcmds-fuchsia-0002",
+      "-e",
+      "infra/shard.run=[CLEANUP]/tests-fuchsia-0002"
+    ],
+    "name": "shard fuchsia-0002.create zbi",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[\n  {\n    \"location\": \"/path/to/test2\", \n    \"name\": \"test2\", \n    \"os\": \"linux\"\n  }\n]",
+      "[CLEANUP]/isolate_tmp_3/tests.json"
+    ],
+    "infra_step": true,
+    "name": "shard fuchsia-0002.write test manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tests.json@[@@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"location\": \"/path/to/test2\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test2\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"linux\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }@@@",
+      "@@@STEP_LOG_LINE@tests.json@]@@@",
+      "@@@STEP_LOG_END@tests.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
+      "--link-json",
+      "{\"/path/to/test2\": [\"/path/to/test2\"]}"
+    ],
+    "infra_step": true,
+    "name": "shard fuchsia-0002.create tree of build artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/isolated_client/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-dirs",
+      "[CLEANUP]/isolate_tmp_3:."
+    ],
+    "infra_step": true,
+    "name": "shard fuchsia-0002.isolate build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
@@ -1404,12 +1582,12 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"fuchsia-0000\", \"priority\": \"200\", \"service_account\": \"\", \"task_slices\": [{\"expiration_secs\": \"300\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/linux-amd64\", \"path\": \".\", \"version\": \"git_revision:782e7cb3a39b6e020dd726806316345285d5ccb4\"}, {\"package_name\": \"fuchsia/qemu/linux-amd64\", \"path\": \"qemu\", \"version\": \"latest\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"images.json\", \"-arch\", \"x64\", \"-minfs\", \"output.fs\", \"-pci-addr\", \"06.0\", \"-use-kvm\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"dimensions\": [{\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"cpu\", \"value\": \"x64\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"2400\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"output.fs\"]}}]}, {\"name\": \"fuchsia-0001\", \"priority\": \"200\", \"service_account\": \"\", \"task_slices\": [{\"expiration_secs\": \"600\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/testrunner/linux-amd64\", \"path\": \".\", \"version\": \"git_revision:692ef13238c631ff811bf01f4b4012a3ce5b6a35\"}]}, \"command\": [\"./testrunner\", \"-archive\", \"out.tar\", \"tests.json\"], \"dimensions\": [{\"key\": \"os\", \"value\": \"Linux\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"2400\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"out.tar\"]}}]}]}",
+      "{\"requests\": [{\"name\": \"fuchsia-0000\", \"priority\": \"200\", \"service_account\": \"\", \"task_slices\": [{\"expiration_secs\": \"600\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/linux-amd64\", \"path\": \".\", \"version\": \"git_revision:782e7cb3a39b6e020dd726806316345285d5ccb4\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"zedboot\", \"-properties\", \"/etc/botanist/config.json\", \"-images\", \"images.json\", \"-results-dir\", \"/tmp/infra-test-output\", \"-out\", \"out.tar\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"dimensions\": [{\"key\": \"pool\", \"value\": \"fuchsia.tests\"}, {\"key\": \"device_type\", \"value\": \"Generic Hardware\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"2400\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"out.tar\"]}}]}, {\"name\": \"fuchsia-0001\", \"priority\": \"200\", \"service_account\": \"\", \"task_slices\": [{\"expiration_secs\": \"300\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/linux-arm64\", \"path\": \".\", \"version\": \"git_revision:782e7cb3a39b6e020dd726806316345285d5ccb4\"}, {\"package_name\": \"fuchsia/qemu/linux-arm64\", \"path\": \"qemu\", \"version\": \"latest\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"images.json\", \"-arch\", \"arm64\", \"-minfs\", \"output.fs\", \"-pci-addr\", \"06.0\", \"-use-kvm\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"dimensions\": [{\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"cpu\", \"value\": \"arm64\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"2400\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"output.fs\"]}}]}, {\"name\": \"fuchsia-0002\", \"priority\": \"200\", \"service_account\": \"\", \"task_slices\": [{\"expiration_secs\": \"600\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/testrunner/linux-amd64\", \"path\": \".\", \"version\": \"git_revision:692ef13238c631ff811bf01f4b4012a3ce5b6a35\"}]}, \"command\": [\"./testrunner\", \"-archive\", \"out.tar\", \"tests.json\"], \"dimensions\": [{\"key\": \"os\", \"value\": \"Linux\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"2400\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"out.tar\"]}}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "trigger 2 tasks",
+    "name": "trigger 3 tasks",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"tasks\": [@@@",
@@ -1424,12 +1602,19 @@
       "@@@STEP_LOG_LINE@json.output@        \"name\": \"fuchsia-0001\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"1\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }, @@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"request\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"fuchsia-0002\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"2\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LINK@Swarming task UI: fuchsia-0000@https://example.swarmingserver.appspot.com/task?id=0@@@",
-      "@@@STEP_LINK@Swarming task UI: fuchsia-0001@https://example.swarmingserver.appspot.com/task?id=1@@@"
+      "@@@STEP_LINK@Swarming task UI: fuchsia-0001@https://example.swarmingserver.appspot.com/task?id=1@@@",
+      "@@@STEP_LINK@Swarming task UI: fuchsia-0002@https://example.swarmingserver.appspot.com/task?id=2@@@"
     ]
   },
   {
@@ -1443,9 +1628,10 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[CLEANUP]/swarming_tmp_3",
+      "[CLEANUP]/swarming_tmp_4",
       "0",
-      "1"
+      "1",
+      "2"
     ],
     "infra_step": true,
     "name": "collect",
@@ -1490,13 +1676,35 @@
       "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"1\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"2\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"out.tar\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"testrunner-stdout.txt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"testrunner-stderr.txt\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 0, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia-0002\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"2\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_LINE@Swarming task output: fuchsia-0001@hello world!@@@",
       "@@@STEP_LOG_END@Swarming task output: fuchsia-0001@@@",
       "@@@STEP_LOG_LINE@Swarming task output: fuchsia-0000@hello world!@@@",
-      "@@@STEP_LOG_END@Swarming task output: fuchsia-0000@@@"
+      "@@@STEP_LOG_END@Swarming task output: fuchsia-0000@@@",
+      "@@@STEP_LOG_LINE@Swarming task output: fuchsia-0002@hello world!@@@",
+      "@@@STEP_LOG_END@Swarming task output: fuchsia-0002@@@"
     ]
   },
   {
@@ -1516,7 +1724,7 @@
     "cmd": [
       "[START_DIR]/zircon/prebuilt/downloads/symbolize",
       "-ids",
-      "[START_DIR]/out/x64/ids.txt",
+      "[START_DIR]/out/arm64/ids.txt",
       "-llvm-symbolizer",
       "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
       "-json-output",
@@ -1534,48 +1742,11 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "fuchsia-0001 task results.ensure bsdtar",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd/bsdtar",
-      "-ensure-file",
-      "fuchsia/tools/bsdtar/${platform} latest",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "fuchsia-0001 task results.ensure bsdtar.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/bsdtar/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/bsdtar/bsdtar",
-      "--extract",
-      "--verbose",
-      "-f",
-      "[CLEANUP]/swarming_tmp_3/1/out.tar",
-      "-C",
+      "[START_DIR]/out/build-zircon/tools/minfs",
+      "[CLEANUP]/swarming_tmp_4/1/out.tar",
+      "cp",
+      "::",
       "[CLEANUP]/test_results/1"
     ],
     "name": "fuchsia-0001 task results.extract test results",
@@ -1591,7 +1762,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/1/testrunner-stdout.txt",
+      "[CLEANUP]/swarming_tmp_4/1/testrunner-stdout.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1610,7 +1781,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/1/testrunner-stderr.txt",
+      "[CLEANUP]/swarming_tmp_4/1/testrunner-stderr.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1673,7 +1844,7 @@
     "cmd": [
       "[START_DIR]/zircon/prebuilt/downloads/symbolize",
       "-ids",
-      "[START_DIR]/out/x64/ids.txt",
+      "[START_DIR]/out/arm64/ids.txt",
       "-llvm-symbolizer",
       "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
       "-json-output",
@@ -1691,11 +1862,48 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "fuchsia-0000 task results.ensure bsdtar",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
-      "[START_DIR]/out/build-zircon/tools/minfs",
-      "[CLEANUP]/swarming_tmp_3/0/out.tar",
-      "cp",
-      "::",
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/bsdtar",
+      "-ensure-file",
+      "fuchsia/tools/bsdtar/${platform} latest",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "fuchsia-0000 task results.ensure bsdtar.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/bsdtar/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/bsdtar/bsdtar",
+      "--extract",
+      "--verbose",
+      "-f",
+      "[CLEANUP]/swarming_tmp_4/0/out.tar",
+      "-C",
       "[CLEANUP]/test_results/0"
     ],
     "name": "fuchsia-0000 task results.extract test results",
@@ -1711,7 +1919,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/0/testrunner-stdout.txt",
+      "[CLEANUP]/swarming_tmp_4/0/testrunner-stdout.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1730,7 +1938,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/0/testrunner-stderr.txt",
+      "[CLEANUP]/swarming_tmp_4/0/testrunner-stderr.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1770,6 +1978,128 @@
   {
     "cmd": [],
     "name": "fuchsia-0000 test results.all passed tests.benchmark.catapult_json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@stdio@[\"dummy_catapult_data\"]@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia-0002 task results"
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia-0002 task results.analyze",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
+      "@@@STEP_LOG_END@kernel log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/zircon/prebuilt/downloads/symbolize",
+      "-ids",
+      "[START_DIR]/out/arm64/ids.txt",
+      "-llvm-symbolizer",
+      "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
+      "-json-output",
+      "[CLEANUP]/symbolizer-output.json"
+    ],
+    "infra_step": true,
+    "name": "fuchsia-0002 task results.analyze.symbolize logs",
+    "stdin": "hello world!",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_END@symbolized logs@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/bsdtar/bsdtar",
+      "--extract",
+      "--verbose",
+      "-f",
+      "[CLEANUP]/swarming_tmp_4/2/out.tar",
+      "-C",
+      "[CLEANUP]/test_results/2"
+    ],
+    "name": "fuchsia-0002 task results.extract test results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_4/2/testrunner-stdout.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "fuchsia-0002 task results.read testrunner-stdout.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@testrunner-stdout.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@testrunner-stdout.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_4/2/testrunner-stderr.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "fuchsia-0002 task results.read testrunner-stderr.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@testrunner-stderr.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@testrunner-stderr.txt@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia-0002 test results",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_END@summary.json@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia-0002 test results.all passed tests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia-0002 test results.all passed tests./hello",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@stdio@hello@@@",
+      "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia-0002 test results.all passed tests.benchmark.catapult_json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@stdio@[\"dummy_catapult_data\"]@@@",

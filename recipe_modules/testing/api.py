@@ -890,6 +890,16 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     )
     build.images[zbi_name]['path'] = new_zbi_filename
 
+    # arm64 hardware targets have a stable version of Zedboot on their
+    # recovery and boot partition, we do not want to send the build Zedboot to
+    # overwrite it.
+    if build.target == 'arm64' and device_type != 'QEMU':
+      for image in build.images.keys():
+        if 'bootserver_pave' in build.images[image]:
+          build.images[image]['bootserver_pave'] = filter(
+              lambda x: x not in ('--zircona', '--zirconb', '--zirconr'),
+              build.images[image]['bootserver_pave'])
+
     if device_type == 'QEMU':
       secret_bytes = ''
       if requires_secrets:
@@ -1037,6 +1047,16 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             },
         )
         build.images['zircon-a']['path'] = shard_zbi_filename
+
+        # arm64 hardware targets have a stable version of Zedboot on their
+        # recovery and boot partition, we do not want to send the build Zedboot
+        # to overwrite it.
+        if build.target == 'arm64' and not is_qemu[shard.name]:
+          for image in build.images.keys():
+            if 'bootserver_pave' in build.images[image]:
+              build.images[image]['bootserver_pave'] = filter(
+                  lambda x: x not in ('--zircona', '--zirconb', '--zirconr'),
+                  build.images[image]['bootserver_pave'])
 
         if shard.device_type == 'QEMU':
           task_requests.append(

@@ -507,40 +507,51 @@ def GenTests(api):
     return step_data
 
 
-  yield api.fuchsia.test(
-      'test_in_shards_success',
-      clear_default_steps=True,
-      properties=dict(
-          run_tests=True,
-          test_in_shards=True,
-      ),
-      steps=[
-          api.fuchsia.shards_step_data(shards=[
-              api.testsharder.shard(
-                  name='fuchsia-0000',
-                  tests=[
-                      api.testsharder.test(
-                          name='test0',
-                          location='/path/to/test0',
-                          os='fuchsia',
-                      )
-                  ],
-                  dimensions=dict(device_type='QEMU'),
-              ),
-              api.testsharder.shard(
-                  name='fuchsia-0001',
-                  tests=[
-                      api.testsharder.test(
-                          name='test1',
-                          location='/path/to/test1',
-                          os='linux',
-                      )
-                  ],
-                  dimensions=dict(os='Linux'),
-              ),
-          ]),
-          test_task_data('fuchsia-0000', 'fuchsia-0001'),
-      ])
+  for target in TARGETS:
+    yield api.fuchsia.test(
+        'test_in_shards_success_%s' % target,
+        clear_default_steps=True,
+        properties=dict(
+            run_tests=True,
+            test_in_shards=True,
+            target=target,
+        ),
+        steps=[
+            api.fuchsia.shards_step_data(shards=[
+                api.testsharder.shard(
+                    name='fuchsia-0000',
+                    tests=[
+                        api.testsharder.test(
+                            name='test0',
+                            location='/path/to/test0',
+                            os='fuchsia',
+                        )
+                    ],
+                    dimensions=dict(device_type='Generic Hardware'),
+                ),
+                api.testsharder.shard(
+                    name='fuchsia-0001',
+                    tests=[
+                        api.testsharder.test(
+                            name='test1',
+                            location='/path/to/test1',
+                            os='fuchsia',
+                        )
+                    ],
+                    dimensions=dict(device_type='QEMU'),
+                ),
+                api.testsharder.shard(
+                    name='fuchsia-0002',
+                    tests=[api.testsharder.test(
+                        name='test2',
+                        location='/path/to/test2',
+                        os='linux',
+                    )],
+                    dimensions=dict(os='Linux'),
+                ),
+            ]),
+            test_task_data('fuchsia-0000', 'fuchsia-0001', 'fuchsia-0002'),
+        ])
 
   yield (api.fuchsia.test(
       'test_with_shards_arm64_host_driven',
