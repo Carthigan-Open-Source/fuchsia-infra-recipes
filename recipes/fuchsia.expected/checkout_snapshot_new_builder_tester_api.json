@@ -309,6 +309,25 @@
   },
   {
     "cmd": [],
+    "name": "get build_info_version"
+  },
+  {
+    "cmd": [
+      "git",
+      "show",
+      "HEAD",
+      "--format=%B",
+      "--no-patch"
+    ],
+    "cwd": "[CLEANUP]/snapshot_repo",
+    "name": "get build_info_version.git show",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "ensure_goma"
   },
   {
@@ -397,7 +416,7 @@
       "gen",
       "[START_DIR]/out/x64",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"topaz/packages/default\"] use_goma=true goma_dir=\"[CACHE]/goma/client\"",
+      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"topaz/packages/default\"] build_info_version=\"19700101_00_RC07\" use_goma=true goma_dir=\"[CACHE]/goma/client\"",
       "--tracelog=[CLEANUP]/gn_trace.json"
     ],
     "name": "build.build fuchsia.gn gen",

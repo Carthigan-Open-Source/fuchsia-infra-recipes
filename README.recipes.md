@@ -206,7 +206,7 @@ Args:
     data to insert into a BigQuery table.
 ### *recipe_modules* / [build](/recipe_modules/build)
 
-[DEPS](/recipe_modules/build/__init__.py#1): [bqupload](#recipe_modules-bqupload), [gn](#recipe_modules-gn), [goma](#recipe_modules-goma), [gsutil](#recipe_modules-gsutil), [minfs](#recipe_modules-minfs), [ninja](#recipe_modules-ninja), [zbi](#recipe_modules-zbi), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+[DEPS](/recipe_modules/build/__init__.py#1): [bqupload](#recipe_modules-bqupload), [git](#recipe_modules-git), [gn](#recipe_modules-gn), [goma](#recipe_modules-goma), [gsutil](#recipe_modules-gsutil), [minfs](#recipe_modules-minfs), [ninja](#recipe_modules-ninja), [release](#recipe_modules-release), [zbi](#recipe_modules-zbi), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
 #### **class [FuchsiaBuildApi](/recipe_modules/build/api.py#153)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
@@ -230,7 +230,7 @@ Returns:
 Builds Fuchsia from a Jiri checkout.
 
 Args:
-  checkout_root (Path): The Fuchsia checkout root.
+  checkout (CheckoutResult): The Fuchsia checkout result.
   target (str): The build target, see TARGETS for allowed targets
   build_type (str): One of the build types in BUILD_TYPES
   packages (sequence[str]): A sequence of packages to pass to GN to build
@@ -309,11 +309,11 @@ Returns:
 
 [DEPS](/recipe_modules/checkout/__init__.py#1): [gerrit](#recipe_modules-gerrit), [git](#recipe_modules-git), [gsutil](#recipe_modules-gsutil), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/source\_manifest][recipe_engine/recipe_modules/source_manifest], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
-#### **class [CheckoutApi](/recipe_modules/checkout/api.py#36)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+#### **class [CheckoutApi](/recipe_modules/checkout/api.py#42)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds.
 
-&mdash; **def [deprecated\_checkout](/recipe_modules/checkout/api.py#75)(self, path, manifest, remote, project=None, build_input=None, timeout_secs=None, run_hooks=True, override=False):**
+&mdash; **def [deprecated\_checkout](/recipe_modules/checkout/api.py#81)(self, path, manifest, remote, project=None, build_input=None, timeout_secs=None, run_hooks=True, override=False):**
 
 Initializes and populates a jiri checkout from a remote manifest.
 
@@ -331,7 +331,7 @@ Args:
     override (bool): Whether to override the imported manifest with a commit's
         given revision.
 
-&mdash; **def [deprecated\_fuchsia\_checkout](/recipe_modules/checkout/api.py#225)(self, path, build, manifest, remote, project=None, timeout_secs=(40 \* 60)):**
+&mdash; **def [deprecated\_fuchsia\_checkout](/recipe_modules/checkout/api.py#231)(self, path, build, manifest, remote, project=None, timeout_secs=(40 \* 60)):**
 
 Uses Jiri to check out a Fuchsia project.
 
@@ -349,11 +349,19 @@ Args:
 Returns:
   A CheckoutResults containing details of the checkout.
 
-&mdash; **def [finalize\_checkout](/recipe_modules/checkout/api.py#471)(self, path, snapshot_file):**
+&mdash; **def [finalize\_checkout](/recipe_modules/checkout/api.py#479)(self, path, snapshot_file, is_from_snapshot):**
 
 Finalizes a checkout; constructs a CheckoutResults object.
 
-&mdash; **def [from\_commit](/recipe_modules/checkout/api.py#181)(self, manifest, remote, commit, project, run_hooks, override, timeout_secs):**
+Args:
+  path (Path): The Fuchsia checkout root.
+  snapshot_file (Path): Path to the snapshot file.
+  is_from_snapshot (bool): Whether this checkout is from snapshot.
+ 
+Returns:
+  A CheckoutResults containing details of the checkout.
+
+&mdash; **def [from\_commit](/recipe_modules/checkout/api.py#187)(self, manifest, remote, commit, project, run_hooks, override, timeout_secs):**
 
 Initializes and populates a Jiri checkout from a remote manifest and Gitiles commmit.
 
@@ -369,7 +377,7 @@ Args:
     override (bool): Whether to override the imported manifest with a commit's
         given revision.
 
-&mdash; **def [from\_commit\_snapshot](/recipe_modules/checkout/api.py#265)(self, path, gitiles_commit, timeout_secs=(20 \* 60)):**
+&mdash; **def [from\_commit\_snapshot](/recipe_modules/checkout/api.py#272)(self, path, gitiles_commit, timeout_secs=(20 \* 60)):**
 
 Uses Jiri to check out Fuchsia from a Jiri snapshot and Gitiles commit.
 
@@ -384,7 +392,7 @@ Args:
 Returns:
   A CheckoutResults containing details of the checkout.
 
-&mdash; **def [from\_patchset](/recipe_modules/checkout/api.py#131)(self, path, manifest, remote, project, run_hooks, timeout_secs, gerrit_change):**
+&mdash; **def [from\_patchset](/recipe_modules/checkout/api.py#137)(self, path, manifest, remote, project, run_hooks, timeout_secs, gerrit_change):**
 
 Initializes and populates a Jiri checkout from a remote manifest and Gerrit change.
 
@@ -398,7 +406,7 @@ Args:
     timeout_secs (int): A timeout for jiri update in seconds.
     gerrit_change: An element from buildbucket.build_pb2.Build.Input.gerrit_changes.
 
-&mdash; **def [from\_patchset\_snapshot](/recipe_modules/checkout/api.py#299)(self, path, gerrit_change, timeout_secs=(20 \* 60)):**
+&mdash; **def [from\_patchset\_snapshot](/recipe_modules/checkout/api.py#306)(self, path, gerrit_change, timeout_secs=(20 \* 60)):**
 
 Uses Jiri to check out Fuchsia from a Jiri snapshot from a Gerrit patch.
 The root of the checkout is returned via CheckoutResults.root_dir.
@@ -1435,7 +1443,7 @@ Recipe for building some Breakpad tools.
 
 Recipe for building Fuchsia.
 
-&mdash; **def [RunSteps](/recipe_modules/build/examples/full.py#74)(api, target, build_type, packages, variants, gn_args, ninja_targets, board, product, zircon_args, build_images, gcs_bucket):**
+&mdash; **def [RunSteps](/recipe_modules/build/examples/full.py#79)(api, target, build_type, packages, variants, gn_args, ninja_targets, board, product, zircon_args, build_images, gcs_bucket, checkout_snapshot):**
 ### *recipes* / [buildsetlookup:examples/full](/recipe_modules/buildsetlookup/examples/full.py)
 
 [DEPS](/recipe_modules/buildsetlookup/examples/full.py#5): [buildsetlookup](#recipe_modules-buildsetlookup), [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io]

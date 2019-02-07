@@ -292,25 +292,6 @@
   },
   {
     "cmd": [],
-    "name": "get build_info_version"
-  },
-  {
-    "cmd": [
-      "git",
-      "show",
-      "HEAD",
-      "--format=%B",
-      "--no-patch"
-    ],
-    "cwd": "[CLEANUP]/snapshot_repo",
-    "name": "get build_info_version.git show",
-    "stdout": "/path/to/tmp/",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "validate checkout"
   },
   {
@@ -346,6 +327,25 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "get build_info_version"
+  },
+  {
+    "cmd": [
+      "git",
+      "show",
+      "HEAD",
+      "--format=%B",
+      "--no-patch"
+    ],
+    "cwd": "[CLEANUP]/snapshot_repo",
+    "name": "get build_info_version.git show",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

@@ -68,12 +68,17 @@ PROPERTIES = {
             kind=str,
             help='GCS bucket for uploading checkout, build, and test results',
             default=''),
+    'checkout_snapshot':
+        Property(
+            kind=bool,
+            help='Whether the checkout is from snapshot.',
+            default=False),
 }
 
 
 def RunSteps(api, target, build_type, packages, variants, gn_args,
              ninja_targets, board, product, zircon_args, build_images,
-             gcs_bucket):
+             gcs_bucket, checkout_snapshot):
   upload_results = gcs_bucket
 
   if upload_results:
@@ -83,7 +88,10 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
     archives_to_build = ()
 
   checkout = api.checkout.CheckoutResults(
-      api=api, root_dir=api.path['start_dir'], snapshot_file=None)
+      api=api,
+      root_dir=api.path['start_dir'],
+      snapshot_file=api.path['start_dir'].join('snapshot'),
+      is_from_snapshot=checkout_snapshot)
 
   if api.experimental.builder_tester:
     build = api.build(checkout, collect_build_metrics=True)
@@ -122,7 +130,7 @@ def GenTests(api):
   )
   yield api.build.test(
       'release',
-      properties=dict(build_type='release'),
+      properties=dict(build_type='release', checkout_snapshot=True),
   )
   yield api.build.test(
       'lto',

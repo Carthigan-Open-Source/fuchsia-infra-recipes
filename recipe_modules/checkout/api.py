@@ -11,10 +11,11 @@ from . import patch
 class CheckoutResults(object):
   """Represents a Fuchsia source checkout."""
 
-  def __init__(self, api, root_dir, snapshot_file):
+  def __init__(self, api, root_dir, snapshot_file, is_from_snapshot):
     self._api = api
     self._root_dir = root_dir
     self._snapshot_file = snapshot_file
+    self._is_from_snapshot = is_from_snapshot
 
   @property
   def root_dir(self):
@@ -25,6 +26,11 @@ class CheckoutResults(object):
   def snapshot_file(self):
     """The path to the jiri snapshot file."""
     return self._snapshot_file
+
+  @property
+  def checkout_snapshot(self):
+    """Whether this checkout result is a result of checkout from snapshot"""
+    return self._is_from_snapshot
 
   def upload_results(self, gcs_bucket):
     """Upload snapshot to a given GCS bucket."""
@@ -260,7 +266,8 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         snapshot_file = self.m.path['cleanup'].join('jiri.snapshot')
         self.m.jiri.snapshot(snapshot_file)
-        return self.finalize_checkout(path=path, snapshot_file=snapshot_file)
+        return self.finalize_checkout(
+            path=path, snapshot_file=snapshot_file, is_from_snapshot=False)
 
   def from_commit_snapshot(self, path, gitiles_commit, timeout_secs=20 * 60):
     """Uses Jiri to check out Fuchsia from a Jiri snapshot and Gitiles commit.
@@ -400,7 +407,8 @@ class CheckoutApi(recipe_api.RecipeApi):
           self.m.git('-C', project_path, 'cherry-pick', cherrypick,
                      '--keep-redundant-commits')
 
-    return self.finalize_checkout(path=path, snapshot_file=snapshot_file)
+    return self.finalize_checkout(
+        path=path, snapshot_file=snapshot_file, is_from_snapshot=True)
 
   def _apply_patchfile(self, path, gerrit_change):
     """Parses and applies the PatchFile for the given gerrit change."""
@@ -468,8 +476,17 @@ class CheckoutApi(recipe_api.RecipeApi):
     ).json.output
     return patch.PatchFile.from_json(js)
 
-  def finalize_checkout(self, path, snapshot_file):
-    """Finalizes a checkout; constructs a CheckoutResults object."""
+  def finalize_checkout(self, path, snapshot_file, is_from_snapshot):
+    """Finalizes a checkout; constructs a CheckoutResults object.
+
+    Args:
+      path (Path): The Fuchsia checkout root.
+      snapshot_file (Path): Path to the snapshot file.
+      is_from_snapshot (bool): Whether this checkout is from snapshot.
+     
+    Returns:
+      A CheckoutResults containing details of the checkout.
+    """
 
     snapshot_contents = self.m.file.read_text('read snapshot', snapshot_file)
     # Always log snapshot contents (even if uploading to GCS) to help debug
@@ -481,4 +498,5 @@ class CheckoutApi(recipe_api.RecipeApi):
         api=self,
         root_dir=path,
         snapshot_file=snapshot_file,
+        is_from_snapshot=is_from_snapshot,
     )

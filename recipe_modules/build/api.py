@@ -232,7 +232,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     """Builds Fuchsia from a Jiri checkout.
 
     Args:
-      checkout_root (Path): The Fuchsia checkout root.
+      checkout (CheckoutResult): The Fuchsia checkout result.
       target (str): The build target, see TARGETS for allowed targets
       build_type (str): One of the build types in BUILD_TYPES
       packages (sequence[str]): A sequence of packages to pass to GN to build
@@ -256,6 +256,23 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     assert target in TARGETS
     assert build_type in BUILD_TYPES
     assert all(archive in ARCHIVES for archive in archives_to_build)
+
+    if checkout.checkout_snapshot:
+      # Special handling for release snapshots
+      with self.m.step.nest('get build_info_version'):
+        # In the case of releases, the snapshot file is produced by a commit
+        # with a well defined message format. If we can extract the release
+        # name, we pass it into to the build as the version string.
+        snapshot_dir = self.m.path.dirname(checkout.snapshot_file)
+        with self.m.context(cwd=self.m.path.abs_to_path(snapshot_dir)):
+          commit_msg = self.m.git.get_commit_message(
+              step_test_data=
+              lambda: self.m.raw_io.test_api.stream_output('[release] 19700101_00_RC07\nother stuff')
+          )
+        match = re.match(self.m.release.COMMIT_MESSAGE_PATTERN, commit_msg)
+        if match:
+          gn_args.append(
+              'build_info_version="%s"' % match.group('candidate_name'))
 
     build = self.FuchsiaBuildResults(
         api=self.m,

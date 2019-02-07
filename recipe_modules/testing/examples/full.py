@@ -46,7 +46,10 @@ SUMMARY_JSON = {
 
 def RunSteps(api, with_summary):
   checkout = api.checkout.CheckoutResults(
-      api=api, root_dir=api.path['start_dir'], snapshot_file=None)
+      api=api,
+      root_dir=api.path['start_dir'],
+      snapshot_file=None,
+      is_from_snapshot=False)
   build = api.build.deprecated_build(
       build_dir=api.path['start_dir'].join('out'),
       checkout=checkout,

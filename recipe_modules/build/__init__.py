@@ -1,10 +1,12 @@
 DEPS = [
     'infra/bqupload',
+    'infra/git',
     'infra/gn',
     'infra/goma',
     'infra/gsutil',
     'infra/minfs',
     'infra/ninja',
+    'infra/release',
     'infra/zbi',
     'recipe_engine/cipd',
     'recipe_engine/buildbucket',
