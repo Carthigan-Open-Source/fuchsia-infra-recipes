@@ -82,7 +82,7 @@ class TaskRequest(object):
   """Wrapper object for constructing a Swarming task request."""
 
   def __init__(self, name, cmd, dimensions, isolated='', isolate_server='',
-               expiration_secs=300, io_timeout_secs=60, hard_timeout_secs=1200,
+               expiration_secs=300, io_timeout_secs=60, execution_timeout_secs=1200,
                idempotent=False, secret_bytes='', cipd_packages=(), outputs=()):
     """Creates a Swarming task request object.
 
@@ -98,7 +98,7 @@ class TaskRequest(object):
       dimensions (dict[str]str): Dimensions to filter swarming bots on.
       expiration_secs (int): Seconds before this task request expires.
       io_timeout_secs (int): Seconds to allow the task to be silent.
-      hard_timeout_secs (int): Seconds before swarming should kill the task.
+      execution_timeout_secs (int): Seconds before swarming should kill the task.
       idempotent (bool): Whether this task is considered idempotent. Idempotent
         tasks are such that if another task is executed with identical
         properties, we can short-circuit execution and just return the other
@@ -124,7 +124,7 @@ class TaskRequest(object):
     self.dimensions = dimensions
     self.expiration_secs = expiration_secs
     self.io_timeout_secs = io_timeout_secs
-    self.hard_timeout_secs = hard_timeout_secs
+    self.execution_timeout_secs = execution_timeout_secs
     self.idempotent = idempotent
     self.secret_bytes = base64.b64encode(secret_bytes)
     self.cipd_packages = cipd_packages
@@ -145,7 +145,7 @@ class TaskRequest(object):
         }
         for k, v in self.dimensions.iteritems()
       ],
-      'execution_timeout_secs': str(self.hard_timeout_secs),
+      'execution_timeout_secs': str(self.execution_timeout_secs),
       'io_timeout_secs': str(self.io_timeout_secs),
       # When a Swarming task is killed, the grace period is the amount of time
       # to wait before a SIGKILL is issued to the process, allowing it to
@@ -231,7 +231,7 @@ class SwarmingApi(recipe_api.RecipeApi):
 
   def trigger(self, name, raw_cmd, isolated=None, dump_json=None,
               dimensions=None, expiration=None, io_timeout=None,
-              hard_timeout=None, idempotent=False, cipd_packages=None,
+              execution_timeout=None, idempotent=False, cipd_packages=None,
               outputs=None):
     """Triggers a Swarming task.
 
@@ -243,7 +243,7 @@ class SwarmingApi(recipe_api.RecipeApi):
       dimensions: dimensions to filter slaves on.
       expiration: seconds before this task request expires.
       io_timeout: seconds to allow the task to be silent.
-      hard_timeout: seconds before swarming should kill the task.
+      execution_timeout: seconds before swarming should kill the task.
       idempotent: whether this task is considered idempotent.
       cipd_packages: list of 3-tuples corresponding to CIPD packages needed for
           the task: ('path', 'package_name', 'version'), defined as follows:
@@ -274,8 +274,8 @@ class SwarmingApi(recipe_api.RecipeApi):
       cmd.extend(['-expiration', str(expiration)])
     if io_timeout:
       cmd.extend(['-io-timeout', str(io_timeout)])
-    if hard_timeout:
-      cmd.extend(['-hard-timeout', str(hard_timeout)])
+    if execution_timeout:
+      cmd.extend(['-hard-timeout', str(execution_timeout)])
     if idempotent:
       cmd.append('-idempotent')
     if cipd_packages:

@@ -5,12 +5,12 @@ DEPS = [
     'infra/experimental',
     'infra/gn',
     'infra/minfs',
-    'infra/swarming',
     'infra/tar',
     'infra/testing',
     'infra/testsharder',
     'infra/zbi',
     'recipe_engine/buildbucket',
+    'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/isolated',
     'recipe_engine/json',
@@ -20,6 +20,7 @@ DEPS = [
     'recipe_engine/properties',
     'recipe_engine/raw_io',
     'recipe_engine/step',
+    'recipe_engine/swarming',
 ]
 
 from recipe_engine.recipe_api import Property

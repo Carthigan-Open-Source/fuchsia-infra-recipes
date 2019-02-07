@@ -20,7 +20,6 @@ DEPS = [
     'infra/fuchsia',
     'infra/goma',
     'infra/jiri',
-    'infra/swarming',
     'infra/testing',
     'infra/testsharder',
     'recipe_engine/buildbucket',
@@ -30,6 +29,7 @@ DEPS = [
     'recipe_engine/properties',
     'recipe_engine/raw_io',
     'recipe_engine/step',
+    'recipe_engine/swarming',
 ]
 
 PROPERTIES = {
@@ -268,7 +268,8 @@ def GenTests(api):
       clear_default_steps=True,
       properties=dict(run_tests=True),
       steps=[
-          api.fuchsia.tasks_step_data(api.fuchsia.task_mock_data()),
+          api.fuchsia.tasks_step_data(
+              api.swarming.task_result(id='1', name='test', outputs=['out.tar'])),
       ])
   yield api.fuchsia.test(
       'isolated_tests_device',
@@ -318,7 +319,8 @@ def GenTests(api):
       expect_failure=True,  # Failure steps injected below.
       properties=dict(run_tests=True),
       steps=[
-          api.fuchsia.tasks_step_data(api.fuchsia.task_mock_data()),
+          api.fuchsia.tasks_step_data(
+              api.swarming.task_result(id='1', name='test', outputs=['out.tar'])),
           api.fuchsia.test_step_data(failure=True),
           api.step_data('task results.symbolize logs',
                         api.raw_io.stream_output('bt1\nbt2\n'))
@@ -328,67 +330,18 @@ def GenTests(api):
       expect_failure=True,  # Failure step injected below.
       properties=dict(run_host_tests=True),
       steps=[api.fuchsia.test_step_data(failure=True, host_results=True)])
-  yield api.fuchsia.test(
-      'isolated_tests_task_failure',
-      expect_failure=True,  # Failure step injected below.
-      properties=dict(run_tests=True),
-      steps=[
-          api.fuchsia.tasks_step_data(
-              api.fuchsia.task_mock_data(
-                  state=api.swarming.TaskState.TASK_FAILURE)),
-      ])
-  yield api.fuchsia.test(
-      'isolated_tests_task_timed_out',
-      expect_failure=True,  # Failure step injected below.
-      properties=dict(run_tests=True),
-      steps=[
-          api.fuchsia.tasks_step_data(
-              api.fuchsia.task_mock_data(
-                  state=api.swarming.TaskState.TIMED_OUT,)),
-      ])
-  yield api.fuchsia.test(
-      'isolated_tests_task_expired',
-      expect_failure=True,  # Failure step injected below.
-      properties=dict(run_tests=True),
-      steps=[
-          api.fuchsia.tasks_step_data(
-              api.fuchsia.task_mock_data(
-                  state=api.swarming.TaskState.EXPIRED,)),
-      ])
+
   yield api.fuchsia.test(
       'isolated_tests_no_resource',
       expect_failure=True,  # Failure step injected below.
       properties=dict(run_tests=True),
       steps=[
           api.fuchsia.tasks_step_data(
-              api.fuchsia.task_mock_data(
-                  state=api.swarming.TaskState.NO_RESOURCE,)),
-      ])
-  yield api.fuchsia.test(
-      'isolated_tests_bot_died',
-      expect_failure=True,  # Failure step injected below.
-      properties=dict(run_tests=True),
-      steps=[
-          api.fuchsia.tasks_step_data(
-              api.fuchsia.task_mock_data(
-                  state=api.swarming.TaskState.BOT_DIED,)),
-      ])
-  yield api.fuchsia.test(
-      'isolated_tests_canceled',
-      expect_failure=True,  # Failure step injected below.
-      properties=dict(run_tests=True),
-      steps=[
-          api.fuchsia.tasks_step_data(
-              api.fuchsia.task_mock_data(
-                  state=api.swarming.TaskState.CANCELED,)),
-      ])
-  yield api.fuchsia.test(
-      'isolated_tests_killed',
-      expect_failure=True,  # Failure step injected below.
-      properties=dict(run_tests=True),
-      steps=[
-          api.fuchsia.tasks_step_data(
-              api.fuchsia.task_mock_data(state=api.swarming.TaskState.KILLED,)),
+              api.swarming.task_result(
+                  id='1',
+                  name='test',
+                  state=api.swarming.TaskState.NO_RESOURCE,
+              )),
       ])
   yield api.fuchsia.test(
       'isolated_tests_kernel_panic',
@@ -396,19 +349,12 @@ def GenTests(api):
       properties=dict(run_tests=True),
       steps=[
           api.fuchsia.tasks_step_data(
-              api.fuchsia.task_mock_data(
+              api.swarming.task_result(
+                  id='1',
+                  name='test',
                   state=api.swarming.TaskState.TIMED_OUT,
                   output='KERNEL PANIC',
               )),
-      ])
-  yield api.fuchsia.test(
-      'isolated_tests_rpc_failure',
-      expect_failure=True,  # Failure step injected below.
-      properties=dict(run_tests=True),
-      steps=[
-          api.fuchsia.tasks_step_data(
-              api.fuchsia.task_mock_data(
-                  state=api.swarming.TaskState.RPC_FAILURE,)),
       ])
 
   # Test cases that run no tests.
@@ -536,6 +482,22 @@ def GenTests(api):
   )
 
   # Test cases for testing in shards.
+  # TODO(IN-984): during mass clean-up, move this into into api.testing.test_api.
+  testrunner_outputs = [
+      'out.tar', 'testrunner-stdout.txt', 'testrunner-stderr.txt',
+  ]
+  def test_task_data(*shard_names):
+    results = []
+    step_data = api.step_data(None)
+    for idx, name in enumerate(shard_names):
+      results.append(api.swarming.task_result(
+          id=str(idx), name=name, outputs=testrunner_outputs)
+      )
+      step_data += api.fuchsia.test_step_data(shard_name=name)
+    step_data += api.fuchsia.tasks_step_data(*results)
+    return step_data
+
+
   yield api.fuchsia.test(
       'test_in_shards_success',
       clear_default_steps=True,
@@ -568,12 +530,7 @@ def GenTests(api):
                   dimensions=dict(os='Linux'),
               ),
           ]),
-          api.fuchsia.tasks_step_data(
-              api.fuchsia.task_mock_data(id='610', name='fuchsia-0000'),
-              api.fuchsia.task_mock_data(id='710', name='fuchsia-0001'),
-          ),
-          api.fuchsia.test_step_data(shard_name='fuchsia-0000'),
-          api.fuchsia.test_step_data(shard_name='fuchsia-0001'),
+          test_task_data('fuchsia-0000', 'fuchsia-0001'),
       ])
 
   yield (api.fuchsia.test(
@@ -593,18 +550,10 @@ def GenTests(api):
                       location='/path/to/test',
                       os='linux',
                   )],
-                  dimensions=dict(device_types='Vim2'),
+                  dimensions=dict(device_type='Khadas Vim2 Max'),
               ),
           ]),
-          api.fuchsia.tasks_step_data(
-              api.fuchsia.task_mock_data(
-                id='1',
-                name='Vim2',
-                outputs=[
-                  'out.tar', 'testrunner-stdout.txt', 'testrunner-stderr.txt',
-                ]),
-          ),
-          api.fuchsia.test_step_data(shard_name='Vim2'),
+          test_task_data('Vim2'),
       ]) +
       api.properties(**{'experimental.host_driven': True})
   )
@@ -632,9 +581,7 @@ def GenTests(api):
                   dimensions=dict(os='Linux'),
               ),
           ]),
-          api.fuchsia.tasks_step_data(
-              api.fuchsia.task_mock_data(id='1', name='Linux'),),
-          api.fuchsia.test_step_data(shard_name='Linux'),
+          test_task_data('Linux'),
       ])
 
   yield api.fuchsia.test(
@@ -681,9 +628,13 @@ def GenTests(api):
               ),
           ]),
           api.fuchsia.tasks_step_data(
-              api.fuchsia.task_mock_data(id='610', name='fuchsia-0000'),
-              api.fuchsia.task_mock_data(id='710', name='fuchsia-0001'),
-              api.fuchsia.task_mock_data(
+              api.swarming.task_result(
+                id='610', name='fuchsia-0000', outputs=testrunner_outputs,
+              ),
+              api.swarming.task_result(
+                id='710', name='fuchsia-0001', outputs=testrunner_outputs,
+              ),
+              api.swarming.task_result(
                   id='810',
                   name='fuchsia-0002',
                   state=api.swarming.TaskState.TIMED_OUT,

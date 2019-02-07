@@ -192,8 +192,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
     Returns:
       An api.swarming.TaskRequest representing the swarming task request.
     """
-    self.m.swarming.ensure_swarming(version='latest')
-
     # To freely archive files from the build directory, the source, and those we
     # dynamically create, we create a tree of symlinks in a fresh directory and
     # isolate that. This solves the problems of (a) finding a root directory
@@ -212,7 +210,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
     self.m.minfs.create(minfs_image_path, '1G', name='create test image')
 
     botanist_cmd = [
-      './botanist/botanist',
+      './botanist',
       'qemu',
       '-qemu-dir', './qemu/bin',
       '-images', IMAGES_JSON,
@@ -240,26 +238,23 @@ class FuchsiaApi(recipe_api.RecipeApi):
         'x64': 'x86-64',
     }[build.target]
 
-    return self.m.swarming.task_request(
-        name=task_name,
-        cmd=botanist_cmd,
-        isolated=isolated_hash,
-        dimensions={
-            'pool': test_pool,
-            'os': 'Debian',
-            'cpu': dimension_cpu,
-            'kvm': '1',
-        },
-        io_timeout_secs=TEST_IO_TIMEOUT_SECS,
-        hard_timeout_secs=timeout_secs,
-        secret_bytes=secret_bytes,
-        outputs=[TEST_RESULTS_MINFS_NAME],
-        cipd_packages=[
-            ('qemu', 'fuchsia/qemu/linux-%s' % cipd_arch, 'latest'),
-            ('botanist', 'fuchsia/tools/botanist/linux-%s' % cipd_arch,
-             self.botanist_version),
-        ],
-    )
+    ensure_file = self.m.cipd.EnsureFile()
+    ensure_file.add_package('fuchsia/qemu/linux-%s' % cipd_arch, 'latest',
+                            subdir='qemu')
+    ensure_file.add_package('fuchsia/tools/botanist/linux-%s' % cipd_arch,
+                            self.botanist_version)
+
+    request = self.m.swarming.task_request().with_name(task_name)
+    return (request.with_slice(0, request[0].
+      with_command(botanist_cmd).
+      with_isolated(isolated_hash).
+      with_dimensions(pool=test_pool, os='Debian', cpu=dimension_cpu, kvm='1').
+      with_io_timeout_secs(TEST_IO_TIMEOUT_SECS).
+      with_execution_timeout_secs(timeout_secs).
+      with_secret_bytes(secret_bytes).
+      with_outputs([TEST_RESULTS_MINFS_NAME]).
+      with_cipd_ensure_file(ensure_file)
+    ))
 
   def _construct_device_task_request(self,
                                      task_name,
@@ -291,11 +286,9 @@ class FuchsiaApi(recipe_api.RecipeApi):
     # TODO(IN-831): Remove "extra_dimensions" and "host_cmd" once ACTS is migrated to
     #               use standard host-target-interation test infra
 
-    self.m.swarming.ensure_swarming(version='latest')
-
     # Construct the botanist command.
     botanist_cmd = [
-      './botanist/botanist',
+      './botanist',
       'zedboot',
       '-properties', '/etc/botanist/config.json',
       '-images', IMAGES_JSON,
@@ -303,16 +296,15 @@ class FuchsiaApi(recipe_api.RecipeApi):
       '-out', TEST_RESULTS_ARCHIVE_NAME,
     ] # yapf: disable
 
-    cipd_packages = [
-        ('botanist', 'fuchsia/tools/botanist/linux-amd64',
-         self.botanist_version),
-    ]
+    ensure_file = self.m.cipd.EnsureFile()
+    ensure_file.add_package('fuchsia/tools/botanist/linux-amd64',
+                            self.botanist_version)
+
     # Only use fastboot paths for the Vim2.
     if device_type == 'Khadas Vim2 Max':
-      botanist_cmd.extend(['-fastboot', './fastboot/fastboot'])
-      cipd_packages.append(
-        ('fastboot', 'fuchsia/infra/external/fastboot/linux-amd64', FASTBOOT_CIPD_VERSION)
-      )
+      botanist_cmd.extend(['-fastboot', './fastboot'])
+      ensure_file.add_package('fuchsia/infra/external/fastboot/linux-amd64',
+                              FASTBOOT_CIPD_VERSION)
     if not pave:
       botanist_cmd.append('-netboot')
     if host_cmd:
@@ -337,17 +329,17 @@ class FuchsiaApi(recipe_api.RecipeApi):
     }
     dimensions.update(extra_dimensions)
 
-    return self.m.swarming.task_request(
-        name=task_name,
-        cmd=botanist_cmd,
-        isolated=isolated_hash,
-        dimensions=dimensions,
-        expiration_secs=self._swarming_expiration_timeout_secs,
-        io_timeout_secs=TEST_IO_TIMEOUT_SECS,
-        hard_timeout_secs=timeout_secs,
-        outputs=[TEST_RESULTS_ARCHIVE_NAME],
-        cipd_packages=cipd_packages,
-    )
+    request = self.m.swarming.task_request().with_name(task_name)
+    return (request.with_slice(0, request[0].
+      with_command(botanist_cmd).
+      with_isolated(isolated_hash).
+      with_dimensions(**dimensions).
+      with_expiration_secs(self._swarming_expiration_timeout_secs).
+      with_io_timeout_secs(TEST_IO_TIMEOUT_SECS).
+      with_execution_timeout_secs(timeout_secs).
+      with_outputs([TEST_RESULTS_ARCHIVE_NAME]).
+      with_cipd_ensure_file(ensure_file)
+    ))
 
   def _construct_test_task_request(self, build, shard, timeout_secs):
     """Constructs a Swarming task request to run Fuchsia tests.
@@ -376,13 +368,13 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
     cmd = []
     outputs = []
-    cipd_packages = []
+    ensure_file = self.m.cipd.EnsureFile()
 
     if shard.targets_fuchsia:
       testrunner_stdout = 'testrunner-stdout.txt'
       testrunner_stderr = 'testrunner-stderr.txt'
       botanist_cmd = [
-          './botanist/botanist',
+          './botanist',
           'run',
           '-images', IMAGES_JSON,
           '-stdout', testrunner_stdout,
@@ -390,18 +382,18 @@ class FuchsiaApi(recipe_api.RecipeApi):
       ]
       outputs.extend([testrunner_stdout, testrunner_stderr])
 
-      if build.target == 'arm64':
-        botanist_cmd.extend(['-fastboot', './fastboot/fastboot'])
-        cipd_packages.append(
-          ('fastboot', 'fuchsia/infra/external/fastboot/linux-amd64', FASTBOOT_CIPD_VERSION),
+      if shard.device_type == 'Khadas Vim2 Max':
+        botanist_cmd.extend(['-fastboot', './fastboot'])
+        ensure_file.add_package(
+            'fuchsia/infra/external/fastboot/linux-amd64', FASTBOOT_CIPD_VERSION,
         )
-      cipd_packages.append(
-          ('botanist', 'fuchsia/tools/botanist/linux-amd64', self.botanist_version),
+      ensure_file.add_package(
+          'fuchsia/tools/botanist/linux-amd64', self.botanist_version,
       )
       cmd.extend(botanist_cmd)
 
     cmd.extend([
-      './testrunner/testrunner',
+      './testrunner',
       '-archive', TEST_RESULTS_ARCHIVE_NAME,
       test_manifest,
     ])
@@ -413,22 +405,22 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
     # If not targeting fuchsia, the task will run a machine with the same OS
     # as the current.
-    cipd_packages.append(
-        ('testrunner', 'fuchsia/tools/testrunner/%s-amd64' % self.m.platform.name,
-         self.testrunner_version),
+    ensure_file.add_package(
+        'fuchsia/tools/testrunner/%s-amd64' % self.m.platform.name,
+        self.testrunner_version,
     )
 
-    return self.m.swarming.task_request(
-        name=shard.name,
-        cmd=cmd,
-        isolated=isolated_hash,
-        dimensions=dimensions,
-        expiration_secs=self._swarming_expiration_timeout_secs,
-        io_timeout_secs=TEST_IO_TIMEOUT_SECS,
-        hard_timeout_secs=timeout_secs,
-        outputs=outputs,
-        cipd_packages=cipd_packages,
-    )
+    request = self.m.swarming.task_request().with_name(shard.name)
+    return (request.with_slice(0, request[0].
+      with_command(cmd).
+      with_isolated(isolated_hash).
+      with_dimensions(**dimensions).
+      with_expiration_secs(self._swarming_expiration_timeout_secs).
+      with_io_timeout_secs(TEST_IO_TIMEOUT_SECS).
+      with_execution_timeout_secs(timeout_secs).
+      with_outputs(outputs).
+      with_cipd_ensure_file(ensure_file)
+    ))
 
   def _extract_test_results(self,
                             step_name,
@@ -587,12 +579,11 @@ class FuchsiaApi(recipe_api.RecipeApi):
       )
 
     with self.m.context(infra_steps=True):
-      # Spawn task.
-      tasks_json = self.m.swarming.spawn_tasks(tasks=[task])
+      request_metadata = self.m.swarming.trigger('trigger 1 task', [task])
 
-      # Collect results.
-      results = self.m.swarming.collect(
-          tasks_json=self.m.json.input(tasks_json))
+      output_dir = self.m.path.mkdtemp('swarming')
+      results = self.m.swarming.collect('collect', tasks=request_metadata,
+                                        output_dir=output_dir)
       assert len(results) == 1, 'len(%s) != 1' % repr(results)
       result = results[0]
 
@@ -664,8 +655,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
         build_dir=build.fuchsia_build_dir,
         label=environment_label,
     )
-
-    self.m.swarming.ensure_swarming(version='latest')
 
     # Generate Swarming task requests.
     task_requests = []
@@ -749,12 +738,15 @@ class FuchsiaApi(recipe_api.RecipeApi):
               ))
 
     with self.m.context(infra_steps=True):
-      # Spawn tasks.
-      tasks_json = self.m.swarming.spawn_tasks(tasks=task_requests)
+      request_metadata = self.m.swarming.trigger(
+        'trigger %d task%s' % (
+            len(task_requests), 's' if len(task_requests) > 0 else ''
+        ),
+        task_requests)
 
-      # Collect results.
-      results = self.m.swarming.collect(
-          tasks_json=self.m.json.input(tasks_json))
+      output_dir = self.m.path.mkdtemp('swarming')
+      results = self.m.swarming.collect('collect', tasks=request_metadata,
+                                         output_dir=output_dir)
 
     # Iterate over all task results, check them, and collect test results.
     fuchsia_test_results = []
@@ -773,7 +765,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
           # Extract results if the task was not subject to an infra failure;
           # otherwise, a step failure will raised on exiting the defer_results()
           # scope.
-          if result.state == self.m.swarming.TaskState.SUCCESS:
+          if result.success:
             test_results_map = None
             for name, path in result.outputs.iteritems():
               if name in [TEST_RESULTS_ARCHIVE_NAME, TEST_RESULTS_MINFS_NAME]:
@@ -793,7 +785,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
                 self.m.step.active_result.presentation.logs[name] = (
                     contents.splitlines()
                 )
-
 
             # Analyze results if extraction was successful; otherwise, a step
             # failure will raised on exiting the defer_results() scope.
@@ -826,28 +817,15 @@ class FuchsiaApi(recipe_api.RecipeApi):
 
     Args:
       step_name (str): The display name of the step for this analysis.
-      result (swarming.CollectResult): The swarming collection result to analyze.
+      result (api.swarming.TaskResult): The swarming task result to analyze.
       build_dir (Path): A path to the build directory for symbolization artifacts.
       symbolizer_output (Path|None): A path to a file to write symbolized output.
 
     Raises:
-      A StepFailure if a kernel panic is detected, or if the tests timed out.
-      An InfraFailure if the swarming task failed for a different reason.
+      A StepFailure if a kernel panic is detected, a StepTimeout if the task
+      timed out, or an InfraFailure if the swarming task failed for a different
+      reason.
     """
-    if result.state == self.m.swarming.TaskState.RPC_FAILURE:
-      raise self.m.step.InfraFailure('Failed to collect: %s' % result.output)
-    elif result.state == self.m.swarming.TaskState.NO_RESOURCE:
-      raise self.m.step.InfraFailure('Found no bots to run this task')
-    elif result.state == self.m.swarming.TaskState.EXPIRED:
-      raise self.m.step.InfraFailure('Timed out waiting for a bot to run on')
-    elif result.state == self.m.swarming.TaskState.BOT_DIED:
-      raise self.m.step.InfraFailure('The bot running this task died')
-    elif result.state == self.m.swarming.TaskState.CANCELED:
-      raise self.m.step.InfraFailure(
-          'The task was canceled before it could run')
-    elif result.state == self.m.swarming.TaskState.KILLED:
-      raise self.m.step.InfraFailure('The task was killed mid-execution')
-
     with self.m.step.nest(step_name) as step_result:
       if result.output:
         if symbolizer_output:
@@ -865,21 +843,7 @@ class FuchsiaApi(recipe_api.RecipeApi):
         raise self.m.step.StepFailure(
             'Found kernel panic. See symbolized output for details.')
 
-      elif result.state == self.m.swarming.TaskState.TIMED_OUT:
-        # If we have a timeout with a successful collect, then this must be an
-        # io_timeout failure, since task timeout > collect timeout.
-        step_result.presentation.step_text = 'i/o timeout'
-        step_result.presentation.status = self.m.step.FAILURE
-        failure_lines = [
-            'I/O timed out. Last 10 lines of kernel output:',
-        ] + kernel_output_lines[-10:]
-        raise self.m.step.StepTimeout('\n'.join(failure_lines),
-                                      '%s seconds' % TEST_IO_TIMEOUT_SECS)
-
-      elif result.state == self.m.swarming.TaskState.TASK_FAILURE:
-        step_result.presentation.status = self.m.step.EXCEPTION
-        raise self.m.step.InfraFailure(
-            'Swarming task failed:\n%s' % result.output)
+    result.analyze()
 
   # This method cannot live in api.json, as it makes use of api.file, which
   # already depends on api.json.

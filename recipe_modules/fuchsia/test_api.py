@@ -89,8 +89,9 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
       if requires_secrets:
         extra_steps.extend(self.secrets_step_data())
       if run_tests and not expect_failure:
-        extra_steps.append(
-            self.tasks_step_data(self.task_mock_data(device=on_device)))
+        outputs = ['out.tar'] if on_device else ['output.fs']
+        extra_steps.append(self.tasks_step_data(
+          self.m.swarming.task_result(id='1', name='test', outputs=outputs)))
         extra_steps.append(self.test_step_data())
       if run_host_tests and not expect_failure:
         extra_steps.append(self.test_step_data(host_results=True))
@@ -117,49 +118,19 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
       ret += s
     return ret
 
-  def task_mock_data(self,
-                     id='39927049b6ee7010',
-                     name='test',
-                     state=None,
-                     output='hello world!',
-                     outputs=None,
-                     device=False):
-    """Returns mock data for task results.
-
-    This should be used by any test which calls api.fuchsia.test*() and passed
-    to tasks_step_data.
-
-    Args:
-      state (api.swarming.TaskState): The collected task's state.
-      output (str): The mock task's stdout/stderr.
-      outputs (list(str)|None): Outputs of the task.
-      device (bool): Whether we're mocking testing on a hardware device.
-
-    Returns:
-      Mock data for a Swarming task result which ran Fuchsia tests.
-    """
-    outputs = outputs or (['out.tar'] if device else ['output.fs'])
-    return self.m.swarming.task_data(
-        id=id,
-        name=name,
-        state=state or self.m.swarming.TaskState.SUCCESS,
-        output=output,
-        outputs=outputs)
-
-  def tasks_step_data(self, *task_data):
+  def tasks_step_data(self, *task_results):
     """Returns mock step data for collecting Swarming test tasks.
 
     This should be used by any test which calls api.fuchsia.test*().
 
     Args:
-      task_data (seq[StepTestData]): step test data to be used for the collect
-        step.
+      task_results (seq[StepTestData]): step test data to be used for the
+        collect step.
 
     Returns:
       RecipeTestApi.step_data for the collect step.
     """
-    return self.step_data('collect',
-                          self.m.swarming.collect(task_data=task_data))
+    return self.step_data('collect', self.m.swarming.collect(task_results))
 
   def shards_step_data(self, shards):
     """Returns mock step data for test shards.

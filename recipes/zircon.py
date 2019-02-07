@@ -19,11 +19,11 @@ DEPS = [
   'infra/jiri',
   'infra/minfs',
   'infra/qemu',
-  'infra/swarming',
   'infra/tar',
   'infra/testing',
   'infra/zbi',
   'recipe_engine/buildbucket',
+  'recipe_engine/cipd',
   'recipe_engine/context',
   'recipe_engine/file',
   'recipe_engine/isolated',
@@ -35,6 +35,7 @@ DEPS = [
   'recipe_engine/raw_io',
   'recipe_engine/source_manifest',
   'recipe_engine/step',
+  'recipe_engine/swarming',
   'recipe_engine/tempfile',
 ]
 
@@ -94,6 +95,9 @@ NUC_SCRATCH_BLOCK_DEVICE_PATH = '/dev/sys/pci/00:17.0/ahci/sata2/block'
 DEVICE_TYPE_TO_SCRATCH_BLOCK_DEVICE_PATH = {
     'Intel NUC Kit NUC7i5DNHE': NUC_SCRATCH_BLOCK_DEVICE_PATH,
 }
+
+CORE_TESTS_TASK_NAME = 'core tests'
+BOOTED_TESTS_TASK_NAME = 'booted tests'
 
 PROPERTIES = {
   'project':
@@ -261,7 +265,7 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
   # fresh directory.
   image_manifest_name = 'images-created_by_recipe.json'
   botanist_cmd = [
-    './botanist/botanist',
+    './botanist',
     'zedboot',
     '-netboot',
     '-images', image_manifest_name,
@@ -269,9 +273,10 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
     '-out', output_archive_name,
   ]
 
-  cipd_packages=[
-      ('botanist', 'fuchsia/tools/botanist/linux-amd64', api.fuchsia.botanist_version),
-  ]
+  ensure_file = api.cipd.EnsureFile()
+  ensure_file.add_package('fuchsia/tools/botanist/linux-amd64',
+                          api.fuchsia.botanist_version)
+
   zedboot_name = None
   if target == 'arm64':
     # Create a Zedboot image for flashing physical hardware.
@@ -293,10 +298,9 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
         cmdline_file=cmdline_file)
     # Only use fastboot paths for the Vim2.
     if device_type == 'Khadas Vim2 Max':
-      botanist_cmd.extend(['-fastboot', './fastboot/fastboot'])
-      cipd_packages.append(
-          ('fastboot', 'fuchsia/infra/external/fastboot/linux-amd64', 'latest'),
-      )
+      botanist_cmd.extend(['-fastboot', './fastboot'])
+      ensure_file.add_package('fuchsia/infra/external/fastboot/linux-amd64',
+                            'latest')
 
   # Botanist args must be added after all flags are set
   botanist_cmd.append('zircon.autorun.boot=/boot/bin/sh+/boot/' + RUNCMDS_BOOTFS_PATH)
@@ -304,27 +308,26 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
   digest = IsolateImages(api, build_dir, image_manifest_name, ZIRCON_ZBI_NAME,
                          zedboot_relpath=zedboot_name)
 
-  with api.context(infra_steps=True):
-    # Trigger task.
-    trigger_result = api.swarming.trigger(
-        'booted tests',
-        botanist_cmd,
-        isolated=digest,
-        dimensions={
-          'pool': 'fuchsia.tests',
-          'device_type': device_type,
-        },
-        io_timeout=TEST_IO_TIMEOUT_SECS,
-        hard_timeout=40*60, # 40 minute hard timeout
-        outputs=[output_archive_name],
-        cipd_packages=cipd_packages,
-    )
-    # Collect results.
-    results = api.swarming.collect(tasks_json=api.json.input(trigger_result.json.output))
-    # This assert just makes sure that we only get 1 result back, as requested.
-    # If this assert fails, it indicates a fatal error in our stack.
-    assert len(results) == 1
-    result = results[0]
+  request = api.swarming.task_request().with_name(BOOTED_TESTS_TASK_NAME)
+  request = (request.with_slice(0, request[0].
+      with_command(botanist_cmd).
+      with_isolated(digest).
+      with_dimensions(pool='fuchsia.tests', device_type=device_type).
+      with_io_timeout_secs(TEST_IO_TIMEOUT_SECS).
+      with_execution_timeout_secs(40*60).
+      with_outputs([output_archive_name]).
+      with_cipd_ensure_file(ensure_file),
+  ))
+
+  request_metadata = api.swarming.trigger('trigger 1 task', [request])
+
+  output_dir = api.path.mkdtemp('swarming')
+  results = api.swarming.collect('collect', tasks=request_metadata,
+                                 output_dir=output_dir)
+  # This assert just makes sure that we only get 1 result back, as requested.
+  # If this assert fails, it indicates a fatal error in our stack.
+  assert len(results) == 1
+  result = results[0]
   symbolizer_output = api.path['cleanup'].join('symbolizer-output.json')
   api.fuchsia.analyze_collect_result(
       'task results',
@@ -393,7 +396,7 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
 
   # Generate the botanist QEMU commands.
   base_botanist_cmd = [
-    './botanist/botanist',
+    './botanist',
     'qemu',
     '-qemu-dir', './qemu/bin',
     '-images', image_manifest_name,
@@ -420,35 +423,93 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
                          qemu_kernel_relpath=TARGET_TO_KERNEL_IMAGE[target],
                          extra_files=(minfs_image,))
 
-  # Trigger a task that runs the core tests in place of userspace at boot.
-  core_task = TriggerTestsTask(
-      api=api,
-      name='core tests',
-      cmd=core_tests_botanist_cmd,
-      arch=arch,
-      use_kvm=use_kvm,
-      isolated_hash=digest,
-      timeout_secs=10*60, # 10 minute hard timeout.
-  )
-  # Trigger a task that runs tests in the standard way with runtests and
+  # Trigger two tasks: one that runs the core tests in place of userspace at
+  # boot and one that runs tests in the standard way with runtests and
   # the runcmds script.
-  booted_task = TriggerTestsTask(
-      api=api,
-      name='booted tests',
-      cmd=booted_tests_botanist_cmd,
-      arch=arch,
-      use_kvm=use_kvm,
-      isolated_hash=digest,
-      output=minfs_image_name,
-      timeout_secs=40*60, # 40 minute hard timeout.
+  requests = [
+    ConstructTestTaskRequest(
+        api=api,
+        name=CORE_TESTS_TASK_NAME,
+        cmd=core_tests_botanist_cmd,
+        arch=arch,
+        use_kvm=use_kvm,
+        isolated_hash=digest,
+        timeout_secs=10*60, # 10 minute hard timeout.
+    ),
+    ConstructTestTaskRequest(
+        api=api,
+        name=BOOTED_TESTS_TASK_NAME,
+        cmd=booted_tests_botanist_cmd,
+        arch=arch,
+        use_kvm=use_kvm,
+        isolated_hash=digest,
+        outputs=[minfs_image_name],
+        timeout_secs=40*60, # 40 minute hard timeout.
+    ),
+  ]
+
+  request_metadata = api.swarming.trigger('trigger 2 tasks', requests)
+
+  output_dir = api.path.mkdtemp('swarming')
+  results = api.swarming.collect('collect',
+                                 tasks=request_metadata,
+                                 output_dir=output_dir)
+
+  results_map = {r.name: r for r in results}
+
+  # Analyze core tests results.
+  symbolizer_output = api.path['cleanup'].join('symbolizer-output.json')
+  api.fuchsia.analyze_collect_result(
+      'core tests task results',
+      results_map[CORE_TESTS_TASK_NAME],
+      build_dir,
+      api.path['start_dir'],
+      symbolizer_output,
   )
 
-  # Collect task results and analyze.
-  return FinalizeTestsTasks(api, core_task, booted_task, minfs_image_name, build_dir)
+  # Because of the way these tests run (they are the only user-mode process in
+  # the system, and then the system shuts down) we can't collect an exit code or
+  # nicely structured output, so we have to search the output for a hard-coded
+  # string to detect success.
+  if CORE_TESTS_SUCCESS_STR not in results_map[CORE_TESTS_TASK_NAME].output:
+    raise StepFailure(
+        'Did not find string "%s" in kernel log, so assuming core tests '
+        'failed.' % CORE_TESTS_SUCCESS_STR)
 
-def TriggerTestsTask(api, name, cmd, arch, use_kvm, isolated_hash, output='',
-                     timeout_secs=60*60):
-  """TriggerTestsTask triggers a task to execute a command on a remote machine.
+  # Analyze booted tests results just like the fuchsia recipe module does.
+  booted_result = results_map[BOOTED_TESTS_TASK_NAME]
+  api.fuchsia.analyze_collect_result(
+      'booted tests task results',
+      booted_result,
+      build_dir,
+      api.path['start_dir'],
+      symbolizer_output,
+  )
+
+  # Extract test results from the MinFS image.
+  test_results_dir = api.fuchsia.results_dir_on_host.join('target')
+  test_results_map = api.minfs.copy_image(
+      step_name='extract results',
+      image_path=booted_result.outputs[minfs_image_name],
+      out_dir=test_results_dir,
+  ).raw_io.output_dir
+
+  # Analyze the test results and report them in the presentation.
+  return api.testing.FuchsiaTestResults(
+      name='booted',
+      build_dir=build_dir,
+      results_dir=test_results_dir,
+      zircon_kernel_log=booted_result.output,
+      outputs=test_results_map,
+      api=api,
+      symbolizer_output=symbolizer_output,
+      checkout_root=api.path['start_dir'],
+  )
+
+def ConstructTestTaskRequest(api, name, cmd, arch, use_kvm, isolated_hash,
+                             outputs=[], timeout_secs=60*60):
+  """ConstructTestTaskRequest returns a task request to execute on a remote
+  machine.
 
   The remote machine is guaranteed to have QEMU and botanist installed
 
@@ -462,14 +523,14 @@ def TriggerTestsTask(api, name, cmd, arch, use_kvm, isolated_hash, output='',
       task.
     isolated_hash (str): A digest of the isolated containing the build
       artifacts.
-    output (str): Optional relative path to an output file on the target
-      machine which will be isolated and returned back to the machine
+    outputs (list(str)): Optional list of relative paths to output files on the
+      target machine which will be isolated and returned back to the machine
       executing this recipe.
     timeout_secs (int): The amount of seconds the task should run for before
       timing out.
 
   Returns:
-    The task ID of the triggered task.
+    The swarming task request (api.swarming.TaskRequest).
   """
   # If we're not using KVM, we'll be executing on an x86 machine, so we need to
   # make sure we're dropping in the correct binaries.
@@ -494,87 +555,22 @@ def TriggerTestsTask(api, name, cmd, arch, use_kvm, isolated_hash, output='',
     # number.
     dimensions['cpu'] = 'x86-64'
 
-  with api.context(infra_steps=True):
-    # Trigger task.
-    trigger_result = api.swarming.trigger(
-        name,
-        cmd,
-        isolated=isolated_hash,
-        dimensions=dimensions,
-        hard_timeout=timeout_secs,
-        io_timeout=TEST_IO_TIMEOUT_SECS,
-        cipd_packages=[('qemu', 'fuchsia/qemu/linux-%s' % cipd_arch, 'latest'),
-                       ('botanist', 'fuchsia/tools/botanist/linux-%s' % cipd_arch,
-                        api.fuchsia.botanist_version)],
-        outputs=[output] if output else None,
-    ).json.output
-    assert 'tasks' in trigger_result and len(trigger_result['tasks']) == 1
-    return trigger_result['tasks'][0]['task_id']
+  ensure_file = api.cipd.EnsureFile()
+  ensure_file.add_package('fuchsia/qemu/linux-%s' % cipd_arch, 'latest',
+                          subdir='qemu')
+  ensure_file.add_package('fuchsia/tools/botanist/linux-%s' % cipd_arch,
+                          api.fuchsia.botanist_version)
 
-
-def FinalizeTestsTasks(api, core_task, booted_task, booted_task_output_image,
-                       build_dir):
-  """Waits on the tasks running core tests and booted tests, then analyzes the
-  results.
-
-  Args:
-    core_task (str): The swarming task ID of the task running core tests.
-    booted_task (str): The swarming task ID of the task running booted tests.
-    build_dir (Path): A path to the directory containing build artifacts.
-  """
-  with api.context(infra_steps=True):
-    collect_results = api.swarming.collect(tasks=[core_task, booted_task])
-  results_map = {r.id: r for r in collect_results}
-
-  # Analyze core tests results.
-  symbolizer_output = api.path['cleanup'].join('symbolizer-output.json')
-  api.fuchsia.analyze_collect_result(
-      'core tests task results',
-      results_map[core_task],
-      build_dir,
-      api.path['start_dir'],
-      symbolizer_output,
-  )
-
-  # Because of the way these tests run (they are the only user-mode process in
-  # the system, and then the system shuts down) we can't collect an exit code or
-  # nicely structured output, so we have to search the output for a hard-coded
-  # string to detect success.
-  if CORE_TESTS_SUCCESS_STR not in results_map[core_task].output:
-    raise StepFailure(
-        'Did not find string "%s" in kernel log, so assuming core tests '
-        'failed.' % CORE_TESTS_SUCCESS_STR)
-
-  # Analyze booted tests results just like the fuchsia recipe module does.
-  booted_result = results_map[booted_task]
-  api.fuchsia.analyze_collect_result(
-      'booted tests task results',
-      booted_result,
-      build_dir,
-      api.path['start_dir'],
-      symbolizer_output,
-  )
-
-  # Extract test results from the MinFS image.
-  test_results_dir = api.fuchsia.results_dir_on_host.join('target')
-  test_results_map = api.minfs.copy_image(
-      step_name='extract results',
-      image_path=booted_result.outputs[booted_task_output_image],
-      out_dir=test_results_dir,
-  ).raw_io.output_dir
-
-  # Analyze the test results and report them in the presentation.
-  return api.testing.FuchsiaTestResults(
-      name='booted',
-      build_dir=build_dir,
-      results_dir=test_results_dir,
-      zircon_kernel_log=booted_result.output,
-      outputs=test_results_map,
-      api=api,
-      symbolizer_output=symbolizer_output,
-      checkout_root=api.path['start_dir'],
-  )
-
+  request = api.swarming.task_request().with_name(name)
+  return (request.with_slice(0, request[0].
+    with_command(cmd).
+    with_isolated(isolated_hash).
+    with_dimensions(**dimensions).
+    with_execution_timeout_secs(timeout_secs).
+    with_io_timeout_secs(TEST_IO_TIMEOUT_SECS).
+    with_outputs(outputs).
+    with_cipd_ensure_file(ensure_file)
+  ))
 
 def _BlockDeviceTestExtraUserManifestLines(api, tmp_dir, block_device_path):
   extra_user_manifest_lines = []
@@ -734,7 +730,6 @@ def RunSteps(api, project, manifest, remote, target, toolchain, make_args,
 
   if run_tests:
     api.qemu.ensure_qemu()
-    api.swarming.ensure_swarming(version='latest')
     if device_type == 'QEMU':
       # The MinFS tool is generated during the Zircon build, so only after we
       # build may we set the recipe module's tool path.
@@ -764,36 +759,60 @@ def GenTests(api):
   )
 
   # Step test data for triggering the booted tests task.
-  booted_tests_trigger_data = api.step_data(
-      'trigger booted tests',
-      api.swarming.trigger(
-          'booted tests',
-          'qemu',
-          task_id='11',
-      ),
+  qemu_trigger_data = api.step_data(
+      'trigger 2 tasks',
+      api.swarming.trigger(task_names=[
+          CORE_TESTS_TASK_NAME, BOOTED_TESTS_TASK_NAME,
+      ]),
   )
-  # Step test data for collecting core and booted tasks.
-  core_task_datum = api.swarming.task_data(
-      id='10', state=api.swarming.TaskState.SUCCESS,
-      output=CORE_TESTS_SUCCESS_STR, outputs=['output-created_by_recipe.fs'])
-  booted_task_datum = api.swarming.task_data(
-      id='11', state=api.swarming.TaskState.SUCCESS, outputs=['output-created_by_recipe.fs'])
-  collect_data = api.step_data('collect', api.swarming.collect(
-      task_data=(core_task_datum, booted_task_datum)))
-  # Step test data for triggering the core tests task.
-  core_tests_trigger_data = api.step_data(
-      'trigger core tests',
-      api.swarming.trigger(
-          'core tests',
-          'qemu',
-          task_id='10',
-      ),
+
+  device_trigger_data = api.step_data(
+      'trigger 1 task',
+      api.swarming.trigger(task_names=[
+          BOOTED_TESTS_TASK_NAME,
+      ]),
   )
-  test_data = (core_tests_trigger_data +
-      booted_tests_trigger_data +
-      collect_data +
-      api.fuchsia.test_step_data()
+
+  core_task_result = api.swarming.task_result(
+      id='0',
+      name=CORE_TESTS_TASK_NAME,
+      output=CORE_TESTS_SUCCESS_STR,
+      outputs=['output-created_by_recipe.fs']
   )
+  # This task should trigger a failure because its output does not contain
+  # CORE_TESTS_SUCCESS_STR
+  failed_core_task_result = api.swarming.task_result(
+      id='0',
+      name=CORE_TESTS_TASK_NAME,
+      output='not success',
+  )
+  booted_qemu_task_result = api.swarming.task_result(
+      id='1',
+      name=BOOTED_TESTS_TASK_NAME,
+      outputs=['output-created_by_recipe.fs'],
+  )
+  booted_device_task_result = api.swarming.task_result(
+      id='1',
+      name=BOOTED_TESTS_TASK_NAME,
+      outputs=['out.tar'],
+  )
+
+  qemu_collect_data = api.step_data('collect', api.swarming.collect(
+      task_results=[core_task_result, booted_qemu_task_result]))
+  failed_core_test_collect_data = api.step_data('collect', api.swarming.collect(
+      task_results=[failed_core_task_result, booted_qemu_task_result]))
+  device_collect_data = api.step_data('collect', api.swarming.collect(
+      task_results=[booted_device_task_result]))
+
+  qemu_test_data = (
+    qemu_trigger_data + qemu_collect_data + api.fuchsia.test_step_data()
+  )
+  failed_core_test_data = qemu_trigger_data + failed_core_test_collect_data
+  device_test_data = (
+    device_trigger_data + device_collect_data + api.fuchsia.test_step_data()
+  )
+
+
   yield (api.test('ci_arm64') +
       ci_build +
       api.properties(project='zircon',
@@ -802,7 +821,7 @@ def GenTests(api):
                      target='arm64',
                      toolchain='gcc',
                      run_tests=True) +
-      test_data)
+      qemu_test_data)
   yield (api.test('ci_arm64_nokvm') +
       ci_build +
       api.properties(project='zircon',
@@ -812,7 +831,7 @@ def GenTests(api):
                      toolchain='gcc',
                      use_kvm=False,
                      run_tests=True) +
-      test_data)
+      qemu_test_data)
   yield (api.test('ci_host_tests') +
       ci_build +
       api.properties(project='zircon',
@@ -830,7 +849,7 @@ def GenTests(api):
                      toolchain='gcc',
                      run_tests=True,
                      run_host_tests=True) +
-      test_data)
+      qemu_test_data)
   yield (api.test('ci_x86') +
       ci_build +
       api.properties(project='zircon',
@@ -839,7 +858,7 @@ def GenTests(api):
                      target='x64',
                      toolchain='gcc',
                      run_tests=True) +
-      test_data)
+      qemu_test_data)
   yield (api.test('ci_x86_with_args') +
       ci_build +
       api.properties(project='zircon',
@@ -849,7 +868,7 @@ def GenTests(api):
                      runtests_args='-L',
                      toolchain='gcc',
                      run_tests=True) +
-      test_data)
+      qemu_test_data)
   yield (api.test('ci_x86_nokvm') +
       ci_build +
       api.properties(project='zircon',
@@ -859,7 +878,7 @@ def GenTests(api):
                      toolchain='gcc',
                      use_kvm=False,
                      run_tests=True) +
-      test_data)
+      qemu_test_data)
 
   yield (api.test('ci_device_Intel_NUC_Kit_NUC7i5DNHE') +
       ci_build +
@@ -870,11 +889,7 @@ def GenTests(api):
                       toolchain='gcc',
                       device_type='Intel NUC Kit NUC7i5DNHE',
                       run_tests=True) +
-      booted_tests_trigger_data +
-      api.step_data('collect', api.swarming.collect(
-          task_data=[api.swarming.task_data(outputs=['out.tar'])],
-      )) +
-      api.fuchsia.test_step_data())
+      device_test_data)
 
   yield (api.test('ci_device_Khadas_Vim2_Max') +
       ci_build +
@@ -885,27 +900,8 @@ def GenTests(api):
                       toolchain='gcc',
                       device_type='Khadas Vim2 Max',
                       run_tests=True) +
-      booted_tests_trigger_data +
-      api.step_data('collect', api.swarming.collect(
-          task_data=[api.swarming.task_data(outputs=['out.tar'])],
-      )) +
-      api.fuchsia.test_step_data())
+      device_test_data)
 
-  yield (api.test('task_failure') +
-      ci_build +
-      api.properties(project='zircon',
-                     manifest='manifest',
-                     remote='https://fuchsia.googlesource.com/zircon',
-                     target='x64',
-                     toolchain='gcc',
-                     run_tests=True) +
-      core_tests_trigger_data +
-      booted_tests_trigger_data +
-      api.step_data('collect', api.swarming.collect(
-          task_data=[
-            api.swarming.task_data(id='10', state=api.swarming.TaskState.TASK_FAILURE),
-            api.swarming.task_data(id='11', state=api.swarming.TaskState.TASK_FAILURE),
-          ])))
   yield (api.test('asan') +
       ci_build +
      api.properties(project='zircon',
@@ -914,7 +910,7 @@ def GenTests(api):
                     target='x64',
                     toolchain='asan',
                     run_tests=True) +
-      test_data)
+      qemu_test_data)
   yield (api.test('lto') +
      api.properties(project='zircon',
                     manifest='manifest',
@@ -922,7 +918,7 @@ def GenTests(api):
                     target='x64',
                     toolchain='lto',
                     run_tests=True) +
-      test_data)
+      qemu_test_data)
   yield (api.test('thinlto') +
      ci_build +
      api.properties(project='zircon',
@@ -931,7 +927,7 @@ def GenTests(api):
                     target='x64',
                     toolchain='thinlto',
                     run_tests=True) +
-      test_data)
+      qemu_test_data)
   yield (api.test('profile') +
      ci_build +
      api.properties(project='zircon',
@@ -941,7 +937,7 @@ def GenTests(api):
                     toolchain='profile',
                     run_tests=True,
                     gcs_bucket='fuchsia-build') +
-      test_data)
+      qemu_test_data)
   yield (api.test('cq_try') +
      try_build +
      api.properties.tryserver(
@@ -951,7 +947,7 @@ def GenTests(api):
          target='x64',
          toolchain='clang',
          run_tests=True) +
-      test_data)
+      qemu_test_data)
   yield (api.test('no_run_tests') +
      try_build +
      api.properties.tryserver(
@@ -970,14 +966,6 @@ def GenTests(api):
          toolchain='clang',
          make_args=['DEBUG_HARD=1']))
 
-  # This task should trigger a failure because its output does not contain
-  # CORE_TESTS_SUCCESS_STR
-  failed_core_task_datum = api.swarming.task_data(
-      id='10', output='not success')
-  core_tests_failed_collect_data = api.step_data(
-      'collect',
-      api.swarming.collect(task_data=(failed_core_task_datum, booted_task_datum)
-      ))
   yield (api.test('ci_core_test_failure') +
       ci_build +
       api.properties(project='zircon',
@@ -986,6 +974,4 @@ def GenTests(api):
                      target='x64',
                      toolchain='clang',
                      run_tests=True) +
-      core_tests_trigger_data +
-      booted_tests_trigger_data +
-      core_tests_failed_collect_data)
+      failed_core_test_data)

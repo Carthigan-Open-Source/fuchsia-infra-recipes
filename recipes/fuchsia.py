@@ -34,6 +34,7 @@ DEPS = [
     'recipe_engine/python',
     'recipe_engine/raw_io',
     'recipe_engine/step',
+    'recipe_engine/swarming',
 ]
 
 PROPERTIES = {
@@ -542,6 +543,10 @@ def GenTests(api):
   )
 
   # Test cases for testing in shards.
+  # TODO(IN-984): during mass clean-up, move this into into api.testing.test_api.
+  testrunner_outputs = [
+      'out.tar', 'testrunner-stdout.txt', 'testrunner-stderr.txt',
+  ]
   yield api.fuchsia.test(
       'test_in_shards',
       clear_default_steps=True,
@@ -575,8 +580,12 @@ def GenTests(api):
               ),
           ]),
           api.fuchsia.tasks_step_data(
-              api.fuchsia.task_mock_data(id='610', name='QEMU'),
-              api.fuchsia.task_mock_data(id='710', name='NUC'),
+              api.swarming.task_result(
+                id='610', name='QEMU', outputs=testrunner_outputs,
+              ),
+              api.swarming.task_result(
+                id='710', name='NUC', outputs=testrunner_outputs,
+              ),
           ),
           api.fuchsia.test_step_data(shard_name='QEMU'),
           api.fuchsia.test_step_data(shard_name='NUC'),
