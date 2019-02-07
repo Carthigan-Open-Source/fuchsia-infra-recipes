@@ -43,6 +43,7 @@ SUMMARY_JSON = {
     }
 }
 
+
 def RunSteps(api, with_summary):
   checkout = api.checkout.CheckoutResults(
       api=api, root_dir=api.path['start_dir'], snapshot_file=None)

@@ -68,9 +68,7 @@ def GenTests(api):
 
   yield api.checkout.test(
       'global_integration_tryjob',
-      properties=dict(
-          project='integration',
-      ),
+      properties=dict(project='integration',),
   )
 
   yield api.checkout.test(
@@ -84,24 +82,18 @@ def GenTests(api):
 
   yield api.checkout.test(
       'local_integration_tryjob',
-      properties=dict(
-          project='garnet',
-      ),
+      properties=dict(project='garnet',),
   )
 
   yield api.checkout.test(
       'local_integration_ci',
       tryjob=False,
-      properties=dict(
-          project='garnet',
-      ),
+      properties=dict(project='garnet',),
   )
 
   yield api.checkout.test(
       'tryjob_with_patchfile',
-      properties=dict(
-          project='garnet',
-      ),
+      properties=dict(project='garnet',),
       patchfile=[{
           'ref': 'refs/changes/cc/aabbcc/1',
           'host': 'example-review.googlesource.com',
@@ -110,9 +102,7 @@ def GenTests(api):
 
   yield api.checkout.test(
       'fail_to_patch_over_gerrit_change',
-      properties=dict(
-          project='garnet',
-      ),
+      properties=dict(project='garnet',),
       patchfile=[{
           'ref': 'refs/changes/cc/aabbcc/1',
           'host': 'fuchsia-review.googlesource.com',
@@ -121,9 +111,7 @@ def GenTests(api):
 
   yield api.checkout.test(
       'fail_to_patch_same_project_many_times',
-      properties=dict(
-          project='garnet',
-      ),
+      properties=dict(project='garnet',),
       patchfile=[{
           'ref': 'refs/changes/cc/aabbcc/1',
           'host': 'fuchsia-review.googlesource.com',
@@ -137,9 +125,7 @@ def GenTests(api):
 
   yield api.checkout.test(
       'when_patchfile_host_has_protocol',
-      properties=dict(
-          project='garnet',
-      ),
+      properties=dict(project='garnet',),
       patchfile=[{
           'ref': 'refs/changes/cc/aabbcc/1',
           'host': 'https://fuchsia-review.googlesource.com',
@@ -148,9 +134,7 @@ def GenTests(api):
 
   yield api.checkout.test(
       'should_ignore_patches_for_non_dependant_projects',
-      properties=dict(
-          project='zircon',
-      ),
+      properties=dict(project='zircon',),
       patchfile=[{
           'ref': 'refs/changes/cc/aabbcc/1',
           'host': 'https://fuchsia-review.googlesource.com',

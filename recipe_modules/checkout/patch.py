@@ -1,4 +1,3 @@
-
 # Copyright 2018 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
@@ -18,6 +17,7 @@ import collections
 #   directory.  When checking out from a gerrit patchset (i.e. when running on CQ),
 #   CheckoutApi will patch any changes listed in this file.
 PatchInput = collections.namedtuple('PatchInput', 'ref host project')
+
 
 class PatchFile:
   """A file used to patch one or more changes from unrelated projects into a workspace.
@@ -41,7 +41,6 @@ class PatchFile:
       patch_inputs.append(PatchInput(**js_object))
 
     return PatchFile(patch_inputs)
-
 
   def __init__(self, patch_inputs):
     self.patch_inputs = patch_inputs

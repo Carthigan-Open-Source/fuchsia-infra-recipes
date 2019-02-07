@@ -195,8 +195,8 @@ def GenTests(api):
           run_tests=True,
           gcs_bucket='###fuchsia-build###',
       ),
-  ) + api.path.exists(api.path['start_dir'].join(
-      'out', 'x64', 'obj', 'build', 'images', 'system.snapshot'))
+  ) + api.path.exists(api.path['start_dir'].join('out', 'x64', 'obj', 'build',
+                                                 'images', 'system.snapshot'))
 
   # Test case for custom Clang toolchain.
   yield api.build.test(

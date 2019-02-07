@@ -248,36 +248,37 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
       # Garnet & Peridot merged into the Fuchsia stem, this logic represents
       # their current state pending further unification inside a single repo.
       if repo == 'fuchsia':
-          layers = ['garnet', 'peridot']
+        layers = ['garnet', 'peridot']
       else:
-          layers = [repo]
+        layers = [repo]
       for layer in layers:
         if layer.startswith('vendor/'):
-            vendor = layer[len('vendor/'):]
-            layer_args = [
-                '--vendor-layer',
-                vendor,
-            ]
-            namespace_args = [
-                '--namespaces',
-                vendor,
-            ]
+          vendor = layer[len('vendor/'):]
+          layer_args = [
+              '--vendor-layer',
+              vendor,
+          ]
+          namespace_args = [
+              '--namespaces',
+              vendor,
+          ]
         else:
-            layer_args = [
-                '--layer',
-                layer,
-            ]
-            namespace_args = []
+          layer_args = [
+              '--layer',
+              layer,
+          ]
+          namespace_args = []
 
         api.python(
             'validate %s FIDL namespaces' % layer,
             api.path['start_dir'].join('scripts', 'style',
-                                        'verify-fidl-libraries.py'),
+                                       'verify-fidl-libraries.py'),
             args=layer_args + namespace_args)
 
         api.python(
             'validate %s build packages' % layer,
-            api.path['start_dir'].join('scripts', 'packages', 'verify_layer.py'),
+            api.path['start_dir'].join('scripts', 'packages',
+                                       'verify_layer.py'),
             args=layer_args + [
                 '--json-validator',
                 validator,

@@ -41,10 +41,9 @@ VARIANTS_ZIRCON = [
 IMAGES_JSON = 'images.json'
 ZEDBOOT_IMAGES_JSON = 'zedboot_images.json'
 
-
 # Name of BigQuery project and table for uploading artifacts.
-BIGQUERY_PROJECT='fuchsia-infra'
-BIGQUERY_ARTIFACTS_DATASET='artifacts'
+BIGQUERY_PROJECT = 'fuchsia-infra'
+BIGQUERY_ARTIFACTS_DATASET = 'artifacts'
 
 
 class FuchsiaBuildResults(object):
