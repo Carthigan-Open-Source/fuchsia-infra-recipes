@@ -72,6 +72,11 @@ def RunSteps(api, repository, branch, revision, platform):
     if host_platform == target_platform:
       run_bash = go_dir.join('src', 'run.bash')
 
+      # The recipe engine leaks a file descriptor into the environment, and
+      # this ends up propagating through tests until it eventually results in
+      # https://github.com/golang/go/issues/24285. This change closes FD 3
+      # in run.bash, ensuring that when the test runs, FD numbers will be
+      # as expected.
       txt = api.file.read_text('read run.bash', run_bash,
                                test_data='#!/bin/bash\n# lol')
       nlpos = txt.find('\n')
