@@ -24,7 +24,6 @@ DEPS = [
     'infra/checkout',
     'infra/fuchsia',
     'infra/minfs',
-    'infra/swarming',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
     'recipe_engine/file',

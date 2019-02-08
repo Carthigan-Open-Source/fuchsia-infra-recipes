@@ -28,7 +28,6 @@
   * [ninja](#recipe_modules-ninja)
   * [qemu](#recipe_modules-qemu)
   * [release](#recipe_modules-release)
-  * [swarming](#recipe_modules-swarming)
   * [tar](#recipe_modules-tar)
   * [testing](#recipe_modules-testing)
   * [testsharder](#recipe_modules-testsharder) &mdash; Recipe module that wraps the testsharder tool, which searches a Fuchsia build for test specifications and groups them into shards.
@@ -96,7 +95,6 @@
   * [rust_toolchain](#recipes-rust_toolchain) &mdash; Recipe for building Rust toolchain.
   * [sdk](#recipes-sdk) &mdash; Recipe for building Fuchsia SDKs.
   * [sdk_subbuild](#recipes-sdk_subbuild) &mdash; Recipe for building Fuchsia SDKs.
-  * [swarming:examples/full](#recipes-swarming_examples_full)
   * [tar:examples/full](#recipes-tar_examples_full)
   * [testing:examples/full](#recipes-testing_examples_full)
   * [testsharder:examples/full](#recipes-testsharder_examples_full)
@@ -1188,83 +1186,6 @@ Args:
 #### **class [ReleaseApi](/recipe_modules/release/api.py#10)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 ReleaseApi supports release automation.
-### *recipe_modules* / [swarming](/recipe_modules/swarming)
-
-[DEPS](/recipe_modules/swarming/__init__.py#1): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
-
-#### **class [SwarmingApi](/recipe_modules/swarming/api.py#189)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
-
-APIs for interacting with swarming.
-
-&mdash; **def [\_\_call\_\_](/recipe_modules/swarming/api.py#198)(self, \*args, \*\*kwargs):**
-
-Return a swarming command step.
-
-&mdash; **def [collect](/recipe_modules/swarming/api.py#345)(self, timeout=None, tasks_json=None, tasks=[]):**
-
-Waits on a set of Swarming tasks.
-
-Returns both the step result as well as a set of neatly parsed results.
-
-Args:
-  timeout: timeout to wait for result.
-  tasks_json: load details about the task(s) from the json file.
-  tasks: list of task ids to wait on.
-
-&mdash; **def [ensure\_swarming](/recipe_modules/swarming/api.py#204)(self, version=None):**
-
-Ensures that swarming client is installed.
-
-&mdash; **def [spawn\_tasks](/recipe_modules/swarming/api.py#304)(self, tasks=(), json_output=None):**
-
-Spawns a set of Swarming tasks.
-
-Args:
-  tasks (seq[TaskRequest]): A sequence of task request objects representing
-    the tasks we want to spawn.
-  json_output (Path): Optional filepath to leak a JSON file containing
-    the return value of this method.
-
-Returns:
-  A Python dict representing the JSON spawn response that may be passed into
-    collect().
-
-&emsp; **@property**<br>&mdash; **def [swarming\_client](/recipe_modules/swarming/api.py#218)(self):**
-
-&emsp; **@swarming_server.setter**<br>&mdash; **def [swarming\_server](/recipe_modules/swarming/api.py#227)(self, value):**
-
-Changes URL of Swarming server to use.
-
-&mdash; **def [task\_request](/recipe_modules/swarming/api.py#295)(self, \*args, \*\*kwargs):**
-
-Creates a new TaskRequest object.
-
-Passes down all arguments to the TaskRequest constructor with the exception
-of isolate_server, which is provided by the isolated recipe module.
-
-&mdash; **def [trigger](/recipe_modules/swarming/api.py#232)(self, name, raw_cmd, isolated=None, dump_json=None, dimensions=None, expiration=None, io_timeout=None, execution_timeout=None, idempotent=False, cipd_packages=None, outputs=None):**
-
-Triggers a Swarming task.
-
-Args:
-  name: name of the task.
-  raw_cmd: task command.
-  isolated: hash of isolated test on isolate server.
-  dump_json: dump details about the triggered task(s).
-  dimensions: dimensions to filter slaves on.
-  expiration: seconds before this task request expires.
-  io_timeout: seconds to allow the task to be silent.
-  execution_timeout: seconds before swarming should kill the task.
-  idempotent: whether this task is considered idempotent.
-  cipd_packages: list of 3-tuples corresponding to CIPD packages needed for
-      the task: ('path', 'package_name', 'version'), defined as follows:
-          path: Path relative to the Swarming root dir in which to install
-              the package.
-          package_name: Name of the package to install,
-              eg. "infra/tools/authutil/${platform}"
-          version: Version of the package, either a package instance ID,
-              ref, or tag key/value pair.
-  outputs: list of paths to files which can be downloaded via collect.
 ### *recipe_modules* / [tar](/recipe_modules/tar)
 
 [DEPS](/recipe_modules/tar/__init__.py#5): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]
@@ -1679,7 +1600,7 @@ This differs from the fuchsia recipe in the following ways:
 &mdash; **def [RunSteps](/recipes/fuchsia_connectivity_hacky.py#22)(api):**
 ### *recipes* / [fuchsia\_perf](/recipes/fuchsia_perf.py)
 
-[DEPS](/recipes/fuchsia_perf.py#21): [build](#recipe_modules-build), [catapult](#recipe_modules-catapult), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [minfs](#recipe_modules-minfs), [swarming](#recipe_modules-swarming), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/time][recipe_engine/recipe_modules/time]
+[DEPS](/recipes/fuchsia_perf.py#21): [build](#recipe_modules-build), [catapult](#recipe_modules-catapult), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [minfs](#recipe_modules-minfs), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/time][recipe_engine/recipe_modules/time]
 
 Recipe for building Fuchsia and running performance tests.
 
@@ -1688,7 +1609,7 @@ This differs from the fuchsia recipe in the following ways:
 * Tests are always run (this recipe is not used to verify builds).
 * Test results are uploaded to the catapult dashboard after execution.
 
-&mdash; **def [RunSteps](/recipes/fuchsia_perf.py#132)(api, project, manifest, remote, target, build_type, packages, variants, gn_args, ninja_targets, test_pool, catapult_url, device_type, pave, dashboard_masters_name, dashboard_bots_name, upload_to_dashboard, benchmarks_package, board, product, test_timeout_secs):**
+&mdash; **def [RunSteps](/recipes/fuchsia_perf.py#131)(api, project, manifest, remote, target, build_type, packages, variants, gn_args, ninja_targets, test_pool, catapult_url, device_type, pave, dashboard_masters_name, dashboard_bots_name, upload_to_dashboard, benchmarks_package, board, product, test_timeout_secs):**
 ### *recipes* / [fuchsia\_perfcompare](/recipes/fuchsia_perfcompare.py)
 
 [DEPS](/recipes/fuchsia_perfcompare.py#15): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/time][recipe_engine/recipe_modules/time]
@@ -2004,11 +1925,6 @@ Recipe for building Fuchsia SDKs.
 Recipe for building Fuchsia SDKs.
 
 &mdash; **def [RunSteps](/recipes/sdk_subbuild.py#41)(api, project, manifest, remote, sdk_id):**
-### *recipes* / [swarming:examples/full](/recipe_modules/swarming/examples/full.py)
-
-[DEPS](/recipe_modules/swarming/examples/full.py#8): [swarming](#recipe_modules-swarming), [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties]
-
-&mdash; **def [RunSteps](/recipe_modules/swarming/examples/full.py#25)(api, spawn_tasks):**
 ### *recipes* / [tar:examples/full](/recipe_modules/tar/examples/full.py)
 
 [DEPS](/recipe_modules/tar/examples/full.py#5): [tar](#recipe_modules-tar), [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/step][recipe_engine/recipe_modules/step]
