@@ -81,10 +81,13 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
     if not clear_default_steps:
       # Don't add these if the test is expected to raise an exception;
       # the recipes engine will complain that these steps aren't consumed.
-      run_tests = final_properties.get('run_tests', False)
-      run_host_tests = final_properties.get('run_host_tests', False)
+      get_bool = lambda name: \
+      final_properties.get(name, final_properties.get('test.'+name, False))
+      run_tests = get_bool('run_tests')
+      run_host_tests = get_bool('run_host_tests')
+      requires_secrets = get_bool('requires_secrets')
       on_device = final_properties.get('device_type', 'QEMU') != 'QEMU'
-      requires_secrets = final_properties.get('requires_secrets', False)
+      on_device = on_device or final_properties.get('test.device_type', 'QEMU') != 'QEMU'
 
       if requires_secrets:
         extra_steps.extend(self.secrets_step_data())

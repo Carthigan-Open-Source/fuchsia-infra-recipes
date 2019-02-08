@@ -183,9 +183,57 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   FuchsiaTestResults = FuchsiaTestResults
 
-  def __init__(self, swarming_expiration_timeout_secs, *args, **kwargs):
+  def __init__(self, swarming_expiration_timeout_secs, test_in_shards,
+               run_tests, runtests_args, run_host_tests, test_pool,
+               device_type, networking_for_tests, pave,
+               test_timeout_secs, requires_secrets, *args, **kwargs):
     super(FuchsiaTestApi, self).__init__(*args, **kwargs)
     self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
+    self._test_in_shards = test_in_shards
+    self._run_tests = run_tests
+    self._runtests_args = runtests_args
+    self._run_host_tests = run_host_tests
+    self._test_pool = test_pool
+    self._device_type = device_type
+    self._networking_for_tests = networking_for_tests
+    self._pave = pave
+    self._test_timeout_secs = test_timeout_secs
+    self._requires_secrets = requires_secrets
+
+  # TODO(tonglisayhi) :rename this method to test()
+  def __call__(self, build, shards=None):
+    all_results = []
+    if self._run_tests:
+      if self._test_in_shards:
+        all_results = self.test_in_shards(
+            test_pool=self._test_pool,
+            build=build,
+            shards=shards,
+            timeout_secs=self._test_timeout_secs)
+      else:
+        all_results = [
+            self.test(
+                build=build,
+                test_pool=self._test_pool,
+                timeout_secs=self._test_timeout_secs,
+                pave=self._pave,
+                test_cmds=[
+                    'runtests -o %s %s' % (
+                        self.results_dir_on_target,
+                        self._runtests_args,
+                    ),
+                ],
+                device_type=self._device_type,
+                external_network=self._networking_for_tests,
+                requires_secrets=self._requires_secrets,
+            )
+        ]
+
+    host_test_results = None
+    if self._run_host_tests:
+      host_test_results = self.test_on_host(build)
+
+    return all_results, host_test_results
 
   def _analyze_test_results(self, test_results):
     """Analyzes test results represented by FuchsiaTestResults objects
@@ -402,6 +450,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     isolated = self.m.isolated.isolated(isolate_tree.root)
     isolated.add_dir(isolate_tree.root)
     return isolated.archive('isolate build artifacts')
+
+  @property
+  def is_test_in_shards(self):
+    """Whether to test in shards."""
+    return self._test_in_shards
 
   @property
   def botanist_version(self):

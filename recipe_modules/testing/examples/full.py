@@ -12,6 +12,7 @@ import re
 DEPS = [
     'infra/build',
     'infra/checkout',
+    'infra/experimental',
     'infra/fuchsia',
     'infra/testing',
     'infra/testsharder',
@@ -93,9 +94,7 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
   )
 
   shards = None
-  # TODO(tonglisayhi): change it to `if test_in_shards or api.testing.test_in_shards`
-  # after adding properties to testing module
-  if test_in_shards:
+  if test_in_shards or api.testing.is_test_in_shards:
     # Run the testsharder to collect test specifications and shard them.
     shards = api.testsharder.execute(
         'create test shards',
@@ -103,46 +102,49 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
         label='my_label',
     )
 
-  if run_tests:
-    if test_in_shards:
-      all_results = api.testing.test_in_shards(
-          test_pool='fuchsia.tests', build=build, shards=shards)
-    else:
-      test_results = api.testing.test(
-          build=build,
-          test_pool='fuchsia.tests',
-          pave=pave,
-          device_type=device_type,
-          test_cmds=['runtests' + runtests_args] if run_tests else None,
-          external_network=networking_for_tests,
-          requires_secrets=requires_secrets,
-          host_cmd=host_cmd)
+  if api.experimental.builder_tester:
+    api.testing(build, shards)
+  else:
+    if run_tests:
+      if test_in_shards:
+        all_results = api.testing.test_in_shards(
+            test_pool='fuchsia.tests', build=build, shards=shards)
+      else:
+        test_results = api.testing.test(
+            build=build,
+            test_pool='fuchsia.tests',
+            pave=pave,
+            device_type=device_type,
+            test_cmds=['runtests' + runtests_args] if run_tests else None,
+            external_network=networking_for_tests,
+            requires_secrets=requires_secrets,
+            host_cmd=host_cmd)
+        # Ensure failed_test_outputs gets filled out when tests fail.
+        if test_results.summary and test_results.failed_test_outputs:
+          assert test_results.failed_test_outputs['/hello']
+        # Ensure passed_test_outputs gets filled out when tests pass.
+        if test_results.summary and test_results.passed_test_outputs:
+          assert test_results.passed_test_outputs['/hello']
+        all_results = [test_results]
+
+      with api.step.defer_results():
+        for test_results in all_results:
+          if upload_results:
+            test_results.upload_results(
+                gcs_bucket=gcs_bucket,
+                process_coverage_data='profile' in variants,
+            )
+          test_results.raise_failures()
+
+    if run_host_tests:
+      test_results = api.testing.test_on_host(build)
       # Ensure failed_test_outputs gets filled out when tests fail.
       if test_results.summary and test_results.failed_test_outputs:
-        assert test_results.failed_test_outputs['/hello']
+        assert test_results.failed_test_outputs['[START_DIR]/hello']
       # Ensure passed_test_outputs gets filled out when tests pass.
       if test_results.summary and test_results.passed_test_outputs:
-        assert test_results.passed_test_outputs['/hello']
-      all_results = [test_results]
-
-    with api.step.defer_results():
-      for test_results in all_results:
-        if upload_results:
-          test_results.upload_results(
-              gcs_bucket=gcs_bucket,
-              process_coverage_data='profile' in variants,
-          )
-        test_results.raise_failures()
-
-  if run_host_tests:
-    test_results = api.testing.test_on_host(build)
-    # Ensure failed_test_outputs gets filled out when tests fail.
-    if test_results.summary and test_results.failed_test_outputs:
-      assert test_results.failed_test_outputs['[START_DIR]/hello']
-    # Ensure passed_test_outputs gets filled out when tests pass.
-    if test_results.summary and test_results.passed_test_outputs:
-      assert test_results.passed_test_outputs['[START_DIR]/hello']
-    test_results.raise_failures()
+        assert test_results.passed_test_outputs['[START_DIR]/hello']
+      test_results.raise_failures()
 
 
 def GenTests(api):
@@ -151,6 +153,14 @@ def GenTests(api):
       'isolated_tests_x64',
       properties=dict(run_tests=True),
   )
+  yield api.fuchsia.test(
+      'isolated_tests_x64_builder_tester_split',
+      properties=dict({
+          'test.run_tests': True,
+          'experimental.builder_tester': True
+      }),
+  )
+
   yield api.fuchsia.test(
       'isolated_tests_x64_networking',
       properties=dict(
@@ -169,6 +179,13 @@ def GenTests(api):
   yield api.fuchsia.test(
       'host_tests',
       properties=dict(run_host_tests=True),
+  )
+  yield api.fuchsia.test(
+      'host_tests_builder_tester_split',
+      properties=dict({
+          'test.run_host_tests': True,
+          'experimental.builder_tester': True
+      }),
   )
   yield api.fuchsia.test(
       'isolated_tests_arm64',
@@ -311,6 +328,42 @@ def GenTests(api):
           run_tests=True,
           test_in_shards=True,
       ),
+      steps=[
+          api.fuchsia.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='fuchsia-0000',
+                  tests=[
+                      api.testsharder.test(
+                          name='test0',
+                          location='/path/to/test0',
+                          os='fuchsia',
+                      )
+                  ],
+                  dimensions=dict(device_type='QEMU'),
+              ),
+              api.testsharder.shard(
+                  name='fuchsia-0001',
+                  tests=[
+                      api.testsharder.test(
+                          name='test1',
+                          location='/path/to/test1',
+                          os='linux',
+                      )
+                  ],
+                  dimensions=dict(os='Linux'),
+              ),
+          ]),
+          test_task_data('fuchsia-0000', 'fuchsia-0001'),
+      ])
+
+  yield api.fuchsia.test(
+      'test_in_shards_success_builder_tester_split',
+      clear_default_steps=True,
+      properties=dict({
+          'test.run_tests': True,
+          'test.test_in_shards': True,
+          'experimental.builder_tester': True
+      }),
       steps=[
           api.fuchsia.shards_step_data(shards=[
               api.testsharder.shard(

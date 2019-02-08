@@ -187,9 +187,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
     build.upload_results(gcs_bucket=gcs_bucket, repo='vender/foobar')
 
   shards = None
-  # TODO(tonglisayhi): change it to `if test_in_shards or api.testing.test_in_shards`
-  # after adding properties to testing module
-  if test_in_shards:
+  if test_in_shards or api.testing.is_test_in_shards:
     # Run the testsharder to collect test specifications and shard them.
     shards = api.testsharder.execute(
         'create test shards',

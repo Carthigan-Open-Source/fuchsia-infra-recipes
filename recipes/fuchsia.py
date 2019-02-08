@@ -309,9 +309,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
     build.upload_results(gcs_bucket=gcs_bucket, repo=repo)
 
   shards = None
-  # TODO(tonglisayhi): change it to `if test_in_shards or api.testing.test_in_shards`
-  # after adding properties to testing module
-  if test_in_shards:
+  if test_in_shards or api.testing.is_test_in_shards:
     # Run the testsharder to collect test specifications and shard them.
     shards = api.testsharder.execute(
         'create test shards',
@@ -320,36 +318,39 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
     )
 
   # Run all the tests
-  all_results = []
-  if run_tests:
-    if test_in_shards:
-      all_results = api.testing.test_in_shards(
-          test_pool=test_pool,
-          build=build,
-          shards=shards,
-          timeout_secs=test_timeout_secs)
-    else:
-      all_results = [
-          api.testing.test(
-              build=build,
-              test_pool=test_pool,
-              timeout_secs=test_timeout_secs,
-              pave=pave,
-              test_cmds=[
-                  'runtests -o %s %s' % (
-                      api.testing.results_dir_on_target,
-                      runtests_args,
-                  ),
-              ],
-              device_type=device_type,
-              external_network=networking_for_tests,
-              requires_secrets=requires_secrets,
-          )
-      ]
+  if api.experimental.builder_tester:
+    all_results, host_test_results = api.testing(build, shards)
+  else:
+    all_results = []
+    if run_tests:
+      if test_in_shards:
+        all_results = api.testing.test_in_shards(
+            test_pool=test_pool,
+            build=build,
+            shards=shards,
+            timeout_secs=test_timeout_secs)
+      else:
+        all_results = [
+            api.testing.test(
+                build=build,
+                test_pool=test_pool,
+                timeout_secs=test_timeout_secs,
+                pave=pave,
+                test_cmds=[
+                    'runtests -o %s %s' % (
+                        api.testing.results_dir_on_target,
+                        runtests_args,
+                    ),
+                ],
+                device_type=device_type,
+                external_network=networking_for_tests,
+                requires_secrets=requires_secrets,
+            )
+        ]
 
-  host_test_results = None
-  if run_host_tests:
-    host_test_results = api.testing.test_on_host(build)
+    host_test_results = None
+    if run_host_tests:
+      host_test_results = api.testing.test_on_host(build)
 
   # Upload test resulsts
   if upload_results:
@@ -359,7 +360,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
           process_coverage_data='profile' in variants,
       )
 
-  # Raise test failures 
+  # Raise test failures
   with api.step.defer_results():
     for test_results in all_results:
       test_results.raise_failures()
@@ -460,6 +461,7 @@ def GenTests(api):
           'checkout.project': 'snapshots',
           'build.target': 'x64',
           'build.packages': ['topaz/packages/default'],
+          'test.run_tests': True,
           'gcs_bucket': '###fuchsia-build###',
       },
   )
