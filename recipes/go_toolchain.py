@@ -88,6 +88,9 @@ def RunSteps(api, repository, branch, revision, platform):
       with api.context(env_prefixes={'PATH': [go_dir.join('bin')]}):
         api.step('test', [run_bash, '--no-rebuild'])
 
+  if api.properties.get('tryjob'):
+    return
+
   go_version = api.file.read_text('read go version',
                                   go_dir.join('VERSION'),
                                   test_data='go1.8')
@@ -139,6 +142,11 @@ def GenTests(api):
            api.platform.name(platform.split('-')[0]) +
            api.properties(platform=platform) +
            api.gitiles.refs('refs', ('refs/heads/master', revision)))
+    yield (api.test(platform + '_cq') +
+           api.platform.name(platform.split('-')[0]) +
+           api.properties(platform=platform) +
+           api.gitiles.refs('refs', ('refs/heads/master', revision)) +
+           api.properties(tryjob=True))
     yield (api.test(platform + '_new') +
            api.platform.name(platform.split('-')[0]) +
            api.properties(platform=platform) +
