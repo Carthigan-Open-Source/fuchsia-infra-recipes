@@ -310,7 +310,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
 
   if run_tests:
     if test_in_shards:
-      all_results = api.fuchsia.test_in_shards(
+      all_results = api.testing.test_in_shards(
           test_pool=test_pool,
           build=build,
           environment_label=environment_label,
@@ -320,14 +320,14 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
           test_results.raise_failures()
     else:
       all_results = [
-          api.fuchsia.test(
+          api.testing.test(
               build=build,
               test_pool=test_pool,
               timeout_secs=test_timeout_secs,
               pave=pave,
               test_cmds=[
                   'runtests -o %s %s' % (
-                      api.fuchsia.results_dir_on_target,
+                      api.testing.results_dir_on_target,
                       runtests_args,
                   ),
               ],

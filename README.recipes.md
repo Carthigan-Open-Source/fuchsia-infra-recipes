@@ -506,87 +506,9 @@ in production, it should be deleted from this module.
 
 [DEPS](/recipe_modules/fuchsia/__init__.py#1): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [cloudkms](#recipe_modules-cloudkms), [experimental](#recipe_modules-experimental), [gn](#recipe_modules-gn), [minfs](#recipe_modules-minfs), [tar](#recipe_modules-tar), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [zbi](#recipe_modules-zbi), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
 
-#### **class [FuchsiaApi](/recipe_modules/fuchsia/api.py#44)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+#### **class [FuchsiaApi](/recipe_modules/fuchsia/api.py#6)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 APIs for checking out, building, and testing Fuchsia.
-
-&mdash; **def [analyze\_collect\_result](/recipe_modules/fuchsia/api.py#810)(self, step_name, result, build_dir, checkout_root, symbolizer_output=None):**
-
-Analyzes a swarming.CollectResult and reports results as a step.
-
-Args:
-  step_name (str): The display name of the step for this analysis.
-  result (api.swarming.TaskResult): The swarming task result to analyze.
-  build_dir (Path): A path to the build directory for symbolization artifacts.
-  symbolizer_output (Path|None): A path to a file to write symbolized output.
-
-Raises:
-  A StepFailure if a kernel panic is detected, a StepTimeout if the task
-  timed out, or an InfraFailure if the swarming task failed for a different
-  reason.
-
-&emsp; **@property**<br>&mdash; **def [botanist\_version](/recipe_modules/fuchsia/api.py#123)(self):**
-
-The current version of botanist being used.
-
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/fuchsia/api.py#138)(self):**
-
-The directory on host to which host and target test results will be written.
-
-Target test results will be copied over to this location and host test
-results will be written here. Host and target tests on should write to
-separate subdirectories so as not to collide.
-
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_target](/recipe_modules/fuchsia/api.py#133)(self):**
-
-The directory on target to which target test results will be written.
-
-&mdash; **def [test](/recipe_modules/fuchsia/api.py#499)(self, build, test_pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
-
-Tests a Fuchsia build on the specified device.
-
-Expects the build and artifacts to be at the same place they were at
-the end of the build.
-
-Args:
-  build (FuchsiaBuildResults): The Fuchsia build to test.
-  test_pool (str): Swarming pool from which the test task will be drawn.
-  timeout_secs (int): The amount of seconds to wait for the tests to
-    execute before giving up.
-  external_network (bool): Whether to enable access to the external
-    network when executing tests. Ignored if device_type != 'QEMU'.
-  requires_secrets (bool): Whether tests require plaintext secrets;
-    ignored if device_type == 'QEMU'.
-  pave (bool): Whether to pave the image to disk. Ignored if
-    device_type == 'QEMU'.
-  extra_dimensions (dict): Additional dimensions for swarming allocation
-  host_cmd (List(string)): Command to run on host after paving
-
-Returns:
-  A FuchsiaTestResults representing the completed test.
-
-&mdash; **def [test\_in\_shards](/recipe_modules/fuchsia/api.py#630)(self, test_pool, build, environment_label='', timeout_secs=(40 \* 60)):**
-
-Tests a Fuchsia build by sharding.
-
-Expects the build and artifacts to be at the same place they were at
-the end of the build.
-
-Args:
-  test_pool (str): The Swarming pool to schedule test tasks in.
-  build (FuchsiaBuildResults): The Fuchsia build to test.
-  environment_label (str): test environment label on which the testsharder
-    will key.
-  timeout_secs (int): The amount of seconds to wait for the tests to
-    execute before giving up.
-
-Returns:
-  A list of FuchsiaTestResults representing the completed test tasks that
-  were not subject to an infra failure.
-
-&emsp; **@property**<br>&mdash; **def [testrunner\_version](/recipe_modules/fuchsia/api.py#128)(self):**
-
-The current version of testrunner being used.
 ### *recipe_modules* / [gerrit](/recipe_modules/gerrit)
 
 [DEPS](/recipe_modules/gerrit/__init__.py#1): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/step][recipe_engine/recipe_modules/step]
@@ -1217,13 +1139,32 @@ Args:
   strip_components: strip number of leading components from file names.
 ### *recipe_modules* / [testing](/recipe_modules/testing)
 
-[DEPS](/recipe_modules/testing/__init__.py#1): [gsutil](#recipe_modules-gsutil), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+[DEPS](/recipe_modules/testing/__init__.py#1): [cloudkms](#recipe_modules-cloudkms), [experimental](#recipe_modules-experimental), [gsutil](#recipe_modules-gsutil), [minfs](#recipe_modules-minfs), [tar](#recipe_modules-tar), [testsharder](#recipe_modules-testsharder), [zbi](#recipe_modules-zbi), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
 
-#### **class [FuchsiaTestApi](/recipe_modules/testing/api.py#151)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+#### **class [FuchsiaTestApi](/recipe_modules/testing/api.py#179)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds.
 
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/testing/api.py#159)(self):**
+&mdash; **def [analyze\_collect\_result](/recipe_modules/testing/api.py#1091)(self, step_name, result, build_dir, checkout_root, symbolizer_output=None):**
+
+Analyzes a swarming.CollectResult and reports results as a step.
+
+Args:
+  step_name (str): The display name of the step for this analysis.
+  result (api.swarming.TaskResult): The swarming task result to analyze.
+  build_dir (Path): A path to the build directory for symbolization artifacts.
+  symbolizer_output (Path|None): A path to a file to write symbolized output.
+
+Raises:
+  A StepFailure if a kernel panic is detected, a StepTimeout if the task
+  timed out, or an InfraFailure if the swarming task failed for a different
+  reason.
+
+&emsp; **@property**<br>&mdash; **def [botanist\_version](/recipe_modules/testing/api.py#404)(self):**
+
+The current version of botanist being used.
+
+&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/testing/api.py#419)(self):**
 
 The directory on host to which host and target test results will be written.
 
@@ -1231,7 +1172,54 @@ Target test results will be copied over to this location and host test
 results will be written here. Host and target tests on should write to
 separate subdirectories so as not to collide.
 
-&mdash; **def [test\_on\_host](/recipe_modules/testing/api.py#260)(self, build):**
+&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_target](/recipe_modules/testing/api.py#414)(self):**
+
+The directory on target to which target test results will be written.
+
+&mdash; **def [test](/recipe_modules/testing/api.py#780)(self, build, test_pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
+
+Tests a Fuchsia build on the specified device.
+
+Expects the build and artifacts to be at the same place they were at
+the end of the build.
+
+Args:
+  build (FuchsiaBuildResults): The Fuchsia build to test.
+  test_pool (str): Swarming pool from which the test task will be drawn.
+  timeout_secs (int): The amount of seconds to wait for the tests to
+    execute before giving up.
+  external_network (bool): Whether to enable access to the external
+    network when executing tests. Ignored if device_type != 'QEMU'.
+  requires_secrets (bool): Whether tests require plaintext secrets;
+    ignored if device_type == 'QEMU'.
+  pave (bool): Whether to pave the image to disk. Ignored if
+    device_type == 'QEMU'.
+  extra_dimensions (dict): Additional dimensions for swarming allocation
+  host_cmd (List(string)): Command to run on host after paving
+
+Returns:
+  A FuchsiaTestResults representing the completed test.
+
+&mdash; **def [test\_in\_shards](/recipe_modules/testing/api.py#911)(self, test_pool, build, environment_label='', timeout_secs=(40 \* 60)):**
+
+Tests a Fuchsia build by sharding.
+
+Expects the build and artifacts to be at the same place they were at
+the end of the build.
+
+Args:
+  test_pool (str): The Swarming pool to schedule test tasks in.
+  build (FuchsiaBuildResults): The Fuchsia build to test.
+  environment_label (str): test environment label on which the testsharder
+    will key.
+  timeout_secs (int): The amount of seconds to wait for the tests to
+    execute before giving up.
+
+Returns:
+  A list of FuchsiaTestResults representing the completed test tasks that
+  were not subject to an infra failure.
+
+&mdash; **def [test\_on\_host](/recipe_modules/testing/api.py#279)(self, build):**
 
 Tests a Fuchsia build from the host machine.
 
@@ -1240,6 +1228,10 @@ Args:
 
 Returns:
   A FuchsiaTestResults representing the completed test.
+
+&emsp; **@property**<br>&mdash; **def [testrunner\_version](/recipe_modules/testing/api.py#409)(self):**
+
+The current version of testrunner being used.
 ### *recipe_modules* / [testsharder](/recipe_modules/testsharder)
 
 [DEPS](/recipe_modules/testsharder/__init__.py#1): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/step][recipe_engine/recipe_modules/step]
@@ -1586,7 +1578,7 @@ Recipe for rolling CIPD prebuilts into Fuchsia.
 &mdash; **def [RunSteps](/recipes/fuchsia_cipd_roller.py#66)(api, project, manifest, remote, import_in, packages, dry_run, tag):**
 ### *recipes* / [fuchsia\_connectivity\_hacky](/recipes/fuchsia_connectivity_hacky.py)
 
-[DEPS](/recipes/fuchsia_connectivity_hacky.py#14): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/path][recipe_engine/recipe_modules/path]
+[DEPS](/recipes/fuchsia_connectivity_hacky.py#14): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/path][recipe_engine/recipe_modules/path]
 
 Recipe for building Fuchsia and running connectivity tests.
 
@@ -1597,10 +1589,10 @@ This differs from the fuchsia recipe in the following ways:
 * Host-side connectivity tests are run instead of unit tests.
 * Tests are always run.
 
-&mdash; **def [RunSteps](/recipes/fuchsia_connectivity_hacky.py#22)(api):**
+&mdash; **def [RunSteps](/recipes/fuchsia_connectivity_hacky.py#23)(api):**
 ### *recipes* / [fuchsia\_perf](/recipes/fuchsia_perf.py)
 
-[DEPS](/recipes/fuchsia_perf.py#21): [build](#recipe_modules-build), [catapult](#recipe_modules-catapult), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [minfs](#recipe_modules-minfs), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/time][recipe_engine/recipe_modules/time]
+[DEPS](/recipes/fuchsia_perf.py#21): [build](#recipe_modules-build), [catapult](#recipe_modules-catapult), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [minfs](#recipe_modules-minfs), [testing](#recipe_modules-testing), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/time][recipe_engine/recipe_modules/time]
 
 Recipe for building Fuchsia and running performance tests.
 
@@ -1609,7 +1601,7 @@ This differs from the fuchsia recipe in the following ways:
 * Tests are always run (this recipe is not used to verify builds).
 * Test results are uploaded to the catapult dashboard after execution.
 
-&mdash; **def [RunSteps](/recipes/fuchsia_perf.py#131)(api, project, manifest, remote, target, build_type, packages, variants, gn_args, ninja_targets, test_pool, catapult_url, device_type, pave, dashboard_masters_name, dashboard_bots_name, upload_to_dashboard, benchmarks_package, board, product, test_timeout_secs):**
+&mdash; **def [RunSteps](/recipes/fuchsia_perf.py#132)(api, project, manifest, remote, target, build_type, packages, variants, gn_args, ninja_targets, test_pool, catapult_url, device_type, pave, dashboard_masters_name, dashboard_bots_name, upload_to_dashboard, benchmarks_package, board, product, test_timeout_secs):**
 ### *recipes* / [fuchsia\_perfcompare](/recipes/fuchsia_perfcompare.py)
 
 [DEPS](/recipes/fuchsia_perfcompare.py#15): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/time][recipe_engine/recipe_modules/time]
@@ -1932,9 +1924,9 @@ Recipe for building Fuchsia SDKs.
 &mdash; **def [RunSteps](/recipe_modules/tar/examples/full.py#15)(api):**
 ### *recipes* / [testing:examples/full](/recipe_modules/testing/examples/full.py)
 
-[DEPS](/recipe_modules/testing/examples/full.py#12): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [testing](#recipe_modules-testing), [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+[DEPS](/recipe_modules/testing/examples/full.py#12): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
 
-&mdash; **def [RunSteps](/recipe_modules/testing/examples/full.py#47)(api, with_summary):**
+&mdash; **def [RunSteps](/recipe_modules/testing/examples/full.py#78)(api, run_tests, test_in_shards, pave, device_type, runtests_args, networking_for_tests, requires_secrets, host_cmd, gcs_bucket, variants, run_host_tests):**
 ### *recipes* / [testsharder:examples/full](/recipe_modules/testsharder/examples/full.py)
 
 [DEPS](/recipe_modules/testsharder/examples/full.py#5): [testsharder](#recipe_modules-testsharder), [recipe\_engine/path][recipe_engine/recipe_modules/path]

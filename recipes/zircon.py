@@ -144,7 +144,7 @@ def RunTestsOnHost(api, build_dir):
 
   # Write test results to the 'host' subdirectory of |results_dir_on_host|
   # so as not to collide with target test results.
-  test_results_dir = api.fuchsia.results_dir_on_host.join('host')
+  test_results_dir = api.testing.results_dir_on_host.join('host')
 
   # In order to symbolize host ASan output, the llvm symbolizer must be in
   # one's PATH and the path to the symbolizer must be set as
@@ -269,13 +269,13 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
     'zedboot',
     '-netboot',
     '-images', image_manifest_name,
-    '-results-dir', api.fuchsia.results_dir_on_target,
+    '-results-dir', api.testing.results_dir_on_target,
     '-out', output_archive_name,
   ]
 
   ensure_file = api.cipd.EnsureFile()
   ensure_file.add_package('fuchsia/tools/botanist/linux-amd64',
-                          api.fuchsia.botanist_version)
+                          api.testing.botanist_version)
 
   zedboot_name = None
   if target == 'arm64':
@@ -329,7 +329,7 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
   assert len(results) == 1
   result = results[0]
   symbolizer_output = api.path['cleanup'].join('symbolizer-output.json')
-  api.fuchsia.analyze_collect_result(
+  api.testing.analyze_collect_result(
       'task results',
       result,
       build_dir,
@@ -338,7 +338,7 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
   )
 
   # Extract test results.
-  test_results_dir = api.fuchsia.results_dir_on_host.join('target')
+  test_results_dir = api.testing.results_dir_on_host.join('target')
   with api.context(infra_steps=True):
     api.tar.ensure_tar()
     test_results_map = api.tar.extract(
@@ -459,7 +459,7 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
 
   # Analyze core tests results.
   symbolizer_output = api.path['cleanup'].join('symbolizer-output.json')
-  api.fuchsia.analyze_collect_result(
+  api.testing.analyze_collect_result(
       'core tests task results',
       results_map[CORE_TESTS_TASK_NAME],
       build_dir,
@@ -478,7 +478,7 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
 
   # Analyze booted tests results just like the fuchsia recipe module does.
   booted_result = results_map[BOOTED_TESTS_TASK_NAME]
-  api.fuchsia.analyze_collect_result(
+  api.testing.analyze_collect_result(
       'booted tests task results',
       booted_result,
       build_dir,
@@ -487,7 +487,7 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
   )
 
   # Extract test results from the MinFS image.
-  test_results_dir = api.fuchsia.results_dir_on_host.join('target')
+  test_results_dir = api.testing.results_dir_on_host.join('target')
   test_results_map = api.minfs.copy_image(
       step_name='extract results',
       image_path=booted_result.outputs[minfs_image_name],
@@ -559,7 +559,7 @@ def ConstructTestTaskRequest(api, name, cmd, arch, use_kvm, isolated_hash,
   ensure_file.add_package('fuchsia/qemu/linux-%s' % cipd_arch, 'latest',
                           subdir='qemu')
   ensure_file.add_package('fuchsia/tools/botanist/linux-%s' % cipd_arch,
-                          api.fuchsia.botanist_version)
+                          api.testing.botanist_version)
 
   request = api.swarming.task_request().with_name(name)
   return (request.with_slice(0, request[0].
@@ -614,7 +614,7 @@ def Build(api, target, toolchain, make_args, src_dir, test_cmd, needs_blkdev,
   runcmds_path = tmp_dir.join('runcmds')
   # In the use_isolate case, we need to mount a block device to write test
   # results and test output to. Thus, the runcmds script must:
-  results_dir_on_target = api.fuchsia.results_dir_on_target
+  results_dir_on_target = api.testing.results_dir_on_target
   runcmds = [
     # 1. Make a test directory.
     'mkdir %s' % results_dir_on_target,
@@ -720,7 +720,7 @@ def RunSteps(api, project, manifest, remote, target, toolchain, make_args,
       make_args=make_args,
       src_dir=src_dir,
       test_cmd='runtests -o %s %s' % (
-          api.fuchsia.results_dir_on_target,
+          api.testing.results_dir_on_target,
           runtests_args,
       ),
       needs_blkdev=(device_type == 'QEMU'),

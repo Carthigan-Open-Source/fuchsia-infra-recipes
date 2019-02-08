@@ -24,6 +24,7 @@ DEPS = [
     'infra/checkout',
     'infra/fuchsia',
     'infra/minfs',
+    'infra/testing',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
     'recipe_engine/file',
@@ -160,7 +161,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
   # yapf: disable
   test_cmds = [
       ' '.join(['/pkgfs/packages/%s/0/bin/benchmarks.sh' % benchmarks_package,
-                api.fuchsia.results_dir_on_target,
+                api.testing.results_dir_on_target,
                 '--catapult-converter-args',
                 '--bots', dashboard_bots_name,
                 '--masters', dashboard_masters_name,
@@ -181,7 +182,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       board=board,
       product=product,
   )
-  test_results = api.fuchsia.test(
+  test_results = api.testing.test(
       build=build,
       test_pool=test_pool,
       timeout_secs=test_timeout_secs,

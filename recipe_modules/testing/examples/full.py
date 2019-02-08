@@ -12,39 +12,73 @@ import re
 DEPS = [
     'infra/build',
     'infra/checkout',
+    'infra/fuchsia',
     'infra/testing',
+    'infra/testsharder',
     'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/properties',
+    'recipe_engine/raw_io',
     'recipe_engine/step',
+    'recipe_engine/swarming',
 ]
 
 PROPERTIES = {
-    'with_summary':
+    'variants':
+        Property(
+            kind=List(basestring),
+            help='--variant arguments to gen.py',
+            default=[]),
+    'run_tests':
+        Property(kind=bool, help='Whether to run tests or not', default=False),
+    'runtests_args':
+        Property(
+            kind=str,
+            help='Arguments to pass to the executable running tests',
+            default=''),
+    'host_cmd':
+        Property(
+            kind=List(basestring),
+            help='Command to run on host after paving',
+            default=[]),
+    'device_type':
+        Property(
+            kind=str, help='The type of device to run tests on',
+            default='QEMU'),
+    'run_host_tests':
+        Property(kind=bool, help='Whether to run host tests', default=False),
+    'networking_for_tests':
         Property(
             kind=bool,
-            help='Whether the output contains summary',
+            help='Whether tests should have access to the network'
+            ' (always False if tryjob is True or if device_type'
+            ' != QEMU)',
             default=False),
+    'requires_secrets':
+        Property(
+            kind=bool,
+            help='Whether any plaintext needs to be supplied to the tests',
+            default=False),
+    'pave':
+        Property(
+            kind=bool,
+            help='Whether to pave the primary (default) disk on the device.'
+            ' Has no meaning if device_type == "QEMU".',
+            default=True),
+    'test_in_shards':
+        Property(
+            kind=bool, help='Whether to run tests in shards', default=False),
+    'gcs_bucket':
+        Property(
+            kind=str,
+            help='GCS bucket for uploading checkout, build, and test results',
+            default=''),
 }
 
-SUMMARY_JSON = {
-    'tests': [{
-        'name': '[START_DIR]/hello1',
-        'output_file': 'hello.out',
-        'result': 'FAIL',
-    },
-              {
-                  'name': '[START_DIR]/hello2',
-                  'output_file': 'hello.out',
-                  'result': 'PASS',
-              }],
-    'outputs': {
-        'goodbye-txt': 'goodbye.txt'
-    }
-}
-
-
-def RunSteps(api, with_summary):
+def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
+             networking_for_tests, requires_secrets, host_cmd, gcs_bucket,
+             variants, run_host_tests):
+  upload_results = gcs_bucket is not ''
   checkout = api.checkout.CheckoutResults(
       api=api,
       root_dir=api.path['start_dir'],
@@ -53,43 +87,355 @@ def RunSteps(api, with_summary):
   build = api.build.deprecated_build(
       build_dir=api.path['start_dir'].join('out'),
       checkout=checkout,
-      target='x64',
+      target='arm64',
       build_type='debug',
       packages=['topaz/packages/default'],
   )
-  api.testing.test_on_host(build)
+  if run_tests:
+    if test_in_shards:
+      all_results = api.testing.test_in_shards(
+          test_pool='fuchsia.tests', build=build)
+    else:
+      test_results = api.testing.test(
+          build=build,
+          test_pool='fuchsia.tests',
+          pave=pave,
+          device_type=device_type,
+          test_cmds=['runtests' + runtests_args] if run_tests else None,
+          external_network=networking_for_tests,
+          requires_secrets=requires_secrets,
+          host_cmd=host_cmd)
+      # Ensure failed_test_outputs gets filled out when tests fail.
+      if test_results.summary and test_results.failed_test_outputs:
+        assert test_results.failed_test_outputs['/hello']
+      # Ensure passed_test_outputs gets filled out when tests pass.
+      if test_results.summary and test_results.passed_test_outputs:
+        assert test_results.passed_test_outputs['/hello']
+      all_results = [test_results]
 
-  if with_summary:
-    outputs = {
-        'summary.json': api.json.dumps(SUMMARY_JSON),
-        'goodbye.txt': 'goodbye.txt',
-        'hello.out': 'hello.out',
-    }
-  else:
-    outputs = {}
-  test_results = api.testing.FuchsiaTestResults(
-      name='result.name',
-      build_dir=build.fuchsia_build_dir,
-      results_dir=api.path['start_dir'].join('tests', 'results_dir'),
-      zircon_kernel_log='Fake logs',
-      outputs=outputs,
-      api=api,
-      checkout_root=api.path['start_dir'],
-      symbolizer_output=api.path['cleanup'].join('symbolizer-output.json'),
-  )
-  test_results.name
-  test_results.build_dir
-  test_results.results_dir
-  test_results.outputs
-  test_results.raw_summary
-  test_results.summary
-  test_results.passed_test_outputs
-  test_results.failed_test_outputs
-  test_results.checkout_root
-  test_results.upload_results('gcs_bucket', process_coverage_data=True)
-  test_results.raise_failures()
+    with api.step.defer_results():
+      for test_results in all_results:
+        if upload_results:
+          test_results.upload_results(
+              gcs_bucket=gcs_bucket,
+              process_coverage_data='profile' in variants,
+          )
+        test_results.raise_failures()
+
+  if run_host_tests:
+    test_results = api.testing.test_on_host(build)
+    # Ensure failed_test_outputs gets filled out when tests fail.
+    if test_results.summary and test_results.failed_test_outputs:
+      assert test_results.failed_test_outputs['[START_DIR]/hello']
+    # Ensure passed_test_outputs gets filled out when tests pass.
+    if test_results.summary and test_results.passed_test_outputs:
+      assert test_results.passed_test_outputs['[START_DIR]/hello']
+    test_results.raise_failures()
 
 
 def GenTests(api):
-  yield api.test('default')
-  yield (api.test('with_summary') + api.properties(with_summary=True))
+  # Test cases for running Fuchsia tests as a swarming task.
+  yield api.fuchsia.test(
+      'isolated_tests_x64',
+      properties=dict(run_tests=True),
+  )
+  yield api.fuchsia.test(
+      'isolated_tests_x64_networking',
+      properties=dict(
+          run_tests=True,
+          networking_for_tests=True,
+      ),
+  )
+  yield api.fuchsia.test(
+      'isolated_tests_x64_with_secrets',
+      properties=dict(
+          run_tests=True,
+          networking_for_tests=True,
+          requires_secrets=True,
+      ),
+  )
+  yield api.fuchsia.test(
+      'host_tests',
+      properties=dict(run_host_tests=True),
+  )
+  yield api.fuchsia.test(
+      'isolated_tests_arm64',
+      properties=dict(
+          target='arm64',
+          run_tests=True,
+      ),
+  )
+  yield api.fuchsia.test(
+      'isolated_tests_no_json',
+      # Test a missing summary.json file. Clear the default steps and manage
+      # them manually to avoid providing the file, which is usually done by the
+      # auto-included test_step_data step.
+      clear_default_steps=True,
+      properties=dict(run_tests=True),
+      steps=[
+          api.fuchsia.tasks_step_data(
+              api.swarming.task_result(id='1', name='test', outputs=['out.tar'])),
+      ])
+  yield api.fuchsia.test(
+      'isolated_tests_device',
+      properties=dict(
+          target='x64',
+          device_type='Intel NUC Kit NUC6i3SYK',
+          run_tests=True,
+      ),
+  )
+  yield api.fuchsia.test(
+      'host_cmd_test_device',
+      properties=dict(
+          target='x64',
+          device_type='Intel NUC Kit NUC6i3SYK',
+          run_tests=True,
+          host_cmd=['echo', 'hello'],
+      ),
+  )
+  yield api.fuchsia.test(
+      'isolated_test_device_no_pave',
+      properties=dict(
+          target='x64',
+          device_type='Intel NUC Kit NUC6i3SYK',
+          run_tests=True,
+          pave=False,
+      ),
+  )
+  yield api.fuchsia.test(
+      'isolated_tests_device_arm64',
+      properties=dict(
+          target='arm64',
+          device_type='Khadas Vim2 Max',
+          run_tests=True,
+      ),
+  )
+  yield api.fuchsia.test(
+      'isolated_test_device_arm64_no_pave',
+      properties=dict(
+          target='arm64',
+          device_type='Khadas Vim2 Max',
+          run_tests=True,
+          pave=False,
+      ),
+  )
+  yield api.fuchsia.test(
+      'isolated_tests_test_failure',
+      expect_failure=True,  # Failure steps injected below.
+      properties=dict(run_tests=True),
+      steps=[
+          api.fuchsia.tasks_step_data(
+              api.swarming.task_result(id='1', name='test', outputs=['out.tar'])),
+          api.fuchsia.test_step_data(failure=True),
+          api.step_data('task results.symbolize logs',
+                        api.raw_io.stream_output('bt1\nbt2\n'))
+      ])
+  yield api.fuchsia.test(
+      'host_tests_failure',
+      expect_failure=True,  # Failure step injected below.
+      properties=dict(run_host_tests=True),
+      steps=[api.fuchsia.test_step_data(failure=True, host_results=True)])
+
+  yield api.fuchsia.test(
+      'isolated_tests_no_resource',
+      expect_failure=True,  # Failure step injected below.
+      properties=dict(run_tests=True),
+      steps=[
+          api.fuchsia.tasks_step_data(
+              api.swarming.task_result(
+                  id='1',
+                  name='test',
+                  state=api.swarming.TaskState.NO_RESOURCE,
+              )),
+      ])
+  yield api.fuchsia.test(
+      'isolated_tests_kernel_panic',
+      expect_failure=True,  # Failure step injected below.
+      properties=dict(run_tests=True),
+      steps=[
+          api.fuchsia.tasks_step_data(
+              api.swarming.task_result(
+                  id='1',
+                  name='test',
+                  state=api.swarming.TaskState.TIMED_OUT,
+                  output='KERNEL PANIC',
+              )),
+      ])
+
+
+  # Test case for generating test coverage
+  yield api.fuchsia.test(
+      'upload_test_coverage',
+      properties=dict(
+          build_type='release',
+          target='x64',
+          variants=['profile'],
+          run_tests=True,
+      ),
+  )
+
+
+  # Test cases for testing in shards.
+  # TODO(IN-984): during mass clean-up, move this into into api.testing.test_api.
+  testrunner_outputs = [
+      'out.tar', 'testrunner-stdout.txt', 'testrunner-stderr.txt',
+  ]
+  def test_task_data(*shard_names):
+    results = []
+    step_data = api.step_data(None)
+    for idx, name in enumerate(shard_names):
+      results.append(api.swarming.task_result(
+          id=str(idx), name=name, outputs=testrunner_outputs)
+      )
+      step_data += api.fuchsia.test_step_data(shard_name=name)
+    step_data += api.fuchsia.tasks_step_data(*results)
+    return step_data
+
+
+  yield api.fuchsia.test(
+      'test_in_shards_success',
+      clear_default_steps=True,
+      properties=dict(
+          run_tests=True,
+          test_in_shards=True,
+      ),
+      steps=[
+          api.fuchsia.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='fuchsia-0000',
+                  tests=[
+                      api.testsharder.test(
+                          name='test0',
+                          location='/path/to/test0',
+                          os='fuchsia',
+                      )
+                  ],
+                  dimensions=dict(device_type='QEMU'),
+              ),
+              api.testsharder.shard(
+                  name='fuchsia-0001',
+                  tests=[
+                      api.testsharder.test(
+                          name='test1',
+                          location='/path/to/test1',
+                          os='linux',
+                      )
+                  ],
+                  dimensions=dict(os='Linux'),
+              ),
+          ]),
+          test_task_data('fuchsia-0000', 'fuchsia-0001'),
+      ])
+
+  yield (api.fuchsia.test(
+      'test_with_shards_arm64_host_driven',
+      clear_default_steps=True,
+      properties=dict(
+          run_tests=True,
+          target='arm64',
+          test_in_shards=True,
+      ),
+      steps=[
+          api.fuchsia.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='Vim2',
+                  tests=[api.testsharder.test(
+                      name='test',
+                      location='/path/to/test',
+                      os='linux',
+                  )],
+                  dimensions=dict(device_type='Khadas Vim2 Max'),
+              ),
+          ]),
+          test_task_data('Vim2'),
+      ]) +
+      api.properties(**{'experimental.host_driven': True})
+  )
+
+
+  yield api.fuchsia.test(
+      'test_with_Linux_shard',
+      clear_default_steps=True,
+      properties=dict(
+          run_tests=True,
+          test_in_shards=True,
+      ),
+      steps=[
+          api.fuchsia.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='Linux',
+                  tests=[
+                      api.testsharder.test(
+                          name='test',
+                          location='/path/to/test',
+                          os='linux',
+                          deps=['/path/to/dep'],
+                      )
+                  ],
+                  dimensions=dict(os='Linux'),
+              ),
+          ]),
+          test_task_data('Linux'),
+      ])
+
+  yield api.fuchsia.test(
+      'test_in_shards_mixed_failure',
+      clear_default_steps=True,
+      properties=dict(
+          run_tests=True,
+          test_in_shards=True,
+      ),
+      steps=[
+          api.fuchsia.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='fuchsia-0000',
+                  tests=[
+                      api.testsharder.test(
+                          name='test0',
+                          location='/path/to/test0',
+                          os='fuchsia',
+                      )
+                  ],
+                  dimensions=dict(device_type='QEMU'),
+              ),
+              api.testsharder.shard(
+                  name='fuchsia-0001',
+                  tests=[
+                      api.testsharder.test(
+                          name='test1',
+                          location='/path/to/test1',
+                          os='fuchsia',
+                      )
+                  ],
+                  dimensions=dict(device_type='NUC'),
+              ),
+              api.testsharder.shard(
+                  name='fuchsia-0002',
+                  tests=[
+                      api.testsharder.test(
+                          name='test2',
+                          location='/path/to/test2',
+                          os='fuchsia',
+                      )
+                  ],
+                  dimensions=dict(device_type='QEMU'),
+              ),
+          ]),
+          api.fuchsia.tasks_step_data(
+              api.swarming.task_result(
+                id='610', name='fuchsia-0000', outputs=testrunner_outputs,
+              ),
+              api.swarming.task_result(
+                id='710', name='fuchsia-0001', outputs=testrunner_outputs,
+              ),
+              api.swarming.task_result(
+                  id='810',
+                  name='fuchsia-0002',
+                  state=api.swarming.TaskState.TIMED_OUT,
+              ),
+          ),
+          api.fuchsia.test_step_data(shard_name='fuchsia-0000'),
+          api.fuchsia.test_step_data(shard_name='fuchsia-0001', failure=True),
+      ])
+
+

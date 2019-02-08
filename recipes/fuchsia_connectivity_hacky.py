@@ -15,6 +15,7 @@ DEPS = [
     'infra/build',
     'infra/checkout',
     'infra/fuchsia',
+    'infra/testing',
     'recipe_engine/buildbucket',
     'recipe_engine/path',
 ]
@@ -38,7 +39,7 @@ def RunSteps(api):
       board='garnet/boards/x64.gni',
   )
 
-  test_results = api.fuchsia.test(
+  test_results = api.testing.test(
       build=build,
       test_pool='fuchsia.tests',
       timeout_secs=60*60,

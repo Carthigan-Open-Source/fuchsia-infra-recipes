@@ -188,10 +188,10 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
 
   if run_tests:
     if test_in_shards:
-      all_results = api.fuchsia.test_in_shards(
+      all_results = api.testing.test_in_shards(
           test_pool='fuchsia.tests', build=build)
     else:
-      test_results = api.fuchsia.test(
+      test_results = api.testing.test(
           build=build,
           test_pool='fuchsia.tests',
           pave=pave,

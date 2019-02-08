@@ -64,7 +64,7 @@
       "[START_DIR]/scripts/build-zircon.sh",
       "-v",
       "-t",
-      "x64",
+      "arm64",
       "-o",
       "[START_DIR]/out",
       "-j",
@@ -87,9 +87,9 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/arm64",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"topaz/packages/default\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
+      "--args=target_cpu=\"arm64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"topaz/packages/default\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
     "name": "build.build fuchsia.gn gen",
     "~followup_annotations": [
@@ -101,7 +101,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/images.json",
+      "[START_DIR]/out/arm64/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read image manifest",
@@ -132,7 +132,7 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"qemu-kernel\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../build-zircon/build-x64/boot.bin\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../build-zircon/build-arm64/boot.bin\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"bin\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
@@ -175,7 +175,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/zedboot_images.json",
+      "[START_DIR]/out/arm64/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read zedboot image manifest",
@@ -206,13 +206,13 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/arm64",
       "-j",
       "20",
       "fuchsia.zbi",
       "fvm.blk",
       "fvm.sparse.blk",
-      "../build-zircon/build-x64/boot.bin",
+      "../build-zircon/build-arm64/boot.bin",
       "fuchsia.esp.blk",
       "netboot.zbi",
       "zircon-r.zbi",
@@ -233,8 +233,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/build-zircon/build-x64/boot.bin",
-      "[START_DIR]/out/x64/boot-created_by_recipe.bin"
+      "[START_DIR]/out/build-zircon/build-arm64/boot.bin",
+      "[START_DIR]/out/arm64/boot-created_by_recipe.bin"
     ],
     "infra_step": true,
     "name": "build.build fuchsia.copy qemu-kernel to fuchsia build dir",
@@ -313,149 +313,48 @@
     "cmd": [
       "[START_DIR]/build/gn_run_binary.sh",
       "[START_DIR]/buildtools/linux-x64/clang/bin",
-      "[START_DIR]/out/build-zircon/build-x64/tools/runtests",
+      "[START_DIR]/out/build-zircon/build-arm64/tools/runtests",
       "-o",
       "[CLEANUP]/test_results/host",
-      "[START_DIR]/out/x64/host_tests"
+      "[START_DIR]/out/arm64/host_tests"
     ],
     "name": "run host tests"
   },
   {
     "cmd": [],
-    "name": "result.name test results",
+    "name": "host test results",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"[START_DIR]/hello1\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"name\": \"[START_DIR]/hello2\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"[START_DIR]/hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@goodbye.txt@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "result.name test results.//hello1",
+    "name": "host test results.//hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@stdio@hello.out@@@",
+      "@@@STEP_LOG_LINE@stdio@hello@@@",
       "@@@STEP_LOG_END@stdio@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "result.name test results.all passed tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "result.name test results.all passed tests.//hello2",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@stdio@hello.out@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "ensure_gsutil"
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd/gsutil",
-      "-ensure-file",
-      "infra/tools/gsutil latest",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "ensure_gsutil.ensure_installed",
+    "name": "host test results.benchmark.catapult_json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/gsutil\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_LINE@stdio@[\"dummy_catapult_data\"]@@@",
+      "@@@STEP_LOG_END@stdio@@@",
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CLEANUP]/cipd",
-      "-ensure-file",
-      "fuchsia/tools/covargs/${platform} latest",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "ensure_installed",
+    "cmd": [],
+    "name": "host test results.all passed tests",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/covargs/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CLEANUP]/cipd/covargs",
-      "-summary",
-      "[START_DIR]/tests/results_dir/summary.json",
-      "-ids",
-      "[START_DIR]/out/x64/ids.txt",
-      "-symbolize-dump",
-      "[CLEANUP]/symbolizer-output.json",
-      "-output-dir",
-      "[CLEANUP]/coverage",
-      "-llvm-profdata",
-      "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-profdata",
-      "-llvm-cov",
-      "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-cov"
-    ],
-    "name": "covargs"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-m",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-r",
-      "-z",
-      "html",
-      "-a",
-      "public-read",
-      "[CLEANUP]/coverage",
-      "gs://gcs_bucket/builds/None/coverage"
-    ],
-    "infra_step": true,
-    "name": "upload coverage",
-    "~followup_annotations": [
-      "@@@STEP_LINK@index.html@https://storage.googleapis.com/gcs_bucket/builds/None/coverage/index.html@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -463,7 +362,7 @@
       "failure": {
         "step": ""
       },
-      "humanReason": "Test failure(s): [START_DIR]/hello1"
+      "humanReason": "Test failure(s): [START_DIR]/hello, benchmark.catapult_json"
     },
     "name": "$result"
   }
