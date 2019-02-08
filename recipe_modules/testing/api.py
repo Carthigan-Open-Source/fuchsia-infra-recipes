@@ -652,16 +652,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     ensure_file = self.m.cipd.EnsureFile()
 
     if shard.targets_fuchsia:
-      testrunner_stdout = 'testrunner-stdout.txt'
-      testrunner_stderr = 'testrunner-stderr.txt'
       botanist_cmd = [
           './botanist',
           'run',
           '-images', IMAGES_JSON,
-          '-stdout', testrunner_stdout,
-          '-stderr', testrunner_stderr,
       ]
-      outputs.extend([testrunner_stdout, testrunner_stderr])
 
       if shard.device_type == 'Khadas Vim2 Max':
         botanist_cmd.extend(['-fastboot', './fastboot'])
