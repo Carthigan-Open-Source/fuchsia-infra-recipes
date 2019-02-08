@@ -258,7 +258,9 @@
       "-u",
       "[START_DIR]/cipd/share/clang/clang-format-diff.py",
       "-p1",
-      "-i"
+      "-i",
+      "-binary",
+      "[START_DIR]/cipd/bin/clang-format"
     ],
     "cwd": "[START_DIR]/topaz",
     "name": "clang-format.clang-format-diff.py",

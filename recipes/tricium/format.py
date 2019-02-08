@@ -119,7 +119,8 @@ def run_clang_format(api, project_dir, cipd_dir, formatter):
       api.python(
           name='clang-format-diff.py',
           script=cipd_dir.join(*formatter.path),
-          args=['-p1', '-i'],
+          args=['-p1', '-i', '-binary',
+                cipd_dir.join('bin', 'clang-format')],
           stdin=api.raw_io.input_text(data=paths.stdout))
 
       diff_result = api.git(
