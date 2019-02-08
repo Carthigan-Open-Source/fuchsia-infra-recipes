@@ -43,6 +43,7 @@ IMAGES_JSON = 'images.json'
 TEST_RESULTS_ARCHIVE_NAME = 'out.tar'
 TEST_RESULTS_MINFS_NAME = 'output.fs'
 
+
 class FuchsiaTestResults(object):
   """Represents the result of testing of a Fuchsia build."""
 
@@ -520,8 +521,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     }[build.target]
 
     ensure_file = self.m.cipd.EnsureFile()
-    ensure_file.add_package('fuchsia/qemu/linux-%s' % cipd_arch, 'latest',
-                            subdir='qemu')
+    ensure_file.add_package(
+        'fuchsia/qemu/linux-%s' % cipd_arch, 'latest', subdir='qemu')
     ensure_file.add_package('fuchsia/tools/botanist/linux-%s' % cipd_arch,
                             self.botanist_version)
 
@@ -535,7 +536,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_secret_bytes(secret_bytes).
       with_outputs([TEST_RESULTS_MINFS_NAME]).
       with_cipd_ensure_file(ensure_file)
-    ))
+    )) #yapf: disable
 
   def _construct_device_task_request(self,
                                      task_name,
@@ -620,7 +621,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_execution_timeout_secs(timeout_secs).
       with_outputs([TEST_RESULTS_ARCHIVE_NAME]).
       with_cipd_ensure_file(ensure_file)
-    ))
+    )) #yapf: disable
 
   def _construct_test_task_request(self, build, shard, timeout_secs):
     """Constructs a Swarming task request to run Fuchsia tests.
@@ -655,23 +656,27 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       botanist_cmd = [
           './botanist',
           'run',
-          '-images', IMAGES_JSON,
+          '-images',
+          IMAGES_JSON,
       ]
 
       if shard.device_type == 'Khadas Vim2 Max':
         botanist_cmd.extend(['-fastboot', './fastboot'])
         ensure_file.add_package(
-            'fuchsia/infra/external/fastboot/linux-amd64', FASTBOOT_CIPD_VERSION,
+            'fuchsia/infra/external/fastboot/linux-amd64',
+            FASTBOOT_CIPD_VERSION,
         )
       ensure_file.add_package(
-          'fuchsia/tools/botanist/linux-amd64', self.botanist_version,
+          'fuchsia/tools/botanist/linux-amd64',
+          self.botanist_version,
       )
       cmd.extend(botanist_cmd)
 
     cmd.extend([
-      './testrunner',
-      '-archive', TEST_RESULTS_ARCHIVE_NAME,
-      test_manifest,
+        './testrunner',
+        '-archive',
+        TEST_RESULTS_ARCHIVE_NAME,
+        test_manifest,
     ])
     outputs.append(TEST_RESULTS_ARCHIVE_NAME)
 
@@ -696,7 +701,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_execution_timeout_secs(timeout_secs).
       with_outputs(outputs).
       with_cipd_ensure_file(ensure_file)
-    ))
+    )) #yapf: disable
 
   def _extract_test_results(self,
                             step_name,
@@ -858,8 +863,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       request_metadata = self.m.swarming.trigger('trigger 1 task', [task])
 
       output_dir = self.m.path.mkdtemp('swarming')
-      results = self.m.swarming.collect('collect', tasks=request_metadata,
-                                        output_dir=output_dir)
+      results = self.m.swarming.collect(
+          'collect', tasks=request_metadata, output_dir=output_dir)
       assert len(results) == 1, 'len(%s) != 1' % repr(results)
       result = results[0]
 
@@ -984,45 +989,45 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         build.images['zircon-a']['path'] = shard_zbi_filename
 
         if shard.device_type == 'QEMU':
-          task_requests.append(self._construct_qemu_task_request(
-              task_name=shard.name,
-              test_pool=test_pool,
-              build=build,
-              timeout_secs=timeout_secs,
-              # TODO(IN-654): Add support for external_network and secret_bytes.
-              external_network=False,
-              secret_bytes='',
-          ))
+          task_requests.append(
+              self._construct_qemu_task_request(
+                  task_name=shard.name,
+                  test_pool=test_pool,
+                  build=build,
+                  timeout_secs=timeout_secs,
+                  # TODO(IN-654): Add support for external_network and secret_bytes.
+                  external_network=False,
+                  secret_bytes='',
+              ))
         else:
           if self.m.experimental.host_driven or not shard.targets_fuchsia:
             task_requests.append(
-              self._construct_test_task_request(
-                  build=build,
-                  shard=shard,
-                  timeout_secs=timeout_secs,
-            ))
+                self._construct_test_task_request(
+                    build=build,
+                    shard=shard,
+                    timeout_secs=timeout_secs,
+                ))
           else:
             task_requests.append(
-              self._construct_device_task_request(
-                  task_name=shard.name,
-                  test_pool=test_pool,
-                  device_type=shard.device_type,
-                  build=build,
-                  timeout_secs=timeout_secs,
-                  # TODO(IN-655): Add support for non-paving tests.
-                  pave=True,
-              ))
+                self._construct_device_task_request(
+                    task_name=shard.name,
+                    test_pool=test_pool,
+                    device_type=shard.device_type,
+                    build=build,
+                    timeout_secs=timeout_secs,
+                    # TODO(IN-655): Add support for non-paving tests.
+                    pave=True,
+                ))
 
     with self.m.context(infra_steps=True):
       request_metadata = self.m.swarming.trigger(
-        'trigger %d task%s' % (
-            len(task_requests), 's' if len(task_requests) > 0 else ''
-        ),
-        task_requests)
+          'trigger %d task%s' % (len(task_requests),
+                                 's' if len(task_requests) > 0 else ''),
+          task_requests)
 
       output_dir = self.m.path.mkdtemp('swarming')
-      results = self.m.swarming.collect('collect', tasks=request_metadata,
-                                         output_dir=output_dir)
+      results = self.m.swarming.collect(
+          'collect', tasks=request_metadata, output_dir=output_dir)
 
     # Iterate over all task results, check them, and collect test results.
     fuchsia_test_results = []
@@ -1047,26 +1052,27 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
               if name in [TEST_RESULTS_ARCHIVE_NAME, TEST_RESULTS_MINFS_NAME]:
                 results_dir = self.results_dir_on_host.join(result.id)
                 test_results_map = self._extract_test_results(
-                  step_name='extract %s results' % result.name,
-                  is_qemu=is_qemu[result.name],
-                  archive_path=path,
-                  # Write test results to the a subdirectory of |results_dir_on_host|
-                  # so as not to collide with host test results.
-                  leak_to=results_dir,
+                    step_name='extract %s results' % result.name,
+                    is_qemu=is_qemu[result.name],
+                    archive_path=path,
+                    # Write test results to the a subdirectory of |results_dir_on_host|
+                    # so as not to collide with host test results.
+                    leak_to=results_dir,
                 )
               else:
                 contents = self.m.file.read_text(
-                    'read %s' % name, path, test_data='extra log contents',
+                    'read %s' % name,
+                    path,
+                    test_data='extra log contents',
                 ).get_result()
                 self.m.step.active_result.presentation.logs[name] = (
-                    contents.splitlines()
-                )
+                    contents.splitlines())
 
             # Analyze results if extraction was successful; otherwise, a step
             # failure will raised on exiting the defer_results() scope.
             assert test_results_map, (
-                'test archive not found amongst outputs of task %s' % result.name,
-            )
+                'test archive not found amongst outputs of task %s' %
+                result.name,)
             if test_results_map.is_ok:
               with self.m.context(infra_steps=False):
                 test_results = self.m.testing.FuchsiaTestResults(
