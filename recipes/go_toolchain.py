@@ -70,8 +70,16 @@ def RunSteps(api, repository, branch, revision, platform):
   with api.context(cwd=go_dir.join('src'), env=env):
     api.step('build', [go_dir.join('src', 'make.bash')])
     if host_platform == target_platform:
+      run_bash = go_dir.join('src', 'run.bash')
+
+      txt = api.file.read_text('read run.bash', run_bash,
+                               test_data='#!/bin/bash\n# lol')
+      nlpos = txt.find('\n')
+      txt = txt[:nlpos+1] + 'exec 3>&-' + txt[nlpos:]
+      api.file.write_text('write run.bash', run_bash, txt)
+
       with api.context(env_prefixes={'PATH': [go_dir.join('bin')]}):
-        api.step('test', [go_dir.join('src', 'run.bash'), '--no-rebuild'])
+        api.step('test', [run_bash, '--no-rebuild'])
 
   go_version = api.file.read_text('read go version',
                                   go_dir.join('VERSION'),
