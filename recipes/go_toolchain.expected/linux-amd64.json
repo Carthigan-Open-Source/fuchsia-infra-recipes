@@ -229,6 +229,16 @@
     "name": "build"
   },
   {
+    "cmd": [],
+    "cwd": "[START_DIR]/go/src",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "linux",
+      "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
+    },
+    "name": "update run.bash"
+  },
+  {
     "cmd": [
       "python",
       "-u",
@@ -246,7 +256,10 @@
       "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
     },
     "infra_step": true,
-    "name": "read run.bash"
+    "name": "update run.bash.read",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -266,7 +279,27 @@
       "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
     },
     "infra_step": true,
-    "name": "write run.bash"
+    "name": "update run.bash.overwrite",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "chmod",
+      "0755",
+      "[START_DIR]/go/src/run.bash"
+    ],
+    "cwd": "[START_DIR]/go/src",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "linux",
+      "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
+    },
+    "name": "update run.bash.chmod",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [

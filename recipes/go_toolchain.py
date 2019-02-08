@@ -77,11 +77,13 @@ def RunSteps(api, repository, branch, revision, platform):
       # https://github.com/golang/go/issues/24285. This change closes FD 3
       # in run.bash, ensuring that when the test runs, FD numbers will be
       # as expected.
-      txt = api.file.read_text('read run.bash', run_bash,
-                               test_data='#!/bin/bash\n# lol')
-      nlpos = txt.find('\n')
-      txt = txt[:nlpos+1] + 'exec 3>&-' + txt[nlpos:]
-      api.file.write_text('write run.bash', run_bash, txt)
+      with api.step.nest('update run.bash'):
+        txt = api.file.read_text('read', run_bash,
+                                 test_data='#!/bin/bash\n# lol')
+        nlpos = txt.find('\n')
+        txt = txt[:nlpos+1] + 'exec 3>&-' + txt[nlpos:]
+        api.file.write_text('overwrite', run_bash, txt)
+        api.step('chmod', ['chmod', '0755', run_bash])
 
       with api.context(env_prefixes={'PATH': [go_dir.join('bin')]}):
         api.step('test', [run_bash, '--no-rebuild'])
