@@ -103,3 +103,23 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         'path': 'zircon-r.zbi',
         'bootserver_pave': ['--zircon-r'],
     }])
+
+  def mock_test_spec_manifest(self):
+    """Returns a mock manifest of test specs in a build."""
+    return self.m.json.output([
+        {
+            'test': {
+                'name': '//public/lib/foo:foo_tests',
+                'location': 'path/on/disk/to/test',
+                'os': 'linux',
+            }
+        },
+        {
+            'test': {
+                'name': '//lib/bar:bar_unittests',
+                'location': 'path/on/fuchsia/to/test',
+                'os': 'fuchsia',
+            }
+        },
+    ])
+

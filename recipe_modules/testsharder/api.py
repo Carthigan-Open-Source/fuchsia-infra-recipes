@@ -177,6 +177,8 @@ class TestsharderApi(recipe_api.RecipeApi):
   The testsharder tool accepts a set of test specifications and produces
   a file containing shards of execution.
   """
+  Test = Test
+
   def __init__(self, *args, **kwargs):
     super(TestsharderApi, self).__init__(*args, **kwargs)
     self._testsharder_path = None

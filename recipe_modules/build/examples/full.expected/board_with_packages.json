@@ -199,6 +199,36 @@
     "cmd": [
       "python",
       "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[START_DIR]/out/x64/tests.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "build.build fuchsia.read test spec manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"test\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"location\": \"path/on/disk/to/test\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"//public/lib/foo:foo_tests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"os\": \"linux\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"test\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"location\": \"path/on/fuchsia/to/test\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"//lib/bar:bar_unittests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"os\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
       "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
       "--ninja_info_output",
       "/path/to/tmp/json",
@@ -214,7 +244,7 @@
       "symbol-archive.tgz",
       "build/gn:package_archive",
       "build/gn:breakpad_symbols",
-      "build/gn:host_tests"
+      "path/on/disk/to/test"
     ],
     "name": "build.build fuchsia.ninja",
     "~followup_annotations": [

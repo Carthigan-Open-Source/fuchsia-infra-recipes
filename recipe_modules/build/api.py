@@ -37,9 +37,10 @@ VARIANTS_ZIRCON = [
     #('asan', '-A'),
 ]
 
-# Image manifest names produced by the build.
+# Manifests produced by the build.
 IMAGES_JSON = 'images.json'
 ZEDBOOT_IMAGES_JSON = 'zedboot_images.json'
+TESTS_JSON = 'tests.json'
 
 # Name of BigQuery project and table for uploading artifacts.
 BIGQUERY_PROJECT = 'fuchsia-infra'
@@ -464,9 +465,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             build.fuchsia_build_dir.join('breakpad_symbols',
                                          'breakpad_symbols.tar.gz'))
 
-      # Ensures that all linux/mac tests included in the GN dependency graph are
-      # built.
-      ninja_targets.append('build/gn:host_tests')
+      test_spec_manifest = self.m.json.read(
+          'read test spec manifest',
+          build.fuchsia_build_dir.join(TESTS_JSON),
+          step_test_data=lambda: self.test_api.mock_test_spec_manifest(),
+      ).json.output
+
+      for test_spec in test_spec_manifest:
+        test = self.m.testsharder.Test.from_jsonish(test_spec['test'])
+        if test.os != 'fuchsia':
+          ninja_targets.append(test.location)
 
       self.m.ninja(
           build_dir=build.fuchsia_build_dir,
