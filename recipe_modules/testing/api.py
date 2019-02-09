@@ -657,7 +657,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           './botanist',
           'run',
           '-images', IMAGES_JSON,
-          'timeout', '%ds' % timeout_secs
+          '-timeout', '%ds' % timeout_secs
       ] #yapf: disable
 
       if shard.device_type == 'Khadas Vim2 Max':
