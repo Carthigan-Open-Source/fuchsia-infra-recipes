@@ -656,9 +656,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       botanist_cmd = [
           './botanist',
           'run',
-          '-images',
-          IMAGES_JSON,
-      ]
+          '-images', IMAGES_JSON,
+          'timeout', '%ds' % timeout_secs
+      ] #yapf: disable
 
       if shard.device_type == 'Khadas Vim2 Max':
         botanist_cmd.extend(['-fastboot', './fastboot'])
@@ -674,10 +674,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     cmd.extend([
         './testrunner',
-        '-archive',
-        TEST_RESULTS_ARCHIVE_NAME,
+        '-archive', TEST_RESULTS_ARCHIVE_NAME,
         test_manifest,
-    ])
+    ]) #yapf: disable
     outputs.append(TEST_RESULTS_ARCHIVE_NAME)
 
     isolated_hash = self._isolate_build_artifacts(isolate_tree, build, shard)
