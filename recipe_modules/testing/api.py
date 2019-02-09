@@ -29,8 +29,8 @@ TEST_IO_TIMEOUT_SECS = 180
 RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 
 # Please use led to test zircon and fuchsia recipe runs when updating these pins.
-BOTANIST_CIPD_VERSION = 'git_revision:3f6ba61a24f173f86a6c292a310ff872c9c45f9b'
-TESTRUNNER_CIPD_VERSION = 'git_revision:e899d3e8735957855f04500fe72aaeae36defd9a'
+BOTANIST_CIPD_VERSION = 'git_revision:692ef13238c631ff811bf01f4b4012a3ce5b6a35'
+TESTRUNNER_CIPD_VERSION = 'git_revision:692ef13238c631ff811bf01f4b4012a3ce5b6a35'
 FASTBOOT_CIPD_VERSION = 'version:28.0.1-4986621'
 
 # Name of BigQuery project and table for uploading artifacts.
