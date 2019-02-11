@@ -308,6 +308,8 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket, repo=repo)
 
+  # Run all the tests
+  all_results = []
   if run_tests:
     if test_in_shards:
       all_results = api.testing.test_in_shards(
@@ -315,9 +317,6 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
           build=build,
           environment_label=environment_label,
           timeout_secs=test_timeout_secs)
-      with api.step.defer_results():
-        for test_results in all_results:
-          test_results.raise_failures()
     else:
       all_results = [
           api.testing.test(
@@ -336,19 +335,25 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
               requires_secrets=requires_secrets,
           )
       ]
-      all_results[0]
 
-    for test_results in all_results:
-      if upload_results:
-        test_results.upload_results(
-            gcs_bucket=gcs_bucket,
-            process_coverage_data='profile' in variants,
-        )
-      test_results.raise_failures()
-
+  host_test_results = None
   if run_host_tests:
-    test_results = api.testing.test_on_host(build)
-    test_results.raise_failures()
+    host_test_results = api.testing.test_on_host(build)
+
+  # Upload test resulsts
+  if upload_results:
+    for test_results in all_results:
+      test_results.upload_results(
+          gcs_bucket=gcs_bucket,
+          process_coverage_data='profile' in variants,
+      )
+
+  # Raise test failures 
+  with api.step.defer_results():
+    for test_results in all_results:
+      test_results.raise_failures()
+  if host_test_results:
+      host_test_results.raise_failures()
 
   # If run_tests is true, then tests are included in the image, and we only care
   # about the size of the production image without tests.
