@@ -398,10 +398,10 @@ class CheckoutApi(recipe_api.RecipeApi):
         # Get the project relative checkout path and join it to the path.
         # path always exists in the snapshot file, so we don't need to check for its existance.
         project_path = path.join(
-            self.m.jiri.read_manifest_element(
+            *self.m.jiri.read_manifest_element(
                 manifest=snapshot_file,
                 element_type='project',
-                element_name=project)['path'])
+                element_name=project)['path'].split('/'))
 
         for cherrypick in cherrypicks:
           self.m.git('-C', project_path, 'cherry-pick', cherrypick,
