@@ -72,7 +72,7 @@
       "git",
       "fetch",
       "origin",
-      "20180830_00_RC00"
+      "HEAD"
     ],
     "cwd": "[START_DIR]/releases",
     "infra_step": true,
@@ -135,6 +135,26 @@
     "cwd": "[START_DIR]/releases",
     "infra_step": true,
     "name": "submodule update"
+  },
+  {
+    "cmd": [
+      "git",
+      "diff",
+      "HEAD",
+      "20180830_00_RC00"
+    ],
+    "infra_step": true,
+    "name": "git diff",
+    "stdout": "[CLEANUP]/20180830_00_RC00.patch"
+  },
+  {
+    "cmd": [
+      "git",
+      "apply",
+      "[CLEANUP]/20180830_00_RC00.patch"
+    ],
+    "infra_step": true,
+    "name": "git apply"
   },
   {
     "cmd": [
@@ -219,7 +239,7 @@
     ],
     "cwd": "[START_DIR]/releases",
     "infra_step": true,
-    "name": "git diff",
+    "name": "git diff (2)",
     "stdout": "/path/to/tmp/"
   },
   {

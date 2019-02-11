@@ -605,7 +605,11 @@ GitApi provides support for Git.
 
 Return a git command step.
 
-&mdash; **def [checkout](/recipe_modules/git/api.py#32)(self, url, path=None, ref=None, recursive=False, submodules=True, submodule_force=False, remote='origin', file=None, cache=False, \*\*kwargs):**
+&mdash; **def [apply](/recipe_modules/git/api.py#32)(self, patch, \*\*kwargs):**
+
+Applies the specified git patch file.
+
+&mdash; **def [checkout](/recipe_modules/git/api.py#36)(self, url, path=None, ref=None, recursive=False, submodules=True, submodule_force=False, remote='origin', file=None, cache=False, \*\*kwargs):**
 
 Checkout a given ref and return the checked out revision.
 
@@ -620,7 +624,7 @@ Args:
   file (str): optional path to a single file to checkout
   cache (bool): whether to use the reference cache
 
-&mdash; **def [commit](/recipe_modules/git/api.py#127)(self, message, files=(), all_tracked=False, all_files=False, \*\*kwargs):**
+&mdash; **def [commit](/recipe_modules/git/api.py#131)(self, message, files=(), all_tracked=False, all_files=False, \*\*kwargs):**
 
 Runs git commit in the current working directory.
 Args:
@@ -631,21 +635,25 @@ Args:
   all_files (bool): Stage all files (even untracked) before committing. If
     True, files must be empty and all_tracked must be False.
 
-&mdash; **def [get\_commit\_message](/recipe_modules/git/api.py#179)(self, commit='HEAD', \*\*kwargs):**
+&mdash; **def [diff](/recipe_modules/git/api.py#152)(self, ref_base='HEAD', ref=None, patch_file=None, \*\*kwargs):**
+
+Runs git diff in the current working directory.
+
+&mdash; **def [get\_commit\_message](/recipe_modules/git/api.py#212)(self, commit='HEAD', \*\*kwargs):**
 
 Returns the message of the given commit.
 
-&mdash; **def [get\_hash](/recipe_modules/git/api.py#159)(self, commit='HEAD', \*\*kwargs):**
+&mdash; **def [get\_hash](/recipe_modules/git/api.py#192)(self, commit='HEAD', \*\*kwargs):**
 
 Find and return the hash of the given commit.
 
-&mdash; **def [get\_timestamp](/recipe_modules/git/api.py#169)(self, commit='HEAD', \*\*kwargs):**
+&mdash; **def [get\_timestamp](/recipe_modules/git/api.py#202)(self, commit='HEAD', \*\*kwargs):**
 
 Find and return the timestamp of the given commit.
 
-&mdash; **def [push](/recipe_modules/git/api.py#148)(self, ref, remote='origin', \*\*kwargs):**
+&mdash; **def [push](/recipe_modules/git/api.py#181)(self, ref, remote='origin', \*\*kwargs):**
 
-&mdash; **def [rebase](/recipe_modules/git/api.py#151)(self, branch='master', remote='origin', \*\*kwargs):**
+&mdash; **def [rebase](/recipe_modules/git/api.py#184)(self, branch='master', remote='origin', \*\*kwargs):**
 
 Run rebase HEAD onto branch
 ### *recipe_modules* / [gitiles](/recipe_modules/gitiles)

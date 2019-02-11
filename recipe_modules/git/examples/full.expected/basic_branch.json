@@ -232,6 +232,36 @@
   {
     "cmd": [
       "git",
+      "diff",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git diff",
+    "stdout": "/path/to/tmp/"
+  },
+  {
+    "cmd": [
+      "git",
+      "diff",
+      "HEAD^",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git diff (2)",
+    "stdout": "[TMP_BASE]/git.patch"
+  },
+  {
+    "cmd": [
+      "git",
+      "apply",
+      "[TMP_BASE]/git.patch"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git apply"
+  },
+  {
+    "cmd": [
+      "git",
       "push",
       "origin",
       "HEAD:refs/for/master"

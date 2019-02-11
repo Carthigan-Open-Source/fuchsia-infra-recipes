@@ -59,6 +59,16 @@ def RunSteps(api):
     # Commit the change with all tracked and untracked files
     api.git.commit('example change 4', all_files=True)
 
+    patch_file = api.path['tmp_base'].join('git.patch')
+    # Take the diff.
+    api.git.diff()
+
+    # Take the diff between the last 2 commits.
+    api.git.diff(ref_base='HEAD^', ref='HEAD', patch_file=patch_file)
+
+    # Apply a patch.
+    api.git.apply(patch=patch_file)
+
     # Push it for review
     api.git.push('HEAD:refs/for/master')
 

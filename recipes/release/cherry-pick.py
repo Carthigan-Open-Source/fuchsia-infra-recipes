@@ -77,8 +77,15 @@ def RunSteps(api, branch, cherry_picks, pins, remote, gerrit_project, version):
     api.git.checkout(
         url=remote,
         path=release_path,
-        ref=version,
+        ref='HEAD',
     )
+
+    # Bring the desired version to HEAD.
+    # This is a super ugly hack but we are handling all the releases on a
+    # single branch which necessitates this.
+    patch_file = api.path['cleanup'].join('%s.patch' % version)
+    api.git.diff(ref=version, patch_file=patch_file)
+    api.git.apply(patch=patch_file)
 
     if len(cherry_picks):
         cherry_pick_file = release_path.join('cherrypick.json')

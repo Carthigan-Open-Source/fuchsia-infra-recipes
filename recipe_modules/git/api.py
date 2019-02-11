@@ -29,6 +29,10 @@ class GitApi(recipe_api.RecipeApi):
     return self.m.step(
         name, git_cmd + list(args), **kwargs)
 
+  def apply(self, patch, **kwargs):
+    """Applies the specified git patch file."""
+    return self('apply', patch, **kwargs)
+
   def checkout(self, url, path=None, ref=None, recursive=False,
                submodules=True, submodule_force=False, remote='origin',
                file=None, cache=False, **kwargs):
@@ -144,6 +148,35 @@ class GitApi(recipe_api.RecipeApi):
       self('add', '-A')
       return self('commit', '-m', message, **kwargs)
     return self('commit', '-m', message, *files, **kwargs)
+
+  def diff(self, ref_base='HEAD', ref=None, patch_file=None, **kwargs):
+    """Runs git diff in the current working directory."""
+    step_test_data = kwargs.pop(
+        'step_test_data',
+        lambda: self.m.raw_io.test_api.stream_output('''
+        diff --git a/recipe_modules/fuchsia/api.py b/recipe_modules/fuchsia/api.py
+        index 429e4612..83925ff3 100644
+        --- a/recipe_modules/fuchsia/api.py
+        +++ b/recipe_modules/fuchsia/api.py
+        @@ -562,15 +562,6 @@ class FuchsiaApi(recipe_api.RecipeApi):
+        -    # arm64 hardware targets have a stable version of Zedboot on their
+        -    # recovery partition, we do not want to send the build Zedboot to
+        -    # overwrite it.
+        -    if build.target == 'arm64' and device_type != 'QEMU':
+        -      for image in build.images.keys():
+        -        # Matches both 'zircon-r' and 'zircon-r.signed'
+        -        if 'zircon-r' in image:
+        -          del build.images[image]
+        '''))
+    if ref is not None:
+      return self('diff', ref_base, ref,
+                  step_test_data=step_test_data,
+                  stdout=self.m.raw_io.output(leak_to=patch_file),
+                  **kwargs).stdout.strip()
+    return self('diff', ref_base,
+                step_test_data=step_test_data,
+                stdout=self.m.raw_io.output(leak_to=patch_file),
+                **kwargs).stdout.strip()
 
   def push(self, ref, remote='origin', **kwargs):
     return self('push', remote, ref, **kwargs)
