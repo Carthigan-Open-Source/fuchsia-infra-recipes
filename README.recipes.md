@@ -347,7 +347,7 @@ Args:
 Returns:
   A CheckoutResults containing details of the checkout.
 
-&mdash; **def [finalize\_checkout](/recipe_modules/checkout/api.py#479)(self, path, snapshot_file, is_from_snapshot):**
+&mdash; **def [finalize\_checkout](/recipe_modules/checkout/api.py#483)(self, path, snapshot_file, is_from_snapshot):**
 
 Finalizes a checkout; constructs a CheckoutResults object.
 
@@ -355,7 +355,7 @@ Args:
   path (Path): The Fuchsia checkout root.
   snapshot_file (Path): Path to the snapshot file.
   is_from_snapshot (bool): Whether this checkout is from snapshot.
- 
+
 Returns:
   A CheckoutResults containing details of the checkout.
 

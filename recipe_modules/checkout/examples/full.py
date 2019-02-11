@@ -159,6 +159,20 @@ def GenTests(api):
       test_output={'path': 'topaz'})
 
   yield api.checkout.test(
+      'from_snapshot_dot_path',
+      properties=dict(
+          project='garnet',
+          use_snapshot=True,
+      ),
+      paths=[api.path['cleanup'].join('snapshot_repo', 'cherrypick.json')],
+  ) + api.jiri.read_manifest_element(
+      api=api,
+      manifest=api.path['cleanup'].join('snapshot_repo', 'snapshot'),
+      element_type='project',
+      element_name='topaz',
+      test_output={'path': '.'})
+
+  yield api.checkout.test(
       'from_snapshot_not_tryjob',
       tryjob=False,
       properties=dict(

@@ -397,11 +397,15 @@ class CheckoutApi(recipe_api.RecipeApi):
       for project, cherrypicks in cherrypick_dict.items():
         # Get the project relative checkout path and join it to the path.
         # path always exists in the snapshot file, so we don't need to check for its existance.
-        project_path = path.join(
-            *self.m.jiri.read_manifest_element(
-                manifest=snapshot_file,
-                element_type='project',
-                element_name=project)['path'].split('/'))
+        manifest_element = self.m.jiri.read_manifest_element(
+            manifest=snapshot_file,
+            element_type='project',
+            element_name=project)
+
+        if manifest_element['path'] == '.':
+            project_path = path
+        else:
+            project_path = path.join(*manifest_element['path'].split('/'))
 
         for cherrypick in cherrypicks:
           self.m.git('-C', project_path, 'cherry-pick', cherrypick,
@@ -483,7 +487,7 @@ class CheckoutApi(recipe_api.RecipeApi):
       path (Path): The Fuchsia checkout root.
       snapshot_file (Path): Path to the snapshot file.
       is_from_snapshot (bool): Whether this checkout is from snapshot.
-     
+
     Returns:
       A CheckoutResults containing details of the checkout.
     """
