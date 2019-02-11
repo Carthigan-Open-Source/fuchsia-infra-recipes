@@ -962,7 +962,7 @@
       "-root",
       "[START_DIR]/cipd/testsharder",
       "-ensure-file",
-      "fuchsia/tools/testsharder/${platform} git_revision:9399120ef4cf2dea753a49e25eb34aa8666a4680",
+      "fuchsia/tools/testsharder/${platform} git_revision:59ec04f45cdcc241401540d4469d88a810ef9a39",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -974,7 +974,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:939\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:59e\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/testsharder/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
