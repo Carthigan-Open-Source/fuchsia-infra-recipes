@@ -65,6 +65,7 @@
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "origin"
     ],
     "cwd": "[START_DIR]/src/fonts",
@@ -902,6 +903,7 @@
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "origin"
     ],
     "cwd": "[START_DIR]/src/material-design-icons",
@@ -1086,6 +1088,7 @@
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "origin"
     ],
     "cwd": "[START_DIR]/src/noto-cjk",

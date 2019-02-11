@@ -188,6 +188,7 @@
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "origin",
       "master"
     ],
@@ -296,6 +297,7 @@
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "origin"
     ],
     "cwd": "[START_DIR]/dart/sdk",

@@ -84,7 +84,7 @@ class GitApi(recipe_api.RecipeApi):
             self('config', '--replace-all', 'remote.origin.fetch',
                  '+refs/heads/*:refs/heads/*', r'\+refs/heads/\*:.*', **kwargs)
 
-            self('fetch', '--prune', remote or 'origin', **kwargs)
+            self('fetch', '--prune', '--tags', remote or 'origin', **kwargs)
 
           info = path.join('.git', 'objects', 'info')
           self.m.file.ensure_directory('makedirs', info)
@@ -106,7 +106,7 @@ class GitApi(recipe_api.RecipeApi):
       fetch_args = [x for x in (remote or 'origin', fetch_ref) if x]
       if recursive:
         fetch_args.append('--recurse-submodules')
-      self('fetch', *fetch_args, **kwargs)
+      self('fetch', '--tags', *fetch_args, **kwargs)
       if file:
         self('checkout', '-f', checkout_ref, '--', file, **kwargs)
       else:

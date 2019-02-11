@@ -231,6 +231,7 @@
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "origin"
     ],
     "cwd": "[START_DIR]/binutils-gdb",
@@ -352,6 +353,7 @@
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "origin"
     ],
     "cwd": "[START_DIR]/gcc",

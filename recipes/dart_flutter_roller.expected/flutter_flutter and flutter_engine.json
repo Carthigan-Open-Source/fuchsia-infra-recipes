@@ -305,6 +305,7 @@
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "origin",
       "abc123"
     ],
@@ -581,6 +582,7 @@
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "origin",
       "xyz000"
     ],

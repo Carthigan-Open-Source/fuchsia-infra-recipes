@@ -305,6 +305,7 @@
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "origin",
       "abc123"
     ],
@@ -581,6 +582,7 @@
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "origin",
       "xyz000"
     ],
@@ -923,6 +925,7 @@
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "origin"
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/dart",

@@ -103,6 +103,7 @@
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "origin",
       "master"
     ],

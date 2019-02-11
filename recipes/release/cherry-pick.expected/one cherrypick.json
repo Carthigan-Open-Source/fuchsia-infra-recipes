@@ -71,8 +71,9 @@
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "origin",
-      "HEAD"
+      "master"
     ],
     "cwd": "[START_DIR]/releases",
     "infra_step": true,
@@ -143,6 +144,7 @@
       "HEAD",
       "20180830_00_RC00"
     ],
+    "cwd": "[START_DIR]/releases",
     "infra_step": true,
     "name": "git diff",
     "stdout": "[CLEANUP]/20180830_00_RC00.patch"
@@ -153,6 +155,7 @@
       "apply",
       "[CLEANUP]/20180830_00_RC00.patch"
     ],
+    "cwd": "[START_DIR]/releases",
     "infra_step": true,
     "name": "git apply"
   },

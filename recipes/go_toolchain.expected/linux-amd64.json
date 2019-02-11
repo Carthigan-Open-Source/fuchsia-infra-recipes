@@ -152,6 +152,7 @@
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "origin"
     ],
     "cwd": "[START_DIR]/go",

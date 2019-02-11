@@ -39,6 +39,7 @@
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "origin"
     ],
     "cwd": "[CLEANUP]/snapshot_repo",

@@ -102,6 +102,7 @@
       "git",
       "fetch",
       "--prune",
+      "--tags",
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git",
@@ -151,6 +152,7 @@
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "origin",
       "master",
       "--recurse-submodules"

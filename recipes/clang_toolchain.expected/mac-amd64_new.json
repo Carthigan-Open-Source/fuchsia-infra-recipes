@@ -306,6 +306,7 @@
       "git",
       "fetch",
       "--prune",
+      "--tags",
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
@@ -356,6 +357,7 @@
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "origin"
     ],
     "cwd": "[START_DIR]/llvm-project",
@@ -587,6 +589,7 @@
       "git",
       "fetch",
       "--prune",
+      "--tags",
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
@@ -636,6 +639,7 @@
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "origin",
       "refs/tags/v1.2.9"
     ],
@@ -879,6 +883,7 @@
       "git",
       "fetch",
       "--prune",
+      "--tags",
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
@@ -928,6 +933,7 @@
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "origin",
       "refs/tags/v2.9.8"
     ],
