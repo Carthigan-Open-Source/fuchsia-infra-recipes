@@ -905,7 +905,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   def test_in_shards(self,
                      test_pool,
                      build,
-                     environment_label='',
+                     shards,
                      timeout_secs=40 * 60):
     """Tests a Fuchsia build by sharding.
 
@@ -924,12 +924,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       A list of FuchsiaTestResults representing the completed test tasks that
       were not subject to an infra failure.
     """
-    # Run the testsharder to collect test specifications and shard them.
-    shards = self.m.testsharder.execute(
-        'create test shards',
-        build_dir=build.fuchsia_build_dir,
-        label=environment_label,
-    )
+    assert shards
 
     # Generate Swarming task requests.
     task_requests = []

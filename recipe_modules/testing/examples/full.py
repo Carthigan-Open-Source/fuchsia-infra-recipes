@@ -91,10 +91,22 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
       build_type='debug',
       packages=['topaz/packages/default'],
   )
+
+  shards = None
+  # TODO(tonglisayhi): change it to `if test_in_shards or api.testing.test_in_shards`
+  # after adding properties to testing module
+  if test_in_shards:
+    # Run the testsharder to collect test specifications and shard them.
+    shards = api.testsharder.execute(
+        'create test shards',
+        build_dir=build.fuchsia_build_dir,
+        label='my_label',
+    )
+
   if run_tests:
     if test_in_shards:
       all_results = api.testing.test_in_shards(
-          test_pool='fuchsia.tests', build=build)
+          test_pool='fuchsia.tests', build=build, shards=shards)
     else:
       test_results = api.testing.test(
           build=build,

@@ -989,7 +989,9 @@
       "-build-dir",
       "[START_DIR]/out/arm64",
       "-output-file",
-      "/path/to/tmp/json"
+      "/path/to/tmp/json",
+      "-label",
+      "my_label"
     ],
     "name": "create test shards",
     "~followup_annotations": [

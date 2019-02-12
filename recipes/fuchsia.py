@@ -308,6 +308,17 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket, repo=repo)
 
+  shards = None
+  # TODO(tonglisayhi): change it to `if test_in_shards or api.testing.test_in_shards`
+  # after adding properties to testing module
+  if test_in_shards:
+    # Run the testsharder to collect test specifications and shard them.
+    shards = api.testsharder.execute(
+        'create test shards',
+        build_dir=build.fuchsia_build_dir,
+        label=environment_label,
+    )
+
   # Run all the tests
   all_results = []
   if run_tests:
@@ -315,7 +326,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
       all_results = api.testing.test_in_shards(
           test_pool=test_pool,
           build=build,
-          environment_label=environment_label,
+          shards=shards,
           timeout_secs=test_timeout_secs)
     else:
       all_results = [
