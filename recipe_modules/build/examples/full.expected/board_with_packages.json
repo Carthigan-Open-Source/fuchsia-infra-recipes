@@ -340,6 +340,117 @@
     ]
   },
   {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"archives\": {\"archive\": \"[START_DIR]/out/x64/build-archive.tgz\", \"breakpad-symbols-archive\": \"[START_DIR]/out/x64/breakpad_symbols/breakpad_symbols.tar.gz\", \"package-archive\": \"[START_DIR]/out/x64/packages.tar.gz\", \"symbol-archive\": \"[START_DIR]/out/x64/symbol-archive.tgz\"}, \"board\": \"topaz/boards/x64.gni\", \"checkout_root\": \"[START_DIR]\", \"fuchsia_build_dir\": \"[START_DIR]/out/x64\", \"fvm_size\": null, \"images\": {}, \"product\": null, \"target\": \"x64\", \"zircon_build_dir\": \"[START_DIR]/out/build-zircon\"}",
+      "[START_DIR]/build_results.json"
+    ],
+    "infra_step": true,
+    "name": "write build_results.json"
+  },
+  {
+    "cmd": [],
+    "name": "ensure isolated"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/isolated_client",
+      "-ensure-file",
+      "infra/tools/luci/isolated/${platform} git_revision:2688eb5af15b6d28ca9f0322ff7019aab384e342",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure isolated.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:268\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/isolated/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/isolated_client/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-files",
+      "[START_DIR]:build_results.json",
+      "-dirs",
+      "[START_DIR]:.",
+      "-dirs",
+      "[START_DIR]:out/build-zircon",
+      "-dirs",
+      "[START_DIR]:out/x64"
+    ],
+    "infra_step": true,
+    "name": "archiving build results",
+    "~followup_annotations": [
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/isolated_client/isolated",
+      "download",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-isolated",
+      "[dummy hash]",
+      "-output-dir",
+      "[CLEANUP]/build_results_tmp_1"
+    ],
+    "infra_step": true,
+    "name": "download build results"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[CLEANUP]/build_results_tmp_1/build_results.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "read build_results.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"archives\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"board\": \"board.gni\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"checkout_root\": \"checkout/root\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"fuchsia_build_dir\": \"fuchsia/build/dir\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"fvm_size\": 100, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"images\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"product\": \"product.gni\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"target\": \"x64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"zircon_build_dir\": \"zircon/build/dir\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "upload build results"
   },

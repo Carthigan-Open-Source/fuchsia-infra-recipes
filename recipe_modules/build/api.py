@@ -46,11 +46,13 @@ TESTS_JSON = 'tests.json'
 BIGQUERY_PROJECT = 'fuchsia-infra'
 BIGQUERY_ARTIFACTS_DATASET = 'artifacts'
 
+# Name of the build results manifest to isolate.
+BUILD_RESULTS_JSON = 'build_results.json'
+
 
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
 
-  # TODO(tonglisayhi): remove the api arg
   def __init__(self,
                api,
                target,
@@ -74,7 +76,7 @@ class FuchsiaBuildResults(object):
     self._board = board
     self._product = product
 
-  def to_dict(self):
+  def _to_dict(self):
     """Encodes this FuchsiaBuildResults as a dictionary.
 
     Fuchsia build tasks will serialize and isolate this object so that test
@@ -96,17 +98,18 @@ class FuchsiaBuildResults(object):
     })
 
   @staticmethod
-  def from_dict(input):
+  def _from_dict(api, input):
     """Restores a FuchsiaBuildResults from to_dict() output.
 
     Args:
-      input (Dict): The dictionary to restore these results from (output of to_dict())
+      api (recipe_api.RecipeApi): a recipe API.
+      input (Dict): The dictionary to restore these results from (output of to_dict()).
 
     Returns:
       FuchsiaBuildResults
     """
     return FuchsiaBuildResults(
-        api=None,
+        api=api,
         target=input['target'],
         zircon_build_dir=input['zircon_build_dir'],
         fuchsia_build_dir=input['fuchsia_build_dir'],
@@ -117,10 +120,24 @@ class FuchsiaBuildResults(object):
         archives=input['archives'],
         fvm_size=input['fvm_size'])
 
-  def __eq__(self, other):
-    """Overrides the default implementation"""
-    return isinstance(other, FuchsiaBuildResults) and \
-           (cmp(self.to_dict(), other.to_dict()) == 0)
+  def isolate(self):
+    """Isolates the build so that the build may be reconstructed on a new bot.
+
+    Args:
+      build (FuchsiaBuildResults): The build results to isolate.
+
+    Returns:
+      An isolated hash.
+    """
+    build_results_file = self._api.path['start_dir'].join(BUILD_RESULTS_JSON)
+    self._api.file.write_raw('write %s' % BUILD_RESULTS_JSON, build_results_file,
+                             self._api.json.dumps(self._to_dict()))
+    isolated = self._api.isolated.isolated(self._api.path['start_dir'])
+    isolated.add_file(build_results_file)
+    isolated.add_dir(self.checkout_root)
+    isolated.add_dir(self.zircon_build_dir)
+    isolated.add_dir(self.fuchsia_build_dir)
+    return isolated.archive('archiving build results')
 
   @property
   def target(self):
@@ -838,3 +855,24 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       ]))
 
     return args
+
+  def results_from_isolated(self, hash):
+    """Download the build results from isolate and reconstruct the
+       FuchsiaBuildResult object.
+
+    Args:
+      hash (str): An isolated hash given by a call to FuchsiaBuildResults.isolate().
+
+    Returns:
+      A FuchsiaBuildResult object.
+    """
+    output_dir = self.m.path.mkdtemp('build_results')
+    self.m.isolated.download(
+        'download build results',
+        isolated_hash=hash,
+        output_dir=output_dir)
+    results_dict = self.m.json.read(
+        'read %s' % BUILD_RESULTS_JSON,
+        output_dir.join(BUILD_RESULTS_JSON),
+        step_test_data=self.test_api.mock_build_result_dict).json.output
+    return self.FuchsiaBuildResults._from_dict(self.m, results_dict)

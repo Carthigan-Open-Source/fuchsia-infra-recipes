@@ -114,9 +114,9 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
     )
 
   build.check_fvm_size()
-  build_properties = build.to_dict()
-  build2 = api.build.FuchsiaBuildResults.from_dict(build_properties)
-  assert build == build2
+  hash = build.isolate()
+  # build and build2 should coincide.
+  build2 = api.build.results_from_isolated(hash)
 
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket, repo='vendor/foobar')
