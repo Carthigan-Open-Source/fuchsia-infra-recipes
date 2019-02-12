@@ -336,7 +336,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     build = self.FuchsiaBuildResults(
         api=self.m,
         target=target,
-        zircon_build_dir=build_dir.join('build-zircon', 'build-%s' % target),
+        zircon_build_dir=build_dir.join('build-zircon'),
         fuchsia_build_dir=build_dir.join(target),
         checkout_root=checkout.root_dir,
         board=board,

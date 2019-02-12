@@ -368,7 +368,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/build-zircon/build-arm64/tools/fvm",
+      "[START_DIR]/out/build-zircon/tools/fvm",
       "[START_DIR]/out/arm64/fvm.sparse.blk",
       "size"
     ],

@@ -343,7 +343,7 @@
     "cmd": [
       "[START_DIR]/build/gn_run_binary.sh",
       "[START_DIR]/buildtools/linux-x64/clang/bin",
-      "[START_DIR]/out/build-zircon/build-arm64/tools/runtests",
+      "[START_DIR]/out/build-zircon/tools/runtests",
       "-o",
       "[CLEANUP]/test_results/host",
       "[START_DIR]/out/arm64/host_tests"
