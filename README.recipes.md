@@ -1612,17 +1612,17 @@ This differs from the fuchsia recipe in the following ways:
 &mdash; **def [RunSteps](/recipes/fuchsia_perf.py#132)(api, project, manifest, remote, target, build_type, packages, variants, gn_args, ninja_targets, test_pool, catapult_url, device_type, pave, dashboard_masters_name, dashboard_bots_name, upload_to_dashboard, benchmarks_package, board, product, test_timeout_secs):**
 ### *recipes* / [fuchsia\_perfcompare](/recipes/fuchsia_perfcompare.py)
 
-[DEPS](/recipes/fuchsia_perfcompare.py#15): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/time][recipe_engine/recipe_modules/time]
+[DEPS](/recipes/fuchsia_perfcompare.py#15): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/time][recipe_engine/recipe_modules/time]
 
 Recipe for comparing performance between two revisions of Fuchsia.
 
-&mdash; **def [GitCheckout](/recipes/fuchsia_perfcompare.py#74)(api, repo_path, rev):**
+&mdash; **def [GitCheckout](/recipes/fuchsia_perfcompare.py#98)(api, repo_path, rev):**
 
-&mdash; **def [GitLog](/recipes/fuchsia_perfcompare.py#79)(api, repo_path):**
+&mdash; **def [GitLog](/recipes/fuchsia_perfcompare.py#107)(api, repo_path):**
 
-&mdash; **def [GitRevParse](/recipes/fuchsia_perfcompare.py#67)(api, desc, repo_path, rev):**
+&mdash; **def [GitRevParse](/recipes/fuchsia_perfcompare.py#91)(api, desc, repo_path, rev):**
 
-&mdash; **def [RunSteps](/recipes/fuchsia_perfcompare.py#84)(api, project, manifest, remote, repo, target, build_type, packages, variants, gn_args, ninja_targets, board, product):**
+&mdash; **def [RunSteps](/recipes/fuchsia_perfcompare.py#112)(api, project, manifest, remote, repo, target, build_type, packages, variants, gn_args, ninja_targets, test_pool, device_type, pave, board, product, test_timeout_secs):**
 ### *recipes* / [fuchsia\_roller](/recipes/fuchsia_roller.py)
 
 [DEPS](/recipes/fuchsia_roller.py#16): [auto\_roller](#recipe_modules-auto_roller), [gitiles](#recipe_modules-gitiles), [jiri](#recipe_modules-jiri), [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]

@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for comparing performance between two revisions of Fuchsia."""
 
-from recipe_engine.config import Enum, List
+from recipe_engine.config import Enum, List, Single
 from recipe_engine.recipe_api import Property
 
 TARGETS = ['arm64', 'x64']
@@ -16,6 +16,7 @@ DEPS = [
     'infra/build',
     'infra/checkout',
     'infra/fuchsia',
+    'infra/testing',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
     'recipe_engine/file',
@@ -61,6 +62,29 @@ PROPERTIES = {
         Property(kind=str, help='Board to build', default=None),
     'product':
         Property(kind=str, help='Product to build', default=None),
+    'test_pool':
+        Property(
+            kind=str,
+            help='Swarming pool from which a test task will be drawn',
+            default='fuchsia.tests'),
+    'device_type':
+        Property(
+            kind=str,
+            help='The type of device to execute tests on, if the value is'
+            ' not QEMU it will be passed to Swarming as the device_type'
+            ' dimension',
+            default='QEMU'),
+    'pave':
+        Property(
+            kind=bool,
+            help='Whether to pave images the device for testing. (Ignored if'
+            ' device_type == QEMU)',
+            default=True),
+    'test_timeout_secs':
+        Property(
+            kind=Single((int, float)),
+            help='How long to wait until timing out on tests',
+            default=40 * 60),
 }
 
 
@@ -86,7 +110,8 @@ def GitLog(api, repo_path):
 
 
 def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
-             variants, gn_args, ninja_targets, board, product):
+             variants, gn_args, ninja_targets, test_pool, device_type, pave,
+             board, product, test_timeout_secs):
   checkout = api.checkout.deprecated_fuchsia_checkout(
       path=api.path['start_dir'],
       build=api.buildbucket.build,
@@ -98,6 +123,20 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
   snapshot_target = 'obj/build/images/system.snapshot'
   ninja_targets = list(ninja_targets)
   ninja_targets.append(snapshot_target)
+
+  # We use dummy arguments here that get passed to catapult_converter
+  # because the perfcompare bot does not use the Catapult Dashboard
+  # files that catapult_converter produces.
+  test_cmds = [
+      ' '.join([
+          '/pkgfs/packages/garnet_benchmarks/0/bin/benchmarks_perfcompare.sh',
+          api.testing.results_dir_on_target,
+          '--catapult-converter-args',
+          '--bots', 'dummy_bots',
+          '--masters', 'dummy_masters',
+          '--execution-timestamp-ms', '1', # Dummy timestamp
+          '--log-url', 'dummy_url'])
+  ]
 
   def TestVersion(before_or_after, git_rev):
     with api.step.nest(before_or_after):
@@ -119,6 +158,15 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
       api.step('copy results', ['cp', snapshot_file, copied_file])
       # Copy the results data into the logs.
       api.step('results', ['cat', snapshot_file])
+
+      test_results = api.testing.test(
+          build=build,
+          test_pool=test_pool,
+          timeout_secs=test_timeout_secs,
+          pave=pave,
+          test_cmds=test_cmds,
+          device_type=device_type,
+      )
       return copied_file
 
   rev_before = GitRevParse(api, 'get "before" revision', repo, 'HEAD^')
@@ -134,9 +182,19 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
 
 
 def GenTests(api):
+  # Since the recipe above runs Fuchsia twice (for the "before" and "after"
+  # builds), adjust the dummy output to contain two sets of results.
+  step = api.fuchsia.tasks_step_data(api.fuchsia.m.swarming.task_result(
+      id='1', name='test', outputs=['output.fs']))
+  step.step_data['before.collect'] = step.step_data['collect']
+  step.step_data['after.collect'] = step.step_data['collect']
+  del step.step_data['collect']
+
   yield api.fuchsia.test(
       'successful_run',
       properties=dict(
-        run_tests=False,
+        run_tests=True,
       ),
+      clear_default_steps=True,
+      steps=[step],
     )
