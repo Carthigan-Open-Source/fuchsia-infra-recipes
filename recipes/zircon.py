@@ -16,8 +16,10 @@ DEPS = [
   'infra/checkout',
   'infra/fuchsia',
   'infra/goma',
+  'infra/gn',
   'infra/jiri',
   'infra/minfs',
+  'infra/ninja',
   'infra/qemu',
   'infra/tar',
   'infra/testing',
@@ -41,26 +43,12 @@ DEPS = [
 
 TARGETS = ['x64', 'arm64']
 
-# The name of the Zircon ZBI image produced by the build. Contains both kernel
-# and a ramdisk.
-ZIRCON_ZBI_NAME = 'zircon.zbi'
-
 # The kernel image.
 TARGET_TO_KERNEL_IMAGE = dict(zip(
     TARGETS,
     ['multiboot.bin', 'qemu-boot-shim.bin'],
 ))
 ARCHS = ('x86_64', 'aarch64')
-
-# toolchain: (['make', 'args'], 'builddir-suffix')
-TOOLCHAINS = {
-  'gcc': ([], ''),
-  'clang': (['USE_CLANG=true'], '-clang'),
-  'asan': (['USE_ASAN=true'], '-asan'),
-  'lto': (['USE_LTO=true', 'USE_THINLTO=false'], '-lto'),
-  'profile': (['USE_PROFILE=true'], '-profile'),
-  'thinlto': (['USE_LTO=true', 'USE_THINLTO=true'], '-thinlto'),
-}
 
 # The path under /boot to the runcmds script (which runs tests) in the zircon
 # bootfs.
@@ -108,10 +96,11 @@ PROPERTIES = {
   'manifest': Property(kind=str, help='Jiri manifest to use'),
   'remote': Property(kind=str, help='Remote manifest repository'),
   'target': Property(kind=Enum(*TARGETS), help='Target to build'),
-  'toolchain': Property(kind=Enum(*(TOOLCHAINS.keys())),
-                        help='Toolchain to use'),
-  'make_args': Property(kind=List(basestring),
-                        help='Extra args to pass to Make',
+  # This is separate from the gn_args to avoid ugly triple-escaping.
+  'variants': Property(kind=List(basestring),
+                        help='Variants to use'),
+  'gn_args': Property(kind=List(basestring),
+                        help='Extra args to pass to GN (except variants, see above)',
                         default=[]),
   'run_tests' : Property(kind=bool, help='Run tests in qemu after building', default=False),
   'runtests_args': Property(kind=str,
@@ -297,7 +286,7 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
     api.zbi.zbi_path = build_dir.join('tools', 'zbi')
     api.zbi.copy_and_overwrite_cmdline(
         step_name='create zedboot image',
-        input_image=build_dir.join(ZIRCON_ZBI_NAME),
+        input_image=build_dir.join('%s.zbi' % target),
         output_image=zedboot_path,
         cmdline_file=cmdline_file)
     # Only use fastboot paths for the Vim2.
@@ -309,7 +298,7 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
   # Botanist args must be added after all flags are set
   botanist_cmd.append('zircon.autorun.boot=/boot/bin/sh+/boot/' + RUNCMDS_BOOTFS_PATH)
 
-  digest = IsolateImages(api, build_dir, image_manifest_name, ZIRCON_ZBI_NAME,
+  digest = IsolateImages(api, build_dir, image_manifest_name, '%s.zbi' % target,
                          zedboot_relpath=zedboot_name)
 
   request = api.swarming.task_request().with_name(BOOTED_TESTS_TASK_NAME)
@@ -408,12 +397,7 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
   if use_kvm:
     base_botanist_cmd.append('-use-kvm')
 
-  core_tests_botanist_cmd = base_botanist_cmd + [
-    # executes bin/core-tests in place of userspace.
-    'userboot=bin/core-tests',
-    # shuts down zircon after the userboot process exits.
-    'userboot.shutdown',
-  ] # yapf: disable
+  core_tests_botanist_cmd = base_botanist_cmd
 
   booted_tests_botanist_cmd = base_botanist_cmd + [
       '-minfs', minfs_image_name,
@@ -422,10 +406,12 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
       'zircon.autorun.boot=/boot/bin/sh+/boot/%s' % RUNCMDS_BOOTFS_PATH,
   ] # yapf: disable
 
-  digest = IsolateImages(api, build_dir, image_manifest_name, ZIRCON_ZBI_NAME,
+  core_digest = IsolateImages(api, build_dir, image_manifest_name, 'core-tests-%s.zbi' % target,
                          qemu_kernel_relpath=TARGET_TO_KERNEL_IMAGE[target],
                          extra_files=(minfs_image,))
-
+  booted_digest = IsolateImages(api, build_dir, image_manifest_name, '%s.zbi' % target,
+                         qemu_kernel_relpath=TARGET_TO_KERNEL_IMAGE[target],
+                         extra_files=(minfs_image,))
   # Trigger two tasks: one that runs the core tests in place of userspace at
   # boot and one that runs tests in the standard way with runtests and
   # the runcmds script.
@@ -436,7 +422,7 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
         cmd=core_tests_botanist_cmd,
         target=target,
         use_kvm=use_kvm,
-        isolated_hash=digest,
+        isolated_hash=core_digest,
         timeout_secs=10*60, # 10 minute hard timeout.
     ),
     ConstructTestTaskRequest(
@@ -445,7 +431,7 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
         cmd=booted_tests_botanist_cmd,
         target=target,
         use_kvm=use_kvm,
-        isolated_hash=digest,
+        isolated_hash=booted_digest,
         outputs=[minfs_image_name],
         timeout_secs=40*60, # 40 minute hard timeout.
     ),
@@ -570,14 +556,14 @@ def ConstructTestTaskRequest(api, name, cmd, target, use_kvm, isolated_hash,
     with_isolated(isolated_hash).
     with_dimensions(**dimensions).
     with_execution_timeout_secs(timeout_secs).
-    with_io_timeout_secs(TEST_IO_TIMEOUT_SECS).
     with_expiration_secs(TEST_EXPIRATION_TIMEOUT_SECS).
+    with_io_timeout_secs(TEST_IO_TIMEOUT_SECS).
     with_outputs(outputs).
     with_cipd_ensure_file(ensure_file)
   ))
 
 def _BlockDeviceTestExtraUserManifestLines(api, tmp_dir, block_device_path):
-  extra_user_manifest_lines = []
+  extra_user_manifest_entries = {}
   # Tuple of (test name, command).
   commands = [
       ('blktest', 'blktest -d %s' % block_device_path),
@@ -603,14 +589,13 @@ def _BlockDeviceTestExtraUserManifestLines(api, tmp_dir, block_device_path):
     api.step.active_result.presentation.logs[test_sh_basename] = test_sh
     # Put it under test/fs/ so that runtests finds it. See kDefaultTestDirs in
     # runtests.
-    extra_user_manifest_lines.append(
-        'test/fs/%s=%s' % (test_sh_basename, test_sh_path))
+    extra_user_manifest_entries['test/fs/%s' % test_sh_basename] = test_sh_path
 
-  return extra_user_manifest_lines
+  return extra_user_manifest_entries
 
 
-def Build(api, target, toolchain, make_args, src_dir, test_cmd, needs_blkdev,
-          device_type):
+def Build(api, target, variants, gn_args, src_dir, test_cmd, needs_blkdev,
+          device_type, cipd_dir):
   """Builds zircon and returns a path to the build output directory."""
   # Generate runcmds script to drive tests.
   tmp_dir = api.path['cleanup'].join('zircon_tmp')
@@ -651,52 +636,63 @@ def Build(api, target, toolchain, make_args, src_dir, test_cmd, needs_blkdev,
   api.file.write_text('write runcmds', runcmds_path, '\n'.join(runcmds))
   api.step.active_result.presentation.logs['runcmds.sh'] = runcmds
 
-  # The bootfs manifest is a list of mappings between bootfs paths and local
-  # file paths. The syntax is roughly:
-  # install/path/under/boot=path/to/file/or/dir.
-  extra_user_manifest_lines = ['%s=%s' % (RUNCMDS_BOOTFS_PATH, runcmds_path)]
+  manifest = {RUNCMDS_BOOTFS_PATH: runcmds_path}
 
   # Unfortuantely there's currently no way for the test to discover the block
   # device to use on its own, so we have to construct this script here, once we
   # know what device type we're using. See IN-459 for discussion.
   block_device_path = DEVICE_TYPE_TO_SCRATCH_BLOCK_DEVICE_PATH.get(device_type)
   if block_device_path:
-    extra_user_manifest_lines.extend(
-        _BlockDeviceTestExtraUserManifestLines(api, tmp_dir, block_device_path))
+    manifest.update(_BlockDeviceTestExtraUserManifestLines(api, tmp_dir, block_device_path))
+
+  gn_args.extend(['use_goma=true', 'goma_dir="%s"' % api.goma.goma_dir]),
+
+  if variants:
+    gn_args.append('variants=[%s]' % ', '.join(['"%s"' % v for v in variants]))
+
+  if 'thinlto' in variants:
+    gn_args.append('thinlto_cache_dir="%s"' % api.path['cache'].join('thinlto'))
+
+  build_dir = src_dir.join('build-%s' % target)
 
   with api.step.nest('build'):
-    # Set up toolchain and build args.
-    tc_args, tc_suffix = TOOLCHAINS[toolchain]
-    build_args = [
-      'make',
-      target,
-      'GOMACC=%s' % api.goma.goma_dir.join('gomacc'),
-      '-j', api.goma.jobs,
-      'HOST_USE_ASAN=true',
-      'BUILDROOT=%s' % src_dir,
-    ] + make_args + tc_args
-
-    # If thinlto build, it needs a cache. Pass it a directory in the cache
-    # directory.
-    if toolchain == 'thinlto':
-      build_args.append('THINLTO_CACHE_DIR=' +
-                        str(api.path['cache'].join('thinlto')))
-
-    build_args.append('EXTRA_USER_MANIFEST_LINES=%s' %
-                      ' '.join(extra_user_manifest_lines))
-
     # Build zircon.
     with api.goma.build_with_goma(), api.context(cwd=src_dir):
-      api.step('build', build_args)
+      api.gn('gen', build_dir, '--args=%s' % ' '.join(gn_args))
+      api.ninja(
+          build_dir=build_dir,
+          targets=[target, 'core-tests-%s' % target, 'tools'],
+          job_count=api.goma.jobs,
+          verbose=True)
+
+    # Overwrite the ZBI with the extra manifest
+    zbi_name = '%s.zbi' % target
+    api.zbi.zbi_path = build_dir.join('tools', 'zbi')
+    api.zbi.copy_and_extend(
+        step_name='create test zbi',
+        input_image=build_dir.join(zbi_name),
+        output_image=build_dir.join(zbi_name),
+        manifest=manifest,
+    )
 
   # Return the location of the build artifacts.
-  return src_dir.join('build-%s' % target + tc_suffix)
+  return build_dir
 
 
-def RunSteps(api, project, manifest, remote, target, toolchain, make_args,
+def RunSteps(api, project, manifest, remote, target, variants, gn_args,
              use_kvm, run_tests, runtests_args, device_type, run_host_tests,
              gcs_bucket):
   api.goma.ensure_goma()
+  with api.step.nest('ensure packages'):
+    cipd_dir = api.path['start_dir'].join('cipd')
+    pkgs = api.cipd.EnsureFile()
+    with api.context(infra_steps=True):
+      pkgs.add_package('gn/gn/${platform}', 'latest')
+      pkgs.add_package('infra/ninja/${platform}', 'version:1.8.2')
+      api.cipd.ensure(cipd_dir, pkgs)
+
+  api.ninja.set_path(cipd_dir.join('ninja'))
+  api.gn.set_path(cipd_dir.join('gn'))
 
   with api.context(infra_steps=True):
     assert manifest
@@ -720,8 +716,8 @@ def RunSteps(api, project, manifest, remote, target, toolchain, make_args,
   build_dir = Build(
       api=api,
       target=target,
-      toolchain=toolchain,
-      make_args=make_args,
+      variants=variants,
+      gn_args=gn_args,
       src_dir=src_dir,
       test_cmd='runtests -o %s %s' % (
           api.testing.results_dir_on_target,
@@ -729,6 +725,7 @@ def RunSteps(api, project, manifest, remote, target, toolchain, make_args,
       ),
       needs_blkdev=(device_type == 'QEMU'),
       device_type=device_type,
+      cipd_dir=cipd_dir,
   )
 
 
@@ -746,7 +743,7 @@ def RunSteps(api, project, manifest, remote, target, toolchain, make_args,
     if gcs_bucket and not api.properties.get('tryjob'):
       test_results.upload_results(
           gcs_bucket=gcs_bucket,
-          process_coverage_data=(toolchain=='profile'),
+          process_coverage_data=('profile' in variants),
       )
     test_results.raise_failures()
   if run_host_tests:
@@ -823,7 +820,7 @@ def GenTests(api):
                      manifest='manifest',
                      remote='https://fuchsia.googlesource.com/zircon',
                      target='arm64',
-                     toolchain='gcc',
+                     variants=['gcc'],
                      run_tests=True) +
       qemu_test_data)
   yield (api.test('ci_arm64_nokvm') +
@@ -832,7 +829,7 @@ def GenTests(api):
                      manifest='manifest',
                      remote='https://fuchsia.googlesource.com/zircon',
                      target='arm64',
-                     toolchain='gcc',
+                     variants=['gcc'],
                      use_kvm=False,
                      run_tests=True) +
       qemu_test_data)
@@ -842,7 +839,7 @@ def GenTests(api):
                      manifest='manifest',
                      remote='https://fuchsia.googlesource.com/zircon',
                      target='x64',
-                     toolchain='gcc',
+                     variants=['gcc'],
                      run_host_tests=True))
   yield (api.test('ci_host_and_target_tests') +
       ci_build +
@@ -850,7 +847,7 @@ def GenTests(api):
                      manifest='manifest',
                      remote='https://fuchsia.googlesource.com/zircon',
                      target='x64',
-                     toolchain='gcc',
+                     variants=['gcc'],
                      run_tests=True,
                      run_host_tests=True) +
       qemu_test_data)
@@ -860,7 +857,7 @@ def GenTests(api):
                      manifest='manifest',
                      remote='https://fuchsia.googlesource.com/zircon',
                      target='x64',
-                     toolchain='gcc',
+                     variants=['gcc'],
                      run_tests=True) +
       qemu_test_data)
   yield (api.test('ci_x86_with_args') +
@@ -870,7 +867,7 @@ def GenTests(api):
                      remote='https://fuchsia.googlesource.com/zircon',
                      target='x64',
                      runtests_args='-L',
-                     toolchain='gcc',
+                     variants=['gcc'],
                      run_tests=True) +
       qemu_test_data)
   yield (api.test('ci_x86_nokvm') +
@@ -879,7 +876,7 @@ def GenTests(api):
                      manifest='manifest',
                      remote='https://fuchsia.googlesource.com/zircon',
                      target='x64',
-                     toolchain='gcc',
+                     variants=['gcc'],
                      use_kvm=False,
                      run_tests=True) +
       qemu_test_data)
@@ -890,7 +887,7 @@ def GenTests(api):
                       manifest='manifest',
                       remote='https://fuchsia.googlesource.com/zircon',
                       target='x64',
-                      toolchain='gcc',
+                      variants=['gcc'],
                       device_type='Intel NUC Kit NUC7i5DNHE',
                       run_tests=True) +
       device_test_data)
@@ -901,7 +898,7 @@ def GenTests(api):
                       manifest='manifest',
                       remote='https://fuchsia.googlesource.com/zircon',
                       target='arm64',
-                      toolchain='gcc',
+                      variants=['gcc'],
                       device_type='Khadas Vim2 Max',
                       run_tests=True) +
       device_test_data)
@@ -912,7 +909,7 @@ def GenTests(api):
                     manifest='manifest',
                     remote='https://fuchsia.googlesource.com/zircon',
                     target='x64',
-                    toolchain='asan',
+                    variants=['asan'],
                     run_tests=True) +
       qemu_test_data)
   yield (api.test('lto') +
@@ -920,7 +917,7 @@ def GenTests(api):
                     manifest='manifest',
                     remote='https://fuchsia.googlesource.com/zircon',
                     target='x64',
-                    toolchain='lto',
+                    variants=['lto'],
                     run_tests=True) +
       qemu_test_data)
   yield (api.test('thinlto') +
@@ -929,7 +926,7 @@ def GenTests(api):
                     manifest='manifest',
                     remote='https://fuchsia.googlesource.com/zircon',
                     target='x64',
-                    toolchain='thinlto',
+                    variants=['thinlto'],
                     run_tests=True) +
       qemu_test_data)
   yield (api.test('profile') +
@@ -938,7 +935,7 @@ def GenTests(api):
                     manifest='manifest',
                     remote='https://fuchsia.googlesource.com/zircon',
                     target='x64',
-                    toolchain='profile',
+                    variants=['profile'],
                     run_tests=True,
                     gcs_bucket='fuchsia-build') +
       qemu_test_data)
@@ -949,7 +946,7 @@ def GenTests(api):
          manifest='manifest',
          remote='https://fuchsia.googlesource.com/zircon',
          target='x64',
-         toolchain='clang',
+         variants=['clang'],
          run_tests=True) +
       qemu_test_data)
   yield (api.test('no_run_tests') +
@@ -959,7 +956,7 @@ def GenTests(api):
          manifest='manifest',
          remote='https://fuchsia.googlesource.com/zircon',
          target='x64',
-         toolchain='clang'))
+         variants=['clang']))
   yield (api.test('debug_buildonly') +
      try_build +
      api.properties.tryserver(
@@ -967,8 +964,8 @@ def GenTests(api):
          manifest='manifest',
          remote='https://fuchsia.googlesource.com/zircon',
          target='x64',
-         toolchain='clang',
-         make_args=['DEBUG_HARD=1']))
+         variants=['clang'],
+         gn_args=['opt_level = -1']))
 
   yield (api.test('ci_core_test_failure') +
       ci_build +
@@ -976,6 +973,6 @@ def GenTests(api):
                      manifest='manifest',
                      remote='https://fuchsia.googlesource.com/zircon',
                      target='x64',
-                     toolchain='clang',
+                     variants=['clang'],
                      run_tests=True) +
       failed_core_test_data)

@@ -33,6 +33,42 @@
   },
   {
     "cmd": [],
+    "name": "ensure packages"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd",
+      "-ensure-file",
+      "gn/gn/${platform} latest\ninfra/ninja/${platform} version:1.8.2",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure packages.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"gn/gn/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.8.2---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/ninja/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "infra_step": true,
     "name": "checkout"
   },
@@ -303,17 +339,39 @@
   },
   {
     "cmd": [
-      "make",
-      "arm64",
-      "GOMACC=[CACHE]/goma/client/gomacc",
-      "-j",
-      "20",
-      "HOST_USE_ASAN=true",
-      "BUILDROOT=[START_DIR]/zircon",
-      "EXTRA_USER_MANIFEST_LINES=infra/runcmds=[CLEANUP]/zircon_tmp/runcmds"
+      "[START_DIR]/cipd/gn",
+      "gen",
+      "[START_DIR]/zircon/build-arm64",
+      "--args=use_goma=true goma_dir=\"[CACHE]/goma/client\" variants=[\"gcc\"]"
     ],
     "cwd": "[START_DIR]/zircon",
-    "name": "build.build",
+    "name": "build.gn gen",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/cipd/ninja",
+      "-C",
+      "[START_DIR]/zircon/build-arm64",
+      "-j",
+      "20",
+      "-v",
+      "arm64",
+      "core-tests-arm64",
+      "tools"
+    ],
+    "cwd": "[START_DIR]/zircon",
+    "name": "build.ninja",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -386,6 +444,20 @@
     ]
   },
   {
+    "cmd": [
+      "[START_DIR]/zircon/build-arm64/tools/zbi",
+      "-o",
+      "[START_DIR]/zircon/build-arm64/arm64.zbi",
+      "[START_DIR]/zircon/build-arm64/arm64.zbi",
+      "-e",
+      "infra/runcmds=[CLEANUP]/zircon_tmp/runcmds"
+    ],
+    "name": "build.create test zbi",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "ensure_qemu"
   },
@@ -436,7 +508,7 @@
       "[START_DIR]/zircon/build-arm64/tools/zbi",
       "-o",
       "[START_DIR]/zircon/build-arm64/zedboot-created_by_recipe.zbi",
-      "[START_DIR]/zircon/build-arm64/zircon.zbi",
+      "[START_DIR]/zircon/build-arm64/arm64.zbi",
       "-T",
       "cmdline",
       "[CLEANUP]/cmdline.txt"
@@ -451,7 +523,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"bootserver_pave\": [\n      \"--boot\"\n    ], \n    \"name\": \"zircon-a\", \n    \"path\": \"zircon.zbi\"\n  }, \n  {\n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"name\": \"netboot\", \n    \"path\": \"zircon.zbi\"\n  }, \n  {\n    \"name\": \"zircon-r\", \n    \"path\": \"zedboot-created_by_recipe.zbi\"\n  }\n]",
+      "[\n  {\n    \"bootserver_pave\": [\n      \"--boot\"\n    ], \n    \"name\": \"zircon-a\", \n    \"path\": \"arm64.zbi\"\n  }, \n  {\n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"name\": \"netboot\", \n    \"path\": \"arm64.zbi\"\n  }, \n  {\n    \"name\": \"zircon-r\", \n    \"path\": \"zedboot-created_by_recipe.zbi\"\n  }\n]",
       "[START_DIR]/zircon/build-arm64/images-created_by_recipe.json"
     ],
     "infra_step": true,
@@ -463,14 +535,14 @@
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@      \"--boot\"@@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@    ], @@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"name\": \"zircon-a\", @@@",
-      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"path\": \"zircon.zbi\"@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"path\": \"arm64.zbi\"@@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@  }, @@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@  {@@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"bootserver_netboot\": [@@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@      \"--boot\"@@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@    ], @@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"name\": \"netboot\", @@@",
-      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"path\": \"zircon.zbi\"@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"path\": \"arm64.zbi\"@@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@  }, @@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@  {@@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"name\": \"zircon-r\", @@@",
@@ -524,7 +596,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-files",
-      "[START_DIR]/zircon/build-arm64:zircon.zbi",
+      "[START_DIR]/zircon/build-arm64:arm64.zbi",
       "-files",
       "[START_DIR]/zircon/build-arm64:zedboot-created_by_recipe.zbi",
       "-files",

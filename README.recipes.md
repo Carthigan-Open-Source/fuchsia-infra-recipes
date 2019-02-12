@@ -2042,15 +2042,15 @@ Recipe for downloading and packaging Vulkan SDK.
 &mdash; **def [RunSteps](/recipe_modules/zbi/examples/full.py#13)(api):**
 ### *recipes* / [zircon](/recipes/zircon.py)
 
-[DEPS](/recipes/zircon.py#15): [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [goma](#recipe_modules-goma), [jiri](#recipe_modules-jiri), [minfs](#recipe_modules-minfs), [qemu](#recipe_modules-qemu), [tar](#recipe_modules-tar), [testing](#recipe_modules-testing), [zbi](#recipe_modules-zbi), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/source\_manifest][recipe_engine/recipe_modules/source_manifest], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming], [recipe\_engine/tempfile][recipe_engine/recipe_modules/tempfile]
+[DEPS](/recipes/zircon.py#15): [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [gn](#recipe_modules-gn), [goma](#recipe_modules-goma), [jiri](#recipe_modules-jiri), [minfs](#recipe_modules-minfs), [ninja](#recipe_modules-ninja), [qemu](#recipe_modules-qemu), [tar](#recipe_modules-tar), [testing](#recipe_modules-testing), [zbi](#recipe_modules-zbi), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/source\_manifest][recipe_engine/recipe_modules/source_manifest], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming], [recipe\_engine/tempfile][recipe_engine/recipe_modules/tempfile]
 
 Recipe for building Zircon.
 
-&mdash; **def [Build](/recipes/zircon.py#612)(api, target, toolchain, make_args, src_dir, test_cmd, needs_blkdev, device_type):**
+&mdash; **def [Build](/recipes/zircon.py#597)(api, target, variants, gn_args, src_dir, test_cmd, needs_blkdev, device_type, cipd_dir):**
 
 Builds zircon and returns a path to the build output directory.
 
-&mdash; **def [ConstructTestTaskRequest](/recipes/zircon.py#512)(api, name, cmd, target, use_kvm, isolated_hash, outputs=[], timeout_secs=(60 \* 60)):**
+&mdash; **def [ConstructTestTaskRequest](/recipes/zircon.py#498)(api, name, cmd, target, use_kvm, isolated_hash, outputs=[], timeout_secs=(60 \* 60)):**
 
 ConstructTestTaskRequest returns a task request to execute on a remote
 machine.
@@ -2076,7 +2076,7 @@ Args:
 Returns:
   The swarming task request (api.swarming.TaskRequest).
 
-&mdash; **def [IsolateImages](/recipes/zircon.py#185)(api, build_dir, image_manifest_name, kernel_relpath, zedboot_relpath=None, qemu_kernel_relpath=None, extra_files=()):**
+&mdash; **def [IsolateImages](/recipes/zircon.py#174)(api, build_dir, image_manifest_name, kernel_relpath, zedboot_relpath=None, qemu_kernel_relpath=None, extra_files=()):**
 
 Isolates a manifest of the images in a build and the images themselves.
 
@@ -2096,9 +2096,9 @@ Args:
 Returns:
   The hash of the isolated files.
 
-&mdash; **def [RunSteps](/recipes/zircon.py#696)(api, project, manifest, remote, target, toolchain, make_args, use_kvm, run_tests, runtests_args, device_type, run_host_tests, gcs_bucket):**
+&mdash; **def [RunSteps](/recipes/zircon.py#682)(api, project, manifest, remote, target, variants, gn_args, use_kvm, run_tests, runtests_args, device_type, run_host_tests, gcs_bucket):**
 
-&mdash; **def [RunTestsInQEMU](/recipes/zircon.py#367)(api, target, build_dir, use_kvm):**
+&mdash; **def [RunTestsInQEMU](/recipes/zircon.py#356)(api, target, build_dir, use_kvm):**
 
 Executes Zircon tests in QEMU on a different machine.
 
@@ -2111,7 +2111,7 @@ Args:
 Returns:
   A FuchsiaTestResults representing the completed test.
 
-&mdash; **def [RunTestsOnDevice](/recipes/zircon.py#254)(api, target, build_dir, device_type):**
+&mdash; **def [RunTestsOnDevice](/recipes/zircon.py#243)(api, target, build_dir, device_type):**
 
 Executes Zircon tests on a hardware device.
 
@@ -2123,7 +2123,7 @@ Args
 Returns:
   A FuchsiaTestResults representing the completed test.
 
-&mdash; **def [RunTestsOnHost](/recipes/zircon.py#137)(api, build_dir):**
+&mdash; **def [RunTestsOnHost](/recipes/zircon.py#126)(api, build_dir):**
 
 Runs host tests.
 

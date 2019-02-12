@@ -33,6 +33,42 @@
   },
   {
     "cmd": [],
+    "name": "ensure packages"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd",
+      "-ensure-file",
+      "gn/gn/${platform} latest\ninfra/ninja/${platform} version:1.8.2",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure packages.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"gn/gn/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.8.2---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/ninja/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "infra_step": true,
     "name": "checkout"
   },
@@ -392,18 +428,39 @@
   },
   {
     "cmd": [
-      "make",
-      "x64",
-      "GOMACC=[CACHE]/goma/client/gomacc",
-      "-j",
-      "20",
-      "HOST_USE_ASAN=true",
-      "BUILDROOT=[START_DIR]/zircon",
-      "USE_CLANG=true",
-      "EXTRA_USER_MANIFEST_LINES=infra/runcmds=[CLEANUP]/zircon_tmp/runcmds"
+      "[START_DIR]/cipd/gn",
+      "gen",
+      "[START_DIR]/zircon/build-x64",
+      "--args=use_goma=true goma_dir=\"[CACHE]/goma/client\" variants=[\"clang\"]"
     ],
     "cwd": "[START_DIR]/zircon",
-    "name": "build.build",
+    "name": "build.gn gen",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/cipd/ninja",
+      "-C",
+      "[START_DIR]/zircon/build-x64",
+      "-j",
+      "20",
+      "-v",
+      "x64",
+      "core-tests-x64",
+      "tools"
+    ],
+    "cwd": "[START_DIR]/zircon",
+    "name": "build.ninja",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -473,6 +530,20 @@
     "name": "build.post_goma.stop_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/zircon/build-x64/tools/zbi",
+      "-o",
+      "[START_DIR]/zircon/build-x64/x64.zbi",
+      "[START_DIR]/zircon/build-x64/x64.zbi",
+      "-e",
+      "infra/runcmds=[CLEANUP]/zircon_tmp/runcmds"
+    ],
+    "name": "build.create test zbi",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

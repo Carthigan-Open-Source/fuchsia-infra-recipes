@@ -33,6 +33,42 @@
   },
   {
     "cmd": [],
+    "name": "ensure packages"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd",
+      "-ensure-file",
+      "gn/gn/${platform} latest\ninfra/ninja/${platform} version:1.8.2",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure packages.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"gn/gn/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.8.2---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/ninja/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "infra_step": true,
     "name": "checkout"
   },
@@ -307,20 +343,39 @@
   },
   {
     "cmd": [
-      "make",
-      "x64",
-      "GOMACC=[CACHE]/goma/client/gomacc",
-      "-j",
-      "20",
-      "HOST_USE_ASAN=true",
-      "BUILDROOT=[START_DIR]/zircon",
-      "USE_LTO=true",
-      "USE_THINLTO=true",
-      "THINLTO_CACHE_DIR=[CACHE]/thinlto",
-      "EXTRA_USER_MANIFEST_LINES=infra/runcmds=[CLEANUP]/zircon_tmp/runcmds"
+      "[START_DIR]/cipd/gn",
+      "gen",
+      "[START_DIR]/zircon/build-x64",
+      "--args=use_goma=true goma_dir=\"[CACHE]/goma/client\" variants=[\"thinlto\"] thinlto_cache_dir=\"[CACHE]/thinlto\""
     ],
     "cwd": "[START_DIR]/zircon",
-    "name": "build.build",
+    "name": "build.gn gen",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/cipd/ninja",
+      "-C",
+      "[START_DIR]/zircon/build-x64",
+      "-j",
+      "20",
+      "-v",
+      "x64",
+      "core-tests-x64",
+      "tools"
+    ],
+    "cwd": "[START_DIR]/zircon",
+    "name": "build.ninja",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -393,6 +448,20 @@
     ]
   },
   {
+    "cmd": [
+      "[START_DIR]/zircon/build-x64/tools/zbi",
+      "-o",
+      "[START_DIR]/zircon/build-x64/x64.zbi",
+      "[START_DIR]/zircon/build-x64/x64.zbi",
+      "-e",
+      "infra/runcmds=[CLEANUP]/zircon_tmp/runcmds"
+    ],
+    "name": "build.create test zbi",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "ensure_qemu"
   },
@@ -426,8 +495,8 @@
   },
   {
     "cmd": [
-      "[START_DIR]/zircon/build-x64-thinlto/tools/minfs",
-      "[START_DIR]/zircon/build-x64-thinlto/output-created_by_recipe.fs@1G",
+      "[START_DIR]/zircon/build-x64/tools/minfs",
+      "[START_DIR]/zircon/build-x64/output-created_by_recipe.fs@1G",
       "create"
     ],
     "name": "create minfs image"
@@ -440,8 +509,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"bootserver_pave\": [\n      \"--boot\"\n    ], \n    \"name\": \"zircon-a\", \n    \"path\": \"zircon.zbi\"\n  }, \n  {\n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"name\": \"netboot\", \n    \"path\": \"zircon.zbi\"\n  }, \n  {\n    \"name\": \"qemu-kernel\", \n    \"path\": \"multiboot.bin\"\n  }\n]",
-      "[START_DIR]/zircon/build-x64-thinlto/images-created_by_recipe.json"
+      "[\n  {\n    \"bootserver_pave\": [\n      \"--boot\"\n    ], \n    \"name\": \"zircon-a\", \n    \"path\": \"core-tests-x64.zbi\"\n  }, \n  {\n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"name\": \"netboot\", \n    \"path\": \"core-tests-x64.zbi\"\n  }, \n  {\n    \"name\": \"qemu-kernel\", \n    \"path\": \"multiboot.bin\"\n  }\n]",
+      "[START_DIR]/zircon/build-x64/images-created_by_recipe.json"
     ],
     "infra_step": true,
     "name": "write image manifest",
@@ -452,14 +521,14 @@
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@      \"--boot\"@@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@    ], @@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"name\": \"zircon-a\", @@@",
-      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"path\": \"zircon.zbi\"@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"path\": \"core-tests-x64.zbi\"@@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@  }, @@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@  {@@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"bootserver_netboot\": [@@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@      \"--boot\"@@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@    ], @@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"name\": \"netboot\", @@@",
-      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"path\": \"zircon.zbi\"@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"path\": \"core-tests-x64.zbi\"@@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@  }, @@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@  {@@@",
       "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"name\": \"qemu-kernel\", @@@",
@@ -513,16 +582,79 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-files",
-      "[START_DIR]/zircon/build-x64-thinlto:zircon.zbi",
+      "[START_DIR]/zircon/build-x64:core-tests-x64.zbi",
       "-files",
-      "[START_DIR]/zircon/build-x64-thinlto:multiboot.bin",
+      "[START_DIR]/zircon/build-x64:multiboot.bin",
       "-files",
-      "[START_DIR]/zircon/build-x64-thinlto:images-created_by_recipe.json",
+      "[START_DIR]/zircon/build-x64:images-created_by_recipe.json",
       "-files",
-      "[START_DIR]/zircon/build-x64-thinlto:output-created_by_recipe.fs"
+      "[START_DIR]/zircon/build-x64:output-created_by_recipe.fs"
     ],
     "infra_step": true,
     "name": "isolate zircon images",
+    "~followup_annotations": [
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[\n  {\n    \"bootserver_pave\": [\n      \"--boot\"\n    ], \n    \"name\": \"zircon-a\", \n    \"path\": \"x64.zbi\"\n  }, \n  {\n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"name\": \"netboot\", \n    \"path\": \"x64.zbi\"\n  }, \n  {\n    \"name\": \"qemu-kernel\", \n    \"path\": \"multiboot.bin\"\n  }\n]",
+      "[START_DIR]/zircon/build-x64/images-created_by_recipe.json"
+    ],
+    "infra_step": true,
+    "name": "write image manifest (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@[@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@  {@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@      \"--boot\"@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    ], @@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"name\": \"zircon-a\", @@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"path\": \"x64.zbi\"@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@  {@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"bootserver_netboot\": [@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@      \"--boot\"@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    ], @@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"name\": \"netboot\", @@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"path\": \"x64.zbi\"@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@  {@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"name\": \"qemu-kernel\", @@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@    \"path\": \"multiboot.bin\"@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@  }@@@",
+      "@@@STEP_LOG_LINE@images-created_by_recipe.json@]@@@",
+      "@@@STEP_LOG_END@images-created_by_recipe.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/isolated_client/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-files",
+      "[START_DIR]/zircon/build-x64:x64.zbi",
+      "-files",
+      "[START_DIR]/zircon/build-x64:multiboot.bin",
+      "-files",
+      "[START_DIR]/zircon/build-x64:images-created_by_recipe.json",
+      "-files",
+      "[START_DIR]/zircon/build-x64:output-created_by_recipe.fs"
+    ],
+    "infra_step": true,
+    "name": "isolate zircon images (2)",
     "~followup_annotations": [
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
     ]
@@ -566,7 +698,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"core tests\", \"priority\": \"200\", \"service_account\": \"\", \"task_slices\": [{\"expiration_secs\": \"600\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/linux-amd64\", \"path\": \".\", \"version\": \"git_revision:782e7cb3a39b6e020dd726806316345285d5ccb4\"}, {\"package_name\": \"fuchsia/qemu/linux-amd64\", \"path\": \"qemu\", \"version\": \"latest\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"images-created_by_recipe.json\", \"-arch\", \"x64\", \"-use-kvm\", \"userboot=bin/core-tests\", \"userboot.shutdown\"], \"dimensions\": [{\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"cpu\", \"value\": \"x64\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": []}}]}, {\"name\": \"booted tests\", \"priority\": \"200\", \"service_account\": \"\", \"task_slices\": [{\"expiration_secs\": \"600\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/linux-amd64\", \"path\": \".\", \"version\": \"git_revision:782e7cb3a39b6e020dd726806316345285d5ccb4\"}, {\"package_name\": \"fuchsia/qemu/linux-amd64\", \"path\": \"qemu\", \"version\": \"latest\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"images-created_by_recipe.json\", \"-arch\", \"x64\", \"-use-kvm\", \"-minfs\", \"output-created_by_recipe.fs\", \"-pci-addr\", \"06.0\", \"zircon.autorun.boot=/boot/bin/sh+/boot/infra/runcmds\"], \"dimensions\": [{\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"cpu\", \"value\": \"x64\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"2400\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"output-created_by_recipe.fs\"]}}]}]}",
+      "{\"requests\": [{\"name\": \"core tests\", \"priority\": \"200\", \"service_account\": \"\", \"task_slices\": [{\"expiration_secs\": \"600\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/linux-amd64\", \"path\": \".\", \"version\": \"git_revision:782e7cb3a39b6e020dd726806316345285d5ccb4\"}, {\"package_name\": \"fuchsia/qemu/linux-amd64\", \"path\": \"qemu\", \"version\": \"latest\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"images-created_by_recipe.json\", \"-arch\", \"x64\", \"-use-kvm\"], \"dimensions\": [{\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"cpu\", \"value\": \"x64\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": []}}]}, {\"name\": \"booted tests\", \"priority\": \"200\", \"service_account\": \"\", \"task_slices\": [{\"expiration_secs\": \"600\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/linux-amd64\", \"path\": \".\", \"version\": \"git_revision:782e7cb3a39b6e020dd726806316345285d5ccb4\"}, {\"package_name\": \"fuchsia/qemu/linux-amd64\", \"path\": \"qemu\", \"version\": \"latest\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"images-created_by_recipe.json\", \"-arch\", \"x64\", \"-use-kvm\", \"-minfs\", \"output-created_by_recipe.fs\", \"-pci-addr\", \"06.0\", \"zircon.autorun.boot=/boot/bin/sh+/boot/infra/runcmds\"], \"dimensions\": [{\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"cpu\", \"value\": \"x64\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"2400\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"output-created_by_recipe.fs\"]}}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -669,7 +801,7 @@
     "cmd": [
       "[START_DIR]/zircon/prebuilt/downloads/symbolize",
       "-ids",
-      "[START_DIR]/zircon/build-x64-thinlto/ids.txt",
+      "[START_DIR]/zircon/build-x64/ids.txt",
       "-llvm-symbolizer",
       "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
       "-json-output",
@@ -698,7 +830,7 @@
     "cmd": [
       "[START_DIR]/zircon/prebuilt/downloads/symbolize",
       "-ids",
-      "[START_DIR]/zircon/build-x64-thinlto/ids.txt",
+      "[START_DIR]/zircon/build-x64/ids.txt",
       "-llvm-symbolizer",
       "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
       "-json-output",
@@ -717,7 +849,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/zircon/build-x64-thinlto/tools/minfs",
+      "[START_DIR]/zircon/build-x64/tools/minfs",
       "[CLEANUP]/swarming_tmp_1/1/output-created_by_recipe.fs",
       "cp",
       "::",
