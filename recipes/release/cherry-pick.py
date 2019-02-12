@@ -86,7 +86,10 @@ def RunSteps(api, branch, cherry_picks, pins, remote, gerrit_project, version):
     with api.context(cwd=release_path):
         patch_file = api.path['cleanup'].join('%s.patch' % version)
         api.git.diff(ref=version, patch_file=patch_file)
-        api.git.apply(patch=patch_file)
+        patch_contents = api.file.read_raw('check patch exists', patch_file,
+            test_data='###PATCH###')
+        if len(patch_contents) > 0:
+            api.git.apply(patch=patch_file)
 
     if len(cherry_picks):
         cherry_pick_file = release_path.join('cherrypick.json')
@@ -183,3 +186,13 @@ def GenTests(api):
       project="releases") + api.step_data(
           'check if done (0)', api.auto_roller.success()) + api.path.exists(
               api.path['start_dir'].join('releases', 'cherrypick.json'))
+
+  yield (api.test('cherrypick on HEAD') + api.properties(
+      branch="master",
+      version="20180830_00_RC00",
+      cherry_picks=['topaz/fc4dc762688d2263b254208f444f5c0a4b91bc07'],
+      pins=[],
+      remote="https://fuchsia.googlesource.com/releases",
+      project="releases") +
+        api.step_data('check if done (0)', api.auto_roller.success()) +
+        api.step_data('check patch exists', api.file.read_raw('')))

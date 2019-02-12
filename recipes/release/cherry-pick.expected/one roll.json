@@ -280,6 +280,21 @@
   },
   {
     "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/20180830_00_RC00.patch",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/releases",
+    "infra_step": true,
+    "name": "check patch exists"
+  },
+  {
+    "cmd": [
       "git",
       "apply",
       "[CLEANUP]/20180830_00_RC00.patch"
