@@ -40,11 +40,6 @@ DEPS = [
 ]
 
 TARGETS = ['x64', 'arm64']
-# TODO(dbort): Add a new class to manage these mappings more clearly.
-TARGET_TO_ARCH = dict(zip(
-    TARGETS,
-    ['x86_64', 'aarch64'],
-))
 
 # The name of the Zircon ZBI image produced by the build. Contains both kernel
 # and a ramdisk.
@@ -371,9 +366,6 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
   Returns:
     A FuchsiaTestResults representing the completed test.
   """
-  arch = TARGET_TO_ARCH[target]
-  assert arch in ARCHS
-
   # TODO(crbug.com/917604): An image manifest is to be created in the zircon
   # build directory. Once we can isolate a tree of symlinks, create it in a
   # fresh directory.
@@ -431,7 +423,7 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
         api=api,
         name=CORE_TESTS_TASK_NAME,
         cmd=core_tests_botanist_cmd,
-        arch=arch,
+        target=target,
         use_kvm=use_kvm,
         isolated_hash=digest,
         timeout_secs=10*60, # 10 minute hard timeout.
@@ -440,7 +432,7 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
         api=api,
         name=BOOTED_TESTS_TASK_NAME,
         cmd=booted_tests_botanist_cmd,
-        arch=arch,
+        target=target,
         use_kvm=use_kvm,
         isolated_hash=digest,
         outputs=[minfs_image_name],
@@ -506,7 +498,7 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
       checkout_root=api.path['start_dir'],
   )
 
-def ConstructTestTaskRequest(api, name, cmd, arch, use_kvm, isolated_hash,
+def ConstructTestTaskRequest(api, name, cmd, target, use_kvm, isolated_hash,
                              outputs=[], timeout_secs=60*60):
   """ConstructTestTaskRequest returns a task request to execute on a remote
   machine.
@@ -518,7 +510,7 @@ def ConstructTestTaskRequest(api, name, cmd, arch, use_kvm, isolated_hash,
     name (str): Name of the task.
     cmd (seq[str]): The command to execute with each argument as a separate
       list entry.
-    arch (str): The target architecture to execute tests for.
+    target (str): The target architecture to execute tests for.
     use_kvm (bool): Whether or not a bot with KVM should be requested for the
       task.
     isolated_hash (str): A digest of the isolated containing the build
@@ -538,22 +530,22 @@ def ConstructTestTaskRequest(api, name, cmd, arch, use_kvm, isolated_hash,
     cipd_arch = 'amd64'
   else:
     cipd_arch = {
-      'aarch64': 'arm64',
-      'x86_64': 'amd64',
-    }[arch]
+      'arm64': 'arm64',
+      'x64': 'amd64',
+    }[target]
 
   dimensions = {
     'pool': 'fuchsia.tests',
     'os':   'Debian',
   }
   if use_kvm:
-    dimensions['cpu'] = {'aarch64': 'arm64', 'x86_64': 'x86-64'}[arch]
+    dimensions['cpu'] = target
     dimensions['kvm'] = '1'
   else:
     # If we're not using KVM, we should use our x86 testers since we'll be in
     # full emulation mode anyway, and our arm64 resources are much fewer in
     # number.
-    dimensions['cpu'] = 'x86-64'
+    dimensions['cpu'] = 'x64'
 
   ensure_file = api.cipd.EnsureFile()
   ensure_file.add_package('fuchsia/qemu/linux-%s' % cipd_arch, 'latest',

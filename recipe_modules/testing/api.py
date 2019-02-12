@@ -515,11 +515,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         'x64': 'amd64',
     }[build.target]
 
-    dimension_cpu = {
-        'arm64': 'arm64',
-        'x64': 'x86-64',
-    }[build.target]
-
     ensure_file = self.m.cipd.EnsureFile()
     ensure_file.add_package(
         'fuchsia/qemu/linux-%s' % cipd_arch, 'latest', subdir='qemu')
@@ -530,7 +525,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     return (request.with_slice(0, request[0].
       with_command(botanist_cmd).
       with_isolated(isolated_hash).
-      with_dimensions(pool=test_pool, os='Debian', cpu=dimension_cpu, kvm='1').
+      with_dimensions(pool=test_pool, os='Debian', cpu=build.target, kvm='1').
       with_io_timeout_secs(TEST_IO_TIMEOUT_SECS).
       with_execution_timeout_secs(timeout_secs).
       with_secret_bytes(secret_bytes).
