@@ -210,6 +210,15 @@
     "stdout": "/path/to/tmp/"
   },
   {
+    "cmd": [
+      "git",
+      "log",
+      "--max-count=10"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git log for debugging"
+  },
+  {
     "cmd": [],
     "name": "before"
   },

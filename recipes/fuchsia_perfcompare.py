@@ -76,6 +76,15 @@ def GitCheckout(api, repo_path, rev):
     api.step('git checkout', ['git', 'checkout', rev])
 
 
+# Run "git log" on the repo of the change being tested, to list the most
+# recent commits there.  This is to help developers debug the bot run and
+# understand what it is testing.  The change will often be rebased onto
+# tip-of-tree; the step records what the change was rebased onto.
+def GitLog(api, repo_path):
+  with api.context(cwd=api.path['start_dir'].join(repo_path)):
+    api.step('git log for debugging', ['git', 'log', '--max-count=10'])
+
+
 def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
              variants, gn_args, ninja_targets, board, product):
   checkout = api.checkout.deprecated_fuchsia_checkout(
@@ -114,6 +123,7 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
 
   rev_before = GitRevParse(api, 'get "before" revision', repo, 'HEAD^')
   rev_after = GitRevParse(api, 'get "after" revision', repo, 'HEAD')
+  GitLog(api, repo)
   file_before = TestVersion('before', rev_before)
   file_after = TestVersion('after', rev_after)
   # Runs with the checkout in the "after" state.
