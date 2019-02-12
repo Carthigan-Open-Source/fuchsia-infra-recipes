@@ -50,19 +50,77 @@ BIGQUERY_ARTIFACTS_DATASET = 'artifacts'
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
 
-  def __init__(self, api, target, zircon_build_dir, fuchsia_build_dir,
-               checkout_root, board, product):
+  # TODO(tonglisayhi): remove the api arg
+  def __init__(self,
+               api,
+               target,
+               zircon_build_dir,
+               fuchsia_build_dir,
+               checkout_root,
+               board,
+               product,
+               images=None,
+               archives=None,
+               fvm_size=None):
     assert target in TARGETS
     self._api = api
     self._zircon_build_dir = zircon_build_dir
     self._fuchsia_build_dir = fuchsia_build_dir
     self._target = target
-    self._images = {}
-    self._archives = {}
+    self._images = images if images else {}
+    self._archives = archives if archives else {}
     self._checkout_root = checkout_root
-    self._fvm_size = None
+    self._fvm_size = fvm_size
     self._board = board
     self._product = product
+
+  def to_dict(self):
+    """Encodes this FuchsiaBuildResults as a dictionary.
+
+    Fuchsia build tasks will serialize and isolate this object so that test
+    tasks can download and deserialize it for testing.
+
+    Returns:
+      A Dict representing this object.
+    """
+    return dict({
+        'zircon_build_dir': self._zircon_build_dir,
+        'fuchsia_build_dir': self._fuchsia_build_dir,
+        'target': self._target,
+        'images': self._images,
+        'archives': self._archives,
+        'checkout_root': self._checkout_root,
+        'fvm_size': self._fvm_size,
+        'board': self._board,
+        'product': self._product,
+    })
+
+  @staticmethod
+  def from_dict(input):
+    """Restores a FuchsiaBuildResults from to_dict() output.
+
+    Args:
+      input (Dict): The dictionary to restore these results from (output of to_dict())
+
+    Returns:
+      FuchsiaBuildResults
+    """
+    return FuchsiaBuildResults(
+        api=None,
+        target=input['target'],
+        zircon_build_dir=input['zircon_build_dir'],
+        fuchsia_build_dir=input['fuchsia_build_dir'],
+        checkout_root=input['checkout_root'],
+        board=input['board'],
+        product=input['product'],
+        images=input['images'],
+        archives=input['archives'],
+        fvm_size=input['fvm_size'])
+
+  def __eq__(self, other):
+    """Overrides the default implementation"""
+    return isinstance(other, FuchsiaBuildResults) and \
+           (cmp(self.to_dict(), other.to_dict()) == 0)
 
   @property
   def target(self):
