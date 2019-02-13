@@ -134,10 +134,8 @@ PROPERTIES = {
     'networking_for_tests':
         Property(
             kind=bool,
-            help='Whether tests should have access to the network'
-            ' (if True, will cause a failure if tryjob is True or'
-            ' if device_type != QEMU)',
-            default=False),
+            help='Whether tests should have access to the network',
+            default=True),
     'pave':
         Property(
             kind=bool,
@@ -189,23 +187,11 @@ def BuildAndTriggerTester(api, repo, gcs_bucket, run_host_tests,
   tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and gcs_bucket
 
-  # Handle illegal setting of networking_for_tests.
-  if api.testing.networking_for_tests:
-    # We must make absolutely sure that networking_for_tests is never set in a
-    # tryjob, because a tryjob may execute unvetted code. Letting that code
-    # access the internet can lead to abuse of the CQ system for botnets, among
-    # other things.
-    if tryjob or api.testing.device_type != 'QEMU':
-      raise api.step.InfraFailure(
-          'networking for tests is not available for tryjobs and '
-          'is not yet implemented for non-QEMU tests')
-
   # Handle illegal settings around secrets.
   if api.testing.requires_secrets:
-    if tryjob or not api.testing.networking_for_tests or api.testing.device_type != 'QEMU':
+    if tryjob or api.testing.device_type != 'QEMU':
       raise api.step.InfraFailure(
-          'the secrets pipeline is only supported in tryjobs, ' +
-          'when networking for tests enabled, and ' + 'and on QEMU')
+          'the secrets pipeline is only supported in CI and on QEMU')
 
   checkout = api.checkout()
 
@@ -327,23 +313,11 @@ def BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
   tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and gcs_bucket
 
-  # Handle illegal setting of networking_for_tests.
-  if networking_for_tests:
-    # We must make absolutely sure that networking_for_tests is never set in a
-    # tryjob, because a tryjob may execute unvetted code. Letting that code
-    # access the internet can lead to abuse of the CQ system for botnets, among
-    # other things.
-    if tryjob or device_type != 'QEMU':
-      raise api.step.InfraFailure(
-          'networking for tests is not available for tryjobs and '
-          'is not yet implemented for non-QEMU tests')
-
   # Handle illegal settings around secrets.
   if requires_secrets:
-    if tryjob or not networking_for_tests or device_type != 'QEMU':
+    if tryjob or device_type != 'QEMU':
       raise api.step.InfraFailure(
-          'the secrets pipeline is only supported in tryjobs, ' +
-          'when networking for tests enabled, and ' + 'and on QEMU')
+          'the secrets pipeline is only supported in CI and on QEMU')
 
   buildbucket_build = api.buildbucket.build
   if checkout_snapshot:
@@ -558,28 +532,6 @@ def GenTests(api):
           run_tests=True,
           networking_for_tests=True,
       ))
-  yield api.fuchsia.test(
-      'device_tests_with_networking',
-      # Networking is only supported for QEMU, so this test should fail.
-      expect_failure=True,
-      clear_default_steps=True,
-      properties=dict(
-          run_tests=True,
-          networking_for_tests=True,
-          device_type='Intel NUC Kit NUC7i5DNHE',
-      ),
-  )
-  yield api.fuchsia.test(
-      'cq_with_networking',
-      tryjob=True,
-      # Networking is not supported for tryjobs, so this test should fail.
-      expect_failure=True,
-      clear_default_steps=True,
-      properties=dict(
-          run_tests=True,
-          networking_for_tests=True,
-      ),
-  )
 
   # Test cases for checking out Fuchsia from a snapshot.
   yield api.fuchsia.test(
@@ -659,21 +611,6 @@ def GenTests(api):
       },
   )
   yield api.fuchsia.test(
-      'ci_requires_secrets_no_networking_new_builder_tester_api',
-      tryjob=False,
-      # Secrets are not supported without networking.
-      expect_failure=True,
-      clear_default_steps=True,
-      properties={
-          'checkout.use_snapshot': True,
-          'experimental.builder_tester': True,
-          'test.requires_secrets': True,
-          'test.networking_for_tests': False,
-          'build.run_tests': True,
-          'test.device_type': 'QEMU',
-      },
-  )
-  yield api.fuchsia.test(
       'ci_requires_secrets_on_hardware_new_builder_tester_api',
       tryjob=False,
       # Secrets are not supported on hardware.
@@ -748,19 +685,6 @@ def GenTests(api):
       properties=dict(
           requires_secrets=True,
           networking_for_tests=True,
-          run_tests=True,
-          device_type='QEMU',
-      ),
-  )
-  yield api.fuchsia.test(
-      'ci_requires_secrets_no_networking',
-      tryjob=False,
-      # Secrets are not supported without networking.
-      expect_failure=True,
-      clear_default_steps=True,
-      properties=dict(
-          requires_secrets=True,
-          networking_for_tests=False,
           run_tests=True,
           device_type='QEMU',
       ),
