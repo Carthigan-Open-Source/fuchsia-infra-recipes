@@ -200,8 +200,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     self._test_timeout_secs = test_timeout_secs
     self._requires_secrets = requires_secrets
 
-  # TODO(tonglisayhi) :rename this method to test()
-  def __call__(self, build, shards=None):
+  def test(self, build, shards=None):
     all_results = []
     if self._run_tests:
       if self._test_in_shards:

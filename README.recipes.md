@@ -1153,7 +1153,7 @@ Args:
 
 An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds.
 
-&mdash; **def [analyze\_collect\_result](/recipe_modules/testing/api.py#1135)(self, step_name, result, build_dir, checkout_root, symbolizer_output=None):**
+&mdash; **def [analyze\_collect\_result](/recipe_modules/testing/api.py#1134)(self, step_name, result, build_dir, checkout_root, symbolizer_output=None):**
 
 Analyzes a swarming.CollectResult and reports results as a step.
 
@@ -1168,11 +1168,11 @@ Raises:
   timed out, or an InfraFailure if the swarming task failed for a different
   reason.
 
-&emsp; **@property**<br>&mdash; **def [botanist\_version](/recipe_modules/testing/api.py#459)(self):**
+&emsp; **@property**<br>&mdash; **def [botanist\_version](/recipe_modules/testing/api.py#458)(self):**
 
 The current version of botanist being used.
 
-&mdash; **def [deprecated\_test](/recipe_modules/testing/api.py#828)(self, build, test_pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
+&mdash; **def [deprecated\_test](/recipe_modules/testing/api.py#827)(self, build, test_pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
 
 Tests a Fuchsia build on the specified device.
 
@@ -1196,11 +1196,11 @@ Args:
 Returns:
   A FuchsiaTestResults representing the completed test.
 
-&emsp; **@property**<br>&mdash; **def [is\_test\_in\_shards](/recipe_modules/testing/api.py#454)(self):**
+&emsp; **@property**<br>&mdash; **def [is\_test\_in\_shards](/recipe_modules/testing/api.py#453)(self):**
 
 Whether to test in shards.
 
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/testing/api.py#474)(self):**
+&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/testing/api.py#473)(self):**
 
 The directory on host to which host and target test results will be written.
 
@@ -1208,11 +1208,13 @@ Target test results will be copied over to this location and host test
 results will be written here. Host and target tests on should write to
 separate subdirectories so as not to collide.
 
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_target](/recipe_modules/testing/api.py#469)(self):**
+&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_target](/recipe_modules/testing/api.py#468)(self):**
 
 The directory on target to which target test results will be written.
 
-&mdash; **def [test\_in\_shards](/recipe_modules/testing/api.py#959)(self, test_pool, build, shards, timeout_secs=(40 \* 60)):**
+&mdash; **def [test](/recipe_modules/testing/api.py#203)(self, build, shards=None):**
+
+&mdash; **def [test\_in\_shards](/recipe_modules/testing/api.py#958)(self, test_pool, build, shards, timeout_secs=(40 \* 60)):**
 
 Tests a Fuchsia build by sharding.
 
@@ -1231,7 +1233,7 @@ Returns:
   A list of FuchsiaTestResults representing the completed test tasks that
   were not subject to an infra failure.
 
-&mdash; **def [test\_on\_host](/recipe_modules/testing/api.py#329)(self, build):**
+&mdash; **def [test\_on\_host](/recipe_modules/testing/api.py#328)(self, build):**
 
 Tests a Fuchsia build from the host machine.
 
@@ -1241,7 +1243,7 @@ Args:
 Returns:
   A FuchsiaTestResults representing the completed test.
 
-&emsp; **@property**<br>&mdash; **def [testrunner\_version](/recipe_modules/testing/api.py#464)(self):**
+&emsp; **@property**<br>&mdash; **def [testrunner\_version](/recipe_modules/testing/api.py#463)(self):**
 
 The current version of testrunner being used.
 ### *recipe_modules* / [testsharder](/recipe_modules/testsharder)

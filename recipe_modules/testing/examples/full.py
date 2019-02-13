@@ -103,7 +103,7 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
     )
 
   if api.experimental.builder_tester:
-    api.testing(build, shards)
+    api.testing.test(build, shards)
   else:
     if run_tests:
       if test_in_shards:

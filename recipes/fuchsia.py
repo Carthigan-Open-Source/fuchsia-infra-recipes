@@ -319,7 +319,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
 
   # Run all the tests
   if api.experimental.builder_tester:
-    all_results, host_test_results = api.testing(build, shards)
+    all_results, host_test_results = api.testing.test(build, shards)
   else:
     all_results = []
     if run_tests:
