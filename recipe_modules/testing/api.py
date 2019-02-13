@@ -44,6 +44,10 @@ IMAGES_JSON = 'images.json'
 TEST_RESULTS_ARCHIVE_NAME = 'out.tar'
 TEST_RESULTS_MINFS_NAME = 'output.fs'
 
+# The log level to use for botanist invocations in test tasks. Can be one of
+# "fatal", "error", "warning", "info", "debug", or "trace", where "trace" is
+# the most verbose, and fatal is the least.
+BOTANIST_LOG_LEVEL='debug'
 
 class FuchsiaTestResults(object):
   """Represents the result of testing of a Fuchsia build."""
@@ -546,6 +550,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     botanist_cmd = [
       './botanist',
+      '-level', BOTANIST_LOG_LEVEL,
       'qemu',
       '-qemu-dir', './qemu/bin',
       '-images', IMAGES_JSON,
@@ -619,6 +624,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     # Construct the botanist command.
     botanist_cmd = [
       './botanist',
+      '-level', BOTANIST_LOG_LEVEL,
       'zedboot',
       '-properties', '/etc/botanist/config.json',
       '-images', IMAGES_JSON,
@@ -703,6 +709,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if shard.targets_fuchsia:
       botanist_cmd = [
           './botanist',
+          '-level', BOTANIST_LOG_LEVEL,
           'run',
           '-images', IMAGES_JSON,
           '-timeout', '%ds' % timeout_secs
