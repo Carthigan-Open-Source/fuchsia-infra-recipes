@@ -735,7 +735,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "Vim2 task results",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
@@ -765,7 +764,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure bsdtar"
   },
   {
@@ -806,7 +804,6 @@
       "-C",
       "[CLEANUP]/test_results/0"
     ],
-    "infra_step": true,
     "name": "extract Vim2 results"
   },
   {

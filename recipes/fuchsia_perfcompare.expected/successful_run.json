@@ -919,6 +919,7 @@
       "-json-output",
       "[CLEANUP]/symbolizer-output.json"
     ],
+    "infra_step": true,
     "name": "before.task results.symbolize logs",
     "stdin": "hello world!",
     "stdout": "/path/to/tmp/",
@@ -1573,6 +1574,7 @@
       "-json-output",
       "[CLEANUP]/symbolizer-output.json"
     ],
+    "infra_step": true,
     "name": "after.task results.symbolize logs",
     "stdin": "hello world!",
     "stdout": "/path/to/tmp/",

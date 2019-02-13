@@ -1501,7 +1501,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "fuchsia-0001 task results",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
@@ -1531,7 +1530,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure bsdtar"
   },
   {
@@ -1572,7 +1570,6 @@
       "-C",
       "[CLEANUP]/test_results/1"
     ],
-    "infra_step": true,
     "name": "extract fuchsia-0001 results"
   },
   {
@@ -1648,7 +1645,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "fuchsia-0000 task results",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
@@ -1684,7 +1680,6 @@
       "::",
       "[CLEANUP]/test_results/0"
     ],
-    "infra_step": true,
     "name": "extract fuchsia-0000 results"
   },
   {

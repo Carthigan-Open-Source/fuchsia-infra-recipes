@@ -1246,6 +1246,7 @@
       "-json-output",
       "[CLEANUP]/symbolizer-output.json"
     ],
+    "infra_step": true,
     "name": "task results.symbolize logs",
     "stdin": "KERNEL PANIC",
     "stdout": "/path/to/tmp/",

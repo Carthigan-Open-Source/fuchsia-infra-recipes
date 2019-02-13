@@ -1598,7 +1598,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "QEMU task results",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
@@ -1634,7 +1633,6 @@
       "::",
       "[CLEANUP]/test_results/610"
     ],
-    "infra_step": true,
     "name": "extract QEMU results"
   },
   {
@@ -1710,7 +1708,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "NUC task results",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
@@ -1740,7 +1737,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure bsdtar"
   },
   {
@@ -1781,7 +1777,6 @@
       "-C",
       "[CLEANUP]/test_results/710"
     ],
-    "infra_step": true,
     "name": "extract NUC results"
   },
   {

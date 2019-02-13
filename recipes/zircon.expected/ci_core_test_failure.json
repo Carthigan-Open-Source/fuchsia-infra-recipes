@@ -671,6 +671,7 @@
       "-json-output",
       "[CLEANUP]/symbolizer-output.json"
     ],
+    "infra_step": true,
     "name": "core tests task results.symbolize logs",
     "stdin": "not success",
     "stdout": "/path/to/tmp/",

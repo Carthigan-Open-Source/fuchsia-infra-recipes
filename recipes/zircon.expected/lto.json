@@ -656,6 +656,7 @@
       "-json-output",
       "[CLEANUP]/symbolizer-output.json"
     ],
+    "infra_step": true,
     "name": "core tests task results.symbolize logs",
     "stdin": "core-tests succeeded RZMm59f7zOSs6aZUIXZR",
     "stdout": "/path/to/tmp/",
@@ -684,6 +685,7 @@
       "-json-output",
       "[CLEANUP]/symbolizer-output.json"
     ],
+    "infra_step": true,
     "name": "booted tests task results.symbolize logs",
     "stdin": "hello world!",
     "stdout": "/path/to/tmp/",
