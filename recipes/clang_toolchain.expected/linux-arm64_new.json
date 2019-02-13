@@ -1080,7 +1080,7 @@
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd/ninja",
       "-DCMAKE_INSTALL_PREFIX=",
-      "-DLLVM_ENABLE_PROJECTS=clang;lld",
+      "-DLLVM_ENABLE_PROJECTS=clang;clang-tools-extra;lld",
       "-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind",
       "-DCMAKE_AR=[START_DIR]/cipd/bin/llvm-ar",
       "-DCMAKE_LINKER=[START_DIR]/cipd/bin/ld.lld",

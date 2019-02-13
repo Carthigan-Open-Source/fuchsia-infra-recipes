@@ -282,7 +282,7 @@ def RunSteps(api, repository, branch, revision, platform, prod):
       '-DCMAKE_ASM_COMPILER={cc}',
       '-DCMAKE_MAKE_PROGRAM={ninja}',
       '-DCMAKE_INSTALL_PREFIX=',
-      '-DLLVM_ENABLE_PROJECTS=clang;lld',
+      '-DLLVM_ENABLE_PROJECTS=clang;clang-tools-extra;lld',
       '-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind',
     ]
 
