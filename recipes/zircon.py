@@ -334,7 +334,7 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
   assert len(results) == 1
   result = results[0]
   symbolizer_output = api.path['cleanup'].join('symbolizer-output.json')
-  api.testing.analyze_collect_result(
+  api.testing.analyze_task_result(
       'task results',
       result,
       build_dir,
@@ -462,7 +462,7 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
 
   # Analyze core tests results.
   symbolizer_output = api.path['cleanup'].join('symbolizer-output.json')
-  api.testing.analyze_collect_result(
+  api.testing.analyze_task_result(
       'core tests task results',
       results_map[CORE_TESTS_TASK_NAME],
       build_dir,
@@ -481,7 +481,7 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
 
   # Analyze booted tests results just like the fuchsia recipe module does.
   booted_result = results_map[BOOTED_TESTS_TASK_NAME]
-  api.testing.analyze_collect_result(
+  api.testing.analyze_task_result(
       'booted tests task results',
       booted_result,
       build_dir,

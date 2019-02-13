@@ -924,7 +924,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       result = results[0]
 
     symbolizer_output = self.m.path['cleanup'].join('symbolizer-output.json')
-    self.analyze_collect_result(
+    self.analyze_task_result(
         'task results',
         result=result,
         build_dir=build.fuchsia_build_dir,
@@ -1087,7 +1087,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         test_results_map = None
         with self.m.step.nest('%s task results' % result.name):
           # Figure out what happened to the swarming tasks.
-          self.analyze_collect_result(
+          self.analyze_task_result(
               step_name='analyze',
               result=result,
               build_dir=build.fuchsia_build_dir,
@@ -1138,13 +1138,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     return fuchsia_test_results
 
-  def analyze_collect_result(self,
-                             step_name,
-                             result,
-                             build_dir,
-                             checkout_root,
-                             symbolizer_output=None):
-    """Analyzes a swarming.CollectResult and reports results as a step.
+  def analyze_task_result(self,
+                          step_name,
+                          result,
+                          build_dir,
+                          checkout_root,
+                          symbolizer_output=None):
+    """Analyzes a swarming.TaskResult and reports results as a step.
 
     Args:
       step_name (str): The display name of the step for this analysis.
