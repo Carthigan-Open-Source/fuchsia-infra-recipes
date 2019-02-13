@@ -29,7 +29,7 @@ TEST_IO_TIMEOUT_SECS = 180
 RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 
 # Please use led to test zircon and fuchsia recipe runs when updating these pins.
-BOTANIST_CIPD_VERSION = 'git_revision:1c95216c774822e3e7cfd17bd9da09cdec54328a'
+BOTANIST_CIPD_VERSION = 'git_revision:3d953f7ab07b6b4619b0d1f5864f4ca06342454f'
 TESTRUNNER_CIPD_VERSION = 'git_revision:692ef13238c631ff811bf01f4b4012a3ce5b6a35'
 FASTBOOT_CIPD_VERSION = 'version:28.0.1-4986621'
 
