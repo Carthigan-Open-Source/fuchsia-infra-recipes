@@ -1767,8 +1767,13 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia-0002 task results",
+    "name": "fuchsia-0002 task results"
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia-0002 task results.analyze",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
       "@@@STEP_LOG_END@kernel log@@@"
     ]
@@ -1784,11 +1789,11 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "fuchsia-0002 task results.symbolize logs",
+    "name": "fuchsia-0002 task results.analyze.symbolize logs",
     "stdin": "hello world!",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_END@symbolized logs@@@"
@@ -1796,8 +1801,13 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia-0000 task results",
+    "name": "fuchsia-0000 task results"
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia-0000 task results.analyze",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
       "@@@STEP_LOG_END@kernel log@@@"
     ]
@@ -1813,11 +1823,11 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "fuchsia-0000 task results.symbolize logs",
+    "name": "fuchsia-0000 task results.analyze.symbolize logs",
     "stdin": "hello world!",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_END@symbolized logs@@@"
@@ -1831,7 +1841,10 @@
       "::",
       "[CLEANUP]/test_results/610"
     ],
-    "name": "extract fuchsia-0000 results"
+    "name": "fuchsia-0000 task results.extract test results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1845,8 +1858,9 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "read testrunner-stdout.txt",
+    "name": "fuchsia-0000 task results.read testrunner-stdout.txt",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@testrunner-stdout.txt@extra log contents@@@",
       "@@@STEP_LOG_END@testrunner-stdout.txt@@@"
     ]
@@ -1863,8 +1877,9 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "read testrunner-stderr.txt",
+    "name": "fuchsia-0000 task results.read testrunner-stderr.txt",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@testrunner-stderr.txt@extra log contents@@@",
       "@@@STEP_LOG_END@testrunner-stderr.txt@@@"
     ]
@@ -1906,8 +1921,13 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia-0001 task results",
+    "name": "fuchsia-0001 task results"
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia-0001 task results.analyze",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
       "@@@STEP_LOG_END@kernel log@@@"
     ]
@@ -1923,11 +1943,11 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "fuchsia-0001 task results.symbolize logs",
+    "name": "fuchsia-0001 task results.analyze.symbolize logs",
     "stdin": "hello world!",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_END@symbolized logs@@@"
@@ -1935,7 +1955,10 @@
   },
   {
     "cmd": [],
-    "name": "ensure bsdtar"
+    "name": "fuchsia-0001 task results.ensure bsdtar",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1949,9 +1972,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure bsdtar.ensure_installed",
+    "name": "fuchsia-0001 task results.ensure bsdtar.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -1975,7 +1998,10 @@
       "-C",
       "[CLEANUP]/test_results/710"
     ],
-    "name": "extract fuchsia-0001 results"
+    "name": "fuchsia-0001 task results.extract test results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1989,8 +2015,9 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "read testrunner-stdout.txt (2)",
+    "name": "fuchsia-0001 task results.read testrunner-stdout.txt",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@testrunner-stdout.txt@extra log contents@@@",
       "@@@STEP_LOG_END@testrunner-stdout.txt@@@"
     ]
@@ -2007,8 +2034,9 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "read testrunner-stderr.txt (2)",
+    "name": "fuchsia-0001 task results.read testrunner-stderr.txt",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@testrunner-stderr.txt@extra log contents@@@",
       "@@@STEP_LOG_END@testrunner-stderr.txt@@@"
     ]
@@ -2055,7 +2083,7 @@
       "failure": {
         "step": "Aggregate step failure."
       },
-      "humanReason": "1 out of 11 aggregated steps failed: Step Timeout: Step('Timed out. Last 10 lines of output:\\nhello world!') timed out after 62 seconds"
+      "humanReason": "1 out of 14 aggregated steps failed: Step Timeout: Step('Timed out. Last 10 lines of output:\\nhello world!') timed out after 62 seconds"
     },
     "name": "$result"
   }

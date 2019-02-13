@@ -171,7 +171,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
       step_name = 'run host tests'
     else:
       if shard_name:
-        step_name = 'extract %s results' % shard_name
+        step_name = '%s task results.extract test results' % shard_name
       else:
         step_name = 'extract results'
 

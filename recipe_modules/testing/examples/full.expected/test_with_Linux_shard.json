@@ -670,8 +670,13 @@
   },
   {
     "cmd": [],
-    "name": "Linux task results",
+    "name": "Linux task results"
+  },
+  {
+    "cmd": [],
+    "name": "Linux task results.analyze",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
       "@@@STEP_LOG_END@kernel log@@@"
     ]
@@ -687,11 +692,11 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "Linux task results.symbolize logs",
+    "name": "Linux task results.analyze.symbolize logs",
     "stdin": "hello world!",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_END@symbolized logs@@@"
@@ -699,7 +704,10 @@
   },
   {
     "cmd": [],
-    "name": "ensure bsdtar"
+    "name": "Linux task results.ensure bsdtar",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -713,9 +721,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure bsdtar.ensure_installed",
+    "name": "Linux task results.ensure bsdtar.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -739,7 +747,10 @@
       "-C",
       "[CLEANUP]/test_results/0"
     ],
-    "name": "extract Linux results"
+    "name": "Linux task results.extract test results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -753,8 +764,9 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "read testrunner-stdout.txt",
+    "name": "Linux task results.read testrunner-stdout.txt",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@testrunner-stdout.txt@extra log contents@@@",
       "@@@STEP_LOG_END@testrunner-stdout.txt@@@"
     ]
@@ -771,8 +783,9 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "read testrunner-stderr.txt",
+    "name": "Linux task results.read testrunner-stderr.txt",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@testrunner-stderr.txt@extra log contents@@@",
       "@@@STEP_LOG_END@testrunner-stderr.txt@@@"
     ]

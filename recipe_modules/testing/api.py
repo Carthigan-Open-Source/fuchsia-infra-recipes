@@ -1084,56 +1084,57 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     symbolizer_output = self.m.path['cleanup'].join('symbolizer-output.json')
     with self.m.step.defer_results():
       for result in results:
-        # Figure out what happened to the swarming tasks.
-        self.analyze_collect_result(
-            step_name='%s task results' % result.name,
-            result=result,
-            build_dir=build.fuchsia_build_dir,
-            symbolizer_output=symbolizer_output,
-            checkout_root=build.checkout_root,
-        )
-        # Extract results if the task was not subject to an infra failure;
-        # otherwise, a step failure will raised on exiting the defer_results()
-        # scope.
-        if result.success:
-          test_results_map = None
-          for name, path in result.outputs.iteritems():
-            if name in [TEST_RESULTS_ARCHIVE_NAME, TEST_RESULTS_MINFS_NAME]:
-              results_dir = self.results_dir_on_host.join(result.id)
-              test_results_map = self._extract_test_results(
-                  step_name='extract %s results' % result.name,
-                  is_qemu=is_qemu[result.name],
-                  archive_path=path,
-                  # Write test results to the a subdirectory of |results_dir_on_host|
-                  # so as not to collide with host test results.
-                  leak_to=results_dir,
-              )
-            else:
-              contents = self.m.file.read_text(
-                  'read %s' % name,
-                  path,
-                  test_data='extra log contents',
-              ).get_result()
-              self.m.step.active_result.presentation.logs[name] = (
-                  contents.splitlines())
+        test_results_map = None
+        with self.m.step.nest('%s task results' % result.name):
+          # Figure out what happened to the swarming tasks.
+          self.analyze_collect_result(
+              step_name='analyze',
+              result=result,
+              build_dir=build.fuchsia_build_dir,
+              symbolizer_output=symbolizer_output,
+              checkout_root=build.checkout_root,
+          )
+          # Extract results if the task was not subject to an infra failure;
+          # otherwise, a step failure will raised on exiting the defer_results()
+          # scope.
+          if result.success:
+            for name, path in result.outputs.iteritems():
+              if name in [TEST_RESULTS_ARCHIVE_NAME, TEST_RESULTS_MINFS_NAME]:
+                results_dir = self.results_dir_on_host.join(result.id)
+                test_results_map = self._extract_test_results(
+                    step_name='extract test results',
+                    is_qemu=is_qemu[result.name],
+                    archive_path=path,
+                    # Write test results to the a subdirectory of |results_dir_on_host|
+                    # so as not to collide with host test results.
+                    leak_to=results_dir,
+                )
+              else:
+                contents = self.m.file.read_text(
+                    'read %s' % name,
+                    path,
+                    test_data='extra log contents',
+                ).get_result()
+                self.m.step.active_result.presentation.logs[name] = (
+                    contents.splitlines())
 
-          # Analyze results if extraction was successful; otherwise, a step
-          # failure will raised on exiting the defer_results() scope.
-          assert test_results_map, (
-              'test archive not found amongst outputs of task %s' %
-              result.name,)
-          if test_results_map.is_ok:
-            test_results = self.m.testing.FuchsiaTestResults(
-                name=result.name,
-                build_dir=build.fuchsia_build_dir,
-                results_dir=results_dir,
-                zircon_kernel_log=result.output,
-                outputs=test_results_map.get_result(),
-                api=self.m,
-                checkout_root=build.checkout_root,
-                symbolizer_output=symbolizer_output,
-            )
-            fuchsia_test_results.append(test_results)
+            # Analyze results if extraction was successful; otherwise, a step
+            # failure will raised on exiting the defer_results() scope.
+            assert test_results_map, (
+                'test archive not found amongst outputs of task %s' %
+                result.name)
+        if test_results_map and test_results_map.is_ok:
+          test_results = self.m.testing.FuchsiaTestResults(
+              name=result.name,
+              build_dir=build.fuchsia_build_dir,
+              results_dir=results_dir,
+              zircon_kernel_log=result.output,
+              outputs=test_results_map.get_result(),
+              api=self.m,
+              checkout_root=build.checkout_root,
+              symbolizer_output=symbolizer_output,
+          )
+          fuchsia_test_results.append(test_results)
 
     return fuchsia_test_results
 
