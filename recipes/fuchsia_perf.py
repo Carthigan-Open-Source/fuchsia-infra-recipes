@@ -182,7 +182,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       board=board,
       product=product,
   )
-  test_results = api.testing.test(
+  test_results = api.testing.deprecated_test(
       build=build,
       test_pool=test_pool,
       timeout_secs=test_timeout_secs,

@@ -110,7 +110,7 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
         all_results = api.testing.test_in_shards(
             test_pool='fuchsia.tests', build=build, shards=shards)
       else:
-        test_results = api.testing.test(
+        test_results = api.testing.deprecated_test(
             build=build,
             test_pool='fuchsia.tests',
             pave=pave,

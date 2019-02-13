@@ -212,7 +212,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             timeout_secs=self._test_timeout_secs)
       else:
         all_results = [
-            self.test(
+            self.deprecated_test(
                 build=build,
                 test_pool=self._test_pool,
                 timeout_secs=self._test_timeout_secs,
@@ -825,7 +825,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             self.m.raw_io.output()).raw_io.output
     return secrets_map
 
-  def test(self,
+  def deprecated_test(self,
            build,
            test_pool,
            test_cmds,

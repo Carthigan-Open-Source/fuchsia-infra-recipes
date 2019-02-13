@@ -331,7 +331,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
             timeout_secs=test_timeout_secs)
       else:
         all_results = [
-            api.testing.test(
+            api.testing.deprecated_test(
                 build=build,
                 test_pool=test_pool,
                 timeout_secs=test_timeout_secs,

@@ -39,7 +39,7 @@ def RunSteps(api):
       board='garnet/boards/x64.gni',
   )
 
-  test_results = api.testing.test(
+  test_results = api.testing.deprecated_test(
       build=build,
       test_pool='fuchsia.tests',
       timeout_secs=60*60,
