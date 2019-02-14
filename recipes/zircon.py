@@ -97,6 +97,10 @@ DEVICE_TYPE_TO_SCRATCH_BLOCK_DEVICE_PATH = {
 CORE_TESTS_TASK_NAME = 'core tests'
 BOOTED_TESTS_TASK_NAME = 'booted tests'
 
+# The log level to use for botanist invocations in test tasks. Can be one of
+# "fatal", "error", "warning", "info", "debug", or "trace", where "trace" is
+# the most verbose, and fatal is the least.
+BOTANIST_LOG_LEVEL='debug'
 
 PROPERTIES = {
   'project':
@@ -265,6 +269,7 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
   image_manifest_name = 'images-created_by_recipe.json'
   botanist_cmd = [
     './botanist',
+    '-level', BOTANIST_LOG_LEVEL,
     'zedboot',
     '-netboot',
     '-images', image_manifest_name,
@@ -394,6 +399,7 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
   # Generate the botanist QEMU commands.
   base_botanist_cmd = [
     './botanist',
+    '-level', BOTANIST_LOG_LEVEL,
     'qemu',
     '-qemu-dir', './qemu/bin',
     '-images', image_manifest_name,
