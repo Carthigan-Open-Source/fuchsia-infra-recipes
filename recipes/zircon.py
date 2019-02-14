@@ -75,6 +75,9 @@ TEST_FS_PCI_ADDR = '06.0'
 # no output being produced.
 TEST_IO_TIMEOUT_SECS = 180
 
+# How long a pending test swarming task waits to be scheduled on a bot.
+TEST_EXPIRATION_TIMEOUT_SECS = 600
+
 # This string matches the one in //zircon/system/utest/core/main.c.
 CORE_TESTS_SUCCESS_STR = 'core-tests succeeded RZMm59f7zOSs6aZUIXZR'
 
@@ -93,6 +96,7 @@ DEVICE_TYPE_TO_SCRATCH_BLOCK_DEVICE_PATH = {
 
 CORE_TESTS_TASK_NAME = 'core tests'
 BOOTED_TESTS_TASK_NAME = 'booted tests'
+
 
 PROPERTIES = {
   'project':
@@ -310,6 +314,7 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
       with_dimensions(pool='fuchsia.tests', device_type=device_type).
       with_io_timeout_secs(TEST_IO_TIMEOUT_SECS).
       with_execution_timeout_secs(40*60).
+      with_expiration_secs(TEST_EXPIRATION_TIMEOUT_SECS).
       with_outputs([output_archive_name]).
       with_cipd_ensure_file(ensure_file),
   ))
@@ -560,6 +565,7 @@ def ConstructTestTaskRequest(api, name, cmd, target, use_kvm, isolated_hash,
     with_dimensions(**dimensions).
     with_execution_timeout_secs(timeout_secs).
     with_io_timeout_secs(TEST_IO_TIMEOUT_SECS).
+    with_expiration_secs(TEST_EXPIRATION_TIMEOUT_SECS).
     with_outputs(outputs).
     with_cipd_ensure_file(ensure_file)
   ))

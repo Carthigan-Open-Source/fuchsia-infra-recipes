@@ -2019,11 +2019,11 @@ Recipe for downloading and packaging Vulkan SDK.
 
 Recipe for building Zircon.
 
-&mdash; **def [Build](/recipes/zircon.py#600)(api, target, toolchain, make_args, src_dir, test_cmd, needs_blkdev, device_type):**
+&mdash; **def [Build](/recipes/zircon.py#606)(api, target, toolchain, make_args, src_dir, test_cmd, needs_blkdev, device_type):**
 
 Builds zircon and returns a path to the build output directory.
 
-&mdash; **def [ConstructTestTaskRequest](/recipes/zircon.py#501)(api, name, cmd, target, use_kvm, isolated_hash, outputs=[], timeout_secs=(60 \* 60)):**
+&mdash; **def [ConstructTestTaskRequest](/recipes/zircon.py#506)(api, name, cmd, target, use_kvm, isolated_hash, outputs=[], timeout_secs=(60 \* 60)):**
 
 ConstructTestTaskRequest returns a task request to execute on a remote
 machine.
@@ -2049,7 +2049,7 @@ Args:
 Returns:
   The swarming task request (api.swarming.TaskRequest).
 
-&mdash; **def [IsolateImages](/recipes/zircon.py#177)(api, build_dir, image_manifest_name, kernel_relpath, zedboot_relpath=None, qemu_kernel_relpath=None, extra_files=()):**
+&mdash; **def [IsolateImages](/recipes/zircon.py#181)(api, build_dir, image_manifest_name, kernel_relpath, zedboot_relpath=None, qemu_kernel_relpath=None, extra_files=()):**
 
 Isolates a manifest of the images in a build and the images themselves.
 
@@ -2069,9 +2069,9 @@ Args:
 Returns:
   The hash of the isolated files.
 
-&mdash; **def [RunSteps](/recipes/zircon.py#684)(api, project, manifest, remote, target, toolchain, make_args, use_kvm, run_tests, runtests_args, device_type, run_host_tests, gcs_bucket):**
+&mdash; **def [RunSteps](/recipes/zircon.py#690)(api, project, manifest, remote, target, toolchain, make_args, use_kvm, run_tests, runtests_args, device_type, run_host_tests, gcs_bucket):**
 
-&mdash; **def [RunTestsInQEMU](/recipes/zircon.py#357)(api, target, build_dir, use_kvm):**
+&mdash; **def [RunTestsInQEMU](/recipes/zircon.py#362)(api, target, build_dir, use_kvm):**
 
 Executes Zircon tests in QEMU on a different machine.
 
@@ -2084,7 +2084,7 @@ Args:
 Returns:
   A FuchsiaTestResults representing the completed test.
 
-&mdash; **def [RunTestsOnDevice](/recipes/zircon.py#246)(api, target, build_dir, device_type):**
+&mdash; **def [RunTestsOnDevice](/recipes/zircon.py#250)(api, target, build_dir, device_type):**
 
 Executes Zircon tests on a hardware device.
 
@@ -2096,7 +2096,7 @@ Args
 Returns:
   A FuchsiaTestResults representing the completed test.
 
-&mdash; **def [RunTestsOnHost](/recipes/zircon.py#129)(api, build_dir):**
+&mdash; **def [RunTestsOnHost](/recipes/zircon.py#133)(api, build_dir):**
 
 Runs host tests.
 
