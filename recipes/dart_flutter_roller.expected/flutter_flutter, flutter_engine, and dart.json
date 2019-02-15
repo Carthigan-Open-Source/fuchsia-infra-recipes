@@ -348,7 +348,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
     "infra_step": true,
-    "name": "cache.git config",
+    "name": "cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -364,7 +364,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
     "infra_step": true,
-    "name": "cache.git config (2)",
+    "name": "cache.git config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -742,7 +742,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
     "infra_step": true,
-    "name": "cache.git config (3)",
+    "name": "cache.remote set-url (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -758,7 +758,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
     "infra_step": true,
-    "name": "cache.git config (4)",
+    "name": "cache.git config (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1202,7 +1202,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-dart",
     "infra_step": true,
-    "name": "cache.git config (5)",
+    "name": "cache.remote set-url (3)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1218,7 +1218,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-dart",
     "infra_step": true,
-    "name": "cache.git config (6)",
+    "name": "cache.git config (3)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

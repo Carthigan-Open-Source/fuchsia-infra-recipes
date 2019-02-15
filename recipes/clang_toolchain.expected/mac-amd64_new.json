@@ -280,7 +280,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
     "infra_step": true,
-    "name": "cache.git config",
+    "name": "cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -296,7 +296,7 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
     "infra_step": true,
-    "name": "cache.git config (2)",
+    "name": "cache.git config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -561,7 +561,7 @@
       "https://fuchsia.googlesource.com/third_party/zlib"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
-    "name": "zlib.cache.git config",
+    "name": "zlib.cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -576,7 +576,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
-    "name": "zlib.cache.git config (2)",
+    "name": "zlib.cache.git config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -854,7 +854,7 @@
       "https://fuchsia.googlesource.com/third_party/libxml2"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
-    "name": "libxml2.cache.git config",
+    "name": "libxml2.cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -869,7 +869,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2",
-    "name": "libxml2.cache.git config (2)",
+    "name": "libxml2.cache.git config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

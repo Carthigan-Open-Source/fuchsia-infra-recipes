@@ -1908,7 +1908,7 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.cache.git config",
+    "name": "qemu.cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1934,7 +1934,7 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.cache.git config (2)",
+    "name": "qemu.cache.git config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

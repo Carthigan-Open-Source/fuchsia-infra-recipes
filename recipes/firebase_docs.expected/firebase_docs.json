@@ -173,7 +173,7 @@
       "https://fuchsia.googlesource.com/api-docs-resources"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-api--docs--resources",
-    "name": "cache.git config",
+    "name": "cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -188,7 +188,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-api--docs--resources",
-    "name": "cache.git config (2)",
+    "name": "cache.git config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -79,7 +79,8 @@ class GitApi(recipe_api.RecipeApi):
               self('config', '--remove-section', 'remote.%s' % remote, **kwargs)
             else:
               self('init', '--bare', **kwargs)
-            self('config', 'remote.%s.url' % remote or 'origin', url)
+            self('config', 'remote.%s.url' % remote or 'origin', url,
+                 name='remote set-url', **kwargs)
 
             self('config', '--replace-all', 'remote.origin.fetch',
                  '+refs/heads/*:refs/heads/*', r'\+refs/heads/\*:.*', **kwargs)

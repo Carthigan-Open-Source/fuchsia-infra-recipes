@@ -108,7 +108,7 @@
       "https://github.com/google/fonts"
     ],
     "cwd": "[CACHE]/git/github.com-google-fonts",
-    "name": "fonts.cache.git config",
+    "name": "fonts.cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -123,7 +123,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/github.com-google-fonts",
-    "name": "fonts.cache.git config (2)",
+    "name": "fonts.cache.git config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1063,7 +1063,7 @@
       "https://github.com/google/material-design-icons"
     ],
     "cwd": "[CACHE]/git/github.com-google-material--design--icons",
-    "name": "material-design-icons.cache.git config",
+    "name": "material-design-icons.cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1078,7 +1078,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/github.com-google-material--design--icons",
-    "name": "material-design-icons.cache.git config (2)",
+    "name": "material-design-icons.cache.git config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1365,7 +1365,7 @@
       "https://github.com/googlei18n/noto-cjk"
     ],
     "cwd": "[CACHE]/git/github.com-googlei18n-noto--cjk",
-    "name": "noto-cjk.cache.git config",
+    "name": "noto-cjk.cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1380,7 +1380,7 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/github.com-googlei18n-noto--cjk",
-    "name": "noto-cjk.cache.git config (2)",
+    "name": "noto-cjk.cache.git config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

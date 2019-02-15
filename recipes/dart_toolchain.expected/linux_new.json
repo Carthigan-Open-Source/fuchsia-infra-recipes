@@ -234,7 +234,7 @@
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools",
     "infra_step": true,
-    "name": "depot_tools.cache.git config",
+    "name": "depot_tools.cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -250,7 +250,7 @@
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools",
     "infra_step": true,
-    "name": "depot_tools.cache.git config (2)",
+    "name": "depot_tools.cache.git config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -465,7 +465,7 @@
     ],
     "cwd": "[CACHE]/git/dart.googlesource.com-sdk.git",
     "infra_step": true,
-    "name": "dart-sdk.cache.git config",
+    "name": "dart-sdk.cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -481,7 +481,7 @@
     ],
     "cwd": "[CACHE]/git/dart.googlesource.com-sdk.git",
     "infra_step": true,
-    "name": "dart-sdk.cache.git config (2)",
+    "name": "dart-sdk.cache.git config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
