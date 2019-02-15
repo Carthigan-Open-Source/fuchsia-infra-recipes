@@ -585,9 +585,9 @@
     "cmd": [
       "cp",
       "[START_DIR]/out/x64/obj/build/images/system.snapshot",
-      "[START_DIR]/before"
+      "[START_DIR]/snapshot_before"
     ],
-    "name": "before.copy results",
+    "name": "before.copy binary size data",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -597,7 +597,7 @@
       "cat",
       "[START_DIR]/out/x64/obj/build/images/system.snapshot"
     ],
-    "name": "before.results",
+    "name": "before.binary size data",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -940,6 +940,18 @@
     ],
     "infra_step": true,
     "name": "before.extract results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cp",
+      "-r",
+      "[CLEANUP]/test_results/target/1",
+      "[START_DIR]/perf_results_before"
+    ],
+    "name": "before.copy perf test results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1311,9 +1323,9 @@
     "cmd": [
       "cp",
       "[START_DIR]/out/x64/obj/build/images/system.snapshot",
-      "[START_DIR]/after"
+      "[START_DIR]/snapshot_after"
     ],
-    "name": "after.copy results",
+    "name": "after.copy binary size data",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1323,7 +1335,7 @@
       "cat",
       "[START_DIR]/out/x64/obj/build/images/system.snapshot"
     ],
-    "name": "after.results",
+    "name": "after.binary size data",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1601,14 +1613,37 @@
   },
   {
     "cmd": [
+      "cp",
+      "-r",
+      "[CLEANUP]/test_results/target/1",
+      "[START_DIR]/perf_results_after"
+    ],
+    "name": "after.copy perf test results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "python",
       "-u",
       "[START_DIR]/garnet/bin/perfcompare/perfcompare.py",
       "compare_sizes",
-      "[START_DIR]/before",
-      "[START_DIR]/after"
+      "[START_DIR]/snapshot_before",
+      "[START_DIR]/snapshot_after"
     ],
-    "name": "compare \"before\" and \"after\" results"
+    "name": "compare binary sizes before and after"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[START_DIR]/garnet/bin/perfcompare/perfcompare.py",
+      "compare_perf",
+      "[START_DIR]/perf_results_before",
+      "[START_DIR]/perf_results_after"
+    ],
+    "name": "compare perf test results before and after"
   },
   {
     "jsonResult": null,

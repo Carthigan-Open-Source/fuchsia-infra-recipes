@@ -153,11 +153,12 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
           board=board,
           product=product,
       )
+      # Make a copy of the binary size data.
       snapshot_file = build.fuchsia_build_dir.join(snapshot_target)
-      copied_file = api.path['start_dir'].join(before_or_after)
-      api.step('copy results', ['cp', snapshot_file, copied_file])
+      copied_file = api.path['start_dir'].join('snapshot_%s' % before_or_after)
+      api.step('copy binary size data', ['cp', snapshot_file, copied_file])
       # Copy the results data into the logs.
-      api.step('results', ['cat', snapshot_file])
+      api.step('binary size data', ['cat', snapshot_file])
 
       test_results = api.testing.deprecated_test(
           build=build,
@@ -167,18 +168,33 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
           test_cmds=test_cmds,
           device_type=device_type,
       )
-      return copied_file
+      # Make a copy of the perf test results directory.
+      copied_dir = api.path['start_dir'].join('perf_results_%s'
+                                              % before_or_after)
+      api.step('copy perf test results', ['cp', '-r', test_results.results_dir,
+                                          copied_dir])
+
+      return {'binary_size_data_file': copied_file,
+              'perf_test_results_dir': copied_dir}
 
   rev_before = GitRevParse(api, 'get "before" revision', repo, 'HEAD^')
   rev_after = GitRevParse(api, 'get "after" revision', repo, 'HEAD')
   GitLog(api, repo)
-  file_before = TestVersion('before', rev_before)
-  file_after = TestVersion('after', rev_after)
+  results_before = TestVersion('before', rev_before)
+  results_after = TestVersion('after', rev_after)
   # Runs with the checkout in the "after" state.
   perfcompare_tool = api.path['start_dir'].join(
       'garnet/bin/perfcompare/perfcompare.py')
-  api.python('compare "before" and "after" results',
-             perfcompare_tool, ['compare_sizes', file_before, file_after])
+  api.python('compare binary sizes before and after',
+             perfcompare_tool,
+             ['compare_sizes',
+              results_before['binary_size_data_file'],
+              results_after['binary_size_data_file']])
+  api.python('compare perf test results before and after',
+             perfcompare_tool,
+             ['compare_perf',
+              results_before['perf_test_results_dir'],
+              results_after['perf_test_results_dir']])
 
 
 def GenTests(api):
