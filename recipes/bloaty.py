@@ -59,10 +59,10 @@ def platform_sysroot(api, cipd_dir, platform):
     return step_result.stdout.strip()
 
 
-def cmake(api, cipd_dir, src_dir, platform, options=[], step_name='cmake'):
+def cmake(api, cipd_dir, src_dir, platform, options=(), step_name='cmake'):
   sysroot = platform_sysroot(api, cipd_dir, platform)
   if platform.startswith('linux'):
-    options.extend([
+    options = (
         '-DCMAKE_LINKER=%s' % cipd_dir.join('bin', 'ld.lld'),
         '-DCMAKE_NM=%s' % cipd_dir.join('bin', 'llvm-nm'),
         '-DCMAKE_OBJCOPY=%s' % cipd_dir.join('bin', 'llvm-objcopy'),
@@ -70,7 +70,7 @@ def cmake(api, cipd_dir, src_dir, platform, options=[], step_name='cmake'):
         '-DCMAKE_RANLIB=%s' % cipd_dir.join('bin', 'llvm-ranlib'),
         '-DCMAKE_STRIP=%s' % cipd_dir.join('bin', 'llvm-strip'),
         '-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
-    ])
+    )
 
   target = PLATFORM_TO_TRIPLE[platform]
   return api.step(step_name, [
@@ -84,7 +84,7 @@ def cmake(api, cipd_dir, src_dir, platform, options=[], step_name='cmake'):
       '-DCMAKE_CXX_COMPILER_LAUNCHER=%s' % api.goma.goma_dir.join('gomacc'),
       '-DCMAKE_CXX_COMPILER=%s' % cipd_dir.join('bin', 'clang++'),
       '-DCMAKE_CXX_COMPILER_TARGET=%s' % target,
-  ] + options + [src_dir])
+  ] + list(options) + [src_dir])
 
 
 def upload_package(api, pkg_name, pkg_file, pkg_dir, repository, revision):

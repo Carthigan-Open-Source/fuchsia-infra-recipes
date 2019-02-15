@@ -1358,7 +1358,7 @@ Recipe for building Bloaty.
 
 &mdash; **def [RunSteps](/recipes/bloaty.py#125)(api, repository, branch, revision, platform):**
 
-&mdash; **def [cmake](/recipes/bloaty.py#62)(api, cipd_dir, src_dir, platform, options=[], step_name='cmake'):**
+&mdash; **def [cmake](/recipes/bloaty.py#62)(api, cipd_dir, src_dir, platform, options=(), step_name='cmake'):**
 
 &mdash; **def [platform\_sysroot](/recipes/bloaty.py#49)(api, cipd_dir, platform):**
 
