@@ -302,6 +302,126 @@
     "name": "git remote"
   },
   {
+    "cmd": [],
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
+    "infra_step": true,
+    "name": "cache"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter"
+    ],
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
+    "infra_step": true,
+    "name": "cache.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init",
+      "--bare"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
+    "infra_step": true,
+    "name": "cache.git init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://fuchsia.googlesource.com/third_party/flutter"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
+    "infra_step": true,
+    "name": "cache.git config",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
+    "infra_step": true,
+    "name": "cache.git config (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "--tags",
+      "origin"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
+    "infra_step": true,
+    "name": "cache.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter/.git/objects/info"
+    ],
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
+    "infra_step": true,
+    "name": "cache.makedirs (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter/objects\n",
+      "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter/.git/objects/info/alternates"
+    ],
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
+    "infra_step": true,
+    "name": "cache.alternates",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "fetch",
@@ -574,6 +694,126 @@
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
     "name": "git remote (2)"
+  },
+  {
+    "cmd": [],
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
+    "infra_step": true,
+    "name": "cache (2)"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter"
+    ],
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
+    "infra_step": true,
+    "name": "cache.makedirs (3)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init",
+      "--bare"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
+    "infra_step": true,
+    "name": "cache.git init (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://fuchsia.googlesource.com/third_party/flutter"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
+    "infra_step": true,
+    "name": "cache.git config (3)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
+    "infra_step": true,
+    "name": "cache.git config (4)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "--tags",
+      "origin"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
+    "infra_step": true,
+    "name": "cache.git fetch (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine/.git/objects/info"
+    ],
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
+    "infra_step": true,
+    "name": "cache.makedirs (4)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter/objects\n",
+      "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine/.git/objects/info/alternates"
+    ],
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
+    "infra_step": true,
+    "name": "cache.alternates (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -914,6 +1154,126 @@
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/dart",
     "infra_step": true,
     "name": "git remote (3)"
+  },
+  {
+    "cmd": [],
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/dart",
+    "infra_step": true,
+    "name": "cache (3)"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-dart"
+    ],
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/dart",
+    "infra_step": true,
+    "name": "cache.makedirs (5)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init",
+      "--bare"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-dart",
+    "infra_step": true,
+    "name": "cache.git init (3)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://fuchsia.googlesource.com/third_party/dart"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-dart",
+    "infra_step": true,
+    "name": "cache.git config (5)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-dart",
+    "infra_step": true,
+    "name": "cache.git config (6)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "--tags",
+      "origin"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-dart",
+    "infra_step": true,
+    "name": "cache.git fetch (3)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/sandbox-flutter-dart_tmp_1/dart/.git/objects/info"
+    ],
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/dart",
+    "infra_step": true,
+    "name": "cache.makedirs (6)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-dart/objects\n",
+      "[CLEANUP]/sandbox-flutter-dart_tmp_1/dart/.git/objects/info/alternates"
+    ],
+    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/dart",
+    "infra_step": true,
+    "name": "cache.alternates (3)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [

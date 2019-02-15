@@ -620,7 +620,7 @@ Return a git command step.
 
 Applies the specified git patch file.
 
-&mdash; **def [checkout](/recipe_modules/git/api.py#36)(self, url, path=None, ref=None, recursive=False, submodules=True, submodule_force=False, remote='origin', file=None, cache=False, \*\*kwargs):**
+&mdash; **def [checkout](/recipe_modules/git/api.py#36)(self, url, path=None, ref=None, recursive=False, submodules=True, submodule_force=False, remote='origin', file=None, cache=True, \*\*kwargs):**
 
 Checkout a given ref and return the checked out revision.
 

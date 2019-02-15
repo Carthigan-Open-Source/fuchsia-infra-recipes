@@ -68,7 +68,7 @@ PROPERTIES = {
 def build_zlib(api, host, target, destdir, env=None):
   zlib_dir = api.path['start_dir'].join('zlib')
   src_dir = zlib_dir.join('src')
-  api.git.checkout(ZLIB_GIT, src_dir, ref='refs/tags/v1.2.9', submodules=False, cache=True)
+  api.git.checkout(ZLIB_GIT, src_dir, ref='refs/tags/v1.2.9', submodules=False)
   obj_dir = zlib_dir.join('obj')
   api.file.ensure_directory('make objdir', obj_dir)
   with api.context(cwd=obj_dir, env=env):
@@ -84,7 +84,7 @@ def build_zlib(api, host, target, destdir, env=None):
 def build_libxml2(api, host, target, destdir, env=None):
   libxml2_dir = api.path['start_dir'].join('libxml2')
   src_dir = libxml2_dir.join('src')
-  api.git.checkout(LIBXML2_GIT, src_dir, ref='refs/tags/v2.9.8', submodules=False, cache=True)
+  api.git.checkout(LIBXML2_GIT, src_dir, ref='refs/tags/v2.9.8', submodules=False)
   with api.context(cwd=src_dir):
     api.step('autoconf', ['autoreconf', '-i', '-f'])
   obj_dir = libxml2_dir.join('obj')
@@ -197,7 +197,7 @@ def RunSteps(api, repository, branch, revision, platform, prod):
   with api.context(infra_steps=True):
     llvm_dir = api.path['start_dir'].join('llvm-project')
     # TODO: enable caching explicitly, make it the default once stable
-    api.git.checkout(repository, llvm_dir, ref=revision, cache=True)
+    api.git.checkout(repository, llvm_dir, ref=revision)
 
   lib_install_dir = staging_dir.join('lib_install')
   api.file.ensure_directory('create lib_install_dir', lib_install_dir)

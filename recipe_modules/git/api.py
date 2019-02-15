@@ -35,7 +35,7 @@ class GitApi(recipe_api.RecipeApi):
 
   def checkout(self, url, path=None, ref=None, recursive=False,
                submodules=True, submodule_force=False, remote='origin',
-               file=None, cache=False, **kwargs):
+               file=None, cache=True, **kwargs):
     """Checkout a given ref and return the checked out revision.
 
     Args:
