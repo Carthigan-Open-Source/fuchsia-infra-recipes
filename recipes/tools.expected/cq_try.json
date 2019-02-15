@@ -380,6 +380,7 @@
       "build",
       "-o",
       "[CLEANUP]/tools_tmp_1/gndoc",
+      "-gcflags=-trimpath=[START_DIR]/path/to/tools",
       "fuchsia.googlesource.com/tools/gndoc"
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -411,6 +412,7 @@
       "build",
       "-o",
       "[CLEANUP]/tools_tmp_1/gndoc",
+      "-gcflags=-trimpath=[START_DIR]/path/to/tools",
       "fuchsia.googlesource.com/tools/gndoc"
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -442,6 +444,7 @@
       "build",
       "-o",
       "[CLEANUP]/tools_tmp_1/gndoc",
+      "-gcflags=-trimpath=[START_DIR]/path/to/tools",
       "fuchsia.googlesource.com/tools/gndoc"
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -478,6 +481,7 @@
       "build",
       "-o",
       "[CLEANUP]/tools_tmp_1/symbolizer",
+      "-gcflags=-trimpath=[START_DIR]/path/to/tools",
       "fuchsia.googlesource.com/tools/symbolizer"
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -509,6 +513,7 @@
       "build",
       "-o",
       "[CLEANUP]/tools_tmp_1/symbolizer",
+      "-gcflags=-trimpath=[START_DIR]/path/to/tools",
       "fuchsia.googlesource.com/tools/symbolizer"
     ],
     "cwd": "[START_DIR]/path/to/tools",
@@ -540,6 +545,7 @@
       "build",
       "-o",
       "[CLEANUP]/tools_tmp_1/symbolizer",
+      "-gcflags=-trimpath=[START_DIR]/path/to/tools",
       "fuchsia.googlesource.com/tools/symbolizer"
     ],
     "cwd": "[START_DIR]/path/to/tools",

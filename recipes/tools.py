@@ -17,6 +17,7 @@ DEPS = [
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
+    'recipe_engine/isolated',
     'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/url',
@@ -43,13 +44,14 @@ GO_OS_ARCH = (
 )
 
 
+def upload_isolated(api, staging_dir):
+  isolated = api.isolated.isolated(staging_dir)
+  isolated.add_dir(staging_dir)
+  return isolated.archive('isolate')
+
+
 def upload_package(api, name, platform, staging_dir, revision, remote):
   cipd_pkg_name = 'fuchsia/tools/%s/%s' % (name, platform)
-  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if len(pins) > 0:
-    api.step('Package is up-to-date', cmd=None)
-    return
-
   pkg_def = api.cipd.PackageDefinition(
       package_name=cipd_pkg_name,
       package_root=staging_dir,
@@ -63,6 +65,12 @@ def upload_package(api, name, platform, staging_dir, revision, remote):
       pkg_def=pkg_def,
       output_package=cipd_pkg_file,
   )
+
+  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
+  if pins:
+    api.step('Package is up-to-date', cmd=None)
+    return
+
   step_result = api.cipd.register(
       package_name=cipd_pkg_name,
       package_path=cipd_pkg_file,
@@ -106,11 +114,20 @@ def RunSteps(api, project, manifest, remote):
           with api.context(env=env), api.step.nest(platform):
             output = pkg.split('/')[-1]
 
+            args = [
+                'build', '-o',
+                staging_dir.join(output),
+                '-gcflags=-trimpath=%s' % path
+            ] + (['-ldflags=-s -w'] if
+                 api.buildbucket.builder_id.bucket == 'prod' else []) + [pkg]
+
             # Build the package.
-            api.go('build', '-o', staging_dir.join(output), pkg)
+            api.go(*args)
 
             # Upload the package to CIPD.
-            if not api.properties.get('tryjob', False):
+            if api.buildbucket.builder_id.bucket == 'ci':
+              upload_isolated(api, staging_dir)
+            elif api.buildbucket.builder_id.bucket == 'prod':
               upload_package(api, output, platform, staging_dir, revision,
                              remote)
 
@@ -134,7 +151,9 @@ def GenTests(api):
               api.json.output({
                   'result': []
               })))
-  yield (api.test('ci_new') + api.buildbucket.ci_build(
+
+  yield (api.test('prod_new') + api.buildbucket.ci_build(
+      bucket='prod',
       git_repo='https://fuchsia.googlesource.com/tools',
       revision=api.jiri.example_revision,
   ) + api.properties(
@@ -143,6 +162,16 @@ def GenTests(api):
       remote='https://fuchsia.googlesource.com/tools',
       packages=packages) + list_step_data + reduce(lambda a, b: a + b,
                                                    cipd_search_step_data))
+
+  yield (api.test('prod') + api.buildbucket.ci_build(
+      bucket='prod',
+      git_repo='https://fuchsia.googlesource.com/tools',
+      revision=api.jiri.example_revision,
+  ) + api.properties(
+      project='tools',
+      manifest='tools',
+      remote='https://fuchsia.googlesource.com/tools',
+      packages=packages) + list_step_data)
 
   yield (api.test('ci') + api.buildbucket.ci_build(
       git_repo='https://fuchsia.googlesource.com/tools',
