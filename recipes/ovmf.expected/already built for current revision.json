@@ -125,7 +125,7 @@
     ],
     "cwd": "[START_DIR]/edk2",
     "infra_step": true,
-    "name": "cache.makedirs (2)",
+    "name": "cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -191,13 +191,21 @@
     "name": "git clean"
   },
   {
+    "cmd": [],
+    "cwd": "[START_DIR]/edk2",
+    "name": "submodule"
+  },
+  {
     "cmd": [
       "git",
       "submodule",
       "sync"
     ],
     "cwd": "[START_DIR]/edk2",
-    "name": "submodule sync"
+    "name": "submodule.git submodule sync",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -207,7 +215,10 @@
       "--init"
     ],
     "cwd": "[START_DIR]/edk2",
-    "name": "submodule update"
+    "name": "submodule.git submodule update",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [

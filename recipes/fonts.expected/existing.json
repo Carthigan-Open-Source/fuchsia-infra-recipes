@@ -156,7 +156,7 @@
     ],
     "cwd": "[START_DIR]/src/fonts",
     "infra_step": true,
-    "name": "fonts.cache.makedirs (2)",
+    "name": "fonts.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -233,15 +233,23 @@
     ]
   },
   {
+    "cmd": [],
+    "cwd": "[START_DIR]/src/fonts",
+    "name": "fonts.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
       "sync"
     ],
     "cwd": "[START_DIR]/src/fonts",
-    "name": "fonts.submodule sync",
+    "name": "fonts.submodule.git submodule sync",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -252,9 +260,9 @@
       "--init"
     ],
     "cwd": "[START_DIR]/src/fonts",
-    "name": "fonts.submodule update",
+    "name": "fonts.submodule.git submodule update",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1111,7 +1119,7 @@
     ],
     "cwd": "[START_DIR]/src/material-design-icons",
     "infra_step": true,
-    "name": "material-design-icons.cache.makedirs (2)",
+    "name": "material-design-icons.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1188,15 +1196,23 @@
     ]
   },
   {
+    "cmd": [],
+    "cwd": "[START_DIR]/src/material-design-icons",
+    "name": "material-design-icons.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
       "sync"
     ],
     "cwd": "[START_DIR]/src/material-design-icons",
-    "name": "material-design-icons.submodule sync",
+    "name": "material-design-icons.submodule.git submodule sync",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1207,9 +1223,9 @@
       "--init"
     ],
     "cwd": "[START_DIR]/src/material-design-icons",
-    "name": "material-design-icons.submodule update",
+    "name": "material-design-icons.submodule.git submodule update",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1413,7 +1429,7 @@
     ],
     "cwd": "[START_DIR]/src/noto-cjk",
     "infra_step": true,
-    "name": "noto-cjk.cache.makedirs (2)",
+    "name": "noto-cjk.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1490,15 +1506,23 @@
     ]
   },
   {
+    "cmd": [],
+    "cwd": "[START_DIR]/src/noto-cjk",
+    "name": "noto-cjk.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
       "sync"
     ],
     "cwd": "[START_DIR]/src/noto-cjk",
-    "name": "noto-cjk.submodule sync",
+    "name": "noto-cjk.submodule.git submodule sync",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1509,9 +1533,9 @@
       "--init"
     ],
     "cwd": "[START_DIR]/src/noto-cjk",
-    "name": "noto-cjk.submodule update",
+    "name": "noto-cjk.submodule.git submodule update",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

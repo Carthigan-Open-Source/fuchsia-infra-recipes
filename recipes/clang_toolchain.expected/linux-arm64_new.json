@@ -330,7 +330,7 @@
     ],
     "cwd": "[START_DIR]/llvm-project",
     "infra_step": true,
-    "name": "cache.makedirs (2)",
+    "name": "cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -399,6 +399,12 @@
     "name": "git clean"
   },
   {
+    "cmd": [],
+    "cwd": "[START_DIR]/llvm-project",
+    "infra_step": true,
+    "name": "submodule"
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -406,7 +412,10 @@
     ],
     "cwd": "[START_DIR]/llvm-project",
     "infra_step": true,
-    "name": "submodule sync"
+    "name": "submodule.git submodule sync",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -417,7 +426,10 @@
     ],
     "cwd": "[START_DIR]/llvm-project",
     "infra_step": true,
-    "name": "submodule update"
+    "name": "submodule.git submodule update",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -597,7 +609,7 @@
     ],
     "cwd": "[START_DIR]/zlib/src",
     "infra_step": true,
-    "name": "zlib.cache.makedirs (2)",
+    "name": "zlib.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -672,6 +684,39 @@
     "name": "zlib.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "cwd": "[START_DIR]/zlib/src",
+    "name": "zlib.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "sync"
+    ],
+    "cwd": "[START_DIR]/zlib/src",
+    "name": "zlib.submodule.git submodule sync",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "update",
+      "--init"
+    ],
+    "cwd": "[START_DIR]/zlib/src",
+    "name": "zlib.submodule.git submodule update",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -890,7 +935,7 @@
     ],
     "cwd": "[START_DIR]/libxml2/src",
     "infra_step": true,
-    "name": "libxml2.cache.makedirs (2)",
+    "name": "libxml2.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -965,6 +1010,39 @@
     "name": "libxml2.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "cwd": "[START_DIR]/libxml2/src",
+    "name": "libxml2.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "sync"
+    ],
+    "cwd": "[START_DIR]/libxml2/src",
+    "name": "libxml2.submodule.git submodule sync",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "update",
+      "--init"
+    ],
+    "cwd": "[START_DIR]/libxml2/src",
+    "name": "libxml2.submodule.git submodule update",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

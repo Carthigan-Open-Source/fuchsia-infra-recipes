@@ -293,7 +293,7 @@
     ],
     "cwd": "[START_DIR]/depot_tools",
     "infra_step": true,
-    "name": "depot_tools.cache.makedirs (2)",
+    "name": "depot_tools.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -524,7 +524,7 @@
     ],
     "cwd": "[START_DIR]/dart/sdk",
     "infra_step": true,
-    "name": "dart-sdk.cache.makedirs (2)",
+    "name": "dart-sdk.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

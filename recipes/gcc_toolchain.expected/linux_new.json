@@ -324,7 +324,7 @@
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
-    "name": "cache.makedirs (2)",
+    "name": "cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -393,6 +393,12 @@
     "name": "git clean"
   },
   {
+    "cmd": [],
+    "cwd": "[START_DIR]/binutils-gdb",
+    "infra_step": true,
+    "name": "submodule"
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -400,7 +406,10 @@
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
-    "name": "submodule sync"
+    "name": "submodule.git submodule sync",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -411,7 +420,10 @@
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
-    "name": "submodule update"
+    "name": "submodule.git submodule update",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -486,7 +498,7 @@
     ],
     "cwd": "[START_DIR]/gcc",
     "infra_step": true,
-    "name": "cache.makedirs (3)",
+    "name": "cache.makedirs (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -563,7 +575,7 @@
     ],
     "cwd": "[START_DIR]/gcc",
     "infra_step": true,
-    "name": "cache.makedirs (4)",
+    "name": "cache.makedirs object/info (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -632,6 +644,12 @@
     "name": "git clean (2)"
   },
   {
+    "cmd": [],
+    "cwd": "[START_DIR]/gcc",
+    "infra_step": true,
+    "name": "submodule (2)"
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -639,7 +657,10 @@
     ],
     "cwd": "[START_DIR]/gcc",
     "infra_step": true,
-    "name": "submodule sync (2)"
+    "name": "submodule.git submodule sync (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -650,7 +671,10 @@
     ],
     "cwd": "[START_DIR]/gcc",
     "infra_step": true,
-    "name": "submodule update (2)"
+    "name": "submodule.git submodule update (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [

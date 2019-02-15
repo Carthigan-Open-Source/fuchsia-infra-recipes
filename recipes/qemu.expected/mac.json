@@ -2185,7 +2185,7 @@
       ]
     },
     "infra_step": true,
-    "name": "qemu.cache.makedirs (2)",
+    "name": "qemu.cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2318,6 +2318,25 @@
     ]
   },
   {
+    "cmd": [],
+    "cwd": "[START_DIR]/qemu/src",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "qemu.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -2335,9 +2354,9 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.submodule sync",
+    "name": "qemu.submodule.git submodule sync",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2359,9 +2378,9 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.submodule update",
+    "name": "qemu.submodule.git submodule update",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

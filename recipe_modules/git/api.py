@@ -88,7 +88,7 @@ class GitApi(recipe_api.RecipeApi):
             self('fetch', '--prune', '--tags', remote or 'origin', **kwargs)
 
           info = path.join('.git', 'objects', 'info')
-          self.m.file.ensure_directory('makedirs', info)
+          self.m.file.ensure_directory('makedirs object/info', info)
           self.m.file.write_text('alternates', info.join('alternates'),
                                  '%s\n' % objects_path)
 
@@ -118,14 +118,15 @@ class GitApi(recipe_api.RecipeApi):
       sha = step.stdout.strip()
       self('clean', '-f', '-d', '-x', **kwargs)
       if submodules:
-        self('submodule', 'sync', name='submodule sync')
-        submodule_update_args = ['--init']
-        if recursive:
-          submodule_update_args.append('--recursive')
-        if submodule_force:
-          submodule_update_args.append('--force')
-        self('submodule', 'update', *submodule_update_args,
-             name='submodule update', **kwargs)
+        with self.m.step.nest('submodule'):
+          self('submodule', 'sync', name='git submodule sync', **kwargs)
+          submodule_update_args = ['--init']
+          if recursive:
+            submodule_update_args.append('--recursive')
+          if submodule_force:
+            submodule_update_args.append('--force')
+          self('submodule', 'update', *submodule_update_args,
+               name='git submodule update', **kwargs)
       return sha
 
   def commit(self, message, files=(), all_tracked=False, all_files=False,

@@ -76,13 +76,21 @@
     "name": "git clean"
   },
   {
+    "cmd": [],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "submodule"
+  },
+  {
     "cmd": [
       "git",
       "submodule",
       "sync"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "submodule sync"
+    "name": "submodule.git submodule sync",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -94,7 +102,10 @@
       "--force"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "submodule update"
+    "name": "submodule.git submodule update",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [

@@ -306,7 +306,7 @@
     ],
     "cwd": "[START_DIR]/llvm-project",
     "infra_step": true,
-    "name": "cache.makedirs (2)",
+    "name": "cache.makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -375,6 +375,12 @@
     "name": "git clean"
   },
   {
+    "cmd": [],
+    "cwd": "[START_DIR]/llvm-project",
+    "infra_step": true,
+    "name": "submodule"
+  },
+  {
     "cmd": [
       "git",
       "submodule",
@@ -382,7 +388,10 @@
     ],
     "cwd": "[START_DIR]/llvm-project",
     "infra_step": true,
-    "name": "submodule sync"
+    "name": "submodule.git submodule sync",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -393,7 +402,10 @@
     ],
     "cwd": "[START_DIR]/llvm-project",
     "infra_step": true,
-    "name": "submodule update"
+    "name": "submodule.git submodule update",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
