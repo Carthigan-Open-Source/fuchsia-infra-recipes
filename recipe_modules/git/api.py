@@ -115,7 +115,6 @@ class GitApi(recipe_api.RecipeApi):
                   step_test_data=lambda:
                       self.m.raw_io.test_api.stream_output('deadbeef'))
       sha = step.stdout.strip()
-      step.presentation.properties['got_revision'] = sha
       self('clean', '-f', '-d', '-x', **kwargs)
       if submodules:
         self('submodule', 'sync', name='submodule sync')

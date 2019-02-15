@@ -63,10 +63,7 @@
     ],
     "cwd": "[START_DIR]/foo",
     "name": "git rev-parse",
-    "stdout": "/path/to/tmp/",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@got_revision@\"deadbeef\"@@@"
-    ]
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
