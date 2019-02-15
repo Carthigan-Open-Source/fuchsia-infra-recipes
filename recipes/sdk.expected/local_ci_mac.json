@@ -1,7 +1,10 @@
 [
   {
     "cmd": [],
-    "name": "create sdk builds"
+    "name": "create sdk builds",
+    "~followup_annotations": [
+      "@@@STEP_LINK@###BUILDER_NAME###@https://ci.chromium.org/b/###BUILD_ID###@@@"
+    ]
   },
   {
     "cmd": [

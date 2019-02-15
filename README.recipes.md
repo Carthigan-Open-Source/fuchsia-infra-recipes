@@ -1930,13 +1930,27 @@ Recipe for building Fuchsia SDKs.
 
 &mdash; **def [RelocateImages](/recipes/sdk.py#146)(api, builds, include_images, sdk_id):**
 
-&mdash; **def [RunSteps](/recipes/sdk.py#190)(api, project, manifest, remote, include_images, publish):**
+&mdash; **def [RunSteps](/recipes/sdk.py#215)(api, project, manifest, remote, include_images, publish):**
 
-&mdash; **def [UploadArchive](/recipes/sdk.py#411)(api, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote, revision, upload_digest):**
+&mdash; **def [TriggerSubBuilds](/recipes/sdk.py#190)(api, step_name, build_defs, build_type):**
 
-&mdash; **def [UploadPackage](/recipes/sdk.py#377)(api, sdk_name, staging_dir, remote, revision):**
+Triggers builds of artifacts needed for the SDK.
 
-&mdash; **def [UploadRawSdk](/recipes/sdk.py#345)(api, sdk_name, gcs_archive_path, cipd_pkg_name, archive_path, remote, revision, upload_digest):**
+Args:
+  api (recipe_api.RecipeApi): A recipe API.
+  step_name (str): The name of the step.
+  build_defs (dict): Build configurations for buildbucket; see the
+    documentation of api.buildbucket.put() for more details.
+  build_type (str): The type of artifacts being built.
+
+Returns:
+  A list of BuildInfo objects corresponding to the triggered builds.
+
+&mdash; **def [UploadArchive](/recipes/sdk.py#431)(api, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote, revision, upload_digest):**
+
+&mdash; **def [UploadPackage](/recipes/sdk.py#397)(api, sdk_name, staging_dir, remote, revision):**
+
+&mdash; **def [UploadRawSdk](/recipes/sdk.py#365)(api, sdk_name, gcs_archive_path, cipd_pkg_name, archive_path, remote, revision, upload_digest):**
 ### *recipes* / [sdk\_subbuild](/recipes/sdk_subbuild.py)
 
 [DEPS](/recipes/sdk_subbuild.py#15): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [gsutil](#recipe_modules-gsutil), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]

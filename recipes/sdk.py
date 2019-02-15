@@ -43,11 +43,6 @@ ISOLATED_OUTPUT_KEY = 'isolated_output_hash'
 
 TARGETS = ['arm64', 'x64']
 
-BuildInfo = collections.namedtuple('BuildInfo', [
-    'builder_name', 'buildbucket_id', 'swarming_task_id', 'build_type',
-    'results'
-])
-
 PROPERTIES = {
     'project':
         Property(kind=str, help='Jiri remote manifest project'),
@@ -65,6 +60,11 @@ PROPERTIES = {
             kind=bool, help='Whether the built SDK is published', default=False)
 }
 
+
+BuildInfo = collections.namedtuple('BuildInfo', [
+    'builder_name', 'buildbucket_id', 'swarming_task_id', 'build_type',
+    'results'
+])
 
 def BuildbucketJsonToBuildInfo(api, buildbucket_json, build_type):
   builds_info = []
@@ -187,6 +187,31 @@ def PropertyFromStep(api, steps, step_name, property_name):
   ][0]
 
 
+def TriggerSubBuilds(api, step_name, build_defs, build_type):
+  """Triggers builds of artifacts needed for the SDK.
+
+  Args:
+    api (recipe_api.RecipeApi): A recipe API.
+    step_name (str): The name of the step.
+    build_defs (dict): Build configurations for buildbucket; see the
+      documentation of api.buildbucket.put() for more details.
+    build_type (str): The type of artifacts being built.
+
+  Returns:
+    A list of BuildInfo objects corresponding to the triggered builds.
+  """
+  with api.step.nest(step_name) as trigger_step:
+    builds = BuildbucketJsonToBuildInfo(
+        api,
+        api.buildbucket.put(build_defs).stdout,
+        build_type,
+    )
+    for build in builds:
+      trigger_step.presentation.links[build.builder_name] = (
+          'https://ci.chromium.org/b/%s' % build.buildbucket_id
+      )
+    return builds
+
 def RunSteps(api, project, manifest, remote, include_images, publish):
   build = api.buildbucket.build
 
@@ -220,12 +245,10 @@ def RunSteps(api, project, manifest, remote, include_images, publish):
           'tags': api.buildbucket.tags_for_child_build
       })
 
-    # Dispatch builds
-    with api.step.nest('create image build(s)'):
-      builds.extend(
-          BuildbucketJsonToBuildInfo(
-              api,
-              api.buildbucket.put(image_build_defs).stdout, 'images'))
+    builds.extend(
+        TriggerSubBuilds(api, 'create image build(s)', image_build_defs, 'images')
+    )
+
 
   # Create build definitions for each target.
   sdk_build_defs = []
@@ -241,12 +264,9 @@ def RunSteps(api, project, manifest, remote, include_images, publish):
         'tags': api.buildbucket.tags_for_child_build
     })
 
-  # Dispatch builds
-  with api.step.nest('create sdk builds'):
-    builds.extend(
-        BuildbucketJsonToBuildInfo(api,
-                                   api.buildbucket.put(sdk_build_defs).stdout,
-                                   'sdk'))
+  builds.extend(
+      TriggerSubBuilds(api, 'create sdk builds', sdk_build_defs, 'sdk')
+  )
 
   checkout = api.checkout.deprecated_fuchsia_checkout(
       path=api.path['start_dir'],
