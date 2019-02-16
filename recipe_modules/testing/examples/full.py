@@ -94,7 +94,7 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
   )
 
   shards = None
-  if test_in_shards or api.testing.is_test_in_shards:
+  if test_in_shards or api.testing.tests_in_shards:
     # Run the testsharder to collect test specifications and shard them.
     shards = api.testsharder.execute(
         'create test shards',
@@ -146,6 +146,10 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
         assert test_results.passed_test_outputs['[START_DIR]/hello']
       test_results.raise_failures()
 
+  api.testing.run_tests
+  api.testing.networking_for_tests
+  api.testing.requires_secrets
+  api.testing.device_type
 
 def GenTests(api):
   # Test cases for running Fuchsia tests as a swarming task.

@@ -121,6 +121,9 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket, repo='vendor/foobar')
 
+  api.build.variants
+  api.build.build_type
+
 
 def GenTests(api):
   # Test cases that run no tests.

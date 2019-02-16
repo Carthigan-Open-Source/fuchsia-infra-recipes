@@ -169,27 +169,47 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
              run_host_tests, test_pool, environment_label, device_type,
              networking_for_tests, pave, test_timeout_secs, requires_secrets,
              gcs_bucket):
-  test_timeout_secs = int(test_timeout_secs)
   tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and gcs_bucket
 
-  # Handle illegal setting of networking_for_tests.
-  if networking_for_tests:
-    # We must make absolutely sure that networking_for_tests is never set in a
-    # tryjob, because a tryjob may execute unvetted code. Letting that code
-    # access the internet can lead to abuse of the CQ system for botnets, among
-    # other things.
-    if tryjob or device_type != 'QEMU':
-      raise api.step.InfraFailure(
-          'networking for tests is not available for tryjobs and '
-          'is not yet implemented for non-QEMU tests')
+  if api.experimental.builder_tester:
 
-  # Handle illegal settings around secrets.
-  if requires_secrets:
-    if tryjob or not networking_for_tests or device_type != 'QEMU':
-      raise api.step.InfraFailure(
-          'the secrets pipeline is only supported in tryjobs, ' +
-          'when networking for tests enabled, and ' + 'and on QEMU')
+    # Handle illegal setting of networking_for_tests.
+    if api.testing.networking_for_tests:
+
+      # We must make absolutely sure that networking_for_tests is never set in a
+      # tryjob, because a tryjob may execute unvetted code. Letting that code
+      # access the internet can lead to abuse of the CQ system for botnets, among
+      # other things.
+      if tryjob or api.testing.device_type != 'QEMU':
+        raise api.step.InfraFailure(
+            'networking for tests is not available for tryjobs and '
+            'is not yet implemented for non-QEMU tests')
+
+    # Handle illegal settings around secrets.
+    if api.testing.requires_secrets:
+      if tryjob or not api.testing.networking_for_tests or api.testing.device_type != 'QEMU':
+        raise api.step.InfraFailure(
+            'the secrets pipeline is only supported in tryjobs, ' +
+            'when networking for tests enabled, and ' + 'and on QEMU')
+  else:
+    # Handle illegal setting of networking_for_tests.
+    if networking_for_tests:
+      # We must make absolutely sure that networking_for_tests is never set in a
+      # tryjob, because a tryjob may execute unvetted code. Letting that code
+      # access the internet can lead to abuse of the CQ system for botnets, among
+      # other things.
+      if tryjob or device_type != 'QEMU':
+        raise api.step.InfraFailure(
+            'networking for tests is not available for tryjobs and '
+            'is not yet implemented for non-QEMU tests')
+
+    # Handle illegal settings around secrets.
+    if requires_secrets:
+      if tryjob or not networking_for_tests or device_type != 'QEMU':
+        raise api.step.InfraFailure(
+            'the secrets pipeline is only supported in tryjobs, ' +
+            'when networking for tests enabled, and ' + 'and on QEMU')
 
   if api.experimental.builder_tester:
     checkout = api.checkout()
@@ -309,18 +329,28 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
     build.upload_results(gcs_bucket=gcs_bucket, repo=repo)
 
   shards = None
-  if test_in_shards or api.testing.is_test_in_shards:
-    # Run the testsharder to collect test specifications and shard them.
-    shards = api.testsharder.execute(
-        'create test shards',
-        build_dir=build.fuchsia_build_dir,
-        label=environment_label,
-    )
+  if api.experimental.builder_tester:
+    if api.testing.tests_in_shards:
+      # Run the testsharder to collect test specifications and shard them.
+      shards = api.testsharder.execute(
+          'create test shards',
+          build_dir=build.fuchsia_build_dir,
+          label=environment_label,
+      )
+  else:
+    if test_in_shards:
+      # Run the testsharder to collect test specifications and shard them.
+      shards = api.testsharder.execute(
+          'create test shards',
+          build_dir=build.fuchsia_build_dir,
+          label=environment_label,
+      )
 
   # Run all the tests
   if api.experimental.builder_tester:
     all_results, host_test_results = api.testing.test(build, shards)
   else:
+    test_timeout_secs = int(test_timeout_secs)
     all_results = []
     if run_tests:
       if test_in_shards:
@@ -353,12 +383,20 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
       host_test_results = api.testing.test_on_host(build)
 
   # Upload test resulsts
-  if upload_results:
-    for test_results in all_results:
-      test_results.upload_results(
-          gcs_bucket=gcs_bucket,
-          process_coverage_data='profile' in variants,
-      )
+  if api.experimental.builder_tester:
+    if upload_results:
+      for test_results in all_results:
+        test_results.upload_results(
+            gcs_bucket=gcs_bucket,
+            process_coverage_data='profile' in api.build.variants,
+        )
+  else:
+    if upload_results:
+      for test_results in all_results:
+        test_results.upload_results(
+            gcs_bucket=gcs_bucket,
+            process_coverage_data='profile' in variants,
+        )
 
   # Raise test failures
   with api.step.defer_results():
@@ -369,9 +407,12 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
 
   # If run_tests is true, then tests are included in the image, and we only care
   # about the size of the production image without tests.
-  if build_type == 'release' and not run_tests:
-    build.check_fvm_size()
-
+  if api.experimental.builder_tester:
+    if api.build.build_type == 'release' and not api.testing.run_tests:
+      build.check_fvm_size()
+  else:
+    if build_type == 'release' and not run_tests:
+      build.check_fvm_size()
 
 def GenTests(api):
   # Tests using the defaults provided by fuchsia.test().
@@ -461,8 +502,66 @@ def GenTests(api):
           'checkout.project': 'snapshots',
           'build.target': 'x64',
           'build.packages': ['topaz/packages/default'],
-          'test.run_tests': True,
           'gcs_bucket': '###fuchsia-build###',
+          'build.build_type':'release',
+      },
+  )
+  # Test cases for exercising the secrets pipeline.
+  yield api.fuchsia.test(
+      'ci_requires_secrets_new_builder_tester_api',
+      tryjob=False,
+      properties={
+          'checkout.use_snapshot': True,
+          'experimental.builder_tester': True,
+          'test.requires_secrets':True,
+          'test.networking_for_tests':True,
+          'test.run_tests':True,
+          'test.device_type':'QEMU',
+      },
+  )
+  yield api.fuchsia.test(
+      'cq_requires_secrets_new_builder_tester_api',
+      tryjob=True,
+      # Secrets are not supported for tryjobs.
+      expect_failure=True,
+      clear_default_steps=True,
+      properties={
+          'checkout.use_snapshot': True,
+          'experimental.builder_tester': True,
+          'test.requires_secrets':True,
+          'test.networking_for_tests':True,
+          'test.run_tests':True,
+          'test.device_type':'QEMU',
+      },
+  )
+  yield api.fuchsia.test(
+      'ci_requires_secrets_no_networking_new_builder_tester_api',
+      tryjob=False,
+      # Secrets are not supported without networking.
+      expect_failure=True,
+      clear_default_steps=True,
+      properties={
+          'checkout.use_snapshot': True,
+          'experimental.builder_tester': True,
+          'test.requires_secrets':True,
+          'test.networking_for_tests':False,
+          'test.run_tests':True,
+          'test.device_type':'QEMU',
+      },
+  )
+  yield api.fuchsia.test(
+      'ci_requires_secrets_on_hardware_new_builder_tester_api',
+      tryjob=False,
+      # Secrets are not supported on hardware.
+      expect_failure=True,
+      clear_default_steps=True,
+      properties={
+          'checkout.use_snapshot': True,
+          'experimental.builder_tester': True,
+          'test.requires_secrets':True,
+          'test.networking_for_tests':True,
+          'test.run_tests':True,
+          'test.device_type':'Intel NUC Kit NUC7i5DNHE',
       },
   )
 
@@ -593,3 +692,50 @@ def GenTests(api):
           api.fuchsia.test_step_data(shard_name='QEMU'),
           api.fuchsia.test_step_data(shard_name='NUC'),
       ])
+
+  yield api.fuchsia.test(
+      'test_in_shards_new_builder_tester_api',
+      clear_default_steps=True,
+      properties={
+          'checkout.use_snapshot': True,
+          'experimental.builder_tester': True,
+          'test.run_tests':True,
+          'test.test_in_shards':True,
+      },
+      steps=[
+          api.fuchsia.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='QEMU',
+                  tests=[
+                      api.testsharder.test(
+                          name='test0',
+                          location='/path/to/test0',
+                          os='fuchsia',
+                      )
+                  ],
+                  dimensions=dict(device_type='QEMU'),
+              ),
+              api.testsharder.shard(
+                  name='NUC',
+                  tests=[
+                      api.testsharder.test(
+                          name='test1',
+                          location='/path/to/test1',
+                          os='linux',
+                      )
+                  ],
+                  dimensions=dict(device_type='NUC'),
+              ),
+          ]),
+          api.fuchsia.tasks_step_data(
+              api.swarming.task_result(
+                id='610', name='QEMU', outputs=testrunner_outputs,
+              ),
+              api.swarming.task_result(
+                id='710', name='NUC', outputs=testrunner_outputs,
+              ),
+          ),
+          api.fuchsia.test_step_data(shard_name='QEMU'),
+          api.fuchsia.test_step_data(shard_name='NUC'),
+      ])
+

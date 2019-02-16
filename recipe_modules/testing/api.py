@@ -205,6 +205,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     self._requires_secrets = requires_secrets
 
   def test(self, build, shards=None):
+    self._test_timeout_secs = int(self._test_timeout_secs)
     all_results = []
     if self._run_tests:
       if self._test_in_shards:
@@ -456,9 +457,29 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     return isolated.archive('isolate build artifacts')
 
   @property
-  def is_test_in_shards(self):
+  def run_tests(self):
+    """Whether to run tests."""
+    return self._run_tests
+
+  @property
+  def tests_in_shards(self):
     """Whether to test in shards."""
     return self._test_in_shards
+
+  @property
+  def networking_for_tests(self):
+    """Whether there is internet access for tests."""
+    return self._networking_for_tests
+
+  @property
+  def requires_secrets(self):
+    """Whether it requires secrets."""
+    return self._requires_secrets
+
+  @property
+  def device_type(self):
+    """Whether it requires secrets."""
+    return self._device_type
 
   @property
   def botanist_version(self):

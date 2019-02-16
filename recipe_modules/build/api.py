@@ -280,6 +280,14 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._include_breakpad_symbols = include_breakpad_symbols
     self._include_symbol_archive = include_symbol_archive
 
+  @property
+  def variants(self):
+    return self._variants
+
+  @property
+  def build_type(self):
+    return self._build_type
+
   def __call__(self, checkout, collect_build_metrics, build_images=True):
     """Builds Fuchsia from a Jiri checkout
 
