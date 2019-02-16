@@ -40,6 +40,7 @@
   * [bqupload:examples/full](#recipes-bqupload_examples_full)
   * [breakpad_tools](#recipes-breakpad_tools) &mdash; Recipe for building some Breakpad tools.
   * [build:examples/full](#recipes-build_examples_full) &mdash; Recipe for building Fuchsia.
+  * [buildbucket_trigger](#recipes-buildbucket_trigger) &mdash; Recipe for triggering buildbucket builds.
   * [buildsetlookup:examples/full](#recipes-buildsetlookup_examples_full)
   * [catapult:examples/full](#recipes-catapult_examples_full)
   * [checkout:examples/full](#recipes-checkout_examples_full)
@@ -1381,6 +1382,13 @@ Recipe for building some Breakpad tools.
 Recipe for building Fuchsia.
 
 &mdash; **def [RunSteps](/recipe_modules/build/examples/full.py#79)(api, target, build_type, packages, variants, gn_args, ninja_targets, board, product, zircon_args, build_images, gcs_bucket, checkout_snapshot):**
+### *recipes* / [buildbucket\_trigger](/recipes/buildbucket_trigger.py)
+
+[DEPS](/recipes/buildbucket_trigger.py#11): [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+
+Recipe for triggering buildbucket builds.
+
+&mdash; **def [RunSteps](/recipes/buildbucket_trigger.py#33)(api, builders, interval, timeout):**
 ### *recipes* / [buildsetlookup:examples/full](/recipe_modules/buildsetlookup/examples/full.py)
 
 [DEPS](/recipe_modules/buildsetlookup/examples/full.py#5): [buildsetlookup](#recipe_modules-buildsetlookup), [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io]
