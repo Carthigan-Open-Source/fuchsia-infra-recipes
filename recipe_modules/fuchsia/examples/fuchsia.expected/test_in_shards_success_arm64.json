@@ -1734,13 +1734,8 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia-0001 task results"
-  },
-  {
-    "cmd": [],
-    "name": "fuchsia-0001 task results.analyze",
+    "name": "fuchsia-0001 task results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
       "@@@STEP_LOG_END@kernel log@@@"
     ]
@@ -1756,11 +1751,11 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "fuchsia-0001 task results.analyze.symbolize logs",
+    "name": "fuchsia-0001 task results.symbolize logs",
     "stdin": "hello world!",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_END@symbolized logs@@@"
@@ -1854,13 +1849,8 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia-0000 task results"
-  },
-  {
-    "cmd": [],
-    "name": "fuchsia-0000 task results.analyze",
+    "name": "fuchsia-0000 task results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
       "@@@STEP_LOG_END@kernel log@@@"
     ]
@@ -1876,11 +1866,11 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "fuchsia-0000 task results.analyze.symbolize logs",
+    "name": "fuchsia-0000 task results.symbolize logs",
     "stdin": "hello world!",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_END@symbolized logs@@@"
@@ -2011,13 +2001,8 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia-0002 task results"
-  },
-  {
-    "cmd": [],
-    "name": "fuchsia-0002 task results.analyze",
+    "name": "fuchsia-0002 task results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
       "@@@STEP_LOG_END@kernel log@@@"
     ]
@@ -2033,11 +2018,11 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "fuchsia-0002 task results.analyze.symbolize logs",
+    "name": "fuchsia-0002 task results.symbolize logs",
     "stdin": "hello world!",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_END@symbolized logs@@@"

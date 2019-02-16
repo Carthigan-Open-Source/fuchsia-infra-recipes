@@ -1346,13 +1346,8 @@
   },
   {
     "cmd": [],
-    "name": "Vim2 task results"
-  },
-  {
-    "cmd": [],
-    "name": "Vim2 task results.analyze",
+    "name": "Vim2 task results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
       "@@@STEP_LOG_END@kernel log@@@"
     ]
@@ -1368,11 +1363,11 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "Vim2 task results.analyze.symbolize logs",
+    "name": "Vim2 task results.symbolize logs",
     "stdin": "hello world!",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_END@symbolized logs@@@"

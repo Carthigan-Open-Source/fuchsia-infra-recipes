@@ -934,13 +934,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       result = results[0]
 
     symbolizer_output = self.m.path['cleanup'].join('symbolizer-output.json')
-    self.analyze_task_result(
-        'task results',
-        result=result,
-        build_dir=build.fuchsia_build_dir,
-        symbolizer_output=symbolizer_output,
-        checkout_root=build.checkout_root,
-    )
+    with self.m.step.nest('task results'):
+      self.analyze_task_result(
+          result=result,
+          build_dir=build.fuchsia_build_dir,
+          symbolizer_output=symbolizer_output,
+          checkout_root=build.checkout_root,
+      )
 
     with self.m.context(infra_steps=True):
       # result.outputs contains the file outputs produced by the Swarming task,
@@ -1096,7 +1096,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         with self.m.step.nest('%s task results' % result.name):
           # Figure out what happened to the swarming tasks.
           self.analyze_task_result(
-              step_name='analyze',
               result=result,
               build_dir=build.fuchsia_build_dir,
               symbolizer_output=symbolizer_output,
@@ -1147,7 +1146,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     return fuchsia_test_results
 
   def analyze_task_result(self,
-                          step_name,
                           result,
                           build_dir,
                           checkout_root,
@@ -1155,7 +1153,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     """Analyzes a swarming.TaskResult and reports results as a step.
 
     Args:
-      step_name (str): The display name of the step for this analysis.
       result (api.swarming.TaskResult): The swarming task result to analyze.
       build_dir (Path): A path to the build directory for symbolization artifacts.
       symbolizer_output (Path|None): A path to a file to write symbolized output.
@@ -1165,23 +1162,46 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       timed out, or an InfraFailure if the swarming task failed for a different
       reason.
     """
-    with self.m.step.nest(step_name) as step_result:
-      if result.output and symbolizer_output:
-        # Always symbolize the result output if present in this case.
-        self._symbolize(build_dir, result.output, checkout_root,
-                        symbolizer_output)
-      kernel_output_lines = result.output.split('\n')
-      step_result.presentation.logs['kernel log'] = kernel_output_lines
+    current_step = self.m.step.active_result
+    if result.output and symbolizer_output:
+      # Always symbolize the result output if present in this case.
+      self._symbolize(build_dir, result.output, checkout_root,
+                      symbolizer_output)
+    kernel_output_lines = result.output.split('\n')
+    current_step.presentation.logs['kernel log'] = kernel_output_lines
 
-      # A kernel panic may be present in the logs even if the task timed out, so
-      # check for that first.
-      if 'KERNEL PANIC' in result.output:
-        step_result.presentation.step_text = 'kernel panic'
-        step_result.presentation.status = self.m.step.FAILURE
-        raise self.m.step.StepFailure(
-            'Found kernel panic. See symbolized output for details.')
+    # A kernel panic may be present in the logs even if the task timed out, so
+    # check for that first.
+    if 'KERNEL PANIC' in result.output:
+      current_step.presentation.step_text = 'kernel panic'
+      current_step.presentation.status = self.m.step.FAILURE
+      raise self.m.step.StepFailure(
+          'Found kernel panic. See symbolized output for details.')
 
-    result.analyze()
+    def update_presentation():
+      """Updates the current step to reflect test task errors"""
+      # If the task completed, but the executed command returned a non-zero
+      # exit code, this points to a tooling failure.
+      if result.state == self.m.swarming.TaskState.COMPLETED:
+        text = 'tooling failure' # pragma: no cover
+      else:
+        text = (result.state.name).replace('_', ' ').lower()
+
+      # Report timeouts as red, not purple, as it is likelier that the task is
+      # timing out due to a bug in the system under test.
+      if result.state == self.m.swarming.TaskState.TIMED_OUT:
+        status = self.m.step.FAILURE
+      else:
+        status = self.m.step.EXCEPTION
+
+      current_step.presentation.step_text = text
+      current_step.presentation.status = status
+
+    try:
+      result.analyze()
+    except (recipe_api.InfraFailure, recipe_api.StepTimeout):
+      update_presentation()
+      raise
 
   # This method cannot live in api.json, as it makes use of api.file, which
   # already depends on api.json.

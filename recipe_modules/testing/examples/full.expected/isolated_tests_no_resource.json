@@ -618,8 +618,10 @@
     "cmd": [],
     "name": "task results",
     "~followup_annotations": [
+      "@@@STEP_TEXT@no resource@@@",
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
-      "@@@STEP_LOG_END@kernel log@@@"
+      "@@@STEP_LOG_END@kernel log@@@",
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
