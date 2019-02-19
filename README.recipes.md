@@ -635,7 +635,7 @@ Args:
   file (str): optional path to a single file to checkout
   cache (bool): whether to use the reference cache
 
-&mdash; **def [commit](/recipe_modules/git/api.py#132)(self, message, files=(), all_tracked=False, all_files=False, \*\*kwargs):**
+&mdash; **def [commit](/recipe_modules/git/api.py#134)(self, message, files=(), all_tracked=False, all_files=False, \*\*kwargs):**
 
 Runs git commit in the current working directory.
 Args:
@@ -646,25 +646,25 @@ Args:
   all_files (bool): Stage all files (even untracked) before committing. If
     True, files must be empty and all_tracked must be False.
 
-&mdash; **def [diff](/recipe_modules/git/api.py#153)(self, ref_base='HEAD', ref=None, patch_file=None, \*\*kwargs):**
+&mdash; **def [diff](/recipe_modules/git/api.py#155)(self, ref_base='HEAD', ref=None, patch_file=None, \*\*kwargs):**
 
 Runs git diff in the current working directory.
 
-&mdash; **def [get\_commit\_message](/recipe_modules/git/api.py#213)(self, commit='HEAD', \*\*kwargs):**
+&mdash; **def [get\_commit\_message](/recipe_modules/git/api.py#215)(self, commit='HEAD', \*\*kwargs):**
 
 Returns the message of the given commit.
 
-&mdash; **def [get\_hash](/recipe_modules/git/api.py#193)(self, commit='HEAD', \*\*kwargs):**
+&mdash; **def [get\_hash](/recipe_modules/git/api.py#195)(self, commit='HEAD', \*\*kwargs):**
 
 Find and return the hash of the given commit.
 
-&mdash; **def [get\_timestamp](/recipe_modules/git/api.py#203)(self, commit='HEAD', \*\*kwargs):**
+&mdash; **def [get\_timestamp](/recipe_modules/git/api.py#205)(self, commit='HEAD', \*\*kwargs):**
 
 Find and return the timestamp of the given commit.
 
-&mdash; **def [push](/recipe_modules/git/api.py#182)(self, ref, remote='origin', \*\*kwargs):**
+&mdash; **def [push](/recipe_modules/git/api.py#184)(self, ref, remote='origin', \*\*kwargs):**
 
-&mdash; **def [rebase](/recipe_modules/git/api.py#185)(self, branch='master', remote='origin', \*\*kwargs):**
+&mdash; **def [rebase](/recipe_modules/git/api.py#187)(self, branch='master', remote='origin', \*\*kwargs):**
 
 Run rebase HEAD onto branch
 ### *recipe_modules* / [gitiles](/recipe_modules/gitiles)
@@ -1416,15 +1416,15 @@ Recipe for rolling chromium prebuilts into Fuchsia.
 
 Recipe for building Clang toolchain.
 
-&mdash; **def [RunSteps](/recipes/clang_toolchain.py#157)(api, repository, branch, revision, platform, prod):**
+&mdash; **def [RunSteps](/recipes/clang_toolchain.py#153)(api, repository, platform, prod):**
 
-&mdash; **def [build\_libxml2](/recipes/clang_toolchain.py#84)(api, host, target, destdir, env=None):**
+&mdash; **def [build\_libxml2](/recipes/clang_toolchain.py#80)(api, host, target, destdir, env=None):**
 
-&mdash; **def [build\_zlib](/recipes/clang_toolchain.py#68)(api, host, target, destdir, env=None):**
+&mdash; **def [build\_zlib](/recipes/clang_toolchain.py#64)(api, host, target, destdir, env=None):**
 
-&mdash; **def [upload\_isolated](/recipes/clang_toolchain.py#109)(api, staging_dir):**
+&mdash; **def [upload\_isolated](/recipes/clang_toolchain.py#105)(api, staging_dir):**
 
-&mdash; **def [upload\_package](/recipes/clang_toolchain.py#115)(api, name, platform, staging_dir, version, revision, remote):**
+&mdash; **def [upload\_package](/recipes/clang_toolchain.py#111)(api, name, platform, staging_dir, version, revision, remote):**
 ### *recipes* / [cloudkms:examples/full](/recipe_modules/cloudkms/examples/full.py)
 
 [DEPS](/recipe_modules/cloudkms/examples/full.py#5): [cloudkms](#recipe_modules-cloudkms), [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io]

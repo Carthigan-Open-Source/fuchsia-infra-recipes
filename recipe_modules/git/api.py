@@ -112,9 +112,11 @@ class GitApi(recipe_api.RecipeApi):
         self('checkout', '-f', checkout_ref, '--', file, **kwargs)
       else:
         self('checkout', '-f', checkout_ref, **kwargs)
+      step_test_data = kwargs.pop(
+          'step_test_data',
+          lambda: self.m.raw_io.test_api.stream_output('deadbeef'))
       step = self('rev-parse', 'HEAD', stdout=self.m.raw_io.output(),
-                  step_test_data=lambda:
-                      self.m.raw_io.test_api.stream_output('deadbeef'))
+                  step_test_data=step_test_data)
       sha = step.stdout.strip()
       self('clean', '-f', '-d', '-x', **kwargs)
       if submodules:

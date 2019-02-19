@@ -53,10 +53,6 @@ PROPERTIES = {
       Property(
           kind=str, help='Git repository URL',
           default='https://fuchsia.googlesource.com/third_party/llvm-project'),
-  'branch':
-      Property(kind=str, help='Git branch', default='refs/heads/master'),
-  'revision':
-      Property(kind=str, help='Revision', default=None),
   'platform':
       Property(
           kind=str, help='CIPD platform for the target', default=None),
@@ -154,13 +150,14 @@ def upload_package(api, name, platform, staging_dir, version, revision, remote):
   return cipd_pin.instance_id
 
 
-def RunSteps(api, repository, branch, revision, platform, prod):
-  api.gitiles.ensure_gitiles()
+def RunSteps(api, repository, platform, prod):
   api.goma.ensure_goma()
   api.gsutil.ensure_gsutil()
 
-  if not revision:
-    revision = api.gitiles.refs(repository).get(branch, None)
+  build_input = api.buildbucket.build_input
+  revision = build_input.gitiles_commit.id
+  if build_input.gitiles_commit.host and build_input.gitiles_commit.project:
+    repository = 'https://%s/%s' % (build_input.gitiles_commit.host, build_input.gitiles_commit.project)
 
   # TODO: factor this out into a host_build recipe module.
   host_platform = '%s-%s' % (api.platform.name.replace('win', 'windows'), {
@@ -196,8 +193,8 @@ def RunSteps(api, repository, branch, revision, platform, prod):
 
   with api.context(infra_steps=True):
     llvm_dir = api.path['start_dir'].join('llvm-project')
-    # TODO: enable caching explicitly, make it the default once stable
-    api.git.checkout(repository, llvm_dir, ref=revision)
+    revision = api.git.checkout(repository, path=llvm_dir, ref=revision,
+        step_test_data=lambda: api.raw_io.test_api.stream_output(revision))
 
   lib_install_dir = staging_dir.join('lib_install')
   api.file.ensure_directory('create lib_install_dir', lib_install_dir)
@@ -334,10 +331,6 @@ def RunSteps(api, repository, branch, revision, platform, prod):
 
     # STAGE2_ prefixed flags are passed to the second stage by the first stage build.
     options.extend([
-      # TODO(TC-289): CMake build is currently ignoring this value so this will
-      # likely need to be addressed first on the LLVM side.
-      # '-D{STAGE2_}CLANG_REPOSITORY_STRING=%s' % repository,
-      # '-D{STAGE2_}SVN_REVISION=%s' % revision,
       '-D{STAGE2_}LINUX_aarch64-linux-gnu_SYSROOT={linux_arm64_sysroot}',
       '-D{STAGE2_}LINUX_armv7-linux-gnueabihf_SYSROOT={linux_armhf_sysroot}',
       '-D{STAGE2_}LINUX_i386-linux-gnu_SYSROOT={linux_i386_sysroot}',
@@ -457,19 +450,31 @@ def GenTests(api):
   revision = '75b05681239cb309a23fcb4f8864f177e5aa62da'
   for platform in ('linux-amd64', 'linux-arm64', 'mac-amd64'):
     yield (api.test(platform) +
+           api.buildbucket.ci_build(
+             project='fuchsia',
+             bucket='ci',
+             git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
+             revision='a' * 40) +
            api.platform.name(platform.split('-')[0]) +
-           api.properties(platform=platform) +
-           api.gitiles.refs('refs', ('refs/heads/master', revision)))
+           api.properties(platform=platform))
     yield (api.test(platform + '_new') +
+           api.buildbucket.ci_build(
+             project='fuchsia',
+             bucket='ci',
+             git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
+             revision='a' * 40) +
            api.platform.name(platform.split('-')[0]) +
            api.properties(platform=platform) +
-           api.gitiles.refs('refs', ('refs/heads/master', revision)) +
            api.step_data('cipd search fuchsia/clang/' + platform + ' ' +
-                         'git_revision:' + revision,
+                         'git_revision:' + 'a' * 40,
                          api.cipd.example_search('fuchsia/clang/' + platform, [])))
   yield (api.test('non_prod') +
+         api.buildbucket.ci_build(
+           project='fuchsia',
+           bucket='ci',
+           builder='clang-x64-linux',
+           git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
+           revision='a' * 40) +
          api.runtime(is_luci=True, is_experimental=False) +
-         api.buildbucket.ci_build(builder='clang-x64-linux') +
          api.platform.name('linux') +
-         api.properties(platform='linux-amd64', prod=False) +
-         api.gitiles.refs('refs', ('refs/heads/master', revision)))
+         api.properties(platform='linux-amd64', prod=False))
