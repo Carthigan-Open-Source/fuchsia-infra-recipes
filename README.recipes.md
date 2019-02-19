@@ -49,6 +49,7 @@
   * [clang_toolchain](#recipes-clang_toolchain) &mdash; Recipe for building Clang toolchain.
   * [cloudkms:examples/full](#recipes-cloudkms_examples_full)
   * [cobalt](#recipes-cobalt) &mdash; Recipe for building and testing Cobalt.
+  * [code_search](#recipes-code_search) &mdash; Recipe for updating the code search super manifest project.
   * [cut_release](#recipes-cut_release) &mdash; Recipe for automatically cutting new release branches.
   * [dart_flutter_roller](#recipes-dart_flutter_roller) &mdash; Recipe for automatically updating Flutter, flutter/engine, Skia and Dart.
   * [dart_pkg_roller](#recipes-dart_pkg_roller) &mdash; Recipe for automatically updating Dart 3p packages.
@@ -1469,6 +1470,13 @@ Recipe for building Clang toolchain.
 Recipe for building and testing Cobalt.
 
 &mdash; **def [RunSteps](/recipes/cobalt.py#27)(api, manifest, remote):**
+### *recipes* / [code\_search](/recipes/code_search.py)
+
+[DEPS](/recipes/code_search.py#8): [checkout](#recipe_modules-checkout), [git](#recipe_modules-git), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+
+Recipe for updating the code search super manifest project
+
+&mdash; **def [RunSteps](/recipes/code_search.py#42)(api, manifest, project, remote, super_manifest_project):**
 ### *recipes* / [cut\_release](/recipes/cut_release.py)
 
 [DEPS](/recipes/cut_release.py#12): [git](#recipe_modules-git), [lkgs](#recipe_modules-lkgs), [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/time][recipe_engine/recipe_modules/time]
