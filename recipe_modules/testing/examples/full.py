@@ -393,7 +393,7 @@ def GenTests(api):
       ])
 
   yield (api.fuchsia.test(
-      'test_with_shards_arm64_host_driven',
+      'test_with_shards_arm64',
       clear_default_steps=True,
       properties=dict(
           run_tests=True,
@@ -413,8 +413,7 @@ def GenTests(api):
               ),
           ]),
           test_task_data('Vim2'),
-      ]) +
-      api.properties(**{'experimental.host_driven': True})
+      ])
   )
 
 
@@ -502,5 +501,3 @@ def GenTests(api):
           api.fuchsia.test_step_data(shard_name='fuchsia-0000'),
           api.fuchsia.test_step_data(shard_name='fuchsia-0001', failure=True),
       ])
-
-

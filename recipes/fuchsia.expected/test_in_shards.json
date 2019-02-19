@@ -1363,6 +1363,31 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[\n  {\n    \"location\": \"/path/to/test1\", \n    \"name\": \"test1\", \n    \"os\": \"linux\"\n  }\n]",
+      "[CLEANUP]/isolate_tmp_2/tests.json"
+    ],
+    "infra_step": true,
+    "name": "shard NUC.write test manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tests.json@[@@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"location\": \"/path/to/test1\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test1\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"linux\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }@@@",
+      "@@@STEP_LOG_LINE@tests.json@]@@@",
+      "@@@STEP_LOG_END@tests.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[\n  {\n    \"name\": \"qemu-kernel\", \n    \"path\": \"boot-created_by_recipe.bin\", \n    \"type\": \"bin\"\n  }, \n  {\n    \"bootserver_pave\": [\n      \"--fvm\"\n    ], \n    \"name\": \"storage-sparse\", \n    \"path\": \"fvm.sparse.blk\", \n    \"type\": \"blk\"\n  }, \n  {\n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ], \n    \"name\": \"zircon-a\", \n    \"path\": \"fuchsia-NUC.zbi\", \n    \"type\": \"zbi\"\n  }, \n  {\n    \"bootserver_pave\": [\n      \"--efi\"\n    ], \n    \"name\": \"efi\", \n    \"path\": \"fuchsia.esp.blk\", \n    \"type\": \"blk\"\n  }, \n  {\n    \"bootserver_pave\": [\n      \"--zircon-r\"\n    ], \n    \"name\": \"zircon-r\", \n    \"path\": \"zircon-r.zbi\", \n    \"type\": \"zbi\"\n  }, \n  {\n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"name\": \"netboot\", \n    \"path\": \"netboot.zbi\", \n    \"type\": \"zbi\"\n  }, \n  {\n    \"name\": \"storage-full\", \n    \"path\": \"fvm.blk\", \n    \"type\": \"blk\"\n  }\n]",
       "[CLEANUP]/isolate_tmp_2/images.json"
     ],
@@ -1432,7 +1457,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/x64/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_2/boot-created_by_recipe.bin\"], \"[START_DIR]/out/x64/fuchsia-NUC.zbi\": [\"[CLEANUP]/isolate_tmp_2/fuchsia-NUC.zbi\"], \"[START_DIR]/out/x64/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_2/fuchsia.esp.blk\"], \"[START_DIR]/out/x64/fvm.blk\": [\"[CLEANUP]/isolate_tmp_2/fvm.blk\"], \"[START_DIR]/out/x64/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_2/fvm.sparse.blk\"], \"[START_DIR]/out/x64/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_2/netboot.zbi\"], \"[START_DIR]/out/x64/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_2/zircon-r.zbi\"]}"
+      "{\"/path/to/test1\": [\"/path/to/test1\"], \"[START_DIR]/out/x64/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_2/boot-created_by_recipe.bin\"], \"[START_DIR]/out/x64/fuchsia-NUC.zbi\": [\"[CLEANUP]/isolate_tmp_2/fuchsia-NUC.zbi\"], \"[START_DIR]/out/x64/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_2/fuchsia.esp.blk\"], \"[START_DIR]/out/x64/fvm.blk\": [\"[CLEANUP]/isolate_tmp_2/fvm.blk\"], \"[START_DIR]/out/x64/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_2/fvm.sparse.blk\"], \"[START_DIR]/out/x64/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_2/netboot.zbi\"], \"[START_DIR]/out/x64/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_2/zircon-r.zbi\"]}"
     ],
     "infra_step": true,
     "name": "shard NUC.create tree of build artifacts",
@@ -1501,7 +1526,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"QEMU\", \"priority\": \"200\", \"service_account\": \"\", \"task_slices\": [{\"expiration_secs\": \"300\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/linux-amd64\", \"path\": \".\", \"version\": \"git_revision:782e7cb3a39b6e020dd726806316345285d5ccb4\"}, {\"package_name\": \"fuchsia/qemu/linux-amd64\", \"path\": \"qemu\", \"version\": \"latest\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"images.json\", \"-arch\", \"x64\", \"-minfs\", \"output.fs\", \"-pci-addr\", \"06.0\", \"-use-kvm\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"dimensions\": [{\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"cpu\", \"value\": \"x64\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"2400\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"output.fs\"]}}]}, {\"name\": \"NUC\", \"priority\": \"200\", \"service_account\": \"\", \"task_slices\": [{\"expiration_secs\": \"600\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/linux-amd64\", \"path\": \".\", \"version\": \"git_revision:782e7cb3a39b6e020dd726806316345285d5ccb4\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"zedboot\", \"-properties\", \"/etc/botanist/config.json\", \"-images\", \"images.json\", \"-results-dir\", \"/tmp/infra-test-output\", \"-out\", \"out.tar\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"dimensions\": [{\"key\": \"pool\", \"value\": \"fuchsia.tests\"}, {\"key\": \"device_type\", \"value\": \"NUC\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"2400\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"out.tar\"]}}]}]}",
+      "{\"requests\": [{\"name\": \"QEMU\", \"priority\": \"200\", \"service_account\": \"\", \"task_slices\": [{\"expiration_secs\": \"300\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/linux-amd64\", \"path\": \".\", \"version\": \"git_revision:782e7cb3a39b6e020dd726806316345285d5ccb4\"}, {\"package_name\": \"fuchsia/qemu/linux-amd64\", \"path\": \"qemu\", \"version\": \"latest\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"images.json\", \"-arch\", \"x64\", \"-minfs\", \"output.fs\", \"-pci-addr\", \"06.0\", \"-use-kvm\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"dimensions\": [{\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"cpu\", \"value\": \"x64\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"2400\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"output.fs\"]}}]}, {\"name\": \"NUC\", \"priority\": \"200\", \"service_account\": \"\", \"task_slices\": [{\"expiration_secs\": \"600\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/linux-amd64\", \"path\": \".\", \"version\": \"git_revision:782e7cb3a39b6e020dd726806316345285d5ccb4\"}, {\"package_name\": \"fuchsia/tools/testrunner/linux-amd64\", \"path\": \".\", \"version\": \"git_revision:692ef13238c631ff811bf01f4b4012a3ce5b6a35\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"run\", \"-images\", \"images.json\", \"-timeout\", \"2400s\", \"./testrunner\", \"-archive\", \"out.tar\", \"tests.json\"], \"dimensions\": [{\"key\": \"pool\", \"value\": \"fuchsia.tests\"}, {\"key\": \"device_type\", \"value\": \"NUC\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"2400\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"out.tar\"]}}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],

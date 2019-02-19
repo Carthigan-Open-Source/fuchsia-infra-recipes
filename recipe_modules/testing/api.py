@@ -1070,24 +1070,12 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                   secret_bytes='',
               ))
         else:
-          if self.m.experimental.host_driven or not shard.targets_fuchsia:
-            task_requests.append(
-                self._construct_test_task_request(
-                    build=build,
-                    shard=shard,
-                    timeout_secs=timeout_secs,
-                ))
-          else:
-            task_requests.append(
-                self._construct_device_task_request(
-                    task_name=shard.name,
-                    test_pool=test_pool,
-                    device_type=shard.device_type,
-                    build=build,
-                    timeout_secs=timeout_secs,
-                    # TODO(IN-655): Add support for non-paving tests.
-                    pave=True,
-                ))
+          task_requests.append(
+              self._construct_test_task_request(
+                  build=build,
+                  shard=shard,
+                  timeout_secs=timeout_secs,
+              ))
 
     with self.m.context(infra_steps=True):
       request_metadata = self.m.swarming.trigger(
