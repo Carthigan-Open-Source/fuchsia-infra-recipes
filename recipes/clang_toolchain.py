@@ -415,9 +415,7 @@ def RunSteps(api, repository, platform):
                         manifest_format.format(arch=arch, clang_version=clang_version))
 
   properties = {
-    'build': [
-      api.buildbucket.build.id
-    ]
+    'build': [api.buildbucket.build.id],
   }
   if ci:
     properties.update({
@@ -444,10 +442,10 @@ def RunSteps(api, repository, platform):
       ),
       project='fuchsia',
       jobs=(name % 'ci' if ci else 'prod' for name in (
-        'fuchsia-arm64-debug-%s_clang',
-        'fuchsia-arm64-release-%s_clang',
-        'fuchsia-x64-debug-%s_clang',
-        'fuchsia-x64-release-%s_clang',
+        'fuchsia-arm64-debug-clang_%s',
+        'fuchsia-arm64-release-clang_%s',
+        'fuchsia-x64-debug-clang_%s',
+        'fuchsia-x64-release-clang_%s',
       )),
     )
 
