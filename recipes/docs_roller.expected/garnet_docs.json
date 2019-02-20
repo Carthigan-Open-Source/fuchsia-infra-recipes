@@ -130,11 +130,11 @@
       "-time",
       "-j=50",
       "-name",
-      "garnet",
+      "integration",
       "-revision",
       "HEAD",
       "fuchsia",
-      "https://fuchsia.googlesource.com/garnet"
+      "https://fuchsia.googlesource.com/fuchsia"
     ],
     "infra_step": true,
     "name": "checkout.jiri import",
@@ -259,30 +259,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/jiri/jiri",
-      "project",
-      "-vv",
-      "-time",
-      "-j=50",
-      "-json-output",
-      "[CLEANUP]/projects.json"
-    ],
-    "name": "gndoc.jiri project",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"build\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"/path/to/build\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"build\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/build\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
       "[START_DIR]/root_build_dir",
@@ -335,11 +311,35 @@
   },
   {
     "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-json-output",
+      "[CLEANUP]/projects.json"
+    ],
+    "name": "gndoc.jiri project",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"build\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"/path/to/build\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"build\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/build\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd/gndoc",
       "-key",
       "target_cpu",
       "-out",
-      "[START_DIR]/garnet/docs/gen/build_arguments.md",
+      "[START_DIR]/docs/gen/build_arguments.md",
       "-s",
       "[CLEANUP]/projects.json",
       "-in",
@@ -392,7 +392,6 @@
       "--deleted",
       "--exclude-standard"
     ],
-    "cwd": "[START_DIR]/garnet",
     "name": "check for no-op commit",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
@@ -405,7 +404,6 @@
       "git",
       "diff"
     ],
-    "cwd": "[START_DIR]/garnet",
     "name": "git diff",
     "stdout": "/path/to/tmp/"
   },
@@ -415,7 +413,6 @@
       "hash-object",
       "a diff"
     ],
-    "cwd": "[START_DIR]/garnet",
     "name": "git hash-object",
     "stdout": "/path/to/tmp/"
   },
@@ -427,7 +424,6 @@
       "[gndoc] Update GN build arguments documentation\n\nTest: CQ\n\nChange-Id: Iabc123\n",
       "-a"
     ],
-    "cwd": "[START_DIR]/garnet",
     "name": "git commit"
   },
   {
@@ -437,7 +433,6 @@
       "origin",
       "HEAD:refs/for/master"
     ],
-    "cwd": "[START_DIR]/garnet",
     "name": "git push",
     "~followup_annotations": [
       "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc123@@@"
@@ -450,7 +445,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"garnet~master~Iabc123\", \"input\": {\"labels\": {\"Code-Review\": 2, \"Commit-Queue\": 2}}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"integration~master~Iabc123\", \"input\": {\"labels\": {\"Code-Review\": 2, \"Commit-Queue\": 2}}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -468,7 +463,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"garnet~master~Iabc123\"}",
+      "{\"change_id\": \"integration~master~Iabc123\"}",
       "-output",
       "/path/to/tmp/json"
     ],

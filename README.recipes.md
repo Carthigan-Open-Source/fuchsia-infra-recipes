@@ -1554,9 +1554,15 @@ Requires topaz source to be present in the manifest.
 
 Recipe for generating docs.
 
-&mdash; **def [RunSteps](/recipes/docs_roller.py#98)(api, project, manifest, remote, packages, run_gndoc):**
+&mdash; **def [RunSteps](/recipes/docs_roller.py#126)(api, project, manifest, remote, packages, run_gndoc, do_zircon):**
 
-&mdash; **def [gen\_gndoc](/recipes/docs_roller.py#47)(api, packages, project_dir):**
+&mdash; **def [gen\_gndoc](/recipes/docs_roller.py#107)(api, packages):**
+
+&mdash; **def [gen\_zircon\_gndoc](/recipes/docs_roller.py#96)(api):**
+
+&mdash; **def [gn\_gen](/recipes/docs_roller.py#73)(api, args, build_dir, outfile, target):**
+
+&mdash; **def [gndoc](/recipes/docs_roller.py#53)(api, args, project_dir):**
 ### *recipes* / [experimental:examples/full](/recipe_modules/experimental/examples/full.py)
 
 [DEPS](/recipe_modules/experimental/examples/full.py#5): [experimental](#recipe_modules-experimental), [recipe\_engine/properties][recipe_engine/recipe_modules/properties]
