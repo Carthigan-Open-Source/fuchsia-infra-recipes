@@ -59,15 +59,14 @@ class FuchsiaTestResults(object):
   _TEST_RESULT_FAIL = 'FAIL'
 
   def __init__(self,
-               name,
                build_dir,
                results_dir,
                zircon_kernel_log,
                outputs,
                api,
                checkout_root,
-               symbolizer_output=None):
-    self._name = name
+               symbolizer_output=None,
+               presentation=None):
     self._build_dir = build_dir
     self._results_dir = results_dir
     self._zircon_kernel_log = zircon_kernel_log
@@ -75,6 +74,7 @@ class FuchsiaTestResults(object):
     self._api = api
     self._symbolizer_output = symbolizer_output
     self._checkout_root = checkout_root
+    self._presentation = presentation
 
     # Default to empty values if the summary file is missing.
     if 'summary.json' in outputs:
@@ -83,15 +83,10 @@ class FuchsiaTestResults(object):
       # TODO(kjharland): Raise explicit step failure when parsing fails so
       # that it's clear that the summary file is malformed.
       self._summary = api.json.loads(outputs['summary.json'])
-      api.testing._analyze_test_results(self)
+      api.testing._analyze_test_results(self, self._presentation)
     else:
       self._raw_summary = ''
       self._summary = {}
-
-  @property
-  def name(self):
-    """The unique name for this set of test results."""
-    return self._name
 
   @property
   def build_dir(self):
@@ -239,45 +234,47 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     return all_results, host_test_results
 
-  def _analyze_test_results(self, test_results):
+  def _analyze_test_results(self, test_results, presentation=None):
     """Analyzes test results represented by FuchsiaTestResults objects
     Logs individual test results in separate steps.
 
     Args:
       test_results (FuchsiaTestResults): Fuchsia test result object
+      presentation (dict|None): A particular step's presentation on which to
+        log test result outputs; if not provided, that of the active result
+        will be used.
     """
     assert test_results.summary
-    with self.m.step.nest('%s test results' % test_results.name):
-      # Log the summary file's contents.
-      raw_summary_log = test_results.raw_summary.split('\n')
-      self.m.step.active_result.presentation.logs[
-          'summary.json'] = raw_summary_log
+    presentation = presentation or self.m.step.active_result.presentation
 
-      # Log the contents of each output file mentioned in the summary.
-      # Note this assumes the outputs are all valid unicode (See IN-656).
-      for output_name, output_path in test_results.summary.get('outputs',
-                                                               {}).iteritems():
-        output_str = test_results.outputs[output_path]
-        self.m.step.active_result.presentation.logs[output_name] = (
-            output_str.split('\n'))
+    # Log the summary file's contents.
+    raw_summary_log = test_results.raw_summary.split('\n')
+    presentation.logs['summary.json'] = raw_summary_log
 
-      root_dir = str(test_results.checkout_root)
+    # Log the contents of each output file mentioned in the summary.
+    # Note this assumes the outputs are all valid unicode (See IN-656).
+    for output_name, output_path in test_results.summary.get('outputs',
+                                                             {}).iteritems():
+      output_str = test_results.outputs[output_path]
+      presentation.logs[output_name] = output_str.split('\n')
 
-      def report_test_result(test, output, passed):
-        # For host paths, replace the Fuchsia root with '//', the standard
-        # shorthand used in GN and documentation.
-        if test.startswith(root_dir):
-          test = '//%s' % os.path.relpath(test, root_dir)
-        step_result = self.m.step(test, None)
-        step_result.presentation.logs['stdio'] = output.split('\n')
-        if not passed:
-          step_result.presentation.status = self.m.step.FAILURE
+    root_dir = str(test_results.checkout_root)
 
-      for test, output in test_results.failed_test_outputs.iteritems():
-        report_test_result(test, output, passed=False)
-      with self.m.step.nest('all passed tests'):
-        for test, output in test_results.passed_test_outputs.iteritems():
-          report_test_result(test, output, passed=True)
+    def report_test_result(test, output, passed):
+      # For host paths, replace the Fuchsia root with '//', the standard
+      # shorthand used in GN and documentation.
+      if test.startswith(root_dir):
+        test = '//%s' % os.path.relpath(test, root_dir)
+      step_result = self.m.step(test, None)
+      step_result.presentation.logs['stdio'] = output.split('\n')
+      if not passed:
+        step_result.presentation.status = self.m.step.FAILURE
+
+    for test, output in test_results.failed_test_outputs.iteritems():
+      report_test_result(test, output, passed=False)
+    with self.m.step.nest('all passed tests'):
+      for test, output in test_results.passed_test_outputs.iteritems():
+        report_test_result(test, output, passed=True)
 
   def _process_coverage(self, test_results, gcs_bucket, symbolizer_output):
     self.m.gsutil.ensure_gsutil()
@@ -373,18 +370,19 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     # Extract test results.
     test_results_map = self.m.step.active_result.raw_io.output_dir
-    return self.m.testing.FuchsiaTestResults(
-        name='host',
-        build_dir=build.fuchsia_build_dir,
-        results_dir=test_results_dir,
-        zircon_kernel_log=None,  # We did not run tests on target.
-        outputs=test_results_map,
-        api=self.m,
-        checkout_root=build.checkout_root,
-    )
+    with self.m.step.nest('host test results'):
+      return self.m.testing.FuchsiaTestResults(
+          build_dir=build.fuchsia_build_dir,
+          results_dir=test_results_dir,
+          zircon_kernel_log=None,  # We did not run tests on target.
+          outputs=test_results_map,
+          api=self.m,
+          checkout_root=build.checkout_root,
+      )
 
   def _symbolize(self, build_dir, data, checkout_root, json_output=None):
     """Invokes zircon's symbolization script to symbolize the given data."""
+    prev_step = self.m.step.active_result
     downloads_dir = checkout_root.join('zircon', 'prebuilt', 'downloads')
     symbolize_cmd = [
         downloads_dir.join('symbolize'),
@@ -405,7 +403,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         infra_step=True)
     symbolized_lines = symbolize_result.stdout.splitlines()
     if symbolized_lines:
-      symbolize_result.presentation.logs['symbolized logs'] = symbolized_lines
+      prev_step.presentation.logs['symbolized logs'] = symbolized_lines
 
   def _isolate_build_artifacts(self, isolate_tree, build, shard=None):
     """Populates a tree with build artifacts and isolates it.
@@ -982,16 +980,16 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           leak_to=test_results_dir,
       )
 
-    return self.m.testing.FuchsiaTestResults(
-        name='all',
-        build_dir=build.fuchsia_build_dir,
-        results_dir=test_results_dir,
-        zircon_kernel_log=result.output,
-        outputs=test_results_map,
-        api=self.m,
-        checkout_root=build.checkout_root,
-        symbolizer_output=symbolizer_output,
-    )
+    with self.m.step.nest('all test results'):
+      return self.m.testing.FuchsiaTestResults(
+          build_dir=build.fuchsia_build_dir,
+          results_dir=test_results_dir,
+          zircon_kernel_log=result.output,
+          outputs=test_results_map,
+          api=self.m,
+          checkout_root=build.checkout_root,
+          symbolizer_output=symbolizer_output,
+      )
 
   # TODO(mknyszek): Rename to test and delete test when this is stable.
   def test_in_shards(self,
@@ -1113,8 +1111,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     symbolizer_output = self.m.path['cleanup'].join('symbolizer-output.json')
     with self.m.step.defer_results():
       for result in results:
-        test_results_map = None
-        with self.m.step.nest('%s task results' % result.name):
+        with self.m.step.nest('%s test results' % result.name):
+          test_results_step = self.m.step.active_result
           # Figure out what happened to the swarming tasks.
           self.analyze_task_result(
               result=result,
@@ -1130,7 +1128,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
               if name in [TEST_RESULTS_ARCHIVE_NAME, TEST_RESULTS_MINFS_NAME]:
                 results_dir = self.results_dir_on_host.join(result.id)
                 test_results_map = self._extract_test_results(
-                    step_name='extract test results',
+                    step_name='extract',
                     is_qemu=is_qemu[result.name],
                     archive_path=path,
                     # Write test results to the a subdirectory of |results_dir_on_host|
@@ -1143,7 +1141,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                     path,
                     test_data='extra log contents',
                 ).get_result()
-                self.m.step.active_result.presentation.logs[name] = (
+                test_results_step.presentation.logs[name] = (
                     contents.splitlines())
 
             # Analyze results if extraction was successful; otherwise, a step
@@ -1151,18 +1149,20 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             assert test_results_map, (
                 'test archive not found amongst outputs of task %s' %
                 result.name)
-        if test_results_map and test_results_map.is_ok:
-          test_results = self.m.testing.FuchsiaTestResults(
-              name=result.name,
-              build_dir=build.fuchsia_build_dir,
-              results_dir=results_dir,
-              zircon_kernel_log=result.output,
-              outputs=test_results_map.get_result(),
-              api=self.m,
-              checkout_root=build.checkout_root,
-              symbolizer_output=symbolizer_output,
-          )
-          fuchsia_test_results.append(test_results)
+            if test_results_map.is_ok:
+              test_results = self.m.testing.FuchsiaTestResults(
+                  build_dir=build.fuchsia_build_dir,
+                  results_dir=results_dir,
+                  zircon_kernel_log=result.output,
+                  outputs=test_results_map.get_result(),
+                  api=self.m,
+                  checkout_root=build.checkout_root,
+                  symbolizer_output=symbolizer_output,
+                  # Ensures that the outputs of the test task are presented on
+                  # the parent 'test results' step.
+                  presentation=test_results_step.presentation,
+              )
+              fuchsia_test_results.append(test_results)
 
     return fuchsia_test_results
 
@@ -1183,19 +1183,19 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       timed out, or an InfraFailure if the swarming task failed for a different
       reason.
     """
-    current_step = self.m.step.active_result
+    prev_step = self.m.step.active_result
     if result.output and symbolizer_output:
       # Always symbolize the result output if present in this case.
       self._symbolize(build_dir, result.output, checkout_root,
                       symbolizer_output)
     kernel_output_lines = result.output.split('\n')
-    current_step.presentation.logs['kernel log'] = kernel_output_lines
+    prev_step.presentation.logs['kernel log'] = kernel_output_lines
 
     # A kernel panic may be present in the logs even if the task timed out, so
     # check for that first.
     if 'KERNEL PANIC' in result.output:
-      current_step.presentation.step_text = 'kernel panic'
-      current_step.presentation.status = self.m.step.FAILURE
+      prev_step.presentation.step_text = 'kernel panic'
+      prev_step.presentation.status = self.m.step.FAILURE
       raise self.m.step.StepFailure(
           'Found kernel panic. See symbolized output for details.')
 
@@ -1215,8 +1215,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       else:
         status = self.m.step.EXCEPTION
 
-      current_step.presentation.step_text = text
-      current_step.presentation.status = status
+      prev_step.presentation.step_text = text
+      prev_step.presentation.status = status
 
     try:
       result.analyze()

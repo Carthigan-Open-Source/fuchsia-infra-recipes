@@ -160,15 +160,15 @@ def RunTestsOnHost(api, build_dir):
 
   # Extract test results.
   test_results_map = api.step.active_result.raw_io.output_dir
-  return api.testing.FuchsiaTestResults(
-      name='host',
-      build_dir=build_dir,
-      results_dir=test_results_dir,
-      zircon_kernel_log=None,  # We did not run tests on target.
-      outputs=test_results_map,
-      api=api,
-      checkout_root=api.path['start_dir'],
-  )
+  with api.step.nest('host test results'):
+    return api.testing.FuchsiaTestResults(
+        build_dir=build_dir,
+        results_dir=test_results_dir,
+        zircon_kernel_log=None,  # We did not run tests on target.
+        outputs=test_results_map,
+        api=api,
+        checkout_root=api.path['start_dir'],
+    )
 
 
 def IsolateImages(api, build_dir, image_manifest_name, kernel_relpath,
@@ -342,16 +342,16 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
     ).raw_io.output_dir
 
   # Analyze the test results and report them in the presentation.
-  return api.testing.FuchsiaTestResults(
-      name='booted',
-      build_dir=build_dir,
-      results_dir=test_results_dir,
-      zircon_kernel_log=result.output,
-      outputs=test_results_map,
-      api=api,
-      symbolizer_output=symbolizer_output,
-      checkout_root=api.path['start_dir'],
-  )
+  with api.step.nest('booted test results'):
+    return api.testing.FuchsiaTestResults(
+        build_dir=build_dir,
+        results_dir=test_results_dir,
+        zircon_kernel_log=result.output,
+        outputs=test_results_map,
+        api=api,
+        symbolizer_output=symbolizer_output,
+        checkout_root=api.path['start_dir'],
+    )
 
 def RunTestsInQEMU(api, target, build_dir, use_kvm):
   """Executes Zircon tests in QEMU on a different machine.
@@ -484,16 +484,16 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
   ).raw_io.output_dir
 
   # Analyze the test results and report them in the presentation.
-  return api.testing.FuchsiaTestResults(
-      name='booted',
-      build_dir=build_dir,
-      results_dir=test_results_dir,
-      zircon_kernel_log=booted_result.output,
-      outputs=test_results_map,
-      api=api,
-      symbolizer_output=symbolizer_output,
-      checkout_root=api.path['start_dir'],
-  )
+  with api.step.nest('booted test results'):
+    return api.testing.FuchsiaTestResults(
+        build_dir=build_dir,
+        results_dir=test_results_dir,
+        zircon_kernel_log=booted_result.output,
+        outputs=test_results_map,
+        api=api,
+        symbolizer_output=symbolizer_output,
+        checkout_root=api.path['start_dir'],
+    )
 
 def ConstructTestTaskRequest(api, name, cmd, target, use_kvm, isolated_hash,
                              outputs=[], timeout_secs=60*60):

@@ -1233,6 +1233,9 @@
     "cmd": [],
     "name": "task results",
     "~followup_annotations": [
+      "@@@STEP_LOG_LINE@symbolized logs@bt1@@@",
+      "@@@STEP_LOG_LINE@symbolized logs@bt2@@@",
+      "@@@STEP_LOG_END@symbolized logs@@@",
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
       "@@@STEP_LOG_END@kernel log@@@"
     ]
@@ -1252,10 +1255,7 @@
     "stdin": "hello world!",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@bt1@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@bt2@@@",
-      "@@@STEP_LOG_END@symbolized logs@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

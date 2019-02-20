@@ -1736,10 +1736,21 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia-0001 task results",
+    "name": "fuchsia-0001 test results",
     "~followup_annotations": [
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_END@symbolized logs@@@",
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
-      "@@@STEP_LOG_END@kernel log@@@"
+      "@@@STEP_LOG_END@kernel log@@@",
+      "@@@STEP_LOG_LINE@testrunner-stdout.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@testrunner-stdout.txt@@@",
+      "@@@STEP_LOG_LINE@testrunner-stderr.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@testrunner-stderr.txt@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_END@summary.json@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@"
     ]
   },
   {
@@ -1753,14 +1764,11 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "fuchsia-0001 task results.symbolize logs",
+    "name": "fuchsia-0001 test results.symbolize logs",
     "stdin": "hello world!",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_END@symbolized logs@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -1771,7 +1779,7 @@
       "::",
       "[CLEANUP]/test_results/1"
     ],
-    "name": "fuchsia-0001 task results.extract test results",
+    "name": "fuchsia-0001 test results.extract",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1788,11 +1796,9 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "fuchsia-0001 task results.read testrunner-stdout.txt",
+    "name": "fuchsia-0001 test results.read testrunner-stdout.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@testrunner-stdout.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@testrunner-stdout.txt@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -1807,21 +1813,9 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "fuchsia-0001 task results.read testrunner-stderr.txt",
+    "name": "fuchsia-0001 test results.read testrunner-stderr.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@testrunner-stderr.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@testrunner-stderr.txt@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "fuchsia-0001 test results",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
-      "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -1851,10 +1845,21 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia-0000 task results",
+    "name": "fuchsia-0000 test results",
     "~followup_annotations": [
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_END@symbolized logs@@@",
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
-      "@@@STEP_LOG_END@kernel log@@@"
+      "@@@STEP_LOG_END@kernel log@@@",
+      "@@@STEP_LOG_LINE@testrunner-stdout.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@testrunner-stdout.txt@@@",
+      "@@@STEP_LOG_LINE@testrunner-stderr.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@testrunner-stderr.txt@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_END@summary.json@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@"
     ]
   },
   {
@@ -1868,19 +1873,16 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "fuchsia-0000 task results.symbolize logs",
+    "name": "fuchsia-0000 test results.symbolize logs",
     "stdin": "hello world!",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_END@symbolized logs@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "fuchsia-0000 task results.ensure bsdtar",
+    "name": "fuchsia-0000 test results.ensure bsdtar",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1897,7 +1899,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "fuchsia-0000 task results.ensure bsdtar.ensure_installed",
+    "name": "fuchsia-0000 test results.ensure bsdtar.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1923,7 +1925,7 @@
       "-C",
       "[CLEANUP]/test_results/0"
     ],
-    "name": "fuchsia-0000 task results.extract test results",
+    "name": "fuchsia-0000 test results.extract",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1940,11 +1942,9 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "fuchsia-0000 task results.read testrunner-stdout.txt",
+    "name": "fuchsia-0000 test results.read testrunner-stdout.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@testrunner-stdout.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@testrunner-stdout.txt@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -1959,21 +1959,9 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "fuchsia-0000 task results.read testrunner-stderr.txt",
+    "name": "fuchsia-0000 test results.read testrunner-stderr.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@testrunner-stderr.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@testrunner-stderr.txt@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "fuchsia-0000 test results",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
-      "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -2003,10 +1991,21 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia-0002 task results",
+    "name": "fuchsia-0002 test results",
     "~followup_annotations": [
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_END@symbolized logs@@@",
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
-      "@@@STEP_LOG_END@kernel log@@@"
+      "@@@STEP_LOG_END@kernel log@@@",
+      "@@@STEP_LOG_LINE@testrunner-stdout.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@testrunner-stdout.txt@@@",
+      "@@@STEP_LOG_LINE@testrunner-stderr.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@testrunner-stderr.txt@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_END@summary.json@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@"
     ]
   },
   {
@@ -2020,14 +2019,11 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "fuchsia-0002 task results.symbolize logs",
+    "name": "fuchsia-0002 test results.symbolize logs",
     "stdin": "hello world!",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_END@symbolized logs@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -2040,7 +2036,7 @@
       "-C",
       "[CLEANUP]/test_results/2"
     ],
-    "name": "fuchsia-0002 task results.extract test results",
+    "name": "fuchsia-0002 test results.extract",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2057,11 +2053,9 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "fuchsia-0002 task results.read testrunner-stdout.txt",
+    "name": "fuchsia-0002 test results.read testrunner-stdout.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@testrunner-stdout.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@testrunner-stdout.txt@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -2076,21 +2070,9 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "fuchsia-0002 task results.read testrunner-stderr.txt",
+    "name": "fuchsia-0002 test results.read testrunner-stderr.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@testrunner-stderr.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@testrunner-stderr.txt@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "fuchsia-0002 test results",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
-      "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

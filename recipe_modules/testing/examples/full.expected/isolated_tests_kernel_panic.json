@@ -619,6 +619,9 @@
     "name": "task results",
     "~followup_annotations": [
       "@@@STEP_TEXT@kernel panic@@@",
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_END@symbolized logs@@@",
       "@@@STEP_LOG_LINE@kernel log@KERNEL PANIC@@@",
       "@@@STEP_LOG_END@kernel log@@@",
       "@@@STEP_FAILURE@@@"
@@ -639,10 +642,7 @@
     "stdin": "KERNEL PANIC",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_END@symbolized logs@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

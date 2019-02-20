@@ -1346,10 +1346,21 @@
   },
   {
     "cmd": [],
-    "name": "Vim2 task results",
+    "name": "Vim2 test results",
     "~followup_annotations": [
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_END@symbolized logs@@@",
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
-      "@@@STEP_LOG_END@kernel log@@@"
+      "@@@STEP_LOG_END@kernel log@@@",
+      "@@@STEP_LOG_LINE@testrunner-stdout.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@testrunner-stdout.txt@@@",
+      "@@@STEP_LOG_LINE@testrunner-stderr.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@testrunner-stderr.txt@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_END@summary.json@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@"
     ]
   },
   {
@@ -1363,19 +1374,16 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "Vim2 task results.symbolize logs",
+    "name": "Vim2 test results.symbolize logs",
     "stdin": "hello world!",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_END@symbolized logs@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "Vim2 task results.ensure bsdtar",
+    "name": "Vim2 test results.ensure bsdtar",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1392,7 +1400,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "Vim2 task results.ensure bsdtar.ensure_installed",
+    "name": "Vim2 test results.ensure bsdtar.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1418,7 +1426,7 @@
       "-C",
       "[CLEANUP]/test_results/0"
     ],
-    "name": "Vim2 task results.extract test results",
+    "name": "Vim2 test results.extract",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1435,11 +1443,9 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "Vim2 task results.read testrunner-stdout.txt",
+    "name": "Vim2 test results.read testrunner-stdout.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@testrunner-stdout.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@testrunner-stdout.txt@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -1454,21 +1460,9 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "Vim2 task results.read testrunner-stderr.txt",
+    "name": "Vim2 test results.read testrunner-stderr.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@testrunner-stderr.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@testrunner-stderr.txt@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "Vim2 test results",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
-      "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
