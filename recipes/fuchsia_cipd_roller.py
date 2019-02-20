@@ -32,6 +32,12 @@ PROPERTIES = {
         Property(
             kind=List(str),
             help='The list of CIPD packages to update in $import_in'),
+    'lockfiles':
+        Property(
+            kind=List(str),
+            default=[],
+            help=
+            'The list of lockfiles to update in "${manifest}=${lockfile}" format'),
     'dry_run':
         Property(
             kind=bool,
@@ -63,7 +69,7 @@ def GetTagsFromCIPD(api, cipd_pkg, tag):
       [cipd_tag.tag for cipd_tag in cipd_tags if cipd_tag.tag.startswith(tag)])
 
 
-def RunSteps(api, project, manifest, remote, import_in, packages, dry_run, tag):
+def RunSteps(api, project, manifest, remote, import_in, packages, lockfiles, dry_run, tag):
   api.jiri.ensure_jiri()
 
   with api.context(infra_steps=True):
@@ -98,6 +104,13 @@ def RunSteps(api, project, manifest, remote, import_in, packages, dry_run, tag):
       api.step('manifest up-to-date; nothing to roll', None)
       return
 
+    # Update the lockfiles.
+    for lock_entry in lockfiles:
+      fields = lock_entry.split('=')
+      manifest = fields[0]
+      lock = fields[1]
+      api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
+
     message = COMMIT_MESSAGE.format(packages=packages, version=version)
 
     # Land the changes.
@@ -114,13 +127,17 @@ def GenTests(api):
       'chromium/fuchsia/webrunner-arm64', 'chromium/fuchsia/webrunner-amd64',
       'chromium/fuchsia/fidl'
   ]
+  default_lockfiles = [
+      'integration/flower=integration/jiri.lock',
+  ]
 
   default_properties = api.properties(
       project='integration',
       manifest='minimal',
       remote='https://fuchsia.googlesource.com',
       import_in='chromium/chromium',
-      packages=default_packages)
+      packages=default_packages,
+      lockfiles=default_lockfiles)
 
   yield (api.test('default') + default_properties + api.step_data(
       'cipd describe chromium/fuchsia/fidl',

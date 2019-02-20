@@ -246,6 +246,23 @@
     ]
   },
   {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "resolve",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-local-manifest=True",
+      "-enable-project-lock=False",
+      "-enable-package-lock=True",
+      "-output",
+      "integration/jiri.lock",
+      "integration/flower"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "name": "jiri resolve"
+  },
+  {
     "cmd": [],
     "cwd": "[START_DIR]/integration",
     "name": "ensure_gerrit"

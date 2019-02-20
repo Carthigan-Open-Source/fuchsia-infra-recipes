@@ -1629,9 +1629,9 @@ Recipe for building Fuchsia and running tests.
 
 Recipe for rolling CIPD prebuilts into Fuchsia.
 
-&mdash; **def [GetTagsFromCIPD](/recipes/fuchsia_cipd_roller.py#60)(api, cipd_pkg, tag):**
+&mdash; **def [GetTagsFromCIPD](/recipes/fuchsia_cipd_roller.py#66)(api, cipd_pkg, tag):**
 
-&mdash; **def [RunSteps](/recipes/fuchsia_cipd_roller.py#66)(api, project, manifest, remote, import_in, packages, dry_run, tag):**
+&mdash; **def [RunSteps](/recipes/fuchsia_cipd_roller.py#72)(api, project, manifest, remote, import_in, packages, lockfiles, dry_run, tag):**
 ### *recipes* / [fuchsia\_connectivity\_hacky](/recipes/fuchsia_connectivity_hacky.py)
 
 [DEPS](/recipes/fuchsia_connectivity_hacky.py#14): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/path][recipe_engine/recipe_modules/path]
