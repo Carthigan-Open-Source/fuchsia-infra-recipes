@@ -110,6 +110,7 @@ class JiriApi(recipe_api.RecipeApi):
              rebase_tracked=False,
              local_manifest=False,
              run_hooks=True,
+             fetch_packages=True,
              snapshot=None,
              attempts=3,
              **kwargs):
@@ -126,6 +127,8 @@ class JiriApi(recipe_api.RecipeApi):
       cmd.append('-local-manifest=true')
     if not run_hooks:
       cmd.append('-run-hooks=false')
+    if not fetch_packages:
+      cmd.append('-fetch-packages=false')
     if snapshot is not None:
       cmd.append(snapshot)
 
@@ -138,6 +141,15 @@ class JiriApi(recipe_api.RecipeApi):
     ]
     if local_manifest:
       cmd.append('-local-manifest=true')
+    return self(*cmd)
+
+  def fetch_packages(self, local_manifest=False, attempts=3):
+    cmd = [
+        'fetch-packages',
+        '-attempts=%d' % attempts,
+    ]
+    if local_manifest:
+      cmd.append('-local_manifest=true')
     return self(*cmd)
 
   def clean(self, all=False, **kwargs):

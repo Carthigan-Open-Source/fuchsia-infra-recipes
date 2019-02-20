@@ -306,6 +306,32 @@
   {
     "cmd": [
       "[START_DIR]/cipd/jiri/jiri",
+      "update",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-autoupdate=false",
+      "-attempts=3",
+      "-rebase-tracked",
+      "-fetch-packages=false"
+    ],
+    "name": "jiri update (3)"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "fetch-packages",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-attempts=3",
+      "-local_manifest=true"
+    ],
+    "name": "jiri fetch-packages"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
       "snapshot",
       "-vv",
       "-time",
