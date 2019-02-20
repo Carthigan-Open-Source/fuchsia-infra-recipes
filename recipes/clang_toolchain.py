@@ -329,6 +329,10 @@ def RunSteps(api, repository, platform):
           '-D{BOOTSTRAP_}CMAKE_C_COMPILER_TARGET={target_triple}',
           '-D{BOOTSTRAP_}CMAKE_CXX_COMPILER_TARGET={target_triple}',
         ])
+    elif api.platform.name == 'mac':
+      options.extend([
+        '-DLLVM_ENABLE_LTO=OFF',
+      ])
 
     # STAGE2_ prefixed flags are passed to the second stage by the first stage build.
     options.extend([

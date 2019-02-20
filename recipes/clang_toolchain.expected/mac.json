@@ -1118,6 +1118,7 @@
       "-DCMAKE_INSTALL_PREFIX=",
       "-DLLVM_ENABLE_PROJECTS=clang;clang-tools-extra;lld",
       "-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind",
+      "-DLLVM_ENABLE_LTO=OFF",
       "-DLINUX_aarch64-linux-gnu_SYSROOT=[START_DIR]/cipd/linux-arm64",
       "-DLINUX_armv7-linux-gnueabihf_SYSROOT=[START_DIR]/cipd/linux-armhf",
       "-DLINUX_i386-linux-gnu_SYSROOT=[START_DIR]/cipd/linux-i386",
