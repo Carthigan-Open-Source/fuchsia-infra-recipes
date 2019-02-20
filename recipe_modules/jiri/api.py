@@ -302,20 +302,28 @@ class JiriApi(recipe_api.RecipeApi):
     cmd = ['override', '-revision', new_revision, project, remote]
     return self(*cmd)
 
-  def resolve(self, local_manifest=False, output=None, manifests=[]):
+  def resolve(self,
+              local_manifest=False,
+              enable_project_lock=False,
+              enable_package_lock=True,
+              output=None,
+              manifests=[]):
     """Generate jiri lockfile in json format for <manifest ...>. If no manifest
     provided, jiri will use .jiri_manifest by default.
 
     Args:
-      local_manifest (bool): use local manifest.
+      local_manifest (bool): whether to use local manifest.
+      enable_project_lock (bool): whether to generate locks for projects.
+      enable_package_lock (bool): whether to generate locks for packages.
       output (Path): path to the generated lockfile.
       manifests (List): list of manifests to generate a lock file for.
     """
     cmd = [
         'resolve',
+        '-local-manifest=%r' % local_manifest,
+        '-enable-project-lock=%r' % enable_project_lock,
+        '-enable-package-lock=%r' % enable_package_lock,
     ]
-    if local_manifest:
-      cmd.append('-local-manifest=true')
     if output:
       cmd.extend(['-output', output])
     if manifests:

@@ -890,7 +890,7 @@ Args:
 Returns:
   A step to edit the manifest.
 
-&mdash; **def [emit\_source\_manifest](/recipe_modules/jiri/api.py#359)(self):**
+&mdash; **def [emit\_source\_manifest](/recipe_modules/jiri/api.py#367)(self):**
 
 Emits a source manifest for this build for the current jiri checkout.
 
@@ -951,7 +951,7 @@ Args:
 Returns:
   A step to provide structured info on existing projects and branches.
 
-&mdash; **def [read\_manifest\_element](/recipe_modules/jiri/api.py#364)(self, manifest, element_type, element_name):**
+&mdash; **def [read\_manifest\_element](/recipe_modules/jiri/api.py#372)(self, manifest, element_type, element_name):**
 
 Reads information about a <project>, <import> or <package> from a
 manifest file.
@@ -972,21 +972,23 @@ Returns:
       if 'remote' in project:
           ...
 
-&mdash; **def [resolve](/recipe_modules/jiri/api.py#305)(self, local_manifest=False, output=None, manifests=[]):**
+&mdash; **def [resolve](/recipe_modules/jiri/api.py#305)(self, local_manifest=False, enable_project_lock=False, enable_package_lock=True, output=None, manifests=[]):**
 
 Generate jiri lockfile in json format for <manifest ...>. If no manifest
 provided, jiri will use .jiri_manifest by default.
 
 Args:
-  local_manifest (bool): use local manifest.
+  local_manifest (bool): whether to use local manifest.
+  enable_project_lock (bool): whether to generate locks for projects.
+  enable_package_lock (bool): whether to generate locks for packages.
   output (Path): path to the generated lockfile.
   manifests (List): list of manifests to generate a lock file for.
 
 &mdash; **def [run\_hooks](/recipe_modules/jiri/api.py#134)(self, local_manifest=False, attempts=3):**
 
-&mdash; **def [snapshot](/recipe_modules/jiri/api.py#325)(self, file=None, test_data=None, \*\*kwargs):**
+&mdash; **def [snapshot](/recipe_modules/jiri/api.py#333)(self, file=None, test_data=None, \*\*kwargs):**
 
-&mdash; **def [source\_manifest](/recipe_modules/jiri/api.py#338)(self, file=None, test_data=None, \*\*kwargs):**
+&mdash; **def [source\_manifest](/recipe_modules/jiri/api.py#346)(self, file=None, test_data=None, \*\*kwargs):**
 
 Generates a source manifest JSON file.
 

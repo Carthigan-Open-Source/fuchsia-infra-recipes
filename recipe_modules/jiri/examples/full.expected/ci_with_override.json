@@ -183,7 +183,9 @@
       "-vv",
       "-time",
       "-j=50",
-      "-local-manifest=true",
+      "-local-manifest=True",
+      "-enable-project-lock=True",
+      "-enable-package-lock=True",
       "-output",
       "[CLEANUP]",
       "topaz/topaz"

@@ -71,6 +71,8 @@ def RunSteps(api, tryjob, override):
   # Resolve CIPD lock file.
   api.jiri.resolve(
       local_manifest=True,
+      enable_project_lock=True,
+      enable_package_lock=True,
       output=api.path['cleanup'],
       manifests=[
           'topaz/topaz',
