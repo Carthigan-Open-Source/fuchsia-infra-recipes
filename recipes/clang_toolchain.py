@@ -445,7 +445,7 @@ def RunSteps(api, repository, platform):
         properties=properties,
       ),
       project='fuchsia',
-      jobs=(name % 'ci' if ci else 'prod' for name in (
+      jobs=(name % ('ci' if ci else 'prod') for name in (
         'fuchsia-arm64-debug-clang_%s',
         'fuchsia-arm64-release-clang_%s',
         'fuchsia-x64-debug-clang_%s',
