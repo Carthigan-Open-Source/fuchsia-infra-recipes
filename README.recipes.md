@@ -1174,7 +1174,7 @@ Args:
 
 An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds.
 
-&mdash; **def [analyze\_task\_result](/recipe_modules/testing/api.py#1169)(self, result, build_dir, checkout_root, symbolizer_output=None):**
+&mdash; **def [analyze\_task\_result](/recipe_modules/testing/api.py#1170)(self, result, build_dir, checkout_root, symbolizer_output=None):**
 
 Analyzes a swarming.TaskResult and reports results as a step.
 
@@ -1192,7 +1192,7 @@ Raises:
 
 The current version of botanist being used.
 
-&mdash; **def [deprecated\_test](/recipe_modules/testing/api.py#854)(self, build, test_pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
+&mdash; **def [deprecated\_test](/recipe_modules/testing/api.py#855)(self, build, test_pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
 
 Tests a Fuchsia build on the specified device.
 
@@ -1246,7 +1246,7 @@ Whether to run tests.
 
 &mdash; **def [test](/recipe_modules/testing/api.py#202)(self, build, shards=None):**
 
-&mdash; **def [test\_in\_shards](/recipe_modules/testing/api.py#995)(self, test_pool, build, shards, timeout_secs=(40 \* 60)):**
+&mdash; **def [test\_in\_shards](/recipe_modules/testing/api.py#996)(self, test_pool, build, shards, timeout_secs=(40 \* 60)):**
 
 Tests a Fuchsia build by sharding.
 

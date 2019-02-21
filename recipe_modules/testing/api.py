@@ -606,6 +606,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_dimensions(pool=test_pool, os='Debian', cpu=build.target, kvm='1').
       with_io_timeout_secs(TEST_IO_TIMEOUT_SECS).
       with_execution_timeout_secs(timeout_secs).
+      with_expiration_secs(self._swarming_expiration_timeout_secs).
       with_secret_bytes(secret_bytes).
       with_outputs([TEST_RESULTS_MINFS_NAME]).
       with_cipd_ensure_file(ensure_file)
