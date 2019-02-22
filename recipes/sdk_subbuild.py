@@ -81,7 +81,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, sdk_id):
       build_type='release',
       packages=['topaz/packages/sdk/topaz'],
       gn_args=['build_sdk_archives=true',
-               'sdk_id=%s' % sdk_id],
+               'sdk_id="%s"' % sdk_id],
       ninja_targets=['sdk/archive/topaz.tar.gz'],
   )
 
