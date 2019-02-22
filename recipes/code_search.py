@@ -54,20 +54,21 @@ def RunSteps(api, manifest, project, remote, super_manifest_project):
   api.file.ensure_directory('make dirs', super_manifest_project_path)
 
   # Checkout super manifest project.
-  api.git.checkout(url=super_manifest_project, path=super_manifest_project_path)
+  api.git.checkout(url=super_manifest_project, path=super_manifest_project_path, submodules=False)
 
+  generate_script_path = super_manifest_project_path.join(GENERATE_SCRIPT)
   with api.context(cwd=super_manifest_project_path):
     # Generate submodule update script.
     # See https://fuchsia.googlesource.com/jiri/+/master/cmd/jiri/generate-gitmodules.go
     # for details.
     api.jiri('generate-gitmodules', '--redir-root', '--generate-script',
-             GENERATE_SCRIPT, '.gitmodules')
-    api.step('run setup.sh', [GENERATE_SCRIPT])
-    api.file.remove('remove setup.sh', GENERATE_SCRIPT)
+             generate_script_path, '.gitmodules')
+    api.step('run setup.sh', [generate_script_path])
+    api.file.remove('remove setup.sh', generate_script_path)
     # Add & Push updated submodules.
     api.git.commit(message='Update submodules based on jiri manifest',
                    all_files=True)
-    api.git.push(ref='master')
+    api.git('push', 'origin', 'HEAD:master')
 
 
 def GenTests(api):
