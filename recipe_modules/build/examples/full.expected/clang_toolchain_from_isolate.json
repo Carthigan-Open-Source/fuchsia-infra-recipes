@@ -71,7 +71,7 @@
       "[START_DIR]/out",
       "-j",
       "2",
-      "CLANG_TOOLCHAIN_PREFIX=[CLEANUP]/clang_tmp_1/bin/"
+      "clang_tool_dir=\"[CLEANUP]/clang_tmp_1/bin\""
     ],
     "name": "build.zircon",
     "~followup_annotations": [

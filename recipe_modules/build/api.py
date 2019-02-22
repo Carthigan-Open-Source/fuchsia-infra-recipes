@@ -449,7 +449,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             'isolated': isolated,
         }[self._clang_toolchain['type']]()
 
-        zircon_args.append('CLANG_TOOLCHAIN_PREFIX=%s/' % clang_dir.join('bin'))
+        zircon_args.append('clang_tool_dir="%s"' % clang_dir.join('bin'))
         gn_args.append('clang_prefix="%s"' % clang_dir.join('bin'))
 
       @contextmanager
