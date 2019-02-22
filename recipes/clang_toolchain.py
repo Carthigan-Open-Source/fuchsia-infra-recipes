@@ -149,6 +149,7 @@ def upload_package(api, name, platform, staging_dir, version, revision, remote):
 
 
 def RunSteps(api, repository, platform):
+  api.gitiles.ensure_gitiles()
   api.goma.ensure_goma()
   api.gsutil.ensure_gsutil()
 
@@ -438,11 +439,21 @@ def RunSteps(api, repository, platform):
     })
 
   if target_platform == 'linux-amd64':
+    host = 'fuchsia.googlesource.com'
+    project = 'fuchsia'
+    refs = api.gitiles.refs('https://%s/%s' % (host, project))
+    ref = 'refs/heads/master'
+    revision = refs.get(ref, 'HEAD')
+
     # Do a full integration build. This will use the just-built toolchain
     # to build all of Fuchsia to check whether there are any regressions.
     api.scheduler.emit_trigger(
       api.scheduler.BuildbucketTrigger(
         properties=properties,
+        tags={
+          'buildset': 'commit/gitiles/%s/%s/+/%s' % (host, project, revision),
+          'gitiles_ref': ref,
+        }
       ),
       project='fuchsia',
       jobs=(name % ('ci' if ci else 'prod') for name in (
@@ -464,7 +475,8 @@ def GenTests(api):
          ) +
          api.runtime(is_luci=True, is_experimental=False) +
          api.platform.name('linux') +
-         api.properties(platform='linux-amd64'))
+         api.properties(platform='linux-amd64') +
+         api.gitiles.refs('refs', ('refs/heads/master', 'b' * 40)))
 
   yield (api.test('prod') +
          api.buildbucket.ci_build(
@@ -475,7 +487,8 @@ def GenTests(api):
          ) +
          api.runtime(is_luci=True, is_experimental=False) +
          api.platform.name('linux') +
-         api.properties(platform='linux-amd64'))
+         api.properties(platform='linux-amd64') +
+         api.gitiles.refs('refs', ('refs/heads/master', 'b' * 40)))
 
   yield (api.test('cipd') +
          api.buildbucket.ci_build(
@@ -489,7 +502,8 @@ def GenTests(api):
          api.properties(platform='linux-amd64') +
          api.step_data('cipd search fuchsia/clang/linux-amd64 ' +
                        'git_revision:' + 'a' * 40,
-                       api.cipd.example_search('fuchsia/clang/linux-amd64', [])))
+                       api.cipd.example_search('fuchsia/clang/linux-amd64', [])) +
+         api.gitiles.refs('refs', ('refs/heads/master', 'b' * 40)))
 
   yield (api.test('arm64') +
          api.buildbucket.ci_build(
