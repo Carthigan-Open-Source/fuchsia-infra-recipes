@@ -11,6 +11,8 @@ This differs from the fuchsia recipe in the following ways:
 * Tests are always run.
 """
 
+from recipe_engine.recipe_api import Property
+
 DEPS = [
     'infra/build',
     'infra/checkout',
@@ -18,9 +20,16 @@ DEPS = [
     'infra/testing',
     'recipe_engine/buildbucket',
     'recipe_engine/path',
+    'recipe_engine/properties',
 ]
 
-def RunSteps(api):
+PROPERTIES = {
+    'testbed':
+        Property(kind=str, help='The testbed swarming dimension.', default=None),
+}
+
+
+def RunSteps(api, testbed):
 
   checkout = api.checkout.deprecated_fuchsia_checkout(
       path=api.path['start_dir'],
@@ -41,15 +50,13 @@ def RunSteps(api):
 
   test_results = api.testing.deprecated_test(
       build=build,
-      test_pool='fuchsia.tests',
+      test_pool='fuchsia.tests.connectivity',
       timeout_secs=60*60,
       pave=True,
       test_cmds=['run fuchsia-pkg://fuchsia.com/sl4f#meta/sl4f.cmx'],
       device_type='Intel NUC Kit NUC6i3SYK',
       extra_dimensions={
-          # TODO(chok) - Replace this with a more generic dimension such as
-          # "bt_rf_chamber: True"
-          'id': 'fuchsia-tests-x64-lab01-0001--ocean-drank-wick-spot',
+          'testbed': testbed,
       },
       host_cmd=['/etc/connectivity/host_cmds.sh'],
   )

@@ -1648,7 +1648,7 @@ Recipe for rolling CIPD prebuilts into Fuchsia.
 &mdash; **def [RunSteps](/recipes/fuchsia_cipd_roller.py#72)(api, project, manifest, remote, import_in, packages, lockfiles, dry_run, tag):**
 ### *recipes* / [fuchsia\_connectivity\_hacky](/recipes/fuchsia_connectivity_hacky.py)
 
-[DEPS](/recipes/fuchsia_connectivity_hacky.py#14): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/path][recipe_engine/recipe_modules/path]
+[DEPS](/recipes/fuchsia_connectivity_hacky.py#16): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties]
 
 Recipe for building Fuchsia and running connectivity tests.
 
@@ -1659,7 +1659,7 @@ This differs from the fuchsia recipe in the following ways:
 * Host-side connectivity tests are run instead of unit tests.
 * Tests are always run.
 
-&mdash; **def [RunSteps](/recipes/fuchsia_connectivity_hacky.py#23)(api):**
+&mdash; **def [RunSteps](/recipes/fuchsia_connectivity_hacky.py#32)(api, testbed):**
 ### *recipes* / [fuchsia\_perf](/recipes/fuchsia_perf.py)
 
 [DEPS](/recipes/fuchsia_perf.py#21): [build](#recipe_modules-build), [catapult](#recipe_modules-catapult), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [minfs](#recipe_modules-minfs), [testing](#recipe_modules-testing), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/time][recipe_engine/recipe_modules/time]
