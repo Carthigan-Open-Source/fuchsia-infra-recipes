@@ -136,20 +136,14 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
             )
           test_results.raise_failures()
 
-    if run_host_tests:
-      test_results = api.testing.test_on_host(build)
-      # Ensure failed_test_outputs gets filled out when tests fail.
-      if test_results.summary and test_results.failed_test_outputs:
-        assert test_results.failed_test_outputs['[START_DIR]/hello']
-      # Ensure passed_test_outputs gets filled out when tests pass.
-      if test_results.summary and test_results.passed_test_outputs:
-        assert test_results.passed_test_outputs['[START_DIR]/hello']
-      test_results.raise_failures()
-
   api.testing.run_tests
   api.testing.networking_for_tests
   api.testing.requires_secrets
   api.testing.device_type
+
+  if(run_host_tests):
+    test_results = api.build.test_on_host(build)
+
 
 def GenTests(api):
   # Test cases for running Fuchsia tests as a swarming task.
@@ -179,17 +173,6 @@ def GenTests(api):
           networking_for_tests=True,
           requires_secrets=True,
       ),
-  )
-  yield api.fuchsia.test(
-      'host_tests',
-      properties=dict(run_host_tests=True),
-  )
-  yield api.fuchsia.test(
-      'host_tests_builder_tester_split',
-      properties=dict({
-          'test.run_host_tests': True,
-          'experimental.builder_tester': True
-      }),
   )
   yield api.fuchsia.test(
       'isolated_tests_arm64',
@@ -263,12 +246,6 @@ def GenTests(api):
           api.step_data('task results.symbolize logs',
                         api.raw_io.stream_output('bt1\nbt2\n'))
       ])
-  yield api.fuchsia.test(
-      'host_tests_failure',
-      expect_failure=True,  # Failure step injected below.
-      properties=dict(run_host_tests=True),
-      steps=[api.fuchsia.test_step_data(failure=True, host_results=True)])
-
   yield api.fuchsia.test(
       'isolated_tests_no_resource',
       expect_failure=True,  # Failure step injected below.
@@ -505,3 +482,8 @@ def GenTests(api):
           api.fuchsia.test_step_data(shard_name='fuchsia-0000'),
           api.fuchsia.test_step_data(shard_name='fuchsia-0001', failure=True),
       ])
+
+  yield api.fuchsia.test(
+      'host_tests',
+      properties=dict(run_host_tests=True),
+  )

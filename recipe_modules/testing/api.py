@@ -183,7 +183,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   FuchsiaTestResults = FuchsiaTestResults
 
   def __init__(self, swarming_expiration_timeout_secs, test_in_shards,
-               run_tests, runtests_args, run_host_tests, test_pool,
+               run_tests, runtests_args, test_pool,
                device_type, networking_for_tests, pave,
                test_timeout_secs, requires_secrets, *args, **kwargs):
     super(FuchsiaTestApi, self).__init__(*args, **kwargs)
@@ -191,7 +191,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     self._test_in_shards = test_in_shards
     self._run_tests = run_tests
     self._runtests_args = runtests_args
-    self._run_host_tests = run_host_tests
     self._test_pool = test_pool
     self._device_type = device_type
     self._networking_for_tests = networking_for_tests
@@ -228,11 +227,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             )
         ]
 
-    host_test_results = None
-    if self._run_host_tests:
-      host_test_results = self.test_on_host(build)
-
-    return all_results, host_test_results
+    return all_results
 
   def _analyze_test_results(self, test_results, presentation=None):
     """Analyzes test results represented by FuchsiaTestResults objects
@@ -326,59 +321,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         multithreaded=True)
     step_result.presentation.links['index.html'] = self.m.gsutil._http_url(
         gcs_bucket, self.m.gsutil.join(dst, 'index.html'), True)
-
-  def test_on_host(self, build):
-    """Tests a Fuchsia build from the host machine.
-
-    Args:
-      build (FuchsiaBuildResults): The Fuchsia build to test.
-
-    Returns:
-      A FuchsiaTestResults representing the completed test.
-    """
-    runtests = build.zircon_build_dir.join('tools', 'runtests')
-    host_test_dir = build.fuchsia_build_dir.join('host_tests')
-
-    # Write test results to the 'host' subdirectory of |results_dir_on_host|
-    # so as not to collide with target test results.
-    test_results_dir = self.results_dir_on_host.join('host')
-
-    # The following executes a script that (1) sets sanitizer-related environment
-    # variables, given a path to the clang pre-built binaries as its first
-    # argument, and then (2) executes the remaining arguments as an appended
-    # command.
-    host_platform = HOST_PLATFORMS[self.m.platform.arch][self.m.platform.bits]
-    set_vars_and_run_cmd = [
-        build.checkout_root.join('build', 'gn_run_binary.sh'),
-        build.checkout_root.join(
-            'buildtools', '%s-%s' % (self.m.platform.name, host_platform),
-            'clang', 'bin'),
-    ]
-
-    # Allow the runtests invocation to fail without resulting in a step failure.
-    # The relevant, individual test failures will be reported during the
-    # processing of summary.json - and an early step failure will prevent this.
-    self.m.step(
-        'run host tests',
-        set_vars_and_run_cmd + [
-            runtests,
-            '-o',
-            self.m.raw_io.output_dir(leak_to=test_results_dir),
-            host_test_dir,
-        ],
-        ok_ret='any')
-
-    # Extract test results.
-    test_results_map = self.m.step.active_result.raw_io.output_dir
-    with self.m.step.nest('host test results'):
-      return self.m.testing.FuchsiaTestResults(
-          build_dir=build.fuchsia_build_dir,
-          results_dir=test_results_dir,
-          zircon_kernel_log=None,  # We did not run tests on target.
-          outputs=test_results_map,
-          api=self.m,
-          checkout_root=build.checkout_root,
-      )
 
   def _symbolize(self, build_dir, data, checkout_root, json_output=None):
     """Invokes zircon's symbolization script to symbolize the given data."""

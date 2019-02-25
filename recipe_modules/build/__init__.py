@@ -7,6 +7,9 @@ DEPS = [
     'infra/minfs',
     'infra/ninja',
     'infra/release',
+    # TODO(IN-825): Delete this dependency once host-side tests are run only
+    # in shards.
+    'infra/testing',
     'infra/testsharder',
     'infra/zbi',
     'recipe_engine/cipd',
@@ -105,5 +108,11 @@ PROPERTIES = {
             kind=bool,
             help=
             'Whether to build and upload a tar archive of all symbolized binaries',
+            default=False),
+    'build.run_host_tests':
+        Property(
+            param_name='run_host_tests',
+            kind=bool,
+            help='Whether to run host tests',
             default=False),
 }

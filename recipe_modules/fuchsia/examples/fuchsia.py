@@ -227,7 +227,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
         test_results.raise_failures()
 
   if run_host_tests:
-    test_results = api.testing.test_on_host(build)
+    test_results = api.build.test_on_host(build)
     # Ensure failed_test_outputs gets filled out when tests fail.
     if test_results.summary and test_results.failed_test_outputs:
       assert test_results.failed_test_outputs['[START_DIR]/hello']

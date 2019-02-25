@@ -47,12 +47,6 @@ PROPERTIES = {
             kind=str,
             help='Shell-quoted string to add to the runtests commandline',
             default=''),
-    'test.run_host_tests':
-        Property(
-            param_name='run_host_tests',
-            kind=bool,
-            help='Whether to run host tests',
-            default=False),
     'test.test_pool':
         Property(
             param_name='test_pool',

@@ -21,6 +21,7 @@ DEPS = [
     'infra/build',
     'infra/checkout',
     'infra/experimental',
+    'infra/fuchsia',
     'recipe_engine/cipd',
     'recipe_engine/path',
     'recipe_engine/properties',
@@ -73,12 +74,14 @@ PROPERTIES = {
             kind=bool,
             help='Whether the checkout is from snapshot.',
             default=False),
+    'run_host_tests':
+        Property(kind=bool, help='Whether to run host tests', default=False),
 }
 
 
 def RunSteps(api, target, build_type, packages, variants, gn_args,
              ninja_targets, board, product, zircon_args, build_images,
-             gcs_bucket, checkout_snapshot):
+             gcs_bucket, checkout_snapshot, run_host_tests):
   upload_results = gcs_bucket
 
   if upload_results:
@@ -113,6 +116,10 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
         archives_to_build=archives_to_build,
     )
 
+  host_test_results = None
+  if run_host_tests:
+    host_test_results = api.build.test_on_host(build)
+
   build.check_fvm_size()
   hash = build.isolate()
   # build and build2 should coincide.
@@ -121,8 +128,18 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket, repo='vendor/foobar')
 
+  if host_test_results:
+      # Ensure failed_test_outputs gets filled out when tests fail.
+      if host_test_results.summary and host_test_results.failed_test_outputs:
+        assert host_test_results.failed_test_outputs['[START_DIR]/hello']
+      # Ensure passed_test_outputs gets filled out when tests pass.
+      if host_test_results.summary and host_test_results.passed_test_outputs:
+        assert host_test_results.passed_test_outputs['[START_DIR]/hello']
+      host_test_results.raise_failures()
+
   api.build.variants
   api.build.build_type
+  api.build.run_host_tests
 
 
 def GenTests(api):
@@ -232,4 +249,14 @@ def GenTests(api):
               'instance': 'abc123',
           },
       },
+  )
+
+  yield api.fuchsia.test(
+      'host_tests_failure',
+      expect_failure=True,  # Failure step injected below.
+      properties=dict(run_host_tests=True),
+      steps=[api.fuchsia.test_step_data(failure=True, host_results=True)])
+  yield api.fuchsia.test(
+      'host_tests',
+      properties=dict(run_host_tests=True),
   )

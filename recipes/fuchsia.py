@@ -325,6 +325,15 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
         archives_to_build=tuple(archives_to_build),
     )
 
+  if api.experimental.builder_tester:
+    if api.build.run_host_tests:
+      host_test_results = api.build.test_on_host(build)
+      host_test_results.raise_failures()
+  else:
+    if run_host_tests:
+      host_test_results = api.build.test_on_host(build)
+      host_test_results.raise_failures()
+
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket, repo=repo)
 
@@ -348,7 +357,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
 
   # Run all the tests
   if api.experimental.builder_tester:
-    all_results, host_test_results = api.testing.test(build, shards)
+    all_results = api.testing.test(build, shards)
   else:
     test_timeout_secs = int(test_timeout_secs)
     all_results = []
@@ -378,10 +387,6 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
             )
         ]
 
-    host_test_results = None
-    if run_host_tests:
-      host_test_results = api.testing.test_on_host(build)
-
   # Upload test resulsts
   if api.experimental.builder_tester:
     if upload_results:
@@ -402,8 +407,6 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
   with api.step.defer_results():
     for test_results in all_results:
       test_results.raise_failures()
-  if host_test_results:
-      host_test_results.raise_failures()
 
   # If run_tests is true, then tests are included in the image, and we only care
   # about the size of the production image without tests.
@@ -504,6 +507,20 @@ def GenTests(api):
           'build.packages': ['topaz/packages/default'],
           'gcs_bucket': '###fuchsia-build###',
           'build.build_type':'release',
+      },
+  )
+  yield api.fuchsia.test(
+      'run_host_test_new_builder_tester_api',
+      clear_default_properties=True,
+      properties={
+          'experimental.builder_tester': True,
+          'checkout.use_snapshot': True,
+          'checkout.project': 'snapshots',
+          'build.target': 'x64',
+          'build.packages': ['topaz/packages/default'],
+          'gcs_bucket': '###fuchsia-build###',
+          'build.build_type':'release',
+          'build.run_host_tests': True,
       },
   )
   # Test cases for exercising the secrets pipeline.
