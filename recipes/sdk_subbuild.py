@@ -79,6 +79,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, sdk_id):
       checkout=checkout,
       target=api.properties.get('target'),
       build_type='release',
+      product='products/sdk_image.gni',
       packages=['topaz/packages/sdk/topaz'],
       gn_args=['build_sdk_archives=true',
                'sdk_id="%s"' % sdk_id],
