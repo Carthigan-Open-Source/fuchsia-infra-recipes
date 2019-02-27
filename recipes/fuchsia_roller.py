@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for rolling Fuchsia layers into upper layers."""
 
-from recipe_engine.config import Enum, Single
+from recipe_engine.config import Enum, List, Single
 from recipe_engine.recipe_api import Property, StepFailure
 
 from urlparse import urlparse
@@ -45,6 +45,20 @@ PROPERTIES = {
             help='Name of the <project> or <import> to edit in $import_in'),
     'revision':
         Property(kind=str, help='Revision', default=None),
+    'lockfiles':
+        Property(
+            kind=List(str),
+            default=[],
+            help=
+           'The list of lockfiles to update in "${manifest}=${lockfile}" format'),
+    # TODO: delete this property after we have full lockfile support in
+    # integration repo
+    'enforce_locks':
+        Property(
+            kind=bool,
+            default=False,
+            help=
+            'Whether to enforce locks from lockfiles'),
     'dry_run':
         Property(
             kind=bool,
@@ -76,12 +90,12 @@ def SsoToHttps(remote):
 # updates behind 'dry_run' as a sort of feature gate. It is passed to
 # api.auto_roller.attempt_roll() which handles committing changes.
 def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
-             revision, dry_run):
+             revision, lockfiles, enforce_locks, dry_run):
   api.jiri.ensure_jiri()
   api.gitiles.ensure_gitiles()
 
   with api.context(infra_steps=True):
-    api.jiri.init()
+    api.jiri.init(use_lock_file=enforce_locks)
     api.jiri.import_manifest(manifest, remote, name=project)
     api.jiri.update(run_hooks=False)
 
@@ -109,6 +123,11 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
 
       changes = api.jiri.edit_manifest(
           import_in, projects=projects, imports=imports)
+      for lock_entry in lockfiles:
+          fields = lock_entry.split('=')
+          manifest = fields[0]
+          lock = fields[1]
+          api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
 
       if len(changes[updated_section]) == 0:
         api.step.active_result.presentation.step_text = 'manifest up-to-date, nothing to roll'
@@ -331,3 +350,19 @@ def GenTests(api):
           element_name='zircon',
           element_type='import',
           test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}))
+
+  # Test a successful roll of peridot into topaz with lockfile.
+  yield (api.test('peridot_with_lockfile') +
+      api.properties(project='topaz',
+                     manifest='manifest/topaz',
+                     import_in='manifest/topaz',
+                     import_from='peridot',
+                     remote='https://fuchsia.googlesource.com/topaz',
+                     revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
+                     lockfiles=['manifest/topaz=jiri.lock']) +
+      api.gitiles.log('log', 'A') + success_step_data +
+      api.jiri.read_manifest_element(api,
+          manifest='manifest/garnet',
+          element_name='peridot',
+          element_type='import',
+          test_output={'remote': 'https://fuchsia.googlesource.com/peridot'}))
