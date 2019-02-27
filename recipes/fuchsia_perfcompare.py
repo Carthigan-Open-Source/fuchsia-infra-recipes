@@ -163,10 +163,12 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
       test_results = api.testing.deprecated_test(
           build=build,
           test_pool=test_pool,
-          timeout_secs=test_timeout_secs,
           pave=pave,
           test_cmds=test_cmds,
           device_type=device_type,
+          symbolize_tool=build.symbolize_tool,
+          llvm_symbolizer=build.llvm_symbolizer,
+          timeout_secs=test_timeout_secs,
       )
       # Make a copy of the perf test results directory.
       copied_dir = api.path['start_dir'].join('perf_results_%s'

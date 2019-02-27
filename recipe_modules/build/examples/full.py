@@ -124,6 +124,10 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
   hash = build.isolate()
   # build and build2 should coincide.
   build2 = api.build.results_from_isolated(hash)
+  build.symbolize_tool
+  build.llvm_symbolizer
+  build.llvm_profdata
+  build.llvm_cov
 
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket, repo='vendor/foobar')

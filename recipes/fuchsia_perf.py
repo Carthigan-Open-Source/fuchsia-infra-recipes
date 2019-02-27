@@ -182,6 +182,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       board=board,
       product=product,
   )
+
   test_results = api.testing.deprecated_test(
       build=build,
       test_pool=test_pool,
@@ -189,6 +190,8 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       pave=pave,
       test_cmds=test_cmds,
       device_type=device_type,
+      symbolize_tool=build.symbolize_tool,
+      llvm_symbolizer=build.llvm_symbolizer,
   )
 
   # Upload results for all of the benchmarks that ran successfully.

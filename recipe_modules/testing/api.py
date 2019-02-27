@@ -156,13 +156,14 @@ class FuchsiaTestResults(object):
 
     return matches
 
-  def upload_results(self, gcs_bucket, process_coverage_data):
+  def upload_results(self, gcs_bucket, process_coverage_data, llvm_profdata,
+                     llvm_cov):
     """Upload select test results (e.g., coverage data) to a given GCS bucket."""
     assert gcs_bucket
     if process_coverage_data:
       assert self._symbolizer_output
-      self._api.testing._process_coverage(self, gcs_bucket,
-                                          self._symbolizer_output)
+      self._api.testing._process_coverage(
+          self, gcs_bucket, self._symbolizer_output, llvm_profdata, llvm_cov)
 
   def raise_failures(self):
     """Raises a step failure if there were test failures."""
@@ -199,7 +200,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     self._test_timeout_secs = test_timeout_secs
     self._requires_secrets = requires_secrets
 
-  def test(self, build, shards=None):
+  def test(self, build, shards, symbolize_tool, llvm_symbolizer):
     self._test_timeout_secs = int(self._test_timeout_secs)
     all_results = []
     if self._run_tests:
@@ -208,6 +209,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             test_pool=self._test_pool,
             build=build,
             shards=shards,
+            symbolize_tool=symbolize_tool,
+            llvm_symbolizer=llvm_symbolizer,
             timeout_secs=self._test_timeout_secs)
       else:
         all_results = [
@@ -223,6 +226,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                     ),
                 ],
                 device_type=self._device_type,
+                symbolize_tool=symbolize_tool,
+                llvm_symbolizer=llvm_symbolizer,
                 external_network=self._networking_for_tests,
                 requires_secrets=self._requires_secrets,
             )
@@ -272,7 +277,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       for test, output in test_results.passed_test_outputs.iteritems():
         report_test_result(test, output, passed=True)
 
-  def _process_coverage(self, test_results, gcs_bucket, symbolizer_output):
+  def _process_coverage(self, test_results, gcs_bucket, symbolizer_output,
+                        llvm_profdata, llvm_cov):
     self.m.gsutil.ensure_gsutil()
 
     with self.m.context(infra_steps=True):
@@ -282,9 +288,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       self.m.cipd.ensure(cipd_dir, pkgs)
 
     host_platform = HOST_PLATFORMS[self.m.platform.arch][self.m.platform.bits]
-    downloads_dir = test_results.checkout_root.join('zircon', 'prebuilt',
-                                                    'downloads')
-    clang_dir = downloads_dir.join('clang', 'bin')
 
     output_dir = self.m.path['cleanup'].join('coverage')
     self.m.step(
@@ -302,9 +305,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             '-output-dir',
             output_dir,
             '-llvm-profdata',
-            clang_dir.join('llvm-profdata'),
+            llvm_profdata,
             '-llvm-cov',
-            clang_dir.join('llvm-cov'),
+            llvm_cov,
         ])
 
     # TODO: move this into gsutil module/deduplicate this with other GCS logic
@@ -323,16 +326,20 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     step_result.presentation.links['index.html'] = self.m.gsutil._http_url(
         gcs_bucket, self.m.gsutil.join(dst, 'index.html'), True)
 
-  def _symbolize(self, build_dir, data, checkout_root, json_output=None):
+  def _symbolize(self,
+                 build_dir,
+                 data,
+                 symbolize_tool,
+                 llvm_symbolizer,
+                 json_output=None):
     """Invokes zircon's symbolization script to symbolize the given data."""
     prev_step = self.m.step.active_result
-    downloads_dir = checkout_root.join('zircon', 'prebuilt', 'downloads')
     symbolize_cmd = [
-        downloads_dir.join('symbolize'),
+        symbolize_tool,
         '-ids',
         build_dir.join('ids.txt'),
         '-llvm-symbolizer',
-        downloads_dir.join('clang', 'bin', 'llvm-symbolizer'),
+        llvm_symbolizer,
     ]
     if json_output:
       symbolize_cmd.extend(['-json-output', json_output])
@@ -800,6 +807,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                       test_pool,
                       test_cmds,
                       device_type,
+                      symbolize_tool,
+                      llvm_symbolizer,
                       timeout_secs=40 * 60,
                       pave=True,
                       external_network=False,
@@ -902,7 +911,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           result=result,
           build_dir=build.fuchsia_build_dir,
           symbolizer_output=symbolizer_output,
-          checkout_root=build.checkout_root,
+          symbolize_tool=symbolize_tool,
+          llvm_symbolizer=llvm_symbolizer,
       )
 
     with self.m.context(infra_steps=True):
@@ -936,7 +946,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       )
 
   # TODO(mknyszek): Rename to test and delete test when this is stable.
-  def test_in_shards(self, test_pool, build, shards, timeout_secs=40 * 60):
+  def test_in_shards(self,
+                     test_pool,
+                     build,
+                     shards,
+                     symbolize_tool,
+                     llvm_symbolizer,
+                     timeout_secs=40 * 60):
     """Tests a Fuchsia build by sharding.
 
     Expects the build and artifacts to be at the same place they were at
@@ -1058,7 +1074,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
               result=result,
               build_dir=build.fuchsia_build_dir,
               symbolizer_output=symbolizer_output,
-              checkout_root=build.checkout_root,
+              symbolize_tool=symbolize_tool,
+              llvm_symbolizer=llvm_symbolizer,
           )
           # Extract results if the task was not subject to an infra failure;
           # otherwise, a step failure will raised on exiting the defer_results()
@@ -1109,7 +1126,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   def analyze_task_result(self,
                           result,
                           build_dir,
-                          checkout_root,
+                          symbolize_tool,
+                          llvm_symbolizer,
                           symbolizer_output=None):
     """Analyzes a swarming.TaskResult and reports results as a step.
 
@@ -1126,7 +1144,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     prev_step = self.m.step.active_result
     if result.output and symbolizer_output:
       # Always symbolize the result output if present in this case.
-      self._symbolize(build_dir, result.output, checkout_root,
+      self._symbolize(build_dir, result.output, symbolize_tool, llvm_symbolizer,
                       symbolizer_output)
     kernel_output_lines = result.output.split('\n')
     prev_step.presentation.logs['kernel log'] = kernel_output_lines

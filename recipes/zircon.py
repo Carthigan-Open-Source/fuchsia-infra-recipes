@@ -323,11 +323,16 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
   assert len(results) == 1
   result = results[0]
   symbolizer_output = api.path['cleanup'].join('symbolizer-output.json')
+  symbolize_tool = api.path['start_dir'].join('zircon', 'prebuilt', 'downloads',
+                                              'symbolize')
+  llvm_symbolizer = api.path['start_dir'].join('zircon', 'prebuilt', 'downloads',
+                                               'clang', 'bin', 'llvm-symbolizer')
   with api.step.nest('task results'):
     api.testing.analyze_task_result(
         result,
         build_dir,
-        api.path['start_dir'],
+        symbolize_tool,
+        llvm_symbolizer,
         symbolizer_output,
     )
 
@@ -448,11 +453,16 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
 
   # Analyze core tests results.
   symbolizer_output = api.path['cleanup'].join('symbolizer-output.json')
+  symbolize_tool = api.path['start_dir'].join('zircon', 'prebuilt', 'downloads',
+                                              'symbolize')
+  llvm_symbolizer = api.path['start_dir'].join('zircon', 'prebuilt', 'downloads',
+                                               'clang', 'bin', 'llvm-symbolizer')
   with api.step.nest('core tests task results'):
     api.testing.analyze_task_result(
         results_map[CORE_TESTS_TASK_NAME],
         build_dir,
-        api.path['start_dir'],
+        symbolize_tool,
+        llvm_symbolizer,
         symbolizer_output,
     )
 
@@ -467,11 +477,16 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
 
   # Analyze booted tests results just like the fuchsia recipe module does.
   booted_result = results_map[BOOTED_TESTS_TASK_NAME]
+  symbolize_tool = api.path['start_dir'].join('zircon', 'prebuilt', 'downloads',
+                                              'symbolize')
+  llvm_symbolizer = api.path['start_dir'].join('zircon', 'prebuilt', 'downloads',
+                                               'clang', 'bin', 'llvm-symbolizer')
   with api.step.nest('booted tests task results'):
     api.testing.analyze_task_result(
         booted_result,
         build_dir,
-        api.path['start_dir'],
+        symbolize_tool,
+        llvm_symbolizer,
         symbolizer_output,
     )
 
@@ -741,9 +756,15 @@ def RunSteps(api, project, manifest, remote, target, variants, gn_args,
     else:
       test_results = RunTestsOnDevice(api, target, build_dir, device_type)
     if gcs_bucket and not api.properties.get('tryjob'):
+      llvm_profdata = test_results.checkout_root.join('zircon', 'prebuilt', 'downloads',
+                                                      'clang', 'bin', 'llvm-profdata')
+      llvm_cov = test_results.checkout_root.join('zircon', 'prebuilt', 'downloads',
+                                                 'clang', 'bin', 'llvm-cov')
       test_results.upload_results(
           gcs_bucket=gcs_bucket,
           process_coverage_data=('profile' in variants),
+          llvm_profdata=llvm_profdata,
+          llvm_cov=llvm_cov,
       )
     test_results.raise_failures()
   if run_host_tests:

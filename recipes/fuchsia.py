@@ -357,7 +357,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
 
   # Run all the tests
   if api.experimental.builder_tester:
-    all_results = api.testing.test(build, shards)
+    all_results = api.testing.test(build, shards, build.symbolize_tool, build.llvm_symbolizer)
   else:
     test_timeout_secs = int(test_timeout_secs)
     all_results = []
@@ -367,6 +367,8 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
             test_pool=test_pool,
             build=build,
             shards=shards,
+            symbolize_tool=build.symbolize_tool,
+            llvm_symbolizer=build.llvm_symbolizer,
             timeout_secs=test_timeout_secs)
       else:
         all_results = [
@@ -382,6 +384,8 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
                     ),
                 ],
                 device_type=device_type,
+                symbolize_tool=build.symbolize_tool,
+                llvm_symbolizer=build.llvm_symbolizer,
                 external_network=networking_for_tests,
                 requires_secrets=requires_secrets,
             )
@@ -394,6 +398,8 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
         test_results.upload_results(
             gcs_bucket=gcs_bucket,
             process_coverage_data='profile' in api.build.variants,
+            llvm_profdata=build.llvm_profdata,
+            llvm_cov=build.llvm_cov,
         )
   else:
     if upload_results:
@@ -401,7 +407,8 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
         test_results.upload_results(
             gcs_bucket=gcs_bucket,
             process_coverage_data='profile' in variants,
-        )
+            llvm_profdata=build.llvm_profdata,
+            llvm_cov=build.llvm_cov)
 
   # Raise test failures
   with api.step.defer_results():

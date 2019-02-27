@@ -194,18 +194,23 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
         build_dir=build.fuchsia_build_dir,
         label='my_label',
     )
-
   if run_tests:
     if test_in_shards:
       all_results = api.testing.test_in_shards(
-          test_pool='fuchsia.tests', build=build, shards=shards)
+          test_pool='fuchsia.tests',
+          build=build,
+          shards=shards,
+          symbolize_tool=build.symbolize_tool,
+          llvm_symbolizer=build.llvm_symbolizer)
     else:
       test_results = api.testing.deprecated_test(
           build=build,
           test_pool='fuchsia.tests',
           pave=pave,
-          device_type=device_type,
           test_cmds=['runtests' + runtests_args] if run_tests else None,
+          device_type=device_type,
+          symbolize_tool=build.symbolize_tool,
+          llvm_symbolizer=build.llvm_symbolizer,
           external_network=networking_for_tests,
           requires_secrets=requires_secrets,
           host_cmd=host_cmd)
@@ -223,6 +228,8 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
           test_results.upload_results(
               gcs_bucket=gcs_bucket,
               process_coverage_data='profile' in variants,
+              llvm_profdata=build.llvm_profdata,
+              llvm_cov=build.llvm_cov,
           )
         test_results.raise_failures()
 

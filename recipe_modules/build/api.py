@@ -225,6 +225,30 @@ class FuchsiaBuildResults(object):
     return self._product
 
   @property
+  def symbolize_tool(self):
+    """The path to the symbolize tool."""
+    return self.checkout_root.join('zircon', 'prebuilt', 'downloads',
+                                   'symbolize')
+
+  @property
+  def llvm_symbolizer(self):
+    """The path to the llvm_symbolizer tool."""
+    return self.checkout_root.join('zircon', 'prebuilt', 'downloads',
+                                   'clang', 'bin', 'llvm-symbolizer')
+
+  @property
+  def llvm_profdata(self):
+    """The path to the llvm_profdata tool."""
+    return self.checkout_root.join('zircon', 'prebuilt', 'downloads',
+                                   'clang', 'bin', 'llvm-profdata')
+
+  @property
+  def llvm_cov(self):
+    """The path to the llvm_cov tool."""
+    return self.checkout_root.join('zircon', 'prebuilt', 'downloads',
+                                   'clang', 'bin', 'llvm-cov')
+
+  @property
   def fvm_size(self):
     """Size of the fvm.sparse.blk produced by the build."""
     if self._fvm_size:
