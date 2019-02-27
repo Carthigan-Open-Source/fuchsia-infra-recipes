@@ -47,7 +47,8 @@ TEST_RESULTS_MINFS_NAME = 'output.fs'
 # The log level to use for botanist invocations in test tasks. Can be one of
 # "fatal", "error", "warning", "info", "debug", or "trace", where "trace" is
 # the most verbose, and fatal is the least.
-BOTANIST_LOG_LEVEL='debug'
+BOTANIST_LOG_LEVEL = 'debug'
+
 
 class FuchsiaTestResults(object):
   """Represents the result of testing of a Fuchsia build."""
@@ -183,9 +184,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   FuchsiaTestResults = FuchsiaTestResults
 
   def __init__(self, swarming_expiration_timeout_secs, test_in_shards,
-               run_tests, runtests_args, test_pool,
-               device_type, networking_for_tests, pave,
-               test_timeout_secs, requires_secrets, *args, **kwargs):
+               run_tests, runtests_args, test_pool, device_type,
+               networking_for_tests, pave, test_timeout_secs, requires_secrets,
+               *args, **kwargs):
     super(FuchsiaTestApi, self).__init__(*args, **kwargs)
     self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
     self._test_in_shards = test_in_shards
@@ -795,16 +796,16 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     return secrets_map
 
   def deprecated_test(self,
-           build,
-           test_pool,
-           test_cmds,
-           device_type,
-           timeout_secs=40 * 60,
-           pave=True,
-           external_network=False,
-           requires_secrets=False,
-           extra_dimensions={},
-           host_cmd=[]):
+                      build,
+                      test_pool,
+                      test_cmds,
+                      device_type,
+                      timeout_secs=40 * 60,
+                      pave=True,
+                      external_network=False,
+                      requires_secrets=False,
+                      extra_dimensions={},
+                      host_cmd=[]):
     """Tests a Fuchsia build on the specified device.
 
     Expects the build and artifacts to be at the same place they were at
@@ -935,11 +936,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       )
 
   # TODO(mknyszek): Rename to test and delete test when this is stable.
-  def test_in_shards(self,
-                     test_pool,
-                     build,
-                     shards,
-                     timeout_secs=40 * 60):
+  def test_in_shards(self, test_pool, build, shards, timeout_secs=40 * 60):
     """Tests a Fuchsia build by sharding.
 
     Expects the build and artifacts to be at the same place they were at
@@ -1147,7 +1144,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       # If the task completed, but the executed command returned a non-zero
       # exit code, this points to a tooling failure.
       if result.state == self.m.swarming.TaskState.COMPLETED:
-        text = 'tooling failure' # pragma: no cover
+        text = 'tooling failure'  # pragma: no cover
       else:
         text = (result.state.name).replace('_', ' ').lower()
 

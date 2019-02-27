@@ -417,6 +417,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
     if build_type == 'release' and not run_tests:
       build.check_fvm_size()
 
+
 def GenTests(api):
   # Tests using the defaults provided by fuchsia.test().
   yield api.fuchsia.test('default', properties={})
@@ -506,7 +507,7 @@ def GenTests(api):
           'build.target': 'x64',
           'build.packages': ['topaz/packages/default'],
           'gcs_bucket': '###fuchsia-build###',
-          'build.build_type':'release',
+          'build.build_type': 'release',
       },
   )
   yield api.fuchsia.test(
@@ -519,7 +520,7 @@ def GenTests(api):
           'build.target': 'x64',
           'build.packages': ['topaz/packages/default'],
           'gcs_bucket': '###fuchsia-build###',
-          'build.build_type':'release',
+          'build.build_type': 'release',
           'build.run_host_tests': True,
       },
   )
@@ -530,10 +531,10 @@ def GenTests(api):
       properties={
           'checkout.use_snapshot': True,
           'experimental.builder_tester': True,
-          'test.requires_secrets':True,
-          'test.networking_for_tests':True,
-          'test.run_tests':True,
-          'test.device_type':'QEMU',
+          'test.requires_secrets': True,
+          'test.networking_for_tests': True,
+          'test.run_tests': True,
+          'test.device_type': 'QEMU',
       },
   )
   yield api.fuchsia.test(
@@ -545,10 +546,10 @@ def GenTests(api):
       properties={
           'checkout.use_snapshot': True,
           'experimental.builder_tester': True,
-          'test.requires_secrets':True,
-          'test.networking_for_tests':True,
-          'test.run_tests':True,
-          'test.device_type':'QEMU',
+          'test.requires_secrets': True,
+          'test.networking_for_tests': True,
+          'test.run_tests': True,
+          'test.device_type': 'QEMU',
       },
   )
   yield api.fuchsia.test(
@@ -560,10 +561,10 @@ def GenTests(api):
       properties={
           'checkout.use_snapshot': True,
           'experimental.builder_tester': True,
-          'test.requires_secrets':True,
-          'test.networking_for_tests':False,
-          'test.run_tests':True,
-          'test.device_type':'QEMU',
+          'test.requires_secrets': True,
+          'test.networking_for_tests': False,
+          'test.run_tests': True,
+          'test.device_type': 'QEMU',
       },
   )
   yield api.fuchsia.test(
@@ -575,10 +576,10 @@ def GenTests(api):
       properties={
           'checkout.use_snapshot': True,
           'experimental.builder_tester': True,
-          'test.requires_secrets':True,
-          'test.networking_for_tests':True,
-          'test.run_tests':True,
-          'test.device_type':'Intel NUC Kit NUC7i5DNHE',
+          'test.requires_secrets': True,
+          'test.networking_for_tests': True,
+          'test.run_tests': True,
+          'test.device_type': 'Intel NUC Kit NUC7i5DNHE',
       },
   )
 
@@ -664,7 +665,9 @@ def GenTests(api):
   # Test cases for testing in shards.
   # TODO(IN-984): during mass clean-up, move this into into api.testing.test_api.
   testrunner_outputs = [
-      'out.tar', 'testrunner-stdout.txt', 'testrunner-stderr.txt',
+      'out.tar',
+      'testrunner-stdout.txt',
+      'testrunner-stderr.txt',
   ]
   yield api.fuchsia.test(
       'test_in_shards',
@@ -700,10 +703,14 @@ def GenTests(api):
           ]),
           api.fuchsia.tasks_step_data(
               api.swarming.task_result(
-                id='610', name='QEMU', outputs=testrunner_outputs,
+                  id='610',
+                  name='QEMU',
+                  outputs=testrunner_outputs,
               ),
               api.swarming.task_result(
-                id='710', name='NUC', outputs=testrunner_outputs,
+                  id='710',
+                  name='NUC',
+                  outputs=testrunner_outputs,
               ),
           ),
           api.fuchsia.test_step_data(shard_name='QEMU'),
@@ -716,8 +723,8 @@ def GenTests(api):
       properties={
           'checkout.use_snapshot': True,
           'experimental.builder_tester': True,
-          'test.run_tests':True,
-          'test.test_in_shards':True,
+          'test.run_tests': True,
+          'test.test_in_shards': True,
       },
       steps=[
           api.fuchsia.shards_step_data(shards=[
@@ -746,13 +753,16 @@ def GenTests(api):
           ]),
           api.fuchsia.tasks_step_data(
               api.swarming.task_result(
-                id='610', name='QEMU', outputs=testrunner_outputs,
+                  id='610',
+                  name='QEMU',
+                  outputs=testrunner_outputs,
               ),
               api.swarming.task_result(
-                id='710', name='NUC', outputs=testrunner_outputs,
+                  id='710',
+                  name='NUC',
+                  outputs=testrunner_outputs,
               ),
           ),
           api.fuchsia.test_step_data(shard_name='QEMU'),
           api.fuchsia.test_step_data(shard_name='NUC'),
       ])
-

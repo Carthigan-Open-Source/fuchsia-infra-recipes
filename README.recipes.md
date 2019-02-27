@@ -1191,11 +1191,11 @@ Args:
 
 [DEPS](/recipe_modules/testing/__init__.py#1): [cloudkms](#recipe_modules-cloudkms), [experimental](#recipe_modules-experimental), [gsutil](#recipe_modules-gsutil), [minfs](#recipe_modules-minfs), [tar](#recipe_modules-tar), [testsharder](#recipe_modules-testsharder), [zbi](#recipe_modules-zbi), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
 
-#### **class [FuchsiaTestApi](/recipe_modules/testing/api.py#180)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+#### **class [FuchsiaTestApi](/recipe_modules/testing/api.py#181)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds.
 
-&mdash; **def [analyze\_task\_result](/recipe_modules/testing/api.py#1112)(self, result, build_dir, checkout_root, symbolizer_output=None):**
+&mdash; **def [analyze\_task\_result](/recipe_modules/testing/api.py#1109)(self, result, build_dir, checkout_root, symbolizer_output=None):**
 
 Analyzes a swarming.TaskResult and reports results as a step.
 
@@ -1209,11 +1209,11 @@ Raises:
   timed out, or an InfraFailure if the swarming task failed for a different
   reason.
 
-&emsp; **@property**<br>&mdash; **def [botanist\_version](/recipe_modules/testing/api.py#424)(self):**
+&emsp; **@property**<br>&mdash; **def [botanist\_version](/recipe_modules/testing/api.py#425)(self):**
 
 The current version of botanist being used.
 
-&mdash; **def [deprecated\_test](/recipe_modules/testing/api.py#797)(self, build, test_pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
+&mdash; **def [deprecated\_test](/recipe_modules/testing/api.py#798)(self, build, test_pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
 
 Tests a Fuchsia build on the specified device.
 
@@ -1237,19 +1237,19 @@ Args:
 Returns:
   A FuchsiaTestResults representing the completed test.
 
-&emsp; **@property**<br>&mdash; **def [device\_type](/recipe_modules/testing/api.py#419)(self):**
+&emsp; **@property**<br>&mdash; **def [device\_type](/recipe_modules/testing/api.py#420)(self):**
 
 Whether it requires secrets.
 
-&emsp; **@property**<br>&mdash; **def [networking\_for\_tests](/recipe_modules/testing/api.py#409)(self):**
+&emsp; **@property**<br>&mdash; **def [networking\_for\_tests](/recipe_modules/testing/api.py#410)(self):**
 
 Whether there is internet access for tests.
 
-&emsp; **@property**<br>&mdash; **def [requires\_secrets](/recipe_modules/testing/api.py#414)(self):**
+&emsp; **@property**<br>&mdash; **def [requires\_secrets](/recipe_modules/testing/api.py#415)(self):**
 
 Whether it requires secrets.
 
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/testing/api.py#439)(self):**
+&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/testing/api.py#440)(self):**
 
 The directory on host to which host and target test results will be written.
 
@@ -1257,17 +1257,17 @@ Target test results will be copied over to this location and host test
 results will be written here. Host and target tests on should write to
 separate subdirectories so as not to collide.
 
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_target](/recipe_modules/testing/api.py#434)(self):**
+&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_target](/recipe_modules/testing/api.py#435)(self):**
 
 The directory on target to which target test results will be written.
 
-&emsp; **@property**<br>&mdash; **def [run\_tests](/recipe_modules/testing/api.py#399)(self):**
+&emsp; **@property**<br>&mdash; **def [run\_tests](/recipe_modules/testing/api.py#400)(self):**
 
 Whether to run tests.
 
-&mdash; **def [test](/recipe_modules/testing/api.py#201)(self, build, shards=None):**
+&mdash; **def [test](/recipe_modules/testing/api.py#202)(self, build, shards=None):**
 
-&mdash; **def [test\_in\_shards](/recipe_modules/testing/api.py#938)(self, test_pool, build, shards, timeout_secs=(40 \* 60)):**
+&mdash; **def [test\_in\_shards](/recipe_modules/testing/api.py#939)(self, test_pool, build, shards, timeout_secs=(40 \* 60)):**
 
 Tests a Fuchsia build by sharding.
 
@@ -1286,11 +1286,11 @@ Returns:
   A list of FuchsiaTestResults representing the completed test tasks that
   were not subject to an infra failure.
 
-&emsp; **@property**<br>&mdash; **def [testrunner\_version](/recipe_modules/testing/api.py#429)(self):**
+&emsp; **@property**<br>&mdash; **def [testrunner\_version](/recipe_modules/testing/api.py#430)(self):**
 
 The current version of testrunner being used.
 
-&emsp; **@property**<br>&mdash; **def [tests\_in\_shards](/recipe_modules/testing/api.py#404)(self):**
+&emsp; **@property**<br>&mdash; **def [tests\_in\_shards](/recipe_modules/testing/api.py#405)(self):**
 
 Whether to test in shards.
 ### *recipe_modules* / [testsharder](/recipe_modules/testsharder)
@@ -2030,7 +2030,7 @@ Recipe for building Fuchsia SDKs.
 
 [DEPS](/recipe_modules/testing/examples/full.py#12): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [experimental](#recipe_modules-experimental), [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
 
-&mdash; **def [RunSteps](/recipe_modules/testing/examples/full.py#79)(api, run_tests, test_in_shards, pave, device_type, runtests_args, networking_for_tests, requires_secrets, host_cmd, gcs_bucket, variants, run_host_tests):**
+&mdash; **def [RunSteps](/recipe_modules/testing/examples/full.py#80)(api, run_tests, test_in_shards, pave, device_type, runtests_args, networking_for_tests, requires_secrets, host_cmd, gcs_bucket, variants, run_host_tests):**
 ### *recipes* / [testsharder:examples/full](/recipe_modules/testsharder/examples/full.py)
 
 [DEPS](/recipe_modules/testsharder/examples/full.py#5): [testsharder](#recipe_modules-testsharder), [recipe\_engine/path][recipe_engine/recipe_modules/path]

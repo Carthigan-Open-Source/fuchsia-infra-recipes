@@ -76,6 +76,7 @@ PROPERTIES = {
             default=''),
 }
 
+
 def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
              networking_for_tests, requires_secrets, host_cmd, gcs_bucket,
              variants, run_host_tests):
@@ -141,7 +142,7 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
   api.testing.requires_secrets
   api.testing.device_type
 
-  if(run_host_tests):
+  if (run_host_tests):
     test_results = api.build.test_on_host(build)
 
 
@@ -190,7 +191,8 @@ def GenTests(api):
       properties=dict(run_tests=True),
       steps=[
           api.fuchsia.tasks_step_data(
-              api.swarming.task_result(id='1', name='test', outputs=['out.tar'])),
+              api.swarming.task_result(
+                  id='1', name='test', outputs=['out.tar'])),
       ])
   yield api.fuchsia.test(
       'isolated_tests_device',
@@ -241,7 +243,8 @@ def GenTests(api):
       properties=dict(run_tests=True),
       steps=[
           api.fuchsia.tasks_step_data(
-              api.swarming.task_result(id='1', name='test', outputs=['out.tar'])),
+              api.swarming.task_result(
+                  id='1', name='test', outputs=['out.tar'])),
           api.fuchsia.test_step_data(failure=True),
           api.step_data('task results.symbolize logs',
                         api.raw_io.stream_output('bt1\nbt2\n'))
@@ -272,7 +275,6 @@ def GenTests(api):
               )),
       ])
 
-
   # Test case for generating test coverage
   yield api.fuchsia.test(
       'upload_test_coverage',
@@ -284,23 +286,24 @@ def GenTests(api):
       ),
   )
 
-
   # Test cases for testing in shards.
   # TODO(IN-984): during mass clean-up, move this into into api.testing.test_api.
   testrunner_outputs = [
-      'out.tar', 'testrunner-stdout.txt', 'testrunner-stderr.txt',
+      'out.tar',
+      'testrunner-stdout.txt',
+      'testrunner-stderr.txt',
   ]
+
   def test_task_data(*shard_names):
     results = []
     step_data = api.step_data(None)
     for idx, name in enumerate(shard_names):
-      results.append(api.swarming.task_result(
-          id=str(idx), name=name, outputs=testrunner_outputs)
-      )
+      results.append(
+          api.swarming.task_result(
+              id=str(idx), name=name, outputs=testrunner_outputs))
       step_data += api.fuchsia.test_step_data(shard_name=name)
     step_data += api.fuchsia.tasks_step_data(*results)
     return step_data
-
 
   yield api.fuchsia.test(
       'test_in_shards_success',
@@ -385,18 +388,18 @@ def GenTests(api):
           api.fuchsia.shards_step_data(shards=[
               api.testsharder.shard(
                   name='Vim2',
-                  tests=[api.testsharder.test(
-                      name='test',
-                      location='/path/to/test',
-                      os='linux',
-                  )],
+                  tests=[
+                      api.testsharder.test(
+                          name='test',
+                          location='/path/to/test',
+                          os='linux',
+                      )
+                  ],
                   dimensions=dict(device_type='Khadas Vim2 Max'),
               ),
           ]),
           test_task_data('Vim2'),
-      ])
-  )
-
+      ]))
 
   yield api.fuchsia.test(
       'test_with_Linux_shard',
@@ -468,10 +471,14 @@ def GenTests(api):
           ]),
           api.fuchsia.tasks_step_data(
               api.swarming.task_result(
-                id='610', name='fuchsia-0000', outputs=testrunner_outputs,
+                  id='610',
+                  name='fuchsia-0000',
+                  outputs=testrunner_outputs,
               ),
               api.swarming.task_result(
-                id='710', name='fuchsia-0001', outputs=testrunner_outputs,
+                  id='710',
+                  name='fuchsia-0001',
+                  outputs=testrunner_outputs,
               ),
               api.swarming.task_result(
                   id='810',
