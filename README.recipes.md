@@ -1702,9 +1702,9 @@ Recipe for comparing performance between two revisions of Fuchsia.
 
 Recipe for rolling Fuchsia layers into upper layers.
 
-&mdash; **def [RunSteps](/recipes/fuchsia_roller.py#92)(api, project, manifest, remote, roll_type, import_in, import_from, revision, lockfiles, enforce_locks, dry_run):**
+&mdash; **def [RunSteps](/recipes/fuchsia_roller.py#78)(api, project, manifest, remote, roll_type, import_in, import_from, revision, dry_run):**
 
-&mdash; **def [SsoToHttps](/recipes/fuchsia_roller.py#77)(remote):**
+&mdash; **def [SsoToHttps](/recipes/fuchsia_roller.py#63)(remote):**
 
 Transform a url of SSO scheme to its associated https version 
 ### *recipes* / [gcc\_toolchain](/recipes/gcc_toolchain.py)

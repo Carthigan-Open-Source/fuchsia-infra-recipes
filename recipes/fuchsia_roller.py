@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for rolling Fuchsia layers into upper layers."""
 
-from recipe_engine.config import Enum, List, Single
+from recipe_engine.config import Enum, Single
 from recipe_engine.recipe_api import Property, StepFailure
 
 from urlparse import urlparse
@@ -45,20 +45,6 @@ PROPERTIES = {
             help='Name of the <project> or <import> to edit in $import_in'),
     'revision':
         Property(kind=str, help='Revision', default=None),
-    'lockfiles':
-        Property(
-            kind=List(str),
-            default=[],
-            help=
-           'The list of lockfiles to update in "${manifest}=${lockfile}" format'),
-    # TODO: delete this property after we have full lockfile support in
-    # integration repo
-    'enforce_locks':
-        Property(
-            kind=bool,
-            default=False,
-            help=
-            'Whether to enforce locks from lockfiles'),
     'dry_run':
         Property(
             kind=bool,
@@ -90,12 +76,12 @@ def SsoToHttps(remote):
 # updates behind 'dry_run' as a sort of feature gate. It is passed to
 # api.auto_roller.attempt_roll() which handles committing changes.
 def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
-             revision, lockfiles, enforce_locks, dry_run):
+             revision, dry_run):
   api.jiri.ensure_jiri()
   api.gitiles.ensure_gitiles()
 
   with api.context(infra_steps=True):
-    api.jiri.init(use_lock_file=enforce_locks)
+    api.jiri.init()
     api.jiri.import_manifest(manifest, remote, name=project)
     api.jiri.update(run_hooks=False)
 
@@ -121,17 +107,8 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
         imports = None
         projects = [(import_from, revision)]
 
-      # Temporarily enable lockfiles to allow updating locks.
-      api.jiri.init(use_lock_file=True)
       changes = api.jiri.edit_manifest(
           import_in, projects=projects, imports=imports)
-      for lock_entry in lockfiles:
-          fields = lock_entry.split('=')
-          manifest = fields[0]
-          lock = fields[1]
-          api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
-      # Restore use_lock_file flag.
-      api.jiri.init(use_lock_file=enforce_locks)
 
       if len(changes[updated_section]) == 0:
         api.step.active_result.presentation.step_text = 'manifest up-to-date, nothing to roll'
@@ -196,8 +173,7 @@ def GenTests(api):
                      manifest='manifest/garnet',
                      remote='https://fuchsia.googlesource.com/garnet',
                      import_in='manifest/third_party',
-                     import_from='zircon',
-                     lockfiles=['manifest/garnet=jiri.lock']) +
+                     import_from='zircon') +
       api.jiri.read_manifest_element(api,
           manifest='manifest/garnet',
           element_name='zircon',

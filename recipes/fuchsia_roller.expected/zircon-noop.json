@@ -142,24 +142,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd/jiri/jiri",
-      "init",
-      "-vv",
-      "-time",
-      "-j=50",
-      "-analytics-opt=false",
-      "-rewrite-sso-to-https=true",
-      "-cache",
-      "[CACHE]/git",
-      "-shared",
-      "-enable-lockfile=true"
-    ],
-    "cwd": "[START_DIR]/garnet",
-    "infra_step": true,
-    "name": "jiri init (2)"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/jiri/jiri",
       "edit",
       "-vv",
       "-time",
@@ -174,30 +156,11 @@
     "infra_step": true,
     "name": "jiri edit",
     "~followup_annotations": [
+      "@@@STEP_TEXT@manifest up-to-date, nothing to roll@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"imports\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/jiri/jiri",
-      "init",
-      "-vv",
-      "-time",
-      "-j=50",
-      "-analytics-opt=false",
-      "-rewrite-sso-to-https=true",
-      "-cache",
-      "[CACHE]/git",
-      "-shared"
-    ],
-    "cwd": "[START_DIR]/garnet",
-    "infra_step": true,
-    "name": "jiri init (3)",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@manifest up-to-date, nothing to roll@@@"
     ]
   },
   {
