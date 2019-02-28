@@ -16,6 +16,8 @@ DEPS = [
     'infra/fuchsia',
     'infra/testing',
     'infra/testsharder',
+    'recipe_engine/isolated',
+    'recipe_engine/file',
     'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/properties',
@@ -157,6 +159,9 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
   if (run_host_tests):
     test_results = api.build.test_on_host(build)
 
+  test_inputs = build.extract_tester_inputs()
+  hash = test_inputs.isolate(api)
+  BuildArtifacts = api.testing.BuildArtifacts.download(api, hash)
 
 def GenTests(api):
   # Test cases for running Fuchsia tests as a swarming task.

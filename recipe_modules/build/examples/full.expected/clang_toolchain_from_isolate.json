@@ -249,6 +249,37 @@
     ]
   },
   {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
+      "--link-json",
+      "{\"[START_DIR]/out/build-zircon/tools/minfs\": [\"[CLEANUP]/build_artifacts_tmp_2/minfs\"], \"[START_DIR]/out/build-zircon/tools/zbi\": [\"[CLEANUP]/build_artifacts_tmp_2/zbi\"], \"[START_DIR]/out/x64\": [\"[CLEANUP]/build_artifacts_tmp_2/fuchsia\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-cov\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_cov\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-profdata\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_profdata\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_symbolizer\"], \"[START_DIR]/zircon/prebuilt/downloads/symbolize\": [\"[CLEANUP]/build_artifacts_tmp_2/symbolize_tool\"]}"
+    ],
+    "infra_step": true,
+    "name": "create_links"
+  },
+  {
+    "cmd": [
+      "[CACHE]/isolated_client/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-dirs",
+      "[CLEANUP]/build_artifacts_tmp_2:."
+    ],
+    "infra_step": true,
+    "name": "isolate",
+    "~followup_annotations": [
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "check fvm size"
   },
@@ -267,87 +298,6 @@
     "name": "check fvm size.read size",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "{\"archives\": {}, \"board\": null, \"checkout_root\": \"[START_DIR]\", \"fuchsia_build_dir\": \"out/x64\", \"fvm_size\": null, \"images\": {}, \"product\": null, \"target\": \"x64\", \"zircon_build_dir\": \"out/build-zircon\"}",
-      "[START_DIR]/build_results.json"
-    ],
-    "infra_step": true,
-    "name": "write build_results.json"
-  },
-  {
-    "cmd": [
-      "[CACHE]/isolated_client/isolated",
-      "archive",
-      "-verbose",
-      "-isolate-server",
-      "https://example.isolateserver.appspot.com",
-      "-namespace",
-      "default-gzip",
-      "-dump-hash",
-      "/path/to/tmp/",
-      "-files",
-      "[START_DIR]:build_results.json",
-      "-dirs",
-      "[START_DIR]:.",
-      "-dirs",
-      "[START_DIR]:out/build-zircon",
-      "-dirs",
-      "[START_DIR]:out/x64"
-    ],
-    "infra_step": true,
-    "name": "archiving build results",
-    "~followup_annotations": [
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/isolated_client/isolated",
-      "download",
-      "-verbose",
-      "-isolate-server",
-      "https://example.isolateserver.appspot.com",
-      "-isolated",
-      "[dummy hash]",
-      "-output-dir",
-      "[CLEANUP]/build_results_tmp_2"
-    ],
-    "infra_step": true,
-    "name": "download build results"
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[CLEANUP]/build_results_tmp_2/build_results.json",
-      "/path/to/tmp/json"
-    ],
-    "name": "read build_results.json",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"archives\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"a\": \"b\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"board\": \"board.gni\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"checkout_root\": \"checkout/root\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"fuchsia_build_dir\": \"fuchsia/build/dir\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"fvm_size\": 100, @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"images\": {}, @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"product\": \"product.gni\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"target\": \"x64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"zircon_build_dir\": \"zircon/build/dir\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {

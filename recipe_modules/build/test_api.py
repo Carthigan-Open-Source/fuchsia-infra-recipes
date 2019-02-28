@@ -123,17 +123,3 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         },
     ])
 
-  def mock_build_result_dict(self):
-    """Returns a dict representing a FuchsiaBuildResults object."""
-    return self.m.json.output({
-        'zircon_build_dir': 'zircon/build/dir',
-        'fuchsia_build_dir': 'fuchsia/build/dir',
-        'target': 'x64',
-        'images': {},
-        'archives': {'a':'b'},
-        'checkout_root': 'checkout/root',
-        'fvm_size': 100,
-        'board': 'board.gni',
-        'product': 'product.gni',
-    })
-

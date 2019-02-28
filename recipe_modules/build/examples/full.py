@@ -22,7 +22,11 @@ DEPS = [
     'infra/checkout',
     'infra/experimental',
     'infra/fuchsia',
+    'infra/testing',
     'recipe_engine/cipd',
+    'recipe_engine/file',
+    'recipe_engine/isolated',
+    'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/properties',
 ]
@@ -116,14 +120,18 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
         archives_to_build=archives_to_build,
     )
 
+  # Example of extracing BuildArtifacts from build results.
+  tester_inputs = build.extract_tester_inputs()
+  AssertEqual('fuchsia_build_dir', build.fuchsia_build_dir, tester_inputs.fuchsia_build_dir)
+
+  # Example of isolating tester build inputs
+  tester_inputs.isolate(api)
+
   host_test_results = None
   if run_host_tests:
     host_test_results = api.build.test_on_host(build)
 
   build.check_fvm_size()
-  hash = build.isolate()
-  # build and build2 should coincide.
-  build2 = api.build.results_from_isolated(hash)
   build.symbolize_tool
   build.llvm_symbolizer
   build.llvm_profdata
@@ -145,6 +153,8 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
   api.build.build_type
   api.build.run_host_tests
 
+def AssertEqual(name, exp, act):
+    assert exp == act, "%s: expected %s but got %s" % (name, exp, act)
 
 def GenTests(api):
   # Test cases that run no tests.

@@ -84,99 +84,17 @@ class FuchsiaBuildResults(object):
     self._board = board
     self._product = product
 
-  def _to_dict(self, root):
-    """Encodes this FuchsiaBuildResults as a dictionary.
-
-    Fuchsia build tasks will serialize and isolate this object so that test
-    tasks can download and deserialize it for testing.
-
-    Args:
-      root (Path): A directory that contains all three of the fuchsia checkout,
-        and the fuchsia and zircon build directories.
-
-    Returns:
-      A Dict representing this object.
-    """
-    root_length = len(root.pieces)
-    assert root.is_parent_of(self._zircon_build_dir)
-    assert root.is_parent_of(self._fuchsia_build_dir)
-    assert root.is_parent_of(self._checkout_root) or \
-           root == self._checkout_root
-
-    checkout_root = root if (root == self._checkout_root) else \
-                    self._api.path.join(*self._checkout_root.pieces[root_length:])
-    relative_archives = {}
-    for name, path in self._archives.iteritems():
-      assert root.is_parent_of(path)
-      relative_archives[name] = self._api.path.join(*path.pieces[root_length:]),
-
-    return dict({
-        'zircon_build_dir':
-            self._api.path.join(*self._zircon_build_dir.pieces[root_length:]),
-        'fuchsia_build_dir':
-            self._api.path.join(*self._fuchsia_build_dir.pieces[root_length:]),
-        'target':
-            self._target,
-        'images':
-            self._images,
-        'archives':
-            relative_archives,
-        'checkout_root':
-            checkout_root,
-        'fvm_size':
-            self._fvm_size,
-        'board':
-            self._board,
-        'product':
-            self._product,
-    })
-
-  @staticmethod
-  def _from_dict(api, input, root):
-    """Restores a FuchsiaBuildResults from to_dict() output.
-
-    Args:
-      api (recipe_api.RecipeApi): a recipe API.
-      input (Dict): The dictionary to restore these results from (output of to_dict()).
-      root (Path): The directory at which the results of a call to 
-        FuchsiaBuildResults.isolate() was downloaded.
-    Returns:
-      FuchsiaBuildResults
-    """
-    abs_archives = {}
-    for name, rel_path in input['archives'].iteritems():
-      abs_archives[name] = root.join(rel_path)
-    return FuchsiaBuildResults(
-        api=api,
-        target=input['target'],
-        zircon_build_dir=root.join(input['zircon_build_dir']),
-        fuchsia_build_dir=root.join(input['fuchsia_build_dir']),
-        checkout_root=root.join(input['checkout_root']),
-        board=input['board'],
-        product=input['product'],
-        images=input['images'],
-        archives=abs_archives,
-        fvm_size=input['fvm_size'])
-
-  def isolate(self):
-    """Isolates the build so that the build may be reconstructed on a new bot.
-
-    Args:
-      build (FuchsiaBuildResults): The build results to isolate.
-
-    Returns:
-      An isolated hash.
-    """
-    root_path = self._api.path['start_dir']
-    build_results_file = root_path.join(BUILD_RESULTS_JSON)
-    self._api.file.write_raw('write %s' % BUILD_RESULTS_JSON, build_results_file,
-                             self._api.json.dumps(self._to_dict(root_path)))
-    isolated = self._api.isolated.isolated(root_path)
-    isolated.add_file(build_results_file)
-    isolated.add_dir(self.checkout_root)
-    isolated.add_dir(self.zircon_build_dir)
-    isolated.add_dir(self.fuchsia_build_dir)
-    return isolated.archive('archiving build results')
+  def extract_tester_inputs(self):
+    """Extracts BuildArtifacts from these FuchsiaBuildResults."""
+    return self._api.testing.BuildArtifacts(
+      fuchsia_build_dir=self._fuchsia_build_dir,
+      symbolize_tool=self.symbolize_tool,
+      llvm_symbolizer=self.llvm_symbolizer,
+      llvm_profdata=self.llvm_profdata,
+      llvm_cov=self.llvm_cov,
+      minfs=self._api.minfs.minfs_path,
+      zbi=self._api.zbi.zbi_path,
+    )
 
   @property
   def target(self):
@@ -472,7 +390,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
     self.m.minfs.minfs_path = build_dir.join('build-zircon', 'tools', 'minfs')
     self.m.zbi.zbi_path = build_dir.join('build-zircon', 'tools', 'zbi')
-
     return build
 
   def _setup_toolchain(self, zircon_args, gn_args):
@@ -941,27 +858,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       ]))
 
     return args
-
-  def results_from_isolated(self, hash):
-    """Download the build results from isolate and reconstruct the
-       FuchsiaBuildResult object.
-
-    Args:
-      hash (str): An isolated hash given by a call to FuchsiaBuildResults.isolate().
-
-    Returns:
-      A FuchsiaBuildResult object.
-    """
-    output_dir = self.m.path.mkdtemp('build_results')
-    self.m.isolated.download(
-        'download build results',
-        isolated_hash=hash,
-        output_dir=output_dir)
-    results_dict = self.m.json.read(
-        'read %s' % BUILD_RESULTS_JSON,
-        output_dir.join(BUILD_RESULTS_JSON),
-        step_test_data=self.test_api.mock_build_result_dict).json.output
-    return self.FuchsiaBuildResults._from_dict(self.m, results_dict, output_dir)
 
   # TODO(IN-825): Delete this method once host-side tests are run only in shards alone.
   def test_on_host(self, build):

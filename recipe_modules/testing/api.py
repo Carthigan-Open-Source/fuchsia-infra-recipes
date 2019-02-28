@@ -7,6 +7,8 @@ import collections
 import os
 import pipes
 
+import build_artifacts
+
 # Host architecture -> number of bits -> host platform name.
 # Add to this dictionary as we support building on more devices.
 HOST_PLATFORMS = {
@@ -176,6 +178,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   """An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds."""
 
   FuchsiaTestResults = FuchsiaTestResults
+  BuildArtifacts = build_artifacts.BuildArtifacts
 
   def __init__(self, swarming_expiration_timeout_secs, test_in_shards,
                run_tests, runtests_args, test_pool, device_type,
