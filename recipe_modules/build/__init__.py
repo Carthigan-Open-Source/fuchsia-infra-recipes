@@ -1,5 +1,6 @@
 DEPS = [
     'infra/bqupload',
+    'infra/experimental',
     'infra/git',
     'infra/gn',
     'infra/goma',
@@ -121,4 +122,9 @@ PROPERTIES = {
             kind=bool,
             help='Whether to run target tests',
             default=False),
+    'debug_symbol_bucket':
+        Property(
+            kind=str,
+            help='GCS bucket for uploading debug symbols',
+            default='fuchsia-infra-debug-symbols'),
 }

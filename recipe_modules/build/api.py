@@ -57,6 +57,9 @@ BIGQUERY_ARTIFACTS_DATASET = 'artifacts'
 # Name of the build results manifest to isolate.
 BUILD_RESULTS_JSON = 'build_results.json'
 
+# Please use led to test fuchsia recipe runs when updating these pins.
+UPLOAD_DEBUG_SYMBOLS_CIPD_VERSION = 'git_revision:42f2b49712912f56d1e48454b0581bd6e2973547'
+
 
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
@@ -250,7 +253,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   def __init__(self, clang_toolchain, target, build_type, packages, variants,
                gn_args, ninja_targets, board, product, zircon_args, run_tests,
                include_breakpad_symbols, include_symbol_archive, run_host_tests,
-               *args, **kwargs):
+               debug_symbol_bucket, *args, **kwargs):
     super(FuchsiaBuildApi, self).__init__(*args, **kwargs)
     self._clang_toolchain = clang_toolchain
     self._target = target
@@ -266,6 +269,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._include_symbol_archive = include_symbol_archive
     self._run_host_tests = run_host_tests
     self._run_tests = run_tests
+    self._debug_symbol_bucket = debug_symbol_bucket
 
   @property
   def variants(self):
@@ -292,6 +296,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   @property
   def run_tests(self):
     return self._run_tests
+
+  @property
+  def debug_symbol_bucket(self):
+    """The GCS bucket to upload debug symbols"""
+    return self._debug_symbol_bucket
 
   def __call__(self, checkout, collect_build_metrics, build_images=True):
     """Builds Fuchsia from a Jiri checkout
@@ -644,6 +653,23 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._upload_tracing_data(build_results, gcs_bucket)
     self._run_bloaty(build_results, gcs_bucket)
     self._upload_fvm_size(build_results)
+    if self.m.experimental.upload_debug_symbols:
+      self._upload_debug_symbols(build_results)
+
+  def _upload_debug_symbols(self, build_results):
+    with self.m.step.nest('ensure upload_debug_symbols'):
+      with self.m.context(infra_steps=True):
+        pkgs = self.m.cipd.EnsureFile()
+        pkgs.add_package('fuchsia/tools/upload_debug_symbols/${platform}', UPLOAD_DEBUG_SYMBOLS_CIPD_VERSION)
+        cipd_dir = self.m.path['start_dir'].join('cipd', 'upload_debug_symbols')
+        self.m.cipd.ensure(cipd_dir, pkgs)
+        upload_debug_symbols_tool = cipd_dir.join('upload_debug_symbols')
+    #TODO(tonglisayhi): change the upload_debug_symbol go tool to accept skewer-case args
+    cmd = [upload_debug_symbols_tool,
+           '-bucket=' + self.debug_symbol_bucket,
+           '-idsFilePath=' + str(build_results.ids)]
+    self.m.step('upload debug symbols', cmd)
+
 
   def _upload_package_snapshot(self, build_results, gcs_bucket, repo):
     assert gcs_bucket

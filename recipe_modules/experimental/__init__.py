@@ -26,4 +26,11 @@ PROPERTIES = {
             kind=bool,
             default=False,
         ),
+    'experimental.upload_debug_symbols':
+        Property(
+            help='Enables the uploading debug symbols testing feature',
+            param_name='upload_debug_symbols',
+            kind=bool,
+            default=False,
+        ),
 }

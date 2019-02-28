@@ -14,6 +14,7 @@ def RunSteps(api):
   assert api.experimental.builder_tester
   assert api.experimental.resultstore
   assert api.experimental.host_driven
+  assert api.experimental.upload_debug_symbols
 
 
 def GenTests(api):
@@ -21,4 +22,5 @@ def GenTests(api):
       'experimental.builder_tester': True,
       'experimental.resultstore': True,
       'experimental.host_driven': True,
+      'experimental.upload_debug_symbols': True,
   }))

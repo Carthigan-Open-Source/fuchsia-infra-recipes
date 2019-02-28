@@ -207,13 +207,13 @@ Args:
     data to insert into a BigQuery table.
 ### *recipe_modules* / [build](/recipe_modules/build)
 
-[DEPS](/recipe_modules/build/__init__.py#1): [bqupload](#recipe_modules-bqupload), [git](#recipe_modules-git), [gn](#recipe_modules-gn), [goma](#recipe_modules-goma), [gsutil](#recipe_modules-gsutil), [minfs](#recipe_modules-minfs), [ninja](#recipe_modules-ninja), [release](#recipe_modules-release), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [zbi](#recipe_modules-zbi), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+[DEPS](/recipe_modules/build/__init__.py#1): [bqupload](#recipe_modules-bqupload), [experimental](#recipe_modules-experimental), [git](#recipe_modules-git), [gn](#recipe_modules-gn), [goma](#recipe_modules-goma), [gsutil](#recipe_modules-gsutil), [minfs](#recipe_modules-minfs), [ninja](#recipe_modules-ninja), [release](#recipe_modules-release), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [zbi](#recipe_modules-zbi), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
-#### **class [FuchsiaBuildApi](/recipe_modules/build/api.py#245)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+#### **class [FuchsiaBuildApi](/recipe_modules/build/api.py#248)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 APIs for building Fuchsia.
 
-&mdash; **def [\_\_call\_\_](/recipe_modules/build/api.py#296)(self, checkout, collect_build_metrics, build_images=True):**
+&mdash; **def [\_\_call\_\_](/recipe_modules/build/api.py#305)(self, checkout, collect_build_metrics, build_images=True):**
 
 Builds Fuchsia from a Jiri checkout
 
@@ -226,9 +226,13 @@ Args:
 Returns:
   A FuchsiaBuildResults, representing the build.
 
-&emsp; **@property**<br>&mdash; **def [build\_type](/recipe_modules/build/api.py#274)(self):**
+&emsp; **@property**<br>&mdash; **def [build\_type](/recipe_modules/build/api.py#278)(self):**
 
-&mdash; **def [deprecated\_build](/recipe_modules/build/api.py#337)(self, build_dir, checkout, target, build_type, packages, variants=(), gn_args=None, ninja_targets=(), board=None, product=None, zircon_args=None, collect_build_metrics=False, build_images=True, archives_to_build=()):**
+&emsp; **@property**<br>&mdash; **def [debug\_symbol\_bucket](/recipe_modules/build/api.py#300)(self):**
+
+The GCS bucket to upload debug symbols
+
+&mdash; **def [deprecated\_build](/recipe_modules/build/api.py#346)(self, build_dir, checkout, target, build_type, packages, variants=(), gn_args=None, ninja_targets=(), board=None, product=None, zircon_args=None, collect_build_metrics=False, build_images=True, archives_to_build=()):**
 
 Builds Fuchsia from a Jiri checkout.
 
@@ -254,7 +258,7 @@ Args:
 Returns:
   A FuchsiaBuildResults, representing the recently completed build.
 
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/build/api.py#278)(self):**
+&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/build/api.py#282)(self):**
 
 The directory on host to which host and target test results will be written.
 
@@ -262,11 +266,11 @@ Target test results will be copied over to this location and host test
 results will be written here. Host and target tests on should write to
 separate subdirectories so as not to collide.
 
-&emsp; **@property**<br>&mdash; **def [run\_host\_tests](/recipe_modules/build/api.py#288)(self):**
+&emsp; **@property**<br>&mdash; **def [run\_host\_tests](/recipe_modules/build/api.py#292)(self):**
 
-&emsp; **@property**<br>&mdash; **def [run\_tests](/recipe_modules/build/api.py#292)(self):**
+&emsp; **@property**<br>&mdash; **def [run\_tests](/recipe_modules/build/api.py#296)(self):**
 
-&mdash; **def [test\_on\_host](/recipe_modules/build/api.py#903)(self, build):**
+&mdash; **def [test\_on\_host](/recipe_modules/build/api.py#929)(self, build):**
 
 Tests a Fuchsia build from the host machine.
 
@@ -276,7 +280,7 @@ Args:
 Returns:
   A FuchsiaTestResults representing the completed test.
 
-&emsp; **@property**<br>&mdash; **def [variants](/recipe_modules/build/api.py#270)(self):**
+&emsp; **@property**<br>&mdash; **def [variants](/recipe_modules/build/api.py#274)(self):**
 ### *recipe_modules* / [buildsetlookup](/recipe_modules/buildsetlookup)
 
 [DEPS](/recipe_modules/buildsetlookup/__init__.py#5): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
@@ -535,11 +539,13 @@ New experiments should only be added to this module with an attached Bug.  When 
 experiment is "launched", meaning all existing builders are stable using the experiment
 in production, it should be deleted from this module.
 
-&emsp; **@property**<br>&mdash; **def [builder\_tester](/recipe_modules/experimental/api.py#39)(self):**
+&emsp; **@property**<br>&mdash; **def [builder\_tester](/recipe_modules/experimental/api.py#40)(self):**
 
-&emsp; **@property**<br>&mdash; **def [host\_driven](/recipe_modules/experimental/api.py#49)(self):**
+&emsp; **@property**<br>&mdash; **def [host\_driven](/recipe_modules/experimental/api.py#50)(self):**
 
-&emsp; **@property**<br>&mdash; **def [resultstore](/recipe_modules/experimental/api.py#44)(self):**
+&emsp; **@property**<br>&mdash; **def [resultstore](/recipe_modules/experimental/api.py#45)(self):**
+
+&emsp; **@property**<br>&mdash; **def [upload\_debug\_symbols](/recipe_modules/experimental/api.py#55)(self):**
 ### *recipe_modules* / [fuchsia](/recipe_modules/fuchsia)
 
 [DEPS](/recipe_modules/fuchsia/__init__.py#1): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [cloudkms](#recipe_modules-cloudkms), [experimental](#recipe_modules-experimental), [gn](#recipe_modules-gn), [minfs](#recipe_modules-minfs), [tar](#recipe_modules-tar), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [zbi](#recipe_modules-zbi), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]

@@ -224,6 +224,7 @@ def GenTests(api):
       'board_with_packages_builder_tester_api',
       properties=dict({
           'experimental.builder_tester': True,
+          'experimental.upload_debug_symbols': True,
           'build.board': 'topaz/boards/x64.gni',
           'build.packages': ['topaz/packages/default'],
           'build.include_breakpad_symbols': True,
