@@ -45,7 +45,7 @@ def RunSteps(api, testbed):
       target='x64',
       build_type='debug',
       packages=['garnet/packages/tools/sl4f', 'garnet/packages/garnet'],
-      board='garnet/boards/x64.gni',
+      board='boards/x64.gni',
   )
 
   test_results = api.testing.deprecated_test(
