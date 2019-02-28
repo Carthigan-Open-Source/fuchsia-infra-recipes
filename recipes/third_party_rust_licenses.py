@@ -21,7 +21,7 @@ def RunSteps(api):
 
   with api.context(infra_steps=True):
     api.jiri.init()
-    api.jiri.import_manifest('third_party_rust_crates',
+    api.jiri.import_manifest('fuchsia',
                              'https://fuchsia.googlesource.com/manifest')
     api.jiri.update()
 
@@ -32,7 +32,7 @@ def RunSteps(api):
       '--verify',
       '--directory',
       api.path['start_dir'].join(
-          'third_party', 'rust-crates', 'rustc_deps', 'vendor'),
+          'third_party', 'rust_crates', 'vendor'),
     ])
 
 
