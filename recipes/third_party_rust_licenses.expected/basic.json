@@ -54,7 +54,7 @@
       "-vv",
       "-time",
       "-j=50",
-      "third_party_rust_crates",
+      "fuchsia",
       "https://fuchsia.googlesource.com/manifest"
     ],
     "infra_step": true,
@@ -80,7 +80,7 @@
       "[START_DIR]/scripts/rust/check_rust_licenses.py",
       "--verify",
       "--directory",
-      "[START_DIR]/third_party/rust-crates/rustc_deps/vendor"
+      "[START_DIR]/third_party/rust_crates/vendor"
     ],
     "name": "verify licenses"
   },
