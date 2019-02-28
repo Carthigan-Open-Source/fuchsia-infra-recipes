@@ -23,27 +23,81 @@ class ClangTidyApi(recipe_api.RecipeApi):
       pkgs.add_package('gn/gn/${platform}', 'latest')
       self.m.cipd.ensure(self._cipd_dir, pkgs)
 
-  def gen_compile_commands(self, build_dir, project):
-    self._ensure()
-    compile_commands = build_dir.join('compile_commands.json')
-    with self.m.step.nest('generate compile_commands.json'):
-      self.m.step(
-          'gn gen',
-          [
-              self._cipd_dir.join('gn'),
-              'gen',
-              build_dir,
-              # TODO(juliehockett): We really need sane defaults.
-              '--args=%s' % ' '.join([
-                  'target_cpu="x64"',
-                  'is_debug=true',
-                  'import("//%s/boards/x64.gni")' % project,
-                  'import("//%s/products/default.gni")' % project,
-              ]),
-              '--export-compile-commands',
-          ])
+  def gen_compile_commands(self, zircon_dir, zircon_build_dir, source_dir,
+                           build_dir, project):
+    """Generate complete compilation database for a Fuchsia petal. Requires
+    generating Zircon separately and merging the two.
 
-    return compile_commands
+    Args:
+      zircon_dir (Path): Path to Zircon source root.
+      zircon_build_dir (Path): Path to Zircon build root.
+      source_dir (Path): Path to project source root.
+      build_dir (Path): Path to project build root.
+    """
+    self._ensure()
+    if project == 'fuchsia':
+      packages = '"garnet/packages/buildbot", "peridot/packages/buildbot"'
+      project = ''
+    else:
+      packages = '"%s/packages/buildbot"' % project
+      project = '%s/' % project
+
+    with self.m.step.nest('generate compile_commands.json'):
+      with self.m.context(cwd=zircon_dir):
+        self.m.step('gn gen zircon', [
+            self._cipd_dir.join('gn'),
+            'gen',
+            zircon_build_dir,
+            '--export-compile-commands',
+        ])
+      with self.m.context(cwd=source_dir):
+        self.m.step(
+            'gn gen',
+            [
+                self._cipd_dir.join('gn'),
+                'gen',
+                build_dir,
+                # TODO(juliehockett): We really need sane defaults.
+                '--args=%s' % ' '.join([
+                    'target_cpu="x64"',
+                    'is_debug=true',
+                    'import("//%sboards/x64.gni")' % project,
+                    'fuchsia_packages+=[%s]' % packages,
+                ]),
+                '--export-compile-commands',
+            ])
+    compdb = build_dir.join('compile_commands.json')
+    zircon_compdb = zircon_build_dir.join('compile_commands.json')
+    self.m.path.mock_add_paths(compdb)
+    self.m.path.mock_add_paths(zircon_compdb)
+    return self._merge_compile_commands(compdb, zircon_compdb)
+
+  def _merge_compile_commands(self, compdb_file, zircon_compdb_file):
+    compdb_merged = self.m.path['cleanup'].join('compile_commands.json')
+    with self.m.step.nest('merge compdbs'):
+      compdb = []
+      compdb += self.m.json.read(
+          'read zircon compdb',
+          zircon_compdb_file,
+          stdout=self.m.json.output(),
+          step_test_data=lambda: self.m.json.test_api.output([{
+              'command': 'clang++ zircon.cpp'
+          }]),
+        ).json.output
+
+      compdb += self.m.json.read(
+          'read compdb',
+          compdb_file,
+          stdout=self.m.json.output(),
+          step_test_data=lambda: self.m.json.test_api.output([{
+              'command': 'clang++ foo.cpp'
+          }]),
+        ).json.output
+    compdb_raw = self.m.json.dumps(compdb, indent=2)
+    self.m.file.write_raw('write merged compdb', compdb_merged, compdb_raw)
+    self.m.step.active_result.presentation.logs[
+        'compile_commands.json'] = compdb_raw.splitlines()
+    return compdb_merged
 
   def get_line_from_offset(self, f, offset):
     """Get the file line and char number from a file offset.

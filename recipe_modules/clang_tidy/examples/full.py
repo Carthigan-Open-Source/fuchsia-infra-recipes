@@ -20,9 +20,16 @@ def RunSteps(api):
       manifest='manifest/minimal',
       remote='tools',
   ).root_dir
+  zircon_dir = checkout_dir.join('zircon')
   build_dir = api.path['start_dir'].join('out')
+  zircon_build_dir = api.path['start_dir'].join('zircon')
   project = 'project'
-  compile_commands = api.clang_tidy.gen_compile_commands(build_dir, project)
+  compile_commands = api.clang_tidy.gen_compile_commands(
+      zircon_dir, zircon_build_dir, checkout_dir, build_dir, project)
+
+  project = 'fuchsia'
+  compile_commands = api.clang_tidy.gen_compile_commands(
+      zircon_dir, zircon_build_dir, checkout_dir, build_dir, project)
 
   all_checks = api.clang_tidy.run('step one', checkout_dir, compile_commands)
   one_check = api.clang_tidy.run('step two', checkout_dir, compile_commands,

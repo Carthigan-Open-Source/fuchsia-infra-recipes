@@ -463,9 +463,18 @@ Returns:
 
 ClangTidyApi provides support for ClangTidy.
 
-&mdash; **def [gen\_compile\_commands](/recipe_modules/clang_tidy/api.py#26)(self, build_dir, project):**
+&mdash; **def [gen\_compile\_commands](/recipe_modules/clang_tidy/api.py#26)(self, zircon_dir, zircon_build_dir, source_dir, build_dir, project):**
 
-&mdash; **def [get\_line\_from\_offset](/recipe_modules/clang_tidy/api.py#48)(self, f, offset):**
+Generate complete compilation database for a Fuchsia petal. Requires
+generating Zircon separately and merging the two.
+
+Args:
+  zircon_dir (Path): Path to Zircon source root.
+  zircon_build_dir (Path): Path to Zircon build root.
+  source_dir (Path): Path to project source root.
+  build_dir (Path): Path to project build root.
+
+&mdash; **def [get\_line\_from\_offset](/recipe_modules/clang_tidy/api.py#102)(self, f, offset):**
 
 Get the file line and char number from a file offset.
 
@@ -477,7 +486,7 @@ Args:
   filename (str): Path to file.
   offset (int): Offset to convert.
 
-&mdash; **def [run](/recipe_modules/clang_tidy/api.py#74)(self, name, path, compile_commands, checks=['\*']):**
+&mdash; **def [run](/recipe_modules/clang_tidy/api.py#128)(self, name, path, compile_commands, checks=['\*']):**
 
 Runs clang-tidy on the most recent commit and returns parsed json output.
 

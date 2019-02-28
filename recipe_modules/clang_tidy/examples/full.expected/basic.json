@@ -313,13 +313,206 @@
     "cmd": [
       "[CLEANUP]/cipd/clang-tidy/gn",
       "gen",
+      "[START_DIR]/zircon",
+      "--export-compile-commands"
+    ],
+    "cwd": "[START_DIR]/zircon",
+    "name": "generate compile_commands.json.gn gen zircon",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/cipd/clang-tidy/gn",
+      "gen",
       "[START_DIR]/out",
-      "--args=target_cpu=\"x64\" is_debug=true import(\"//project/boards/x64.gni\") import(\"//project/products/default.gni\")",
+      "--args=target_cpu=\"x64\" is_debug=true import(\"//project/boards/x64.gni\") fuchsia_packages+=[\"project/packages/buildbot\"]",
       "--export-compile-commands"
     ],
     "name": "generate compile_commands.json.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "merge compdbs"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[START_DIR]/zircon/compile_commands.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "merge compdbs.read zircon compdb",
+    "stdout": "/path/to/tmp/json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"command\": \"clang++ zircon.cpp\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[START_DIR]/out/compile_commands.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "merge compdbs.read compdb",
+    "stdout": "/path/to/tmp/json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"command\": \"clang++ foo.cpp\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[\n  {\n    \"command\": \"clang++ zircon.cpp\"\n  }, \n  {\n    \"command\": \"clang++ foo.cpp\"\n  }\n]",
+      "[CLEANUP]/compile_commands.json"
+    ],
+    "infra_step": true,
+    "name": "write merged compdb",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@compile_commands.json@[@@@",
+      "@@@STEP_LOG_LINE@compile_commands.json@  {@@@",
+      "@@@STEP_LOG_LINE@compile_commands.json@    \"command\": \"clang++ zircon.cpp\"@@@",
+      "@@@STEP_LOG_LINE@compile_commands.json@  }, @@@",
+      "@@@STEP_LOG_LINE@compile_commands.json@  {@@@",
+      "@@@STEP_LOG_LINE@compile_commands.json@    \"command\": \"clang++ foo.cpp\"@@@",
+      "@@@STEP_LOG_LINE@compile_commands.json@  }@@@",
+      "@@@STEP_LOG_LINE@compile_commands.json@]@@@",
+      "@@@STEP_LOG_END@compile_commands.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "generate compile_commands.json (2)"
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/cipd/clang-tidy/gn",
+      "gen",
+      "[START_DIR]/zircon",
+      "--export-compile-commands"
+    ],
+    "cwd": "[START_DIR]/zircon",
+    "name": "generate compile_commands.json.gn gen zircon (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/cipd/clang-tidy/gn",
+      "gen",
+      "[START_DIR]/out",
+      "--args=target_cpu=\"x64\" is_debug=true import(\"//boards/x64.gni\") fuchsia_packages+=[\"garnet/packages/buildbot\", \"peridot/packages/buildbot\"]",
+      "--export-compile-commands"
+    ],
+    "name": "generate compile_commands.json.gn gen (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "merge compdbs (2)"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[START_DIR]/zircon/compile_commands.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "merge compdbs.read zircon compdb (2)",
+    "stdout": "/path/to/tmp/json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"command\": \"clang++ zircon.cpp\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[START_DIR]/out/compile_commands.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "merge compdbs.read compdb (2)",
+    "stdout": "/path/to/tmp/json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"command\": \"clang++ foo.cpp\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[\n  {\n    \"command\": \"clang++ zircon.cpp\"\n  }, \n  {\n    \"command\": \"clang++ foo.cpp\"\n  }\n]",
+      "[CLEANUP]/compile_commands.json"
+    ],
+    "infra_step": true,
+    "name": "write merged compdb (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@compile_commands.json@[@@@",
+      "@@@STEP_LOG_LINE@compile_commands.json@  {@@@",
+      "@@@STEP_LOG_LINE@compile_commands.json@    \"command\": \"clang++ zircon.cpp\"@@@",
+      "@@@STEP_LOG_LINE@compile_commands.json@  }, @@@",
+      "@@@STEP_LOG_LINE@compile_commands.json@  {@@@",
+      "@@@STEP_LOG_LINE@compile_commands.json@    \"command\": \"clang++ foo.cpp\"@@@",
+      "@@@STEP_LOG_LINE@compile_commands.json@  }@@@",
+      "@@@STEP_LOG_LINE@compile_commands.json@]@@@",
+      "@@@STEP_LOG_END@compile_commands.json@@@"
     ]
   },
   {
@@ -347,7 +540,7 @@
       "[CLEANUP]/cipd/clang-tidy/share/clang/clang-tidy-diff.py",
       "-p1",
       "-path",
-      "[START_DIR]/out/compile_commands.json",
+      "[CLEANUP]/compile_commands.json",
       "-checks",
       "\"*\"",
       "-export-fixes",
@@ -409,7 +602,7 @@
       "[CLEANUP]/cipd/clang-tidy/share/clang/clang-tidy-diff.py",
       "-p1",
       "-path",
-      "[START_DIR]/out/compile_commands.json",
+      "[CLEANUP]/compile_commands.json",
       "-checks",
       "\"-*,fuchsia-default-arguments\"",
       "-export-fixes",

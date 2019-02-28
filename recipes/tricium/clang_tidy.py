@@ -60,9 +60,14 @@ def RunSteps(api, project, manifest, remote, name, checks):
         build_input=api.buildbucket.build.input,
     )
 
-  checkout_dir = api.path['start_dir'].join(name)
+  checkout_dir = api.path['start_dir']
+  if name != 'fuchsia':
+    checkout_dir = checkout_dir.join(name)
+  zircon_dir = checkout_dir.join('zircon')
   build_dir = api.path['start_dir'].join('out', 'x64')
-  compile_commands = api.clang_tidy.gen_compile_commands(build_dir, name)
+  zircon_build_dir = api.path['start_dir'].join('out', 'build-zircon')
+  compile_commands = api.clang_tidy.gen_compile_commands(
+      zircon_dir, zircon_build_dir, checkout_dir, build_dir, name)
 
   errors = api.clang_tidy.run('clang-tidy', checkout_dir, compile_commands,
                               checks)
@@ -101,6 +106,16 @@ def GenTests(api):
           project='integration',
           name='topaz',
           remote='https://fuchsia.googlesource.com/topaz',
+          ref='HEAD',
+          paths=['path/to/file', 'other/path/to/file']) + api.step_data(
+              'clang-tidy.load yaml', stdout=api.json.output(has_errors_json)))
+
+  yield (api.test('fuchsia') + api.buildbucket.try_build(
+      git_repo='https://fuchsia.googlesource.com/fuchsia',) + api.properties(
+          manifest='stem',
+          project='integration',
+          name='fuchsia',
+          remote='https://fuchsia.googlesource.com/fuchsia',
           ref='HEAD',
           paths=['path/to/file', 'other/path/to/file']) + api.step_data(
               'clang-tidy.load yaml', stdout=api.json.output(has_errors_json)))
