@@ -40,7 +40,6 @@ GENERATE_SCRIPT = 'setup.sh'
 
 
 def RunSteps(api, manifest, project, remote, super_manifest_project):
-  # Checkout Fuchsia tree.
   api.checkout.deprecated_fuchsia_checkout(
       build=api.buildbucket.build,
       manifest=manifest,
@@ -49,25 +48,25 @@ def RunSteps(api, manifest, project, remote, super_manifest_project):
       remote=remote,
   )
 
-  # Create checkout directory for super manifest project.
   super_manifest_project_path = api.path['start_dir'].join('super')
   api.file.ensure_directory('make dirs', super_manifest_project_path)
 
-  # Checkout super manifest project.
-  api.git.checkout(url=super_manifest_project, path=super_manifest_project_path, submodules=False)
+  api.git.checkout(
+      url=super_manifest_project,
+      path=super_manifest_project_path,
+      submodules=False)
 
   generate_script_path = super_manifest_project_path.join(GENERATE_SCRIPT)
   with api.context(cwd=super_manifest_project_path):
-    # Generate submodule update script.
     # See https://fuchsia.googlesource.com/jiri/+/master/cmd/jiri/generate-gitmodules.go
     # for details.
     api.jiri('generate-gitmodules', '--redir-root', '--generate-script',
              generate_script_path, '.gitmodules')
-    api.step('run setup.sh', [generate_script_path])
-    api.file.remove('remove setup.sh', generate_script_path)
+    api.step('run %s' % GENERATE_SCRIPT, [generate_script_path])
+    api.file.remove('remove %s' % GENERATE_SCRIPT, generate_script_path)
     # Add & Push updated submodules.
-    api.git.commit(message='Update submodules based on jiri manifest',
-                   all_files=True)
+    api.git.commit(
+        message='Update submodules based on jiri manifest', all_files=True)
     api.git('push', 'origin', 'HEAD:master')
 
 
