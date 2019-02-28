@@ -104,7 +104,7 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
     )
 
   if api.experimental.builder_tester:
-    api.testing.test(build, shards, build.symbolize_tool, build.llvm_symbolizer)
+    api.testing.test(build, shards, build.symbolize_tool, build.llvm_symbolizer, build.ids)
   else:
     if run_tests:
       if test_in_shards:
@@ -114,6 +114,7 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
             shards=shards,
             symbolize_tool=build.symbolize_tool,
             llvm_symbolizer=build.llvm_symbolizer,
+            ids_txt=build.ids,
         )
       else:
         test_results = api.testing.deprecated_test(
@@ -124,6 +125,7 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
             device_type=device_type,
             symbolize_tool=build.symbolize_tool,
             llvm_symbolizer=build.llvm_symbolizer,
+            ids_txt=build.ids,
             external_network=networking_for_tests,
             requires_secrets=requires_secrets,
             host_cmd=host_cmd)
@@ -143,6 +145,7 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
                 process_coverage_data='profile' in variants,
                 llvm_profdata=build.llvm_profdata,
                 llvm_cov=build.llvm_cov,
+                ids_txt=build.ids,
             )
           test_results.raise_failures()
 

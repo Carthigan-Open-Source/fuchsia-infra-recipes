@@ -201,7 +201,8 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
           build=build,
           shards=shards,
           symbolize_tool=build.symbolize_tool,
-          llvm_symbolizer=build.llvm_symbolizer)
+          llvm_symbolizer=build.llvm_symbolizer,
+          ids_txt=build.ids)
     else:
       test_results = api.testing.deprecated_test(
           build=build,
@@ -211,6 +212,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
           device_type=device_type,
           symbolize_tool=build.symbolize_tool,
           llvm_symbolizer=build.llvm_symbolizer,
+          ids_txt=build.ids,
           external_network=networking_for_tests,
           requires_secrets=requires_secrets,
           host_cmd=host_cmd)
@@ -230,6 +232,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
               process_coverage_data='profile' in variants,
               llvm_profdata=build.llvm_profdata,
               llvm_cov=build.llvm_cov,
+              ids_txt=build.ids,
           )
         test_results.raise_failures()
 

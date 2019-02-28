@@ -60,7 +60,6 @@ class FuchsiaTestResults(object):
   _TEST_RESULT_FAIL = 'FAIL'
 
   def __init__(self,
-               build_dir,
                results_dir,
                zircon_kernel_log,
                outputs,
@@ -68,7 +67,6 @@ class FuchsiaTestResults(object):
                checkout_root,
                symbolizer_output=None,
                presentation=None):
-    self._build_dir = build_dir
     self._results_dir = results_dir
     self._zircon_kernel_log = zircon_kernel_log
     self._outputs = outputs
@@ -88,11 +86,6 @@ class FuchsiaTestResults(object):
     else:
       self._raw_summary = ''
       self._summary = {}
-
-  @property
-  def build_dir(self):
-    """A path to the build directory for symbolization artifacts."""
-    return self._build_dir
 
   @property
   def results_dir(self):
@@ -157,13 +150,13 @@ class FuchsiaTestResults(object):
     return matches
 
   def upload_results(self, gcs_bucket, process_coverage_data, llvm_profdata,
-                     llvm_cov):
+                     llvm_cov, ids_txt):
     """Upload select test results (e.g., coverage data) to a given GCS bucket."""
     assert gcs_bucket
     if process_coverage_data:
       assert self._symbolizer_output
       self._api.testing._process_coverage(
-          self, gcs_bucket, self._symbolizer_output, llvm_profdata, llvm_cov)
+          self, gcs_bucket, self._symbolizer_output, llvm_profdata, llvm_cov, ids_txt)
 
   def raise_failures(self):
     """Raises a step failure if there were test failures."""
@@ -200,7 +193,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     self._test_timeout_secs = test_timeout_secs
     self._requires_secrets = requires_secrets
 
-  def test(self, build, shards, symbolize_tool, llvm_symbolizer):
+  def test(self, build, shards, symbolize_tool, llvm_symbolizer, ids_txt):
     self._test_timeout_secs = int(self._test_timeout_secs)
     all_results = []
     if self._run_tests:
@@ -211,6 +204,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             shards=shards,
             symbolize_tool=symbolize_tool,
             llvm_symbolizer=llvm_symbolizer,
+            ids_txt=ids_txt,
             timeout_secs=self._test_timeout_secs)
       else:
         all_results = [
@@ -228,6 +222,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                 device_type=self._device_type,
                 symbolize_tool=symbolize_tool,
                 llvm_symbolizer=llvm_symbolizer,
+                ids_txt=ids_txt,
                 external_network=self._networking_for_tests,
                 requires_secrets=self._requires_secrets,
             )
@@ -278,7 +273,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         report_test_result(test, output, passed=True)
 
   def _process_coverage(self, test_results, gcs_bucket, symbolizer_output,
-                        llvm_profdata, llvm_cov):
+                        llvm_profdata, llvm_cov, ids_txt):
     self.m.gsutil.ensure_gsutil()
 
     with self.m.context(infra_steps=True):
@@ -299,7 +294,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             # TODO: this is already in build_results, maybe we should pass it
             # to this method rather than constructing it manually.
             '-ids',
-            test_results.build_dir.join('ids.txt'),
+            ids_txt,
             '-symbolize-dump',
             symbolizer_output,
             '-output-dir',
@@ -327,7 +322,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         gcs_bucket, self.m.gsutil.join(dst, 'index.html'), True)
 
   def _symbolize(self,
-                 build_dir,
+                 ids_txt,
                  data,
                  symbolize_tool,
                  llvm_symbolizer,
@@ -337,7 +332,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     symbolize_cmd = [
         symbolize_tool,
         '-ids',
-        build_dir.join('ids.txt'),
+        ids_txt,
         '-llvm-symbolizer',
         llvm_symbolizer,
     ]
@@ -809,6 +804,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                       device_type,
                       symbolize_tool,
                       llvm_symbolizer,
+                      ids_txt,
                       timeout_secs=40 * 60,
                       pave=True,
                       external_network=False,
@@ -823,6 +819,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     Args:
       build (FuchsiaBuildResults): The Fuchsia build to test.
       test_pool (str): Swarming pool from which the test task will be drawn.
+      symbolize_tool (Path): The path to the symbolize tool.
+      llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
+      ids_txt (Path): The path to the ids.txt file, which maps ELF build-ids, to file paths.
       timeout_secs (int): The amount of seconds to wait for the tests to
         execute before giving up.
       external_network (bool): Whether to enable access to the external
@@ -909,7 +908,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     with self.m.step.nest('task results'):
       self.analyze_task_result(
           result=result,
-          build_dir=build.fuchsia_build_dir,
+          ids_txt=ids_txt,
           symbolizer_output=symbolizer_output,
           symbolize_tool=symbolize_tool,
           llvm_symbolizer=llvm_symbolizer,
@@ -936,7 +935,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     with self.m.step.nest('all test results'):
       return self.m.testing.FuchsiaTestResults(
-          build_dir=build.fuchsia_build_dir,
           results_dir=test_results_dir,
           zircon_kernel_log=result.output,
           outputs=test_results_map,
@@ -952,6 +950,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                      shards,
                      symbolize_tool,
                      llvm_symbolizer,
+                     ids_txt,
                      timeout_secs=40 * 60):
     """Tests a Fuchsia build by sharding.
 
@@ -961,6 +960,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     Args:
       test_pool (str): The Swarming pool to schedule test tasks in.
       build (FuchsiaBuildResults): The Fuchsia build to test.
+      shards (List): A list of Shards, each representing one test shard.
+      symbolize_tool (Path): The path to the symbolize tool.
+      llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
+      ids_txt (Path): The path to the ids.txt file, which maps ELF build-ids, to file paths.
       environment_label (str): test environment label on which the testsharder
         will key.
       timeout_secs (int): The amount of seconds to wait for the tests to
@@ -1072,7 +1075,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           # Figure out what happened to the swarming tasks.
           self.analyze_task_result(
               result=result,
-              build_dir=build.fuchsia_build_dir,
+              ids_txt=ids_txt,
               symbolizer_output=symbolizer_output,
               symbolize_tool=symbolize_tool,
               llvm_symbolizer=llvm_symbolizer,
@@ -1108,7 +1111,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                 result.name)
             if test_results_map.is_ok:
               test_results = self.m.testing.FuchsiaTestResults(
-                  build_dir=build.fuchsia_build_dir,
                   results_dir=results_dir,
                   zircon_kernel_log=result.output,
                   outputs=test_results_map.get_result(),
@@ -1125,7 +1127,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   def analyze_task_result(self,
                           result,
-                          build_dir,
+                          ids_txt,
                           symbolize_tool,
                           llvm_symbolizer,
                           symbolizer_output=None):
@@ -1133,7 +1135,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     Args:
       result (api.swarming.TaskResult): The swarming task result to analyze.
-      build_dir (Path): A path to the build directory for symbolization artifacts.
+      ids_txt (Path): The path to the ids.txt file, which maps ELF build-ids, to file paths.
+      symbolize_tool (Path): The path to the symbolize tool.
+      llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
       symbolizer_output (Path|None): A path to a file to write symbolized output.
 
     Raises:
@@ -1144,7 +1148,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     prev_step = self.m.step.active_result
     if result.output and symbolizer_output:
       # Always symbolize the result output if present in this case.
-      self._symbolize(build_dir, result.output, symbolize_tool, llvm_symbolizer,
+      self._symbolize(ids_txt, result.output, symbolize_tool, llvm_symbolizer,
                       symbolizer_output)
     kernel_output_lines = result.output.split('\n')
     prev_step.presentation.logs['kernel log'] = kernel_output_lines

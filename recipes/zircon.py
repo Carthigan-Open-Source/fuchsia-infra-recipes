@@ -162,7 +162,6 @@ def RunTestsOnHost(api, build_dir):
   test_results_map = api.step.active_result.raw_io.output_dir
   with api.step.nest('host test results'):
     return api.testing.FuchsiaTestResults(
-        build_dir=build_dir,
         results_dir=test_results_dir,
         zircon_kernel_log=None,  # We did not run tests on target.
         outputs=test_results_map,
@@ -330,7 +329,7 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
   with api.step.nest('task results'):
     api.testing.analyze_task_result(
         result,
-        build_dir,
+        build_dir.join("ids.txt"),
         symbolize_tool,
         llvm_symbolizer,
         symbolizer_output,
@@ -349,7 +348,6 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
   # Analyze the test results and report them in the presentation.
   with api.step.nest('booted test results'):
     return api.testing.FuchsiaTestResults(
-        build_dir=build_dir,
         results_dir=test_results_dir,
         zircon_kernel_log=result.output,
         outputs=test_results_map,
@@ -460,7 +458,7 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
   with api.step.nest('core tests task results'):
     api.testing.analyze_task_result(
         results_map[CORE_TESTS_TASK_NAME],
-        build_dir,
+        build_dir.join("ids.txt"),
         symbolize_tool,
         llvm_symbolizer,
         symbolizer_output,
@@ -484,7 +482,7 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
   with api.step.nest('booted tests task results'):
     api.testing.analyze_task_result(
         booted_result,
-        build_dir,
+        build_dir.join("ids.txt"),
         symbolize_tool,
         llvm_symbolizer,
         symbolizer_output,
@@ -501,7 +499,6 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
   # Analyze the test results and report them in the presentation.
   with api.step.nest('booted test results'):
     return api.testing.FuchsiaTestResults(
-        build_dir=build_dir,
         results_dir=test_results_dir,
         zircon_kernel_log=booted_result.output,
         outputs=test_results_map,
@@ -760,11 +757,13 @@ def RunSteps(api, project, manifest, remote, target, variants, gn_args,
                                                       'clang', 'bin', 'llvm-profdata')
       llvm_cov = test_results.checkout_root.join('zircon', 'prebuilt', 'downloads',
                                                  'clang', 'bin', 'llvm-cov')
+      ids_txt = build_dir.join('ids.txt')
       test_results.upload_results(
           gcs_bucket=gcs_bucket,
           process_coverage_data=('profile' in variants),
           llvm_profdata=llvm_profdata,
           llvm_cov=llvm_cov,
+          ids_txt=ids_txt,
       )
     test_results.raise_failures()
   if run_host_tests:

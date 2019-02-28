@@ -1191,17 +1191,19 @@ Args:
 
 [DEPS](/recipe_modules/testing/__init__.py#1): [cloudkms](#recipe_modules-cloudkms), [experimental](#recipe_modules-experimental), [gsutil](#recipe_modules-gsutil), [minfs](#recipe_modules-minfs), [tar](#recipe_modules-tar), [testsharder](#recipe_modules-testsharder), [zbi](#recipe_modules-zbi), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
 
-#### **class [FuchsiaTestApi](/recipe_modules/testing/api.py#182)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+#### **class [FuchsiaTestApi](/recipe_modules/testing/api.py#175)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds.
 
-&mdash; **def [analyze\_task\_result](/recipe_modules/testing/api.py#1126)(self, result, build_dir, symbolize_tool, llvm_symbolizer, symbolizer_output=None):**
+&mdash; **def [analyze\_task\_result](/recipe_modules/testing/api.py#1128)(self, result, ids_txt, symbolize_tool, llvm_symbolizer, symbolizer_output=None):**
 
 Analyzes a swarming.TaskResult and reports results as a step.
 
 Args:
   result (api.swarming.TaskResult): The swarming task result to analyze.
-  build_dir (Path): A path to the build directory for symbolization artifacts.
+  ids_txt (Path): The path to the ids.txt file, which maps ELF build-ids, to file paths.
+  symbolize_tool (Path): The path to the symbolize tool.
+  llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
   symbolizer_output (Path|None): A path to a file to write symbolized output.
 
 Raises:
@@ -1209,11 +1211,11 @@ Raises:
   timed out, or an InfraFailure if the swarming task failed for a different
   reason.
 
-&emsp; **@property**<br>&mdash; **def [botanist\_version](/recipe_modules/testing/api.py#432)(self):**
+&emsp; **@property**<br>&mdash; **def [botanist\_version](/recipe_modules/testing/api.py#427)(self):**
 
 The current version of botanist being used.
 
-&mdash; **def [deprecated\_test](/recipe_modules/testing/api.py#805)(self, build, test_pool, test_cmds, device_type, symbolize_tool, llvm_symbolizer, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
+&mdash; **def [deprecated\_test](/recipe_modules/testing/api.py#800)(self, build, test_pool, test_cmds, device_type, symbolize_tool, llvm_symbolizer, ids_txt, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
 
 Tests a Fuchsia build on the specified device.
 
@@ -1223,6 +1225,9 @@ the end of the build.
 Args:
   build (FuchsiaBuildResults): The Fuchsia build to test.
   test_pool (str): Swarming pool from which the test task will be drawn.
+  symbolize_tool (Path): The path to the symbolize tool.
+  llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
+  ids_txt (Path): The path to the ids.txt file, which maps ELF build-ids, to file paths.
   timeout_secs (int): The amount of seconds to wait for the tests to
     execute before giving up.
   external_network (bool): Whether to enable access to the external
@@ -1237,19 +1242,19 @@ Args:
 Returns:
   A FuchsiaTestResults representing the completed test.
 
-&emsp; **@property**<br>&mdash; **def [device\_type](/recipe_modules/testing/api.py#427)(self):**
+&emsp; **@property**<br>&mdash; **def [device\_type](/recipe_modules/testing/api.py#422)(self):**
 
 Whether it requires secrets.
 
-&emsp; **@property**<br>&mdash; **def [networking\_for\_tests](/recipe_modules/testing/api.py#417)(self):**
+&emsp; **@property**<br>&mdash; **def [networking\_for\_tests](/recipe_modules/testing/api.py#412)(self):**
 
 Whether there is internet access for tests.
 
-&emsp; **@property**<br>&mdash; **def [requires\_secrets](/recipe_modules/testing/api.py#422)(self):**
+&emsp; **@property**<br>&mdash; **def [requires\_secrets](/recipe_modules/testing/api.py#417)(self):**
 
 Whether it requires secrets.
 
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/testing/api.py#447)(self):**
+&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/testing/api.py#442)(self):**
 
 The directory on host to which host and target test results will be written.
 
@@ -1257,17 +1262,17 @@ Target test results will be copied over to this location and host test
 results will be written here. Host and target tests on should write to
 separate subdirectories so as not to collide.
 
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_target](/recipe_modules/testing/api.py#442)(self):**
+&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_target](/recipe_modules/testing/api.py#437)(self):**
 
 The directory on target to which target test results will be written.
 
-&emsp; **@property**<br>&mdash; **def [run\_tests](/recipe_modules/testing/api.py#407)(self):**
+&emsp; **@property**<br>&mdash; **def [run\_tests](/recipe_modules/testing/api.py#402)(self):**
 
 Whether to run tests.
 
-&mdash; **def [test](/recipe_modules/testing/api.py#203)(self, build, shards, symbolize_tool, llvm_symbolizer):**
+&mdash; **def [test](/recipe_modules/testing/api.py#196)(self, build, shards, symbolize_tool, llvm_symbolizer, ids_txt):**
 
-&mdash; **def [test\_in\_shards](/recipe_modules/testing/api.py#949)(self, test_pool, build, shards, symbolize_tool, llvm_symbolizer, timeout_secs=(40 \* 60)):**
+&mdash; **def [test\_in\_shards](/recipe_modules/testing/api.py#947)(self, test_pool, build, shards, symbolize_tool, llvm_symbolizer, ids_txt, timeout_secs=(40 \* 60)):**
 
 Tests a Fuchsia build by sharding.
 
@@ -1277,6 +1282,10 @@ the end of the build.
 Args:
   test_pool (str): The Swarming pool to schedule test tasks in.
   build (FuchsiaBuildResults): The Fuchsia build to test.
+  shards (List): A list of Shards, each representing one test shard.
+  symbolize_tool (Path): The path to the symbolize tool.
+  llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
+  ids_txt (Path): The path to the ids.txt file, which maps ELF build-ids, to file paths.
   environment_label (str): test environment label on which the testsharder
     will key.
   timeout_secs (int): The amount of seconds to wait for the tests to
@@ -1286,11 +1295,11 @@ Returns:
   A list of FuchsiaTestResults representing the completed test tasks that
   were not subject to an infra failure.
 
-&emsp; **@property**<br>&mdash; **def [testrunner\_version](/recipe_modules/testing/api.py#437)(self):**
+&emsp; **@property**<br>&mdash; **def [testrunner\_version](/recipe_modules/testing/api.py#432)(self):**
 
 The current version of testrunner being used.
 
-&emsp; **@property**<br>&mdash; **def [tests\_in\_shards](/recipe_modules/testing/api.py#412)(self):**
+&emsp; **@property**<br>&mdash; **def [tests\_in\_shards](/recipe_modules/testing/api.py#407)(self):**
 
 Whether to test in shards.
 ### *recipe_modules* / [testsharder](/recipe_modules/testsharder)
@@ -2098,11 +2107,11 @@ Recipe for downloading and packaging Vulkan SDK.
 
 Recipe for building Zircon.
 
-&mdash; **def [Build](/recipes/zircon.py#612)(api, target, variants, gn_args, src_dir, test_cmd, needs_blkdev, device_type, cipd_dir):**
+&mdash; **def [Build](/recipes/zircon.py#609)(api, target, variants, gn_args, src_dir, test_cmd, needs_blkdev, device_type, cipd_dir):**
 
 Builds zircon and returns a path to the build output directory.
 
-&mdash; **def [ConstructTestTaskRequest](/recipes/zircon.py#513)(api, name, cmd, target, use_kvm, isolated_hash, outputs=[], timeout_secs=(60 \* 60)):**
+&mdash; **def [ConstructTestTaskRequest](/recipes/zircon.py#510)(api, name, cmd, target, use_kvm, isolated_hash, outputs=[], timeout_secs=(60 \* 60)):**
 
 ConstructTestTaskRequest returns a task request to execute on a remote
 machine.
@@ -2128,7 +2137,7 @@ Args:
 Returns:
   The swarming task request (api.swarming.TaskRequest).
 
-&mdash; **def [IsolateImages](/recipes/zircon.py#174)(api, build_dir, image_manifest_name, kernel_relpath, zedboot_relpath=None, qemu_kernel_relpath=None, extra_files=()):**
+&mdash; **def [IsolateImages](/recipes/zircon.py#173)(api, build_dir, image_manifest_name, kernel_relpath, zedboot_relpath=None, qemu_kernel_relpath=None, extra_files=()):**
 
 Isolates a manifest of the images in a build and the images themselves.
 
@@ -2148,9 +2157,9 @@ Args:
 Returns:
   The hash of the isolated files.
 
-&mdash; **def [RunSteps](/recipes/zircon.py#697)(api, project, manifest, remote, target, variants, gn_args, use_kvm, run_tests, runtests_args, device_type, run_host_tests, gcs_bucket):**
+&mdash; **def [RunSteps](/recipes/zircon.py#694)(api, project, manifest, remote, target, variants, gn_args, use_kvm, run_tests, runtests_args, device_type, run_host_tests, gcs_bucket):**
 
-&mdash; **def [RunTestsInQEMU](/recipes/zircon.py#361)(api, target, build_dir, use_kvm):**
+&mdash; **def [RunTestsInQEMU](/recipes/zircon.py#359)(api, target, build_dir, use_kvm):**
 
 Executes Zircon tests in QEMU on a different machine.
 
@@ -2163,7 +2172,7 @@ Args:
 Returns:
   A FuchsiaTestResults representing the completed test.
 
-&mdash; **def [RunTestsOnDevice](/recipes/zircon.py#243)(api, target, build_dir, device_type):**
+&mdash; **def [RunTestsOnDevice](/recipes/zircon.py#242)(api, target, build_dir, device_type):**
 
 Executes Zircon tests on a hardware device.
 

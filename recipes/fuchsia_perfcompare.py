@@ -168,6 +168,7 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
           device_type=device_type,
           symbolize_tool=build.symbolize_tool,
           llvm_symbolizer=build.llvm_symbolizer,
+          ids_txt=build.ids,
           timeout_secs=test_timeout_secs,
       )
       # Make a copy of the perf test results directory.

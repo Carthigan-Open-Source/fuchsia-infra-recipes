@@ -57,6 +57,7 @@ def RunSteps(api, testbed):
       device_type='Intel NUC Kit NUC6i3SYK',
       symbolize_tool=build.symbolize_tool,
       llvm_symbolizer=build.llvm_symbolizer,
+      ids_txt=build.ids,
       extra_dimensions={
           'testbed': testbed,
       },
