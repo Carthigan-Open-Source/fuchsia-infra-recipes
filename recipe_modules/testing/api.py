@@ -66,7 +66,6 @@ class FuchsiaTestResults(object):
                zircon_kernel_log,
                outputs,
                api,
-               checkout_root,
                symbolizer_output=None,
                presentation=None):
     self._results_dir = results_dir
@@ -74,7 +73,6 @@ class FuchsiaTestResults(object):
     self._outputs = outputs
     self._api = api
     self._symbolizer_output = symbolizer_output
-    self._checkout_root = checkout_root
     self._presentation = presentation
 
     # Default to empty values if the summary file is missing.
@@ -122,11 +120,6 @@ class FuchsiaTestResults(object):
   def failed_test_outputs(self):
     """All entries in |self.outputs| for tests that failed."""
     return self._filter_outputs_by_test_result(self._TEST_RESULT_FAIL)
-
-  @property
-  def checkout_root(self):
-    """The Fuchsia checkout root."""
-    return self._checkout_root
 
   def _filter_outputs_by_test_result(self, result):
     """Returns all entries in |self.outputs| whose result is |result|.
@@ -257,13 +250,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       output_str = test_results.outputs[output_path]
       presentation.logs[output_name] = output_str.split('\n')
 
-    root_dir = str(test_results.checkout_root)
-
     def report_test_result(test, output, passed):
-      # For host paths, replace the Fuchsia root with '//', the standard
-      # shorthand used in GN and documentation.
-      if test.startswith(root_dir):
-        test = '//%s' % os.path.relpath(test, root_dir)
       step_result = self.m.step(test, None)
       step_result.presentation.logs['stdio'] = output.split('\n')
       if not passed:
@@ -942,7 +929,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           zircon_kernel_log=result.output,
           outputs=test_results_map,
           api=self.m,
-          checkout_root=build.checkout_root,
           symbolizer_output=symbolizer_output,
       )
 
@@ -1118,7 +1104,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                   zircon_kernel_log=result.output,
                   outputs=test_results_map.get_result(),
                   api=self.m,
-                  checkout_root=build.checkout_root,
                   symbolizer_output=symbolizer_output,
                   # Ensures that the outputs of the test task are presented on
                   # the parent 'test results' step.

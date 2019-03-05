@@ -716,7 +716,7 @@
   },
   {
     "cmd": [],
-    "name": "host test results.all passed tests.//hello",
+    "name": "host test results.all passed tests.[START_DIR]/hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@stdio@hello@@@",

@@ -909,5 +909,4 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           zircon_kernel_log=None,  # We did not run tests on target.
           outputs=test_results_map,
           api=self.m,
-          checkout_root=build.checkout_root,
       )

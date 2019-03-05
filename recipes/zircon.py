@@ -166,7 +166,6 @@ def RunTestsOnHost(api, build_dir):
         zircon_kernel_log=None,  # We did not run tests on target.
         outputs=test_results_map,
         api=api,
-        checkout_root=api.path['start_dir'],
     )
 
 
@@ -353,7 +352,6 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
         outputs=test_results_map,
         api=api,
         symbolizer_output=symbolizer_output,
-        checkout_root=api.path['start_dir'],
     )
 
 def RunTestsInQEMU(api, target, build_dir, use_kvm):
@@ -504,7 +502,6 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
         outputs=test_results_map,
         api=api,
         symbolizer_output=symbolizer_output,
-        checkout_root=api.path['start_dir'],
     )
 
 def ConstructTestTaskRequest(api, name, cmd, target, use_kvm, isolated_hash,
@@ -753,10 +750,10 @@ def RunSteps(api, project, manifest, remote, target, variants, gn_args,
     else:
       test_results = RunTestsOnDevice(api, target, build_dir, device_type)
     if gcs_bucket and not api.properties.get('tryjob'):
-      llvm_profdata = test_results.checkout_root.join('zircon', 'prebuilt', 'downloads',
-                                                      'clang', 'bin', 'llvm-profdata')
-      llvm_cov = test_results.checkout_root.join('zircon', 'prebuilt', 'downloads',
-                                                 'clang', 'bin', 'llvm-cov')
+      llvm_profdata = api.path['start_dir'].join('zircon', 'prebuilt', 'downloads',
+                                                 'clang', 'bin', 'llvm-profdata')
+      llvm_cov = api.path['start_dir'].join('zircon', 'prebuilt', 'downloads',
+                                            'clang', 'bin', 'llvm-cov')
       ids_txt = build_dir.join('ids.txt')
       test_results.upload_results(
           gcs_bucket=gcs_bucket,

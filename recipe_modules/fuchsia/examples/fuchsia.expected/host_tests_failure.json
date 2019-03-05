@@ -873,7 +873,7 @@
   },
   {
     "cmd": [],
-    "name": "host test results.//hello",
+    "name": "host test results.[START_DIR]/hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdio@hello@@@",
