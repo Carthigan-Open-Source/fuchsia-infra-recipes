@@ -57,21 +57,42 @@ PROPERTIES = {
             ' Snapshot is expected to be found at the location specified by'
             ' BuildBucket input.',
             default=False),
+    'gcs_bucket':
+        Property(
+            kind=str,
+            help='GCS bucket for uploading the sdk.',
+            default='fuchsia'),
+    'sdk_name':
+        Property(
+            kind=str,
+            help='The name of the sdk to build.',
+            default='core',
+        ),
+    'cipd_root':
+        Property(
+            kind=str,
+            help='The CIPD package root for upload.',
+            default='fuchsia'),
     'include_images':
         Property(
             kind=dict,
-            help='The Fuchsia Images to build alond with the SDK',
+            help='The Fuchsia Images to build alond with the sdk.',
             default={}),
     'publish':
         Property(
-            kind=bool, help='Whether the built SDK is published', default=False)
+            kind=bool,
+            help='Whether the built sdk is published.',
+            default=False)
 }
 
+GCS_PATH_TEMPLATE = 'sdk/%s/%s-amd64'
+CIPD_PKG_NAME_TEMPLATE = '%s/sdk/%s/${platform}'
 
 BuildInfo = collections.namedtuple('BuildInfo', [
     'builder_name', 'buildbucket_id', 'swarming_task_id', 'build_type',
     'results'
 ])
+
 
 def BuildbucketJsonToBuildInfo(api, buildbucket_json, build_type):
   builds_info = []
@@ -110,8 +131,7 @@ def PopulateBuildInfoResults(api, builds, build_type):
       ][0].builder_name
       with api.step.nest(builder_name):
         assert swarming_output.isolated_outputs is not None, (
-            'build-run-result.json must have been isolated',
-        )
+            'build-run-result.json must have been isolated',)
         output_dir = isolated_output_path.join(task_id)
         api.file.ensure_directory('makedirs', dest=output_dir)
         api.isolated.download(
@@ -151,6 +171,7 @@ def FetchSdkArtifacts(api, builds):
 
 
 def RelocateArtifacts(api, builds, include_images, sdk_id):
+
   def RelocateArtifact(api, src_bucket, src_path, dst_path):
     api.gsutil.copy(
         src_bucket=src_bucket,
@@ -175,13 +196,15 @@ def RelocateArtifacts(api, builds, include_images, sdk_id):
               step_name='setup_build',
               property_name='gcs_bucket').strip('"')
           # build-archive.tgz
-          RelocateArtifact(api=api,
+          RelocateArtifact(
+              api=api,
               src_bucket=build_gcs_bucket,
               src_path='builds/%s/build-archive.tgz' % build.buildbucket_id,
               dst_path='%s/images/%s.tgz' % (sdk_id, image_name),
           )
           # packages.tar.gz
-          RelocateArtifact(api=api,
+          RelocateArtifact(
+              api=api,
               src_bucket=build_gcs_bucket,
               src_path='builds/%s/packages.tar.gz' % build.buildbucket_id,
               dst_path='%s/packages/%s.tar.gz' % (sdk_id, image_name),
@@ -229,12 +252,12 @@ def TriggerSubBuilds(api, step_name, build_defs, build_type):
     )
     for build in builds:
       trigger_step.presentation.links[build.builder_name] = (
-          'https://ci.chromium.org/b/%s' % build.buildbucket_id
-      )
+          'https://ci.chromium.org/b/%s' % build.buildbucket_id)
     return builds
 
-def RunSteps(api, project, manifest, remote, checkout_snapshot, include_images,
-             publish):
+
+def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
+             sdk_name, cipd_root, include_images, publish):
   build = api.buildbucket.build
 
   revision = build.input.gitiles_commit.id
@@ -268,9 +291,8 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, include_images,
       })
 
     builds.extend(
-        TriggerSubBuilds(api, 'create image build(s)', image_build_defs, 'images')
-    )
-
+        TriggerSubBuilds(api, 'create image build(s)', image_build_defs,
+                         'images'))
 
   # Create build definitions for each target.
   sdk_build_defs = []
@@ -288,8 +310,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, include_images,
     })
 
   builds.extend(
-      TriggerSubBuilds(api, 'create sdk builds', sdk_build_defs, 'sdk')
-  )
+      TriggerSubBuilds(api, 'create sdk builds', sdk_build_defs, 'sdk'))
 
   if checkout_snapshot:
     if api.properties.get('tryjob'):
@@ -299,8 +320,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, include_images,
           gerrit_change=build.input.gerrit_changes[0])
     else:
       checkout = api.checkout.from_commit_snapshot(
-          path=api.path['start_dir'],
-          gitiles_commit=build.input.gitiles_commit)
+          path=api.path['start_dir'], gitiles_commit=build.input.gitiles_commit)
   else:
     assert manifest
     assert remote
@@ -381,12 +401,13 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, include_images,
     # sdk_id.
     RelocateArtifacts(api, builds, include_images, build.id)
 
-  gcs_archive_path = api.path.join('sdk', 'core',
-                                   '%s-amd64' % api.platform.name)
-  cipd_pkg_name = 'fuchsia/sdk/core/${platform}'
+  gcs_archive_path = GCS_PATH_TEMPLATE % (sdk_name, api.platform.name)
+  cipd_pkg_name = CIPD_PKG_NAME_TEMPLATE % (cipd_root, sdk_name)
+
   UploadRawSdk(
       api,
       sdk_name='raw-core-sdk',
+      gcs_archive_bucket=gcs_bucket,
       gcs_archive_path=gcs_archive_path,
       cipd_pkg_name=cipd_pkg_name,
       archive_path=full_archive_path,
@@ -400,8 +421,8 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, include_images,
     UploadPackage(api, 'bazel', sdk_dir, remote, revision)
 
 
-def UploadRawSdk(api, sdk_name, gcs_archive_path, cipd_pkg_name, archive_path,
-                 remote, revision, upload_digest):
+def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
+                 cipd_pkg_name, archive_path, remote, revision, upload_digest):
   sdk_dir = api.path['cleanup'].join(sdk_name)
 
   # Extract the archive to a directory for CIPD processing.
@@ -420,6 +441,7 @@ def UploadRawSdk(api, sdk_name, gcs_archive_path, cipd_pkg_name, archive_path,
       # upload_digest is true.
       UploadArchive(
           api,
+          gcs_archive_bucket=gcs_archive_bucket,
           gcs_archive_path=gcs_archive_path,
           cipd_pkg_name=cipd_pkg_name,
           sdk=archive_path,
@@ -466,12 +488,11 @@ def UploadPackage(api, sdk_name, staging_dir, remote, revision):
       unauthenticated_url=True)
 
 
-def UploadArchive(api, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote,
-                  revision, upload_digest):
+def UploadArchive(api, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, sdk,
+                  out_dir, remote, revision, upload_digest):
   digest = api.hash.sha1('hash archive', sdk)
-  archive_bucket = 'fuchsia'
   api.gsutil.upload(
-      bucket=archive_bucket,
+      bucket=gcs_archive_bucket,
       src=sdk,
       dst='%s/%s' % (gcs_archive_path, digest),
       link_name='archive',
@@ -496,7 +517,7 @@ def UploadArchive(api, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote,
     digest_path = api.path['cleanup'].join('digest')
     api.file.write_text('write digest', digest_path, digest)
     api.gsutil.upload(
-        bucket=archive_bucket,
+        bucket=gcs_archive_bucket,
         src=digest_path,
         dst='%s/LATEST_ARCHIVE' % gcs_archive_path,
         link_name='LATEST_ARCHIVE',
@@ -539,17 +560,15 @@ def GenTests(api):
                           'tags': ["swarming_task_id:###SWARMING_TASK_ID###"]
                       }
                   }]
-              }))) +
+              }))) + api.step_data(
+                  'fetch sdk build results.collect',
+                  api.swarming.collect(task_results=[
+                      api.swarming.task_result(
+                          id='###SWARMING_TASK_ID###',
+                          name="sdk-build-results",
+                      )
+                  ])) +
       api.step_data(
-          'fetch sdk build results.collect',
-          api.swarming.collect(
-              task_results=[api.swarming.task_result(
-                  id='###SWARMING_TASK_ID###',
-                  name="sdk-build-results",
-              )]
-          )
-      )
-      + api.step_data(
           'fetch sdk build results.###BUILDER_NAME###.read task results',
           api.json.output({
               'annotations': {

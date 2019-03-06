@@ -6,7 +6,7 @@
 from contextlib import contextmanager
 from copy import deepcopy
 
-from recipe_engine.config import Enum
+from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
 
 import collections
@@ -44,12 +44,23 @@ PROPERTIES = {
             ' Snapshot is expected to be found at the location specified by'
             ' BuildBucket input.',
             default=False),
+    'ninja_targets':
+        Property(
+            kind=List(basestring),
+            help='Ninja targets to build',
+            default=['sdk/archive/topaz.tar.gz']),
+    'packages':
+        Property(
+            kind=List(basestring),
+            help='Packages to build',
+            default=['topaz/packages/sdk/topaz']),
     'sdk_id':
         Property(kind=str, help='SDK version id')
 }
 
 
-def RunSteps(api, project, manifest, remote, checkout_snapshot, sdk_id):
+def RunSteps(api, project, manifest, remote, checkout_snapshot, ninja_targets,
+             packages, sdk_id):
   build = api.buildbucket.build
 
   revision = build.input.gitiles_commit.id
@@ -80,10 +91,10 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, sdk_id):
       target=api.properties.get('target'),
       build_type='release',
       product='products/sdk_image.gni',
-      packages=['topaz/packages/sdk/topaz'],
+      packages=packages,
       gn_args=['build_sdk_archives=true',
                'sdk_id="%s"' % sdk_id],
-      ninja_targets=['sdk/archive/topaz.tar.gz'],
+      ninja_targets=ninja_targets,
   )
 
   sdk_archive_path = build_output.fuchsia_build_dir.join(
