@@ -64,6 +64,8 @@ class FuchsiaBuildResults(object):
   def __init__(self,
                api,
                target,
+               variants,
+               build_type,
                zircon_build_dir,
                fuchsia_build_dir,
                checkout_root,
@@ -77,6 +79,8 @@ class FuchsiaBuildResults(object):
     self._zircon_build_dir = zircon_build_dir
     self._fuchsia_build_dir = fuchsia_build_dir
     self._target = target
+    self._variants = variants
+    self._build_type = build_type
     self._images = images if images else {}
     self._archives = archives if archives else {}
     self._checkout_root = checkout_root
@@ -100,6 +104,16 @@ class FuchsiaBuildResults(object):
   def target(self):
     """The build target for this build."""
     return self._target
+
+  @property
+  def variants(self):
+    """The variants for this build."""
+    return self._variants
+
+  @property
+  def build_type(self):
+    """The build type for this build."""
+    return self._build_type
 
   @property
   def zircon_build_dir(self):
@@ -357,6 +371,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     build = self.FuchsiaBuildResults(
         api=self.m,
         target=target,
+        variants=variants,
+        build_type=build_type,
         zircon_build_dir=build_dir.join('build-zircon'),
         fuchsia_build_dir=build_dir.join(target),
         checkout_root=checkout.root_dir,

@@ -136,6 +136,8 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
   build.llvm_symbolizer
   build.llvm_profdata
   build.llvm_cov
+  build.variants
+  build.build_type
 
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket, repo='vendor/foobar')
