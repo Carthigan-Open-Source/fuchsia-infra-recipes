@@ -388,7 +388,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
         ],
     )
 
-  # Publish both the unprocessed SDK and the resulting Bazel SDK for Topaz.
+  # Publish the core SDK.
   if not publish:
     return
 
@@ -415,10 +415,6 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
       revision=revision,
       upload_digest=True,
   )
-
-  with api.step.nest('upload bazel sdk'):
-    # Upload the SDK to CIPD and GCS.
-    UploadPackage(api, 'bazel', sdk_dir, remote, revision)
 
 
 def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
@@ -450,42 +446,6 @@ def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
           revision=revision,
           upload_digest=upload_digest,
       )
-
-
-# Given an SDK |sdk_name| with artifacts found in |staging_dir|, upload a
-# corresponding .cipd file to CIPD and GCS.
-def UploadPackage(api, sdk_name, staging_dir, remote, revision):
-  cipd_pkg_name = 'fuchsia/sdk/%s/${platform}' % sdk_name
-  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if pins:
-    api.step('Package is up-to-date', cmd=None)
-    return
-
-  pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name, package_root=staging_dir, install_mode='copy')
-  pkg_def.add_dir(staging_dir)
-  pkg_def.add_version_file('.versions/sdk.cipd_version')
-
-  cipd_pkg_file = api.path['cleanup'].join('sdk.cipd')
-
-  api.cipd.build_from_pkg(
-      pkg_def=pkg_def,
-      output_package=cipd_pkg_file,
-  )
-  pin = api.cipd.register(
-      package_name=cipd_pkg_name,
-      package_path=cipd_pkg_file,
-      refs=['latest'],
-      tags={
-          'git_revision': revision,
-      })
-
-  gcs_bucket_path = 'sdk/%s/%s-amd64' % (sdk_name, api.platform.name)
-  api.gsutil.upload(
-      'fuchsia',
-      cipd_pkg_file,
-      api.gsutil.join(gcs_bucket_path, pin.instance_id),
-      unauthenticated_url=True)
 
 
 def UploadArchive(api, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, sdk,
@@ -686,8 +646,4 @@ def GenTests(api):
              'upload raw-core-sdk.cipd search fuchsia/sdk/core/${platform} ' +
              'git_revision:%s' % revision, api.json.output({
                  'result': []
-             })) + api.step_data(
-                 'upload bazel sdk.cipd search fuchsia/sdk/bazel/${platform} ' +
-                 'git_revision:%s' % revision, api.json.output({
-                     'result': []
-                 })))
+             })))
