@@ -377,7 +377,9 @@
       "-checks",
       "\"*\"",
       "-export-fixes",
-      "[CLEANUP]/clang_tidy_fixes.yaml"
+      "[CLEANUP]/clang_tidy_fixes.yaml",
+      "-clang-tidy-binary",
+      "[CLEANUP]/cipd/clang-tidy/bin/clang-tidy"
     ],
     "cwd": "[START_DIR]/topaz",
     "name": "clang-tidy.clang-tidy-diff.py",

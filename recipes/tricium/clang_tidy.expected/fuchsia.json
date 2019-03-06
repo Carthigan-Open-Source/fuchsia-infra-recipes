@@ -375,7 +375,9 @@
       "-checks",
       "\"*\"",
       "-export-fixes",
-      "[CLEANUP]/clang_tidy_fixes.yaml"
+      "[CLEANUP]/clang_tidy_fixes.yaml",
+      "-clang-tidy-binary",
+      "[CLEANUP]/cipd/clang-tidy/bin/clang-tidy"
     ],
     "name": "clang-tidy.clang-tidy-diff.py",
     "~followup_annotations": [

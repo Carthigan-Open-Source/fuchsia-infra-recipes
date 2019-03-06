@@ -138,7 +138,8 @@ newlineoutput''')
     assert type(checks) == list
     assert len(checks) > 0
     self._ensure()
-    clang_tidy = self._cipd_dir.join('share', 'clang', 'clang-tidy-diff.py')
+    clang_tidy = self._cipd_dir.join('bin', 'clang-tidy')
+    clang_tidy_diff = self._cipd_dir.join('share', 'clang', 'clang-tidy-diff.py')
     warnings_file = self.m.path['cleanup'].join('clang_tidy_fixes.yaml')
 
     with self.m.step.nest(name):
@@ -152,7 +153,7 @@ newlineoutput''')
             stdout=self.m.raw_io.output())
         step_result = self.m.python(
             name='clang-tidy-diff.py',
-            script=clang_tidy,
+            script=clang_tidy_diff,
             args=[
                 '-p1',
                 '-path',
@@ -161,6 +162,8 @@ newlineoutput''')
                 '"%s"' % ','.join(checks),
                 '-export-fixes',
                 warnings_file,
+                '-clang-tidy-binary',
+                clang_tidy,
             ],
             stdin=self.m.raw_io.input_text(data=diff.stdout),
             # This script may return 1 if there are compile
