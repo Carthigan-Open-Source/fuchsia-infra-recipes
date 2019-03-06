@@ -82,7 +82,9 @@ PROPERTIES = {
         Property(
             kind=bool,
             help='Whether the built sdk is published.',
-            default=False)
+            default=False),
+    'sdk_id':
+        Property(kind=str, help='SDK version id', default=None)
 }
 
 GCS_PATH_TEMPLATE = 'sdk/%s/%s-amd64'
@@ -257,7 +259,7 @@ def TriggerSubBuilds(api, step_name, build_defs, build_type):
 
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
-             sdk_name, cipd_root, include_images, publish):
+             sdk_name, cipd_root, include_images, publish, sdk_id):
   build = api.buildbucket.build
 
   revision = build.input.gitiles_commit.id
@@ -266,7 +268,9 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
 
   bucket = 'luci.%s.%s' % (build.builder.project, build.builder.bucket)
 
-  properties = {'sdk_id': '%s' % build.id}
+  if not sdk_id:
+      sdk_id = str(build.id)
+  properties = {'sdk_id': sdk_id}
   # TODO(crbug.com/859231): Remove properties after BuildBucketV2
   _PASSTHROUGH_PROPERTIES = [
       'patch_storage', 'patch_gerrit_url', 'patch_project', 'patch_issue',
