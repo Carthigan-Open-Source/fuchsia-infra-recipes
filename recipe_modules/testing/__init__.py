@@ -25,10 +25,17 @@ from recipe_engine.config import Single
 PROPERTIES = {
     'test.swarming_expiration_timeout_secs':
         Property(
-            help='How long to wait for Swarming to find a bot on which to test',
             param_name='swarming_expiration_timeout_secs',
             kind=Single((int, float)),
+            help='How long to wait for Swarming to find a bot on which to test',
             default=10 * 60),
+    'test.swarming_io_timeout_secs':
+        Property(
+            param_name='swarming_io_timeout_secs',
+            kind=Single((int, float)),
+            help='How long to wait (in seconds) before killing the test'
+            ' swarming task if there\'s no output being produced',
+            default=3 * 60),
     'test.test_in_shards':
         Property(
             param_name='test_in_shards',

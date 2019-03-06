@@ -23,10 +23,6 @@ TARGETS = ['x64', 'arm64']
 # The PCI address to use for the block device to contain test results.
 TEST_FS_PCI_ADDR = '06.0'
 
-# How long to wait (in seconds) before killing the test swarming task if there's
-# no output being produced.
-TEST_IO_TIMEOUT_SECS = 180
-
 # The path in the BootFS manifest that we want runcmds to show up at.
 RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 
@@ -173,12 +169,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   FuchsiaTestResults = FuchsiaTestResults
   BuildArtifacts = build_artifacts.BuildArtifacts
 
-  def __init__(self, swarming_expiration_timeout_secs, test_in_shards,
+  def __init__(self, swarming_expiration_timeout_secs, swarming_io_timeout_secs, test_in_shards,
                run_tests, runtests_args, test_pool, device_type,
                networking_for_tests, pave, test_timeout_secs, requires_secrets,
                *args, **kwargs):
     super(FuchsiaTestApi, self).__init__(*args, **kwargs)
     self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
+    self._swarming_io_timeout_secs = swarming_io_timeout_secs
     self._test_in_shards = test_in_shards
     self._run_tests = run_tests
     self._runtests_args = runtests_args
@@ -539,7 +536,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_command(botanist_cmd).
       with_isolated(isolated_hash).
       with_dimensions(pool=test_pool, os='Debian', cpu=build.target, kvm='1').
-      with_io_timeout_secs(TEST_IO_TIMEOUT_SECS).
+      with_io_timeout_secs(self._swarming_io_timeout_secs).
       with_execution_timeout_secs(timeout_secs).
       with_expiration_secs(self._swarming_expiration_timeout_secs).
       with_secret_bytes(secret_bytes).
@@ -627,7 +624,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_isolated(isolated_hash).
       with_dimensions(**dimensions).
       with_expiration_secs(self._swarming_expiration_timeout_secs).
-      with_io_timeout_secs(TEST_IO_TIMEOUT_SECS).
+      with_io_timeout_secs(self._swarming_io_timeout_secs).
       with_execution_timeout_secs(timeout_secs).
       with_outputs([TEST_RESULTS_ARCHIVE_NAME]).
       with_cipd_ensure_file(ensure_file)
@@ -707,7 +704,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_isolated(isolated_hash).
       with_dimensions(**dimensions).
       with_expiration_secs(self._swarming_expiration_timeout_secs).
-      with_io_timeout_secs(TEST_IO_TIMEOUT_SECS).
+      with_io_timeout_secs(self._swarming_io_timeout_secs).
       with_execution_timeout_secs(timeout_secs).
       with_outputs(outputs).
       with_cipd_ensure_file(ensure_file)
