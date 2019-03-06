@@ -417,7 +417,7 @@
     "cmd": [
       "git",
       "add",
-      "-A"
+      ".gitmodules"
     ],
     "cwd": "[START_DIR]/super",
     "name": "git add"

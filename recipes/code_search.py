@@ -65,8 +65,8 @@ def RunSteps(api, manifest, project, remote, super_manifest_project):
     api.step('run %s' % GENERATE_SCRIPT, [generate_script_path])
     api.file.remove('remove %s' % GENERATE_SCRIPT, generate_script_path)
     # Add & Push updated submodules.
-    api.git.commit(
-        message='Update submodules based on jiri manifest', all_files=True)
+    api.git('add', '.gitmodules')
+    api.git.commit(message='Update submodules based on jiri manifest')
     api.git('push', 'origin', 'HEAD:master')
 
 
