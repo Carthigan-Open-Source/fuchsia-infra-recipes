@@ -187,7 +187,8 @@
       "-j=50",
       "-autoupdate=false",
       "-attempts=3",
-      "-run-hooks=false"
+      "-run-hooks=false",
+      "-fetch-packages=false"
     ],
     "infra_step": true,
     "name": "checkout.jiri update",
@@ -228,7 +229,8 @@
       "-gc=true",
       "-rebase-tracked",
       "-local-manifest=true",
-      "-run-hooks=false"
+      "-run-hooks=false",
+      "-fetch-packages=false"
     ],
     "infra_step": true,
     "name": "checkout.jiri update (2)",
@@ -249,6 +251,22 @@
     ],
     "infra_step": true,
     "name": "checkout.jiri run-hooks",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "fetch-packages",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-attempts=3",
+      "-local_manifest=true"
+    ],
+    "infra_step": true,
+    "name": "checkout.jiri fetch-packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

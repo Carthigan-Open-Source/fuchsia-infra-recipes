@@ -133,7 +133,8 @@
       "-j=50",
       "-autoupdate=false",
       "-attempts=3",
-      "-run-hooks=false"
+      "-run-hooks=false",
+      "-fetch-packages=false"
     ],
     "infra_step": true,
     "name": "jiri update"
@@ -167,7 +168,8 @@
       "-gc=true",
       "-rebase-tracked",
       "-local-manifest=true",
-      "-run-hooks=false"
+      "-run-hooks=false",
+      "-fetch-packages=false"
     ],
     "infra_step": true,
     "name": "jiri update (2)"

@@ -159,7 +159,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         revision='HEAD',
         remote_branch=details['branch'])
 
-    self.m.jiri.update(run_hooks=False, timeout=timeout_secs)
+    self.m.jiri.update(run_hooks=False, fetch_packages=False, timeout=timeout_secs)
 
     # Patch the current Gerrit change.
     current_revision = details['current_revision']
@@ -179,10 +179,12 @@ class CheckoutApi(recipe_api.RecipeApi):
         rebase_tracked=True,
         local_manifest=True,
         run_hooks=False,
+        fetch_packages=False,
         timeout=timeout_secs)
 
     if run_hooks:
       self.m.jiri.run_hooks(local_manifest=True)
+      self.m.jiri.fetch_packages(local_manifest=True)
 
   def from_commit(self, manifest, remote, commit, project, run_hooks, override,
                   timeout_secs):
