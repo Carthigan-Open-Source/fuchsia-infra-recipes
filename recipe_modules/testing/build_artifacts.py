@@ -43,7 +43,8 @@ class BuildArtifacts(object):
   )
 
   def __init__(self, fuchsia_build_dir, symbolize_tool, llvm_symbolizer,
-               llvm_profdata, llvm_cov, minfs, zbi, target, variants, build_type, images):
+               llvm_profdata, llvm_cov, minfs, zbi, target, variants,
+               build_type, images):
     self._fuchsia_build_dir = fuchsia_build_dir
     self._symbolize_tool = symbolize_tool
     self._llvm_symbolizer = llvm_symbolizer
@@ -140,6 +141,7 @@ class BuildArtifacts(object):
   def images(self):
     """The images of this build."""
     return self._images
+
 
 class _Isolator:
   """Isolator isolates and downloads Fuchsia BuildArtifacts"""

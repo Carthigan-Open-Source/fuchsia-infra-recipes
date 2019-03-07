@@ -122,4 +122,3 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             }
         },
     ])
-

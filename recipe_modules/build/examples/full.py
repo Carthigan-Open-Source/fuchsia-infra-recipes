@@ -122,7 +122,8 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
 
   # Example of extracing BuildArtifacts from build results.
   tester_inputs = build.get_artifacts()
-  AssertEqual('fuchsia_build_dir', build.fuchsia_build_dir, tester_inputs.fuchsia_build_dir)
+  AssertEqual('fuchsia_build_dir', build.fuchsia_build_dir,
+              tester_inputs.fuchsia_build_dir)
 
   # Example of isolating tester build inputs
   tester_inputs.isolate(api)
@@ -143,20 +144,22 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
     build.upload_results(gcs_bucket=gcs_bucket, repo='vendor/foobar')
 
   if host_test_results:
-      # Ensure failed_test_outputs gets filled out when tests fail.
-      if host_test_results.summary and host_test_results.failed_test_outputs:
-        assert host_test_results.failed_test_outputs['[START_DIR]/hello']
-      # Ensure passed_test_outputs gets filled out when tests pass.
-      if host_test_results.summary and host_test_results.passed_test_outputs:
-        assert host_test_results.passed_test_outputs['[START_DIR]/hello']
-      host_test_results.raise_failures()
+    # Ensure failed_test_outputs gets filled out when tests fail.
+    if host_test_results.summary and host_test_results.failed_test_outputs:
+      assert host_test_results.failed_test_outputs['[START_DIR]/hello']
+    # Ensure passed_test_outputs gets filled out when tests pass.
+    if host_test_results.summary and host_test_results.passed_test_outputs:
+      assert host_test_results.passed_test_outputs['[START_DIR]/hello']
+    host_test_results.raise_failures()
 
   api.build.variants
   api.build.build_type
   api.build.run_host_tests
 
+
 def AssertEqual(name, exp, act):
-    assert exp == act, "%s: expected %s but got %s" % (name, exp, act)
+  assert exp == act, "%s: expected %s but got %s" % (name, exp, act)
+
 
 def GenTests(api):
   # Test cases that run no tests.

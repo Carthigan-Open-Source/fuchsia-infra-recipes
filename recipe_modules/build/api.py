@@ -91,17 +91,17 @@ class FuchsiaBuildResults(object):
   def get_artifacts(self):
     """Extracts BuildArtifacts from these FuchsiaBuildResults."""
     return self._api.testing.BuildArtifacts(
-      fuchsia_build_dir=self._fuchsia_build_dir,
-      symbolize_tool=self.symbolize_tool,
-      llvm_symbolizer=self.llvm_symbolizer,
-      llvm_profdata=self.llvm_profdata,
-      llvm_cov=self.llvm_cov,
-      minfs=self._api.minfs.minfs_path,
-      zbi=self._api.zbi.zbi_path,
-      target=self.target,
-      variants=self.variants,
-      build_type=self.build_type,
-      images=self.images,
+        fuchsia_build_dir=self._fuchsia_build_dir,
+        symbolize_tool=self.symbolize_tool,
+        llvm_symbolizer=self.llvm_symbolizer,
+        llvm_profdata=self.llvm_profdata,
+        llvm_cov=self.llvm_cov,
+        minfs=self._api.minfs.minfs_path,
+        zbi=self._api.zbi.zbi_path,
+        target=self.target,
+        variants=self.variants,
+        build_type=self.build_type,
+        images=self.images,
     )
 
   @property
@@ -169,20 +169,20 @@ class FuchsiaBuildResults(object):
   @property
   def llvm_symbolizer(self):
     """The path to the llvm_symbolizer tool."""
-    return self.checkout_root.join('zircon', 'prebuilt', 'downloads',
-                                   'clang', 'bin', 'llvm-symbolizer')
+    return self.checkout_root.join('zircon', 'prebuilt', 'downloads', 'clang',
+                                   'bin', 'llvm-symbolizer')
 
   @property
   def llvm_profdata(self):
     """The path to the llvm_profdata tool."""
-    return self.checkout_root.join('zircon', 'prebuilt', 'downloads',
-                                   'clang', 'bin', 'llvm-profdata')
+    return self.checkout_root.join('zircon', 'prebuilt', 'downloads', 'clang',
+                                   'bin', 'llvm-profdata')
 
   @property
   def llvm_cov(self):
     """The path to the llvm_cov tool."""
-    return self.checkout_root.join('zircon', 'prebuilt', 'downloads',
-                                   'clang', 'bin', 'llvm-cov')
+    return self.checkout_root.join('zircon', 'prebuilt', 'downloads', 'clang',
+                                   'bin', 'llvm-cov')
 
   @property
   def fvm_size(self):
@@ -266,7 +266,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     separate subdirectories so as not to collide.
     """
     return self.m.path['cleanup'].join('test_results')
-  
+
   @property
   def run_host_tests(self):
     return self._run_host_tests

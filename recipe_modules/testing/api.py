@@ -146,8 +146,9 @@ class FuchsiaTestResults(object):
     assert gcs_bucket
     if process_coverage_data:
       assert self._symbolizer_output
-      self._api.testing._process_coverage(
-          self, gcs_bucket, self._symbolizer_output, llvm_profdata, llvm_cov, ids_txt)
+      self._api.testing._process_coverage(self, gcs_bucket,
+                                          self._symbolizer_output,
+                                          llvm_profdata, llvm_cov, ids_txt)
 
   def raise_failures(self):
     """Raises a step failure if there were test failures."""
@@ -169,8 +170,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   FuchsiaTestResults = FuchsiaTestResults
   BuildArtifacts = build_artifacts.BuildArtifacts
 
-  def __init__(self, swarming_expiration_timeout_secs, swarming_io_timeout_secs, test_in_shards,
-               run_tests, runtests_args, test_pool, device_type,
+  def __init__(self, swarming_expiration_timeout_secs, swarming_io_timeout_secs,
+               test_in_shards, run_tests, runtests_args, test_pool, device_type,
                networking_for_tests, pave, test_timeout_secs, requires_secrets,
                *args, **kwargs):
     super(FuchsiaTestApi, self).__init__(*args, **kwargs)
@@ -681,7 +682,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     ]) #yapf: disable
     outputs.append(TEST_RESULTS_ARCHIVE_NAME)
 
-    isolated_hash = self._isolate_build_artifacts(isolate_tree, build_artifacts, shard)
+    isolated_hash = self._isolate_build_artifacts(isolate_tree, build_artifacts,
+                                                  shard)
     dimensions = {'pool': 'fuchsia.tests'}
     dimensions.update(shard.dimensions)
 
@@ -979,7 +981,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
         # Create new zbi image for shard and update the associated image path.
         shard_zbi_filename = 'fuchsia-%s.zbi' % shard.name
-        shard_zbi_path = build_artifacts.fuchsia_build_dir.join(shard_zbi_filename)
+        shard_zbi_path = build_artifacts.fuchsia_build_dir.join(
+            shard_zbi_filename)
         self.m.zbi.copy_and_extend(
             step_name='create zbi',
             # TODO(IN-655): Add support for using the netboot image in non-paving

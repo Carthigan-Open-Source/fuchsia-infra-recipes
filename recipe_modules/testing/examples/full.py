@@ -104,7 +104,7 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
         build_dir=build.fuchsia_build_dir,
         label='my_label',
     )
-  
+
   build_artifacts = build.get_artifacts()
   if api.experimental.builder_tester:
     api.testing.test(build_artifacts, shards)
