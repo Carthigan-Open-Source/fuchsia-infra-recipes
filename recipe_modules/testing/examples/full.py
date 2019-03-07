@@ -105,7 +105,7 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
         label='my_label',
     )
   
-  build_artifacts = build.extract_tester_inputs()
+  build_artifacts = build.get_artifacts()
   if api.experimental.builder_tester:
     api.testing.test(build_artifacts, shards)
   else:

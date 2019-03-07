@@ -121,7 +121,7 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
     )
 
   # Example of extracing BuildArtifacts from build results.
-  tester_inputs = build.extract_tester_inputs()
+  tester_inputs = build.get_artifacts()
   AssertEqual('fuchsia_build_dir', build.fuchsia_build_dir, tester_inputs.fuchsia_build_dir)
 
   # Example of isolating tester build inputs

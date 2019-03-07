@@ -160,7 +160,7 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
       # Copy the results data into the logs.
       api.step('binary size data', ['cat', snapshot_file])
 
-      build_artifacts = build.extract_tester_inputs()
+      build_artifacts = build.get_artifacts()
       test_results = api.testing.deprecated_test(
           build_artifacts=build_artifacts,
           test_pool=test_pool,

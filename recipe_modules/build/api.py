@@ -88,7 +88,7 @@ class FuchsiaBuildResults(object):
     self._board = board
     self._product = product
 
-  def extract_tester_inputs(self):
+  def get_artifacts(self):
     """Extracts BuildArtifacts from these FuchsiaBuildResults."""
     return self._api.testing.BuildArtifacts(
       fuchsia_build_dir=self._fuchsia_build_dir,

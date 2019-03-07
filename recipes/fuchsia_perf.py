@@ -183,7 +183,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       product=product,
   )
 
-  build_artifacts = build.extract_tester_inputs()
+  build_artifacts = build.get_artifacts()
   test_results = api.testing.deprecated_test(
       build_artifacts=build_artifacts,
       test_pool=test_pool,

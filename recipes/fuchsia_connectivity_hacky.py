@@ -48,7 +48,7 @@ def RunSteps(api, testbed):
       board='boards/x64.gni',
   )
 
-  build_artifacts = build.extract_tester_inputs()
+  build_artifacts = build.get_artifacts()
   test_results = api.testing.deprecated_test(
       build_artifacts=build_artifacts,
       test_pool='fuchsia.tests.connectivity',

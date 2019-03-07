@@ -186,7 +186,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket, repo='vender/foobar')
 
-  build_artifacts = build.extract_tester_inputs()
+  build_artifacts = build.get_artifacts()
   shards = None
   if test_in_shards or api.testing.tests_in_shards:
     # Run the testsharder to collect test specifications and shard them.

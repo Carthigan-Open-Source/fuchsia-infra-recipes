@@ -355,7 +355,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
           label=environment_label,
       )
 
-  build_artifacts = build.extract_tester_inputs()
+  build_artifacts = build.get_artifacts()
 
   # Run all the tests
   if api.experimental.builder_tester:
