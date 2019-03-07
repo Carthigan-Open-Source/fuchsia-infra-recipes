@@ -372,7 +372,8 @@
       "-v",
       "arm64",
       "core-tests-arm64",
-      "tools"
+      "tools",
+      "legacy-host_tests"
     ],
     "cwd": "[START_DIR]/zircon",
     "name": "build.ninja",

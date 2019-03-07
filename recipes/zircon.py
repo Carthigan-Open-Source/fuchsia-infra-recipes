@@ -670,7 +670,7 @@ def Build(api, target, variants, gn_args, src_dir, test_cmd, needs_blkdev,
       api.gn('gen', build_dir, '--args=%s' % ' '.join(gn_args))
       api.ninja(
           build_dir=build_dir,
-          targets=[target, 'core-tests-%s' % target, 'tools'],
+          targets=[target, 'core-tests-%s' % target, 'tools', 'legacy-host_tests'],
           job_count=api.goma.jobs,
           verbose=True)
 
