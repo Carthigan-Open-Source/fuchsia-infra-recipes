@@ -98,6 +98,10 @@ class FuchsiaBuildResults(object):
       llvm_cov=self.llvm_cov,
       minfs=self._api.minfs.minfs_path,
       zbi=self._api.zbi.zbi_path,
+      target=self.target,
+      variants=self.variants,
+      build_type=self.build_type,
+      images=self.images,
     )
 
   @property

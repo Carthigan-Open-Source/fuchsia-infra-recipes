@@ -355,10 +355,11 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
           label=environment_label,
       )
 
+  build_artifacts = build.extract_tester_inputs()
+
   # Run all the tests
   if api.experimental.builder_tester:
-    all_results = api.testing.test(
-        build, shards, build.symbolize_tool, build.llvm_symbolizer, build.ids)
+    all_results = api.testing.test(build_artifacts, shards)
   else:
     test_timeout_secs = int(test_timeout_secs)
     all_results = []
@@ -366,16 +367,13 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
       if test_in_shards:
         all_results = api.testing.test_in_shards(
             test_pool=test_pool,
-            build=build,
+            build_artifacts=build_artifacts,
             shards=shards,
-            symbolize_tool=build.symbolize_tool,
-            llvm_symbolizer=build.llvm_symbolizer,
-            ids_txt=build.ids,
             timeout_secs=test_timeout_secs)
       else:
         all_results = [
             api.testing.deprecated_test(
-                build=build,
+                build_artifacts=build_artifacts,
                 test_pool=test_pool,
                 timeout_secs=test_timeout_secs,
                 pave=pave,
@@ -386,9 +384,6 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
                     ),
                 ],
                 device_type=device_type,
-                symbolize_tool=build.symbolize_tool,
-                llvm_symbolizer=build.llvm_symbolizer,
-                ids_txt=build.ids,
                 external_network=networking_for_tests,
                 requires_secrets=requires_secrets,
             )
@@ -400,20 +395,20 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
       for test_results in all_results:
         test_results.upload_results(
             gcs_bucket=gcs_bucket,
-            process_coverage_data='profile' in api.build.variants,
-            llvm_profdata=build.llvm_profdata,
-            llvm_cov=build.llvm_cov,
-            ids_txt=build.ids,
+            process_coverage_data='profile' in build_artifacts.variants,
+            llvm_profdata=build_artifacts.llvm_profdata,
+            llvm_cov=build_artifacts.llvm_cov,
+            ids_txt=build_artifacts.ids,
         )
   else:
     if upload_results:
       for test_results in all_results:
         test_results.upload_results(
             gcs_bucket=gcs_bucket,
-            process_coverage_data='profile' in variants,
-            llvm_profdata=build.llvm_profdata,
-            llvm_cov=build.llvm_cov,
-            ids_txt=build.ids,
+            process_coverage_data='profile' in build_artifacts.variants,
+            llvm_profdata=build_artifacts.llvm_profdata,
+            llvm_cov=build_artifacts.llvm_cov,
+            ids_txt=build_artifacts.ids,
         )
 
   # Raise test failures
@@ -424,10 +419,10 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
   # If run_tests is true, then tests are included in the image, and we only care
   # about the size of the production image without tests.
   if api.experimental.builder_tester:
-    if api.build.build_type == 'release' and not api.testing.run_tests:
+    if build_artifacts.build_type == 'release' and not api.testing.run_tests:
       build.check_fvm_size()
   else:
-    if build_type == 'release' and not run_tests:
+    if build_artifacts.build_type == 'release' and not run_tests:
       build.check_fvm_size()
 
 

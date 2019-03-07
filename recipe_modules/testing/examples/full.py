@@ -104,30 +104,25 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
         build_dir=build.fuchsia_build_dir,
         label='my_label',
     )
-
+  
+  build_artifacts = build.extract_tester_inputs()
   if api.experimental.builder_tester:
-    api.testing.test(build, shards, build.symbolize_tool, build.llvm_symbolizer, build.ids)
+    api.testing.test(build_artifacts, shards)
   else:
     if run_tests:
       if test_in_shards:
         all_results = api.testing.test_in_shards(
             test_pool='fuchsia.tests',
-            build=build,
+            build_artifacts=build_artifacts,
             shards=shards,
-            symbolize_tool=build.symbolize_tool,
-            llvm_symbolizer=build.llvm_symbolizer,
-            ids_txt=build.ids,
         )
       else:
         test_results = api.testing.deprecated_test(
-            build=build,
+            build_artifacts=build_artifacts,
             test_pool='fuchsia.tests',
             pave=pave,
             test_cmds=['runtests' + runtests_args] if run_tests else None,
             device_type=device_type,
-            symbolize_tool=build.symbolize_tool,
-            llvm_symbolizer=build.llvm_symbolizer,
-            ids_txt=build.ids,
             external_network=networking_for_tests,
             requires_secrets=requires_secrets,
             host_cmd=host_cmd)
@@ -145,9 +140,9 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
             test_results.upload_results(
                 gcs_bucket=gcs_bucket,
                 process_coverage_data='profile' in variants,
-                llvm_profdata=build.llvm_profdata,
-                llvm_cov=build.llvm_cov,
-                ids_txt=build.ids,
+                llvm_profdata=build_artifacts.llvm_profdata,
+                llvm_cov=build_artifacts.llvm_cov,
+                ids_txt=build_artifacts.ids,
             )
           test_results.raise_failures()
 
@@ -159,9 +154,11 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
   if (run_host_tests):
     test_results = api.build.test_on_host(build)
 
-  test_inputs = build.extract_tester_inputs()
-  hash = test_inputs.isolate(api)
-  BuildArtifacts = api.testing.BuildArtifacts.download(api, hash)
+  hash = build_artifacts.isolate(api)
+  build_artifacts = api.testing.BuildArtifacts.download(api, hash)
+  build_artifacts.build_type
+  build_artifacts.variants
+
 
 def GenTests(api):
   # Test cases for running Fuchsia tests as a swarming task.

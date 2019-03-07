@@ -48,16 +48,14 @@ def RunSteps(api, testbed):
       board='boards/x64.gni',
   )
 
+  build_artifacts = build.extract_tester_inputs()
   test_results = api.testing.deprecated_test(
-      build=build,
+      build_artifacts=build_artifacts,
       test_pool='fuchsia.tests.connectivity',
       timeout_secs=60*60,
       pave=True,
       test_cmds=['run fuchsia-pkg://fuchsia.com/sl4f#meta/sl4f.cmx'],
       device_type='Intel NUC Kit NUC6i3SYK',
-      symbolize_tool=build.symbolize_tool,
-      llvm_symbolizer=build.llvm_symbolizer,
-      ids_txt=build.ids,
       extra_dimensions={
           'testbed': testbed,
       },

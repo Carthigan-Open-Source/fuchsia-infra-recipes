@@ -186,33 +186,28 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket, repo='vender/foobar')
 
+  build_artifacts = build.extract_tester_inputs()
   shards = None
   if test_in_shards or api.testing.tests_in_shards:
     # Run the testsharder to collect test specifications and shard them.
     shards = api.testsharder.execute(
         'create test shards',
-        build_dir=build.fuchsia_build_dir,
+        build_dir=build_artifacts.fuchsia_build_dir,
         label='my_label',
     )
   if run_tests:
     if test_in_shards:
       all_results = api.testing.test_in_shards(
           test_pool='fuchsia.tests',
-          build=build,
-          shards=shards,
-          symbolize_tool=build.symbolize_tool,
-          llvm_symbolizer=build.llvm_symbolizer,
-          ids_txt=build.ids)
+          build_artifacts=build_artifacts,
+          shards=shards)
     else:
       test_results = api.testing.deprecated_test(
-          build=build,
+          build_artifacts=build_artifacts,
           test_pool='fuchsia.tests',
           pave=pave,
           test_cmds=['runtests' + runtests_args] if run_tests else None,
           device_type=device_type,
-          symbolize_tool=build.symbolize_tool,
-          llvm_symbolizer=build.llvm_symbolizer,
-          ids_txt=build.ids,
           external_network=networking_for_tests,
           requires_secrets=requires_secrets,
           host_cmd=host_cmd)
@@ -230,9 +225,9 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
           test_results.upload_results(
               gcs_bucket=gcs_bucket,
               process_coverage_data='profile' in variants,
-              llvm_profdata=build.llvm_profdata,
-              llvm_cov=build.llvm_cov,
-              ids_txt=build.ids,
+              llvm_profdata=build_artifacts.llvm_profdata,
+              llvm_cov=build_artifacts.llvm_cov,
+              ids_txt=build_artifacts.ids,
           )
         test_results.raise_failures()
 

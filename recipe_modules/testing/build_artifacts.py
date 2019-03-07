@@ -43,7 +43,7 @@ class BuildArtifacts(object):
   )
 
   def __init__(self, fuchsia_build_dir, symbolize_tool, llvm_symbolizer,
-               llvm_profdata, llvm_cov, minfs, zbi):
+               llvm_profdata, llvm_cov, minfs, zbi, target, variants, build_type, images):
     self._fuchsia_build_dir = fuchsia_build_dir
     self._symbolize_tool = symbolize_tool
     self._llvm_symbolizer = llvm_symbolizer
@@ -51,6 +51,10 @@ class BuildArtifacts(object):
     self._llvm_cov = llvm_cov
     self._minfs = minfs
     self._zbi = zbi
+    self._target = target
+    self._variants = variants
+    self._build_type = build_type
+    self._images = images
 
   @staticmethod
   def download(api, isolated_hash):
@@ -103,6 +107,11 @@ class BuildArtifacts(object):
     return self._llvm_cov
 
   @property
+  def ids(self):
+    """The path to the ids.txt file."""
+    return self._fuchsia_build_dir.join('ids.txt')
+
+  @property
   def minfs(self):
     """The path to the minfs tool."""
     return self._minfs
@@ -112,6 +121,25 @@ class BuildArtifacts(object):
     """The path to the zbi tool."""
     return self._zbi
 
+  @property
+  def target(self):
+    """The target of this build."""
+    return self._target
+
+  @property
+  def variants(self):
+    """The variants of this build."""
+    return self._variants
+
+  @property
+  def build_type(self):
+    """The build_type of this build."""
+    return self._build_type
+
+  @property
+  def images(self):
+    """The images of this build."""
+    return self._images
 
 class _Isolator:
   """Isolator isolates and downloads Fuchsia BuildArtifacts"""
@@ -160,6 +188,11 @@ class _Isolator:
         llvm_cov=testerBuildInputDir.join(self._layout.llvm_cov),
         minfs=testerBuildInputDir.join(self._layout.minfs),
         zbi=testerBuildInputDir.join(self._layout.zbi),
+        #TODO(tonglisayhi) in a follow up CL, fill the real value for the following 4 args
+        target=None,
+        variants=None,
+        build_type=None,
+        images=None,
     )
 
   def _symlink(self, symlink_tree, layout, inputs, root):

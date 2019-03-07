@@ -186,23 +186,20 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     self._test_timeout_secs = test_timeout_secs
     self._requires_secrets = requires_secrets
 
-  def test(self, build, shards, symbolize_tool, llvm_symbolizer, ids_txt):
+  def test(self, build_artifacts, shards):
     self._test_timeout_secs = int(self._test_timeout_secs)
     all_results = []
     if self._run_tests:
       if self._test_in_shards:
         all_results = self.test_in_shards(
             test_pool=self._test_pool,
-            build=build,
+            build_artifacts=build_artifacts,
             shards=shards,
-            symbolize_tool=symbolize_tool,
-            llvm_symbolizer=llvm_symbolizer,
-            ids_txt=ids_txt,
             timeout_secs=self._test_timeout_secs)
       else:
         all_results = [
             self.deprecated_test(
-                build=build,
+                build_artifacts=build_artifacts,
                 test_pool=self._test_pool,
                 timeout_secs=self._test_timeout_secs,
                 pave=self._pave,
@@ -213,9 +210,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                     ),
                 ],
                 device_type=self._device_type,
-                symbolize_tool=symbolize_tool,
-                llvm_symbolizer=llvm_symbolizer,
-                ids_txt=ids_txt,
                 external_network=self._networking_for_tests,
                 requires_secrets=self._requires_secrets,
             )
@@ -337,7 +331,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if symbolized_lines:
       prev_step.presentation.logs['symbolized logs'] = symbolized_lines
 
-  def _isolate_build_artifacts(self, isolate_tree, build, shard=None):
+  def _isolate_build_artifacts(self, isolate_tree, build_artifacts, shard=None):
     """Populates a tree with build artifacts and isolates it.
 
     Specifically, the following is linked into or created within the tree:
@@ -359,14 +353,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     def register_link(relpath):
       """Prepares a symlink of a relative path within the build directory to the tree."""
       isolate_tree.register_link(
-          target=build.fuchsia_build_dir.join(relpath),
+          target=build_artifacts.fuchsia_build_dir.join(relpath),
           linkname=isolate_tree.root.join(relpath),
       )
 
     # TODO(IN-931): Remove `shard is None` condition once device and QEMU
     # codepaths are passing shard and using _construct_test_task_request().
     if shard is None or shard.targets_fuchsia:
-      image_list = build.images.values()
+      image_list = build_artifacts.images.values()
       image_manifest_path = isolate_tree.root.join(IMAGES_JSON)
       self._write_json('write image manifest', image_list, image_manifest_path)
       for image in image_list:
@@ -463,7 +457,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     self.m.file.write_text('write runcmds', output_path, '\n'.join(runcmds))
     self.m.step.active_result.presentation.logs['runcmds'] = runcmds
 
-  def _construct_qemu_task_request(self, task_name, build, test_pool,
+  def _construct_qemu_task_request(self, task_name, build_artifacts, test_pool,
                                    timeout_secs, external_network,
                                    secret_bytes):
     """Constructs a Swarming task request which runs Fuchsia tests inside QEMU.
@@ -472,7 +466,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     the end of the build.
 
     Args:
-      build (FuchsiaBuildResults): The Fuchsia build to test.
+      build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
       test_pool (str): Swarming pool from which the test task will be drawn.
       timeout_secs (int): The amount of seconds to wait for the tests to
         execute before giving up.
@@ -506,7 +500,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       'qemu',
       '-qemu-dir', './qemu/bin',
       '-images', IMAGES_JSON,
-      '-arch', build.target,
+      '-arch', build_artifacts.target,
       '-minfs', TEST_RESULTS_MINFS_NAME,
       '-pci-addr', TEST_FS_PCI_ADDR,
       '-use-kvm'
@@ -518,12 +512,12 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     botanist_cmd.append(
         'zircon.autorun.system=/boot/bin/sh+/boot/%s' % RUNCMDS_BOOTFS_PATH)
 
-    isolated_hash = self._isolate_build_artifacts(isolate_tree, build)
+    isolated_hash = self._isolate_build_artifacts(isolate_tree, build_artifacts)
 
     cipd_arch = {
         'arm64': 'arm64',
         'x64': 'amd64',
-    }[build.target]
+    }[build_artifacts.target]
 
     ensure_file = self.m.cipd.EnsureFile()
     ensure_file.add_package(
@@ -535,7 +529,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     return (request.with_slice(0, request[0].
       with_command(botanist_cmd).
       with_isolated(isolated_hash).
-      with_dimensions(pool=test_pool, os='Debian', cpu=build.target, kvm='1').
+      with_dimensions(pool=test_pool, os='Debian', cpu=build_artifacts.target, kvm='1').
       with_io_timeout_secs(self._swarming_io_timeout_secs).
       with_execution_timeout_secs(timeout_secs).
       with_expiration_secs(self._swarming_expiration_timeout_secs).
@@ -547,7 +541,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   def _construct_device_task_request(self,
                                      task_name,
                                      device_type,
-                                     build,
+                                     build_artifacts,
                                      test_pool,
                                      pave,
                                      timeout_secs,
@@ -559,7 +553,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     the end of the build.
 
     Args:
-      build (FuchsiaBuildResults): The Fuchsia build to test.
+      build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
       test_pool (str): Swarming pool from which the test task will be drawn.
       pave (bool): Whether or not the build artifacts should be paved.
       timeout_secs (int): The amount of seconds to wait for the tests to
@@ -610,7 +604,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     # directory without fear of collision, and (c) not having to isolate
     # extraneous files.
     isolate_tree = self.m.file.symlink_tree(root=self.m.path.mkdtemp('isolate'))
-    isolated_hash = self._isolate_build_artifacts(isolate_tree, build)
+    isolated_hash = self._isolate_build_artifacts(isolate_tree, build_artifacts)
 
     dimensions = {
         'pool': test_pool,
@@ -630,11 +624,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_cipd_ensure_file(ensure_file)
     )) #yapf: disable
 
-  def _construct_test_task_request(self, build, shard, timeout_secs):
+  def _construct_test_task_request(self, build_artifacts, shard, timeout_secs):
     """Constructs a Swarming task request to run Fuchsia tests.
 
     Args:
-      build (FuchsiaBuildResults): The Fuchsia build to test.
+      build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
       shard (api.testsharder.Shard): A shard of tests.
       timeout_secs (int): The amount of seconds to wait for the tests to
         execute before giving up.
@@ -687,7 +681,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     ]) #yapf: disable
     outputs.append(TEST_RESULTS_ARCHIVE_NAME)
 
-    isolated_hash = self._isolate_build_artifacts(isolate_tree, build, shard)
+    isolated_hash = self._isolate_build_artifacts(isolate_tree, build_artifacts, shard)
     dimensions = {'pool': 'fuchsia.tests'}
     dimensions.update(shard.dimensions)
 
@@ -747,7 +741,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           directory=self.m.raw_io.output_dir(leak_to=leak_to),
       ).raw_io.output_dir
 
-  def _decrypt_secrets(self, build):
+  def _decrypt_secrets(self, build_artifacts):
     """Decrypts the secrets included in the build.
 
     Args:
@@ -759,7 +753,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     """
     self.m.cloudkms.ensure_cloudkms()
 
-    secret_spec_dir = build.fuchsia_build_dir.join('secret_specs')
+    secret_spec_dir = build_artifacts.fuchsia_build_dir.join('secret_specs')
     secrets_map = {}
     with self.m.step.nest('process secret specs'):
       secret_spec_files = self.m.file.listdir('list', secret_spec_dir)
@@ -785,13 +779,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     return secrets_map
 
   def deprecated_test(self,
-                      build,
+                      build_artifacts,
                       test_pool,
                       test_cmds,
                       device_type,
-                      symbolize_tool,
-                      llvm_symbolizer,
-                      ids_txt,
                       timeout_secs=40 * 60,
                       pave=True,
                       external_network=False,
@@ -804,11 +795,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     the end of the build.
 
     Args:
-      build (FuchsiaBuildResults): The Fuchsia build to test.
+      build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
       test_pool (str): Swarming pool from which the test task will be drawn.
-      symbolize_tool (Path): The path to the symbolize tool.
-      llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
-      ids_txt (Path): The path to the ids.txt file, which maps ELF build-ids, to file paths.
       timeout_secs (int): The amount of seconds to wait for the tests to
         execute before giving up.
       external_network (bool): Whether to enable access to the external
@@ -838,33 +826,33 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     else:
       zbi_name = 'zircon-a'
     new_zbi_filename = 'test-infra.zbi'
-    new_zbi_path = build.fuchsia_build_dir.join(new_zbi_filename)
+    new_zbi_path = build_artifacts.fuchsia_build_dir.join(new_zbi_filename)
     self.m.zbi.copy_and_extend(
         step_name='create test zbi',
-        input_image=build.fuchsia_build_dir.join(
-            build.images[zbi_name]['path']),
+        input_image=build_artifacts.fuchsia_build_dir.join(
+            build_artifacts.images[zbi_name]['path']),
         output_image=new_zbi_path,
         manifest={RUNCMDS_BOOTFS_PATH: runcmds_path},
     )
-    build.images[zbi_name]['path'] = new_zbi_filename
+    build_artifacts.images[zbi_name]['path'] = new_zbi_filename
 
     # arm64 hardware targets have a stable version of Zedboot on their
     # recovery and boot partition, we do not want to send the build Zedboot to
     # overwrite it.
-    if build.target == 'arm64' and device_type != 'QEMU':
-      for image in build.images.keys():
-        if 'bootserver_pave' in build.images[image]:
-          build.images[image]['bootserver_pave'] = filter(
+    if build_artifacts.target == 'arm64' and device_type != 'QEMU':
+      for image in build_artifacts.images.keys():
+        if 'bootserver_pave' in build_artifacts.images[image]:
+          build_artifacts.images[image]['bootserver_pave'] = filter(
               lambda x: x not in ('--zircona', '--zirconb', '--zirconr'),
-              build.images[image]['bootserver_pave'])
+              build_artifacts.images[image]['bootserver_pave'])
 
     if device_type == 'QEMU':
       secret_bytes = ''
       if requires_secrets:
-        secret_bytes = self.m.json.dumps(self._decrypt_secrets(build))
+        secret_bytes = self.m.json.dumps(self._decrypt_secrets(build_artifacts))
       task = self._construct_qemu_task_request(
           task_name='all tests',
-          build=build,
+          build_artifacts=build_artifacts,
           test_pool=test_pool,
           timeout_secs=timeout_secs,
           external_network=external_network,
@@ -874,7 +862,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       task = self._construct_device_task_request(
           task_name='all tests',
           device_type=device_type,
-          build=build,
+          build_artifacts=build_artifacts,
           test_pool=test_pool,
           pave=pave,
           timeout_secs=timeout_secs,
@@ -895,10 +883,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     with self.m.step.nest('task results'):
       self.analyze_task_result(
           result=result,
-          ids_txt=ids_txt,
+          ids_txt=build_artifacts.ids,
           symbolizer_output=symbolizer_output,
-          symbolize_tool=symbolize_tool,
-          llvm_symbolizer=llvm_symbolizer,
+          symbolize_tool=build_artifacts.symbolize_tool,
+          llvm_symbolizer=build_artifacts.llvm_symbolizer,
       )
 
     with self.m.context(infra_steps=True):
@@ -932,11 +920,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   # TODO(mknyszek): Rename to test and delete test when this is stable.
   def test_in_shards(self,
                      test_pool,
-                     build,
+                     build_artifacts,
                      shards,
-                     symbolize_tool,
-                     llvm_symbolizer,
-                     ids_txt,
                      timeout_secs=40 * 60):
     """Tests a Fuchsia build by sharding.
 
@@ -945,11 +930,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     Args:
       test_pool (str): The Swarming pool to schedule test tasks in.
-      build (FuchsiaBuildResults): The Fuchsia build to test.
+      build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
       shards (List): A list of Shards, each representing one test shard.
-      symbolize_tool (Path): The path to the symbolize tool.
-      llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
-      ids_txt (Path): The path to the ids.txt file, which maps ELF build-ids, to file paths.
       environment_label (str): test environment label on which the testsharder
         will key.
       timeout_secs (int): The amount of seconds to wait for the tests to
@@ -997,37 +979,37 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
         # Create new zbi image for shard and update the associated image path.
         shard_zbi_filename = 'fuchsia-%s.zbi' % shard.name
-        shard_zbi_path = build.fuchsia_build_dir.join(shard_zbi_filename)
+        shard_zbi_path = build_artifacts.fuchsia_build_dir.join(shard_zbi_filename)
         self.m.zbi.copy_and_extend(
             step_name='create zbi',
             # TODO(IN-655): Add support for using the netboot image in non-paving
             # cases.
-            input_image=build.fuchsia_build_dir.join(
-                build.images['zircon-a']['path']),
+            input_image=build_artifacts.fuchsia_build_dir.join(
+                build_artifacts.images['zircon-a']['path']),
             output_image=shard_zbi_path,
             manifest={
                 RUNCMDS_BOOTFS_PATH: runcmds_path,
                 runtests_file_bootfs_path: runtests_file,
             },
         )
-        build.images['zircon-a']['path'] = shard_zbi_filename
+        build_artifacts.images['zircon-a']['path'] = shard_zbi_filename
 
         # arm64 hardware targets have a stable version of Zedboot on their
         # recovery and boot partition, we do not want to send the build Zedboot
         # to overwrite it.
-        if build.target == 'arm64' and not is_qemu[shard.name]:
-          for image in build.images.keys():
-            if 'bootserver_pave' in build.images[image]:
-              build.images[image]['bootserver_pave'] = filter(
+        if build_artifacts.target == 'arm64' and not is_qemu[shard.name]:
+          for image in build_artifacts.images.keys():
+            if 'bootserver_pave' in build_artifacts.images[image]:
+              build_artifacts.images[image]['bootserver_pave'] = filter(
                   lambda x: x not in ('--zircona', '--zirconb', '--zirconr'),
-                  build.images[image]['bootserver_pave'])
+                  build_artifacts.images[image]['bootserver_pave'])
 
         if shard.device_type == 'QEMU':
           task_requests.append(
               self._construct_qemu_task_request(
                   task_name=shard.name,
                   test_pool=test_pool,
-                  build=build,
+                  build_artifacts=build_artifacts,
                   timeout_secs=timeout_secs,
                   # TODO(IN-654): Add support for external_network and secret_bytes.
                   external_network=False,
@@ -1036,7 +1018,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         else:
           task_requests.append(
               self._construct_test_task_request(
-                  build=build,
+                  build_artifacts=build_artifacts,
                   shard=shard,
                   timeout_secs=timeout_secs,
               ))
@@ -1061,10 +1043,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           # Figure out what happened to the swarming tasks.
           self.analyze_task_result(
               result=result,
-              ids_txt=ids_txt,
+              ids_txt=build_artifacts.ids,
               symbolizer_output=symbolizer_output,
-              symbolize_tool=symbolize_tool,
-              llvm_symbolizer=llvm_symbolizer,
+              symbolize_tool=build_artifacts.symbolize_tool,
+              llvm_symbolizer=build_artifacts.llvm_symbolizer,
           )
           # Extract results if the task was not subject to an infra failure;
           # otherwise, a step failure will raised on exiting the defer_results()

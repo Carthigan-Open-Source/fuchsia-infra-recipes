@@ -160,15 +160,13 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
       # Copy the results data into the logs.
       api.step('binary size data', ['cat', snapshot_file])
 
+      build_artifacts = build.extract_tester_inputs()
       test_results = api.testing.deprecated_test(
-          build=build,
+          build_artifacts=build_artifacts,
           test_pool=test_pool,
           pave=pave,
           test_cmds=test_cmds,
           device_type=device_type,
-          symbolize_tool=build.symbolize_tool,
-          llvm_symbolizer=build.llvm_symbolizer,
-          ids_txt=build.ids,
           timeout_secs=test_timeout_secs,
       )
       # Make a copy of the perf test results directory.
