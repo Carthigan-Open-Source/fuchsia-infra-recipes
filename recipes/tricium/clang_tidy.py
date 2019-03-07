@@ -87,7 +87,7 @@ def RunSteps(api, project, manifest, remote, name, checks):
           start_char=schar,
       )
 
-  api.tricium.write_comments()
+  api.tricium.write_comments(dump=True)
 
 
 def GenTests(api):
