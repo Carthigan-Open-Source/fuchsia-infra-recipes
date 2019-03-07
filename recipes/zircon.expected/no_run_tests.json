@@ -293,7 +293,7 @@
       "-time",
       "-j=50",
       "-attempts=3",
-      "-local_manifest=true"
+      "-local-manifest=true"
     ],
     "infra_step": true,
     "name": "checkout.jiri fetch-packages",

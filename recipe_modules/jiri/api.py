@@ -149,7 +149,7 @@ class JiriApi(recipe_api.RecipeApi):
         '-attempts=%d' % attempts,
     ]
     if local_manifest:
-      cmd.append('-local_manifest=true')
+      cmd.append('-local-manifest=true')
     return self(*cmd)
 
   def clean(self, all=False, **kwargs):
