@@ -1414,13 +1414,13 @@ Recipe for building some Breakpad tools.
 &mdash; **def [RunSteps](/recipes/breakpad_tools.py#34)(api, url, ref):**
 ### *recipes* / [build:examples/full](/recipe_modules/build/examples/full.py)
 
-[DEPS](/recipe_modules/build/examples/full.py#20): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [experimental](#recipe_modules-experimental), [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties]
+[DEPS](/recipe_modules/build/examples/full.py#20): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [experimental](#recipe_modules-experimental), [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
 Recipe for building Fuchsia.
 
-&mdash; **def [AssertEqual](/recipe_modules/build/examples/full.py#160)(name, exp, act):**
+&mdash; **def [AssertEqual](/recipe_modules/build/examples/full.py#161)(name, exp, act):**
 
-&mdash; **def [RunSteps](/recipe_modules/build/examples/full.py#86)(api, target, build_type, packages, variants, gn_args, ninja_targets, board, product, zircon_args, build_images, gcs_bucket, checkout_snapshot, run_host_tests):**
+&mdash; **def [RunSteps](/recipe_modules/build/examples/full.py#87)(api, target, build_type, packages, variants, gn_args, ninja_targets, board, product, zircon_args, build_images, gcs_bucket, checkout_snapshot, run_host_tests):**
 ### *recipes* / [buildbucket\_trigger](/recipes/buildbucket_trigger.py)
 
 [DEPS](/recipes/buildbucket_trigger.py#11): [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]

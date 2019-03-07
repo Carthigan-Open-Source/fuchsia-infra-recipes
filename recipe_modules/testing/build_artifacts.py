@@ -19,7 +19,7 @@ class BuildArtifacts(object):
   # same IsolatedLayout should be used to download the inputs.
   IsolatedLayout = namedtuple(
       'IsolatedLayout',
-      'fuchsia_build_dir symbolize_tool llvm_symbolizer llvm_profdata llvm_cov minfs zbi',
+      'fuchsia_build_dir symbolize_tool llvm_symbolizer llvm_profdata llvm_cov minfs zbi args images',
   )
 
   # The default layout to use when isolating BuildArtifacts. This results in the following
@@ -32,6 +32,8 @@ class BuildArtifacts(object):
   #     llvm_cov
   #     minfs
   #     zbi
+  #     args.json
+  #     images.json
   DEFAULT_ISOLATED_LAYOUT = IsolatedLayout(
       fuchsia_build_dir='fuchsia',
       symbolize_tool='symbolize_tool',
@@ -40,6 +42,8 @@ class BuildArtifacts(object):
       llvm_cov='llvm_cov',
       minfs='minfs',
       zbi='zbi',
+      args='args.json',
+      images='images.json',
   )
 
   def __init__(self, fuchsia_build_dir, symbolize_tool, llvm_symbolizer,
@@ -80,7 +84,19 @@ class BuildArtifacts(object):
     Returns:
       A string isolated ID hash.
     """
-    return _Isolator(api, BuildArtifacts.DEFAULT_ISOLATED_LAYOUT).isolate(self)
+    layout = BuildArtifacts.DEFAULT_ISOLATED_LAYOUT
+    args = {'cpu': self._target, 'variants': self._variants, 'build_type': self._build_type}
+    self._args_file = api.path['start_dir'].join(layout.args)
+    _write_json(api=api,
+                obj=args,
+                path=self._args_file)
+
+    self._images_file = api.path['start_dir'].join(layout.images)
+    _write_json(api=api,
+                obj=self._images,
+                path=self._images_file)
+
+    return _Isolator(api,layout).isolate(self)
 
   @property
   def fuchsia_build_dir(self):
@@ -142,7 +158,6 @@ class BuildArtifacts(object):
     """The images of this build."""
     return self._images
 
-
 class _Isolator:
   """Isolator isolates and downloads Fuchsia BuildArtifacts"""
 
@@ -176,25 +191,42 @@ class _Isolator:
     Returns:
       A BuildArtifacts object using the given layout.
     """
-    testerBuildInputDir = self._api.path['cleanup'].join('build_artifacts')
+    build_artifacts_dir = self._api.path['cleanup'].join('build_artifacts')
     self._api.isolated.download(
         'download build_artifacts',
         isolated_hash=isolated_hash,
-        output_dir=testerBuildInputDir)
+        output_dir=build_artifacts_dir)
+
+    args_file = build_artifacts_dir.join(self._layout.args)
+    args_test_data = self._api.json.test_api.output({
+        'target': 'x64',
+        'variants': [],
+        'build_type': 'debug'})
+    args = self._api.json.read(
+        'read %s' % self._layout.args, args_file,
+        step_test_data=lambda: args_test_data).json.output
+
+    images_file = build_artifacts_dir.join(self._layout.images)
+    images_test_data = self._api.json.test_api.output({})
+    images = self._api.json.read(
+        'read %s' % self._layout.images, images_file,
+        step_test_data=lambda: images_test_data).json.output
+
+
+
     return BuildArtifacts(
-        fuchsia_build_dir=testerBuildInputDir.join(
+        fuchsia_build_dir=build_artifacts_dir.join(
             self._layout.fuchsia_build_dir),
-        symbolize_tool=testerBuildInputDir.join(self._layout.symbolize_tool),
-        llvm_symbolizer=testerBuildInputDir.join(self._layout.llvm_symbolizer),
-        llvm_profdata=testerBuildInputDir.join(self._layout.llvm_profdata),
-        llvm_cov=testerBuildInputDir.join(self._layout.llvm_cov),
-        minfs=testerBuildInputDir.join(self._layout.minfs),
-        zbi=testerBuildInputDir.join(self._layout.zbi),
-        #TODO(tonglisayhi) in a follow up CL, fill the real value for the following 4 args
-        target=None,
-        variants=None,
-        build_type=None,
-        images=None,
+        symbolize_tool=build_artifacts_dir.join(self._layout.symbolize_tool),
+        llvm_symbolizer=build_artifacts_dir.join(self._layout.llvm_symbolizer),
+        llvm_profdata=build_artifacts_dir.join(self._layout.llvm_profdata),
+        llvm_cov=build_artifacts_dir.join(self._layout.llvm_cov),
+        minfs=build_artifacts_dir.join(self._layout.minfs),
+        zbi=build_artifacts_dir.join(self._layout.zbi),
+        target=args['target'],
+        variants=args['variants'],
+        build_type=args['build_type'],
+        images=images,
     )
 
   def _symlink(self, symlink_tree, layout, inputs, root):
@@ -234,3 +266,23 @@ class _Isolator:
         linkname=root.join(layout.zbi),
         target=inputs.zbi,
     )
+    symlink_tree.register_link(
+        linkname=root.join(layout.args),
+        target=inputs._args_file,
+    )
+    symlink_tree.register_link(
+        linkname=root.join(layout.images),
+        target=inputs._images_file,
+    )
+def _write_json(api, obj, path):
+  """Write a python object to JSON.
+
+  Args:
+    obj (Python object): Python object to be written as JSON.
+    path (Path): The path at which to write the file.
+  """
+  step_name='write %s' % str(path)
+  obj_raw = api.json.dumps(obj, indent=2)
+  api.file.write_raw(step_name, path, obj_raw)
+  api.step.active_result.presentation.logs[api.path.basename(path)] = (
+      obj_raw.splitlines())

@@ -319,9 +319,49 @@
     "cmd": [
       "python",
       "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\n  \"build_type\": \"debug\", \n  \"cpu\": \"x64\", \n  \"variants\": []\n}",
+      "[START_DIR]/args.json"
+    ],
+    "infra_step": true,
+    "name": "write [START_DIR]/args.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@args.json@{@@@",
+      "@@@STEP_LOG_LINE@args.json@  \"build_type\": \"debug\", @@@",
+      "@@@STEP_LOG_LINE@args.json@  \"cpu\": \"x64\", @@@",
+      "@@@STEP_LOG_LINE@args.json@  \"variants\": []@@@",
+      "@@@STEP_LOG_LINE@args.json@}@@@",
+      "@@@STEP_LOG_END@args.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{}",
+      "[START_DIR]/images.json"
+    ],
+    "infra_step": true,
+    "name": "write [START_DIR]/images.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@images.json@{}@@@",
+      "@@@STEP_LOG_END@images.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/build-zircon/tools/minfs\": [\"[CLEANUP]/build_artifacts_tmp_1/minfs\"], \"[START_DIR]/out/build-zircon/tools/zbi\": [\"[CLEANUP]/build_artifacts_tmp_1/zbi\"], \"[START_DIR]/out/x64\": [\"[CLEANUP]/build_artifacts_tmp_1/fuchsia\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-cov\": [\"[CLEANUP]/build_artifacts_tmp_1/llvm_cov\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-profdata\": [\"[CLEANUP]/build_artifacts_tmp_1/llvm_profdata\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_1/llvm_symbolizer\"], \"[START_DIR]/zircon/prebuilt/downloads/symbolize\": [\"[CLEANUP]/build_artifacts_tmp_1/symbolize_tool\"]}"
+      "{\"[START_DIR]/args.json\": [\"[CLEANUP]/build_artifacts_tmp_1/args.json\"], \"[START_DIR]/images.json\": [\"[CLEANUP]/build_artifacts_tmp_1/images.json\"], \"[START_DIR]/out/build-zircon/tools/minfs\": [\"[CLEANUP]/build_artifacts_tmp_1/minfs\"], \"[START_DIR]/out/build-zircon/tools/zbi\": [\"[CLEANUP]/build_artifacts_tmp_1/zbi\"], \"[START_DIR]/out/x64\": [\"[CLEANUP]/build_artifacts_tmp_1/fuchsia\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-cov\": [\"[CLEANUP]/build_artifacts_tmp_1/llvm_cov\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-profdata\": [\"[CLEANUP]/build_artifacts_tmp_1/llvm_profdata\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_1/llvm_symbolizer\"], \"[START_DIR]/zircon/prebuilt/downloads/symbolize\": [\"[CLEANUP]/build_artifacts_tmp_1/symbolize_tool\"]}"
     ],
     "infra_step": true,
     "name": "create_links"

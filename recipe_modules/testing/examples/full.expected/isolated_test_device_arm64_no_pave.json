@@ -718,9 +718,100 @@
     "cmd": [
       "python",
       "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\n  \"build_type\": \"debug\", \n  \"cpu\": \"arm64\", \n  \"variants\": []\n}",
+      "[START_DIR]/args.json"
+    ],
+    "infra_step": true,
+    "name": "write [START_DIR]/args.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@args.json@{@@@",
+      "@@@STEP_LOG_LINE@args.json@  \"build_type\": \"debug\", @@@",
+      "@@@STEP_LOG_LINE@args.json@  \"cpu\": \"arm64\", @@@",
+      "@@@STEP_LOG_LINE@args.json@  \"variants\": []@@@",
+      "@@@STEP_LOG_LINE@args.json@}@@@",
+      "@@@STEP_LOG_END@args.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\n  \"efi\": {\n    \"bootserver_pave\": [\n      \"--efi\"\n    ], \n    \"name\": \"efi\", \n    \"path\": \"fuchsia.esp.blk\", \n    \"type\": \"blk\"\n  }, \n  \"netboot\": {\n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"name\": \"netboot\", \n    \"path\": \"test-infra.zbi\", \n    \"type\": \"zbi\"\n  }, \n  \"qemu-kernel\": {\n    \"name\": \"qemu-kernel\", \n    \"path\": \"boot-created_by_recipe.bin\", \n    \"type\": \"bin\"\n  }, \n  \"storage-full\": {\n    \"name\": \"storage-full\", \n    \"path\": \"fvm.blk\", \n    \"type\": \"blk\"\n  }, \n  \"storage-sparse\": {\n    \"bootserver_pave\": [\n      \"--fvm\"\n    ], \n    \"name\": \"storage-sparse\", \n    \"path\": \"fvm.sparse.blk\", \n    \"type\": \"blk\"\n  }, \n  \"zircon-a\": {\n    \"bootserver_pave\": [\n      \"--boot\"\n    ], \n    \"name\": \"zircon-a\", \n    \"path\": \"fuchsia.zbi\", \n    \"type\": \"zbi\"\n  }, \n  \"zircon-r\": {\n    \"bootserver_pave\": [\n      \"--zircon-r\"\n    ], \n    \"name\": \"zircon-r\", \n    \"path\": \"zircon-r.zbi\", \n    \"type\": \"zbi\"\n  }\n}",
+      "[START_DIR]/images.json"
+    ],
+    "infra_step": true,
+    "name": "write [START_DIR]/images.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@images.json@{@@@",
+      "@@@STEP_LOG_LINE@images.json@  \"efi\": {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--efi\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ], @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"efi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fuchsia.esp.blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"blk\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  \"netboot\": {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_netboot\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--boot\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ], @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"netboot\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"test-infra.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  \"qemu-kernel\": {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"qemu-kernel\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"boot-created_by_recipe.bin\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"bin\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  \"storage-full\": {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"storage-full\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fvm.blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"blk\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  \"storage-sparse\": {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--fvm\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ], @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"storage-sparse\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fvm.sparse.blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"blk\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  \"zircon-a\": {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--boot\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ], @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-a\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fuchsia.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  \"zircon-r\": {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--zircon-r\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ], @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-r\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"zircon-r.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }@@@",
+      "@@@STEP_LOG_LINE@images.json@}@@@",
+      "@@@STEP_LOG_END@images.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/arm64\": [\"[CLEANUP]/build_artifacts_tmp_3/fuchsia\"], \"[START_DIR]/out/build-zircon/tools/minfs\": [\"[CLEANUP]/build_artifacts_tmp_3/minfs\"], \"[START_DIR]/out/build-zircon/tools/zbi\": [\"[CLEANUP]/build_artifacts_tmp_3/zbi\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-cov\": [\"[CLEANUP]/build_artifacts_tmp_3/llvm_cov\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-profdata\": [\"[CLEANUP]/build_artifacts_tmp_3/llvm_profdata\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_3/llvm_symbolizer\"], \"[START_DIR]/zircon/prebuilt/downloads/symbolize\": [\"[CLEANUP]/build_artifacts_tmp_3/symbolize_tool\"]}"
+      "{\"[START_DIR]/args.json\": [\"[CLEANUP]/build_artifacts_tmp_3/args.json\"], \"[START_DIR]/images.json\": [\"[CLEANUP]/build_artifacts_tmp_3/images.json\"], \"[START_DIR]/out/arm64\": [\"[CLEANUP]/build_artifacts_tmp_3/fuchsia\"], \"[START_DIR]/out/build-zircon/tools/minfs\": [\"[CLEANUP]/build_artifacts_tmp_3/minfs\"], \"[START_DIR]/out/build-zircon/tools/zbi\": [\"[CLEANUP]/build_artifacts_tmp_3/zbi\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-cov\": [\"[CLEANUP]/build_artifacts_tmp_3/llvm_cov\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-profdata\": [\"[CLEANUP]/build_artifacts_tmp_3/llvm_profdata\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_3/llvm_symbolizer\"], \"[START_DIR]/zircon/prebuilt/downloads/symbolize\": [\"[CLEANUP]/build_artifacts_tmp_3/symbolize_tool\"]}"
     ],
     "infra_step": true,
     "name": "create_links"
@@ -759,6 +850,38 @@
     ],
     "infra_step": true,
     "name": "download build_artifacts"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[CLEANUP]/build_artifacts/args.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "read args.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"build_type\": \"debug\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"target\": \"x64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"variants\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[CLEANUP]/build_artifacts/images.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "read images.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
   },
   {
     "jsonResult": null,
