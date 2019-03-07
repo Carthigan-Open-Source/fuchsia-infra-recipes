@@ -425,6 +425,16 @@
   {
     "cmd": [
       "git",
+      "diff",
+      "--cached",
+      "--exit-code"
+    ],
+    "cwd": "[START_DIR]/super",
+    "name": "git diff"
+  },
+  {
+    "cmd": [
+      "git",
       "commit",
       "-m",
       "Update submodules based on jiri manifest"

@@ -66,9 +66,12 @@ def RunSteps(api, manifest, project, remote, super_manifest_project):
     api.file.remove('remove %s' % GENERATE_SCRIPT, generate_script_path)
     # Add & Push updated submodules.
     api.git('add', '.gitmodules')
-    api.git.commit(message='Update submodules based on jiri manifest')
-    api.git('push', 'origin', 'HEAD:master')
+    # Only commit and push if we have a diff, otherwise commit fails.
+    if api.git('diff', '--cached', '--exit-code', ok_ret='any').retcode:
+      api.git.commit(message='Update submodules based on jiri manifest')
+      api.git('push', 'origin', 'HEAD:master')
 
 
 def GenTests(api):
-  yield api.test('basic')
+  yield api.test('no_diff')
+  yield api.test('yes_diff') + api.step_data('git diff', retcode=1)
