@@ -2092,9 +2092,9 @@ Args:
 Returns:
   A list of BuildInfo objects corresponding to the triggered builds.
 
-&mdash; **def [UploadArchive](/recipes/sdk.py#454)(api, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote, revision, upload_digest):**
+&mdash; **def [UploadArchive](/recipes/sdk.py#456)(api, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote, revision, update_latest, sdk_id):**
 
-&mdash; **def [UploadRawSdk](/recipes/sdk.py#423)(api, sdk_name, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, archive_path, remote, revision, upload_digest):**
+&mdash; **def [UploadRawSdk](/recipes/sdk.py#424)(api, sdk_name, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, archive_path, remote, revision, update_latest, sdk_id):**
 ### *recipes* / [sdk\_subbuild](/recipes/sdk_subbuild.py)
 
 [DEPS](/recipes/sdk_subbuild.py#15): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [gsutil](#recipe_modules-gsutil), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]

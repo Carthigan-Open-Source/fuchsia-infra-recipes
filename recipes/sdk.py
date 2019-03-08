@@ -416,12 +416,13 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
       archive_path=full_archive_path,
       remote=remote,
       revision=revision,
-      upload_digest=True,
+      update_latest=True,
+      sdk_id=sdk_id,
   )
 
 
 def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
-                 cipd_pkg_name, archive_path, remote, revision, upload_digest):
+                 cipd_pkg_name, archive_path, remote, revision, update_latest, sdk_id):
   sdk_dir = api.path['cleanup'].join(sdk_name)
 
   # Extract the archive to a directory for CIPD processing.
@@ -436,8 +437,8 @@ def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
 
   if revision:
     with api.step.nest('upload ' + sdk_name):
-      # Upload the raw SDK to GCS and CIPD. Only upload digest when
-      # upload_digest is true.
+      # Upload the raw SDK to GCS and CIPD. Only upload sdk_id when
+      # update_latest is true.
       UploadArchive(
           api,
           gcs_archive_bucket=gcs_archive_bucket,
@@ -447,19 +448,19 @@ def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
           out_dir=sdk_dir,
           remote=remote,
           revision=revision,
-          upload_digest=upload_digest,
+          update_latest=update_latest,
+          sdk_id=sdk_id,
       )
 
 
 def UploadArchive(api, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, sdk,
-                  out_dir, remote, revision, upload_digest):
-  digest = api.hash.sha1('hash archive', sdk)
+                  out_dir, remote, revision, update_latest, sdk_id):
   api.gsutil.upload(
       bucket=gcs_archive_bucket,
       src=sdk,
-      dst='%s/%s' % (gcs_archive_path, digest),
+      dst='%s/%s' % (gcs_archive_path, sdk_id),
       link_name='archive',
-      name='upload fuchsia-sdk %s' % digest,
+      name='upload fuchsia-sdk %s' % sdk_id,
       # Publicly available.
       unauthenticated_url=True)
   # Note that this will upload the snapshot to a location different from the
@@ -471,20 +472,20 @@ def UploadArchive(api, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, sdk,
   api.gsutil.upload(
       bucket='fuchsia-snapshots',
       src=snapshot_file,
-      dst=digest,
+      dst=sdk_id,
       link_name='jiri.snapshot',
       name='upload jiri.snapshot')
 
-  if upload_digest:
-    # Record the digest of the most recently uploaded archive for downstream autorollers.
-    digest_path = api.path['cleanup'].join('digest')
-    api.file.write_text('write digest', digest_path, digest)
+  if update_latest:
+    # Record the sdk_id of the most recently uploaded archive for downstream autorollers.
+    sdk_id_path = api.path['cleanup'].join('sdk_id')
+    api.file.write_text('write sdk_id', sdk_id_path, sdk_id)
     api.gsutil.upload(
         bucket=gcs_archive_bucket,
-        src=digest_path,
+        src=sdk_id_path,
         dst='%s/LATEST_ARCHIVE' % gcs_archive_path,
         link_name='LATEST_ARCHIVE',
-        name='upload latest digest')
+        name='upload latest sdk_id')
 
   # Upload the SDK to CIPD as well.
   pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
@@ -501,7 +502,7 @@ def UploadArchive(api, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, sdk,
       refs=['latest'],
       tags={
           'git_revision': revision,
-          'jiri_snapshot': digest,
+          'jiri_snapshot': sdk_id,
       })
 
 
