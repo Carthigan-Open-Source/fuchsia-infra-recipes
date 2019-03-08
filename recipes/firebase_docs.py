@@ -194,15 +194,13 @@ def gen_rustdoc(api, out_dir, docs_dir, cipd_dir, build_dir):
       continue
     outputs = step_result.stdout[target]['outputs']
     # If the target doesn't output a Cargo.toml file, it's not a rust target.
-    if not outputs[0].endswith('Cargo.toml'):
+    if not outputs or not outputs[0].endswith('Cargo.toml'):
       continue
 
-    
     output = api.path['start_dir'].join(*outputs[0].split('/'))
     if not api.path.exists(output):
       skipped.append(target)
       continue
-
 
     api.step('rustdoc %s' % target, [
         api.path['start_dir'].join('scripts', 'devshell', 'rustdoc'),
@@ -295,10 +293,8 @@ def GenTests(api):
                      "outputs": ["//out/x64/target/Cargo.toml"]
                  },
                  "//topaz/not_target:not_target": {
-                     "outputs": [
-                         "//out/x64/not_target.h",
-                         "//out/x64/not_target.cc"
-                     ]
+                     "outputs":
+                         ["//out/x64/not_target.h", "//out/x64/not_target.cc"]
                  },
                  "//topaz/target:missing_outputs": {
                      "outputs": ["//out/x64/missing/Cargo.toml"]
