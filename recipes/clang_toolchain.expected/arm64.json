@@ -1348,7 +1348,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "lib/libclang_rt.asan.so=clang/8.0.0/x86_64-fuchsia/lib/libclang_rt.asan.so\nlib/libclang_rt.ubsan_standalone.so=clang/8.0.0/x86_64-fuchsia/lib/libclang_rt.ubsan_standalone.so\nlib/libclang_rt.scudo.so=clang/8.0.0/x86_64-fuchsia/lib/libclang_rt.scudo.so\nlib/libc++.so.2=clang/8.0.0/x86_64-fuchsia/lib/libc++.so.2\nlib/libc++abi.so.1=clang/8.0.0/x86_64-fuchsia/lib/libc++abi.so.1\nlib/libunwind.so.1=clang/8.0.0/x86_64-fuchsia/lib/libunwind.so.1\nlib/asan/libc++.so.2=clang/8.0.0/x86_64-fuchsia/lib/asan/libc++.so.2\nlib/asan/libc++abi.so.1=clang/8.0.0/x86_64-fuchsia/lib/asan/libc++abi.so.1\nlib/asan/libunwind.so.1=clang/8.0.0/x86_64-fuchsia/lib/asan/libunwind.so.1\n",
+      "lib/libclang_rt.asan.so=clang/8.0.0/x86_64-fuchsia/lib/libclang_rt.asan.so\nlib/libclang_rt.ubsan_standalone.so=clang/8.0.0/x86_64-fuchsia/lib/libclang_rt.ubsan_standalone.so\nlib/libclang_rt.scudo.so=clang/8.0.0/x86_64-fuchsia/lib/libclang_rt.scudo.so\nlib/libc++.so.2=x86_64-fuchsia/libc++.so.2\nlib/libc++abi.so.1=x86_64-fuchsia/libc++abi.so.1\nlib/libunwind.so.1=x86_64-fuchsia/libunwind.so.1\nlib/asan/libc++.so.2=x86_64-fuchsia/asan/libc++.so.2\nlib/asan/libc++abi.so.1=x86_64-fuchsia/asan/libc++abi.so.1\nlib/asan/libunwind.so.1=x86_64-fuchsia/asan/libunwind.so.1\n",
       "[CLEANUP]/clang_tmp_1/clang-linux/lib/x86_64-fuchsia.manifest"
     ],
     "infra_step": true,
@@ -1362,7 +1362,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "lib/libclang_rt.asan.so=clang/8.0.0/aarch64-fuchsia/lib/libclang_rt.asan.so\nlib/libclang_rt.ubsan_standalone.so=clang/8.0.0/aarch64-fuchsia/lib/libclang_rt.ubsan_standalone.so\nlib/libclang_rt.scudo.so=clang/8.0.0/aarch64-fuchsia/lib/libclang_rt.scudo.so\nlib/libc++.so.2=clang/8.0.0/aarch64-fuchsia/lib/libc++.so.2\nlib/libc++abi.so.1=clang/8.0.0/aarch64-fuchsia/lib/libc++abi.so.1\nlib/libunwind.so.1=clang/8.0.0/aarch64-fuchsia/lib/libunwind.so.1\nlib/asan/libc++.so.2=clang/8.0.0/aarch64-fuchsia/lib/asan/libc++.so.2\nlib/asan/libc++abi.so.1=clang/8.0.0/aarch64-fuchsia/lib/asan/libc++abi.so.1\nlib/asan/libunwind.so.1=clang/8.0.0/aarch64-fuchsia/lib/asan/libunwind.so.1\n",
+      "lib/libclang_rt.asan.so=clang/8.0.0/aarch64-fuchsia/lib/libclang_rt.asan.so\nlib/libclang_rt.ubsan_standalone.so=clang/8.0.0/aarch64-fuchsia/lib/libclang_rt.ubsan_standalone.so\nlib/libclang_rt.scudo.so=clang/8.0.0/aarch64-fuchsia/lib/libclang_rt.scudo.so\nlib/libc++.so.2=aarch64-fuchsia/libc++.so.2\nlib/libc++abi.so.1=aarch64-fuchsia/libc++abi.so.1\nlib/libunwind.so.1=aarch64-fuchsia/libunwind.so.1\nlib/asan/libc++.so.2=aarch64-fuchsia/asan/libc++.so.2\nlib/asan/libc++abi.so.1=aarch64-fuchsia/asan/libc++abi.so.1\nlib/asan/libunwind.so.1=aarch64-fuchsia/asan/libunwind.so.1\n",
       "[CLEANUP]/clang_tmp_1/clang-linux/lib/aarch64-fuchsia.manifest"
     ],
     "infra_step": true,
