@@ -368,7 +368,7 @@ def RunSteps(api, repository, platform):
       with api.context(env={'DESTDIR': pkg_dir}):
         api.step('install', [
           cipd_dir.join('ninja'),
-          target_prefix + 'install-distribution',
+          target_prefix + 'install-distribution-stripped',
         ])
 
   step_result = api.file.read_text(

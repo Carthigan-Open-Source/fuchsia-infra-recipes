@@ -1206,7 +1206,7 @@
   {
     "cmd": [
       "[START_DIR]/cipd/ninja",
-      "install-distribution"
+      "install-distribution-stripped"
     ],
     "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
     "env": {
