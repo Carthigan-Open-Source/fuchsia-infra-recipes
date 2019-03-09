@@ -411,7 +411,7 @@ def RunSteps(api, repository, platform):
         'libc++abi.so.1',
         'libunwind.so.1',
     ]:
-      manifest_format += ('lib/%s={arch}-fuchsia/%s\n' %
+      manifest_format += ('lib/%s=clang/{clang_version}/{arch}-fuchsia/lib/%s\n' %
                           (prefix + soname, prefix + soname))
   for _, arch in TARGET_TO_ARCH.iteritems():
     manifest_file = '%s-fuchsia.manifest' % arch
