@@ -7,6 +7,8 @@ from contextlib import contextmanager
 from recipe_engine.config import Enum
 from recipe_engine.recipe_api import Property
 
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+
 import collections
 import json
 
@@ -38,7 +40,6 @@ BUILD_TYPE = 'release'
 
 # These represent the location of the isolated hash in the output of the
 # sdk subbuild.  They need to be kept in sync with sdk_subbuild.py
-ISOLATE_STEP_NAME = 'isolate artifacts'
 ISOLATED_OUTPUT_KEY = 'isolated_output_hash'
 
 TARGETS = ['arm64', 'x64']
@@ -90,86 +91,23 @@ PROPERTIES = {
 GCS_PATH_TEMPLATE = 'sdk/%s/%s-amd64'
 CIPD_PKG_NAME_TEMPLATE = '%s/sdk/%s/${platform}'
 
-BuildInfo = collections.namedtuple('BuildInfo', [
-    'builder_name', 'buildbucket_id', 'swarming_task_id', 'build_type',
-    'results'
-])
-
-
-def BuildbucketJsonToBuildInfo(api, buildbucket_json, build_type):
-  builds_info = []
-  for result in buildbucket_json['results']:
-    builder_name = json.loads(
-        result['build']['parameters_json'])['builder_name']
-    buildbucket_id = result['build']['id']
-    # TODO(crbug.com/859231): Use `api.buildbucket.build` to retrieve this information
-    swarming_task_ids = [
-        tag.split(':')[1]
-        for tag in result['build']['tags']
-        if 'swarming_task_id' in tag
-    ]
-    assert len(swarming_task_ids) == 1
-    builds_info.append(
-        BuildInfo(builder_name, buildbucket_id, swarming_task_ids[0],
-                  build_type, {}))
-  return builds_info
-
-
-def PopulateBuildInfoResults(api, builds, build_type):
-  with api.step.nest('fetch %s build results' % build_type):
-    swarming_outputs = api.swarming.collect(
-        'collect',
-        tasks=[
-            build.swarming_task_id
-            for build in FilterByBuildType(api, builds, build_type)
-        ],
-    )
-    isolated_output_path = api.path['start_dir'].join('isolated')
-    for swarming_output in swarming_outputs:
-      swarming_output.analyze()
-      task_id = swarming_output.id
-      builder_name = [
-          build for build in builds if build.swarming_task_id == task_id
-      ][0].builder_name
-      with api.step.nest(builder_name):
-        assert swarming_output.isolated_outputs is not None, (
-            'build-run-result.json must have been isolated',)
-        output_dir = isolated_output_path.join(task_id)
-        api.file.ensure_directory('makedirs', dest=output_dir)
-        api.isolated.download(
-            step_name='download task results',
-            isolated_hash=swarming_output.isolated_outputs.hash,
-            output_dir=output_dir)
-        recipe_result = api.json.read(
-            name='read task results',
-            path=output_dir.join('build-run-result.json')).json.output
-        for i, build in enumerate(builds):
-          if build.swarming_task_id == task_id:
-            builds[i] = build._replace(results=recipe_result)
-  return builds
-
-
 def FetchSdkArtifacts(api, builds):
   with api.step.nest('fetch sdk artifacts'):
     isolated_output_path = api.path['start_dir'].join('archives')
-    for build in FilterByBuildType(api, builds, 'sdk'):
-      with api.step.nest(build.builder_name):
-        if build.results['annotations']['status'] == 'SUCCESS':
-          isolated_output = PropertyFromStep(
-              api=api,
-              steps=build.results['annotations']['substep'],
-              step_name=ISOLATE_STEP_NAME,
-              property_name=ISOLATED_OUTPUT_KEY)
-          isolated_output = isolated_output.strip('"')
-          output_dir = isolated_output_path.join(build.builder_name)
+    for build in builds.values():
+      with api.step.nest(build.builder.builder):
+        if build.status == common_pb2.SUCCESS:
+          isolated_output = build.output.properties[ISOLATED_OUTPUT_KEY].strip(
+              '"')
+          output_dir = isolated_output_path.join(build.builder.builder)
           api.file.ensure_directory('makedirs', dest=output_dir)
           api.isolated.download(
-              step_name='download %s archive' % build.builder_name,
+              step_name='download %s archive' % build.builder.builder,
               isolated_hash=isolated_output,
               output_dir=output_dir)
         else:
           # TODO(IN-887): Inline step failure into this build
-          raise api.step.StepFailure('build %s failed' % build.builder_name)
+          raise api.step.StepFailure('build %s failed' % build.builder.builder)
 
 
 def RelocateArtifacts(api, builds, include_images, sdk_id):
@@ -184,78 +122,31 @@ def RelocateArtifacts(api, builds, include_images, sdk_id):
         unauthenticated_url=False)
 
   with api.step.nest('relocate sdk image(s)'):
-    for build in FilterByBuildType(api, builds, 'images'):
-      image_name = [
+    for build in builds.values():
+      image_name = next(
           image_name
           for image_name, image_builder in include_images.iteritems()
-          if image_builder == build.builder_name
-      ][0]
+          if image_builder == build.builder.builder)
       with api.step.nest(image_name):
-        if build.results['annotations']['status'] == 'SUCCESS':
-          build_gcs_bucket = PropertyFromStep(
-              api=api,
-              steps=build.results['annotations']['substep'],
-              step_name='setup_build',
-              property_name='gcs_bucket').strip('"')
+        if build.status == common_pb2.SUCCESS:
+          build_gcs_bucket = build.input.properties['gcs_bucket'].strip('"')
           # build-archive.tgz
           RelocateArtifact(
               api=api,
               src_bucket=build_gcs_bucket,
-              src_path='builds/%s/build-archive.tgz' % build.buildbucket_id,
+              src_path='builds/%s/build-archive.tgz' % build.id,
               dst_path='%s/images/%s.tgz' % (sdk_id, image_name),
           )
           # packages.tar.gz
           RelocateArtifact(
               api=api,
               src_bucket=build_gcs_bucket,
-              src_path='builds/%s/packages.tar.gz' % build.buildbucket_id,
+              src_path='builds/%s/packages.tar.gz' % build.id,
               dst_path='%s/packages/%s.tar.gz' % (sdk_id, image_name),
           )
         else:
           # TODO(IN-887): Inline step failure into this build
-          raise api.step.StepFailure('build %s failed' % build.builder_name)
-
-
-def FilterByBuildType(api, builds, build_type):
-  return [build for build in builds if build.build_type == build_type]
-
-
-def PropertyFromStep(api, steps, step_name, property_name):
-  step_properties = [
-      step['step']['property']
-      for step in steps
-      if step['step']['name'] == step_name
-  ][0]
-  return [
-      step_property['value']
-      for step_property in step_properties
-      if step_property['name'] == property_name
-  ][0]
-
-
-def TriggerSubBuilds(api, step_name, build_defs, build_type):
-  """Triggers builds of artifacts needed for the SDK.
-
-  Args:
-    api (recipe_api.RecipeApi): A recipe API.
-    step_name (str): The name of the step.
-    build_defs (dict): Build configurations for buildbucket; see the
-      documentation of api.buildbucket.put() for more details.
-    build_type (str): The type of artifacts being built.
-
-  Returns:
-    A list of BuildInfo objects corresponding to the triggered builds.
-  """
-  with api.step.nest(step_name) as trigger_step:
-    builds = BuildbucketJsonToBuildInfo(
-        api,
-        api.buildbucket.put(build_defs).stdout,
-        build_type,
-    )
-    for build in builds:
-      trigger_step.presentation.links[build.builder_name] = (
-          'https://ci.chromium.org/b/%s' % build.buildbucket_id)
-    return builds
+          raise api.step.StepFailure('build %s failed' % build.builder.builder)
 
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
@@ -264,57 +155,39 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
 
   revision = build.input.gitiles_commit.id
 
-  builds = []
-
-  bucket = 'luci.%s.%s' % (build.builder.project, build.builder.bucket)
+  image_builds = []
+  sdk_builds = []
 
   if not sdk_id:
       sdk_id = str(build.id)
   properties = {'sdk_id': sdk_id}
-  # TODO(crbug.com/859231): Remove properties after BuildBucketV2
-  _PASSTHROUGH_PROPERTIES = [
-      'patch_storage', 'patch_gerrit_url', 'patch_project', 'patch_issue',
-      'patch_set', 'revision', 'tryjob'
-  ]
-  for prop in _PASSTHROUGH_PROPERTIES:
-    if prop in api.properties:
-      properties[prop] = api.properties[prop]
 
-  # Create builds for SDK Fuchsia images
   if publish and include_images:
-    image_build_defs = []
+    image_schedule_reqs = []
 
     for image_builder in include_images.values():
-      image_build_defs.append({
-          'bucket': bucket,
-          'parameters': {
-              'builder_name': image_builder,
-              'properties': properties
-          },
-          'tags': api.buildbucket.tags_for_child_build
-      })
+      image_schedule_reqs.append(
+          api.buildbucket.schedule_request(
+              builder=image_builder, properties=properties))
 
-    builds.extend(
-        TriggerSubBuilds(api, 'create image build(s)', image_build_defs,
-                         'images'))
+    image_builds.extend(
+        api.buildbucket.schedule(
+            schedule_build_requests=image_schedule_reqs,
+            step_name='schedule image builds'))
 
-  # Create build definitions for each target.
-  sdk_build_defs = []
+  sdk_schedule_reqs = []
   builder_names = [
       'sdk-subbuild-%s-%s' % (target, api.platform.name) for target in TARGETS
   ]
   for builder_name in builder_names:
-    sdk_build_defs.append({
-        'bucket': bucket,
-        'parameters': {
-            'builder_name': builder_name,
-            'properties': properties,
-        },
-        'tags': api.buildbucket.tags_for_child_build
-    })
+    sdk_schedule_reqs.append(
+        api.buildbucket.schedule_request(
+            builder=builder_name, properties=properties))
 
-  builds.extend(
-      TriggerSubBuilds(api, 'create sdk builds', sdk_build_defs, 'sdk'))
+  sdk_builds.extend(
+      api.buildbucket.schedule(
+          schedule_build_requests=sdk_schedule_reqs,
+          step_name='schedule sdk builds'))
 
   if checkout_snapshot:
     if api.properties.get('tryjob'):
@@ -336,11 +209,12 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
         project=project,
     )
 
-  # Wait for builds to complete, then populate their result metadata
-  builds = PopulateBuildInfoResults(api, builds, 'sdk')
+  sdk_builds = api.buildbucket.collect_builds(
+      build_ids=[sdk_build.id for sdk_build in sdk_builds],
+      step_name='collect sdk build results')
 
   # Download the individual SDK archives
-  FetchSdkArtifacts(api, builds)
+  FetchSdkArtifacts(api, sdk_builds)
 
   # Merge the SDK archives for each target into a single archive.
   merge_path = checkout.root_dir.join('scripts', 'sdk', 'merger', 'merge.py')
@@ -397,12 +271,13 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
 
   api.gsutil.ensure_gsutil()
   if include_images:
-    # Wait for builds to complete, then populate their result metadata.
-    builds = PopulateBuildInfoResults(api, builds, 'images')
+    image_builds = api.buildbucket.collect_builds(
+        build_ids=[image_build.id for image_build in image_builds],
+        step_name='collect image build results')
 
     # Relocate the image build outputs into a well-known location based on
     # sdk_id.
-    RelocateArtifacts(api, builds, include_images, build.id)
+    RelocateArtifacts(api, image_builds, include_images, build.id)
 
   gcs_archive_path = GCS_PATH_TEMPLATE % (sdk_name, api.platform.name)
   cipd_pkg_name = CIPD_PKG_NAME_TEMPLATE % (cipd_root, sdk_name)
@@ -422,7 +297,8 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
 
 
 def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
-                 cipd_pkg_name, archive_path, remote, revision, update_latest, sdk_id):
+                 cipd_pkg_name, archive_path, remote, revision, update_latest,
+                 sdk_id):
   sdk_dir = api.path['cleanup'].join(sdk_name)
 
   # Extract the archive to a directory for CIPD processing.
@@ -508,101 +384,9 @@ def UploadArchive(api, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, sdk,
 
 def GenTests(api):
 
-  recipe_failure = {'annotations': {'status': 'FAILURE'}}
-
-  default_flow = (
-      api.step_data(
-          'create sdk builds.buildbucket.put',
-          stdout=api.raw_io.output_text(
-              json.dumps({
-                  'results': [{
-                      'build': {
-                          'parameters_json':
-                              '{\"builder_name\": \"###BUILDER_NAME###\"}',
-                          'id':
-                              '###BUILD_ID###',
-                          'tags': ["swarming_task_id:###SWARMING_TASK_ID###"]
-                      }
-                  }]
-              }))) + api.step_data(
-                  'fetch sdk build results.collect',
-                  api.swarming.collect(task_results=[
-                      api.swarming.task_result(
-                          id='###SWARMING_TASK_ID###',
-                          name="sdk-build-results",
-                      )
-                  ])) +
-      api.step_data(
-          'fetch sdk build results.###BUILDER_NAME###.read task results',
-          api.json.output({
-              'annotations': {
-                  'status':
-                      'SUCCESS',
-                  'substep': [{
-                      'step': {
-                          'name':
-                              ISOLATE_STEP_NAME,
-                          'property': [{
-                              'name': ISOLATED_OUTPUT_KEY,
-                              'value': '\"###ISOLATE_HASH###\"'
-                          }]
-                      }
-                  }]
-              }
-          })))
-
-  publish_flow = (
-      api.properties(
-          publish=True,
-          include_images={'###SDK_IMAGE###': '###SDK_IMAGE_BUILDER###'}) +
-      api.step_data(
-          'create image build(s).buildbucket.put',
-          stdout=api.raw_io.output_text(
-              json.dumps({
-                  'results': [{
-                      'build': {
-                          'parameters_json':
-                              '{\"builder_name\": \"###SDK_IMAGE_BUILDER###\"}',
-                          'id':
-                              '###SDK_BUILD_ID###',
-                          'tags':
-                              ["swarming_task_id:###SDK_SWARMING_TASK_ID###"]
-                      }
-                  }]
-              }))) + api.step_data(
-                  'fetch images build results.collect',
-                  api.swarming.collect(task_results=[
-                      api.swarming.task_result(
-                          id='###SDK_SWARMING_TASK_ID###',
-                          name="sdk-build-results",
-                      )
-                  ])) +
-      api.step_data(
-          'fetch images build results.###SDK_IMAGE_BUILDER###.read task results',
-          api.json.output({
-              'annotations': {
-                  'status':
-                      'SUCCESS',
-                  'substep': [{
-                      'step': {
-                          'name':
-                              'setup_build',
-                          'property': [{
-                              'name': 'gcs_bucket',
-                              'value': '\"###BUILD_GCS_BUCKET###\"'
-                          }]
-                      }
-                  }]
-              }
-          })))
-
-  sdk_build_failure = api.step_data(
-      'fetch sdk build results.###BUILDER_NAME###.read task results',
-      api.json.output(recipe_failure))
-
-  sdk_image_build_failure = api.step_data(
-      'fetch images build results.###SDK_IMAGE_BUILDER###.read task results',
-      api.json.output(recipe_failure))
+  def AddHashProperty(build):
+    build.output.properties[ISOLATED_OUTPUT_KEY] = '###HASH###'
+    return build
 
   revision = api.jiri.example_revision
 
@@ -624,30 +408,60 @@ def GenTests(api):
           revision=revision)
 
   topaz_local_cq = topaz_properties + api.buildbucket.try_build(
-  ) + api.properties(
-      tryjob=True,
-      patch_storage='###patch_storage###',
-      patch_gerrit_url='###patch_gerrit_url###',
-      patch_project='###patch_project###',
-      patch_issue='###patch_issue###',
-      patch_set='###patch_set###')
+  ) + api.properties(tryjob=True)
 
-  yield (api.test('local_ci') + topaz_local_ci + default_flow)
-  yield (api.test('local_cq') + topaz_local_cq + default_flow)
-  yield (api.test('snapshot_ci') + topaz_local_ci + default_flow +
-         api.properties(checkout_snapshot=True))
-  yield (api.test('snapshot_cq') + topaz_local_cq + default_flow +
-         api.properties(checkout_snapshot=True))
-  yield (api.test('local_ci_mac') + topaz_local_ci + default_flow +
-         api.platform.name('mac'))
-  yield (api.test('global_ci') + topaz_global_ci + publish_flow + default_flow)
-  yield (api.test('local_ci_build_failure') + topaz_global_ci + default_flow +
-         sdk_build_failure)
-  yield (api.test('global_ci_image_failure') + topaz_global_ci + publish_flow +
-         default_flow + sdk_image_build_failure)
-  yield (api.test('global_ci_new_upload') + topaz_global_ci + publish_flow +
-         default_flow + api.step_data(
-             'upload raw-core-sdk.cipd search fuchsia/sdk/core/${platform} ' +
-             'git_revision:%s' % revision, api.json.output({
-                 'result': []
-             })))
+  ci_subbuilds = api.buildbucket.simulated_collect_output(
+      builds=[
+          AddHashProperty(api.buildbucket.ci_build_message(status='SUCCESS')),
+          AddHashProperty(api.buildbucket.ci_build_message(status='SUCCESS'))
+      ],
+      step_name='collect sdk build results')
+  ci_subbuilds_failure = api.buildbucket.simulated_collect_output(
+      builds=[
+          AddHashProperty(api.buildbucket.ci_build_message(status='FAILURE')),
+          AddHashProperty(api.buildbucket.ci_build_message(status='FAILURE'))
+      ],
+      step_name='collect sdk build results')
+  cq_subbuilds = api.buildbucket.simulated_collect_output(
+      builds=[
+          AddHashProperty(api.buildbucket.try_build_message(status='SUCCESS')),
+          AddHashProperty(api.buildbucket.try_build_message(status='SUCCESS'))
+      ],
+      step_name='collect sdk build results')
+
+  image_build = api.buildbucket.ci_build_message(
+      builder='###SDK_IMAGE_BUILDER###', status='SUCCESS')
+  image_build.input.properties['gcs_bucket'] = '###BUCKET###'
+
+  ci_image_builds = api.buildbucket.simulated_collect_output(
+      builds=[image_build], step_name='collect image build results')
+  ci_image_builds_failure = api.buildbucket.simulated_collect_output(
+      builds=[
+          api.buildbucket.ci_build_message(
+              builder='###SDK_IMAGE_BUILDER###', status='FAILURE')
+      ],
+      step_name='collect image build results')
+
+  publish_properties = api.properties(
+      publish=True,
+      include_images={'###SDK_IMAGE###': '###SDK_IMAGE_BUILDER###'})
+
+  yield (api.test('local_ci') + topaz_local_ci + ci_subbuilds)
+  yield (api.test('local_cq') + topaz_local_cq + cq_subbuilds)
+  yield (api.test('snapshot_ci') + topaz_local_ci +
+         api.properties(checkout_snapshot=True) + ci_subbuilds)
+  yield (api.test('snapshot_cq') + topaz_local_cq +
+         api.properties(checkout_snapshot=True) + cq_subbuilds)
+  yield (api.test('local_ci_mac') + topaz_local_ci + api.platform.name('mac') +
+         ci_subbuilds)
+  yield (api.test('global_ci') + topaz_global_ci + ci_subbuilds +
+         ci_image_builds + publish_properties)
+  yield (api.test('local_ci_build_failure') + topaz_global_ci +
+         ci_subbuilds_failure)
+  yield (api.test('global_ci_image_failure') + topaz_global_ci + ci_subbuilds +
+         ci_image_builds_failure + publish_properties)
+  yield (api.test('global_ci_new_upload') + topaz_global_ci + api.step_data(
+      'upload raw-core-sdk.cipd search fuchsia/sdk/core/${platform} ' +
+      'git_revision:%s' % revision, api.json.output({
+          'result': []
+      })) + ci_subbuilds + ci_image_builds + publish_properties)

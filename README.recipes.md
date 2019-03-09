@@ -2060,41 +2060,19 @@ Recipe for building Rust toolchain.
 &mdash; **def [RunSteps](/recipes/rust_toolchain.py#102)(api, url, ref, revision):**
 ### *recipes* / [sdk](/recipes/sdk.py)
 
-[DEPS](/recipes/sdk.py#13): [bazel](#recipe_modules-bazel), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [gsutil](#recipe_modules-gsutil), [hash](#recipe_modules-hash), [jiri](#recipe_modules-jiri), [tar](#recipe_modules-tar), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming], [recipe\_engine/time][recipe_engine/recipe_modules/time]
+[DEPS](/recipes/sdk.py#15): [bazel](#recipe_modules-bazel), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [gsutil](#recipe_modules-gsutil), [hash](#recipe_modules-hash), [jiri](#recipe_modules-jiri), [tar](#recipe_modules-tar), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming], [recipe\_engine/time][recipe_engine/recipe_modules/time]
 
 Recipe for building Fuchsia SDKs.
 
-&mdash; **def [BuildbucketJsonToBuildInfo](/recipes/sdk.py#99)(api, buildbucket_json, build_type):**
+&mdash; **def [FetchSdkArtifacts](/recipes/sdk.py#94)(api, builds):**
 
-&mdash; **def [FetchSdkArtifacts](/recipes/sdk.py#152)(api, builds):**
+&mdash; **def [RelocateArtifacts](/recipes/sdk.py#113)(api, builds, include_images, sdk_id):**
 
-&mdash; **def [FilterByBuildType](/recipes/sdk.py#219)(api, builds, build_type):**
+&mdash; **def [RunSteps](/recipes/sdk.py#152)(api, project, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name, cipd_root, include_images, publish, sdk_id):**
 
-&mdash; **def [PopulateBuildInfoResults](/recipes/sdk.py#118)(api, builds, build_type):**
+&mdash; **def [UploadArchive](/recipes/sdk.py#332)(api, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote, revision, update_latest, sdk_id):**
 
-&mdash; **def [PropertyFromStep](/recipes/sdk.py#223)(api, steps, step_name, property_name):**
-
-&mdash; **def [RelocateArtifacts](/recipes/sdk.py#175)(api, builds, include_images, sdk_id):**
-
-&mdash; **def [RunSteps](/recipes/sdk.py#261)(api, project, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name, cipd_root, include_images, publish, sdk_id):**
-
-&mdash; **def [TriggerSubBuilds](/recipes/sdk.py#236)(api, step_name, build_defs, build_type):**
-
-Triggers builds of artifacts needed for the SDK.
-
-Args:
-  api (recipe_api.RecipeApi): A recipe API.
-  step_name (str): The name of the step.
-  build_defs (dict): Build configurations for buildbucket; see the
-    documentation of api.buildbucket.put() for more details.
-  build_type (str): The type of artifacts being built.
-
-Returns:
-  A list of BuildInfo objects corresponding to the triggered builds.
-
-&mdash; **def [UploadArchive](/recipes/sdk.py#456)(api, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote, revision, update_latest, sdk_id):**
-
-&mdash; **def [UploadRawSdk](/recipes/sdk.py#424)(api, sdk_name, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, archive_path, remote, revision, update_latest, sdk_id):**
+&mdash; **def [UploadRawSdk](/recipes/sdk.py#299)(api, sdk_name, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, archive_path, remote, revision, update_latest, sdk_id):**
 ### *recipes* / [sdk\_subbuild](/recipes/sdk_subbuild.py)
 
 [DEPS](/recipes/sdk_subbuild.py#15): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [gsutil](#recipe_modules-gsutil), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]
