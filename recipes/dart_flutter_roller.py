@@ -232,7 +232,8 @@ def Update3pDartPackages(api, jiri_manifest, manifest_repo, local_manifest):
 
   third_party_dart_pkg_repo = api.path['start_dir'].join(*THIRD_PARTY_DART_PKG_PATH)
   with api.context(cwd=third_party_dart_pkg_repo):
-    changed_files = api.git('ls-files', '--others', '--exclude-standard',
+    changed_files = api.git(
+        'ls-files', 'modified', '--deleted', '--others', '--exclude-standard',
         stdout=api.raw_io.output(),
     ).stdout
 

@@ -1716,6 +1716,8 @@
     "cmd": [
       "git",
       "ls-files",
+      "modified",
+      "--deleted",
       "--others",
       "--exclude-standard"
     ],
