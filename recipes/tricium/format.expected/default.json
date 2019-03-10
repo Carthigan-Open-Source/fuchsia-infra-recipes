@@ -86,7 +86,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"topaz~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"fuchsia~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -116,7 +116,7 @@
       "integration",
       "-remote-branch",
       "master",
-      "topaz/topaz",
+      "flower",
       "https://fuchsia.googlesource.com/integration"
     ],
     "infra_step": true,
@@ -147,7 +147,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-project",
-      "topaz",
+      "fuchsia",
       "-rebase=true",
       "refs/changes/00/100/5"
     ],
@@ -245,7 +245,6 @@
       "--no-color",
       "HEAD^"
     ],
-    "cwd": "[START_DIR]/topaz",
     "name": "clang-format.get changed files",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
@@ -262,7 +261,6 @@
       "-binary",
       "[START_DIR]/cipd/bin/clang-format"
     ],
-    "cwd": "[START_DIR]/topaz",
     "name": "clang-format.clang-format-diff.py",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -274,7 +272,6 @@
       "diff",
       "--name-only"
     ],
-    "cwd": "[START_DIR]/topaz",
     "name": "clang-format.check file formatting",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
@@ -284,11 +281,10 @@
   {
     "cmd": [
       "git",
-      "show",
-      "--name-only",
-      "--pretty="
+      "ls-files",
+      "--modified",
+      "--exclude-standard"
     ],
-    "cwd": "[START_DIR]/topaz",
     "name": "get changed files",
     "stdout": "/path/to/tmp/"
   },
@@ -302,8 +298,7 @@
       "format",
       "BUILD.gn"
     ],
-    "cwd": "[START_DIR]/topaz",
-    "name": "GNFormat BUILD.gn.formatting BUILD.gn",
+    "name": "GNFormat BUILD.gn.formatting",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -314,8 +309,7 @@
       "diff",
       "--name-only"
     ],
-    "cwd": "[START_DIR]/topaz",
-    "name": "GNFormat BUILD.gn.check BUILD.gn formatting",
+    "name": "GNFormat BUILD.gn.check formatting",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -327,8 +321,7 @@
       "reset",
       "--hard"
     ],
-    "cwd": "[START_DIR]/topaz",
-    "name": "GNFormat BUILD.gn.reset BUILD.gn",
+    "name": "GNFormat BUILD.gn.reset",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

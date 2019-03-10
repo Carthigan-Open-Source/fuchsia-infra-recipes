@@ -86,7 +86,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"tools~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"fuchsia~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -113,11 +113,11 @@
       "-time",
       "-j=50",
       "-name",
-      "tools",
+      "integration",
       "-remote-branch",
       "master",
-      "manifest/minimal",
-      "https://fuchsia.googlesource.com/tools"
+      "flower",
+      "https://fuchsia.googlesource.com/integration"
     ],
     "infra_step": true,
     "name": "jiri import"
@@ -147,7 +147,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-project",
-      "tools",
+      "fuchsia",
       "-rebase=true",
       "refs/changes/00/100/5"
     ],
@@ -232,42 +232,12 @@
   {
     "cmd": [
       "git",
-      "show",
-      "--name-only",
-      "--pretty="
+      "ls-files",
+      "--modified",
+      "--exclude-standard"
     ],
-    "cwd": "[START_DIR]/tools",
     "name": "get changed files",
     "stdout": "/path/to/tmp/"
-  },
-  {
-    "cmd": [],
-    "name": "GNFormat BUILD.gn"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/gn",
-      "format",
-      "BUILD.gn"
-    ],
-    "cwd": "[START_DIR]/tools",
-    "name": "GNFormat BUILD.gn.formatting BUILD.gn",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "diff",
-      "--name-only"
-    ],
-    "cwd": "[START_DIR]/tools",
-    "name": "GNFormat BUILD.gn.check BUILD.gn formatting",
-    "stdout": "/path/to/tmp/",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
   },
   {
     "cmd": [],

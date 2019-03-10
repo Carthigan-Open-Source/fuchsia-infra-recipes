@@ -116,7 +116,7 @@
       "integration",
       "-remote-branch",
       "master",
-      "stem",
+      "flower",
       "https://fuchsia.googlesource.com/integration"
     ],
     "infra_step": true,
@@ -232,9 +232,9 @@
   {
     "cmd": [
       "git",
-      "show",
-      "--name-only",
-      "--pretty="
+      "ls-files",
+      "--modified",
+      "--exclude-standard"
     ],
     "name": "get changed files",
     "stdout": "/path/to/tmp/"
@@ -248,7 +248,7 @@
       "[START_DIR]/cipd/bin/rustfmt",
       "path/to/lib.rs"
     ],
-    "name": "RustFmt path/to/lib.rs.formatting path/to/lib.rs",
+    "name": "RustFmt path/to/lib.rs.formatting",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -259,7 +259,7 @@
       "diff",
       "--name-only"
     ],
-    "name": "RustFmt path/to/lib.rs.check path/to/lib.rs formatting",
+    "name": "RustFmt path/to/lib.rs.check formatting",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -271,7 +271,7 @@
       "reset",
       "--hard"
     ],
-    "name": "RustFmt path/to/lib.rs.reset path/to/lib.rs",
+    "name": "RustFmt path/to/lib.rs.reset",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -116,7 +116,7 @@
       "integration",
       "-remote-branch",
       "master",
-      "stem",
+      "flower",
       "https://fuchsia.googlesource.com/integration"
     ],
     "infra_step": true,
@@ -277,9 +277,9 @@
   {
     "cmd": [
       "git",
-      "show",
-      "--name-only",
-      "--pretty="
+      "ls-files",
+      "--modified",
+      "--exclude-standard"
     ],
     "name": "get changed files",
     "stdout": "/path/to/tmp/"
@@ -288,7 +288,7 @@
     "cmd": [],
     "name": "write results",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@tricium@\"{\\\"comments\\\": [{\\\"category\\\": \\\"Format/ClangFormat\\\", \\\"end_char\\\": 0, \\\"end_line\\\": 0, \\\"message\\\": \\\"File not formatted properly.\\\\nRun the following to format:\\\\n\\\\nclang-format -i path/to/foo.c\\\", \\\"path\\\": \\\"path/to/foo.c\\\", \\\"start_char\\\": 0, \\\"start_line\\\": 0, \\\"suggestion\\\": [], \\\"url\\\": \\\"\\\"}]}\"@@@"
+      "@@@SET_BUILD_PROPERTY@tricium@\"{\\\"comments\\\": [{\\\"category\\\": \\\"Format/ClangFormat\\\", \\\"end_char\\\": 0, \\\"end_line\\\": 0, \\\"message\\\": \\\"File not formatted properly.\\\\nRun the following to format:\\\\n\\\\nclang-format -i path/to/bar.c\\\", \\\"path\\\": \\\"path/to/bar.c\\\", \\\"start_char\\\": 0, \\\"start_line\\\": 0, \\\"suggestion\\\": [], \\\"url\\\": \\\"\\\"}]}\"@@@"
     ]
   },
   {
