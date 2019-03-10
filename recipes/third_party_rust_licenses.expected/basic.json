@@ -54,8 +54,8 @@
       "-vv",
       "-time",
       "-j=50",
-      "fuchsia",
-      "https://fuchsia.googlesource.com/manifest"
+      "flower",
+      "https://fuchsia.googlesource.com/integration"
     ],
     "infra_step": true,
     "name": "jiri import"
