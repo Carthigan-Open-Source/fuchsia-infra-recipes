@@ -6,7 +6,8 @@ from recipe_engine import recipe_test_api
 
 class JiriTestApi(recipe_test_api.RecipeTestApi):
   @staticmethod
-  def read_manifest_element(api, manifest, element_type, element_name, test_output):
+  def read_manifest_element(api, manifest, element_type, element_name, test_output,
+      nesting=None):
     """Simulates a call to JiriApi.read_manifest_element.
 
     Use this in-favor of creating testing step data directly in a test case.  It
@@ -19,6 +20,7 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
     Args:
       api (RecipeTestApi): The test api.
       test_output (Dict): The data to use as JSON in the step's stdout response.
+      nesting (str|None): The name of the parent step, if not None.
 
       (See JiriApi for docs on remaining args)
 
@@ -30,6 +32,8 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
     # JiriApi.read_manifest_element's signatures.
 
     step_name = 'read_manifest_%s.jiri manifest' % element_name
+    if nesting:
+      step_name = '%s.%s' % (nesting, step_name) # pragma: no cover
     step_output = api.json.output(test_output)
     return api.step_data(step_name, stdout=step_output)
 

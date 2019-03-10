@@ -111,7 +111,15 @@
   {
     "cmd": [],
     "infra_step": true,
-    "name": "read_manifest_external/github.com/flutter/flutter"
+    "name": "flutter/flutter"
+  },
+  {
+    "cmd": [],
+    "infra_step": true,
+    "name": "flutter/flutter.read_manifest_external/github.com/flutter/flutter",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -127,10 +135,10 @@
       "[START_DIR]/integration/topaz/flutter"
     ],
     "infra_step": true,
-    "name": "read_manifest_external/github.com/flutter/flutter.jiri manifest",
+    "name": "flutter/flutter.read_manifest_external/github.com/flutter/flutter.jiri manifest",
     "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/third_party/flutter\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -151,8 +159,9 @@
       "[START_DIR]/integration/topaz/flutter"
     ],
     "infra_step": true,
-    "name": "jiri edit external/github.com/flutter/flutter",
+    "name": "flutter/flutter.jiri edit external/github.com/flutter/flutter",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -174,8 +183,9 @@
       "abc123..def456"
     ],
     "infra_step": true,
-    "name": "log external/github.com/flutter/flutter",
+    "name": "flutter/flutter.log external/github.com/flutter/flutter",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"author\": {@@@",
@@ -278,7 +288,10 @@
       "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter"
     ],
     "infra_step": true,
-    "name": "makedirs"
+    "name": "flutter/flutter.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -287,7 +300,10 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
-    "name": "git init"
+    "name": "flutter/flutter.git init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -299,13 +315,19 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
-    "name": "git remote"
+    "name": "flutter/flutter.git remote",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
-    "name": "cache"
+    "name": "flutter/flutter.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -321,9 +343,9 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
-    "name": "cache.makedirs",
+    "name": "flutter/flutter.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -334,9 +356,9 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
     "infra_step": true,
-    "name": "cache.git init",
+    "name": "flutter/flutter.cache.git init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -348,9 +370,9 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
     "infra_step": true,
-    "name": "cache.remote set-url",
+    "name": "flutter/flutter.cache.remote set-url",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -364,9 +386,9 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
     "infra_step": true,
-    "name": "cache.git config",
+    "name": "flutter/flutter.cache.git config",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -379,9 +401,9 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
     "infra_step": true,
-    "name": "cache.git fetch",
+    "name": "flutter/flutter.cache.git fetch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -398,9 +420,9 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
-    "name": "cache.makedirs object/info",
+    "name": "flutter/flutter.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -416,9 +438,9 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
-    "name": "cache.alternates",
+    "name": "flutter/flutter.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -431,7 +453,10 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
-    "name": "git fetch"
+    "name": "flutter/flutter.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -442,7 +467,10 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
-    "name": "git checkout"
+    "name": "flutter/flutter.git checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -452,8 +480,11 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
+    "name": "flutter/flutter.git rev-parse",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -465,13 +496,19 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
-    "name": "git clean"
+    "name": "flutter/flutter.git clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
-    "name": "submodule"
+    "name": "flutter/flutter.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -481,9 +518,9 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
-    "name": "submodule.git submodule sync",
+    "name": "flutter/flutter.submodule.git submodule sync",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -495,9 +532,9 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
-    "name": "submodule.git submodule update",
+    "name": "flutter/flutter.submodule.git submodule update",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -512,12 +549,23 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "read flutter engine version"
+    "name": "flutter/flutter.read flutter engine version",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
     "infra_step": true,
-    "name": "read_manifest_external/github.com/flutter/engine"
+    "name": "flutter/engine"
+  },
+  {
+    "cmd": [],
+    "infra_step": true,
+    "name": "flutter/engine.read_manifest_external/github.com/flutter/engine",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -533,10 +581,10 @@
       "[START_DIR]/integration/topaz/flutter"
     ],
     "infra_step": true,
-    "name": "read_manifest_external/github.com/flutter/engine.jiri manifest",
+    "name": "flutter/engine.read_manifest_external/github.com/flutter/engine.jiri manifest",
     "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/third_party/flutter\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -557,8 +605,9 @@
       "[START_DIR]/integration/topaz/flutter"
     ],
     "infra_step": true,
-    "name": "jiri edit external/github.com/flutter/engine",
+    "name": "flutter/engine.jiri edit external/github.com/flutter/engine",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -580,8 +629,9 @@
       "abc123..def456"
     ],
     "infra_step": true,
-    "name": "log external/github.com/flutter/engine",
+    "name": "flutter/engine.log external/github.com/flutter/engine",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"author\": {@@@",
@@ -684,7 +734,10 @@
       "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine"
     ],
     "infra_step": true,
-    "name": "makedirs (2)"
+    "name": "flutter/engine.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -693,7 +746,10 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
-    "name": "git init (2)"
+    "name": "flutter/engine.git init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -705,13 +761,19 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
-    "name": "git remote (2)"
+    "name": "flutter/engine.git remote",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
-    "name": "cache (2)"
+    "name": "flutter/engine.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -727,9 +789,9 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
-    "name": "cache.makedirs (2)",
+    "name": "flutter/engine.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -740,9 +802,9 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
     "infra_step": true,
-    "name": "cache.git init (2)",
+    "name": "flutter/engine.cache.git init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -754,9 +816,9 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
     "infra_step": true,
-    "name": "cache.remote set-url (2)",
+    "name": "flutter/engine.cache.remote set-url",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -770,9 +832,9 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
     "infra_step": true,
-    "name": "cache.git config (2)",
+    "name": "flutter/engine.cache.git config",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -785,9 +847,9 @@
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
     "infra_step": true,
-    "name": "cache.git fetch (2)",
+    "name": "flutter/engine.cache.git fetch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -804,9 +866,9 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
-    "name": "cache.makedirs object/info (2)",
+    "name": "flutter/engine.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -822,9 +884,9 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
-    "name": "cache.alternates (2)",
+    "name": "flutter/engine.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -837,7 +899,10 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
-    "name": "git fetch (2)"
+    "name": "flutter/engine.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -848,7 +913,10 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
-    "name": "git checkout (2)"
+    "name": "flutter/engine.git checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -858,8 +926,11 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
-    "name": "git rev-parse (2)",
-    "stdout": "/path/to/tmp/"
+    "name": "flutter/engine.git rev-parse",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -871,13 +942,19 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
-    "name": "git clean (2)"
+    "name": "flutter/engine.git clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
-    "name": "submodule (2)"
+    "name": "flutter/engine.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -887,9 +964,9 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
-    "name": "submodule.git submodule sync (2)",
+    "name": "flutter/engine.submodule.git submodule sync",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -901,10 +978,15 @@
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
-    "name": "submodule.git submodule update (2)",
+    "name": "flutter/engine.submodule.git submodule update",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "infra_step": true,
+    "name": "skia"
   },
   {
     "cmd": [
@@ -918,12 +1000,18 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "read DEPS file for skia"
+    "name": "skia.read DEPS file for skia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
     "infra_step": true,
-    "name": "read_manifest_external/skia.googlesource.com/skia"
+    "name": "skia.read_manifest_external/skia.googlesource.com/skia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -939,10 +1027,10 @@
       "[START_DIR]/integration/topaz/skia"
     ],
     "infra_step": true,
-    "name": "read_manifest_external/skia.googlesource.com/skia.jiri manifest",
+    "name": "skia.read_manifest_external/skia.googlesource.com/skia.jiri manifest",
     "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/third_party/skia\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -963,8 +1051,9 @@
       "[START_DIR]/integration/topaz/skia"
     ],
     "infra_step": true,
-    "name": "jiri edit external/skia.googlesource.com/skia",
+    "name": "skia.jiri edit external/skia.googlesource.com/skia",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -986,8 +1075,9 @@
       "abc123..def456"
     ],
     "infra_step": true,
-    "name": "log external/skia.googlesource.com/skia",
+    "name": "skia.log external/skia.googlesource.com/skia",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"author\": {@@@",
@@ -1078,6 +1168,11 @@
     ]
   },
   {
+    "cmd": [],
+    "infra_step": true,
+    "name": "dart sdk"
+  },
+  {
     "cmd": [
       "python",
       "-u",
@@ -1089,12 +1184,18 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "read DEPS file for dart"
+    "name": "dart sdk.read DEPS file for dart",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
     "infra_step": true,
-    "name": "read_manifest_dart/sdk"
+    "name": "dart sdk.read_manifest_dart/sdk",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1110,10 +1211,10 @@
       "[START_DIR]/integration/topaz/dart"
     ],
     "infra_step": true,
-    "name": "read_manifest_dart/sdk.jiri manifest",
+    "name": "dart sdk.read_manifest_dart/sdk.jiri manifest",
     "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/third_party/dart\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -1134,14 +1235,28 @@
       "[START_DIR]/integration/topaz/dart"
     ],
     "infra_step": true,
-    "name": "jiri edit dart/sdk",
+    "name": "dart sdk.jiri edit dart/sdk",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@manifest up-to-date, nothing to roll@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"projects\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[CLEANUP]/sandbox-flutter-dart_tmp_1"
+    ],
+    "infra_step": true,
+    "name": "rmtree [CLEANUP]/sandbox-flutter-dart_tmp_1"
   },
   {
     "cmd": [],
@@ -1283,19 +1398,6 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "rmtree",
-      "[CLEANUP]/sandbox-flutter-dart_tmp_1"
-    ],
-    "infra_step": true,
-    "name": "rmtree [CLEANUP]/sandbox-flutter-dart_tmp_1"
   },
   {
     "jsonResult": null,

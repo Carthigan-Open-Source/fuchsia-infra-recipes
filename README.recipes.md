@@ -1514,16 +1514,32 @@ Args:
   manifest_path (Path): A path to the Jiri manifest to overwrite.
   dependency (str): The name of a dependency to extract from the DEPS file.
 
-&mdash; **def [RollChanges](/recipes/dart_flutter_roller.py#165)(api, path, updated_deps):**
+&mdash; **def [RollChanges](/recipes/dart_flutter_roller.py#165)(api, path, deps):**
 
 Rolls manifest changes in a git repository.
 
 Args:
   path (Path): Path to the git repository containing the changes to roll.
-  updated_deps (dict[str]str): A map of dependencies that were updated to
+  deps (dict[str]str): A map of dependencies that were updated to
   a log string, summarizing the update.
 
-&mdash; **def [RunSteps](/recipes/dart_flutter_roller.py#186)(api, manifest, remote, revision, dart_manifest, flutter_manifest, dart_third_party_pkg_manifest, skia_manifest):**
+&mdash; **def [RunSteps](/recipes/dart_flutter_roller.py#293)(api, manifest, remote, revision, dart_manifest, flutter_manifest, dart_third_party_pkg_manifest, skia_manifest):**
+
+&mdash; **def [UpdateDeps](/recipes/dart_flutter_roller.py#185)(api, deps, manifest_repo, flutter_revision, flutter_manifest_path, dart_manifest_path, dart_third_party_pkg_manifest_path, skia_manifest_path):**
+
+Updates dart- and flutter-related dependencies to be reflected in the roll.
+
+This method makes local changes to a checked out manifest repo.
+
+Args:
+  deps (OrderedDict): A dictionary mapping project name to a formatted log of
+    the corresponding changes.
+  manifest_repo (Path): A path to the repo of manifests.
+  flutter_revision (str): The revision at which to checkout out flutter/flutter.
+  flutter_manifest_path (Path): The path to the flutter manifest.
+  dart_manifest_path (Path): The path to the dart manifest.
+  dart_third_party_pkg_manifest_path (Path): The path to the manifest of
+    dart's third-party dependencies.
 
 &mdash; **def [UpdateManifestProject](/recipes/dart_flutter_roller.py#73)(api, manifest, project_name, revision):**
 
