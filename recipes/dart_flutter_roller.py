@@ -5,6 +5,7 @@
 
 from collections import OrderedDict
 import re
+import os
 
 from recipe_engine.config import Enum, Single
 from recipe_engine.recipe_api import Property
@@ -55,6 +56,8 @@ FLUTTER_NAME = 'external/github.com/flutter/flutter'
 ENGINE_NAME = 'external/github.com/flutter/engine'
 DART_SDK_NAME = 'dart/sdk'
 SKIA_NAME = 'external/skia.googlesource.com/skia'
+THIRD_PARTY_DART_PKG_NAME = 'third_party/dart-pkg'
+THIRD_PARTY_DART_PKG_PATH = ['third_party', 'dart-pkg', 'pub']
 
 COMMIT_SUBJECT = """\
 [roll] Update {deps}
@@ -67,6 +70,21 @@ Test: CQ
 LOG_FORMAT = """\
 {project} {old}..{new} ({count} commits)
 {commits}
+"""
+
+LOCAL_IMPORT_FORMAT = """\
+<manifest>
+  <imports>
+    <localimport file="{local_manifest}"/>
+  </imports>
+</manifest>
+"""
+
+THIRD_PARTY_DART_PKG_COMMIT_MSG = """\
+[roll] Update third-party dart packages
+
+Updated:
+{updated}
 """
 
 
@@ -182,7 +200,61 @@ def RollChanges(api, path, deps):
       commit_message=commit_message,
   )
 
-def UpdateDeps(api, deps, manifest_repo, flutter_revision,
+def Update3pDartPackages(api, jiri_manifest, manifest_repo, local_manifest):
+  """Updates fuchsia's third-party packages.
+
+  This is a very stateful operation: in particular, it overwrites a
+  .jiri_manifest, temporarily stashes the existing manifest changes, updates per
+  the changes made in a local manifest repo, and pushes a change from
+  //third_party/dart-pkg directly to its origin/master.
+
+  Args:
+    jiri_manifest (Path): The path to a .jiri_manifest.
+    manifest_repo (Path): The path to //integration.
+    local_manifest (str): The relative path to a local manifest from the jiri
+      root.
+  """
+  api.file.write_raw(
+    'overwrite jiri manifest',
+    jiri_manifest,
+    LOCAL_IMPORT_FORMAT.format(local_manifest=local_manifest),
+  )
+  # Stash the manifest changes while we are updating to prevent overwriting.
+  with api.context(cwd=manifest_repo):
+    api.git('stash', 'push', '--include-untracked')
+    api.jiri.update(fetch_packages=True, gc=True)
+    api.git('stash', 'pop')
+
+  api.python(
+    'update',
+    api.path['start_dir'].join('scripts', 'dart', 'update_3p_packages.py'),
+  )
+
+  third_party_dart_pkg_repo = api.path['start_dir'].join(*THIRD_PARTY_DART_PKG_PATH)
+  with api.context(cwd=third_party_dart_pkg_repo):
+    changed_files = api.git('ls-files', '--others', '--exclude-standard',
+        stdout=api.raw_io.output(),
+    ).stdout
+
+    commit_msg = THIRD_PARTY_DART_PKG_COMMIT_MSG.format(updated=changed_files)
+    commit_step = api.git.commit(
+      message=commit_msg,
+      all_files=True,
+      ok_ret='any',
+    )
+    commit_step.presentation.logs['commit message'] = commit_msg.splitlines()
+
+    # We push and bypass review; even if the roller fails, the change
+    # represents a valid set of third-party packages.
+    api.git.push(
+      ref='HEAD:master',
+      ok_ret='any',
+    )
+    revision = api.git.get_hash()
+    api.step.active_result.presentation.logs['revision'] = [revision]
+    return revision
+
+def UpdateDeps(api, deps, manifest_repo, manifest_path, flutter_revision,
                flutter_manifest_path, dart_manifest_path,
                dart_third_party_pkg_manifest_path, skia_manifest_path):
     """Updates dart- and flutter-related dependencies to be reflected in the roll.
@@ -193,6 +265,7 @@ def UpdateDeps(api, deps, manifest_repo, flutter_revision,
       deps (OrderedDict): A dictionary mapping project name to a formatted log of
         the corresponding changes.
       manifest_repo (Path): A path to the repo of manifests.
+      manifest_path (Path): The path to the main checked out manifest.
       flutter_revision (str): The revision at which to checkout out flutter/flutter.
       flutter_manifest_path (Path): The path to the flutter manifest.
       dart_manifest_path (Path): The path to the dart manifest.
@@ -290,6 +363,28 @@ def UpdateDeps(api, deps, manifest_repo, flutter_revision,
             manifest_path=dart_third_party_pkg_manifest_path,
         )
 
+      # Update fuchsia's third-party dart packages, not to be confused with
+      # the previous updating of dart's own third-party packages.
+      with api.step.nest('third-party dart packages'):
+        third_party_dart_pkg_revision = Update3pDartPackages(
+          api=api,
+          jiri_manifest=api.path['start_dir'].join('.jiri_manifest'),
+          manifest_repo=manifest_repo,
+          local_manifest=os.path.relpath(
+              str(manifest_path),
+              str(api.path['start_dir']),
+          ),
+        )
+        third_party_dart_pkg_log, _  = UpdateManifestProject(
+            api=api,
+            manifest=dart_manifest_path,
+            project_name=THIRD_PARTY_DART_PKG_NAME,
+            revision=third_party_dart_pkg_revision,
+        )
+        if third_party_dart_pkg_log:
+          deps[THIRD_PARTY_DART_PKG_NAME] = third_party_dart_pkg_log
+
+
 def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
              dart_third_party_pkg_manifest, skia_manifest):
   api.gitiles.ensure_gitiles()
@@ -307,6 +402,7 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
     flutter_revision = revision or api.buildbucket.build.input.gitiles_commit.id
 
     manifest_repo = api.path['start_dir'].join('integration')
+    manifest_path = manifest_repo.join(manifest)
     flutter_manifest_path = manifest_repo.join(*flutter_manifest.split('/'))
     dart_manifest_path = manifest_repo.join(*dart_manifest.split('/'))
     skia_manifest_path = manifest_repo.join(*skia_manifest.split('/'))
@@ -314,13 +410,11 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
         *dart_third_party_pkg_manifest.split('/'))
 
     deps = OrderedDict()
-    UpdateDeps(api, deps, manifest_repo, flutter_revision,
+    UpdateDeps(api, deps, manifest_repo, manifest_path, flutter_revision,
                flutter_manifest_path, dart_manifest_path,
                dart_third_party_pkg_manifest_path, skia_manifest_path)
     if len(deps) > 0:
       RollChanges(api, manifest_repo, deps)
-
-
 
 
 def GenTests(api):
@@ -329,6 +423,7 @@ def GenTests(api):
     'flutter/engine': ENGINE_NAME,
     'skia': SKIA_NAME,
     'dart sdk': DART_SDK_NAME,
+    'third-party dart packages': THIRD_PARTY_DART_PKG_NAME,
   }
   noop_edit = lambda name: api.step_data(
       '%s.jiri edit %s' % (name, project_names[name]),
@@ -381,6 +476,17 @@ def GenTests(api):
       nesting='skia')
   skia_log_data = log_data('skia')
 
+  third_party_dart_pkg_check_data = api.jiri.read_manifest_element(
+      api=api,
+      manifest='topaz/dart',
+      element_name=THIRD_PARTY_DART_PKG_NAME,
+      element_type='project',
+      test_output={
+          'remote': 'https://fuchsia.googlesource.com/third_party/dart-pkg',
+      },
+      nesting='third-party dart packages')
+  third_party_dart_pkg_log_data = log_data('third-party dart packages')
+
   # yapf: disable
   yield (api.test('noop roll') +
          api.properties(revision='abc123') +
@@ -427,6 +533,7 @@ def GenTests(api):
          dart_sdk_check_data + dart_sdk_log_data +
          skia_check_data +
          noop_edit('skia') +
+         third_party_dart_pkg_check_data + third_party_dart_pkg_log_data +
          api.step_data('check if done (0)', api.auto_roller.success()))
 
   yield (api.test('flutter/flutter, flutter/engine, skia and dart') +
@@ -435,6 +542,7 @@ def GenTests(api):
          engine_check_data + engine_log_data +
          dart_sdk_check_data + dart_sdk_log_data +
          skia_check_data + skia_log_data +
+         third_party_dart_pkg_check_data + third_party_dart_pkg_log_data +
          api.step_data('check if done (0)', api.auto_roller.success()))
 
   yield (api.test('no revision') +
@@ -442,6 +550,7 @@ def GenTests(api):
          engine_check_data + engine_log_data +
          dart_sdk_check_data + dart_sdk_log_data +
          skia_check_data + skia_log_data +
+         third_party_dart_pkg_check_data + third_party_dart_pkg_log_data +
          api.step_data('check if done (0)', api.auto_roller.success()) +
          api.buildbucket.ci_build(revision='321abc'))
   # yapf: enable

@@ -1500,11 +1500,11 @@ Recipe for automatically cutting new release branches.
 &mdash; **def [RunSteps](/recipes/cut_release.py#48)(api, release_repository, release_names, release_targets, reference_builders):**
 ### *recipes* / [dart\_flutter\_roller](/recipes/dart_flutter_roller.py)
 
-[DEPS](/recipes/dart_flutter_roller.py#12): [auto\_roller](#recipe_modules-auto_roller), [git](#recipe_modules-git), [gitiles](#recipe_modules-gitiles), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/tempfile][recipe_engine/recipe_modules/tempfile]
+[DEPS](/recipes/dart_flutter_roller.py#13): [auto\_roller](#recipe_modules-auto_roller), [git](#recipe_modules-git), [gitiles](#recipe_modules-gitiles), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/tempfile][recipe_engine/recipe_modules/tempfile]
 
 Recipe for automatically updating Flutter, flutter/engine, Skia and Dart.
 
-&mdash; **def [ExtractDependencyVersionFromDEPS](/recipes/dart_flutter_roller.py#125)(api, deps_path, dependency):**
+&mdash; **def [ExtractDependencyVersionFromDEPS](/recipes/dart_flutter_roller.py#143)(api, deps_path, dependency):**
 
 Extracts the dependency version from a flutter/engine's DEPS file.
 
@@ -1514,7 +1514,7 @@ Args:
   manifest_path (Path): A path to the Jiri manifest to overwrite.
   dependency (str): The name of a dependency to extract from the DEPS file.
 
-&mdash; **def [RollChanges](/recipes/dart_flutter_roller.py#165)(api, path, deps):**
+&mdash; **def [RollChanges](/recipes/dart_flutter_roller.py#183)(api, path, deps):**
 
 Rolls manifest changes in a git repository.
 
@@ -1523,9 +1523,24 @@ Args:
   deps (dict[str]str): A map of dependencies that were updated to
   a log string, summarizing the update.
 
-&mdash; **def [RunSteps](/recipes/dart_flutter_roller.py#293)(api, manifest, remote, revision, dart_manifest, flutter_manifest, dart_third_party_pkg_manifest, skia_manifest):**
+&mdash; **def [RunSteps](/recipes/dart_flutter_roller.py#388)(api, manifest, remote, revision, dart_manifest, flutter_manifest, dart_third_party_pkg_manifest, skia_manifest):**
 
-&mdash; **def [UpdateDeps](/recipes/dart_flutter_roller.py#185)(api, deps, manifest_repo, flutter_revision, flutter_manifest_path, dart_manifest_path, dart_third_party_pkg_manifest_path, skia_manifest_path):**
+&mdash; **def [Update3pDartPackages](/recipes/dart_flutter_roller.py#203)(api, jiri_manifest, manifest_repo, local_manifest):**
+
+Updates fuchsia's third-party packages.
+
+This is a very stateful operation: in particular, it overwrites a
+.jiri_manifest, temporarily stashes the existing manifest changes, updates per
+the changes made in a local manifest repo, and pushes a change from
+//third_party/dart-pkg directly to its origin/master.
+
+Args:
+  jiri_manifest (Path): The path to a .jiri_manifest.
+  manifest_repo (Path): The path to //integration.
+  local_manifest (str): The relative path to a local manifest from the jiri
+    root.
+
+&mdash; **def [UpdateDeps](/recipes/dart_flutter_roller.py#257)(api, deps, manifest_repo, manifest_path, flutter_revision, flutter_manifest_path, dart_manifest_path, dart_third_party_pkg_manifest_path, skia_manifest_path):**
 
 Updates dart- and flutter-related dependencies to be reflected in the roll.
 
@@ -1535,13 +1550,14 @@ Args:
   deps (OrderedDict): A dictionary mapping project name to a formatted log of
     the corresponding changes.
   manifest_repo (Path): A path to the repo of manifests.
+  manifest_path (Path): The path to the main checked out manifest.
   flutter_revision (str): The revision at which to checkout out flutter/flutter.
   flutter_manifest_path (Path): The path to the flutter manifest.
   dart_manifest_path (Path): The path to the dart manifest.
   dart_third_party_pkg_manifest_path (Path): The path to the manifest of
     dart's third-party dependencies.
 
-&mdash; **def [UpdateManifestProject](/recipes/dart_flutter_roller.py#73)(api, manifest, project_name, revision):**
+&mdash; **def [UpdateManifestProject](/recipes/dart_flutter_roller.py#91)(api, manifest, project_name, revision):**
 
 Updates the revision for a project in a manifest.
 
@@ -1556,7 +1572,7 @@ Returns:
   A formatted log string summarizing the updates as well as the project's
   remote property.
 
-&mdash; **def [UpdatePkgManifest](/recipes/dart_flutter_roller.py#150)(api, dart_path, manifest_path):**
+&mdash; **def [UpdatePkgManifest](/recipes/dart_flutter_roller.py#168)(api, dart_path, manifest_path):**
 
 Overwrites a dart third party package manifest.
 
