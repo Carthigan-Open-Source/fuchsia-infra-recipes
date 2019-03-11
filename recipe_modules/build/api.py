@@ -88,7 +88,7 @@ class FuchsiaBuildResults(object):
     self._board = board
     self._product = product
 
-  def get_artifacts(self):
+  def get_artifacts(self, shards=None):
     """Extracts BuildArtifacts from these FuchsiaBuildResults."""
     return self._api.testing.BuildArtifacts(
         fuchsia_build_dir=self._fuchsia_build_dir,
@@ -102,6 +102,9 @@ class FuchsiaBuildResults(object):
         variants=self.variants,
         build_type=self.build_type,
         images=self.images,
+        shards=shards,
+        ids=self.ids,
+        secret_specs=self.secret_specs
     )
 
   @property
@@ -132,6 +135,10 @@ class FuchsiaBuildResults(object):
   @property
   def ids(self):
     return self._fuchsia_build_dir.join('ids.txt')
+  
+  @property
+  def secret_specs(self):
+    return self._fuchsia_build_dir.join('secret_specs')
 
   @property
   def images(self):

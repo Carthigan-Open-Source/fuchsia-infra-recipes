@@ -4,8 +4,6 @@
 
 from collections import namedtuple
 
-
-# TODO(tonglisayhi): Isolate the required tools only instead of the entire fuchsia build directory
 class BuildArtifacts(object):
   """The outputs of a Fuchsia build needed for testing.
 
@@ -19,7 +17,8 @@ class BuildArtifacts(object):
   # same IsolatedLayout should be used to download the inputs.
   IsolatedLayout = namedtuple(
       'IsolatedLayout',
-      'fuchsia_build_dir symbolize_tool llvm_symbolizer llvm_profdata llvm_cov minfs zbi args images',
+      'fuchsia_build_dir symbolize_tool llvm_symbolizer llvm_profdata\
+       llvm_cov minfs zbi args images shards ids secret_specs',
   )
 
   # The default layout to use when isolating BuildArtifacts. This results in the following
@@ -34,6 +33,9 @@ class BuildArtifacts(object):
   #     zbi
   #     args.json
   #     images.json
+  #     shards.json
+  #     ids.txt
+  #     secret_specs/
   DEFAULT_ISOLATED_LAYOUT = IsolatedLayout(
       fuchsia_build_dir='fuchsia',
       symbolize_tool='symbolize_tool',
@@ -44,11 +46,14 @@ class BuildArtifacts(object):
       zbi='zbi',
       args='args.json',
       images='images.json',
+      shards='shards.json',
+      ids='ids.txt',
+      secret_specs='secret_specs'
   )
 
   def __init__(self, fuchsia_build_dir, symbolize_tool, llvm_symbolizer,
                llvm_profdata, llvm_cov, minfs, zbi, target, variants,
-               build_type, images):
+               build_type, images, shards, ids, secret_specs):
     self._fuchsia_build_dir = fuchsia_build_dir
     self._symbolize_tool = symbolize_tool
     self._llvm_symbolizer = llvm_symbolizer
@@ -60,6 +65,9 @@ class BuildArtifacts(object):
     self._variants = variants
     self._build_type = build_type
     self._images = images
+    self._shards = shards
+    self._ids = ids
+    self._secret_specs = secret_specs
 
   @staticmethod
   def download(api, isolated_hash):
@@ -72,8 +80,9 @@ class BuildArtifacts(object):
     Returns:
       A BuildArtifacts object using the given layout.
     """
-    return _Isolator(
-        api, BuildArtifacts.DEFAULT_ISOLATED_LAYOUT).download(isolated_hash)
+    with api.step.nest('download build artifacts'):
+      return _Isolator(
+          api, BuildArtifacts.DEFAULT_ISOLATED_LAYOUT).download(isolated_hash)
 
   def isolate(self, api):
     """Isolates these BuildArtifacts.
@@ -85,18 +94,26 @@ class BuildArtifacts(object):
       A string isolated ID hash.
     """
     layout = BuildArtifacts.DEFAULT_ISOLATED_LAYOUT
-    args = {'cpu': self._target, 'variants': self._variants, 'build_type': self._build_type}
-    self._args_file = api.path['start_dir'].join(layout.args)
-    _write_json(api=api,
-                obj=args,
-                path=self._args_file)
+    args = {'target': self._target, 'variants': self._variants, 'build_type': self._build_type}
+    with api.step.nest('isolate build artifacts'):
+      self._args_file = api.path['start_dir'].join(layout.args)
+      _write_json(api=api,
+                  obj=args,
+                  path=self._args_file)
 
-    self._images_file = api.path['start_dir'].join(layout.images)
-    _write_json(api=api,
-                obj=self._images,
-                path=self._images_file)
+      self._images_file = api.path['start_dir'].join(layout.images)
+      _write_json(api=api,
+                  obj=self._images,
+                  path=self._images_file)
 
-    return _Isolator(api,layout).isolate(self)
+      if not self._shards:
+        self._shards = []
+      self._shards_file = api.path['start_dir'].join(layout.shards)
+      _write_json(api=api,
+                  obj=[s.render_to_jsonish() for s in self._shards],
+                  path=self._shards_file)
+
+      return _Isolator(api,layout).isolate(self)
 
   @property
   def fuchsia_build_dir(self):
@@ -126,7 +143,12 @@ class BuildArtifacts(object):
   @property
   def ids(self):
     """The path to the ids.txt file."""
-    return self._fuchsia_build_dir.join('ids.txt')
+    return self._ids
+
+  @property
+  def secret_specs(self):
+    """The path to the secret_specs directory."""
+    return self._secret_specs
 
   @property
   def minfs(self):
@@ -157,6 +179,11 @@ class BuildArtifacts(object):
   def images(self):
     """The images of this build."""
     return self._images
+
+  @property
+  def shards(self):
+    """The shards needed by tester."""
+    return self._shards
 
 class _Isolator:
   """Isolator isolates and downloads Fuchsia BuildArtifacts"""
@@ -191,7 +218,7 @@ class _Isolator:
     Returns:
       A BuildArtifacts object using the given layout.
     """
-    build_artifacts_dir = self._api.path['cleanup'].join('build_artifacts')
+    build_artifacts_dir = self._api.path.mkdtemp('build-artifacts')
     self._api.isolated.download(
         'download build_artifacts',
         isolated_hash=isolated_hash,
@@ -199,24 +226,27 @@ class _Isolator:
 
     args_file = build_artifacts_dir.join(self._layout.args)
     args_test_data = self._api.json.test_api.output({
-        'target': 'x64',
+        'target': 'arm64',
         'variants': [],
-        'build_type': 'debug'})
+        'build_type': 'release'})
     args = self._api.json.read(
         'read %s' % self._layout.args, args_file,
         step_test_data=lambda: args_test_data).json.output
 
     images_file = build_artifacts_dir.join(self._layout.images)
-    images_test_data = self._api.json.test_api.output({})
     images = self._api.json.read(
         'read %s' % self._layout.images, images_file,
-        step_test_data=lambda: images_test_data).json.output
+        step_test_data=lambda: self._api.fuchsia.test_api.mock_image_data()).json.output
 
-
+    shards_file = build_artifacts_dir.join(self._layout.shards)
+    shards_in_json = self._api.json.read(
+        'load test shards', shards_file).json.output
+    shards = None
+    if shards_in_json:
+      shards = [self._api.testsharder.Shard.from_jsonish(s) for s in shards_in_json]
 
     return BuildArtifacts(
-        fuchsia_build_dir=build_artifacts_dir.join(
-            self._layout.fuchsia_build_dir),
+        fuchsia_build_dir=build_artifacts_dir,
         symbolize_tool=build_artifacts_dir.join(self._layout.symbolize_tool),
         llvm_symbolizer=build_artifacts_dir.join(self._layout.llvm_symbolizer),
         llvm_profdata=build_artifacts_dir.join(self._layout.llvm_profdata),
@@ -227,6 +257,9 @@ class _Isolator:
         variants=args['variants'],
         build_type=args['build_type'],
         images=images,
+        shards=shards,
+        ids=build_artifacts_dir.join(self._layout.ids),
+        secret_specs=build_artifacts_dir.join(self._layout.secret_specs),
     )
 
   def _symlink(self, symlink_tree, layout, inputs, root):
@@ -238,10 +271,6 @@ class _Isolator:
       buildArtifacts (BuildArtifacts): buildArtifacts provide paths to add to symlink tree.
       root (Path): Root of symlink_tree
     """
-    symlink_tree.register_link(
-        linkname=root.join(layout.fuchsia_build_dir),
-        target=inputs.fuchsia_build_dir,
-    )
     symlink_tree.register_link(
         linkname=root.join(layout.symbolize_tool),
         target=inputs.symbolize_tool,
@@ -274,6 +303,38 @@ class _Isolator:
         linkname=root.join(layout.images),
         target=inputs._images_file,
     )
+    for image in inputs.images.values():
+      symlink_tree.register_link(
+        linkname=root.join(image['path']),
+        target=inputs._fuchsia_build_dir.join(image['path'])
+      )
+
+    symlink_tree.register_link(
+      linkname=root.join(layout.shards),
+      target=inputs._shards_file,
+    )
+    for shard in inputs.shards:
+      for test in shard.tests:
+        if test.os in ['linux', 'mac']:
+          symlink_tree.register_link(
+            linkname=root.join(test.location),
+            target=inputs._fuchsia_build_dir.join(test.location),
+          )
+          for dep in test.deps:
+            symlink_tree.register_link(
+              linkname=root.join(dep),
+              target=inputs._fuchsia_build_dir.join(dep),
+            )
+
+    symlink_tree.register_link(
+        linkname=root.join(layout.ids),
+        target=inputs._ids,
+    )
+
+    symlink_tree.register_link(
+        linkname=root.join(layout.secret_specs),
+        target=inputs._secret_specs,
+    )
 def _write_json(api, obj, path):
   """Write a python object to JSON.
 
@@ -281,7 +342,7 @@ def _write_json(api, obj, path):
     obj (Python object): Python object to be written as JSON.
     path (Path): The path at which to write the file.
   """
-  step_name='write %s' % str(path)
+  step_name='write %s' % api.path.basename(path)
   obj_raw = api.json.dumps(obj, indent=2)
   api.file.write_raw(step_name, path, obj_raw)
   api.step.active_result.presentation.logs[api.path.basename(path)] = (

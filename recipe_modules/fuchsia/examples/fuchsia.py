@@ -24,6 +24,8 @@ DEPS = [
     'infra/testsharder',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
+    'recipe_engine/file',
+    'recipe_engine/isolated',
     'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/properties',
@@ -186,15 +188,19 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket, repo='vender/foobar')
 
-  build_artifacts = build.get_artifacts()
   shards = None
   if test_in_shards or api.testing.tests_in_shards:
     # Run the testsharder to collect test specifications and shard them.
     shards = api.testsharder.execute(
         'create test shards',
-        build_dir=build_artifacts.fuchsia_build_dir,
+        build_dir=build.fuchsia_build_dir,
         label='my_label',
     )
+
+  build_artifacts = build.get_artifacts(shards)
+  hash = build_artifacts.isolate(api)
+  build_artifacts = api.testing.BuildArtifacts.download(api, hash)
+
   if run_tests:
     if test_in_shards:
       all_results = api.testing.test_in_shards(
