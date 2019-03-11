@@ -4,8 +4,9 @@
 """Recipe for automatically updating Flutter, flutter/engine, Skia and Dart."""
 
 from collections import OrderedDict
-import re
+
 import os
+import re
 
 from recipe_engine.config import Enum, Single
 from recipe_engine.recipe_api import Property
@@ -225,12 +226,11 @@ def Update3pDartPackages(api, jiri_manifest, local_manifest):
     api.jiri.update(fetch_packages=True, gc=True)
     api.git('stash', 'pop')
 
-  # Make sure topaz is at origin/master before running the update script to
-  # catch any dependency changes committed in between that and the revision at
-  # integration's HEAD.
-  topaz_repo = api.path['start_dir'].join('topaz')
-  with api.context(cwd=topaz_repo):
-    api.step('checkout', ['git', 'checkout', 'origin/master'])
+    api.python(
+      'update',
+      api.path['start_dir'].join('scripts', 'dart', 'update_3p_packages.py'),
+      args=['--debug'],
+    )
 
   third_party_dart_pkg_repo = api.path['start_dir'].join(*THIRD_PARTY_DART_PKG_PATH)
   with api.context(cwd=third_party_dart_pkg_repo):
