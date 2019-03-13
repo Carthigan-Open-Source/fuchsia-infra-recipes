@@ -98,6 +98,7 @@
   * [sdk](#recipes-sdk) &mdash; Recipe for building Fuchsia SDKs.
   * [sdk_subbuild](#recipes-sdk_subbuild) &mdash; Recipe for building Fuchsia SDKs.
   * [tar:examples/full](#recipes-tar_examples_full)
+  * [test](#recipes-test) &mdash; Recipe for running fuchsia's tests.
   * [testing:examples/full](#recipes-testing_examples_full)
   * [testsharder:examples/full](#recipes-testsharder_examples_full)
   * [third_party_rust_licenses](#recipes-third_party_rust_licenses) &mdash; Recipe for checking licenses in the repo hosting third-party Rust crates.
@@ -2051,6 +2052,13 @@ Recipe for building Fuchsia SDKs.
 [DEPS](/recipe_modules/tar/examples/full.py#5): [tar](#recipe_modules-tar), [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
 &mdash; **def [RunSteps](/recipe_modules/tar/examples/full.py#15)(api):**
+### *recipes* / [test](/recipes/test.py)
+
+[DEPS](/recipes/test.py#8): [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
+
+Recipe for running fuchsia's tests.
+
+&mdash; **def [RunSteps](/recipes/test.py#34)(api, build_artifact_hash, gcs_bucket):**
 ### *recipes* / [testing:examples/full](/recipe_modules/testing/examples/full.py)
 
 [DEPS](/recipe_modules/testing/examples/full.py#12): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [experimental](#recipe_modules-experimental), [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]

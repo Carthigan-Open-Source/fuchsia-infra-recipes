@@ -135,7 +135,7 @@ class FuchsiaBuildResults(object):
   @property
   def ids(self):
     return self._fuchsia_build_dir.join('ids.txt')
-  
+
   @property
   def secret_specs(self):
     return self._fuchsia_build_dir.join('secret_specs')

@@ -165,6 +165,13 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
   build_artifacts.build_type
   build_artifacts.variants
 
+  api.testing.test_api.shards_step_data(
+    [api.testsharder.test_api.test(
+        name='test0',
+        location='/path/to/test0',
+        os='fuchsia',
+    )])
+
 
 def GenTests(api):
   # Test cases for running Fuchsia tests as a swarming task.
