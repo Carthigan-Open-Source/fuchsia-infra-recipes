@@ -315,6 +315,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "isolate build artifacts"
+  },
+  {
     "cmd": [
       "python",
       "-u",
@@ -322,15 +326,16 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"build_type\": \"debug\", \n  \"cpu\": \"x64\", \n  \"variants\": [\n    \"host_asan\"\n  ]\n}",
+      "{\n  \"build_type\": \"debug\", \n  \"target\": \"x64\", \n  \"variants\": [\n    \"host_asan\"\n  ]\n}",
       "[START_DIR]/args.json"
     ],
     "infra_step": true,
-    "name": "write [START_DIR]/args.json",
+    "name": "isolate build artifacts.write args.json",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@args.json@{@@@",
       "@@@STEP_LOG_LINE@args.json@  \"build_type\": \"debug\", @@@",
-      "@@@STEP_LOG_LINE@args.json@  \"cpu\": \"x64\", @@@",
+      "@@@STEP_LOG_LINE@args.json@  \"target\": \"x64\", @@@",
       "@@@STEP_LOG_LINE@args.json@  \"variants\": [@@@",
       "@@@STEP_LOG_LINE@args.json@    \"host_asan\"@@@",
       "@@@STEP_LOG_LINE@args.json@  ]@@@",
@@ -350,8 +355,9 @@
       "[START_DIR]/images.json"
     ],
     "infra_step": true,
-    "name": "write [START_DIR]/images.json",
+    "name": "isolate build artifacts.write images.json",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@images.json@{}@@@",
       "@@@STEP_LOG_END@images.json@@@"
     ]
@@ -360,16 +366,41 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
-      "--link-json",
-      "{\"[START_DIR]/args.json\": [\"[CLEANUP]/build_artifacts_tmp_1/args.json\"], \"[START_DIR]/images.json\": [\"[CLEANUP]/build_artifacts_tmp_1/images.json\"], \"[START_DIR]/out/build-zircon/tools/minfs\": [\"[CLEANUP]/build_artifacts_tmp_1/minfs\"], \"[START_DIR]/out/build-zircon/tools/zbi\": [\"[CLEANUP]/build_artifacts_tmp_1/zbi\"], \"[START_DIR]/out/x64\": [\"[CLEANUP]/build_artifacts_tmp_1/fuchsia\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-cov\": [\"[CLEANUP]/build_artifacts_tmp_1/llvm_cov\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-profdata\": [\"[CLEANUP]/build_artifacts_tmp_1/llvm_profdata\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_1/llvm_symbolizer\"], \"[START_DIR]/zircon/prebuilt/downloads/symbolize\": [\"[CLEANUP]/build_artifacts_tmp_1/symbolize_tool\"]}"
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[]",
+      "[START_DIR]/shards.json"
     ],
     "infra_step": true,
-    "name": "create_links"
+    "name": "isolate build artifacts.write shards.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@shards.json@[]@@@",
+      "@@@STEP_LOG_END@shards.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
+      "--link-json",
+      "{\"[START_DIR]/args.json\": [\"[CLEANUP]/build_artifacts_tmp_1/args.json\"], \"[START_DIR]/images.json\": [\"[CLEANUP]/build_artifacts_tmp_1/images.json\"], \"[START_DIR]/out/build-zircon/tools/minfs\": [\"[CLEANUP]/build_artifacts_tmp_1/minfs\"], \"[START_DIR]/out/build-zircon/tools/zbi\": [\"[CLEANUP]/build_artifacts_tmp_1/zbi\"], \"[START_DIR]/out/x64/ids.txt\": [\"[CLEANUP]/build_artifacts_tmp_1/ids.txt\"], \"[START_DIR]/shards.json\": [\"[CLEANUP]/build_artifacts_tmp_1/shards.json\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-cov\": [\"[CLEANUP]/build_artifacts_tmp_1/llvm_cov\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-profdata\": [\"[CLEANUP]/build_artifacts_tmp_1/llvm_profdata\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_1/llvm_symbolizer\"], \"[START_DIR]/zircon/prebuilt/downloads/symbolize\": [\"[CLEANUP]/build_artifacts_tmp_1/symbolize_tool\"]}"
+    ],
+    "infra_step": true,
+    "name": "isolate build artifacts.create_links",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "ensure isolated"
+    "name": "isolate build artifacts.ensure isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -383,9 +414,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure isolated.ensure_installed",
+    "name": "isolate build artifacts.ensure isolated.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -414,8 +445,9 @@
       "[CLEANUP]/build_artifacts_tmp_1:."
     ],
     "infra_step": true,
-    "name": "isolate",
+    "name": "isolate build artifacts.isolate",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
     ]
   },

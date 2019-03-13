@@ -17,6 +17,7 @@ BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 DEPS = [
     'infra/build',
     'infra/checkout',
+    'infra/experimental',
     'infra/fuchsia',
     'infra/goma',
     'infra/jiri',
@@ -24,6 +25,8 @@ DEPS = [
     'infra/testsharder',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
+    'recipe_engine/file',
+    'recipe_engine/isolated',
     'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/properties',
@@ -186,15 +189,22 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket, repo='vender/foobar')
 
-  build_artifacts = build.get_artifacts()
   shards = None
   if test_in_shards or api.testing.tests_in_shards:
     # Run the testsharder to collect test specifications and shard them.
     shards = api.testsharder.execute(
         'create test shards',
-        build_dir=build_artifacts.fuchsia_build_dir,
+        build_dir=build.fuchsia_build_dir,
         label='my_label',
     )
+
+  build_artifacts = build.get_artifacts(shards)
+  if api.experimental.builder_tester:
+    # TODO(IN-1006): Split the recipe into build.py and test.py at this point.
+    if run_tests:
+      hash = build_artifacts.isolate(api)
+      build_artifacts = api.testing.BuildArtifacts.download(api, hash)
+
   if run_tests:
     if test_in_shards:
       all_results = api.testing.test_in_shards(
@@ -554,7 +564,7 @@ def GenTests(api):
                     )],
                     dimensions=dict(os='Linux'),
                 ),
-            ]),
+            ], load_back=False),
             test_task_data('fuchsia-0000', 'fuchsia-0001', 'fuchsia-0002'),
         ])
 
@@ -577,7 +587,7 @@ def GenTests(api):
                   )],
                   dimensions=dict(device_type='Khadas Vim2 Max'),
               ),
-          ]),
+          ], load_back=False),
           test_task_data('Vim2'),
       ]) +
       api.properties(**{'experimental.host_driven': True})
@@ -591,6 +601,32 @@ def GenTests(api):
           run_tests=True,
           test_in_shards=True,
       ),
+      steps=[
+          api.fuchsia.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='Linux',
+                  tests=[
+                      api.testsharder.test(
+                          name='test',
+                          location='/path/to/test',
+                          os='linux',
+                          deps=['/path/to/dep'],
+                      )
+                  ],
+                  dimensions=dict(os='Linux'),
+              ),
+          ], load_back=False),
+          test_task_data('Linux'),
+      ])
+
+  yield api.fuchsia.test(
+      'test_with_Linux_shard_builder_tester_api',
+      clear_default_steps=True,
+      properties=dict({
+          'run_tests':True,
+          'test_in_shards':True,
+          'experimental.builder_tester':True,
+      }),
       steps=[
           api.fuchsia.shards_step_data(shards=[
               api.testsharder.shard(
@@ -651,7 +687,7 @@ def GenTests(api):
                   ],
                   dimensions=dict(device_type='QEMU'),
               ),
-          ]),
+          ], load_back=False),
           api.fuchsia.tasks_step_data(
               api.swarming.task_result(
                 id='610', name='fuchsia-0000', outputs=testrunner_outputs,

@@ -105,9 +105,15 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
         label='my_label',
     )
 
-  build_artifacts = build.get_artifacts()
+  build_artifacts = build.get_artifacts(shards)
   if api.experimental.builder_tester:
-    api.testing.test(build_artifacts, shards)
+    # TODO(IN-1006): Split the recipe into build.py and test.py at this point.
+    if api.testing.run_tests:
+      hash = build_artifacts.isolate(api)
+      build_artifacts = api.testing.BuildArtifacts.download(api, hash)
+
+  if api.experimental.builder_tester:
+    api.testing.test(build_artifacts)
   else:
     if run_tests:
       if test_in_shards:
@@ -173,7 +179,6 @@ def GenTests(api):
           'experimental.builder_tester': True
       }),
   )
-
   yield api.fuchsia.test(
       'isolated_tests_x64_networking',
       properties=dict(
@@ -188,7 +193,7 @@ def GenTests(api):
           networking_for_tests=True,
           requires_secrets=True,
       ),
-  )
+  ) + api.path.exists(api.path['start_dir'].join('out', 'arm64', 'secret_specs'))
   yield api.fuchsia.test(
       'isolated_tests_arm64',
       properties=dict(
@@ -288,7 +293,6 @@ def GenTests(api):
                   output='KERNEL PANIC',
               )),
       ])
-
   # Test case for generating test coverage
   yield api.fuchsia.test(
       'upload_test_coverage',
@@ -299,7 +303,6 @@ def GenTests(api):
           run_tests=True,
       ),
   )
-
   # Test cases for testing in shards.
   # TODO(IN-984): during mass clean-up, move this into into api.testing.test_api.
   testrunner_outputs = [
@@ -307,7 +310,6 @@ def GenTests(api):
       'testrunner-stdout.txt',
       'testrunner-stderr.txt',
   ]
-
   def test_task_data(*shard_names):
     results = []
     step_data = api.step_data(None)
@@ -318,7 +320,6 @@ def GenTests(api):
       step_data += api.fuchsia.test_step_data(shard_name=name)
     step_data += api.fuchsia.tasks_step_data(*results)
     return step_data
-
   yield api.fuchsia.test(
       'test_in_shards_success',
       clear_default_steps=True,
@@ -353,7 +354,6 @@ def GenTests(api):
           ]),
           test_task_data('fuchsia-0000', 'fuchsia-0001'),
       ])
-
   yield api.fuchsia.test(
       'test_in_shards_success_builder_tester_split',
       clear_default_steps=True,
@@ -389,7 +389,6 @@ def GenTests(api):
           ]),
           test_task_data('fuchsia-0000', 'fuchsia-0001'),
       ])
-
   yield (api.fuchsia.test(
       'test_with_shards_arm64',
       clear_default_steps=True,
@@ -411,10 +410,9 @@ def GenTests(api):
                   ],
                   dimensions=dict(device_type='Khadas Vim2 Max'),
               ),
-          ]),
+          ], load_back=False),
           test_task_data('Vim2'),
       ]))
-
   yield api.fuchsia.test(
       'test_with_Linux_shard',
       clear_default_steps=True,
@@ -436,10 +434,9 @@ def GenTests(api):
                   ],
                   dimensions=dict(os='Linux'),
               ),
-          ]),
+          ], load_back = False),
           test_task_data('Linux'),
       ])
-
   yield api.fuchsia.test(
       'test_in_shards_mixed_failure',
       clear_default_steps=True,
@@ -482,7 +479,7 @@ def GenTests(api):
                   ],
                   dimensions=dict(device_type='QEMU'),
               ),
-          ]),
+          ], load_back=False),
           api.fuchsia.tasks_step_data(
               api.swarming.task_result(
                   id='610',
@@ -503,7 +500,6 @@ def GenTests(api):
           api.fuchsia.test_step_data(shard_name='fuchsia-0000'),
           api.fuchsia.test_step_data(shard_name='fuchsia-0001', failure=True),
       ])
-
   yield api.fuchsia.test(
       'host_tests',
       properties=dict(run_host_tests=True),
