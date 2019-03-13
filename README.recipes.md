@@ -208,11 +208,11 @@ Args:
 
 [DEPS](/recipe_modules/build/__init__.py#1): [bqupload](#recipe_modules-bqupload), [git](#recipe_modules-git), [gn](#recipe_modules-gn), [goma](#recipe_modules-goma), [gsutil](#recipe_modules-gsutil), [minfs](#recipe_modules-minfs), [ninja](#recipe_modules-ninja), [release](#recipe_modules-release), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [zbi](#recipe_modules-zbi), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
-#### **class [FuchsiaBuildApi](/recipe_modules/build/api.py#235)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+#### **class [FuchsiaBuildApi](/recipe_modules/build/api.py#228)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 APIs for building Fuchsia.
 
-&mdash; **def [\_\_call\_\_](/recipe_modules/build/api.py#281)(self, checkout, collect_build_metrics, build_images=True):**
+&mdash; **def [\_\_call\_\_](/recipe_modules/build/api.py#274)(self, checkout, collect_build_metrics, build_images=True):**
 
 Builds Fuchsia from a Jiri checkout
 
@@ -225,9 +225,9 @@ Args:
 Returns:
   A FuchsiaBuildResults, representing the build.
 
-&emsp; **@property**<br>&mdash; **def [build\_type](/recipe_modules/build/api.py#263)(self):**
+&emsp; **@property**<br>&mdash; **def [build\_type](/recipe_modules/build/api.py#256)(self):**
 
-&mdash; **def [deprecated\_build](/recipe_modules/build/api.py#322)(self, build_dir, checkout, target, build_type, packages, variants=(), gn_args=None, ninja_targets=(), board=None, product=None, zircon_args=None, collect_build_metrics=False, build_images=True, archives_to_build=()):**
+&mdash; **def [deprecated\_build](/recipe_modules/build/api.py#315)(self, build_dir, checkout, target, build_type, packages, variants=(), gn_args=None, ninja_targets=(), board=None, product=None, zircon_args=None, collect_build_metrics=False, build_images=True, archives_to_build=()):**
 
 Builds Fuchsia from a Jiri checkout.
 
@@ -253,7 +253,7 @@ Args:
 Returns:
   A FuchsiaBuildResults, representing the recently completed build.
 
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/build/api.py#267)(self):**
+&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/build/api.py#260)(self):**
 
 The directory on host to which host and target test results will be written.
 
@@ -261,9 +261,9 @@ Target test results will be copied over to this location and host test
 results will be written here. Host and target tests on should write to
 separate subdirectories so as not to collide.
 
-&emsp; **@property**<br>&mdash; **def [run\_host\_tests](/recipe_modules/build/api.py#277)(self):**
+&emsp; **@property**<br>&mdash; **def [run\_host\_tests](/recipe_modules/build/api.py#270)(self):**
 
-&mdash; **def [test\_on\_host](/recipe_modules/build/api.py#890)(self, build):**
+&mdash; **def [test\_on\_host](/recipe_modules/build/api.py#883)(self, build):**
 
 Tests a Fuchsia build from the host machine.
 
@@ -273,7 +273,7 @@ Args:
 Returns:
   A FuchsiaTestResults representing the completed test.
 
-&emsp; **@property**<br>&mdash; **def [variants](/recipe_modules/build/api.py#259)(self):**
+&emsp; **@property**<br>&mdash; **def [variants](/recipe_modules/build/api.py#252)(self):**
 ### *recipe_modules* / [buildsetlookup](/recipe_modules/buildsetlookup)
 
 [DEPS](/recipe_modules/buildsetlookup/__init__.py#5): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
@@ -1264,7 +1264,7 @@ The directory on target to which target test results will be written.
 
 Whether to run tests.
 
-&mdash; **def [test](/recipe_modules/testing/api.py#190)(self, build_artifacts):**
+&mdash; **def [test](/recipe_modules/testing/api.py#190)(self, build_artifacts, shards):**
 
 &mdash; **def [test\_in\_shards](/recipe_modules/testing/api.py#926)(self, test_pool, build_artifacts, shards, timeout_secs=(40 \* 60)):**
 
@@ -1312,7 +1312,7 @@ Module for interacting with the Testsharder tool.
 The testsharder tool accepts a set of test specifications and produces
 a file containing shards of execution.
 
-&mdash; **def [execute](/recipe_modules/testsharder/api.py#198)(self, step_name, build_dir, label='', output_file=None):**
+&mdash; **def [execute](/recipe_modules/testsharder/api.py#197)(self, step_name, build_dir, label='', output_file=None):**
 
 Executes the testsharder tool.
 
@@ -1663,18 +1663,18 @@ Recipe for downloading and packaging fonts.
 &mdash; **def [RunSteps](/recipes/fonts.py#131)(api):**
 ### *recipes* / [fuchsia](/recipes/fuchsia.py)
 
-[DEPS](/recipes/fuchsia.py#15): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [experimental](#recipe_modules-experimental), [fuchsia](#recipe_modules-fuchsia), [git](#recipe_modules-git), [gsutil](#recipe_modules-gsutil), [hash](#recipe_modules-hash), [jiri](#recipe_modules-jiri), [release](#recipe_modules-release), [tar](#recipe_modules-tar), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
+[DEPS](/recipes/fuchsia.py#15): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [experimental](#recipe_modules-experimental), [fuchsia](#recipe_modules-fuchsia), [git](#recipe_modules-git), [gsutil](#recipe_modules-gsutil), [hash](#recipe_modules-hash), [jiri](#recipe_modules-jiri), [release](#recipe_modules-release), [tar](#recipe_modules-tar), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
 
 Recipe for building Fuchsia and running tests.
 
-&mdash; **def [RunSteps](/recipes/fuchsia.py#167)(api, project, manifest, remote, repo, checkout_snapshot, target, build_type, packages, variants, gn_args, ninja_targets, board, product, zircon_args, include_breakpad_symbols, include_symbol_archive, test_in_shards, run_tests, runtests_args, run_host_tests, test_pool, environment_label, device_type, networking_for_tests, pave, test_timeout_secs, requires_secrets, gcs_bucket):**
+&mdash; **def [RunSteps](/recipes/fuchsia.py#165)(api, project, manifest, remote, repo, checkout_snapshot, target, build_type, packages, variants, gn_args, ninja_targets, board, product, zircon_args, include_breakpad_symbols, include_symbol_archive, test_in_shards, run_tests, runtests_args, run_host_tests, test_pool, environment_label, device_type, networking_for_tests, pave, test_timeout_secs, requires_secrets, gcs_bucket):**
 ### *recipes* / [fuchsia:examples/fuchsia](/recipe_modules/fuchsia/examples/fuchsia.py)
 
-[DEPS](/recipe_modules/fuchsia/examples/fuchsia.py#17): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [goma](#recipe_modules-goma), [jiri](#recipe_modules-jiri), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
+[DEPS](/recipe_modules/fuchsia/examples/fuchsia.py#17): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [goma](#recipe_modules-goma), [jiri](#recipe_modules-jiri), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
 
 Recipe for building Fuchsia and running tests.
 
-&mdash; **def [RunSteps](/recipe_modules/fuchsia/examples/fuchsia.py#133)(api, project, manifest, remote, checkout_snapshot, target, build_type, packages, variants, gn_args, ninja_targets, run_tests, runtests_args, device_type, run_host_tests, networking_for_tests, requires_secrets, pave, board, product, zircon_args, test_in_shards, gcs_bucket, host_cmd):**
+&mdash; **def [RunSteps](/recipe_modules/fuchsia/examples/fuchsia.py#131)(api, project, manifest, remote, checkout_snapshot, target, build_type, packages, variants, gn_args, ninja_targets, run_tests, runtests_args, device_type, run_host_tests, networking_for_tests, requires_secrets, pave, board, product, zircon_args, test_in_shards, gcs_bucket, host_cmd):**
 ### *recipes* / [fuchsia\_cipd\_roller](/recipes/fuchsia_cipd_roller.py)
 
 [DEPS](/recipes/fuchsia_cipd_roller.py#9): [auto\_roller](#recipe_modules-auto_roller), [jiri](#recipe_modules-jiri), [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]

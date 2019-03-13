@@ -148,14 +148,8 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
     Returns:
       RecipeTestApi.step_data for the extract_results step.
     """
-    # The step 'downloading build artifacts.load test shards from json' is to moke
-    # shard data for isolate download shards. After this fuchsia.test_api split to build.test_api
-    # and testing.test_api, each of them will have their own shards_step_data() to return the
-    # shards step data with their specific step_name.
     return self.m.testsharder.execute(
-             step_name='create test shards', shards=shards) +\
-           self.m.testsharder.execute(
-              step_name='download build artifacts.load test shards', shards=shards)
+        step_name='create test shards', shards=shards)
 
   def test_step_data(self, failure=False, host_results=False, shard_name=''):
     """Returns mock step data for test results.
@@ -205,21 +199,6 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
             'goodbye.txt': 'goodbye',
             'benchmark.catapult_json': '["dummy_catapult_data"]',
         }))
-  def mock_image_data(self):
-    return self.m.json.output({
-      'zircon-a': {
-        'path':'fuchsia.zbi',
-        'type': 'zbi',
-        'name': 'zircon-a',
-        'bootserver_pave': ['--boot', '--zircona']
-      },
-      'netboot': {
-        'path': 'netboot.zbi',
-        'bootserver_netboot': ['--boot'],
-        'type': 'zbi',
-        'name': 'netboot'
-      }
-    })
 
   def secrets_step_data(self):
     """Returns mock step data for the secrets pipeline.

@@ -178,7 +178,6 @@ class TestsharderApi(recipe_api.RecipeApi):
   a file containing shards of execution.
   """
   Test = Test
-  Shard = Shard
 
   def __init__(self, *args, **kwargs):
     super(TestsharderApi, self).__init__(*args, **kwargs)

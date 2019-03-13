@@ -29,8 +29,6 @@ DEPS = [
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',
-    'recipe_engine/isolated',
-    'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/properties',
     'recipe_engine/python',
@@ -357,19 +355,11 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
           label=environment_label,
       )
 
-  build_artifacts = build.get_artifacts(shards)
-
-  # TODO(IN-1006): Split the recipe into build.py and test.py at this point.
-  if api.experimental.builder_tester:
-    hash = build_artifacts.isolate(api)
-    build_artifacts = api.testing.BuildArtifacts.download(api, hash)
-  else:
-    hash = build_artifacts.isolate(api)
-    build_artifacts2 = api.testing.BuildArtifacts.download(api, hash)
+  build_artifacts = build.get_artifacts()
 
   # Run all the tests
   if api.experimental.builder_tester:
-    all_results = api.testing.test(build_artifacts)
+    all_results = api.testing.test(build_artifacts, shards)
   else:
     test_timeout_secs = int(test_timeout_secs)
     all_results = []
@@ -378,7 +368,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
         all_results = api.testing.test_in_shards(
             test_pool=test_pool,
             build_artifacts=build_artifacts,
-            shards=build_artifacts.shards,
+            shards=shards,
             timeout_secs=test_timeout_secs)
       else:
         all_results = [
@@ -734,6 +724,7 @@ def GenTests(api):
           api.fuchsia.test_step_data(shard_name='QEMU'),
           api.fuchsia.test_step_data(shard_name='NUC'),
       ])
+
   yield api.fuchsia.test(
       'test_in_shards_new_builder_tester_api',
       clear_default_steps=True,

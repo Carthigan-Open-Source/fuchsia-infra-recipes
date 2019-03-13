@@ -187,7 +187,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     self._test_timeout_secs = test_timeout_secs
     self._requires_secrets = requires_secrets
 
-  def test(self, build_artifacts):
+  def test(self, build_artifacts, shards):
     self._test_timeout_secs = int(self._test_timeout_secs)
     all_results = []
     if self._run_tests:
@@ -195,7 +195,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         all_results = self.test_in_shards(
             test_pool=self._test_pool,
             build_artifacts=build_artifacts,
-            shards=build_artifacts.shards,
+            shards=shards,
             timeout_secs=self._test_timeout_secs)
       else:
         all_results = [
@@ -758,7 +758,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     """
     self.m.cloudkms.ensure_cloudkms()
 
-    secret_spec_dir = build_artifacts.secret_specs
+    secret_spec_dir = build_artifacts.fuchsia_build_dir.join('secret_specs')
     secrets_map = {}
     with self.m.step.nest('process secret specs'):
       secret_spec_files = self.m.file.listdir('list', secret_spec_dir)
