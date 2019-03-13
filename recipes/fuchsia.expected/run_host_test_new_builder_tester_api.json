@@ -610,6 +610,31 @@
     ]
   },
   {
+    "cmd": [
+      "wc",
+      "--bytes",
+      "[START_DIR]/out/x64/fvm.blk"
+    ],
+    "name": "build.build fuchsia.fvm.blk size",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/build-zircon/tools/fvm",
+      "[START_DIR]/out/x64/fvm.blk",
+      "extend",
+      "--length",
+      "246"
+    ],
+    "name": "build.build fuchsia.fvm.blk extend",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "build.post_goma",
     "~followup_annotations": [
