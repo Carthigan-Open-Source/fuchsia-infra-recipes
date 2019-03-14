@@ -108,12 +108,13 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
   build_artifacts = build.get_artifacts(shards)
   if api.experimental.builder_tester:
     # TODO(IN-1006): Split the recipe into build.py and test.py at this point.
-    if api.testing.run_tests:
+    if api.build.run_tests:
       hash = build_artifacts.isolate(api)
       build_artifacts = api.testing.BuildArtifacts.download(api, hash)
 
   if api.experimental.builder_tester:
-    api.testing.test(build_artifacts)
+    if api.build.run_tests:
+      api.testing.test(build_artifacts)
   else:
     if run_tests:
       if test_in_shards:
@@ -152,7 +153,6 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
             )
           test_results.raise_failures()
 
-  api.testing.run_tests
   api.testing.networking_for_tests
   api.testing.requires_secrets
   api.testing.device_type
@@ -175,7 +175,7 @@ def GenTests(api):
   yield api.fuchsia.test(
       'isolated_tests_x64_builder_tester_split',
       properties=dict({
-          'test.run_tests': True,
+          'build.run_tests': True,
           'experimental.builder_tester': True
       }),
   )
@@ -358,7 +358,7 @@ def GenTests(api):
       'test_in_shards_success_builder_tester_split',
       clear_default_steps=True,
       properties=dict({
-          'test.run_tests': True,
+          'build.run_tests': True,
           'test.test_in_shards': True,
           'experimental.builder_tester': True
       }),

@@ -156,7 +156,7 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
   api.build.variants
   api.build.build_type
   api.build.run_host_tests
-
+  api.build.run_tests
 
 def AssertEqual(name, exp, act):
   assert exp == act, "%s: expected %s but got %s" % (name, exp, act)

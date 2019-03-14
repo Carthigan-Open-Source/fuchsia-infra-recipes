@@ -42,12 +42,6 @@ PROPERTIES = {
             kind=bool,
             help='Whether to run tests as shards',
             default=False),
-    'test.run_tests':
-        Property(
-            param_name='run_tests',
-            kind=bool,
-            help='Whether to run target tests',
-            default=False),
     'test.runtests_args':
         Property(
             param_name='runtests_args',

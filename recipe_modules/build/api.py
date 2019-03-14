@@ -238,7 +238,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   FuchsiaBuildResults = FuchsiaBuildResults
 
   def __init__(self, clang_toolchain, target, build_type, packages, variants,
-               gn_args, ninja_targets, board, product, zircon_args,
+               gn_args, ninja_targets, board, product, zircon_args, run_tests,
                include_breakpad_symbols, include_symbol_archive, run_host_tests,
                *args, **kwargs):
     super(FuchsiaBuildApi, self).__init__(*args, **kwargs)
@@ -255,6 +255,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._include_breakpad_symbols = include_breakpad_symbols
     self._include_symbol_archive = include_symbol_archive
     self._run_host_tests = run_host_tests
+    self._run_tests = run_tests
 
   @property
   def variants(self):
@@ -277,6 +278,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   @property
   def run_host_tests(self):
     return self._run_host_tests
+
+  @property
+  def run_tests(self):
+    return self._run_tests
 
   def __call__(self, checkout, collect_build_metrics, build_images=True):
     """Builds Fuchsia from a Jiri checkout

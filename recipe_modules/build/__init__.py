@@ -115,4 +115,10 @@ PROPERTIES = {
             kind=bool,
             help='Whether to run host tests',
             default=False),
+    'build.run_tests':
+        Property(
+            param_name='run_tests',
+            kind=bool,
+            help='Whether to run target tests',
+            default=False),
 }

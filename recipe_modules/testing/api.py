@@ -171,14 +171,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   BuildArtifacts = build_artifacts.BuildArtifacts
 
   def __init__(self, swarming_expiration_timeout_secs, swarming_io_timeout_secs,
-               test_in_shards, run_tests, runtests_args, test_pool, device_type,
+               test_in_shards, runtests_args, test_pool, device_type,
                networking_for_tests, pave, test_timeout_secs, requires_secrets,
                *args, **kwargs):
     super(FuchsiaTestApi, self).__init__(*args, **kwargs)
     self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
     self._swarming_io_timeout_secs = swarming_io_timeout_secs
     self._test_in_shards = test_in_shards
-    self._run_tests = run_tests
     self._runtests_args = runtests_args
     self._test_pool = test_pool
     self._device_type = device_type
@@ -190,31 +189,30 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   def test(self, build_artifacts):
     self._test_timeout_secs = int(self._test_timeout_secs)
     all_results = []
-    if self._run_tests:
-      if self._test_in_shards:
-        all_results = self.test_in_shards(
-            test_pool=self._test_pool,
-            build_artifacts=build_artifacts,
-            shards=build_artifacts.shards,
-            timeout_secs=self._test_timeout_secs)
-      else:
-        all_results = [
-            self.deprecated_test(
-                build_artifacts=build_artifacts,
-                test_pool=self._test_pool,
-                timeout_secs=self._test_timeout_secs,
-                pave=self._pave,
-                test_cmds=[
-                    'runtests -o %s %s' % (
-                        self.results_dir_on_target,
-                        self._runtests_args,
-                    ),
-                ],
-                device_type=self._device_type,
-                external_network=self._networking_for_tests,
-                requires_secrets=self._requires_secrets,
-            )
-        ]
+    if self._test_in_shards:
+      all_results = self.test_in_shards(
+          test_pool=self._test_pool,
+          build_artifacts=build_artifacts,
+          shards=build_artifacts.shards,
+          timeout_secs=self._test_timeout_secs)
+    else:
+      all_results = [
+          self.deprecated_test(
+              build_artifacts=build_artifacts,
+              test_pool=self._test_pool,
+              timeout_secs=self._test_timeout_secs,
+              pave=self._pave,
+              test_cmds=[
+                  'runtests -o %s %s' % (
+                      self.results_dir_on_target,
+                      self._runtests_args,
+                  ),
+              ],
+              device_type=self._device_type,
+              external_network=self._networking_for_tests,
+              requires_secrets=self._requires_secrets,
+          )
+      ]
 
     return all_results
 
@@ -380,11 +378,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     isolated = self.m.isolated.isolated(isolate_tree.root)
     isolated.add_dir(isolate_tree.root)
     return isolated.archive('isolate build artifacts')
-
-  @property
-  def run_tests(self):
-    """Whether to run tests."""
-    return self._run_tests
 
   @property
   def tests_in_shards(self):

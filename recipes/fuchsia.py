@@ -360,17 +360,18 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
   build_artifacts = build.get_artifacts(shards)
   if api.experimental.builder_tester:
     # TODO(IN-1006): Split the recipe into build.py and test.py at this point.
-    if api.testing.run_tests:
+    if api.build.run_tests:
       hash = build_artifacts.isolate(api)
       build_artifacts = api.testing.BuildArtifacts.download(api, hash)
 
   # Run all the tests
+  all_results = []
   if api.experimental.builder_tester:
-    all_results = api.testing.test(build_artifacts)
+    if api.build.run_tests:
+      all_results = api.testing.test(build_artifacts)
   else:
-    test_timeout_secs = int(test_timeout_secs)
-    all_results = []
     if run_tests:
+      test_timeout_secs = int(test_timeout_secs)
       if test_in_shards:
         all_results = api.testing.test_in_shards(
             test_pool=test_pool,
@@ -426,7 +427,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
   # If run_tests is true, then tests are included in the image, and we only care
   # about the size of the production image without tests.
   if api.experimental.builder_tester:
-    if not api.testing.run_tests and build_artifacts.build_type == 'release':
+    if not api.build.run_tests and build_artifacts.build_type == 'release':
       build.check_fvm_size()
   else:
     if not run_tests and build_artifacts.build_type == 'release':
@@ -548,7 +549,7 @@ def GenTests(api):
           'experimental.builder_tester': True,
           'test.requires_secrets': True,
           'test.networking_for_tests': True,
-          'test.run_tests': True,
+          'build.run_tests': True,
           'test.device_type': 'QEMU',
       },
   )
@@ -563,7 +564,7 @@ def GenTests(api):
           'experimental.builder_tester': True,
           'test.requires_secrets': True,
           'test.networking_for_tests': True,
-          'test.run_tests': True,
+          'build.run_tests': True,
           'test.device_type': 'QEMU',
       },
   )
@@ -578,7 +579,7 @@ def GenTests(api):
           'experimental.builder_tester': True,
           'test.requires_secrets': True,
           'test.networking_for_tests': False,
-          'test.run_tests': True,
+          'build.run_tests': True,
           'test.device_type': 'QEMU',
       },
   )
@@ -593,7 +594,7 @@ def GenTests(api):
           'experimental.builder_tester': True,
           'test.requires_secrets': True,
           'test.networking_for_tests': True,
-          'test.run_tests': True,
+          'build.run_tests': True,
           'test.device_type': 'Intel NUC Kit NUC7i5DNHE',
       },
   )
@@ -737,7 +738,7 @@ def GenTests(api):
       properties={
           'checkout.use_snapshot': True,
           'experimental.builder_tester': True,
-          'test.run_tests': True,
+          'build.run_tests': True,
           'test.test_in_shards': True,
       },
       steps=[
