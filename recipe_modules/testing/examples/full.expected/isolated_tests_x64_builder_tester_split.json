@@ -641,7 +641,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/build-zircon/tools/zbi",
+      "[CLEANUP]/build-artifacts_tmp_2/zbi",
       "-o",
       "[CLEANUP]/build-artifacts_tmp_2/test-infra.zbi",
       "[CLEANUP]/build-artifacts_tmp_2/fuchsia.zbi",
@@ -652,7 +652,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/build-zircon/tools/minfs",
+      "[CLEANUP]/build-artifacts_tmp_2/minfs",
       "[CLEANUP]/isolate_tmp_3/output.fs@1G",
       "create"
     ],
@@ -859,7 +859,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/build-zircon/tools/minfs",
+      "[CLEANUP]/build-artifacts_tmp_2/minfs",
       "[CLEANUP]/swarming_tmp_4/1/output.fs",
       "cp",
       "::",

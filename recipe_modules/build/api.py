@@ -96,8 +96,8 @@ class FuchsiaBuildResults(object):
         llvm_symbolizer=self.llvm_symbolizer,
         llvm_profdata=self.llvm_profdata,
         llvm_cov=self.llvm_cov,
-        minfs=self._api.minfs.minfs_path,
-        zbi=self._api.zbi.zbi_path,
+        minfs=self.minfs,
+        zbi=self.zbi,
         target=self.target,
         variants=self.variants,
         build_type=self.build_type,
@@ -190,6 +190,16 @@ class FuchsiaBuildResults(object):
     """The path to the llvm_cov tool."""
     return self.checkout_root.join('zircon', 'prebuilt', 'downloads', 'clang',
                                    'bin', 'llvm-cov')
+
+  @property
+  def zbi(self):
+    """The path to the zbi tool."""
+    return self.zircon_build_dir.join('tools', 'zbi')
+
+  @property
+  def minfs(self):
+    """The path to the minfs tool."""
+    return self.zircon_build_dir.join('tools', 'minfs')
 
   @property
   def fvm_size(self):
@@ -420,8 +430,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             archives_to_build=archives_to_build,
             jobs=goma_jobs,
         )
-    self.m.minfs.minfs_path = build_dir.join('build-zircon', 'tools', 'minfs')
-    self.m.zbi.zbi_path = build_dir.join('build-zircon', 'tools', 'zbi')
     return build
 
   def _setup_toolchain(self, zircon_args, gn_args):

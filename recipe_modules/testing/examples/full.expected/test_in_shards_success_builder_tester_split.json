@@ -805,7 +805,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/build-zircon/tools/zbi",
+      "[CLEANUP]/build-artifacts_tmp_2/zbi",
       "-o",
       "[CLEANUP]/build-artifacts_tmp_2/fuchsia-fuchsia-0000.zbi",
       "[CLEANUP]/build-artifacts_tmp_2/fuchsia.zbi",
@@ -821,7 +821,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/build-zircon/tools/minfs",
+      "[CLEANUP]/build-artifacts_tmp_2/minfs",
       "[CLEANUP]/isolate_tmp_3/output.fs@1G",
       "create"
     ],
@@ -947,7 +947,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/build-zircon/tools/zbi",
+      "[CLEANUP]/build-artifacts_tmp_2/zbi",
       "-o",
       "[CLEANUP]/build-artifacts_tmp_2/fuchsia-fuchsia-0001.zbi",
       "[CLEANUP]/build-artifacts_tmp_2/fuchsia-fuchsia-0000.zbi",
@@ -1341,7 +1341,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/build-zircon/tools/minfs",
+      "[CLEANUP]/build-artifacts_tmp_2/minfs",
       "[CLEANUP]/swarming_tmp_5/0/out.tar",
       "cp",
       "::",

@@ -815,6 +815,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     assert bool(test_cmds)
     assert bool(device_type)
 
+    self.m.minfs.minfs_path = build_artifacts.minfs
+    self.m.zbi.zbi_path = build_artifacts.zbi
+
     runcmds_path = self.m.path['cleanup'].join('runcmds')
     self._create_runcmds_script(device_type, test_cmds, runcmds_path)
 
@@ -940,6 +943,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       were not subject to an infra failure.
     """
     assert shards
+
+    self.m.minfs.minfs_path = build_artifacts.minfs
+    self.m.zbi.zbi_path = build_artifacts.zbi
 
     # Generate Swarming task requests.
     task_requests = []

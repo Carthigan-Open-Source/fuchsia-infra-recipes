@@ -1377,7 +1377,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/build-zircon/tools/zbi",
+      "[CLEANUP]/build-artifacts_tmp_2/zbi",
       "-o",
       "[CLEANUP]/build-artifacts_tmp_2/fuchsia-Linux.zbi",
       "[CLEANUP]/build-artifacts_tmp_2/fuchsia.zbi",
