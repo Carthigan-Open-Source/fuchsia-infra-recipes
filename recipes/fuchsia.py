@@ -397,27 +397,15 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
             )
         ]
 
-  # Upload test resulsts
-  if api.experimental.builder_tester:
-    if upload_results:
-      for test_results in all_results:
-        test_results.upload_results(
-            gcs_bucket=gcs_bucket,
-            process_coverage_data='profile' in build_artifacts.variants,
-            llvm_profdata=build_artifacts.llvm_profdata,
-            llvm_cov=build_artifacts.llvm_cov,
-            ids_txt=build_artifacts.ids,
-        )
-  else:
-    if upload_results:
-      for test_results in all_results:
-        test_results.upload_results(
-            gcs_bucket=gcs_bucket,
-            process_coverage_data='profile' in build_artifacts.variants,
-            llvm_profdata=build_artifacts.llvm_profdata,
-            llvm_cov=build_artifacts.llvm_cov,
-            ids_txt=build_artifacts.ids,
-        )
+  if upload_results:
+    for test_results in all_results:
+      test_results.upload_results(
+          gcs_bucket=gcs_bucket,
+          process_coverage_data='profile' in build_artifacts.variants,
+          llvm_profdata=build_artifacts.llvm_profdata,
+          llvm_cov=build_artifacts.llvm_cov,
+          ids_txt=build_artifacts.ids,
+      )
 
   # Raise test failures
   with api.step.defer_results():
