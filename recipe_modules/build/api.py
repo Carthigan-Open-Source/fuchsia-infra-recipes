@@ -945,6 +945,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     test_results_map = self.m.step.active_result.raw_io.output_dir
     with self.m.step.nest('host test results'):
       return self.m.testing.FuchsiaTestResults(
+          env_name="%s-%s" % (self.m.platform.name, self.m.platform.bits),
           results_dir=test_results_dir,
           zircon_kernel_log=None,  # We did not run tests on target.
           outputs=test_results_map,

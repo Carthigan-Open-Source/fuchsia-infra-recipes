@@ -162,6 +162,7 @@ def RunTestsOnHost(api, build_dir):
   test_results_map = api.step.active_result.raw_io.output_dir
   with api.step.nest('host test results'):
     return api.testing.FuchsiaTestResults(
+        env_name="%s-%s" % (api.platform.name, api.platform.bits),
         results_dir=test_results_dir,
         zircon_kernel_log=None,  # We did not run tests on target.
         outputs=test_results_map,
@@ -347,6 +348,7 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
   # Analyze the test results and report them in the presentation.
   with api.step.nest('booted test results'):
     return api.testing.FuchsiaTestResults(
+        env_name=device_type,
         results_dir=test_results_dir,
         zircon_kernel_log=result.output,
         outputs=test_results_map,
@@ -497,6 +499,7 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
   # Analyze the test results and report them in the presentation.
   with api.step.nest('booted test results'):
     return api.testing.FuchsiaTestResults(
+        env_name='QEMU',
         results_dir=test_results_dir,
         zircon_kernel_log=booted_result.output,
         outputs=test_results_map,

@@ -58,12 +58,14 @@ class FuchsiaTestResults(object):
   _TEST_RESULT_FAIL = 'FAIL'
 
   def __init__(self,
+               env_name,
                results_dir,
                zircon_kernel_log,
                outputs,
                api,
                symbolizer_output=None,
                presentation=None):
+    self._env_name = env_name
     self._results_dir = results_dir
     self._zircon_kernel_log = zircon_kernel_log
     self._outputs = outputs
@@ -911,6 +913,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     with self.m.step.nest('all test results'):
       return self.m.testing.FuchsiaTestResults(
+          env_name=result.name,
           results_dir=test_results_dir,
           zircon_kernel_log=result.output,
           outputs=test_results_map,
@@ -1084,6 +1087,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                 result.name)
             if test_results_map.is_ok:
               test_results = self.m.testing.FuchsiaTestResults(
+                  env_name=result.name,
                   results_dir=results_dir,
                   zircon_kernel_log=result.output,
                   outputs=test_results_map.get_result(),
