@@ -71,7 +71,6 @@ class FuchsiaTestResults(object):
     self._outputs = outputs
     self._api = api
     self._symbolizer_output = symbolizer_output
-    self._presentation = presentation
 
     # Default to empty values if the summary file is missing.
     if 'summary.json' in outputs:
@@ -80,7 +79,6 @@ class FuchsiaTestResults(object):
       # TODO(kjharland): Raise explicit step failure when parsing fails so
       # that it's clear that the summary file is malformed.
       self._summary = api.json.loads(outputs['summary.json'])
-      api.testing._analyze_test_results(self, self._presentation)
     else:
       self._raw_summary = ''
       self._summary = {}
@@ -218,7 +216,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     return all_results
 
-  def _analyze_test_results(self, test_results, presentation=None):
+  def analyze_test_results(self, test_results, presentation=None):
     """Analyzes test results represented by FuchsiaTestResults objects
     Logs individual test results in separate steps.
 
@@ -228,7 +226,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         log test result outputs; if not provided, that of the active result
         will be used.
     """
-    assert test_results.summary
+    if not test_results.summary:
+      return
     presentation = presentation or self.m.step.active_result.presentation
 
     # Log the summary file's contents.
@@ -912,7 +911,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       )
 
     with self.m.step.nest('all test results'):
-      return self.m.testing.FuchsiaTestResults(
+      test_results = self.m.testing.FuchsiaTestResults(
           env_name=result.name,
           results_dir=test_results_dir,
           zircon_kernel_log=result.output,
@@ -920,6 +919,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           api=self.m,
           symbolizer_output=symbolizer_output,
       )
+      self.analyze_test_results(test_results)
+      return test_results
+
 
   # TODO(mknyszek): Rename to test and delete test when this is stable.
   def test_in_shards(self,
@@ -1093,10 +1095,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                   outputs=test_results_map.get_result(),
                   api=self.m,
                   symbolizer_output=symbolizer_output,
-                  # Ensures that the outputs of the test task are presented on
-                  # the parent 'test results' step.
-                  presentation=test_results_step.presentation,
               )
+              self.analyze_test_results(test_results,
+                  presentation=test_results_step.presentation)
               fuchsia_test_results.append(test_results)
 
     return fuchsia_test_results

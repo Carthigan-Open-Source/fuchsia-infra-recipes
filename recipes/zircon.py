@@ -161,13 +161,15 @@ def RunTestsOnHost(api, build_dir):
   # Extract test results.
   test_results_map = api.step.active_result.raw_io.output_dir
   with api.step.nest('host test results'):
-    return api.testing.FuchsiaTestResults(
+    test_results = api.testing.FuchsiaTestResults(
         env_name="%s-%s" % (api.platform.name, api.platform.bits),
         results_dir=test_results_dir,
         zircon_kernel_log=None,  # We did not run tests on target.
         outputs=test_results_map,
         api=api,
     )
+    api.testing.analyze_test_results(test_results)
+    return test_results
 
 
 def IsolateImages(api, build_dir, image_manifest_name, kernel_relpath,
@@ -347,7 +349,7 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
 
   # Analyze the test results and report them in the presentation.
   with api.step.nest('booted test results'):
-    return api.testing.FuchsiaTestResults(
+    test_results = api.testing.FuchsiaTestResults(
         env_name=device_type,
         results_dir=test_results_dir,
         zircon_kernel_log=result.output,
@@ -355,6 +357,8 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
         api=api,
         symbolizer_output=symbolizer_output,
     )
+    api.testing.analyze_test_results(test_results)
+    return test_results
 
 def RunTestsInQEMU(api, target, build_dir, use_kvm):
   """Executes Zircon tests in QEMU on a different machine.
@@ -498,7 +502,7 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
 
   # Analyze the test results and report them in the presentation.
   with api.step.nest('booted test results'):
-    return api.testing.FuchsiaTestResults(
+    test_results = api.testing.FuchsiaTestResults(
         env_name='QEMU',
         results_dir=test_results_dir,
         zircon_kernel_log=booted_result.output,
@@ -506,6 +510,8 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
         api=api,
         symbolizer_output=symbolizer_output,
     )
+    api.testing.analyze_test_results(test_results)
+    return test_results
 
 def ConstructTestTaskRequest(api, name, cmd, target, use_kvm, isolated_hash,
                              outputs=[], timeout_secs=60*60):
