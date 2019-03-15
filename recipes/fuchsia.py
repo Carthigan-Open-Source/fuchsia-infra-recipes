@@ -171,73 +171,43 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
              run_host_tests, test_pool, environment_label, device_type,
              networking_for_tests, pave, test_timeout_secs, requires_secrets,
              gcs_bucket):
+  if api.experimental.builder_tester:
+    BuildAndTriggerTester(api, repo, gcs_bucket, run_host_tests,
+                          environment_label)
+  else:
+    BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
+                 target, build_type, packages, variants, gn_args, ninja_targets,
+                 board, product, zircon_args, include_breakpad_symbols,
+                 include_symbol_archive, test_in_shards, run_tests,
+                 runtests_args, run_host_tests, test_pool, environment_label,
+                 device_type, networking_for_tests, pave, test_timeout_secs,
+                 requires_secrets, gcs_bucket)
+
+
+def BuildAndTriggerTester(api, repo, gcs_bucket, run_host_tests,
+                          environment_label):
   tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and gcs_bucket
 
-  if api.experimental.builder_tester:
+  # Handle illegal setting of networking_for_tests.
+  if api.testing.networking_for_tests:
+    # We must make absolutely sure that networking_for_tests is never set in a
+    # tryjob, because a tryjob may execute unvetted code. Letting that code
+    # access the internet can lead to abuse of the CQ system for botnets, among
+    # other things.
+    if tryjob or api.testing.device_type != 'QEMU':
+      raise api.step.InfraFailure(
+          'networking for tests is not available for tryjobs and '
+          'is not yet implemented for non-QEMU tests')
 
-    # Handle illegal setting of networking_for_tests.
-    if api.testing.networking_for_tests:
+  # Handle illegal settings around secrets.
+  if api.testing.requires_secrets:
+    if tryjob or not api.testing.networking_for_tests or api.testing.device_type != 'QEMU':
+      raise api.step.InfraFailure(
+          'the secrets pipeline is only supported in tryjobs, ' +
+          'when networking for tests enabled, and ' + 'and on QEMU')
 
-      # We must make absolutely sure that networking_for_tests is never set in a
-      # tryjob, because a tryjob may execute unvetted code. Letting that code
-      # access the internet can lead to abuse of the CQ system for botnets, among
-      # other things.
-      if tryjob or api.testing.device_type != 'QEMU':
-        raise api.step.InfraFailure(
-            'networking for tests is not available for tryjobs and '
-            'is not yet implemented for non-QEMU tests')
-
-    # Handle illegal settings around secrets.
-    if api.testing.requires_secrets:
-      if tryjob or not api.testing.networking_for_tests or api.testing.device_type != 'QEMU':
-        raise api.step.InfraFailure(
-            'the secrets pipeline is only supported in tryjobs, ' +
-            'when networking for tests enabled, and ' + 'and on QEMU')
-  else:
-    # Handle illegal setting of networking_for_tests.
-    if networking_for_tests:
-      # We must make absolutely sure that networking_for_tests is never set in a
-      # tryjob, because a tryjob may execute unvetted code. Letting that code
-      # access the internet can lead to abuse of the CQ system for botnets, among
-      # other things.
-      if tryjob or device_type != 'QEMU':
-        raise api.step.InfraFailure(
-            'networking for tests is not available for tryjobs and '
-            'is not yet implemented for non-QEMU tests')
-
-    # Handle illegal settings around secrets.
-    if requires_secrets:
-      if tryjob or not networking_for_tests or device_type != 'QEMU':
-        raise api.step.InfraFailure(
-            'the secrets pipeline is only supported in tryjobs, ' +
-            'when networking for tests enabled, and ' + 'and on QEMU')
-
-  if api.experimental.builder_tester:
-    checkout = api.checkout()
-  else:
-    buildbucket_build = api.buildbucket.build
-    if checkout_snapshot:
-      if api.properties.get('tryjob'):
-        assert len(buildbucket_build.input.gerrit_changes) == 1
-        checkout = api.checkout.from_patchset_snapshot(
-            path=api.path['start_dir'],
-            gerrit_change=buildbucket_build.input.gerrit_changes[0])
-      else:
-        checkout = api.checkout.from_commit_snapshot(
-            path=api.path['start_dir'],
-            gitiles_commit=buildbucket_build.input.gitiles_commit)
-
-    else:
-      assert manifest
-      assert remote
-      checkout = api.checkout.deprecated_fuchsia_checkout(
-          path=api.path['start_dir'],
-          build=buildbucket_build,
-          manifest=manifest,
-          remote=remote,
-          project=project,
-      )
+  checkout = api.checkout()
 
   if upload_results:
     checkout.upload_results(gcs_bucket)
@@ -297,105 +267,34 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
   # set of images used to boot and test fuchsia.
   build_images = (not run_host_tests or run_tests)
 
-  if api.experimental.builder_tester:
-    build = api.build(checkout, collect_build_metrics, build_images)
-  else:
-    archives_to_build = []
-    # If we are not building images, then we need not build package-related
-    # targets.
-    if build_images:
-      archives_to_build.extend(['archive', 'package-archive'])
-    if include_breakpad_symbols:
-      archives_to_build.append('breakpad-symbol-archive')
-    if include_symbol_archive:
-      archives_to_build.append('symbol-archive')
+  build = api.build(checkout, collect_build_metrics, build_images)
 
-    build = api.build.deprecated_build(
-        build_dir=api.path['start_dir'].join('out'),
-        checkout=checkout,
-        target=target,
-        build_type=build_type,
-        packages=packages,
-        variants=variants,
-        gn_args=gn_args,
-        ninja_targets=list(ninja_targets),
-        board=board,
-        product=product,
-        zircon_args=zircon_args,
-        collect_build_metrics=collect_build_metrics,
-        build_images=build_images,
-        archives_to_build=tuple(archives_to_build),
-    )
-
-  if api.experimental.builder_tester:
-    if api.build.run_host_tests:
-      host_test_results = api.build.test_on_host(build)
-      host_test_results.raise_failures()
-  else:
-    if run_host_tests:
-      host_test_results = api.build.test_on_host(build)
-      host_test_results.raise_failures()
+  if api.build.run_host_tests:
+    host_test_results = api.build.test_on_host(build)
+    host_test_results.raise_failures()
 
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket, repo=repo)
 
   shards = None
-  if api.experimental.builder_tester:
-    if api.testing.tests_in_shards:
-      # Run the testsharder to collect test specifications and shard them.
-      shards = api.testsharder.execute(
-          'create test shards',
-          build_dir=build.fuchsia_build_dir,
-          label=environment_label,
-      )
-  else:
-    if test_in_shards:
-      # Run the testsharder to collect test specifications and shard them.
-      shards = api.testsharder.execute(
-          'create test shards',
-          build_dir=build.fuchsia_build_dir,
-          label=environment_label,
-      )
+  if api.testing.tests_in_shards:
+    # Run the testsharder to collect test specifications and shard them.
+    shards = api.testsharder.execute(
+        'create test shards',
+        build_dir=build.fuchsia_build_dir,
+        label=environment_label,
+    )
 
   build_artifacts = build.get_artifacts(shards)
-  if api.experimental.builder_tester:
-    # TODO(IN-1006): Split the recipe into build.py and test.py at this point.
-    if api.build.run_tests:
-      hash = build_artifacts.isolate(api)
-      build_artifacts = api.testing.BuildArtifacts.download(api, hash)
+  # TODO(IN-1006): add code to trigger tester and exit
+  if api.build.run_tests:
+    hash = build_artifacts.isolate(api)
+    build_artifacts = api.testing.BuildArtifacts.download(api, hash)
 
   # Run all the tests
   all_results = []
-  if api.experimental.builder_tester:
-    if api.build.run_tests:
-      all_results = api.testing.test(build_artifacts)
-  else:
-    if run_tests:
-      test_timeout_secs = int(test_timeout_secs)
-      if test_in_shards:
-        all_results = api.testing.test_in_shards(
-            test_pool=test_pool,
-            build_artifacts=build_artifacts,
-            shards=build_artifacts.shards,
-            timeout_secs=test_timeout_secs)
-      else:
-        all_results = [
-            api.testing.deprecated_test(
-                build_artifacts=build_artifacts,
-                test_pool=test_pool,
-                timeout_secs=test_timeout_secs,
-                pave=pave,
-                test_cmds=[
-                    'runtests -o %s %s' % (
-                        api.testing.results_dir_on_target,
-                        runtests_args,
-                    ),
-                ],
-                device_type=device_type,
-                external_network=networking_for_tests,
-                requires_secrets=requires_secrets,
-            )
-        ]
+  if api.build.run_tests:
+    all_results = api.testing.test(build_artifacts)
 
   if upload_results:
     for test_results in all_results:
@@ -414,12 +313,215 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
 
   # If run_tests is true, then tests are included in the image, and we only care
   # about the size of the production image without tests.
-  if api.experimental.builder_tester:
-    if not api.build.run_tests and build_artifacts.build_type == 'release':
-      build.check_fvm_size()
+  if not api.build.run_tests and build_artifacts.build_type == 'release':
+    build.check_fvm_size()
+
+
+def BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
+                 target, build_type, packages, variants, gn_args, ninja_targets,
+                 board, product, zircon_args, include_breakpad_symbols,
+                 include_symbol_archive, test_in_shards, run_tests,
+                 runtests_args, run_host_tests, test_pool, environment_label,
+                 device_type, networking_for_tests, pave, test_timeout_secs,
+                 requires_secrets, gcs_bucket):
+  tryjob = api.properties.get('tryjob')
+  upload_results = not tryjob and gcs_bucket
+
+  # Handle illegal setting of networking_for_tests.
+  if networking_for_tests:
+    # We must make absolutely sure that networking_for_tests is never set in a
+    # tryjob, because a tryjob may execute unvetted code. Letting that code
+    # access the internet can lead to abuse of the CQ system for botnets, among
+    # other things.
+    if tryjob or device_type != 'QEMU':
+      raise api.step.InfraFailure(
+          'networking for tests is not available for tryjobs and '
+          'is not yet implemented for non-QEMU tests')
+
+  # Handle illegal settings around secrets.
+  if requires_secrets:
+    if tryjob or not networking_for_tests or device_type != 'QEMU':
+      raise api.step.InfraFailure(
+          'the secrets pipeline is only supported in tryjobs, ' +
+          'when networking for tests enabled, and ' + 'and on QEMU')
+
+  buildbucket_build = api.buildbucket.build
+  if checkout_snapshot:
+    if api.properties.get('tryjob'):
+      assert len(buildbucket_build.input.gerrit_changes) == 1
+      checkout = api.checkout.from_patchset_snapshot(
+          path=api.path['start_dir'],
+          gerrit_change=buildbucket_build.input.gerrit_changes[0])
+    else:
+      checkout = api.checkout.from_commit_snapshot(
+          path=api.path['start_dir'],
+          gitiles_commit=buildbucket_build.input.gitiles_commit)
+
   else:
-    if not run_tests and build_artifacts.build_type == 'release':
-      build.check_fvm_size()
+    assert manifest
+    assert remote
+    checkout = api.checkout.deprecated_fuchsia_checkout(
+        path=api.path['start_dir'],
+        build=buildbucket_build,
+        manifest=manifest,
+        remote=remote,
+        project=project,
+    )
+
+  if upload_results:
+    checkout.upload_results(gcs_bucket)
+
+  with api.step.nest('validate checkout'):
+    with api.step.nest('ensure json validator'):
+      with api.context(infra_steps=True):
+        cipd_dir = api.path['start_dir'].join('cipd', 'json_validator')
+        pkgs = api.cipd.EnsureFile()
+        pkgs.add_package('fuchsia/tools/json_validator/${platform}', 'latest')
+        api.cipd.ensure(cipd_dir, pkgs)
+
+    validator = cipd_dir.join('json_validator')
+
+    if repo:
+      # Garnet & Peridot merged into the Fuchsia stem, this logic represents
+      # their current state pending further unification inside a single repo.
+      if repo == 'fuchsia':
+        layers = ['garnet', 'peridot']
+      else:
+        layers = [repo]
+      for layer in layers:
+        if layer.startswith('vendor/'):
+          vendor = layer[len('vendor/'):]
+          layer_args = [
+              '--vendor-layer',
+              vendor,
+          ]
+          namespace_args = [
+              '--namespaces',
+              vendor,
+          ]
+        else:
+          layer_args = [
+              '--layer',
+              layer,
+          ]
+          namespace_args = []
+
+        api.python(
+            'validate %s FIDL namespaces' % layer,
+            api.path['start_dir'].join('scripts', 'style',
+                                       'verify-fidl-libraries.py'),
+            args=layer_args + namespace_args)
+
+        api.python(
+            'validate %s build packages' % layer,
+            api.path['start_dir'].join('scripts', 'packages',
+                                       'verify_layer.py'),
+            args=layer_args + [
+                '--json-validator',
+                validator,
+            ])
+
+  collect_build_metrics = upload_results
+  # If we are only running host-side tests then we do not need the full
+  # set of images used to boot and test fuchsia.
+  build_images = (not run_host_tests or run_tests)
+
+  archives_to_build = []
+  # If we are not building images, then we need not build package-related
+  # targets.
+  if build_images:
+    archives_to_build.extend(['archive', 'package-archive'])
+  if include_breakpad_symbols:
+    archives_to_build.append('breakpad-symbol-archive')
+  if include_symbol_archive:
+    archives_to_build.append('symbol-archive')
+
+  build = api.build.deprecated_build(
+      build_dir=api.path['start_dir'].join('out'),
+      checkout=checkout,
+      target=target,
+      build_type=build_type,
+      packages=packages,
+      variants=variants,
+      gn_args=gn_args,
+      ninja_targets=list(ninja_targets),
+      board=board,
+      product=product,
+      zircon_args=zircon_args,
+      collect_build_metrics=collect_build_metrics,
+      build_images=build_images,
+      archives_to_build=tuple(archives_to_build),
+  )
+
+  if run_host_tests:
+    host_test_results = api.build.test_on_host(build)
+    host_test_results.raise_failures()
+
+  if upload_results:
+    build.upload_results(gcs_bucket=gcs_bucket, repo=repo)
+
+  shards = None
+
+  if test_in_shards:
+    # Run the testsharder to collect test specifications and shard them.
+    shards = api.testsharder.execute(
+        'create test shards',
+        build_dir=build.fuchsia_build_dir,
+        label=environment_label,
+    )
+
+  build_artifacts = build.get_artifacts(shards)
+
+  # Run all the tests
+  all_results = []
+
+  if run_tests:
+    test_timeout_secs = int(test_timeout_secs)
+    if test_in_shards:
+      all_results = api.testing.test_in_shards(
+          test_pool=test_pool,
+          build_artifacts=build_artifacts,
+          shards=build_artifacts.shards,
+          timeout_secs=test_timeout_secs)
+    else:
+      all_results = [
+          api.testing.deprecated_test(
+              build_artifacts=build_artifacts,
+              test_pool=test_pool,
+              timeout_secs=test_timeout_secs,
+              pave=pave,
+              test_cmds=[
+                  'runtests -o %s %s' % (
+                      api.testing.results_dir_on_target,
+                      runtests_args,
+                  ),
+              ],
+              device_type=device_type,
+              external_network=networking_for_tests,
+              requires_secrets=requires_secrets,
+          )
+      ]
+
+  if upload_results:
+    for test_results in all_results:
+      test_results.upload_results(
+          gcs_bucket=gcs_bucket,
+          process_coverage_data='profile' in build_artifacts.variants,
+          llvm_profdata=build_artifacts.llvm_profdata,
+          llvm_cov=build_artifacts.llvm_cov,
+          ids_txt=build_artifacts.ids,
+      )
+
+  # Raise test failures
+  with api.step.defer_results():
+    for test_results in all_results:
+      test_results.raise_failures()
+
+  # If run_tests is true, then tests are included in the image, and we only care
+  # about the size of the production image without tests.
+
+  if not run_tests and build_artifacts.build_type == 'release':
+    build.check_fvm_size()
 
 
 def GenTests(api):
@@ -594,6 +696,17 @@ def GenTests(api):
       properties=dict(repo='vendor/foobar'),
   )
 
+  # Test the 'vendor/x' case of verifying build packages.
+  # The non-vendor case is tested by most other tests.
+  yield api.fuchsia.test(
+      'build-packages-vendor_new_builder_tester_api',
+      properties={
+          'checkout.use_snapshot': True,
+          'repo': 'vendor/foobar',
+          'experimental.builder_tester': True,
+      },
+  )
+
   # Test cases for generating symbol files as part of the build
   yield api.fuchsia.test(
       'include_breakpad_symbols',
@@ -681,30 +794,32 @@ def GenTests(api):
           test_in_shards=True,
       ),
       steps=[
-          api.fuchsia.shards_step_data(shards=[
-              api.testsharder.shard(
-                  name='QEMU',
-                  tests=[
-                      api.testsharder.test(
-                          name='test0',
-                          location='/path/to/test0',
-                          os='fuchsia',
-                      )
-                  ],
-                  dimensions=dict(device_type='QEMU'),
-              ),
-              api.testsharder.shard(
-                  name='NUC',
-                  tests=[
-                      api.testsharder.test(
-                          name='test1',
-                          location='/path/to/test1',
-                          os='linux',
-                      )
-                  ],
-                  dimensions=dict(device_type='NUC'),
-              ),
-          ], load_back=False),
+          api.fuchsia.shards_step_data(
+              shards=[
+                  api.testsharder.shard(
+                      name='QEMU',
+                      tests=[
+                          api.testsharder.test(
+                              name='test0',
+                              location='/path/to/test0',
+                              os='fuchsia',
+                          )
+                      ],
+                      dimensions=dict(device_type='QEMU'),
+                  ),
+                  api.testsharder.shard(
+                      name='NUC',
+                      tests=[
+                          api.testsharder.test(
+                              name='test1',
+                              location='/path/to/test1',
+                              os='linux',
+                          )
+                      ],
+                      dimensions=dict(device_type='NUC'),
+                  ),
+              ],
+              load_back=False),
           api.fuchsia.tasks_step_data(
               api.swarming.task_result(
                   id='610',
