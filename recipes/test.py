@@ -36,20 +36,20 @@ def RunSteps(api, build_artifact_hash, gcs_bucket):
 
   upload_results = not api.properties.get('tryjob') and gcs_bucket
 
-  build_artifact = api.testing.BuildArtifacts.download(api, build_artifact_hash)
+  build_artifacts = api.testing.BuildArtifacts.download(api, build_artifact_hash)
 
   # Run all the tests
-  all_results = api.testing.test(build_artifact)
+  all_results = api.testing.test(build_artifacts)
 
   # Upload test results
   if upload_results:
     for test_results in all_results:
       test_results.upload_results(
           gcs_bucket=gcs_bucket,
-          process_coverage_data='profile' in build_artifact.variants,
-          llvm_profdata=build_artifact.llvm_profdata,
-          llvm_cov=build_artifact.llvm_cov,
-          ids_txt=build_artifact.ids,
+          process_coverage_data='profile' in build_artifacts.variants,
+          llvm_profdata=build_artifacts.llvm_profdata,
+          llvm_cov=build_artifacts.llvm_cov,
+          ids_txt=build_artifacts.ids,
       )
 
   # Raise test failures
