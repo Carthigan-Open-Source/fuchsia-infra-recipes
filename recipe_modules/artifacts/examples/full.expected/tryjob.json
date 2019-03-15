@@ -1,0 +1,111 @@
+[
+  {
+    "cmd": [],
+    "name": "ensure_gsutil"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/gsutil",
+      "-ensure-file",
+      "infra/tools/gsutil latest",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure_gsutil.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/gsutil\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[START_DIR]/path/to/file",
+      "gs://bucket/builds/8945511751514863184/file"
+    ],
+    "infra_step": true,
+    "name": "upload file to bucket",
+    "~followup_annotations": [
+      "@@@STEP_LINK@file@https://storage.cloud.google.com/bucket/builds/8945511751514863184/file@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure artifacts"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/artifacts",
+      "-ensure-file",
+      "fuchsia/tools/artifacts/${platform} git_revision:211d0d754c84136091204d1269ac443816e7f0a7",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure artifacts.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:211\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/artifacts/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/artifacts/artifacts",
+      "storetestoutputs",
+      "-bucket=bucket",
+      "-build=8945511751514863184",
+      "-testenv=Intel NUC",
+      "[{\"name\": \"a_test\", \"output_file\": \"a_test.stdout-stderr.txt\"}, {\"name\": \"b_test\", \"output_file\": \"b_test.stdout-stderr.text\"}]"
+    ],
+    "name": "artifacts storetestoutputs"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/artifacts/artifacts",
+      "storetestoutputs",
+      "-bucket=bucket",
+      "-build=8945511751514863184",
+      "-testenv=Intel NUC",
+      "[{\"name\": \"c_test\", \"output_file\": \"c_test.stdout-stderr.txt\"}]"
+    ],
+    "name": "artifacts storetestoutputs (2)"
+  },
+  {
+    "jsonResult": null,
+    "name": "$result"
+  }
+]

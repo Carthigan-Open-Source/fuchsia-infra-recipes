@@ -3,6 +3,7 @@
 ## Table of Contents
 
 **[Recipe Modules](#Recipe-Modules)**
+  * [artifacts](#recipe_modules-artifacts)
   * [auto_roller](#recipe_modules-auto_roller)
   * [bazel](#recipe_modules-bazel)
   * [bqupload](#recipe_modules-bqupload)
@@ -34,6 +35,7 @@
   * [zbi](#recipe_modules-zbi)
 
 **[Recipes](#Recipes)**
+  * [artifacts:examples/full](#recipes-artifacts_examples_full)
   * [auto_roller:examples/full](#recipes-auto_roller_examples_full) &mdash; Example recipe for auto-rolling.
   * [bazel:examples/full](#recipes-bazel_examples_full)
   * [bloaty](#recipes-bloaty) &mdash; Recipe for building Bloaty.
@@ -110,6 +112,35 @@
   * [zircon](#recipes-zircon) &mdash; Recipe for building Zircon.
 ## Recipe Modules
 
+### *recipe_modules* / [artifacts](/recipe_modules/artifacts)
+
+[DEPS](/recipe_modules/artifacts/__init__.py#1): [gsutil](#recipe_modules-gsutil), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+
+#### **class [ArtifactsApi](/recipe_modules/artifacts/api.py#9)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+
+ArtifactsApi provides access to Fuchsia's CI artifacts storage.
+
+&mdash; **def [store\_bb\_build\_output](/recipe_modules/artifacts/api.py#38)(self, gcs_bucket, src_path):**
+
+Stores a file in the GCS bucket and folder for the current BuildBucket build.
+
+Args:
+  gcs_bucket (string): The Cloud Storage bucket to use.
+  src_path (Path): The path to the local file to upload.
+
+&mdash; **def [store\_test\_outputs](/recipe_modules/artifacts/api.py#47)(self, gcs_bucket, test_env, test_outputs):**
+
+Stores test outputs in the GCS bucket and folder for the current BuildBucket build.
+
+Args:
+  gcs_bucket (string): The Cloud Storage bucket to use.
+  test_env (string): The canonical name of the test environment.
+  test_outputs_json (List): A list of dicts each having the following properties:
+    - name (string): The name of the test (e.g. //garnet/foo:foo_test)
+    - output_file (string): The path to the output file relative to the cwd
+
+Returns:
+  The result of running a Step to upload test outputs.
 ### *recipe_modules* / [auto\_roller](/recipe_modules/auto_roller)
 
 [DEPS](/recipe_modules/auto_roller/__init__.py#1): [gerrit](#recipe_modules-gerrit), [git](#recipe_modules-git), [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/time][recipe_engine/recipe_modules/time], [recipe\_engine/url][recipe_engine/recipe_modules/url]
@@ -1384,6 +1415,11 @@ Returns:
 Sets the path to the zbi tool.
 ## Recipes
 
+### *recipes* / [artifacts:examples/full](/recipe_modules/artifacts/examples/full.py)
+
+[DEPS](/recipe_modules/artifacts/examples/full.py#5): [artifacts](#recipe_modules-artifacts), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/path][recipe_engine/recipe_modules/path]
+
+&mdash; **def [RunSteps](/recipe_modules/artifacts/examples/full.py#12)(api):**
 ### *recipes* / [auto\_roller:examples/full](/recipe_modules/auto_roller/examples/full.py)
 
 [DEPS](/recipe_modules/auto_roller/examples/full.py#10): [auto\_roller](#recipe_modules-auto_roller), [git](#recipe_modules-git), [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io]
