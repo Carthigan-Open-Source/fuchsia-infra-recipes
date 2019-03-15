@@ -77,7 +77,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, ninja_targets,
   else:
     assert manifest
     assert remote
-    checkout = api.checkout.deprecated_fuchsia_checkout(
+    checkout = api.checkout.fuchsia_with_options(
         path=api.path['start_dir'],
         build=build,
         manifest=manifest,
@@ -85,7 +85,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, ninja_targets,
         project=project,
     )
 
-  build_output = api.build.deprecated_build(
+  build_output = api.build.with_options(
       build_dir=api.path['start_dir'].join('out'),
       checkout=checkout,
       target=api.properties.get('target'),

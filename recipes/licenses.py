@@ -28,7 +28,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, project, remote, manifest):
-  checkout = api.checkout.deprecated_fuchsia_checkout(
+  checkout = api.checkout.fuchsia_with_options(
       path=api.path['start_dir'],
       build=api.buildbucket.build,
       manifest=manifest,

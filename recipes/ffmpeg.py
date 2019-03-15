@@ -39,7 +39,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, project):
-  checkout = api.checkout.deprecated_fuchsia_checkout(
+  checkout = api.checkout.fuchsia_with_options(
       path=api.path['start_dir'],
       build=api.buildbucket.build,
       manifest='manifest/ffmpeg',
@@ -57,7 +57,7 @@ def RunSteps(api, project):
       ninja_targets = ['%s-shared/libffmpeg.so' % target]
       for variant in VARIANTS:
         ninja_targets.append('%s-%s-shared/libffmpeg.so' % (target, variant))
-      build_results = api.build.deprecated_build(
+      build_results = api.build.with_options(
           build_dir=api.path['start_dir'].join('out'),
           checkout=checkout,
           target=target,
@@ -126,7 +126,7 @@ def RunSteps(api, project):
     return
 
   with api.context(infra_steps=True):
-    # api.checkout.deprecated_fuchsia_checkout() will have ensured that jiri exists.
+    # api.checkout.fuchsia_with_options() will have ensured that jiri exists.
     revision = api.jiri.project(
         ['third_party/ffmpeg']).json.output[0]['revision']
 

@@ -244,7 +244,7 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
   api.git.checkout(
       'https://fuchsia.googlesource.com/api-docs-resources', path=resources_dir)
 
-  checkout = api.checkout.deprecated_fuchsia_checkout(
+  checkout = api.checkout.fuchsia_with_options(
       path=api.path['start_dir'],
       manifest=manifest,
       remote=remote,
@@ -252,7 +252,7 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
       build=api.buildbucket.build,
   )
 
-  build = api.build.deprecated_build(
+  build = api.build.with_options(
       build_dir=api.path['start_dir'].join('out'),
       checkout=checkout,
       target=target,

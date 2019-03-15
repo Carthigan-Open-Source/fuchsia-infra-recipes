@@ -104,7 +104,7 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
   if api.experimental.builder_tester:
     build = api.build(checkout, collect_build_metrics=True)
   else:
-    build = api.build.deprecated_build(
+    build = api.build.with_options(
         build_dir=api.path['start_dir'].join('out'),
         checkout=checkout,
         target=target,

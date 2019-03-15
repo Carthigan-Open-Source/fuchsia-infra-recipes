@@ -82,7 +82,7 @@ def RunSteps(api, project, manifest, remote):
   build_input = api.buildbucket.build.input
 
   with api.context(infra_steps=True):
-    api.checkout.deprecated_checkout(
+    api.checkout.with_options(
         path=api.path['start_dir'],
         manifest=manifest,
         remote=remote,

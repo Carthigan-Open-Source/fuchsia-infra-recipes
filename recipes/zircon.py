@@ -709,7 +709,7 @@ def RunSteps(api, project, manifest, remote, target, variants, gn_args,
   with api.context(infra_steps=True):
     assert manifest
     assert remote
-    api.checkout.deprecated_fuchsia_checkout(
+    api.checkout.fuchsia_with_options(
         path=api.path['start_dir'],
         build=api.buildbucket.build,
         manifest=manifest,

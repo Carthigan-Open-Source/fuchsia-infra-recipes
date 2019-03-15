@@ -40,7 +40,7 @@ GENERATE_SCRIPT = 'setup.sh'
 
 
 def RunSteps(api, manifest, project, remote, super_manifest_project):
-  api.checkout.deprecated_fuchsia_checkout(
+  api.checkout.fuchsia_with_options(
       build=api.buildbucket.build,
       manifest=manifest,
       project=project,

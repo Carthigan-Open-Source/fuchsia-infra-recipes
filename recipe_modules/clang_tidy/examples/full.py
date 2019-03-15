@@ -14,7 +14,7 @@ DEPS = [
 
 
 def RunSteps(api):
-  checkout_dir = api.checkout.deprecated_fuchsia_checkout(
+  checkout_dir = api.checkout.fuchsia_with_options(
       path=api.path['start_dir'],
       build=api.buildbucket.build,
       manifest='manifest/minimal',

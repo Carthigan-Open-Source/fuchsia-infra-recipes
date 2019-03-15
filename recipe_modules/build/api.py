@@ -324,7 +324,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     if self._include_symbol_archive:
       archives_to_build.append('symbol-archive')
 
-    build = self.deprecated_build(
+    build = self.with_options(
         build_dir=self.m.path['start_dir'].join('out'),
         checkout=checkout,
         target=self._target,
@@ -343,21 +343,21 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     return build
 
-  def deprecated_build(self,
-                       build_dir,
-                       checkout,
-                       target,
-                       build_type,
-                       packages,
-                       variants=(),
-                       gn_args=None,
-                       ninja_targets=(),
-                       board=None,
-                       product=None,
-                       zircon_args=None,
-                       collect_build_metrics=False,
-                       build_images=True,
-                       archives_to_build=()):
+  def with_options(self,
+                   build_dir,
+                   checkout,
+                   target,
+                   build_type,
+                   packages,
+                   variants=(),
+                   gn_args=None,
+                   ninja_targets=(),
+                   board=None,
+                   product=None,
+                   zircon_args=None,
+                   collect_build_metrics=False,
+                   build_images=True,
+                   archives_to_build=()):
     """Builds Fuchsia from a Jiri checkout.
 
     Args:
@@ -425,7 +425,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       with goma_context():
         self._build_zircon(build_dir, target, variants, zircon_args, goma_jobs,
                            checkout.root_dir)
-        self._build_fuchsia(
+        self._with_options(
             build=build,
             build_type=build_type,
             packages=packages,
@@ -498,7 +498,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       cmd.extend(zircon_args)
     self.m.step('zircon', cmd)
 
-  def _build_fuchsia(self, build, build_type, packages, variants, gn_args,
+  def _with_options(self, build, build_type, packages, variants, gn_args,
                      ninja_targets, board, product, collect_build_metrics,
                      build_images, archives_to_build, jobs):
     """Builds fuchsia given a FuchsiaBuildResults and other GN options."""

@@ -66,7 +66,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     else:
       assert self._manifest
       assert self._remote
-      checkout = self.deprecated_fuchsia_checkout(
+      checkout = self.fuchsia_with_options(
           path=self.m.path['start_dir'],
           build=build,
           manifest=self._manifest,
@@ -76,17 +76,15 @@ class CheckoutApi(recipe_api.RecipeApi):
 
     return checkout
 
-  # TODO(tonglisayhi): Inline this method with deprecated_fuchsia_checkout() to make
-  # the checkoutApi cleaner in the future.
-  def deprecated_checkout(self,
-                          path,
-                          manifest,
-                          remote,
-                          project=None,
-                          build_input=None,
-                          timeout_secs=None,
-                          run_hooks=True,
-                          override=False):
+  def with_options(self,
+                   path,
+                   manifest,
+                   remote,
+                   project=None,
+                   build_input=None,
+                   timeout_secs=None,
+                   run_hooks=True,
+                   override=False):
     """Initializes and populates a jiri checkout from a remote manifest.
 
     Emits a source manifest for the build.
@@ -159,7 +157,8 @@ class CheckoutApi(recipe_api.RecipeApi):
         revision='HEAD',
         remote_branch=details['branch'])
 
-    self.m.jiri.update(run_hooks=False, fetch_packages=False, timeout=timeout_secs)
+    self.m.jiri.update(
+        run_hooks=False, fetch_packages=False, timeout=timeout_secs)
 
     # Patch the current Gerrit change.
     current_revision = details['current_revision']
@@ -228,15 +227,14 @@ class CheckoutApi(recipe_api.RecipeApi):
     if run_hooks:
       self.m.jiri.run_hooks()
 
-  # This method is the new way of doing api.fuchsia.checkout.
-  # It will be renamed soon once we finished migrating the checkout code
-  def deprecated_fuchsia_checkout(self,
-                                  path,
-                                  build,
-                                  manifest,
-                                  remote,
-                                  project=None,
-                                  timeout_secs=40 * 60):
+
+  def fuchsia_with_options(self,
+                           path,
+                           build,
+                           manifest,
+                           remote,
+                           project=None,
+                           timeout_secs=40 * 60):
     """Uses Jiri to check out a Fuchsia project.
 
     The root of the checkout is returned via CheckoutResults.root_dir.
@@ -256,7 +254,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     with self.m.step.nest("checkout"):
       with self.m.context(infra_steps=True):
         is_global_integration = project == 'integration' and 'global' in build.builder.bucket
-        self.deprecated_checkout(
+        self.with_options(
             path,
             manifest,
             remote,
@@ -407,9 +405,9 @@ class CheckoutApi(recipe_api.RecipeApi):
             element_name=project)
 
         if manifest_element['path'] == '.':
-            project_path = path
+          project_path = path
         else:
-            project_path = path.join(*manifest_element['path'].split('/'))
+          project_path = path.join(*manifest_element['path'].split('/'))
 
         for cherrypick in cherrypicks:
           self.m.git('-C', project_path, 'cherry-pick', cherrypick,

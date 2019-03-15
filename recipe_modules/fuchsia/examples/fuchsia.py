@@ -149,7 +149,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
       checkout = api.checkout.from_commit_snapshot(
           path=api.path['start_dir'], gitiles_commit=build.input.gitiles_commit)
   else:
-    checkout = api.checkout.deprecated_fuchsia_checkout(
+    checkout = api.checkout.fuchsia_with_options(
         path=api.path['start_dir'],
         build=build,
         manifest=manifest,
@@ -169,7 +169,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
                          'breakpad-symbol-archive')
   else:
     archives_to_build = ()
-  build = api.build.deprecated_build(
+  build = api.build.with_options(
       build_dir=api.path['start_dir'].join('out'),
       checkout=checkout,
       target=target,

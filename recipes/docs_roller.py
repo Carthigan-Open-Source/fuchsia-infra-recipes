@@ -133,7 +133,7 @@ def RunSteps(api, project, manifest, remote, packages, run_gndoc, do_zircon):
       cipd_dir = api.path['start_dir'].join('cipd')
       api.cipd.ensure(cipd_dir, pkgs)
 
-  checkout = api.checkout.deprecated_fuchsia_checkout(
+  checkout = api.checkout.fuchsia_with_options(
       path=api.path['start_dir'],
       build=api.buildbucket.build,
       manifest=manifest,

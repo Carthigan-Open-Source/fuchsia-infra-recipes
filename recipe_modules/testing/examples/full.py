@@ -88,7 +88,7 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
       root_dir=api.path['start_dir'],
       snapshot_file=None,
       is_from_snapshot=False)
-  build = api.build.deprecated_build(
+  build = api.build.with_options(
       build_dir=api.path['start_dir'].join('out'),
       checkout=checkout,
       target='arm64',

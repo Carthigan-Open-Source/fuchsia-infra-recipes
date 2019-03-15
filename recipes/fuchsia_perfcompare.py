@@ -112,7 +112,7 @@ def GitLog(api, repo_path):
 def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
              variants, gn_args, ninja_targets, test_pool, device_type, pave,
              board, product, test_timeout_secs):
-  checkout = api.checkout.deprecated_fuchsia_checkout(
+  checkout = api.checkout.fuchsia_with_options(
       path=api.path['start_dir'],
       build=api.buildbucket.build,
       manifest=manifest,
@@ -141,7 +141,7 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
   def TestVersion(before_or_after, git_rev):
     with api.step.nest(before_or_after):
       GitCheckout(api, repo, git_rev)
-      build = api.build.deprecated_build(
+      build = api.build.with_options(
           build_dir=api.path['start_dir'].join('out'),
           checkout=checkout,
           target=target,

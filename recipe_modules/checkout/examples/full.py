@@ -41,7 +41,7 @@ def RunSteps(api, project, override, use_snapshot):
             path=api.path['start_dir'],
             gitiles_commit=build.input.gitiles_commit)
     else:
-      checkout = api.checkout.deprecated_fuchsia_checkout(
+      checkout = api.checkout.fuchsia_with_options(
           path=api.path['start_dir'],
           build=build,
           manifest='minimal',

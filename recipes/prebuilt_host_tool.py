@@ -105,7 +105,7 @@ def RunSteps(api, cipd_pkg_prefix, manifest, ninja_targets, packages,
     assert manifest
     assert remote
     build = api.buildbucket.build
-    checkout = api.checkout.deprecated_fuchsia_checkout(
+    checkout = api.checkout.fuchsia_with_options(
         path=api.path['start_dir'],
         manifest=manifest,
         remote=remote,
@@ -116,7 +116,7 @@ def RunSteps(api, cipd_pkg_prefix, manifest, ninja_targets, packages,
     assert revision
 
   # TODO(IN-580): Extract ninja build functionality into its own recipe_module
-  build = api.build.deprecated_build(
+  build = api.build.with_options(
       build_dir=api.path['start_dir'].join('out'),
       checkout=checkout,
       target='x64',

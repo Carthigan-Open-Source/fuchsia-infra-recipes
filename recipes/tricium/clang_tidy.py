@@ -52,7 +52,7 @@ def RunSteps(api, project, manifest, remote, name, checks):
     # Remove this once we fully switch Tricium over to the v2 API.
     api.buildbucket.build.input.gerrit_changes[0].project = name
 
-    api.checkout.deprecated_checkout(
+    api.checkout.with_options(
         path=api.path['start_dir'],
         manifest=manifest,
         remote=remote,

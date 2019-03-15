@@ -360,7 +360,7 @@ def BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
   else:
     assert manifest
     assert remote
-    checkout = api.checkout.deprecated_fuchsia_checkout(
+    checkout = api.checkout.fuchsia_with_options(
         path=api.path['start_dir'],
         build=buildbucket_build,
         manifest=manifest,
@@ -436,7 +436,7 @@ def BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
   if include_symbol_archive:
     archives_to_build.append('symbol-archive')
 
-  build = api.build.deprecated_build(
+  build = api.build.with_options(
       build_dir=api.path['start_dir'].join('out'),
       checkout=checkout,
       target=target,
