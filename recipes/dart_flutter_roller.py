@@ -8,7 +8,7 @@ from collections import OrderedDict
 import os
 import re
 
-from recipe_engine.config import Enum, Single
+from recipe_engine.config import Enum, List, Single
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -50,7 +50,21 @@ PROPERTIES = {
     'revision':
         Property(kind=str, help='flutter/flutter revision', default=''),
     'skia_manifest':
-        Property(kind=str, help='Jiri manifest for skia', default='topaz/skia')
+        Property(kind=str, help='Jiri manifest for skia', default='topaz/skia'),
+    'lockfiles':
+        Property(
+            kind=List(str),
+            default=[],
+            help=
+           'The list of lockfiles to update in "${manifest}=${lockfile}" format'),
+    # TODO: delete this property after we have full lockfile support in
+    # integration repo
+    'enforce_locks':
+        Property(
+            kind=bool,
+            default=False,
+            help=
+            'Whether to enforce locks from lockfiles'),
 }
 
 FLUTTER_NAME = 'external/github.com/flutter/flutter'
@@ -392,12 +406,12 @@ def UpdateDeps(api, deps, manifest_repo, manifest_path, flutter_revision,
 
 
 def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
-             dart_third_party_pkg_manifest, skia_manifest):
+             dart_third_party_pkg_manifest, skia_manifest, lockfiles, enforce_locks):
   api.gitiles.ensure_gitiles()
   api.jiri.ensure_jiri()
 
   with api.context(infra_steps=True):
-    api.jiri.init()
+    api.jiri.init(use_lock_file=enforce_locks)
     api.jiri.import_manifest(
         manifest=manifest,
         remote=remote,
@@ -419,6 +433,13 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
     UpdateDeps(api, deps, manifest_repo, manifest_path, flutter_revision,
                flutter_manifest_path, dart_manifest_path,
                dart_third_party_pkg_manifest_path, skia_manifest_path)
+    # Update lockfiles
+    with api.context(cwd=manifest_repo):
+      for lock_entry in lockfiles:
+        fields = lock_entry.split('=')
+        manifest = fields[0]
+        lock = fields[1]
+        api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
     if len(deps) > 0:
       RollChanges(api, manifest_repo, deps)
 
@@ -496,6 +517,11 @@ def GenTests(api):
   # yapf: disable
   yield (api.test('noop roll') +
          api.properties(revision='abc123') +
+         flutter_check_data +
+         noop_edit('flutter/flutter'))
+
+  yield (api.test('noop roll with lockfile') +
+         api.properties(revision='abc123', lockfiles=['manifest/topaz=jiri.lock']) +
          flutter_check_data +
          noop_edit('flutter/flutter'))
 
