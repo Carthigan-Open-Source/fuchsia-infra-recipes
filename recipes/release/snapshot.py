@@ -82,6 +82,7 @@ def RunSteps(api, branch, builders, remote):
         url=remote,
         path=release_path,
         ref=branch,
+        cache=False,
     )
 
     snapshot_file = release_path.join('snapshot')

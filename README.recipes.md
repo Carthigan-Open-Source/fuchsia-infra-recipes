@@ -376,7 +376,7 @@ Args:
 Returns:
   A CheckoutResults containing details of the checkout.
 
-&mdash; **def [finalize\_checkout](/recipe_modules/checkout/api.py#485)(self, path, snapshot_file, is_from_snapshot):**
+&mdash; **def [finalize\_checkout](/recipe_modules/checkout/api.py#487)(self, path, snapshot_file, is_from_snapshot):**
 
 Finalizes a checkout; constructs a CheckoutResults object.
 
@@ -433,7 +433,7 @@ Args:
     timeout_secs (int): A timeout for jiri update in seconds.
     gerrit_change: An element from buildbucket.build_pb2.Build.Input.gerrit_changes.
 
-&mdash; **def [from\_patchset\_snapshot](/recipe_modules/checkout/api.py#308)(self, path, gerrit_change, timeout_secs=(20 \* 60)):**
+&mdash; **def [from\_patchset\_snapshot](/recipe_modules/checkout/api.py#309)(self, path, gerrit_change, timeout_secs=(20 \* 60)):**
 
 Uses Jiri to check out Fuchsia from a Jiri snapshot from a Gerrit patch.
 The root of the checkout is returned via CheckoutResults.root_dir.

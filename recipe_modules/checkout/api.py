@@ -300,6 +300,7 @@ class CheckoutApi(recipe_api.RecipeApi):
           url=repository,
           ref=revision,
           path=snapshot_repo_dir,
+          cache=False,
       )
 
       return self._checkout_snapshot(
@@ -356,6 +357,7 @@ class CheckoutApi(recipe_api.RecipeApi):
           url='https://%s/%s' % (gerrit_change.host, gerrit_change.project),
           ref=details['revisions'][current_revision]['ref'],
           path=snapshot_repo_dir,
+          cache=False,
       )
 
       with self.m.context(cwd=snapshot_repo_dir):

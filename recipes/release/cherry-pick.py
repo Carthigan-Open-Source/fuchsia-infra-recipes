@@ -78,6 +78,7 @@ def RunSteps(api, branch, cherry_picks, pins, remote, gerrit_project, version):
         url=remote,
         path=release_path,
         ref=branch,
+        cache=False,
     )
 
     # Bring the desired version to HEAD.
