@@ -46,6 +46,7 @@ def RunSteps(api, testbed):
       build_type='debug',
       packages=['garnet/packages/tools/sl4f', 'garnet/packages/garnet'],
       board='boards/x64.gni',
+      product='products/core.gni',
   )
 
   build_artifacts = build.get_artifacts()
