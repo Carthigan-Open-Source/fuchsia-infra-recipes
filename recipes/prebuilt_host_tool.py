@@ -35,6 +35,8 @@ PROPERTIES = {
             default=[]),
     'packages':
         Property(kind=List(basestring), help='Packages to build', default=[]),
+    'product':
+        Property(kind=str,help='Product to build', default=None),
     'project':
         Property(kind=str, help='Jiri remote manifest project', default=None),
     'remote':
@@ -97,7 +99,7 @@ def GetBinPathComponents(build_dir, ninja_target):
 
 
 def RunSteps(api, cipd_pkg_prefix, manifest, ninja_targets, packages,
-             project, remote):
+             product, project, remote):
 
   with api.context(infra_steps=True):
     assert manifest
@@ -120,6 +122,7 @@ def RunSteps(api, cipd_pkg_prefix, manifest, ninja_targets, packages,
       target='x64',
       build_type='release',
       packages=packages,
+      product=product,
       ninja_targets=ninja_targets,
       build_images=False,
   )
