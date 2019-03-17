@@ -1311,7 +1311,7 @@ Module for interacting with the Testsharder tool.
 The testsharder tool accepts a set of test specifications and produces
 a file containing shards of execution.
 
-&mdash; **def [execute](/recipe_modules/testsharder/api.py#198)(self, step_name, build_dir, label='', output_file=None):**
+&mdash; **def [execute](/recipe_modules/testsharder/api.py#198)(self, step_name, build_dir, tags=(), mode=None, output_file=None):**
 
 Executes the testsharder tool.
 
@@ -1319,7 +1319,12 @@ Args:
   step_name (str): name of the step.
   build_dir (Path): path to a Fuchsia build directory root, in
     which GN has been run (ninja need not have been executed).
-  label (str): a label on which to filter test specs.
+  tags (list(str)): tags on which to filter test specs.
+  mode (str|None): mode in which the testsharder may run (e.g.,
+    normal or restricted); if None, the default normal mode will
+    be used.
+    See https://fuchsia.googlesource.com/tools/+/master/testsharder/mode.go
+    for more details.
   output_file (Path): optional file path to leak output to.
 
 Returns:

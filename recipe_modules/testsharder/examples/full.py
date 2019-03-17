@@ -12,7 +12,8 @@ def RunSteps(api):
   shards = api.testsharder.execute(
       'shard test specs',
       build_dir=api.path['start_dir'].join('out'),
-      label='a-test-label',
+      tags=('one-tag', 'two-tag', 'red-tag', 'blue-tag'),
+      mode='restricted',
       output_file=api.path['start_dir'].join('leak_output_here'),
   )
 

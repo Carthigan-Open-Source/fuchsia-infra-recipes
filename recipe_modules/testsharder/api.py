@@ -15,7 +15,7 @@ https://fuchsia.googlesource.com/tools/+/master/cmd/testsharder/
 from recipe_engine import recipe_api
 
 # Test the fuchsia recipe locally or with led when updating this pin.
-TESTSHARDER_CIPD_VERSION = 'git_revision:59ec04f45cdcc241401540d4469d88a810ef9a39'
+TESTSHARDER_CIPD_VERSION = 'git_revision:b9ef6b4a335a5300a5f8153127f3a15832ecfe4d'
 
 class Test(object):
   """Represents a test defined within the Fuchsia project."""
@@ -198,7 +198,8 @@ class TestsharderApi(recipe_api.RecipeApi):
   def execute(self,
                step_name,
                build_dir,
-               label='',
+               tags=(),
+               mode=None,
                output_file=None):
     """Executes the testsharder tool.
 
@@ -206,7 +207,12 @@ class TestsharderApi(recipe_api.RecipeApi):
       step_name (str): name of the step.
       build_dir (Path): path to a Fuchsia build directory root, in
         which GN has been run (ninja need not have been executed).
-      label (str): a label on which to filter test specs.
+      tags (list(str)): tags on which to filter test specs.
+      mode (str|None): mode in which the testsharder may run (e.g.,
+        normal or restricted); if None, the default normal mode will
+        be used.
+        See https://fuchsia.googlesource.com/tools/+/master/testsharder/mode.go
+        for more details.
       output_file (Path): optional file path to leak output to.
 
     Returns:
@@ -218,7 +224,9 @@ class TestsharderApi(recipe_api.RecipeApi):
         '-build-dir', build_dir,
         '-output-file', self.m.json.output(leak_to=output_file),
     ]
-    if label:
-      cmd += ['-label', label]
+    for tag in tags:
+      cmd += ['-tag', tag]
+    if mode:
+      cmd += ['-mode', mode]
     result = self.m.step(step_name, cmd).json.output
     return [Shard.from_jsonish(shard) for shard in result]

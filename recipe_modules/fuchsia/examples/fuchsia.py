@@ -195,7 +195,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
     shards = api.testsharder.execute(
         'create test shards',
         build_dir=build.fuchsia_build_dir,
-        label='my_label',
+        tags=('my-tag,'),
     )
 
   build_artifacts = build.get_artifacts(shards)

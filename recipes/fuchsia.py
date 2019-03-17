@@ -282,7 +282,7 @@ def BuildAndTriggerTester(api, repo, gcs_bucket, run_host_tests,
     shards = api.testsharder.execute(
         'create test shards',
         build_dir=build.fuchsia_build_dir,
-        label=environment_label,
+        tags=(environment_label,) if environment_label else [],
     )
 
   build_artifacts = build.get_artifacts(shards)
@@ -467,7 +467,7 @@ def BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
     shards = api.testsharder.execute(
         'create test shards',
         build_dir=build.fuchsia_build_dir,
-        label=environment_label,
+        tags=(environment_label,) if environment_label else [],
     )
 
   build_artifacts = build.get_artifacts(shards)
