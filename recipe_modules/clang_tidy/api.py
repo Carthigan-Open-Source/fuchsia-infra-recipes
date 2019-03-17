@@ -63,6 +63,7 @@ class ClangTidyApi(recipe_api.RecipeApi):
                     'is_debug=true',
                     'import("//%sboards/x64.gni")' % project,
                     'fuchsia_packages+=[%s]' % packages,
+                    'import("//products/core.gni")',
                 ]),
                 '--export-compile-commands',
             ])

@@ -465,7 +465,7 @@ Args:
   source_dir (Path): Path to project source root.
   build_dir (Path): Path to project build root.
 
-&mdash; **def [get\_line\_from\_offset](/recipe_modules/clang_tidy/api.py#102)(self, f, offset):**
+&mdash; **def [get\_line\_from\_offset](/recipe_modules/clang_tidy/api.py#103)(self, f, offset):**
 
 Get the file line and char number from a file offset.
 
@@ -477,7 +477,7 @@ Args:
   filename (str): Path to file.
   offset (int): Offset to convert.
 
-&mdash; **def [run](/recipe_modules/clang_tidy/api.py#128)(self, name, path, compile_commands, checks=['\*']):**
+&mdash; **def [run](/recipe_modules/clang_tidy/api.py#129)(self, name, path, compile_commands, checks=['\*']):**
 
 Runs clang-tidy on the most recent commit and returns parsed json output.
 
