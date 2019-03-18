@@ -173,7 +173,12 @@ def GenTests(api):
   )
   yield api.build.test(
       'release',
-      properties=dict(build_type='release', checkout_snapshot=True),
+      properties=dict(
+          build_type='release',
+          checkout_snapshot=True,
+          product='topaz/products/default.gni',
+          board='topaz/boards/x64.gni',
+      ),
   )
   yield api.build.test(
       'lto',

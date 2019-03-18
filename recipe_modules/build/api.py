@@ -402,6 +402,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         if match:
           gn_args.append(
               'build_info_version="%s"' % match.group('candidate_name'))
+      # Parse product & board out of their paths
+      if product:
+        product_base = os.path.splitext(os.path.basename(product))[0]
+        gn_args.append(
+          'build_info_product="%s"' % product_base)
+      if board:
+        board_base = os.path.splitext(os.path.basename(board))[0]
+        gn_args.append(
+          'build_info_board="%s"' % board_base)
 
     build = self.FuchsiaBuildResults(
         api=self.m,
