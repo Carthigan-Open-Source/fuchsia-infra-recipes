@@ -85,7 +85,9 @@ PROPERTIES = {
             help='Whether the built sdk is published.',
             default=False),
     'sdk_id':
-        Property(kind=str, help='SDK version id', default=None)
+        Property(kind=str, help='SDK version id', default=None),
+    'use_old_names':
+        Property(kind=bool, help='Temporary property to handle soft transition.', default=True)
 }
 
 GCS_PATH_TEMPLATE = 'sdk/%s/%s-amd64'
@@ -150,7 +152,7 @@ def RelocateArtifacts(api, builds, include_images, sdk_id):
 
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
-             sdk_name, cipd_root, include_images, publish, sdk_id):
+             sdk_name, cipd_root, include_images, publish, sdk_id, use_old_names):
   build = api.buildbucket.build
 
   revision = build.input.gitiles_commit.id
@@ -176,9 +178,15 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
             step_name='schedule image builds'))
 
   sdk_schedule_reqs = []
-  builder_names = [
-      'sdk-subbuild-%s-%s' % (target, api.platform.name) for target in TARGETS
-  ]
+  builder_names =[]
+  if use_old_names:
+    builder_names = [
+        'sdk-subbuild-%s-%s' % (target, api.platform.name) for target in TARGETS
+    ]
+  else:  # pragma: no cover
+    builder_names = [
+        'sdk-%s-subbuild-%s-%s' % (sdk_name, target, api.platform.name) for target in TARGETS
+    ]
   for builder_name in builder_names:
     sdk_schedule_reqs.append(
         api.buildbucket.schedule_request(
