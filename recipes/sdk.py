@@ -306,12 +306,13 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
       revision=revision,
       update_latest=True,
       sdk_id=sdk_id,
+      build_id=str(build.id)
   )
 
 
 def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
                  cipd_pkg_name, archive_path, remote, revision, update_latest,
-                 sdk_id):
+                 sdk_id, build_id):
   sdk_dir = api.path['cleanup'].join(sdk_name)
 
   # Extract the archive to a directory for CIPD processing.
@@ -339,11 +340,12 @@ def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
           revision=revision,
           update_latest=update_latest,
           sdk_id=sdk_id,
+          build_id=build_id,
       )
 
 
 def UploadArchive(api, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, sdk,
-                  out_dir, remote, revision, update_latest, sdk_id):
+                  out_dir, remote, revision, update_latest, sdk_id, build_id):
   api.gsutil.upload(
       bucket=gcs_archive_bucket,
       src=sdk,
@@ -352,18 +354,22 @@ def UploadArchive(api, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, sdk,
       name='upload fuchsia-sdk %s' % sdk_id,
       # Publicly available.
       unauthenticated_url=True)
-  # Note that this will upload the snapshot to a location different from the
-  # path that api.fuchsia copied it to. This uses a path based on the hash of
-  # the SDK artifact, not based on the hash of the snapshot itself. Clients can
-  # use this to find the snapshot used to build a specific SDK artifact.
-  snapshot_file = api.path['cleanup'].join('jiri.snapshot')
-  api.jiri.snapshot(snapshot_file)
-  api.gsutil.upload(
-      bucket='fuchsia-snapshots',
-      src=snapshot_file,
-      dst=sdk_id,
-      link_name='jiri.snapshot',
-      name='upload jiri.snapshot')
+  # Only upload a snapshot if this build was invoked by the scheduler.  If the
+  # sdk_id equals the build_id then the sdk_id was not passed as a property by
+  # another recipe.
+  if sdk_id == build_id:
+    # Note that this will upload the snapshot to a location different from the
+    # path that api.fuchsia copied it to. This uses a path based on the hash of
+    # the SDK artifact, not based on the hash of the snapshot itself. Clients can
+    # use this to find the snapshot used to build a specific SDK artifact.
+    snapshot_file = api.path['cleanup'].join('jiri.snapshot')
+    api.jiri.snapshot(snapshot_file)
+    api.gsutil.upload(
+        bucket='fuchsia-snapshots',
+        src=snapshot_file,
+        dst=sdk_id,
+        link_name='jiri.snapshot',
+        name='upload jiri.snapshot')
 
   if update_latest:
     # Record the sdk_id of the most recently uploaded archive for downstream autorollers.
