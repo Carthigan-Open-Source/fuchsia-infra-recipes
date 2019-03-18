@@ -168,7 +168,7 @@ def RunSteps(api, run_tests, test_in_shards, pave, device_type, runtests_args,
   api.testing.test_api.shards_step_data(
     [api.testsharder.test_api.test(
         name='test0',
-        location='/path/to/test0',
+        path='/path/to/test0',
         os='fuchsia',
     )])
 
@@ -341,7 +341,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test0',
-                          location='/path/to/test0',
+                          path='/path/to/test0',
                           os='fuchsia',
                       )
                   ],
@@ -352,7 +352,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test1',
-                          location='/path/to/test1',
+                          path='/path/to/test1',
                           os='linux',
                       )
                   ],
@@ -376,7 +376,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test0',
-                          location='/path/to/test0',
+                          path='/path/to/test0',
                           os='fuchsia',
                       )
                   ],
@@ -387,7 +387,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test1',
-                          location='/path/to/test1',
+                          path='/path/to/test1',
                           os='linux',
                       )
                   ],
@@ -411,7 +411,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test',
-                          location='/path/to/test',
+                          path='/path/to/test',
                           os='linux',
                       )
                   ],
@@ -434,7 +434,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test',
-                          location='/path/to/test',
+                          path='/path/to/test',
                           os='linux',
                           deps=['/path/to/dep'],
                       )
@@ -458,7 +458,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test0',
-                          location='/path/to/test0',
+                          path='/path/to/test0',
                           os='fuchsia',
                       )
                   ],
@@ -469,7 +469,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test1',
-                          location='/path/to/test1',
+                          path='/path/to/test1',
                           os='fuchsia',
                       )
                   ],
@@ -480,7 +480,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test2',
-                          location='/path/to/test2',
+                          path='/path/to/test2',
                           os='fuchsia',
                       )
                   ],

@@ -25,18 +25,20 @@ class Test(object):
     """Creates a new Test from a JSON-compatible dict."""
     return Test(
         name=jsond['name'],
-        location=jsond['location'],
+        # TODO(joshuaseaton): Delete location lookup once the build has stopped
+        # emitting that key.
+        path=jsond.get('path') or jsond['location'],
         os=jsond['os'],
         command=jsond.get('command', []),
         deps=jsond.get('deps', []),
     )
 
-  def __init__(self, name, location, os, command=[], deps=[]):
+  def __init__(self, name, path, os, command=[], deps=[]):
     """Initializes a Test.
 
     Args:
       name (str): The name of the test.
-      location (str): The path to the test.
+      path (str): The path to the test.
       os (str): The OS on which the test is intended to run.
       command (list(str)): The command used to invoke the test.
       deps (list(str)): The runtime dependencies of the test given as
@@ -45,8 +47,8 @@ class Test(object):
     """
     assert isinstance(name, str)
     self._name = name
-    assert isinstance(location, str)
-    self._location = location
+    assert isinstance(path, str)
+    self._path = path
     assert os in ['fuchsia', 'linux', 'mac'], 'OS "%s" is not supported' % os
     self._os = os
     assert all(isinstance(e, str) for e in command)
@@ -60,12 +62,12 @@ class Test(object):
     return self._name
 
   @property
-  def location(self):
+  def path(self):
     """The path (str) to the test.
 
     In the case of Fuchsia, this a path on target; in the case of Linux and
     Mac, the path is on disk, relative to the build directory."""
-    return self._location
+    return self._path
 
   @property
   def os(self):
@@ -96,7 +98,7 @@ class Test(object):
     """
     ret = {
         'name': self.name,
-        'location': self.location,
+        'path': self.path,
         'os': self.os,
     }
     if self.command:

@@ -801,7 +801,7 @@ def GenTests(api):
                       tests=[
                           api.testsharder.test(
                               name='test0',
-                              location='/path/to/test0',
+                              path='/path/to/test0',
                               os='fuchsia',
                           )
                       ],
@@ -812,7 +812,7 @@ def GenTests(api):
                       tests=[
                           api.testsharder.test(
                               name='test1',
-                              location='/path/to/test1',
+                              path='/path/to/test1',
                               os='linux',
                           )
                       ],
@@ -851,7 +851,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test0',
-                          location='/path/to/test0',
+                          path='/path/to/test0',
                           os='fuchsia',
                       )
                   ],
@@ -862,7 +862,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test1',
-                          location='/path/to/test1',
+                          path='/path/to/test1',
                           os='linux',
                       )
                   ],

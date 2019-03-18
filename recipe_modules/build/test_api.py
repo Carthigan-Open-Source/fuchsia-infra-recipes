@@ -110,14 +110,14 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         {
             'test': {
                 'name': '//public/lib/foo:foo_tests',
-                'location': 'path/on/disk/to/test',
+                'path': 'path/on/disk/to/test',
                 'os': 'linux',
             }
         },
         {
             'test': {
                 'name': '//lib/bar:bar_unittests',
-                'location': 'path/on/fuchsia/to/test',
+                'path': 'path/on/fuchsia/to/test',
                 'os': 'fuchsia',
             }
         },

@@ -29,7 +29,7 @@ RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 # Please use led to test zircon and fuchsia recipe runs when updating these pins.
 
 BOTANIST_CIPD_VERSION = 'git_revision:b9ef6b4a335a5300a5f8153127f3a15832ecfe4d'
-TESTRUNNER_CIPD_VERSION = 'git_revision:de1796a01362e22b08adf56bdad22a2556c70921'
+TESTRUNNER_CIPD_VERSION = 'git_revision:776593569b6dea3bf2caec618e0ac817c4d4fdef'
 FASTBOOT_CIPD_VERSION = 'version:28.0.1-4986621'
 
 # Name of BigQuery project and table for uploading artifacts.
@@ -369,10 +369,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if shard:
       for test in shard.tests:
         if test.os in ['linux', 'mac']:
-          register_link(test.location)
+          register_link(test.path)
           for dep in test.deps:
             # GN might record a test as its own runtime dependency.
-            if dep != test.location:
+            if dep != test.path:
               register_link(dep)
 
     isolate_tree.create_links('create tree of build artifacts')
@@ -962,7 +962,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         # Produce runtests file for shard.
         test_locations = []
         for test in shard.tests:
-          test_locations.append(test.location)
+          test_locations.append(test.path)
         runtests_file = self.m.path['cleanup'].join('tests-%s' % shard.name)
         self.m.file.write_text(
             name='write test list',

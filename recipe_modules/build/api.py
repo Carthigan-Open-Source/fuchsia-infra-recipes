@@ -601,7 +601,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       for test_spec in test_spec_manifest:
         test = self.m.testsharder.Test.from_jsonish(test_spec['test'])
         if test.os != 'fuchsia':
-          ninja_targets.append(test.location)
+          ninja_targets.append(test.path)
 
       self.m.ninja(
           build_dir=build.fuchsia_build_dir,

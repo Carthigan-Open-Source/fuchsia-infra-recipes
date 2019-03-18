@@ -30,7 +30,7 @@ def RunSteps(api):
     shard.targets_fuchsia
     for test in shard.tests:
       test.name
-      test.location
+      test.path
       test.os
       test.command
       test.deps
@@ -43,7 +43,7 @@ def GenTests(api):
         name='QEMU',
         tests=[api.testsharder.test(
             name='test1',
-            location='/path/to/test1',
+            path='/path/to/test1',
             os='fuchsia',
             command=['run', 'fuchsia-pkg://my-uri'],
         )],
@@ -53,7 +53,7 @@ def GenTests(api):
         name='Linux',
         tests=[api.testsharder.test(
             name='test2',
-            location='/path/to/test2',
+            path='/path/to/test2',
             os='linux',
             deps=['/path/to/a/runtime/dep'],
         )],
