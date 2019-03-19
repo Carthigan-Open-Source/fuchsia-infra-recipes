@@ -122,8 +122,9 @@ PROPERTIES = {
             kind=bool,
             help='Whether to run target tests',
             default=False),
-    'debug_symbol_bucket':
+    'build.debug_symbol_bucket':
         Property(
+            param_name='debug_symbol_bucket',
             kind=str,
             help='GCS bucket for uploading debug symbols',
             default='fuchsia-infra-debug-symbols'),

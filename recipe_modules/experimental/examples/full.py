@@ -14,13 +14,10 @@ def RunSteps(api):
   assert api.experimental.builder_tester
   assert api.experimental.resultstore
   assert api.experimental.host_driven
-  assert api.experimental.upload_debug_symbols
-
 
 def GenTests(api):
   yield api.test('basic') + api.properties(**dict({
       'experimental.builder_tester': True,
       'experimental.resultstore': True,
       'experimental.host_driven': True,
-      'experimental.upload_debug_symbols': True,
   }))

@@ -224,7 +224,6 @@ def GenTests(api):
       'board_with_packages_builder_tester_api',
       properties=dict({
           'experimental.builder_tester': True,
-          'experimental.upload_debug_symbols': True,
           'build.board': 'topaz/boards/x64.gni',
           'build.packages': ['topaz/packages/default'],
           'build.include_breakpad_symbols': True,
@@ -249,6 +248,17 @@ def GenTests(api):
       ),
   ) + api.path.exists(api.path['start_dir'].join('out', 'x64', 'obj', 'build',
                                                  'images', 'system.snapshot'))
+
+  # Test case for uploading debug symbols
+  yield api.build.test(
+      'upload_debug_symbols',
+      properties=dict(
+          build_type='release',
+          target='x64',
+          run_tests=True,
+          gcs_bucket='###fuchsia-build###',
+      ),
+  ) + api.path.exists(api.path['start_dir'].join('out', 'x64', 'ids.txt'))
 
   # Test case for custom Clang toolchain.
   yield api.build.test(

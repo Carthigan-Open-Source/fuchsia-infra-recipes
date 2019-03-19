@@ -58,7 +58,7 @@ BIGQUERY_ARTIFACTS_DATASET = 'artifacts'
 BUILD_RESULTS_JSON = 'build_results.json'
 
 # Please use led to test fuchsia recipe runs when updating these pins.
-UPLOAD_DEBUG_SYMBOLS_CIPD_VERSION = 'git_revision:42f2b49712912f56d1e48454b0581bd6e2973547'
+UPLOAD_DEBUG_SYMBOLS_CIPD_VERSION = 'git_revision:284bb291e2b7bbdae7211195942d483ea0492ccd'
 
 
 class FuchsiaBuildResults(object):
@@ -653,10 +653,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._upload_tracing_data(build_results, gcs_bucket)
     self._run_bloaty(build_results, gcs_bucket)
     self._upload_fvm_size(build_results)
-    if self.m.experimental.upload_debug_symbols:
-      self._upload_debug_symbols(build_results)
+    self._upload_debug_symbols(build_results)
 
   def _upload_debug_symbols(self, build_results):
+    if not self.m.path.exists(build_results.ids):
+      return
     with self.m.step.nest('ensure upload_debug_symbols'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()
