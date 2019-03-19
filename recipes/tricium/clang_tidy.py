@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for running Tricium clang-format analyzer."""
 
+import os
+
 from contextlib import contextmanager
 
 from recipe_engine.recipe_api import Property
@@ -82,7 +84,7 @@ def RunSteps(api, project, manifest, remote, name, checks):
       api.tricium.add_comment(
           'ClangTidy/%s' % err['DiagnosticName'],
           '%s: %s' % (err['DiagnosticName'], err['Message']),
-          err['FilePath'],
+          os.path.relpath(str(err['FilePath']), str(checkout_dir)),
           start_line=sline,
           start_char=schar,
           end_line=sline,
