@@ -113,6 +113,7 @@ class ClangTidyApi(recipe_api.RecipeApi):
     """
     file_data = self.m.file.read_text(
         'read %s' % f, f, test_data='''test
+
 newlineoutput''')
     line = 1
     char = 1
@@ -140,7 +141,8 @@ newlineoutput''')
     assert len(checks) > 0
     self._ensure()
     clang_tidy = self._cipd_dir.join('bin', 'clang-tidy')
-    clang_tidy_diff = self._cipd_dir.join('share', 'clang', 'clang-tidy-diff.py')
+    clang_tidy_diff = self._cipd_dir.join('share', 'clang',
+                                          'clang-tidy-diff.py')
     warnings_file = self.m.path['cleanup'].join('clang_tidy_fixes.yaml')
 
     with self.m.step.nest(name):

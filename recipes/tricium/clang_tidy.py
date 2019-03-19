@@ -85,6 +85,8 @@ def RunSteps(api, project, manifest, remote, name, checks):
           err['FilePath'],
           start_line=sline,
           start_char=schar,
+          end_line=sline,
+          end_char=schar,
       )
 
   api.tricium.write_comments(dump=True)
@@ -93,7 +95,7 @@ def RunSteps(api, project, manifest, remote, name, checks):
 def GenTests(api):
   has_errors_json = {
       'Diagnostics': [{
-          'FileOffset': 1,
+          'FileOffset': 12,
           'DiagnosticName': 'fuchsia-default',
           'Message': 'error',
           'FilePath': 'path/to/file'

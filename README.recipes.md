@@ -512,7 +512,7 @@ Args:
   filename (str): Path to file.
   offset (int): Offset to convert.
 
-&mdash; **def [run](/recipe_modules/clang_tidy/api.py#129)(self, name, path, compile_commands, checks=['\*']):**
+&mdash; **def [run](/recipe_modules/clang_tidy/api.py#130)(self, name, path, compile_commands, checks=['\*']):**
 
 Runs clang-tidy on the most recent commit and returns parsed json output.
 
