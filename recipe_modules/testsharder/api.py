@@ -117,9 +117,10 @@ class Shard(object):
         name=jsond['name'],
         tests=[Test.from_jsonish(test) for test in jsond['tests']],
         dimensions=jsond['environment']['dimensions'],
+        service_account=jsond['environment'].get('service_account', '')
     )
 
-  def __init__(self, name, tests, dimensions):
+  def __init__(self, name, tests, dimensions, service_account=''):
     """Initializes a Shard.
 
     Args:
@@ -127,6 +128,8 @@ class Shard(object):
       tests (seq[Test]): A sequence of tests.
       dimensions (dict[str]str): A dictionary of Swarming dimensions, mapping
         name to value.
+      service_account (str): A service account to be attached to a swarming
+        task when this shard is run.
     """
     assert isinstance(name, str)
     self._name = name
@@ -135,6 +138,7 @@ class Shard(object):
     for k, v in dimensions.iteritems():
       assert isinstance(k, str)
       self._dimensions[k] = str(v)
+    self._service_account = service_account
 
   @property
   def name(self):
@@ -160,17 +164,26 @@ class Shard(object):
     """Returns whether the shard of tests is meant to run on or against fuchsia."""
     return self.os not in ['Linux', 'Mac']
 
+  @property
+  def service_account(self):
+    """Returns any service account (string) to be attached to a swarming
+      task when this shard is run. Empty if unset."""
+    return self._service_account
+
   def render_to_jsonish(self):
     """Returns a JSON-compatible dict representing the Shard.
 
     The format follows the format os testsharder.Shard found here:
     https://fuchsia.googlesource.com/tools/+/master/testsharder/shard.go
     """
-    return {
+    ret = {
         'name': self.name,
         'tests': [test.render_to_jsonish() for test in self.tests],
         'environment': { 'dimensions': self.dimensions },
     }
+    if self.service_account:
+      ret['service_account'] = self.service_account
+    return ret
 
 
 class TestsharderApi(recipe_api.RecipeApi):

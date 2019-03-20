@@ -691,8 +691,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         self.testrunner_version,
     )
 
-    request = self.m.swarming.task_request().with_name(shard.name)
-    return (request.with_slice(0, request[0].
+    request = (self.m.swarming.task_request().
+        with_name(shard.name).
+        with_service_account(shard.service_account)
+    ) #yapf: disable
+    return request.with_slice(0, request[0].
       with_command(cmd).
       with_isolated(isolated_hash).
       with_dimensions(**dimensions).
@@ -701,7 +704,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_execution_timeout_secs(timeout_secs).
       with_outputs(outputs).
       with_cipd_ensure_file(ensure_file)
-    )) #yapf: disable
+    ) #yapf: disable
 
   def _extract_test_results(self,
                             step_name,

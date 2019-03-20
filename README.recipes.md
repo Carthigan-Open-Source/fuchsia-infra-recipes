@@ -1230,7 +1230,7 @@ Args:
 
 An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds.
 
-&mdash; **def [analyze\_task\_result](/recipe_modules/testing/api.py#1103)(self, result, ids_txt, symbolize_tool, llvm_symbolizer, symbolizer_output=None):**
+&mdash; **def [analyze\_task\_result](/recipe_modules/testing/api.py#1106)(self, result, ids_txt, symbolize_tool, llvm_symbolizer, symbolizer_output=None):**
 
 Analyzes a swarming.TaskResult and reports results as a step.
 
@@ -1261,7 +1261,7 @@ Args:
 
 The current version of botanist being used.
 
-&mdash; **def [deprecated\_test](/recipe_modules/testing/api.py#780)(self, build_artifacts, pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
+&mdash; **def [deprecated\_test](/recipe_modules/testing/api.py#783)(self, build_artifacts, pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
 
 Tests a Fuchsia build on the specified device.
 
@@ -1311,7 +1311,7 @@ The directory on target to which target test results will be written.
 
 &mdash; **def [test](/recipe_modules/testing/api.py#189)(self, build_artifacts):**
 
-&mdash; **def [test\_in\_shards](/recipe_modules/testing/api.py#927)(self, pool, build_artifacts, shards, timeout_secs=(40 \* 60)):**
+&mdash; **def [test\_in\_shards](/recipe_modules/testing/api.py#930)(self, pool, build_artifacts, shards, timeout_secs=(40 \* 60)):**
 
 Tests a Fuchsia build by sharding.
 
@@ -1348,14 +1348,14 @@ The tool assigns a unique name to each produced shard.
 Testsharder tool:
 https://fuchsia.googlesource.com/tools/+/master/cmd/testsharder/
 
-#### **class [TestsharderApi](/recipe_modules/testsharder/api.py#176)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+#### **class [TestsharderApi](/recipe_modules/testsharder/api.py#189)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 Module for interacting with the Testsharder tool.
 
 The testsharder tool accepts a set of test specifications and produces
 a file containing shards of execution.
 
-&mdash; **def [execute](/recipe_modules/testsharder/api.py#200)(self, step_name, build_dir, tags=(), mode=None, output_file=None):**
+&mdash; **def [execute](/recipe_modules/testsharder/api.py#213)(self, step_name, build_dir, tags=(), mode=None, output_file=None):**
 
 Executes the testsharder tool.
 

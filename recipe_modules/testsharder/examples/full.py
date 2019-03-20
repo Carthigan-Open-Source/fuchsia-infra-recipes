@@ -48,6 +48,7 @@ def GenTests(api):
             command=['run', 'fuchsia-pkg://my-uri'],
         )],
         dimensions=dict(device_type='QEMU'),
+        service_account='myacct@example.iam.gserviceaccount.com'
       ),
       api.testsharder.shard(
         name='Linux',
