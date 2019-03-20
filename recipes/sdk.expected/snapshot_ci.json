@@ -496,9 +496,9 @@
       "python",
       "-u",
       "[START_DIR]/scripts/sdk/merger/merge.py",
-      "--alpha-archive",
+      "--first-archive",
       "[START_DIR]/archives/sdk-subbuild-arm64-linux/topaz.tar.gz",
-      "--beta-archive",
+      "--second-archive",
       "[START_DIR]/archives/sdk-subbuild-x64-linux/topaz.tar.gz",
       "--output-archive",
       "[CLEANUP]/merged_sdk_archive.tar.gz"

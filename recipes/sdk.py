@@ -343,17 +343,16 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
   FetchSdkArtifacts(api, builds)
 
   # Merge the SDK archives for each target into a single archive.
-  # Note that "alpha" and "beta" below have no particular meaning.
   merge_path = checkout.root_dir.join('scripts', 'sdk', 'merger', 'merge.py')
   full_archive_path = api.path['cleanup'].join('merged_sdk_archive.tar.gz')
   api.python(
       'merge sdk archives',
       merge_path,
       args=[
-          '--alpha-archive',
+          '--first-archive',
           api.path['start_dir'].join('archives', builder_names[0],
                                      'topaz.tar.gz'),
-          '--beta-archive',
+          '--second-archive',
           api.path['start_dir'].join('archives', builder_names[1],
                                      'topaz.tar.gz'),
           '--output-archive',
