@@ -208,13 +208,13 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
   if run_tests:
     if test_in_shards:
       all_results = api.testing.test_in_shards(
-          test_pool='fuchsia.tests',
+          pool='fuchsia.tests',
           build_artifacts=build_artifacts,
           shards=shards)
     else:
       test_results = api.testing.deprecated_test(
           build_artifacts=build_artifacts,
-          test_pool='fuchsia.tests',
+          pool='fuchsia.tests',
           pave=pave,
           test_cmds=['runtests' + runtests_args] if run_tests else None,
           device_type=device_type,

@@ -48,9 +48,9 @@ PROPERTIES = {
             kind=str,
             help='Shell-quoted string to add to the runtests commandline',
             default=''),
-    'test.test_pool':
+    'test.pool':
         Property(
-            param_name='test_pool',
+            param_name='pool',
             kind=str,
             help='Swarming pool from which a test task will be drawn',
             default='fuchsia.tests'),
@@ -77,9 +77,9 @@ PROPERTIES = {
             help='Whether to pave images the device for testing. (Ignored if'
             ' device_type == QEMU)',
             default=True),
-    'test.test_timeout_secs':
+    'test.timeout_secs':
         Property(
-            param_name='test_timeout_secs',
+            param_name='timeout_secs',
             kind=Single((int, float)),
             help='How long to wait until timing out on tests',
             default=40 * 60),

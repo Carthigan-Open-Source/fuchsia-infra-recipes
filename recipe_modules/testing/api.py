@@ -171,36 +171,36 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   BuildArtifacts = build_artifacts.BuildArtifacts
 
   def __init__(self, swarming_expiration_timeout_secs, swarming_io_timeout_secs,
-               test_in_shards, runtests_args, test_pool, device_type,
-               networking_for_tests, pave, test_timeout_secs, requires_secrets,
+               test_in_shards, runtests_args, pool, device_type,
+               networking_for_tests, pave, timeout_secs, requires_secrets,
                *args, **kwargs):
     super(FuchsiaTestApi, self).__init__(*args, **kwargs)
     self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
     self._swarming_io_timeout_secs = swarming_io_timeout_secs
     self._test_in_shards = test_in_shards
     self._runtests_args = runtests_args
-    self._test_pool = test_pool
+    self._pool = pool
     self._device_type = device_type
     self._networking_for_tests = networking_for_tests
     self._pave = pave
-    self._test_timeout_secs = test_timeout_secs
+    self._timeout_secs = timeout_secs
     self._requires_secrets = requires_secrets
 
   def test(self, build_artifacts):
-    self._test_timeout_secs = int(self._test_timeout_secs)
+    self._timeout_secs = int(self._timeout_secs)
     all_results = []
     if self._test_in_shards:
       all_results = self.test_in_shards(
-          test_pool=self._test_pool,
+          pool=self._pool,
           build_artifacts=build_artifacts,
           shards=build_artifacts.shards,
-          timeout_secs=self._test_timeout_secs)
+          timeout_secs=self._timeout_secs)
     else:
       all_results = [
           self.deprecated_test(
               build_artifacts=build_artifacts,
-              test_pool=self._test_pool,
-              timeout_secs=self._test_timeout_secs,
+              pool=self._pool,
+              timeout_secs=self._timeout_secs,
               pave=self._pave,
               test_cmds=[
                   'runtests -o %s %s' % (
@@ -452,7 +452,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     self.m.file.write_text('write runcmds', output_path, '\n'.join(runcmds))
     self.m.step.active_result.presentation.logs['runcmds'] = runcmds
 
-  def _construct_qemu_task_request(self, task_name, build_artifacts, test_pool,
+  def _construct_qemu_task_request(self, task_name, build_artifacts, pool,
                                    timeout_secs, external_network,
                                    secret_bytes):
     """Constructs a Swarming task request which runs Fuchsia tests inside QEMU.
@@ -462,7 +462,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     Args:
       build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
-      test_pool (str): Swarming pool from which the test task will be drawn.
+      pool (str): Swarming pool from which the test task will be drawn.
       timeout_secs (int): The amount of seconds to wait for the tests to
         execute before giving up.
       external_network (bool): Whether to give Fuchsia inside QEMU access
@@ -524,7 +524,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     return (request.with_slice(0, request[0].
       with_command(botanist_cmd).
       with_isolated(isolated_hash).
-      with_dimensions(pool=test_pool, os='Debian', cpu=build_artifacts.target, kvm='1').
+      with_dimensions(pool=pool, os='Debian', cpu=build_artifacts.target, kvm='1').
       with_io_timeout_secs(self._swarming_io_timeout_secs).
       with_execution_timeout_secs(timeout_secs).
       with_expiration_secs(self._swarming_expiration_timeout_secs).
@@ -537,7 +537,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                                      task_name,
                                      device_type,
                                      build_artifacts,
-                                     test_pool,
+                                     pool,
                                      pave,
                                      timeout_secs,
                                      extra_dimensions={},
@@ -549,7 +549,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     Args:
       build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
-      test_pool (str): Swarming pool from which the test task will be drawn.
+      pool (str): Swarming pool from which the test task will be drawn.
       pave (bool): Whether or not the build artifacts should be paved.
       timeout_secs (int): The amount of seconds to wait for the tests to
         execute before giving up.
@@ -602,7 +602,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     isolated_hash = self._isolate_build_artifacts(isolate_tree, build_artifacts)
 
     dimensions = {
-        'pool': test_pool,
+        'pool': pool,
         'device_type': device_type,
     }
     dimensions.update(extra_dimensions)
@@ -779,7 +779,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   def deprecated_test(self,
                       build_artifacts,
-                      test_pool,
+                      pool,
                       test_cmds,
                       device_type,
                       timeout_secs=40 * 60,
@@ -795,7 +795,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     Args:
       build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
-      test_pool (str): Swarming pool from which the test task will be drawn.
+      pool (str): Swarming pool from which the test task will be drawn.
       timeout_secs (int): The amount of seconds to wait for the tests to
         execute before giving up.
       external_network (bool): Whether to enable access to the external
@@ -855,7 +855,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       task = self._construct_qemu_task_request(
           task_name='all tests',
           build_artifacts=build_artifacts,
-          test_pool=test_pool,
+          pool=pool,
           timeout_secs=timeout_secs,
           external_network=external_network,
           secret_bytes=secret_bytes,
@@ -865,7 +865,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           task_name='all tests',
           device_type=device_type,
           build_artifacts=build_artifacts,
-          test_pool=test_pool,
+          pool=pool,
           pave=pave,
           timeout_secs=timeout_secs,
           extra_dimensions=extra_dimensions,
@@ -925,7 +925,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   # TODO(mknyszek): Rename to test and delete test when this is stable.
   def test_in_shards(self,
-                     test_pool,
+                     pool,
                      build_artifacts,
                      shards,
                      timeout_secs=40 * 60):
@@ -935,7 +935,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     the end of the build.
 
     Args:
-      test_pool (str): The Swarming pool to schedule test tasks in.
+      pool (str): The Swarming pool to schedule test tasks in.
       build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
       shards (List): A list of Shards, each representing one test shard.
       environment_label (str): test environment label on which the testsharder
@@ -1018,7 +1018,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           task_requests.append(
               self._construct_qemu_task_request(
                   task_name=shard.name,
-                  test_pool=test_pool,
+                  pool=pool,
                   build_artifacts=build_artifacts,
                   timeout_secs=timeout_secs,
                   # TODO(IN-654): Add support for external_network and secret_bytes.

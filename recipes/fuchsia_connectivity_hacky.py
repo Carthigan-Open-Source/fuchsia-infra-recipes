@@ -52,7 +52,7 @@ def RunSteps(api, testbed):
   build_artifacts = build.get_artifacts()
   test_results = api.testing.deprecated_test(
       build_artifacts=build_artifacts,
-      test_pool='fuchsia.tests.connectivity',
+      pool='fuchsia.tests.connectivity',
       timeout_secs=60*60,
       pave=True,
       test_cmds=['run fuchsia-pkg://fuchsia.com/sl4f#meta/sl4f.cmx'],

@@ -163,7 +163,7 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
       build_artifacts = build.get_artifacts()
       test_results = api.testing.deprecated_test(
           build_artifacts=build_artifacts,
-          test_pool=test_pool,
+          pool=test_pool,
           pave=pave,
           test_cmds=test_cmds,
           device_type=device_type,

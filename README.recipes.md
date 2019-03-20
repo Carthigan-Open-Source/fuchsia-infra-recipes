@@ -1261,7 +1261,7 @@ Args:
 
 The current version of botanist being used.
 
-&mdash; **def [deprecated\_test](/recipe_modules/testing/api.py#780)(self, build_artifacts, test_pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
+&mdash; **def [deprecated\_test](/recipe_modules/testing/api.py#780)(self, build_artifacts, pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, external_network=False, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
 
 Tests a Fuchsia build on the specified device.
 
@@ -1270,7 +1270,7 @@ the end of the build.
 
 Args:
   build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
-  test_pool (str): Swarming pool from which the test task will be drawn.
+  pool (str): Swarming pool from which the test task will be drawn.
   timeout_secs (int): The amount of seconds to wait for the tests to
     execute before giving up.
   external_network (bool): Whether to enable access to the external
@@ -1311,7 +1311,7 @@ The directory on target to which target test results will be written.
 
 &mdash; **def [test](/recipe_modules/testing/api.py#189)(self, build_artifacts):**
 
-&mdash; **def [test\_in\_shards](/recipe_modules/testing/api.py#927)(self, test_pool, build_artifacts, shards, timeout_secs=(40 \* 60)):**
+&mdash; **def [test\_in\_shards](/recipe_modules/testing/api.py#927)(self, pool, build_artifacts, shards, timeout_secs=(40 \* 60)):**
 
 Tests a Fuchsia build by sharding.
 
@@ -1319,7 +1319,7 @@ Expects the build and artifacts to be at the same place they were at
 the end of the build.
 
 Args:
-  test_pool (str): The Swarming pool to schedule test tasks in.
+  pool (str): The Swarming pool to schedule test tasks in.
   build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
   shards (List): A list of Shards, each representing one test shard.
   environment_label (str): test environment label on which the testsharder

@@ -434,7 +434,7 @@ def BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
     test_timeout_secs = int(test_timeout_secs)
     if test_in_shards:
       all_results = api.testing.test_in_shards(
-          test_pool=test_pool,
+          pool=test_pool,
           build_artifacts=build_artifacts,
           shards=build_artifacts.shards,
           timeout_secs=test_timeout_secs)
@@ -442,7 +442,7 @@ def BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
       all_results = [
           api.testing.deprecated_test(
               build_artifacts=build_artifacts,
-              test_pool=test_pool,
+              pool=test_pool,
               timeout_secs=test_timeout_secs,
               pave=pave,
               test_cmds=[
