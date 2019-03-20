@@ -272,35 +272,16 @@ def BuildAndTriggerTester(api, repo, gcs_bucket, run_host_tests,
     )
 
   build_artifacts = build.get_artifacts(shards)
-  # TODO(IN-1006): add code to trigger tester and exit
-  if api.build.run_tests:
-    hash = build_artifacts.isolate(api)
-    build_artifacts = api.testing.BuildArtifacts.download(api, hash)
-
-  # Run all the tests
-  all_results = []
-  if api.build.run_tests:
-    all_results = api.testing.test(build_artifacts)
-
-  if upload_results:
-    for test_results in all_results:
-      test_results.upload_results(
-          gcs_bucket=gcs_bucket,
-          process_coverage_data='profile' in build_artifacts.variants,
-          llvm_profdata=build_artifacts.llvm_profdata,
-          llvm_cov=build_artifacts.llvm_cov,
-          ids_txt=build_artifacts.ids,
-      )
-
-  # Raise test failures
-  with api.step.defer_results():
-    for test_results in all_results:
-      test_results.raise_failures()
 
   # If run_tests is true, then tests are included in the image, and we only care
   # about the size of the production image without tests.
   if not api.build.run_tests and build_artifacts.build_type == 'release':
     build.check_fvm_size()
+
+  if api.build.run_tests:
+    build_artifact_hash = build_artifacts.isolate(api)
+    step_result = api.step('logging build_artifact_hash', cmd=None)
+    step_result.presentation.properties['build_artifact_hash'] = build_artifact_hash
 
 
 def BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
@@ -582,19 +563,7 @@ def GenTests(api):
           'build.run_host_tests': True,
       },
   )
-  # Test cases for exercising the secrets pipeline.
-  yield api.fuchsia.test(
-      'ci_requires_secrets_new_builder_tester_api',
-      tryjob=False,
-      properties={
-          'checkout.use_snapshot': True,
-          'experimental.builder_tester': True,
-          'test.requires_secrets': True,
-          'test.networking_for_tests': True,
-          'build.run_tests': True,
-          'test.device_type': 'QEMU',
-      },
-  )
+
   yield api.fuchsia.test(
       'cq_requires_secrets_new_builder_tester_api',
       tryjob=True,
@@ -792,19 +761,5 @@ def GenTests(api):
                   ],
                   dimensions=dict(device_type='NUC'),
               ),
-          ]),
-          api.fuchsia.tasks_step_data(
-              api.swarming.task_result(
-                  id='610',
-                  name='QEMU',
-                  outputs=testrunner_outputs,
-              ),
-              api.swarming.task_result(
-                  id='710',
-                  name='NUC',
-                  outputs=testrunner_outputs,
-              ),
-          ),
-          api.fuchsia.test_step_data(shard_name='QEMU'),
-          api.fuchsia.test_step_data(shard_name='NUC'),
+          ], load_back=False),
       ])
