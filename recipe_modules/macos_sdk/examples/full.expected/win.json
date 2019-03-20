@@ -1,0 +1,13 @@
+[
+  {
+    "cmd": [
+      "do",
+      "foo"
+    ],
+    "name": "foo"
+  },
+  {
+    "jsonResult": null,
+    "name": "$result"
+  }
+]

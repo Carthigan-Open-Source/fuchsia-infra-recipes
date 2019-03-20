@@ -25,6 +25,7 @@
   * [hash](#recipe_modules-hash)
   * [jiri](#recipe_modules-jiri)
   * [lkgs](#recipe_modules-lkgs)
+  * [macos_sdk](#recipe_modules-macos_sdk) &mdash; The `macos_sdk` module provides safe functions to access a semi-hermetic XCode installation.
   * [minfs](#recipe_modules-minfs)
   * [ninja](#recipe_modules-ninja)
   * [qemu](#recipe_modules-qemu)
@@ -87,6 +88,7 @@
   * [llvm](#recipes-llvm) &mdash; Recipe for building LLVM.
   * [llvm_test_suite](#recipes-llvm_test_suite) &mdash; Recipe for building and running LLVM test-suite.
   * [luci_config](#recipes-luci_config) &mdash; Recipe for testing LUCI configs.
+  * [macos_sdk:examples/full](#recipes-macos_sdk_examples_full)
   * [minfs:examples/full](#recipes-minfs_examples_full)
   * [ninja:examples/full](#recipes-ninja_examples_full)
   * [ovmf](#recipes-ovmf) &mdash; Recipe for building OVMF firmware and uploading them to CIPD.
@@ -1102,6 +1104,43 @@ Args:
 Ensures that the lkgs tool is installed.
 
 &emsp; **@property**<br>&mdash; **def [lkgs\_tool](/recipe_modules/lkgs/api.py#54)(self):**
+### *recipe_modules* / [macos\_sdk](/recipe_modules/macos_sdk)
+
+[DEPS](/recipe_modules/macos_sdk/__init__.py#5): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+
+The `macos_sdk` module provides safe functions to access a semi-hermetic
+XCode installation.
+Available only to Google-run bots.
+
+#### **class [MacOSSDKApi](/recipe_modules/macos_sdk/api.py#10)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+
+API for using OS X SDK distributed via CIPD.
+
+&emsp; **@contextmanager**<br>&mdash; **def [\_\_call\_\_](/recipe_modules/macos_sdk/api.py#19)(self):**
+
+Sets up the XCode SDK environment.
+This call is a no-op on non-Mac platforms.
+This will deploy the helper tool and the XCode.app bundle at
+`[START_DIR]/cache/macos_sdk`.
+To avoid machines rebuilding these on every run, set up a named cache in
+your cr-buildbucket.cfg file like:
+    caches: {
+      # Cache for mac_toolchain tool and XCode.app
+      name: "macos_sdk"
+      path: "macos_sdk"
+    }
+If you have builders which e.g. use a non-current SDK, you can give them
+a uniqely named cache:
+    caches: {
+      # Cache for N-1 version mac_toolchain tool and XCode.app
+      name: "macos_sdk_old"
+      path: "macos_sdk"
+    }
+Usage:
+  with api.macos_sdk():
+    # sdk with mac build bits
+Raises:
+    StepFailure or InfraFailure.
 ### *recipe_modules* / [minfs](/recipe_modules/minfs)
 
 [DEPS](/recipe_modules/minfs/__init__.py#1): [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
@@ -1947,6 +1986,11 @@ Recipe for building and running LLVM test-suite.
 Recipe for testing LUCI configs.
 
 &mdash; **def [RunSteps](/recipes/luci_config.py#40)(api, config_project, config_set, manifest, remote):**
+### *recipes* / [macos\_sdk:examples/full](/recipe_modules/macos_sdk/examples/full.py)
+
+[DEPS](/recipe_modules/macos_sdk/examples/full.py#5): [macos\_sdk](#recipe_modules-macos_sdk), [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+
+&mdash; **def [RunSteps](/recipe_modules/macos_sdk/examples/full.py#12)(api):**
 ### *recipes* / [minfs:examples/full](/recipe_modules/minfs/examples/full.py)
 
 [DEPS](/recipe_modules/minfs/examples/full.py#5): [minfs](#recipe_modules-minfs), [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/step][recipe_engine/recipe_modules/step]
