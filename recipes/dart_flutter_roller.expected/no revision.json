@@ -1702,10 +1702,37 @@
   },
   {
     "cmd": [
+      "git",
+      "checkout",
+      "origin/master"
+    ],
+    "cwd": "[START_DIR]/topaz",
+    "infra_step": true,
+    "name": "third-party dart packages.checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout",
+      "origin/master"
+    ],
+    "cwd": "[START_DIR]/third_party/dart-pkg/pub",
+    "infra_step": true,
+    "name": "third-party dart packages.checkout (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "python",
       "-u",
       "[START_DIR]/scripts/dart/update_3p_packages.py"
     ],
+    "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
     "name": "third-party dart packages.update",
     "~followup_annotations": [
@@ -1759,6 +1786,19 @@
       "@@@STEP_LOG_LINE@commit message@Updated:@@@",
       "@@@STEP_LOG_LINE@commit message@@@@",
       "@@@STEP_LOG_END@commit message@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "origin"
+    ],
+    "cwd": "[START_DIR]/third_party/dart-pkg/pub",
+    "infra_step": true,
+    "name": "third-party dart packages.fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

@@ -200,7 +200,7 @@ def RollChanges(api, path, deps):
       commit_message=commit_message,
   )
 
-def Update3pDartPackages(api, jiri_manifest, manifest_repo, local_manifest):
+def Update3pDartPackages(api, jiri_manifest, local_manifest):
   """Updates fuchsia's third-party packages.
 
   This is a very stateful operation: in particular, it overwrites a
@@ -210,7 +210,6 @@ def Update3pDartPackages(api, jiri_manifest, manifest_repo, local_manifest):
 
   Args:
     jiri_manifest (Path): The path to a .jiri_manifest.
-    manifest_repo (Path): The path to //integration.
     local_manifest (str): The relative path to a local manifest from the jiri
       root.
   """
@@ -220,18 +219,31 @@ def Update3pDartPackages(api, jiri_manifest, manifest_repo, local_manifest):
     LOCAL_IMPORT_FORMAT.format(local_manifest=local_manifest),
   )
   # Stash the manifest changes while we are updating to prevent overwriting.
+  manifest_repo = api.path['start_dir'].join('integration')
   with api.context(cwd=manifest_repo):
     api.git('stash', 'push', '--include-untracked')
     api.jiri.update(fetch_packages=True, gc=True)
     api.git('stash', 'pop')
 
-  api.python(
-    'update',
-    api.path['start_dir'].join('scripts', 'dart', 'update_3p_packages.py'),
-  )
+  # Make sure topaz is at origin/master before running the update script to
+  # catch any dependency changes committed in between that and the revision at
+  # integration's HEAD.
+  topaz_repo = api.path['start_dir'].join('topaz')
+  with api.context(cwd=topaz_repo):
+    api.step('checkout', ['git', 'checkout', 'origin/master'])
 
   third_party_dart_pkg_repo = api.path['start_dir'].join(*THIRD_PARTY_DART_PKG_PATH)
   with api.context(cwd=third_party_dart_pkg_repo):
+    # Make sure third_party/dart-pkg is at origin/master before running the
+    # update script to catch any manual commits that extend past the revision at
+    # integration's HEAD.
+    api.step('checkout', ['git', 'checkout', 'origin/master'])
+
+    api.python(
+      'update',
+      api.path['start_dir'].join('scripts', 'dart', 'update_3p_packages.py'),
+    )
+
     changed_files = api.git(
         'ls-files', 'modified', '--deleted', '--others', '--exclude-standard',
         stdout=api.raw_io.output(),
@@ -245,12 +257,11 @@ def Update3pDartPackages(api, jiri_manifest, manifest_repo, local_manifest):
     )
     commit_step.presentation.logs['commit message'] = commit_msg.splitlines()
 
-    # We push and bypass review; even if the roller fails, the change
-    # represents a valid set of third-party packages.
-    api.git.push(
-      ref='HEAD:master',
-      ok_ret='any',
-    )
+    # Since we fetch first and since we are now at or ahead of origin/master,
+    # git push is at worst a zero-returning no-op, so cannot be a failing step.
+    api.step('fetch', ['git', 'fetch', 'origin'])
+    api.git.push(ref='HEAD:master')
+
     revision = api.git.get_hash()
     api.step.active_result.presentation.logs['revision'] = [revision]
     return revision
@@ -370,7 +381,6 @@ def UpdateDeps(api, deps, manifest_repo, manifest_path, flutter_revision,
         third_party_dart_pkg_revision = Update3pDartPackages(
           api=api,
           jiri_manifest=api.path['start_dir'].join('.jiri_manifest'),
-          manifest_repo=manifest_repo,
           local_manifest=os.path.relpath(
               str(manifest_path),
               str(api.path['start_dir']),
