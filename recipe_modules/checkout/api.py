@@ -32,11 +32,11 @@ class CheckoutResults(object):
     """Whether this checkout result is a result of checkout from snapshot"""
     return self._is_from_snapshot
 
-  def upload_results(self, gcs_bucket):
+  def upload_results(self, gcs_bucket, build_id=None):
     """Upload snapshot to a given GCS bucket."""
     assert gcs_bucket
     with self._api.m.step.nest('upload checkout results'):
-      self._api.m.gsutil.upload_file_to_gcs(self.snapshot_file, gcs_bucket)
+      self._api.m.gsutil.upload_file_to_gcs(self.snapshot_file, gcs_bucket, build_id)
 
 
 class CheckoutApi(recipe_api.RecipeApi):

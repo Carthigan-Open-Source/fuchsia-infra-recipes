@@ -42,7 +42,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
       gcs_bucket (string): The Cloud Storage bucket to use.
       src_path (Path): The path to the local file to upload.
     """
-    return self.m.gsutil.upload_file_to_gcs(src_path, gcs_bucket, hash=False)
+    return self.m.gsutil.upload_file_to_gcs(src_path, gcs_bucket)
 
   def store_test_outputs(self, gcs_bucket, test_env, test_outputs):
     """Stores test outputs in the GCS bucket and folder for the current BuildBucket build.

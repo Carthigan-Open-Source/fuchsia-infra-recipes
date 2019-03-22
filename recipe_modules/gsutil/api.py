@@ -128,13 +128,14 @@ class GSUtilApi(recipe_api.RecipeApi):
           dst_bucket, dst, unauthenticated_url=unauthenticated_url)
     return step
 
-  def upload_file_to_gcs(self, path, bucket, hash=True):
+  def upload_file_to_gcs(self, path, bucket, build_id=None):
     """Uploads a file to a GCS bucket, using the appropriate naming scheme.
 
     Args:
       path (Path): A path to the file to upload.
       bucket (str): The name of the GCS bucket to upload to.
-
+      build_id (int): The build_id defining the folder to upload the file to.
+        If unspecified, the current build id will be used
     Returns:
       The upload step.
     """
@@ -142,10 +143,12 @@ class GSUtilApi(recipe_api.RecipeApi):
 
     # The destination path is based on the buildbucket ID and the basename
     # of the local file.
-    if not self.m.buildbucket.build_id:  # pragma: no cover
-      raise self.m.step.StepFailure('buildbucket.build_id is not set')
+    if not build_id:
+      if not self.m.buildbucket.build_id:  # pragma: no cover
+        raise self.m.step.StepFailure('one of build_id or buildbucket.build_id must be set')
+      build_id = self.m.buildbucket.build_id
     basename = self.m.path.basename(path)
-    dst = 'builds/%s/%s' % (self.m.buildbucket.build_id, basename)
+    dst = 'builds/%s/%s' % (build_id, basename)
     return self.upload(
         bucket=bucket,
         src=path,

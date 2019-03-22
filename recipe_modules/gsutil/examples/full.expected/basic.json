@@ -222,7 +222,7 @@
       "failure": {
         "step": ""
       },
-      "humanReason": "buildbucket.build_id is not set"
+      "humanReason": "one of build_id or buildbucket.build_id must be set"
     },
     "name": "$result"
   }

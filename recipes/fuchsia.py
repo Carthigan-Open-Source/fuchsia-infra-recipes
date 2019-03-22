@@ -164,6 +164,11 @@ PROPERTIES = {
             kind=str,
             help='GCS bucket for uploading checkout, build, and test results',
             default=''),
+    'parent_id':
+        Property(
+            kind=long,
+            help='Parent build\'s buildbucket id',
+            default=0),
 }
 
 
@@ -173,10 +178,10 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
              include_symbol_archive, test_in_shards, run_tests, runtests_args,
              run_host_tests, test_pool, environment_tags, device_type,
              networking_for_tests, pave, test_timeout_secs, requires_secrets,
-             gcs_bucket):
+             gcs_bucket, parent_id):
   if api.experimental.builder_tester:
     BuildAndTriggerTester(api, repo, gcs_bucket, run_host_tests,
-                          environment_tags)
+                          environment_tags, parent_id)
   else:
     BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
                  target, build_type, packages, variants, gn_args, ninja_targets,
@@ -188,7 +193,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
 
 
 def BuildAndTriggerTester(api, repo, gcs_bucket, run_host_tests,
-                          environment_tags):
+                          environment_tags, parent_id):
   tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and gcs_bucket
 
@@ -201,7 +206,7 @@ def BuildAndTriggerTester(api, repo, gcs_bucket, run_host_tests,
   checkout = api.checkout()
 
   if upload_results:
-    checkout.upload_results(gcs_bucket)
+    checkout.upload_results(gcs_bucket, parent_id)
 
   with api.step.nest('validate checkout'):
     with api.step.nest('ensure json validator'):
@@ -265,7 +270,7 @@ def BuildAndTriggerTester(api, repo, gcs_bucket, run_host_tests,
     host_test_results.raise_failures()
 
   if upload_results:
-    build.upload_results(gcs_bucket=gcs_bucket, repo=repo)
+    build.upload_results(gcs_bucket=gcs_bucket, repo=repo, build_id=parent_id)
 
   shards = None
   if api.testing.tests_in_shards:
