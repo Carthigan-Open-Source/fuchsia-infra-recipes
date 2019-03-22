@@ -253,17 +253,6 @@
   },
   {
     "cmd": [],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
     "name": "make"
   },
   {
@@ -374,17 +363,6 @@
   },
   {
     "cmd": [],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
     "name": "m4"
   },
   {
@@ -495,17 +473,6 @@
   },
   {
     "cmd": [],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
     "name": "autoconf"
   },
   {
@@ -616,17 +583,6 @@
   },
   {
     "cmd": [],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
     "name": "automake"
   },
   {
@@ -737,17 +693,6 @@
   },
   {
     "cmd": [],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
     "name": "libtool"
   },
   {
@@ -858,17 +803,6 @@
   },
   {
     "cmd": [],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
     "name": "pkg-config"
   },
   {
@@ -982,17 +916,6 @@
   },
   {
     "cmd": [],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
     "name": "sdl"
   },
   {
@@ -1110,17 +1033,6 @@
   },
   {
     "cmd": [],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
     "name": "zlib"
   },
   {
@@ -1255,17 +1167,6 @@
   },
   {
     "cmd": [],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
     "name": "pixman"
   },
   {
@@ -1383,17 +1284,6 @@
   },
   {
     "cmd": [],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
     "name": "libffi"
   },
   {
@@ -1511,17 +1401,6 @@
   },
   {
     "cmd": [],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
     "name": "glib"
   },
   {
@@ -1664,17 +1543,6 @@
   },
   {
     "cmd": [],
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
     "name": "qemu"
   },
   {
@@ -1784,18 +1652,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/qemu/src",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
     "name": "qemu.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -2088,18 +1944,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/qemu/src",
-    "env": {
-      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/pkgconfig/bin"
-      ]
-    },
     "name": "qemu.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

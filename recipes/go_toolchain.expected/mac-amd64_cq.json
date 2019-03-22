@@ -150,8 +150,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/go",
-    "infra_step": true,
     "name": "cache"
   },
   {
@@ -315,8 +313,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/go",
-    "infra_step": true,
     "name": "submodule"
   },
   {
@@ -360,12 +356,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/go/src",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin",
-      "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
-    },
     "name": "update run.bash"
   },
   {

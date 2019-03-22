@@ -97,7 +97,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure_jiri (2)"
   },
   {
@@ -112,7 +111,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure_jiri.ensure_installed (2)",
+    "name": "ensure_jiri (2).ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -281,16 +280,6 @@
   },
   {
     "cmd": [],
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/go/bin"
-      ]
-    },
     "name": "linux-amd64"
   },
   {
@@ -451,16 +440,6 @@
   },
   {
     "cmd": [],
-    "env": {
-      "GOARCH": "arm64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/go/bin"
-      ]
-    },
     "name": "linux-arm64"
   },
   {
@@ -621,16 +600,6 @@
   },
   {
     "cmd": [],
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin",
-      "GOPATH": "[START_DIR]/go"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/go/bin"
-      ]
-    },
     "name": "mac-amd64"
   },
   {

@@ -523,7 +523,7 @@
     "name": "isolate build artifacts.isolate",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {
@@ -776,12 +776,11 @@
     "infra_step": true,
     "name": "isolate build artifacts (2)",
     "~followup_annotations": [
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure swarming"
   },
   {
@@ -973,7 +972,7 @@
       "[START_DIR]/args.json"
     ],
     "infra_step": true,
-    "name": "isolate build artifacts.write args.json (2)",
+    "name": "isolate build artifacts (3).write args.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@args.json@{@@@",
@@ -996,7 +995,7 @@
       "[START_DIR]/images.json"
     ],
     "infra_step": true,
-    "name": "isolate build artifacts.write images.json (2)",
+    "name": "isolate build artifacts (3).write images.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@images.json@{@@@",
@@ -1033,7 +1032,7 @@
       "[START_DIR]/shards.json"
     ],
     "infra_step": true,
-    "name": "isolate build artifacts.write shards.json (2)",
+    "name": "isolate build artifacts (3).write shards.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@shards.json@[]@@@",
@@ -1049,7 +1048,7 @@
       "{\"[CLEANUP]/build-artifacts_tmp_2/ids.txt\": [\"[CLEANUP]/build_artifacts_tmp_5/ids.txt\"], \"[CLEANUP]/build-artifacts_tmp_2/llvm_cov\": [\"[CLEANUP]/build_artifacts_tmp_5/llvm_cov\"], \"[CLEANUP]/build-artifacts_tmp_2/llvm_profdata\": [\"[CLEANUP]/build_artifacts_tmp_5/llvm_profdata\"], \"[CLEANUP]/build-artifacts_tmp_2/llvm_symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_5/llvm_symbolizer\"], \"[CLEANUP]/build-artifacts_tmp_2/minfs\": [\"[CLEANUP]/build_artifacts_tmp_5/minfs\"], \"[CLEANUP]/build-artifacts_tmp_2/netboot.zbi\": [\"[CLEANUP]/build_artifacts_tmp_5/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_2/symbolize_tool\": [\"[CLEANUP]/build_artifacts_tmp_5/symbolize_tool\"], \"[CLEANUP]/build-artifacts_tmp_2/test-infra.zbi\": [\"[CLEANUP]/build_artifacts_tmp_5/test-infra.zbi\"], \"[CLEANUP]/build-artifacts_tmp_2/zbi\": [\"[CLEANUP]/build_artifacts_tmp_5/zbi\"], \"[START_DIR]/args.json\": [\"[CLEANUP]/build_artifacts_tmp_5/args.json\"], \"[START_DIR]/images.json\": [\"[CLEANUP]/build_artifacts_tmp_5/images.json\"], \"[START_DIR]/shards.json\": [\"[CLEANUP]/build_artifacts_tmp_5/shards.json\"]}"
     ],
     "infra_step": true,
-    "name": "isolate build artifacts.create_links (2)",
+    "name": "isolate build artifacts (3).create_links",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1069,10 +1068,10 @@
       "[CLEANUP]/build_artifacts_tmp_5:."
     ],
     "infra_step": true,
-    "name": "isolate build artifacts.isolate (2)",
+    "name": "isolate build artifacts (3).isolate",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {
@@ -1092,7 +1091,7 @@
       "[CLEANUP]/build-artifacts_tmp_6"
     ],
     "infra_step": true,
-    "name": "download build artifacts.download build_artifacts (2)",
+    "name": "download build artifacts (2).download build_artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1105,7 +1104,7 @@
       "[CLEANUP]/build-artifacts_tmp_6/args.json",
       "/path/to/tmp/json"
     ],
-    "name": "download build artifacts.read args.json (2)",
+    "name": "download build artifacts (2).read args.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1124,7 +1123,7 @@
       "[CLEANUP]/build-artifacts_tmp_6/images.json",
       "/path/to/tmp/json"
     ],
-    "name": "download build artifacts.read images.json (2)",
+    "name": "download build artifacts (2).read images.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1157,7 +1156,7 @@
       "[CLEANUP]/build-artifacts_tmp_6/shards.json",
       "/path/to/tmp/json"
     ],
-    "name": "download build artifacts.load test shards (2)",
+    "name": "download build artifacts (2).load test shards",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",

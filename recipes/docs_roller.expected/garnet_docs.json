@@ -69,7 +69,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "checkout.ensure_jiri",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

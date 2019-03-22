@@ -115,8 +115,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/releases",
-    "infra_step": true,
     "name": "submodule"
   },
   {
@@ -215,7 +213,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure_gerrit"
   },
   {

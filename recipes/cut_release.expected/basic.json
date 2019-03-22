@@ -69,8 +69,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/releases",
-    "infra_step": true,
     "name": "cache"
   },
   {
@@ -235,8 +233,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/releases",
-    "infra_step": true,
     "name": "submodule"
   },
   {

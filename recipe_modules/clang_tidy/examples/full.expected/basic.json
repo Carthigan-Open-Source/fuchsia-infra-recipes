@@ -5,7 +5,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "checkout.ensure_jiri",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -60,7 +59,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "checkout.ensure_gerrit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -440,7 +438,7 @@
       "--export-compile-commands"
     ],
     "cwd": "[START_DIR]/zircon",
-    "name": "generate compile_commands.json.gn gen zircon (2)",
+    "name": "generate compile_commands.json (2).gn gen zircon",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -453,7 +451,7 @@
       "--args=target_cpu=\"x64\" is_debug=true import(\"//boards/x64.gni\") fuchsia_packages+=[\"bundles/buildbot\"] import(\"//products/core.gni\")",
       "--export-compile-commands"
     ],
-    "name": "generate compile_commands.json.gn gen (2)",
+    "name": "generate compile_commands.json (2).gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -470,7 +468,7 @@
       "[START_DIR]/zircon/compile_commands.json",
       "/path/to/tmp/json"
     ],
-    "name": "merge compdbs.read zircon compdb (2)",
+    "name": "merge compdbs (2).read zircon compdb",
     "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -493,7 +491,7 @@
       "[START_DIR]/out/compile_commands.json",
       "/path/to/tmp/json"
     ],
-    "name": "merge compdbs.read compdb (2)",
+    "name": "merge compdbs (2).read compdb",
     "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

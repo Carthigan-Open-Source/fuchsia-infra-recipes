@@ -136,7 +136,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "depot_tools"
   },
   {
@@ -186,8 +185,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/depot_tools",
-    "infra_step": true,
     "name": "depot_tools.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -367,7 +364,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "dart-sdk"
   },
   {
@@ -417,8 +413,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/dart/sdk",
-    "infra_step": true,
     "name": "dart-sdk.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

@@ -104,8 +104,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/depot_tools",
-    "infra_step": true,
     "name": "cache"
   },
   {
@@ -270,8 +268,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/depot_tools",
-    "infra_step": true,
     "name": "submodule"
   },
   {

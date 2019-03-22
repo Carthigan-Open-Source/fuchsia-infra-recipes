@@ -65,7 +65,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure_jiri (2)"
   },
   {
@@ -80,7 +79,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure_jiri.ensure_installed (2)",
+    "name": "ensure_jiri (2).ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -114,7 +113,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure_gerrit"
   },
   {

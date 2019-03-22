@@ -5,7 +5,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "checkout.ensure_jiri",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -60,7 +59,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "checkout.ensure_gerrit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -696,7 +694,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "arm64.lto",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -774,7 +771,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "arm64.thinlto",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -852,7 +848,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "arm64.profile",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -930,7 +925,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "arm64.asan",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1008,7 +1002,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "arm64.ubsan",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1486,7 +1479,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "x64.lto",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1564,7 +1556,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "x64.thinlto",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1642,7 +1633,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "x64.profile",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1720,7 +1710,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "x64.asan",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1798,7 +1787,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "x64.ubsan",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

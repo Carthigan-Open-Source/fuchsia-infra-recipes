@@ -65,7 +65,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure_jiri (2)"
   },
   {
@@ -80,7 +79,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure_jiri.ensure_installed (2)",
+    "name": "ensure_jiri (2).ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -265,16 +264,10 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
     "name": "fuchsia.googlesource.com/tools/gndoc"
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "linux"
-    },
     "name": "fuchsia.googlesource.com/tools/gndoc.linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -302,11 +295,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "linux"
-    },
     "name": "fuchsia.googlesource.com/tools/gndoc.linux-amd64.ensure isolated",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -368,16 +356,11 @@
     "name": "fuchsia.googlesource.com/tools/gndoc.linux-amd64.isolate",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "arm64",
-      "GOOS": "linux"
-    },
     "name": "fuchsia.googlesource.com/tools/gndoc.linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -426,16 +409,11 @@
     "name": "fuchsia.googlesource.com/tools/gndoc.linux-arm64.isolate",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin"
-    },
     "name": "fuchsia.googlesource.com/tools/gndoc.mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -484,21 +462,15 @@
     "name": "fuchsia.googlesource.com/tools/gndoc.mac-amd64.isolate",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
     "name": "fuchsia.googlesource.com/tools/symbolizer"
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "linux"
-    },
     "name": "fuchsia.googlesource.com/tools/symbolizer.linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -547,16 +519,11 @@
     "name": "fuchsia.googlesource.com/tools/symbolizer.linux-amd64.isolate",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "arm64",
-      "GOOS": "linux"
-    },
     "name": "fuchsia.googlesource.com/tools/symbolizer.linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -605,16 +572,11 @@
     "name": "fuchsia.googlesource.com/tools/symbolizer.linux-arm64.isolate",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin"
-    },
     "name": "fuchsia.googlesource.com/tools/symbolizer.mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -663,7 +625,7 @@
     "name": "fuchsia.googlesource.com/tools/symbolizer.mac-amd64.isolate",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {

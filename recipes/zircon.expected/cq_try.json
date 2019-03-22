@@ -69,12 +69,10 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "checkout"
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "checkout.ensure_jiri",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -129,7 +127,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "checkout.ensure_gerrit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -697,7 +694,7 @@
     "infra_step": true,
     "name": "isolate zircon images",
     "~followup_annotations": [
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {
@@ -760,7 +757,7 @@
     "infra_step": true,
     "name": "isolate zircon images (2)",
     "~followup_annotations": [
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {

@@ -110,8 +110,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/peridot",
-    "infra_step": true,
     "name": "read_manifest_garnet"
   },
   {
@@ -317,7 +315,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure_gerrit"
   },
   {

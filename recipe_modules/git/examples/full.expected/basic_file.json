@@ -80,7 +80,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/fuchsia",
     "name": "submodule"
   },
   {

@@ -218,8 +218,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/llvm-project",
-    "infra_step": true,
     "name": "cache"
   },
   {
@@ -383,8 +381,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/llvm-project",
-    "infra_step": true,
     "name": "submodule"
   },
   {
@@ -499,7 +495,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/zlib/src",
     "name": "zlib.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -671,7 +666,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/zlib/src",
     "name": "zlib.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -825,7 +819,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/libxml2/src",
     "name": "libxml2.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -997,7 +990,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/libxml2/src",
     "name": "libxml2.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

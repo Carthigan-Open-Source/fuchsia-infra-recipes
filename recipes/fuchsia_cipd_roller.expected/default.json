@@ -264,7 +264,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/integration",
     "name": "ensure_gerrit"
   },
   {

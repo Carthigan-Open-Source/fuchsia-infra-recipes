@@ -110,12 +110,10 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "flutter/flutter"
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "flutter/flutter.read_manifest_external/github.com/flutter/flutter",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

@@ -128,8 +128,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/llvm-test-suite",
-    "infra_step": true,
     "name": "git.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -308,8 +306,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/llvm-test-suite",
-    "infra_step": true,
     "name": "git.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

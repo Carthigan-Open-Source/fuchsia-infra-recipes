@@ -110,8 +110,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/topaz",
-    "infra_step": true,
     "name": "read_manifest_peridot"
   },
   {
@@ -335,7 +333,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure_gerrit"
   },
   {

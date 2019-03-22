@@ -1,7 +1,6 @@
 [
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure_jiri"
   },
   {
@@ -50,7 +49,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure_gerrit"
   },
   {
@@ -244,7 +242,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/tools",
     "name": "GNFormat BUILD.gn"
   },
   {

@@ -150,8 +150,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/go",
-    "infra_step": true,
     "name": "cache"
   },
   {
@@ -315,8 +313,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/go",
-    "infra_step": true,
     "name": "submodule"
   },
   {

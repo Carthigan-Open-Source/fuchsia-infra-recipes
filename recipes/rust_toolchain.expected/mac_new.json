@@ -212,8 +212,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/rust",
-    "infra_step": true,
     "name": "cache"
   },
   {
@@ -378,8 +376,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/rust",
-    "infra_step": true,
     "name": "submodule"
   },
   {

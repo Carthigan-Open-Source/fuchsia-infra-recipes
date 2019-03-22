@@ -110,12 +110,10 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "flutter/flutter"
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "flutter/flutter.read_manifest_external/github.com/flutter/flutter",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -322,8 +320,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
-    "infra_step": true,
     "name": "flutter/flutter.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -503,8 +499,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
-    "infra_step": true,
     "name": "flutter/flutter.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -556,12 +550,10 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "flutter/engine"
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "flutter/engine.read_manifest_external/github.com/flutter/engine",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -768,8 +760,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
-    "infra_step": true,
     "name": "flutter/engine.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -949,8 +939,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
-    "infra_step": true,
     "name": "flutter/engine.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -985,7 +973,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "skia"
   },
   {
@@ -1007,7 +994,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "skia.read_manifest_external/skia.googlesource.com/skia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1169,7 +1155,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "dart sdk"
   },
   {
@@ -1191,7 +1176,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "dart sdk.read_manifest_dart/sdk",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1260,7 +1244,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure_gerrit"
   },
   {

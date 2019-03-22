@@ -82,8 +82,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[CLEANUP]/snapshot_repo",
-    "infra_step": true,
     "name": "submodule"
   },
   {
@@ -115,7 +113,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure_jiri"
   },
   {
@@ -1345,7 +1342,7 @@
     "name": "isolate build artifacts.isolate",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {

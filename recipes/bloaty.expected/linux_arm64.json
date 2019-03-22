@@ -101,8 +101,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/bloaty_src",
-    "infra_step": true,
     "name": "cache"
   },
   {
@@ -267,8 +265,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/bloaty_src",
-    "infra_step": true,
     "name": "submodule"
   },
   {

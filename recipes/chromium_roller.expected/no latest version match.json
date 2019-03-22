@@ -37,8 +37,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/topaz",
-    "infra_step": true,
     "name": "cache"
   },
   {
@@ -203,8 +201,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/topaz",
-    "infra_step": true,
     "name": "submodule"
   },
   {

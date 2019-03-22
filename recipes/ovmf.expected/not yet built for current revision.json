@@ -35,7 +35,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/edk2",
     "name": "cache"
   },
   {
@@ -192,7 +191,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/edk2",
     "name": "submodule"
   },
   {

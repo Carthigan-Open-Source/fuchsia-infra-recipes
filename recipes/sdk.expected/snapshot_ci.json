@@ -119,8 +119,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[CLEANUP]/snapshot_repo",
-    "infra_step": true,
     "name": "submodule"
   },
   {
@@ -152,7 +150,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure_jiri"
   },
   {

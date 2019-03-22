@@ -205,8 +205,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/llvm-project",
-    "infra_step": true,
     "name": "cache"
   },
   {
@@ -370,8 +368,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/llvm-project",
-    "infra_step": true,
     "name": "submodule"
   },
   {

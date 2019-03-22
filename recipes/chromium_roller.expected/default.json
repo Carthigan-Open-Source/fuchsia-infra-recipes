@@ -37,8 +37,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/topaz",
-    "infra_step": true,
     "name": "cache"
   },
   {
@@ -203,8 +201,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/topaz",
-    "infra_step": true,
     "name": "submodule"
   },
   {
@@ -575,27 +571,22 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "update chromium/fuchsia/webrunner-arm64"
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "update chromium/fuchsia/webrunner-amd64"
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "update chromium/fuchsia/castrunner-arm64"
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "update chromium/fuchsia/castrunner-amd64"
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "update chromium/fuchsia/fidl"
   },
   {
@@ -672,7 +663,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure_gerrit"
   },
   {

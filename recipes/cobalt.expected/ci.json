@@ -1,7 +1,6 @@
 [
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure_jiri"
   },
   {

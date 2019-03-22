@@ -63,7 +63,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/src/fonts",
     "name": "fonts.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -234,7 +233,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/src/fonts",
     "name": "fonts.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1026,7 +1024,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/src/material-design-icons",
     "name": "material-design-icons.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1197,7 +1194,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/src/material-design-icons",
     "name": "material-design-icons.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1336,7 +1332,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/src/noto-cjk",
     "name": "noto-cjk.cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1507,7 +1502,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/src/noto-cjk",
     "name": "noto-cjk.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

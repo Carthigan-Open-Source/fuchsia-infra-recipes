@@ -511,12 +511,11 @@
     "infra_step": true,
     "name": "isolate build artifacts",
     "~followup_annotations": [
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure swarming"
   },
   {
@@ -810,7 +809,7 @@
       "[START_DIR]/args.json"
     ],
     "infra_step": true,
-    "name": "isolate build artifacts.write args.json",
+    "name": "isolate build artifacts (2).write args.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@args.json@{@@@",
@@ -833,7 +832,7 @@
       "[START_DIR]/images.json"
     ],
     "infra_step": true,
-    "name": "isolate build artifacts.write images.json",
+    "name": "isolate build artifacts (2).write images.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@images.json@{@@@",
@@ -904,7 +903,7 @@
       "[START_DIR]/shards.json"
     ],
     "infra_step": true,
-    "name": "isolate build artifacts.write shards.json",
+    "name": "isolate build artifacts (2).write shards.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@shards.json@[]@@@",
@@ -920,7 +919,7 @@
       "{\"[START_DIR]/args.json\": [\"[CLEANUP]/build_artifacts_tmp_3/args.json\"], \"[START_DIR]/images.json\": [\"[CLEANUP]/build_artifacts_tmp_3/images.json\"], \"[START_DIR]/out/arm64/boot-created_by_recipe.bin\": [\"[CLEANUP]/build_artifacts_tmp_3/boot-created_by_recipe.bin\"], \"[START_DIR]/out/arm64/fuchsia.esp.blk\": [\"[CLEANUP]/build_artifacts_tmp_3/fuchsia.esp.blk\"], \"[START_DIR]/out/arm64/fvm.blk\": [\"[CLEANUP]/build_artifacts_tmp_3/fvm.blk\"], \"[START_DIR]/out/arm64/fvm.sparse.blk\": [\"[CLEANUP]/build_artifacts_tmp_3/fvm.sparse.blk\"], \"[START_DIR]/out/arm64/ids.txt\": [\"[CLEANUP]/build_artifacts_tmp_3/ids.txt\"], \"[START_DIR]/out/arm64/netboot.zbi\": [\"[CLEANUP]/build_artifacts_tmp_3/netboot.zbi\"], \"[START_DIR]/out/arm64/test-infra.zbi\": [\"[CLEANUP]/build_artifacts_tmp_3/test-infra.zbi\"], \"[START_DIR]/out/arm64/zircon-r.zbi\": [\"[CLEANUP]/build_artifacts_tmp_3/zircon-r.zbi\"], \"[START_DIR]/out/build-zircon/tools/minfs\": [\"[CLEANUP]/build_artifacts_tmp_3/minfs\"], \"[START_DIR]/out/build-zircon/tools/zbi\": [\"[CLEANUP]/build_artifacts_tmp_3/zbi\"], \"[START_DIR]/shards.json\": [\"[CLEANUP]/build_artifacts_tmp_3/shards.json\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-cov\": [\"[CLEANUP]/build_artifacts_tmp_3/llvm_cov\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-profdata\": [\"[CLEANUP]/build_artifacts_tmp_3/llvm_profdata\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_3/llvm_symbolizer\"], \"[START_DIR]/zircon/prebuilt/downloads/symbolize\": [\"[CLEANUP]/build_artifacts_tmp_3/symbolize_tool\"]}"
     ],
     "infra_step": true,
-    "name": "isolate build artifacts.create_links",
+    "name": "isolate build artifacts (2).create_links",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -940,10 +939,10 @@
       "[CLEANUP]/build_artifacts_tmp_3:."
     ],
     "infra_step": true,
-    "name": "isolate build artifacts.isolate",
+    "name": "isolate build artifacts (2).isolate",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@"
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {

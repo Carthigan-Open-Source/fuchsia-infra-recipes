@@ -229,8 +229,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/binutils-gdb",
-    "infra_step": true,
     "name": "cache"
   },
   {
@@ -394,8 +392,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/binutils-gdb",
-    "infra_step": true,
     "name": "submodule"
   },
   {
@@ -480,8 +476,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/gcc",
-    "infra_step": true,
     "name": "cache (2)"
   },
   {
@@ -498,7 +492,7 @@
     ],
     "cwd": "[START_DIR]/gcc",
     "infra_step": true,
-    "name": "cache.makedirs (2)",
+    "name": "cache (2).makedirs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -511,7 +505,7 @@
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-gcc",
     "infra_step": true,
-    "name": "cache.git init (2)",
+    "name": "cache (2).git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -525,7 +519,7 @@
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-gcc",
     "infra_step": true,
-    "name": "cache.remote set-url (2)",
+    "name": "cache (2).remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -541,7 +535,7 @@
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-gcc",
     "infra_step": true,
-    "name": "cache.git config (2)",
+    "name": "cache (2).git config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -556,7 +550,7 @@
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-gcc",
     "infra_step": true,
-    "name": "cache.git fetch (2)",
+    "name": "cache (2).git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -575,7 +569,7 @@
     ],
     "cwd": "[START_DIR]/gcc",
     "infra_step": true,
-    "name": "cache.makedirs object/info (2)",
+    "name": "cache (2).makedirs object/info",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -593,7 +587,7 @@
     ],
     "cwd": "[START_DIR]/gcc",
     "infra_step": true,
-    "name": "cache.alternates (2)",
+    "name": "cache (2).alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -645,8 +639,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/gcc",
-    "infra_step": true,
     "name": "submodule (2)"
   },
   {
@@ -657,7 +649,7 @@
     ],
     "cwd": "[START_DIR]/gcc",
     "infra_step": true,
-    "name": "submodule.git submodule sync (2)",
+    "name": "submodule (2).git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -671,7 +663,7 @@
     ],
     "cwd": "[START_DIR]/gcc",
     "infra_step": true,
-    "name": "submodule.git submodule update (2)",
+    "name": "submodule (2).git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

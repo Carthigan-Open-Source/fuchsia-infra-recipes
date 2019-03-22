@@ -1,7 +1,6 @@
 [
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure_gerrit"
   },
   {
@@ -142,8 +141,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[CLEANUP]/snapshot_repo",
-    "infra_step": true,
     "name": "submodule"
   },
   {
@@ -196,7 +193,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "ensure_jiri"
   },
   {
@@ -709,7 +705,7 @@
     "infra_step": true,
     "name": "isolate artifacts",
     "~followup_annotations": [
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=[dummy hash]@@@",
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@",
       "@@@SET_BUILD_PROPERTY@isolated_output_hash@\"[dummy hash]\"@@@"
     ]
   },
