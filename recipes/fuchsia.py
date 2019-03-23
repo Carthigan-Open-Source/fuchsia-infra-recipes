@@ -119,11 +119,11 @@ PROPERTIES = {
             kind=str,
             help='Swarming pool from which a test task will be drawn',
             default='fuchsia.tests'),
-    'environment_label':
+    'environment_tags':
         Property(
-            kind=str,
-            help='A label of environments on which the testsharder will key',
-            default=''),
+            kind=List(str),
+            help='Tags of environments on which the testsharder will key',
+            default=[]),
     'device_type':
         Property(
             kind=str,
@@ -166,24 +166,24 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
              build_type, packages, variants, gn_args, ninja_targets, board,
              product, zircon_args, include_breakpad_symbols,
              include_symbol_archive, test_in_shards, run_tests, runtests_args,
-             run_host_tests, test_pool, environment_label, device_type,
+             run_host_tests, test_pool, environment_tags, device_type,
              networking_for_tests, pave, test_timeout_secs, requires_secrets,
              gcs_bucket):
   if api.experimental.builder_tester:
     BuildAndTriggerTester(api, repo, gcs_bucket, run_host_tests,
-                          environment_label)
+                          environment_tags)
   else:
     BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
                  target, build_type, packages, variants, gn_args, ninja_targets,
                  board, product, zircon_args, include_breakpad_symbols,
                  include_symbol_archive, test_in_shards, run_tests,
-                 runtests_args, run_host_tests, test_pool, environment_label,
+                 runtests_args, run_host_tests, test_pool, environment_tags,
                  device_type, networking_for_tests, pave, test_timeout_secs,
                  requires_secrets, gcs_bucket)
 
 
 def BuildAndTriggerTester(api, repo, gcs_bucket, run_host_tests,
-                          environment_label):
+                          environment_tags):
   tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and gcs_bucket
 
@@ -268,7 +268,7 @@ def BuildAndTriggerTester(api, repo, gcs_bucket, run_host_tests,
     shards = api.testsharder.execute(
         'create test shards',
         build_dir=build.fuchsia_build_dir,
-        tags=(environment_label,) if environment_label else [],
+        tags=environment_tags,
     )
 
   build_artifacts = build.get_artifacts(shards)
@@ -288,7 +288,7 @@ def BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
                  target, build_type, packages, variants, gn_args, ninja_targets,
                  board, product, zircon_args, include_breakpad_symbols,
                  include_symbol_archive, test_in_shards, run_tests,
-                 runtests_args, run_host_tests, test_pool, environment_label,
+                 runtests_args, run_host_tests, test_pool, environment_tags,
                  device_type, networking_for_tests, pave, test_timeout_secs,
                  requires_secrets, gcs_bucket):
   tryjob = api.properties.get('tryjob')
@@ -422,7 +422,7 @@ def BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
     shards = api.testsharder.execute(
         'create test shards',
         build_dir=build.fuchsia_build_dir,
-        tags=(environment_label,) if environment_label else [],
+        tags=environment_tags,
     )
 
   build_artifacts = build.get_artifacts(shards)

@@ -938,8 +938,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       pool (str): The Swarming pool to schedule test tasks in.
       build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
       shards (List): A list of Shards, each representing one test shard.
-      environment_label (str): test environment label on which the testsharder
-        will key.
       timeout_secs (int): The amount of seconds to wait for the tests to
         execute before giving up.
 
