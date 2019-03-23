@@ -90,10 +90,10 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
       on_device = on_device or final_properties.get('test.device_type', 'QEMU') != 'QEMU'
 
       if requires_secrets:
-        extra_steps.extend(self.secrets_step_data())
+        extra_steps.extend(self.m.testing.secrets_step_data())
       if run_tests and not expect_failure:
         outputs = ['out.tar'] if on_device else ['output.fs']
-        extra_steps.append(self.tasks_step_data(
+        extra_steps.append(self.m.testing.tasks_step_data(
           self.m.swarming.task_result(id='1', name='test', outputs=outputs)))
         extra_steps.append(self.test_step_data())
       if run_host_tests and not expect_failure:
@@ -120,20 +120,6 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
       # Provided steps override implicit steps.
       ret += s
     return ret
-
-  def tasks_step_data(self, *task_results):
-    """Returns mock step data for collecting Swarming test tasks.
-
-    This should be used by any test which calls api.fuchsia.test*().
-
-    Args:
-      task_results (seq[StepTestData]): step test data to be used for the
-        collect step.
-
-    Returns:
-      RecipeTestApi.step_data for the collect step.
-    """
-    return self.step_data('collect', self.m.swarming.collect(task_results))
 
   def shards_step_data(self, shards, load_back=True):
     """Returns mock step data for test shards.
@@ -208,6 +194,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
             'goodbye.txt': 'goodbye',
             'benchmark.catapult_json': '["dummy_catapult_data"]',
         }))
+
   def mock_image_data(self):
     return self.m.json.output({
       'zircon-a': {
@@ -223,32 +210,3 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
         'name': 'netboot'
       }
     })
-
-  def secrets_step_data(self):
-    """Returns mock step data for the secrets pipeline.
-
-    This should be used by any test which calls api.fuchsia.test() with
-    requires_secrets is set to True.
-
-    Returns:
-      list(RecipeTestApi.step_data) for the steps around secrets decryption.
-    """
-    step_data = []
-    secret_name = 'auth-token'
-    step_data.append(
-        self.step_data(
-            'process secret specs.list',
-            self.m.file.listdir([
-                '%s.json' % secret_name,
-                'ciphertext'  # the 'ciphertext' subdir, which will be skipped.
-            ])))
-    step_data.append(
-        self.step_data('process secret specs.read spec for %s' % secret_name,
-                       self.m.json.output({
-                           'cloudkms_key_path': 'key-path',
-                       })))
-    step_data.append(
-        self.step_data(
-            'process secret specs.decrypt secret for %s' % secret_name,
-            self.m.raw_io.output_text('plaintext')))
-    return step_data

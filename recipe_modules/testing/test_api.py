@@ -1,11 +1,80 @@
-# Copyright 2018 The Fuchsia Authors. All rights reserved.
+# Copyright 2019 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
 from recipe_engine import recipe_test_api
 
 
-class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
+class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
+  def test(self,
+           name,
+           clear_default_steps=False,
+           tryjob=False,
+           expect_failure=False,
+           properties={},
+           steps=()):  # pragma: no cover
+    """Returns a test case appropriate for yielding from GenTests().
+
+    Provides default property values for the common cases.
+
+    Args:
+      name: Test name.
+      clear_default_properties: If true, does not provide default values.
+          However, setting tryjob=True does still add the tryjob-related
+          properties. Buildbucket properties are always added.
+      tryjob: If true, adds tryjob-related properties.
+      expect_failure: If true, the test is expected to fail before
+          completion, so certain common steps shouldn't be expected to happen.
+      properties: A required dict of properties to override for this test.
+      steps: An optional sequence of RecipeTestApi.step_data objects to append to
+          the output of this function.
+
+    Returns:
+      TestData object.
+    """
+    final_properties = {}
+
+    # Provided properties override the defaults.
+    final_properties.update(properties)
+
+    # Add implicit steps.
+    extra_steps = []
+    if not clear_default_steps:
+      # Don't add these if the test is expected to raise an exception;
+      # the recipes engine will complain that these steps aren't consumed.
+      requires_secrets = final_properties.get('test.requires_secrets', False)
+      on_device = final_properties.get('test.device_type', 'QEMU') != 'QEMU'
+
+      if requires_secrets:
+        extra_steps.extend(self.secrets_step_data())
+      if not expect_failure:
+        outputs = ['out.tar'] if on_device else ['output.fs']
+        extra_steps.append(self.tasks_step_data(
+          self.m.swarming.task_result(id='1', name='test', outputs=outputs)))
+        extra_steps.append(self.test_step_data())
+      extra_steps.append(self.args_test_data())
+
+    # Assemble the return value.
+    ret = super(FuchsiaTestTestApi, self).test(name)
+
+    if tryjob:
+      ret += self.m.properties.tryserver(**final_properties)
+    else:
+      ret += self.m.properties(**final_properties)
+
+    for s in extra_steps:
+      ret += s
+    for s in steps:
+      # Provided steps override implicit steps.
+      ret += s
+    return ret
+
+  def args_test_data(self, target='x64', variants=None):
+    args = self.m.json.output({
+        'target': target,
+        'variants': variants if variants else [],
+        'build_type': 'release'})
+    return self.step_data('download build artifacts.read args.json', args)
 
   def shards_step_data(self, shards):
     """Returns mock step data for test shards.
@@ -22,3 +91,91 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
     """
     return self.m.testsharder.execute(
         step_name='download build artifacts.load test shards', shards=shards)
+
+  def tasks_step_data(self, *task_results):
+    """Returns mock step data for collecting Swarming test tasks.
+
+    This should be used by any test which calls api.fuchsia.test*().
+
+    Args:
+      task_results (seq[StepTestData]): step test data to be used for the
+        collect step.
+
+    Returns:
+      RecipeTestApi.step_data for the collect step.
+    """
+    return self.step_data('collect', self.m.swarming.collect(task_results))
+
+  def test_step_data(self, failure=False, shard_name=''):
+    """Returns mock step data for test results.
+
+    This should be used by any test which calls api.fuchsia.test*() and expects
+    it to make it to the tests analysis phase.
+
+    Args:
+      failure (bool): Whether a test failed or not.
+      host_results (bool): Whether mock step data is being return for host tests
+
+    Returns:
+      RecipeTestApi.step_data for the extract_results step.
+    """
+    result = 'FAIL' if failure else 'PASS'
+
+    if shard_name:
+      step_name = '%s test results.extract' % shard_name
+    else:
+      step_name = 'extract results'
+
+    test_name_prefix = ''
+    summary_json = self.m.json.dumps({
+        'tests': [{
+            'name': '%s/hello' % test_name_prefix,
+            'output_file': 'hello.out',
+            'result': result
+        },
+                  {
+                      'name': 'benchmark.catapult_json',
+                      'output_file': 'benchmark.catapult_json',
+                      'result': result
+                  }],
+        'outputs': {
+            'goodbye-txt': 'goodbye.txt'
+        }
+    })
+    return self.step_data(
+        step_name,
+        self.m.raw_io.output_dir({
+            'summary.json': summary_json,
+            'hello.out': 'hello',
+            'goodbye.txt': 'goodbye',
+            'benchmark.catapult_json': '["dummy_catapult_data"]',
+        }))
+
+  def secrets_step_data(self):
+    """Returns mock step data for the secrets pipeline.
+
+    This should be used by any test which calls api.fuchsia.test() with
+    requires_secrets is set to True.
+
+    Returns:
+      list(RecipeTestApi.step_data) for the steps around secrets decryption.
+    """
+    step_data = []
+    secret_name = 'auth-token'
+    step_data.append(
+        self.step_data(
+            'process secret specs.list',
+            self.m.file.listdir([
+                '%s.json' % secret_name,
+                'ciphertext'  # the 'ciphertext' subdir, which will be skipped.
+            ])))
+    step_data.append(
+        self.step_data('process secret specs.read spec for %s' % secret_name,
+                       self.m.json.output({
+                           'cloudkms_key_path': 'key-path',
+                       })))
+    step_data.append(
+        self.step_data(
+            'process secret specs.decrypt secret for %s' % secret_name,
+            self.m.raw_io.output_text('plaintext')))
+    return step_data

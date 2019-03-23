@@ -101,7 +101,7 @@ def GenTests(api):
                   dimensions=dict(device_type='NUC'),
               ),
           ]),
-          api.fuchsia.tasks_step_data(
+          api.testing.tasks_step_data(
               api.swarming.task_result(
                   id='610',
                   name='QEMU',
@@ -115,4 +115,5 @@ def GenTests(api):
           ),
           api.fuchsia.test_step_data(shard_name='QEMU'),
           api.fuchsia.test_step_data(shard_name='NUC'),
+          api.testing.args_test_data(),
       ])

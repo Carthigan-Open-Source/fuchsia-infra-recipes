@@ -94,7 +94,7 @@ class BuildArtifacts(object):
       A string isolated ID hash.
     """
     layout = BuildArtifacts.DEFAULT_ISOLATED_LAYOUT
-    args = {'target': self._target, 'variants': self._variants, 'build_type': self._build_type}
+    args = {'target': self.target, 'variants': self.variants, 'build_type': self.build_type}
     with api.step.nest('isolate build artifacts'):
       self._args_file = api.path['start_dir'].join(layout.args)
       _write_json(api=api,
@@ -225,13 +225,9 @@ class _Isolator:
         output_dir=build_artifacts_dir)
 
     args_file = build_artifacts_dir.join(self._layout.args)
-    args_test_data = self._api.json.test_api.output({
-        'target': 'arm64',
-        'variants': [],
-        'build_type': 'release'})
+
     args = self._api.json.read(
-        'read %s' % self._layout.args, args_file,
-        step_test_data=lambda: args_test_data).json.output
+        'read %s' % self._layout.args, args_file).json.output
 
     images_file = build_artifacts_dir.join(self._layout.images)
     images = self._api.json.read(

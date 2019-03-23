@@ -716,7 +716,7 @@ def GenTests(api):
                   ),
               ],
               load_back=False),
-          api.fuchsia.tasks_step_data(
+          api.testing.tasks_step_data(
               api.swarming.task_result(
                   id='610',
                   name='QEMU',

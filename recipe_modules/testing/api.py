@@ -186,7 +186,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     self._timeout_secs = timeout_secs
     self._requires_secrets = requires_secrets
 
-  def test(self, build_artifacts):
+  def test(self, build_artifacts, host_cmd=None):
     self._timeout_secs = int(self._timeout_secs)
     all_results = []
     if self._test_in_shards:
@@ -211,6 +211,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
               device_type=self._device_type,
               external_network=self._networking_for_tests,
               requires_secrets=self._requires_secrets,
+              host_cmd=host_cmd if host_cmd else [],
           )
       ]
 

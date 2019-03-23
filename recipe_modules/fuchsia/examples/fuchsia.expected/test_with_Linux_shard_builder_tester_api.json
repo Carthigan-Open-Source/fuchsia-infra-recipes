@@ -1270,7 +1270,7 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"build_type\": \"release\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"target\": \"arm64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"target\": \"x64\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"variants\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"

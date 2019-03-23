@@ -292,7 +292,7 @@ def GenTests(api):
       clear_default_steps=True,
       properties=dict(run_tests=True),
       steps=[
-          api.fuchsia.tasks_step_data(
+          api.testing.tasks_step_data(
               api.swarming.task_result(id='1', name='test', outputs=['out.tar'])),
       ])
   yield api.fuchsia.test(
@@ -343,7 +343,7 @@ def GenTests(api):
       expect_failure=True,  # Failure steps injected below.
       properties=dict(run_tests=True),
       steps=[
-          api.fuchsia.tasks_step_data(
+          api.testing.tasks_step_data(
               api.swarming.task_result(id='1', name='test', outputs=['out.tar'])),
           api.fuchsia.test_step_data(failure=True),
           api.step_data('task results.symbolize logs',
@@ -360,7 +360,7 @@ def GenTests(api):
       expect_failure=True,  # Failure step injected below.
       properties=dict(run_tests=True),
       steps=[
-          api.fuchsia.tasks_step_data(
+          api.testing.tasks_step_data(
               api.swarming.task_result(
                   id='1',
                   name='test',
@@ -372,7 +372,7 @@ def GenTests(api):
       expect_failure=True,  # Failure step injected below.
       properties=dict(run_tests=True),
       steps=[
-          api.fuchsia.tasks_step_data(
+          api.testing.tasks_step_data(
               api.swarming.task_result(
                   id='1',
                   name='test',
@@ -518,7 +518,7 @@ def GenTests(api):
           id=str(idx), name=name, outputs=testrunner_outputs)
       )
       step_data += api.fuchsia.test_step_data(shard_name=name)
-    step_data += api.fuchsia.tasks_step_data(*results)
+    step_data += api.testing.tasks_step_data(*results)
     return step_data
 
 
@@ -643,6 +643,7 @@ def GenTests(api):
               ),
           ]),
           test_task_data('Linux'),
+          api.testing.args_test_data(),
       ])
 
   yield api.fuchsia.test(
@@ -688,7 +689,7 @@ def GenTests(api):
                   dimensions=dict(device_type='QEMU'),
               ),
           ], load_back=False),
-          api.fuchsia.tasks_step_data(
+          api.testing.tasks_step_data(
               api.swarming.task_result(
                 id='610', name='fuchsia-0000', outputs=testrunner_outputs,
               ),
