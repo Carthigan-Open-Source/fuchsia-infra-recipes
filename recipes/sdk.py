@@ -85,11 +85,20 @@ PROPERTIES = {
             help='Whether the built sdk is published.',
             default=False),
     'sdk_id':
-        Property(kind=str, help='SDK version id', default=None)
+        Property(kind=str, help='SDK version id', default=None),
+    'embedded_images':
+        Property(
+            kind=bool,
+            help=
+            'Whether to build embedded SDK images separately; this is a '
+            'transitional property while consumers migrate off embedded '
+            'images.',
+            default=False)
 }
 
 GCS_PATH_TEMPLATE = 'sdk/%s/%s-amd64'
 CIPD_PKG_NAME_TEMPLATE = '%s/sdk/%s/${platform}'
+
 
 def FetchSdkArtifacts(api, builds):
   with api.step.nest('fetch sdk artifacts'):
@@ -150,7 +159,8 @@ def RelocateArtifacts(api, builds, include_images, sdk_id):
 
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
-             sdk_name, cipd_root, include_images, publish, sdk_id):
+             sdk_name, cipd_root, include_images, publish, sdk_id,
+             embedded_images):
   build = api.buildbucket.build
 
   revision = build.input.gitiles_commit.id
@@ -159,7 +169,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
   sdk_builds = []
 
   if not sdk_id:
-      sdk_id = str(build.id)
+    sdk_id = str(build.id)
   properties = {'sdk_id': sdk_id}
 
   if publish and include_images:
@@ -177,12 +187,29 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
 
   sdk_schedule_reqs = []
   builder_names = [
-      'sdk-%s-subbuild-%s-%s' % (sdk_name, target, api.platform.name) for target in TARGETS
+      'sdk-%s-subbuild-%s-%s' % (sdk_name, target, api.platform.name)
+      for target in TARGETS
   ]
   for builder_name in builder_names:
     sdk_schedule_reqs.append(
         api.buildbucket.schedule_request(
             builder=builder_name, properties=properties))
+
+  if embedded_images:
+    properties.update({
+        'ninja_targets': ['sdk/archive/images.tar.gz'],
+        'packages': ['sdk/images'],
+        'sdk_name': 'images',
+    })
+    embedded_image_builder_names = [
+        'sdk-images-%s' % target
+        for target in TARGETS
+    ]
+    for builder_name in embedded_image_builder_names:
+      sdk_schedule_reqs.append(
+          api.buildbucket.schedule_request(
+              builder=builder_name, properties=properties))
+    builder_names.extend(embedded_image_builder_names)
 
   sdk_builds.extend(
       api.buildbucket.schedule(
@@ -223,7 +250,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
   # The 'core' sdk still carries the 'topaz' target name in GN, we need to
   # finish the swap.
   if sdk_name == 'core':
-      archive_name = 'topaz'
+    archive_name = 'topaz'
   api.python(
       'merge sdk archives',
       merge_path,
@@ -237,6 +264,34 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
           '--output-archive',
           full_archive_path,
       ])
+
+  if embedded_images:
+    full_images_archive_path = api.path['cleanup'].join(
+        'merged_images_archive.tar.gz')
+    api.python(
+        'merge image archives',
+        merge_path,
+        args=[
+            '--first-archive',
+            api.path['start_dir'].join('archives', builder_names[2],
+                                       '%s.tar.gz' % archive_name),
+            '--second-archive',
+            api.path['start_dir'].join('archives', builder_names[3],
+                                       '%s.tar.gz' % archive_name),
+            '--output-archive',
+            full_images_archive_path,
+        ])
+    api.python(
+        'merge sdk & image archives',
+        merge_path,
+        args=[
+            '--first-archive',
+            full_archive_path,
+            '--second-archive',
+            full_images_archive_path,
+            '--output-archive',
+            full_archive_path,
+        ])
 
   # Generate a Bazel workspace along with its tests.
   # These tests are being run for every SDK type.
@@ -298,8 +353,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
       revision=revision,
       update_latest=True,
       sdk_id=sdk_id,
-      build_id=str(build.id)
-  )
+      build_id=str(build.id))
 
 
 def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
@@ -439,6 +493,14 @@ def GenTests(api):
           AddHashProperty(api.buildbucket.try_build_message(status='SUCCESS'))
       ],
       step_name='collect sdk build results')
+  ci_subbuilds_with_images = api.buildbucket.simulated_collect_output(
+      builds=[
+          AddHashProperty(api.buildbucket.ci_build_message(status='SUCCESS')),
+          AddHashProperty(api.buildbucket.ci_build_message(status='SUCCESS')),
+          AddHashProperty(api.buildbucket.ci_build_message(status='SUCCESS')),
+          AddHashProperty(api.buildbucket.ci_build_message(status='SUCCESS'))
+      ],
+      step_name='collect sdk build results')
 
   image_build = api.buildbucket.ci_build_message(
       builder='###SDK_IMAGE_BUILDER###', status='SUCCESS')
@@ -458,6 +520,8 @@ def GenTests(api):
       include_images={'###SDK_IMAGE###': '###SDK_IMAGE_BUILDER###'})
 
   yield (api.test('local_ci') + topaz_local_ci + ci_subbuilds)
+  yield (api.test('local_ci_with_embedded') + topaz_local_ci +
+         ci_subbuilds_with_images + api.properties(embedded_images=True))
   yield (api.test('local_cq') + topaz_local_cq + cq_subbuilds)
   yield (api.test('snapshot_ci') + topaz_local_ci +
          api.properties(checkout_snapshot=True) + ci_subbuilds)
