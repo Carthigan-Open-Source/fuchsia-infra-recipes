@@ -227,16 +227,21 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
   # Merge the SDK archives for each target into a single archive.
   merge_path = checkout.root_dir.join('scripts', 'sdk', 'merger', 'merge.py')
   full_archive_path = api.path['cleanup'].join('merged_sdk_archive.tar.gz')
+  archive_name = sdk_name
+  # The 'core' sdk still carries the 'topaz' target name in GN, we need to
+  # finish the swap.
+  if sdk_name == 'core':
+      archive_name = 'topaz'
   api.python(
       'merge sdk archives',
       merge_path,
       args=[
           '--first-archive',
           api.path['start_dir'].join('archives', builder_names[0],
-                                     'topaz.tar.gz'),
+                                     '%s.tar.gz' % archive_name),
           '--second-archive',
           api.path['start_dir'].join('archives', builder_names[1],
-                                     'topaz.tar.gz'),
+                                     '%s.tar.gz' % archive_name),
           '--output-archive',
           full_archive_path,
       ])
