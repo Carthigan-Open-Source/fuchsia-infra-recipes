@@ -72,6 +72,17 @@ def RunSteps(api):
     # Push it for review
     api.git.push('HEAD:refs/for/master')
 
+  if api.properties.get('snap_ref'):
+    # Snap branch to snap ref.
+    api.git.snap_branch(
+        url=url,
+        snap_ref=api.properties.get('snap_ref'),
+        branch=api.properties.get('branch'),
+        message='example snap',
+        path=api.properties.get('snap_path'),
+        push=True,
+    )
+
 
 def GenTests(api):
   yield api.test('basic')
@@ -88,4 +99,13 @@ def GenTests(api):
       revision='refs/heads/testing', cache=True)
   yield api.test('basic_hash_cache') + api.properties(
       revision='abcdef0123456789abcdef0123456789abcdef01', cache=True)
+  yield api.test('snap') + api.properties(
+      snap_ref='5n4p',
+      branch='snap_branch',
+  )
+  yield api.test('snap_path') + api.properties(
+      snap_ref='5n4p',
+      branch='snap_branch',
+      snap_path=api.path['start_dir'].join('snap_workdir'),
+  )
 

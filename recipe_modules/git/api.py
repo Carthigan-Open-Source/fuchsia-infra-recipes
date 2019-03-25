@@ -220,3 +220,52 @@ class GitApi(recipe_api.RecipeApi):
     return self('show', commit, '--format=%B', '--no-patch',
                 step_test_data=step_test_data,
                 stdout=self.m.raw_io.output(), **kwargs).stdout.strip()
+
+  def snap_branch(self, url, snap_ref, branch, message,
+                  tmp_branch='tmp_branch', path=None, push=False):
+    """
+    Snap a target branch to specified ref, i.e. overwrite target
+    branch to be equal to specified ref without losing previous history.
+
+    Args:
+      url (str): url of remote repo to use as upstream
+      snap_ref (str): commit hash ref to snap to
+      branch (str): target branch to apply snap
+      message (str): snap commit message
+      tmp_branch (str): temporary branch name
+      path (Path): directory to checkout in
+      push (bool): push snap to target branch
+    """
+    with self.m.context(cwd=path or self.m.path.mkdtemp()):
+      # Checkout remote target branch.
+      self.checkout(
+          url=url,
+          ref=branch,
+          path=path)
+      remote_branch = 'origin/{branch}'.format(branch=branch)
+      # Create temporary branch off target branch.
+      self(
+        'checkout',
+        '-b',
+        tmp_branch,
+        remote_branch
+      )
+      # Reset temporary branch to snap ref, preserving history.
+      self(
+          'reset',
+          '--hard',
+          snap_ref
+      )
+      self(
+          'merge',
+          '--strategy',
+          'ours',
+          remote_branch,
+          '--message',
+          message
+      )
+      if push:
+        # Push snapped temporary branch to target branch.
+        self.push(
+            'tmp_branch:refs/heads/{branch}'.format(branch=branch)
+        )

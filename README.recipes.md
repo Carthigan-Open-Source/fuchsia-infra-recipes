@@ -729,6 +729,20 @@ Find and return the timestamp of the given commit.
 &mdash; **def [rebase](/recipe_modules/git/api.py#187)(self, branch='master', remote='origin', \*\*kwargs):**
 
 Run rebase HEAD onto branch
+
+&mdash; **def [snap\_branch](/recipe_modules/git/api.py#224)(self, url, snap_ref, branch, message, tmp_branch='tmp_branch', path=None, push=False):**
+
+Snap a target branch to specified ref, i.e. overwrite target
+branch to be equal to specified ref without losing previous history.
+
+Args:
+  url (str): url of remote repo to use as upstream
+  snap_ref (str): commit hash ref to snap to
+  branch (str): target branch to apply snap
+  message (str): snap commit message
+  tmp_branch (str): temporary branch name
+  path (Path): directory to checkout in
+  push (bool): push snap to target branch
 ### *recipe_modules* / [gitiles](/recipe_modules/gitiles)
 
 [DEPS](/recipe_modules/gitiles/__init__.py#1): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/url][recipe_engine/recipe_modules/url]
