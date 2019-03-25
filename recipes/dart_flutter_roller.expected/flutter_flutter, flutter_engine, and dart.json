@@ -1574,20 +1574,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
-      "[START_DIR]/scripts/dart/update_3p_packages.py",
-      "--debug"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "infra_step": true,
-    "name": "third-party dart packages.update",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "git",
       "checkout",
       "origin/master"
@@ -1603,11 +1589,12 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/scripts/dart/update_3p_packages.py"
+      "[START_DIR]/scripts/dart/update_3p_packages.py",
+      "--debug"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
-    "name": "third-party dart packages.update (2)",
+    "name": "third-party dart packages.update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

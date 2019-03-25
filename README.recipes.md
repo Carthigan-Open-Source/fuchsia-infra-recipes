@@ -1589,7 +1589,7 @@ Args:
   deps (dict[str]str): A map of dependencies that were updated to
   a log string, summarizing the update.
 
-&mdash; **def [RunSteps](/recipes/dart_flutter_roller.py#399)(api, manifest, remote, revision, dart_manifest, flutter_manifest, dart_third_party_pkg_manifest, skia_manifest):**
+&mdash; **def [RunSteps](/recipes/dart_flutter_roller.py#394)(api, manifest, remote, revision, dart_manifest, flutter_manifest, dart_third_party_pkg_manifest, skia_manifest):**
 
 &mdash; **def [Update3pDartPackages](/recipes/dart_flutter_roller.py#204)(api, jiri_manifest, local_manifest):**
 
@@ -1605,7 +1605,7 @@ Args:
   local_manifest (str): The relative path to a local manifest from the jiri
     root.
 
-&mdash; **def [UpdateDeps](/recipes/dart_flutter_roller.py#269)(api, deps, manifest_repo, manifest_path, flutter_revision, flutter_manifest_path, dart_manifest_path, dart_third_party_pkg_manifest_path, skia_manifest_path):**
+&mdash; **def [UpdateDeps](/recipes/dart_flutter_roller.py#264)(api, deps, manifest_repo, manifest_path, flutter_revision, flutter_manifest_path, dart_manifest_path, dart_third_party_pkg_manifest_path, skia_manifest_path):**
 
 Updates dart- and flutter-related dependencies to be reflected in the roll.
 

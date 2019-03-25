@@ -226,12 +226,6 @@ def Update3pDartPackages(api, jiri_manifest, local_manifest):
     api.jiri.update(fetch_packages=True, gc=True)
     api.git('stash', 'pop')
 
-    api.python(
-      'update',
-      api.path['start_dir'].join('scripts', 'dart', 'update_3p_packages.py'),
-      args=['--debug'],
-    )
-
   third_party_dart_pkg_repo = api.path['start_dir'].join(*THIRD_PARTY_DART_PKG_PATH)
   with api.context(cwd=third_party_dart_pkg_repo):
     # Make sure third_party/dart-pkg is at origin/master before running the
@@ -242,6 +236,7 @@ def Update3pDartPackages(api, jiri_manifest, local_manifest):
     api.python(
       'update',
       api.path['start_dir'].join('scripts', 'dart', 'update_3p_packages.py'),
+      args=['--debug'],
     )
 
     changed_files = api.git(
