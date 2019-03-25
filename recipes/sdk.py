@@ -131,7 +131,7 @@ def RelocateArtifacts(api, builds, include_images, sdk_id):
           if image_builder == build.builder.builder)
       with api.step.nest(image_name):
         if build.status == common_pb2.SUCCESS:
-          build_gcs_bucket = build.input.properties['gcs_bucket'].strip('"')
+          build_gcs_bucket = build.output.properties['gcs_bucket'].strip('"')
           # build-archive.tgz
           RelocateArtifact(
               api=api,
@@ -444,7 +444,7 @@ def GenTests(api):
 
   image_build = api.buildbucket.ci_build_message(
       builder='###SDK_IMAGE_BUILDER###', status='SUCCESS')
-  image_build.input.properties['gcs_bucket'] = '###BUCKET###'
+  image_build.output.properties['gcs_bucket'] = '###BUCKET###'
 
   ci_image_builds = api.buildbucket.simulated_collect_output(
       builds=[image_build], step_name='collect image build results')
