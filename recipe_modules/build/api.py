@@ -662,7 +662,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._upload_tracing_data(build_results, gcs_bucket)
     self._run_bloaty(build_results, gcs_bucket)
     self._upload_fvm_size(build_results)
-    self._upload_debug_symbols(build_results)
+    # TODO(IN-1093): Only attempt to upload debug symbols on GCE bots running Linux.
+    if self.m.platform.is_linux:
+      self._upload_debug_symbols(build_results)
 
   def _upload_debug_symbols(self, build_results):
     if not self.m.path.exists(build_results.ids):
