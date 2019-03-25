@@ -258,7 +258,7 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
       target=target,
       build_type=build_type,
       packages=packages,
-  )
+      product='products/core.gni')
 
   out_dir = api.path['start_dir'].join('docs_out')
   docs_dir = api.path['start_dir'].join('firebase')
