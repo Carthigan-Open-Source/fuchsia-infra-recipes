@@ -336,6 +336,11 @@ def RunSteps(api, repository, platform):
       ])
 
     # STAGE2_ prefixed flags are passed to the second stage by the first stage build.
+    if ci:
+      options.extend([
+        '-D{STAGE2_}LLVM_ENABLE_ASSERTIONS=ON',
+      ])
+
     options.extend([
       '-D{STAGE2_}LINUX_aarch64-linux-gnu_SYSROOT={linux_arm64_sysroot}',
       '-D{STAGE2_}LINUX_armv7-linux-gnueabihf_SYSROOT={linux_armhf_sysroot}',
