@@ -12,6 +12,9 @@ TARGETS = ['arm64', 'x64']
 
 BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
+#TODO Make this constant importable for fuchsia.py and fuchsia_new.py
+BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
+
 DEPS = [
     'infra/build',
     'infra/checkout',
@@ -281,7 +284,7 @@ def BuildAndTriggerTester(api, repo, gcs_bucket, run_host_tests,
   if api.build.run_tests:
     build_artifact_hash = build_artifacts.isolate(api)
     step_result = api.step('logging build_artifact_hash', cmd=None)
-    step_result.presentation.properties['build_artifact_hash'] = build_artifact_hash
+    step_result.presentation.properties[BUILD_ARTIFACT_HASH_PROPERTY] = build_artifact_hash
 
 
 def BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
