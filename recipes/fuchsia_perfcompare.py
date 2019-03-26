@@ -168,6 +168,12 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
           test_cmds=test_cmds,
           device_type=device_type,
           timeout_secs=test_timeout_secs,
+          # TODO(PT-119): Force perf tests to run on NUCs in 1842.  Newer NUCs have
+          # a slightly slower drive which appears to be effecting the large writes
+          # that some perf tests perform.
+          extra_dimensions={
+              'zone': 'cloud',
+          },
       )
       # Make a copy of the perf test results directory.
       copied_dir = api.path['start_dir'].join('perf_results_%s'

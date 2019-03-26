@@ -191,6 +191,12 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       pave=pave,
       test_cmds=test_cmds,
       device_type=device_type,
+      # TODO(PT-119): Force perf tests to run on NUCs in 1842.  Newer NUCs have
+      # a slightly slower drive which appears to be effecting the large writes
+      # that some perf tests perform.
+      extra_dimensions={
+          'zone': 'cloud',
+      },
   )
 
   # Upload results for all of the benchmarks that ran successfully.
