@@ -391,22 +391,8 @@ def BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
   if include_symbol_archive:
     archives_to_build.append('symbol-archive')
 
-  build_dir = api.path['start_dir'].join('out')
-
-  # TODO(IN-825): Delete this code path once run_host_tests goes away.
-  if run_host_tests and not ninja_targets:
-    # See INTK-910 for context.
-    gn_path = checkout.root_dir.join('buildtools', 'gn')
-    step_result = api.step(
-        'gn ls host executables',
-        [gn_path, 'ls', build_dir, '--type=executable', '--as=output',
-         '//*(//build/toolchain:host_x64)'],
-        stdout=api.raw_io.output())
-    ninja_targets = step_result.stdout.strip().splitlines()
-
-
   build = api.build.with_options(
-      build_dir=build_dir,
+      build_dir=api.path['start_dir'].join('out'),
       checkout=checkout,
       target=target,
       build_type=build_type,
@@ -513,15 +499,6 @@ def GenTests(api):
           run_host_tests=True,
       ))
   yield api.fuchsia.test(
-      'host_tests_no_ninja_targets',
-      properties=dict(run_host_tests=True),
-      steps=[
-          api.fuchsia.step_data(
-              'gn ls host executables',
-              stdout=api.raw_io.output_text('host_x64/a\nhost_x64/b\n'))
-          ]
-  )
-  yield api.fuchsia.test(
       'host_and_device_tests',
       properties=dict(
           run_tests=True,
@@ -584,7 +561,7 @@ def GenTests(api):
           'gcs_bucket': '###fuchsia-build###',
           'build.build_type': 'release',
           'build.run_host_tests': True,
-      }
+      },
   )
 
   yield api.fuchsia.test(

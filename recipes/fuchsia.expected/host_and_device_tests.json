@@ -343,18 +343,6 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/buildtools/gn",
-      "ls",
-      "[START_DIR]/out",
-      "--type=executable",
-      "--as=output",
-      "//*(//build/toolchain:host_x64)"
-    ],
-    "name": "gn ls host executables",
-    "stdout": "/path/to/tmp/"
-  },
-  {
     "cmd": [],
     "name": "ensure_goma"
   },
