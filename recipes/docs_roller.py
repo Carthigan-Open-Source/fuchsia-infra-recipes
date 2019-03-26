@@ -70,7 +70,7 @@ def gndoc(api, args, project_dir):
   api.step("gndoc", gndoc_cmd)
 
 
-def gn_gen(api, args, build_dir, outfile, target):
+def gn_gen(api, args, build_dir, outfile, target, root=None):
   # The build directory is root_build_dir, as this will end up in the
   # generated documenation for any arg that is declared in this directory.
   # $root_build_dir is a clear way to indicate from where the arg is named.
@@ -79,6 +79,8 @@ def gn_gen(api, args, build_dir, outfile, target):
       'gen',
       build_dir,
   ]
+  if root:
+    gen_args.append('--root=%s' % root)
   if args:
     gen_args.append('--args=%s' % ' '.join(args))
   api.step('gn gen (%s)' % target, gen_args)
@@ -99,7 +101,7 @@ def gen_zircon_gndoc(api):
 
   with api.context(cwd=zircon_path):
     gn_gen(api, [], api.path['start_dir'].join('zircon_build_dir'), zircon_data,
-           'zircon')
+           'zircon', zircon_path)
 
   gndoc(api, ["-in", zircon_data], zircon_path)
 
@@ -110,9 +112,14 @@ def gen_gndoc(api, packages):
   for target in TARGET_CPU:
     # Run gn and generate json file
     args = [
-        'target_cpu="%s"' % target,
-        'fuchsia_packages=[%s]' % ','.join('"%s"' % pkg for pkg in packages),
+        'import("//boards/%s.gni")' % target,
+        'import("//products/core.gni")',
     ]
+    if packages:
+      args.append(
+          'if (!defined(available)) { available = [] } available += ["%s"]' %
+          '","'.join(packages))
+
     data = api.path['cleanup'].join('%s.json' % target)
 
     gn_gen(api, args, api.path['start_dir'].join('root_build_dir'), data,

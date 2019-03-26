@@ -261,7 +261,7 @@
       "[START_DIR]/buildtools/gn",
       "gen",
       "[START_DIR]/root_build_dir",
-      "--args=target_cpu=\"arm64\" fuchsia_packages=[\"garnet/packages/default\"]"
+      "--args=import(\"//boards/arm64.gni\") import(\"//products/core.gni\") if (!defined(available)) { available = [] } available += [\"garnet/packages/default\"]"
     ],
     "name": "gndoc.gn gen (arm64)",
     "~followup_annotations": [
@@ -287,7 +287,7 @@
       "[START_DIR]/buildtools/gn",
       "gen",
       "[START_DIR]/root_build_dir",
-      "--args=target_cpu=\"x64\" fuchsia_packages=[\"garnet/packages/default\"]"
+      "--args=import(\"//boards/x64.gni\") import(\"//products/core.gni\") if (!defined(available)) { available = [] } available += [\"garnet/packages/default\"]"
     ],
     "name": "gndoc.gn gen (x64)",
     "~followup_annotations": [
