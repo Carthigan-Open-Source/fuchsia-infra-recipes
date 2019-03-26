@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia and running tests."""
 
+import os
 import re
 
 from recipe_engine.config import Enum, List, Set, Single
@@ -35,6 +36,7 @@ DEPS = [
     'recipe_engine/isolated',
     'recipe_engine/json',
     'recipe_engine/path',
+    'recipe_engine/platform',
     'recipe_engine/properties',
     'recipe_engine/python',
     'recipe_engine/raw_io',
@@ -399,8 +401,16 @@ def BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
   if include_symbol_archive:
     archives_to_build.append('symbol-archive')
 
+  build_dir = api.path['start_dir'].join('out')
+
+  # This tells the build module to calculate the ninja targets itself.
+  # See INTK-910 for context.
+  # TODO(IN-825): Delete this code path.
+  if run_host_tests:
+    ninja_targets = (api.build.HOST_TESTS_NINJA_TARGET,)
+
   build = api.build.with_options(
-      build_dir=api.path['start_dir'].join('out'),
+      build_dir=build_dir,
       checkout=checkout,
       target=target,
       build_type=build_type,
@@ -511,6 +521,16 @@ def GenTests(api):
           ninja_targets=['build/gn:host_tests'],
           run_host_tests=True,
       ))
+  host_targets = ['host_x64/a', 'host_x64/b']
+  yield api.fuchsia.test(
+      'host_tests_no_ninja_targets',
+      properties=dict(run_host_tests=True),
+      steps=[
+          api.fuchsia.step_data(
+              'build.build fuchsia.ls host executables',
+              stdout=api.raw_io.output_text('\n'.join(host_targets)))
+          ]
+  )
   yield api.fuchsia.test(
       'host_and_device_tests',
       properties=dict(
@@ -574,7 +594,7 @@ def GenTests(api):
           'gcs_bucket': '###fuchsia-build###',
           'build.build_type': 'release',
           'build.run_host_tests': True,
-      },
+      }
   )
 
   yield api.fuchsia.test(

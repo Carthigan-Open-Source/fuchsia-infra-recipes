@@ -12,6 +12,7 @@ import re
 
 from recipe_engine.recipe_api import Property
 from recipe_engine.config import ConfigGroup, Single, Enum
+from RECIPE_MODULES.infra.build.api import FuchsiaBuildApi
 
 TARGETS = ['arm64', 'x64']
 
@@ -297,4 +298,9 @@ def GenTests(api):
   yield api.fuchsia.test(
       'host_tests',
       properties=dict(run_host_tests=True),
+  )
+  yield api.fuchsia.test(
+      'host_tests_ninja_target',
+      properties=dict(run_host_tests=True,
+                      ninja_targets=[FuchsiaBuildApi.HOST_TESTS_NINJA_TARGET]),
   )

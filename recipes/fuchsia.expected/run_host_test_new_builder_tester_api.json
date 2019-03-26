@@ -703,6 +703,90 @@
   },
   {
     "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/x64/tests.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read test specs"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/x64/pseudo_tests.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read pseudo test specs"
+  },
+  {
+    "cmd": [],
+    "name": "copy"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/out/x64/host_tests"
+    ],
+    "infra_step": true,
+    "name": "copy.ensure host_tests dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/x64/host_x64/a",
+      "[START_DIR]/out/x64/host_tests"
+    ],
+    "infra_step": true,
+    "name": "copy.host_x64/a",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/x64/host_x64/b",
+      "[START_DIR]/out/x64/host_tests"
+    ],
+    "infra_step": true,
+    "name": "copy.host_x64/b",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/build/gn_run_binary.sh",
       "[START_DIR]/buildtools/linux-x64/clang/bin",
       "[START_DIR]/out/build-zircon/tools/runtests",

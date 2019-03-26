@@ -54,6 +54,7 @@ VARIANTS_ZIRCON = [
 IMAGES_JSON = 'images.json'
 ZEDBOOT_IMAGES_JSON = 'zedboot_images.json'
 TESTS_JSON = 'tests.json'
+PSEUDO_TESTS_JSON = 'pseudo_tests.json'
 
 # Name of BigQuery project and table for uploading artifacts.
 BIGQUERY_PROJECT = 'fuchsia-infra'
@@ -264,6 +265,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   """APIs for building Fuchsia."""
 
   FuchsiaBuildResults = FuchsiaBuildResults
+  HOST_TESTS_NINJA_TARGET = 'HOST_TESTS_NINJA_TARGET'
 
   def __init__(self, clang_toolchain, target, build_type, packages, variants,
                gn_args, ninja_targets, board, product, zircon_args, run_tests,
@@ -552,6 +554,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         full_gn_args.append('--tracelog=%s' % tracelog_path)
 
       self.m.gn('gen', *full_gn_args)
+
+      # See INTK-910 for context.
+      # TODO(IN-825): Delete this code path.
+      if (len(ninja_targets) == 1 and
+          ninja_targets[0] == FuchsiaBuildApi.HOST_TESTS_NINJA_TARGET):
+        step_result = self.m.gn(
+            'ls', build.fuchsia_build_dir, '--type=executable', '--as=output',
+            '//*(//build/toolchain:host_x64)',
+            name='ls host executables', stdout=self.m.raw_io.output())
+        ninja_targets = step_result.stdout.strip().splitlines()
 
       # gn gen will have produced the image manifest. Read it in, ensure that
       # images needed for testing will be built, and record the paths on disk
@@ -974,6 +986,58 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     """
     runtests = build.zircon_build_dir.join('tools', 'runtests')
     host_test_dir = build.fuchsia_build_dir.join('host_tests')
+
+    tests_json_test_data = [
+        {
+            'test': {
+                'os': 'linux',
+                'name': 'a',
+                'location': 'host_x64/a',
+            },
+            'environments': [
+                {
+                  'dimensions': {
+                    'os': 'Linux',
+                  },
+                }
+            ],
+        }
+    ]
+    pseudo_tests_json_test_data = [
+        {
+            'test': {
+                'os': 'linux',
+                'location': 'host_x64/b',
+            },
+        },
+    ]
+    test_specs = self.m.file.read_json(
+        'read test specs',
+        build.fuchsia_build_dir.join('tests.json'),
+        test_data=tests_json_test_data)
+    pseudo_test_specs = self.m.file.read_json(
+        'read pseudo test specs',
+        build.fuchsia_build_dir.join(PSEUDO_TESTS_JSON),
+        test_data=pseudo_tests_json_test_data)
+    test_specs.extend(pseudo_test_specs)
+
+    with self.m.step.nest('copy'):
+      self.m.file.ensure_directory('ensure host_tests dir', host_test_dir)
+      for test_spec in test_specs:
+        test = test_spec.get('test', {})
+        envs = test_spec.get('environments', [])
+        is_host_test = test['os'] in ['linux', 'mac']
+        # envs is empty if the test is coming from 'pseudo_tests.json', in
+        # which case this signifies the test targets linux or mac.
+        targets_linux_or_mac = (not envs) or (
+            len(envs) == 1 and
+            envs[0].get('dimensions', {}).get('os') in ['Linux', 'Mac']
+        )
+        if is_host_test and targets_linux_or_mac:
+          self.m.file.copy(
+              test['location'],
+              build.fuchsia_build_dir.join(test['location']),
+              host_test_dir)
 
     # Write test results to the 'host' subdirectory of |results_dir_on_host|
     # so as not to collide with target test results.
