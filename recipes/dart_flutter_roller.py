@@ -51,8 +51,6 @@ PROPERTIES = {
         Property(kind=str, help='flutter/flutter revision', default=''),
     'skia_manifest':
         Property(kind=str, help='Jiri manifest for skia', default='topaz/skia'),
-    'prebuilt_manifest':
-        Property(kind=str, help='Jiri manifest for prebuilt packages', default='fuchsia/prebuilt'),
     'lockfiles':
         Property(
             kind=List(str),
@@ -72,7 +70,6 @@ PROPERTIES = {
 FLUTTER_NAME = 'external/github.com/flutter/flutter'
 ENGINE_NAME = 'external/github.com/flutter/engine'
 DART_SDK_NAME = 'dart/sdk'
-DART_SDK_PACKAGE_NAME = 'fuchsia/dart-sdk/${platform}'
 SKIA_NAME = 'external/skia.googlesource.com/skia'
 THIRD_PARTY_DART_PKG_NAME = 'third_party/dart-pkg'
 THIRD_PARTY_DART_PKG_PATH = ['third_party', 'dart-pkg', 'pub']
@@ -280,8 +277,7 @@ def Update3pDartPackages(api, jiri_manifest, local_manifest):
 
 def UpdateDeps(api, deps, manifest_repo, manifest_path, flutter_revision,
                flutter_manifest_path, dart_manifest_path,
-               dart_third_party_pkg_manifest_path, skia_manifest_path,
-               prebuilt_manifest):
+               dart_third_party_pkg_manifest_path, skia_manifest_path):
     """Updates dart- and flutter-related dependencies to be reflected in the roll.
 
     This method makes local changes to a checked out manifest repo.
@@ -296,7 +292,6 @@ def UpdateDeps(api, deps, manifest_repo, manifest_path, flutter_revision,
       dart_manifest_path (Path): The path to the dart manifest.
       dart_third_party_pkg_manifest_path (Path): The path to the manifest of
         dart's third-party dependencies.
-      prebuilt_manifest (Path): The path to the prebuilt manifest.
     """
     # Set up a temporary sandbox directory to do the required manipulations to
     # roll flutter, flutter engine, and dart.
@@ -373,11 +368,6 @@ def UpdateDeps(api, deps, manifest_repo, manifest_path, flutter_revision,
           return
         deps[DART_SDK_NAME] = dart_log
 
-        # Update prebuilt for dart/sdk
-        api.jiri.edit_manifest(
-          prebuilt_manifest,
-          packages=[(DART_SDK_PACKAGE_NAME, "git_revision:" + dart_revision)])
-
         # Get dart/sdk.
         dart_path = sandbox_dir.join('dart')
         api.git.checkout(
@@ -416,8 +406,7 @@ def UpdateDeps(api, deps, manifest_repo, manifest_path, flutter_revision,
 
 
 def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
-             dart_third_party_pkg_manifest, skia_manifest, prebuilt_manifest,
-             lockfiles, enforce_locks):
+             dart_third_party_pkg_manifest, skia_manifest, lockfiles, enforce_locks):
   api.gitiles.ensure_gitiles()
   api.jiri.ensure_jiri()
 
@@ -443,8 +432,7 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
     deps = OrderedDict()
     UpdateDeps(api, deps, manifest_repo, manifest_path, flutter_revision,
                flutter_manifest_path, dart_manifest_path,
-               dart_third_party_pkg_manifest_path, skia_manifest_path,
-               prebuilt_manifest)
+               dart_third_party_pkg_manifest_path, skia_manifest_path)
     # Update lockfiles
     with api.context(cwd=manifest_repo):
       for lock_entry in lockfiles:
