@@ -62,7 +62,7 @@ def RunSteps(api, project):
           checkout=checkout,
           target=target,
           build_type='release',
-          packages=['third_party/ffmpeg/packages/ffmpeg'],
+          packages=['//third_party/ffmpeg/packages:ffmpeg'],
           ninja_targets=ninja_targets,
           variants=VARIANTS,
           build_images=False,

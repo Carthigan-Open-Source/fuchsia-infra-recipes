@@ -168,7 +168,7 @@ def GenTests(api):
         manifest='fuchsia',
         project='integration',
         remote='https://fuchsia.googlesource.com/fuchsia',
-        packages=[project + '/packages/default'],
+        packages=['//%s/packages:default' % project],
     )
 
   def gndoc_test_data(project):

@@ -534,7 +534,7 @@ def GenTests(api):
           repository='https://fuchsia.googlesource.com/snapshots',
           revision='69acf9677ff075e15329cc860d968c1f70be5e6a',
           target='x64',
-          packages=['topaz/packages/default'],
+          packages=['//topaz/packages:default'],
       ),
   )
   yield api.fuchsia.test(
@@ -544,7 +544,7 @@ def GenTests(api):
       properties=dict(
           checkout_snapshot=True,
           target='x64',
-          packages=['topaz/packages/default'],
+          packages=['//topaz/packages:default'],
       ),
   )
   yield api.fuchsia.test(
@@ -555,7 +555,7 @@ def GenTests(api):
           'checkout.use_snapshot': True,
           'checkout.project': 'snapshots',
           'build.target': 'x64',
-          'build.packages': ['topaz/packages/default'],
+          'build.packages': ['//topaz/packages:default'],
           'gcs_bucket': '###fuchsia-build###',
           'build.build_type': 'release',
       },
@@ -568,7 +568,7 @@ def GenTests(api):
           'checkout.use_snapshot': True,
           'checkout.project': 'snapshots',
           'build.target': 'x64',
-          'build.packages': ['topaz/packages/default'],
+          'build.packages': ['//topaz/packages:default'],
           'gcs_bucket': '###fuchsia-build###',
           'build.build_type': 'release',
           'build.run_host_tests': True,

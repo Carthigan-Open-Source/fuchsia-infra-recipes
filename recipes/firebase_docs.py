@@ -60,7 +60,7 @@ PROPERTIES = {
         Property(
             kind=List(basestring),
             help='Packages to build',
-            default=['topaz/packages/default']),
+            default=['//topaz/packages:default']),
 }
 
 DARTDOC_PUBSPEC = """name: Fuchsia

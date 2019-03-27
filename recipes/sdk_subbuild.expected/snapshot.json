@@ -325,7 +325,7 @@
       "gen",
       "[START_DIR]/out/x64",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"topaz/packages/sdk/topaz\"] import(\"//products/sdk_image.gni\")  build_sdk_archives=true sdk_id=\"###SDK_ID###\" build_info_version=\"19700101_00_RC07\" build_info_product=\"sdk_image\" use_goma=true goma_dir=\"[CACHE]/goma/client\""
+      "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"//topaz/packages/sdk:topaz\"] import(\"//products/sdk_image.gni\")  build_sdk_archives=true sdk_id=\"###SDK_ID###\" build_info_version=\"19700101_00_RC07\" build_info_product=\"sdk_image\" use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
     "name": "build.build fuchsia.gn gen",
     "~followup_annotations": [

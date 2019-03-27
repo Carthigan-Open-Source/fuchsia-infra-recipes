@@ -24,7 +24,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
 
     final_properties = dict(
         target='x64',
-        packages=['%s/packages/default' % project],
+        packages=['//%s/packages:default' % project],
     )
 
     # Provided properties override the defaults.

@@ -53,7 +53,7 @@ PROPERTIES = {
         Property(
             kind=List(basestring),
             help='Packages to build',
-            default=['topaz/packages/sdk/topaz']),
+            default=['//topaz/packages/sdk:topaz']),
     'sdk_id':
         Property(kind=str, help='SDK version id'),
     'sdk_name':

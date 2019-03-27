@@ -68,7 +68,7 @@ def RunSteps(api, build_artifact_hash, gcs_bucket, host_cmd):
   with api.step.defer_results():
     for test_results in all_results:
       test_results.raise_failures()
-    
+
   api.testing.tests_in_shards
   api.testing.networking_for_tests
   api.testing.requires_secrets

@@ -432,7 +432,7 @@ def GenTests(api):
   yield api.fuchsia.test(
       'board_with_packages',
       properties=dict(
-          board='topaz/boards/x64.gni', packages=['topaz/packages/default']),
+          board='topaz/boards/x64.gni', packages=['//topaz/packages:default']),
   )
   yield api.fuchsia.test(
       'product',
@@ -447,7 +447,7 @@ def GenTests(api):
           checkout_snapshot=True,
           project='snapshots',
           target='x64',
-          packages=['topaz/packages/default'],
+          packages=['//topaz/packages:default'],
           gcs_bucket='###fuchsia-build###',
       ),
   )
@@ -459,7 +459,7 @@ def GenTests(api):
           project='snapshots',
           checkout_snapshot=True,
           target='x64',
-          packages=['topaz/packages/default'],
+          packages=['//topaz/packages:default'],
       ),
   )
   # Test case for generating build traces and bloaty analysis

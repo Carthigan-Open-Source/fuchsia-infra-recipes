@@ -145,7 +145,7 @@ def GenTests(api):
       cipd_pkg_prefix='fuchsia/tools',
       manifest='manifest/build',
       ninja_targets=['tools/json_validator'],
-      packages=['build/packages/json_validator'],
+      packages=['//build/packages:json_validator'],
       project='build',
       remote='https://fuchsia.googlesource.com/build',
   ) + api.step_data(
@@ -160,7 +160,7 @@ def GenTests(api):
       cipd_pkg_prefix='fuchsia/tools',
       manifest='manifest/build',
       ninja_targets=['tools/json_validator'],
-      packages=['build/packages/json_validator'],
+      packages=['//build/packages:json_validator'],
       project='build',
       remote='https://fuchsia.googlesource.com/build',
   ) + api.step_data(
@@ -171,7 +171,7 @@ def GenTests(api):
       cipd_pkg_prefix='fuchsia/tools',
       manifest='manifest/build',
       ninja_targets=['tools/json_validator'],
-      packages=['build/packages/json_validator'],
+      packages=['//build/packages:json_validator'],
       project='build',
       remote='https://fuchsia.googlesource.com/build',
   )

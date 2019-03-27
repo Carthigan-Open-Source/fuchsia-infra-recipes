@@ -44,7 +44,7 @@ def RunSteps(api, testbed):
       checkout=checkout,
       target='x64',
       build_type='debug',
-      packages=['garnet/packages/tools/sl4f', 'garnet/packages/garnet'],
+      packages=['//garnet/packages/tools:sl4f', '//garnet/packages:garnet'],
       board='boards/x64.gni',
       product='products/core.gni',
   )

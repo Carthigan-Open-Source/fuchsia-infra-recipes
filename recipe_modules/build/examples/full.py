@@ -223,7 +223,7 @@ def GenTests(api):
       'board_with_packages',
       properties=dict(
           board='topaz/boards/x64.gni',
-          packages=['topaz/packages/default'],
+          packages=['//topaz/packages:default'],
           gcs_bucket='###fuchsia-build###',
       ),
   )
@@ -232,7 +232,7 @@ def GenTests(api):
       properties=dict({
           'experimental.builder_tester': True,
           'build.board': 'topaz/boards/x64.gni',
-          'build.packages': ['topaz/packages/default'],
+          'build.packages': ['//topaz/packages:default'],
           'build.include_breakpad_symbols': True,
           'build.include_symbol_archive': True,
           'gcs_bucket': '###fuchsia-build###',
