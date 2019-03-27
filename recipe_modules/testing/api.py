@@ -569,7 +569,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       './botanist',
       '-level', BOTANIST_LOG_LEVEL,
       'zedboot',
-      '-properties', '/etc/botanist/config.json',
+      '-config', '/etc/botanist/config.json',
       '-images', IMAGES_JSON,
       '-results-dir', self.results_dir_on_target,
       '-out', TEST_RESULTS_ARCHIVE_NAME,
