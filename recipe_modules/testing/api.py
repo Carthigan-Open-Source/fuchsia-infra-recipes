@@ -117,6 +117,11 @@ class FuchsiaTestResults(object):
     """All entries in |self.outputs| for tests that failed."""
     return self._filter_outputs_by_test_result(self._TEST_RESULT_FAIL)
 
+  @property
+  def env_name(self):
+    """The display name of the environment for these tests"""
+    return self._env_name
+
   def _filter_outputs_by_test_result(self, result):
     """Returns all entries in |self.outputs| whose result is |result|.
 
@@ -144,6 +149,14 @@ class FuchsiaTestResults(object):
                      llvm_cov, ids_txt):
     """Upload select test results (e.g., coverage data) to a given GCS bucket."""
     assert gcs_bucket
+
+    if self._api.experimental.upload_test_outputs:
+      self._api.artifacts.store_test_outputs(
+        gcs_bucket=gcs_bucket,
+        test_env=self.env_name,
+        test_outputs=self.summary.get('tests', ()),
+      )
+
     if process_coverage_data:
       assert self._symbolizer_output
       self._api.testing._process_coverage(self, gcs_bucket,

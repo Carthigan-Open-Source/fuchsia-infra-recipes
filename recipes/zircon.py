@@ -13,7 +13,9 @@ from recipe_engine.recipe_api import Property, StepFailure
 
 
 DEPS = [
+  'infra/artifacts',
   'infra/checkout',
+  'infra/experimental',
   'infra/fuchsia',
   'infra/goma',
   'infra/gn',
