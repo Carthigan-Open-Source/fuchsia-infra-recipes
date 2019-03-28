@@ -36,7 +36,7 @@ class FvmImage(object):
       else:
         size_result = self._api.step(
             '%s size' % basename,
-            ['wc', '--bytes', self._path],
+            ['wc', '-c', self._path],
             stdout=self._api.raw_io.output(),
             step_test_data=lambda: self._api.raw_io.test_api.stream_output('123 fvm.blk'))
         self._size = int(size_result.stdout.split(' ')[0])

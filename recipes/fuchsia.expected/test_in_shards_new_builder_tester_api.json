@@ -668,7 +668,7 @@
   {
     "cmd": [
       "wc",
-      "--bytes",
+      "-c",
       "[START_DIR]/out/x64/fvm.blk"
     ],
     "name": "build.build fuchsia.fvm.blk size",

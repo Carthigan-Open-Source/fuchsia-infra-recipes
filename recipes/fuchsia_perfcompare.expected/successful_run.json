@@ -516,7 +516,7 @@
   {
     "cmd": [
       "wc",
-      "--bytes",
+      "-c",
       "[START_DIR]/out/x64/fvm.blk"
     ],
     "name": "before.build.build fuchsia.fvm.blk size",
@@ -1285,7 +1285,7 @@
   {
     "cmd": [
       "wc",
-      "--bytes",
+      "-c",
       "[START_DIR]/out/x64/fvm.blk"
     ],
     "name": "after.build.build fuchsia.fvm.blk size",
