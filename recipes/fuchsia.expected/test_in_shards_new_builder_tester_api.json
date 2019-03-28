@@ -981,7 +981,7 @@
       "[START_DIR]/out/x64/fvm.sparse.blk",
       "size"
     ],
-    "name": "upload build results.fvm.sparse.blk size",
+    "name": "upload build results.fvm size",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -996,10 +996,10 @@
       "/path/to/tmp/json",
       "copy",
       "{\"build_create_time_seconds\": 1527292217, \"build_id\": \"8945511751514863184\", \"builder_name\": \"builder\", \"gitiles_commit_host\": \"fuchsia.googlesource.com\", \"gitiles_commit_id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"gitiles_commit_project\": \"garnet\", \"image_name\": \"storage-sparse\", \"image_size\": 123}",
-      "[CLEANUP]/storage_sparse_size.json"
+      "[CLEANUP]/fvm_size.json"
     ],
     "infra_step": true,
-    "name": "upload build results.write storage-sparse size",
+    "name": "upload build results.write fvm size",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1043,9 +1043,9 @@
     "cmd": [
       "[START_DIR]/cipd/bqupload/bqupload",
       "fuchsia-infra.fuchsia_build.fvm_size",
-      "[CLEANUP]/storage_sparse_size.json"
+      "[CLEANUP]/fvm_size.json"
     ],
-    "name": "upload build results.upload storage-sparse size",
+    "name": "upload build results.upload fvm size",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

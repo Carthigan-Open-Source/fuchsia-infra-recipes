@@ -449,6 +449,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "check fvm size"
+  },
+  {
     "cmd": [
       "python",
       "-u",
@@ -460,7 +464,10 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "read max storage-sparse size"
+    "name": "check fvm size.read size",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "jsonResult": null,
