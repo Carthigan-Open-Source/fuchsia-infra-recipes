@@ -32,8 +32,6 @@ ARCHIVES = [
     'breakpad-symbol-archive',  # Breakpad symbols.
 ]
 
-# Canonical name for fvm.blk.
-STORAGE_FULL = 'storage-full'
 # Canonical name for fvm.sparse.blk.
 STORAGE_SPARSE = 'storage-sparse'
 
@@ -94,7 +92,6 @@ class FuchsiaBuildResults(object):
     self._checkout_root = checkout_root
     self._board = board
     self._product = product
-    self._storage_full = None
     self._storage_sparse = None
     # By convention, a maximum size of 0 means there is no maximum; -1 is to
     # distinguish from that initial state.
@@ -216,17 +213,6 @@ class FuchsiaBuildResults(object):
   def fvm_tool(self):
     """The path to the fvm tool."""
     return self.zircon_build_dir.join('tools', 'fvm')
-
-  @property
-  def storage_full(self):
-    """The storage-full image (fvm.blk) produced by the build."""
-    if self._storage_full:
-      return self._storage_full
-    elif STORAGE_FULL not in self.images:
-      return None
-    path = self.fuchsia_build_dir.join(self.images[STORAGE_FULL]['path'])
-    self._storage_full = FvmImage(self._api, path, self.fvm_tool)
-    return self._storage_full
 
   @property
   def storage_sparse(self):
@@ -595,7 +581,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         used_for_testing = (
             image.get('bootserver_pave', []) or  # used to pave
             image.get('bootserver_netboot', []) or  # used to netboot
-            name in ['qemu-kernel', STORAGE_FULL]  # used for qemu
+            name in ['qemu-kernel', 'storage-full']  # used for qemu
         )
         include_image = build_images and used_for_testing
 
@@ -663,16 +649,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           self.m.file.copy('copy %s to fuchsia build dir' % name, current_path,
                            new_path)
           build.images[name]['path'] = new_filename
-
-      # The build produces an fvm.blk that is just big enough to fit its inputs.
-      # In a small number of cases, there is not enough padding for tests to run
-      # (on QEMU) and we see failures as a result. We guard against this by
-      # doubling the amount of free space.
-      # Note that this image is only used by QEMU and that no host side disk
-      # blocks are allocated right away, so the operation is cheap regardless of
-      # the size we extend to.
-      if build.storage_full:
-        build.storage_full.extend(2)
 
   def _upload_build_results(self, build_results, gcs_bucket):
     """Uploads artifacts from the build to Google Cloud Storage.

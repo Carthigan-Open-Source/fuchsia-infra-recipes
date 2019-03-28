@@ -514,31 +514,6 @@
     ]
   },
   {
-    "cmd": [
-      "wc",
-      "--bytes",
-      "[START_DIR]/out/x64/fvm.blk"
-    ],
-    "name": "before.build.build fuchsia.fvm.blk size",
-    "stdout": "/path/to/tmp/",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/build-zircon/tools/fvm",
-      "[START_DIR]/out/x64/fvm.blk",
-      "extend",
-      "--length",
-      "246"
-    ],
-    "name": "before.build.build fuchsia.fvm.blk extend",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "before.build.post_goma",
     "~followup_annotations": [
@@ -1278,31 +1253,6 @@
     ],
     "infra_step": true,
     "name": "after.build.build fuchsia.copy qemu-kernel to fuchsia build dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "wc",
-      "--bytes",
-      "[START_DIR]/out/x64/fvm.blk"
-    ],
-    "name": "after.build.build fuchsia.fvm.blk size",
-    "stdout": "/path/to/tmp/",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/build-zircon/tools/fvm",
-      "[START_DIR]/out/x64/fvm.blk",
-      "extend",
-      "--length",
-      "246"
-    ],
-    "name": "after.build.build fuchsia.fvm.blk extend",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
