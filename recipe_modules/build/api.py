@@ -8,6 +8,8 @@ from recipe_engine import recipe_api
 import os
 import re
 
+from fvm import FvmImage
+
 # Host architecture -> number of bits -> host platform name.
 # Add to this dictionary as we support building on more devices.
 HOST_PLATFORMS = {
@@ -31,9 +33,10 @@ ARCHIVES = [
 ]
 
 # Canonical name for fvm.sparse.blk.
-FVM_SPARSE_BLK_NAME = 'storage-sparse'
+STORAGE_SPARSE = 'storage-sparse'
+
 # File in build in which the max allowable fvm.sparse.blk size is written.
-MAX_FVM_SIZE_FILENAME = 'max_fvm_size.txt'
+MAX_STORAGE_SPARSE_FILENAME = 'max_fvm_size.txt'
 
 # (variant_name, switch) mapping Fuchsia GN variant names (as used in the
 # variant property) to build-zircon.sh switches.
@@ -75,8 +78,7 @@ class FuchsiaBuildResults(object):
                board,
                product,
                images=None,
-               archives=None,
-               fvm_size=None):
+               archives=None):
     assert target in TARGETS
     self._api = api
     self._zircon_build_dir = zircon_build_dir
@@ -87,9 +89,12 @@ class FuchsiaBuildResults(object):
     self._images = images if images else {}
     self._archives = archives if archives else {}
     self._checkout_root = checkout_root
-    self._fvm_size = fvm_size
     self._board = board
     self._product = product
+    self._storage_sparse = None
+    # By convention, a maximum size of 0 means there is no maximum; -1 is to
+    # distinguish from that initial state.
+    self._max_storage_sparse_size = -1
 
   def get_artifacts(self, shards=None):
     """Extracts BuildArtifacts from these FuchsiaBuildResults."""
@@ -193,7 +198,6 @@ class FuchsiaBuildResults(object):
     """The path to the llvm_cov tool."""
     return self.checkout_root.join('zircon', 'prebuilt', 'downloads', 'clang',
                                    'bin', 'llvm-cov')
-
   @property
   def zbi(self):
     """The path to the zbi tool."""
@@ -205,37 +209,34 @@ class FuchsiaBuildResults(object):
     return self.zircon_build_dir.join('tools', 'minfs')
 
   @property
-  def fvm_size(self):
-    """Size of the fvm.sparse.blk produced by the build."""
-    if self._fvm_size:
-      return self._fvm_size
+  def fvm_tool(self):
+    """The path to the fvm tool."""
+    return self.zircon_build_dir.join('tools', 'fvm')
 
-    if FVM_SPARSE_BLK_NAME not in self.images:
+  @property
+  def storage_sparse(self):
+    """The storage-sparse image (fvm.sparse.blk) produced by the build."""
+    if self._storage_sparse:
+      return self._storage_sparse
+    elif STORAGE_SPARSE not in self.images:
       return None
-    fvm_tool_path = self.zircon_build_dir.join('tools', 'fvm')
-    image_path = self.fuchsia_build_dir.join(
-        self.images[FVM_SPARSE_BLK_NAME]['path'])
-    fvm_size_result = self._api.step(
-        'fvm size', [fvm_tool_path, image_path, 'size'],
-        stdout=self._api.raw_io.output(),
-        step_test_data=lambda: self._api.raw_io.test_api.stream_output('123'))
-    self._fvm_size = int(fvm_size_result.stdout)
-    return self._fvm_size
+    path = self.fuchsia_build_dir.join(self.images[STORAGE_SPARSE]['path'])
+    self._storage_sparse = FvmImage(self._api, path, self.fvm_tool)
+    return self._storage_sparse
 
-  def check_fvm_size(self):
-    """Verifies that the fvm size does not exceed the maximum."""
-    with self._api.step.nest('check fvm size'):
-      max_fvm_size_file = self.fuchsia_build_dir.join(MAX_FVM_SIZE_FILENAME)
-      max_size = int(
-          self._api.file.read_text(
-              'read size',
-              source=max_fvm_size_file,
-              test_data='1000',
-          ))
-      # A max size of zero by convention means that there is no maximum.
-      if max_size > 0:
-        assert self.fvm_size < max_size, '%s has size %d; must be under %d' % (
-            FVM_SPARSE_BLK_NAME, self._fvm_size, max_size)
+  @property
+  def max_storage_sparse_size(self):
+    """Returns the maximum allowed storage sparse size."""
+    if self._max_storage_sparse_size < 0:
+      max_storage_sparse_size_file = self.fuchsia_build_dir.join(MAX_STORAGE_SPARSE_FILENAME)
+      self._max_storage_sparse_size = int(
+            self._api.file.read_text(
+                'read max storage-sparse size',
+                source=max_storage_sparse_size_file,
+                test_data='1000',
+            ),
+      )
+    return self._max_storage_sparse_size
 
   def upload_results(self, gcs_bucket, repo):
     """Upload build results to a given GCS bucket."""
@@ -661,7 +662,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     # Upload build metrics.
     self._upload_tracing_data(build_results, gcs_bucket)
     self._run_bloaty(build_results, gcs_bucket)
-    self._upload_fvm_size(build_results)
+    self._upload_storage_sparse_size(build_results)
     # TODO(IN-1093): Only attempt to upload debug symbols on GCE bots running Linux.
     if self.m.platform.is_linux:
       self._upload_debug_symbols(build_results)
@@ -777,15 +778,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         ])
     self.m.gsutil.upload_file_to_gcs(bloaty_file, gcs_bucket, hash=False)
 
-  def _upload_fvm_size(self, build_results):
-    """Calculates the fvm size and uploads it to BigQuery.
+  def _upload_storage_sparse_size(self, build_results):
+    """Calculates the storage-sparse size and uploads it to BigQuery.
 
     The upload also includes metadata about this build so that the data can
     be used to create a self-contained BigQuery table. See INTK-709 for context.
     """
-    if not build_results.fvm_size:
+    if not build_results.storage_sparse:
       return
-    fvm_size_data = {
+    size_data = {
         'builder_name':
             self.m.buildbucket.builder_name,
         # This field is set to a string in the BQ table schema because it's just
@@ -802,15 +803,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         'gitiles_commit_project':
             self.m.buildbucket.gitiles_commit.project,
         'image_name':
-            FVM_SPARSE_BLK_NAME,
+            STORAGE_SPARSE,
         'image_size':
-            build_results.fvm_size,
+            build_results.storage_sparse.required_size,
     }
-    fvm_size_path = self.m.path['cleanup'].join('fvm_size.json')
-    self.m.file.write_raw('write fvm size', fvm_size_path,
-                          self.m.json.dumps(fvm_size_data))
-    self.m.bqupload.insert('upload fvm size', 'fuchsia-infra', 'fuchsia_build',
-                           'fvm_size', fvm_size_path)
+    size_path = self.m.path['cleanup'].join('storage_sparse_size.json')
+    self.m.file.write_raw('write storage-sparse size', size_path,
+                          self.m.json.dumps(size_data))
+    self.m.bqupload.insert('upload storage-sparse size', 'fuchsia-infra',
+                           'fuchsia_build', 'fvm_size', size_path)
 
   def _upload_tracing_data(self, build_results, gcs_bucket):
     """Uploads GN and ninja tracing results for this build to GCS"""

@@ -133,13 +133,15 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
   if run_host_tests:
     host_test_results = api.build.test_on_host(build)
 
-  build.check_fvm_size()
   build.symbolize_tool
   build.llvm_symbolizer
   build.llvm_profdata
   build.llvm_cov
   build.variants
   build.build_type
+
+  build.storage_sparse
+  build.max_storage_sparse_size
 
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket, repo='vendor/foobar')

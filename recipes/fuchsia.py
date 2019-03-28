@@ -275,16 +275,21 @@ def BuildAndTriggerTester(api, repo, gcs_bucket, run_host_tests,
     )
 
   build_artifacts = build.get_artifacts(shards)
-
-  # If run_tests is true, then tests are included in the image, and we only care
-  # about the size of the production image without tests.
-  if not api.build.run_tests and build_artifacts.build_type == 'release':
-    build.check_fvm_size()
-
   if api.build.run_tests:
     build_artifact_hash = build_artifacts.isolate(api)
     step_result = api.step('logging build_artifact_hash', cmd=None)
     step_result.presentation.properties[BUILD_ARTIFACT_HASH_PROPERTY] = build_artifact_hash
+
+  # If run_tests is true, then tests are included in the image, and we only care
+  # about the size of the production image without tests.
+  if build_artifacts.build_type == 'release' and not (
+      api.build.run_tests or api.build.run_host_tests):
+    with api.step.nest('check storage-sparse size'):
+      size = build.storage_sparse.required_size
+      max_size = build.max_storage_sparse_size
+      if max_size > 0:
+        assert size <= max_size, \
+          'storage-sparse too large; was %d, but must be less than %d' % (size, max_size)
 
 
 def BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
@@ -477,9 +482,14 @@ def BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
 
   # If run_tests is true, then tests are included in the image, and we only care
   # about the size of the production image without tests.
-
-  if not run_tests and build_artifacts.build_type == 'release':
-    build.check_fvm_size()
+  if build_artifacts.build_type == 'release' and not (
+      api.build.run_tests or run_host_tests):
+    with api.step.nest('check storage-sparse size'):
+      size = build.storage_sparse.required_size
+      max_size = build.max_storage_sparse_size
+      if max_size > 0:
+        assert size <= max_size, \
+          'storage-sparse too large; was %d, but must be less than %d' % (size, max_size)
 
 
 def GenTests(api):
