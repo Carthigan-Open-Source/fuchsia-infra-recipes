@@ -708,6 +708,50 @@
     "name": "create pkg dir"
   },
   {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "#!/bin/sh\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang \"$@\"\n",
+      "[CLEANUP]/gcc_tmp_1/host-cc"
+    ],
+    "infra_step": true,
+    "name": "write host-cc script"
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[CLEANUP]/gcc_tmp_1/host-cc"
+    ],
+    "name": "make host-cc executable"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "#!/bin/sh\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ \"$@\"\n",
+      "[CLEANUP]/gcc_tmp_1/host-cxx"
+    ],
+    "infra_step": true,
+    "name": "write host-cxx script"
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[CLEANUP]/gcc_tmp_1/host-cxx"
+    ],
+    "name": "make host-cxx executable"
+  },
+  {
     "cmd": [],
     "name": "pre_goma"
   },
@@ -748,9 +792,9 @@
       "[START_DIR]/binutils-gdb/configure",
       "--enable-deterministic-archives",
       "--enable-targets=arm-eabi",
-      "CC=[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
+      "CC=[CLEANUP]/gcc_tmp_1/host-cc",
       "CFLAGS=-O3 --sysroot=[START_DIR]/cipd -flto",
-      "CXX=[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++",
+      "CXX=[CLEANUP]/gcc_tmp_1/host-cxx",
       "CXXFLAGS=-O3 --sysroot=[START_DIR]/cipd -flto -lpthread -ldl",
       "--prefix=",
       "--target=aarch64-elf",
@@ -825,9 +869,9 @@
       "--disable-libstdcxx",
       "--disable-libssp",
       "--disable-libquadmath",
-      "CC=[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
+      "CC=[CLEANUP]/gcc_tmp_1/host-cc",
       "CFLAGS=-O3 --sysroot=[START_DIR]/cipd -flto",
-      "CXX=[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++",
+      "CXX=[CLEANUP]/gcc_tmp_1/host-cxx",
       "CXXFLAGS=-O3 --sysroot=[START_DIR]/cipd -flto -lpthread -ldl",
       "--prefix=",
       "--target=aarch64-elf",

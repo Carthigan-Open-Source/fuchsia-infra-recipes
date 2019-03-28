@@ -137,15 +137,25 @@ def RunSteps(api, binutils_revision, gcc_revision):
   pkg_dir = staging_dir.join(pkg_name)
   api.file.ensure_directory('create pkg dir', pkg_dir)
 
-  host_clang = '%s %s' % (api.goma.goma_dir.join('gomacc'),
-                          cipd_dir.join('bin', 'clang'))
+  # Some of the makefile logic splits $CC at its first word and injects a switch
+  # there.  So make $CC and $CXX be single words by writing little scripts.
+  cc_path = staging_dir.join('host-cc')
+  cxx_path = staging_dir.join('host-cxx')
+  for script, compiler in [(cc_path, 'clang'), (cxx_path, 'clang++')]:
+    api.file.write_text('write %s script' % api.path.basename(script),
+                        script, '''#!/bin/sh
+exec %s %s "$@"
+''' % (api.goma.goma_dir.join('gomacc'), cipd_dir.join('bin', compiler)))
+    api.step('make %s executable' % api.path.basename(script),
+             ['chmod', '+x', script])
+
   host_cflags = '-O3 --sysroot=%s' % host_sysroot
   if api.platform.name != 'mac':
     # LTO works for binutils on Linux but fails on macOS.
     host_cflags += ' -flto'
   host_compiler_args = {
-      'CC': host_clang,
-      'CXX': '%s++' % host_clang,
+      'CC': '%s' % cc_path,
+      'CXX': '%s' % cxx_path,
       'CFLAGS': host_cflags,
       'CXXFLAGS': host_cflags,
   }
