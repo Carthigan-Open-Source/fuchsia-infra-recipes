@@ -9,28 +9,19 @@ build, and test Fuchsia in continuous integration jobs. The commands the recipes
 use are very similar to the ones you would use as a developer to check out,
 build, and test Fuchsia in your local environment.
 
-## Setting up your environment
+## Getting the code and setting up your environment
 
-A recipe will not run without `vpython` and `cipd`.
+The recommended way to get the source code is with jiri. A recipe will not run
+without `vpython` and `cipd`, and using these recommended jiri manifests will
+ensure that you have these tools.
 
-### Option 1: use Fuchsia binaries
-
-Prebuilt versions of `vpython` and `cipd` are downloaded into the `//buildtools`
-subtree of a Fuchsia checkout, though they live in different directories. Where
-`$FUCHSIA` is the root of a Fuchsia checkout and `$OSTYPE` is `linux` or `mac`,
-add to your PATH:
-
-*   `$FUCHSIA/buildtools` (for `cipd`)
-*   `$FUCHSIA/buildtools/$OSTYPE-x64` (for `vpython`)
-
-### Option 2: use Chrome's `depot_tools`
-
-Chrome's `depot_tools` repository provides these binaries, along with other
-tools necessary for interacting with the Chrome source and infrastructure.
-
-See the
-[`depot_tools` Tutorial](http://commondatastorage.googleapis.com/chrome-infra-docs/flat/depot_tools/docs/html/depot_tools_tutorial.html#_setting_up)
-for installation instructions.
+You can use the
+[fuchsia infra Jiri manifest](https://fuchsia.googlesource.com/manifest/+/master/infra)
+or the
+[internal version (Googlers-only)](http://go/fxi-cookbook#getting-the-infra-source-code).
+Once that manifest is imported in your local jiri manifest, `jiri update` should
+download `vpython` and `cipd` into `<JIRI ROOT>/fuchsia-infra/prebuilt/tools/`.
+If you add that directory to your PATH, you should be good to go.
 
 ## Recipe concepts
 
