@@ -64,14 +64,6 @@ PROPERTIES = {
             ' not QEMU it will be passed to Swarming as the device_type'
             ' dimension',
             default='QEMU'),
-    'test.networking_for_tests':
-        Property(
-            param_name='networking_for_tests',
-            kind=bool,
-            help='Whether tests should have access to the network'
-            ' (if True, will cause a failure if tryjob is True or'
-            ' if device_type != QEMU)',
-            default=False),
     'test.pave':
         Property(
             param_name='pave',

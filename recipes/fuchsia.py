@@ -136,11 +136,6 @@ PROPERTIES = {
             ' not QEMU it will be passed to Swarming as the device_type'
             ' dimension',
             default='QEMU'),
-    'networking_for_tests':
-        Property(
-            kind=bool,
-            help='Whether tests should have access to the network',
-            default=True),
     'pave':
         Property(
             kind=bool,
@@ -177,8 +172,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
              product, zircon_args, include_breakpad_symbols,
              include_symbol_archive, test_in_shards, run_tests, runtests_args,
              run_host_tests, test_pool, environment_tags, device_type,
-             networking_for_tests, pave, test_timeout_secs, requires_secrets,
-             gcs_bucket, parent_id):
+             pave, test_timeout_secs, requires_secrets, gcs_bucket, parent_id):
   if api.experimental.builder_tester:
     BuildAndTriggerTester(api, repo, gcs_bucket, run_host_tests,
                           environment_tags, parent_id)
@@ -188,8 +182,8 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
                  board, product, zircon_args, include_breakpad_symbols,
                  include_symbol_archive, test_in_shards, run_tests,
                  runtests_args, run_host_tests, test_pool, environment_tags,
-                 device_type, networking_for_tests, pave, test_timeout_secs,
-                 requires_secrets, gcs_bucket)
+                 device_type, pave, test_timeout_secs, requires_secrets,
+                 gcs_bucket)
 
 
 def BuildAndTriggerTester(api, repo, gcs_bucket, run_host_tests,
@@ -304,8 +298,8 @@ def BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
                  board, product, zircon_args, include_breakpad_symbols,
                  include_symbol_archive, test_in_shards, run_tests,
                  runtests_args, run_host_tests, test_pool, environment_tags,
-                 device_type, networking_for_tests, pave, test_timeout_secs,
-                 requires_secrets, gcs_bucket):
+                 device_type, pave, test_timeout_secs, requires_secrets,
+                 gcs_bucket):
   tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and gcs_bucket
 
@@ -475,7 +469,6 @@ def BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
                   ),
               ],
               device_type=device_type,
-              external_network=networking_for_tests,
               requires_secrets=requires_secrets,
           )
       ]
@@ -544,14 +537,6 @@ def GenTests(api):
           run_host_tests=True,
       ))
 
-  # Test cases for tests with networking.
-  yield api.fuchsia.test(
-      'isolated_tests_with_networking',
-      properties=dict(
-          run_tests=True,
-          networking_for_tests=True,
-      ))
-
   # Test cases for checking out Fuchsia from a snapshot.
   yield api.fuchsia.test(
       'checkout_from_snapshot',
@@ -612,7 +597,6 @@ def GenTests(api):
           'checkout.use_snapshot': True,
           'experimental.builder_tester': True,
           'test.requires_secrets': True,
-          'test.networking_for_tests': True,
           'build.run_tests': True,
           'test.device_type': 'QEMU',
       },
@@ -627,7 +611,6 @@ def GenTests(api):
           'checkout.use_snapshot': True,
           'experimental.builder_tester': True,
           'test.requires_secrets': True,
-          'test.networking_for_tests': True,
           'build.run_tests': True,
           'test.device_type': 'Intel NUC Kit NUC7i5DNHE',
       },
@@ -678,7 +661,6 @@ def GenTests(api):
       tryjob=False,
       properties=dict(
           requires_secrets=True,
-          networking_for_tests=True,
           run_tests=True,
           device_type='QEMU',
       ),
@@ -691,7 +673,6 @@ def GenTests(api):
       clear_default_steps=True,
       properties=dict(
           requires_secrets=True,
-          networking_for_tests=True,
           run_tests=True,
           device_type='QEMU',
       ),
@@ -704,7 +685,6 @@ def GenTests(api):
       clear_default_steps=True,
       properties=dict(
           requires_secrets=True,
-          networking_for_tests=True,
           run_tests=True,
           device_type='Intel NUC Kit NUC7i5DNHE',
       ),

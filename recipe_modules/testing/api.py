@@ -185,8 +185,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   def __init__(self, swarming_expiration_timeout_secs, swarming_io_timeout_secs,
                test_in_shards, runtests_args, pool, device_type,
-               networking_for_tests, pave, timeout_secs, requires_secrets,
-               *args, **kwargs):
+               pave, timeout_secs, requires_secrets, *args, **kwargs):
     super(FuchsiaTestApi, self).__init__(*args, **kwargs)
     self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
     self._swarming_io_timeout_secs = swarming_io_timeout_secs
@@ -194,7 +193,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     self._runtests_args = runtests_args
     self._pool = pool
     self._device_type = device_type
-    self._networking_for_tests = networking_for_tests
     self._pave = pave
     self._timeout_secs = timeout_secs
     self._requires_secrets = requires_secrets
@@ -222,7 +220,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                   ),
               ],
               device_type=self._device_type,
-              external_network=self._networking_for_tests,
               requires_secrets=self._requires_secrets,
               host_cmd=host_cmd if host_cmd else [],
           )
@@ -400,11 +397,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     return self._test_in_shards
 
   @property
-  def networking_for_tests(self):
-    """Whether there is internet access for tests."""
-    return self._networking_for_tests
-
-  @property
   def requires_secrets(self):
     """Whether it requires secrets."""
     return self._requires_secrets
@@ -467,8 +459,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     self.m.step.active_result.presentation.logs['runcmds'] = runcmds
 
   def _construct_qemu_task_request(self, task_name, build_artifacts, pool,
-                                   timeout_secs, external_network,
-                                   secret_bytes):
+                                   timeout_secs, secret_bytes):
     """Constructs a Swarming task request which runs Fuchsia tests inside QEMU.
 
     Expects the build and artifacts to be at the same place they were at
@@ -479,8 +470,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       pool (str): Swarming pool from which the test task will be drawn.
       timeout_secs (int): The amount of seconds to wait for the tests to
         execute before giving up.
-      external_network (bool): Whether to give Fuchsia inside QEMU access
-        to the external network.
       secret_bytes (str): secret bytes to pass to the QEMU task.
 
     Returns:
@@ -514,9 +503,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       '-pci-addr', TEST_FS_PCI_ADDR,
       '-use-kvm'
     ] # yapf: disable
-
-    if external_network:
-      botanist_cmd.append('-enable-networking')
 
     botanist_cmd.append(
         'zircon.autorun.system=/boot/bin/sh+/boot/%s' % RUNCMDS_BOOTFS_PATH)
@@ -801,7 +787,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                       device_type,
                       timeout_secs=40 * 60,
                       pave=True,
-                      external_network=False,
                       requires_secrets=False,
                       extra_dimensions={},
                       host_cmd=[]):
@@ -815,8 +800,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       pool (str): Swarming pool from which the test task will be drawn.
       timeout_secs (int): The amount of seconds to wait for the tests to
         execute before giving up.
-      external_network (bool): Whether to enable access to the external
-        network when executing tests. Ignored if device_type != 'QEMU'.
       requires_secrets (bool): Whether tests require plaintext secrets;
         ignored if device_type == 'QEMU'.
       pave (bool): Whether to pave the image to disk. Ignored if
@@ -874,7 +857,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           build_artifacts=build_artifacts,
           pool=pool,
           timeout_secs=timeout_secs,
-          external_network=external_network,
           secret_bytes=secret_bytes,
       )
     else:
@@ -1036,8 +1018,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                   pool=pool,
                   build_artifacts=build_artifacts,
                   timeout_secs=timeout_secs,
-                  # TODO(IN-654): Add support for external_network and secret_bytes.
-                  external_network=False,
+                  # TODO(IN-654): Add support for secret_bytes.
                   secret_bytes='',
               ))
         else:

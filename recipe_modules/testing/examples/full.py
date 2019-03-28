@@ -70,7 +70,6 @@ def RunSteps(api, build_artifact_hash, gcs_bucket, host_cmd):
       test_results.raise_failures()
 
   api.testing.tests_in_shards
-  api.testing.networking_for_tests
   api.testing.requires_secrets
   api.testing.device_type
 
@@ -83,15 +82,8 @@ def GenTests(api):
   )
   # Test cases for running Fuchsia tests as a swarming task.
   yield api.testing.test(
-      'isolated_tests_x64_networking',
-      properties={
-          'test.networking_for_tests':True,
-      },
-  )
-  yield api.testing.test(
       'isolated_tests_x64_with_secrets',
       properties={
-          'test.networking_for_tests':True,
           'test.requires_secrets':True,
       },
   ) + api.path.exists(api.path['cleanup'].join('build-artifacts_tmp_1', 'secret_specs'))

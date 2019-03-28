@@ -102,13 +102,6 @@ PROPERTIES = {
             default='QEMU'),
     'run_host_tests':
         Property(kind=bool, help='Whether to run host tests', default=False),
-    'networking_for_tests':
-        Property(
-            kind=bool,
-            help='Whether tests should have access to the network'
-            ' (always False if tryjob is True or if device_type'
-            ' != QEMU)',
-            default=False),
     'requires_secrets':
         Property(
             kind=bool,
@@ -133,9 +126,8 @@ PROPERTIES = {
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
              build_type, packages, variants, gn_args, ninja_targets, run_tests,
-             runtests_args, device_type, run_host_tests, networking_for_tests,
-             requires_secrets, pave, board, product, zircon_args,
-             test_in_shards, gcs_bucket, host_cmd):
+             runtests_args, device_type, run_host_tests, requires_secrets, pave,
+             board, product, zircon_args, test_in_shards, gcs_bucket, host_cmd):
   upload_results = not api.properties.get('tryjob') and gcs_bucket
   build = api.buildbucket.build
 
@@ -218,7 +210,6 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
           pave=pave,
           test_cmds=['runtests' + runtests_args] if run_tests else None,
           device_type=device_type,
-          external_network=networking_for_tests,
           requires_secrets=requires_secrets,
           host_cmd=host_cmd)
       # Ensure failed_test_outputs gets filled out when tests fail.
@@ -259,17 +250,9 @@ def GenTests(api):
       properties=dict(run_tests=True),
   )
   yield api.fuchsia.test(
-      'isolated_tests_x64_networking',
-      properties=dict(
-          run_tests=True,
-          networking_for_tests=True,
-      ),
-  )
-  yield api.fuchsia.test(
       'isolated_tests_x64_with_secrets',
       properties=dict(
           run_tests=True,
-          networking_for_tests=True,
           requires_secrets=True,
       ),
   )
