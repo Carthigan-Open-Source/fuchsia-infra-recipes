@@ -510,8 +510,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         '-v',  # level one verbosity
         '-t',
         target,
-        '-o',
-        out_dir,
+        '-z',  # TODO(BLD-383): Change to -o.
+        out_dir.join('build-zircon'),
     ]
     if variants:
       for variant, switch in VARIANTS_ZIRCON:

@@ -65,8 +65,8 @@
       "-v",
       "-t",
       "x64",
-      "-o",
-      "[START_DIR]/out",
+      "-z",
+      "[START_DIR]/out/build-zircon",
       "-j",
       "20",
       "GOMACC=[CACHE]/goma/client/gomacc"
