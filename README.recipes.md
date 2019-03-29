@@ -278,7 +278,7 @@ separate subdirectories so as not to collide.
 
 &emsp; **@property**<br>&mdash; **def [run\_tests](/recipe_modules/build/api.py#299)(self):**
 
-&mdash; **def [test\_on\_host](/recipe_modules/build/api.py#960)(self, build):**
+&mdash; **def [test\_on\_host](/recipe_modules/build/api.py#962)(self, build):**
 
 Tests a Fuchsia build from the host machine.
 
@@ -1399,14 +1399,14 @@ The tool assigns a unique name to each produced shard.
 Testsharder tool:
 https://fuchsia.googlesource.com/tools/+/master/cmd/testsharder/
 
-#### **class [TestsharderApi](/recipe_modules/testsharder/api.py#189)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+#### **class [TestsharderApi](/recipe_modules/testsharder/api.py#191)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 Module for interacting with the Testsharder tool.
 
 The testsharder tool accepts a set of test specifications and produces
 a file containing shards of execution.
 
-&mdash; **def [execute](/recipe_modules/testsharder/api.py#213)(self, step_name, build_dir, tags=(), mode=None, output_file=None):**
+&mdash; **def [execute](/recipe_modules/testsharder/api.py#215)(self, step_name, build_dir, tags=(), mode=None, output_file=None):**
 
 Executes the testsharder tool.
 

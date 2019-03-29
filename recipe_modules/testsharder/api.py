@@ -24,10 +24,12 @@ class Test(object):
   def from_jsonish(jsond):
     """Creates a new Test from a JSON-compatible dict."""
     return Test(
-        name=jsond['name'],
+        # TODO(IN-819): entries in pseudo_tests don't contribute a `name` fiels;
+        # fallback to location for as long as pseud_tests.json exists.
+        name=jsond.get('name', jsond.get('location')),
         # TODO(joshuaseaton): Delete location lookup once the build has stopped
         # emitting that key.
-        path=jsond.get('path') or jsond['location'],
+        path=jsond.get('path', jsond.get('location')),
         os=jsond['os'],
         command=jsond.get('command', []),
         deps=jsond.get('deps', []),
