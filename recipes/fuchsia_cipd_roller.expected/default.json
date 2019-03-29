@@ -42,7 +42,8 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "-shared"
+      "-shared",
+      "-enable-lockfile=true"
     ],
     "infra_step": true,
     "name": "jiri init"

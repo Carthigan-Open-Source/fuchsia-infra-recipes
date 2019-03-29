@@ -73,7 +73,7 @@ def RunSteps(api, project, manifest, remote, import_in, packages, lockfiles, dry
   api.jiri.ensure_jiri()
 
   with api.context(infra_steps=True):
-    api.jiri.init()
+    api.jiri.init(use_lock_file=True)
     api.jiri.import_manifest(manifest, remote, project)
     api.jiri.update(run_hooks=False)
 
