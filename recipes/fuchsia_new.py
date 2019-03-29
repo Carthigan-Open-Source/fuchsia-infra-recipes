@@ -83,7 +83,7 @@ def RunChildJob(api, builder_name, **properties):
   """Runs a child buildbucket job."""
   final_properties = {
     'gcs_bucket': api.properties.get('gcs_bucket'),
-    'parent_id': api.buildbucket.build_id,
+    'parent_id': str(api.buildbucket.build_id),
   }
   final_properties.update(properties)
   parent = api.buildbucket.build.builder
