@@ -619,6 +619,14 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           build.fuchsia_build_dir.join(TESTS_JSON),
           step_test_data=lambda: self.test_api.mock_test_spec_manifest(),
       ).json.output
+      # TODO(IN-819): While some tests cannot yet contribute test spec metadata,
+      # we build any host tests among them as if they were in tests.json.
+      pseudo_test_spec_manifest = self.m.json.read(
+          'read pseudo test spec manifest',
+          build.fuchsia_build_dir.join(PSEUDO_TESTS_JSON),
+          step_test_data=lambda: self.m.json.test_api.output([]),
+      ).json.output
+      test_spec_manifest.extend(pseudo_test_spec_manifest)
 
       for test_spec in test_spec_manifest:
         test = self.m.testsharder.Test.from_jsonish(test_spec['test'])
