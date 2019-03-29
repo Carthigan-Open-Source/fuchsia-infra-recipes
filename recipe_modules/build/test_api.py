@@ -7,7 +7,7 @@ from recipe_engine import recipe_test_api
 
 class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
 
-  def test(self, name, properties={}):
+  def test(self, name, properties={}, create_shards=True):
     """Returns a test case appropriate for yielding from GenTests().
 
     Provides default property values for the common cases.
@@ -39,6 +39,20 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
     git_repo = "https://fuchsia.googlesource.com/" + project
     ret += self.m.buildbucket.ci_build(project=project, git_repo=git_repo)
 
+    if create_shards:
+      ret += self.create_shards_step_data(shards=[
+        self.m.testsharder.shard(
+            name='Vim2',
+            tests=[
+                self.m.testsharder.test(
+                    name='test',
+                    path='/path/to/test',
+                    os='linux',
+                )
+            ],
+            dimensions=dict(device_type='Khadas Vim2 Max'),
+        ),
+      ])
     return ret
 
   def mock_image_manifest(self, arch):
@@ -129,3 +143,18 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         'dir': zircon_build_dir_rel,
         'targets': ['legacy-host_tests', 'manifest-%s' % target],
     })
+
+  def create_shards_step_data(self, shards):
+    """Returns mock step data for test shards.
+
+    This should be used by any test which calls api.fuchsia.test*() and expects
+    to shard tests.
+
+    Args:
+      shards (seq[api.testsharder.Shard]): A set of example shards which should
+        be used as step data for the result of invoking the testsharder.
+
+    Returns:
+      RecipeTestApi.step_data for the extract_results step.
+    """
+    return self.m.testsharder.execute(step_name='create test shards', shards=shards)

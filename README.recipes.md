@@ -42,6 +42,7 @@
   * [bloaty](#recipes-bloaty) &mdash; Recipe for building Bloaty.
   * [bqupload:examples/full](#recipes-bqupload_examples_full)
   * [breakpad_tools](#recipes-breakpad_tools) &mdash; Recipe for building some Breakpad tools.
+  * [build](#recipes-build) &mdash; Recipe for building Fuchsia and isolating build artifacts.
   * [build:examples/full](#recipes-build_examples_full) &mdash; Recipe for building Fuchsia.
   * [buildbucket_trigger](#recipes-buildbucket_trigger) &mdash; Recipe for triggering buildbucket builds.
   * [buildsetlookup:examples/full](#recipes-buildsetlookup_examples_full)
@@ -1528,15 +1529,22 @@ Recipe for building Bloaty.
 Recipe for building some Breakpad tools.
 
 &mdash; **def [RunSteps](/recipes/breakpad_tools.py#34)(api, url, ref):**
+### *recipes* / [build](/recipes/build.py)
+
+[DEPS](/recipes/build.py#12): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [testsharder](#recipe_modules-testsharder), [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+
+Recipe for building Fuchsia and isolating build artifacts.
+
+&mdash; **def [RunSteps](/recipes/build.py#48)(api, repo, gcs_bucket, run_host_tests, environment_tags, parent_id):**
 ### *recipes* / [build:examples/full](/recipe_modules/build/examples/full.py)
 
-[DEPS](/recipe_modules/build/examples/full.py#21): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [experimental](#recipe_modules-experimental), [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+[DEPS](/recipe_modules/build/examples/full.py#21): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [experimental](#recipe_modules-experimental), [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
 Recipe for building Fuchsia.
 
-&mdash; **def [AssertEqual](/recipe_modules/build/examples/full.py#164)(name, exp, act):**
+&mdash; **def [AssertEqual](/recipe_modules/build/examples/full.py#173)(name, exp, act):**
 
-&mdash; **def [RunSteps](/recipe_modules/build/examples/full.py#88)(api, target, build_type, packages, variants, gn_args, ninja_targets, board, product, zircon_args, build_images, gcs_bucket, checkout_snapshot, run_host_tests):**
+&mdash; **def [RunSteps](/recipe_modules/build/examples/full.py#89)(api, target, build_type, packages, variants, gn_args, ninja_targets, board, product, zircon_args, build_images, gcs_bucket, checkout_snapshot, run_host_tests):**
 ### *recipes* / [buildbucket\_trigger](/recipes/buildbucket_trigger.py)
 
 [DEPS](/recipes/buildbucket_trigger.py#11): [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]

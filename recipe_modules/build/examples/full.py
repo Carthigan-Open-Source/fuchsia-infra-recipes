@@ -24,6 +24,7 @@ DEPS = [
     'infra/experimental',
     'infra/fuchsia',
     'infra/testing',
+    'infra/testsharder',
     'recipe_engine/cipd',
     'recipe_engine/file',
     'recipe_engine/isolated',
@@ -160,6 +161,14 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
   api.build.build_type
   api.build.run_host_tests
   api.build.run_tests
+
+  # Run the testsharder to collect test specifications and shard them.
+  # Always create shards regardless test_in_shards in true or not.
+  shards = api.testsharder.execute(
+      'create test shards',
+      build_dir=build.fuchsia_build_dir,
+      tags=[],
+  )
 
 def AssertEqual(name, exp, act):
   assert exp == act, "%s: expected %s but got %s" % (name, exp, act)
@@ -298,9 +307,9 @@ def GenTests(api):
   yield api.fuchsia.test(
       'host_tests',
       properties=dict(run_host_tests=True),
-  )
+  ) + api.build.test('default')
   yield api.fuchsia.test(
       'host_tests_ninja_target',
       properties=dict(run_host_tests=True,
                       ninja_targets=[FuchsiaBuildApi.HOST_TESTS_NINJA_TARGET]),
-  )
+  ) + api.build.test('default')
