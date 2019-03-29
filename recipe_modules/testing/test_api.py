@@ -32,7 +32,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     Returns:
       TestData object.
     """
-    final_properties = {}
+    final_properties = {'tryjob':tryjob}
 
     # Provided properties override the defaults.
     final_properties.update(properties)

@@ -191,12 +191,6 @@ def BuildAndIsolate(api, repo, gcs_bucket, run_host_tests,
   tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and gcs_bucket
 
-  # Handle illegal settings around secrets.
-  if api.testing.requires_secrets:
-    if tryjob or api.testing.device_type != 'QEMU':
-      raise api.step.InfraFailure(
-          'the secrets pipeline is only supported in CI and on QEMU')
-
   checkout = api.checkout()
 
   if upload_results:
@@ -585,35 +579,6 @@ def GenTests(api):
           'build.build_type': 'release',
           'build.run_host_tests': True,
       }
-  )
-
-  yield api.fuchsia.test(
-      'cq_requires_secrets_new_builder_tester_api',
-      tryjob=True,
-      # Secrets are not supported for tryjobs.
-      expect_failure=True,
-      clear_default_steps=True,
-      properties={
-          'checkout.use_snapshot': True,
-          'experimental.builder_tester': True,
-          'test.requires_secrets': True,
-          'build.run_tests': True,
-          'test.device_type': 'QEMU',
-      },
-  )
-  yield api.fuchsia.test(
-      'ci_requires_secrets_on_hardware_new_builder_tester_api',
-      tryjob=False,
-      # Secrets are not supported on hardware.
-      expect_failure=True,
-      clear_default_steps=True,
-      properties={
-          'checkout.use_snapshot': True,
-          'experimental.builder_tester': True,
-          'test.requires_secrets': True,
-          'build.run_tests': True,
-          'test.device_type': 'Intel NUC Kit NUC7i5DNHE',
-      },
   )
 
   # Test the 'vendor/x' case of verifying build packages.

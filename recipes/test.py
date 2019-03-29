@@ -32,9 +32,17 @@ PROPERTIES = {
 
 
 def RunSteps(api, build_artifact_hash, gcs_bucket):
+  tryjob = api.properties.get('tryjob')
+
+  # Handle illegal settings around secrets.
+  if api.testing.requires_secrets:
+    if tryjob or api.testing.device_type != 'QEMU':
+      raise api.step.InfraFailure(
+          'the secrets pipeline is only supported in CI and on QEMU')
+
   assert build_artifact_hash
 
-  upload_results = not api.properties.get('tryjob') and gcs_bucket
+  upload_results = not tryjob and gcs_bucket
 
   build_artifacts = api.testing.BuildArtifacts.download(api, build_artifact_hash)
 
@@ -117,3 +125,14 @@ def GenTests(api):
           api.fuchsia.test_step_data(shard_name='NUC'),
           api.testing.args_test_data(),
       ])
+
+  yield api.testing.test(
+      'cq_requires_secrets',
+      tryjob=True,
+      # Secrets are not supported for tryjobs.
+      expect_failure=True,
+      clear_default_steps=True,
+      properties={
+          'test.requires_secrets': True,
+      },
+  )
