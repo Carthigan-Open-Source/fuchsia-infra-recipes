@@ -4,6 +4,8 @@
 
 class FvmImage(object):
   """Represents an FVM (Fuchsia Volume Manager) image."""
+  _FVM_SPARSE_BLK = 'fvm.sparse.blk'
+
   def __init__(self, api, path, fvm_tool):
     """
     Args:
@@ -24,11 +26,32 @@ class FvmImage(object):
     """
     if not self._size:
       basename = self._api.path.basename(self._path)
-      size_result = self._api.step(
-          '%s size' % basename,
-          [self._tool, self._path, 'size'],
-          stdout=self._api.raw_io.output(),
-          step_test_data=lambda: self._api.raw_io.test_api.stream_output('123'))
-      self._size = int(size_result.stdout)
-
+      if basename == self._FVM_SPARSE_BLK:
+        size_result = self._api.step(
+            '%s size' % basename,
+            [self._tool, self._path, 'size'],
+            stdout=self._api.raw_io.output(),
+            step_test_data=lambda: self._api.raw_io.test_api.stream_output('123'),
+            infra_step=True)
+        self._size = int(size_result.stdout)
+      else:
+        self._size = self._api.file.filesizes(
+        '%s size' % basename, [self._path])[0]
     return self._size
+
+
+  def extend(self, factor):
+    """Extends the size of the image by a scaling factor.
+
+    This operation is only valid for non-sparse images.
+
+    Args:
+      factor (int|float): A factor by which to scale the size of the image.
+    """
+    assert factor > 1, 'scaling factor must be greater than one'
+    new_size = int(self.required_size * factor)
+    size_result =  self._api.step(
+        '%s extend' % self._api.path.basename(self._path),
+        [self._tool, self._path, 'extend', '--length', new_size])
+    self._size = new_size
+    return size_result

@@ -580,6 +580,38 @@
     ]
   },
   {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "filesizes",
+      "[START_DIR]/out/x64/fvm.blk"
+    ],
+    "infra_step": true,
+    "name": "before.build.build fuchsia.fvm.blk size",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@filesizes@[START_DIR]/out/x64/fvm.blk: \t111@@@",
+      "@@@STEP_LOG_END@filesizes@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/build-zircon/tools/fvm",
+      "[START_DIR]/out/x64/fvm.blk",
+      "extend",
+      "--length",
+      "222"
+    ],
+    "name": "before.build.build fuchsia.fvm.blk extend",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "before.build.post_goma",
     "~followup_annotations": [
@@ -1385,6 +1417,38 @@
     ],
     "infra_step": true,
     "name": "after.build.build fuchsia.copy qemu-kernel to fuchsia build dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "filesizes",
+      "[START_DIR]/out/x64/fvm.blk"
+    ],
+    "infra_step": true,
+    "name": "after.build.build fuchsia.fvm.blk size",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@filesizes@[START_DIR]/out/x64/fvm.blk: \t111@@@",
+      "@@@STEP_LOG_END@filesizes@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/build-zircon/tools/fvm",
+      "[START_DIR]/out/x64/fvm.blk",
+      "extend",
+      "--length",
+      "222"
+    ],
+    "name": "after.build.build fuchsia.fvm.blk extend",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
