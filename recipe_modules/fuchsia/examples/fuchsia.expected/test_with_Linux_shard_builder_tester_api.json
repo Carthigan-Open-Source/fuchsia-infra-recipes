@@ -313,7 +313,7 @@
       "-v",
       "-t",
       "x64",
-      "-z",
+      "-o",
       "[START_DIR]/out/build-zircon",
       "-j",
       "20",
