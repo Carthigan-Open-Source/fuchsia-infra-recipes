@@ -122,3 +122,10 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             }
         },
     ])
+
+  def mock_zircon_instructions(self, target, zircon_build_dir_rel):
+    """Returns a mock zircon.json file."""
+    return self.m.json.output({
+        'dir': zircon_build_dir_rel,
+        'targets': ['legacy-host_tests', 'manifest-%s' % target],
+    })

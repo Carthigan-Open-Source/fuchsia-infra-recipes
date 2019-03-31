@@ -53,6 +53,7 @@ IMAGES_JSON = 'images.json'
 ZEDBOOT_IMAGES_JSON = 'zedboot_images.json'
 TESTS_JSON = 'tests.json'
 PSEUDO_TESTS_JSON = 'pseudo_tests.json'
+ZIRCON_JSON = 'zircon.json'
 
 # Name of BigQuery project and table for uploading artifacts.
 BIGQUERY_PROJECT = 'fuchsia-infra'
@@ -73,7 +74,6 @@ class FuchsiaBuildResults(object):
                target,
                variants,
                build_type,
-               zircon_build_dir,
                fuchsia_build_dir,
                checkout_root,
                board,
@@ -82,7 +82,6 @@ class FuchsiaBuildResults(object):
                archives=None):
     assert target in TARGETS
     self._api = api
-    self._zircon_build_dir = zircon_build_dir
     self._fuchsia_build_dir = fuchsia_build_dir
     self._target = target
     self._variants = variants
@@ -420,7 +419,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         target=target,
         variants=variants,
         build_type=build_type,
-        zircon_build_dir=build_dir.join('build-zircon'),
         fuchsia_build_dir=build_dir.join(target),
         checkout_root=checkout.root_dir,
         board=board,
@@ -633,11 +631,27 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         if test.os != 'fuchsia':
           ninja_targets.append(test.path)
 
-      self.m.ninja(
-          build_dir=build.fuchsia_build_dir,
-          targets=ninja_targets,
-          job_count=jobs,
-      )
+      zircon_ninja = self.m.json.read(
+          'read zircon ninja instructions',
+          build.fuchsia_build_dir.join(ZIRCON_JSON),
+          step_test_data=lambda: self.test_api.mock_zircon_instructions(
+              build.target, '../build-zircon')).json.output
+      build._zircon_build_dir = self.m.path.abs_to_path(self.m.path.realpath(
+          build.fuchsia_build_dir.join(zircon_ninja['dir'])))
+
+      with self.m.step.nest('ninja'):
+        self.m.ninja(
+            step_name='zircon',
+            build_dir=build.zircon_build_dir,
+            targets=zircon_ninja['targets'],
+            job_count=jobs,
+        )
+        self.m.ninja(
+            step_name='fuchsia',
+            build_dir=build.fuchsia_build_dir,
+            targets=ninja_targets,
+            job_count=jobs,
+        )
 
       # NOTE: Until zircon is built with GN and we have a unified build
       # directory, we simulate this by symlinking* zircon images into the

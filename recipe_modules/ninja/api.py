@@ -19,6 +19,7 @@ class NinjaApi(recipe_api.RecipeApi):
   def __call__(self,
                build_dir,
                targets,
+               step_name='ninja',
                job_count=None,
                build_file=None,
                fail_threshold=None,
@@ -31,6 +32,7 @@ class NinjaApi(recipe_api.RecipeApi):
       targets (List(string)): List of targets to build.
       build_file (Path): Ninja build file (default=build.ninja)
       fail_threshold (int): Keep going until this many jobs fail (Ninja default of 1).
+      step_name (string): Step name (default: 'ninja').
       verbose (bool): Show all command lines when building.
 
     Returns:
@@ -83,7 +85,7 @@ class NinjaApi(recipe_api.RecipeApi):
                             test_failure_output, name='failure_summary'))
 
     return self.m.python(
-        'ninja',
+        step_name,
         script=self.resource('ninja_wrapper.py'),
         args=ninja_wrapper_args,
         step_test_data=step_test_data)
