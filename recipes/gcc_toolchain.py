@@ -41,6 +41,11 @@ PROPERTIES = {
   'gcc_revision': Property(kind=str, help='Revision in GCC repo', default=None),
 }
 
+# Bump this number whenever changing this recipe in ways that affect the
+# package built without also changing any upstream revision pin.
+# TODO(crbug.com/947158): Remove this when the recipes repo/rev are available.
+RECIPE_SALT = 1
+
 
 # binutils and gcc both have a daily robocommit to a specific file that
 # just updates a date stamp.  If that's the only change since the last
@@ -74,7 +79,18 @@ def RunSteps(api, binutils_revision, gcc_revision):
         GCC_GIT, step_name='gcc refs').get(GCC_REF, None)
 
   cipd_pkg_name = 'fuchsia/gcc/${platform}'
+  cipd_git_repository = ','.join([GCC_GIT, BINUTILS_GIT])
   cipd_git_revision = ','.join([gcc_revision, binutils_revision])
+
+  # Add a bogus "salt" repository/revision to represent recipe changes when
+  # the upstream revisions haven't changed.  Bump this number whenever
+  # changing this recipe in ways that affect the package built without also
+  # changing any upstream revision pin.
+  # TODO(crbug.com/947158): Replace this with the recipes repo/rev when
+  # infra makes that available here.
+  if RECIPE_SALT:
+    cipd_git_repository += ',<salt>'
+    cipd_git_revision += ',%s' % RECIPE_SALT
 
   pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + cipd_git_revision)
   if len(pins) > 0:
@@ -103,15 +119,17 @@ def RunSteps(api, binutils_revision, gcc_revision):
   else: # pragma: no cover
     assert false, "what platform?"
 
-  description = api.cipd.describe(
-      cipd_pkg_name, 'latest', test_data_tags=[
-        'git_revision:b824b5a2484202f6eabbe118b1cf7682ce77b76e,5898623efb820fc56123da2e316756a9a32cb59b'])
+  description = api.cipd.describe(cipd_pkg_name, 'latest')
 
   [last_tag] = [cipd_tag.tag
                 for cipd_tag in description.tags
                 if cipd_tag.tag.startswith('git_revision:')]
-  [last_gcc_revision, last_binutils_revision] = last_tag[
-      len('git_revision:'):].split(',')
+  last_revs = last_tag[len('git_revision:'):].split(',')
+  if len(last_revs) == 2:
+    [last_gcc_revision, last_binutils_revision] = last_revs
+    last_salt = ''
+  else:
+    [last_gcc_revision, last_binutils_revision, last_salt] = last_revs
 
   with api.context(infra_steps=True):
     binutils_dir = api.path['start_dir'].join('binutils-gdb')
@@ -122,7 +140,8 @@ def RunSteps(api, binutils_revision, gcc_revision):
     gcc_no_change = DoCheckout(api, GCC_GIT, gcc_dir,
                                gcc_revision, last_gcc_revision,
                                'gcc/DATESTAMP')
-    if binutils_no_change and gcc_no_change:
+    salt_no_change = last_salt == ('%s' % RECIPE_SALT)
+    if binutils_no_change and gcc_no_change and salt_no_change:
       api.step('Revisions contain no useful changes', cmd=None)
       return
 
@@ -196,6 +215,14 @@ exec %s %s "$@"
 
       with api.context(cwd=binutils_build_dir):
         def binutils_make_step(name, prefix, jobs, make_args=[], logs=[]):
+          # As of 2.32, gold/testsuite/Makefile.am unconditionally edits in
+          # a -B.../ switch to make the compiler use the just-built gold as
+          # the linker for test suite binaries.  This is wrong when
+          # building a cross-linker.  Force it to a no-op on the make
+          # command line to work around the bug.
+          # TODO(mcgrathr): Drop this when we roll to a binutils that has
+          # this fixed upstream.
+          make_args.append('MAKEOVERRIDES=editcc=-eb')
           return api.step('%s %s binutils' % (name, target),
                           ['make','-j%s' % jobs] + make_args +
                           ['%s-%s' % (prefix, component)
@@ -271,7 +298,8 @@ exec %s %s "$@"
   binutils_version = api.file.read_text('binutils version',
                                         binutils_dir.join('bfd', 'version.m4'))
   m = re.match(r'm4_define\(\[BFD_VERSION\], \[([^]]+)\]\)', binutils_version)
-  assert m and m.group(1), 'bfd/version.m4 has unexpected format'
+  assert m and m.group(1), (
+      'bfd/version.m4 has unexpected format: %r' % binutils_version)
   binutils_version = m.group(1)
   gcc_version = api.file.read_text('gcc version',
                                    gcc_dir.join('gcc', 'BASE-VER')).rstrip()
@@ -295,7 +323,7 @@ exec %s %s "$@"
       refs=['latest'],
       tags={
         'version': ','.join([gcc_version, binutils_version]),
-        'git_repository': ','.join([GCC_GIT, BINUTILS_GIT]),
+        'git_repository': cipd_git_repository,
         'git_revision': cipd_git_revision,
       },
   )
@@ -305,6 +333,16 @@ def GenTests(api):
   binutils_revision = '3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f'
   gcc_revision = '4b5e15daff8b54440e3fda451c318ad31e532fab'
   cipd_revision = ','.join([gcc_revision, binutils_revision])
+  if RECIPE_SALT:
+    cipd_revision += ',%s' % RECIPE_SALT
+  def describe_test_data(salt=RECIPE_SALT):
+    return api.override_step_data(
+        'cipd describe fuchsia/gcc/${platform}',
+        api.cipd.example_describe(
+            'fuchsia/gcc/${platform}', 'latest',
+            test_data_tags=[
+                'git_revision:b824b5a2484202f6eabbe118b1cf7682ce77b76e,5898623efb820fc56123da2e316756a9a32cb59b' + (',%s' % salt if salt else '')]))
+
   for platform in ('linux', 'mac'):
     yield (api.test(platform) +
            api.platform.name(platform) +
@@ -321,6 +359,7 @@ def GenTests(api):
            api.step_data('cipd search fuchsia/gcc/${platform} ' +
                          'git_revision:' + cipd_revision,
                          api.json.output({'result': []})) +
+           describe_test_data() +
            api.step_data('check for changes other than bfd/version.h',
                          api.raw_io.stream_output('bfd/version.h\nothers\n',
                                                   name='changed files')) +
@@ -339,6 +378,7 @@ def GenTests(api):
            api.step_data('cipd search fuchsia/gcc/${platform} ' +
                          'git_revision:' + cipd_revision,
                          api.json.output({'result': []})) +
+           describe_test_data() +
            api.step_data('check for changes other than bfd/version.h',
                          api.raw_io.stream_output('bfd/version.h\nothers\n',
                                                   name='changed files')) +
@@ -355,6 +395,7 @@ def GenTests(api):
            api.step_data('cipd search fuchsia/gcc/${platform} ' +
                          'git_revision:' + cipd_revision,
                          api.json.output({'result': []})) +
+           describe_test_data() +
            api.step_data('check for changes other than bfd/version.h',
                          api.raw_io.stream_output('bfd/version.h\nothers\n',
                                                   name='changed files')) +
@@ -362,18 +403,29 @@ def GenTests(api):
                          api.raw_io.stream_output('', retcode=1,
                                                   name='changed files')) +
            api.step_data('test aarch64 gcc', retcode=1))
-    yield (api.test(platform + '_useless') +
-           api.platform.name(platform) +
-           api.gitiles.refs('binutils refs',
-                            (BINUTILS_REF, binutils_revision)) +
-           api.gitiles.refs('gcc refs',
-                            (GCC_REF, gcc_revision)) +
-           api.step_data('cipd search fuchsia/gcc/${platform} ' +
-                         'git_revision:' + cipd_revision,
-                         api.json.output({'result': []})) +
-           api.step_data('check for changes other than bfd/version.h',
-                         api.raw_io.stream_output('bfd/version.h\n',
-                                                  name='changed files')) +
-           api.step_data('check for changes other than gcc/DATESTAMP',
-                         api.raw_io.stream_output('gcc/DATESTAMP\n',
-                                                  name='changed files')))
+    def useless_test(salt):
+      data = (api.test('%s_useless_%s' % (platform, salt)) +
+              api.platform.name(platform) +
+              api.gitiles.refs('binutils refs',
+                               (BINUTILS_REF, binutils_revision)) +
+              api.gitiles.refs('gcc refs',
+                               (GCC_REF, gcc_revision)) +
+              api.step_data('cipd search fuchsia/gcc/${platform} ' +
+                            'git_revision:' + cipd_revision,
+                            api.json.output({'result': []})) +
+              describe_test_data(salt) +
+              api.step_data('check for changes other than bfd/version.h',
+                            api.raw_io.stream_output('bfd/version.h\n',
+                                                     name='changed files')) +
+              api.step_data('check for changes other than gcc/DATESTAMP',
+                            api.raw_io.stream_output('gcc/DATESTAMP\n',
+                                                     name='changed files')))
+      if salt != RECIPE_SALT:
+        # A salt mismatch will trigger the "new" case with no changed files.
+        data += api.step_data('binutils version', api.file.read_text(
+            'm4_define([BFD_VERSION], [2.27.0])'))
+        data += api.step_data('gcc version', api.file.read_text('7.1.2\n'))
+      return data
+    yield useless_test('')      # No salt.
+    yield useless_test(999)     # A salt definitely not the current salt.
+    yield useless_test(RECIPE_SALT) # Current salt.
