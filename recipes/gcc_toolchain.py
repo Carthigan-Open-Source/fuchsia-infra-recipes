@@ -44,7 +44,7 @@ PROPERTIES = {
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
 # TODO(crbug.com/947158): Remove this when the recipes repo/rev are available.
-RECIPE_SALT = 1
+RECIPE_SALT = 2
 
 
 def RunSteps(api, binutils_revision, gcc_revision):
@@ -238,7 +238,7 @@ exec %s %s "$@"
           cmd = [
               'make',
               '-j%s' % jobs,
-              'MAKEOVERRIDES=USE_GCC_STDINT=provide',
+              'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true',
           ]
           return api.step('%s %s gcc' % (name, target), cmd + args)
         api.step('configure %s gcc' % target, [
