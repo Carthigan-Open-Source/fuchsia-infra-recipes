@@ -42,6 +42,9 @@ def RunSteps(api):
     # You can use api.git.rebase to rebase the current branch onto another one
     api.git.rebase(branch='master', remote='origin')
 
+    # Get remote branch head if it exists.
+    api.git.get_remote_branch_head(url=url, branch='master')
+
     # Add a new file
     api.file.write_text(
         'drop file', root_dir.join('time.txt'), str(api.time.time()))

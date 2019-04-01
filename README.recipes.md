@@ -725,6 +725,18 @@ Returns the message of the given commit.
 
 Find and return the hash of the given commit.
 
+&mdash; **def [get\_remote\_branch\_head](/recipe_modules/git/api.py#273)(self, url, branch):**
+
+Get remote branch head.
+If the branch does not exist remotely, return empty string.
+
+Args:
+  url (str): remote repository URL.
+  branch (str): branch name.
+
+Returns:
+  str: HEAD commit SHA1 if it exists, otherwise empty string.
+
 &mdash; **def [get\_timestamp](/recipe_modules/git/api.py#205)(self, commit='HEAD', \*\*kwargs):**
 
 Find and return the timestamp of the given commit.
@@ -741,13 +753,13 @@ Snap a target branch to specified ref, i.e. overwrite target
 branch to be equal to specified ref without losing previous history.
 
 Args:
-  url (str): url of remote repo to use as upstream
-  snap_ref (str): commit hash ref to snap to
-  branch (str): target branch to apply snap
-  message (str): snap commit message
-  tmp_branch (str): temporary branch name
-  path (Path): directory to checkout in
-  push (bool): push snap to target branch
+  url (str): url of remote repo to use as upstream.
+  snap_ref (str): commit hash ref to snap to.
+  branch (str): target branch to apply snap.
+  message (str): snap commit message.
+  tmp_branch (str): temporary branch name.
+  path (Path): directory to checkout in.
+  push (bool): push snap to target branch.
 ### *recipe_modules* / [gitiles](/recipe_modules/gitiles)
 
 [DEPS](/recipe_modules/gitiles/__init__.py#1): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/url][recipe_engine/recipe_modules/url]

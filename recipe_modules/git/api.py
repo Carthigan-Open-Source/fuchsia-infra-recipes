@@ -228,13 +228,13 @@ class GitApi(recipe_api.RecipeApi):
     branch to be equal to specified ref without losing previous history.
 
     Args:
-      url (str): url of remote repo to use as upstream
-      snap_ref (str): commit hash ref to snap to
-      branch (str): target branch to apply snap
-      message (str): snap commit message
-      tmp_branch (str): temporary branch name
-      path (Path): directory to checkout in
-      push (bool): push snap to target branch
+      url (str): url of remote repo to use as upstream.
+      snap_ref (str): commit hash ref to snap to.
+      branch (str): target branch to apply snap.
+      message (str): snap commit message.
+      tmp_branch (str): temporary branch name.
+      path (Path): directory to checkout in.
+      push (bool): push snap to target branch.
     """
     with self.m.context(cwd=path or self.m.path.mkdtemp()):
       # Checkout remote target branch.
@@ -245,10 +245,10 @@ class GitApi(recipe_api.RecipeApi):
       remote_branch = 'origin/{branch}'.format(branch=branch)
       # Create temporary branch off target branch.
       self(
-        'checkout',
-        '-b',
-        tmp_branch,
-        remote_branch
+          'checkout',
+          '-b',
+          tmp_branch,
+          remote_branch
       )
       # Reset temporary branch to snap ref, preserving history.
       self(
@@ -269,3 +269,24 @@ class GitApi(recipe_api.RecipeApi):
         self.push(
             'tmp_branch:refs/heads/{branch}'.format(branch=branch)
         )
+
+  def get_remote_branch_head(self, url, branch):
+    """
+    Get remote branch head.
+    If the branch does not exist remotely, return empty string.
+
+    Args:
+      url (str): remote repository URL.
+      branch (str): branch name.
+
+    Returns:
+      str: HEAD commit SHA1 if it exists, otherwise empty string.
+    """
+    return self(
+        'ls-remote',
+        '--heads',
+        url,
+        branch,
+        stdout=self.m.raw_io.output(),
+        step_test_data=lambda: self.m.raw_io.test_api.stream_output('h3ll0'),
+    ).stdout.strip()
