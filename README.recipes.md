@@ -1862,9 +1862,7 @@ Transform a url of SSO scheme to its associated https version
 
 Recipe for building GCC toolchain.
 
-&mdash; **def [DoCheckout](/recipes/gcc_toolchain.py#53)(api, url, checkout_dir, revision, last_revision, useless_file):**
-
-&mdash; **def [RunSteps](/recipes/gcc_toolchain.py#70)(api, binutils_revision, gcc_revision):**
+&mdash; **def [RunSteps](/recipes/gcc_toolchain.py#50)(api, binutils_revision, gcc_revision):**
 ### *recipes* / [gerrit:examples/full](/recipe_modules/gerrit/examples/full.py)
 
 [DEPS](/recipe_modules/gerrit/examples/full.py#5): [gerrit](#recipe_modules-gerrit), [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/properties][recipe_engine/recipe_modules/properties]

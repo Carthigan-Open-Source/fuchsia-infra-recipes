@@ -47,26 +47,6 @@ PROPERTIES = {
 RECIPE_SALT = 1
 
 
-# binutils and gcc both have a daily robocommit to a specific file that
-# just updates a date stamp.  If that's the only change since the last
-# revision we built, this new revision is not worth building.
-def DoCheckout(api, url, checkout_dir, revision, last_revision, useless_file):
-  api.git.checkout(url, checkout_dir, revision)
-  with api.context(cwd=checkout_dir):
-    try:
-      step = api.git(
-          'diff', '--name-only', '%s..%s' % (last_revision, revision),
-          name='check for changes other than %s' % useless_file,
-          stdout=api.raw_io.output(name='changed files', add_output_log=True))
-    except StepFailure as error:
-      # If the old revision is no longer in the repo or something like that,
-      # git can fail.  But that shouldn't make the build fail, it should just
-      # not trigger the "useless change" short-circuit.
-      return False
-  changed_files = set(step.stdout.splitlines()) - set([useless_file])
-  return changed_files == set()
-
-
 def RunSteps(api, binutils_revision, gcc_revision):
   api.gitiles.ensure_gitiles()
   api.goma.ensure_goma()
@@ -129,21 +109,14 @@ def RunSteps(api, binutils_revision, gcc_revision):
     [last_gcc_revision, last_binutils_revision] = last_revs
     last_salt = ''
   else:
+    assert len(last_revs) == 3
     [last_gcc_revision, last_binutils_revision, last_salt] = last_revs
 
   with api.context(infra_steps=True):
-    binutils_dir = api.path['start_dir'].join('binutils-gdb')
-    binutils_no_change = DoCheckout(api, BINUTILS_GIT, binutils_dir,
-                                    binutils_revision, last_binutils_revision,
-                                    'bfd/version.h')
+    binutils_dir = api.path['start_dir'].join('binutils')
+    api.git.checkout(BINUTILS_GIT, binutils_dir, binutils_revision)
     gcc_dir = api.path['start_dir'].join('gcc')
-    gcc_no_change = DoCheckout(api, GCC_GIT, gcc_dir,
-                               gcc_revision, last_gcc_revision,
-                               'gcc/DATESTAMP')
-    salt_no_change = last_salt == ('%s' % RECIPE_SALT)
-    if binutils_no_change and gcc_no_change and salt_no_change:
-      api.step('Revisions contain no useful changes', cmd=None)
-      return
+    api.git.checkout(GCC_GIT, gcc_dir, gcc_revision)
 
   with api.context(cwd=gcc_dir):
     # download GCC dependencies: GMP, ISL, MPC and MPFR libraries
@@ -335,7 +308,7 @@ def GenTests(api):
   cipd_revision = ','.join([gcc_revision, binutils_revision])
   if RECIPE_SALT:
     cipd_revision += ',%s' % RECIPE_SALT
-  def describe_test_data(salt=RECIPE_SALT):
+  def describe_test_data(salt):
     return api.override_step_data(
         'cipd describe fuchsia/gcc/${platform}',
         api.cipd.example_describe(
@@ -350,7 +323,22 @@ def GenTests(api):
                             (BINUTILS_REF, binutils_revision)) +
            api.gitiles.refs('gcc refs',
                             (GCC_REF, gcc_revision)))
-    yield (api.test(platform + '_new') +
+    for salt in ('', RECIPE_SALT, 999):
+      salt = '%s' % salt
+      yield (api.test(platform + '_new' + salt) +
+             api.platform.name(platform) +
+             api.gitiles.refs('binutils refs',
+                              (BINUTILS_REF, binutils_revision)) +
+             api.gitiles.refs('gcc refs',
+                              (GCC_REF, gcc_revision)) +
+             api.step_data('cipd search fuchsia/gcc/${platform} ' +
+                           'git_revision:' + cipd_revision,
+                           api.json.output({'result': []})) +
+             describe_test_data(salt) +
+             api.step_data('binutils version', api.file.read_text(
+                 'm4_define([BFD_VERSION], [2.27.0])')) +
+             api.step_data('gcc version', api.file.read_text('7.1.2\n')))
+    yield (api.test(platform + '_binutils_test_fail' + salt) +
            api.platform.name(platform) +
            api.gitiles.refs('binutils refs',
                             (BINUTILS_REF, binutils_revision)) +
@@ -359,34 +347,9 @@ def GenTests(api):
            api.step_data('cipd search fuchsia/gcc/${platform} ' +
                          'git_revision:' + cipd_revision,
                          api.json.output({'result': []})) +
-           describe_test_data() +
-           api.step_data('check for changes other than bfd/version.h',
-                         api.raw_io.stream_output('bfd/version.h\nothers\n',
-                                                  name='changed files')) +
-           api.step_data('check for changes other than gcc/DATESTAMP',
-                         api.raw_io.stream_output('gcc/DATESTAMP\nothers\n',
-                                                  name='changed files')) +
-           api.step_data('binutils version', api.file.read_text(
-               'm4_define([BFD_VERSION], [2.27.0])')) +
-           api.step_data('gcc version', api.file.read_text('7.1.2\n')))
-    yield (api.test(platform + '_binutils_test_fail') +
-           api.platform.name(platform) +
-           api.gitiles.refs('binutils refs',
-                            (BINUTILS_REF, binutils_revision)) +
-           api.gitiles.refs('gcc refs',
-                            (GCC_REF, gcc_revision)) +
-           api.step_data('cipd search fuchsia/gcc/${platform} ' +
-                         'git_revision:' + cipd_revision,
-                         api.json.output({'result': []})) +
-           describe_test_data() +
-           api.step_data('check for changes other than bfd/version.h',
-                         api.raw_io.stream_output('bfd/version.h\nothers\n',
-                                                  name='changed files')) +
-           api.step_data('check for changes other than gcc/DATESTAMP',
-                         api.raw_io.stream_output('gcc/DATESTAMP\nothers\n',
-                                                  name='changed files')) +
+           describe_test_data(salt) +
            api.step_data('test x86_64 binutils', retcode=1))
-    yield (api.test(platform + '_gcc_test_fail') +
+    yield (api.test(platform + '_gcc_test_fail' + salt) +
            api.platform.name(platform) +
            api.gitiles.refs('binutils refs',
                             (BINUTILS_REF, binutils_revision)) +
@@ -395,37 +358,5 @@ def GenTests(api):
            api.step_data('cipd search fuchsia/gcc/${platform} ' +
                          'git_revision:' + cipd_revision,
                          api.json.output({'result': []})) +
-           describe_test_data() +
-           api.step_data('check for changes other than bfd/version.h',
-                         api.raw_io.stream_output('bfd/version.h\nothers\n',
-                                                  name='changed files')) +
-           api.step_data('check for changes other than gcc/DATESTAMP',
-                         api.raw_io.stream_output('', retcode=1,
-                                                  name='changed files')) +
+           describe_test_data(salt) +
            api.step_data('test aarch64 gcc', retcode=1))
-    def useless_test(salt):
-      data = (api.test('%s_useless_%s' % (platform, salt)) +
-              api.platform.name(platform) +
-              api.gitiles.refs('binutils refs',
-                               (BINUTILS_REF, binutils_revision)) +
-              api.gitiles.refs('gcc refs',
-                               (GCC_REF, gcc_revision)) +
-              api.step_data('cipd search fuchsia/gcc/${platform} ' +
-                            'git_revision:' + cipd_revision,
-                            api.json.output({'result': []})) +
-              describe_test_data(salt) +
-              api.step_data('check for changes other than bfd/version.h',
-                            api.raw_io.stream_output('bfd/version.h\n',
-                                                     name='changed files')) +
-              api.step_data('check for changes other than gcc/DATESTAMP',
-                            api.raw_io.stream_output('gcc/DATESTAMP\n',
-                                                     name='changed files')))
-      if salt != RECIPE_SALT:
-        # A salt mismatch will trigger the "new" case with no changed files.
-        data += api.step_data('binutils version', api.file.read_text(
-            'm4_define([BFD_VERSION], [2.27.0])'))
-        data += api.step_data('gcc version', api.file.read_text('7.1.2\n'))
-      return data
-    yield useless_test('')      # No salt.
-    yield useless_test(999)     # A salt definitely not the current salt.
-    yield useless_test(RECIPE_SALT) # Current salt.
