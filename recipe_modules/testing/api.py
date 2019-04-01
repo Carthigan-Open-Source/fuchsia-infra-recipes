@@ -29,7 +29,7 @@ RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 # Please use led to test zircon and fuchsia recipe runs when updating these pins.
 
 BOTANIST_CIPD_VERSION = 'git_revision:a113e7193c6131cd0eb4710ed57ac0c228d14ed7'
-TESTRUNNER_CIPD_VERSION = 'git_revision:ab76ceab46617fa9ac7147cfb1d80278ebc03c48'
+TESTRUNNER_CIPD_VERSION = 'git_revision:ec0103c4cd24873a04fa1800540f3a6ac9e0b76b'
 FASTBOOT_CIPD_VERSION = 'version:28.0.1-4986621'
 
 # Name of BigQuery project and table for uploading artifacts.
