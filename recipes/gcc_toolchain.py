@@ -44,7 +44,7 @@ PROPERTIES = {
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
 # TODO(crbug.com/947158): Remove this when the recipes repo/rev are available.
-RECIPE_SALT = 2
+RECIPE_SALT = 3
 
 
 def RunSteps(api, binutils_revision, gcc_revision):
@@ -162,6 +162,17 @@ exec %s %s "$@"
   host_compiler_args = sorted('%s=%s' % item
                               for item in host_compiler_args.iteritems())
 
+  # We force LIMITS_H_TEST=true to tell the compiler to install a <limits.h>
+  # that requires a system <limits.h> it can find via #include_next.  But we
+  # don't have any system headers for the just-built compiler building target
+  # code (i.e. libgcc).  So mock up a little include directory that contains
+  # just an empty <limits.h> for it to find.
+  mock_include_dir = staging_dir.join('mock-include')
+  api.file.ensure_directory('create mock include dir', mock_include_dir)
+  api.file.write_text('write dummy <limits.h>',
+                      mock_include_dir.join('limits.h'),
+                      '/* dummy */')
+
   with api.goma.build_with_goma():
     for target, enable_targets in [('aarch64', 'arm-eabi'),
                                    ('x86_64', 'x86_64-pep')]:
@@ -247,6 +258,9 @@ exec %s %s "$@"
           '--disable-libstdcxx', # we don't need libstdc++
           '--disable-libssp', # we don't need libssp either
           '--disable-libquadmath', # and nor do we need libquadmath
+          # Force flags for libgcc to get <limits.h> kludge.
+          'CFLAGS_FOR_TARGET=-O2 -g -idirafter %s' % mock_include_dir,
+          'CXXFLAGS_FOR_TARGET=-O2 -g -idirafter %s' % mock_include_dir,
         ] + common_args)
         gcc_make_step('build', api.goma.jobs,
                       ['all-%s' % goal for goal in gcc_goals])
