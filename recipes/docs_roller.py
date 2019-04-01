@@ -100,7 +100,7 @@ def gen_zircon_gndoc(api):
   zircon_data = api.path['cleanup'].join('zircon.json')
 
   with api.context(cwd=zircon_path):
-    gn_gen(api, [], api.path['start_dir'].join('zircon_build_dir'), zircon_data,
+    gn_gen(api, [], api.path['start_dir'].join('out', 'build-zircon'), zircon_data,
            'zircon', zircon_path)
 
   gndoc(api, ["-in", zircon_data], zircon_path)

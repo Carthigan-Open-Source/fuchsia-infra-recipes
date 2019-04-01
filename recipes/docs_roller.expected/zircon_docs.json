@@ -260,7 +260,7 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/zircon_build_dir",
+      "[START_DIR]/out/build-zircon",
       "--root=[START_DIR]/zircon"
     ],
     "cwd": "[START_DIR]/zircon",
@@ -273,7 +273,7 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "args",
-      "[START_DIR]/zircon_build_dir",
+      "[START_DIR]/out/build-zircon",
       "--list",
       "--json"
     ],
