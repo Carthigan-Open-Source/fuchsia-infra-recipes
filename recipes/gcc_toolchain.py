@@ -44,7 +44,7 @@ PROPERTIES = {
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
 # TODO(crbug.com/947158): Remove this when the recipes repo/rev are available.
-RECIPE_SALT = 3
+RECIPE_SALT = 4
 
 
 def RunSteps(api, binutils_revision, gcc_revision):
@@ -250,6 +250,8 @@ exec %s %s "$@"
               'make',
               '-j%s' % jobs,
               'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true',
+              # Force flags for libgcc to get <limits.h> kludge.
+              'CPPFLAGS_FOR_TARGET=-idirafter %s' % mock_include_dir,
           ]
           return api.step('%s %s gcc' % (name, target), cmd + args)
         api.step('configure %s gcc' % target, [
@@ -258,9 +260,6 @@ exec %s %s "$@"
           '--disable-libstdcxx', # we don't need libstdc++
           '--disable-libssp', # we don't need libssp either
           '--disable-libquadmath', # and nor do we need libquadmath
-          # Force flags for libgcc to get <limits.h> kludge.
-          'CFLAGS_FOR_TARGET=-O2 -g -idirafter %s' % mock_include_dir,
-          'CXXFLAGS_FOR_TARGET=-O2 -g -idirafter %s' % mock_include_dir,
         ] + common_args)
         gcc_make_step('build', api.goma.jobs,
                       ['all-%s' % goal for goal in gcc_goals])

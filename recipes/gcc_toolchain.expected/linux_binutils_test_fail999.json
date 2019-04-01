@@ -103,11 +103,11 @@
       "search",
       "fuchsia/gcc/${platform}",
       "-tag",
-      "git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,3",
+      "git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,4",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd search fuchsia/gcc/${platform} git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,3",
+    "name": "cipd search fuchsia/gcc/${platform} git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,4",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
@@ -867,8 +867,6 @@
       "--disable-libstdcxx",
       "--disable-libssp",
       "--disable-libquadmath",
-      "CFLAGS_FOR_TARGET=-O2 -g -idirafter [CLEANUP]/gcc_tmp_1/mock-include",
-      "CXXFLAGS_FOR_TARGET=-O2 -g -idirafter [CLEANUP]/gcc_tmp_1/mock-include",
       "CC=[CLEANUP]/gcc_tmp_1/host-cc",
       "CFLAGS=-O3 --sysroot=[START_DIR]/cipd -flto",
       "CXX=[CLEANUP]/gcc_tmp_1/host-cxx",
@@ -896,6 +894,7 @@
       "make",
       "-j20",
       "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
+      "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
       "all-gcc",
       "all-target-libgcc"
     ],
@@ -912,6 +911,7 @@
       "make",
       "-j2",
       "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
+      "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
       "check-gcc"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
@@ -981,6 +981,7 @@
       "make",
       "-j1",
       "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
+      "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
       "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-linux",
       "install-strip-gcc",
       "install-strip-target-libgcc"
