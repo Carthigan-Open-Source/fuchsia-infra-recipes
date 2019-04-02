@@ -23,16 +23,7 @@ DEPS = [
     'recipe_engine/step',
 ]
 
-PROPERTIES = {
-    'gcs_bucket':
-        Property(
-            kind=str,
-            help='GCS bucket for uploading checkout, build, and test results',
-            default=''),
-}
-
-
-def RunSteps(api, gcs_bucket):
+def RunSteps(api):
   with api.step.nest('build') as build_step:
     builder_build = RunBuild(api)
     build_step.presentation.links[builder_build.builder.builder] = (
@@ -66,23 +57,34 @@ def RunSteps(api, gcs_bucket):
 
 def RunBuild(api):
   builder_name = api.buildbucket.build.builder.builder + '-build'
+  properties = FilterKeysByPrefix(api.properties.thaw(), 'test.')
   return RunChildJob(
     api=api,
-    builder_name=builder_name
+    builder_name=builder_name,
+    **properties
   )
 
 def RunTest(api, build_artifact_hash):
   tester_name = api.buildbucket.build.builder.builder + '-test'
+  properties =FilterKeysByPrefix(api.properties.thaw(), 'checkout.', 'build.')
+  properties.update({BUILD_ARTIFACT_HASH_PROPERTY: build_artifact_hash})
   return RunChildJob(
     api=api,
     builder_name=tester_name,
-    **{BUILD_ARTIFACT_HASH_PROPERTY: build_artifact_hash}
+    **properties
   )
+
+def FilterKeysByPrefix(inDict, *prefixes):
+  """Removes all keys from inDict that start with any of the given prefixes"""
+  return {
+    k:v for k,v in inDict.iteritems()
+    for prefix in prefixes
+    if not k.startswith(prefix)
+  }
 
 def RunChildJob(api, builder_name, **properties):
   """Runs a child buildbucket job."""
   final_properties = {
-    'gcs_bucket': api.properties.get('gcs_bucket'),
     'parent_id': str(api.buildbucket.build_id),
   }
   final_properties.update(properties)
