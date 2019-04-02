@@ -57,7 +57,7 @@ def RunSteps(api):
 
 def RunBuild(api):
   builder_name = api.buildbucket.build.builder.builder + '-build'
-  properties = FilterKeysByPrefix(api.properties.thaw(), 'test.')
+  properties = ExtractKeysByPrefix(api.properties.thaw(), 'checkout.', 'build.')
   return RunChildJob(
     api=api,
     builder_name=builder_name,
@@ -66,7 +66,7 @@ def RunBuild(api):
 
 def RunTest(api, build_artifact_hash):
   tester_name = api.buildbucket.build.builder.builder + '-test'
-  properties =FilterKeysByPrefix(api.properties.thaw(), 'checkout.', 'build.')
+  properties =ExtractKeysByPrefix(api.properties.thaw(), 'test.')
   properties.update({BUILD_ARTIFACT_HASH_PROPERTY: build_artifact_hash})
   return RunChildJob(
     api=api,
@@ -74,17 +74,18 @@ def RunTest(api, build_artifact_hash):
     **properties
   )
 
-def FilterKeysByPrefix(inDict, *prefixes):
-  """Removes all keys from inDict that start with any of the given prefixes"""
+def ExtractKeysByPrefix(inDict, *prefixes):
+  """Extract all keys from inDict that start with any of the given prefixes"""
   return {
     k:v for k,v in inDict.iteritems()
     for prefix in prefixes
-    if not k.startswith(prefix)
+    if k.startswith(prefix)
   }
 
 def RunChildJob(api, builder_name, **properties):
   """Runs a child buildbucket job."""
   final_properties = {
+    'gcs_bucket': api.properties.get('gcs_bucket'),
     'parent_id': str(api.buildbucket.build_id),
   }
   final_properties.update(properties)

@@ -161,6 +161,7 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
   api.build.build_type
   api.build.run_host_tests
   api.build.run_tests
+  api.build.environment_tags
 
   # Run the testsharder to collect test specifications and shard them.
   # Always create shards regardless test_in_shards in true or not.

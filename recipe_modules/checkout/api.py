@@ -44,12 +44,18 @@ class CheckoutApi(recipe_api.RecipeApi):
 
   CheckoutResults = CheckoutResults
 
-  def __init__(self, project, manifest, remote, use_snapshot, *args, **kwargs):
+  def __init__(self, project, manifest, remote, use_snapshot, repo, *args, **kwargs):
     super(CheckoutApi, self).__init__(*args, **kwargs)
     self._project = project
     self._manifest = manifest
     self._remote = remote
     self._use_snapshot = use_snapshot
+    self._repo = repo
+  
+  @property
+  def repo(self):
+    return self._repo
+
 
   def __call__(self):
     build = self.m.buildbucket.build

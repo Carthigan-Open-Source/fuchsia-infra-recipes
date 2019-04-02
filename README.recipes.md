@@ -42,7 +42,6 @@
   * [bloaty](#recipes-bloaty) &mdash; Recipe for building Bloaty.
   * [bqupload:examples/full](#recipes-bqupload_examples_full)
   * [breakpad_tools](#recipes-breakpad_tools) &mdash; Recipe for building some Breakpad tools.
-  * [build](#recipes-build) &mdash; Recipe for building Fuchsia and isolating build artifacts.
   * [build:examples/full](#recipes-build_examples_full) &mdash; Recipe for building Fuchsia.
   * [buildbucket_trigger](#recipes-buildbucket_trigger) &mdash; Recipe for triggering buildbucket builds.
   * [buildsetlookup:examples/full](#recipes-buildsetlookup_examples_full)
@@ -70,7 +69,6 @@
   * [fuchsia:examples/fuchsia](#recipes-fuchsia_examples_fuchsia) &mdash; Recipe for building Fuchsia and running tests.
   * [fuchsia_cipd_roller](#recipes-fuchsia_cipd_roller) &mdash; Recipe for rolling CIPD prebuilts into Fuchsia.
   * [fuchsia_connectivity_hacky](#recipes-fuchsia_connectivity_hacky) &mdash; Recipe for building Fuchsia and running connectivity tests.
-  * [fuchsia_new](#recipes-fuchsia_new)
   * [fuchsia_perf](#recipes-fuchsia_perf) &mdash; Recipe for building Fuchsia and running performance tests.
   * [fuchsia_perfcompare](#recipes-fuchsia_perfcompare) &mdash; Recipe for comparing performance between two revisions of Fuchsia.
   * [fuchsia_roller](#recipes-fuchsia_roller) &mdash; Recipe for rolling Fuchsia layers into upper layers.
@@ -107,7 +105,6 @@
   * [sdk](#recipes-sdk) &mdash; Recipe for building Fuchsia SDKs.
   * [sdk_subbuild](#recipes-sdk_subbuild) &mdash; Recipe for building Fuchsia SDKs.
   * [tar:examples/full](#recipes-tar_examples_full)
-  * [test](#recipes-test) &mdash; Recipe for running fuchsia's tests.
   * [testing:examples/full](#recipes-testing_examples_full)
   * [testsharder:examples/full](#recipes-testsharder_examples_full)
   * [third_party_rust_licenses](#recipes-third_party_rust_licenses) &mdash; Recipe for checking licenses in the repo hosting third-party Rust crates.
@@ -251,7 +248,7 @@ Args:
 
 APIs for building Fuchsia.
 
-&mdash; **def [\_\_call\_\_](/recipe_modules/build/api.py#321)(self, checkout, collect_build_metrics, build_images=True):**
+&mdash; **def [\_\_call\_\_](/recipe_modules/build/api.py#326)(self, checkout, collect_build_metrics, build_images=True):**
 
 Builds Fuchsia from a Jiri checkout
 
@@ -264,13 +261,15 @@ Args:
 Returns:
   A FuchsiaBuildResults, representing the build.
 
-&emsp; **@property**<br>&mdash; **def [build\_type](/recipe_modules/build/api.py#294)(self):**
+&emsp; **@property**<br>&mdash; **def [build\_type](/recipe_modules/build/api.py#299)(self):**
 
-&emsp; **@property**<br>&mdash; **def [debug\_symbol\_bucket](/recipe_modules/build/api.py#316)(self):**
+&emsp; **@property**<br>&mdash; **def [debug\_symbol\_bucket](/recipe_modules/build/api.py#321)(self):**
 
 The GCS bucket to upload debug symbols
 
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/build/api.py#298)(self):**
+&emsp; **@property**<br>&mdash; **def [environment\_tags](/recipe_modules/build/api.py#295)(self):**
+
+&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/build/api.py#303)(self):**
 
 The directory on host to which host and target test results will be written.
 
@@ -278,11 +277,11 @@ Target test results will be copied over to this location and host test
 results will be written here. Host and target tests on should write to
 separate subdirectories so as not to collide.
 
-&emsp; **@property**<br>&mdash; **def [run\_host\_tests](/recipe_modules/build/api.py#308)(self):**
+&emsp; **@property**<br>&mdash; **def [run\_host\_tests](/recipe_modules/build/api.py#313)(self):**
 
-&emsp; **@property**<br>&mdash; **def [run\_tests](/recipe_modules/build/api.py#312)(self):**
+&emsp; **@property**<br>&mdash; **def [run\_tests](/recipe_modules/build/api.py#317)(self):**
 
-&mdash; **def [test\_on\_host](/recipe_modules/build/api.py#1000)(self, build):**
+&mdash; **def [test\_on\_host](/recipe_modules/build/api.py#1005)(self, build):**
 
 Tests a Fuchsia build from the host machine.
 
@@ -292,9 +291,9 @@ Args:
 Returns:
   A FuchsiaTestResults representing the completed test.
 
-&emsp; **@property**<br>&mdash; **def [variants](/recipe_modules/build/api.py#290)(self):**
+&emsp; **@property**<br>&mdash; **def [variants](/recipe_modules/build/api.py#291)(self):**
 
-&mdash; **def [with\_options](/recipe_modules/build/api.py#362)(self, build_dir, checkout, target, build_type, packages, variants=(), gn_args=None, ninja_targets=(), board=None, product=None, zircon_args=None, collect_build_metrics=False, build_images=True, archives_to_build=()):**
+&mdash; **def [with\_options](/recipe_modules/build/api.py#367)(self, build_dir, checkout, target, build_type, packages, variants=(), gn_args=None, ninja_targets=(), board=None, product=None, zircon_args=None, collect_build_metrics=False, build_images=True, archives_to_build=()):**
 
 Builds Fuchsia from a Jiri checkout.
 
@@ -382,7 +381,7 @@ Returns:
 
 An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds.
 
-&mdash; **def [finalize\_checkout](/recipe_modules/checkout/api.py#485)(self, path, snapshot_file, is_from_snapshot):**
+&mdash; **def [finalize\_checkout](/recipe_modules/checkout/api.py#491)(self, path, snapshot_file, is_from_snapshot):**
 
 Finalizes a checkout; constructs a CheckoutResults object.
 
@@ -394,7 +393,7 @@ Args:
 Returns:
   A CheckoutResults containing details of the checkout.
 
-&mdash; **def [from\_commit](/recipe_modules/checkout/api.py#188)(self, manifest, remote, commit, project, run_hooks, override, timeout_secs):**
+&mdash; **def [from\_commit](/recipe_modules/checkout/api.py#194)(self, manifest, remote, commit, project, run_hooks, override, timeout_secs):**
 
 Initializes and populates a Jiri checkout from a remote manifest and Gitiles commmit.
 
@@ -410,7 +409,7 @@ Args:
     override (bool): Whether to override the imported manifest with a commit's
         given revision.
 
-&mdash; **def [from\_commit\_snapshot](/recipe_modules/checkout/api.py#272)(self, path, gitiles_commit, timeout_secs=(20 \* 60)):**
+&mdash; **def [from\_commit\_snapshot](/recipe_modules/checkout/api.py#278)(self, path, gitiles_commit, timeout_secs=(20 \* 60)):**
 
 Uses Jiri to check out Fuchsia from a Jiri snapshot and Gitiles commit.
 
@@ -425,7 +424,7 @@ Args:
 Returns:
   A CheckoutResults containing details of the checkout.
 
-&mdash; **def [from\_patchset](/recipe_modules/checkout/api.py#135)(self, path, manifest, remote, project, run_hooks, timeout_secs, gerrit_change):**
+&mdash; **def [from\_patchset](/recipe_modules/checkout/api.py#141)(self, path, manifest, remote, project, run_hooks, timeout_secs, gerrit_change):**
 
 Initializes and populates a Jiri checkout from a remote manifest and Gerrit change.
 
@@ -439,7 +438,7 @@ Args:
     timeout_secs (int): A timeout for jiri update in seconds.
     gerrit_change: An element from buildbucket.build_pb2.Build.Input.gerrit_changes.
 
-&mdash; **def [from\_patchset\_snapshot](/recipe_modules/checkout/api.py#307)(self, path, gerrit_change, timeout_secs=(20 \* 60)):**
+&mdash; **def [from\_patchset\_snapshot](/recipe_modules/checkout/api.py#313)(self, path, gerrit_change, timeout_secs=(20 \* 60)):**
 
 Uses Jiri to check out Fuchsia from a Jiri snapshot from a Gerrit patch.
 The root of the checkout is returned via CheckoutResults.root_dir.
@@ -453,7 +452,7 @@ Args:
 Returns:
   A CheckoutResults containing details of the checkout.
 
-&mdash; **def [fuchsia\_with\_options](/recipe_modules/checkout/api.py#231)(self, path, build, manifest, remote, project=None, timeout_secs=(40 \* 60)):**
+&mdash; **def [fuchsia\_with\_options](/recipe_modules/checkout/api.py#237)(self, path, build, manifest, remote, project=None, timeout_secs=(40 \* 60)):**
 
 Uses Jiri to check out a Fuchsia project.
 
@@ -471,7 +470,9 @@ Args:
 Returns:
   A CheckoutResults containing details of the checkout.
 
-&mdash; **def [with\_options](/recipe_modules/checkout/api.py#79)(self, path, manifest, remote, project=None, build_input=None, timeout_secs=None, run_hooks=True, override=False):**
+&emsp; **@property**<br>&mdash; **def [repo](/recipe_modules/checkout/api.py#55)(self):**
+
+&mdash; **def [with\_options](/recipe_modules/checkout/api.py#85)(self, path, manifest, remote, project=None, build_input=None, timeout_secs=None, run_hooks=True, override=False):**
 
 Initializes and populates a jiri checkout from a remote manifest.
 
@@ -1532,20 +1533,13 @@ Recipe for building Bloaty.
 Recipe for building some Breakpad tools.
 
 &mdash; **def [RunSteps](/recipes/breakpad_tools.py#34)(api, url, ref):**
-### *recipes* / [build](/recipes/build.py)
-
-[DEPS](/recipes/build.py#12): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [testsharder](#recipe_modules-testsharder), [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]
-
-Recipe for building Fuchsia and isolating build artifacts.
-
-&mdash; **def [RunSteps](/recipes/build.py#48)(api, repo, gcs_bucket, run_host_tests, environment_tags, parent_id):**
 ### *recipes* / [build:examples/full](/recipe_modules/build/examples/full.py)
 
 [DEPS](/recipe_modules/build/examples/full.py#21): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [experimental](#recipe_modules-experimental), [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
 Recipe for building Fuchsia.
 
-&mdash; **def [AssertEqual](/recipe_modules/build/examples/full.py#173)(name, exp, act):**
+&mdash; **def [AssertEqual](/recipe_modules/build/examples/full.py#174)(name, exp, act):**
 
 &mdash; **def [RunSteps](/recipe_modules/build/examples/full.py#89)(api, target, build_type, packages, variants, gn_args, ninja_targets, board, product, zircon_args, build_images, gcs_bucket, checkout_snapshot, run_host_tests):**
 ### *recipes* / [buildbucket\_trigger](/recipes/buildbucket_trigger.py)
@@ -1806,14 +1800,14 @@ Recipe for building Fuchsia and running tests.
 
 Recipe for building Fuchsia and isolating build artifacts.
 
-&mdash; **def [RunSteps](/recipes/fuchsia/build.py#48)(api, repo, gcs_bucket, run_host_tests, environment_tags, parent_id):**
+&mdash; **def [RunSteps](/recipes/fuchsia/build.py#38)(api, gcs_bucket, parent_id):**
 ### *recipes* / [fuchsia/fuchsia](/recipes/fuchsia/fuchsia.py)
 
 [DEPS](/recipes/fuchsia/fuchsia.py#20): [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
-&mdash; **def [FilterKeysByPrefix](/recipes/fuchsia/fuchsia.py#77)(inDict, \*prefixes):**
+&mdash; **def [ExtractKeysByPrefix](/recipes/fuchsia/fuchsia.py#77)(inDict, \*prefixes):**
 
-Removes all keys from inDict that start with any of the given prefixes
+Extract all keys from inDict that start with any of the given prefixes
 
 &mdash; **def [RunBuild](/recipes/fuchsia/fuchsia.py#58)(api):**
 
@@ -1861,23 +1855,6 @@ This differs from the fuchsia recipe in the following ways:
 * Tests are always run.
 
 &mdash; **def [RunSteps](/recipes/fuchsia_connectivity_hacky.py#32)(api, testbed):**
-### *recipes* / [fuchsia\_new](/recipes/fuchsia_new.py)
-
-[DEPS](/recipes/fuchsia_new.py#20): [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]
-
-&mdash; **def [FilterKeysByPrefix](/recipes/fuchsia_new.py#77)(inDict, \*prefixes):**
-
-Removes all keys from inDict that start with any of the given prefixes
-
-&mdash; **def [RunBuild](/recipes/fuchsia_new.py#58)(api):**
-
-&mdash; **def [RunChildJob](/recipes/fuchsia_new.py#85)(api, builder_name, \*\*properties):**
-
-Runs a child buildbucket job.
-
-&mdash; **def [RunSteps](/recipes/fuchsia_new.py#26)(api):**
-
-&mdash; **def [RunTest](/recipes/fuchsia_new.py#67)(api, build_artifact_hash):**
 ### *recipes* / [fuchsia\_perf](/recipes/fuchsia_perf.py)
 
 [DEPS](/recipes/fuchsia_perf.py#21): [build](#recipe_modules-build), [catapult](#recipe_modules-catapult), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [minfs](#recipe_modules-minfs), [testing](#recipe_modules-testing), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/time][recipe_engine/recipe_modules/time]
@@ -2216,13 +2193,6 @@ Recipe for building Fuchsia SDKs.
 [DEPS](/recipe_modules/tar/examples/full.py#5): [tar](#recipe_modules-tar), [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
 &mdash; **def [RunSteps](/recipe_modules/tar/examples/full.py#15)(api):**
-### *recipes* / [test](/recipes/test.py)
-
-[DEPS](/recipes/test.py#8): [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
-
-Recipe for running fuchsia's tests.
-
-&mdash; **def [RunSteps](/recipes/test.py#34)(api, build_artifact_hash, gcs_bucket):**
 ### *recipes* / [testing:examples/full](/recipe_modules/testing/examples/full.py)
 
 [DEPS](/recipe_modules/testing/examples/full.py#12): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [experimental](#recipe_modules-experimental), [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]

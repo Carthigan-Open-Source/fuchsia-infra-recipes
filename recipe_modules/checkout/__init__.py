@@ -17,6 +17,12 @@ DEPS = [
 from recipe_engine.recipe_api import Property
 
 PROPERTIES = {
+    'checkout.repo':
+        Property(
+            param_name="repo",
+            kind=str,
+            help='Repo to checkout, build, and test',
+            default=None),
     'checkout.project':
         Property(
             param_name="project",

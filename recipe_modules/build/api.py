@@ -269,7 +269,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   def __init__(self, clang_toolchain, target, build_type, packages, variants,
                gn_args, ninja_targets, board, product, zircon_args, run_tests,
                include_breakpad_symbols, include_symbol_archive, run_host_tests,
-               debug_symbol_bucket, *args, **kwargs):
+               debug_symbol_bucket, environment_tags, *args, **kwargs):
     super(FuchsiaBuildApi, self).__init__(*args, **kwargs)
     self._clang_toolchain = clang_toolchain
     self._target = target
@@ -286,10 +286,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._run_host_tests = run_host_tests
     self._run_tests = run_tests
     self._debug_symbol_bucket = debug_symbol_bucket
+    self._environment_tags = environment_tags
 
   @property
   def variants(self):
     return self._variants
+
+  @property
+  def environment_tags(self):
+    return self._environment_tags
 
   @property
   def build_type(self):

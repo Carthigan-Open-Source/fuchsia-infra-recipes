@@ -25,16 +25,6 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    'repo':
-        Property(
-            kind=str, help='Repo to checkout, build, and test', default=None),
-    'run_host_tests':
-        Property(kind=bool, help='Whether to run host tests', default=False),
-    'environment_tags':
-        Property(
-            kind=List(str),
-            help='Tags of environments on which the testsharder will key',
-            default=[]),
     'gcs_bucket':
         Property(
             kind=str,
@@ -45,8 +35,7 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, repo, gcs_bucket, run_host_tests, environment_tags,
-                    parent_id):
+def RunSteps(api, gcs_bucket, parent_id):
   tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and gcs_bucket
   checkout = api.checkout()
@@ -64,13 +53,13 @@ def RunSteps(api, repo, gcs_bucket, run_host_tests, environment_tags,
 
     validator = cipd_dir.join('json_validator')
 
-    if repo:
+    if api.checkout.repo:
       # Garnet & Peridot merged into the Fuchsia stem, this logic represents
       # their current state pending further unification inside a single repo.
-      if repo == 'fuchsia':
+      if api.checkout.repo == 'fuchsia':
         layers = ['garnet', 'peridot']
       else:
-        layers = [repo]
+        layers = [api.checkout.repo]
       for layer in layers:
         if layer.startswith('vendor/'):
           vendor = layer[len('vendor/'):]
@@ -107,7 +96,7 @@ def RunSteps(api, repo, gcs_bucket, run_host_tests, environment_tags,
   collect_build_metrics = upload_results
   # If we are only running host-side tests then we do not need the full
   # set of images used to boot and test fuchsia.
-  build_images = (not run_host_tests or run_tests)
+  build_images = (not api.build.run_host_tests or api.build.run_tests)
 
   build = api.build(checkout, collect_build_metrics, build_images)
 
@@ -116,14 +105,14 @@ def RunSteps(api, repo, gcs_bucket, run_host_tests, environment_tags,
     host_test_results.raise_failures()
 
   if upload_results:
-    build.upload_results(gcs_bucket=gcs_bucket, repo=repo, build_id=parent_id)
+    build.upload_results(gcs_bucket=gcs_bucket, repo=api.checkout.repo, build_id=parent_id)
 
   # Run the testsharder to collect test specifications and shard them.
   # Always create shards regardless test_in_shards in true or not.
   shards = api.testsharder.execute(
       'create test shards',
       build_dir=build.fuchsia_build_dir,
-      tags=environment_tags,
+      tags=api.build.environment_tags,
   )
 
   build_artifacts = build.get_artifacts(shards)
@@ -149,7 +138,7 @@ def GenTests(api):
       'run_host_test',
       tryjob=False,
       properties=dict({
-          'repo': 'vendor/foobar',
+          'checkout.repo': 'vendor/foobar',
           'gcs_bucket': 'fuchsia-infra',
           'checkout.project': 'integration',
           'checkout.manifest': 'minimal',
@@ -166,7 +155,7 @@ def GenTests(api):
       'default',
       tryjob=False,
       properties=dict({
-          'repo': 'vendor/foobar',
+          'checkout.repo': 'vendor/foobar',
           'gcs_bucket': 'fuchsia-infra',
           'checkout.project': 'integration',
           'checkout.manifest': 'minimal',
@@ -182,7 +171,7 @@ def GenTests(api):
       'build_type_release_not_run_tests',
       tryjob=False,
       properties=dict({
-          'repo': 'vendor/foobar',
+          'checkout.repo': 'vendor/foobar',
           'gcs_bucket': 'fuchsia-infra',
           'checkout.project': 'integration',
           'checkout.manifest': 'minimal',
@@ -198,7 +187,7 @@ def GenTests(api):
       'repo_is_fuchsia',
       tryjob=False,
       properties=dict({
-          'repo': 'fuchsia',
+          'checkout.repo': 'fuchsia',
           'gcs_bucket': 'fuchsia-infra',
           'checkout.project': 'integration',
           'checkout.manifest': 'minimal',

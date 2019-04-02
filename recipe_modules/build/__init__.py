@@ -128,4 +128,10 @@ PROPERTIES = {
             kind=str,
             help='GCS bucket for uploading debug symbols',
             default='fuchsia-infra-debug-symbols'),
+    'build.environment_tags':
+        Property(
+            param_name='environment_tags',
+            kind=List(str),
+            help='Tags of environments on which the testsharder will key',
+            default=[]),
 }
