@@ -56,7 +56,7 @@ def RunSteps(api):
           'tests failed after %d attempts' % TEST_ATTEMPT_COUNT)
 
 def RunBuild(api):
-  builder_name = api.buildbucket.build.builder.builder + '-build'
+  builder_name = 'fuchsia-builder'
   properties = ExtractKeysByPrefix(api.properties.thaw(), 'checkout.', 'build.')
   return RunChildJob(
     api=api,
@@ -65,7 +65,7 @@ def RunBuild(api):
   )
 
 def RunTest(api, build_artifact_hash):
-  tester_name = api.buildbucket.build.builder.builder + '-test'
+  tester_name = 'fuchsia-tester'
   properties =ExtractKeysByPrefix(api.properties.thaw(), 'test.')
   properties.update({BUILD_ARTIFACT_HASH_PROPERTY: build_artifact_hash})
   return RunChildJob(
