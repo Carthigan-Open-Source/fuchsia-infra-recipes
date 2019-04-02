@@ -123,7 +123,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "infra/cmake/${platform} version:3.9.2\ninfra/ninja/${platform} version:1.8.2\nfuchsia/clang/${platform} goma\n@Subdir source/autoconf\nfuchsia/third_party/source/autoconf version:2.69\n@Subdir source/automake\nfuchsia/third_party/source/automake version:1.16\n@Subdir source/gettext\nfuchsia/third_party/source/gettext version:0.19.8.1\n@Subdir source/glib\nfuchsia/third_party/source/glib version:2.58.2\n@Subdir source/libffi\nfuchsia/third_party/source/libffi version:3.3-rc0\n@Subdir source/libtool\nfuchsia/third_party/source/libtool version:2.4.6\n@Subdir source/m4\nfuchsia/third_party/source/m4 version:1.4.18\n@Subdir source/make\nfuchsia/third_party/source/make version:4.2.1\n@Subdir source/pixman\nfuchsia/third_party/source/pixman version:0.36.0\n@Subdir source/pkg-config\nfuchsia/third_party/source/pkg-config version:0.29\n@Subdir source/sdl\nfuchsia/third_party/source/sdl version:2.0.9\n@Subdir source/zlib\nfuchsia/third_party/source/zlib version:1.2.11",
+      "infra/cmake/${platform} version:3.9.2\ninfra/ninja/${platform} version:1.8.2\nfuchsia/clang/${platform} goma\n@Subdir source/autoconf\nfuchsia/third_party/source/autoconf version:2.69\n@Subdir source/automake\nfuchsia/third_party/source/automake version:1.16\n@Subdir source/gettext\nfuchsia/third_party/source/gettext version:0.19.8.1\n@Subdir source/glib\nfuchsia/third_party/source/glib version:2.58.2\n@Subdir source/libffi\nfuchsia/third_party/source/libffi version:3.3-rc0\n@Subdir source/libtool\nfuchsia/third_party/source/libtool version:2.4.6\n@Subdir source/m4\nfuchsia/third_party/source/m4 version:1.4.18\n@Subdir source/make\nfuchsia/third_party/source/make version:4.2.1\n@Subdir source/ncurses\nfuchsia/third_party/source/ncurses version:6.1\n@Subdir source/pixman\nfuchsia/third_party/source/pixman version:0.36.0\n@Subdir source/pkg-config\nfuchsia/third_party/source/pkg-config version:0.29\n@Subdir source/sdl\nfuchsia/third_party/source/sdl version:2.0.9\n@Subdir source/zlib\nfuchsia/third_party/source/zlib version:1.2.11",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -193,6 +193,12 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.2.1---\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/make\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"source/ncurses\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:6.1-----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/source/ncurses\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"source/pixman\": [@@@",
@@ -1459,6 +1465,147 @@
   },
   {
     "cmd": [],
+    "name": "ncurses"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/ncurses"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "ncurses.ncurses",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "xcrun",
+      "--sdk",
+      "macosx",
+      "--show-sdk-path"
+    ],
+    "cwd": "[START_DIR]/ncurses",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "ncurses.xcrun",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output[sdk-path]@/some/xcode/path@@@",
+      "@@@STEP_LOG_END@raw_io.output[sdk-path]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/source/ncurses/configure",
+      "--disable-debug",
+      "--disable-dependency-tracking",
+      "--disable-shared",
+      "--enable-pc-files",
+      "--enable-sigwinch",
+      "--enable-widec",
+      "--without-gpm",
+      "--without-progs",
+      "--with-pic",
+      "CPPFLAGS=--sysroot=/some/xcode/path",
+      "CFLAGS=--sysroot=/some/xcode/path",
+      "CC=[START_DIR]/cipd/bin/clang",
+      "CXXFLAGS=--sysroot=/some/xcode/path",
+      "CXX=[START_DIR]/cipd/bin/clang++",
+      "LDFLAGS=--sysroot=/some/xcode/path -ldl -lpthread"
+    ],
+    "cwd": "[START_DIR]/ncurses",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "ncurses.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "-j20"
+    ],
+    "cwd": "[START_DIR]/ncurses",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "ncurses.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "make",
+      "install",
+      "DESTDIR=[START_DIR]/pkgconfig"
+    ],
+    "cwd": "[START_DIR]/ncurses",
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "ncurses.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "gettext"
   },
   {
@@ -1528,7 +1675,6 @@
       "--disable-csharp",
       "--disable-c++",
       "--disable-openmp",
-      "--disable-curses",
       "--enable-static",
       "--prefix=",
       "--with-pic",
@@ -2080,8 +2226,7 @@
       "git",
       "fetch",
       "--tags",
-      "origin",
-      "master"
+      "origin"
     ],
     "cwd": "[START_DIR]/qemu/src",
     "env": {
@@ -2105,7 +2250,7 @@
       "git",
       "checkout",
       "-f",
-      "FETCH_HEAD"
+      "75b05681239cb309a23fcb4f8864f177e5aa62da"
     ],
     "cwd": "[START_DIR]/qemu/src",
     "env": {
@@ -2297,7 +2442,6 @@
       "--disable-bzip2",
       "--disable-cap-ng",
       "--disable-curl",
-      "--disable-curses",
       "--disable-debug-info",
       "--disable-debug-tcg",
       "--disable-docs",
@@ -2335,6 +2479,7 @@
       "--disable-vte",
       "--disable-werror",
       "--disable-xen",
+      "--enable-kvm",
       "--enable-cocoa"
     ],
     "cwd": "[START_DIR]/qemu/build",
@@ -2425,6 +2570,85 @@
     "name": "qemu.version",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "qemu.ensure isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/isolated_client",
+      "-ensure-file",
+      "infra/tools/luci/isolated/${platform} git_revision:4520b945a32ae72645adf048ff86bfdc87ac9810",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "qemu.ensure isolated.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:452\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/isolated/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/isolated_client/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-dirs",
+      "[START_DIR]/qemu/install:."
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "qemu.isolate",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@[dummy hash]@@@",
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {

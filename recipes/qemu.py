@@ -15,6 +15,7 @@ DEPS = [
   'infra/gsutil',
   'recipe_engine/cipd',
   'recipe_engine/context',
+  'recipe_engine/isolated',
   'recipe_engine/json',
   'recipe_engine/file',
   'recipe_engine/path',
@@ -44,6 +45,8 @@ PROPERTIES = {
   'platform':
       Property(
           kind=str, help='CIPD platform for the target', default=None),
+  'prod':
+      Property(kind=bool, help='Whether to do production build', default=True),
 }
 
 
@@ -158,6 +161,12 @@ def upload_package(api, pkg_name, pkg_dir, repository, revision):
       api.gsutil.join(pkg_name, cipd_pin.instance_id),
       unauthenticated_url=True
   )
+
+
+def upload_isolated(api, staging_dir):
+  isolated = api.isolated.isolated(staging_dir)
+  isolated.add_dir(staging_dir)
+  return isolated.archive('isolate')
 
 
 def automake(api, name, cipd_dir, pkg_dir, platform, host):
@@ -285,6 +294,27 @@ def build_libffi(api, cipd_dir, pkg_dir, platform, host):
     api.step('install', ['make', 'install', 'DESTDIR=%s' % pkg_dir])
 
 
+def build_ncurses(api, cipd_dir, pkg_dir, platform, host):
+  src_dir = cipd_dir.join('source', 'ncurses')
+  build_dir = api.path['start_dir'].join('ncurses')
+  api.file.ensure_directory('ncurses', build_dir)
+
+  with api.context(cwd=build_dir):
+    configure(api, cipd_dir, src_dir, platform, host, [
+      '--disable-debug',
+      '--disable-dependency-tracking',
+      '--disable-shared',
+      '--enable-pc-files',
+      '--enable-sigwinch',
+      '--enable-widec',
+      '--without-gpm',
+      '--without-progs',
+      '--with-pic',
+    ], ldflags=('-ldl', '-lpthread'))
+    api.step('build', ['make', '-j%d' % api.goma.jobs])
+    api.step('install', ['make', 'install', 'DESTDIR=%s' % pkg_dir])
+
+
 def build_gettext(api, cipd_dir, pkg_dir, platform, host):
   src_dir = cipd_dir.join('source', 'gettext')
   build_dir = api.path['start_dir'].join('gettext')
@@ -300,7 +330,6 @@ def build_gettext(api, cipd_dir, pkg_dir, platform, host):
       '--disable-csharp',
       '--disable-c++',
       '--disable-openmp',
-      '--disable-curses',
       '--enable-static',
       '--prefix=',
       '--with-pic',
@@ -355,11 +384,11 @@ glib_cv_uscore=no
     api.step('install', ['make', 'install', 'DESTDIR=%s' % pkg_dir])
 
 
-def build_qemu(api, cipd_dir, pkg_dir, platform, host):
+def build_qemu(api, cipd_dir, pkg_dir, platform, host, revision, prod):
   src_dir = api.path['start_dir'].join('qemu', 'src')
   api.file.ensure_directory('qemu/src', src_dir)
   repository = 'https://fuchsia.googlesource.com/third_party/qemu'
-  revision = api.git.checkout(repository, src_dir, submodules=True)
+  revision = api.git.checkout(repository, src_dir, ref=revision, submodules=True)
   build_dir = api.path['start_dir'].join('qemu', 'build')
   api.file.ensure_directory('qemu/build', build_dir)
   install_dir = api.path['start_dir'].join('qemu', 'install')
@@ -378,7 +407,7 @@ def build_qemu(api, cipd_dir, pkg_dir, platform, host):
       # Supress warning about the unused arguments because QEMU ignores
       # --disable-werror at configure time which triggers an error because
       # -static-libstdc++ is unused when linking C code.
-      '--extra-ldflags=--target=%s --sysroot=%s -static-libstdc++ -Qunused-arguments -ldl -lpthread' % (target, cipd_dir.join(platform)),
+      '--extra-ldflags=--target=%s --sysroot=%s -static-libstdc++ -Qunused-arguments -lm -ldl -lpthread' % (target, cipd_dir.join(platform)),
       '--disable-gtk',
       '--disable-x11',
       '--enable-sdl',
@@ -411,7 +440,6 @@ def build_qemu(api, cipd_dir, pkg_dir, platform, host):
       '--disable-bzip2',
       '--disable-cap-ng',
       '--disable-curl',
-      '--disable-curses',
       '--disable-debug-info',
       '--disable-debug-tcg',
       '--disable-docs',
@@ -449,6 +477,7 @@ def build_qemu(api, cipd_dir, pkg_dir, platform, host):
       '--disable-vte',
       '--disable-werror',
       '--disable-xen',
+      '--enable-kvm',
     ] + extra_options)
     api.step('build', ['make', '-j%d' % api.platform.cpu_count])
     api.step('install', ['make', 'install', 'DESTDIR=%s' % install_dir])
@@ -457,10 +486,16 @@ def build_qemu(api, cipd_dir, pkg_dir, platform, host):
                                     test_data='2.10.1')
   assert qemu_version, 'Cannot determine QEMU version'
 
-  upload_package(api, 'third_party/qemu/' + platform, install_dir, repository, revision)
+  # Upload the installation to isolate.
+  isolated_hash = upload_isolated(api, install_dir)
+  api.step.active_result.presentation.step_text = isolated_hash
+
+  if prod:
+    # Upload the installation to CIPD for production builds.
+    upload_package(api, 'third_party/qemu/' + platform, install_dir, repository, revision)
 
 
-def RunSteps(api, repository, branch, revision, platform):
+def RunSteps(api, repository, branch, revision, platform, prod):
   api.gitiles.ensure_gitiles()
   api.goma.ensure_goma()
   api.gsutil.ensure_gsutil()
@@ -503,6 +538,7 @@ def RunSteps(api, repository, branch, revision, platform):
       pkgs.add_package('fuchsia/third_party/source/make', 'version:4.2.1', 'source/make')
       pkgs.add_package('fuchsia/third_party/source/pkg-config', 'version:0.29', 'source/pkg-config')
 
+      pkgs.add_package('fuchsia/third_party/source/ncurses', 'version:6.1', 'source/ncurses')
       pkgs.add_package('fuchsia/third_party/source/gettext', 'version:0.19.8.1', 'source/gettext')
       pkgs.add_package('fuchsia/third_party/source/glib', 'version:2.58.2', 'source/glib')
       pkgs.add_package('fuchsia/third_party/source/libffi', 'version:3.3-rc0', 'source/libffi')
@@ -557,6 +593,9 @@ def RunSteps(api, repository, branch, revision, platform):
     with api.step.nest('libffi'):
       build_libffi(api, cipd_dir, pkg_dir, target_platform, host_platform)
 
+    with api.step.nest('ncurses'):
+      build_ncurses(api, cipd_dir, pkg_dir, target_platform, host_platform)
+
     if target_platform.startswith('mac'):
       with api.step.nest('gettext'):
         build_gettext(api, cipd_dir, pkg_dir, target_platform, host_platform)
@@ -565,7 +604,7 @@ def RunSteps(api, repository, branch, revision, platform):
       build_glib(api, cipd_dir, pkg_dir, target_platform, host_platform)
 
     with api.step.nest('qemu'):
-      build_qemu(api, cipd_dir, pkg_dir, target_platform, host_platform)
+      build_qemu(api, cipd_dir, pkg_dir, target_platform, host_platform, revision, prod)
 
 
 def GenTests(api):
