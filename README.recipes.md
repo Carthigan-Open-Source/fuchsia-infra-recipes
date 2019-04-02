@@ -64,6 +64,9 @@
   * [firebase_docs](#recipes-firebase_docs) &mdash; Recipe for generating docs for upload to Firebase.
   * [fonts](#recipes-fonts) &mdash; Recipe for downloading and packaging fonts.
   * [fuchsia](#recipes-fuchsia) &mdash; Recipe for building Fuchsia and running tests.
+  * [fuchsia/build](#recipes-fuchsia_build) &mdash; Recipe for building Fuchsia and isolating build artifacts.
+  * [fuchsia/fuchsia](#recipes-fuchsia_fuchsia)
+  * [fuchsia/test](#recipes-fuchsia_test) &mdash; Recipe for running fuchsia's tests.
   * [fuchsia:examples/fuchsia](#recipes-fuchsia_examples_fuchsia) &mdash; Recipe for building Fuchsia and running tests.
   * [fuchsia_cipd_roller](#recipes-fuchsia_cipd_roller) &mdash; Recipe for rolling CIPD prebuilts into Fuchsia.
   * [fuchsia_connectivity_hacky](#recipes-fuchsia_connectivity_hacky) &mdash; Recipe for building Fuchsia and running connectivity tests.
@@ -1797,6 +1800,37 @@ Recipe for building Fuchsia and running tests.
 &mdash; **def [BuildAndTest](/recipes/fuchsia.py#290)(api, project, manifest, remote, repo, checkout_snapshot, target, build_type, packages, variants, gn_args, ninja_targets, board, product, zircon_args, include_breakpad_symbols, include_symbol_archive, test_in_shards, run_tests, runtests_args, run_host_tests, test_pool, environment_tags, device_type, pave, test_timeout_secs, requires_secrets, gcs_bucket):**
 
 &mdash; **def [RunSteps](/recipes/fuchsia.py#170)(api, project, manifest, remote, repo, checkout_snapshot, target, build_type, packages, variants, gn_args, ninja_targets, board, product, zircon_args, include_breakpad_symbols, include_symbol_archive, test_in_shards, run_tests, runtests_args, run_host_tests, test_pool, environment_tags, device_type, pave, test_timeout_secs, requires_secrets, gcs_bucket, parent_id):**
+### *recipes* / [fuchsia/build](/recipes/fuchsia/build.py)
+
+[DEPS](/recipes/fuchsia/build.py#12): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [testsharder](#recipe_modules-testsharder), [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+
+Recipe for building Fuchsia and isolating build artifacts.
+
+&mdash; **def [RunSteps](/recipes/fuchsia/build.py#48)(api, repo, gcs_bucket, run_host_tests, environment_tags, parent_id):**
+### *recipes* / [fuchsia/fuchsia](/recipes/fuchsia/fuchsia.py)
+
+[DEPS](/recipes/fuchsia/fuchsia.py#20): [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+
+&mdash; **def [FilterKeysByPrefix](/recipes/fuchsia/fuchsia.py#77)(inDict, \*prefixes):**
+
+Removes all keys from inDict that start with any of the given prefixes
+
+&mdash; **def [RunBuild](/recipes/fuchsia/fuchsia.py#58)(api):**
+
+&mdash; **def [RunChildJob](/recipes/fuchsia/fuchsia.py#85)(api, builder_name, \*\*properties):**
+
+Runs a child buildbucket job.
+
+&mdash; **def [RunSteps](/recipes/fuchsia/fuchsia.py#26)(api):**
+
+&mdash; **def [RunTest](/recipes/fuchsia/fuchsia.py#67)(api, build_artifact_hash):**
+### *recipes* / [fuchsia/test](/recipes/fuchsia/test.py)
+
+[DEPS](/recipes/fuchsia/test.py#8): [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
+
+Recipe for running fuchsia's tests.
+
+&mdash; **def [RunSteps](/recipes/fuchsia/test.py#34)(api, build_artifact_hash, gcs_bucket):**
 ### *recipes* / [fuchsia:examples/fuchsia](/recipe_modules/fuchsia/examples/fuchsia.py)
 
 [DEPS](/recipe_modules/fuchsia/examples/fuchsia.py#17): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [experimental](#recipe_modules-experimental), [fuchsia](#recipe_modules-fuchsia), [goma](#recipe_modules-goma), [jiri](#recipe_modules-jiri), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
