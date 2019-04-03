@@ -44,10 +44,11 @@ class CheckoutApi(recipe_api.RecipeApi):
 
   CheckoutResults = CheckoutResults
 
-  def __init__(self, project, manifest, remote, use_snapshot, repo, *args, **kwargs):
+  def __init__(self, project, manifest, attributes, remote, use_snapshot, repo, *args, **kwargs):
     super(CheckoutApi, self).__init__(*args, **kwargs)
     self._project = project
     self._manifest = manifest
+    self._attributes = attributes
     self._remote = remote
     self._use_snapshot = use_snapshot
     self._repo = repo
@@ -78,6 +79,7 @@ class CheckoutApi(recipe_api.RecipeApi):
           manifest=self._manifest,
           remote=self._remote,
           project=self._project,
+          attributes=self._attributes,
       )
 
     return checkout
@@ -87,6 +89,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                    manifest,
                    remote,
                    project=None,
+                   attributes=(),
                    build_input=None,
                    timeout_secs=None,
                    run_hooks=True,
@@ -100,6 +103,9 @@ class CheckoutApi(recipe_api.RecipeApi):
         manifest (str): Relative path to the manifest in the remote repository.
         remote (str): URL to the remote repository.
         project (str): The name that jiri should assign to the project.
+        attributes (seq(str)): A list of jiri manifest attributes; projects or
+          packages with matching attributes - otherwise regarded as optional -
+          will be downloaded.
         build_input (buildbucket.build_pb2.Build.Input): The input to a buildbucket
             build.
         timeout_secs (int): A timeout for jiri update in seconds.
@@ -108,7 +114,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             given revision.
     """
     self.m.jiri.ensure_jiri()
-    self.m.jiri.init()
+    self.m.jiri.init(attributes=attributes)
 
     if build_input and build_input.gerrit_changes:
       gerrit_change = build_input.gerrit_changes[0]
@@ -240,6 +246,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                            manifest,
                            remote,
                            project=None,
+                           attributes=(),
                            timeout_secs=40 * 60):
     """Uses Jiri to check out a Fuchsia project.
 
@@ -251,6 +258,9 @@ class CheckoutApi(recipe_api.RecipeApi):
       manifest (str): A path to the manifest in the remote (e.g. manifest/minimal)
       remote (str): A URL to the remote repository which Jiri will be pointed at
       project (str): The name of the project
+      attributes (seq(str)): A list of jiri manifest attributes; projects or
+        packages with matching attributes - otherwise regarded as optional -
+        will be downloaded.
       timeout_secs (int): How long to wait for the checkout to complete
           before failing
 
@@ -265,6 +275,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             manifest,
             remote,
             project=project,
+            attributes=attributes,
             build_input=build.input if build else None,
             timeout_secs=timeout_secs,
             override=not is_global_integration,

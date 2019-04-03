@@ -42,7 +42,7 @@ class JiriApi(recipe_api.RecipeApi):
   def jiri(self):
     return self._jiri_executable
 
-  def init(self, dir=None, use_lock_file=False, **kwargs):
+  def init(self, dir=None, use_lock_file=False, attributes=(), **kwargs):
     cmd = [
         'init',
         '-analytics-opt=false',
@@ -53,6 +53,8 @@ class JiriApi(recipe_api.RecipeApi):
     ]
     if use_lock_file:
       cmd.append('-enable-lockfile=true')
+    if attributes:
+      cmd.append('-fetch-optional=%s' % ','.join(attributes))
     if dir:
       cmd.append(dir)
 

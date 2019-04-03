@@ -15,6 +15,7 @@ DEPS = [
 ]
 
 from recipe_engine.recipe_api import Property
+from recipe_engine.config import List
 
 PROPERTIES = {
     'checkout.repo':
@@ -41,6 +42,12 @@ PROPERTIES = {
             kind=str,
             help='Remote manifest repository',
             default=None),
+    'checkout.attributes':
+        Property(
+            param_name="attributes",
+            kind=List(str),
+            help='Attributes corresponding to optional packages or projects to checkout',
+            default=()),
     'checkout.use_snapshot':
         Property(
             param_name="use_snapshot",

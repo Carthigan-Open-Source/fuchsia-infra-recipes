@@ -33,7 +33,7 @@ def RunSteps(api, tryjob, override):
   assert api.jiri.jiri
 
   # Setup a new jiri root.
-  api.jiri.init('dir', use_lock_file=True)
+  api.jiri.init('dir', use_lock_file=True, attributes=['a', 'b'])
 
   # Import the manifest.
   api.jiri.import_manifest(
