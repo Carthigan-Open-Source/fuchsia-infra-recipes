@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import copy
 from collections import namedtuple
 
 class BuildArtifacts(object):
@@ -68,6 +69,13 @@ class BuildArtifacts(object):
     self._shards = shards
     self._ids = ids
     self._secret_specs = secret_specs
+
+  def __deepcopy__(self, memodict):
+    # Shallow copy first.
+    new = copy.copy(self)
+    # Only images needs to be a real deep copy.
+    new._images = copy.deepcopy(new._images, memodict)
+    return new
 
   @staticmethod
   def download(api, isolated_hash):

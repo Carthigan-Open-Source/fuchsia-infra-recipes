@@ -348,7 +348,7 @@
       "[CLEANUP]/build-artifacts_tmp_1/zbi",
       "-o",
       "[CLEANUP]/build-artifacts_tmp_1/fuchsia-NUC.zbi",
-      "[CLEANUP]/build-artifacts_tmp_1/fuchsia-QEMU.zbi",
+      "[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi",
       "-e",
       "infra/runcmds=[CLEANUP]/runcmds-NUC",
       "-e",

@@ -4,6 +4,7 @@
 from recipe_engine import recipe_api
 
 import collections
+import copy
 import os
 import pipes
 
@@ -949,11 +950,16 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     self.m.minfs.minfs_path = build_artifacts.minfs
     self.m.zbi.zbi_path = build_artifacts.zbi
 
+    orig_build_artifacts = build_artifacts
+
     # Generate Swarming task requests.
     task_requests = []
     is_qemu = {}
     for shard in shards:
       with self.m.step.nest('shard %s' % shard.name):
+        # Copy the build_artifacts object to be modified for each shard.
+        build_artifacts = copy.deepcopy(orig_build_artifacts)
+
         is_qemu[shard.name] = shard.device_type == 'QEMU'
 
         # Produce runtests file for shard.
