@@ -48,7 +48,11 @@ PROPERTIES = {
         Property(
             kind=List(basestring),
             help='Ninja targets to build',
-            default=['sdk/archive/topaz.tar.gz']),
+            default=[
+                'sdk/archive/topaz.tar.gz',
+                'sdk/archive/core.tar.gz',
+                'sdk/archive/fuchsia_dart.tar.gz',
+            ]),
     'packages':
         Property(
             kind=List(basestring),

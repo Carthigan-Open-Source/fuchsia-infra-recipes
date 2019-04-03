@@ -2187,7 +2187,7 @@ Recipe for building Fuchsia SDKs.
 
 Recipe for building Fuchsia SDKs.
 
-&mdash; **def [RunSteps](/recipes/sdk_subbuild.py#68)(api, project, manifest, remote, checkout_snapshot, ninja_targets, packages, sdk_id, sdk_name):**
+&mdash; **def [RunSteps](/recipes/sdk_subbuild.py#72)(api, project, manifest, remote, checkout_snapshot, ninja_targets, packages, sdk_id, sdk_name):**
 ### *recipes* / [tar:examples/full](/recipe_modules/tar/examples/full.py)
 
 [DEPS](/recipe_modules/tar/examples/full.py#5): [tar](#recipe_modules-tar), [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/step][recipe_engine/recipe_modules/step]
