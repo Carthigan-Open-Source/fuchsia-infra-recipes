@@ -31,6 +31,7 @@ DEPS = [
     'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/properties',
+    'recipe_engine/raw_io',
     'recipe_engine/step',
 ]
 
@@ -313,4 +314,17 @@ def GenTests(api):
       'host_tests_ninja_target',
       properties=dict(run_host_tests=True,
                       ninja_targets=[FuchsiaBuildApi.HOST_TESTS_NINJA_TARGET]),
+  ) + api.build.test('default')
+  host_targets = ['host_x64/a', 'host_x64/b']
+  yield api.fuchsia.test(
+      'host_tests_no_ninja_targets',
+      properties={
+        'experimental.builder_tester': True,
+        'build.run_host_tests':True
+      },
+      steps=[
+          api.fuchsia.step_data(
+              'build.build fuchsia.ls host executables',
+              stdout=api.raw_io.output_text('\n'.join(host_targets)))
+          ]
   ) + api.build.test('default')

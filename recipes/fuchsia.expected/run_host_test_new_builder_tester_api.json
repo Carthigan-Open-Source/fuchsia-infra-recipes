@@ -433,6 +433,21 @@
   },
   {
     "cmd": [
+      "[START_DIR]/buildtools/gn",
+      "ls",
+      "[START_DIR]/out/x64",
+      "--type=executable",
+      "--as=output",
+      "//*(//build/toolchain:host_x64)"
+    ],
+    "name": "build.build fuchsia.ls host executables",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",

@@ -345,15 +345,24 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     if self._include_symbol_archive:
       archives_to_build.append('symbol-archive')
 
+    build_dir = self.m.path['start_dir'].join('out')
+
+    # This tells the build module to calculate the ninja targets itself.
+    # See INTK-910 for context.
+    # TODO(IN-825): Delete this code path.
+    ninja_targets = self._ninja_targets
+    if self.run_host_tests:
+      ninja_targets = (self.HOST_TESTS_NINJA_TARGET,)
+
     build = self.with_options(
-        build_dir=self.m.path['start_dir'].join('out'),
+        build_dir=build_dir,
         checkout=checkout,
         target=self._target,
         build_type=self._build_type,
         packages=self._packages,
         variants=self._variants,
         gn_args=self._gn_args,
-        ninja_targets=list(self._ninja_targets),
+        ninja_targets=list(ninja_targets),
         board=self._board,
         product=self._product,
         zircon_args=self._zircon_args,
