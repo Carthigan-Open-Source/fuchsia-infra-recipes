@@ -622,6 +622,8 @@
       "-j",
       "20",
       "sdk/archive/topaz.tar.gz",
+      "sdk/archive/core.tar.gz",
+      "sdk/archive/fuchsia_dart.tar.gz",
       "fuchsia.zbi",
       "fvm.blk",
       "fvm.sparse.blk",
