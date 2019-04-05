@@ -565,8 +565,8 @@ def ConstructTestTaskRequest(api, name, cmd, target, use_kvm, isolated_hash,
     dimensions['cpu'] = 'x64'
 
   ensure_file = api.cipd.EnsureFile()
-  ensure_file.add_package('fuchsia/qemu/linux-%s' % cipd_arch, 'latest',
-                          subdir='qemu')
+  ensure_file.add_package('fuchsia/qemu/linux-%s' % cipd_arch,
+                          api.testing.qemu_version, subdir='qemu')
   ensure_file.add_package('fuchsia/tools/botanist/linux-%s' % cipd_arch,
                           api.testing.botanist_version)
 

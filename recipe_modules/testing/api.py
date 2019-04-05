@@ -32,6 +32,7 @@ RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 BOTANIST_CIPD_VERSION = 'git_revision:a113e7193c6131cd0eb4710ed57ac0c228d14ed7'
 TESTRUNNER_CIPD_VERSION = 'git_revision:da83f868dbe2b5d114ac874621c860ae2cba3c82'
 FASTBOOT_CIPD_VERSION = 'version:28.0.1-4986621'
+QEMU_CIPD_VERSION = 'git_revision:0f0027d617976b4cbb7b937d5836f8ef0ac25ba1'
 
 # Name of BigQuery project and table for uploading artifacts.
 BIGQUERY_PROJECT = 'fuchsia-infra'
@@ -426,6 +427,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     return TESTRUNNER_CIPD_VERSION
 
   @property
+  def qemu_version(self):
+    """The version of the QEMU CIPD package to use."""
+    return QEMU_CIPD_VERSION
+
+  @property
   def results_dir_on_target(self):
     """The directory on target to which target test results will be written."""
     return '/tmp/infra-test-output'
@@ -525,7 +531,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     ensure_file = self.m.cipd.EnsureFile()
     ensure_file.add_package(
-        'fuchsia/qemu/linux-%s' % cipd_arch, 'latest', subdir='qemu')
+        'fuchsia/qemu/linux-%s' % cipd_arch, self.qemu_version,
+        subdir='qemu')
     ensure_file.add_package('fuchsia/tools/botanist/linux-%s' % cipd_arch,
                             self.botanist_version)
 

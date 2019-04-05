@@ -82,5 +82,5 @@ PROPERTIES = {
             param_name='requires_secrets',
             kind=bool,
             help='Whether any plaintext needs to be supplied to the tests',
-            default=True),
+            default=True)
 }
