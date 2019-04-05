@@ -1140,7 +1140,10 @@
   },
   {
     "cmd": [],
-    "name": "check storage-sparse size"
+    "name": "check storage-sparse size",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@size, max = 123, 1000@@@"
+    ]
   },
   {
     "cmd": [
@@ -1154,7 +1157,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "check storage-sparse size.read max storage-sparse size",
+    "name": "check storage-sparse size.read max size",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

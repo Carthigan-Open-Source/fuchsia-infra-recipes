@@ -279,12 +279,7 @@ def BuildAndIsolate(api, repo, gcs_bucket, run_host_tests,
   # about the size of the production image without tests.
   if build_artifacts.build_type == 'release' and not (
       api.build.run_tests or api.build.run_host_tests):
-    with api.step.nest('check storage-sparse size'):
-      size = build.storage_sparse.required_size
-      max_size = build.max_storage_sparse_size
-      if max_size > 0:
-        assert size <= max_size, \
-          'storage-sparse too large; was %d, but must be less than %d' % (size, max_size)
+    build.check_storage_sparse_size()
 
 
 def BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
@@ -486,12 +481,7 @@ def BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
   # about the size of the production image without tests.
   if build_artifacts.build_type == 'release' and not (
       api.build.run_tests or run_host_tests):
-    with api.step.nest('check storage-sparse size'):
-      size = build.storage_sparse.required_size
-      max_size = build.max_storage_sparse_size
-      if max_size > 0:
-        assert size <= max_size, \
-          'storage-sparse too large; was %d, but must be less than %d' % (size, max_size)
+    build.check_storage_sparse_size()
 
 
 def GenTests(api):

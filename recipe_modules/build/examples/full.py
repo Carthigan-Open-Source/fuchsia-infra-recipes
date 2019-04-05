@@ -144,7 +144,12 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
   build.build_type
 
   build.storage_sparse
-  build.max_storage_sparse_size
+
+  # This might raise a step failure if the size exceeds the maximum.
+  try:
+    build.check_storage_sparse_size()
+  except api.step.StepFailure:
+    pass
 
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket, repo='vendor/foobar')
@@ -249,6 +254,21 @@ def GenTests(api):
           'build.include_symbol_archive': True,
           'gcs_bucket': '###fuchsia-build###',
       }),
+  )
+
+  yield (api.build.test(
+      'storage_sparse_too_large',
+      properties={
+        'experimental.builder_tester': True,
+      }) +
+      api.step_data(
+        'check storage-sparse size.fvm.sparse.blk size',
+        api.raw_io.stream_output('101'),
+      ) +
+      api.step_data(
+        'check storage-sparse size.read max size',
+        api.file.read_text('100'),
+      )
   )
 
   yield api.build.test(

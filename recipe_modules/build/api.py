@@ -238,19 +238,40 @@ class FuchsiaBuildResults(object):
     self._storage_sparse = FvmImage(self._api, path, self.fvm_tool)
     return self._storage_sparse
 
-  @property
-  def max_storage_sparse_size(self):
-    """Returns the maximum allowed storage sparse size."""
-    if self._max_storage_sparse_size < 0:
-      max_storage_sparse_size_file = self.fuchsia_build_dir.join(MAX_STORAGE_SPARSE_FILENAME)
-      self._max_storage_sparse_size = int(
-            self._api.file.read_text(
-                'read max storage-sparse size',
-                source=max_storage_sparse_size_file,
-                test_data='1000',
-            ),
+  def check_storage_sparse_size(self):
+    """Checks that the storage-sparse image size is less than the maximum allowed
+
+    Raises:
+      StepFailure if the size exceeds the maximum.
+    """
+    if not self.storage_sparse:
+      return
+
+    with self._api.step.nest('check storage-sparse size') as size_step:
+      if self._max_storage_sparse_size < 0:
+        max_storage_sparse_size_file = self.fuchsia_build_dir.join(MAX_STORAGE_SPARSE_FILENAME)
+        self._max_storage_sparse_size = int(
+              self._api.file.read_text(
+                  'read max size',
+                  source=max_storage_sparse_size_file,
+                  test_data='1000',
+              ),
+        )
+
+      size = self.storage_sparse.required_size
+      max_size = self._max_storage_sparse_size
+      size_step.presentation.step_text = 'size, max = %s, %s' % (
+          size, max_size,
       )
-    return self._max_storage_sparse_size
+      if size > max_size > 0:
+          size_step.presentation.status = self._api.step.FAILURE
+          raise self._api.step.StepFailure(
+            'storage-sparse too large; was %d, but must be less than %d' % (
+                size, max_size
+            )
+          )
+
+
 
   def upload_results(self, gcs_bucket, repo, build_id=None):
     """Upload build results to a given GCS bucket."""
