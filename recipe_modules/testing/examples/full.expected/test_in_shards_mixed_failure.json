@@ -917,7 +917,9 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  \"810\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"syslog.txt\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia-0002\", @@@",
@@ -950,6 +952,8 @@
       "@@@STEP_LOG_END@symbolized logs@@@",
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
       "@@@STEP_LOG_END@kernel log@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -967,6 +971,23 @@
     "name": "fuchsia-0002 test results.symbolize logs",
     "stdin": "hello world!",
     "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_6/810/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "fuchsia-0002 test results.read syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1233,7 +1254,7 @@
       "failure": {
         "step": "Aggregate step failure."
       },
-      "humanReason": "1 out of 11 aggregated steps failed: Step Timeout: Step('Timed out. Last 10 lines of output:\\nhello world!') timed out after 62 seconds"
+      "humanReason": "1 out of 12 aggregated steps failed: Step Timeout: Step('Timed out. Last 10 lines of output:\\nhello world!') timed out after 62 seconds"
     },
     "name": "$result"
   }

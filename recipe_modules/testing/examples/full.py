@@ -294,10 +294,10 @@ def GenTests(api):
                   id='810',
                   name='fuchsia-0002',
                   state=api.swarming.TaskState.TIMED_OUT,
+                  outputs=['syslog.txt'],
               ),
           ),
           api.testing.test_step_data(shard_name='fuchsia-0000'),
           api.testing.test_step_data(shard_name='fuchsia-0001', failure=True),
           api.testing.args_test_data(),
       ])
-

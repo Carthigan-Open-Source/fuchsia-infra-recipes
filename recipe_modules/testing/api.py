@@ -42,6 +42,7 @@ IMAGES_JSON = 'images.json'
 
 TEST_RESULTS_ARCHIVE_NAME = 'out.tar'
 TEST_RESULTS_MINFS_NAME = 'output.fs'
+SYSLOG_NAME = 'syslog.txt'
 
 # The log level to use for botanist invocations in test tasks. Can be one of
 # "fatal", "error", "warning", "info", "debug", or "trace", where "trace" is
@@ -655,16 +656,15 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     ensure_file = self.m.cipd.EnsureFile()
 
     if shard.targets_fuchsia:
-      syslog = 'syslog.txt'
       botanist_cmd = [
           './botanist',
           '-level', BOTANIST_LOG_LEVEL,
           'run',
           '-images', IMAGES_JSON,
           '-timeout', '%ds' % timeout_secs,
-          '-syslog', syslog,
+          '-syslog', SYSLOG_NAME,
       ] #yapf: disable
-      outputs.append(syslog)
+      outputs.append(SYSLOG_NAME)
 
       if shard.device_type == 'Khadas Vim2 Max':
         botanist_cmd.extend(['-fastboot', './fastboot'])
@@ -1065,6 +1065,17 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
               symbolize_tool=build_artifacts.symbolize_tool,
               llvm_symbolizer=build_artifacts.llvm_symbolizer,
           )
+
+          def present_file(name, path):
+            """Records file contents to the test results step's presentation."""
+            contents = self.m.file.read_text(
+                'read %s' % name,
+                path,
+                test_data='extra log contents',
+            ).get_result()
+            test_results_step.presentation.logs[name] = (
+                contents.splitlines())
+
           # Extract results if the task was not subject to an infra failure;
           # otherwise, a step failure will raised on exiting the defer_results()
           # scope.
@@ -1083,13 +1094,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                 )
               else:
                 test_artifacts.append(path)
-                contents = self.m.file.read_text(
-                    'read %s' % name,
-                    path,
-                    test_data='extra log contents',
-                ).get_result()
-                test_results_step.presentation.logs[name] = (
-                    contents.splitlines())
+                present_file(name, path)
+
 
             # Analyze results if extraction was successful; otherwise, a step
             # failure will raised on exiting the defer_results() scope.
@@ -1109,6 +1115,12 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
               self.analyze_test_results(test_results,
                   presentation=test_results_step.presentation)
               fuchsia_test_results.append(test_results)
+
+          else:
+            # If the result was unsuccessful, we still wish to try to recover
+            # the syslog to aid in debugging.
+            if SYSLOG_NAME in result.outputs:
+              present_file(SYSLOG_NAME, result.outputs[SYSLOG_NAME])
 
     return fuchsia_test_results
 
