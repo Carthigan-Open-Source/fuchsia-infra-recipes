@@ -1736,7 +1736,7 @@ Recipe for building FFmpeg and uploading it and required source files.
 
 Recipe for generating docs for upload to Firebase.
 
-&mdash; **def [RunSteps](/recipes/firebase_docs.py#224)(api, dry_run, project, manifest, remote, target, build_type, packages, generators):**
+&mdash; **def [RunSteps](/recipes/firebase_docs.py#226)(api, dry_run, project, manifest, remote, target, build_type, packages, generators):**
 
 &mdash; **def [gen\_dartdoc](/recipes/firebase_docs.py#73)(api, out_dir, docs_dir, cipd_dir):**
 

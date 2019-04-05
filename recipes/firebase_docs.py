@@ -202,13 +202,15 @@ def gen_rustdoc(api, out_dir, docs_dir, cipd_dir, build_dir):
       skipped.append(target)
       continue
 
-    api.step('rustdoc %s' % target, [
-        api.path['start_dir'].join('scripts', 'devshell', 'rustdoc'),
-        output,
-        "--no-deps",
-        "--out-dir",
-        build_dir,
-    ])
+    with api.context(env={'FUCHSIA_DIR': api.path['start_dir']}):
+      api.step('rustdoc %s' % target, [
+          api.path['start_dir'].join('tools', 'devshell', 'contrib', 'lib',
+                                     'rust', 'rustdoc.py'),
+          output,
+          "--no-deps",
+          "--out-dir",
+          build_dir,
+      ])
 
   # Move the output to the docs directory.
   step_result = api.step('move output to docs', [

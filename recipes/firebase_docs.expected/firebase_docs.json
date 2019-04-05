@@ -1150,12 +1150,15 @@
   },
   {
     "cmd": [
-      "[START_DIR]/scripts/devshell/rustdoc",
+      "[START_DIR]/tools/devshell/contrib/lib/rust/rustdoc.py",
       "[START_DIR]/out/x64/target/Cargo.toml",
       "--no-deps",
       "--out-dir",
       "[START_DIR]/out/x64"
     ],
+    "env": {
+      "FUCHSIA_DIR": "[START_DIR]"
+    },
     "name": "rustdoc.rustdoc //topaz/target:target_cargo",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
