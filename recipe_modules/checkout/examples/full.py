@@ -17,15 +17,19 @@ DEPS = [
 
 PROPERTIES = {
     'project':
-        Property(kind=str, help='The git project', default='garnet'),
-    'override':
-        Property(kind=bool, help='Whether to override $project', default=False),
+        Property(
+            kind=str,
+            help='The name of that jiri should assign to the project',
+            default='garnet'),
+    'remote':
+        Property(kind=str, help='The remote URL of the manifest repo',
+                 default='https://fuchsia.googlesource.com/manifest'),
     'use_snapshot':
         Property(kind=bool, help='Checkout from snapshot', default=False),
 }
 
 
-def RunSteps(api, project, override, use_snapshot):
+def RunSteps(api, project, remote, use_snapshot):
   if api.experimental.builder_tester:
     checkout = api.checkout()
   else:
@@ -45,7 +49,7 @@ def RunSteps(api, project, override, use_snapshot):
           path=api.path['start_dir'],
           build=build,
           manifest='minimal',
-          remote='https://fuchsia.googlesource.com/manifest',
+          remote=remote,
           project=project,
       )
   assert checkout.root_dir
@@ -80,7 +84,8 @@ def GenTests(api):
           project='integration',
           bucket='global',
       ),
-  )
+  ) + api.buildbucket.ci_build(
+      git_repo='https://fuchsia.googlesource.com/integration')
 
   yield api.checkout.test(
       'local_integration_tryjob',
@@ -90,8 +95,8 @@ def GenTests(api):
   yield api.checkout.test(
       'local_integration_ci',
       tryjob=False,
-      properties=dict(project='garnet',),
-  )
+  ) + api.buildbucket.ci_build(
+      git_repo='https://fuchsia.googlesource.com/not-garnet')
 
   yield api.checkout.test(
       'tryjob_with_patchfile',
@@ -218,3 +223,9 @@ def GenTests(api):
       element_type='project',
       element_name='topaz',
       test_output={'path': 'topaz'})
+
+  yield api.checkout.test(
+      'sso_manifest_remote',
+      properties=dict(remote='sso://manifest-host/manifest')
+  ) + api.buildbucket.ci_build(
+      git_repo='https://fuchsia.googlesource.com/not-garnet')

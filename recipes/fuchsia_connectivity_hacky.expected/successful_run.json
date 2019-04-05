@@ -67,30 +67,12 @@
       "-name",
       "garnet",
       "-revision",
-      "HEAD",
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
       "garnet/garnet",
       "https://fuchsia.googlesource.com/integration"
     ],
     "infra_step": true,
     "name": "checkout.jiri import",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/jiri/jiri",
-      "override",
-      "-vv",
-      "-time",
-      "-j=50",
-      "-revision",
-      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
-      "garnet",
-      "https://fuchsia.googlesource.com/garnet"
-    ],
-    "infra_step": true,
-    "name": "checkout.jiri override",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -86,8 +86,8 @@
       "-j=50",
       "-revision",
       "2d72510e447ab60a9728aeea2362d8be2cbd7789",
-      "garnet",
-      "https://fuchsia.googlesource.com/garnet"
+      "not-garnet",
+      "https://fuchsia.googlesource.com/not-garnet"
     ],
     "infra_step": true,
     "name": "checkout.jiri override",

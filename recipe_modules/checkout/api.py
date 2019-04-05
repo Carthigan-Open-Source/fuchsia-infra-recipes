@@ -52,7 +52,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     self._remote = remote
     self._use_snapshot = use_snapshot
     self._repo = repo
-  
+
   @property
   def repo(self):
     return self._repo
@@ -92,8 +92,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                    attributes=(),
                    build_input=None,
                    timeout_secs=None,
-                   run_hooks=True,
-                   override=False):
+                   run_hooks=True):
     """Initializes and populates a jiri checkout from a remote manifest.
 
     Emits a source manifest for the build.
@@ -110,8 +109,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             build.
         timeout_secs (int): A timeout for jiri update in seconds.
         run_hooks (bool): Whether or not to run the hooks.
-        override (bool): Whether to override the imported manifest with a commit's
-            given revision.
     """
     self.m.jiri.ensure_jiri()
     self.m.jiri.init(attributes=attributes)
@@ -139,7 +136,6 @@ class CheckoutApi(recipe_api.RecipeApi):
           commit=commit,
           project=project,
           run_hooks=run_hooks,
-          override=override,
           timeout_secs=timeout_secs)
 
     self.m.jiri.emit_source_manifest()
@@ -197,9 +193,9 @@ class CheckoutApi(recipe_api.RecipeApi):
       self.m.jiri.run_hooks(local_manifest=True)
       self.m.jiri.fetch_packages(local_manifest=True)
 
-  def from_commit(self, manifest, remote, commit, project, run_hooks, override,
+  def from_commit(self, manifest, remote, commit, project, run_hooks,
                   timeout_secs):
-    """Initializes and populates a Jiri checkout from a remote manifest and Gitiles commmit.
+    """Populates a Jiri checkout from a remote manifest and Gitiles commmit.
 
     Args:
         manifest (str): Relative path to the manifest in the remote repository.
@@ -213,24 +209,44 @@ class CheckoutApi(recipe_api.RecipeApi):
         override (bool): Whether to override the imported manifest with a commit's
             given revision.
     """
-    revision = commit.id if commit else 'HEAD'
+    revision = 'HEAD'
+    override = False
 
-    if override and commit:
+    if commit:
+      revision = commit.id
+      # If the commit project != manifest project, then we get the manifest at
+      # HEAD and override only the commit's project.
+      override = commit.project != project
+
+    if override:
       self.m.jiri.import_manifest(
           manifest, remote, name=project, revision='HEAD')
 
-      # Note that in order to identify a project to override, jiri keys on
+      # In order to identify a project to override, jiri keys on
       # both the project name and the remote source repository (not to be
       # confused with `remote`, the manifest repository).
-      # We reconstruct the source repository in a scheme-agnostic manner.
+      # Doing this correctly would require finding the commit's remote in the
+      # transitive imports of the jiri manifest. But those transitive imports
+      # aren't available until we run "jiri update", and doing that twice is
+      # slow, so we rely on:
+      # 1. The convention that the name of the jiri project
+      #    is the same as commit.project.
+      # 2. The hope that the URL scheme of the commit remote is the same as that
+      #    of the manifest remote.
       manifest_remote_url = urlparse(remote)
-      project_remote = '%s://%s/%s' % (
+      host = commit.host
+      # When using sso we only specify the lowest subdomain, by convention.
+      if manifest_remote_url.scheme == 'sso':
+        host = host.split('.')[0]
+      commit_remote = '%s://%s/%s' % (
           manifest_remote_url.scheme,
-          manifest_remote_url.netloc,
+          host,
           commit.project,
       )
       self.m.jiri.override(
-          project=commit.project, remote=project_remote, new_revision=revision)
+          project=commit.project, # See 1. above
+          remote=commit_remote,
+          new_revision=revision)
     else:
       self.m.jiri.import_manifest(
           manifest, remote, name=project, revision=revision)
@@ -269,16 +285,14 @@ class CheckoutApi(recipe_api.RecipeApi):
     """
     with self.m.step.nest("checkout"):
       with self.m.context(infra_steps=True):
-        is_global_integration = project == 'integration' and 'global' in build.builder.bucket
         self.with_options(
             path,
             manifest,
             remote,
             project=project,
             attributes=attributes,
-            build_input=build.input if build else None,
+            build_input=build.input,
             timeout_secs=timeout_secs,
-            override=not is_global_integration,
         )
 
         snapshot_file = self.m.path['cleanup'].join('jiri.snapshot')
