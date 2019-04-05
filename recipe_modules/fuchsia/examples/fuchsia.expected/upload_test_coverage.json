@@ -1402,6 +1402,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "upload test results"
+  },
+  {
     "cmd": [
       "cipd",
       "ensure",
@@ -1413,8 +1417,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure_installed",
+    "name": "upload test results.ensure_installed",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -1444,7 +1449,10 @@
       "-llvm-cov",
       "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-cov"
     ],
-    "name": "covargs"
+    "name": "upload test results.covargs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1466,8 +1474,9 @@
       "gs://###fuchsia-build###/builds/8945511751514863184/coverage"
     ],
     "infra_step": true,
-    "name": "upload coverage",
+    "name": "upload test results.upload coverage",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@index.html@https://storage.googleapis.com/###fuchsia-build###/builds/8945511751514863184/coverage/index.html@@@"
     ]
   },

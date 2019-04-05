@@ -1402,6 +1402,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "upload test results"
+  },
+  {
     "jsonResult": null,
     "name": "$result"
   }

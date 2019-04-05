@@ -588,7 +588,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure_gsutil"
+    "name": "upload test results"
+  },
+  {
+    "cmd": [],
+    "name": "upload test results.ensure_gsutil",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -602,9 +609,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure_gsutil.ensure_installed",
+    "name": "upload test results.ensure_gsutil.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -630,8 +637,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure_installed",
+    "name": "upload test results.ensure_installed",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -661,7 +669,10 @@
       "-llvm-cov",
       "[CLEANUP]/build-artifacts_tmp_1/llvm_cov"
     ],
-    "name": "covargs"
+    "name": "upload test results.covargs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -680,12 +691,13 @@
       "-a",
       "public-read",
       "[CLEANUP]/coverage",
-      "gs://fuchsia_infra/builds/None/coverage"
+      "gs://fuchsia_infra/builds/8945511751514863184/coverage"
     ],
     "infra_step": true,
-    "name": "upload coverage",
+    "name": "upload test results.upload coverage",
     "~followup_annotations": [
-      "@@@STEP_LINK@index.html@https://storage.googleapis.com/fuchsia_infra/builds/None/coverage/index.html@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@index.html@https://storage.googleapis.com/fuchsia_infra/builds/8945511751514863184/coverage/index.html@@@"
     ]
   },
   {

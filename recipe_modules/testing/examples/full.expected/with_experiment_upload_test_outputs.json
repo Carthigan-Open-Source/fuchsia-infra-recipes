@@ -584,7 +584,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure artifacts"
+    "name": "upload test results"
+  },
+  {
+    "cmd": [],
+    "name": "upload test results.ensure artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -598,9 +605,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure artifacts.ensure_installed",
+    "name": "upload test results.ensure artifacts.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -619,11 +626,14 @@
       "[START_DIR]/cipd/artifacts/artifacts",
       "storetestoutputs",
       "-bucket=fuchsia_infra",
-      "-build=None",
+      "-build=8945511751514863184",
       "-testenv=test",
       "[{\"name\": \"/hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]"
     ],
-    "name": "artifacts storetestoutputs"
+    "name": "upload test results.artifacts storetestoutputs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "jsonResult": null,

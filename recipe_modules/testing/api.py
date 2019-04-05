@@ -65,6 +65,7 @@ class FuchsiaTestResults(object):
                outputs,
                api,
                symbolizer_output=None,
+               artifacts=(),
                presentation=None):
     self._env_name = env_name
     self._results_dir = results_dir
@@ -72,6 +73,7 @@ class FuchsiaTestResults(object):
     self._outputs = outputs
     self._api = api
     self._symbolizer_output = symbolizer_output
+    self._artifacts = artifacts
 
     # Default to empty values if the summary file is missing.
     if 'summary.json' in outputs:
@@ -150,19 +152,22 @@ class FuchsiaTestResults(object):
                      llvm_cov, ids_txt):
     """Upload select test results (e.g., coverage data) to a given GCS bucket."""
     assert gcs_bucket
+    with self._api.step.nest('upload test results'):
+      if self._api.experimental.upload_test_outputs:
+        self._api.artifacts.store_test_outputs(
+          gcs_bucket=gcs_bucket,
+          test_env=self.env_name,
+          test_outputs=self.summary.get('tests', ()),
+        )
 
-    if self._api.experimental.upload_test_outputs:
-      self._api.artifacts.store_test_outputs(
-        gcs_bucket=gcs_bucket,
-        test_env=self.env_name,
-        test_outputs=self.summary.get('tests', ()),
-      )
+      for artifact in self._artifacts:
+        self._api.gsutil.upload_file_to_gcs(artifact, gcs_bucket)
 
-    if process_coverage_data:
-      assert self._symbolizer_output
-      self._api.testing._process_coverage(self, gcs_bucket,
-                                          self._symbolizer_output,
-                                          llvm_profdata, llvm_cov, ids_txt)
+      if process_coverage_data:
+        assert self._symbolizer_output
+        self._api.testing._process_coverage(self, gcs_bucket,
+                                            self._symbolizer_output,
+                                            llvm_profdata, llvm_cov, ids_txt)
 
   def raise_failures(self):
     """Raises a step failure if there were test failures."""
@@ -1064,6 +1069,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           # otherwise, a step failure will raised on exiting the defer_results()
           # scope.
           if result.success:
+            test_artifacts = []
             for name, path in result.outputs.iteritems():
               if name in [TEST_RESULTS_ARCHIVE_NAME, TEST_RESULTS_MINFS_NAME]:
                 results_dir = self.results_dir_on_host.join(result.id)
@@ -1076,6 +1082,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                     leak_to=results_dir,
                 )
               else:
+                test_artifacts.append(path)
                 contents = self.m.file.read_text(
                     'read %s' % name,
                     path,
@@ -1097,6 +1104,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                   outputs=test_results_map.get_result(),
                   api=self.m,
                   symbolizer_output=symbolizer_output,
+                  artifacts=test_artifacts,
               )
               self.analyze_test_results(test_results,
                   presentation=test_results_step.presentation)

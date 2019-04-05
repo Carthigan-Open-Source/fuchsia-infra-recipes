@@ -57,10 +57,13 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     # Assemble the return value.
     ret = super(FuchsiaTestTestApi, self).test(name)
 
+    git_repo = "https://fuchsia.googlesource.com/fuchsia"
     if tryjob:
       ret += self.m.properties.tryserver(**final_properties)
+      ret += self.m.buildbucket.try_build(project='fuchsia', git_repo=git_repo)
     else:
       ret += self.m.properties(**final_properties)
+      ret += self.m.buildbucket.ci_build(project='fuchsia', git_repo=git_repo)
 
     for s in extra_steps:
       ret += s

@@ -552,6 +552,10 @@
     "name": "all test results"
   },
   {
+    "cmd": [],
+    "name": "upload test results"
+  },
+  {
     "failure": {
       "failure": {
         "step": ""
