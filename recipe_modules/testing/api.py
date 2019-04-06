@@ -161,8 +161,10 @@ class FuchsiaTestResults(object):
           test_outputs=self.summary.get('tests', ()),
         )
 
-      for artifact in self._artifacts:
-        self._api.gsutil.upload_file_to_gcs(artifact, gcs_bucket)
+      # TODO(joshuaseaton): This causes collision of uploaded files;
+      #for artifact in self._artifacts:
+        # they should namespaced by shard name.
+        # self._api.gsutil.upload_file_to_gcs(artifact, gcs_bucket)
 
       if process_coverage_data:
         assert self._symbolizer_output
