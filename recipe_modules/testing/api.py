@@ -45,6 +45,10 @@ TEST_RESULTS_ARCHIVE_NAME = 'out.tar'
 TEST_RESULTS_MINFS_NAME = 'output.fs'
 SYSLOG_NAME = 'syslog.txt'
 
+# Extensions corresponding for files whose contents we may wish to write to
+# logdog for step presentation.
+PRESENTABLE_EXTS = ['.txt', '.json']
+
 # The log level to use for botanist invocations in test tasks. Can be one of
 # "fatal", "error", "warning", "info", "debug", or "trace", where "trace" is
 # the most verbose, and fatal is the least.
@@ -1103,7 +1107,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                 )
               else:
                 test_artifacts.append(path)
-                present_file(name, path)
+                _, ext = os.path.splitext(name)
+                if ext in PRESENTABLE_EXTS:
+                  present_file(name, path)
 
 
             # Analyze results if extraction was successful; otherwise, a step
