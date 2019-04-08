@@ -22,7 +22,6 @@ DEPS = [
   'infra/jiri',
   'infra/minfs',
   'infra/ninja',
-  'infra/qemu',
   'infra/tar',
   'infra/testing',
   'infra/zbi',
@@ -750,7 +749,6 @@ def RunSteps(api, project, manifest, remote, target, variants, gn_args,
 
 
   if run_tests:
-    api.qemu.ensure_qemu()
     if device_type == 'QEMU':
       # The MinFS tool is generated during the Zircon build, so only after we
       # build may we set the recipe module's tool path.
