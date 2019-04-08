@@ -29,8 +29,8 @@ RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 
 # Please use led to test zircon and fuchsia recipe runs when updating these pins.
 
-BOTANIST_CIPD_VERSION = 'git_revision:a113e7193c6131cd0eb4710ed57ac0c228d14ed7'
-TESTRUNNER_CIPD_VERSION = 'git_revision:da83f868dbe2b5d114ac874621c860ae2cba3c82'
+BOTANIST_CIPD_VERSION = 'git_revision:87b65fadc2a6ab114dc111a805bf692b1d89a679'
+TESTRUNNER_CIPD_VERSION = 'git_revision:87b65fadc2a6ab114dc111a805bf692b1d89a679'
 FASTBOOT_CIPD_VERSION = 'version:28.0.1-4986621'
 QEMU_CIPD_VERSION = 'git_revision:0f0027d617976b4cbb7b937d5836f8ef0ac25ba1'
 
@@ -54,6 +54,8 @@ PRESENTABLE_EXTS = ['.txt', '.json']
 # "fatal", "error", "warning", "info", "debug", or "trace", where "trace" is
 # the most verbose, and fatal is the least.
 BOTANIST_LOG_LEVEL = 'debug'
+
+BOTANIST_DEVICE_CONFIG = '/etc/botanist/config.json'
 
 
 class FuchsiaTestResults(object):
@@ -589,7 +591,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       './botanist',
       '-level', BOTANIST_LOG_LEVEL,
       'zedboot',
-      '-config', '/etc/botanist/config.json',
+      '-config', BOTANIST_DEVICE_CONFIG,
       '-images', IMAGES_JSON,
       '-results-dir', self.results_dir_on_target,
       '-out', TEST_RESULTS_ARCHIVE_NAME,
@@ -674,6 +676,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           './botanist',
           '-level', BOTANIST_LOG_LEVEL,
           'run',
+          '-config', BOTANIST_DEVICE_CONFIG,
           '-images', IMAGES_JSON,
           '-timeout', '%ds' % timeout_secs,
           '-syslog', SYSLOG_NAME,
