@@ -155,7 +155,7 @@ def RunSteps(api, project, manifest, remote, packages, run_gndoc, do_zircon):
       gen_gndoc(api, packages)
 
   api.auto_roller.attempt_roll(
-      gerrit_project=project,
+      gerrit_project='fuchsia',
       repo_dir=api.path['start_dir'],
       commit_message=COMMIT_MESSAGE)
 
@@ -193,17 +193,9 @@ def GenTests(api):
                 "name": "target_cpu"
             }]))
 
-  yield (api.test('garnet_docs') + api.buildbucket.ci_build(
+  yield (api.test('fuchsia_docs') + api.buildbucket.ci_build(
       git_repo='https://fuchsia.googlesource.com/garnet') + roller_success +
-         properties('garnet') + gndoc_test_data('garnet'))
-
-  yield (api.test('peridot_docs') + api.buildbucket.ci_build(
-      git_repo='https://fuchsia.googlesource.com/peridot') + roller_success +
-         properties('peridot') + gndoc_test_data('peridot'))
-
-  yield (api.test('topaz_docs') + api.buildbucket.ci_build(
-      git_repo='https://fuchsia.googlesource.com/topaz') + roller_success +
-         properties('topaz') + gndoc_test_data('topaz'))
+         properties('fuchsia') + gndoc_test_data('fuchsia'))
 
   yield (api.test('zircon_docs') + api.buildbucket.ci_build(
       git_repo='https://fuchsia.googlesource.com/fuchsia') + roller_success +
