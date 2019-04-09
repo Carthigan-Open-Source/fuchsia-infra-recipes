@@ -173,122 +173,6 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
              include_symbol_archive, test_in_shards, run_tests, runtests_args,
              run_host_tests, test_pool, environment_tags, device_type,
              pave, test_timeout_secs, requires_secrets, gcs_bucket, parent_id):
-  if api.experimental.builder_tester:
-    BuildAndIsolate(api, repo, gcs_bucket, run_host_tests,
-                    environment_tags, parent_id)
-  else:
-    BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
-                 target, build_type, packages, variants, gn_args, ninja_targets,
-                 board, product, zircon_args, include_breakpad_symbols,
-                 include_symbol_archive, test_in_shards, run_tests,
-                 runtests_args, run_host_tests, test_pool, environment_tags,
-                 device_type, pave, test_timeout_secs, requires_secrets,
-                 gcs_bucket)
-
-
-def BuildAndIsolate(api, repo, gcs_bucket, run_host_tests,
-                    environment_tags, parent_id):
-  tryjob = api.properties.get('tryjob')
-  upload_results = not tryjob and gcs_bucket
-
-  checkout = api.checkout()
-
-  if upload_results:
-    checkout.upload_results(gcs_bucket, parent_id)
-
-  with api.step.nest('validate checkout'):
-    with api.step.nest('ensure json validator'):
-      with api.context(infra_steps=True):
-        cipd_dir = api.path['start_dir'].join('cipd', 'json_validator')
-        pkgs = api.cipd.EnsureFile()
-        pkgs.add_package('fuchsia/tools/json_validator/${platform}', 'latest')
-        api.cipd.ensure(cipd_dir, pkgs)
-
-    validator = cipd_dir.join('json_validator')
-
-    if repo:
-      # Garnet & Peridot merged into the Fuchsia stem, this logic represents
-      # their current state pending further unification inside a single repo.
-      if repo == 'fuchsia':
-        layers = ['garnet', 'peridot']
-      else:
-        layers = [repo]
-      for layer in layers:
-        if layer.startswith('vendor/'):
-          vendor = layer[len('vendor/'):]
-          layer_args = [
-              '--vendor-layer',
-              vendor,
-          ]
-          namespace_args = [
-              '--namespaces',
-              vendor,
-          ]
-        else:
-          layer_args = [
-              '--layer',
-              layer,
-          ]
-          namespace_args = []
-
-        api.python(
-            'validate %s FIDL namespaces' % layer,
-            api.path['start_dir'].join('scripts', 'style',
-                                       'verify-fidl-libraries.py'),
-            args=layer_args + namespace_args)
-
-        api.python(
-            'validate %s build packages' % layer,
-            api.path['start_dir'].join('scripts', 'packages',
-                                       'verify_layer.py'),
-            args=layer_args + [
-                '--json-validator',
-                validator,
-            ])
-
-  collect_build_metrics = upload_results
-  # If we are only running host-side tests then we do not need the full
-  # set of images used to boot and test fuchsia.
-  build_images = (not run_host_tests or run_tests)
-
-  build = api.build(checkout, collect_build_metrics, build_images)
-
-  if api.build.run_host_tests:
-    host_test_results = api.build.test_on_host(build)
-    host_test_results.raise_failures()
-
-  if upload_results:
-    build.upload_results(gcs_bucket=gcs_bucket, repo=repo, build_id=parent_id)
-
-  shards = None
-  if api.testing.tests_in_shards:
-    # Run the testsharder to collect test specifications and shard them.
-    shards = api.testsharder.execute(
-        'create test shards',
-        build_dir=build.fuchsia_build_dir,
-        tags=environment_tags,
-    )
-
-  build_artifacts = build.get_artifacts(shards)
-  if api.build.run_tests:
-    build_artifact_hash = build_artifacts.isolate(api)
-    step_result = api.step('logging build_artifact_hash', cmd=None)
-    step_result.presentation.properties[BUILD_ARTIFACT_HASH_PROPERTY] = build_artifact_hash
-
-  # If run_tests is true, then tests are included in the image, and we only care
-  # about the size of the production image without tests.
-  if build_artifacts.build_type == 'release' and not (
-      api.build.run_tests or api.build.run_host_tests):
-    build.check_storage_sparse_size()
-
-
-def BuildAndTest(api, project, manifest, remote, repo, checkout_snapshot,
-                 target, build_type, packages, variants, gn_args, ninja_targets,
-                 board, product, zircon_args, include_breakpad_symbols,
-                 include_symbol_archive, test_in_shards, run_tests,
-                 runtests_args, run_host_tests, test_pool, environment_tags,
-                 device_type, pave, test_timeout_secs, requires_secrets,
-                 gcs_bucket):
   tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and gcs_bucket
 
@@ -543,50 +427,12 @@ def GenTests(api):
           packages=['//topaz/packages:default'],
       ),
   )
-  yield api.fuchsia.test(
-      'checkout_snapshot_new_builder_tester_api',
-      clear_default_properties=True,
-      properties={
-          'experimental.builder_tester': True,
-          'checkout.use_snapshot': True,
-          'checkout.project': 'snapshots',
-          'build.target': 'x64',
-          'build.packages': ['//topaz/packages:default'],
-          'gcs_bucket': '###fuchsia-build###',
-          'build.build_type': 'release',
-      },
-  )
-  yield api.fuchsia.test(
-      'run_host_test_new_builder_tester_api',
-      clear_default_properties=True,
-      properties={
-          'experimental.builder_tester': True,
-          'checkout.use_snapshot': True,
-          'checkout.project': 'snapshots',
-          'build.target': 'x64',
-          'build.packages': ['//topaz/packages:default'],
-          'gcs_bucket': '###fuchsia-build###',
-          'build.build_type': 'release',
-          'build.run_host_tests': True,
-      }
-  )
 
   # Test the 'vendor/x' case of verifying build packages.
   # The non-vendor case is tested by most other tests.
   yield api.fuchsia.test(
       'build-packages-vendor',
       properties=dict(repo='vendor/foobar'),
-  )
-
-  # Test the 'vendor/x' case of verifying build packages.
-  # The non-vendor case is tested by most other tests.
-  yield api.fuchsia.test(
-      'build-packages-vendor_new_builder_tester_api',
-      properties={
-          'checkout.use_snapshot': True,
-          'repo': 'vendor/foobar',
-          'experimental.builder_tester': True,
-      },
   )
 
   # Test cases for generating symbol files as part of the build
@@ -700,39 +546,4 @@ def GenTests(api):
           ),
           api.fuchsia.test_step_data(shard_name='QEMU'),
           api.fuchsia.test_step_data(shard_name='NUC'),
-      ])
-  yield api.fuchsia.test(
-      'test_in_shards_new_builder_tester_api',
-      clear_default_steps=True,
-      properties={
-          'checkout.use_snapshot': True,
-          'experimental.builder_tester': True,
-          'build.run_tests': True,
-          'test.test_in_shards': True,
-      },
-      steps=[
-          api.fuchsia.shards_step_data(shards=[
-              api.testsharder.shard(
-                  name='QEMU',
-                  tests=[
-                      api.testsharder.test(
-                          name='test0',
-                          path='/path/to/test0',
-                          os='fuchsia',
-                      )
-                  ],
-                  dimensions=dict(device_type='QEMU'),
-              ),
-              api.testsharder.shard(
-                  name='NUC',
-                  tests=[
-                      api.testsharder.test(
-                          name='test1',
-                          path='/path/to/test1',
-                          os='linux',
-                      )
-                  ],
-                  dimensions=dict(device_type='NUC'),
-              ),
-          ], load_back=False),
       ])

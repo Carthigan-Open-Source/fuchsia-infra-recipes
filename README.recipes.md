@@ -1776,10 +1776,6 @@ Recipe for downloading and packaging fonts.
 
 Recipe for building Fuchsia and running tests.
 
-&mdash; **def [BuildAndIsolate](/recipes/fuchsia.py#189)(api, repo, gcs_bucket, run_host_tests, environment_tags, parent_id):**
-
-&mdash; **def [BuildAndTest](/recipes/fuchsia.py#285)(api, project, manifest, remote, repo, checkout_snapshot, target, build_type, packages, variants, gn_args, ninja_targets, board, product, zircon_args, include_breakpad_symbols, include_symbol_archive, test_in_shards, run_tests, runtests_args, run_host_tests, test_pool, environment_tags, device_type, pave, test_timeout_secs, requires_secrets, gcs_bucket):**
-
 &mdash; **def [RunSteps](/recipes/fuchsia.py#170)(api, project, manifest, remote, repo, checkout_snapshot, target, build_type, packages, variants, gn_args, ninja_targets, board, product, zircon_args, include_breakpad_symbols, include_symbol_archive, test_in_shards, run_tests, runtests_args, run_host_tests, test_pool, environment_tags, device_type, pave, test_timeout_secs, requires_secrets, gcs_bucket, parent_id):**
 ### *recipes* / [fuchsia/build](/recipes/fuchsia/build.py)
 
