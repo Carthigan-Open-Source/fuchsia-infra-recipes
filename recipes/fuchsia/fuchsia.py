@@ -10,9 +10,9 @@ from google.protobuf import json_format
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
 
-TEST_ATTEMPT_COUNT = 3
-
 import pdb
+
+TEST_ATTEMPT_COUNT = 3
 
 #TODO Make this constant importable for fuchsia.py and fuchsia_new.py
 BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
