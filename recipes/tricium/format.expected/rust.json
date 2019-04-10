@@ -280,7 +280,7 @@
     "cmd": [],
     "name": "write results",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@tricium@\"{\\\"comments\\\": [{\\\"category\\\": \\\"Format/RustFmt\\\", \\\"end_char\\\": 0, \\\"end_line\\\": 0, \\\"message\\\": \\\"File nor formatted properly.\\\\nRun the following to format, where <GN target> is the target containing path/to/lib.rs:\\\\nfx rustfmt <GN target>\\\", \\\"path\\\": \\\"path/to/lib.rs\\\", \\\"start_char\\\": 0, \\\"start_line\\\": 0, \\\"suggestion\\\": [], \\\"url\\\": \\\"\\\"}]}\"@@@"
+      "@@@SET_BUILD_PROPERTY@tricium@\"{\\\"comments\\\": [{\\\"category\\\": \\\"Format/RustFmt\\\", \\\"end_char\\\": 0, \\\"end_line\\\": 0, \\\"message\\\": \\\"File not formatted properly.\\\\nRun the following to format, where <GN target> is the target containing path/to/lib.rs:\\\\nfx rustfmt <GN target>\\\", \\\"path\\\": \\\"path/to/lib.rs\\\", \\\"start_char\\\": 0, \\\"start_line\\\": 0, \\\"suggestion\\\": [], \\\"url\\\": \\\"\\\"}]}\"@@@"
     ]
   },
   {

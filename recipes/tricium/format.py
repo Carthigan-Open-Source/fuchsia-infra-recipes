@@ -58,7 +58,7 @@ RustFmt = Formatter(
     category='RustFmt',
     args=[],
     path=['bin', 'rustfmt'],
-    warning='''File nor formatted properly.
+    warning='''File not formatted properly.
 Run the following to format, where <GN target> is the target containing %s:
 fx rustfmt <GN target>''',
 )
@@ -71,6 +71,14 @@ GoFmt = Formatter(
     'File not formatted properly.\nRun the following to format:\n\ngo fmt %s',
 )
 
+Yapf = Formatter(
+    category='YAPF',
+    args=['--in-place'],
+    path=['yapf'],
+    warning=('File not formatted properly.\nRun the following to format:\n'
+             'yapf --in-place %s')
+)
+
 EXT_TO_FORMATTER = {
     '.c': [ClangFormat],
     '.cc': [ClangFormat],
@@ -81,7 +89,9 @@ EXT_TO_FORMATTER = {
     '.gn': [GNFormat],
     '.gni': [GNFormat],
     '.go': [GoFmt],
+    '.py': [Yapf],
     '.rs': [RustFmt],
+    '.star': [Yapf],
     '.ts': [ClangFormat],
 }
 
@@ -174,6 +184,8 @@ def RunSteps(api, project, manifest, remote, formatters, name):
         pkgs.add_package('fuchsia/rust/${platform}', 'latest')
       if 'GoFmt' in formatters:
         pkgs.add_package('fuchsia/go/${platform}', 'latest')
+      if 'YAPF' in formatters:
+        pkgs.add_package('infra/tools/yapf', 'latest')
       api.cipd.ensure(cipd_dir, pkgs)
 
   project_dir = api.path['start_dir'].join(*name.split('/'))
@@ -199,7 +211,8 @@ def RunSteps(api, project, manifest, remote, formatters, name):
 
       for formatter in EXT_TO_FORMATTER[ext]:
         # Check that this formatter is on for this run. Also skip ClangFormat.
-        if formatter.category not in formatters or formatter.category == 'ClangFormat':
+        if (formatter.category not in formatters or
+            formatter.category == 'ClangFormat'):
           continue
 
         with api.step.nest('%s %s' % (formatter.category, f)):
@@ -296,4 +309,20 @@ def GenTests(api):
          api.properties(
              formatters=['GoFmt']) +
          changed_files_data(['/path/to/file.go'])
+  ) # yapf: disable
+
+  yield (api.test('py') +
+         try_build +
+         basic_properties +
+         api.properties(
+             formatters=['YAPF']) +
+         changed_files_data(['/path/to/file.py'])
+  ) # yapf: disable
+
+  yield (api.test('star') +
+         try_build +
+         basic_properties +
+         api.properties(
+             formatters=['YAPF']) +
+         changed_files_data(['/path/to/file.star'])
   ) # yapf: disable
