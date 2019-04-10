@@ -64,7 +64,6 @@
   * [fuchsia](#recipes-fuchsia) &mdash; Recipe for building Fuchsia and running tests.
   * [fuchsia/build](#recipes-fuchsia_build) &mdash; Recipe for building Fuchsia and isolating build artifacts.
   * [fuchsia/fuchsia](#recipes-fuchsia_fuchsia)
-  * [fuchsia/test](#recipes-fuchsia_test) &mdash; Recipe for running fuchsia's tests.
   * [fuchsia:examples/fuchsia](#recipes-fuchsia_examples_fuchsia) &mdash; Recipe for building Fuchsia and running tests.
   * [fuchsia_cipd_roller](#recipes-fuchsia_cipd_roller) &mdash; Recipe for rolling CIPD prebuilts into Fuchsia.
   * [fuchsia_connectivity_hacky](#recipes-fuchsia_connectivity_hacky) &mdash; Recipe for building Fuchsia and running connectivity tests.
@@ -1786,28 +1785,21 @@ Recipe for building Fuchsia and isolating build artifacts.
 &mdash; **def [RunSteps](/recipes/fuchsia/build.py#38)(api, gcs_bucket, parent_id):**
 ### *recipes* / [fuchsia/fuchsia](/recipes/fuchsia/fuchsia.py)
 
-[DEPS](/recipes/fuchsia/fuchsia.py#20): [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]
+[DEPS](/recipes/fuchsia/fuchsia.py#19): [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
 
-&mdash; **def [ExtractKeysByPrefix](/recipes/fuchsia/fuchsia.py#77)(inDict, \*prefixes):**
+&mdash; **def [ExtractKeysByPrefix](/recipes/fuchsia/fuchsia.py#89)(inDict, \*prefixes):**
 
 Extract all keys from inDict that start with any of the given prefixes
 
-&mdash; **def [RunBuild](/recipes/fuchsia/fuchsia.py#58)(api):**
+&mdash; **def [RunBuild](/recipes/fuchsia/fuchsia.py#51)(api):**
 
-&mdash; **def [RunChildJob](/recipes/fuchsia/fuchsia.py#85)(api, builder_name, \*\*properties):**
+&mdash; **def [RunChildJob](/recipes/fuchsia/fuchsia.py#97)(api, builder_name, \*\*properties):**
 
 Runs a child buildbucket job.
 
-&mdash; **def [RunSteps](/recipes/fuchsia/fuchsia.py#26)(api):**
+&mdash; **def [RunSteps](/recipes/fuchsia/fuchsia.py#32)(api):**
 
-&mdash; **def [RunTest](/recipes/fuchsia/fuchsia.py#67)(api, build_artifact_hash):**
-### *recipes* / [fuchsia/test](/recipes/fuchsia/test.py)
-
-[DEPS](/recipes/fuchsia/test.py#8): [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
-
-Recipe for running fuchsia's tests.
-
-&mdash; **def [RunSteps](/recipes/fuchsia/test.py#34)(api, build_artifact_hash, gcs_bucket):**
+&mdash; **def [RunTests](/recipes/fuchsia/fuchsia.py#60)(api, build_artifact_hash, gcs_bucket):**
 ### *recipes* / [fuchsia:examples/fuchsia](/recipe_modules/fuchsia/examples/fuchsia.py)
 
 [DEPS](/recipe_modules/fuchsia/examples/fuchsia.py#17): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [experimental](#recipe_modules-experimental), [fuchsia](#recipe_modules-fuchsia), [goma](#recipe_modules-goma), [jiri](#recipe_modules-jiri), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]

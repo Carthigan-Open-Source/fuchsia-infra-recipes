@@ -5,6 +5,31 @@
 import copy
 from collections import namedtuple
 
+# Test output for the step that reads the images.json file produced and isolated by the
+# "builder" build.
+TEST_IMAGES_JSON = {
+  'zircon-a': {
+    'path':'fuchsia.zbi',
+    'type': 'zbi',
+    'name': 'zircon-a',
+    'bootserver_pave': ['--boot', '--zircona']
+  },
+  'netboot': {
+    'path': 'netboot.zbi',
+    'bootserver_netboot': ['--boot'],
+    'type': 'zbi',
+    'name': 'netboot'
+  }
+}
+
+# Test output for the step that reads the args.json file produced and isolated by the
+# "builder" build.
+TEST_BUILD_ARGS_JSON = {
+  'target': 'x64',
+  'variants': 'variants',
+  'build_type': 'build_type',
+}
+
 class BuildArtifacts(object):
   """The outputs of a Fuchsia build needed for testing.
 
@@ -233,14 +258,13 @@ class _Isolator:
         output_dir=build_artifacts_dir)
 
     args_file = build_artifacts_dir.join(self._layout.args)
-
     args = self._api.json.read(
-        'read %s' % self._layout.args, args_file).json.output
+        'read %s' % self._layout.args, args_file,
+        step_test_data=lambda: self._api.json.test_api.output(TEST_BUILD_ARGS_JSON)).json.output
 
     images_file = build_artifacts_dir.join(self._layout.images)
-    images = self._api.json.read(
-        'read %s' % self._layout.images, images_file,
-        step_test_data=lambda: self._api.fuchsia.test_api.mock_image_data()).json.output
+    images = self._api.json.read('read %s' % self._layout.images, images_file,
+      step_test_data=lambda: self._api.json.test_api.output(TEST_IMAGES_JSON)).json.output
 
     shards_file = build_artifacts_dir.join(self._layout.shards)
     shards_in_json = self._api.json.read(

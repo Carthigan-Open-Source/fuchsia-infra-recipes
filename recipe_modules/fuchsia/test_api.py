@@ -194,19 +194,3 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
             'goodbye.txt': 'goodbye',
             'benchmark.catapult_json': '["dummy_catapult_data"]',
         }))
-
-  def mock_image_data(self):
-    return self.m.json.output({
-      'zircon-a': {
-        'path':'fuchsia.zbi',
-        'type': 'zbi',
-        'name': 'zircon-a',
-        'bootserver_pave': ['--boot', '--zircona']
-      },
-      'netboot': {
-        'path': 'netboot.zbi',
-        'bootserver_netboot': ['--boot'],
-        'type': 'zbi',
-        'name': 'netboot'
-      }
-    })
