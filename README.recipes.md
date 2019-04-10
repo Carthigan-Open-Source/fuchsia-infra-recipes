@@ -1794,15 +1794,17 @@ Recipe for building Fuchsia and isolating build artifacts.
 
 [DEPS](/recipes/fuchsia/fuchsia.py#15): [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
 
-&mdash; **def [ExtractKeysByPrefix](/recipes/fuchsia/fuchsia.py#82)(inDict, \*prefixes):**
+&mdash; **def [ExtractKeysByPrefix](/recipes/fuchsia/fuchsia.py#79)(inDict, \*prefixes):**
 
 Extract all keys from inDict that start with any of the given prefixes
 
-&mdash; **def [RunBuild](/recipes/fuchsia/fuchsia.py#47)(api):**
+&mdash; **def [RunSteps](/recipes/fuchsia/fuchsia.py#28)(api):**
 
-&mdash; **def [RunChildJob](/recipes/fuchsia/fuchsia.py#90)(api, builder_name, \*\*properties):**
+&mdash; **def [RunTests](/recipes/fuchsia/fuchsia.py#50)(api, build_artifact_hash, gcs_bucket):**
 
-Runs a buildbucket job for a builder.
+&mdash; **def [ScheduleChildBuild](/recipes/fuchsia/fuchsia.py#87)(api, builder_name, \*\*properties):**
+
+Schedules a buildbucket job for a builder.
 
 The build receives these input properties by default:
   gcs_bucket: The name of the GCS bucket to upload data to.
@@ -1816,10 +1818,6 @@ Args:
 
 Returns:
    A Buildbucket Build (https://chromium.googlesource.com/infra/luci/luci-go/+/master/buildbucket/proto/build.proto)
-
-&mdash; **def [RunSteps](/recipes/fuchsia/fuchsia.py#28)(api):**
-
-&mdash; **def [RunTests](/recipes/fuchsia/fuchsia.py#53)(api, build_artifact_hash, gcs_bucket):**
 ### *recipes* / [fuchsia:examples/fuchsia](/recipe_modules/fuchsia/examples/fuchsia.py)
 
 [DEPS](/recipe_modules/fuchsia/examples/fuchsia.py#17): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [experimental](#recipe_modules-experimental), [fuchsia](#recipe_modules-fuchsia), [goma](#recipe_modules-goma), [jiri](#recipe_modules-jiri), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]

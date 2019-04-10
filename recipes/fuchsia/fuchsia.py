@@ -27,28 +27,25 @@ DEPS = [
 
 def RunSteps(api):
   with api.step.nest('build') as build_step:
-    builder_build = RunBuild(api)
+    properties = ExtractKeysByPrefix(api.properties.thaw(), 'checkout.', 'build.')
+    builder_name = '{}-builder'.format(api.buildbucket.build.builder.builder)
+    builder_build = ScheduleChildBuild(api, builder_name, **properties)
     build_step.presentation.links[builder_build.builder.builder] = (
         'https://ci.chromium.org/b/%s' % builder_build.id)
+
+    builds_dict = api.buildbucket.collect_builds([builder_build.id], step_name='collect')
+    builder_build = builds_dict[builder_build.id]
     if builder_build.status == common_pb2.FAILURE:
       raise api.step.StepFailure('Build failed')
 
-  builder_properties = json_format.MessageToDict(
-      builder_build.output.properties)
-
-  build_artifact_hash = builder_properties.get(BUILD_ARTIFACT_HASH_PROPERTY)
-  if not build_artifact_hash:
-    raise api.step.StepFailure('no `%s` property found' % BUILD_ARTIFACT_HASH_PROPERTY)
+    output_properties = json_format.MessageToDict(builder_build.output.properties)
+    build_artifact_hash = output_properties.get(BUILD_ARTIFACT_HASH_PROPERTY)
+    if not build_artifact_hash:
+      raise api.step.StepFailure('no `%s` property found' % BUILD_ARTIFACT_HASH_PROPERTY)
 
   with api.step.nest('test') as test_step:
     # TODO(IN-899) Retry this step a number of times before completely failing.
     RunTests(api, build_artifact_hash, api.properties.get('gcs_bucket'))
-
-def RunBuild(api):
-  properties = ExtractKeysByPrefix(api.properties.thaw(), 'checkout.', 'build.')
-  builder_name = '{}-builder'.format(api.buildbucket.build.builder.builder)
-  return RunChildJob(api, builder_name, **properties)
-
 
 def RunTests(api, build_artifact_hash, gcs_bucket):
   tryjob = len(api.buildbucket.build_input.gerrit_changes) > 0
@@ -87,8 +84,8 @@ def ExtractKeysByPrefix(inDict, *prefixes):
     if k.startswith(prefix)
   }
 
-def RunChildJob(api, builder_name, **properties):
-  """Runs a buildbucket job for a builder.
+def ScheduleChildBuild(api, builder_name, **properties):
+  """Schedules a buildbucket job for a builder.
 
   The build receives these input properties by default:
     gcs_bucket: The name of the GCS bucket to upload data to.
@@ -116,7 +113,7 @@ def RunChildJob(api, builder_name, **properties):
     bucket=parent.bucket,
     properties=final_properties,
   )
-  return api.buildbucket.run([req], step_name='run')[0]
+  return api.buildbucket.schedule([req], step_name='schedule')[0]
 
 def GenTests(api):
   def ci_build_message(api, output_props=None, **kwargs):
@@ -139,13 +136,13 @@ def GenTests(api):
       build (Build): The build to schedule and collect from (https://chromium.googlesource.com/infra/luci/luci-go/+/master/buildbucket/proto/build.proto)
     """
     mock_schedule_data = api.buildbucket.simulated_schedule_output(
-      step_name='build.run.schedule',
+      step_name='build.schedule',
       batch_response=rpc_pb2.BatchResponse(
           responses=[dict(schedule_build=dict(id=build.id))],
       ),
     )
     mock_collect_data = api.buildbucket.simulated_collect_output(
-      step_name='build.run.collect',
+      step_name='build.collect',
       builds=[build],
     )
     return mock_schedule_data + mock_collect_data
