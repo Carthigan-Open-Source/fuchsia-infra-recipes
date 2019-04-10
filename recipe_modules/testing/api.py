@@ -161,7 +161,7 @@ class FuchsiaTestResults(object):
                      llvm_cov, ids_txt):
     """Upload select test results (e.g., coverage data) to a given GCS bucket."""
     assert gcs_bucket
-    with self._api.step.nest('upload test results'):
+    with self._api.step.nest('upload %s test results' % self._env_name):
       if self._api.experimental.upload_test_outputs:
         self._api.artifacts.store_test_outputs(
           gcs_bucket=gcs_bucket,
@@ -169,10 +169,14 @@ class FuchsiaTestResults(object):
           test_outputs=self.summary.get('tests', ()),
         )
 
-      # TODO(joshuaseaton): This causes collision of uploaded files;
-      #for artifact in self._artifacts:
-        # they should namespaced by shard name.
-        # self._api.gsutil.upload_file_to_gcs(artifact, gcs_bucket)
+      for artifact in self._artifacts:
+        self._api.gsutil.upload_file_to_gcs(
+            artifact,
+            gcs_bucket,
+            # Namespace with the test environment name to avoid collision
+            # of artifacts across shards.
+            subpath='%s/%s' % (self._env_name, self._api.path.basename(artifact))
+        )
 
       if process_coverage_data:
         assert self._symbolizer_output

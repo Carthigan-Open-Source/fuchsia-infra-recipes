@@ -584,11 +584,11 @@
   },
   {
     "cmd": [],
-    "name": "upload test results"
+    "name": "upload test test results"
   },
   {
     "cmd": [],
-    "name": "upload test results.ensure artifacts",
+    "name": "upload test test results.ensure artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -605,7 +605,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "upload test results.ensure artifacts.ensure_installed",
+    "name": "upload test test results.ensure artifacts.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -630,7 +630,7 @@
       "-testenv=test",
       "[{\"name\": \"/hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]"
     ],
-    "name": "upload test results.artifacts storetestoutputs",
+    "name": "upload test test results.artifacts storetestoutputs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

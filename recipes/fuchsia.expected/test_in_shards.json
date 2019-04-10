@@ -1975,11 +1975,91 @@
   },
   {
     "cmd": [],
-    "name": "upload test results"
+    "name": "upload QEMU test results"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/swarming_tmp_3/610/testrunner-stdout.txt",
+      "gs://###fuchsia-build###/builds/8945511751514863184/QEMU/testrunner-stdout.txt"
+    ],
+    "infra_step": true,
+    "name": "upload QEMU test results.upload testrunner-stdout.txt to ###fuchsia-build###",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@testrunner-stdout.txt@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/QEMU/testrunner-stdout.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/swarming_tmp_3/610/testrunner-stderr.txt",
+      "gs://###fuchsia-build###/builds/8945511751514863184/QEMU/testrunner-stderr.txt"
+    ],
+    "infra_step": true,
+    "name": "upload QEMU test results.upload testrunner-stderr.txt to ###fuchsia-build###",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@testrunner-stderr.txt@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/QEMU/testrunner-stderr.txt@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "upload test results (2)"
+    "name": "upload NUC test results"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/swarming_tmp_3/710/testrunner-stdout.txt",
+      "gs://###fuchsia-build###/builds/8945511751514863184/NUC/testrunner-stdout.txt"
+    ],
+    "infra_step": true,
+    "name": "upload NUC test results.upload testrunner-stdout.txt to ###fuchsia-build###",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@testrunner-stdout.txt@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/NUC/testrunner-stdout.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/swarming_tmp_3/710/testrunner-stderr.txt",
+      "gs://###fuchsia-build###/builds/8945511751514863184/NUC/testrunner-stderr.txt"
+    ],
+    "infra_step": true,
+    "name": "upload NUC test results.upload testrunner-stderr.txt to ###fuchsia-build###",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@testrunner-stderr.txt@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/NUC/testrunner-stderr.txt@@@"
+    ]
   },
   {
     "jsonResult": null,
