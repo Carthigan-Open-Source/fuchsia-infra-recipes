@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+
 from recipe_engine.recipe_api import Property
 
 from google import protobuf
@@ -49,13 +50,10 @@ def RunSteps(api):
     RunTests(api, build_artifact_hash, api.properties.get('gcs_bucket'))
 
 def RunBuild(api):
-  builder_name = 'fuchsia-builder'
   properties = ExtractKeysByPrefix(api.properties.thaw(), 'checkout.', 'build.')
-  return RunChildJob(
-    api=api,
-    builder_name=builder_name,
-    **properties
-  )
+  builder_name = '{}-builder'.format(api.buildbucket.build.builder.builder)
+  return RunChildJob(api, builder_name, **properties)
+
 
 def RunTests(api, build_artifact_hash, gcs_bucket):
   tryjob = len(api.buildbucket.build_input.gerrit_changes) > 0
@@ -95,7 +93,22 @@ def ExtractKeysByPrefix(inDict, *prefixes):
   }
 
 def RunChildJob(api, builder_name, **properties):
-  """Runs a child buildbucket job."""
+  """Runs a buildbucket job for a builder.
+
+  The build receives these input properties by default:
+    gcs_bucket: The name of the GCS bucket to upload data to.
+    parent_id: String ID of this build.
+
+  These properties are overridden by the same ones in the input properties.
+
+  Args:
+    builder_name (str): The name of the builder to trigger
+    properties (Dict): The set of properties to pass to the builder.
+
+  Returns:
+     A Buildbucket Build (https://chromium.googlesource.com/infra/luci/luci-go/+/master/buildbucket/proto/build.proto)
+  """
+  assert builder_name, "builder_name is required"
   final_properties = {
     'gcs_bucket': api.properties.get('gcs_bucket'),
     'parent_id': str(api.buildbucket.build_id),
@@ -112,7 +125,7 @@ def RunChildJob(api, builder_name, **properties):
 
 def GenTests(api):
   def ci_build_message(api, output_props=None, **kwargs):
-    """Generates a buildbucket.proto.Build message.
+    """Generates a Buildbucket Build message.
 
     Args:
       output_props (Dict): output properties to set on the build.
@@ -128,7 +141,7 @@ def GenTests(api):
     """Generates step data to schedule and collect from a child build
 
     Args:
-      build (buildbucket.proto.Build): The build to schedule and collect from.
+      build (Build): The build to schedule and collect from (https://chromium.googlesource.com/infra/luci/luci-go/+/master/buildbucket/proto/build.proto)
     """
     mock_schedule_data = api.buildbucket.simulated_schedule_output(
       step_name='build.run.schedule',
