@@ -2,7 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-
 from recipe_engine.recipe_api import Property
 
 from google import protobuf
@@ -10,10 +9,6 @@ from google.protobuf import json_format
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
-
-import pdb
-
-TEST_ATTEMPT_COUNT = 3
 
 BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
 
