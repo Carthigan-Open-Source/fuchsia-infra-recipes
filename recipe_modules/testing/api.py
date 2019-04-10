@@ -722,7 +722,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_io_timeout_secs(self._swarming_io_timeout_secs).
       with_execution_timeout_secs(timeout_secs).
       with_outputs(outputs).
-      with_cipd_ensure_file(ensure_file)
+      with_cipd_ensure_file(ensure_file).
+      # `${ISOLATED_OUTDIR}` is a magic string that Swarming will replace with
+      # a temporary directory into which files will be automatically collected
+      # upon exit of a task.
+      with_env_vars(
+          FUCHSIA_TEST_OUTDIR='${ISOLATED_OUTDIR}',
+          BUILDBUCKET_ID=str(self.m.buildbucket.build.id),
+      )
     ) #yapf: disable
 
   def _extract_test_results(self,
