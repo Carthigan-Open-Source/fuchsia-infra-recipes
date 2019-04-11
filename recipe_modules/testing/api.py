@@ -43,6 +43,7 @@ IMAGES_JSON = 'images.json'
 
 TEST_RESULTS_ARCHIVE_NAME = 'out.tar'
 TEST_RESULTS_MINFS_NAME = 'output.fs'
+SERIAL_LOG_NAME = 'serial.txt'
 SYSLOG_NAME = 'syslog.txt'
 
 # Extensions corresponding for files whose contents we may wish to write to
@@ -689,6 +690,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           'fuchsia/tools/botanist/linux-amd64',
           self.botanist_version,
       )
+
+      if self.m.experimental.serial_log:
+        botanist_cmd.extend(['-serial-log', SERIAL_LOG_NAME])
+        outputs.append(SERIAL_LOG_NAME)
+
       cmd.extend(botanist_cmd)
 
     cmd.extend([
@@ -701,6 +707,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     isolated_hash = self._isolate_build_artifacts(isolate_tree, build_artifacts,
                                                   shard)
     dimensions = {'pool': 'fuchsia.tests'}
+
+    if self.m.experimental.serial_log:
+      dimensions.update({'serial': '1'})
+
     dimensions.update(shard.dimensions)
 
     # If not targeting fuchsia, the task will run a machine with the same OS
@@ -1143,6 +1153,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             # the syslog to aid in debugging.
             if SYSLOG_NAME in result.outputs:
               present_file(SYSLOG_NAME, result.outputs[SYSLOG_NAME])
+            # TODO(IN-354): Add presentation of the serial log here.
 
     return fuchsia_test_results
 

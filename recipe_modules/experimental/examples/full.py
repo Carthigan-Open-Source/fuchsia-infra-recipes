@@ -15,6 +15,7 @@ def RunSteps(api):
   assert api.experimental.resultstore
   assert api.experimental.host_driven
   assert api.experimental.upload_test_outputs
+  assert api.experimental.serial_log
 
 def GenTests(api):
   yield api.test('basic') + api.properties(**dict({
@@ -22,4 +23,5 @@ def GenTests(api):
       'experimental.resultstore': True,
       'experimental.host_driven': True,
       'experimental.upload_test_outputs': True,
+      'experimental.serial_log': True,
   }))

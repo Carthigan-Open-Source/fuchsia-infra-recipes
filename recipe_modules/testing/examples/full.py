@@ -301,3 +301,27 @@ def GenTests(api):
           api.testing.test_step_data(shard_name='fuchsia-0001', failure=True),
           api.testing.args_test_data(),
       ])
+  yield (api.testing.test(
+    'with_experiment_serial_log',
+    clear_default_steps=True,
+    properties={
+        'test.test_in_shards':True,
+        'experimental.serial_log':True,
+    },
+    steps=[
+        api.testing.shards_step_data(shards=[
+            api.testsharder.shard(
+                name='Vim2',
+                tests=[
+                    api.testsharder.test(
+                        name='test',
+                        path='/path/to/test',
+                        os='linux',
+                    )
+                ],
+                dimensions=dict(device_type='Khadas Vim2 Max'),
+            ),
+        ]),
+        test_task_data('Vim2'),
+        api.testing.args_test_data('arm64'),
+    ]))

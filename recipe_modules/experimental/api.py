@@ -29,12 +29,13 @@ class ExperimentalApi(recipe_api.RecipeApi):
   in production, it should be deleted from this module.
   """
 
-  def __init__(self, builder_tester, resultstore, host_driven, upload_test_outputs, *args, **kwargs):
+  def __init__(self, builder_tester, resultstore, host_driven, upload_test_outputs, serial_log, *args, **kwargs):
     super(ExperimentalApi, self).__init__(*args, **kwargs)
     self._builder_tester = builder_tester
     self._resultstore = resultstore
     self._host_driven = host_driven
     self._upload_test_outputs = upload_test_outputs
+    self._serial_log = serial_log
 
   # IN-785
   @property
@@ -55,3 +56,8 @@ class ExperimentalApi(recipe_api.RecipeApi):
   @property
   def upload_test_outputs(self):
     return self._upload_test_outputs
+
+  # IN-354
+  @property
+  def serial_log(self):
+    return self._serial_log
