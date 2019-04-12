@@ -10,6 +10,8 @@ from google.protobuf import json_format
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
 
+# The name of the output property subbuliders must generate. It is an isolated
+# hash for the isolated containing build artifacts for testing.
 BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
 
 DEPS = [
@@ -27,27 +29,32 @@ DEPS = [
 
 def RunSteps(api):
   with api.step.nest('build') as build_step:
-    properties = ExtractKeysByPrefix(api.properties.thaw(), 'checkout.', 'build.')
-    builder_name = '{}-subbuild'.format(api.buildbucket.build.builder.builder)
-    builder_build = ScheduleChildBuild(api, builder_name, **properties)
-    build_step.presentation.links[builder_build.builder.builder] = (
-        'https://ci.chromium.org/b/%s' % builder_build.id)
-
-    builds_dict = api.buildbucket.collect_builds([builder_build.id], step_name='collect')
-    builder_build = builds_dict[builder_build.id]
-    if builder_build.status == common_pb2.FAILURE:
-      raise api.step.StepFailure('Build failed')
-
-    output_properties = json_format.MessageToDict(builder_build.output.properties)
-    build_artifact_hash = output_properties.get(BUILD_ARTIFACT_HASH_PROPERTY)
-    if not build_artifact_hash:
-      raise api.step.StepFailure('no `%s` property found' % BUILD_ARTIFACT_HASH_PROPERTY)
+    build_artifacts = RunBuildSteps(api, build_step.presentation)
 
   with api.step.nest('test') as test_step:
-    # TODO(IN-899) Retry this step a number of times before completely failing.
-    RunTests(api, build_artifact_hash, api.properties.get('gcs_bucket'))
+    RunTestSteps(api, build_artifacts)
 
-def RunTests(api, build_artifact_hash, gcs_bucket):
+def RunBuildSteps(api, presentation):
+  properties = ExtractKeysByPrefix(api.properties.thaw(), 'checkout.', 'build.')
+  builder_name = '{}-subbuild'.format(api.buildbucket.build.builder.builder)
+  build =  ScheduleChildBuild(api, builder_name, **properties)
+  presentation.links[build.builder.builder] = (
+    'https://ci.chromium.org/b/%s' % build.id
+  )
+
+  builds_dict = api.buildbucket.collect_builds([build.id], step_name='collect')
+  output_build = builds_dict[build.id]
+  if output_build.status == common_pb2.FAILURE:
+    raise api.step.StepFailure('build failed')
+
+  output_properties = json_format.MessageToDict(output_build.output.properties)
+  build_artifact_hash = output_properties.get(BUILD_ARTIFACT_HASH_PROPERTY)
+  if not build_artifact_hash:
+    raise api.step.StepFailure('no `%s` property found' % BUILD_ARTIFACT_HASH_PROPERTY)
+
+  return api.testing.BuildArtifacts.download(api, build_artifact_hash)
+
+def RunTestSteps(api, build_artifacts):
   tryjob = len(api.buildbucket.build_input.gerrit_changes) > 0
 
   # Handle illegal settings around secrets.
@@ -56,10 +63,11 @@ def RunTests(api, build_artifact_hash, gcs_bucket):
       raise api.step.InfraFailure(
           'the secrets pipeline is only supported in CI and on QEMU')
 
-  build_artifacts = api.testing.BuildArtifacts.download(api, build_artifact_hash)
+  # TODO(IN-899) Retry this step a number of times before completely failing.
   all_results = api.testing.test(build_artifacts)
 
   # Upload test results
+  gcs_bucket = api.properties.get('gcs_bucket')
   if gcs_bucket and not tryjob:
     for test_results in all_results:
       test_results.upload_results(
@@ -76,10 +84,10 @@ def RunTests(api, build_artifact_hash, gcs_bucket):
       test_results.raise_failures()
 
 
-def ExtractKeysByPrefix(inDict, *prefixes):
+def ExtractKeysByPrefix(input_dict, *prefixes):
   """Extract all keys from inDict that start with any of the given prefixes"""
   return {
-    k:v for k,v in inDict.iteritems()
+    k:v for k,v in input_dict.iteritems()
     for prefix in prefixes
     if k.startswith(prefix)
   }

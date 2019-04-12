@@ -114,7 +114,7 @@
       "failure": {
         "step": ""
       },
-      "humanReason": "Build failed"
+      "humanReason": "build failed"
     },
     "name": "$result"
   }

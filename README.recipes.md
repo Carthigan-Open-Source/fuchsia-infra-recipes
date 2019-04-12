@@ -1792,17 +1792,19 @@ Recipe for building Fuchsia and isolating build artifacts.
 &mdash; **def [RunSteps](/recipes/fuchsia/build.py#38)(api, gcs_bucket, parent_id):**
 ### *recipes* / [fuchsia/fuchsia](/recipes/fuchsia/fuchsia.py)
 
-[DEPS](/recipes/fuchsia/fuchsia.py#15): [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
+[DEPS](/recipes/fuchsia/fuchsia.py#17): [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
 
-&mdash; **def [ExtractKeysByPrefix](/recipes/fuchsia/fuchsia.py#79)(inDict, \*prefixes):**
+&mdash; **def [ExtractKeysByPrefix](/recipes/fuchsia/fuchsia.py#87)(input_dict, \*prefixes):**
 
 Extract all keys from inDict that start with any of the given prefixes
 
-&mdash; **def [RunSteps](/recipes/fuchsia/fuchsia.py#28)(api):**
+&mdash; **def [RunBuildSteps](/recipes/fuchsia/fuchsia.py#37)(api, presentation):**
 
-&mdash; **def [RunTests](/recipes/fuchsia/fuchsia.py#50)(api, build_artifact_hash, gcs_bucket):**
+&mdash; **def [RunSteps](/recipes/fuchsia/fuchsia.py#30)(api):**
 
-&mdash; **def [ScheduleChildBuild](/recipes/fuchsia/fuchsia.py#87)(api, builder_name, \*\*properties):**
+&mdash; **def [RunTestSteps](/recipes/fuchsia/fuchsia.py#57)(api, build_artifacts):**
+
+&mdash; **def [ScheduleChildBuild](/recipes/fuchsia/fuchsia.py#95)(api, builder_name, \*\*properties):**
 
 Schedules a buildbucket job for a builder.
 
