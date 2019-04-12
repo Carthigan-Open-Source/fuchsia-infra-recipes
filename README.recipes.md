@@ -1294,7 +1294,7 @@ Args:
 
 An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds.
 
-&mdash; **def [analyze\_task\_result](/recipe_modules/testing/api.py#1167)(self, result, ids_txt, symbolize_tool, llvm_symbolizer, symbolizer_output=None):**
+&mdash; **def [analyze\_task\_result](/recipe_modules/testing/api.py#1168)(self, result, ids_txt, symbolize_tool, llvm_symbolizer, symbolizer_output=None):**
 
 Analyzes a swarming.TaskResult and reports results as a step.
 

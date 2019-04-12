@@ -482,9 +482,9 @@
       "@@@STEP_LOG_LINE@json.output@  \"0\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"out.tar\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"testrunner-stdout.txt\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"testrunner-stderr.txt\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"syslog.txt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial.txt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"out.tar\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
@@ -514,10 +514,10 @@
       "@@@STEP_LOG_END@symbolized logs@@@",
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
       "@@@STEP_LOG_END@kernel log@@@",
-      "@@@STEP_LOG_LINE@testrunner-stdout.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@testrunner-stdout.txt@@@",
-      "@@@STEP_LOG_LINE@testrunner-stderr.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@testrunner-stderr.txt@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@syslog.txt@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
@@ -600,11 +600,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_4/0/testrunner-stdout.txt",
+      "[CLEANUP]/swarming_tmp_4/0/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "Linux test results.read testrunner-stdout.txt",
+    "name": "Linux test results.read syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -617,11 +617,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_4/0/testrunner-stderr.txt",
+      "[CLEANUP]/swarming_tmp_4/0/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "Linux test results.read testrunner-stderr.txt",
+    "name": "Linux test results.read serial.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -700,14 +700,14 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[CLEANUP]/swarming_tmp_4/0/testrunner-stdout.txt",
-      "gs://fuchsia_infra/builds/8945511751514863184/Linux/testrunner-stdout.txt"
+      "[CLEANUP]/swarming_tmp_4/0/syslog.txt",
+      "gs://fuchsia_infra/builds/8945511751514863184/Linux/syslog.txt"
     ],
     "infra_step": true,
-    "name": "upload Linux test results.upload testrunner-stdout.txt to fuchsia_infra",
+    "name": "upload Linux test results.upload syslog.txt to fuchsia_infra",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@testrunner-stdout.txt@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/Linux/testrunner-stdout.txt@@@"
+      "@@@STEP_LINK@syslog.txt@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/Linux/syslog.txt@@@"
     ]
   },
   {
@@ -720,14 +720,14 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[CLEANUP]/swarming_tmp_4/0/testrunner-stderr.txt",
-      "gs://fuchsia_infra/builds/8945511751514863184/Linux/testrunner-stderr.txt"
+      "[CLEANUP]/swarming_tmp_4/0/serial.txt",
+      "gs://fuchsia_infra/builds/8945511751514863184/Linux/serial.txt"
     ],
     "infra_step": true,
-    "name": "upload Linux test results.upload testrunner-stderr.txt to fuchsia_infra",
+    "name": "upload Linux test results.upload serial.txt to fuchsia_infra",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@testrunner-stderr.txt@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/Linux/testrunner-stderr.txt@@@"
+      "@@@STEP_LINK@serial.txt@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/Linux/serial.txt@@@"
     ]
   },
   {

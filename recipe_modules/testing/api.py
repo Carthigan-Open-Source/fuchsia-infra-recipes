@@ -1160,7 +1160,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             # the syslog to aid in debugging.
             if SYSLOG_NAME in result.outputs:
               present_file(SYSLOG_NAME, result.outputs[SYSLOG_NAME])
-            # TODO(IN-354): Add presentation of the serial log here.
+            if SERIAL_LOG_NAME in result.outputs:
+              present_file(SERIAL_LOG_NAME, result.outputs[SERIAL_LOG_NAME])
 
     return fuchsia_test_results
 

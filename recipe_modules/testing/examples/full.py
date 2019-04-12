@@ -175,10 +175,10 @@ def GenTests(api):
 
   # Test cases for testing in shards.
   # TODO(IN-984): during mass clean-up, move this into into api.testing.test_api.
-  testrunner_outputs = [
+  test_task_outputs = [
+      'syslog.txt',
+      'serial.txt',
       'out.tar',
-      'testrunner-stdout.txt',
-      'testrunner-stderr.txt',
   ]
   def test_task_data(*shard_names):
     results = []
@@ -186,7 +186,7 @@ def GenTests(api):
     for idx, name in enumerate(shard_names):
       results.append(
           api.swarming.task_result(
-              id=str(idx), name=name, outputs=testrunner_outputs))
+              id=str(idx), name=name, outputs=test_task_outputs))
       step_data += api.testing.test_step_data(shard_name=name)
     step_data += api.testing.tasks_step_data(*results)
     return step_data
@@ -283,18 +283,18 @@ def GenTests(api):
               api.swarming.task_result(
                   id='610',
                   name='fuchsia-0000',
-                  outputs=testrunner_outputs,
+                  outputs=test_task_outputs,
               ),
               api.swarming.task_result(
                   id='710',
                   name='fuchsia-0001',
-                  outputs=testrunner_outputs,
+                  outputs=test_task_outputs,
               ),
               api.swarming.task_result(
                   id='810',
                   name='fuchsia-0002',
                   state=api.swarming.TaskState.TIMED_OUT,
-                  outputs=['syslog.txt'],
+                  outputs=['serial.txt', 'syslog.txt'],
               ),
           ),
           api.testing.test_step_data(shard_name='fuchsia-0000'),
@@ -314,8 +314,8 @@ def GenTests(api):
                 name='Vim2',
                 tests=[
                     api.testsharder.test(
-                        name='test',
-                        path='/path/to/test',
+                        name='testa',
+                        path='/path/to/testa',
                         os='linux',
                     )
                 ],

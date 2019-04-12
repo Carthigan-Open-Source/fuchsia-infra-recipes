@@ -129,9 +129,9 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"Vim2\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"tests\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"testa\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"os\": \"linux\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/path/to/test\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/path/to/testa\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -211,7 +211,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"environment\": {\n      \"dimensions\": {\n        \"device_type\": \"Khadas Vim2 Max\"\n      }\n    }, \n    \"name\": \"Vim2\", \n    \"tests\": [\n      {\n        \"name\": \"test\", \n        \"os\": \"linux\", \n        \"path\": \"/path/to/test\"\n      }\n    ]\n  }\n]",
+      "[\n  {\n    \"environment\": {\n      \"dimensions\": {\n        \"device_type\": \"Khadas Vim2 Max\"\n      }\n    }, \n    \"name\": \"Vim2\", \n    \"tests\": [\n      {\n        \"name\": \"testa\", \n        \"os\": \"linux\", \n        \"path\": \"/path/to/testa\"\n      }\n    ]\n  }\n]",
       "[START_DIR]/shards.json"
     ],
     "infra_step": true,
@@ -228,9 +228,9 @@
       "@@@STEP_LOG_LINE@shards.json@    \"name\": \"Vim2\", @@@",
       "@@@STEP_LOG_LINE@shards.json@    \"tests\": [@@@",
       "@@@STEP_LOG_LINE@shards.json@      {@@@",
-      "@@@STEP_LOG_LINE@shards.json@        \"name\": \"test\", @@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"name\": \"testa\", @@@",
       "@@@STEP_LOG_LINE@shards.json@        \"os\": \"linux\", @@@",
-      "@@@STEP_LOG_LINE@shards.json@        \"path\": \"/path/to/test\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"path\": \"/path/to/testa\"@@@",
       "@@@STEP_LOG_LINE@shards.json@      }@@@",
       "@@@STEP_LOG_LINE@shards.json@    ]@@@",
       "@@@STEP_LOG_LINE@shards.json@  }@@@",
@@ -244,7 +244,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"/path/to/test\": [\"/path/to/test\"], \"[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi\": [\"[CLEANUP]/build_artifacts_tmp_2/fuchsia.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/ids.txt\": [\"[CLEANUP]/build_artifacts_tmp_2/ids.txt\"], \"[CLEANUP]/build-artifacts_tmp_1/llvm_cov\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_cov\"], \"[CLEANUP]/build-artifacts_tmp_1/llvm_profdata\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_profdata\"], \"[CLEANUP]/build-artifacts_tmp_1/llvm_symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_symbolizer\"], \"[CLEANUP]/build-artifacts_tmp_1/minfs\": [\"[CLEANUP]/build_artifacts_tmp_2/minfs\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/build_artifacts_tmp_2/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/symbolize_tool\": [\"[CLEANUP]/build_artifacts_tmp_2/symbolize_tool\"], \"[CLEANUP]/build-artifacts_tmp_1/zbi\": [\"[CLEANUP]/build_artifacts_tmp_2/zbi\"], \"[START_DIR]/args.json\": [\"[CLEANUP]/build_artifacts_tmp_2/args.json\"], \"[START_DIR]/images.json\": [\"[CLEANUP]/build_artifacts_tmp_2/images.json\"], \"[START_DIR]/shards.json\": [\"[CLEANUP]/build_artifacts_tmp_2/shards.json\"]}"
+      "{\"/path/to/testa\": [\"/path/to/testa\"], \"[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi\": [\"[CLEANUP]/build_artifacts_tmp_2/fuchsia.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/ids.txt\": [\"[CLEANUP]/build_artifacts_tmp_2/ids.txt\"], \"[CLEANUP]/build-artifacts_tmp_1/llvm_cov\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_cov\"], \"[CLEANUP]/build-artifacts_tmp_1/llvm_profdata\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_profdata\"], \"[CLEANUP]/build-artifacts_tmp_1/llvm_symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_symbolizer\"], \"[CLEANUP]/build-artifacts_tmp_1/minfs\": [\"[CLEANUP]/build_artifacts_tmp_2/minfs\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/build_artifacts_tmp_2/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/symbolize_tool\": [\"[CLEANUP]/build_artifacts_tmp_2/symbolize_tool\"], \"[CLEANUP]/build-artifacts_tmp_1/zbi\": [\"[CLEANUP]/build_artifacts_tmp_2/zbi\"], \"[START_DIR]/args.json\": [\"[CLEANUP]/build_artifacts_tmp_2/args.json\"], \"[START_DIR]/images.json\": [\"[CLEANUP]/build_artifacts_tmp_2/images.json\"], \"[START_DIR]/shards.json\": [\"[CLEANUP]/build_artifacts_tmp_2/shards.json\"]}"
     ],
     "infra_step": true,
     "name": "isolate build artifacts.create_links",
@@ -285,14 +285,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "/path/to/test\n",
+      "/path/to/testa\n",
       "[CLEANUP]/tests-Vim2"
     ],
     "infra_step": true,
     "name": "shard Vim2.write test list",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tests-Vim2@/path/to/test@@@",
+      "@@@STEP_LOG_LINE@tests-Vim2@/path/to/testa@@@",
       "@@@STEP_LOG_END@tests-Vim2@@@"
     ]
   },
@@ -340,7 +340,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"name\": \"test\", \n    \"os\": \"linux\", \n    \"path\": \"/path/to/test\"\n  }\n]",
+      "[\n  {\n    \"name\": \"testa\", \n    \"os\": \"linux\", \n    \"path\": \"/path/to/testa\"\n  }\n]",
       "[CLEANUP]/isolate_tmp_3/tests.json"
     ],
     "infra_step": true,
@@ -349,9 +349,9 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tests.json@[@@@",
       "@@@STEP_LOG_LINE@tests.json@  {@@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"test\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"testa\", @@@",
       "@@@STEP_LOG_LINE@tests.json@    \"os\": \"linux\", @@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/path/to/test\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/path/to/testa\"@@@",
       "@@@STEP_LOG_LINE@tests.json@  }@@@",
       "@@@STEP_LOG_LINE@tests.json@]@@@",
       "@@@STEP_LOG_END@tests.json@@@"
@@ -400,7 +400,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"/path/to/test\": [\"/path/to/test\"], \"[CLEANUP]/build-artifacts_tmp_1/fuchsia-Vim2.zbi\": [\"[CLEANUP]/isolate_tmp_3/fuchsia-Vim2.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_3/netboot.zbi\"]}"
+      "{\"/path/to/testa\": [\"/path/to/testa\"], \"[CLEANUP]/build-artifacts_tmp_1/fuchsia-Vim2.zbi\": [\"[CLEANUP]/isolate_tmp_3/fuchsia-Vim2.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_3/netboot.zbi\"]}"
     ],
     "infra_step": true,
     "name": "shard Vim2.create tree of build artifacts",
@@ -510,9 +510,9 @@
       "@@@STEP_LOG_LINE@json.output@  \"0\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"out.tar\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"testrunner-stdout.txt\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"testrunner-stderr.txt\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"syslog.txt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial.txt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"out.tar\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
@@ -542,10 +542,10 @@
       "@@@STEP_LOG_END@symbolized logs@@@",
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
       "@@@STEP_LOG_END@kernel log@@@",
-      "@@@STEP_LOG_LINE@testrunner-stdout.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@testrunner-stdout.txt@@@",
-      "@@@STEP_LOG_LINE@testrunner-stderr.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@testrunner-stderr.txt@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@syslog.txt@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
@@ -628,11 +628,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_4/0/testrunner-stdout.txt",
+      "[CLEANUP]/swarming_tmp_4/0/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "Vim2 test results.read testrunner-stdout.txt",
+    "name": "Vim2 test results.read syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -645,11 +645,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_4/0/testrunner-stderr.txt",
+      "[CLEANUP]/swarming_tmp_4/0/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "Vim2 test results.read testrunner-stderr.txt",
+    "name": "Vim2 test results.read serial.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -728,14 +728,14 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[CLEANUP]/swarming_tmp_4/0/testrunner-stdout.txt",
-      "gs://fuchsia_infra/builds/8945511751514863184/Vim2/testrunner-stdout.txt"
+      "[CLEANUP]/swarming_tmp_4/0/syslog.txt",
+      "gs://fuchsia_infra/builds/8945511751514863184/Vim2/syslog.txt"
     ],
     "infra_step": true,
-    "name": "upload Vim2 test results.upload testrunner-stdout.txt to fuchsia_infra",
+    "name": "upload Vim2 test results.upload syslog.txt to fuchsia_infra",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@testrunner-stdout.txt@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/Vim2/testrunner-stdout.txt@@@"
+      "@@@STEP_LINK@syslog.txt@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/Vim2/syslog.txt@@@"
     ]
   },
   {
@@ -748,14 +748,14 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[CLEANUP]/swarming_tmp_4/0/testrunner-stderr.txt",
-      "gs://fuchsia_infra/builds/8945511751514863184/Vim2/testrunner-stderr.txt"
+      "[CLEANUP]/swarming_tmp_4/0/serial.txt",
+      "gs://fuchsia_infra/builds/8945511751514863184/Vim2/serial.txt"
     ],
     "infra_step": true,
-    "name": "upload Vim2 test results.upload testrunner-stderr.txt to fuchsia_infra",
+    "name": "upload Vim2 test results.upload serial.txt to fuchsia_infra",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@testrunner-stderr.txt@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/Vim2/testrunner-stderr.txt@@@"
+      "@@@STEP_LINK@serial.txt@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/Vim2/serial.txt@@@"
     ]
   },
   {
