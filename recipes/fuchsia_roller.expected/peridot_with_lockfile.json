@@ -179,6 +179,7 @@
       "-local-manifest=True",
       "-enable-project-lock=False",
       "-enable-package-lock=True",
+      "-enable-package-version=true",
       "-output",
       "jiri.lock",
       "manifest/topaz"

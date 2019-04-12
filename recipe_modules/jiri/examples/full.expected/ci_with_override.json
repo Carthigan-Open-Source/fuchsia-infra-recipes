@@ -187,6 +187,7 @@
       "-local-manifest=True",
       "-enable-project-lock=True",
       "-enable-package-lock=True",
+      "-enable-package-version=true",
       "-output",
       "[CLEANUP]",
       "topaz/topaz"

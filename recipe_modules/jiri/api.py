@@ -337,6 +337,8 @@ class JiriApi(recipe_api.RecipeApi):
         '-local-manifest=%r' % local_manifest,
         '-enable-project-lock=%r' % enable_project_lock,
         '-enable-package-lock=%r' % enable_package_lock,
+        # TODO(haowei): Remove this once this flag is default to true in jiri
+        '-enable-package-version=true',
     ]
     if output:
       cmd.extend(['-output', output])
