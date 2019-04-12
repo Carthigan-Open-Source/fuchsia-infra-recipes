@@ -940,8 +940,8 @@ gs://fuchsia-infra/<bucket>/<build id>/<subpath or basename of file>
 Args:
   path (Path): A path to the file to upload.
   bucket (str): The name of the GCS bucket to upload to.
-  subpath (str|None): The build-id namespaced subpath at which to upload
-   the file to.
+  subpath (str|None): If set, used as the end of the destination path; else
+    basename(path) is used.
   build_id (int|None): The build_id defining the folder to upload the file to.
     If unspecified, the current build id will be used
 Returns:
