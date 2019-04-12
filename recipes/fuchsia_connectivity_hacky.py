@@ -56,7 +56,7 @@ def RunSteps(api, testbed):
       timeout_secs=60*60,
       pave=True,
       test_cmds=['run fuchsia-pkg://fuchsia.com/sl4f#meta/sl4f.cmx'],
-      device_type='Intel NUC Kit NUC6i3SYK',
+      device_type='Intel NUC Kit NUC7i5DNHE',
       extra_dimensions={
           'testbed': testbed,
       },
