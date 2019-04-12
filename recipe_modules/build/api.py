@@ -751,7 +751,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self.m.gsutil.ensure_gsutil()
     # Upload archives.
     for name, path in build_results.archives.iteritems():
-      self.m.gsutil.upload_file_to_gcs(path, gcs_bucket, build_id)
+      self.m.gsutil.upload_file_to_gcs(
+        path=path,
+        bucket=gcs_bucket,
+        build_id=build_id,
+      )
     # Upload build metrics.
     self._upload_tracing_data(build_results, gcs_bucket, build_id)
     self._run_bloaty(build_results, gcs_bucket, build_id)

@@ -279,7 +279,7 @@ separate subdirectories so as not to collide.
 
 &emsp; **@property**<br>&mdash; **def [run\_tests](/recipe_modules/build/api.py#338)(self):**
 
-&mdash; **def [test\_on\_host](/recipe_modules/build/api.py#1035)(self, build):**
+&mdash; **def [test\_on\_host](/recipe_modules/build/api.py#1039)(self, build):**
 
 Tests a Fuchsia build from the host machine.
 
