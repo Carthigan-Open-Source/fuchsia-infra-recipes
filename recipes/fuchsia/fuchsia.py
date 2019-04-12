@@ -28,7 +28,7 @@ DEPS = [
 def RunSteps(api):
   with api.step.nest('build') as build_step:
     properties = ExtractKeysByPrefix(api.properties.thaw(), 'checkout.', 'build.')
-    builder_name = '{}-builder'.format(api.buildbucket.build.builder.builder)
+    builder_name = '{}-subbuild'.format(api.buildbucket.build.builder.builder)
     builder_build = ScheduleChildBuild(api, builder_name, **properties)
     build_step.presentation.links[builder_build.builder.builder] = (
         'https://ci.chromium.org/b/%s' % builder_build.id)
