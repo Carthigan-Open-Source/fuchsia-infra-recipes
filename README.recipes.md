@@ -734,7 +734,7 @@ Returns the message of the given commit.
 
 Find and return the hash of the given commit.
 
-&mdash; **def [get\_remote\_branch\_head](/recipe_modules/git/api.py#273)(self, url, branch):**
+&mdash; **def [get\_remote\_branch\_head](/recipe_modules/git/api.py#278)(self, url, branch):**
 
 Get remote branch head.
 If the branch does not exist remotely, return empty string.

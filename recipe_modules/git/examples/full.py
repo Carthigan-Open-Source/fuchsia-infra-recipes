@@ -111,4 +111,8 @@ def GenTests(api):
       branch='snap_branch',
       snap_path=api.path['start_dir'].join('snap_workdir'),
   )
+  yield api.test('snap_to_same_ref') + api.properties(
+      snap_ref='deadbeef',
+      branch='snap_branch',
+  )
 

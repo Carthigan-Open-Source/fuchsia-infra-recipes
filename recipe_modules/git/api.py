@@ -243,6 +243,11 @@ class GitApi(recipe_api.RecipeApi):
           ref=branch,
           path=path)
       remote_branch = 'origin/{branch}'.format(branch=branch)
+
+      # If branch HEAD is already at snap ref, no further action needed.
+      if self.get_hash() == snap_ref:
+        return
+
       # Create temporary branch off target branch.
       self(
           'checkout',

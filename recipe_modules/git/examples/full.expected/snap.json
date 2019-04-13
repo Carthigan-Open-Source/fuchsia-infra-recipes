@@ -512,6 +512,18 @@
   {
     "cmd": [
       "git",
+      "show",
+      "HEAD",
+      "--format=%H",
+      "-s"
+    ],
+    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "name": "git show (4)",
+    "stdout": "/path/to/tmp/"
+  },
+  {
+    "cmd": [
+      "git",
       "checkout",
       "-b",
       "tmp_branch",
