@@ -804,7 +804,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         stdout=self.m.raw_io.output(leak_to=build_packages_entry_file))
 
     self.m.gsutil.upload_file_to_gcs(
-        build_packages_entry_file, gcs_bucket, build_id)
+        path=build_packages_entry_file,
+        bucket=gcs_bucket,
+        build_id=build_id,
+    )
 
     # Upload a new table row describing this particular build. Other tables' rows
     # are linked into this table using the build id as a foreign key.
@@ -873,7 +876,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             '-jobs',
             str(min(self.m.platform.cpu_count, 32)),
         ])
-    self.m.gsutil.upload_file_to_gcs(bloaty_file, gcs_bucket, build_id=build_id)
+    self.m.gsutil.upload_file_to_gcs(
+      path=bloaty_file,
+      bucket=gcs_bucket,
+      build_id=build_id,
+    )
 
   def _upload_storage_sparse_size(self, build_results):
     """Calculates the storage-sparse size and uploads it to BigQuery.
@@ -915,8 +922,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     # Only upload if the bucket is specified.
     gn_data = self._extract_gn_tracing_data(build_results)
     ninja_data = self._extract_ninja_tracing_data(build_results)
-    self.m.gsutil.upload_file_to_gcs(gn_data, gcs_bucket,build_id)
-    self.m.gsutil.upload_file_to_gcs(ninja_data, gcs_bucket, build_id)
+    self.m.gsutil.upload_file_to_gcs(
+      path=gn_data,
+      bucket=gcs_bucket,
+      build_id=build_id,
+    )
+    self.m.gsutil.upload_file_to_gcs(
+      path=ninja_data,
+      bucket=gcs_bucket,
+      build_id=build_id,
+    )
 
   def _extract_ninja_tracing_data(self, build_results):
     """Extracts the tracing data from the .ninja_log.
