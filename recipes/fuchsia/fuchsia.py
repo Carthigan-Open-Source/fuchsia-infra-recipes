@@ -32,8 +32,11 @@ def RunSteps(api):
     with api.step.nest('build') as build_step:
         build_artifacts = RunBuildSteps(api, build_step.presentation)
 
-    with api.step.nest('test') as test_step:
-        RunTestSteps(api, build_artifacts)
+    run_tests = api.properties.get('run_tests', False)
+    run_tests = run_tests or api.properties.get('test.run_tests', False)
+    if run_tests:
+        with api.step.nest('test') as test_step:
+            RunTestSteps(api, build_artifacts)
 
 
 def RunBuildSteps(api, presentation):
