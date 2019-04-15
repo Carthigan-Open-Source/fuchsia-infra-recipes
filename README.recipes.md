@@ -244,11 +244,11 @@ Args:
 
 [DEPS](/recipe_modules/build/__init__.py#1): [bqupload](#recipe_modules-bqupload), [experimental](#recipe_modules-experimental), [git](#recipe_modules-git), [gn](#recipe_modules-gn), [goma](#recipe_modules-goma), [gsutil](#recipe_modules-gsutil), [minfs](#recipe_modules-minfs), [ninja](#recipe_modules-ninja), [release](#recipe_modules-release), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [zbi](#recipe_modules-zbi), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
-#### **class [FuchsiaBuildApi](/recipe_modules/build/api.py#274)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+#### **class [FuchsiaBuildApi](/recipe_modules/build/api.py#275)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 APIs for building Fuchsia.
 
-&mdash; **def [\_\_call\_\_](/recipe_modules/build/api.py#337)(self, checkout, collect_build_metrics, build_images=True):**
+&mdash; **def [\_\_call\_\_](/recipe_modules/build/api.py#338)(self, checkout, collect_build_metrics, build_images=True):**
 
 Builds Fuchsia from a Jiri checkout
 
@@ -261,15 +261,15 @@ Args:
 Returns:
   A FuchsiaBuildResults, representing the build.
 
-&emsp; **@property**<br>&mdash; **def [build\_type](/recipe_modules/build/api.py#310)(self):**
+&emsp; **@property**<br>&mdash; **def [build\_type](/recipe_modules/build/api.py#311)(self):**
 
-&emsp; **@property**<br>&mdash; **def [debug\_symbol\_bucket](/recipe_modules/build/api.py#332)(self):**
+&emsp; **@property**<br>&mdash; **def [debug\_symbol\_bucket](/recipe_modules/build/api.py#333)(self):**
 
 The GCS bucket to upload debug symbols
 
-&emsp; **@property**<br>&mdash; **def [environment\_tags](/recipe_modules/build/api.py#306)(self):**
+&emsp; **@property**<br>&mdash; **def [environment\_tags](/recipe_modules/build/api.py#307)(self):**
 
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/build/api.py#314)(self):**
+&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/build/api.py#315)(self):**
 
 The directory on host to which host and target test results will be written.
 
@@ -277,11 +277,11 @@ Target test results will be copied over to this location and host test
 results will be written here. Host and target tests on should write to
 separate subdirectories so as not to collide.
 
-&emsp; **@property**<br>&mdash; **def [run\_host\_tests](/recipe_modules/build/api.py#324)(self):**
+&emsp; **@property**<br>&mdash; **def [run\_host\_tests](/recipe_modules/build/api.py#325)(self):**
 
-&emsp; **@property**<br>&mdash; **def [run\_tests](/recipe_modules/build/api.py#328)(self):**
+&emsp; **@property**<br>&mdash; **def [run\_tests](/recipe_modules/build/api.py#329)(self):**
 
-&mdash; **def [test\_on\_host](/recipe_modules/build/api.py#1033)(self, build):**
+&mdash; **def [test\_on\_host](/recipe_modules/build/api.py#1034)(self, build):**
 
 Tests a Fuchsia build from the host machine.
 
@@ -291,9 +291,9 @@ Args:
 Returns:
   A FuchsiaTestResults representing the completed test.
 
-&emsp; **@property**<br>&mdash; **def [variants](/recipe_modules/build/api.py#302)(self):**
+&emsp; **@property**<br>&mdash; **def [variants](/recipe_modules/build/api.py#303)(self):**
 
-&mdash; **def [with\_options](/recipe_modules/build/api.py#387)(self, build_dir, checkout, target, build_type, packages, universe_packages=[], variants=(), gn_args=None, ninja_targets=(), board=None, product=None, collect_build_metrics=False, build_images=True, archives_to_build=()):**
+&mdash; **def [with\_options](/recipe_modules/build/api.py#388)(self, build_dir, checkout, target, build_type, packages, universe_packages=[], variants=(), gn_args=None, ninja_targets=(), board=None, product=None, collect_build_metrics=False, build_images=True, archives_to_build=()):**
 
 Builds Fuchsia from a Jiri checkout.
 

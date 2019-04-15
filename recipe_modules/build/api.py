@@ -93,6 +93,7 @@ class FuchsiaBuildResults(object):
     """Extracts BuildArtifacts from these FuchsiaBuildResults."""
     return self._api.testing.BuildArtifacts(
         fuchsia_build_dir=self._fuchsia_build_dir,
+        amber_files=self._fuchsia_build_dir.join('amber-files'),
         symbolize_tool=self.symbolize_tool,
         llvm_symbolizer=self.llvm_symbolizer,
         llvm_profdata=self.llvm_profdata,

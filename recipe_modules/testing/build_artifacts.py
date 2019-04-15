@@ -43,14 +43,15 @@ class BuildArtifacts(object):
   # same IsolatedLayout should be used to download the inputs.
   IsolatedLayout = namedtuple(
       'IsolatedLayout',
-      'fuchsia_build_dir symbolize_tool llvm_symbolizer llvm_profdata\
-       llvm_cov minfs zbi args images shards ids secret_specs',
+      'fuchsia_build_dir amber_files, symbolize_tool llvm_symbolizer\
+       llvm_profdata llvm_cov minfs zbi args images shards ids secret_specs',
   )
 
   # The default layout to use when isolating BuildArtifacts. This results in the following
   # structure:
   #   ./
   #     fuchsia/
+  #     amber-files/
   #     symbolize_tool
   #     llvm_symbolizer
   #     llvm_profdata
@@ -64,6 +65,7 @@ class BuildArtifacts(object):
   #     secret_specs/
   DEFAULT_ISOLATED_LAYOUT = IsolatedLayout(
       fuchsia_build_dir='fuchsia',
+      amber_files='amber-files',
       symbolize_tool='symbolize_tool',
       llvm_symbolizer='llvm_symbolizer',
       llvm_profdata='llvm_profdata',
@@ -77,10 +79,11 @@ class BuildArtifacts(object):
       secret_specs='secret_specs'
   )
 
-  def __init__(self, fuchsia_build_dir, symbolize_tool, llvm_symbolizer,
-               llvm_profdata, llvm_cov, minfs, zbi, target, variants,
-               build_type, images, shards, ids, secret_specs):
+  def __init__(self, fuchsia_build_dir, amber_files, symbolize_tool,
+               llvm_symbolizer, llvm_profdata, llvm_cov, minfs, zbi, target,
+               variants, build_type, images, shards, ids, secret_specs):
     self._fuchsia_build_dir = fuchsia_build_dir
+    self._amber_files = amber_files
     self._symbolize_tool = symbolize_tool
     self._llvm_symbolizer = llvm_symbolizer
     self._llvm_profdata = llvm_profdata
@@ -152,6 +155,11 @@ class BuildArtifacts(object):
   def fuchsia_build_dir(self):
     """The directory where Fuchsia build inputs may be found."""
     return self._fuchsia_build_dir
+
+  @property
+  def amber_files(self):
+    """The directory containing amber build artifacts."""
+    return self._amber_files
 
   @property
   def symbolize_tool(self):
@@ -275,6 +283,7 @@ class _Isolator:
 
     return BuildArtifacts(
         fuchsia_build_dir=build_artifacts_dir,
+        amber_files=build_artifacts_dir.join(self._layout.amber_files),
         symbolize_tool=build_artifacts_dir.join(self._layout.symbolize_tool),
         llvm_symbolizer=build_artifacts_dir.join(self._layout.llvm_symbolizer),
         llvm_profdata=build_artifacts_dir.join(self._layout.llvm_profdata),
@@ -299,6 +308,10 @@ class _Isolator:
       buildArtifacts (BuildArtifacts): buildArtifacts provide paths to add to symlink tree.
       root (Path): Root of symlink_tree
     """
+    symlink_tree.register_link(
+        linkname=root.join(layout.amber_files),
+        target=inputs.amber_files,
+    )
     symlink_tree.register_link(
         linkname=root.join(layout.symbolize_tool),
         target=inputs.symbolize_tool,
