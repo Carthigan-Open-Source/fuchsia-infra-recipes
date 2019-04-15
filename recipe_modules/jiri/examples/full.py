@@ -140,6 +140,12 @@ def RunSteps(api, tryjob, override):
   # Get information about the project.
   api.jiri.project(['test'])
 
+  # Get information about a remote project.
+  api.jiri.project(['remote-test-project'], list_remote=True)
+
+  # Get information about a package.
+  api.jiri.package(['test/package'])
+
   # Patch in an existing change.
   api.jiri.patch(
       'refs/changes/1/2/3',

@@ -977,9 +977,9 @@ JiriApi provides support for Jiri managed checkouts.
 
 Return a jiri command step.
 
-&mdash; **def [clean](/recipe_modules/jiri/api.py#157)(self, all=False, \*\*kwargs):**
+&mdash; **def [clean](/recipe_modules/jiri/api.py#206)(self, all=False, \*\*kwargs):**
 
-&mdash; **def [edit\_manifest](/recipe_modules/jiri/api.py#203)(self, manifest, projects=None, imports=None, packages=None, test_data=None, \*\*kwargs):**
+&mdash; **def [edit\_manifest](/recipe_modules/jiri/api.py#252)(self, manifest, projects=None, imports=None, packages=None, test_data=None, \*\*kwargs):**
 
 Creates a step to edit a Jiri manifest.
 
@@ -997,15 +997,15 @@ Args:
 Returns:
   A step to edit the manifest.
 
-&mdash; **def [emit\_source\_manifest](/recipe_modules/jiri/api.py#383)(self):**
+&mdash; **def [emit\_source\_manifest](/recipe_modules/jiri/api.py#432)(self):**
 
 Emits a source manifest for this build for the current jiri checkout.
 
 &mdash; **def [ensure\_jiri](/recipe_modules/jiri/api.py#31)(self, version=None):**
 
-&mdash; **def [fetch\_packages](/recipe_modules/jiri/api.py#148)(self, local_manifest=False, attempts=3):**
+&mdash; **def [fetch\_packages](/recipe_modules/jiri/api.py#197)(self, local_manifest=False, attempts=3):**
 
-&mdash; **def [import\_manifest](/recipe_modules/jiri/api.py#166)(self, manifest, remote, name=None, revision=None, overwrite=False, remote_branch=None, \*\*kwargs):**
+&mdash; **def [import\_manifest](/recipe_modules/jiri/api.py#215)(self, manifest, remote, name=None, revision=None, overwrite=False, remote_branch=None, \*\*kwargs):**
 
 Imports manifest into Jiri project.
 
@@ -1024,7 +1024,7 @@ Returns:
 
 &emsp; **@property**<br>&mdash; **def [jiri](/recipe_modules/jiri/api.py#41)(self):**
 
-&mdash; **def [override](/recipe_modules/jiri/api.py#308)(self, project, remote, new_revision='HEAD'):**
+&mdash; **def [override](/recipe_modules/jiri/api.py#357)(self, project, remote, new_revision='HEAD'):**
 
 Overrides a given project entry with a new revision.
 
@@ -1033,13 +1033,34 @@ Args:
   remote (str): URL to the remote repository.
   new_revision (str|None): new revision to override the project's current.
 
-&mdash; **def [patch](/recipe_modules/jiri/api.py#283)(self, ref, host=None, project=None, delete=False, force=False, rebase=False, cherrypick=False):**
+&mdash; **def [package](/recipe_modules/jiri/api.py#119)(self, packages=[], out=None, test_data=None):**
 
-&mdash; **def [project](/recipe_modules/jiri/api.py#63)(self, projects=[], out=None, test_data=None):**
+Args:
+  packages (List): A heterogeneous list of strings representing the name of
+    packages to list info about (defaults to all).
+  out (str): Path to write json results to, with the following schema:
+    [
+      {
+        "name": "fuchsia/sysroot/linux-arm64",
+        "path": "local/path/to/fuchsia/sysroot/linux-arm64",
+        "manifest": "local/path/to/fuchsia/manifest",
+        "version": "git_revision:2c0292589d87f2abe69031b368f957687794eafc"
+      }
+      ...
+    ]
+
+
+Returns:
+  A step to provide structured info on existing packages.
+
+&mdash; **def [patch](/recipe_modules/jiri/api.py#332)(self, ref, host=None, project=None, delete=False, force=False, rebase=False, cherrypick=False):**
+
+&mdash; **def [project](/recipe_modules/jiri/api.py#63)(self, projects=[], list_remote=False, out=None, test_data=None):**
 
 Args:
   projects (List): A heterogeneous list of strings representing the name of
     projects to list info about (defaults to all).
+  list_remote (bool): Show remote projects and include manifest paths.
   out (str): Path to write json results to, with the following schema:
     [
       {
@@ -1055,12 +1076,14 @@ Args:
       }
       ...
     ]
+    If list_remote is True, "manifest": "local/path/to/manifest" will
+    be included in the schema.
 
 
 Returns:
   A step to provide structured info on existing projects and branches.
 
-&mdash; **def [read\_manifest\_element](/recipe_modules/jiri/api.py#388)(self, manifest, element_type, element_name):**
+&mdash; **def [read\_manifest\_element](/recipe_modules/jiri/api.py#437)(self, manifest, element_type, element_name):**
 
 Reads information about a <project>, <import> or <package> from a
 manifest file.
@@ -1081,7 +1104,7 @@ Returns:
       if 'remote' in project:
           ...
 
-&mdash; **def [resolve](/recipe_modules/jiri/api.py#319)(self, local_manifest=False, enable_project_lock=False, enable_package_lock=True, output=None, manifests=[]):**
+&mdash; **def [resolve](/recipe_modules/jiri/api.py#368)(self, local_manifest=False, enable_project_lock=False, enable_package_lock=True, output=None, manifests=[]):**
 
 Generate jiri lockfile in json format for <manifest ...>. If no manifest
 provided, jiri will use .jiri_manifest by default.
@@ -1093,11 +1116,11 @@ Args:
   output (Path): path to the generated lockfile.
   manifests (List): list of manifests to generate a lock file for.
 
-&mdash; **def [run\_hooks](/recipe_modules/jiri/api.py#139)(self, local_manifest=False, attempts=3):**
+&mdash; **def [run\_hooks](/recipe_modules/jiri/api.py#188)(self, local_manifest=False, attempts=3):**
 
-&mdash; **def [snapshot](/recipe_modules/jiri/api.py#349)(self, file=None, test_data=None, \*\*kwargs):**
+&mdash; **def [snapshot](/recipe_modules/jiri/api.py#398)(self, file=None, test_data=None, \*\*kwargs):**
 
-&mdash; **def [source\_manifest](/recipe_modules/jiri/api.py#362)(self, file=None, test_data=None, \*\*kwargs):**
+&mdash; **def [source\_manifest](/recipe_modules/jiri/api.py#411)(self, file=None, test_data=None, \*\*kwargs):**
 
 Generates a source manifest JSON file.
 
@@ -1107,7 +1130,7 @@ Args:
 Returns:
   The contents of the source manifest as a Python dictionary.
 
-&mdash; **def [update](/recipe_modules/jiri/api.py#110)(self, gc=False, rebase_tracked=False, local_manifest=False, run_hooks=True, fetch_packages=True, snapshot=None, attempts=3, \*\*kwargs):**
+&mdash; **def [update](/recipe_modules/jiri/api.py#159)(self, gc=False, rebase_tracked=False, local_manifest=False, run_hooks=True, fetch_packages=True, snapshot=None, attempts=3, \*\*kwargs):**
 ### *recipe_modules* / [lkgs](/recipe_modules/lkgs)
 
 [DEPS](/recipe_modules/lkgs/__init__.py#1): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/step][recipe_engine/recipe_modules/step]

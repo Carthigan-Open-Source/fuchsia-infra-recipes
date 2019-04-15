@@ -60,11 +60,12 @@ class JiriApi(recipe_api.RecipeApi):
 
     return self(*cmd, **kwargs)
 
-  def project(self, projects=[], out=None, test_data=None):
+  def project(self, projects=[], list_remote=False, out=None, test_data=None):
     """
     Args:
       projects (List): A heterogeneous list of strings representing the name of
         projects to list info about (defaults to all).
+      list_remote (bool): Show remote projects and include manifest paths.
       out (str): Path to write json results to, with the following schema:
         [
           {
@@ -80,6 +81,8 @@ class JiriApi(recipe_api.RecipeApi):
           }
           ...
         ]
+        If list_remote is True, "manifest": "local/path/to/manifest" will
+        be included in the schema.
 
 
     Returns:
@@ -89,7 +92,10 @@ class JiriApi(recipe_api.RecipeApi):
         'project',
         '-json-output',
         self.m.json.output(leak_to=out),
-    ] + projects
+    ]
+    if list_remote:
+      cmd.append('-list-remote-projects')
+    cmd.extend(projects)
 
     if test_data is None:
       test_data = [
@@ -104,8 +110,51 @@ class JiriApi(recipe_api.RecipeApi):
               'branches': ['(HEAD detached at c22471f)']
           } for p in projects
       ]
+      if list_remote:
+        for p_info in test_data:
+          p_info['manifest'] = str(self.m.path['start_dir'].join(p, 'manifest'))
 
     return self(*cmd, step_test_data=lambda: self.test_api.project(test_data))
+
+  def package(self, packages=[], out=None, test_data=None):
+    """
+    Args:
+      packages (List): A heterogeneous list of strings representing the name of
+        packages to list info about (defaults to all).
+      out (str): Path to write json results to, with the following schema:
+        [
+          {
+            "name": "fuchsia/sysroot/linux-arm64",
+            "path": "local/path/to/fuchsia/sysroot/linux-arm64",
+            "manifest": "local/path/to/fuchsia/manifest",
+            "version": "git_revision:2c0292589d87f2abe69031b368f957687794eafc"
+          }
+          ...
+        ]
+
+
+    Returns:
+      A step to provide structured info on existing packages.
+    """
+    cmd = [
+        'package',
+        '-json-output',
+        self.m.json.output(leak_to=out),
+    ] + packages
+
+    if test_data is None:
+      test_data = [
+          {
+              'name': p,
+              # Specify a path under start_dir to satisfy consumers that expect a
+              # "realistic" path, such as LUCI's PathApi.abs_to_path.
+              'path': str(self.m.path['start_dir'].join('path', 'to', p)),
+              'version': 'git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337',
+              'manifest': str(self.m.path['start_dir'].join(p, 'manifest'))
+          } for p in packages
+      ]
+
+    return self(*cmd, step_test_data=lambda: self.test_api.package(test_data))
 
   def update(self,
              gc=False,

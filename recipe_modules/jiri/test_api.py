@@ -163,6 +163,11 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
     assert projects is not None
     return self.m.json.output(projects)
 
+  def package(self, packages):
+    """Provides test mock for the `package` method."""
+    assert packages is not None
+    return self.m.json.output(packages)
+
   def snapshot(self, data):
     """Provides test mock for the `snapshot` method."""
     assert data is not None
