@@ -333,7 +333,7 @@
       "gen",
       "[START_DIR]/out/x64",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"//garnet/packages:default\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
+      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" base_package_labels=[\"//garnet/packages:default\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
     "name": "build.build fuchsia.gn gen",
     "~followup_annotations": [
