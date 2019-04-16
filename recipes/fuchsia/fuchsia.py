@@ -30,7 +30,7 @@ DEPS = [
 
 def RunSteps(api):
     run_tests = api.properties.get('run_tests', False)
-    run_tests = run_tests or api.properties.get('test.run_tests', False)
+    run_tests = run_tests or api.properties.get('build.run_tests', False)
     if run_tests:
         RunBuildAndTestSteps(api)
     else:
@@ -254,8 +254,8 @@ def GenTests(api):
         'requires_secrets_illegaly',
         clear_default_steps=True,
         properties={
+            'build.run_tests': True,
             'test.requires_secrets': True,
-            'test.run_tests': True,
             'test.device_type': 'NUC',
         },
         steps=[
