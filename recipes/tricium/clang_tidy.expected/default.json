@@ -276,7 +276,7 @@
       "[CLEANUP]/cipd/clang-tidy/gn",
       "gen",
       "[START_DIR]/out/x64",
-      "--args=target_cpu=\"x64\" is_debug=true import(\"//topaz/boards/x64.gni\") import(\"//products/core.gni\") base_package_labels+=[\"//topaz/bundles:buildbot\"]",
+      "--args=target_cpu=\"x64\" is_debug=true import(\"//topaz/boards/x64.gni\") fuchsia_packages+=[\"//topaz/bundles:buildbot\"] import(\"//products/core.gni\")",
       "--export-compile-commands"
     ],
     "cwd": "[START_DIR]/topaz",

@@ -260,7 +260,7 @@
       "gen",
       "[START_DIR]/out/x64",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" import(\"//boards/x64.gni\")  base_package_labels+=[\"//garnet/packages/tools:sl4f\",\"//garnet/packages:garnet\"] import(\"//products/core.gni\")  use_goma=true goma_dir=\"[CACHE]/goma/client\""
+      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" import(\"//boards/x64.gni\")  fuchsia_packages+=[\"//garnet/packages/tools:sl4f\",\"//garnet/packages:garnet\"] import(\"//products/core.gni\")  use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
     "name": "build.build fuchsia.gn gen",
     "~followup_annotations": [
