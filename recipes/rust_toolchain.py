@@ -59,11 +59,11 @@ PROPERTIES = {
 BUILD_CONFIG = '''
 [llvm]
 optimize = true
-thin-lto = true
+thin-lto = {thinlto}
 ccache = "{gomacc}"
 ninja = true
 targets = "X86;AArch64"
-ldflags = "-static-libstdc++ -ldl -lpthread"
+ldflags = "{ldflags}"
 use-libcxx = true
 
 [build]
@@ -195,6 +195,8 @@ def RunSteps(api, repository, branch, revision, platform):
           ranlib=cipd_dir.join('bin', 'llvm-ranlib'),
           gomacc=api.goma.goma_dir.join('gomacc'),
           host_triple=PLATFORM_TO_TRIPLE[host_platform],
+          thinlto=str(not api.platform.is_mac).lower(),
+          ldflags='-static-libstdc++ -ldl -lpthread' if not api.platform.is_mac else '',
       )
   )
 
