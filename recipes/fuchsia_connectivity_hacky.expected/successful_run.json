@@ -67,12 +67,30 @@
       "-name",
       "garnet",
       "-revision",
-      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "HEAD",
       "garnet/garnet",
       "https://fuchsia.googlesource.com/integration"
     ],
     "infra_step": true,
     "name": "checkout.jiri import",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "override",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-revision",
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "fuchsia",
+      "https://fuchsia.googlesource.com/fuchsia"
+    ],
+    "infra_step": true,
+    "name": "checkout.jiri override",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -260,7 +278,7 @@
       "gen",
       "[START_DIR]/out/x64",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" import(\"//boards/x64.gni\")  fuchsia_packages+=[\"//garnet/packages/tools:sl4f\",\"//garnet/packages:garnet\"] import(\"//products/core.gni\")  use_goma=true goma_dir=\"[CACHE]/goma/client\""
+      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  base_package_labels+=[\"//garnet/packages/tools:sl4f\",\"//garnet/packages:garnet\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
     "name": "build.build fuchsia.gn gen",
     "~followup_annotations": [

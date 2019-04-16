@@ -65,7 +65,7 @@
       "gen",
       "[START_DIR]/out/x64",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" fuchsia_packages=[\"//topaz/packages:default\"] clang_prefix=\"[CLEANUP]/clang_tmp_1/bin\""
+      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" base_package_labels=[\"//topaz/packages:default\"] clang_prefix=\"[CLEANUP]/clang_tmp_1/bin\""
     ],
     "name": "build.build fuchsia.gn gen",
     "~followup_annotations": [

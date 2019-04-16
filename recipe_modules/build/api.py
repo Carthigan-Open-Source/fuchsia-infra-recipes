@@ -1015,18 +1015,18 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     if board:
       args.append('import("//%s") ' % board)
 
-    if packages:
-      fuchsia_packages_format = 'fuchsia_packages=[%s]'
-      # if board is set, append to fuchsia_packages.
-      # board set fuchsia_packages, we don't want to overwrite.
-      if board:
-        fuchsia_packages_format = 'fuchsia_packages+=[%s]'
-
-      args.append(
-          fuchsia_packages_format % ','.join('"%s"' % pkg for pkg in packages))
-
     if product:
       args.append('import("//%s") ' % product)
+
+    if packages:
+      base_package_labels_format = 'base_package_labels=[%s]'
+      # if product is set, append to base_package_labels.
+      if product:
+        base_package_labels_format = 'base_package_labels+=[%s]'
+
+      args.append(
+          base_package_labels_format % ','.join(
+              '"%s"' % pkg for pkg in packages))
 
     args.extend({
         'lto': [

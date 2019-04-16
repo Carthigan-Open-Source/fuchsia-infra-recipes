@@ -413,9 +413,19 @@ def GenTests(api):
       properties=dict(board='topaz/boards/x64.gni'),
   )
   yield api.fuchsia.test(
+      'board_with_product',
+      properties=dict(
+          board='topaz/boards/x64.gni', product='products/workstation.gni'),
+  )
+  yield api.fuchsia.test(
       'board_with_packages',
       properties=dict(
           board='topaz/boards/x64.gni', packages=['//topaz/packages:default']),
+  )
+  yield api.fuchsia.test(
+      'board_with_product_and_packages',
+      properties=dict(
+          board='topaz/boards/x64.gni', product='products/workstation.gni', packages=['//topaz/packages:default']),
   )
   yield api.fuchsia.test(
       'product',

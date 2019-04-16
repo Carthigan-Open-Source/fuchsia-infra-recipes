@@ -42,7 +42,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
       raise ValueError('Test "%s": Do not specify a "tryjob" property; '
                        'use the tryjob arg.' % name)  # pragma: no cover
 
-    project = properties.get('project', 'garnet')
+    project = properties.get('project', 'fuchsia')
 
     if clear_default_properties:
       final_properties = {}
@@ -53,7 +53,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
           repo='fuchsia',
           project='integration',
           target='x64',
-          packages=['//%s/packages:default' % project],
+          packages=['//bundles:buildbot'],
           gcs_bucket='###fuchsia-build###',
       )
     if 'buildbucket' in properties:
