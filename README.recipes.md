@@ -1335,7 +1335,7 @@ Args:
 
 An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds.
 
-&mdash; **def [analyze\_task\_result](/recipe_modules/testing/api.py#1157)(self, result, ids_txt, symbolize_tool, llvm_symbolizer, symbolizer_output=None):**
+&mdash; **def [analyze\_task\_result](/recipe_modules/testing/api.py#1166)(self, result, ids_txt, symbolize_tool, llvm_symbolizer, symbolizer_output=None):**
 
 Analyzes a swarming.TaskResult and reports results as a step.
 
@@ -1362,11 +1362,11 @@ Args:
     log test result outputs; if not provided, that of the active result
     will be used.
 
-&emsp; **@property**<br>&mdash; **def [botanist\_version](/recipe_modules/testing/api.py#419)(self):**
+&emsp; **@property**<br>&mdash; **def [botanist\_version](/recipe_modules/testing/api.py#425)(self):**
 
 The current version of botanist being used.
 
-&mdash; **def [deprecated\_test](/recipe_modules/testing/api.py#815)(self, build_artifacts, pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
+&mdash; **def [deprecated\_test](/recipe_modules/testing/api.py#824)(self, build_artifacts, pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
 
 Tests a Fuchsia build on the specified device.
 
@@ -1388,19 +1388,19 @@ Args:
 Returns:
   A FuchsiaTestResults representing the completed test.
 
-&emsp; **@property**<br>&mdash; **def [device\_type](/recipe_modules/testing/api.py#414)(self):**
+&emsp; **@property**<br>&mdash; **def [device\_type](/recipe_modules/testing/api.py#420)(self):**
 
 Whether it requires secrets.
 
-&emsp; **@property**<br>&mdash; **def [qemu\_version](/recipe_modules/testing/api.py#429)(self):**
+&emsp; **@property**<br>&mdash; **def [qemu\_version](/recipe_modules/testing/api.py#435)(self):**
 
 The version of the QEMU CIPD package to use.
 
-&emsp; **@property**<br>&mdash; **def [requires\_secrets](/recipe_modules/testing/api.py#409)(self):**
+&emsp; **@property**<br>&mdash; **def [requires\_secrets](/recipe_modules/testing/api.py#415)(self):**
 
 Whether it requires secrets.
 
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/testing/api.py#439)(self):**
+&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_host](/recipe_modules/testing/api.py#445)(self):**
 
 The directory on host to which host and target test results will be written.
 
@@ -1408,13 +1408,13 @@ Target test results will be copied over to this location and host test
 results will be written here. Host and target tests on should write to
 separate subdirectories so as not to collide.
 
-&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_target](/recipe_modules/testing/api.py#434)(self):**
+&emsp; **@property**<br>&mdash; **def [results\_dir\_on\_target](/recipe_modules/testing/api.py#440)(self):**
 
 The directory on target to which target test results will be written.
 
 &mdash; **def [test](/recipe_modules/testing/api.py#212)(self, build_artifacts, host_cmd=None):**
 
-&mdash; **def [test\_in\_shards](/recipe_modules/testing/api.py#958)(self, pool, build_artifacts, shards, timeout_secs=(40 \* 60)):**
+&mdash; **def [test\_in\_shards](/recipe_modules/testing/api.py#967)(self, pool, build_artifacts, shards, timeout_secs=(40 \* 60)):**
 
 Tests a Fuchsia build by sharding.
 
@@ -1432,11 +1432,11 @@ Returns:
   A list of FuchsiaTestResults representing the completed test tasks that
   were not subject to an infra failure.
 
-&emsp; **@property**<br>&mdash; **def [testrunner\_version](/recipe_modules/testing/api.py#424)(self):**
+&emsp; **@property**<br>&mdash; **def [testrunner\_version](/recipe_modules/testing/api.py#430)(self):**
 
 The current version of testrunner being used.
 
-&emsp; **@property**<br>&mdash; **def [tests\_in\_shards](/recipe_modules/testing/api.py#404)(self):**
+&emsp; **@property**<br>&mdash; **def [tests\_in\_shards](/recipe_modules/testing/api.py#410)(self):**
 
 Whether to test in shards.
 ### *recipe_modules* / [testsharder](/recipe_modules/testsharder)
