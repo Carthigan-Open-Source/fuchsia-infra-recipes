@@ -29,38 +29,46 @@ DEPS = [
 
 
 def RunSteps(api):
-    with api.step.nest('build') as build_step:
-        build_artifacts = RunBuildSteps(api, build_step.presentation)
-
     run_tests = api.properties.get('run_tests', False)
     run_tests = run_tests or api.properties.get('test.run_tests', False)
     if run_tests:
-        with api.step.nest('test') as test_step:
-            RunTestSteps(api, build_artifacts)
+        RunBuildAndTestSteps(api)
+    else:
+        RunBuildOnlySteps(api)
+
+
+def RunBuildOnlySteps(api):
+    with api.step.nest('build') as build_step:
+        RunBuildSteps(api, build_step.presentation)
+
+
+def RunBuildAndTestSteps(api):
+    with api.step.nest('build') as build_step:
+        build = RunBuildSteps(api, build_step.presentation)
+        build_artifacts = CollectBuildArtifacts(api, build)
+
+    with api.step.nest('test') as test_step:
+        RunTestSteps(api, build_artifacts)
 
 
 def RunBuildSteps(api, presentation):
-    properties = ExtractKeysByPrefix(api.properties.thaw(), 'checkout.',
-                                     'build.')
+    properties = ExtractKeysByPrefix(
+        api.properties.thaw(),
+        'checkout.',
+        'build.',
+    )
     builder_name = '{}-subbuild'.format(api.buildbucket.build.builder.builder)
     build = ScheduleChildBuild(api, builder_name, **properties)
     presentation.links[build.builder.builder] = (
         'https://ci.chromium.org/b/%s' % build.id)
-
-    builds_dict = api.buildbucket.collect_builds([build.id],
-                                                 step_name='collect')
+    builds_dict = api.buildbucket.collect_builds(
+        [build.id],
+        step_name='collect',
+    )
     output_build = builds_dict[build.id]
     if output_build.status == common_pb2.FAILURE:
         raise api.step.StepFailure('build failed')
-
-    output_properties = json_format.MessageToDict(
-        output_build.output.properties)
-    build_artifact_hash = output_properties.get(BUILD_ARTIFACT_HASH_PROPERTY)
-    if not build_artifact_hash:
-        raise api.step.StepFailure(
-            'no `%s` property found' % BUILD_ARTIFACT_HASH_PROPERTY)
-
-    return api.testing.BuildArtifacts.download(api, build_artifact_hash)
+    return output_build
 
 
 def RunTestSteps(api, build_artifacts):
@@ -91,6 +99,28 @@ def RunTestSteps(api, build_artifacts):
     with api.step.defer_results():
         for test_results in all_results:
             test_results.raise_failures()
+
+
+def CollectBuildArtifacts(api, build):
+    """Downloads isolated build artifacts from a build.
+
+    The build must have the outgoing property BUILD_ARTIFACT_HASH_PROPERTY.
+
+    Args:
+      build (Build): The Buildbucket build that produced the artifacts.
+
+    Returns:
+      FuchsiaTestApi.BuildArtifacts
+
+    Raises:
+      A StepFailure if no BUILD_ARTIFACT_HASH_PROPERTY is found.
+    """
+    props = json_format.MessageToDict(build.output.properties)
+    build_artifact_hash = props.get(BUILD_ARTIFACT_HASH_PROPERTY)
+    if not build_artifact_hash:
+        raise api.step.StepFailure(
+            'no `%s` property found' % BUILD_ARTIFACT_HASH_PROPERTY)
+    return api.testing.BuildArtifacts.download(api, build_artifact_hash)
 
 
 def ExtractKeysByPrefix(input_dict, *prefixes):
@@ -208,7 +238,7 @@ def GenTests(api):
     yield api.fuchsia.test(
         'build_passed_but_hash_is_missing',
         clear_default_steps=True,
-        properties=dict(),
+        properties=dict(run_tests=True,),
         steps=[
             child_build_steps(
                 api=api,

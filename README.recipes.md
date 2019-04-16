@@ -1817,17 +1817,36 @@ Recipe for building Fuchsia and isolating build artifacts.
 
 [DEPS](/recipes/fuchsia/fuchsia.py#17): [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
 
-&mdash; **def [ExtractKeysByPrefix](/recipes/fuchsia/fuchsia.py#96)(input_dict, \*prefixes):**
+&mdash; **def [CollectBuildArtifacts](/recipes/fuchsia/fuchsia.py#104)(api, build):**
+
+Downloads isolated build artifacts from a build.
+
+The build must have the outgoing property BUILD_ARTIFACT_HASH_PROPERTY.
+
+Args:
+  build (Build): The Buildbucket build that produced the artifacts.
+
+Returns:
+  FuchsiaTestApi.BuildArtifacts
+
+Raises:
+  A StepFailure if no BUILD_ARTIFACT_HASH_PROPERTY is found.
+
+&mdash; **def [ExtractKeysByPrefix](/recipes/fuchsia/fuchsia.py#126)(input_dict, \*prefixes):**
 
 Extract all keys from inDict that start with any of the given prefixes
 
-&mdash; **def [RunBuildSteps](/recipes/fuchsia/fuchsia.py#42)(api, presentation):**
+&mdash; **def [RunBuildAndTestSteps](/recipes/fuchsia/fuchsia.py#45)(api):**
+
+&mdash; **def [RunBuildOnlySteps](/recipes/fuchsia/fuchsia.py#40)(api):**
+
+&mdash; **def [RunBuildSteps](/recipes/fuchsia/fuchsia.py#54)(api, presentation):**
 
 &mdash; **def [RunSteps](/recipes/fuchsia/fuchsia.py#31)(api):**
 
-&mdash; **def [RunTestSteps](/recipes/fuchsia/fuchsia.py#66)(api, build_artifacts):**
+&mdash; **def [RunTestSteps](/recipes/fuchsia/fuchsia.py#74)(api, build_artifacts):**
 
-&mdash; **def [ScheduleChildBuild](/recipes/fuchsia/fuchsia.py#105)(api, builder_name, \*\*properties):**
+&mdash; **def [ScheduleChildBuild](/recipes/fuchsia/fuchsia.py#135)(api, builder_name, \*\*properties):**
 
 Schedules a buildbucket job for a builder.
 
