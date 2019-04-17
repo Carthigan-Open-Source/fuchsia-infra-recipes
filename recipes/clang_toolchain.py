@@ -385,34 +385,6 @@ def RunSteps(api, repository, platform):
   assert m, 'Cannot determine Clang version'
   clang_version = m.group(1)
 
-  # TODO(TC-202): Remove once Rust uses the correct triple
-  clang_libdir = pkg_dir.join('lib', 'clang', clang_version)
-  for _, arch in TARGET_TO_ARCH.iteritems():
-    api.python('create %s-unknown-fuchsia symlink' % arch,
-               api.resource('create_symlink.py'),
-               ['%s-fuchsia' % arch,
-                clang_libdir.join('%s-unknown-fuchsia' % arch)])
-    api.step('create %s-fuchsia libc++fs.a' % arch,
-             [cipd_dir.join('bin', 'llvm-ar'), 'rcsD',
-              clang_libdir.join('%s-fuchsia' % arch, 'lib', 'libc++fs.a')])
-
-  for arch in ['aarch64', 'armv7', 'i386', 'x86_64']:
-    short_triple = ('%s-linux-gnu' % arch) + ('eabihf' if arch == 'armv7' else '')
-    long_triple = ('%s-unknown-linux-gnu' % arch) + ('eabihf' if arch == 'armv7' else '')
-    api.python('create %s symlink' % long_triple,
-               api.resource('create_symlink.py'),
-               [short_triple, clang_libdir.join(long_triple)])
-    api.step('create %s libc++fs.a' % short_triple,
-             [cipd_dir.join('bin', 'llvm-ar'), 'rcsD',
-              clang_libdir.join(short_triple, 'lib', 'libc++fs.a')])
-
-  if api.platform.is_mac:
-    for l in ['libc++fs.a', 'libc++abi.a', 'libunwind.a']:
-      api.step('create %s' % l,
-               [cipd_dir.join('bin', 'llvm-ar'), 'rcsD',
-                pkg_dir.join('lib', l)])
-
-
   # TODO(TO-471): Ideally this would be done by the cmake build itself.
   manifest_format = ''
   for soname in [
