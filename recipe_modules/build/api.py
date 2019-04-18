@@ -287,7 +287,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   FuchsiaBuildResults = FuchsiaBuildResults
   HOST_TESTS_NINJA_TARGET = 'HOST_TESTS_NINJA_TARGET'
 
-  def __init__(self, clang_toolchain, target, build_type, packages, variants,
+  def __init__(self, clang_toolchain, target, build_type, packages, universe_packages,
+               variants,
                gn_args, ninja_targets, board, product, zircon_args, run_tests,
                include_breakpad_symbols, include_symbol_archive, run_host_tests,
                debug_symbol_bucket, environment_tags, *args, **kwargs):
@@ -296,6 +297,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._target = target
     self._build_type = build_type
     self._packages = packages
+    self._universe_packages = universe_packages
     self._variants = variants
     self._gn_args = gn_args
     self._ninja_targets = ninja_targets
@@ -381,6 +383,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         target=self._target,
         build_type=self._build_type,
         packages=self._packages,
+        universe_packages=self._universe_packages,
         variants=self._variants,
         gn_args=self._gn_args,
         ninja_targets=list(ninja_targets),
@@ -400,6 +403,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                    target,
                    build_type,
                    packages,
+                   universe_packages=[],
                    variants=(),
                    gn_args=None,
                    ninja_targets=(),
@@ -416,6 +420,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       target (str): The build target, see TARGETS for allowed targets
       build_type (str): One of the build types in BUILD_TYPES
       packages (sequence[str]): A sequence of packages to pass to GN to build
+      universe_packages (sequence[str]): A sequence of packages to pass to GN
+        to build and add to the set of 'universe" packages
       variants (sequence[str]): A sequence of build variant selectors to pass
         to GN in `select_variant`
       gn_args (sequence[str]): Additional arguments to pass to GN
@@ -488,6 +494,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             build=build,
             build_type=build_type,
             packages=packages,
+            universe_packages=universe_packages,
             variants=variants,
             gn_args=gn_args,
             ninja_targets=list(ninja_targets),
@@ -557,9 +564,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       cmd.extend(zircon_args)
     self.m.step('zircon', cmd)
 
-  def _with_options(self, build, build_type, packages, variants, gn_args,
-                     ninja_targets, board, product, collect_build_metrics,
-                     build_images, archives_to_build, jobs):
+  def _with_options(self, build, build_type, packages, universe_packages,
+                    variants, gn_args, ninja_targets, board, product,
+                    collect_build_metrics, build_images, archives_to_build,
+                    jobs):
     """Builds fuchsia given a FuchsiaBuildResults and other GN options."""
     with self.m.step.nest('build fuchsia'):
       # Set the path to GN and Ninja executables since they are not installed from CIPD.
@@ -571,6 +579,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           build_type=build_type,
           is_debug=build_type == 'debug',
           packages=packages,
+          universe_packages=universe_packages,
           product=product,
           target=build.target,
           variants=variants,
@@ -999,6 +1008,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                        board=None,
                        build_type=None,
                        packages=(),
+                       universe_packages=(),
                        product=None,
                        variants=()):
     """Creates Fuchsia-specific GN command line arguments.
@@ -1027,6 +1037,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       args.append(
           base_package_labels_format % ','.join(
               '"%s"' % pkg for pkg in packages))
+
+    if universe_packages:
+      universe_package_labels_format = 'universe_package_labels=[%s]'
+      # if product is set, append to universe_package_labels.
+      if product:
+        universe_package_labels_format = 'universe_package_labels+=[%s]'
+
+      args.append(
+          universe_package_labels_format % ','.join(
+              '"%s"' % pkg for pkg in universe_packages))
 
     args.extend({
         'lto': [

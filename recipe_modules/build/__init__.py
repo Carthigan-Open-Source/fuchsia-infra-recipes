@@ -63,6 +63,12 @@ PROPERTIES = {
             kind=List(basestring),
             help='Packages to build',
             default=[]),
+    'build.universe_packages':
+        Property(
+            param_name="universe_packages",
+            kind=List(basestring),
+            help='Packages to build and add to the universe set',
+            default=[]),
     'build.variants':
         Property(
             param_name="variants",

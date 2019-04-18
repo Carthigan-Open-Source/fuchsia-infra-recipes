@@ -71,6 +71,11 @@ PROPERTIES = {
             kind=Enum(*BUILD_TYPES), help='The build type', default='debug'),
     'packages':
         Property(kind=List(basestring), help='Packages to build', default=[]),
+    'universe_packages':
+        Property(
+            kind=List(basestring),
+            help='Packages to build and add to the universe set',
+            default=[]),
     'variants':
         Property(
             kind=List(basestring),
@@ -168,7 +173,8 @@ PROPERTIES = {
 
 
 def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
-             build_type, packages, variants, gn_args, ninja_targets, board,
+             build_type, packages, universe_packages, variants, gn_args,
+             ninja_targets, board,
              product, zircon_args, include_breakpad_symbols,
              include_symbol_archive, test_in_shards, run_tests, runtests_args,
              run_host_tests, test_pool, environment_tags, device_type,
@@ -287,6 +293,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
       target=target,
       build_type=build_type,
       packages=packages,
+      universe_packages=universe_packages,
       variants=variants,
       gn_args=gn_args,
       ninja_targets=list(ninja_targets),
@@ -425,6 +432,15 @@ def GenTests(api):
           checkout_snapshot=True,
           target='x64',
           packages=['//topaz/packages:default'],
+      ),
+  )
+
+  # Test passing universe packages.
+  yield api.fuchsia.test(
+      'with_universe_packages',
+      properties=dict(
+          target='x64',
+          universe_packages=['//topaz/packages:universe'],
       ),
   )
 

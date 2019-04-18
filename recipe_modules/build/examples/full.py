@@ -44,6 +44,11 @@ PROPERTIES = {
             kind=Enum(*BUILD_TYPES), help='The build type', default='debug'),
     'packages':
         Property(kind=List(basestring), help='Packages to build', default=[]),
+    'universe_packages':
+        Property(
+            kind=List(basestring),
+            help='Packages to build and add to the universe set',
+            default=[]),
     'variants':
         Property(
             kind=List(basestring),
@@ -87,8 +92,8 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, target, build_type, packages, variants, gn_args,
-             ninja_targets, board, product, zircon_args, build_images,
+def RunSteps(api, target, build_type, packages, universe_packages, variants,
+             gn_args, ninja_targets, board, product, zircon_args, build_images,
              gcs_bucket, checkout_snapshot, run_host_tests):
   upload_results = gcs_bucket
 
@@ -113,6 +118,7 @@ def RunSteps(api, target, build_type, packages, variants, gn_args,
         target=target,
         build_type=build_type,
         packages=packages,
+        universe_packages=universe_packages,
         variants=variants,
         gn_args=gn_args,
         ninja_targets=ninja_targets,
@@ -274,6 +280,13 @@ def GenTests(api):
   yield api.build.test(
       'product',
       properties=dict(product='topaz/products/default.gni'),
+  )
+  yield api.build.test(
+      'product_with_universe_packages',
+      properties=dict(
+          product='topaz/products/default.gni',
+          universe_packages=['//topaz/packages:default'],
+      ),
   )
 
   # Test case for generating build traces and bloaty analysis
