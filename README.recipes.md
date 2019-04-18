@@ -29,6 +29,7 @@
   * [minfs](#recipe_modules-minfs)
   * [ninja](#recipe_modules-ninja)
   * [release](#recipe_modules-release)
+  * [sso](#recipe_modules-sso)
   * [tar](#recipe_modules-tar)
   * [testing](#recipe_modules-testing)
   * [testsharder](#recipe_modules-testsharder) &mdash; Recipe module that wraps the testsharder tool, which searches a Fuchsia build for test specifications and groups them into shards.
@@ -102,6 +103,7 @@
   * [sdk](#recipes-sdk) &mdash; Recipe for building Fuchsia SDKs.
   * [sdk_subbuild](#recipes-sdk_subbuild) &mdash; Recipe for building Fuchsia SDKs.
   * [sdk_trigger](#recipes-sdk_trigger) &mdash; Recipe for coordinating Fuchsia SDK build triggers.
+  * [sso:examples/full](#recipes-sso_examples_full)
   * [tar:examples/full](#recipes-tar_examples_full)
   * [testing:examples/full](#recipes-testing_examples_full)
   * [testsharder:examples/full](#recipes-testsharder_examples_full)
@@ -1282,6 +1284,22 @@ Sets the path to the Ninja executable.
 #### **class [ReleaseApi](/recipe_modules/release/api.py#10)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 ReleaseApi supports release automation.
+### *recipe_modules* / [sso](/recipe_modules/sso)
+
+#### **class [SSOApi](/recipe_modules/sso/api.py#10)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+
+API for SSO utility functions.
+
+&mdash; **def [sso\_to\_https](/recipe_modules/sso/api.py#18)(self, remote):**
+
+Transform a remote URL of SSO scheme to its associated https version.
+If not SSO, do nothing.
+
+Args:
+  remote (str): SSO or https remote URL.
+
+Returns:
+  str: input as SSO URL.
 ### *recipe_modules* / [tar](/recipe_modules/tar)
 
 [DEPS](/recipe_modules/tar/__init__.py#5): [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]
@@ -2229,6 +2247,11 @@ Recipe for building Fuchsia SDKs.
 Recipe for coordinating Fuchsia SDK build triggers.
 
 &mdash; **def [RunSteps](/recipes/sdk_trigger.py#42)(api, project, manifest, remote, checkout_snapshot, sdk_builders):**
+### *recipes* / [sso:examples/full](/recipe_modules/sso/examples/full.py)
+
+[DEPS](/recipe_modules/sso/examples/full.py#7): [sso](#recipe_modules-sso), [recipe\_engine/properties][recipe_engine/recipe_modules/properties]
+
+&mdash; **def [RunSteps](/recipe_modules/sso/examples/full.py#22)(api, remote):**
 ### *recipes* / [tar:examples/full](/recipe_modules/tar/examples/full.py)
 
 [DEPS](/recipe_modules/tar/examples/full.py#5): [tar](#recipe_modules-tar), [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/step][recipe_engine/recipe_modules/step]
