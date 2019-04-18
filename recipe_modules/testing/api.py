@@ -6,17 +6,8 @@ from recipe_engine import recipe_api
 import collections
 import copy
 import os
-import pipes
 
 import build_artifacts
-
-# Host architecture -> number of bits -> host platform name.
-# Add to this dictionary as we support building on more devices.
-HOST_PLATFORMS = {
-    'intel': {
-        64: 'x64',
-    },
-}
 
 # List of available targets.
 TARGETS = ['x64', 'arm64']
@@ -294,8 +285,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       pkgs = self.m.cipd.EnsureFile()
       pkgs.add_package('fuchsia/tools/covargs/${platform}', 'latest')
       self.m.cipd.ensure(cipd_dir, pkgs)
-
-    host_platform = HOST_PLATFORMS[self.m.platform.arch][self.m.platform.bits]
 
     output_dir = self.m.path['cleanup'].join('coverage')
     self.m.step(
