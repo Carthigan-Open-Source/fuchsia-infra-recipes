@@ -107,8 +107,8 @@ class GerritApi(recipe_api.RecipeApi):
         test_data=test_data,
     )
 
-  def set_review(self, name, change_id, labels=None, reviewers=None,
-                 ccs=None, revision='current', test_data=None):
+  def set_review(self, name, change_id, labels=None, message=None,
+                 reviewers=None, ccs=None, revision='current', test_data=None):
     """Sets a change at a revision for review. Can optionally set labels,
     reviewers, and CCs.
 
@@ -120,6 +120,7 @@ class GerritApi(recipe_api.RecipeApi):
       change_id (str): A change ID that uniquely defines a change on the host.
       labels (dict): A map of labels (with names as strings, e.g. 'Code-Review') to the
         integral values you wish to set them to.
+      message (str): A message to be added as a review comment.
       reviewers (list): A list of strings containing reviewer IDs (e.g. email addresses).
       ccs (list): A list of strings containing reviewer IDs (e.g. email addresses).
       revision (str): A revision ID that identifies a revision for the change
@@ -133,6 +134,8 @@ class GerritApi(recipe_api.RecipeApi):
     }
     if labels:
       input_json['input']['labels'] = labels
+    if message:
+      input_json['input']['message'] = message
     if reviewers or ccs:
       input_json['input']['reviewers'] = []
     if reviewers:

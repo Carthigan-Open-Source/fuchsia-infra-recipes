@@ -228,8 +228,20 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
     return CQResult.TIMEOUT
 
+  def _comment_successful_roll(self, change_ids):
+    """Writes a message signifying a successful roll for the given change_ids."""
+    message = 'Change has been successfully rolled.'
+    with self.m.step.nest('comment successful roll'):
+      for change_id in change_ids:
+        self.m.gerrit.set_review(
+            'update %s' % change_id,
+            change_id,
+            message=message,
+            test_data=self.m.json.test_api.output({}),
+        )
+
   def attempt_roll(self, gerrit_project, repo_dir, commit_message, commit_untracked=False,
-                   dry_run=False):
+                   dry_run=False, commit_ids=None):
     """Attempts to submit local edits via the CQ.
 
     It additionally has two modes of operation, dry-run mode and production mode.
@@ -262,6 +274,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
         multiline string (embedded newlines are allowed).
       commit_untracked (bool): Whether to commit untracked files as well.
       dry_run (bool): Whether to execute this method in dry_run mode.
+      commit_ids (list): A list of strings representing the change IDs of all
+        the commits included in this roll.
     """
     self.m.gerrit.ensure_gerrit()
 
@@ -286,9 +300,12 @@ class AutoRollerApi(recipe_api.RecipeApi):
     result = self._wait_for_cq(change_id, dry_run)
 
     # Interpret the result and finish.
-    if dry_run and result == CQResult.SUCCESS:
-      # Only abandon the roll on success if it was a dry-run.
-      self.m.gerrit.abandon('abandon roll: dry run complete', change_id)
+    if result == CQResult.SUCCESS:
+      if dry_run:
+        # Only abandon the roll on success if it was a dry-run.
+        self.m.gerrit.abandon('abandon roll: dry run complete', change_id)
+      elif commit_ids:
+        self._comment_successful_roll(commit_ids)
     elif result == CQResult.FAILURE:
       self._abandon_change_and_fail(reason='CQ failed', change_id=change_id)
     elif result == CQResult.TIMEOUT:

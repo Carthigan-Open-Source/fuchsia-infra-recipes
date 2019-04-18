@@ -42,6 +42,7 @@ def RunSteps(api, project, remote, commit_untracked_files, dry_run):
       commit_message='hello world!',
       commit_untracked=commit_untracked_files,
       dry_run=dry_run,
+      commit_ids=['123456789', '987654321'],
   )
 
 
