@@ -96,13 +96,6 @@ PROPERTIES = {
             kind=str,
             help='Product to build',
             default=None),
-    'build.zircon_args':
-        Property(
-            param_name="zircon_args",
-            kind=List(basestring),
-            help=
-            'Additional args to pass to zircon build using standard FOO=bar syntax.',
-            default=[]),
     'build.include_breakpad_symbols':
         Property(
             param_name="include_breakpad_symbols",

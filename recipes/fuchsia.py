@@ -93,12 +93,6 @@ PROPERTIES = {
         Property(kind=str, help='Board to build', default=None),
     'product':
         Property(kind=str, help='Product to build', default=None),
-    'zircon_args':
-        Property(
-            kind=List(basestring),
-            help=
-            'Additional args to pass to zircon build using standard FOO=bar syntax.',
-            default=[]),
     'include_breakpad_symbols':
         Property(
             kind=bool,
@@ -174,8 +168,7 @@ PROPERTIES = {
 
 def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
              build_type, packages, universe_packages, variants, gn_args,
-             ninja_targets, board,
-             product, zircon_args, include_breakpad_symbols,
+             ninja_targets, board, product, include_breakpad_symbols,
              include_symbol_archive, test_in_shards, run_tests, runtests_args,
              run_host_tests, test_pool, environment_tags, device_type,
              pave, test_timeout_secs, requires_secrets, gcs_bucket, parent_id):
@@ -299,7 +292,6 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
       ninja_targets=list(ninja_targets),
       board=board,
       product=product,
-      zircon_args=zircon_args,
       collect_build_metrics=collect_build_metrics,
       build_images=build_images,
       archives_to_build=tuple(archives_to_build),

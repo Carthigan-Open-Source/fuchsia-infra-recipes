@@ -363,23 +363,6 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/scripts/build-zircon.sh",
-      "-v",
-      "-t",
-      "arm64",
-      "-o",
-      "[START_DIR]/out/build-zircon",
-      "-j",
-      "20",
-      "GOMACC=[CACHE]/goma/client/gomacc"
-    ],
-    "name": "arm64.build.zircon",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "arm64.build.build fuchsia",
     "~followup_annotations": [
@@ -1211,23 +1194,6 @@
     "name": "x64.build.pre_goma.start_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/scripts/build-zircon.sh",
-      "-v",
-      "-t",
-      "x64",
-      "-o",
-      "[START_DIR]/out/build-zircon",
-      "-j",
-      "20",
-      "GOMACC=[CACHE]/goma/client/gomacc"
-    ],
-    "name": "x64.build.zircon",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

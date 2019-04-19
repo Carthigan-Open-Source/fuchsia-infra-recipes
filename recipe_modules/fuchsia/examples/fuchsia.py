@@ -76,12 +76,6 @@ PROPERTIES = {
         Property(kind=str, help='Board to build', default=None),
     'product':
         Property(kind=str, help='Product to build', default=None),
-    'zircon_args':
-        Property(
-            kind=List(basestring),
-            help=
-            'Additional args to pass to zircon build using standard FOO=bar syntax.',
-            default=[]),
 
     # Properties related to testing Fuchsia.
     'run_tests':
@@ -127,7 +121,7 @@ PROPERTIES = {
 def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
              build_type, packages, variants, gn_args, ninja_targets, run_tests,
              runtests_args, device_type, run_host_tests, requires_secrets, pave,
-             board, product, zircon_args, test_in_shards, gcs_bucket, host_cmd):
+             board, product, test_in_shards, gcs_bucket, host_cmd):
   upload_results = not api.properties.get('tryjob') and gcs_bucket
   build = api.buildbucket.build
 
@@ -172,7 +166,6 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
       ninja_targets=ninja_targets,
       board=board,
       product=product,
-      zircon_args=zircon_args,
       collect_build_metrics=upload_results,
       build_images=run_tests or test_in_shards,
       archives_to_build=archives_to_build,
@@ -395,10 +388,6 @@ def GenTests(api):
           target='arm64',
           variants=['host_asan', 'asan'],
       ),
-  )
-  yield api.fuchsia.test(
-      'zircon_args',
-      properties=dict(zircon_args=['FOO=BAR']),
   )
   yield api.fuchsia.test(
       'gn_args',

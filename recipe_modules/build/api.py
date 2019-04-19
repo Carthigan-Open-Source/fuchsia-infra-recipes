@@ -40,16 +40,6 @@ STORAGE_SPARSE = 'storage-sparse'
 # File in build in which the max allowable fvm.sparse.blk size is written.
 MAX_STORAGE_SPARSE_FILENAME = 'max_fvm_size.txt'
 
-# (variant_name, switch) mapping Fuchsia GN variant names (as used in the
-# variant property) to build-zircon.sh switches.
-VARIANTS_ZIRCON = [
-    ('host_asan', '-H'),
-    # TODO(ZX-2197): Don't build Zircon with ASan when building Fuchsia
-    # with ASan due to linking problems.  Long run, unclear whether we
-    # want to enable ASan in Zircon pieces on Fuchsia ASan bots.
-    #('asan', '-A'),
-]
-
 # Manifests produced by the build.
 IMAGES_JSON = 'images.json'
 ZEDBOOT_IMAGES_JSON = 'zedboot_images.json'
@@ -288,8 +278,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   HOST_TESTS_NINJA_TARGET = 'HOST_TESTS_NINJA_TARGET'
 
   def __init__(self, clang_toolchain, target, build_type, packages, universe_packages,
-               variants,
-               gn_args, ninja_targets, board, product, zircon_args, run_tests,
+               variants, gn_args, ninja_targets, board, product, run_tests,
                include_breakpad_symbols, include_symbol_archive, run_host_tests,
                debug_symbol_bucket, environment_tags, *args, **kwargs):
     super(FuchsiaBuildApi, self).__init__(*args, **kwargs)
@@ -303,7 +292,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._ninja_targets = ninja_targets
     self._board = board
     self._product = product
-    self._zircon_args = zircon_args
     self._include_breakpad_symbols = include_breakpad_symbols
     self._include_symbol_archive = include_symbol_archive
     self._run_host_tests = run_host_tests
@@ -389,7 +377,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         ninja_targets=list(ninja_targets),
         board=self._board,
         product=self._product,
-        zircon_args=self._zircon_args,
         collect_build_metrics=collect_build_metrics,
         build_images=build_images,
         archives_to_build=tuple(archives_to_build),
@@ -409,7 +396,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                    ninja_targets=(),
                    board=None,
                    product=None,
-                   zircon_args=None,
                    collect_build_metrics=False,
                    build_images=True,
                    archives_to_build=()):
@@ -428,8 +414,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       ninja_targets (sequence[str]): Additional target args to pass to ninja
       board (str): A board to pass to GN to build
       product (str): A product to pass to GN to build
-      zircon_args (sequence[str]): A sequence of Make arguments to pass when
-        building zircon.
       collect_build_metrics (bool): Whether to collect build metrics.
       build_images (bool): Whether to build the basic images needed to boot
         and test on fuchsia.
@@ -481,15 +465,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     )
 
     # We need to modify the arguments when setting up toolchain so make a copy.
-    zircon_args = zircon_args[:] if zircon_args else []
     gn_args = gn_args[:] if gn_args else []
 
-    goma_context, goma_jobs = self._setup_toolchain(zircon_args, gn_args)
+    goma_context, goma_jobs = self._setup_toolchain(gn_args)
 
     with self.m.step.nest('build'):
       with goma_context():
-        self._build_zircon(build_dir, target, variants, zircon_args, goma_jobs,
-                           checkout.root_dir)
         self._with_options(
             build=build,
             build_type=build_type,
@@ -507,7 +488,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
     return build
 
-  def _setup_toolchain(self, zircon_args, gn_args):
+  def _setup_toolchain(self, gn_args):
     if self._clang_toolchain:
       with self.m.step.nest('clang_toolchain'), self.m.context(
           infra_steps=True):
@@ -528,7 +509,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             'isolated': isolated,
         }[self._clang_toolchain['type']]()
 
-        zircon_args.append('clang_tool_dir="%s"' % clang_dir.join('bin'))
         gn_args.append('clang_prefix="%s"' % clang_dir.join('bin'))
 
       @contextmanager
@@ -539,35 +519,14 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     else:
       self.m.goma.ensure_goma()
 
-      zircon_args.append('GOMACC=%s' % self.m.goma.goma_dir.join('gomacc'))
       gn_args.extend(['use_goma=true', 'goma_dir="%s"' % self.m.goma.goma_dir]),
 
       return self.m.goma.build_with_goma, self.m.goma.jobs
 
-  def _build_zircon(self, out_dir, target, variants, zircon_args, jobs,
-                    checkout_root):
-    """Builds zircon for the specified target."""
-    cmd = [
-        checkout_root.join('scripts', 'build-zircon.sh'),
-        '-v',  # level one verbosity
-        '-t',
-        target,
-        '-o',
-        out_dir.join('build-zircon'),
-    ]
-    if variants:
-      for variant, switch in VARIANTS_ZIRCON:
-        if variant in variants:
-          cmd.append(switch)
-    cmd.extend(['-j', jobs])
-    if zircon_args:
-      cmd.extend(zircon_args)
-    self.m.step('zircon', cmd)
-
   def _with_options(self, build, build_type, packages, universe_packages,
-                    variants, gn_args, ninja_targets, board, product,
-                    collect_build_metrics, build_images, archives_to_build,
-                    jobs):
+                     variants, gn_args, ninja_targets, board, product,
+                     collect_build_metrics, build_images, archives_to_build,
+                     jobs):
     """Builds fuchsia given a FuchsiaBuildResults and other GN options."""
     with self.m.step.nest('build fuchsia'):
       # Set the path to GN and Ninja executables since they are not installed from CIPD.

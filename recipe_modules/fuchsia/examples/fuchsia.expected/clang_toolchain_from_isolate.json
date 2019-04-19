@@ -309,23 +309,6 @@
     "name": "build"
   },
   {
-    "cmd": [
-      "[START_DIR]/scripts/build-zircon.sh",
-      "-v",
-      "-t",
-      "x64",
-      "-o",
-      "[START_DIR]/out/build-zircon",
-      "-j",
-      "2",
-      "clang_tool_dir=\"[CLEANUP]/clang_tmp_1/bin\""
-    ],
-    "name": "build.zircon",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "build.build fuchsia",
     "~followup_annotations": [
