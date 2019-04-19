@@ -117,7 +117,7 @@ def gen_gndoc(api, packages):
     ]
     if packages:
       args.append(
-          'if (!defined(available)) { available = [] } available += ["%s"]' %
+          'base_package_labels += ["%s"]' %
           '","'.join(packages))
 
     data = api.path['cleanup'].join('%s.json' % target)
