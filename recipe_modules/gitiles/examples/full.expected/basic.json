@@ -259,13 +259,13 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::url]/resources/pycurl.py",
       "--url",
-      "https://fuchsia.googlesource.com/fuchsia/+/master/OWNERS",
+      "https://host.com/project/+/master/OWNERS",
       "--status-json",
       "/path/to/tmp/json",
       "--outfile",
       "/path/to/tmp/"
     ],
-    "name": "fetch master:OWNERS"
+    "name": "fetch https://host.com/project/+/master/OWNERS"
   },
   {
     "jsonResult": null,

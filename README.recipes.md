@@ -33,6 +33,7 @@
   * [tar](#recipe_modules-tar)
   * [testing](#recipe_modules-testing)
   * [testsharder](#recipe_modules-testsharder) &mdash; Recipe module that wraps the testsharder tool, which searches a Fuchsia build for test specifications and groups them into shards.
+  * [textproto](#recipe_modules-textproto)
   * [zbi](#recipe_modules-zbi)
 
 **[Recipes](#Recipes)**
@@ -107,6 +108,7 @@
   * [tar:examples/full](#recipes-tar_examples_full)
   * [testing:examples/full](#recipes-testing_examples_full)
   * [testsharder:examples/full](#recipes-testsharder_examples_full)
+  * [textproto:examples/full](#recipes-textproto_examples_full)
   * [third_party_rust_licenses](#recipes-third_party_rust_licenses) &mdash; Recipe for checking licenses in the repo hosting third-party Rust crates.
   * [tools](#recipes-tools) &mdash; Recipe for building and publishing tools.
   * [tricium/clang_tidy](#recipes-tricium_clang_tidy) &mdash; Recipe for running Tricium clang-format analyzer.
@@ -783,16 +785,18 @@ Module for polling a Git repository using the Gitiles web interface.
 
 &mdash; **def [ensure\_gitiles](/recipe_modules/gitiles/api.py#17)(self, version=None):**
 
-&mdash; **def [fetch](/recipe_modules/gitiles/api.py#72)(self, url, file_path, branch='master', step_name=None, timeout=None, test_data=None):**
+&mdash; **def [fetch](/recipe_modules/gitiles/api.py#72)(self, host, project, path, ref='master', step_name=None, timeout_secs=None):**
 
-Downloads raw file content from a Gitiles repository.
+Fetches raw file content from a Gitiles repository.
 
 Args:
-  url (str): base URL to the repository.
-  file_path (str): relative path to the file from the repository root.
-  branch (str): branch of the repository.
-  step_name (str): custom name for this step (optional).
-  timeout (int): number of seconds to wait before failing.
+  host (str): The Gerrit hostname.
+  project (string): The project name.
+  path (string): The path to the file relative to the project root.
+  ref (str): A ref to fetch from.
+  step_name (str): (optional) A custom step name.
+  timeout_secs (int): (optional) The number of seconds to wait before
+    failing.
 
 Returns:
   Raw file content.
@@ -1485,6 +1489,32 @@ Args:
 
 Returns:
   A list of Shards, each representing one test shard.
+### *recipe_modules* / [textproto](/recipe_modules/textproto)
+
+[DEPS](/recipe_modules/textproto/__init__.py#1): [gitiles](#recipe_modules-gitiles), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket]
+
+#### **class [TextProtoApi](/recipe_modules/textproto/api.py#9)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+
+API for working with textproto files.
+
+&mdash; **def [load\_from\_gitiles](/recipe_modules/textproto/api.py#18)(self, path, Type):**
+
+Loads a textproto message from Gitiles.
+
+The Gitiles host, project, and ref are inferred from the Buildbucket
+build input. This works whether the input is a GerritChange or a
+GitilesCommit.
+
+Args:
+  path (string): The path to the file relative to the project root.
+  Type: The text_format.Message type to load the proto into.
+
+Returns:
+  The string contents of the spec file.
+
+Raises:
+  AssertionError if no Buildbucket build input is provided.
+  ParseError if the text proto fails to parse into the given Type.
 ### *recipe_modules* / [zbi](/recipe_modules/zbi)
 
 [DEPS](/recipe_modules/zbi/__init__.py#1): [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
@@ -2274,6 +2304,17 @@ Recipe for coordinating Fuchsia SDK build triggers.
 [DEPS](/recipe_modules/testsharder/examples/full.py#5): [testsharder](#recipe_modules-testsharder), [recipe\_engine/path][recipe_engine/recipe_modules/path]
 
 &mdash; **def [RunSteps](/recipe_modules/testsharder/examples/full.py#10)(api):**
+### *recipes* / [textproto:examples/full](/recipe_modules/textproto/examples/full.py)
+
+[DEPS](/recipe_modules/textproto/examples/full.py#11): [gitiles](#recipe_modules-gitiles), [textproto](#recipe_modules-textproto), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/properties][recipe_engine/recipe_modules/properties]
+
+&mdash; **def [RunSteps](/recipe_modules/textproto/examples/full.py#44)(api, test):**
+
+&mdash; **def [TestFetchFromGerritChange](/recipe_modules/textproto/examples/full.py#54)(api):**
+
+&mdash; **def [TestFetchFromGitilesCommit](/recipe_modules/textproto/examples/full.py#48)(api):**
+
+&mdash; **def [TestParseError](/recipe_modules/textproto/examples/full.py#60)(api):**
 ### *recipes* / [third\_party\_rust\_licenses](/recipes/third_party_rust_licenses.py)
 
 [DEPS](/recipes/third_party_rust_licenses.py#11): [jiri](#recipe_modules-jiri), [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/python][recipe_engine/recipe_modules/python]

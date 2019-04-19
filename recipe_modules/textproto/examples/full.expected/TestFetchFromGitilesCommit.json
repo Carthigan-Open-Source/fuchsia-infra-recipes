@@ -1,0 +1,20 @@
+[
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::url]/resources/pycurl.py",
+      "--url",
+      "https://test.googlesource.com/project/+/deadbeef/spec.cfg",
+      "--status-json",
+      "/path/to/tmp/json",
+      "--outfile",
+      "/path/to/tmp/"
+    ],
+    "name": "fetch https://test.googlesource.com/project/+/deadbeef/spec.cfg"
+  },
+  {
+    "jsonResult": null,
+    "name": "$result"
+  }
+]

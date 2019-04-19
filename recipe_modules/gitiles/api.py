@@ -69,22 +69,29 @@ class GitilesApi(recipe_api.RecipeApi):
         step_test_data=test_data
     ).json.output
 
-  def fetch(self, url, file_path, branch='master', step_name=None,
-            timeout=None, test_data=None):
-    """Downloads raw file content from a Gitiles repository.
+  def fetch(self, host, project, path, ref='master', step_name=None,
+            timeout_secs=None):
+    """Fetches raw file content from a Gitiles repository.
 
     Args:
-      url (str): base URL to the repository.
-      file_path (str): relative path to the file from the repository root.
-      branch (str): branch of the repository.
-      step_name (str): custom name for this step (optional).
-      timeout (int): number of seconds to wait before failing.
+      host (str): The Gerrit hostname.
+      project (string): The project name.
+      path (string): The path to the file relative to the project root.
+      ref (str): A ref to fetch from.
+      step_name (str): (optional) A custom step name.
+      timeout_secs (int): (optional) The number of seconds to wait before
+        failing.
 
     Returns:
       Raw file content.
-    """
+    """    
+    url = "https://{host}/{project}/+/{ref}/{path}".format(
+      host=host, project=project, ref=ref, path=path)
+
+    step_name = step_name or 'fetch ' + url
     step_result = self.m.url.get_text(
-        self.m.url.join(url, '+/%s/%s' % (branch, file_path)),
-        step_name=step_name or 'fetch %s:%s' % (branch, file_path,),
-        timeout=timeout, default_test_data=base64.b64encode(test_data))
+        url=url,
+        step_name=step_name,
+        timeout=timeout_secs,
+    )
     return base64.b64decode(step_result.output)

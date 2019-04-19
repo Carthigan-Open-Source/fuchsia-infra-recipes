@@ -14,7 +14,11 @@ def RunSteps(api):
   for ref, commit in api.gitiles.refs(url).iteritems():
     api.gitiles.log(url, ref, limit=10)
 
-  data = api.gitiles.fetch(url, 'OWNERS', test_data='foobar')
+  data = api.gitiles.fetch(
+      host='host.com',
+      project='project',
+      path='OWNERS',
+  )
   assert data == 'foobar'
 
 
@@ -34,7 +38,7 @@ def GenTests(api):
           'B',
       )
       + api.gitiles.fetch(
-          'fetch master:OWNERS',
+          'fetch https://host.com/project/+/master/OWNERS',
           'foobar'
       )
   )
