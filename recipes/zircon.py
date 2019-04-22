@@ -706,7 +706,7 @@ def RunSteps(api, project, manifest, remote, target, variants, gn_args,
     cipd_dir = api.path['start_dir'].join('cipd')
     pkgs = api.cipd.EnsureFile()
     with api.context(infra_steps=True):
-      pkgs.add_package('gn/gn/${platform}', 'latest')
+      pkgs.add_package('gn/gn/${platform}', 'git_revision:2349dc4e9609d43c552b648b05ec83a777076492')
       pkgs.add_package('infra/ninja/${platform}', 'version:1.8.2')
       api.cipd.ensure(cipd_dir, pkgs)
 
