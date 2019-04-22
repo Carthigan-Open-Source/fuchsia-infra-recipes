@@ -176,7 +176,6 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
         repo_dir=project_dir,
         commit_message=message,
         dry_run=dry_run,
-        commit_ids=[commit['id'] for commit in log]
     )
 
 
