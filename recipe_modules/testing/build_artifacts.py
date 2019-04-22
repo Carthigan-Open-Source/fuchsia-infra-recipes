@@ -43,8 +43,9 @@ class BuildArtifacts(object):
   # same IsolatedLayout should be used to download the inputs.
   IsolatedLayout = namedtuple(
       'IsolatedLayout',
-      'fuchsia_build_dir amber_files, symbolize_tool llvm_symbolizer\
-       llvm_profdata llvm_cov minfs zbi args images shards ids secret_specs',
+      'fuchsia_build_dir amber_files symbolize_tool llvm_symbolizer\
+       llvm_profdata llvm_cov minfs zbi args images shards ids\
+       authorized_key private_key secret_specs',
   )
 
   # The default layout to use when isolating BuildArtifacts. This results in the following
@@ -62,6 +63,8 @@ class BuildArtifacts(object):
   #     images.json
   #     shards.json
   #     ids.txt
+  #     authorized_key
+  #     private_key
   #     secret_specs/
   DEFAULT_ISOLATED_LAYOUT = IsolatedLayout(
       fuchsia_build_dir='fuchsia',
@@ -76,12 +79,15 @@ class BuildArtifacts(object):
       images='images.json',
       shards='shards.json',
       ids='ids.txt',
-      secret_specs='secret_specs'
+      authorized_key='authorized_key',
+      private_key='private_key',
+      secret_specs='secret_specs',
   )
 
   def __init__(self, fuchsia_build_dir, amber_files, symbolize_tool,
                llvm_symbolizer, llvm_profdata, llvm_cov, minfs, zbi, target,
-               variants, build_type, images, shards, ids, secret_specs):
+               variants, build_type, images, shards, ids, authorized_key,
+               private_key, secret_specs):
     self._fuchsia_build_dir = fuchsia_build_dir
     self._amber_files = amber_files
     self._symbolize_tool = symbolize_tool
@@ -96,6 +102,8 @@ class BuildArtifacts(object):
     self._images = images
     self._shards = shards
     self._ids = ids
+    self._authorized_key = authorized_key
+    self._private_key = private_key
     self._secret_specs = secret_specs
 
   def __deepcopy__(self, memodict):
@@ -185,6 +193,16 @@ class BuildArtifacts(object):
   def ids(self):
     """The path to the ids.txt file."""
     return self._ids
+
+  @property
+  def authorized_key(self):
+    """The path to the authorized SSH key from a fuchsia checkout."""
+    return self._authorized_key
+
+  @property
+  def private_key(self):
+    """The path to the private SSH key from a fuchsia checkout."""
+    return self._private_key
 
   @property
   def secret_specs(self):
@@ -296,6 +314,8 @@ class _Isolator:
         images=images,
         shards=shards,
         ids=build_artifacts_dir.join(self._layout.ids),
+        authorized_key=build_artifacts_dir.join(self._layout.authorized_key),
+        private_key=build_artifacts_dir.join(self._layout.private_key),
         secret_specs=build_artifacts_dir.join(self._layout.secret_specs),
     )
 
@@ -371,7 +391,14 @@ class _Isolator:
         linkname=root.join(layout.ids),
         target=inputs._ids,
     )
-
+    symlink_tree.register_link(
+        linkname=root.join(layout.authorized_key),
+        target=inputs.authorized_key,
+    )
+    symlink_tree.register_link(
+        linkname=root.join(layout.private_key),
+        target=inputs.private_key,
+    )
     if self._api.path.exists(inputs._secret_specs):
       symlink_tree.register_link(
           linkname=root.join(layout.secret_specs),

@@ -53,6 +53,11 @@ BIGQUERY_ARTIFACTS_DATASET = 'artifacts'
 # Name of the build results manifest to isolate.
 BUILD_RESULTS_JSON = 'build_results.json'
 
+# The private and authorized SSH keys pulled down in the checkout, relative to
+# the fuchsia root.
+CHECKOUT_AUTHORIZED_KEY = '.ssh/authorized_keys'
+CHECKOUT_PRIVATE_KEY = '.ssh/pkey'
+
 # Please use led to test fuchsia recipe runs when updating these pins.
 UPLOAD_DEBUG_SYMBOLS_CIPD_VERSION = 'git_revision:284bb291e2b7bbdae7211195942d483ea0492ccd'
 
@@ -105,7 +110,9 @@ class FuchsiaBuildResults(object):
         images=self.images,
         shards=shards,
         ids=self.ids,
-        secret_specs=self.secret_specs
+        authorized_key=self.checkout_root.join(CHECKOUT_AUTHORIZED_KEY),
+        private_key=self.checkout_root.join(CHECKOUT_PRIVATE_KEY),
+        secret_specs=self.secret_specs,
     )
 
   @property
