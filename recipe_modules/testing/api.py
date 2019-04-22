@@ -679,11 +679,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       if shard.device_type == 'Khadas Vim2 Max':
         botanist_cmd.extend(['-fastboot', './fastboot'])
         ensure_file.add_package(
-            'fuchsia/infra/external/fastboot/linux-amd64',
+            'fuchsia/infra/external/fastboot/${platform}',
             FASTBOOT_CIPD_VERSION,
         )
       ensure_file.add_package(
-          'fuchsia/tools/botanist/linux-amd64',
+          'fuchsia/tools/botanist/${platform}',
           self.botanist_version,
       )
 
@@ -709,10 +709,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     dimensions.update(shard.dimensions)
 
-    # If not targeting fuchsia, the task will run a machine with the same OS
-    # as the current.
     ensure_file.add_package(
-        'fuchsia/tools/testrunner/%s-amd64' % self.m.platform.name,
+        'fuchsia/tools/testrunner/${platform}',
         self.testrunner_version,
     )
 
