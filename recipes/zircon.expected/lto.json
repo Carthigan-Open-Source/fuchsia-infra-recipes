@@ -33,42 +33,6 @@
   },
   {
     "cmd": [],
-    "name": "ensure packages"
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd",
-      "-ensure-file",
-      "gn/gn/${platform} git_revision:2349dc4e9609d43c552b648b05ec83a777076492\ninfra/ninja/${platform} version:1.8.2",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "ensure packages.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:234\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"gn/gn/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.8.2---\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/ninja/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "checkout"
   },
   {
@@ -323,7 +287,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/gn",
+      "[START_DIR]/buildtools/gn",
       "gen",
       "[START_DIR]/zircon/build-x64",
       "--args=use_goma=true goma_dir=\"[CACHE]/goma/client\" variants=[\"lto\"]"
@@ -344,7 +308,7 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/cipd/ninja",
+      "[START_DIR]/buildtools/ninja",
       "-C",
       "[START_DIR]/zircon/build-x64",
       "-j",

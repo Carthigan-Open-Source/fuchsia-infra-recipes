@@ -2336,7 +2336,7 @@ Recipe for downloading and packaging Vulkan SDK.
 
 Recipe for building Zircon.
 
-&mdash; **def [Build](/recipes/zircon.py#616)(api, target, variants, gn_args, src_dir, test_cmd, needs_blkdev, device_type, cipd_dir):**
+&mdash; **def [Build](/recipes/zircon.py#616)(api, target, variants, gn_args, src_dir, test_cmd, needs_blkdev, device_type):**
 
 Builds zircon and returns a path to the build output directory.
 

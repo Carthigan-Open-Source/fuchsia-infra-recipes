@@ -614,7 +614,7 @@ def _BlockDeviceTestExtraUserManifestLines(api, tmp_dir, block_device_path):
 
 
 def Build(api, target, variants, gn_args, src_dir, test_cmd, needs_blkdev,
-          device_type, cipd_dir):
+          device_type):
   """Builds zircon and returns a path to the build output directory."""
   # Generate runcmds script to drive tests.
   tmp_dir = api.path['cleanup'].join('zircon_tmp')
@@ -702,16 +702,6 @@ def RunSteps(api, project, manifest, remote, target, variants, gn_args,
              use_kvm, run_tests, runtests_args, device_type, run_host_tests,
              gcs_bucket):
   api.goma.ensure_goma()
-  with api.step.nest('ensure packages'):
-    cipd_dir = api.path['start_dir'].join('cipd')
-    pkgs = api.cipd.EnsureFile()
-    with api.context(infra_steps=True):
-      pkgs.add_package('gn/gn/${platform}', 'git_revision:2349dc4e9609d43c552b648b05ec83a777076492')
-      pkgs.add_package('infra/ninja/${platform}', 'version:1.8.2')
-      api.cipd.ensure(cipd_dir, pkgs)
-
-  api.ninja.set_path(cipd_dir.join('ninja'))
-  api.gn.set_path(cipd_dir.join('gn'))
 
   with api.context(infra_steps=True):
     assert manifest
@@ -723,6 +713,9 @@ def RunSteps(api, project, manifest, remote, target, variants, gn_args,
         remote=remote,
         project=project,
     )
+
+  api.ninja.set_path(api.path['start_dir'].join('buildtools', 'ninja'))
+  api.gn.set_path(api.path['start_dir'].join('buildtools', 'gn'))
 
   with api.step.nest('validate checkout'):
     api.python(
@@ -744,7 +737,6 @@ def RunSteps(api, project, manifest, remote, target, variants, gn_args,
       ),
       needs_blkdev=(device_type == 'QEMU'),
       device_type=device_type,
-      cipd_dir=cipd_dir,
   )
 
 
