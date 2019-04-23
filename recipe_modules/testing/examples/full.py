@@ -325,3 +325,27 @@ def GenTests(api):
         test_task_data('Vim2'),
         api.testing.args_test_data('arm64'),
     ]))
+  yield (api.testing.test(
+    'with_experiment_ssh_into_qemu',
+    clear_default_steps=True,
+    properties={
+        'test.test_in_shards':True,
+        'experimental.ssh_into_qemu':True,
+    },
+    steps=[
+        api.testing.shards_step_data(shards=[
+            api.testsharder.shard(
+                name='QEMU',
+                tests=[
+                    api.testsharder.test(
+                        name='testa',
+                        path='/path/to/testa',
+                        os='fuchsia',
+                    )
+                ],
+                dimensions=dict(device_type='QEMU'),
+            ),
+        ]),
+        test_task_data('QEMU'),
+        api.testing.args_test_data('x64'),
+    ]))

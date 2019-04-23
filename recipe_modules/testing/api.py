@@ -46,7 +46,11 @@ PRESENTABLE_EXTS = ['.txt', '.json']
 # the most verbose, and fatal is the least.
 BOTANIST_LOG_LEVEL = 'debug'
 
+# The path to the botanist config for devices preprovisioned into containers.
 BOTANIST_DEVICE_CONFIG = '/etc/botanist/config.json'
+
+# System path at which authorized SSH keys are stored.
+AUTHORIZED_KEY_PATH = '/data/ssh/authorized_keys'
 
 
 class FuchsiaTestResults(object):
@@ -396,6 +400,16 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             if dep != test.path:
               register_link(dep)
 
+    # If targeting QEMU we include a private key corresponding to an authorized
+    # key already in the boot image; this is needed as we do not pave QEMU.
+    if shard and shard.device_type == 'QEMU':
+      isolate_tree.register_link(
+          target=build_artifacts.private_key,
+          linkname=isolate_tree.root.join(
+              build_artifacts.DEFAULT_ISOLATED_LAYOUT.private_key,
+          ),
+      )
+
     isolate_tree.create_links('create tree of build artifacts')
     isolated = self.m.isolated.isolated(isolate_tree.root)
     isolated.add_dir(isolate_tree.root)
@@ -663,18 +677,55 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     cmd = []
     outputs = []
     ensure_file = self.m.cipd.EnsureFile()
+    dimensions = {'pool': 'fuchsia.tests'}
+    if shard.device_type == 'QEMU':
+      dimensions.update(dict(os='Debian', cpu=build_artifacts.target, kvm='1'))
+    else:
+      dimensions.update(shard.dimensions)
+    if self.m.experimental.serial_log:
+      dimensions.update({'serial': '1'})
 
     if shard.targets_fuchsia:
       botanist_cmd = [
           './botanist',
           '-level', BOTANIST_LOG_LEVEL,
           'run',
-          '-config', BOTANIST_DEVICE_CONFIG,
           '-images', IMAGES_JSON,
           '-timeout', '%ds' % timeout_secs,
           '-syslog', SYSLOG_NAME,
       ] #yapf: disable
       outputs.append(SYSLOG_NAME)
+
+      config = BOTANIST_DEVICE_CONFIG
+      if shard.device_type == 'QEMU':
+        self.m.zbi.zbi_path = build_artifacts.zbi
+        self.m.zbi.copy_and_extend(
+            'embed authorized key',
+            input_image=build_artifacts.fuchsia_build_dir.join(
+                build_artifacts.images['zircon-a']['path']),
+            output_image=build_artifacts.fuchsia_build_dir.join(
+                build_artifacts.images['zircon-a']['path']),
+            manifest={
+              AUTHORIZED_KEY_PATH : build_artifacts.authorized_key,
+            },
+        )
+        botanist_cmd.extend(['-ssh', build_artifacts.DEFAULT_ISOLATED_LAYOUT.private_key])
+        config = './qemu.json'
+        qemu_config = [{
+            'type': 'qemu',
+            'path': './qemu/bin',
+            'target': build_artifacts.target,
+            # TODO(joshuaseaton): Make cpu and memory values defaults.
+            'cpu': 4,
+            'memory': 4096,
+            'kvm': True,
+        }]
+        self._write_json('write qemu config', qemu_config,
+                         isolate_tree.root.join('qemu.json'))
+        ensure_file.add_package('fuchsia/qemu/${platform}', 'latest',
+                                subdir=self.qemu_version)
+
+      botanist_cmd.extend(['-config', config])
 
       if shard.device_type == 'Khadas Vim2 Max':
         botanist_cmd.extend(['-fastboot', './fastboot'])
@@ -702,13 +753,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     isolated_hash = self._isolate_build_artifacts(isolate_tree, build_artifacts,
                                                   shard)
-    dimensions = {'pool': 'fuchsia.tests'}
-
-    if self.m.experimental.serial_log:
-      dimensions.update({'serial': '1'})
-
-    dimensions.update(shard.dimensions)
-
     ensure_file.add_package(
         'fuchsia/tools/testrunner/${platform}',
         self.testrunner_version,
@@ -738,20 +782,17 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   def _extract_test_results(self,
                             step_name,
-                            is_qemu,
                             archive_path,
+                            is_minfs=False,
                             leak_to=None):
     """Extracts test results from an archive.
 
-    The format of the archive depends on device_type, so that is used to
-    determine the method we use to extract test results.
-
     Args:
       step_name (str): The name of the step.
-      is_qemu (bool): Whether it is QEMU test results that are to be extracted,
-        in which case it is assumed that the archive in question is a minfs
-        image; else, it is assumed that it is a tar file.
       archive_path (Path): The path to the archive which contains test results.
+      is_minfs (bool): Whether the archive in question is a minfs image
+        containing QEMU test results. If false, then the archive is assumed to
+        be a tar file.
       leak_to (Path): Optionally leak the contents of the archive to a
         directory.
 
@@ -759,19 +800,19 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       A dict mapping a filepath relative to the root of the archive to the
       contents of that file in the archive.
     """
-    if is_qemu:
+    if is_minfs:
       return self.m.minfs.copy_image(
           step_name=step_name,
           image_path=archive_path,
           out_dir=leak_to,
       ).raw_io.output_dir
-    else:
-      self.m.tar.ensure_tar()
-      return self.m.tar.extract(
-          step_name=step_name,
-          path=archive_path,
-          directory=self.m.raw_io.output_dir(leak_to=leak_to),
-      ).raw_io.output_dir
+
+    self.m.tar.ensure_tar()
+    return self.m.tar.extract(
+        step_name=step_name,
+        path=archive_path,
+        directory=self.m.raw_io.output_dir(leak_to=leak_to),
+    ).raw_io.output_dir
 
   def _decrypt_secrets(self, build_artifacts):
     """Decrypts the secrets included in the build.
@@ -941,7 +982,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         test_results_dir = self.results_dir_on_host.join('target', result.id)
         test_results_map = self._extract_test_results(
             step_name='extract results',
-            is_qemu=device_type == 'QEMU',
+            is_minfs=device_type == 'QEMU',
             archive_path=result.outputs[archive_name],
             # Write test results to a subdirectory of |results_dir_on_host|
             # so as not to collide with host test results.
@@ -996,13 +1037,16 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     # Generate Swarming task requests.
     task_requests = []
-    is_qemu = {}
+    is_legacy_qemu = {}
     for shard in shards:
       with self.m.step.nest('shard %s' % shard.name):
         # Copy the build_artifacts object to be modified for each shard.
         build_artifacts = copy.deepcopy(orig_build_artifacts)
 
-        is_qemu[shard.name] = shard.device_type == 'QEMU'
+        is_legacy_qemu[shard.name] = (
+            not self.m.experimental.ssh_into_qemu and
+            shard.device_type == 'QEMU'
+        )
 
         # Produce runtests file for shard.
         test_locations = []
@@ -1053,14 +1097,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         # arm64 hardware targets have a stable version of Zedboot on their
         # recovery partition, we do not want to send the build Zedboot
         # to overwrite it.
-        if build_artifacts.target == 'arm64' and not is_qemu[shard.name]:
+        if build_artifacts.target == 'arm64' and shard.device_type != 'QEMU':
           for image in build_artifacts.images.keys():
             if 'bootserver_pave' in build_artifacts.images[image]:
               build_artifacts.images[image]['bootserver_pave'] = filter(
                   lambda x: x not in ('--zirconb', '--zirconr'),
                   build_artifacts.images[image]['bootserver_pave'])
 
-        if shard.device_type == 'QEMU':
+        if is_legacy_qemu[shard.name]:
           task_requests.append(
               self._construct_qemu_task_request(
                   task_name=shard.name,
@@ -1124,11 +1168,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                 results_dir = self.results_dir_on_host.join(result.id)
                 test_results_map = self._extract_test_results(
                     step_name='extract',
-                    is_qemu=is_qemu[result.name],
                     archive_path=path,
                     # Write test results to the a subdirectory of |results_dir_on_host|
                     # so as not to collide with host test results.
                     leak_to=results_dir,
+                    is_minfs=is_legacy_qemu[result.name],
                 )
               else:
                 test_artifacts.append(path)

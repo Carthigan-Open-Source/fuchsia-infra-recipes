@@ -19,10 +19,10 @@ PROPERTIES = {
             kind=bool,
             default=False,
         ),
-    'experimental.host_driven':
+    'experimental.ssh_into_qemu':
         Property(
-            help='Enables the host-driven testing feature',
-            param_name='host_driven',
+            help='Enables QEMU testing over SSH',
+            param_name='ssh_into_qemu',
             kind=bool,
             default=False,
         ),
