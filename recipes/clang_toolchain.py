@@ -15,6 +15,7 @@ DEPS = [
   'infra/gitiles',
   'infra/goma',
   'infra/gsutil',
+  'infra/macos_sdk',
   'recipe_engine/buildbucket',
   'recipe_engine/cipd',
   'recipe_engine/context',
@@ -218,7 +219,7 @@ def RunSteps(api, repository, platform):
   else: # pragma: no cover
     assert false, "unsupported platform"
 
-  with api.goma.build_with_goma():
+  with api.macos_sdk(), api.goma.build_with_goma():
     env = {
       'CC': '%s %s' % (api.goma.goma_dir.join('gomacc'), cipd_dir.join('bin', 'clang')),
       'CFLAGS': '-O3 -fPIC --target=%s --sysroot=%s' % (target_triple, target_sysroot),

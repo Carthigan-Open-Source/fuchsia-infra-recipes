@@ -16,6 +16,7 @@ DEPS = [
   'infra/gitiles',
   'infra/goma',
   'infra/jiri',
+  'infra/macos_sdk',
   'recipe_engine/cipd',
   'recipe_engine/context',
   'recipe_engine/json',
@@ -214,7 +215,10 @@ def RunSteps(api, repository, branch, revision, platform):
       ),
   )
 
-  env = {}
+  env = {
+      'CARGO_HOME': cargo_dir,
+      'CFG_VERSION': revision,
+  }
   for gn_arch, tc_arch in TARGET_TO_ARCH.iteritems():
     env['CC_%s-fuchsia' % tc_arch] = cipd_dir.join('bin', 'clang')
     env['CXX_%s-fuchsia' % tc_arch] = cipd_dir.join('bin', 'clang++')
@@ -239,10 +243,9 @@ def RunSteps(api, repository, branch, revision, platform):
         sdk_dir.join('arch', gn_arch, 'lib'),
       )
     )
-  env['CARGO_HOME'] = cargo_dir
-  env['CFG_VERSION'] = revision
   env_prefixes = {'PATH': [cipd_dir, cipd_dir.join('bin')]}
-  with api.goma.build_with_goma():
+
+  with api.macos_sdk(), api.goma.build_with_goma():
     with api.context(cwd=build_dir, env=env, env_prefixes=env_prefixes):
       api.python(
         'rust install',
