@@ -56,7 +56,6 @@ def RunSteps(api, project, remote, use_snapshot):
   assert checkout.snapshot_file
   checkout.checkout_snapshot
   checkout.upload_results('gcs_bucket')
-  assert api.checkout.repo
 
 
 def GenTests(api):

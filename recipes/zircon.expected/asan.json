@@ -247,8 +247,8 @@
       "python",
       "-u",
       "[START_DIR]/scripts/style/verify-fidl-libraries.py",
-      "--layer",
-      "zircon"
+      "--repo",
+      "./"
     ],
     "name": "validate checkout.validate FIDL namespaces",
     "~followup_annotations": [

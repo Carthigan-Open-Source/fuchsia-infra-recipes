@@ -18,12 +18,6 @@ from recipe_engine.recipe_api import Property
 from recipe_engine.config import List
 
 PROPERTIES = {
-    'checkout.repo':
-        Property(
-            param_name="repo",
-            kind=str,
-            help='Repo to checkout, build, and test',
-            default=None),
     'checkout.project':
         Property(
             param_name="project",

@@ -7,7 +7,7 @@ from recipe_engine import recipe_test_api
 
 class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
 
-  def test(self, name, properties={}, create_shards=True):
+  def test(self, name, properties={}, tryjob=False, create_shards=True):
     """Returns a test case appropriate for yielding from GenTests().
 
     Provides default property values for the common cases.
@@ -37,7 +37,10 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
 
     # Add buildbucket properties
     git_repo = "https://fuchsia.googlesource.com/" + project
-    ret += self.m.buildbucket.ci_build(project=project, git_repo=git_repo)
+    if tryjob:
+      ret += self.m.buildbucket.try_build(project=project, git_repo=git_repo)
+    else:
+      ret += self.m.buildbucket.ci_build(project=project, git_repo=git_repo)
 
     if create_shards:
       ret += self.create_shards_step_data(shards=[

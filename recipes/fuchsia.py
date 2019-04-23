@@ -53,9 +53,6 @@ PROPERTIES = {
         Property(kind=str, help='Jiri manifest to use', default=None),
     'remote':
         Property(kind=str, help='Remote manifest repository', default=None),
-    'repo':
-        Property(
-            kind=str, help='Repo to checkout, build, and test', default=None),
     'checkout_snapshot':
         Property(
             kind=bool,
@@ -166,7 +163,7 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
+def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
              build_type, packages, universe_packages, variants, gn_args,
              ninja_targets, board, product, include_breakpad_symbols,
              include_symbol_archive, test_in_shards, run_tests, runtests_args,
@@ -181,24 +178,25 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
       raise api.step.InfraFailure(
           'the secrets pipeline is only supported in CI and on QEMU')
 
-  buildbucket_build = api.buildbucket.build
+  bb_build = api.buildbucket.build
+  bb_input = bb_build.input
   if checkout_snapshot:
     if api.properties.get('tryjob'):
-      assert len(buildbucket_build.input.gerrit_changes) == 1
+      assert len(bb_input.gerrit_changes) == 1
       checkout = api.checkout.from_patchset_snapshot(
           path=api.path['start_dir'],
-          gerrit_change=buildbucket_build.input.gerrit_changes[0])
+          gerrit_change=bb_input.gerrit_changes[0])
     else:
       checkout = api.checkout.from_commit_snapshot(
           path=api.path['start_dir'],
-          gitiles_commit=buildbucket_build.input.gitiles_commit)
+          gitiles_commit=bb_input.gitiles_commit)
 
   else:
     assert manifest
     assert remote
     checkout = api.checkout.fuchsia_with_options(
         path=api.path['start_dir'],
-        build=buildbucket_build,
+        build=bb_build,
         manifest=manifest,
         remote=remote,
         project=project,
@@ -207,55 +205,20 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
   if upload_results:
     checkout.upload_results(gcs_bucket)
 
-  with api.step.nest('validate checkout'):
-    with api.step.nest('ensure json validator'):
-      with api.context(infra_steps=True):
-        cipd_dir = api.path['start_dir'].join('cipd', 'json_validator')
-        pkgs = api.cipd.EnsureFile()
-        pkgs.add_package('fuchsia/tools/json_validator/${platform}', 'latest')
-        api.cipd.ensure(cipd_dir, pkgs)
-
-    validator = cipd_dir.join('json_validator')
-
-    if repo:
-      # Garnet & Peridot merged into the Fuchsia stem, this logic represents
-      # their current state pending further unification inside a single repo.
-      if repo == 'fuchsia':
-        layers = ['garnet', 'peridot']
-      else:
-        layers = [repo]
-      for layer in layers:
-        if layer.startswith('vendor/'):
-          vendor = layer[len('vendor/'):]
-          layer_args = [
-              '--vendor-layer',
-              vendor,
-          ]
-          namespace_args = [
-              '--namespaces',
-              vendor,
-          ]
-        else:
-          layer_args = [
-              '--layer',
-              layer,
-          ]
-          namespace_args = []
-
-        api.python(
-            'validate %s FIDL namespaces' % layer,
-            api.path['start_dir'].join('scripts', 'style',
-                                       'verify-fidl-libraries.py'),
-            args=layer_args + namespace_args)
-
-        api.python(
-            'validate %s build packages' % layer,
-            api.path['start_dir'].join('scripts', 'packages',
-                                       'verify_layer.py'),
-            args=layer_args + [
-                '--json-validator',
-                validator,
-            ])
+  # We can only derive repo from buildbucket when triggered in CI or CQ;
+  # validate the checkout then.
+  if len(bb_input.gerrit_changes) > 0 or bb_input.gitiles_commit.project:
+    if len(bb_input.gerrit_changes) > 0:
+      repo = bb_input.gerrit_changes[0].project
+    else:
+      repo = bb_input.gitiles_commit.project
+    with api.step.nest('validate checkout'):
+      api.python(
+          'validate FIDL namespaces',
+          api.path['start_dir'].join('scripts', 'style',
+                                     'verify-fidl-libraries.py'),
+          args=['--repo', repo if repo != 'fuchsia' else './'],
+      )
 
   collect_build_metrics = upload_results
   # If we are only running host-side tests then we do not need the full
@@ -302,7 +265,7 @@ def RunSteps(api, project, manifest, remote, repo, checkout_snapshot, target,
     host_test_results.raise_failures()
 
   if upload_results:
-    build.upload_results(gcs_bucket=gcs_bucket, repo=repo)
+    build.upload_results(gcs_bucket=gcs_bucket)
 
   shards = None
 
@@ -434,13 +397,6 @@ def GenTests(api):
           target='x64',
           universe_packages=['//topaz/packages:universe'],
       ),
-  )
-
-  # Test the 'vendor/x' case of verifying build packages.
-  # The non-vendor case is tested by most other tests.
-  yield api.fuchsia.test(
-      'build-packages-vendor',
-      properties=dict(repo='vendor/foobar'),
   )
 
   # Test cases for generating symbol files as part of the build

@@ -264,12 +264,12 @@ class FuchsiaBuildResults(object):
 
 
 
-  def upload_results(self, gcs_bucket, repo, build_id=None):
+  def upload_results(self, gcs_bucket, build_id=None):
     """Upload build results to a given GCS bucket."""
     assert gcs_bucket
     with self._api.step.nest('upload build results'):
       self._api.build._upload_build_results(self, gcs_bucket, build_id)
-      self._api.build._upload_package_snapshot(self, gcs_bucket, repo, build_id)
+      self._api.build._upload_package_snapshot(self, gcs_bucket, build_id)
 
 
 class FuchsiaBuildApi(recipe_api.RecipeApi):
@@ -750,7 +750,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self.m.step('upload debug symbols', cmd)
 
 
-  def _upload_package_snapshot(self, build_results, gcs_bucket, repo, build_id):
+  def _upload_package_snapshot(self, build_results, gcs_bucket,  build_id):
     assert gcs_bucket
     snapshot_path = build_results.fuchsia_build_dir.join(
         'obj', 'build', 'images', 'system.snapshot')
@@ -787,7 +787,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         'gitiles_commit': [self.m.buildbucket.gitiles_commit.id],
         'datetime': str(self.m.buildbucket.build.create_time.ToDatetime()),
         'start_time': str(self.m.buildbucket.build.start_time.ToDatetime()),
-        'repo': repo,
+        'repo': self.m.buildbucket.build_input.gitiles_commit.project,
         'arch': build_results.target,
         'product': build_results.product,
         'board': build_results.board,

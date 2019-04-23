@@ -172,7 +172,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
   )
 
   if upload_results:
-    build.upload_results(gcs_bucket=gcs_bucket, repo='vender/foobar')
+    build.upload_results(gcs_bucket=gcs_bucket)
 
   shards = None
   if test_in_shards or api.testing.tests_in_shards:

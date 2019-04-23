@@ -13,6 +13,7 @@ DEPS = [
     'infra/build',
     'infra/checkout',
     'infra/testsharder',
+    'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',
@@ -43,56 +44,21 @@ def RunSteps(api, gcs_bucket, parent_id):
     if upload_results:
         checkout.upload_results(gcs_bucket, parent_id)
 
-    with api.step.nest('validate checkout'):
-        with api.step.nest('ensure json validator'):
-            with api.context(infra_steps=True):
-                cipd_dir = api.path['start_dir'].join('cipd', 'json_validator')
-                pkgs = api.cipd.EnsureFile()
-                pkgs.add_package('fuchsia/tools/json_validator/${platform}',
-                                 'latest')
-                api.cipd.ensure(cipd_dir, pkgs)
-
-        validator = cipd_dir.join('json_validator')
-
-        if api.checkout.repo:
-            # Garnet & Peridot merged into the Fuchsia stem, this logic represents
-            # their current state pending further unification inside a single repo.
-            if api.checkout.repo == 'fuchsia':
-                layers = ['garnet', 'peridot']
-            else:
-                layers = [api.checkout.repo]
-            for layer in layers:
-                if layer.startswith('vendor/'):
-                    vendor = layer[len('vendor/'):]
-                    layer_args = [
-                        '--vendor-layer',
-                        vendor,
-                    ]
-                    namespace_args = [
-                        '--namespaces',
-                        vendor,
-                    ]
-                else:
-                    layer_args = [
-                        '--layer',
-                        layer,
-                    ]
-                    namespace_args = []
-
-                api.python(
-                    'validate %s FIDL namespaces' % layer,
-                    api.path['start_dir'].join('scripts', 'style',
-                                               'verify-fidl-libraries.py'),
-                    args=layer_args + namespace_args)
-
-                api.python(
-                    'validate %s build packages' % layer,
-                    api.path['start_dir'].join('scripts', 'packages',
-                                               'verify_layer.py'),
-                    args=layer_args + [
-                        '--json-validator',
-                        validator,
-                    ])
+    # We can only derive repo from buildbucket when triggered in CI or CQ;
+    # validate the checkout then.
+    bb_input = api.buildbucket.build_input
+    if len(bb_input.gerrit_changes) > 0 or bb_input.gitiles_commit.project:
+      if len(bb_input.gerrit_changes) > 0:
+        repo = bb_input.gerrit_changes[0].project
+      else:
+        repo = bb_input.gitiles_commit.project
+      with api.step.nest('validate checkout'):
+        api.python(
+            'validate FIDL namespaces',
+            api.path['start_dir'].join('scripts', 'style',
+                                       'verify-fidl-libraries.py'),
+            args=['--repo', repo if repo != 'fuchsia' else './'],
+        )
 
     collect_build_metrics = upload_results
     # If we are only running host-side tests then we do not need the full
@@ -106,8 +72,7 @@ def RunSteps(api, gcs_bucket, parent_id):
         host_test_results.raise_failures()
 
     if upload_results:
-        build.upload_results(
-            gcs_bucket=gcs_bucket, repo=api.checkout.repo, build_id=parent_id)
+        build.upload_results(gcs_bucket=gcs_bucket, build_id=parent_id)
 
     # Run the testsharder to collect test specifications and shard them.
     # Always create shards regardless test_in_shards in true or not.
@@ -137,7 +102,6 @@ def GenTests(api):
         tryjob=False,
         properties=dict(
             {
-                'checkout.repo': 'vendor/foobar',
                 'gcs_bucket': 'fuchsia-infra',
                 'checkout.project': 'integration',
                 'checkout.manifest': 'minimal',
@@ -155,7 +119,6 @@ def GenTests(api):
         tryjob=False,
         properties=dict(
             {
-                'checkout.repo': 'vendor/foobar',
                 'gcs_bucket': 'fuchsia-infra',
                 'checkout.project': 'integration',
                 'checkout.manifest': 'minimal',
@@ -165,13 +128,28 @@ def GenTests(api):
                 'default', properties=dict({
                     'build.run_tests': True,
                 }))
+    yield api.checkout.test(
+        'default_cq',
+        tryjob=True,
+        properties=dict(
+            {
+                'gcs_bucket': 'fuchsia-infra',
+                'checkout.project': 'integration',
+                'checkout.manifest': 'minimal',
+                'checkout.remote': 'https://fuchsia.googlesource.com/manifest',
+                'experimental.builder_tester': True,
+            })) + api.build.test(
+                'default_cq',
+                tryjob=True,
+                properties=dict({
+                    'build.run_tests': True,
+                }))
 
     yield api.checkout.test(
         'build_type_release_not_run_tests',
         tryjob=False,
         properties=dict(
             {
-                'checkout.repo': 'vendor/foobar',
                 'gcs_bucket': 'fuchsia-infra',
                 'checkout.project': 'integration',
                 'checkout.manifest': 'minimal',
@@ -187,7 +165,6 @@ def GenTests(api):
         tryjob=False,
         properties=dict(
             {
-                'checkout.repo': 'fuchsia',
                 'gcs_bucket': 'fuchsia-infra',
                 'checkout.project': 'integration',
                 'checkout.manifest': 'minimal',

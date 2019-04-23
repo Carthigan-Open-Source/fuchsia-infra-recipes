@@ -151,7 +151,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
     pass
 
   if upload_results:
-    build.upload_results(gcs_bucket=gcs_bucket, repo='vendor/foobar')
+    build.upload_results(gcs_bucket=gcs_bucket)
 
   if host_test_results:
     # Ensure failed_test_outputs gets filled out when tests fail.
@@ -183,6 +183,8 @@ def AssertEqual(name, exp, act):
 def GenTests(api):
   # Test cases that run no tests.
   yield api.build.test('default', properties={})
+
+  yield api.build.test('default_cq', tryjob=True)
 
   # Various property edge cases.
   yield api.build.test(

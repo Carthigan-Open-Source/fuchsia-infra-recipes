@@ -729,7 +729,7 @@ def RunSteps(api, project, manifest, remote, target, variants, gn_args,
         'validate FIDL namespaces',
         api.path['start_dir'].join('scripts', 'style',
                                    'verify-fidl-libraries.py'),
-        args=['--layer', 'zircon'])
+        args=['--repo', './'])
 
   src_dir = api.path['start_dir'].join('zircon')
   build_dir = Build(

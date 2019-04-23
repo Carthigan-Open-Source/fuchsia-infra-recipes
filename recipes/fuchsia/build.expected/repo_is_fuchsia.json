@@ -252,92 +252,14 @@
     "name": "validate checkout"
   },
   {
-    "cmd": [],
-    "name": "validate checkout.ensure json validator",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd/json_validator",
-      "-ensure-file",
-      "fuchsia/tools/json_validator/${platform} latest",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "validate checkout.ensure json validator.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/json_validator/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
     "cmd": [
       "python",
       "-u",
       "[START_DIR]/scripts/style/verify-fidl-libraries.py",
-      "--layer",
-      "garnet"
+      "--repo",
+      "topaz"
     ],
-    "name": "validate checkout.validate garnet FIDL namespaces",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[START_DIR]/scripts/packages/verify_layer.py",
-      "--layer",
-      "garnet",
-      "--json-validator",
-      "[START_DIR]/cipd/json_validator/json_validator"
-    ],
-    "name": "validate checkout.validate garnet build packages",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[START_DIR]/scripts/style/verify-fidl-libraries.py",
-      "--layer",
-      "peridot"
-    ],
-    "name": "validate checkout.validate peridot FIDL namespaces",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[START_DIR]/scripts/packages/verify_layer.py",
-      "--layer",
-      "peridot",
-      "--json-validator",
-      "[START_DIR]/cipd/json_validator/json_validator"
-    ],
-    "name": "validate checkout.validate peridot build packages",
+    "name": "validate checkout.validate FIDL namespaces",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
