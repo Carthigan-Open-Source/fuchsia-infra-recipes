@@ -138,8 +138,13 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
           '--log-url', 'dummy_url'])
   ]
 
+  # This builds Fuchsia at the given revision and kicks off a swarming task
+  # to run the tests.  It returns a function that, when called, will wait
+  # for the swarming job to complete and return the test results.  This
+  # division into two parts allows swarming tasks to run concurrently.
   def TestVersion(before_or_after, git_rev):
-    with api.step.nest(before_or_after):
+    with api.step.nest('build and launch tests for "%s" revision'
+                       % before_or_after):
       GitCheckout(api, repo, git_rev)
       build = api.build.with_options(
           build_dir=api.path['start_dir'].join('out'),
@@ -161,7 +166,7 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
       api.step('binary size data', ['cat', snapshot_file])
 
       build_artifacts = build.get_artifacts()
-      test_results = api.testing.deprecated_test(
+      collect_func = api.testing.deprecated_test_async(
           build_artifacts=build_artifacts,
           pool=test_pool,
           pave=pave,
@@ -175,20 +180,31 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
               'zone': 'cloud',
           },
       )
-      # Make a copy of the perf test results directory.
-      copied_dir = api.path['start_dir'].join('perf_results_%s'
-                                              % before_or_after)
-      api.step('copy perf test results', ['cp', '-r', test_results.results_dir,
-                                          copied_dir])
 
-      return {'binary_size_data_file': copied_file,
-              'perf_test_results_dir': copied_dir}
+    def finish_func():
+      with api.step.nest('collect results for "%s" revision' % before_or_after):
+        test_results = collect_func()
+        # Make a copy of the perf test results directory.
+        copied_dir = api.path['start_dir'].join('perf_results_%s'
+                                                % before_or_after)
+        api.step('copy perf test results',
+                 ['cp', '-r', test_results.results_dir, copied_dir])
+
+        return {'binary_size_data_file': copied_file,
+                'perf_test_results_dir': copied_dir}
+
+    return finish_func
 
   rev_before = GitRevParse(api, 'get "before" revision', repo, 'HEAD^')
   rev_after = GitRevParse(api, 'get "after" revision', repo, 'HEAD')
   GitLog(api, repo)
-  results_before = TestVersion('before', rev_before)
-  results_after = TestVersion('after', rev_after)
+  # Build the "before" and "after" revisions and launch swarming tasks to
+  # test them.  Building will happen sequentially, but the swarming tasks
+  # will run concurrently.
+  finish_before = TestVersion('before', rev_before)
+  finish_after = TestVersion('after', rev_after)
+  results_before = finish_before()
+  results_after = finish_after()
   # Runs with the checkout in the "after" state.
   perfcompare_tool = api.path['start_dir'].join(
       'garnet/bin/perfcompare/perfcompare.py')
@@ -209,8 +225,10 @@ def GenTests(api):
   # builds), adjust the dummy output to contain two sets of results.
   step = api.testing.tasks_step_data(api.fuchsia.m.swarming.task_result(
       id='1', name='test', outputs=['output.fs']))
-  step.step_data['before.collect'] = step.step_data['collect']
-  step.step_data['after.collect'] = step.step_data['collect']
+  step.step_data['collect results for "before" revision.collect'] = \
+      step.step_data['collect']
+  step.step_data['collect results for "after" revision.collect'] = \
+      step.step_data['collect']
   del step.step_data['collect']
 
   yield api.fuchsia.test(

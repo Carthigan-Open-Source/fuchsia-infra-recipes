@@ -1335,7 +1335,7 @@ Args:
 
 An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds.
 
-&mdash; **def [analyze\_task\_result](/recipe_modules/testing/api.py#1157)(self, result, ids_txt, symbolize_tool, llvm_symbolizer, symbolizer_output=None):**
+&mdash; **def [analyze\_task\_result](/recipe_modules/testing/api.py#1170)(self, result, ids_txt, symbolize_tool, llvm_symbolizer, symbolizer_output=None):**
 
 Analyzes a swarming.TaskResult and reports results as a step.
 
@@ -1366,9 +1366,15 @@ Args:
 
 The current version of botanist being used.
 
-&mdash; **def [deprecated\_test](/recipe_modules/testing/api.py#815)(self, build_artifacts, pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
+&mdash; **def [deprecated\_test](/recipe_modules/testing/api.py#967)(self, \*args, \*\*kwargs):**
+
+&mdash; **def [deprecated\_test\_async](/recipe_modules/testing/api.py#815)(self, build_artifacts, pool, test_cmds, device_type, timeout_secs=(40 \* 60), pave=True, requires_secrets=False, extra_dimensions={}, host_cmd=[]):**
 
 Tests a Fuchsia build on the specified device.
+
+This can be done in two parts: It kicks off a swarming task and returns
+a function that, when called, waits for the swarming task to complete
+and returns the results from the task.
 
 Expects the build and artifacts to be at the same place they were at
 the end of the build.
@@ -1386,7 +1392,8 @@ Args:
   host_cmd (List(string)): Command to run on host after paving
 
 Returns:
-  A FuchsiaTestResults representing the completed test.
+  A function that, when invoked, waits for the tests to complete and
+  returns a FuchsiaTestResults object representing the completed test.
 
 &emsp; **@property**<br>&mdash; **def [device\_type](/recipe_modules/testing/api.py#414)(self):**
 
@@ -1414,7 +1421,7 @@ The directory on target to which target test results will be written.
 
 &mdash; **def [test](/recipe_modules/testing/api.py#212)(self, build_artifacts, host_cmd=None):**
 
-&mdash; **def [test\_in\_shards](/recipe_modules/testing/api.py#958)(self, pool, build_artifacts, shards, timeout_secs=(40 \* 60)):**
+&mdash; **def [test\_in\_shards](/recipe_modules/testing/api.py#971)(self, pool, build_artifacts, shards, timeout_secs=(40 \* 60)):**
 
 Tests a Fuchsia build by sharding.
 

@@ -219,7 +219,7 @@
   },
   {
     "cmd": [],
-    "name": "before"
+    "name": "build and launch tests for \"before\" revision"
   },
   {
     "cmd": [
@@ -228,14 +228,14 @@
       ""
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "before.git checkout",
+    "name": "build and launch tests for \"before\" revision.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "before.ensure_goma",
+    "name": "build and launch tests for \"before\" revision.ensure_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -252,7 +252,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "before.ensure_goma.ensure_installed",
+    "name": "build and launch tests for \"before\" revision.ensure_goma.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -270,14 +270,14 @@
   },
   {
     "cmd": [],
-    "name": "before.build",
+    "name": "build and launch tests for \"before\" revision.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "before.build.pre_goma",
+    "name": "build and launch tests for \"before\" revision.build.pre_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -294,14 +294,14 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache"
     },
     "infra_step": true,
-    "name": "before.build.pre_goma.start_goma",
+    "name": "build and launch tests for \"before\" revision.build.pre_goma.start_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "before.build.build fuchsia",
+    "name": "build and launch tests for \"before\" revision.build.build fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -314,7 +314,7 @@
       "--check",
       "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" base_package_labels=[\"//bundles:buildbot\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
-    "name": "before.build.build fuchsia.gn gen",
+    "name": "build and launch tests for \"before\" revision.build.build fuchsia.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -327,7 +327,7 @@
       "[START_DIR]/out/x64/images.json",
       "/path/to/tmp/json"
     ],
-    "name": "before.build.build fuchsia.read image manifest",
+    "name": "build and launch tests for \"before\" revision.build.build fuchsia.read image manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -401,7 +401,7 @@
       "[START_DIR]/out/x64/zedboot_images.json",
       "/path/to/tmp/json"
     ],
-    "name": "before.build.build fuchsia.read zedboot image manifest",
+    "name": "build and launch tests for \"before\" revision.build.build fuchsia.read zedboot image manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -425,7 +425,7 @@
       "[START_DIR]/out/x64/tests.json",
       "/path/to/tmp/json"
     ],
-    "name": "before.build.build fuchsia.read test spec manifest",
+    "name": "build and launch tests for \"before\" revision.build.build fuchsia.read test spec manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -455,7 +455,7 @@
       "[START_DIR]/out/x64/pseudo_tests.json",
       "/path/to/tmp/json"
     ],
-    "name": "before.build.build fuchsia.read pseudo test spec manifest",
+    "name": "build and launch tests for \"before\" revision.build.build fuchsia.read pseudo test spec manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@[]@@@",
@@ -470,7 +470,7 @@
       "[START_DIR]/out/x64/zircon.json",
       "/path/to/tmp/json"
     ],
-    "name": "before.build.build fuchsia.read zircon ninja instructions",
+    "name": "build and launch tests for \"before\" revision.build.build fuchsia.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -485,7 +485,7 @@
   },
   {
     "cmd": [],
-    "name": "before.build.build fuchsia.ninja",
+    "name": "build and launch tests for \"before\" revision.build.build fuchsia.ninja",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -508,7 +508,7 @@
       "legacy-host_tests",
       "manifest-x64"
     ],
-    "name": "before.build.build fuchsia.ninja.zircon",
+    "name": "build and launch tests for \"before\" revision.build.build fuchsia.ninja.zircon",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -540,7 +540,7 @@
       "build/images:system_snapshot",
       "path/on/disk/to/test"
     ],
-    "name": "before.build.build fuchsia.ninja.fuchsia",
+    "name": "build and launch tests for \"before\" revision.build.build fuchsia.ninja.fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -557,7 +557,7 @@
       "[START_DIR]/out/x64/boot-created_by_recipe.bin"
     ],
     "infra_step": true,
-    "name": "before.build.build fuchsia.copy qemu-kernel to fuchsia build dir",
+    "name": "build and launch tests for \"before\" revision.build.build fuchsia.copy qemu-kernel to fuchsia build dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -573,7 +573,7 @@
       "[START_DIR]/out/x64/fvm.blk"
     ],
     "infra_step": true,
-    "name": "before.build.build fuchsia.fvm.blk size",
+    "name": "build and launch tests for \"before\" revision.build.build fuchsia.fvm.blk size",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -589,14 +589,14 @@
       "--length",
       "222"
     ],
-    "name": "before.build.build fuchsia.fvm.blk extend",
+    "name": "build and launch tests for \"before\" revision.build.build fuchsia.fvm.blk extend",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "before.build.post_goma",
+    "name": "build and launch tests for \"before\" revision.build.post_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -613,7 +613,7 @@
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache"
     },
-    "name": "before.build.post_goma.goma_jsonstatus",
+    "name": "build and launch tests for \"before\" revision.build.post_goma.goma_jsonstatus",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -640,7 +640,7 @@
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache"
     },
-    "name": "before.build.post_goma.goma_stat",
+    "name": "build and launch tests for \"before\" revision.build.post_goma.goma_stat",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -656,7 +656,7 @@
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache"
     },
-    "name": "before.build.post_goma.stop_goma",
+    "name": "build and launch tests for \"before\" revision.build.post_goma.stop_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -667,7 +667,7 @@
       "[START_DIR]/out/x64/obj/build/images/system.snapshot",
       "[START_DIR]/snapshot_before"
     ],
-    "name": "before.copy binary size data",
+    "name": "build and launch tests for \"before\" revision.copy binary size data",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -677,7 +677,7 @@
       "cat",
       "[START_DIR]/out/x64/obj/build/images/system.snapshot"
     ],
-    "name": "before.binary size data",
+    "name": "build and launch tests for \"before\" revision.binary size data",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -694,7 +694,7 @@
       "[CLEANUP]/runcmds"
     ],
     "infra_step": true,
-    "name": "before.write runcmds",
+    "name": "build and launch tests for \"before\" revision.write runcmds",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@runcmds@mkdir /tmp/infra-test-output@@@",
@@ -715,7 +715,7 @@
       "-e",
       "infra/runcmds=[CLEANUP]/runcmds"
     ],
-    "name": "before.create test zbi",
+    "name": "build and launch tests for \"before\" revision.create test zbi",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -726,7 +726,7 @@
       "[CLEANUP]/isolate_tmp_1/output.fs@1G",
       "create"
     ],
-    "name": "before.create test image",
+    "name": "build and launch tests for \"before\" revision.create test image",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -743,7 +743,7 @@
       "[CLEANUP]/isolate_tmp_1/images.json"
     ],
     "infra_step": true,
-    "name": "before.write image manifest",
+    "name": "build and launch tests for \"before\" revision.write image manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@images.json@[@@@",
@@ -811,14 +811,14 @@
       "{\"[START_DIR]/out/x64/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_1/boot-created_by_recipe.bin\"], \"[START_DIR]/out/x64/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_1/fuchsia.esp.blk\"], \"[START_DIR]/out/x64/fvm.blk\": [\"[CLEANUP]/isolate_tmp_1/fvm.blk\"], \"[START_DIR]/out/x64/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_1/fvm.sparse.blk\"], \"[START_DIR]/out/x64/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_1/netboot.zbi\"], \"[START_DIR]/out/x64/test-infra.zbi\": [\"[CLEANUP]/isolate_tmp_1/test-infra.zbi\"], \"[START_DIR]/out/x64/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_1/zircon-r.zbi\"]}"
     ],
     "infra_step": true,
-    "name": "before.create tree of build artifacts",
+    "name": "build and launch tests for \"before\" revision.create tree of build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "before.ensure isolated",
+    "name": "build and launch tests for \"before\" revision.ensure isolated",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -835,7 +835,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "before.ensure isolated.ensure_installed",
+    "name": "build and launch tests for \"before\" revision.ensure isolated.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -866,7 +866,7 @@
       "[CLEANUP]/isolate_tmp_1:."
     ],
     "infra_step": true,
-    "name": "before.isolate build artifacts",
+    "name": "build and launch tests for \"before\" revision.isolate build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
@@ -874,7 +874,7 @@
   },
   {
     "cmd": [],
-    "name": "before.ensure swarming",
+    "name": "build and launch tests for \"before\" revision.ensure swarming",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -891,7 +891,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "before.ensure swarming.ensure_installed",
+    "name": "build and launch tests for \"before\" revision.ensure swarming.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -919,7 +919,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "before.trigger 1 task",
+    "name": "build and launch tests for \"before\" revision.trigger 1 task",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -937,114 +937,8 @@
     ]
   },
   {
-    "cmd": [
-      "[CACHE]/swarming_client/swarming",
-      "collect",
-      "-server",
-      "https://example.swarmingserver.appspot.com",
-      "-task-summary-json",
-      "/path/to/tmp/json",
-      "-task-output-stdout",
-      "json",
-      "-output-dir",
-      "[CLEANUP]/swarming_tmp_2",
-      "0"
-    ],
-    "infra_step": true,
-    "name": "before.collect",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"1\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"output.fs\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 0, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"test\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"1\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@Swarming task output: test@hello world!@@@",
-      "@@@STEP_LOG_END@Swarming task output: test@@@"
-    ]
-  },
-  {
     "cmd": [],
-    "name": "before.task results",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_END@symbolized logs@@@",
-      "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
-      "@@@STEP_LOG_END@kernel log@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/zircon/prebuilt/downloads/symbolize",
-      "-ids",
-      "[START_DIR]/out/x64/ids.txt",
-      "-llvm-symbolizer",
-      "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
-      "-json-output",
-      "[CLEANUP]/symbolizer-output.json"
-    ],
-    "infra_step": true,
-    "name": "before.task results.symbolize logs",
-    "stdin": "hello world!",
-    "stdout": "/path/to/tmp/",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/build-zircon/tools/minfs",
-      "[CLEANUP]/swarming_tmp_2/1/output.fs",
-      "cp",
-      "::",
-      "[CLEANUP]/test_results/target/1"
-    ],
-    "infra_step": true,
-    "name": "before.extract results",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "before.all test results",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cp",
-      "-r",
-      "[CLEANUP]/test_results/target/1",
-      "[START_DIR]/perf_results_before"
-    ],
-    "name": "before.copy perf test results",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "after"
+    "name": "build and launch tests for \"after\" revision"
   },
   {
     "cmd": [
@@ -1053,14 +947,14 @@
       ""
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "after.git checkout",
+    "name": "build and launch tests for \"after\" revision.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "after.ensure_goma",
+    "name": "build and launch tests for \"after\" revision.ensure_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1077,7 +971,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "after.ensure_goma.ensure_installed",
+    "name": "build and launch tests for \"after\" revision.ensure_goma.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1095,14 +989,14 @@
   },
   {
     "cmd": [],
-    "name": "after.build",
+    "name": "build and launch tests for \"after\" revision.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "after.build.pre_goma",
+    "name": "build and launch tests for \"after\" revision.build.pre_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1119,14 +1013,14 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache"
     },
     "infra_step": true,
-    "name": "after.build.pre_goma.start_goma",
+    "name": "build and launch tests for \"after\" revision.build.pre_goma.start_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "after.build.build fuchsia",
+    "name": "build and launch tests for \"after\" revision.build.build fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1139,7 +1033,7 @@
       "--check",
       "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" base_package_labels=[\"//bundles:buildbot\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
-    "name": "after.build.build fuchsia.gn gen",
+    "name": "build and launch tests for \"after\" revision.build.build fuchsia.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1152,7 +1046,7 @@
       "[START_DIR]/out/x64/images.json",
       "/path/to/tmp/json"
     ],
-    "name": "after.build.build fuchsia.read image manifest",
+    "name": "build and launch tests for \"after\" revision.build.build fuchsia.read image manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -1226,7 +1120,7 @@
       "[START_DIR]/out/x64/zedboot_images.json",
       "/path/to/tmp/json"
     ],
-    "name": "after.build.build fuchsia.read zedboot image manifest",
+    "name": "build and launch tests for \"after\" revision.build.build fuchsia.read zedboot image manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -1250,7 +1144,7 @@
       "[START_DIR]/out/x64/tests.json",
       "/path/to/tmp/json"
     ],
-    "name": "after.build.build fuchsia.read test spec manifest",
+    "name": "build and launch tests for \"after\" revision.build.build fuchsia.read test spec manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -1280,7 +1174,7 @@
       "[START_DIR]/out/x64/pseudo_tests.json",
       "/path/to/tmp/json"
     ],
-    "name": "after.build.build fuchsia.read pseudo test spec manifest",
+    "name": "build and launch tests for \"after\" revision.build.build fuchsia.read pseudo test spec manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@[]@@@",
@@ -1295,7 +1189,7 @@
       "[START_DIR]/out/x64/zircon.json",
       "/path/to/tmp/json"
     ],
-    "name": "after.build.build fuchsia.read zircon ninja instructions",
+    "name": "build and launch tests for \"after\" revision.build.build fuchsia.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1310,7 +1204,7 @@
   },
   {
     "cmd": [],
-    "name": "after.build.build fuchsia.ninja",
+    "name": "build and launch tests for \"after\" revision.build.build fuchsia.ninja",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1333,7 +1227,7 @@
       "legacy-host_tests",
       "manifest-x64"
     ],
-    "name": "after.build.build fuchsia.ninja.zircon",
+    "name": "build and launch tests for \"after\" revision.build.build fuchsia.ninja.zircon",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1365,7 +1259,7 @@
       "build/images:system_snapshot",
       "path/on/disk/to/test"
     ],
-    "name": "after.build.build fuchsia.ninja.fuchsia",
+    "name": "build and launch tests for \"after\" revision.build.build fuchsia.ninja.fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1382,7 +1276,7 @@
       "[START_DIR]/out/x64/boot-created_by_recipe.bin"
     ],
     "infra_step": true,
-    "name": "after.build.build fuchsia.copy qemu-kernel to fuchsia build dir",
+    "name": "build and launch tests for \"after\" revision.build.build fuchsia.copy qemu-kernel to fuchsia build dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1398,7 +1292,7 @@
       "[START_DIR]/out/x64/fvm.blk"
     ],
     "infra_step": true,
-    "name": "after.build.build fuchsia.fvm.blk size",
+    "name": "build and launch tests for \"after\" revision.build.build fuchsia.fvm.blk size",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1414,14 +1308,14 @@
       "--length",
       "222"
     ],
-    "name": "after.build.build fuchsia.fvm.blk extend",
+    "name": "build and launch tests for \"after\" revision.build.build fuchsia.fvm.blk extend",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "after.build.post_goma",
+    "name": "build and launch tests for \"after\" revision.build.post_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1438,7 +1332,7 @@
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache"
     },
-    "name": "after.build.post_goma.goma_jsonstatus",
+    "name": "build and launch tests for \"after\" revision.build.post_goma.goma_jsonstatus",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1465,7 +1359,7 @@
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache"
     },
-    "name": "after.build.post_goma.goma_stat",
+    "name": "build and launch tests for \"after\" revision.build.post_goma.goma_stat",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1481,7 +1375,7 @@
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache"
     },
-    "name": "after.build.post_goma.stop_goma",
+    "name": "build and launch tests for \"after\" revision.build.post_goma.stop_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1492,7 +1386,7 @@
       "[START_DIR]/out/x64/obj/build/images/system.snapshot",
       "[START_DIR]/snapshot_after"
     ],
-    "name": "after.copy binary size data",
+    "name": "build and launch tests for \"after\" revision.copy binary size data",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1502,7 +1396,7 @@
       "cat",
       "[START_DIR]/out/x64/obj/build/images/system.snapshot"
     ],
-    "name": "after.binary size data",
+    "name": "build and launch tests for \"after\" revision.binary size data",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1519,7 +1413,7 @@
       "[CLEANUP]/runcmds"
     ],
     "infra_step": true,
-    "name": "after.write runcmds",
+    "name": "build and launch tests for \"after\" revision.write runcmds",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@runcmds@mkdir /tmp/infra-test-output@@@",
@@ -1540,7 +1434,7 @@
       "-e",
       "infra/runcmds=[CLEANUP]/runcmds"
     ],
-    "name": "after.create test zbi",
+    "name": "build and launch tests for \"after\" revision.create test zbi",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1548,10 +1442,10 @@
   {
     "cmd": [
       "[START_DIR]/out/build-zircon/tools/minfs",
-      "[CLEANUP]/isolate_tmp_3/output.fs@1G",
+      "[CLEANUP]/isolate_tmp_2/output.fs@1G",
       "create"
     ],
-    "name": "after.create test image",
+    "name": "build and launch tests for \"after\" revision.create test image",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1565,10 +1459,10 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"name\": \"qemu-kernel\", \n    \"path\": \"boot-created_by_recipe.bin\", \n    \"type\": \"bin\"\n  }, \n  {\n    \"bootserver_pave\": [\n      \"--fvm\"\n    ], \n    \"name\": \"storage-sparse\", \n    \"path\": \"fvm.sparse.blk\", \n    \"type\": \"blk\"\n  }, \n  {\n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ], \n    \"name\": \"zircon-a\", \n    \"path\": \"test-infra.zbi\", \n    \"type\": \"zbi\"\n  }, \n  {\n    \"bootserver_pave\": [\n      \"--efi\"\n    ], \n    \"name\": \"efi\", \n    \"path\": \"fuchsia.esp.blk\", \n    \"type\": \"blk\"\n  }, \n  {\n    \"bootserver_pave\": [\n      \"--zircon-r\"\n    ], \n    \"name\": \"zircon-r\", \n    \"path\": \"zircon-r.zbi\", \n    \"type\": \"zbi\"\n  }, \n  {\n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"name\": \"netboot\", \n    \"path\": \"netboot.zbi\", \n    \"type\": \"zbi\"\n  }, \n  {\n    \"name\": \"storage-full\", \n    \"path\": \"fvm.blk\", \n    \"type\": \"blk\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_3/images.json"
+      "[CLEANUP]/isolate_tmp_2/images.json"
     ],
     "infra_step": true,
-    "name": "after.write image manifest",
+    "name": "build and launch tests for \"after\" revision.write image manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@images.json@[@@@",
@@ -1633,10 +1527,10 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/x64/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_3/boot-created_by_recipe.bin\"], \"[START_DIR]/out/x64/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_3/fuchsia.esp.blk\"], \"[START_DIR]/out/x64/fvm.blk\": [\"[CLEANUP]/isolate_tmp_3/fvm.blk\"], \"[START_DIR]/out/x64/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_3/fvm.sparse.blk\"], \"[START_DIR]/out/x64/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_3/netboot.zbi\"], \"[START_DIR]/out/x64/test-infra.zbi\": [\"[CLEANUP]/isolate_tmp_3/test-infra.zbi\"], \"[START_DIR]/out/x64/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_3/zircon-r.zbi\"]}"
+      "{\"[START_DIR]/out/x64/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_2/boot-created_by_recipe.bin\"], \"[START_DIR]/out/x64/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_2/fuchsia.esp.blk\"], \"[START_DIR]/out/x64/fvm.blk\": [\"[CLEANUP]/isolate_tmp_2/fvm.blk\"], \"[START_DIR]/out/x64/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_2/fvm.sparse.blk\"], \"[START_DIR]/out/x64/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_2/netboot.zbi\"], \"[START_DIR]/out/x64/test-infra.zbi\": [\"[CLEANUP]/isolate_tmp_2/test-infra.zbi\"], \"[START_DIR]/out/x64/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_2/zircon-r.zbi\"]}"
     ],
     "infra_step": true,
-    "name": "after.create tree of build artifacts",
+    "name": "build and launch tests for \"after\" revision.create tree of build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1653,10 +1547,10 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/isolate_tmp_3:."
+      "[CLEANUP]/isolate_tmp_2:."
     ],
     "infra_step": true,
-    "name": "after.isolate build artifacts",
+    "name": "build and launch tests for \"after\" revision.isolate build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
@@ -1674,7 +1568,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "after.trigger 1 task",
+    "name": "build and launch tests for \"after\" revision.trigger 1 task",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1692,6 +1586,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "collect results for \"before\" revision"
+  },
+  {
     "cmd": [
       "[CACHE]/swarming_client/swarming",
       "collect",
@@ -1702,11 +1600,11 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[CLEANUP]/swarming_tmp_4",
+      "[CLEANUP]/swarming_tmp_3",
       "0"
     ],
     "infra_step": true,
-    "name": "after.collect",
+    "name": "collect results for \"before\" revision.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1736,7 +1634,7 @@
   },
   {
     "cmd": [],
-    "name": "after.task results",
+    "name": "collect results for \"before\" revision.task results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
@@ -1757,7 +1655,117 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "after.task results.symbolize logs",
+    "name": "collect results for \"before\" revision.task results.symbolize logs",
+    "stdin": "hello world!",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/build-zircon/tools/minfs",
+      "[CLEANUP]/swarming_tmp_3/1/output.fs",
+      "cp",
+      "::",
+      "[CLEANUP]/test_results/target/1"
+    ],
+    "infra_step": true,
+    "name": "collect results for \"before\" revision.extract results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect results for \"before\" revision.all test results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cp",
+      "-r",
+      "[CLEANUP]/test_results/target/1",
+      "[START_DIR]/perf_results_before"
+    ],
+    "name": "collect results for \"before\" revision.copy perf test results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect results for \"after\" revision"
+  },
+  {
+    "cmd": [
+      "[CACHE]/swarming_client/swarming",
+      "collect",
+      "-server",
+      "https://example.swarmingserver.appspot.com",
+      "-task-summary-json",
+      "/path/to/tmp/json",
+      "-task-output-stdout",
+      "json",
+      "-output-dir",
+      "[CLEANUP]/swarming_tmp_4",
+      "0"
+    ],
+    "infra_step": true,
+    "name": "collect results for \"after\" revision.collect",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"1\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"output.fs\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 0, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"test\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"1\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@Swarming task output: test@hello world!@@@",
+      "@@@STEP_LOG_END@Swarming task output: test@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect results for \"after\" revision.task results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_END@symbolized logs@@@",
+      "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
+      "@@@STEP_LOG_END@kernel log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/zircon/prebuilt/downloads/symbolize",
+      "-ids",
+      "[START_DIR]/out/x64/ids.txt",
+      "-llvm-symbolizer",
+      "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
+      "-json-output",
+      "[CLEANUP]/symbolizer-output.json"
+    ],
+    "infra_step": true,
+    "name": "collect results for \"after\" revision.task results.symbolize logs",
     "stdin": "hello world!",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
@@ -1773,14 +1781,14 @@
       "[CLEANUP]/test_results/target/1"
     ],
     "infra_step": true,
-    "name": "after.extract results",
+    "name": "collect results for \"after\" revision.extract results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "after.all test results",
+    "name": "collect results for \"after\" revision.all test results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1792,7 +1800,7 @@
       "[CLEANUP]/test_results/target/1",
       "[START_DIR]/perf_results_after"
     ],
-    "name": "after.copy perf test results",
+    "name": "collect results for \"after\" revision.copy perf test results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

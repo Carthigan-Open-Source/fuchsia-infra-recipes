@@ -812,17 +812,21 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             self.m.raw_io.output()).raw_io.output
     return secrets_map
 
-  def deprecated_test(self,
-                      build_artifacts,
-                      pool,
-                      test_cmds,
-                      device_type,
-                      timeout_secs=40 * 60,
-                      pave=True,
-                      requires_secrets=False,
-                      extra_dimensions={},
-                      host_cmd=[]):
+  def deprecated_test_async(self,
+                            build_artifacts,
+                            pool,
+                            test_cmds,
+                            device_type,
+                            timeout_secs=40 * 60,
+                            pave=True,
+                            requires_secrets=False,
+                            extra_dimensions={},
+                            host_cmd=[]):
     """Tests a Fuchsia build on the specified device.
+
+    This can be done in two parts: It kicks off a swarming task and returns
+    a function that, when called, waits for the swarming task to complete
+    and returns the results from the task.
 
     Expects the build and artifacts to be at the same place they were at
     the end of the build.
@@ -840,7 +844,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       host_cmd (List(string)): Command to run on host after paving
 
     Returns:
-      A FuchsiaTestResults representing the completed test.
+      A function that, when invoked, waits for the tests to complete and
+      returns a FuchsiaTestResults object representing the completed test.
+
     """
     # TODO(IN-831): Remove "extra_dimensions" and "host_cmd" once ACTS is migrated to
     #               use standard host-target-interation test infra
@@ -906,53 +912,60 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     with self.m.context(infra_steps=True):
       request_metadata = self.m.swarming.trigger('trigger 1 task', [task])
 
-      output_dir = self.m.path.mkdtemp('swarming')
-      results = self.m.swarming.collect(
-          'collect', tasks=request_metadata, output_dir=output_dir)
-      assert len(results) == 1, 'len(%s) != 1' % repr(results)
-      result = results[0]
+    def collect_and_process_func():
+      with self.m.context(infra_steps=True):
+        output_dir = self.m.path.mkdtemp('swarming')
+        results = self.m.swarming.collect(
+            'collect', tasks=request_metadata, output_dir=output_dir)
+        assert len(results) == 1, 'len(%s) != 1' % repr(results)
+        result = results[0]
 
-    symbolizer_output = self.m.path['cleanup'].join('symbolizer-output.json')
-    with self.m.step.nest('task results'):
-      self.analyze_task_result(
-          result=result,
-          ids_txt=build_artifacts.ids,
-          symbolizer_output=symbolizer_output,
-          symbolize_tool=build_artifacts.symbolize_tool,
-          llvm_symbolizer=build_artifacts.llvm_symbolizer,
-      )
+      symbolizer_output = self.m.path['cleanup'].join('symbolizer-output.json')
+      with self.m.step.nest('task results'):
+        self.analyze_task_result(
+            result=result,
+            ids_txt=build_artifacts.ids,
+            symbolizer_output=symbolizer_output,
+            symbolize_tool=build_artifacts.symbolize_tool,
+            llvm_symbolizer=build_artifacts.llvm_symbolizer,
+        )
 
-    with self.m.context(infra_steps=True):
-      # result.outputs contains the file outputs produced by the Swarming task,
-      # returned via isolate. It's a mapping of the 'name' of the output,
-      # represented as its relative path within the isolated it was returned in,
-      # to a Path object pointing to its location on the local disk. For each of
-      # the above tasks, there should be exactly one output.
-      assert len(result.outputs) == 1, 'len(%s) != 1' % repr(result.outputs)
-      archive_name = result.outputs.keys()[0]
+      with self.m.context(infra_steps=True):
+        # result.outputs contains the file outputs produced by the Swarming
+        # task, returned via isolate. It's a mapping of the 'name' of the
+        # output, represented as its relative path within the isolated it
+        # was returned in, to a Path object pointing to its location on the
+        # local disk. For each of the above tasks, there should be exactly
+        # one output.
+        assert len(result.outputs) == 1, 'len(%s) != 1' % repr(result.outputs)
+        archive_name = result.outputs.keys()[0]
 
-      test_results_dir = self.results_dir_on_host.join('target', result.id)
-      test_results_map = self._extract_test_results(
-          step_name='extract results',
-          is_qemu=device_type == 'QEMU',
-          archive_path=result.outputs[archive_name],
-          # Write test results to a subdirectory of |results_dir_on_host|
-          # so as not to collide with host test results.
-          leak_to=test_results_dir,
-      )
+        test_results_dir = self.results_dir_on_host.join('target', result.id)
+        test_results_map = self._extract_test_results(
+            step_name='extract results',
+            is_qemu=device_type == 'QEMU',
+            archive_path=result.outputs[archive_name],
+            # Write test results to a subdirectory of |results_dir_on_host|
+            # so as not to collide with host test results.
+            leak_to=test_results_dir,
+        )
 
-    with self.m.step.nest('all test results'):
-      test_results = self.m.testing.FuchsiaTestResults(
-          env_name=result.name,
-          results_dir=test_results_dir,
-          zircon_kernel_log=result.output,
-          outputs=test_results_map,
-          api=self.m,
-          symbolizer_output=symbolizer_output,
-      )
-      self.analyze_test_results(test_results)
-      return test_results
+      with self.m.step.nest('all test results'):
+        test_results = self.m.testing.FuchsiaTestResults(
+            env_name=result.name,
+            results_dir=test_results_dir,
+            zircon_kernel_log=result.output,
+            outputs=test_results_map,
+            api=self.m,
+            symbolizer_output=symbolizer_output,
+        )
+        self.analyze_test_results(test_results)
+        return test_results
 
+    return collect_and_process_func
+
+  def deprecated_test(self, *args, **kwargs):
+    return self.deprecated_test_async(*args, **kwargs)()
 
   # TODO(mknyszek): Rename to test and delete test when this is stable.
   def test_in_shards(self,
