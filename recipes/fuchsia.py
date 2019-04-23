@@ -207,7 +207,12 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
 
   # We can only derive repo from buildbucket when triggered in CI or CQ;
   # validate the checkout then.
-  if len(bb_input.gerrit_changes) > 0 or bb_input.gitiles_commit.project:
+  # Moreover, skip validation if checking out a snapshot, as that may have been
+  # triggered by a project not corresponding to a repo in the checkout.
+  triggered_by_ci_cq = (
+      len(bb_input.gerrit_changes) > 0 or bb_input.gitiles_commit.project
+  )
+  if triggered_by_ci_cq and not checkout_snapshot:
     if len(bb_input.gerrit_changes) > 0:
       repo = bb_input.gerrit_changes[0].project
     else:
