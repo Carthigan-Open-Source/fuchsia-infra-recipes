@@ -102,11 +102,13 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
     project_dir = api.path['start_dir'].join(*project.split('/'))
     with api.context(cwd=project_dir):
       # Read the remote URL of the repo we're rolling from.
-      roll_from_repo = SsoToHttps(api.jiri.read_manifest_element(
+      origin_manifest_element = api.jiri.read_manifest_element(
           manifest=import_in,
           element_type=roll_type,
           element_name=import_from,
-      ).get('remote'))
+      )
+
+      roll_from_repo = SsoToHttps(origin_manifest_element.get('remote'))
 
       if not revision:
         revision = api.gitiles.refs(roll_from_repo).get('refs/heads/master', None)
@@ -176,6 +178,8 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
         repo_dir=project_dir,
         commit_message=message,
         dry_run=dry_run,
+        origin_host=origin_manifest_element.get('gerrithost'),
+        commit_ids=[commit['id'] for commit in log]
     )
 
 

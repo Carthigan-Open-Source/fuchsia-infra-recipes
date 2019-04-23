@@ -47,6 +47,7 @@ def RunSteps(api):
       '-1',
       change_id,
       labels = {'Code-Review': -1},
+      message = 'set review',
       reviewers = ['test@example.com'],
       ccs = ['test2@example.com'],
   )

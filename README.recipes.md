@@ -153,7 +153,7 @@ Returns:
 
 API for writing auto-roller recipes.
 
-&mdash; **def [attempt\_roll](/recipe_modules/auto_roller/api.py#231)(self, gerrit_project, repo_dir, commit_message, commit_untracked=False, dry_run=False):**
+&mdash; **def [attempt\_roll](/recipe_modules/auto_roller/api.py#243)(self, gerrit_project, repo_dir, commit_message, commit_untracked=False, dry_run=False, origin_host=None, commit_ids=None):**
 
 Attempts to submit local edits via the CQ.
 
@@ -187,6 +187,10 @@ Args:
     multiline string (embedded newlines are allowed).
   commit_untracked (bool): Whether to commit untracked files as well.
   dry_run (bool): Whether to execute this method in dry_run mode.
+  origin_host (str): The gerrit host from which the commits in this roll
+    originated.
+  commit_ids (list): A list of strings representing the change IDs of all
+    the commits included in this roll.
 
 &emsp; **@property**<br>&mdash; **def [poll\_interval\_secs](/recipe_modules/auto_roller/api.py#38)(self):**
 
@@ -616,7 +620,7 @@ Args:
   message (str): A message explaining the reason for abandoning the change.
   test_data (recipe_test_api.StepTestData): Test JSON output data for this step.
 
-&mdash; **def [change\_details](/recipe_modules/gerrit/api.py#149)(self, name, change_id, gerrit_host=None, query_params=[], test_data=None):**
+&mdash; **def [change\_details](/recipe_modules/gerrit/api.py#152)(self, name, change_id, gerrit_host=None, query_params=[], test_data=None):**
 
 Returns a JSON dict of details regarding a specific change.
 
@@ -650,7 +654,7 @@ Args:
 
 &emsp; **@host.setter**<br>&mdash; **def [host](/recipe_modules/gerrit/api.py#56)(self, host):**
 
-&mdash; **def [restore\_change](/recipe_modules/gerrit/api.py#175)(self, name, change_id, message=None, test_data=None):**
+&mdash; **def [restore\_change](/recipe_modules/gerrit/api.py#178)(self, name, change_id, message=None, test_data=None):**
 
 Restores a change.
 
@@ -662,7 +666,7 @@ Args:
   message (str): An optional message explaining the reason for restoring the change.
   test_data (recipe_test_api.StepTestData): Test JSON output data for this step.
 
-&mdash; **def [set\_review](/recipe_modules/gerrit/api.py#110)(self, name, change_id, labels=None, reviewers=None, ccs=None, revision='current', test_data=None):**
+&mdash; **def [set\_review](/recipe_modules/gerrit/api.py#110)(self, name, change_id, labels=None, message=None, reviewers=None, ccs=None, revision='current', test_data=None):**
 
 Sets a change at a revision for review. Can optionally set labels,
 reviewers, and CCs.
@@ -675,6 +679,7 @@ Args:
   change_id (str): A change ID that uniquely defines a change on the host.
   labels (dict): A map of labels (with names as strings, e.g. 'Code-Review') to the
     integral values you wish to set them to.
+  message (str): A message to be added as a review comment.
   reviewers (list): A list of strings containing reviewer IDs (e.g. email addresses).
   ccs (list): A list of strings containing reviewer IDs (e.g. email addresses).
   revision (str): A revision ID that identifies a revision for the change
