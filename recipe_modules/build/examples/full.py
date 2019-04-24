@@ -253,6 +253,14 @@ def GenTests(api):
       }),
   )
 
+  yield api.build.test(
+      'exclude_images',
+      properties=dict({
+          'experimental.builder_tester': True,
+          'build.exclude_images': True,
+      }),
+  )
+
   yield (api.build.test(
       'storage_sparse_too_large',
       properties={

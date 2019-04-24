@@ -1034,22 +1034,23 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         )
 
         # Create new zbi image for shard and update the associated image path.
-        shard_zbi_filename = 'fuchsia-%s.zbi' % shard.name
-        shard_zbi_path = build_artifacts.fuchsia_build_dir.join(
-            shard_zbi_filename)
-        self.m.zbi.copy_and_extend(
-            step_name='create zbi',
-            # TODO(IN-655): Add support for using the netboot image in non-paving
-            # cases.
-            input_image=build_artifacts.fuchsia_build_dir.join(
-                build_artifacts.images['zircon-a']['path']),
-            output_image=shard_zbi_path,
-            manifest={
-                RUNCMDS_BOOTFS_PATH: runcmds_path,
-                runtests_file_bootfs_path: runtests_file,
-            },
-        )
-        build_artifacts.images['zircon-a']['path'] = shard_zbi_filename
+        if build_artifacts.images.get('zircon-a'):
+          shard_zbi_filename = 'fuchsia-%s.zbi' % shard.name
+          shard_zbi_path = build_artifacts.fuchsia_build_dir.join(
+              shard_zbi_filename)
+          self.m.zbi.copy_and_extend(
+              step_name='create zbi',
+              # TODO(IN-655): Add support for using the netboot image in non-paving
+              # cases.
+              input_image=build_artifacts.fuchsia_build_dir.join(
+                  build_artifacts.images['zircon-a']['path']),
+              output_image=shard_zbi_path,
+              manifest={
+                  RUNCMDS_BOOTFS_PATH: runcmds_path,
+                  runtests_file_bootfs_path: runtests_file,
+              },
+          )
+          build_artifacts.images['zircon-a']['path'] = shard_zbi_filename
 
         # arm64 hardware targets have a stable version of Zedboot on their
         # recovery partition, we do not want to send the build Zedboot

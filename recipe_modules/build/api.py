@@ -278,10 +278,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   FuchsiaBuildResults = FuchsiaBuildResults
   HOST_TESTS_NINJA_TARGET = 'HOST_TESTS_NINJA_TARGET'
 
-  def __init__(self, clang_toolchain, target, build_type, packages, universe_packages,
-               variants, gn_args, ninja_targets, board, product, run_tests,
-               include_breakpad_symbols, include_symbol_archive, run_host_tests,
-               debug_symbol_bucket, environment_tags, *args, **kwargs):
+  def __init__(self, clang_toolchain, target, build_type, packages,
+               universe_packages, variants, gn_args, ninja_targets, board,
+               product, exclude_images, run_tests, include_breakpad_symbols,
+               include_symbol_archive, run_host_tests, debug_symbol_bucket,
+               environment_tags, *args, **kwargs):
     super(FuchsiaBuildApi, self).__init__(*args, **kwargs)
     self._clang_toolchain = clang_toolchain
     self._target = target
@@ -293,6 +294,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._ninja_targets = ninja_targets
     self._board = board
     self._product = product
+    self._exclude_images = exclude_images
     self._include_breakpad_symbols = include_breakpad_symbols
     self._include_symbol_archive = include_symbol_archive
     self._run_host_tests = run_host_tests
@@ -335,14 +337,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     """The GCS bucket to upload debug symbols"""
     return self._debug_symbol_bucket
 
-  def __call__(self, checkout, collect_build_metrics, build_images=True):
+  def __call__(self, checkout, collect_build_metrics):
     """Builds Fuchsia from a Jiri checkout
 
     Args:
       checkout (CheckoutApi.CheckoutResults): The Fuchsia checkout.
       collect_build_metrics (bool): Whether to upload build metrics to cloud
         storage.
-      build_images (bool): Whether to build images need to boot and test Fuchsia.
 
     Returns:
       A FuchsiaBuildResults, representing the build.
@@ -350,7 +351,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     archives_to_build = []
     # If we are not building images, then we need not build package-related
     # targets.
-    if build_images:
+    if not self._exclude_images:
       archives_to_build.extend(['archive', 'package-archive'])
     if self._include_breakpad_symbols:
       archives_to_build.append('breakpad-symbol-archive')
@@ -379,7 +380,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         board=self._board,
         product=self._product,
         collect_build_metrics=collect_build_metrics,
-        build_images=build_images,
+        build_images=not self._exclude_images,
         archives_to_build=tuple(archives_to_build),
     )
 

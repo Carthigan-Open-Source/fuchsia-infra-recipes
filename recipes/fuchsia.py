@@ -95,6 +95,11 @@ PROPERTIES = {
             kind=bool,
             help='Whether to build and upload breakpad_symbols',
             default=False),
+    'exclude_images':
+        Property(
+            kind=bool,
+            help='Whether to not build images',
+            default=False),
     'include_symbol_archive':
         Property(
             kind=bool,
@@ -165,10 +170,11 @@ PROPERTIES = {
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
              build_type, packages, universe_packages, variants, gn_args,
-             ninja_targets, board, product, include_breakpad_symbols,
-             include_symbol_archive, test_in_shards, run_tests, runtests_args,
-             run_host_tests, test_pool, environment_tags, device_type,
-             pave, test_timeout_secs, requires_secrets, gcs_bucket, parent_id):
+             ninja_targets, board, product, exclude_images,
+             include_breakpad_symbols, include_symbol_archive, test_in_shards,
+             run_tests, runtests_args, run_host_tests, test_pool,
+             environment_tags, device_type, pave, test_timeout_secs,
+             requires_secrets, gcs_bucket, parent_id):
   tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and gcs_bucket
 
@@ -226,14 +232,10 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
       )
 
   collect_build_metrics = upload_results
-  # If we are only running host-side tests then we do not need the full
-  # set of images used to boot and test fuchsia.
-  build_images = (not run_host_tests or run_tests)
-
   archives_to_build = []
   # If we are not building images, then we need not build package-related
   # targets.
-  if build_images:
+  if not exclude_images:
     archives_to_build.extend(['archive', 'package-archive'])
   if include_breakpad_symbols:
     archives_to_build.append('breakpad-symbol-archive')
@@ -261,7 +263,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
       board=board,
       product=product,
       collect_build_metrics=collect_build_metrics,
-      build_images=build_images,
+      build_images=not exclude_images,
       archives_to_build=tuple(archives_to_build),
   )
 
@@ -352,12 +354,16 @@ def GenTests(api):
       'host_tests',
       properties=dict(
           ninja_targets=['build/gn:host_tests'],
+          exclude_images=True,
           run_host_tests=True,
       ))
   host_targets = ['host_x64/a', 'host_x64/b']
   yield api.fuchsia.test(
       'host_tests_no_ninja_targets',
-      properties=dict(run_host_tests=True),
+      properties=dict(
+          exclude_images=True,
+          run_host_tests=True,
+      ),
       steps=[
           api.fuchsia.step_data(
               'build.build fuchsia.ls host executables',

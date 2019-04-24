@@ -96,6 +96,12 @@ PROPERTIES = {
             kind=str,
             help='Product to build',
             default=None),
+    'build.exclude_images':
+        Property(
+            param_name='exclude_images',
+            kind=bool,
+            help='Whether to exclude the building of images',
+            default=False),
     'build.include_breakpad_symbols':
         Property(
             param_name="include_breakpad_symbols",

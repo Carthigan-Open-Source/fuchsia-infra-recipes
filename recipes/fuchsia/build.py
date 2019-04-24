@@ -61,11 +61,7 @@ def RunSteps(api, gcs_bucket, parent_id):
         )
 
     collect_build_metrics = upload_results
-    # If we are only running host-side tests then we do not need the full
-    # set of images used to boot and test fuchsia.
-    build_images = (not api.build.run_host_tests or api.build.run_tests)
-
-    build = api.build(checkout, collect_build_metrics, build_images)
+    build = api.build(checkout, collect_build_metrics)
 
     if api.build.run_host_tests:
         host_test_results = api.build.test_on_host(build)
@@ -111,6 +107,7 @@ def GenTests(api):
                 'default',
                 properties=dict({
                     'build.run_host_tests': True,
+                    'build.exclude_images': True,
                 }),
                 create_shards=False)
 
