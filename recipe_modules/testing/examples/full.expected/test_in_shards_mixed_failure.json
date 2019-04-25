@@ -1025,7 +1025,7 @@
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@"
@@ -1105,7 +1105,7 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia-0000 test results.all passed tests./hello",
+    "name": "fuchsia-0000 test results.all passed tests.hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@stdio@hello@@@",
@@ -1134,7 +1134,7 @@
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"FAIL\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@"
@@ -1244,7 +1244,7 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia-0001 test results./hello",
+    "name": "fuchsia-0001 test results.hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdio@hello@@@",

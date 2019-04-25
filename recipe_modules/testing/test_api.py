@@ -129,10 +129,9 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     else:
       step_name = 'extract results'
 
-    test_name_prefix = ''
     summary_json = self.m.json.dumps({
         'tests': [{
-            'name': '%s/hello' % test_name_prefix,
+            'name': 'hello',
             'output_file': 'hello.out',
             'result': result
         },

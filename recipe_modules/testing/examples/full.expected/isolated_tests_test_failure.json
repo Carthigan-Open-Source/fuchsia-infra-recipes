@@ -551,7 +551,7 @@
     "cmd": [],
     "name": "all test results",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"FAIL\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@"
@@ -559,7 +559,7 @@
   },
   {
     "cmd": [],
-    "name": "all test results./hello",
+    "name": "all test results.hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@stdio@hello@@@",
@@ -593,7 +593,7 @@
       "failure": {
         "step": ""
       },
-      "humanReason": "Test failure(s): /hello, benchmark.catapult_json"
+      "humanReason": "Test failure(s): hello, benchmark.catapult_json"
     },
     "name": "$result"
   }

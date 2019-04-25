@@ -118,8 +118,6 @@ PROPERTIES = {
             kind=str,
             help='Shell-quoted string to add to the runtests commandline',
             default=''),
-    'run_host_tests':
-        Property(kind=bool, help='Whether to run host tests', default=False),
     'test_pool':
         Property(
             kind=str,
@@ -172,9 +170,8 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
              build_type, packages, universe_packages, variants, gn_args,
              ninja_targets, board, product, exclude_images,
              include_breakpad_symbols, include_symbol_archive, test_in_shards,
-             run_tests, runtests_args, run_host_tests, test_pool,
-             environment_tags, device_type, pave, test_timeout_secs,
-             requires_secrets, gcs_bucket, parent_id):
+             run_tests, runtests_args, test_pool, environment_tags, device_type,
+             pave, test_timeout_secs, requires_secrets, gcs_bucket, parent_id):
   tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and gcs_bucket
 
@@ -244,12 +241,6 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
 
   build_dir = api.path['start_dir'].join('out')
 
-  # This tells the build module to calculate the ninja targets itself.
-  # See INTK-910 for context.
-  # TODO(IN-825): Delete this code path.
-  if run_host_tests:
-    ninja_targets = (api.build.HOST_TESTS_NINJA_TARGET,)
-
   build = api.build.with_options(
       build_dir=build_dir,
       checkout=checkout,
@@ -266,10 +257,6 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
       build_images=not exclude_images,
       archives_to_build=tuple(archives_to_build),
   )
-
-  if run_host_tests:
-    host_test_results = api.build.test_on_host(build)
-    host_test_results.raise_failures()
 
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket)
@@ -332,8 +319,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
 
   # If run_tests is true, then tests are included in the image, and we only care
   # about the size of the production image without tests.
-  if build_artifacts.build_type == 'release' and not (
-      api.build.run_tests or run_host_tests):
+  if build_artifacts.build_type == 'release' and not api.build.run_tests:
     build.check_storage_sparse_size()
 
 
@@ -349,33 +335,6 @@ def GenTests(api):
       properties=dict(
           run_tests=True,
           device_type='Intel NUC Kit NUC7i5DNHE',
-      ))
-  yield api.fuchsia.test(
-      'host_tests',
-      properties=dict(
-          ninja_targets=['build/gn:host_tests'],
-          exclude_images=True,
-          run_host_tests=True,
-      ))
-  host_targets = ['host_x64/a', 'host_x64/b']
-  yield api.fuchsia.test(
-      'host_tests_no_ninja_targets',
-      properties=dict(
-          exclude_images=True,
-          run_host_tests=True,
-      ),
-      steps=[
-          api.fuchsia.step_data(
-              'build.build fuchsia.ls host executables',
-              stdout=api.raw_io.output_text('\n'.join(host_targets)))
-          ]
-  )
-  yield api.fuchsia.test(
-      'host_and_device_tests',
-      properties=dict(
-          run_tests=True,
-          device_type='Intel NUC Kit NUC7i5DNHE',
-          run_host_tests=True,
       ))
 
   # Test cases for checking out Fuchsia from a snapshot.

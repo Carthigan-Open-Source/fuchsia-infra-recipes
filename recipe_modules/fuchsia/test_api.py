@@ -84,7 +84,6 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
       get_bool = lambda flag, name: \
       final_properties.get(name, final_properties.get(flag+'.'+name, False))
       run_tests = get_bool('build', 'run_tests')
-      run_host_tests = get_bool('test', 'run_host_tests')
       requires_secrets = get_bool('test','requires_secrets')
       on_device = final_properties.get('device_type', 'QEMU') != 'QEMU'
       on_device = on_device or final_properties.get('test.device_type', 'QEMU') != 'QEMU'
@@ -96,8 +95,6 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
         extra_steps.append(self.m.testing.tasks_step_data(
           self.m.swarming.task_result(id='1', name='test', outputs=outputs)))
         extra_steps.append(self.test_step_data())
-      if run_host_tests and not expect_failure:
-        extra_steps.append(self.test_step_data(host_results=True))
 
     # Assemble the return value.
     ret = super(FuchsiaTestApi, self).test(name)
@@ -146,7 +143,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
     else:
       return self.m.testsharder.execute(step_name='create test shards', shards=shards)
 
-  def test_step_data(self, failure=False, host_results=False, shard_name=''):
+  def test_step_data(self, failure=False, shard_name=''):
     """Returns mock step data for test results.
 
     This should be used by any test which calls api.fuchsia.test*() and expects
@@ -154,26 +151,20 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
 
     Args:
       failure (bool): Whether a test failed or not.
-      host_results (bool): Whether mock step data is being return for host tests
 
     Returns:
       RecipeTestApi.step_data for the extract_results step.
     """
     result = 'FAIL' if failure else 'PASS'
 
-    # Host Results locally and do not require an 'extract results' step.
-    if host_results:
-      step_name = 'run host tests'
+    if shard_name:
+      step_name = '%s test results.extract' % shard_name
     else:
-      if shard_name:
-        step_name = '%s test results.extract' % shard_name
-      else:
-        step_name = 'extract results'
+      step_name = 'extract results'
 
-    test_name_prefix = '[START_DIR]' if host_results else ''
     summary_json = self.m.json.dumps({
         'tests': [{
-            'name': '%s/hello' % test_name_prefix,
+            'name': 'hello',
             'output_file': 'hello.out',
             'result': result
         },

@@ -63,10 +63,6 @@ def RunSteps(api, gcs_bucket, parent_id):
     collect_build_metrics = upload_results
     build = api.build(checkout, collect_build_metrics)
 
-    if api.build.run_host_tests:
-        host_test_results = api.build.test_on_host(build)
-        host_test_results.raise_failures()
-
     if upload_results:
         build.upload_results(gcs_bucket=gcs_bucket, build_id=parent_id)
 
@@ -87,30 +83,11 @@ def RunSteps(api, gcs_bucket, parent_id):
 
     # If run_tests is true, then tests are included in the image, and we only care
     # about the size of the production image without tests.
-    if build_artifacts.build_type == 'release' and not (
-            api.build.run_tests or api.build.run_host_tests):
+    if build_artifacts.build_type == 'release' and not api.build.run_tests:
         build.check_storage_sparse_size()
 
 
 def GenTests(api):
-    yield api.checkout.test(
-        'run_host_test',
-        tryjob=False,
-        properties=dict(
-            {
-                'gcs_bucket': 'fuchsia-infra',
-                'checkout.project': 'integration',
-                'checkout.manifest': 'minimal',
-                'checkout.remote': 'https://fuchsia.googlesource.com/manifest',
-                'experimental.builder_tester': True,
-            })) + api.build.test(
-                'default',
-                properties=dict({
-                    'build.run_host_tests': True,
-                    'build.exclude_images': True,
-                }),
-                create_shards=False)
-
     yield api.checkout.test(
         'default',
         tryjob=False,

@@ -115,12 +115,6 @@ PROPERTIES = {
             help=
             'Whether to build and upload a tar archive of all symbolized binaries',
             default=False),
-    'build.run_host_tests':
-        Property(
-            param_name='run_host_tests',
-            kind=bool,
-            help='Whether to run host tests',
-            default=False),
     'build.run_tests':
         Property(
             param_name='run_tests',

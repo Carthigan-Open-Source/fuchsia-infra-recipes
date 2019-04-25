@@ -81,14 +81,12 @@ PROPERTIES = {
             kind=bool,
             help='Whether the checkout is from snapshot.',
             default=False),
-    'run_host_tests':
-        Property(kind=bool, help='Whether to run host tests', default=False),
 }
 
 
 def RunSteps(api, target, build_type, packages, universe_packages, variants,
              gn_args, ninja_targets, board, product, build_images, gcs_bucket,
-             checkout_snapshot, run_host_tests):
+             checkout_snapshot):
   upload_results = gcs_bucket
 
   if upload_results:
@@ -131,10 +129,6 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
   # Example of isolating tester build inputs
   tester_inputs.isolate(api)
 
-  host_test_results = None
-  if run_host_tests:
-    host_test_results = api.build.test_on_host(build)
-
   build.symbolize_tool
   build.llvm_symbolizer
   build.llvm_profdata
@@ -153,18 +147,8 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket)
 
-  if host_test_results:
-    # Ensure failed_test_outputs gets filled out when tests fail.
-    if host_test_results.summary and host_test_results.failed_test_outputs:
-      assert host_test_results.failed_test_outputs['[START_DIR]/hello']
-    # Ensure passed_test_outputs gets filled out when tests pass.
-    if host_test_results.summary and host_test_results.passed_test_outputs:
-      assert host_test_results.passed_test_outputs['[START_DIR]/hello']
-    host_test_results.raise_failures()
-
   api.build.variants
   api.build.build_type
-  api.build.run_host_tests
   api.build.run_tests
   api.build.environment_tags
 
@@ -332,31 +316,3 @@ def GenTests(api):
           },
       },
   )
-
-  yield api.fuchsia.test(
-      'host_tests_failure',
-      expect_failure=True,  # Failure step injected below.
-      properties=dict(run_host_tests=True),
-      steps=[api.fuchsia.test_step_data(failure=True, host_results=True)])
-  yield api.fuchsia.test(
-      'host_tests',
-      properties=dict(run_host_tests=True),
-  ) + api.build.test('default')
-  yield api.fuchsia.test(
-      'host_tests_ninja_target',
-      properties=dict(run_host_tests=True,
-                      ninja_targets=[FuchsiaBuildApi.HOST_TESTS_NINJA_TARGET]),
-  ) + api.build.test('default')
-  host_targets = ['host_x64/a', 'host_x64/b']
-  yield api.fuchsia.test(
-      'host_tests_no_ninja_targets',
-      properties={
-        'experimental.builder_tester': True,
-        'build.run_host_tests':True
-      },
-      steps=[
-          api.fuchsia.step_data(
-              'build.build fuchsia.ls host executables',
-              stdout=api.raw_io.output_text('\n'.join(host_targets)))
-          ]
-  ) + api.build.test('default')

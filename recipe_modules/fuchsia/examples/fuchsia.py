@@ -94,8 +94,6 @@ PROPERTIES = {
         Property(
             kind=str, help='The type of device to run tests on',
             default='QEMU'),
-    'run_host_tests':
-        Property(kind=bool, help='Whether to run host tests', default=False),
     'requires_secrets':
         Property(
             kind=bool,
@@ -120,7 +118,7 @@ PROPERTIES = {
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
              build_type, packages, variants, gn_args, ninja_targets, run_tests,
-             runtests_args, device_type, run_host_tests, requires_secrets, pave,
+             runtests_args, device_type, requires_secrets, pave,
              board, product, test_in_shards, gcs_bucket, host_cmd):
   upload_results = not api.properties.get('tryjob') and gcs_bucket
   build = api.buildbucket.build
@@ -207,10 +205,10 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
           host_cmd=host_cmd)
       # Ensure failed_test_outputs gets filled out when tests fail.
       if test_results.summary and test_results.failed_test_outputs:
-        assert test_results.failed_test_outputs['/hello']
+        assert test_results.failed_test_outputs['hello']
       # Ensure passed_test_outputs gets filled out when tests pass.
       if test_results.summary and test_results.passed_test_outputs:
-        assert test_results.passed_test_outputs['/hello']
+        assert test_results.passed_test_outputs['hello']
       all_results = [test_results]
 
     with api.step.defer_results():
@@ -225,16 +223,6 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
           )
         test_results.raise_failures()
 
-  if run_host_tests:
-    test_results = api.build.test_on_host(build)
-    # Ensure failed_test_outputs gets filled out when tests fail.
-    if test_results.summary and test_results.failed_test_outputs:
-      assert test_results.failed_test_outputs['[START_DIR]/hello']
-    # Ensure passed_test_outputs gets filled out when tests pass.
-    if test_results.summary and test_results.passed_test_outputs:
-      assert test_results.passed_test_outputs['[START_DIR]/hello']
-    test_results.raise_failures()
-
 
 def GenTests(api):
   # Test cases for running Fuchsia tests as a swarming task.
@@ -248,10 +236,6 @@ def GenTests(api):
           run_tests=True,
           requires_secrets=True,
       ),
-  )
-  yield api.fuchsia.test(
-      'host_tests',
-      properties=dict(run_host_tests=True),
   )
   yield api.fuchsia.test(
       'isolated_tests_arm64',
@@ -325,11 +309,6 @@ def GenTests(api):
           api.step_data('task results.symbolize logs',
                         api.raw_io.stream_output('bt1\nbt2\n'))
       ])
-  yield api.fuchsia.test(
-      'host_tests_failure',
-      expect_failure=True,  # Failure step injected below.
-      properties=dict(run_host_tests=True),
-      steps=[api.fuchsia.test_step_data(failure=True, host_results=True)])
 
   yield api.fuchsia.test(
       'isolated_tests_no_resource',

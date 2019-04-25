@@ -44,7 +44,6 @@ MAX_STORAGE_SPARSE_FILENAME = 'max_fvm_size.txt'
 IMAGES_JSON = 'images.json'
 ZEDBOOT_IMAGES_JSON = 'zedboot_images.json'
 TESTS_JSON = 'tests.json'
-PSEUDO_TESTS_JSON = 'pseudo_tests.json'
 ZIRCON_JSON = 'zircon.json'
 
 # Name of BigQuery project and table for uploading artifacts.
@@ -281,7 +280,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   def __init__(self, clang_toolchain, target, build_type, packages,
                universe_packages, variants, gn_args, ninja_targets, board,
                product, exclude_images, run_tests, include_breakpad_symbols,
-               include_symbol_archive, run_host_tests, debug_symbol_bucket,
+               include_symbol_archive, debug_symbol_bucket,
                environment_tags, *args, **kwargs):
     super(FuchsiaBuildApi, self).__init__(*args, **kwargs)
     self._clang_toolchain = clang_toolchain
@@ -297,7 +296,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._exclude_images = exclude_images
     self._include_breakpad_symbols = include_breakpad_symbols
     self._include_symbol_archive = include_symbol_archive
-    self._run_host_tests = run_host_tests
     self._run_tests = run_tests
     self._debug_symbol_bucket = debug_symbol_bucket
     self._environment_tags = environment_tags
@@ -313,20 +311,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   @property
   def build_type(self):
     return self._build_type
-
-  @property
-  def results_dir_on_host(self):
-    """The directory on host to which host and target test results will be written.
-
-    Target test results will be copied over to this location and host test
-    results will be written here. Host and target tests on should write to
-    separate subdirectories so as not to collide.
-    """
-    return self.m.path['cleanup'].join('test_results')
-
-  @property
-  def run_host_tests(self):
-    return self._run_host_tests
 
   @property
   def run_tests(self):
@@ -360,13 +344,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     build_dir = self.m.path['start_dir'].join('out')
 
-    # This tells the build module to calculate the ninja targets itself.
-    # See INTK-910 for context.
-    # TODO(IN-825): Delete this code path.
-    ninja_targets = self._ninja_targets
-    if self.run_host_tests:
-      ninja_targets = (self.HOST_TESTS_NINJA_TARGET,)
-
     build = self.with_options(
         build_dir=build_dir,
         checkout=checkout,
@@ -376,7 +353,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         universe_packages=self._universe_packages,
         variants=self._variants,
         gn_args=self._gn_args,
-        ninja_targets=list(ninja_targets),
+        ninja_targets=list(self._ninja_targets),
         board=self._board,
         product=self._product,
         collect_build_metrics=collect_build_metrics,
@@ -558,16 +535,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
       self.m.gn('gen', *full_gn_args)
 
-      # See INTK-910 for context.
-      # TODO(IN-825): Delete this code path.
-      if (len(ninja_targets) == 1 and
-          ninja_targets[0] == FuchsiaBuildApi.HOST_TESTS_NINJA_TARGET):
-        step_result = self.m.gn(
-            'ls', build.fuchsia_build_dir, '--type=executable', '--as=output',
-            '//*(//build/toolchain:host_x64)',
-            name='ls host executables', stdout=self.m.raw_io.output())
-        ninja_targets = step_result.stdout.strip().splitlines()
-
       # gn gen will have produced the image manifest. Read it in, ensure that
       # images needed for testing will be built, and record the paths on disk
       # where the produced images will be found.
@@ -636,14 +603,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           build.fuchsia_build_dir.join(TESTS_JSON),
           step_test_data=lambda: self.test_api.mock_test_spec_manifest(),
       ).json.output
-      # TODO(IN-819): While some tests cannot yet contribute test spec metadata,
-      # we build any host tests among them as if they were in tests.json.
-      pseudo_test_spec_manifest = self.m.json.read(
-          'read pseudo test spec manifest',
-          build.fuchsia_build_dir.join(PSEUDO_TESTS_JSON),
-          step_test_data=lambda: self.m.json.test_api.output([]),
-      ).json.output
-      test_spec_manifest.extend(pseudo_test_spec_manifest)
 
       for test_spec in test_spec_manifest:
         test = self.m.testsharder.Test.from_jsonish(test_spec['test'])
@@ -1030,110 +989,3 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       ]))
 
     return args
-
-  # TODO(IN-825): Delete this method once host-side tests are run only in shards alone.
-  def test_on_host(self, build):
-    """Tests a Fuchsia build from the host machine.
-
-    Args:
-      build (FuchsiaBuildResults): The Fuchsia build to test.
-
-    Returns:
-      A FuchsiaTestResults representing the completed test.
-    """
-    runtests = build.zircon_build_dir.join('tools', 'runtests')
-    host_test_dir = build.fuchsia_build_dir.join('host_tests')
-
-    tests_json_test_data = [
-        {
-            'test': {
-                'os': 'linux',
-                'name': 'a',
-                'location': 'host_x64/a',
-            },
-            'environments': [
-                {
-                  'dimensions': {
-                    'os': 'Linux',
-                  },
-                }
-            ],
-        }
-    ]
-    pseudo_tests_json_test_data = [
-        {
-            'test': {
-                'os': 'linux',
-                'location': 'host_x64/b',
-            },
-        },
-    ]
-    test_specs = self.m.file.read_json(
-        'read test specs',
-        build.fuchsia_build_dir.join('tests.json'),
-        test_data=tests_json_test_data)
-    pseudo_test_specs = self.m.file.read_json(
-        'read pseudo test specs',
-        build.fuchsia_build_dir.join(PSEUDO_TESTS_JSON),
-        test_data=pseudo_tests_json_test_data)
-    test_specs.extend(pseudo_test_specs)
-
-    with self.m.step.nest('copy'):
-      self.m.file.ensure_directory('ensure host_tests dir', host_test_dir)
-      for test_spec in test_specs:
-        test = test_spec.get('test', {})
-        envs = test_spec.get('environments', [])
-        is_host_test = test['os'] in ['linux', 'mac']
-        # envs is empty if the test is coming from 'pseudo_tests.json', in
-        # which case this signifies the test targets linux or mac.
-        targets_linux_or_mac = (not envs) or (
-            len(envs) == 1 and
-            envs[0].get('dimensions', {}).get('os') in ['Linux', 'Mac']
-        )
-        if is_host_test and targets_linux_or_mac:
-          self.m.file.copy(
-              test['location'],
-              build.fuchsia_build_dir.join(test['location']),
-              host_test_dir)
-
-    # Write test results to the 'host' subdirectory of |results_dir_on_host|
-    # so as not to collide with target test results.
-    test_results_dir = self.results_dir_on_host.join('host')
-
-    # The following executes a script that (1) sets sanitizer-related environment
-    # variables, given a path to the clang pre-built binaries as its first
-    # argument, and then (2) executes the remaining arguments as an appended
-    # command.
-    host_platform = HOST_PLATFORMS[self.m.platform.arch][self.m.platform.bits]
-    set_vars_and_run_cmd = [
-        build.checkout_root.join('build', 'gn_run_binary.sh'),
-        build.checkout_root.join(
-            'buildtools', '%s-%s' % (self.m.platform.name, host_platform),
-            'clang', 'bin'),
-    ]
-
-    # Allow the runtests invocation to fail without resulting in a step failure.
-    # The relevant, individual test failures will be reported during the
-    # processing of summary.json - and an early step failure will prevent this.
-    self.m.step(
-        'run host tests',
-        set_vars_and_run_cmd + [
-            runtests,
-            '-o',
-            self.m.raw_io.output_dir(leak_to=test_results_dir),
-            host_test_dir,
-        ],
-        ok_ret='any')
-
-    # Extract test results.
-    test_results_map = self.m.step.active_result.raw_io.output_dir
-    with self.m.step.nest('host test results'):
-      test_results = self.m.testing.FuchsiaTestResults(
-          env_name="%s-%s" % (self.m.platform.name, self.m.platform.bits),
-          results_dir=test_results_dir,
-          zircon_kernel_log=None,  # We did not run tests on target.
-          outputs=test_results_map,
-          api=self.m,
-      )
-      self.m.testing.analyze_test_results(test_results)
-      return test_results
