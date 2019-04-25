@@ -690,10 +690,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._run_bloaty(build_results, gcs_bucket, build_id)
     self._upload_storage_sparse_size(build_results)
     # TODO(IN-1093): Only attempt to upload debug symbols on GCE bots running Linux.
-    if self.m.platform.is_linux:
-      self._upload_debug_symbols(build_results)
+    # TODO(IN-1176): Disabled uploading of debug symbols while it takes too
+    # long.
+    # if self.m.platform.is_linux:
+      # self._upload_debug_symbols(build_results)
 
-  def _upload_debug_symbols(self, build_results):
+  def _upload_debug_symbols(self, build_results): # pragma: no cover
     if not self.m.path.exists(build_results.ids):
       return
     with self.m.step.nest('ensure upload_debug_symbols'):
@@ -708,6 +710,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
            '-bucket=' + self.debug_symbol_bucket,
            '-idsFilePath=' + str(build_results.ids)]
     self.m.step('upload debug symbols', cmd)
+
 
 
   def _upload_package_snapshot(self, build_results, gcs_bucket,  build_id):

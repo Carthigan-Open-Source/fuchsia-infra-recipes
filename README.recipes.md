@@ -1592,7 +1592,7 @@ Recipe for building some Breakpad tools.
 
 Recipe for building Fuchsia.
 
-&mdash; **def [AssertEqual](/recipe_modules/build/examples/full.py#163)(name, exp, act):**
+&mdash; **def [AssertEqual](/recipe_modules/build/examples/full.py#164)(name, exp, act):**
 
 &mdash; **def [RunSteps](/recipe_modules/build/examples/full.py#87)(api, target, build_type, packages, universe_packages, variants, gn_args, ninja_targets, board, product, build_images, gcs_bucket, checkout_snapshot):**
 ### *recipes* / [buildbucket\_trigger](/recipes/buildbucket_trigger.py)
