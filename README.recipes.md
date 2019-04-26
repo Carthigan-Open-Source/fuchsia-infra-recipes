@@ -985,7 +985,7 @@ Args:
 Returns:
   A step to edit the manifest.
 
-&mdash; **def [emit\_source\_manifest](/recipe_modules/jiri/api.py#432)(self):**
+&mdash; **def [emit\_source\_manifest](/recipe_modules/jiri/api.py#430)(self):**
 
 Emits a source manifest for this build for the current jiri checkout.
 
@@ -1071,7 +1071,7 @@ Args:
 Returns:
   A step to provide structured info on existing projects and branches.
 
-&mdash; **def [read\_manifest\_element](/recipe_modules/jiri/api.py#437)(self, manifest, element_type, element_name):**
+&mdash; **def [read\_manifest\_element](/recipe_modules/jiri/api.py#435)(self, manifest, element_type, element_name):**
 
 Reads information about a <project>, <import> or <package> from a
 manifest file.
@@ -1106,9 +1106,9 @@ Args:
 
 &mdash; **def [run\_hooks](/recipe_modules/jiri/api.py#188)(self, local_manifest=False, attempts=3):**
 
-&mdash; **def [snapshot](/recipe_modules/jiri/api.py#398)(self, file=None, test_data=None, \*\*kwargs):**
+&mdash; **def [snapshot](/recipe_modules/jiri/api.py#396)(self, file=None, test_data=None, \*\*kwargs):**
 
-&mdash; **def [source\_manifest](/recipe_modules/jiri/api.py#411)(self, file=None, test_data=None, \*\*kwargs):**
+&mdash; **def [source\_manifest](/recipe_modules/jiri/api.py#409)(self, file=None, test_data=None, \*\*kwargs):**
 
 Generates a source manifest JSON file.
 
