@@ -65,7 +65,7 @@
   * [fonts](#recipes-fonts) &mdash; Recipe for downloading and packaging fonts.
   * [fuchsia](#recipes-fuchsia) &mdash; Recipe for building Fuchsia and running tests.
   * [fuchsia/build](#recipes-fuchsia_build) &mdash; Recipe for building Fuchsia and isolating build artifacts.
-  * [fuchsia/fuchsia](#recipes-fuchsia_fuchsia)
+  * [fuchsia/fuchsia](#recipes-fuchsia_fuchsia) &mdash; fuchsia.
   * [fuchsia:examples/fuchsia](#recipes-fuchsia_examples_fuchsia) &mdash; Recipe for building Fuchsia and running tests.
   * [fuchsia_cipd_roller](#recipes-fuchsia_cipd_roller) &mdash; Recipe for rolling CIPD prebuilts into Fuchsia.
   * [fuchsia_connectivity_hacky](#recipes-fuchsia_connectivity_hacky) &mdash; Recipe for building Fuchsia and running connectivity tests.
@@ -1852,9 +1852,39 @@ Recipe for building Fuchsia and isolating build artifacts.
 &mdash; **def [RunSteps](/recipes/fuchsia/build.py#39)(api, gcs_bucket, parent_id):**
 ### *recipes* / [fuchsia/fuchsia](/recipes/fuchsia/fuchsia.py)
 
-[DEPS](/recipes/fuchsia/fuchsia.py#17): [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
+[DEPS](/recipes/fuchsia/fuchsia.py#49): [fuchsia](#recipe_modules-fuchsia), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
 
-&mdash; **def [CollectBuildArtifacts](/recipes/fuchsia/fuchsia.py#104)(api, build):**
+fuchsia.py - Builds and optionally tests the Fuchsia system.
+
+#### Bootstrapping Execution:
+
+The fuchsia recipe uses a text protocol buffer message as a configuration file.
+It fetches the config for the current task from the project-under-test's Gitiles
+repository. It determines the correct Gitiles host, project, and ref to use from
+the task's Buildbucket build input to ensure it retrieves the correct config for
+a pending change vs a committed change. The spec file's path relative to the
+project root directory is given as a recipe property.
+
+#### Execution phases:
+
+##### Checkout:
+
+Fuchsia checkouts are made with Jiri. First, a manifest is imported from an
+"integration" repository, whose sole purpose is to store the names, locations,
+revisions, etc of build inputs. The workspace is initialized from this manifest.
+
+Next the patchset or commit to the project(s) being verified is applied to the
+workspace, overwriting any preexisting project(s) sources.
+
+##### Build:
+
+TODO(kjharland, IN-1102)
+
+##### Test:
+
+TODO(kjharland, IN-1102)
+
+&mdash; **def [CollectBuildArtifacts](/recipes/fuchsia/fuchsia.py#136)(api, build):**
 
 Downloads isolated build artifacts from a build.
 
@@ -1869,21 +1899,21 @@ Returns:
 Raises:
   A StepFailure if no BUILD_ARTIFACT_HASH_PROPERTY is found.
 
-&mdash; **def [ExtractKeysByPrefix](/recipes/fuchsia/fuchsia.py#126)(input_dict, \*prefixes):**
+&mdash; **def [ExtractKeysByPrefix](/recipes/fuchsia/fuchsia.py#158)(input_dict, \*prefixes):**
 
 Extract all keys from inDict that start with any of the given prefixes
 
-&mdash; **def [RunBuildAndTestSteps](/recipes/fuchsia/fuchsia.py#45)(api):**
+&mdash; **def [RunBuildAndTestSteps](/recipes/fuchsia/fuchsia.py#77)(api):**
 
-&mdash; **def [RunBuildOnlySteps](/recipes/fuchsia/fuchsia.py#40)(api):**
+&mdash; **def [RunBuildOnlySteps](/recipes/fuchsia/fuchsia.py#72)(api):**
 
-&mdash; **def [RunBuildSteps](/recipes/fuchsia/fuchsia.py#54)(api, presentation):**
+&mdash; **def [RunBuildSteps](/recipes/fuchsia/fuchsia.py#86)(api, presentation):**
 
-&mdash; **def [RunSteps](/recipes/fuchsia/fuchsia.py#31)(api):**
+&mdash; **def [RunSteps](/recipes/fuchsia/fuchsia.py#63)(api):**
 
-&mdash; **def [RunTestSteps](/recipes/fuchsia/fuchsia.py#74)(api, build_artifacts):**
+&mdash; **def [RunTestSteps](/recipes/fuchsia/fuchsia.py#106)(api, build_artifacts):**
 
-&mdash; **def [ScheduleChildBuild](/recipes/fuchsia/fuchsia.py#135)(api, builder_name, \*\*properties):**
+&mdash; **def [ScheduleChildBuild](/recipes/fuchsia/fuchsia.py#167)(api, builder_name, \*\*properties):**
 
 Schedules a buildbucket job for a builder.
 

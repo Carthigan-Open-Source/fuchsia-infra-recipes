@@ -2,6 +2,38 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+""" fuchsia.py - Builds and optionally tests the Fuchsia system.
+
+#### Bootstrapping Execution:
+
+The fuchsia recipe uses a text protocol buffer message as a configuration file.
+It fetches the config for the current task from the project-under-test's Gitiles
+repository. It determines the correct Gitiles host, project, and ref to use from
+the task's Buildbucket build input to ensure it retrieves the correct config for
+a pending change vs a committed change. The spec file's path relative to the
+project root directory is given as a recipe property.
+
+#### Execution phases:
+
+##### Checkout:
+
+Fuchsia checkouts are made with Jiri. First, a manifest is imported from an
+"integration" repository, whose sole purpose is to store the names, locations,
+revisions, etc of build inputs. The workspace is initialized from this manifest.
+
+Next the patchset or commit to the project(s) being verified is applied to the
+workspace, overwriting any preexisting project(s) sources.
+
+##### Build:
+
+TODO(kjharland, IN-1102)
+
+##### Test:
+
+TODO(kjharland, IN-1102)
+"""
+
+
 from recipe_engine.recipe_api import Property
 
 from google import protobuf
