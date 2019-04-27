@@ -1842,7 +1842,7 @@ Recipe for downloading and packaging fonts.
 
 Recipe for building Fuchsia and running tests.
 
-&mdash; **def [RunSteps](/recipes/fuchsia.py#169)(api, project, manifest, remote, checkout_snapshot, target, build_type, packages, universe_packages, variants, gn_args, ninja_targets, board, product, exclude_images, include_breakpad_symbols, include_symbol_archive, test_in_shards, run_tests, runtests_args, test_pool, environment_tags, device_type, pave, test_timeout_secs, requires_secrets, gcs_bucket, parent_id):**
+&mdash; **def [RunSteps](/recipes/fuchsia.py#163)(api, project, manifest, remote, checkout_snapshot, target, build_type, packages, universe_packages, variants, gn_args, ninja_targets, board, product, exclude_images, include_breakpad_symbols, include_symbol_archive, test_in_shards, run_tests, runtests_args, test_pool, environment_tags, device_type, pave, test_timeout_secs, requires_secrets, gcs_bucket):**
 ### *recipes* / [fuchsia/build](/recipes/fuchsia/build.py)
 
 [DEPS](/recipes/fuchsia/build.py#12): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]

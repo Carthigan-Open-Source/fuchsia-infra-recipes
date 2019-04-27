@@ -158,20 +158,14 @@ PROPERTIES = {
             kind=str,
             help='GCS bucket for uploading checkout, build, and test results',
             default=''),
-    'parent_id':
-        Property(
-            kind=str,
-            help='Parent build\'s buildbucket id',
-            default=None),
 }
-
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
              build_type, packages, universe_packages, variants, gn_args,
              ninja_targets, board, product, exclude_images,
              include_breakpad_symbols, include_symbol_archive, test_in_shards,
              run_tests, runtests_args, test_pool, environment_tags, device_type,
-             pave, test_timeout_secs, requires_secrets, gcs_bucket, parent_id):
+             pave, test_timeout_secs, requires_secrets, gcs_bucket):
   tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and gcs_bucket
 
