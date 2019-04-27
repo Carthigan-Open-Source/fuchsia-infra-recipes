@@ -343,7 +343,7 @@
       "[CLEANUP]/cipd/clang-tidy/gn",
       "gen",
       "[START_DIR]/out",
-      "--args=target_cpu=\"x64\" is_debug=true import(\"//project/boards/x64.gni\") import(\"//products/core.gni\") base_package_labels+=[\"//project/bundles:buildbot\"]",
+      "--args=target_cpu=\"x64\" is_debug=true import(\"//project/boards/x64.gni\") import(\"//products/core.gni\") base_package_labels+=[\"//project/bundles/buildbot:core\"]",
       "--export-compile-commands"
     ],
     "name": "generate compile_commands.json.gn gen",
@@ -448,7 +448,7 @@
       "[CLEANUP]/cipd/clang-tidy/gn",
       "gen",
       "[START_DIR]/out",
-      "--args=target_cpu=\"x64\" is_debug=true import(\"//boards/x64.gni\") import(\"//products/core.gni\") base_package_labels+=[\"//bundles:buildbot\"]",
+      "--args=target_cpu=\"x64\" is_debug=true import(\"//boards/x64.gni\") import(\"//products/core.gni\") base_package_labels+=[\"//bundles/buildbot:core\"]",
       "--export-compile-commands"
     ],
     "name": "generate compile_commands.json (2).gn gen",

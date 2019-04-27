@@ -321,7 +321,7 @@
       "gen",
       "[START_DIR]/out/x64",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" base_package_labels=[\"//bundles:buildbot\"] clang_prefix=\"[CLEANUP]/clang_tmp_1/bin\"",
+      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" base_package_labels=[\"//bundles/buildbot:core\"] clang_prefix=\"[CLEANUP]/clang_tmp_1/bin\"",
       "--tracelog=[CLEANUP]/gn_trace.json"
     ],
     "name": "build.build fuchsia.gn gen",

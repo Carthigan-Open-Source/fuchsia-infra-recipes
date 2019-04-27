@@ -36,10 +36,10 @@ class ClangTidyApi(recipe_api.RecipeApi):
     """
     self._ensure()
     if project == 'fuchsia':
-      packages = '"//bundles:buildbot"'
+      packages = '"//bundles/buildbot:core"'
       project = ''
     else:
-      packages = '"//%s/bundles:buildbot"' % project
+      packages = '"//%s/bundles/buildbot:core"' % project
       project = '%s/' % project
 
     with self.m.step.nest('generate compile_commands.json'):

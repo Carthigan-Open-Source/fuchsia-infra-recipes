@@ -53,7 +53,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
           repo='fuchsia',
           project='integration',
           target='x64',
-          packages=['//bundles:buildbot'],
+          packages=['//bundles/buildbot:core'],
           gcs_bucket='###fuchsia-build###',
       )
     if 'buildbucket' in properties:
