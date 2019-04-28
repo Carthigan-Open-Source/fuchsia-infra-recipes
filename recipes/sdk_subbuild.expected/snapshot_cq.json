@@ -589,7 +589,6 @@
       "[START_DIR]/out/x64",
       "-j",
       "20",
-      "sdk/archive/topaz.tar.gz",
       "sdk/archive/core.tar.gz",
       "sdk/archive/fuchsia_dart.tar.gz",
       "fuchsia.zbi",
@@ -768,7 +767,9 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-files",
-      "[START_DIR]/out/x64/sdk/archive:topaz.tar.gz"
+      "[START_DIR]/out/x64/sdk/archive:core.tar.gz",
+      "-files",
+      "[START_DIR]/out/x64/sdk/archive:fuchsia_dart.tar.gz"
     ],
     "infra_step": true,
     "name": "isolate artifacts",
