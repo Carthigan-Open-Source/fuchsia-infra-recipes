@@ -410,7 +410,11 @@ def RunSteps(api, repository, platform):
                         manifest_format.format(arch=arch, clang_version=clang_version))
 
   properties = {
-    'build': [api.buildbucket.build.id],
+    'clang_toolchain': {
+        'git_repository': repository,
+        'git_revision': revision,
+    },
+    'gn_args': 'zircon_extra_args = { variants = [ "clang" ] }',
   }
   if ci:
     properties.update({
