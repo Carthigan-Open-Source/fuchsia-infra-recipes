@@ -141,6 +141,22 @@ def RunSteps(api, repository, branch, revision, platform):
       else:
         extra_options = []
 
+      # TODO: deduplicate these flags with clang_toolchain recipe.
+      if platform.startswith('linux'):
+        extra_options.extend([
+          '-DCMAKE_SHARED_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
+          '-DCMAKE_MODULE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
+          '-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
+        ])
+      elif platform == 'fuchsia':
+        extra_options.extend([
+          '-DCROSS_TOOLCHAIN_FLAGS_NATIVE=' +
+          '-DCMAKE_SHARED_LINKER_FLAGS=-ldl -lpthread;' +
+          '-DCMAKE_MODULE_LINKER_FLAGS=-ldl -lpthread;' +
+          '-DCMAKE_EXE_LINKER_FLAGS=-ldl -lpthread;' +
+          '-DCMAKE_POLICY_DEFAULT_CMP0056=NEW'
+        ])
+
       if platform != host_platform:
         system = platform.split('-')[0].replace('mac', 'darwin').capitalize()
         extra_options.append('-DCMAKE_SYSTEM_NAME=%s' % system)

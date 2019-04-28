@@ -487,6 +487,7 @@
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "-DLLVM_ENABLE_LLD=ON",
+      "-DCROSS_TOOLCHAIN_FLAGS_NATIVE=-DCMAKE_SHARED_LINKER_FLAGS=-ldl -lpthread;-DCMAKE_MODULE_LINKER_FLAGS=-ldl -lpthread;-DCMAKE_EXE_LINKER_FLAGS=-ldl -lpthread;-DCMAKE_POLICY_DEFAULT_CMP0056=NEW",
       "-DCMAKE_SYSTEM_NAME=Fuchsia",
       "[START_DIR]/llvm-project/llvm"
     ],
@@ -590,6 +591,7 @@
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip",
       "-DLLVM_ENABLE_LLD=ON",
+      "-DCROSS_TOOLCHAIN_FLAGS_NATIVE=-DCMAKE_SHARED_LINKER_FLAGS=-ldl -lpthread;-DCMAKE_MODULE_LINKER_FLAGS=-ldl -lpthread;-DCMAKE_EXE_LINKER_FLAGS=-ldl -lpthread;-DCMAKE_POLICY_DEFAULT_CMP0056=NEW",
       "-DCMAKE_SYSTEM_NAME=Fuchsia",
       "[START_DIR]/llvm-project/llvm"
     ],
