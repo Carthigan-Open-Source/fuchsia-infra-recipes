@@ -771,8 +771,8 @@ Fetches raw file content from a Gitiles repository.
 
 Args:
   host (str): The Gerrit hostname.
-  project (string): The project name.
-  path (string): The path to the file relative to the project root.
+  project (str): The project name.
+  path (str): The path to the file relative to the project root.
   ref (str): A ref to fetch from.
   step_name (str): (optional) A custom step name.
   timeout_secs (int): (optional) The number of seconds to wait before
