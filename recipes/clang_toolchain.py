@@ -414,7 +414,7 @@ def RunSteps(api, repository, platform):
         'git_repository': repository,
         'git_revision': revision,
     },
-    'gn_args': 'zircon_extra_args = { variants = [ "clang" ] }',
+    'gn_args': ['zircon_extra_args = { variants = [ "clang" ] }'],
   }
   if ci:
     properties.update({
