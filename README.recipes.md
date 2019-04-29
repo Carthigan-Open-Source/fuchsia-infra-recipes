@@ -2271,29 +2271,29 @@ Recipe for building Rust toolchain.
 
 Recipe for building Fuchsia SDKs.
 
-&mdash; **def [FetchSdkArtifacts](/recipes/sdk.py#103)(api, builds):**
+&mdash; **def [FetchSdkArtifacts](/recipes/sdk.py#96)(api, builds):**
 
-&mdash; **def [RelocateArtifacts](/recipes/sdk.py#122)(api, builds, include_images, sdk_id):**
+&mdash; **def [RelocateArtifacts](/recipes/sdk.py#117)(api, builds, include_images, sdk_id):**
 
-&mdash; **def [RunSteps](/recipes/sdk.py#161)(api, project, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name, cipd_root, include_images, publish, sdk_id, embedded_images):**
+&mdash; **def [RunSteps](/recipes/sdk.py#157)(api, project, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name, cipd_root, include_images, publish, sdk_id, embedded_images):**
 
-&mdash; **def [UploadArchive](/recipes/sdk.py#392)(api, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote, revision, update_latest, sdk_id, build_id):**
+&mdash; **def [UploadArchive](/recipes/sdk.py#383)(api, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, sdk, out_dir, remote, revision, update_latest, sdk_id, build_id):**
 
-&mdash; **def [UploadRawSdk](/recipes/sdk.py#358)(api, sdk_name, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, archive_path, remote, revision, update_latest, sdk_id, build_id):**
+&mdash; **def [UploadRawSdk](/recipes/sdk.py#349)(api, sdk_name, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, archive_path, remote, revision, update_latest, sdk_id, build_id):**
 ### *recipes* / [sdk\_subbuild](/recipes/sdk_subbuild.py)
 
 [DEPS](/recipes/sdk_subbuild.py#15): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [gsutil](#recipe_modules-gsutil), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
 Recipe for building Fuchsia SDKs.
 
-&mdash; **def [RunSteps](/recipes/sdk_subbuild.py#72)(api, project, manifest, remote, checkout_snapshot, ninja_targets, packages, sdk_id, sdk_name):**
+&mdash; **def [RunSteps](/recipes/sdk_subbuild.py#69)(api, project, manifest, remote, checkout_snapshot, ninja_targets, packages, sdk_id, sdk_name):**
 ### *recipes* / [sdk\_trigger](/recipes/sdk_trigger.py)
 
 [DEPS](/recipes/sdk_trigger.py#9): [checkout](#recipe_modules-checkout), [fuchsia](#recipe_modules-fuchsia), [gsutil](#recipe_modules-gsutil), [jiri](#recipe_modules-jiri), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/step][recipe_engine/recipe_modules/step]
 
 Recipe for coordinating Fuchsia SDK build triggers.
 
-&mdash; **def [RunSteps](/recipes/sdk_trigger.py#42)(api, project, manifest, remote, checkout_snapshot, sdk_builders):**
+&mdash; **def [RunSteps](/recipes/sdk_trigger.py#41)(api, project, manifest, remote, checkout_snapshot, sdk_builders):**
 ### *recipes* / [sso:examples/full](/recipe_modules/sso/examples/full.py)
 
 [DEPS](/recipe_modules/sso/examples/full.py#7): [sso](#recipe_modules-sso), [recipe\_engine/properties][recipe_engine/recipe_modules/properties]
