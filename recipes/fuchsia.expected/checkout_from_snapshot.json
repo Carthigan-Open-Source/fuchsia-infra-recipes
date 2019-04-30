@@ -1,5 +1,28 @@
 [
   {
+    "cmd": [],
+    "name": "load spec",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@synthesizing textproto@@@",
+      "@@@STEP_LOG_LINE@textproto@checkout {@@@",
+      "@@@STEP_LOG_LINE@textproto@  use_snapshot: true@@@",
+      "@@@STEP_LOG_LINE@textproto@}@@@",
+      "@@@STEP_LOG_LINE@textproto@build {@@@",
+      "@@@STEP_LOG_LINE@textproto@  build_type: \"debug\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  packages: \"//topaz/packages:default\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  target: \"x64\"@@@",
+      "@@@STEP_LOG_LINE@textproto@}@@@",
+      "@@@STEP_LOG_LINE@textproto@test {@@@",
+      "@@@STEP_LOG_LINE@textproto@  device_type: \"QEMU\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  pave: true@@@",
+      "@@@STEP_LOG_LINE@textproto@  pool: \"fuchsia.tests\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  timeout_secs: 2400@@@",
+      "@@@STEP_LOG_LINE@textproto@}@@@",
+      "@@@STEP_LOG_LINE@textproto@@@@",
+      "@@@STEP_LOG_END@textproto@@@"
+    ]
+  },
+  {
     "cmd": [
       "python",
       "-u",

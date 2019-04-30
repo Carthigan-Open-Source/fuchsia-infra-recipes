@@ -33,8 +33,8 @@ message Fuchsia {
   // How to test Fuchsia. See Test docs.
   Test test = 3;
 
-  // Whether to upload results after each phase of this task.
-  bool upload_results = 4;
+  // The GCS bucket to upload results to.
+  string gcs_bucket = 4;
 
   // Describes how to fetch the Fuchsia build inputs.
   message Checkout {
@@ -60,9 +60,6 @@ message Fuchsia {
 
     // The remote integration manifest repository.
     string remote = 7;
-
-    // The repo to checkout, build, and test.
-    string repo = 8;
   }
 
   // Describes how to build Fuchsia.
@@ -79,38 +76,41 @@ message Fuchsia {
     // Tags of environments on which the testsharder will key
     repeated string environment_tags = 4;
 
+    // Whether to exclude images during the build.
+    bool exclude_images = 5;
+
     // Extra args to pass to GN.
-    repeated string gn_args = 5;
+    repeated string gn_args = 6;
 
     // Whether to generate and upload breakpad symbols as part of this build.
-    bool include_breakpad_symbols = 6;
+    bool include_breakpad_symbols = 7;
 
     // Whether to build and upload an archive of debug binaries.
-    bool include_symbols_archive = 7;
+    bool include_symbol_archive = 8;
 
     // Extra targets to pass to Ninja.
-    repeated string ninja_targets = 8;
+    repeated string ninja_targets = 9;
 
     // A list of Fuchsia packages to build.
-    repeated string packages = 9;
+    repeated string packages = 10;
 
     // The product to build.
-    string product = 10;
+    string product = 11;
 
     // Whether to run any tests.
-    bool run_tests = 11;
+    bool run_tests = 12;
 
     // The target architecture. One of x64 or arm64.
-    string target = 12;
+    string target = 13;
 
     // Packages to build and add to the universe set
-    repeated string universe_packages = 13;
+    repeated string universe_packages = 14;
 
     // --variant arguments to GN in `select_variant`
-    repeated string variants = 14;
+    repeated string variants = 15;
 
     // Additional args to pass to zircon build using standard FOO=bar syntax.
-    repeated string zircon_args = 15;
+    repeated string zircon_args = 16;
   }
 
   // Describes how to test Fuchsia.

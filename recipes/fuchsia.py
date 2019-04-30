@@ -6,8 +6,11 @@
 import os
 import re
 
+from google.protobuf import text_format as textpb
 from recipe_engine.config import Enum, List, Set, Single
 from recipe_engine.recipe_api import Property
+
+from PB.recipe_modules.infra.fuchsia.fuchsia import Fuchsia
 
 TARGETS = ['arm64', 'x64']
 
@@ -22,6 +25,7 @@ DEPS = [
     'infra/experimental',
     'infra/fuchsia',
     'infra/git',
+    'infra/gitiles',
     'infra/gsutil',
     'infra/hash',
     'infra/jiri',
@@ -29,6 +33,7 @@ DEPS = [
     'infra/tar',
     'infra/testsharder',
     'infra/testing',
+    'infra/textproto',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -158,6 +163,12 @@ PROPERTIES = {
             kind=str,
             help='GCS bucket for uploading checkout, build, and test results',
             default=''),
+    # --------------------------------------------------------------------------
+    'spec_path':
+        Property(
+            kind=str,
+            help='Path to the spec file relative to the root of the project being validated',
+            default=''),
 }
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
@@ -165,19 +176,67 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
              ninja_targets, board, product, exclude_images,
              include_breakpad_symbols, include_symbol_archive, test_in_shards,
              run_tests, runtests_args, test_pool, environment_tags, device_type,
-             pave, test_timeout_secs, requires_secrets, gcs_bucket):
+             pave, test_timeout_secs, requires_secrets, gcs_bucket, spec_path):
+  with api.step.nest('load spec') as bootstrap_step:
+    if spec_path:
+        bootstrap_step.presentation.step_text = "loading textproto " + spec_path
+        spec = api.textproto.load_from_gitiles(spec_path, Fuchsia)
+    else:
+        bootstrap_step.presentation.step_text = "synthesizing textproto"
+        spec = Fuchsia(
+            gcs_bucket=gcs_bucket,
+            checkout = Fuchsia.Checkout(
+                attributes=api.properties.get('checkout.attributes'),
+                manifest=api.properties.get('checkout.manifest') or manifest,
+                project=api.properties.get('checkout.project') or project,
+                remote=api.properties.get('checkout.remote') or remote,
+                use_snapshot=api.properties.get('checkout.use_snapshot') or checkout_snapshot,
+            ),
+            # TODO(IN-1102): clang_toolchain
+            build = Fuchsia.Build(
+                board=api.properties.get('build.board') or board,
+                build_type=api.properties.get('build.build_type') or build_type,
+                debug_symbol_bucket=api.properties.get('build.debug_symbol_bucket'),
+                environment_tags=api.properties.get('build.environment_tags') or environment_tags,
+                exclude_images=api.properties.get('build.exclude_images') or exclude_images,
+                gn_args=api.properties.get('build.gn_args') or gn_args,
+                include_breakpad_symbols=api.properties.get('build.include_breakpad_symbols') or include_breakpad_symbols,
+                include_symbol_archive=api.properties.get('build.include_symbol_archive') or include_symbol_archive,
+                ninja_targets=api.properties.get('build.ninja_targets') or ninja_targets,
+                packages=api.properties.get('build.packages') or packages,
+                product=api.properties.get('build.product') or product,
+                run_tests=api.properties.get('build.run_tests') or run_tests,
+                target=api.properties.get('build.target') or target,
+                universe_packages=api.properties.get('build.universe_packages') or universe_packages,
+                variants=api.properties.get('build.variants') or variants,
+            ),
+            test = Fuchsia.Test(
+                swarming_expiration_timeout_secs=api.properties.get('test.swarming_expiration_timeout_secs'),
+                swarming_io_timeout_secs=api.properties.get('test.swarming_io_timeout_secs'),
+                test_in_shards=api.properties.get('test.test_in_shards') or test_in_shards,
+                runtests_args=api.properties.get('test.runtests_args') or runtests_args,
+                pool=api.properties.get('test.pool') or test_pool,
+                device_type=api.properties.get('test.device_type') or device_type,
+                pave=api.properties.get('test.pave') or pave,
+                timeout_secs=api.properties.get('test.timeout_secs') or test_timeout_secs,
+                requires_secrets=api.properties.get('test.requires_secrets') or requires_secrets,
+            )
+        )
+
+    bootstrap_step.presentation.logs['textproto'] = textpb.MessageToString(spec).split('\n')
+
   tryjob = api.properties.get('tryjob')
-  upload_results = not tryjob and gcs_bucket
+  upload_results = not tryjob and spec.gcs_bucket
 
   # Handle illegal settings around secrets.
-  if requires_secrets:
+  if spec.test.requires_secrets:
     if tryjob or device_type != 'QEMU':
       raise api.step.InfraFailure(
           'the secrets pipeline is only supported in CI and on QEMU')
 
   bb_build = api.buildbucket.build
   bb_input = bb_build.input
-  if checkout_snapshot:
+  if spec.checkout.use_snapshot:
     if api.properties.get('tryjob'):
       assert len(bb_input.gerrit_changes) == 1
       checkout = api.checkout.from_patchset_snapshot(
@@ -194,13 +253,13 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
     checkout = api.checkout.fuchsia_with_options(
         path=api.path['start_dir'],
         build=bb_build,
-        manifest=manifest,
-        remote=remote,
-        project=project,
+        manifest=spec.checkout.manifest,
+        remote=spec.checkout.remote,
+        project=spec.checkout.project,
     )
 
   if upload_results:
-    checkout.upload_results(gcs_bucket)
+    checkout.upload_results(spec.gcs_bucket)
 
   # We can only derive repo from buildbucket when triggered in CI or CQ;
   # validate the checkout then.
@@ -209,7 +268,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
   triggered_by_ci_cq = (
       len(bb_input.gerrit_changes) > 0 or bb_input.gitiles_commit.project
   )
-  if triggered_by_ci_cq and not checkout_snapshot:
+  if triggered_by_ci_cq and not spec.checkout.use_snapshot:
     if len(bb_input.gerrit_changes) > 0:
       repo = bb_input.gerrit_changes[0].project
     else:
@@ -226,11 +285,11 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
   archives_to_build = []
   # If we are not building images, then we need not build package-related
   # targets.
-  if not exclude_images:
+  if not spec.build.exclude_images:
     archives_to_build.extend(['archive', 'package-archive'])
-  if include_breakpad_symbols:
+  if spec.build.include_breakpad_symbols:
     archives_to_build.append('breakpad-symbol-archive')
-  if include_symbol_archive:
+  if spec.build.include_symbol_archive:
     archives_to_build.append('symbol-archive')
 
   build_dir = api.path['start_dir'].join('out')
@@ -238,31 +297,31 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
   build = api.build.with_options(
       build_dir=build_dir,
       checkout=checkout,
-      target=target,
-      build_type=build_type,
-      packages=packages,
-      universe_packages=universe_packages,
-      variants=variants,
-      gn_args=gn_args,
-      ninja_targets=list(ninja_targets),
-      board=board,
-      product=product,
+      target=str(spec.build.target),
+      build_type=str(spec.build.build_type),
+      packages=spec.build.packages,
+      universe_packages=spec.build.universe_packages,
+      variants=spec.build.variants,
+      gn_args=spec.build.gn_args,
+      ninja_targets=list(spec.build.ninja_targets),
+      board=spec.build.board,
+      product=spec.build.product,
       collect_build_metrics=collect_build_metrics,
-      build_images=not exclude_images,
+      build_images=not spec.build.exclude_images,
       archives_to_build=tuple(archives_to_build),
   )
 
   if upload_results:
-    build.upload_results(gcs_bucket=gcs_bucket)
+    build.upload_results(gcs_bucket=spec.gcs_bucket)
 
   shards = None
 
-  if test_in_shards:
+  if spec.test.test_in_shards:
     # Run the testsharder to collect test specifications and shard them.
     shards = api.testsharder.execute(
         'create test shards',
         build_dir=build.fuchsia_build_dir,
-        tags=environment_tags,
+        tags=spec.build.environment_tags,
     )
 
   build_artifacts = build.get_artifacts(shards)
@@ -271,10 +330,10 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
   all_results = []
 
   if run_tests:
-    test_timeout_secs = int(test_timeout_secs)
-    if test_in_shards:
+    test_timeout_secs = int(spec.test.timeout_secs)
+    if spec.test.test_in_shards:
       all_results = api.testing.test_in_shards(
-          pool=test_pool,
+          pool=str(spec.test.pool),
           build_artifacts=build_artifacts,
           shards=build_artifacts.shards,
           timeout_secs=test_timeout_secs)
@@ -282,24 +341,24 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
       all_results = [
           api.testing.deprecated_test(
               build_artifacts=build_artifacts,
-              pool=test_pool,
+              pool=str(spec.test.pool),
               timeout_secs=test_timeout_secs,
-              pave=pave,
+              pave=spec.test.pave,
               test_cmds=[
                   'runtests -o %s %s' % (
                       api.testing.results_dir_on_target,
-                      runtests_args,
+                      spec.test.runtests_args,
                   ),
               ],
-              device_type=device_type,
-              requires_secrets=requires_secrets,
+              device_type=str(spec.test.device_type),
+              requires_secrets=spec.test.requires_secrets,
           )
       ]
 
   if upload_results:
     for test_results in all_results:
       test_results.upload_results(
-          gcs_bucket=gcs_bucket,
+          gcs_bucket=spec.gcs_bucket,
           process_coverage_data='profile' in build_artifacts.variants,
           llvm_profdata=build_artifacts.llvm_profdata,
           llvm_cov=build_artifacts.llvm_cov,
@@ -313,11 +372,34 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
 
   # If run_tests is true, then tests are included in the image, and we only care
   # about the size of the production image without tests.
-  if build_artifacts.build_type == 'release' and not api.build.run_tests:
+  if build_artifacts.build_type == 'release' and not spec.build.run_tests:
     build.check_storage_sparse_size()
 
 
 def GenTests(api):
+  # A Test using an input spec file. This is intentionally minimal just to get
+  # something working.
+  yield (
+    api.fuchsia.test(
+      'with_spec_file',
+      properties=dict(spec_path='spec.cfg'),
+    ) +
+    api.buildbucket.try_build(
+      git_repo='https://fuchsia.googlesource.com/fuchsia',
+      change_number=123456,
+      patch_set=7,
+    ) +
+    api.gitiles.fetch(
+      step_name='load spec.fetch https://fuchsia-review.googlesource.com/fuchsia/+/refs/changes/56/123456/7/spec.cfg',
+      data=textpb.MessageToString(Fuchsia(
+          build = Fuchsia.Build(
+              build_type = 'release',
+              target = 'x64',
+          )
+      )),
+    )
+  )
+
   # Tests using the defaults provided by fuchsia.test().
   yield api.fuchsia.test('default', properties={})
   yield api.fuchsia.test('cq', tryjob=True, properties={})
