@@ -720,7 +720,7 @@ Returns the message of the given commit.
 
 Find and return the hash of the given commit.
 
-&mdash; **def [get\_remote\_branch\_head](/recipe_modules/git/api.py#278)(self, url, branch):**
+&mdash; **def [get\_remote\_branch\_head](/recipe_modules/git/api.py#286)(self, url, branch):**
 
 Get remote branch head.
 If the branch does not exist remotely, return empty string.
@@ -742,7 +742,7 @@ Find and return the timestamp of the given commit.
 
 Run rebase HEAD onto branch
 
-&mdash; **def [snap\_branch](/recipe_modules/git/api.py#224)(self, url, snap_ref, branch, message, tmp_branch='tmp_branch', path=None, push=False):**
+&mdash; **def [snap\_branch](/recipe_modules/git/api.py#224)(self, url, snap_ref, branch, message, tmp_branch='tmp_branch', path=None, checkout=True, push=False):**
 
 Snap a target branch to specified ref, i.e. overwrite target
 branch to be equal to specified ref without losing previous history.
@@ -754,6 +754,7 @@ Args:
   message (str): snap commit message.
   tmp_branch (str): temporary branch name.
   path (Path): directory to checkout in.
+  checkout (bool): if False, use the existing checkout at path.
   push (bool): push snap to target branch.
 ### *recipe_modules* / [gitiles](/recipe_modules/gitiles)
 

@@ -299,7 +299,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/fuchsia"
+      "[CLEANUP]/tmp_tmp_1"
     ],
     "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,
@@ -310,7 +310,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CLEANUP]/tmp_tmp_1",
     "name": "git init (2)"
   },
   {
@@ -321,7 +321,7 @@
       "origin",
       "https://fuchsia.googlesource.com/fuchsia.git"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CLEANUP]/tmp_tmp_1",
     "name": "git remote (2)"
   },
   {
@@ -340,7 +340,7 @@
       "0777",
       "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,
     "name": "cache.makedirs",
     "~followup_annotations": [
@@ -411,9 +411,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/fuchsia/.git/objects/info"
+      "[CLEANUP]/tmp_tmp_1/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,
     "name": "cache.makedirs object/info",
     "~followup_annotations": [
@@ -429,9 +429,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git/objects\n",
-      "[START_DIR]/fuchsia/.git/objects/info/alternates"
+      "[CLEANUP]/tmp_tmp_1/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CLEANUP]/tmp_tmp_1",
     "infra_step": true,
     "name": "cache.alternates",
     "~followup_annotations": [
@@ -446,7 +446,7 @@
       "origin",
       "snap_branch"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CLEANUP]/tmp_tmp_1",
     "name": "git fetch (2)"
   },
   {
@@ -456,7 +456,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CLEANUP]/tmp_tmp_1",
     "name": "git checkout (2)"
   },
   {
@@ -465,7 +465,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CLEANUP]/tmp_tmp_1",
     "name": "git rev-parse (2)",
     "stdout": "/path/to/tmp/"
   },
@@ -477,7 +477,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CLEANUP]/tmp_tmp_1",
     "name": "git clean (2)"
   },
   {
@@ -490,7 +490,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CLEANUP]/tmp_tmp_1",
     "name": "submodule (2).git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -503,7 +503,7 @@
       "update",
       "--init"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CLEANUP]/tmp_tmp_1",
     "name": "submodule (2).git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

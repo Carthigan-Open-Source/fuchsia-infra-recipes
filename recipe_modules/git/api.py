@@ -222,7 +222,8 @@ class GitApi(recipe_api.RecipeApi):
                 stdout=self.m.raw_io.output(), **kwargs).stdout.strip()
 
   def snap_branch(self, url, snap_ref, branch, message,
-                  tmp_branch='tmp_branch', path=None, push=False):
+                  tmp_branch='tmp_branch', path=None, checkout=True,
+                  push=False):
     """
     Snap a target branch to specified ref, i.e. overwrite target
     branch to be equal to specified ref without losing previous history.
@@ -234,20 +235,24 @@ class GitApi(recipe_api.RecipeApi):
       message (str): snap commit message.
       tmp_branch (str): temporary branch name.
       path (Path): directory to checkout in.
+      checkout (bool): if False, use the existing checkout at path.
       push (bool): push snap to target branch.
     """
-    with self.m.context(cwd=path or self.m.path.mkdtemp()):
-      # Checkout remote target branch.
-      self.checkout(
-          url=url,
-          ref=branch,
-          path=path)
-      remote_branch = 'origin/{branch}'.format(branch=branch)
-
+    assert not (not checkout and not path), \
+        'Cannot attempt snap with neither a checkout nor a path.'
+    path = path or self.m.path.mkdtemp()
+    with self.m.context(cwd=path):
+      if checkout:
+        self.checkout(
+            url=url,
+            ref=branch,
+            path=path,
+        )
       # If branch HEAD is already at snap ref, no further action needed.
       if self.get_hash() == snap_ref:
         return
 
+      remote_branch = 'origin/{branch}'.format(branch=branch)
       # Create temporary branch off target branch.
       self(
           'checkout',
@@ -272,7 +277,10 @@ class GitApi(recipe_api.RecipeApi):
       if push:
         # Push snapped temporary branch to target branch.
         self.push(
-            'tmp_branch:refs/heads/{branch}'.format(branch=branch)
+            '{tmp_branch}:refs/heads/{branch}'.format(
+                tmp_branch=tmp_branch,
+                branch=branch,
+            )
         )
 
   def get_remote_branch_head(self, url, branch):
@@ -287,11 +295,14 @@ class GitApi(recipe_api.RecipeApi):
     Returns:
       str: HEAD commit SHA1 if it exists, otherwise empty string.
     """
-    return self(
+    head_output = self(
         'ls-remote',
         '--heads',
         url,
         branch,
         stdout=self.m.raw_io.output(),
-        step_test_data=lambda: self.m.raw_io.test_api.stream_output('h3ll0'),
+        step_test_data=lambda: self.m.raw_io.test_api.stream_output(
+            'h3ll0  {branch}'.format(branch=branch)),
     ).stdout.strip()
+    # Parse out the commit SHA1.
+    return head_output.split()[0] if head_output else head_output
