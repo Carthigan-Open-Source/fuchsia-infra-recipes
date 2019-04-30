@@ -194,10 +194,14 @@ def RunSteps(api, project, manifest, remote, formatters, name):
         run_clang_format(api, project_dir, cipd_dir, ClangFormat)
 
     with api.context(cwd=project_dir):
-        # Note that this excludes deleted files.
-        paths = api.git('ls-files',
-                        '--modified',
-                        '--exclude-standard',
+        # --diff-filter=d excludes deleted files, because we don't want to
+        # check those for formatting.
+        paths = api.git('diff-tree',
+                        '--no-commit-id',
+                        '--name-only',
+                        '--diff-filter=d',
+                        '-r',
+                        'HEAD',
                         name='get changed files',
                         stdout=api.raw_io.output()).stdout.splitlines()
 

@@ -232,9 +232,12 @@
   {
     "cmd": [
       "git",
-      "ls-files",
-      "--modified",
-      "--exclude-standard"
+      "diff-tree",
+      "--no-commit-id",
+      "--name-only",
+      "--diff-filter=d",
+      "-r",
+      "HEAD"
     ],
     "name": "get changed files",
     "stdout": "/path/to/tmp/"
