@@ -1474,11 +1474,11 @@ Returns:
 
 [DEPS](/recipe_modules/textproto/__init__.py#1): [gitiles](#recipe_modules-gitiles), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket]
 
-#### **class [TextProtoApi](/recipe_modules/textproto/api.py#9)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
+#### **class [TextProtoApi](/recipe_modules/textproto/api.py#10)([RecipeApi][recipe_engine/wkt/RecipeApi]):**
 
 API for working with textproto files.
 
-&mdash; **def [load\_from\_gitiles](/recipe_modules/textproto/api.py#18)(self, path, Type):**
+&mdash; **def [load\_from\_gitiles](/recipe_modules/textproto/api.py#19)(self, path, Type):**
 
 Loads a textproto message from Gitiles.
 
@@ -1496,6 +1496,8 @@ Returns:
 Raises:
   AssertionError if no Buildbucket build input is provided.
   ParseError if the text proto fails to parse into the given Type.
+  UrlApi.HTTPError on HTTP failure if not an infra step.
+  UrlApi.InfraHTTPError on HTTP failure if an infra step.
 ### *recipe_modules* / [zbi](/recipe_modules/zbi)
 
 [DEPS](/recipe_modules/zbi/__init__.py#1): [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step]
@@ -1839,11 +1841,11 @@ Recipe for downloading and packaging fonts.
 &mdash; **def [RunSteps](/recipes/fonts.py#131)(api):**
 ### *recipes* / [fuchsia](/recipes/fuchsia.py)
 
-[DEPS](/recipes/fuchsia.py#22): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [experimental](#recipe_modules-experimental), [fuchsia](#recipe_modules-fuchsia), [git](#recipe_modules-git), [gitiles](#recipe_modules-gitiles), [gsutil](#recipe_modules-gsutil), [hash](#recipe_modules-hash), [jiri](#recipe_modules-jiri), [release](#recipe_modules-release), [tar](#recipe_modules-tar), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [textproto](#recipe_modules-textproto), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming]
+[DEPS](/recipes/fuchsia.py#22): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [experimental](#recipe_modules-experimental), [fuchsia](#recipe_modules-fuchsia), [git](#recipe_modules-git), [gitiles](#recipe_modules-gitiles), [gsutil](#recipe_modules-gsutil), [hash](#recipe_modules-hash), [jiri](#recipe_modules-jiri), [release](#recipe_modules-release), [tar](#recipe_modules-tar), [testing](#recipe_modules-testing), [testsharder](#recipe_modules-testsharder), [textproto](#recipe_modules-textproto), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/platform][recipe_engine/recipe_modules/platform], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/raw\_io][recipe_engine/recipe_modules/raw_io], [recipe\_engine/step][recipe_engine/recipe_modules/step], [recipe\_engine/swarming][recipe_engine/recipe_modules/swarming], [recipe\_engine/url][recipe_engine/recipe_modules/url]
 
 Recipe for building Fuchsia and running tests.
 
-&mdash; **def [RunSteps](/recipes/fuchsia.py#174)(api, project, manifest, remote, checkout_snapshot, target, build_type, packages, universe_packages, variants, gn_args, ninja_targets, board, product, exclude_images, include_breakpad_symbols, include_symbol_archive, test_in_shards, run_tests, runtests_args, test_pool, environment_tags, device_type, pave, test_timeout_secs, requires_secrets, gcs_bucket, spec_path):**
+&mdash; **def [RunSteps](/recipes/fuchsia.py#175)(api, project, manifest, remote, checkout_snapshot, target, build_type, packages, universe_packages, variants, gn_args, ninja_targets, board, product, exclude_images, include_breakpad_symbols, include_symbol_archive, test_in_shards, run_tests, runtests_args, test_pool, environment_tags, device_type, pave, test_timeout_secs, requires_secrets, gcs_bucket, spec_path):**
 ### *recipes* / [fuchsia/build](/recipes/fuchsia/build.py)
 
 [DEPS](/recipes/fuchsia/build.py#12): [build](#recipe_modules-build), [checkout](#recipe_modules-checkout), [testsharder](#recipe_modules-testsharder), [recipe\_engine/buildbucket][recipe_engine/recipe_modules/buildbucket], [recipe\_engine/cipd][recipe_engine/recipe_modules/cipd], [recipe\_engine/context][recipe_engine/recipe_modules/context], [recipe\_engine/file][recipe_engine/recipe_modules/file], [recipe\_engine/isolated][recipe_engine/recipe_modules/isolated], [recipe\_engine/json][recipe_engine/recipe_modules/json], [recipe\_engine/path][recipe_engine/recipe_modules/path], [recipe\_engine/properties][recipe_engine/recipe_modules/properties], [recipe\_engine/python][recipe_engine/recipe_modules/python], [recipe\_engine/step][recipe_engine/recipe_modules/step]

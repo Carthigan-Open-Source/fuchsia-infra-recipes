@@ -47,6 +47,7 @@ DEPS = [
     'recipe_engine/raw_io',
     'recipe_engine/step',
     'recipe_engine/swarming',
+    'recipe_engine/url',
 ]
 
 PROPERTIES = {
@@ -177,13 +178,8 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
              include_breakpad_symbols, include_symbol_archive, test_in_shards,
              run_tests, runtests_args, test_pool, environment_tags, device_type,
              pave, test_timeout_secs, requires_secrets, gcs_bucket, spec_path):
-  with api.step.nest('load spec') as bootstrap_step:
-    if spec_path:
-        bootstrap_step.presentation.step_text = "loading textproto " + spec_path
-        spec = api.textproto.load_from_gitiles(spec_path, Fuchsia)
-    else:
-        bootstrap_step.presentation.step_text = "synthesizing textproto"
-        spec = Fuchsia(
+  def SynthesizeProto():
+        return Fuchsia(
             gcs_bucket=gcs_bucket,
             checkout = Fuchsia.Checkout(
                 attributes=api.properties.get('checkout.attributes'),
@@ -222,6 +218,27 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
                 requires_secrets=api.properties.get('test.requires_secrets') or requires_secrets,
             )
         )
+
+  # Attempt to load the proto API from the given spec_file. If no file was
+  # specified, synthesize the spec file from input properties. If the file was
+  # specified but not found, temporarily treat this as a warning to support a
+  # soft-transition away from properties. If the file was found but failed to
+  # parse, treat this as a failure.
+  with api.step.nest('load spec') as bootstrap_step:
+    if spec_path:
+        try:
+            bootstrap_step.presentation.step_text = "loading textproto " + spec_path
+            spec = api.textproto.load_from_gitiles(spec_path, Fuchsia)
+        except api.url.HTTPError as e:
+            message = spec_path + " not found. synthesizing instead"
+            bootstrap_step.presentation.status = api.step.WARNING
+            bootstrap_step.presentation.step_text = message
+            spec = SynthesizeProto()
+        except api.textproto.ParseError as e:
+            raise api.step.StepFailure("failed to parse %s: %s" % (spec_path, str(e)))
+    else:
+        bootstrap_step.presentation.step_text = "synthesizing textproto"
+        spec = SynthesizeProto()
 
     bootstrap_step.presentation.logs['textproto'] = textpb.MessageToString(spec).split('\n')
 
@@ -377,8 +394,9 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
 
 
 def GenTests(api):
-  # A Test using an input spec file. This is intentionally minimal just to get
-  # something working.
+  # Tests using an input spec file.
+  #
+  # Successful test. This is intentionally minimal just to get something working.
   yield (
     api.fuchsia.test(
       'with_spec_file',
@@ -390,13 +408,47 @@ def GenTests(api):
       patch_set=7,
     ) +
     api.gitiles.fetch(
-      step_name='load spec.fetch https://fuchsia-review.googlesource.com/fuchsia/+/refs/changes/56/123456/7/spec.cfg',
+      step_name='load spec.fetch https://fuchsia.googlesource.com/fuchsia/+/refs/changes/56/123456/7/spec.cfg',
       data=textpb.MessageToString(Fuchsia(
           build = Fuchsia.Build(
               build_type = 'release',
               target = 'x64',
           )
       )),
+    )
+  )
+
+  # 404. Should not result in a failure.
+  yield (
+    api.fuchsia.test(
+      'with_spec_file_404',
+      properties=dict(spec_path='spec.cfg'),
+    ) +
+    api.buildbucket.try_build(
+      git_repo='https://fuchsia.googlesource.com/fuchsia',
+      change_number=123456,
+      patch_set=7,
+    ) +
+    api.url.error(
+      step_name='load spec.fetch https://fuchsia.googlesource.com/fuchsia/+/refs/changes/56/123456/7/spec.cfg',
+      status_code=404,
+    )
+  )
+
+  # ParseError. Should result in a failure.
+  yield (
+    api.fuchsia.test(
+      'with_malformed_spec_file',
+      properties=dict(spec_path='spec.cfg'),
+    ) +
+    api.buildbucket.try_build(
+      git_repo='https://fuchsia.googlesource.com/fuchsia',
+      change_number=123456,
+      patch_set=7,
+    ) +
+    api.gitiles.fetch(
+      step_name='load spec.fetch https://fuchsia.googlesource.com/fuchsia/+/refs/changes/56/123456/7/spec.cfg',
+      data="this is not a textproto",
     )
   )
 

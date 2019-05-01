@@ -89,7 +89,7 @@ def GenTests(api):
             patch_set=7,
         ) +
         api.gitiles.fetch(
-            step_name='fetch https://test-review.googlesource.com/project/+/refs/changes/56/123456/7/spec.cfg',
+            step_name='fetch https://test.googlesource.com/project/+/refs/changes/56/123456/7/spec.cfg',
             data=TestProtoMessage,
         )
     )
@@ -102,7 +102,7 @@ def GenTests(api):
             patch_set=7,
         ) +
         api.gitiles.fetch(
-            step_name='fetch https://test-review.googlesource.com/project/+/refs/changes/56/123456/7/spec.cfg',
+            step_name='fetch https://test.googlesource.com/project/+/refs/changes/56/123456/7/spec.cfg',
             data='this is not a test spec',
         )
     )

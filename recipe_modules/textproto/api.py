@@ -5,6 +5,7 @@
 from google.protobuf import text_format as textpb
 from recipe_engine import recipe_api
 
+import re
 
 class TextProtoApi(recipe_api.RecipeApi):
     """API for working with textproto files."""
@@ -32,6 +33,8 @@ class TextProtoApi(recipe_api.RecipeApi):
         Raises:
           AssertionError if no Buildbucket build input is provided.
           ParseError if the text proto fails to parse into the given Type.
+          UrlApi.HTTPError on HTTP failure if not an infra step.
+          UrlApi.InfraHTTPError on HTTP failure if an infra step.
         """
         textproto = self._fetch_file_contents_from_gitiles(path)
         try:
@@ -54,6 +57,8 @@ class TextProtoApi(recipe_api.RecipeApi):
 
         Raises:
           AssertionError if no Buildbucket build input is provided.
+          UrlApi.HTTPError on HTTP failure if not an infra step.
+          UrlApi.InfraHTTPError on HTTP failure if an infra step.
         """
         build_input = self.m.buildbucket.build.input
         if build_input.gerrit_changes:
@@ -64,8 +69,13 @@ class TextProtoApi(recipe_api.RecipeApi):
             change = build_input.gitiles_commit
             gitiles_ref = self._gitiles_commit_gitles_ref(change)
 
+        host = re.sub(
+          pattern='-review.googlesource.com',
+          repl='.googlesource.com',
+          string=change.host,
+        )
         return self.m.gitiles.fetch(
-            host=change.host,
+            host=host,
             project=change.project,
             ref=gitiles_ref,
             path=path,
