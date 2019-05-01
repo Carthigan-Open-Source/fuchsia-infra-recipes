@@ -47,7 +47,6 @@ PROPERTIES = {
     Property(kind=List(basestring),
              help='Ninja targets to build',
              default=[
-                 'sdk/archive/topaz.tar.gz',
                  'sdk/archive/core.tar.gz',
                  'sdk/archive/fuchsia_dart.tar.gz',
              ]),
@@ -56,18 +55,12 @@ PROPERTIES = {
              help='Packages to build',
              default=['//topaz/packages/sdk:topaz']),
     'sdk_id':
-    Property(kind=str, help='SDK version id'),
-    'sdk_name':
-    Property(
-        kind=str,
-        help='The name of the sdk to build.',
-        default='core',
-    )
+    Property(kind=str, help='SDK version id')
 }
 
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, ninja_targets,
-             packages, sdk_id, sdk_name):
+             packages, sdk_id):
     build = api.buildbucket.build
 
     revision = build.input.gitiles_commit.id
@@ -106,18 +99,12 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, ninja_targets,
         ninja_targets=ninja_targets,
     )
 
-    archive_name = sdk_name
-    # The 'core' sdk still carries the 'topaz' target name in GN, we need to
-    # finish the swap.
-    if sdk_name == 'core':
-        archive_name = 'topaz'
-    sdk_archive_path = build_output.fuchsia_build_dir.join(
-        'sdk', 'archive', '%s.tar.gz' % archive_name)
+    sdk_archive_path = build_output.fuchsia_build_dir.join('sdk', 'archive')
+    isolated = api.isolated.isolated(sdk_archive_path)
 
-    isolated = api.isolated.isolated(
-        api.path.abs_to_path(api.path.dirname(sdk_archive_path)))
-
-    isolated.add_file(path=sdk_archive_path)
+    for ninja_target in ninja_targets:
+        isolated.add_file(
+            path=build_output.fuchsia_build_dir.join(*ninja_target.split('/')))
 
     # Archive the isolated.
     sdk_archive_isolated_hash = isolated.archive(ISOLATE_STEP_NAME)

@@ -500,15 +500,49 @@
     "cmd": [
       "python",
       "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[START_DIR]/archives",
+      "*/*.tar.gz"
+    ],
+    "infra_step": true,
+    "name": "get_sdk_paths",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/archives/sdk-core-subbuild-arm64-linux/core.tar.gz@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/archives/sdk-core-subbuild-x64-linux/core.tar.gz@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[START_DIR]/archives/sdk-core-subbuild-arm64-linux/core.tar.gz",
+      "[CLEANUP]/merged_sdk_archive.tar.gz"
+    ],
+    "infra_step": true,
+    "name": "create merged_sdk_archive.tar.gz"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
       "[START_DIR]/scripts/sdk/merger/merge.py",
       "--first-archive",
-      "[START_DIR]/archives/sdk-core-subbuild-arm64-linux/topaz.tar.gz",
+      "[START_DIR]/archives/sdk-core-subbuild-x64-linux/core.tar.gz",
       "--second-archive",
-      "[START_DIR]/archives/sdk-core-subbuild-x64-linux/topaz.tar.gz",
+      "[CLEANUP]/merged_sdk_archive.tar.gz",
       "--output-archive",
       "[CLEANUP]/merged_sdk_archive.tar.gz"
     ],
-    "name": "merge sdk archives"
+    "name": "merge [START_DIR]/archives/sdk-core-subbuild-x64-linux/core.tar.gz"
   },
   {
     "cmd": [

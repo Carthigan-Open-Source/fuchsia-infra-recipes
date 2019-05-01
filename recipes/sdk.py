@@ -194,7 +194,6 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
     if embedded_images:
         properties.update({
             'ninja_targets': ['sdk/archive/images.tar.gz'],
-            'sdk_name': 'images',
         })
         embedded_image_builder_names = [
             'sdk-images-%s' % target for target in TARGETS
@@ -240,46 +239,22 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
     # Merge the SDK archives for each target into a single archive.
     merge_path = checkout.root_dir.join('scripts', 'sdk', 'merger', 'merge.py')
     full_archive_path = api.path['cleanup'].join('merged_sdk_archive.tar.gz')
-    archive_name = sdk_name
-    # The 'core' sdk still carries the 'topaz' target name in GN, we need to
-    # finish the swap.
-    if sdk_name == 'core':
-        archive_name = 'topaz'
-    api.python('merge sdk archives',
-               merge_path,
-               args=[
-                   '--first-archive',
-                   api.path['start_dir'].join('archives', builder_names[0],
-                                              '%s.tar.gz' % archive_name),
-                   '--second-archive',
-                   api.path['start_dir'].join('archives', builder_names[1],
-                                              '%s.tar.gz' % archive_name),
-                   '--output-archive',
-                   full_archive_path,
-               ])
 
-    if embedded_images:
-        full_images_archive_path = api.path['cleanup'].join(
-            'merged_images_archive.tar.gz')
-        api.python('merge image archives',
+    sdk_archives_dir = api.path['start_dir'].join('archives')
+    sdk_archives_paths = api.file.glob_paths(
+        'get_sdk_paths', sdk_archives_dir, '*/*.tar.gz',
+        ['%s/core.tar.gz' % builder_name for builder_name in builder_names])
+    api.file.move('create merged_sdk_archive.tar.gz', sdk_archives_paths[0],
+                  full_archive_path)
+
+    for sdk_archives_path in sdk_archives_paths[1:]:
+        api.python('merge %s' % sdk_archives_path,
                    merge_path,
                    args=[
                        '--first-archive',
-                       api.path['start_dir'].join('archives', builder_names[2],
-                                                  'images.tar.gz'),
+                       sdk_archives_path,
                        '--second-archive',
-                       api.path['start_dir'].join('archives', builder_names[3],
-                                                  'images.tar.gz'),
-                       '--output-archive',
-                       full_images_archive_path,
-                   ])
-        api.python('merge sdk & image archives',
-                   merge_path,
-                   args=[
-                       '--first-archive',
                        full_archive_path,
-                       '--second-archive',
-                       full_images_archive_path,
                        '--output-archive',
                        full_archive_path,
                    ])

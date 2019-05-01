@@ -8,7 +8,7 @@
     ],
     "infra_step": true,
     "name": "schedule sdk builds",
-    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"sdk-core-subbuild-arm64-linux\", \"project\": \"project\"}, \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"sdk_id\": \"8945511751514863184\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"sdk-core-subbuild-x64-linux\", \"project\": \"project\"}, \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"sdk_id\": \"8945511751514863184\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"sdk-images-arm64\", \"project\": \"project\"}, \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"ninja_targets\": [\"sdk/archive/images.tar.gz\"], \"sdk_id\": \"8945511751514863184\", \"sdk_name\": \"images\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133d\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"sdk-images-x64\", \"project\": \"project\"}, \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"ninja_targets\": [\"sdk/archive/images.tar.gz\"], \"sdk_id\": \"8945511751514863184\", \"sdk_name\": \"images\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001340\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
+    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"sdk-core-subbuild-arm64-linux\", \"project\": \"project\"}, \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"sdk_id\": \"8945511751514863184\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"sdk-core-subbuild-x64-linux\", \"project\": \"project\"}, \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"sdk_id\": \"8945511751514863184\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"sdk-images-arm64\", \"project\": \"project\"}, \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"ninja_targets\": [\"sdk/archive/images.tar.gz\"], \"sdk_id\": \"8945511751514863184\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133d\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"sdk-images-x64\", \"project\": \"project\"}, \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/master\"}, \"properties\": {\"ninja_targets\": [\"sdk/archive/images.tar.gz\"], \"sdk_id\": \"8945511751514863184\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001340\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
     "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -132,8 +132,7 @@
       "@@@STEP_LOG_LINE@request@          \"sdk_id\": \"8945511751514863184\", @@@",
       "@@@STEP_LOG_LINE@request@          \"ninja_targets\": [@@@",
       "@@@STEP_LOG_LINE@request@            \"sdk/archive/images.tar.gz\"@@@",
-      "@@@STEP_LOG_LINE@request@          ], @@@",
-      "@@@STEP_LOG_LINE@request@          \"sdk_name\": \"images\"@@@",
+      "@@@STEP_LOG_LINE@request@          ]@@@",
       "@@@STEP_LOG_LINE@request@        }@@@",
       "@@@STEP_LOG_LINE@request@      }@@@",
       "@@@STEP_LOG_LINE@request@    }, @@@",
@@ -161,8 +160,7 @@
       "@@@STEP_LOG_LINE@request@          \"sdk_id\": \"8945511751514863184\", @@@",
       "@@@STEP_LOG_LINE@request@          \"ninja_targets\": [@@@",
       "@@@STEP_LOG_LINE@request@            \"sdk/archive/images.tar.gz\"@@@",
-      "@@@STEP_LOG_LINE@request@          ], @@@",
-      "@@@STEP_LOG_LINE@request@          \"sdk_name\": \"images\"@@@",
+      "@@@STEP_LOG_LINE@request@          ]@@@",
       "@@@STEP_LOG_LINE@request@        }@@@",
       "@@@STEP_LOG_LINE@request@      }@@@",
       "@@@STEP_LOG_LINE@request@    }@@@",
@@ -570,15 +568,37 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/scripts/sdk/merger/merge.py",
-      "--first-archive",
-      "[START_DIR]/archives/sdk-core-subbuild-arm64-linux/topaz.tar.gz",
-      "--second-archive",
-      "[START_DIR]/archives/sdk-core-subbuild-x64-linux/topaz.tar.gz",
-      "--output-archive",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[START_DIR]/archives",
+      "*/*.tar.gz"
+    ],
+    "infra_step": true,
+    "name": "get_sdk_paths",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/archives/sdk-core-subbuild-arm64-linux/core.tar.gz@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/archives/sdk-core-subbuild-x64-linux/core.tar.gz@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/archives/sdk-images-arm64/core.tar.gz@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/archives/sdk-images-x64/core.tar.gz@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[START_DIR]/archives/sdk-core-subbuild-arm64-linux/core.tar.gz",
       "[CLEANUP]/merged_sdk_archive.tar.gz"
     ],
-    "name": "merge sdk archives"
+    "infra_step": true,
+    "name": "create merged_sdk_archive.tar.gz"
   },
   {
     "cmd": [
@@ -586,27 +606,41 @@
       "-u",
       "[START_DIR]/scripts/sdk/merger/merge.py",
       "--first-archive",
-      "[START_DIR]/archives/sdk-images-arm64/images.tar.gz",
+      "[START_DIR]/archives/sdk-core-subbuild-x64-linux/core.tar.gz",
       "--second-archive",
-      "[START_DIR]/archives/sdk-images-x64/images.tar.gz",
-      "--output-archive",
-      "[CLEANUP]/merged_images_archive.tar.gz"
-    ],
-    "name": "merge image archives"
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[START_DIR]/scripts/sdk/merger/merge.py",
-      "--first-archive",
       "[CLEANUP]/merged_sdk_archive.tar.gz",
-      "--second-archive",
-      "[CLEANUP]/merged_images_archive.tar.gz",
       "--output-archive",
       "[CLEANUP]/merged_sdk_archive.tar.gz"
     ],
-    "name": "merge sdk & image archives"
+    "name": "merge [START_DIR]/archives/sdk-core-subbuild-x64-linux/core.tar.gz"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[START_DIR]/scripts/sdk/merger/merge.py",
+      "--first-archive",
+      "[START_DIR]/archives/sdk-images-arm64/core.tar.gz",
+      "--second-archive",
+      "[CLEANUP]/merged_sdk_archive.tar.gz",
+      "--output-archive",
+      "[CLEANUP]/merged_sdk_archive.tar.gz"
+    ],
+    "name": "merge [START_DIR]/archives/sdk-images-arm64/core.tar.gz"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[START_DIR]/scripts/sdk/merger/merge.py",
+      "--first-archive",
+      "[START_DIR]/archives/sdk-images-x64/core.tar.gz",
+      "--second-archive",
+      "[CLEANUP]/merged_sdk_archive.tar.gz",
+      "--output-archive",
+      "[CLEANUP]/merged_sdk_archive.tar.gz"
+    ],
+    "name": "merge [START_DIR]/archives/sdk-images-x64/core.tar.gz"
   },
   {
     "cmd": [
