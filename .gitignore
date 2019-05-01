@@ -90,6 +90,9 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+# Recipe README, the source of a lot of needless merge conflicts
+README.recipes.md
+
 # Recipe dependencies
 .recipe_deps/
 
