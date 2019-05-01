@@ -7,6 +7,8 @@ syntax = "proto3";
 // "from PB.recipe_modules.infra.fuchsia import Fuchsia"
 package recipe_modules.infra.fuchsia;
 
+option go_package = "recipes";
+
 // Fuchsia fully describes how to execute a Fuchsia CI/CQ task:
 //
 //  * How to fetch the Fuchsia sources.
