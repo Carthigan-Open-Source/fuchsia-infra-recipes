@@ -128,7 +128,7 @@ message Fuchsia {
     string pool = 3;
 
     // Shell-quoted string to add to the runtests commandline
-    repeated string runtests_args = 4;
+    string runtests_args = 4;
 
     // Whether any plaintext needs to be supplied to the tests
     bool requires_secrets = 5;

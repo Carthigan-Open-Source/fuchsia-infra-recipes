@@ -364,7 +364,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
               test_cmds=[
                   'runtests -o %s %s' % (
                       api.testing.results_dir_on_target,
-                      spec.test.runtests_args,
+                      str(spec.test.runtests_args),
                   ),
               ],
               device_type=str(spec.test.device_type),
