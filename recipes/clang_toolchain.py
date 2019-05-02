@@ -186,7 +186,7 @@ def RunSteps(api, repository, platform):
       pkgs.add_package('fuchsia/sysroot/linux-amd64', 'latest', 'linux-amd64')
       pkgs.add_package('fuchsia/sysroot/linux-arm64', 'latest', 'linux-arm64')
       pkgs.add_package('fuchsia/sysroot/linux-armv6l', 'latest', 'linux-armhf')
-      pkgs.add_package('fuchsia/sdk/${platform}', 'latest', 'sdk')
+      pkgs.add_package('fuchsia/sdk/core/${platform}', 'latest', 'sdk')
       api.cipd.ensure(cipd_dir, pkgs)
 
   staging_dir = api.path.mkdtemp('clang')
