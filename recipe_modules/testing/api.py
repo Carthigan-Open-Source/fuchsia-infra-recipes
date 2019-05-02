@@ -386,6 +386,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       for image in image_list:
         register_link(image['path'])
 
+    if shard and shard.targets_fuchsia:
       isolate_tree.register_link(
         target=build_artifacts.amber_files,
         linkname=isolate_tree.root.join(
