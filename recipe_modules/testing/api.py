@@ -370,6 +370,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       The isolated hash that may be used to reference and download the
       artifacts.
     """
+
     def register_link(relpath):
       """Prepares a symlink of a relative path within the build directory to the tree."""
       isolate_tree.register_link(
@@ -385,13 +386,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       self._write_json('write image manifest', image_list, image_manifest_path)
       for image in image_list:
         register_link(image['path'])
-
-      isolate_tree.register_link(
-        target=build_artifacts.amber_files,
-        linkname=isolate_tree.root.join(
-            build_artifacts.DEFAULT_ISOLATED_LAYOUT.amber_files,
-        ),
-      )
 
     if shard:
       for test in shard.tests:
@@ -735,13 +729,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_execution_timeout_secs(timeout_secs).
       with_outputs(outputs).
       with_cipd_ensure_file(ensure_file).
+      # `${ISOLATED_OUTDIR}` is a magic string that Swarming will replace with
+      # a temporary directory into which files will be automatically collected
+      # upon exit of a task.
       with_env_vars(
-          AMBER_FILES='${HOME}/%s' % (
-              build_artifacts.DEFAULT_ISOLATED_LAYOUT.amber_files
-          ),
-          # `${ISOLATED_OUTDIR}` is a magic string that Swarming will replace
-          # with a temporary directory into which files will be automatically
-          # collected upon exit of a task.
           FUCHSIA_TEST_OUTDIR='${ISOLATED_OUTDIR}',
           BUILDBUCKET_ID=str(self.m.buildbucket.build.id),
       )
