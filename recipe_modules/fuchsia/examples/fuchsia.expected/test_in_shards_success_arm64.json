@@ -1499,7 +1499,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/arm64/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_2/boot-created_by_recipe.bin\"], \"[START_DIR]/out/arm64/fuchsia-fuchsia-0001.zbi\": [\"[CLEANUP]/isolate_tmp_2/fuchsia-fuchsia-0001.zbi\"], \"[START_DIR]/out/arm64/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_2/fuchsia.esp.blk\"], \"[START_DIR]/out/arm64/fvm.blk\": [\"[CLEANUP]/isolate_tmp_2/fvm.blk\"], \"[START_DIR]/out/arm64/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_2/fvm.sparse.blk\"], \"[START_DIR]/out/arm64/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_2/netboot.zbi\"], \"[START_DIR]/out/arm64/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_2/zircon-r.zbi\"]}"
+      "{\"[START_DIR]/out/arm64/amber-files\": [\"[CLEANUP]/isolate_tmp_2/amber-files\"], \"[START_DIR]/out/arm64/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_2/boot-created_by_recipe.bin\"], \"[START_DIR]/out/arm64/fuchsia-fuchsia-0001.zbi\": [\"[CLEANUP]/isolate_tmp_2/fuchsia-fuchsia-0001.zbi\"], \"[START_DIR]/out/arm64/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_2/fuchsia.esp.blk\"], \"[START_DIR]/out/arm64/fvm.blk\": [\"[CLEANUP]/isolate_tmp_2/fvm.blk\"], \"[START_DIR]/out/arm64/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_2/fvm.sparse.blk\"], \"[START_DIR]/out/arm64/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_2/netboot.zbi\"], \"[START_DIR]/out/arm64/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_2/zircon-r.zbi\"]}"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0001.create tree of build artifacts",
