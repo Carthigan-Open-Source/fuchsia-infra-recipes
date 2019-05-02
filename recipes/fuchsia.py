@@ -408,7 +408,7 @@ def GenTests(api):
       patch_set=7,
     ) +
     api.gitiles.fetch(
-      step_name='load spec.fetch https://fuchsia.googlesource.com/fuchsia/+/refs/changes/56/123456/7/spec.cfg',
+      step_name='load spec.fetch https://fuchsia.googlesource.com/fuchsia/+/refs/changes/56/123456/7/spec.cfg?format=TEXT',
       data=textpb.MessageToString(Fuchsia(
           build = Fuchsia.Build(
               build_type = 'release',
@@ -430,7 +430,7 @@ def GenTests(api):
       patch_set=7,
     ) +
     api.url.error(
-      step_name='load spec.fetch https://fuchsia.googlesource.com/fuchsia/+/refs/changes/56/123456/7/spec.cfg',
+      step_name='load spec.fetch https://fuchsia.googlesource.com/fuchsia/+/refs/changes/56/123456/7/spec.cfg?format=TEXT',
       status_code=404,
     )
   )
@@ -447,7 +447,7 @@ def GenTests(api):
       patch_set=7,
     ) +
     api.gitiles.fetch(
-      step_name='load spec.fetch https://fuchsia.googlesource.com/fuchsia/+/refs/changes/56/123456/7/spec.cfg',
+      step_name='load spec.fetch https://fuchsia.googlesource.com/fuchsia/+/refs/changes/56/123456/7/spec.cfg?format=TEXT',
       data="this is not a textproto",
     )
   )

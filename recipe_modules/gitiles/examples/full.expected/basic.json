@@ -37,7 +37,7 @@
       "refs",
       "-json-output",
       "/path/to/tmp/json",
-      "https://fuchsia.googlesource.com/fuchsia",
+      "https://fuchsia.googlesource.com/fuchsia?format=TEXT",
       "refs"
     ],
     "name": "refs",
@@ -57,7 +57,7 @@
       "/path/to/tmp/json",
       "-limit",
       "10",
-      "https://fuchsia.googlesource.com/fuchsia",
+      "https://fuchsia.googlesource.com/fuchsia?format=TEXT",
       "refs/heads/B"
     ],
     "name": "gitiles log: refs/heads/B",
@@ -159,7 +159,7 @@
       "/path/to/tmp/json",
       "-limit",
       "10",
-      "https://fuchsia.googlesource.com/fuchsia",
+      "https://fuchsia.googlesource.com/fuchsia?format=TEXT",
       "refs/heads/A"
     ],
     "name": "gitiles log: refs/heads/A",
@@ -259,13 +259,13 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::url]/resources/pycurl.py",
       "--url",
-      "https://host.com/project/+/master/OWNERS",
+      "https://host.com/project/+/master/OWNERS?format=TEXT",
       "--status-json",
       "/path/to/tmp/json",
       "--outfile",
       "/path/to/tmp/"
     ],
-    "name": "fetch https://host.com/project/+/master/OWNERS"
+    "name": "fetch https://host.com/project/+/master/OWNERS?format=TEXT"
   },
   {
     "jsonResult": null,

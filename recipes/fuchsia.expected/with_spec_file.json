@@ -18,13 +18,13 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::url]/resources/pycurl.py",
       "--url",
-      "https://fuchsia.googlesource.com/fuchsia/+/refs/changes/56/123456/7/spec.cfg",
+      "https://fuchsia.googlesource.com/fuchsia/+/refs/changes/56/123456/7/spec.cfg?format=TEXT",
       "--status-json",
       "/path/to/tmp/json",
       "--outfile",
       "/path/to/tmp/"
     ],
-    "name": "load spec.fetch https://fuchsia.googlesource.com/fuchsia/+/refs/changes/56/123456/7/spec.cfg",
+    "name": "load spec.fetch https://fuchsia.googlesource.com/fuchsia/+/refs/changes/56/123456/7/spec.cfg?format=TEXT",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

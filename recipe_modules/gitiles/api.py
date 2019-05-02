@@ -85,7 +85,7 @@ class GitilesApi(recipe_api.RecipeApi):
     Returns:
       Raw file content.
     """
-    url = "https://{host}/{project}/+/{ref}/{path}".format(
+    url = "https://{host}/{project}/+/{ref}/{path}?format=TEXT".format(
       host=host, project=project, ref=ref, path=path)
 
     step_name = step_name or 'fetch ' + url

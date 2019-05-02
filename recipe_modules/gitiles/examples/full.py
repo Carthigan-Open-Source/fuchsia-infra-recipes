@@ -10,7 +10,7 @@ DEPS = [
 
 def RunSteps(api):
   api.gitiles.ensure_gitiles()
-  url = 'https://fuchsia.googlesource.com/fuchsia'
+  url = 'https://fuchsia.googlesource.com/fuchsia?format=TEXT'
   for ref, commit in api.gitiles.refs(url).iteritems():
     api.gitiles.log(url, ref, limit=10)
 
@@ -38,7 +38,7 @@ def GenTests(api):
           'B',
       )
       + api.gitiles.fetch(
-          'fetch https://host.com/project/+/master/OWNERS',
+          'fetch https://host.com/project/+/master/OWNERS?format=TEXT',
           'foobar'
       )
   )
