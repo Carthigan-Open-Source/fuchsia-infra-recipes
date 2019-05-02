@@ -14,6 +14,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
            tryjob=False,
            expect_failure=False,
            properties={},
+           bb_build=None,
            steps=()):  # pragma: no cover
     """Returns a test case appropriate for yielding from GenTests().
 
@@ -96,6 +97,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
           self.m.swarming.task_result(id='1', name='test', outputs=outputs)))
         extra_steps.append(self.test_step_data())
 
+
     # Assemble the return value.
     ret = super(FuchsiaTestApi, self).test(name)
 
@@ -107,9 +109,13 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
     # Add buildbucket properties
     git_repo = "https://fuchsia.googlesource.com/" + project
     if tryjob:
-      ret += self.m.buildbucket.try_build(project=project, git_repo=git_repo)
+      if not bb_build:
+        bb_build = self.m.buildbucket.try_build_message(project=project, git_repo=git_repo)
+      ret += self.m.buildbucket.build(bb_build)
     else:
-      ret += self.m.buildbucket.ci_build(project=project, git_repo=git_repo)
+      if not bb_build:
+        bb_build = self.m.buildbucket.ci_build_message(project=project, git_repo=git_repo)
+      ret += self.m.buildbucket.build(bb_build)
 
     for s in extra_steps:
       ret += s

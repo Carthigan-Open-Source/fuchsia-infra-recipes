@@ -16,6 +16,9 @@ TARGETS = ['arm64', 'x64']
 
 BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
+# TODO(IN-1102): Temporary measure to make migrating to specs easier.
+DEFAULT_SPEC_DIR = 'infra/config/generated'
+
 #TODO Make this constant importable for fuchsia.py and fuchsia_new.py
 BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
 
@@ -165,6 +168,10 @@ PROPERTIES = {
             help='GCS bucket for uploading checkout, build, and test results',
             default=''),
     # --------------------------------------------------------------------------
+    # TODO(IN-1102): Defaults to infra/config/generated/$bucket/$buildername.
+    # There are over 200+ builders that run the fuchsia recipe, and this is just
+    # a temporary measure to ease migration to spec files before manually
+    # updating all of those builder configs.
     'spec_path':
         Property(
             kind=str,
@@ -219,27 +226,31 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
             )
         )
 
-  # Attempt to load the proto API from the given spec_file. If no file was
-  # specified, synthesize the spec file from input properties. If the file was
+  # Attempt to load the proto API from the given spec_file. If the file was
   # specified but not found, temporarily treat this as a warning to support a
-  # soft-transition away from properties. If the file was found but failed to
-  # parse, treat this as a failure.
+  # soft-transition away from properties, and synthesize it from the input
+  # properties. If the file fails to parse, treat this as a failure.
+  bb_build = api.buildbucket.build
   with api.step.nest('load spec') as bootstrap_step:
-    if spec_path:
-        try:
-            bootstrap_step.presentation.step_text = "loading textproto " + spec_path
-            spec = api.textproto.load_from_gitiles(spec_path, Fuchsia)
-        except api.url.HTTPError as e:
-            message = spec_path + " not found. synthesizing instead"
-            bootstrap_step.presentation.status = api.step.WARNING
-            bootstrap_step.presentation.step_text = message
-            spec = SynthesizeProto()
-        except api.textproto.ParseError as e:
-            raise api.step.StepFailure("failed to parse %s: %s" % (spec_path, str(e)))
-    else:
-        bootstrap_step.presentation.step_text = "synthesizing textproto"
+    if not spec_path:
+        spec_path = '{dir}/{bucket}/{builder}'.format(
+            dir=DEFAULT_SPEC_DIR,
+            bucket=bb_build.builder.bucket,
+            builder=bb_build.builder.builder,
+        )
+    try:
+        bootstrap_step.presentation.step_text = "loading textproto " + spec_path
+        spec = api.textproto.load_from_gitiles(spec_path, Fuchsia)
+    except api.url.HTTPError as e:
+        message = spec_path + " not found. synthesizing instead"
+        bootstrap_step.presentation.status = api.step.WARNING
+        bootstrap_step.presentation.step_text = message
         spec = SynthesizeProto()
+    except api.textproto.ParseError as e:
+        raise api.step.StepFailure("failed to parse %s: %s" % (spec_path, str(e)))
 
+    # Log the textproto to logdog so we can programmatically scrape spec files
+    # to check into the tree.
     bootstrap_step.presentation.logs['textproto'] = textpb.MessageToString(spec).split('\n')
 
   tryjob = api.properties.get('tryjob')
@@ -251,7 +262,6 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
       raise api.step.InfraFailure(
           'the secrets pipeline is only supported in CI and on QEMU')
 
-  bb_build = api.buildbucket.build
   bb_input = bb_build.input
   if spec.checkout.use_snapshot:
     if api.properties.get('tryjob'):
@@ -394,6 +404,55 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
 
 
 def GenTests(api):
+  try_build = api.buildbucket.try_build_message(
+      project="fuchsia",
+      git_repo="https://fuchsia.googlesource.com/fuchsia",
+  )
+  ci_build = api.buildbucket.ci_build_message(
+      project="fuchsia",
+      git_repo="https://fuchsia.googlesource.com/fuchsia",
+  )
+
+  def git_ref_url_from_build_input(build_input):
+    """Returns the URL to the root of the repo corresponding to the given build
+       input.
+
+    This should be part of the gitiles API, but then we have to make that API
+    depend on buildbucket. Leave it here for now since it's just a workaround to
+    ease the migration to spec files.
+
+    Examples:
+      Input: build input with a gerrit change for fuchsia.googlesource.com
+      Output: "https://fuchsia.googlesource.com/+/refs/changes/33/112233"
+
+      Input: build input with gitiles commit to fuchsia.googlesource.com
+      Output: "https://fuchsia.googlesource.com/deadbeef"
+    """
+    if build_input.gerrit_changes:
+      change = build_input.gerrit_changes[0]
+      host = change.host.replace('-review.googlesource.com', '.googlesource.com')
+      git_repo = 'https://{}/{}'.format(host, change.project)
+      changeno = str(change.change)
+      patchset = change.patchset
+      ref = 'refs/changes/{}/{}/{}'.format(changeno[-2:], changeno, patchset)
+    else:
+      commit = build_input.gitiles_commit
+      git_repo = 'https://{}/{}'.format(commit.host, commit.project)
+      ref = commit.id
+    return '{}/+/{}'.format(git_repo, ref)
+
+  def spec_404_step_data(build):
+    ref_url = git_ref_url_from_build_input(build.input)
+    url = '{repo}/infra/config/generated/{bucket}/{builder}'.format(
+        repo=ref_url,
+        bucket=build.builder.bucket,
+        builder=build.builder.builder,
+    )
+    return api.url.error(
+      step_name='load spec.fetch {}?format=TEXT'.format(url),
+      status_code=404,
+    )
+
   # Tests using an input spec file.
   #
   # Successful test. This is intentionally minimal just to get something working.
@@ -453,17 +512,37 @@ def GenTests(api):
   )
 
   # Tests using the defaults provided by fuchsia.test().
-  yield api.fuchsia.test('default', properties={})
-  yield api.fuchsia.test('cq', tryjob=True, properties={})
+  yield api.fuchsia.test(
+      'default',
+      properties={},
+      bb_build=ci_build,
+      steps=[spec_404_step_data(ci_build)],
+  )
+  yield api.fuchsia.test(
+      'cq',
+      tryjob=True,
+      properties={},
+      bb_build=try_build,
+      steps=[spec_404_step_data(try_build)],
+  )
 
   # Test cases for running tests.
-  yield api.fuchsia.test('isolated_tests', properties=dict(run_tests=True))
+  yield api.fuchsia.test(
+      'isolated_tests',
+      properties=dict(run_tests=True),
+      bb_build=ci_build,
+      steps=[spec_404_step_data(ci_build)],
+  )
+
   yield api.fuchsia.test(
       'device_tests',
       properties=dict(
           run_tests=True,
           device_type='Intel NUC Kit NUC7i5DNHE',
-      ))
+      ),
+      bb_build=ci_build,
+      steps=[spec_404_step_data(ci_build)],
+  )
 
   # Test cases for checking out Fuchsia from a snapshot.
   yield api.fuchsia.test(
@@ -476,7 +555,10 @@ def GenTests(api):
           target='x64',
           packages=['//topaz/packages:default'],
       ),
+      bb_build=ci_build,
+      steps=[spec_404_step_data(ci_build)],
   )
+
   yield api.fuchsia.test(
       'cq_checkout_from_snapshot',
       clear_default_properties=True,
@@ -486,6 +568,8 @@ def GenTests(api):
           target='x64',
           packages=['//topaz/packages:default'],
       ),
+      bb_build=try_build,
+      steps=[spec_404_step_data(try_build)],
   )
 
   # Test passing universe packages.
@@ -495,6 +579,8 @@ def GenTests(api):
           target='x64',
           universe_packages=['//topaz/packages:universe'],
       ),
+      bb_build=ci_build,
+      steps=[spec_404_step_data(ci_build)],
   )
 
   # Test cases for generating symbol files as part of the build
@@ -508,7 +594,10 @@ def GenTests(api):
           ninja_targets=['build/gn:breakpad_symbols'],
           include_breakpad_symbols=True,
       ),
+      bb_build=ci_build,
+      steps=[spec_404_step_data(ci_build)],
   )
+
   yield api.fuchsia.test(
       'include_symbol_archive',
       properties=dict(
@@ -516,6 +605,8 @@ def GenTests(api):
           target='x64',
           include_symbol_archive=True,
       ),
+      bb_build=ci_build,
+      steps=[spec_404_step_data(ci_build)],
   )
 
   # Test cases for exercising the secrets pipeline.
@@ -527,7 +618,10 @@ def GenTests(api):
           run_tests=True,
           device_type='QEMU',
       ),
+      bb_build=ci_build,
+      steps=[spec_404_step_data(ci_build)],
   )
+
   yield api.fuchsia.test(
       'cq_requires_secrets',
       tryjob=True,
@@ -539,7 +633,10 @@ def GenTests(api):
           run_tests=True,
           device_type='QEMU',
       ),
+      bb_build=try_build,
+      steps=[spec_404_step_data(try_build)],
   )
+
   yield api.fuchsia.test(
       'ci_requires_secrets_on_hardware',
       tryjob=False,
@@ -551,6 +648,8 @@ def GenTests(api):
           run_tests=True,
           device_type='Intel NUC Kit NUC7i5DNHE',
       ),
+      bb_build=ci_build,
+      steps=[spec_404_step_data(ci_build)],
   )
 
   # Test cases for testing in shards.
@@ -567,7 +666,9 @@ def GenTests(api):
           run_tests=True,
           test_in_shards=True,
       ),
+      bb_build=ci_build,
       steps=[
+          spec_404_step_data(ci_build),
           api.fuchsia.shards_step_data(
               shards=[
                   api.testsharder.shard(
