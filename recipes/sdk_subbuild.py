@@ -88,6 +88,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, ninja_targets,
 
     build_output = api.build.with_options(
         build_dir=api.path['start_dir'].join('out'),
+        build_images=False,
         checkout=checkout,
         target=api.properties.get('target'),
         build_type='release',

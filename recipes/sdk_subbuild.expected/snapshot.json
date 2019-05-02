@@ -511,69 +511,11 @@
       "20",
       "sdk/archive/core.tar.gz",
       "sdk/archive/fuchsia_dart.tar.gz",
-      "fuchsia.zbi",
-      "fvm.blk",
-      "fvm.sparse.blk",
-      "../build-zircon/build-x64/boot.bin",
-      "fuchsia.esp.blk",
-      "netboot.zbi",
-      "zircon-r.zbi",
-      "ids.txt",
-      "build/images:system_snapshot",
       "path/on/disk/to/test"
     ],
     "name": "build.build fuchsia.ninja.fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/build-zircon/build-x64/boot.bin",
-      "[START_DIR]/out/x64/boot-created_by_recipe.bin"
-    ],
-    "infra_step": true,
-    "name": "build.build fuchsia.copy qemu-kernel to fuchsia build dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "filesizes",
-      "[START_DIR]/out/x64/fvm.blk"
-    ],
-    "infra_step": true,
-    "name": "build.build fuchsia.fvm.blk size",
-    "stdout": "/path/to/tmp/",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@filesizes@[START_DIR]/out/x64/fvm.blk: \t111@@@",
-      "@@@STEP_LOG_END@filesizes@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/build-zircon/tools/fvm",
-      "[START_DIR]/out/x64/fvm.blk",
-      "extend",
-      "--length",
-      "222"
-    ],
-    "name": "build.build fuchsia.fvm.blk extend",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
