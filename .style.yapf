@@ -1,2 +1,5 @@
 [style]
-based_on_style = google
+# While normally fuchsia uses the Google style, recipes code frequently moves
+# between Chromium and Fuchsia repos. This movement is made easier if we
+# stick to Chromium style here.
+based_on_style = chromium
