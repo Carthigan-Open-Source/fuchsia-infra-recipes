@@ -4,6 +4,10 @@
     "name": "load spec",
     "~followup_annotations": [
       "@@@STEP_TEXT@loading textproto spec.cfg@@@",
+      "@@@STEP_LOG_LINE@textproto@checkout {@@@",
+      "@@@STEP_LOG_LINE@textproto@  manifest: \"manifest\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  remote: \"remote\"@@@",
+      "@@@STEP_LOG_LINE@textproto@}@@@",
       "@@@STEP_LOG_LINE@textproto@build {@@@",
       "@@@STEP_LOG_LINE@textproto@  build_type: \"release\"@@@",
       "@@@STEP_LOG_LINE@textproto@  target: \"x64\"@@@",
@@ -158,8 +162,8 @@
       "-j=50",
       "-remote-branch",
       "master",
-      "",
-      ""
+      "manifest",
+      "remote"
     ],
     "infra_step": true,
     "name": "checkout.jiri import",

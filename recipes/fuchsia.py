@@ -258,7 +258,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
 
   # Handle illegal settings around secrets.
   if spec.test.requires_secrets:
-    if tryjob or device_type != 'QEMU':
+    if tryjob or spec.test.device_type != 'QEMU':
       raise api.step.InfraFailure(
           'the secrets pipeline is only supported in CI and on QEMU')
 
@@ -275,8 +275,8 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
           gitiles_commit=bb_input.gitiles_commit)
 
   else:
-    assert manifest
-    assert remote
+    assert spec.checkout.manifest
+    assert spec.checkout.remote
     checkout = api.checkout.fuchsia_with_options(
         path=api.path['start_dir'],
         build=bb_build,
@@ -469,6 +469,10 @@ def GenTests(api):
     api.gitiles.fetch(
       step_name='load spec.fetch https://fuchsia.googlesource.com/fuchsia/+/refs/changes/56/123456/7/spec.cfg?format=TEXT',
       data=textpb.MessageToString(Fuchsia(
+          checkout = Fuchsia.Checkout(
+              manifest = 'manifest',
+              remote = 'remote',
+          ),
           build = Fuchsia.Build(
               build_type = 'release',
               target = 'x64',
