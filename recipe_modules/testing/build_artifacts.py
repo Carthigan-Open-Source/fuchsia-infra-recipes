@@ -43,9 +43,9 @@ class BuildArtifacts(object):
   # same IsolatedLayout should be used to download the inputs.
   IsolatedLayout = namedtuple(
       'IsolatedLayout',
-      'fuchsia_build_dir amber_files symbolize_tool llvm_symbolizer\
-       llvm_profdata llvm_cov minfs zbi args images shards ids\
-       authorized_key private_key secret_specs',
+      ('fuchsia_build_dir', 'amber_files', 'symbolize_tool', 'llvm_symbolizer',
+       'llvm_profdata', 'llvm_cov', 'minfs', 'zbi', 'args', 'images', 'shards',
+       'ids', 'authorized_key', 'private_key', 'secret_specs'),
   )
 
   # The default layout to use when isolating BuildArtifacts. This results in the following
