@@ -336,6 +336,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
       collect_build_metrics=collect_build_metrics,
       build_images=not spec.build.exclude_images,
       archives_to_build=tuple(archives_to_build),
+      gcs_bucket=spec.gcs_bucket,
   )
 
   if upload_results:

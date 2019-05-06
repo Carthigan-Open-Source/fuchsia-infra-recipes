@@ -384,7 +384,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                    product=None,
                    collect_build_metrics=False,
                    build_images=True,
-                   archives_to_build=()):
+                   archives_to_build=(),
+                   gcs_bucket=None):
     """Builds Fuchsia from a Jiri checkout.
 
     Args:
@@ -405,6 +406,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         and test on fuchsia.
       archives_to_build (seq(str)): A tuple of canonical names of archives to
         build.
+      gcs_bucket (str): GCS bucket name to upload build results to.
 
     Returns:
       A FuchsiaBuildResults, representing the recently completed build.
@@ -471,6 +473,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             build_images=build_images,
             archives_to_build=archives_to_build,
             jobs=goma_jobs,
+            gcs_bucket=gcs_bucket,
         )
     return build
 
@@ -509,10 +512,48 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
       return self.m.goma.build_with_goma, self.m.goma.jobs
 
+  def _run_ninja(self, step_name, build_dir, ninja_targets, jobs, build_id,
+                 gcs_bucket):
+    try:
+      self.m.ninja(
+          step_name=step_name,
+          build_dir=build_dir,
+          targets=ninja_targets,
+          job_count=jobs,
+      )
+    except self.m.step.StepFailure:
+      crashreports_dir = build_dir.join('clang-crashreports')
+      self.m.path.mock_add_paths(crashreports_dir)
+      if gcs_bucket and self.m.path.exists(crashreports_dir):
+        with self.m.step.nest('clang-crashreports'):
+          with self.m.context(infra_steps=True):
+            self.m.tar.ensure_tar()
+            temp = self.m.path.mkdtemp('reproducers')
+            reproducers = self.m.file.glob_paths(
+                'find reproducers', crashreports_dir, '*.sh',
+                test_data=(crashreports_dir.join('foo.sh'),))
+            for reproducer in reproducers:
+              base = self.m.path.splitext(self.m.path.basename(reproducer))[0]
+              files = self.m.file.glob_paths(
+                'find %s files' % base, crashreports_dir, base + '.*',
+                test_data=(crashreports_dir.join('foo.sh'),
+                           crashreports_dir.join('foo.cpp')))
+              tgz = temp.join(base + '.tar.gz')
+              archive = self.m.tar.create(tgz, compression='gzip')
+              for f in files:
+                archive.add(f, crashreports_dir)
+              archive.tar('create %s.tar.gz' % base)
+              self.m.gsutil.upload_file_to_gcs(
+                  path=tgz,
+                  bucket=gcs_bucket,
+                  build_id=build_id,
+              )
+      raise
+
   def _with_options(self, build, build_type, packages, universe_packages,
                      variants, gn_args, ninja_targets, board, product,
                      collect_build_metrics, build_images, archives_to_build,
-                     jobs):
+                     jobs, gcs_bucket):
     """Builds fuchsia given a FuchsiaBuildResults and other GN options."""
     with self.m.step.nest('build fuchsia'):
       # Set the path to GN and Ninja executables since they are not installed from CIPD.
@@ -625,18 +666,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           build.fuchsia_build_dir.join(zircon_ninja['dir'])))
 
       with self.m.step.nest('ninja'):
-        self.m.ninja(
-            step_name='zircon',
-            build_dir=build.zircon_build_dir,
-            targets=zircon_ninja['targets'],
-            job_count=jobs,
-        )
-        self.m.ninja(
-            step_name='fuchsia',
-            build_dir=build.fuchsia_build_dir,
-            targets=ninja_targets,
-            job_count=jobs,
-        )
+        self._run_ninja('zircon', build.zircon_build_dir,
+                        zircon_ninja['targets'], jobs,
+                        self.m.buildbucket.build.id, gcs_bucket)
+        self._run_ninja('fuchsia', build.fuchsia_build_dir, ninja_targets, jobs,
+                        self.m.buildbucket.build.id, gcs_bucket)
 
       # NOTE: Until zircon is built with GN and we have a unified build
       # directory, we simulate this by symlinking* zircon images into the

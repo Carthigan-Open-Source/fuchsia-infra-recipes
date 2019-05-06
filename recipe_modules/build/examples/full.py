@@ -119,6 +119,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
         collect_build_metrics=upload_results,
         build_images=build_images,
         archives_to_build=archives_to_build,
+        gcs_bucket=gcs_bucket,
     )
 
   # Example of extracing BuildArtifacts from build results.
@@ -317,3 +318,22 @@ def GenTests(api):
           },
       },
   )
+
+  # Test case for crash in Clang.
+  yield api.build.test(
+      'clang_crash_in_zircon',
+      properties=dict(
+          target='x64',
+          gcs_bucket='###fuchsia-build###',
+      ),
+      create_shards=False,
+  ) + api.step_data('build.build fuchsia.ninja.zircon', retcode=1)
+
+  yield api.build.test(
+      'clang_crash_in_fuchsia',
+      properties=dict(
+          target='x64',
+          gcs_bucket='###fuchsia-build###',
+      ),
+      create_shards=False,
+  ) + api.step_data('build.build fuchsia.ninja.fuchsia', retcode=1)
