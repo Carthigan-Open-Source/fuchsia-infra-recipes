@@ -59,7 +59,11 @@ def RunSteps(api, tryjob, override):
         new_revision='abcd1234')
 
   # Download all projects.
-  api.jiri.update(gc=True, snapshot='snapshot', local_manifest=True)
+  api.jiri.update(
+      gc=True,
+      snapshot='snapshot',
+      local_manifest=True,
+      override_optional=True)
 
   # Edit manifest.
   api.jiri.edit_manifest(

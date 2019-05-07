@@ -62,6 +62,12 @@ PROPERTIES = {
         Property(kind=str, help='Jiri manifest to use', default=None),
     'remote':
         Property(kind=str, help='Remote manifest repository', default=None),
+    'attributes':
+        Property(
+            kind=List(basestring),
+            help='Attributes corresponding to optional packages or projects '
+                 'to checkout',
+            default=[]),
     'checkout_snapshot':
         Property(
             kind=bool,
@@ -179,8 +185,8 @@ PROPERTIES = {
             default=''),
 }
 
-def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
-             build_type, packages, universe_packages, variants, gn_args,
+def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
+             target, build_type, packages, universe_packages, variants, gn_args,
              ninja_targets, board, product, exclude_images,
              include_breakpad_symbols, include_symbol_archive, test_in_shards,
              run_tests, runtests_args, test_pool, environment_tags, device_type,
@@ -189,7 +195,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
         return Fuchsia(
             gcs_bucket=gcs_bucket,
             checkout = Fuchsia.Checkout(
-                attributes=api.properties.get('checkout.attributes'),
+                attributes=api.properties.get('checkout.attributes') or attributes,
                 manifest=api.properties.get('checkout.manifest') or manifest,
                 project=api.properties.get('checkout.project') or project,
                 remote=api.properties.get('checkout.remote') or remote,
@@ -277,7 +283,8 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
     else:
       checkout = api.checkout.from_commit_snapshot(
           path=api.path['start_dir'],
-          gitiles_commit=bb_input.gitiles_commit)
+          gitiles_commit=bb_input.gitiles_commit,
+          attributes=spec.checkout.attributes)
 
   else:
     assert spec.checkout.manifest
@@ -518,6 +525,21 @@ def GenTests(api):
           revision='69acf9677ff075e15329cc860d968c1f70be5e6a',
           target='x64',
           packages=['//topaz/packages:default'],
+      ),
+      bb_build=ci_build,
+      steps=[spec_not_found_error(ci_build)],
+  )
+
+  yield api.fuchsia.test(
+      'checkout_from_snapshot_debug_symbols',
+      clear_default_properties=True,
+      properties=dict(
+          checkout_snapshot=True,
+          repository='https://fuchsia.googlesource.com/snapshots',
+          revision='69acf9677ff075e15329cc860d968c1f70be5e6a',
+          target='x64',
+          packages=['//topaz/packages:default'],
+          attributes=('debug-symbols-x64', ),
       ),
       bb_build=ci_build,
       steps=[spec_not_found_error(ci_build)],

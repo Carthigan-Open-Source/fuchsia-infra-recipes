@@ -163,6 +163,7 @@ class JiriApi(recipe_api.RecipeApi):
              run_hooks=True,
              fetch_packages=True,
              snapshot=None,
+             override_optional=False,
              attempts=3,
              **kwargs):
     cmd = [
@@ -180,6 +181,8 @@ class JiriApi(recipe_api.RecipeApi):
       cmd.append('-run-hooks=false')
     if not fetch_packages:
       cmd.append('-fetch-packages=false')
+    if override_optional:
+      cmd.append('-override-optional=true')
     if snapshot is not None:
       cmd.append(snapshot)
 

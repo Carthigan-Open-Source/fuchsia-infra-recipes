@@ -108,6 +108,7 @@
       "-attempts=3",
       "-gc=true",
       "-local-manifest=true",
+      "-override-optional=true",
       "snapshot"
     ],
     "name": "jiri update"

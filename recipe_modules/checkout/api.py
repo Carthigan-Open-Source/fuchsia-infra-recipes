@@ -304,7 +304,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         return self.finalize_checkout(
             path=path, snapshot_file=snapshot_file, is_from_snapshot=False)
 
-  def from_commit_snapshot(self, path, gitiles_commit, timeout_secs=20 * 60):
+  def from_commit_snapshot(self, path, gitiles_commit, attributes=()):
     """Uses Jiri to check out Fuchsia from a Jiri snapshot and Gitiles commit.
 
     The root of the checkout is returned via CheckoutResults.root_dir.
@@ -314,6 +314,9 @@ class CheckoutApi(recipe_api.RecipeApi):
       gitiles_commit (buildbucket.common_pb2.GitilesCommit): A Gitiles commit.
       timeout_secs (int): How long to wait for the checkout to complete
           before failing.
+      attributes (seq(str)): A list of jiri manifest attributes; projects or
+        packages with matching attributes - otherwise regarded as optional -
+        will be downloaded.
 
     Returns:
       A CheckoutResults containing details of the checkout.
@@ -337,7 +340,9 @@ class CheckoutApi(recipe_api.RecipeApi):
       )
 
       return self._checkout_snapshot(
-          path=path, snapshot_repo_dir=snapshot_repo_dir)
+          path=path,
+          snapshot_repo_dir=snapshot_repo_dir,
+          attributes=attributes)
 
   def from_patchset_snapshot(self, path, gerrit_change, timeout_secs=20 * 60):
     """Uses Jiri to check out Fuchsia from a Jiri snapshot from a Gerrit patch.
@@ -408,19 +413,24 @@ class CheckoutApi(recipe_api.RecipeApi):
       return self._checkout_snapshot(
           path=path, snapshot_repo_dir=snapshot_repo_dir)
 
-  def _checkout_snapshot(self, path, snapshot_repo_dir):
+  def _checkout_snapshot(self, path, snapshot_repo_dir, attributes=()):
     # Read the snapshot so it shows up in the step presentation.
     snapshot_file = snapshot_repo_dir.join('snapshot')
     cherrypick_file = snapshot_repo_dir.join('cherrypick.json')
 
     # Create a checkout from the snapshot.
     self.m.jiri.ensure_jiri()
-    self.m.jiri.init()
+    self.m.jiri.init(attributes=attributes)
     # Hooks must be run during update for a snapshot, otherwise it will be
     # impossible to run them later. It's impossible because jiri doesn't record
     # the hooks anywhere when it updates from a snapshot, so the only way to
     # run hooks inside of the snapshot is to re-run update, which is redundant.
-    self.m.jiri.update(run_hooks=True, snapshot=snapshot_file, timeout=None)
+    self.m.jiri.update(
+        run_hooks=True,
+        snapshot=snapshot_file,
+        timeout=None,
+        # If attributes are set, override snapshot's current configuration.
+        override_optional=bool(attributes))
     self.m.source_manifest.set_json_manifest('checkout',
                                              self.m.jiri.source_manifest())
 
