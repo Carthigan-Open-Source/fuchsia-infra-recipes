@@ -11,8 +11,11 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     'infra/textproto',
     'infra/gitiles',
-    'recipe_engine/properties',
     'recipe_engine/buildbucket',
+    'recipe_engine/file',
+    'recipe_engine/path',
+    'recipe_engine/properties',
+    'recipe_engine/url',
 ]
 
 PROPERTIES = {
@@ -28,9 +31,8 @@ class TestBed:
     def __init__(self):
         self._tests = {}
 
-    def register(self, api, case):
-        name = case.__name__
-        self._tests[name] = case
+    def register(self, api, name, handler):
+        self._tests[name] = handler
         return api.test(name) + api.properties(test=name)
 
     def run(self, api, name):
@@ -45,65 +47,114 @@ def RunSteps(api, test):
     testbed.run(api, test)
 
 
-def TestFetchFromGitilesCommit(api):
+def ExpectSuccess(api):
     spec_path = api.properties['spec_path']
-    message = api.textproto.load_from_gitiles(spec_path, ExampleSpec)
+    build_input = api.buildbucket.build.input
+    _, message = api.textproto.load_from_build_input(build_input, spec_path, ExampleSpec)
     assert textpb.MessageToString(message) == TestProtoMessage, message
 
 
-def TestFetchFromGerritChange(api):
+def ExpectNotFoundError(api):
     spec_path = api.properties['spec_path']
-    message = api.textproto.load_from_gitiles(spec_path, ExampleSpec)
-    assert textpb.MessageToString(message) == TestProtoMessage, message
-
-
-def TestParseError(api):
-    spec_path = api.properties['spec_path']
+    build_input = api.buildbucket.build.input
     try:
-        message = api.textproto.load_from_gitiles(spec_path, ExampleSpec)
-    except api.textproto.ParseError as ex:
+        api.textproto.load_from_build_input(build_input, spec_path, ExampleSpec)
+    except api.textproto.NotFoundError:
+        pass
+
+def ExpectParseError(api):
+    spec_path = api.properties['spec_path']
+    build_input = api.buildbucket.build.input
+    try:
+        api.textproto.load_from_build_input(build_input, spec_path, ExampleSpec)
+    except api.textproto.ParseError:
         pass
 
 
 def GenTests(api):
+    ci_build = api.buildbucket.ci_build_message(
+        project='project',
+        git_repo='https://test.googlesource.com/project',
+    )
+    try_build = api.buildbucket.try_build_message(
+        project='project',
+        git_repo='https://test.googlesource.com/project',
+    )
+
+    spec_name = 'spec.cfg'
+    spec_path = api.path['start_dir'].join('textproto_api', 'project', spec_name)
+    read_spec_step_name = 'read [START_DIR]/textproto_api/project/' + spec_name
+
+    def gitiles_spec_url(build, spec_name):
+        commit = build.input.gitiles_commit
+        return 'https://{host}/{repo}/+/{commit}/{path}'.format(
+            host=commit.host,
+            repo=commit.project,
+            commit=commit.id,
+            path=spec_name,
+        )
+
+    def gitiles_not_found_error(build):
+        url = gitiles_spec_url(build, spec_name)
+        step_name = 'fetch {}?format=TEXT'.format(url)
+        return api.url.error(step_name, status_code=404)
+
+    def gitiles_load_from_build_input(build, data):
+        url = gitiles_spec_url(build, spec_name)
+        step_name = 'fetch {}?format=TEXT'.format(url)
+        return api.gitiles.fetch(step_name, data=data)
 
     #yapf:disable
     yield (
-        testbed.register(api, TestFetchFromGitilesCommit) +
-        api.properties(spec_path='spec.cfg')  +
-        api.buildbucket.ci_build(
-            git_repo='https://test.googlesource.com/project',
-            revision='deadbeef',
-        ) +
-        api.gitiles.fetch(
-            step_name='fetch https://test.googlesource.com/project/+/deadbeef/spec.cfg?format=TEXT',
-            data=TestProtoMessage,
+        testbed.register(api, "gitiles_200", ExpectSuccess) +
+        api.properties(spec_path=spec_name)  +
+        api.buildbucket.build(ci_build) +
+        gitiles_load_from_build_input(ci_build, TestProtoMessage)
+    )
+
+    yield (
+        testbed.register(api, "gitiles_404", ExpectNotFoundError) +
+        api.properties(spec_path=spec_name)  +
+        api.buildbucket.build(ci_build) +
+        gitiles_not_found_error(ci_build)
+    )
+
+    yield (
+        testbed.register(api, "patchset_spec_is_missing", ExpectNotFoundError) +
+        api.properties(spec_path=spec_name) +
+        api.buildbucket.build(try_build)
+    )
+
+    yield (
+        testbed.register(api, "patchset_spec_is_ok", ExpectSuccess) +
+        api.properties(spec_path=spec_name) +
+        api.buildbucket.build(try_build) +
+        api.path.exists(spec_path) +
+        api.step_data(
+            read_spec_step_name,
+            api.file.read_text(TestProtoMessage),
         )
     )
+
     yield (
-        testbed.register(api, TestFetchFromGerritChange) +
-        api.properties(spec_path='spec.cfg') +
-        api.buildbucket.try_build(
-            git_repo='https://test.googlesource.com/project',
-            change_number=123456,
-            patch_set=7,
-        ) +
-        api.gitiles.fetch(
-            step_name='fetch https://test.googlesource.com/project/+/refs/changes/56/123456/7/spec.cfg?format=TEXT',
-            data=TestProtoMessage,
+        testbed.register(api, "patchset_spec_is_empty", ExpectParseError) +
+        api.properties(spec_path=spec_name) +
+        api.buildbucket.build(try_build) +
+        api.path.exists(spec_path) +
+        api.step_data(
+            read_spec_step_name,
+            api.file.read_text(''),
         )
     )
+
     yield (
-        testbed.register(api, TestParseError) +
-        api.properties(spec_path='spec.cfg') +
-        api.buildbucket.try_build(
-            git_repo='https://test.googlesource.com/project',
-            change_number=123456,
-            patch_set=7,
-        ) +
-        api.gitiles.fetch(
-            step_name='fetch https://test.googlesource.com/project/+/refs/changes/56/123456/7/spec.cfg?format=TEXT',
-            data='this is not a test spec',
+        testbed.register(api, "patchset_spec_is_malformed", ExpectParseError) +
+        api.properties(spec_path=spec_name) +
+        api.buildbucket.build(try_build) +
+        api.path.exists(spec_path) +
+        api.step_data(
+            read_spec_step_name,
+            api.file.read_text('this is not a textproto'),
         )
     )
     #yapf:enable

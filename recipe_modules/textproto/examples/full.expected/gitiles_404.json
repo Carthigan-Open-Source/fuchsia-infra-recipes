@@ -5,13 +5,13 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::url]/resources/pycurl.py",
       "--url",
-      "https://test.googlesource.com/project/+/refs/changes/56/123456/7/spec.cfg?format=TEXT",
+      "https://test.googlesource.com/project/+/2d72510e447ab60a9728aeea2362d8be2cbd7789/spec.cfg?format=TEXT",
       "--status-json",
       "/path/to/tmp/json",
       "--outfile",
       "/path/to/tmp/"
     ],
-    "name": "fetch https://test.googlesource.com/project/+/refs/changes/56/123456/7/spec.cfg?format=TEXT"
+    "name": "fetch https://test.googlesource.com/project/+/2d72510e447ab60a9728aeea2362d8be2cbd7789/spec.cfg?format=TEXT"
   },
   {
     "jsonResult": null,

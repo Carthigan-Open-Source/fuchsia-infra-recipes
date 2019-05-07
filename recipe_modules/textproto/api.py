@@ -13,36 +13,96 @@ class TextProtoApi(recipe_api.RecipeApi):
     class ParseError(Exception):
         pass
 
+    class NotFoundError(Exception):
+        pass
+
     def __init__(self, *args, **kwargs):
         super(TextProtoApi, self).__init__(*args, **kwargs)
 
-    def load_from_gitiles(self, path, Type):
-        """Loads a textproto message from Gitiles.
+    def load_from_build_input(self, build_input, path, Type, branch='master'):
+        """Loads a textproto message from the given Buildbucket build input.
 
-        The Gitiles host, project, and ref are inferred from the Buildbucket
-        build input. This works whether the input is a GerritChange or a
-        GitilesCommit.
+        If the build input is for a gitiles commit, the Gitiles host, project,
+        and ref are inferred from the build input and the spec is fetched from
+        Gitiles. TODO(IN-1223): Resolve head for Gitiles commits also.
+
+        If the build input is for a gerrit change, the project is cloned at HEAD
+        and the change is rebased on top of that. The spec is then read from its
+        local path. The HEAD revision is returned as well.
 
         Args:
+          build_input (Buildbucket.Build): The Buildbucket build input.
           path (string): The path to the file relative to the project root.
-          Type: The text_format.Message type to load the proto into.
+          Type: A factory constructor text_format.Message type to load the proto
+            into.
 
         Returns:
-          The string contents of the spec file.
+          head (string): The resolved HEAD revision if the input was a
+            Gerrit change. None if it was a Gitiles commit.
+          branch (string): The branch to fetch the spec from.
+          spec (Type): The parsed proto API spec.
 
         Raises:
           AssertionError if no Buildbucket build input is provided.
-          ParseError if the text proto fails to parse into the given Type.
-          UrlApi.HTTPError on HTTP failure if not an infra step.
-          UrlApi.InfraHTTPError on HTTP failure if an infra step.
+          NotFoundError if the spec file could not be located.
+          ParseError if the proto fails to parse into the given Type.
         """
-        textproto = self._fetch_file_contents_from_gitiles(path)
-        try:
-            return textpb.Merge(textproto, Type())
-        except Exception as ex:
-            raise TextProtoApi.ParseError(ex)
+        head = None
+        build_input = self.m.buildbucket.build.input
+        if build_input.gerrit_changes:
+          change = build_input.gerrit_changes[0]
+          textproto, head = self._read_file_from_gerrit_change(change, branch, path)
+        else:
+          assert build_input.gitiles_commit, "build input is missing!"
+          change = build_input.gitiles_commit
+          textproto = self._read_file_from_gitiles(change, path)
 
-    def _fetch_file_contents_from_gitiles(self, path):
+        if not textproto.strip():
+          # Return parse error if the file is empty. google.protobuf considers
+          # that a valid proto so this results in an empty spec otherwise.
+          raise TextProtoApi.ParseError('file is empty')
+
+        try:
+            return head, textpb.Merge(textproto, Type())
+        except Exception as e:
+            raise TextProtoApi.ParseError(e)
+
+    def _read_file_from_gerrit_change(self, change, branch, path):
+      """Fetches raw file contents from a Gerrit change.
+
+      Args:
+        change: The Buildbucket build input's Gerrit change.
+        path (string): The path to the file relative to the project root.
+
+      Returns:
+        The string contents of the file.
+
+      Raises:
+        NotFoundError if the file could not be located.
+      """
+      wd = self.m.path['start_dir'].join('textproto_api', change.project)
+      changeno = str(change.change)
+      patchset = change.patchset
+      self.m.git.checkout(
+          url="https://{}/{}".format(change.host, change.project),
+          ref='refs/changes/{}/{}/{}'.format(changeno[-2:], changeno, patchset),
+          remote='origin',
+          path=wd,
+          submodules=False,
+      )
+
+      with self.m.context(cwd=wd):
+        self.m.git('fetch', 'origin', branch)
+        revision = self.m.git.get_hash()
+        self.m.git.rebase()
+
+      path = wd.join(path)
+      if not self.m.path.exists(path):
+        raise TextProtoApi.NotFoundError(path)
+      contents = self.m.file.read_text(name='read %s' % path, source=path)
+      return contents, revision
+
+    def _read_file_from_gitiles(self, change, path):
         """Fetches raw file contents from Gitiles.
 
         The Gitiles host, project, and ref are inferred from the current
@@ -53,38 +113,22 @@ class TextProtoApi(recipe_api.RecipeApi):
           path (string): The path to the file relative to the project root.
 
         Returns:
-          The string contents of the spec file.
+          The string contents of the file.
 
         Raises:
-          AssertionError if no Buildbucket build input is provided.
-          UrlApi.HTTPError on HTTP failure if not an infra step.
-          UrlApi.InfraHTTPError on HTTP failure if an infra step.
+          NotFoundError if the url is not found.
         """
-        build_input = self.m.buildbucket.build.input
-        if build_input.gerrit_changes:
-            change = build_input.gerrit_changes[0]
-            gitiles_ref = self._gerrit_change_gitiles_ref(change)
-        else:
-            assert build_input.gitiles_commit, "build input is missing!"
-            change = build_input.gitiles_commit
-            gitiles_ref = self._gitiles_commit_gitles_ref(change)
-
         host = re.sub(
           pattern='-review.googlesource.com',
           repl='.googlesource.com',
           string=change.host,
         )
-        return self.m.gitiles.fetch(
-            host=host,
-            project=change.project,
-            ref=gitiles_ref,
-            path=path,
-        )
-
-    def _gitiles_commit_gitles_ref(self, gitiles_commit):
-        return gitiles_commit.id
-
-    def _gerrit_change_gitiles_ref(self, gerrit_change):
-        changeno = str(gerrit_change.change)
-        patchset = gerrit_change.patchset
-        return 'refs/changes/{}/{}/{}'.format(changeno[-2:], changeno, patchset)
+        try:
+          return self.m.gitiles.fetch(
+              host=host,
+              project=change.project,
+              ref=change.id,
+              path=path,
+          )
+        except (self.m.url.HTTPError, self.m.url.InfraHTTPError) as e:
+          raise TextProtoApi.NotFoundError(e)
