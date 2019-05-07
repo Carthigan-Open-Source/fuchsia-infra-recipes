@@ -722,8 +722,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         }]
         self._write_json('write qemu config', qemu_config,
                          isolate_tree.root.join('qemu.json'))
-        ensure_file.add_package('fuchsia/qemu/${platform}', 'latest',
-                                subdir=self.qemu_version)
+        ensure_file.add_package('fuchsia/qemu/${platform}', self.qemu_version,
+                                subdir='qemu')
 
       botanist_cmd.extend(['-config', config])
 
