@@ -336,6 +336,7 @@ class JiriApi(recipe_api.RecipeApi):
             delete=False,
             force=False,
             rebase=False,
+            rebase_revision='', # Causes an error if set and rebase=False
             cherrypick=False):
     cmd = ['patch']
     if host:
@@ -348,6 +349,8 @@ class JiriApi(recipe_api.RecipeApi):
       cmd.extend(['-force=true'])
     if rebase:  # pragma: no cover
       cmd.extend(['-rebase=true'])
+    if rebase_revision:  # pragma: no cover
+      cmd.extend(['-rebase-revision', rebase_revision])
     if cherrypick:  # pragma: no cover
       cmd.extend(['-cherry-pick=true'])
     cmd.extend([ref])

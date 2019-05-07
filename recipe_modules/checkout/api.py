@@ -86,6 +86,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                    attributes=(),
                    build_input=None,
                    timeout_secs=None,
+                   rebase_revision=None,
                    run_hooks=True):
     """Initializes and populates a jiri checkout from a remote manifest.
 
@@ -96,6 +97,9 @@ class CheckoutApi(recipe_api.RecipeApi):
         manifest (str): Relative path to the manifest in the remote repository.
         remote (str): URL to the remote repository.
         project (str): The name that jiri should assign to the project.
+        rebase_revision (str): The base revision to patch on top of, if the
+          build input is a Gerrit Change. TODO(kjharland): This is hacky, find a
+          better way to carry this information through to `from_patchset`.
         attributes (seq(str)): A list of jiri manifest attributes; projects or
           packages with matching attributes - otherwise regarded as optional -
           will be downloaded.
@@ -116,6 +120,7 @@ class CheckoutApi(recipe_api.RecipeApi):
           manifest=manifest,
           remote=remote,
           project=project,
+          rebase_revision=rebase_revision,
           run_hooks=run_hooks,
           timeout_secs=timeout_secs,
           gerrit_change=gerrit_change)
@@ -135,7 +140,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     self.m.jiri.emit_source_manifest()
 
   def from_patchset(self, path, manifest, remote, project, run_hooks,
-                    timeout_secs, gerrit_change):
+                    timeout_secs, gerrit_change, rebase_revision=None):
     """Initializes and populates a Jiri checkout from a remote manifest and Gerrit change.
 
     Args:
@@ -143,10 +148,9 @@ class CheckoutApi(recipe_api.RecipeApi):
         manifest (str): Relative path to the manifest in the remote repository.
         remote (str): URL to the remote repository.
         project (str): The name that jiri should assign to the project.
-        build_input (buildbucket.build_pb2.Build.Input): The input to a buildbucket
-            build.
         timeout_secs (int): A timeout for jiri update in seconds.
-        gerrit_change: An element from buildbucket.build_pb2.Build.Input.gerrit_changes.
+        gerrit_change: The GerritChange message from the BuildBucket build input.
+        rebase_revision: The revision to rebase gerrit_change on top of.
     """
     self.m.gerrit.ensure_gerrit()
 
@@ -170,6 +174,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         host='https://%s' % gerrit_change.host,
         project=gerrit_change.project,
         rebase=True,
+        rebase_revision=rebase_revision,
     )
 
     # Handle patches.json, if present.
@@ -256,6 +261,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                            manifest,
                            remote,
                            project=None,
+                           rebase_revision=None,
                            attributes=(),
                            timeout_secs=40 * 60):
     """Uses Jiri to check out a Fuchsia project.
@@ -268,6 +274,9 @@ class CheckoutApi(recipe_api.RecipeApi):
       manifest (str): A path to the manifest in the remote (e.g. manifest/minimal)
       remote (str): A URL to the remote repository which Jiri will be pointed at
       project (str): The name of the project
+      rebase_revision (str): The base revision to patch on top of, if the
+          build input is a Gerrit Change. TODO(kjharland): This is hacky, find a
+          better way to carry this information through to `from_patchset`.
       attributes (seq(str)): A list of jiri manifest attributes; projects or
         packages with matching attributes - otherwise regarded as optional -
         will be downloaded.
@@ -284,6 +293,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             manifest,
             remote,
             project=project,
+            rebase_revision=rebase_revision,
             attributes=attributes,
             build_input=build.input,
             timeout_secs=timeout_secs,
