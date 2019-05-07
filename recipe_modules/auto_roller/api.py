@@ -241,7 +241,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         )
 
   def attempt_roll(self, gerrit_project, repo_dir, commit_message, commit_untracked=False,
-                   dry_run=False, origin_host=None, commit_ids=None):
+                   dry_run=False, origin_host=None, commit_ids=None, send_comment=True):
     """Attempts to submit local edits via the CQ.
 
     It additionally has two modes of operation, dry-run mode and production mode.
@@ -278,6 +278,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
         originated.
       commit_ids (list): A list of strings representing the change IDs of all
         the commits included in this roll.
+      send_comment (bool): Whether to comment on the rolled commits once roll
+        is complete.
     """
     self.m.gerrit.ensure_gerrit()
 
@@ -306,7 +308,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
       if dry_run:
         # Only abandon the roll on success if it was a dry-run.
         self.m.gerrit.abandon('abandon roll: dry run complete', change_id)
-      elif commit_ids:
+      elif send_comment and commit_ids:
         if origin_host:
           self.m.gerrit.host = origin_host
         self._comment_successful_roll(commit_ids)

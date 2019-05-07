@@ -25,10 +25,13 @@ PROPERTIES = {
   'dry_run': Property(kind=bool,
                       default=False,
                       help='Whether to dry-run the auto-roller (CQ+1 and abandon the change)'),
+  'send_comment': Property(kind=bool,
+                           default=True,
+                           help='Whether to comment on commits once roll is complete'),
 }
 
 
-def RunSteps(api, project, remote, commit_untracked_files, dry_run):
+def RunSteps(api, project, remote, commit_untracked_files, dry_run, send_comment):
   # Check out the repo.
   api.git.checkout(remote)
 
@@ -44,6 +47,7 @@ def RunSteps(api, project, remote, commit_untracked_files, dry_run):
       dry_run=dry_run,
       origin_host='https://origin-host-review.googlesource.com',
       commit_ids=['123456789', '987654321'],
+      send_comment=send_comment,
   )
 
 
@@ -61,6 +65,14 @@ def GenTests(api):
   yield (api.test('zircon_default') +
          api.properties(project='garnet',
                         remote='https://fuchsia.googlesource.com/garnet') +
+         api.step_data('check if done (0)', api.auto_roller.success()))
+
+  # Test a successful roll of zircon into garnet without sending a comment
+  # at the end once the roll is complete.
+  yield (api.test('zircon_default_no_comment') +
+         api.properties(project='garnet',
+                        remote='https://fuchsia.googlesource.com/garnet',
+                        send_comment=False) +
          api.step_data('check if done (0)', api.auto_roller.success()))
 
   # Test a successful roll of zircon into garnet with the default poll

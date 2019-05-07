@@ -65,6 +65,12 @@ PROPERTIES = {
             default=False,
             help=
             'Whether to dry-run the auto-roller (CQ+1 and abandon the change)'),
+    'send_comment':
+        Property(
+            kind=bool,
+            default=True,
+            help=
+            'Whether to comment on the rolled commits once roll is complete'),
 }
 
 COMMIT_MESSAGE = """[roll] Roll {project} {old}..{new} ({count} commits)
@@ -90,7 +96,7 @@ def SsoToHttps(remote):
 # updates behind 'dry_run' as a sort of feature gate. It is passed to
 # api.auto_roller.attempt_roll() which handles committing changes.
 def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
-             revision, lockfiles, enforce_locks, dry_run):
+             revision, lockfiles, enforce_locks, dry_run, send_comment):
   api.jiri.ensure_jiri()
   api.gitiles.ensure_gitiles()
 
@@ -179,7 +185,8 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
         commit_message=message,
         dry_run=dry_run,
         origin_host=origin_manifest_element.get('gerrithost'),
-        commit_ids=[commit['id'] for commit in log]
+        commit_ids=[commit['id'] for commit in log],
+        send_comment=send_comment
     )
 
 
@@ -370,3 +377,19 @@ def GenTests(api):
           element_name='peridot',
           element_type='import',
           test_output={'remote': 'https://fuchsia.googlesource.com/peridot'}))
+
+  # Test a successful roll without sending a comment once the roll is complete.
+  yield (api.test('zircon_no_comment') +
+      api.properties(project='garnet',
+                     manifest='manifest/garnet',
+                     import_in='manifest/garnet',
+                     import_from='zircon',
+                     remote='https://fuchsia.googlesource.com/garnet',
+                     revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
+                     send_comment=False) +
+      api.gitiles.log('log', 'A') + success_step_data +
+      api.jiri.read_manifest_element(api,
+          manifest='manifest/garnet',
+          element_name='zircon',
+          element_type='import',
+          test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}))
