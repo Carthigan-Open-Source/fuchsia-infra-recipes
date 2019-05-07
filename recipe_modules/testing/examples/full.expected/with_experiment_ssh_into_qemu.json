@@ -368,7 +368,7 @@
       "[CLEANUP]/build-artifacts_tmp_1/fuchsia-QEMU.zbi",
       "[CLEANUP]/build-artifacts_tmp_1/fuchsia-QEMU.zbi",
       "-e",
-      "/data/ssh/authorized_keys=[CLEANUP]/build-artifacts_tmp_1/authorized_key"
+      "data/ssh/authorized_keys=[CLEANUP]/build-artifacts_tmp_1/authorized_key"
     ],
     "name": "shard QEMU.embed authorized key",
     "~followup_annotations": [

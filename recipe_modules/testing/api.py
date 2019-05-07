@@ -50,7 +50,7 @@ BOTANIST_LOG_LEVEL = 'debug'
 BOTANIST_DEVICE_CONFIG = '/etc/botanist/config.json'
 
 # System path at which authorized SSH keys are stored.
-AUTHORIZED_KEY_PATH = '/data/ssh/authorized_keys'
+AUTHORIZED_KEY_PATH = 'data/ssh/authorized_keys'
 
 
 class FuchsiaTestResults(object):
