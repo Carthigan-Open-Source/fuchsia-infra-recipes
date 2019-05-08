@@ -9,6 +9,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     'infra/auto_roller',
     'infra/jiri',
+    'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',
@@ -53,10 +54,11 @@ PROPERTIES = {
         )
 }
 
-COMMIT_MESSAGE = """[roll] Roll CIPD packages:
+COMMIT_MESSAGE = """[roll] Roll {roller} CIPD packages:
 
 {packages}
 
+From: {old_version}
 To: {version}
 
 Test: CQ
@@ -104,6 +106,8 @@ def RunSteps(api, project, manifest, remote, import_in, packages, lockfiles, dry
       api.step('manifest up-to-date; nothing to roll', None)
       return
 
+    old_version = changes['packages'][0]['old_version']
+
     # Update the lockfiles.
     for lock_entry in lockfiles:
       fields = lock_entry.split('=')
@@ -111,7 +115,11 @@ def RunSteps(api, project, manifest, remote, import_in, packages, lockfiles, dry
       lock = fields[1]
       api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
 
-    message = COMMIT_MESSAGE.format(packages=packages, version=version)
+    roller_name = api.buildbucket.builder_name.rstrip('-roller')
+    message = COMMIT_MESSAGE.format(roller=roller_name,
+                                    packages='\n'.join(packages),
+                                    old_version=old_version,
+                                    version=version)
 
     # Land the changes.
     api.auto_roller.attempt_roll(
@@ -163,7 +171,9 @@ def GenTests(api):
                  test_data_tags=[
                      'version:70.0.3538.30',
                  ])) + api.step_data('check if done (0)',
-                                     api.auto_roller.dry_run()))
+                                     api.auto_roller.dry_run()) +
+         api.buildbucket.build(
+             api.buildbucket.ci_build_message(builder='chromium-roller')))
 
   yield (
       api.test('no latest version match') + default_properties + api.step_data(

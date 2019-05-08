@@ -336,7 +336,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll CIPD packages:\n\n['chromium/fuchsia/webrunner-arm64', 'chromium/fuchsia/webrunner-amd64', 'chromium/fuchsia/fidl']\n\nTo: version:70.0.3538.30\n\nTest: CQ\n\nChange-Id: Iabc123\n",
+      "[roll] Roll chromium CIPD packages:\n\nchromium/fuchsia/webrunner-arm64\nchromium/fuchsia/webrunner-amd64\nchromium/fuchsia/fidl\n\nFrom: [OLD_VERSION]\nTo: version:70.0.3538.30\n\nTest: CQ\n\nChange-Id: Iabc123\n",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",
