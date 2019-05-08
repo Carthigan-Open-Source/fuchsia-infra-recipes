@@ -12,6 +12,7 @@ BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
 DEPS = [
     'infra/build',
     'infra/checkout',
+    'infra/jiri',
     'infra/testsharder',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
@@ -49,15 +50,16 @@ def RunSteps(api, gcs_bucket, parent_id):
     bb_input = api.buildbucket.build_input
     if len(bb_input.gerrit_changes) > 0 or bb_input.gitiles_commit.project:
       if len(bb_input.gerrit_changes) > 0:
-        repo = bb_input.gerrit_changes[0].project
+        project = bb_input.gerrit_changes[0].project
       else:
-        repo = bb_input.gitiles_commit.project
+        project = bb_input.gitiles_commit.project
       with api.step.nest('validate checkout'):
+        repo_path = api.jiri.project(projects=[project]).json.output[0]['path']
         api.python(
             'validate FIDL namespaces',
             api.path['start_dir'].join('scripts', 'style',
                                        'verify-fidl-libraries.py'),
-            args=['--repo', repo if repo != 'fuchsia' else './'],
+            args=['--repo', repo_path],
         )
 
     collect_build_metrics = upload_results

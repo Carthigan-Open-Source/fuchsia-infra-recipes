@@ -283,15 +283,16 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
   )
   if triggered_by_ci_cq and not spec.checkout.use_snapshot:
     if len(bb_input.gerrit_changes) > 0:
-      repo = bb_input.gerrit_changes[0].project
+      project = bb_input.gerrit_changes[0].project
     else:
-      repo = bb_input.gitiles_commit.project
+      project = bb_input.gitiles_commit.project
     with api.step.nest('validate checkout'):
+      repo_path = api.jiri.project(projects=[project]).json.output[0]['path']
       api.python(
           'validate FIDL namespaces',
           api.path['start_dir'].join('scripts', 'style',
                                      'verify-fidl-libraries.py'),
-          args=['--repo', repo if repo != 'fuchsia' else './'],
+          args=['--repo', repo_path],
       )
 
   collect_build_metrics = upload_results
