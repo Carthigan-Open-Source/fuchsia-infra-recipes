@@ -93,7 +93,7 @@ class TextProtoApi(recipe_api.RecipeApi):
 
       with self.m.context(cwd=wd):
         self.m.git('fetch', 'origin', branch)
-        revision = self.m.git.get_hash()
+        revision = self.m.git.get_hash(commit='FETCH_HEAD')
         self.m.git.rebase()
 
       path = wd.join(path)
