@@ -23,7 +23,7 @@ RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 BOTANIST_CIPD_VERSION = 'git_revision:0de514d050fd365bfdddcdb918128413434b0c42'
 TESTRUNNER_CIPD_VERSION = 'git_revision:ce7dec83e8169ccbb03571f36218f27777be82bb'
 FASTBOOT_CIPD_VERSION = 'version:28.0.1-4986621'
-QEMU_CIPD_VERSION = 'git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f'
+QEMU_CIPD_VERSION = 'git_revision:0f0027d617976b4cbb7b937d5836f8ef0ac25ba1'
 
 # Name of BigQuery project and table for uploading artifacts.
 BIGQUERY_PROJECT = 'fuchsia-infra'
@@ -545,7 +545,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     ensure_file = self.m.cipd.EnsureFile()
     ensure_file.add_package(
-        'fuchsia/third_party/qemu/linux-%s' % cipd_arch, self.qemu_version,
+        'fuchsia/qemu/linux-%s' % cipd_arch, self.qemu_version,
         subdir='qemu')
     ensure_file.add_package('fuchsia/tools/botanist/linux-%s' % cipd_arch,
                             self.botanist_version)
@@ -722,8 +722,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         }]
         self._write_json('write qemu config', qemu_config,
                          isolate_tree.root.join('qemu.json'))
-        ensure_file.add_package('fuchsia/third_party/qemu/${platform}',
-                                self.qemu_version,
+        ensure_file.add_package('fuchsia/qemu/${platform}', self.qemu_version,
                                 subdir='qemu')
 
       botanist_cmd.extend(['-config', config])
