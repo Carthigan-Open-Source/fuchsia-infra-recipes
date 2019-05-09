@@ -36,7 +36,7 @@ def upload_package(api, pkg_name, pkg_dir, repository, revision):
   pkg_def.add_dir(pkg_dir)
   pkg_def.add_version_file('.versions/%s.cipd_version' % cipd_pkg_name)
 
-  cipd_pkg_file = api.path['cleanup'].join(cipd_pkg_name)
+  cipd_pkg_file = api.path['cleanup'].join(pkg_name.replace('/', '_') + '.cipd')
   api.cipd.build_from_pkg(
       pkg_def=pkg_def,
       output_package=cipd_pkg_file,

@@ -336,7 +336,7 @@
       "-pkg-def",
       "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/fuchsia/third_party/aemu/linux-amd64.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/aemu/linux-amd64\", \"root\": \"[START_DIR]/aemu/src/external/qemu/objs/distribution/emulator\"}",
       "-out",
-      "[CLEANUP]/fuchsia/third_party/aemu/linux-amd64",
+      "[CLEANUP]/third_party_aemu_linux-amd64.cipd",
       "-hash-algo",
       "sha256",
       "-json-output",
