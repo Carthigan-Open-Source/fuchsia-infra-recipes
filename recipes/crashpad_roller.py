@@ -213,6 +213,9 @@ def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):
   manifest_repo = api.path['start_dir'].join(*project.split('/'))
   manifest_path = manifest_repo.join(*import_in.split('/'))
 
+  if not revision:
+    revision = api.gitiles.refs(CRASHPAD_REMOTE).get('refs/heads/master', None)
+
   updated_deps = UpdateCrashpadDeps(api, revision, manifest_path)
 
   if not updated_deps:
@@ -303,6 +306,20 @@ def GenTests(api):
          crashpad_check_data+
          crashpad_log_data+
          api.step_data('read DEPS file for mini_chromium', api.raw_io.output_text('invalid content')))
+
+  yield (api.test('missing_revision') +
+         api.properties(project='integration',
+          manifest='fuchsia/minimal',
+          remote='sso://integration')+
+         api.gitiles.refs('refs', (
+          'refs/heads/master', 'fc4dc762688d2263b254208f444f5c0a4b91bc07')) +
+         crashpad_check_data+
+         crashpad_log_data +
+         mini_chromium_check_data+
+         noop_edit('mini_chromium') +
+         lss_check_data+
+         noop_edit('lss')+
+         api.step_data('check if done (0)', api.auto_roller.success()))
 
   yield (api.test('crashpad roll with lockfile') +
          api.properties(revision='abc123',
