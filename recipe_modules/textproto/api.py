@@ -88,6 +88,7 @@ class TextProtoApi(recipe_api.RecipeApi):
           ref='refs/changes/{}/{}/{}'.format(changeno[-2:], changeno, patchset),
           remote='origin',
           path=wd,
+          cache=False,
           submodules=False,
       )
 
