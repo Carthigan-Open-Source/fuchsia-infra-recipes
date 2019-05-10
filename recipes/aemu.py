@@ -59,6 +59,7 @@ def upload_package(api, pkg_name, pkg_dir, repository, revision):
 
 
 def RunSteps(api):
+  api.gitiles.ensure_gitiles()
   build_input = api.buildbucket.build_input
   if build_input.gitiles_commit.host and build_input.gitiles_commit.project:
     repository = 'https://%s/%s' % (build_input.gitiles_commit.host,
