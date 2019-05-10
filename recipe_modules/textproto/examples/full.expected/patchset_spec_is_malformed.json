@@ -28,7 +28,7 @@
       "remote",
       "add",
       "origin",
-      "https://test-review.googlesource.com/project"
+      "https://fuchsia-review.googlesource.com/project"
     ],
     "cwd": "[START_DIR]/textproto_api/project",
     "name": "git remote"
@@ -39,7 +39,7 @@
       "fetch",
       "--tags",
       "origin",
-      "refs/changes/56/123456/7"
+      "refs/changes/89/456789/1"
     ],
     "cwd": "[START_DIR]/textproto_api/project",
     "name": "git fetch"
@@ -80,7 +80,7 @@
       "git",
       "fetch",
       "origin",
-      "master"
+      "deadbeef"
     ],
     "cwd": "[START_DIR]/textproto_api/project",
     "name": "git fetch (2)"
@@ -88,20 +88,8 @@
   {
     "cmd": [
       "git",
-      "show",
-      "FETCH_HEAD",
-      "--format=%H",
-      "-s"
-    ],
-    "cwd": "[START_DIR]/textproto_api/project",
-    "name": "git show",
-    "stdout": "/path/to/tmp/"
-  },
-  {
-    "cmd": [
-      "git",
       "rebase",
-      "origin/master"
+      "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/textproto_api/project",
     "name": "git rebase"

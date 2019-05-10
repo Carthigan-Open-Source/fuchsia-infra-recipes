@@ -184,10 +184,13 @@ class GitApi(recipe_api.RecipeApi):
   def push(self, ref, remote='origin', **kwargs):
     return self('push', remote, ref, **kwargs)
 
-  def rebase(self, branch='master', remote='origin', **kwargs):
-    """Run rebase HEAD onto branch"""
+  def rebase(self, *args, **kwargs):
+    """Run rebase with the given arguments.
+
+    If a StepFailure occurs, abort the rebase and re-raise the error.
+    """
     try:
-      self('rebase', '%s/%s' % (remote, branch), **kwargs)
+      self('rebase', *args, **kwargs)
     except self.m.step.StepFailure: # pragma: no cover
       self('rebase', '--abort', **kwargs)
       raise

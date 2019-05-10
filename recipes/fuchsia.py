@@ -24,6 +24,7 @@ BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
 
 DEPS = [
     'infra/build',
+    'infra/build_input_resolver',
     'infra/checkout',
     'infra/experimental',
     'infra/fuchsia',
@@ -237,7 +238,11 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
   # soft-transition away from properties, and synthesize it from the input
   # properties. If the file fails to parse, treat this as a failure.
   bb_build = api.buildbucket.build
-  head_revision = None
+  bb_input = api.build_input_resolver.resolve(
+    bb_build.input,
+    default_project_url='https://fuchsia.googlesource.com/fuchsia',
+  )
+
   with api.step.nest('load spec') as bootstrap_step:
     if not spec_path:
         spec_path = '{dir}/{bucket}/{builder}'.format(
@@ -247,11 +252,11 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
         )
     try:
         bootstrap_step.presentation.step_text = "loading textproto " + spec_path
-        head_revision, spec = api.textproto.load_from_build_input(
-            build_input=bb_build.input,
+        spec = api.textproto.load_from_build_input(
+            build_input=bb_input,
             path=spec_path,
             Type=Fuchsia,
-            branch=api.properties.get('branch', 'master'))
+        )
     except api.textproto.NotFoundError as e:
         message = spec_path + " not found. synthesizing instead"
         bootstrap_step.presentation.status = api.step.WARNING
@@ -273,7 +278,6 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
       raise api.step.InfraFailure(
           'the secrets pipeline is only supported in CI and on QEMU')
 
-  bb_input = bb_build.input
   if spec.checkout.use_snapshot:
     if bb_input.gerrit_changes:
       assert len(bb_input.gerrit_changes) == 1
@@ -295,7 +299,7 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
         manifest=spec.checkout.manifest,
         remote=spec.checkout.remote,
         project=spec.checkout.project,
-        rebase_revision=head_revision,
+        rebase_revision=bb_input.gitiles_commit.id,
     )
 
   if upload_results:
@@ -429,6 +433,24 @@ def GenTests(api):
     git_repo="https://fuchsia.googlesource.com/fuchsia",
   )
 
+  # Mock gitiles refs fetched when the buildbucket build input is an unresolved
+  # Gerrit change or Gitiles commit.
+  default_gitiles_refs_steps = api.gitiles.refs('refs', [
+      'refs/heads/master', 'deadbeef',
+  ])
+
+  test_spec_data = textpb.MessageToString(Fuchsia(
+    checkout=Fuchsia.Checkout(
+      manifest='manifest',
+      remote='remote',
+      use_snapshot=True,
+    ),
+    build=Fuchsia.Build(
+      build_type='release',
+      target='x64',
+    ),
+  ))
+
   def gitiles_spec_url(build):
     commit = build.input.gitiles_commit
     return 'https://{host}/{repo}/+/{commit}/{dirname}/{bucket}/{builder}'.format(
@@ -450,6 +472,7 @@ def GenTests(api):
     step_name = 'load spec.fetch {}?format=TEXT'.format(url)
     return api.gitiles.fetch(step_name, data=data)
 
+
   # Tests using an input spec file.
   #
   # Successful test. This is intentionally minimal just to get something working.
@@ -457,17 +480,7 @@ def GenTests(api):
     'with_spec_file',
     bb_build=ci_build,
     steps=[
-        spec_loaded_from_build_input(ci_build, textpb.MessageToString(Fuchsia(
-          checkout = Fuchsia.Checkout(
-            manifest = 'manifest',
-            remote = 'remote',
-            use_snapshot=True,
-          ),
-          build = Fuchsia.Build(
-            build_type = 'release',
-            target = 'x64',
-          ),
-        ))),
+        spec_loaded_from_build_input(ci_build, test_spec_data),
     ]
   )
 
@@ -497,6 +510,7 @@ def GenTests(api):
       'cq',
       tryjob=True,
       properties={},
+      steps=[default_gitiles_refs_steps],
   )
 
   # Test cases for running tests.
@@ -554,6 +568,7 @@ def GenTests(api):
           target='x64',
           packages=['//topaz/packages:default'],
       ),
+      steps=[default_gitiles_refs_steps],
   )
 
   # Test passing universe packages.
@@ -617,7 +632,7 @@ def GenTests(api):
           run_tests=True,
           device_type='QEMU',
       ),
-      bb_build=try_build,
+      steps=[default_gitiles_refs_steps],
   )
 
   yield api.fuchsia.test(

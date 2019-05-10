@@ -3,15 +3,15 @@
 # found in the LICENSE file.
 
 DEPS = [
-  'git',
-  'recipe_engine/context',
-  'recipe_engine/file',
-  'recipe_engine/path',
-  'recipe_engine/platform',
-  'recipe_engine/properties',
-  'recipe_engine/raw_io',
-  'recipe_engine/step',
-  'recipe_engine/time',
+    'git',
+    'recipe_engine/context',
+    'recipe_engine/file',
+    'recipe_engine/path',
+    'recipe_engine/platform',
+    'recipe_engine/properties',
+    'recipe_engine/raw_io',
+    'recipe_engine/step',
+    'recipe_engine/time',
 ]
 
 
@@ -40,7 +40,7 @@ def RunSteps(api):
     api.git('status', config={'foo': 'bar'})
 
     # You can use api.git.rebase to rebase the current branch onto another one
-    api.git.rebase(branch='master', remote='origin')
+    api.git.rebase('origin/master')
 
     # Get remote branch head if it exists.
     api.git.get_remote_branch_head(url=url, branch='master')
@@ -49,8 +49,8 @@ def RunSteps(api):
     api.git.get_remote_tag(url=url, tag='dummytag')
 
     # Add a new file
-    api.file.write_text(
-        'drop file', root_dir.join('time.txt'), str(api.time.time()))
+    api.file.write_text('drop file', root_dir.join('time.txt'),
+                        str(api.time.time()))
     api.git('add', root_dir.join('time.txt'))
 
     # Commit the change
@@ -92,7 +92,8 @@ def RunSteps(api):
 
 def GenTests(api):
   yield api.test('basic')
-  yield api.test('basic_path') + api.properties(path=api.path['start_dir'].join('foo'))
+  yield api.test('basic_path') + api.properties(
+      path=api.path['start_dir'].join('foo'))
   yield api.test('basic_ref') + api.properties(revision='refs/foo/bar')
   yield api.test('basic_branch') + api.properties(revision='refs/heads/testing')
   yield api.test('basic_hash') + api.properties(
@@ -118,4 +119,3 @@ def GenTests(api):
       snap_ref='deadbeef',
       branch='snap_branch',
   )
-
