@@ -9,10 +9,11 @@ from recipe_engine.recipe_api import Property
 
 
 DEPS = [
-  'infra/git',
-  'infra/gitiles',
+  'infra/checkout',
   'infra/go',
   'infra/gsutil',
+  'infra/jiri',
+  'recipe_engine/buildbucket',
   'recipe_engine/cipd',
   'recipe_engine/context',
   'recipe_engine/file',
@@ -24,26 +25,15 @@ DEPS = [
 ]
 
 PROPERTIES = {
-  'repository': Property(
-      kind=str, help='Git repository URL',
-      default='https://fuchsia.googlesource.com/third_party/go'),
-  'branch':
-      Property(kind=str, help='Git branch', default='refs/heads/master'),
-  'revision':
-      Property(kind=str, help='Revision', default=None),
   'platform':
       Property(
           kind=str, help='CIPD platform for the target', default=None),
 }
 
 
-def RunSteps(api, repository, branch, revision, platform):
+def RunSteps(api, platform):
   api.gsutil.ensure_gsutil()
-  api.gitiles.ensure_gitiles()
   api.go.ensure_go()
-
-  if revision is None:
-    revision = api.gitiles.refs(repository).get(branch, None)
 
   # TODO: factor this out into a host_build recipe module.
   host_platform = '%s-%s' % (api.platform.name.replace('win', 'windows'), {
@@ -58,9 +48,12 @@ def RunSteps(api, repository, branch, revision, platform):
   }[api.platform.arch][api.platform.bits])
   target_platform = platform or host_platform
 
+  api.checkout()
   with api.context(infra_steps=True):
-    go_dir = api.path['start_dir'].join('go')
-    api.git.checkout(repository, go_dir, revision)
+    project = api.jiri.project(['third_party/go']).json.output[0]
+  go_dir = api.path['start_dir'].join(project['path'])
+  repository = project['remote']
+  revision = project['revision']
 
   cipd_os, cipd_cpu = target_platform.split('-')
   goos = cipd_os.replace('mac', 'darwin')
@@ -136,21 +129,38 @@ def RunSteps(api, repository, branch, revision, platform):
 
 
 def GenTests(api):
-  revision = 'c6c554304e6d268f34ed510a36e77071830352cc'
+  def props(platform):
+    return {
+        'platform': platform,
+        'checkout.project': 'third_party/go',
+        'checkout.manifest': 'third_party/go',
+        'checkout.remote': 'https://fuchsia.googlesource.com/third_party/go',
+    }
+  def name(platform):
+    return api.platform.name(platform.split('-')[0])
+
   for platform in ('linux-amd64', 'linux-arm64', 'mac-amd64'):
-    yield (api.test(platform) +
-           api.platform.name(platform.split('-')[0]) +
-           api.properties(platform=platform) +
-           api.gitiles.refs('refs', ('refs/heads/master', revision)))
-    yield (api.test(platform + '_cq') +
-           api.platform.name(platform.split('-')[0]) +
-           api.properties(platform=platform) +
-           api.gitiles.refs('refs', ('refs/heads/master', revision)) +
-           api.properties(tryjob=True))
-    yield (api.test(platform + '_new') +
-           api.platform.name(platform.split('-')[0]) +
-           api.properties(platform=platform) +
-           api.gitiles.refs('refs', ('refs/heads/master', revision)) +
-           api.step_data('cipd search fuchsia/go/' + platform + ' ' +
-                         'git_revision:' + revision,
-                         api.cipd.example_search('fuchsia/go/' + platform, [])))
+    yield (
+        api.checkout.test(
+            platform,
+            properties=props(platform),
+            tryjob=False) +
+        name(platform)
+    )
+    yield (
+        api.checkout.test(
+            platform + '_cq',
+            properties=props(platform),
+            tryjob=True) +
+        name(platform)
+    )
+    yield (
+        api.checkout.test(
+            platform + '_new',
+            properties=props(platform),
+            tryjob=False) +
+        name(platform) +
+        api.step_data('cipd search fuchsia/go/' + platform + ' ' +
+                      'git_revision:' + api.jiri.example_revision,
+                      api.cipd.example_search('fuchsia/go/' + platform, []))
+    )

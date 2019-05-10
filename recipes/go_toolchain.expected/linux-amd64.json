@@ -33,38 +33,6 @@
   },
   {
     "cmd": [],
-    "name": "ensure_gitiles"
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd/gitiles",
-      "-ensure-file",
-      "infra/tools/luci/gitiles/${platform} latest",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "ensure_gitiles.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gitiles/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "ensure_go"
   },
   {
@@ -96,154 +64,153 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/cipd/gitiles/gitiles",
-      "refs",
-      "-json-output",
-      "/path/to/tmp/json",
-      "https://fuchsia.googlesource.com/third_party/go",
-      "refs"
-    ],
-    "name": "refs",
+    "cmd": [],
+    "name": "checkout"
+  },
+  {
+    "cmd": [],
+    "name": "checkout.ensure_jiri",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/jiri",
+      "-ensure-file",
+      "fuchsia/tools/jiri/${platform} stable",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "checkout.ensure_jiri.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"refs/heads/master\": \"c6c554304e6d268f34ed510a36e77071830352cc\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-stable----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/jiri/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
     "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/go"
-    ],
-    "infra_step": true,
-    "name": "makedirs"
-  },
-  {
-    "cmd": [
-      "git",
-      "init"
-    ],
-    "cwd": "[START_DIR]/go",
-    "infra_step": true,
-    "name": "git init"
-  },
-  {
-    "cmd": [
-      "git",
-      "remote",
-      "add",
-      "origin",
-      "https://fuchsia.googlesource.com/third_party/go"
-    ],
-    "cwd": "[START_DIR]/go",
-    "infra_step": true,
-    "name": "git remote"
-  },
-  {
-    "cmd": [],
-    "name": "cache"
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/git/fuchsia.googlesource.com-third_party-go"
-    ],
-    "cwd": "[START_DIR]/go",
-    "infra_step": true,
-    "name": "cache.makedirs",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
+      "[START_DIR]/cipd/jiri/jiri",
       "init",
-      "--bare"
+      "-vv",
+      "-time",
+      "-j=50",
+      "-analytics-opt=false",
+      "-rewrite-sso-to-https=true",
+      "-cache",
+      "[CACHE]/git",
+      "-shared"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-go",
     "infra_step": true,
-    "name": "cache.git init",
+    "name": "checkout.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
-      "git",
-      "config",
-      "remote.origin.url",
+      "[START_DIR]/cipd/jiri/jiri",
+      "import",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-name",
+      "third_party/go",
+      "-revision",
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "third_party/go",
       "https://fuchsia.googlesource.com/third_party/go"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-go",
     "infra_step": true,
-    "name": "cache.remote set-url",
+    "name": "checkout.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
-      "git",
-      "config",
-      "--replace-all",
-      "remote.origin.fetch",
-      "+refs/heads/*:refs/heads/*",
-      "\\+refs/heads/\\*:.*"
+      "[START_DIR]/cipd/jiri/jiri",
+      "update",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-autoupdate=false",
+      "-attempts=3",
+      "-run-hooks=false"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-go",
     "infra_step": true,
-    "name": "cache.git config",
+    "name": "checkout.jiri update",
+    "timeout": 2400,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
-      "git",
-      "fetch",
-      "--prune",
-      "--tags",
-      "origin"
+      "[START_DIR]/cipd/jiri/jiri",
+      "run-hooks",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-attempts=3"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-go",
     "infra_step": true,
-    "name": "cache.git fetch",
+    "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/go/.git/objects/info"
+      "[START_DIR]/cipd/jiri/jiri",
+      "source-manifest",
+      "-vv",
+      "-time",
+      "-j=50",
+      "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/go",
     "infra_step": true,
-    "name": "cache.makedirs object/info",
+    "name": "checkout.jiri source-manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@{@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@  \"directories\": {@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@    \"manifest\": {@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@      \"git_checkout\": {@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@        \"repo_url\": \"https://fuchsia.googlesource.com/manifest\", @@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@        \"revision\": \"4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b\"@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@      }@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@    }@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@  }@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@}@@@",
+      "@@@STEP_LOG_END@json.output[source manifest]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "snapshot",
+      "-vv",
+      "-time",
+      "-j=50",
+      "[CLEANUP]/jiri.snapshot"
+    ],
+    "infra_step": true,
+    "name": "checkout.jiri snapshot",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -256,97 +223,51 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/fuchsia.googlesource.com-third_party-go/objects\n",
-      "[START_DIR]/go/.git/objects/info/alternates"
+      "[CLEANUP]/jiri.snapshot",
+      "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/go",
     "infra_step": true,
-    "name": "cache.alternates",
+    "name": "checkout.read snapshot",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@snapshot_contents@@@@",
+      "@@@STEP_LOG_END@snapshot_contents@@@"
     ]
   },
   {
     "cmd": [
-      "git",
-      "fetch",
-      "--tags",
-      "origin"
+      "[START_DIR]/cipd/jiri/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-json-output",
+      "/path/to/tmp/json",
+      "third_party/go"
     ],
-    "cwd": "[START_DIR]/go",
     "infra_step": true,
-    "name": "git fetch"
-  },
-  {
-    "cmd": [
-      "git",
-      "checkout",
-      "-f",
-      "c6c554304e6d268f34ed510a36e77071830352cc"
-    ],
-    "cwd": "[START_DIR]/go",
-    "infra_step": true,
-    "name": "git checkout"
-  },
-  {
-    "cmd": [
-      "git",
-      "rev-parse",
-      "HEAD"
-    ],
-    "cwd": "[START_DIR]/go",
-    "infra_step": true,
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
-  },
-  {
-    "cmd": [
-      "git",
-      "clean",
-      "-f",
-      "-d",
-      "-x"
-    ],
-    "cwd": "[START_DIR]/go",
-    "infra_step": true,
-    "name": "git clean"
-  },
-  {
-    "cmd": [],
-    "name": "submodule"
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "sync"
-    ],
-    "cwd": "[START_DIR]/go",
-    "infra_step": true,
-    "name": "submodule.git submodule sync",
+    "name": "jiri project",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"third_party/go\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/third_party/go\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/third_party/go\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
     "cmd": [
-      "git",
-      "submodule",
-      "update",
-      "--init"
+      "[START_DIR]/path/to/third_party/go/src/make.bash"
     ],
-    "cwd": "[START_DIR]/go",
-    "infra_step": true,
-    "name": "submodule.git submodule update",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/go/src/make.bash"
-    ],
-    "cwd": "[START_DIR]/go/src",
+    "cwd": "[START_DIR]/path/to/third_party/go/src",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -366,10 +287,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/go/src/run.bash",
+      "[START_DIR]/path/to/third_party/go/src/run.bash",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/go/src",
+    "cwd": "[START_DIR]/path/to/third_party/go/src",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -390,9 +311,9 @@
       "/path/to/tmp/json",
       "copy",
       "#!/bin/bash\nexec 3>&-\n# lol",
-      "[START_DIR]/go/src/run.bash"
+      "[START_DIR]/path/to/third_party/go/src/run.bash"
     ],
-    "cwd": "[START_DIR]/go/src",
+    "cwd": "[START_DIR]/path/to/third_party/go/src",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -408,9 +329,9 @@
     "cmd": [
       "chmod",
       "0755",
-      "[START_DIR]/go/src/run.bash"
+      "[START_DIR]/path/to/third_party/go/src/run.bash"
     ],
-    "cwd": "[START_DIR]/go/src",
+    "cwd": "[START_DIR]/path/to/third_party/go/src",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -423,10 +344,10 @@
   },
   {
     "cmd": [
-      "[START_DIR]/go/src/run.bash",
+      "[START_DIR]/path/to/third_party/go/src/run.bash",
       "--no-rebuild"
     ],
-    "cwd": "[START_DIR]/go/src",
+    "cwd": "[START_DIR]/path/to/third_party/go/src",
     "env": {
       "GOARCH": "amd64",
       "GOOS": "linux",
@@ -434,7 +355,7 @@
     },
     "env_prefixes": {
       "PATH": [
-        "[START_DIR]/go/bin"
+        "[START_DIR]/path/to/third_party/go/bin"
       ]
     },
     "name": "test"
@@ -447,7 +368,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/go/VERSION",
+      "[START_DIR]/path/to/third_party/go/VERSION",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -458,7 +379,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/go.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/go/linux-amd64\", \"root\": \"[START_DIR]/go\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/go.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/go/linux-amd64\", \"root\": \"[START_DIR]/path/to/third_party/go\"}",
       "-out",
       "[CLEANUP]/go.cipd",
       "-hash-algo",
@@ -483,11 +404,11 @@
       "search",
       "fuchsia/go/linux-amd64",
       "-tag",
-      "git_revision:c6c554304e6d268f34ed510a36e77071830352cc",
+      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd search fuchsia/go/linux-amd64 git_revision:c6c554304e6d268f34ed510a36e77071830352cc",
+    "name": "cipd search fuchsia/go/linux-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
