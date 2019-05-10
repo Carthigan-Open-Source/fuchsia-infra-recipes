@@ -64,12 +64,13 @@ def RunSteps(api):
   if build_input.gitiles_commit.host and build_input.gitiles_commit.project:
     repository = 'https://%s/%s' % (build_input.gitiles_commit.host,
                                     build_input.gitiles_commit.project)
-  else: # pragma: no cover
+  else:  # pragma: no cover
     repository = 'https://android.googlesource.com/platform/external/qemu'
   if build_input.gitiles_commit.id:
     revision = build_input.gitiles_commit.id
-  else: # pragma: no cover
-    revision = api.gitiles.refs(repository).get('emu-master-dev', None)
+  else:  # pragma: no cover
+    revision = api.gitiles.refs(repository).get('refs/heads/emu-master-dev',
+                                                None)
 
   repo_dir = api.path['start_dir'].join('repo')
   api.git.checkout(
