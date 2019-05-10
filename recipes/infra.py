@@ -97,7 +97,7 @@ def RunSteps(api, cipd_path, project, manifest, remote):
   # A string representing the absolute path where Jiri places the project.
   path = api.jiri.project([project]).json.output[0]['path']
 
-  with api.context(cwd=api.path.abs_to_path(path)):
+  with api.context(cwd=api.path['start_dir'].join(path)):
     # Run all tests in the project.
     api.go('test', '-v', './...')
     bin_dir = api.path.mkdtemp('infra')
@@ -196,4 +196,3 @@ def GenTests(api):
       tryjob=True,
       remote='https://fuchsia.googlesource.com/infra/infra')
   )
-

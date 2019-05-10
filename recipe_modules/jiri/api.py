@@ -103,7 +103,7 @@ class JiriApi(recipe_api.RecipeApi):
               'name': p,
               # Specify a path under start_dir to satisfy consumers that expect a
               # "realistic" path, such as LUCI's PathApi.abs_to_path.
-              'path': str(self.m.path['start_dir'].join('path', 'to', p)),
+              'path': self.m.path.join('path', 'to', p),
               'remote': 'https://fuchsia.googlesource.com/' + p,
               'revision': 'c22471f4e3f842ae18dd9adec82ed9eb78ed1127',
               'current_branch': '',
@@ -112,7 +112,7 @@ class JiriApi(recipe_api.RecipeApi):
       ]
       if list_remote:
         for p_info in test_data:
-          p_info['manifest'] = str(self.m.path['start_dir'].join(p, 'manifest'))
+          p_info['manifest'] = self.m.path.join(p_info['name'], 'manifest')
 
     return self(*cmd, step_test_data=lambda: self.test_api.project(test_data))
 

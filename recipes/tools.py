@@ -101,7 +101,7 @@ def RunSteps(api, project, manifest, remote):
   path = api.jiri.project([project]).json.output[0]['path']
   staging_dir = api.path.mkdtemp('tools')
 
-  with api.context(cwd=api.path.abs_to_path(path)):
+  with api.context(cwd=api.path['start_dir'].join(path)):
     # Run all the tests.
     api.go('test', '-v', './...')
 

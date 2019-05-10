@@ -200,7 +200,7 @@
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"tools\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/path/to/tools\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/tools\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/tools\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -228,7 +228,7 @@
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"tools\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/path/to/tools\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/tools\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/tools\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -279,7 +279,7 @@
       "build",
       "-o",
       "[CLEANUP]/tools_tmp_1/gndoc",
-      "-gcflags=-trimpath=[START_DIR]/path/to/tools",
+      "-gcflags=-trimpath=path/to/tools",
       "-ldflags=-s -w",
       "fuchsia.googlesource.com/tools/gndoc"
     ],
@@ -392,7 +392,7 @@
       "build",
       "-o",
       "[CLEANUP]/tools_tmp_1/gndoc",
-      "-gcflags=-trimpath=[START_DIR]/path/to/tools",
+      "-gcflags=-trimpath=path/to/tools",
       "-ldflags=-s -w",
       "fuchsia.googlesource.com/tools/gndoc"
     ],
@@ -505,7 +505,7 @@
       "build",
       "-o",
       "[CLEANUP]/tools_tmp_1/gndoc",
-      "-gcflags=-trimpath=[START_DIR]/path/to/tools",
+      "-gcflags=-trimpath=path/to/tools",
       "-ldflags=-s -w",
       "fuchsia.googlesource.com/tools/gndoc"
     ],
@@ -622,7 +622,7 @@
       "build",
       "-o",
       "[CLEANUP]/tools_tmp_1/symbolizer",
-      "-gcflags=-trimpath=[START_DIR]/path/to/tools",
+      "-gcflags=-trimpath=path/to/tools",
       "-ldflags=-s -w",
       "fuchsia.googlesource.com/tools/symbolizer"
     ],
@@ -735,7 +735,7 @@
       "build",
       "-o",
       "[CLEANUP]/tools_tmp_1/symbolizer",
-      "-gcflags=-trimpath=[START_DIR]/path/to/tools",
+      "-gcflags=-trimpath=path/to/tools",
       "-ldflags=-s -w",
       "fuchsia.googlesource.com/tools/symbolizer"
     ],
@@ -848,7 +848,7 @@
       "build",
       "-o",
       "[CLEANUP]/tools_tmp_1/symbolizer",
-      "-gcflags=-trimpath=[START_DIR]/path/to/tools",
+      "-gcflags=-trimpath=path/to/tools",
       "-ldflags=-s -w",
       "fuchsia.googlesource.com/tools/symbolizer"
     ],
