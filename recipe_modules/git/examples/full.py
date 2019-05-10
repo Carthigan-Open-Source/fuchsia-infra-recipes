@@ -45,6 +45,9 @@ def RunSteps(api):
     # Get remote branch head if it exists.
     api.git.get_remote_branch_head(url=url, branch='master')
 
+    # Get remote tag commit if it exists.
+    api.git.get_remote_tag(url=url, tag='dummytag')
+
     # Add a new file
     api.file.write_text(
         'drop file', root_dir.join('time.txt'), str(api.time.time()))

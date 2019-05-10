@@ -176,6 +176,18 @@
   },
   {
     "cmd": [
+      "git",
+      "ls-remote",
+      "--tags",
+      "https://fuchsia.googlesource.com/fuchsia.git",
+      "dummytag"
+    ],
+    "cwd": "[START_DIR]/foo",
+    "name": "git ls-remote (2)",
+    "stdout": "/path/to/tmp/"
+  },
+  {
+    "cmd": [
       "python",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",

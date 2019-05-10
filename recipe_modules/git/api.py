@@ -306,3 +306,27 @@ class GitApi(recipe_api.RecipeApi):
     ).stdout.strip()
     # Parse out the commit SHA1.
     return head_output.split()[0] if head_output else head_output
+
+  def get_remote_tag(self, url, tag):
+    """
+    Get remote tag commit.
+    If the tag does not exist remotely, return empty string.
+
+    Args:
+      url (str): remote repository URL.
+      tag (str): git tag.
+
+    Returns:
+      str: tag's commit SHA1 if it exists, otherwise empty string.
+    """
+    tag_output = self(
+        'ls-remote',
+        '--tags',
+        url,
+        tag,
+        stdout=self.m.raw_io.output(),
+        step_test_data=lambda: self.m.raw_io.test_api.stream_output(
+            'tagcommit  {tag}'.format(tag=tag)),
+    ).stdout.strip()
+    # Parse out the commit SHA1.
+    return tag_output.split()[0] if tag_output else tag_output
