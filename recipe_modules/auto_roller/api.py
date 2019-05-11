@@ -172,6 +172,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
     Returns a CQResult representing the status of CQ.
     """
+    # Wait 30 seconds before polling for the first time to guard against Gerrit
+    # minor replication delays.
+    self.m.time.sleep(30)
+
     # TODO(mknyszek): Figure out a cleaner solution than polling.
     for i in range(int(self.poll_timeout_secs/self.poll_interval_secs)):
       # Check the status of the CL.
@@ -196,6 +200,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
       #
       # Read more at:
       # https://gerrit-review.googlesource.com/Documentation/rest-self.m-changes.html#get-change-detail
+
+      if change['status'] == 'ABANDONED':
+        return CQResult.FAILURE
 
       # In dry-run mode...
       if dry_run:
@@ -223,7 +230,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
       # If none of the terminal conditions above were reached (that is, there were
       # no label changes from what we initially set, and the change has not
-      # merged), then we should wait for |poll_interval_secs| before trying again.
+      # merged or abandoned), then we should wait for |poll_interval_secs| before
+      # trying again.
       self.m.time.sleep(self.poll_interval_secs)
 
     return CQResult.TIMEOUT

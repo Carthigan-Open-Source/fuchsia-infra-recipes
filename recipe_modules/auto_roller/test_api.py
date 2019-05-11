@@ -37,3 +37,10 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
             }
         }
     })
+
+  def abandoned(self):
+    """Returns mock data indicating a successful roll."""
+    return self.m.json.output({
+      'status': 'ABANDONED',
+      'labels': {'Commit-Queue': {'approved':{}}}
+    })

@@ -99,6 +99,13 @@ def GenTests(api):
                         poll_timeout_secs=0.1) +
          api.step_data('check if done (0)', api.auto_roller.failure()))
 
+  yield (api.test('zircon_abandoned') +
+         api.properties(project='garnet',
+                        remote='https://fuchsia.googlesource.com/garnet',
+                        poll_interval_secs=0.001,
+                        poll_timeout_secs=0.1) +
+         api.step_data('check if done (0)', api.auto_roller.abandoned()))
+
   # Test a dry-run of the auto-roller for rolling zircon into garnet. We
   # substitute in mock data for the first check that the CQ dry-run completed by
   # unsetting the CQ label to indicate that the CQ dry-run finished.
