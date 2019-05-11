@@ -129,19 +129,25 @@ def RunSteps(api, binutils_revision, gcc_revision):
   pkg_dir = staging_dir.join(pkg_name)
   api.file.ensure_directory('create pkg dir', pkg_dir)
 
-  # Some of the makefile logic splits $CC at its first word and injects a switch
-  # there.  So make $CC and $CXX be single words by writing little scripts.
+  # Some of the makefile logic splits $CC at its first word and injects
+  # a switch there.  So make $CC and $CXX be single words by writing
+  # little scripts.  Autoconf does some checks with CPPFLAGS but not
+  # CFLAGS and other checks with CFLAGS but not CPPFLAGS.  The sysroot
+  # is necessary for all cases, so fold that into the script too so it's
+  # impossible to omit it in any $CC or $CXX invocation.
   cc_path = staging_dir.join('host-cc')
   cxx_path = staging_dir.join('host-cxx')
   for script, compiler in [(cc_path, 'clang'), (cxx_path, 'clang++')]:
     api.file.write_text('write %s script' % api.path.basename(script),
                         script, '''#!/bin/sh
-exec %s %s "$@"
-''' % (api.goma.goma_dir.join('gomacc'), cipd_dir.join('bin', compiler)))
+exec %s %s --sysroot=%s "$@"
+''' % (api.goma.goma_dir.join('gomacc'),
+       cipd_dir.join('bin', compiler),
+       host_sysroot))
     api.step('make %s executable' % api.path.basename(script),
              ['chmod', '+x', script])
 
-  host_cflags = '-O3 --sysroot=%s' % host_sysroot
+  host_cflags = '-O3'
   if api.platform.name != 'mac':
     # LTO works for binutils on Linux but fails on macOS.
     host_cflags += ' -flto'
