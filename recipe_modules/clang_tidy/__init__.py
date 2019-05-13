@@ -1,4 +1,5 @@
 DEPS = [
+    'infra/build',
     'infra/git',
     'recipe_engine/cipd',
     'recipe_engine/context',

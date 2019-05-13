@@ -54,24 +54,18 @@ def RunSteps(api, project, manifest, remote, name, checks):
     # Remove this once we fully switch Tricium over to the v2 API.
     api.buildbucket.build.input.gerrit_changes[0].project = name
 
-    api.checkout.with_options(
+    checkout = api.checkout.fuchsia_with_options(
         path=api.path['start_dir'],
+        build=api.buildbucket.build,
         manifest=manifest,
         remote=remote,
         project=project,
-        build_input=api.buildbucket.build.input,
     )
 
-  checkout_dir = api.path['start_dir']
-  if name != 'fuchsia':
-    checkout_dir = checkout_dir.join(name)
-  zircon_dir = checkout_dir.join('zircon')
-  build_dir = api.path['start_dir'].join('out', 'x64')
-  zircon_build_dir = api.path['start_dir'].join('out', 'build-zircon')
-  compile_commands = api.clang_tidy.gen_compile_commands(
-      zircon_dir, zircon_build_dir, checkout_dir, build_dir, name)
+  compile_commands, build_dir = api.clang_tidy.gen_compdb_and_generated_headers(
+      checkout, name)
 
-  errors = api.clang_tidy.run('clang-tidy', checkout_dir, compile_commands,
+  errors = api.clang_tidy.run('clang-tidy', checkout.root_dir, compile_commands,
                               checks)
 
   # We iterate through all produced error sets...
@@ -80,11 +74,16 @@ def RunSteps(api, project, manifest, remote, name, checks):
     for err in errors[check]:
       # ...and extract the information from that error for a comment.
       sline, schar = api.clang_tidy.get_line_from_offset(
-          api.path.abspath(build_dir.join(err['FilePath'])), err['FileOffset'])
+          api.path.abspath(
+              build_dir.join(err['DiagnosticMessage']['FilePath'])),
+          err['DiagnosticMessage']['FileOffset'])
       api.tricium.add_comment(
           'ClangTidy/%s' % err['DiagnosticName'],
-          '%s: %s' % (err['DiagnosticName'], err['Message']),
-          os.path.relpath(str(err['FilePath']), str(checkout_dir)),
+          '%s: %s' % (err['DiagnosticName'],
+                      err['DiagnosticMessage']['Message']),
+          os.path.relpath(
+              str(err['DiagnosticMessage']['FilePath']),
+              str(checkout.root_dir)),
           start_line=sline,
           start_char=schar,
           end_line=sline,
@@ -97,10 +96,12 @@ def RunSteps(api, project, manifest, remote, name, checks):
 def GenTests(api):
   has_errors_json = {
       'Diagnostics': [{
-          'FileOffset': 12,
+          'DiagnosticMessage': {
+              'FileOffset': 12,
+              'Message': 'error',
+              'FilePath': 'path/to/file'
+          },
           'DiagnosticName': 'fuchsia-default',
-          'Message': 'error',
-          'FilePath': 'path/to/file'
       }]
   }
 

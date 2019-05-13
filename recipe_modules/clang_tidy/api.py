@@ -23,55 +23,38 @@ class ClangTidyApi(recipe_api.RecipeApi):
       pkgs.add_package('gn/gn/${platform}', 'latest')
       self.m.cipd.ensure(self._cipd_dir, pkgs)
 
-  def gen_compile_commands(self, zircon_dir, zircon_build_dir, source_dir,
-                           build_dir, project):
-    """Generate complete compilation database for a Fuchsia petal. Requires
-    generating Zircon separately and merging the two.
+  def gen_compdb_and_generated_headers(self, checkout, project):
+    """Generate complete compilation database for a Fuchsia petal, and build
+    the necessary subset of targets to have all generated headers present.
 
     Args:
-      zircon_dir (Path): Path to Zircon source root.
-      zircon_build_dir (Path): Path to Zircon build root.
-      source_dir (Path): Path to project source root.
-      build_dir (Path): Path to project build root.
+      checkout (FuchsiaCheckoutResults): Fuchsia checkout object.
+      project (str): Name of the project.
     """
-    self._ensure()
     if project == 'fuchsia':
-      packages = '"//bundles/buildbot:core"'
-      project = ''
+      packages = ['//bundles/buildbot:core']
     else:
-      packages = '"//%s/bundles/buildbot:core"' % project
-      project = '%s/' % project
+      packages = ['//%s/bundles/buildbot:core' % project]
 
-    with self.m.step.nest('generate compile_commands.json'):
-      with self.m.context(cwd=zircon_dir):
-        self.m.step('gn gen zircon', [
-            self._cipd_dir.join('gn'),
-            'gen',
-            zircon_build_dir,
-            '--export-compile-commands',
-        ])
-      with self.m.context(cwd=source_dir):
-        self.m.step(
-            'gn gen',
-            [
-                self._cipd_dir.join('gn'),
-                'gen',
-                build_dir,
-                # TODO(juliehockett): We really need sane defaults.
-                '--args=%s' % ' '.join([
-                    'target_cpu="x64"',
-                    'is_debug=true',
-                    'import("//%sboards/x64.gni")' % project,
-                    'import("//products/core.gni")',
-                    'base_package_labels+=[%s]' % packages,
-                ]),
-                '--export-compile-commands',
-            ])
-    compdb = build_dir.join('compile_commands.json')
-    zircon_compdb = zircon_build_dir.join('compile_commands.json')
+    build = self.m.build.with_options(
+        build_dir=self.m.path['start_dir'].join('out'),
+        checkout=checkout,
+        target='x64',
+        build_type='release',
+        packages=packages,
+        variants=['clang'],
+        product='products/core.gni',
+        build_images=False,
+        export_compdb=True,
+        build_generated_sources=True,
+    )
+
+    compdb = build.fuchsia_build_dir.join('compile_commands.json')
+    zircon_compdb = build.zircon_build_dir.join('compile_commands.json')
     self.m.path.mock_add_paths(compdb)
     self.m.path.mock_add_paths(zircon_compdb)
-    return self._merge_compile_commands(compdb, zircon_compdb)
+    return self._merge_compile_commands(compdb,
+                                        zircon_compdb), build.fuchsia_build_dir
 
   def _merge_compile_commands(self, compdb_file, zircon_compdb_file):
     compdb_merged = self.m.path['cleanup'].join('compile_commands.json')
