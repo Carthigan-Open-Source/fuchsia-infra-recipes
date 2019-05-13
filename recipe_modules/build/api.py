@@ -386,7 +386,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                    build_images=True,
                    archives_to_build=(),
                    gcs_bucket=None,
-                   export_compdb=False):
+                   export_compdb=False,
+                   build_generated_sources=False):
     """Builds Fuchsia from a Jiri checkout.
 
     Args:
@@ -409,6 +410,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         build.
       gcs_bucket (str): GCS bucket name to upload build results to.
       export_compdb (bool): Whether to generate a compilation database.
+      build_generated_sources (bool): Specifically build generated files.
 
     Returns:
       A FuchsiaBuildResults, representing the recently completed build.
@@ -477,6 +479,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             jobs=goma_jobs,
             gcs_bucket=gcs_bucket,
             export_compdb=export_compdb,
+            build_generated_sources=build_generated_sources,
         )
     return build
 
@@ -556,7 +559,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   def _with_options(self, build, build_type, packages, universe_packages,
                      variants, gn_args, ninja_targets, board, product,
                      collect_build_metrics, build_images, archives_to_build,
-                     jobs, gcs_bucket, export_compdb):
+                     jobs, gcs_bucket, export_compdb, build_generated_sources):
     """Builds fuchsia given a FuchsiaBuildResults and other GN options."""
     with self.m.step.nest('build fuchsia'):
       # Set the path to GN and Ninja executables since they are not installed from CIPD.
@@ -668,12 +671,33 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           build.fuchsia_build_dir.join(ZIRCON_JSON),
           step_test_data=lambda: self.test_api.mock_zircon_instructions(
               build.target, '../build-zircon')).json.output
+
       build._zircon_build_dir = self.m.path.abs_to_path(self.m.path.realpath(
           build.fuchsia_build_dir.join(zircon_ninja['dir'])))
 
+      if build_generated_sources:
+        # If specified, explicitly build the generated files. This is used by
+        # tooling to get a minimal build to have all necessary headers present.
+        zircon_ninja_targets = self.m.json.read(
+            'read zircon generated sources',
+            build.zircon_build_dir.join('generated_sources.json'),
+            step_test_data=
+            lambda: self.m.json.test_api.output(['//generated_header.h']),
+        ).json.output
+
+        ninja_targets = self.m.file.read_raw(
+            'read generated sources',
+            build.fuchsia_build_dir.join('all_fidl_json.txt'),
+            '//generated_fidl.json',
+        ).splitlines()
+      else:
+        # Otherwise, get the specified ones from Fuchsia.
+        zircon_ninja_targets = zircon_ninja['targets']
+
+
       with self.m.step.nest('ninja'):
         self._run_ninja('zircon', build.zircon_build_dir,
-                        zircon_ninja['targets'], jobs,
+                        zircon_ninja_targets, jobs,
                         self.m.buildbucket.build.id, gcs_bucket)
         self._run_ninja('fuchsia', build.fuchsia_build_dir, ninja_targets, jobs,
                         self.m.buildbucket.build.id, gcs_bucket)

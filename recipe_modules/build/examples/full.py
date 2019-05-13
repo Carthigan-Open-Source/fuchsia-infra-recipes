@@ -86,12 +86,17 @@ PROPERTIES = {
             kind=bool,
             help='Whether to export a compdb from GN.',
             default=False),
+    'build_generated_sources':
+        Property(
+            kind=bool,
+            help='Whether to build generated sources specifically.',
+            default=False),
 }
 
 
 def RunSteps(api, target, build_type, packages, universe_packages, variants,
              gn_args, ninja_targets, board, product, build_images, gcs_bucket,
-             checkout_snapshot, export_compdb):
+             checkout_snapshot, export_compdb, build_generated_sources):
   upload_results = gcs_bucket
 
   if upload_results:
@@ -126,6 +131,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
         archives_to_build=archives_to_build,
         gcs_bucket=gcs_bucket,
         export_compdb=export_compdb,
+        build_generated_sources=build_generated_sources,
     )
 
   # Example of extracing BuildArtifacts from build results.
@@ -348,4 +354,10 @@ def GenTests(api):
   yield api.build.test(
       'compdb',
       properties=dict(export_compdb=True),
+  )
+
+  # Test case for building generated sources.
+  yield api.build.test(
+      'generated_sources',
+      properties=dict(build_generated_sources=True),
   )
