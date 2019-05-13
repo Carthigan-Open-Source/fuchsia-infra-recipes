@@ -81,12 +81,17 @@ PROPERTIES = {
             kind=bool,
             help='Whether the checkout is from snapshot.',
             default=False),
+    'export_compdb':
+        Property(
+            kind=bool,
+            help='Whether to export a compdb from GN.',
+            default=False),
 }
 
 
 def RunSteps(api, target, build_type, packages, universe_packages, variants,
              gn_args, ninja_targets, board, product, build_images, gcs_bucket,
-             checkout_snapshot):
+             checkout_snapshot, export_compdb):
   upload_results = gcs_bucket
 
   if upload_results:
@@ -120,6 +125,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
         build_images=build_images,
         archives_to_build=archives_to_build,
         gcs_bucket=gcs_bucket,
+        export_compdb=export_compdb,
     )
 
   # Example of extracing BuildArtifacts from build results.
@@ -337,3 +343,9 @@ def GenTests(api):
       ),
       create_shards=False,
   ) + api.step_data('build.build fuchsia.ninja.fuchsia', retcode=1)
+
+  # Test case for compilation database.
+  yield api.build.test(
+      'compdb',
+      properties=dict(export_compdb=True),
+  )

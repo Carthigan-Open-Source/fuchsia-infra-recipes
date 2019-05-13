@@ -385,7 +385,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                    collect_build_metrics=False,
                    build_images=True,
                    archives_to_build=(),
-                   gcs_bucket=None):
+                   gcs_bucket=None,
+                   export_compdb=False):
     """Builds Fuchsia from a Jiri checkout.
 
     Args:
@@ -407,6 +408,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       archives_to_build (seq(str)): A tuple of canonical names of archives to
         build.
       gcs_bucket (str): GCS bucket name to upload build results to.
+      export_compdb (bool): Whether to generate a compilation database.
 
     Returns:
       A FuchsiaBuildResults, representing the recently completed build.
@@ -474,6 +476,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             archives_to_build=archives_to_build,
             jobs=goma_jobs,
             gcs_bucket=gcs_bucket,
+            export_compdb=export_compdb,
         )
     return build
 
@@ -553,7 +556,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   def _with_options(self, build, build_type, packages, universe_packages,
                      variants, gn_args, ninja_targets, board, product,
                      collect_build_metrics, build_images, archives_to_build,
-                     jobs, gcs_bucket):
+                     jobs, gcs_bucket, export_compdb):
     """Builds fuchsia given a FuchsiaBuildResults and other GN options."""
     with self.m.step.nest('build fuchsia'):
       # Set the path to GN and Ninja executables since they are not installed from CIPD.
@@ -576,6 +579,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           '--check',
           '--args=%s' % ' '.join(fuchsia_gn_args),
       ]
+
+      if export_compdb:
+        full_gn_args.append('--export-compile-commands')
 
       if collect_build_metrics:
         tracelog_path = str(self.m.path['cleanup'].join('gn_trace.json'))
