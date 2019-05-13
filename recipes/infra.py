@@ -43,6 +43,13 @@ PROPERTIES = {
         Property(kind=str, help='The CIPD base path to use for package uploads', default='fuchsia/infra'),
 }
 
+# The current list of platforms that we build for.
+GO_OS_ARCH = (
+    ('linux', 'amd64'),
+    ('linux', 'arm64'),
+    ('darwin', 'amd64'),
+)
+
 # A JSON file at the root of the git project which lists the packages to publish.
 PACKAGES_TO_PUBLISH_FILE = "packages_to_publish.json"
 
@@ -108,9 +115,10 @@ def RunSteps(api, cipd_path, project, manifest, remote):
       step_result = api.json.read('read packages', PACKAGES_TO_PUBLISH_FILE)
       packages = step_result.json.output
 
-    # Build all tools for both x64 and arm64.
-    for arch in ['amd64', 'arm64']:
-      with api.context(env={'GOOS': 'linux', 'GOARCH': arch}):
+    for goos, goarch in GO_OS_ARCH:
+      env = {'GOOS': goos, 'GOARCH': goarch}
+      platform = '%s-%s' % (goos.replace('darwin', 'mac'), goarch)
+      with api.context(env=env):
         for pkg in packages:
           bin_name = pkg.split('/')[-1]
           api.go('build', '-o', bin_dir.join(bin_name), pkg)
@@ -119,7 +127,7 @@ def RunSteps(api, cipd_path, project, manifest, remote):
           if not api.properties.get('tryjob', False):
             revision = str(build_input.gitiles_commit.id)
             assert revision
-            UploadPackage(api, bin_name, bin_dir, cipd_path, revision, remote, 'linux-%s' % arch)
+            UploadPackage(api, bin_name, bin_dir, cipd_path, revision, remote, platform)
 
 
 def GenTests(api):

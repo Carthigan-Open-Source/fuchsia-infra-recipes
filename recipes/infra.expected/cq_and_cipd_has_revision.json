@@ -378,6 +378,22 @@
     "name": "go build (2)"
   },
   {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
+      "build",
+      "-o",
+      "[CLEANUP]/infra_tmp_1/catapult",
+      "fuchsia.googlesource.com/infra/infra/cmd/catapult"
+    ],
+    "cwd": "[START_DIR]/path/to/infra/infra",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "darwin",
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "name": "go build (3)"
+  },
+  {
     "jsonResult": null,
     "name": "$result"
   }

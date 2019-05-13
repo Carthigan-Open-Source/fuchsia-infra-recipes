@@ -364,6 +364,59 @@
     "name": "Package is up-to-date"
   },
   {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
+      "build",
+      "-o",
+      "[CLEANUP]/infra_tmp_1/catapult",
+      "fuchsia.googlesource.com/infra/infra/cmd/catapult"
+    ],
+    "cwd": "[START_DIR]/path/to/infra/infra",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "darwin",
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "name": "go build (3)"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "search",
+      "fuchsia/infra/catapult/mac-amd64",
+      "-tag",
+      "git_revision:a1b2c3",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/path/to/infra/infra",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "darwin"
+    },
+    "name": "cipd search fuchsia/infra/catapult/mac-amd64 git_revision:a1b2c3",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/infra/catapult/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "cwd": "[START_DIR]/path/to/infra/infra",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "darwin"
+    },
+    "name": "Package is up-to-date (2)"
+  },
+  {
     "jsonResult": null,
     "name": "$result"
   }

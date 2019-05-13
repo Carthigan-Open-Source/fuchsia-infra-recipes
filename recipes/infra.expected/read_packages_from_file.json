@@ -303,6 +303,38 @@
     "name": "go build (4)"
   },
   {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
+      "build",
+      "-o",
+      "[CLEANUP]/infra_tmp_1/pkg1",
+      "fx/pkg1"
+    ],
+    "cwd": "[START_DIR]/path/to/infra/infra",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "darwin",
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "name": "go build (5)"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
+      "build",
+      "-o",
+      "[CLEANUP]/infra_tmp_1/pkg2",
+      "fx/pkg2"
+    ],
+    "cwd": "[START_DIR]/path/to/infra/infra",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "darwin",
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "name": "go build (6)"
+  },
+  {
     "jsonResult": null,
     "name": "$result"
   }
