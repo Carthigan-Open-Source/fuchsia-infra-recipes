@@ -29,10 +29,9 @@ PROPERTIES = {}
 def RunSteps(api):
   edk2_repo = 'https://fuchsia.googlesource.com/third_party/edk2'
   checkout_dir = api.path['start_dir'].join('edk2')
-  api.git.checkout(edk2_repo, checkout_dir)
+  revision = api.git.checkout(edk2_repo, checkout_dir)
   with api.context(cwd=checkout_dir):
     # Check if a CIPD upload already exists at this revision.
-    revision = api.git.get_hash()
     pins = api.cipd.search(CIPD_PKG_NAME, tag='git_revision:%s' % revision)
     if len(pins) > 0:
       return
@@ -63,7 +62,7 @@ def RunSteps(api):
 
 def GenTests(api):
   revision = 'abc123'
-  revision_data = api.step_data('git show', api.raw_io.stream_output(revision))
+  revision_data = api.step_data('git rev-parse', api.raw_io.stream_output(revision))
 
   yield (api.test('not yet built for current revision') + revision_data +
          api.override_step_data(

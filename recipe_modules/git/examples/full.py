@@ -33,6 +33,7 @@ def RunSteps(api):
 
   with api.context(cwd=root_dir):
     api.git.get_hash()
+    api.git.get_remote_url('origin')
     api.git.get_timestamp()
     api.git.get_commit_message()
 

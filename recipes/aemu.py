@@ -8,7 +8,6 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     'infra/git',
-    'infra/gitiles',
     'infra/macos_sdk',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
@@ -18,6 +17,7 @@ DEPS = [
     'recipe_engine/path',
     'recipe_engine/platform',
     'recipe_engine/python',
+    'recipe_engine/raw_io',
     'recipe_engine/runtime',
     'recipe_engine/step',
 ]
@@ -59,19 +59,6 @@ def upload_package(api, pkg_name, pkg_dir, repository, revision):
 
 
 def RunSteps(api):
-  api.gitiles.ensure_gitiles()
-  build_input = api.buildbucket.build_input
-  if build_input.gitiles_commit.host and build_input.gitiles_commit.project:
-    repository = 'https://%s/%s' % (build_input.gitiles_commit.host,
-                                    build_input.gitiles_commit.project)
-  else:  # pragma: no cover
-    repository = 'https://android.googlesource.com/platform/external/qemu'
-  if build_input.gitiles_commit.id:
-    revision = build_input.gitiles_commit.id
-  else:  # pragma: no cover
-    revision = api.gitiles.refs(repository).get('refs/heads/emu-master-dev',
-                                                None)
-
   repo_dir = api.path['start_dir'].join('repo')
   api.git.checkout(
       'https://gerrit.googlesource.com/git-repo',
@@ -93,6 +80,10 @@ def RunSteps(api):
              [repo_dir.join('repo'), 'sync',
               '-j%d' % api.platform.cpu_count])
     qemu_dir = src_dir.join('external', 'qemu')
+
+    repository = api.git.get_remote_url('aosp')
+    revision = api.git.get_hash()
+
     with api.macos_sdk(), api.context(cwd=qemu_dir):
       api.python(
           'cmake',
@@ -135,6 +126,7 @@ def GenTests(api):
           git_repo='https://android.googlesource.com/platform/external/qemu/',
           revision='a' * 40,
       ) + api.runtime(is_luci=True, is_experimental=False) +
+      api.step_data('git rev-parse (2)', api.raw_io.stream_output('a' * 40)) +
       api.platform.name('linux') + api.step_data(
           'cipd search fuchsia/third_party/aemu/linux-amd64 ' +
           'git_revision:' + 'a' * 40,

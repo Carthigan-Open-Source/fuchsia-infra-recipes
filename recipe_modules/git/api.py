@@ -225,16 +225,25 @@ class GitApi(recipe_api.RecipeApi):
   def get_hash(self, commit='HEAD', **kwargs):
     """Find and return the hash of the given commit."""
     step_test_data = kwargs.pop(
-        'step_test_data', lambda: self.m.raw_io.test_api.stream_output(
+        'step_test_data', lambda: self.test_api.m.raw_io.stream_output(
             'deadbeef'))
-    # TODO(garymm): Use --no-patch instead of -s
     return self(
-        'show',
+        'rev-parse',
         commit,
-        '--format=%H',
-        '-s',
-        step_test_data=step_test_data,
         stdout=self.m.raw_io.output(),
+        step_test_data=step_test_data,
+        **kwargs).stdout.strip()
+
+  def get_remote_url(self, name, **kwargs):
+    """Find and return the URL of given remote."""
+    step_test_data = kwargs.pop(
+        'step_test_data', lambda: self.test_api.m.raw_io.stream_output(
+            'https//fuchsia.googlesource.com/fuchsia'))
+    return self(
+        'config',
+        'remote.%s.url' % name,
+        stdout=self.m.raw_io.output(),
+        step_test_data=step_test_data,
         **kwargs).stdout.strip()
 
   def get_timestamp(self, commit='HEAD', **kwargs):

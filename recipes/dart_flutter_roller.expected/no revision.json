@@ -1815,14 +1815,12 @@
   {
     "cmd": [
       "git",
-      "show",
-      "HEAD",
-      "--format=%H",
-      "-s"
+      "rev-parse",
+      "HEAD"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
-    "name": "third-party dart packages.git show",
+    "name": "third-party dart packages.git rev-parse",
     "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

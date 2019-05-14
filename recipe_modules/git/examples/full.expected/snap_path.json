@@ -110,13 +110,21 @@
   {
     "cmd": [
       "git",
-      "show",
-      "HEAD",
-      "--format=%H",
-      "-s"
+      "rev-parse",
+      "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git show",
+    "name": "git rev-parse (2)",
+    "stdout": "/path/to/tmp/"
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git config",
     "stdout": "/path/to/tmp/"
   },
   {
@@ -128,7 +136,7 @@
       "-s"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git show (2)",
+    "name": "git show",
     "stdout": "/path/to/tmp/"
   },
   {
@@ -140,7 +148,7 @@
       "--no-patch"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git show (3)",
+    "name": "git show (2)",
     "stdout": "/path/to/tmp/"
   },
   {
@@ -478,7 +486,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/snap_workdir",
-    "name": "git rev-parse (2)",
+    "name": "git rev-parse (3)",
     "stdout": "/path/to/tmp/"
   },
   {
@@ -524,13 +532,11 @@
   {
     "cmd": [
       "git",
-      "show",
-      "HEAD",
-      "--format=%H",
-      "-s"
+      "rev-parse",
+      "HEAD"
     ],
     "cwd": "[START_DIR]/snap_workdir",
-    "name": "git show (4)",
+    "name": "git rev-parse (4)",
     "stdout": "/path/to/tmp/"
   },
   {
