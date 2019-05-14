@@ -1,0 +1,12 @@
+# Owners of the critical parts of this repository.
+# This file is meant to be included as needed using the syntax:
+# include /critical.OWNERS (this form is preferred)
+# or
+# file://critical.OWNERS (this form must be used with per-file)
+# Keep sorted.
+chok@google.com
+garymm@google.com
+godofredoc@google.com
+joshuaseaton@google.com
+kjharland@google.com
+nmulcahey@google.com
