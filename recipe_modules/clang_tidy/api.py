@@ -96,18 +96,18 @@ class ClangTidyApi(recipe_api.RecipeApi):
     """
     file_data = self.m.file.read_text(
         'read %s' % f, f, test_data='''test
-
+d
 newlineoutput''')
     line = 1
-    char = 1
+    char = 0
     for i, c in enumerate(file_data):
-      if i + 1 == offset:
-        return line, char
       if c == '\n':
         line += 1
-        char = 1
+        char = 0
       else:
         char += 1
+      if i + 1 == offset:
+        return line, char
     return 0, 0
 
   def run(self, name, path, compile_commands, checks=None):
