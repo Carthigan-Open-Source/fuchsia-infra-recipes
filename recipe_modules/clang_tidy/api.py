@@ -152,6 +152,7 @@ newlineoutput''')
                 clang_tidy,
             ],
             stdin=self.m.raw_io.input_text(data=diff.stdout),
+            venv=self.resource('clang-tidy.vpython'),
             # This script may return 1 if there are compile
             # errors -- that's okay, since this is a linter
             # check. We'll log them below.

@@ -1255,7 +1255,9 @@
   },
   {
     "cmd": [
-      "python",
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[infra::clang_tidy]/resources/clang-tidy.vpython",
       "-u",
       "[CLEANUP]/cipd/clang-tidy/share/clang/clang-tidy-diff.py",
       "-p1",
@@ -1312,7 +1314,9 @@
   },
   {
     "cmd": [
-      "python",
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[infra::clang_tidy]/resources/clang-tidy.vpython",
       "-u",
       "[CLEANUP]/cipd/clang-tidy/share/clang/clang-tidy-diff.py",
       "-p1",
