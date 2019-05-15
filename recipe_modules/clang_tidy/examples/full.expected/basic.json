@@ -1263,8 +1263,6 @@
       "-p1",
       "-path",
       "[CLEANUP]/compile_commands.json",
-      "-checks",
-      "\"*\"",
       "-export-fixes",
       "[CLEANUP]/clang_tidy_fixes.yaml",
       "-clang-tidy-binary",
@@ -1329,12 +1327,12 @@
       "-p1",
       "-path",
       "[CLEANUP]/compile_commands.json",
-      "-checks",
-      "\"-*,fuchsia-default-arguments\"",
       "-export-fixes",
       "[CLEANUP]/clang_tidy_fixes.yaml",
       "-clang-tidy-binary",
-      "[CLEANUP]/cipd/clang-tidy/bin/clang-tidy"
+      "[CLEANUP]/cipd/clang-tidy/bin/clang-tidy",
+      "-checks",
+      "\"-*,fuchsia-default-arguments\""
     ],
     "name": "step two.clang-tidy-diff.py",
     "~followup_annotations": [

@@ -67,7 +67,7 @@ class ClangTidyApi(recipe_api.RecipeApi):
           step_test_data=lambda: self.m.json.test_api.output([{
               'command': 'clang++ zircon.cpp'
           }]),
-        ).json.output
+      ).json.output
 
       compdb += self.m.json.read(
           'read compdb',
@@ -76,7 +76,7 @@ class ClangTidyApi(recipe_api.RecipeApi):
           step_test_data=lambda: self.m.json.test_api.output([{
               'command': 'clang++ foo.cpp'
           }]),
-        ).json.output
+      ).json.output
     compdb_raw = self.m.json.dumps(compdb, indent=2)
     self.m.file.write_raw('write merged compdb', compdb_merged, compdb_raw)
     self.m.step.active_result.presentation.logs[
@@ -110,7 +110,7 @@ newlineoutput''')
         char += 1
     return 0, 0
 
-  def run(self, name, path, compile_commands, checks=['*']):
+  def run(self, name, path, compile_commands, checks=None):
     """Runs clang-tidy on the most recent commit and returns parsed json output.
 
     Args:
@@ -120,8 +120,6 @@ newlineoutput''')
       checks (List(str)): List of checks to run for clang-tidy (default is whatever
         is specified in the .clang-tidy file).
     """
-    assert type(checks) == list
-    assert len(checks) > 0
     self._ensure()
     clang_tidy = self._cipd_dir.join('bin', 'clang-tidy')
     clang_tidy_diff = self._cipd_dir.join('share', 'clang',
@@ -137,20 +135,24 @@ newlineoutput''')
             'HEAD^',
             name='get changed files',
             stdout=self.m.raw_io.output())
+        clang_tidy_args = [
+            '-p1',
+            '-path',
+            compile_commands,
+            '-export-fixes',
+            warnings_file,
+            '-clang-tidy-binary',
+            clang_tidy,
+        ]
+        if checks:
+          clang_tidy_args.extend([
+              '-checks',
+              '"%s"' % ','.join(checks),
+          ])
         step_result = self.m.python(
             name='clang-tidy-diff.py',
             script=clang_tidy_diff,
-            args=[
-                '-p1',
-                '-path',
-                compile_commands,
-                '-checks',
-                '"%s"' % ','.join(checks),
-                '-export-fixes',
-                warnings_file,
-                '-clang-tidy-binary',
-                clang_tidy,
-            ],
+            args=clang_tidy_args,
             stdin=self.m.raw_io.input_text(data=diff.stdout),
             venv=self.resource('clang-tidy.vpython'),
             # This script may return 1 if there are compile

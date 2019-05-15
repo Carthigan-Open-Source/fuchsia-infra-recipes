@@ -808,8 +808,6 @@
       "-p1",
       "-path",
       "[CLEANUP]/compile_commands.json",
-      "-checks",
-      "\"*\"",
       "-export-fixes",
       "[CLEANUP]/clang_tidy_fixes.yaml",
       "-clang-tidy-binary",

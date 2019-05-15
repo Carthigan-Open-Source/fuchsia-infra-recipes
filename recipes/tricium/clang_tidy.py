@@ -43,7 +43,7 @@ PROPERTIES = {
         Property(
             kind=List(basestring),
             help='Checks for clang-tidy to run',
-            default=['*']),
+            default=None),
 }
 
 
