@@ -678,11 +678,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     outputs = []
     ensure_file = self.m.cipd.EnsureFile()
     dimensions = {'pool': 'fuchsia.tests'}
+
+
+
     if shard.device_type == 'QEMU':
       dimensions.update(dict(os='Debian', cpu=build_artifacts.target, kvm='1'))
     else:
-      if self.m.experimental.serial_log:
-        dimensions.update({'serial': '1'})
+      if shard.targets_fuchsia and self.m.experimental.serial_log:
+          dimensions.update({'serial': '1'})
       dimensions.update(shard.dimensions)
 
     if shard.targets_fuchsia:
