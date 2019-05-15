@@ -9,6 +9,7 @@ import re
 
 from recipe_engine import recipe_api
 
+
 class GitApi(recipe_api.RecipeApi):
   """GitApi provides support for Git."""
 
@@ -26,16 +27,23 @@ class GitApi(recipe_api.RecipeApi):
     for k, v in sorted(kwargs.pop('config', {}).iteritems()):
       git_cmd.extend(['-c', '%s=%s' % (k, v)])
 
-    return self.m.step(
-        name, git_cmd + list(args), **kwargs)
+    return self.m.step(name, git_cmd + list(args), **kwargs)
 
   def apply(self, patch, **kwargs):
     """Applies the specified git patch file."""
     return self('apply', patch, **kwargs)
 
-  def checkout(self, url, path=None, ref=None, recursive=False,
-               submodules=True, submodule_force=False, remote='origin',
-               file=None, cache=True, **kwargs):
+  def checkout(self,
+               url,
+               path=None,
+               ref=None,
+               recursive=False,
+               submodules=True,
+               submodule_force=False,
+               remote='origin',
+               file=None,
+               cache=True,
+               **kwargs):
     """Checkout a given ref and return the checked out revision.
 
     Args:
@@ -53,13 +61,13 @@ class GitApi(recipe_api.RecipeApi):
       path = url.rsplit('/', 1)[-1]
       if path.endswith('.git'):  # https://host/foobar.git
         path = path[:-len('.git')]
-      path = path or path.rsplit('/', 1)[-1] # ssh://host:repo/foobar/.git
+      path = path or path.rsplit('/', 1)[-1]  # ssh://host:repo/foobar/.git
       path = self.m.path['start_dir'].join(path)
 
     self.m.file.ensure_directory('makedirs', path)
 
     with self.m.context(cwd=path):
-      if self.m.path.exists(path.join('.git')): # pragma: no cover
+      if self.m.path.exists(path.join('.git')):  # pragma: no cover
         self('config', '--remove-section', 'remote.%s' % remote, **kwargs)
       else:
         self('init', **kwargs)
@@ -75,12 +83,16 @@ class GitApi(recipe_api.RecipeApi):
 
           with self.m.context(cwd=cache_path):
             objects_path = cache_path.join('objects')
-            if self.m.path.exists(objects_path): # pragma: no cover
+            if self.m.path.exists(objects_path):  # pragma: no cover
               self('config', '--remove-section', 'remote.%s' % remote, **kwargs)
             else:
               self('init', '--bare', **kwargs)
-            self('config', 'remote.%s.url' % remote or 'origin', url,
-                 name='remote set-url', **kwargs)
+            self(
+                'config',
+                'remote.%s.url' % remote or 'origin',
+                url,
+                name='remote set-url',
+                **kwargs)
 
             self('config', '--replace-all', 'remote.origin.fetch',
                  '+refs/heads/*:refs/heads/*', r'\+refs/heads/\*:.*', **kwargs)
@@ -113,10 +125,13 @@ class GitApi(recipe_api.RecipeApi):
       else:
         self('checkout', '-f', checkout_ref, **kwargs)
       step_test_data = kwargs.pop(
-          'step_test_data',
-          lambda: self.m.raw_io.test_api.stream_output('deadbeef'))
-      step = self('rev-parse', 'HEAD', stdout=self.m.raw_io.output(),
-                  step_test_data=step_test_data)
+          'step_test_data', lambda: self.m.raw_io.test_api.stream_output(
+              'deadbeef'))
+      step = self(
+          'rev-parse',
+          'HEAD',
+          stdout=self.m.raw_io.output(),
+          step_test_data=step_test_data)
       sha = step.stdout.strip()
       self('clean', '-f', '-d', '-x', **kwargs)
       if submodules:
@@ -127,11 +142,19 @@ class GitApi(recipe_api.RecipeApi):
             submodule_update_args.append('--recursive')
           if submodule_force:
             submodule_update_args.append('--force')
-          self('submodule', 'update', *submodule_update_args,
-               name='git submodule update', **kwargs)
+          self(
+              'submodule',
+              'update',
+              *submodule_update_args,
+              name='git submodule update',
+              **kwargs)
       return sha
 
-  def commit(self, message, files=(), all_tracked=False, all_files=False,
+  def commit(self,
+             message,
+             files=(),
+             all_tracked=False,
+             all_files=False,
              **kwargs):
     """Runs git commit in the current working directory.
     Args:
@@ -155,8 +178,7 @@ class GitApi(recipe_api.RecipeApi):
   def diff(self, ref_base='HEAD', ref=None, patch_file=None, **kwargs):
     """Runs git diff in the current working directory."""
     step_test_data = kwargs.pop(
-        'step_test_data',
-        lambda: self.m.raw_io.test_api.stream_output('''
+        'step_test_data', lambda: self.m.raw_io.test_api.stream_output('''
         diff --git a/recipe_modules/fuchsia/api.py b/recipe_modules/fuchsia/api.py
         index 429e4612..83925ff3 100644
         --- a/recipe_modules/fuchsia/api.py
@@ -172,14 +194,19 @@ class GitApi(recipe_api.RecipeApi):
         -          del build.images[image]
         '''))
     if ref is not None:
-      return self('diff', ref_base, ref,
-                  step_test_data=step_test_data,
-                  stdout=self.m.raw_io.output(leak_to=patch_file),
-                  **kwargs).stdout.strip()
-    return self('diff', ref_base,
-                step_test_data=step_test_data,
-                stdout=self.m.raw_io.output(leak_to=patch_file),
-                **kwargs).stdout.strip()
+      return self(
+          'diff',
+          ref_base,
+          ref,
+          step_test_data=step_test_data,
+          stdout=self.m.raw_io.output(leak_to=patch_file),
+          **kwargs).stdout.strip()
+    return self(
+        'diff',
+        ref_base,
+        step_test_data=step_test_data,
+        stdout=self.m.raw_io.output(leak_to=patch_file),
+        **kwargs).stdout.strip()
 
   def push(self, ref, remote='origin', **kwargs):
     return self('push', remote, ref, **kwargs)
@@ -191,41 +218,62 @@ class GitApi(recipe_api.RecipeApi):
     """
     try:
       self('rebase', *args, **kwargs)
-    except self.m.step.StepFailure: # pragma: no cover
+    except self.m.step.StepFailure:  # pragma: no cover
       self('rebase', '--abort', **kwargs)
       raise
 
   def get_hash(self, commit='HEAD', **kwargs):
     """Find and return the hash of the given commit."""
     step_test_data = kwargs.pop(
-        'step_test_data',
-        lambda: self.m.raw_io.test_api.stream_output('deadbeef'))
+        'step_test_data', lambda: self.m.raw_io.test_api.stream_output(
+            'deadbeef'))
     # TODO(garymm): Use --no-patch instead of -s
-    return self('show', commit, '--format=%H', '-s',
-                step_test_data=step_test_data,
-                stdout=self.m.raw_io.output(), **kwargs).stdout.strip()
+    return self(
+        'show',
+        commit,
+        '--format=%H',
+        '-s',
+        step_test_data=step_test_data,
+        stdout=self.m.raw_io.output(),
+        **kwargs).stdout.strip()
 
   def get_timestamp(self, commit='HEAD', **kwargs):
     """Find and return the timestamp of the given commit."""
     step_test_data = kwargs.pop(
-        'step_test_data',
-        lambda: self.m.raw_io.test_api.stream_output('1473312770'))
+        'step_test_data', lambda: self.m.raw_io.test_api.stream_output(
+            '1473312770'))
     # TODO(garymm): Use --no-patch instead of -s
-    return self('show', commit, '--format=%at', '-s',
-                step_test_data=step_test_data,
-                stdout=self.m.raw_io.output(), **kwargs).stdout.strip()
+    return self(
+        'show',
+        commit,
+        '--format=%at',
+        '-s',
+        step_test_data=step_test_data,
+        stdout=self.m.raw_io.output(),
+        **kwargs).stdout.strip()
 
   def get_commit_message(self, commit='HEAD', **kwargs):
     """Returns the message of the given commit."""
     step_test_data = kwargs.pop(
-        'step_test_data',
-        lambda: self.m.raw_io.test_api.stream_output('[foo] bar\nbaz\n'))
-    return self('show', commit, '--format=%B', '--no-patch',
-                step_test_data=step_test_data,
-                stdout=self.m.raw_io.output(), **kwargs).stdout.strip()
+        'step_test_data', lambda: self.m.raw_io.test_api.stream_output(
+            '[foo] bar\nbaz\n'))
+    return self(
+        'show',
+        commit,
+        '--format=%B',
+        '--no-patch',
+        step_test_data=step_test_data,
+        stdout=self.m.raw_io.output(),
+        **kwargs).stdout.strip()
 
-  def snap_branch(self, url, snap_ref, branch, message,
-                  tmp_branch='tmp_branch', path=None, checkout=True,
+  def snap_branch(self,
+                  url,
+                  snap_ref,
+                  branch,
+                  message,
+                  tmp_branch='tmp_branch',
+                  path=None,
+                  checkout=True,
                   push=False):
     """
     Snap a target branch to specified ref, i.e. overwrite target
@@ -257,34 +305,16 @@ class GitApi(recipe_api.RecipeApi):
 
       remote_branch = 'origin/{branch}'.format(branch=branch)
       # Create temporary branch off target branch.
-      self(
-          'checkout',
-          '-b',
-          tmp_branch,
-          remote_branch
-      )
+      self('checkout', '-b', tmp_branch, remote_branch)
       # Reset temporary branch to snap ref, preserving history.
-      self(
-          'reset',
-          '--hard',
-          snap_ref
-      )
-      self(
-          'merge',
-          '--strategy',
-          'ours',
-          remote_branch,
-          '--message',
-          message
-      )
+      self('reset', '--hard', snap_ref)
+      self('merge', '--strategy', 'ours', remote_branch, '--message', message)
       if push:
         # Push snapped temporary branch to target branch.
-        self.push(
-            '{tmp_branch}:refs/heads/{branch}'.format(
-                tmp_branch=tmp_branch,
-                branch=branch,
-            )
-        )
+        self.push('{tmp_branch}:refs/heads/{branch}'.format(
+            tmp_branch=tmp_branch,
+            branch=branch,
+        ))
 
   def get_remote_branch_head(self, url, branch):
     """
