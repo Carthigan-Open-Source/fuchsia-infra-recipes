@@ -235,7 +235,9 @@
   },
   {
     "cmd": [
-      "update-lockfiles.sh"
+      "[START_DIR]/integration/update-lockfiles.sh",
+      "--jiri",
+      "[START_DIR]/cipd/jiri/jiri"
     ],
     "cwd": "[START_DIR]/integration",
     "name": "run update-lockfiles.sh"
