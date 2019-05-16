@@ -6,6 +6,7 @@
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
+
 DEPS = [
     'infra/build',
     'infra/checkout',
@@ -45,7 +46,7 @@ PROPERTIES = {
 
 
 # TODO(IN-581): Extract common UploadPackage functionality to api.cipd
-def UploadPackage(api, bin_dir, bin_name, cipd_pkg_prefix, revision, remote):
+def UploadPackage(api, bin_dir, bin_name, cipd_pkg_prefix, revision, remote, platform):
   """Creates and uploads a CIPD package containing the tool at '$bin_dir/$bin_name'.
 
   The tool is published to CIPD under the path '$cipd_pkg_prefix/$bin_name/$platform'
@@ -59,7 +60,7 @@ def UploadPackage(api, bin_dir, bin_name, cipd_pkg_prefix, revision, remote):
     remote: The git remote where code for the tool binary lives
   """
 
-  cipd_pkg_name = '%s/%s/${platform}' % (cipd_pkg_prefix, bin_name)
+  cipd_pkg_name = '%s/%s/%s' % (cipd_pkg_prefix, bin_name, platform)
   pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
   if len(pins) > 0:
     api.step('Package is up-to-date', cmd=None)
@@ -69,7 +70,11 @@ def UploadPackage(api, bin_dir, bin_name, cipd_pkg_prefix, revision, remote):
       package_name=cipd_pkg_name,
       package_root=bin_dir,
   )
-  pkg_def.add_file(bin_dir.join(bin_name))
+
+  if bin_name == 'tools':
+    pkg_def.add_dir(bin_dir.join('-'.join([bin_name, platform])))
+  else:
+    pkg_def.add_file(bin_dir.join(bin_name))
 
   api.cipd.create_from_pkg(
       pkg_def,
@@ -128,10 +133,13 @@ def RunSteps(api, cipd_pkg_prefix, manifest, ninja_targets, packages,
   )
 
   if not api.properties.get('tryjob', False):
+    platform = '${platform}'
     for ninja_target in ninja_targets:
       bin_dir, bin_name = GetBinPathComponents(build.fuchsia_build_dir,
                                                ninja_target)
-      UploadPackage(api, bin_dir, bin_name, cipd_pkg_prefix, revision, remote)
+      if bin_name == 'tools-linux-arm64' or bin_name == 'tools-linux-x64':
+          [bin_name, platform] = bin_name.split('-', 1)
+      UploadPackage(api, bin_dir, bin_name, cipd_pkg_prefix, revision, remote, platform)
 
 
 def GenTests(api):
@@ -144,7 +152,7 @@ def GenTests(api):
   yield api.test('default') + ci_build + api.properties(
       cipd_pkg_prefix='fuchsia/tools',
       manifest='manifest/build',
-      ninja_targets=['tools/json_validator'],
+      ninja_targets=['tools/json_validator', 'zircon/tools-linux-arm64', 'zircon/tools-linux-x64'],
       packages=['//build/packages:json_validator'],
       project='build',
       remote='https://fuchsia.googlesource.com/build',
@@ -152,6 +160,20 @@ def GenTests(api):
       # Mock api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
       # by expanding the internal step name and providing a result for the step
       'cipd search fuchsia/tools/json_validator/${platform} git_revision:%s' % revision,
+      api.json.output({
+          'result': []
+      }),
+  ) + api.step_data(
+      # Mock api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
+      # by expanding the internal step name and providing a result for the step
+      'cipd search fuchsia/tools/tools/linux-arm64 git_revision:%s' % revision,
+      api.json.output({
+          'result': []
+      }),
+  ) + api.step_data(
+      # Mock api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
+      # by expanding the internal step name and providing a result for the step
+      'cipd search fuchsia/tools/tools/linux-x64 git_revision:%s' % revision,
       api.json.output({
           'result': []
       }),
