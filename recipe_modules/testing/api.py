@@ -20,9 +20,8 @@ RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 
 # Please use led to test zircon and fuchsia recipe runs when updating these pins.
 
-BOTANIST_CIPD_VERSION = 'git_revision:0de514d050fd365bfdddcdb918128413434b0c42'
+BOTANIST_CIPD_VERSION = 'git_revision:15602dbdb206e41c9c6b58d3cf0b21deb1309945'
 TESTRUNNER_CIPD_VERSION = 'git_revision:ce7dec83e8169ccbb03571f36218f27777be82bb'
-FASTBOOT_CIPD_VERSION = 'version:28.0.1-4986621'
 QEMU_CIPD_VERSION = 'git_revision:0f0027d617976b4cbb7b937d5836f8ef0ac25ba1'
 
 # Name of BigQuery project and table for uploading artifacts.
@@ -608,11 +607,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     ensure_file.add_package('fuchsia/tools/botanist/linux-amd64',
                             self.botanist_version)
 
-    # Only use fastboot paths for the Vim2.
-    if device_type == 'Khadas Vim2 Max':
-      botanist_cmd.extend(['-fastboot', './fastboot'])
-      ensure_file.add_package('fuchsia/infra/external/fastboot/linux-amd64',
-                              FASTBOOT_CIPD_VERSION)
     if not pave:
       botanist_cmd.append('-netboot')
     if host_cmd:
@@ -730,12 +724,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
       botanist_cmd.extend(['-config', config])
 
-      if shard.device_type == 'Khadas Vim2 Max':
-        botanist_cmd.extend(['-fastboot', './fastboot'])
-        ensure_file.add_package(
-            'fuchsia/infra/external/fastboot/${platform}',
-            FASTBOOT_CIPD_VERSION,
-        )
       ensure_file.add_package(
           'fuchsia/tools/botanist/${platform}',
           self.botanist_version,
