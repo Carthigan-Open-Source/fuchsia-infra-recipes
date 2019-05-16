@@ -13,7 +13,6 @@ import collections
 import json
 
 DEPS = [
-    'infra/bazel',
     'infra/checkout',
     'infra/fuchsia',
     'infra/gsutil',
@@ -280,7 +279,8 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
     )
 
     with api.step.nest('test sdk'):
-        bazel_path = api.bazel.ensure_bazel()
+        bazel_path = api.path['start_dir'].join('prebuilt', 'sdk', 'bazel',
+                                                'bazel')
 
         api.python(
             'run tests',
