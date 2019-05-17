@@ -422,7 +422,9 @@
       "-j",
       "20",
       "legacy-host_tests",
-      "manifest-x64"
+      "manifest-x64",
+      "tools-linux-arm64",
+      "tools-linux-x64"
     ],
     "name": "build.build fuchsia.ninja.zircon",
     "~followup_annotations": [
@@ -445,8 +447,6 @@
       "-j",
       "20",
       "tools/json_validator",
-      "zircon/tools-linux-arm64",
-      "zircon/tools-linux-x64",
       "path/on/disk/to/test"
     ],
     "name": "build.build fuchsia.ninja.fuchsia",
