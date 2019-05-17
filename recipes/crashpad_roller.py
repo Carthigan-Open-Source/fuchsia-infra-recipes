@@ -150,7 +150,7 @@ def ExtractRevisionFromDEPS(api, deps_path, dep_name):
       source=deps_path,
       test_data=TEST_DEPS_DATA_TEMPLATE % dep_id,
   )
-  m = re.search(r'\'%s\':[\s\S]*\'(?P<revision>[0-9a-f]{40})\',' % dep_id,
+  m = re.search(r'\'%s\':[\s\S]*?\'(?P<revision>[0-9a-f]{40})\',' % dep_id,
                 contents)
   if m:
     return m.group('revision')
