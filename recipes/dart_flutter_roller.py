@@ -141,7 +141,7 @@ def UpdateManifestProject(api, manifest, project_name, revision):
   if len(changes['projects']) == 0:
     api.step.active_result.presentation.step_text = (
         'manifest up-to-date, nothing to roll')
-    return None, None
+    return None, remote
   old_rev = changes['projects'][0]['old_revision']
   new_rev = changes['projects'][0]['new_revision']
   log = api.gitiles.log(
@@ -344,9 +344,8 @@ def UpdateDeps(api, deps, manifest_repo, manifest_path, flutter_revision,
           project_name=ENGINE_NAME,
           revision=engine_revision,
       )
-      if not engine_log:
-        return
-      deps[ENGINE_NAME] = engine_log
+      if engine_log:
+        deps[ENGINE_NAME] = engine_log
 
       # Get the flutter/engine dependency on Dart & Skia.
       engine_path = sandbox_dir.join('engine')
@@ -379,9 +378,8 @@ def UpdateDeps(api, deps, manifest_repo, manifest_path, flutter_revision,
           project_name=DART_SDK_NAME,
           revision=dart_revision,
       )
-      if not dart_log:
-        return
-      deps[DART_SDK_NAME] = dart_log
+      if dart_log:
+        deps[DART_SDK_NAME] = dart_log
 
       # Update prebuilt for dart/sdk
       api.jiri.edit_manifest(
@@ -463,7 +461,7 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
         manifest = fields[0]
         lock = fields[1]
         api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
-    if len(deps) > 0:
+    if deps:
       RollChanges(api, manifest_repo, deps)
 
 
@@ -479,8 +477,9 @@ def GenTests(api):
       '%s.jiri edit %s' % (name, project_names[name]),
       api.json.output({'projects': []}),
   )
-  log_data = lambda name: api.gitiles.log(
-      '%s.log %s' % (name, project_names[name]), 'A')
+
+  def log_data(name):
+    return api.gitiles.log('%s.log %s' % (name, project_names[name]), 'A')
 
   flutter_check_data = api.jiri.read_manifest_element(
       api=api,
@@ -546,21 +545,26 @@ def GenTests(api):
 
   yield (api.test('flutter/flutter only') + api.properties(revision='abc123') +
          flutter_check_data + flutter_log_data + engine_check_data +
-         noop_edit('flutter/engine') +
+         skia_check_data + dart_sdk_check_data +
+         third_party_dart_pkg_check_data + noop_edit('flutter/engine') +
+         noop_edit('skia') + noop_edit('dart sdk') +
+         noop_edit('third-party dart packages') +
          api.step_data('check if done (0)', api.auto_roller.success()))
 
   yield (api.test('flutter/flutter and flutter/engine') +
          api.properties(revision='abc123') + flutter_check_data +
          flutter_log_data + engine_check_data + engine_log_data +
-         dart_sdk_check_data + noop_edit('dart sdk') + skia_check_data +
-         noop_edit('skia') +
+         dart_sdk_check_data + third_party_dart_pkg_check_data +
+         noop_edit('dart sdk') + skia_check_data + noop_edit('skia') +
+         noop_edit('third-party dart packages') +
          api.step_data('check if done (0)', api.auto_roller.success()))
 
   yield (api.test('flutter/flutter, flutter/engine and skia') +
          api.properties(revision='abc123') + flutter_check_data +
          flutter_log_data + engine_check_data + engine_log_data +
          dart_sdk_check_data + noop_edit('dart sdk') + skia_check_data +
-         skia_log_data +
+         skia_log_data + third_party_dart_pkg_check_data +
+         noop_edit('third-party dart packages') +
          api.step_data('check if done (0)', api.auto_roller.success()))
 
   yield (api.test('cannot find dart version') +
