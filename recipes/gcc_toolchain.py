@@ -16,6 +16,7 @@ DEPS = [
   'infra/goma',
   'infra/hash',
   'infra/jiri',
+  'infra/macos_sdk',
   'recipe_engine/cipd',
   'recipe_engine/context',
   'recipe_engine/file',
@@ -44,7 +45,7 @@ PROPERTIES = {
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
 # TODO(crbug.com/947158): Remove this when the recipes repo/rev are available.
-RECIPE_SALT = 5
+RECIPE_SALT = 6
 
 
 def RunSteps(api, binutils_revision, gcc_revision):
@@ -179,7 +180,7 @@ exec %s %s --sysroot=%s "$@"
                       mock_include_dir.join('limits.h'),
                       '/* dummy */')
 
-  with api.goma.build_with_goma():
+  with api.macos_sdk(), api.goma.build_with_goma():
     for target, enable_targets in [('aarch64', 'arm-eabi'),
                                    ('x86_64', 'x86_64-pep')]:
       # configure arguments that are the same for binutils and gcc.

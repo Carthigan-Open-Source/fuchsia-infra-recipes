@@ -103,11 +103,11 @@
       "search",
       "fuchsia/gcc/${platform}",
       "-tag",
-      "git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,5",
+      "git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,6",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd search fuchsia/gcc/${platform} git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,5",
+    "name": "cipd search fuchsia/gcc/${platform} git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,6",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
@@ -126,7 +126,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "fuchsia/clang/${platform} goma",
+      "fuchsia/clang/${platform} goma\nfuchsia/sysroot/${platform} latest",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -140,23 +140,15 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-goma------------\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/clang/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/sysroot/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "xcrun",
-      "--show-sdk-path"
-    ],
-    "name": "xcrun",
-    "stdout": "/path/to/tmp/",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@raw_io.output[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output[sdk-path]@@@"
     ]
   },
   {
@@ -191,7 +183,7 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"registered_by\": \"user:44-blablbla@developer.gserviceaccount.com\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"registered_ts\": 1446574210, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"tag\": \"git_revision:b824b5a2484202f6eabbe118b1cf7682ce77b76e,5898623efb820fc56123da2e316756a9a32cb59b,5\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"tag\": \"git_revision:b824b5a2484202f6eabbe118b1cf7682ce77b76e,5898623efb820fc56123da2e316756a9a32cb59b,6\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -676,7 +668,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/gcc_tmp_1/gcc-darwin"
+      "[CLEANUP]/gcc_tmp_1/gcc-linux"
     ],
     "infra_step": true,
     "name": "create pkg dir"
@@ -689,7 +681,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang --sysroot=/some/xcode/path \"$@\"\n",
+      "#!/bin/sh\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang --sysroot=[START_DIR]/cipd \"$@\"\n",
       "[CLEANUP]/gcc_tmp_1/host-cc"
     ],
     "infra_step": true,
@@ -711,7 +703,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ --sysroot=/some/xcode/path \"$@\"\n",
+      "#!/bin/sh\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ --sysroot=[START_DIR]/cipd \"$@\"\n",
       "[CLEANUP]/gcc_tmp_1/host-cxx"
     ],
     "infra_step": true,
@@ -796,9 +788,9 @@
       "--enable-deterministic-archives",
       "--enable-targets=arm-eabi",
       "CC=[CLEANUP]/gcc_tmp_1/host-cc",
-      "CFLAGS=-O3",
+      "CFLAGS=-O3 -flto",
       "CXX=[CLEANUP]/gcc_tmp_1/host-cxx",
-      "CXXFLAGS=-O3",
+      "CXXFLAGS=-O3 -flto -lpthread -ldl",
       "--prefix=",
       "--target=aarch64-elf",
       "--enable-initfini-array",
@@ -843,7 +835,7 @@
     "cmd": [
       "make",
       "-j1",
-      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-darwin",
+      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-linux",
       "MAKEOVERRIDES=editcc=-eb",
       "install-strip-binutils",
       "install-strip-gas",
@@ -876,9 +868,9 @@
       "--disable-libssp",
       "--disable-libquadmath",
       "CC=[CLEANUP]/gcc_tmp_1/host-cc",
-      "CFLAGS=-O3",
+      "CFLAGS=-O3 -flto",
       "CXX=[CLEANUP]/gcc_tmp_1/host-cxx",
-      "CXXFLAGS=-O3",
+      "CXXFLAGS=-O3 -flto -lpthread -ldl",
       "--prefix=",
       "--target=aarch64-elf",
       "--enable-initfini-array",
@@ -892,7 +884,7 @@
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "configure aarch64 gcc"
@@ -909,7 +901,7 @@
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "build aarch64 gcc"
@@ -925,7 +917,7 @@
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "test aarch64 gcc"
@@ -944,7 +936,7 @@
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "infra_step": true,
@@ -964,7 +956,7 @@
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "infra_step": true,
@@ -975,7 +967,7 @@
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "test aarch64 gcc logs",
@@ -990,14 +982,14 @@
       "-j1",
       "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
       "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
-      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-darwin",
+      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-linux",
       "install-strip-gcc",
       "install-strip-target-libgcc"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "install aarch64 gcc"
@@ -1023,9 +1015,9 @@
       "--enable-deterministic-archives",
       "--enable-targets=x86_64-pep",
       "CC=[CLEANUP]/gcc_tmp_1/host-cc",
-      "CFLAGS=-O3",
+      "CFLAGS=-O3 -flto",
       "CXX=[CLEANUP]/gcc_tmp_1/host-cxx",
-      "CXXFLAGS=-O3",
+      "CXXFLAGS=-O3 -flto -lpthread -ldl",
       "--prefix=",
       "--target=x86_64-elf",
       "--enable-initfini-array",
@@ -1070,7 +1062,7 @@
     "cmd": [
       "make",
       "-j1",
-      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-darwin",
+      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-linux",
       "MAKEOVERRIDES=editcc=-eb",
       "install-strip-binutils",
       "install-strip-gas",
@@ -1103,9 +1095,9 @@
       "--disable-libssp",
       "--disable-libquadmath",
       "CC=[CLEANUP]/gcc_tmp_1/host-cc",
-      "CFLAGS=-O3",
+      "CFLAGS=-O3 -flto",
       "CXX=[CLEANUP]/gcc_tmp_1/host-cxx",
-      "CXXFLAGS=-O3",
+      "CXXFLAGS=-O3 -flto -lpthread -ldl",
       "--prefix=",
       "--target=x86_64-elf",
       "--enable-initfini-array",
@@ -1119,7 +1111,7 @@
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "configure x86_64 gcc"
@@ -1136,7 +1128,7 @@
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "build x86_64 gcc"
@@ -1152,7 +1144,7 @@
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "test x86_64 gcc"
@@ -1171,7 +1163,7 @@
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "infra_step": true,
@@ -1191,7 +1183,7 @@
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "infra_step": true,
@@ -1202,7 +1194,7 @@
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "test x86_64 gcc logs",
@@ -1217,14 +1209,14 @@
       "-j1",
       "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
       "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
-      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-darwin",
+      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-linux",
       "install-strip-gcc",
       "install-strip-target-libgcc"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "install x86_64 gcc"
@@ -1326,7 +1318,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/gcc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/gcc/${platform}\", \"root\": \"[CLEANUP]/gcc_tmp_1/gcc-darwin\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/gcc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/gcc/${platform}\", \"root\": \"[CLEANUP]/gcc_tmp_1/gcc-linux\"}",
       "-out",
       "[CLEANUP]/gcc.cipd",
       "-hash-algo",
@@ -1355,7 +1347,7 @@
       "-tag",
       "git_repository:https://gnu.googlesource.com/gcc,https://gnu.googlesource.com/binutils-gdb,<salt>",
       "-tag",
-      "git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,5",
+      "git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,6",
       "-tag",
       "version:7.1.2,2.27.0",
       "-json-output",
