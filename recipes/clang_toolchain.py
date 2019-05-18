@@ -7,6 +7,7 @@
 from recipe_engine.config import Enum, ReturnSchema, Single
 from recipe_engine.recipe_api import Property
 
+import json
 import re
 
 
@@ -272,6 +273,9 @@ def RunSteps(api, repository, platform):
       'STAGE2_': '',
     })
 
+    llvm_projects = [ 'clang', 'clang-tools-extra', 'lld' ]
+    llvm_runtimes = [ 'compiler-rt', 'libcxx', 'libcxxabi', 'libunwind' ]
+
     options = [
       '-GNinja',
       '-DCMAKE_C_COMPILER_LAUNCHER={gomacc}',
@@ -282,8 +286,8 @@ def RunSteps(api, repository, platform):
       '-DCMAKE_ASM_COMPILER={cc}',
       '-DCMAKE_MAKE_PROGRAM={ninja}',
       '-DCMAKE_INSTALL_PREFIX=',
-      '-DLLVM_ENABLE_PROJECTS=clang;clang-tools-extra;lld',
-      '-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind',
+      '-DLLVM_ENABLE_PROJECTS=%s' % ';'.join(llvm_projects),
+      '-DLLVM_ENABLE_RUNTIMES=%s' % ';'.join(llvm_runtimes),
     ]
 
     options.extend({
@@ -408,6 +412,20 @@ def RunSteps(api, repository, platform):
     api.file.write_text('write %s' % manifest_file,
                         pkg_dir.join('lib', manifest_file),
                         manifest_format.format(arch=arch, clang_version=clang_version))
+
+  api.python(
+      'generate license',
+      api.resource('generate_license.py'),
+      args=['--include'] + [
+          llvm_dir.join(project, 'LICENSE.TXT') for project in
+              llvm_projects + ['llvm'] + llvm_runtimes
+      ] + [
+          '--extract',
+          api.path['start_dir'].join('libxml2', 'src', 'Copyright'), '-',
+          '--extract',
+          api.path['start_dir'].join('zlib', 'src', 'zlib.h'), '4-22',
+      ],
+      stdout=api.raw_io.output(leak_to=pkg_dir.join('LICENSE')))
 
   properties = {
     'clang_toolchain': {

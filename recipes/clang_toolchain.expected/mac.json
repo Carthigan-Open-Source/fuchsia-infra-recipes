@@ -1377,6 +1377,30 @@
     "name": "write aarch64-fuchsia.manifest"
   },
   {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE[infra::clang_toolchain].resources/generate_license.py",
+      "--include",
+      "[START_DIR]/llvm-project/clang/LICENSE.TXT",
+      "[START_DIR]/llvm-project/clang-tools-extra/LICENSE.TXT",
+      "[START_DIR]/llvm-project/lld/LICENSE.TXT",
+      "[START_DIR]/llvm-project/llvm/LICENSE.TXT",
+      "[START_DIR]/llvm-project/compiler-rt/LICENSE.TXT",
+      "[START_DIR]/llvm-project/libcxx/LICENSE.TXT",
+      "[START_DIR]/llvm-project/libcxxabi/LICENSE.TXT",
+      "[START_DIR]/llvm-project/libunwind/LICENSE.TXT",
+      "--extract",
+      "[START_DIR]/libxml2/src/Copyright",
+      "-",
+      "--extract",
+      "[START_DIR]/zlib/src/zlib.h",
+      "4-22"
+    ],
+    "name": "generate license",
+    "stdout": "[CLEANUP]/clang_tmp_1/clang-darwin/LICENSE"
+  },
+  {
     "cmd": [],
     "name": "ensure isolated"
   },
