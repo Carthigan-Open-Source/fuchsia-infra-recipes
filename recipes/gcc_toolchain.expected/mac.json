@@ -103,11 +103,11 @@
       "search",
       "fuchsia/gcc/${platform}",
       "-tag",
-      "git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,4",
+      "git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,5",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd search fuchsia/gcc/${platform} git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,4",
+    "name": "cipd search fuchsia/gcc/${platform} git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,5",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
