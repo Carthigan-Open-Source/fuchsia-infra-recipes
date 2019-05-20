@@ -1352,29 +1352,40 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "lib/libclang_rt.asan.so=clang/8.0.0/x86_64-fuchsia/lib/libclang_rt.asan.so\nlib/libclang_rt.ubsan_standalone.so=clang/8.0.0/x86_64-fuchsia/lib/libclang_rt.ubsan_standalone.so\nlib/libclang_rt.scudo.so=clang/8.0.0/x86_64-fuchsia/lib/libclang_rt.scudo.so\nlib/libc++.so.2=clang/8.0.0/x86_64-fuchsia/lib/libc++.so.2\nlib/libc++abi.so.1=clang/8.0.0/x86_64-fuchsia/lib/libc++abi.so.1\nlib/libunwind.so.1=clang/8.0.0/x86_64-fuchsia/lib/libunwind.so.1\nlib/asan/libc++.so.2=clang/8.0.0/x86_64-fuchsia/lib/asan/libc++.so.2\nlib/asan/libc++abi.so.1=clang/8.0.0/x86_64-fuchsia/lib/asan/libc++abi.so.1\nlib/asan/libunwind.so.1=clang/8.0.0/x86_64-fuchsia/lib/asan/libunwind.so.1\n",
-      "[CLEANUP]/clang_tmp_1/clang-darwin/lib/x86_64-fuchsia.manifest"
+      "RECIPE[infra::clang_toolchain].resources/runtimes.py",
+      "--resource-dir=clang/8.0.0",
+      "x86_64-fuchsia",
+      "aarch64-fuchsia"
     ],
-    "infra_step": true,
-    "name": "write x86_64-fuchsia.manifest"
+    "name": "generate runtimes.json",
+    "stdout": "[CLEANUP]/clang_tmp_1/clang-darwin/lib/runtime.json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@json.output[runtime.json] (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output[runtime.json] (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output[runtime.json] (exception)@@@"
+    ]
   },
   {
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "lib/libclang_rt.asan.so=clang/8.0.0/aarch64-fuchsia/lib/libclang_rt.asan.so\nlib/libclang_rt.ubsan_standalone.so=clang/8.0.0/aarch64-fuchsia/lib/libclang_rt.ubsan_standalone.so\nlib/libclang_rt.scudo.so=clang/8.0.0/aarch64-fuchsia/lib/libclang_rt.scudo.so\nlib/libc++.so.2=clang/8.0.0/aarch64-fuchsia/lib/libc++.so.2\nlib/libc++abi.so.1=clang/8.0.0/aarch64-fuchsia/lib/libc++abi.so.1\nlib/libunwind.so.1=clang/8.0.0/aarch64-fuchsia/lib/libunwind.so.1\nlib/asan/libc++.so.2=clang/8.0.0/aarch64-fuchsia/lib/asan/libc++.so.2\nlib/asan/libc++abi.so.1=clang/8.0.0/aarch64-fuchsia/lib/asan/libc++abi.so.1\nlib/asan/libunwind.so.1=clang/8.0.0/aarch64-fuchsia/lib/asan/libunwind.so.1\n",
-      "[CLEANUP]/clang_tmp_1/clang-darwin/lib/aarch64-fuchsia.manifest"
+      "RECIPE[infra::clang_toolchain].resources/runtimes.py",
+      "--resource-dir=clang/8.0.0",
+      "x86_64-fuchsia"
     ],
-    "infra_step": true,
-    "name": "write aarch64-fuchsia.manifest"
+    "name": "generate x86_64-fuchsia.manifest",
+    "stdout": "[CLEANUP]/clang_tmp_1/clang-darwin/lib/x86_64-fuchsia.manifest"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE[infra::clang_toolchain].resources/runtimes.py",
+      "--resource-dir=clang/8.0.0",
+      "aarch64-fuchsia"
+    ],
+    "name": "generate aarch64-fuchsia.manifest",
+    "stdout": "[CLEANUP]/clang_tmp_1/clang-darwin/lib/aarch64-fuchsia.manifest"
   },
   {
     "cmd": [

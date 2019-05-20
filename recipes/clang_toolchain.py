@@ -390,28 +390,23 @@ def RunSteps(api, repository, platform):
   assert m, 'Cannot determine Clang version'
   clang_version = m.group(1)
 
-  # TODO(TO-471): Ideally this would be done by the cmake build itself.
-  manifest_format = ''
-  for soname in [
-      'libclang_rt.asan.so',
-      'libclang_rt.ubsan_standalone.so',
-      'libclang_rt.scudo.so',
-  ]:
-    manifest_format += ('lib/%s=clang/{clang_version}/{arch}-fuchsia/lib/%s\n' %
-                        (soname, soname))
-  for prefix in ('', 'asan/'):
-    for soname in [
-        'libc++.so.2',
-        'libc++abi.so.1',
-        'libunwind.so.1',
-    ]:
-      manifest_format += ('lib/%s=clang/{clang_version}/{arch}-fuchsia/lib/%s\n' %
-                          (prefix + soname, prefix + soname))
-  for _, arch in TARGET_TO_ARCH.iteritems():
-    manifest_file = '%s-fuchsia.manifest' % arch
-    api.file.write_text('write %s' % manifest_file,
-                        pkg_dir.join('lib', manifest_file),
-                        manifest_format.format(arch=arch, clang_version=clang_version))
+  # TODO(TC-366): Ideally this would be done by the cmake build itself.
+  # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
+  resource_dir_switch = '--resource-dir=clang/%s' % clang_version
+  runtimes_targets = ['%s-fuchsia' % arch
+                      for arch in TARGET_TO_ARCH.itervalues()]
+  api.python('generate runtimes.json',
+             script=api.resource('runtimes.py'),
+             args=[resource_dir_switch] + runtimes_targets,
+             stdout=api.json.output(
+                 leak_to=pkg_dir.join('lib', 'runtime.json'),
+                 name='runtime.json'))
+  for target in runtimes_targets:
+    api.python('generate %s.manifest' % target,
+               script=api.resource('runtimes.py'),
+               args=[resource_dir_switch, target],
+               stdout=api.raw_io.output(
+                   leak_to=pkg_dir.join('lib', '%s.manifest' % target)))
 
   api.python(
       'generate license',
