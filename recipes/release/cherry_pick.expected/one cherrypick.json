@@ -391,7 +391,8 @@
     "cmd": [
       "git",
       "push",
-      "--tags"
+      "origin",
+      "20180830_00_RC01"
     ],
     "cwd": "[START_DIR]/releases",
     "infra_step": true,

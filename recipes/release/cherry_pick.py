@@ -37,14 +37,12 @@ PROPERTIES = {
     'cherry_picks':
         Property(
             kind=List(basestring),
-            help=
-            'List of cherry-picks to apply in the form ["project1/ref1", "project2/ref2"]',
+            help='List of cherry-picks to apply in the form ["project1/ref1", "project2/ref2"]',
             default=None),
     'pins':
         Property(
             kind=List(basestring),
-            help=
-            'List of snapshot pins to update in the form ["project1/ref1", "project2/ref2"]',
+            help='List of snapshot pins to update in the form ["project1/ref1", "project2/ref2"]',
             default=None),
     'remote':
         Property(
@@ -85,46 +83,46 @@ def RunSteps(api, branch, cherry_picks, pins, remote, gerrit_project, version):
     # This is a super ugly hack but we are handling all the releases on a
     # single branch which necessitates this.
     with api.context(cwd=release_path):
-        patch_file = api.path['cleanup'].join('%s.patch' % version)
-        api.git.diff(ref=version, patch_file=patch_file)
-        patch_contents = api.file.read_raw('check patch exists', patch_file,
-            test_data='###PATCH###')
-        if len(patch_contents) > 0:
-            api.git.apply(patch=patch_file)
+      patch_file = api.path['cleanup'].join('%s.patch' % version)
+      api.git.diff(ref=version, patch_file=patch_file)
+      patch_contents = api.file.read_raw(
+          'check patch exists', patch_file, test_data='###PATCH###')
+      if len(patch_contents) > 0:
+        api.git.apply(patch=patch_file)
 
     if len(cherry_picks):
-        cherry_pick_file = release_path.join('cherrypick.json')
-        existing_cherry_picks = None
+      cherry_pick_file = release_path.join('cherrypick.json')
+      existing_cherry_picks = None
 
-        # Read existing cherry-picks if they exist
-        if api.path.exists(cherry_pick_file):
-            existing_cherry_picks = api.json.read(
-                name='read cherry-pick file', path=cherry_pick_file).json.output
+      # Read existing cherry-picks if they exist
+      if api.path.exists(cherry_pick_file):
+        existing_cherry_picks = api.json.read(
+            name='read cherry-pick file', path=cherry_pick_file).json.output
 
-        # If the cherry pick file is empty or didn't exist, create an empty dict
-        if existing_cherry_picks is None:
-            existing_cherry_picks = {}
+      # If the cherry pick file is empty or didn't exist, create an empty dict
+      if existing_cherry_picks is None:
+        existing_cherry_picks = {}
 
-        # For each cherry pick passed as a recipe property
-        for cherry_pick in cherry_picks:
-            project, ref = cherry_pick.rsplit("/", 1)
-            # If the project doesn't exist add it
-            if project not in existing_cherry_picks:
-                existing_cherry_picks[project] = []
-            # If the ref doesn't exist add it
-            if ref not in existing_cherry_picks[project]:
-                existing_cherry_picks[project].append(ref)
+      # For each cherry pick passed as a recipe property
+      for cherry_pick in cherry_picks:
+        project, ref = cherry_pick.rsplit("/", 1)
+        # If the project doesn't exist add it
+        if project not in existing_cherry_picks:
+          existing_cherry_picks[project] = []
+        # If the ref doesn't exist add it
+        if ref not in existing_cherry_picks[project]:
+          existing_cherry_picks[project].append(ref)
 
-        api.file.write_raw('write cherry-pick file', cherry_pick_file,
-                        json.dumps(existing_cherry_picks))
+      api.file.write_raw('write cherry-pick file', cherry_pick_file,
+                         json.dumps(existing_cherry_picks))
 
     if len(pins):
-        snapshot_file = release_path.join('snapshot')
-        project_edits = []
-        for pin in pins:
-            project, ref = pin.rsplit("/", 1)
-            project_edits.append((project, ref))
-        api.jiri.edit_manifest(snapshot_file, projects=project_edits)
+      snapshot_file = release_path.join('snapshot')
+      project_edits = []
+      for pin in pins:
+        project, ref = pin.rsplit("/", 1)
+        project_edits.append((project, ref))
+      api.jiri.edit_manifest(snapshot_file, projects=project_edits)
 
     message = COMMIT_MESSAGE.format(
         cherry_picks=''.join(cherry_picks), pins=''.join(pins), version=version)
@@ -148,7 +146,7 @@ def RunSteps(api, branch, cherry_picks, pins, remote, gerrit_project, version):
     with api.context(cwd=release_path):
       api.git('tag', tag)
       api.git('push', 'origin', 'HEAD:%s' % branch)
-      api.git('push', '--tags')
+      api.git.push(tag)
 
 
 def GenTests(api):
@@ -195,5 +193,5 @@ def GenTests(api):
       pins=[],
       remote="https://fuchsia.googlesource.com/releases",
       project="releases") +
-        api.step_data('check if done (0)', api.auto_roller.success()) +
-        api.step_data('check patch exists', api.file.read_raw('')))
+         api.step_data('check if done (0)', api.auto_roller.success()) +
+         api.step_data('check patch exists', api.file.read_raw('')))
