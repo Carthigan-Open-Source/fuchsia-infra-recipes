@@ -52,21 +52,23 @@ PROPERTIES = {
     'skia_manifest':
         Property(kind=str, help='Jiri manifest for skia', default='topaz/skia'),
     'prebuilt_manifest':
-        Property(kind=str, help='Jiri manifest for prebuilt packages', default='fuchsia/prebuilts'),
+        Property(
+            kind=str,
+            help='Jiri manifest for prebuilt packages',
+            default='fuchsia/prebuilts'),
     'lockfiles':
         Property(
             kind=List(str),
             default=[],
-            help=
-           'The list of lockfiles to update in "${manifest}=${lockfile}" format'),
+            help=('The list of lockfiles to update in "${manifest}=${lockfile}"'
+                  ' format')),
     # TODO: delete this property after we have full lockfile support in
     # integration repo
     'enforce_locks':
         Property(
             kind=bool,
             default=False,
-            help=
-            'Whether to enforce locks from lockfiles'),
+            help='Whether to enforce locks from lockfiles'),
 }
 
 FLUTTER_NAME = 'external/github.com/flutter/flutter'
@@ -77,33 +79,33 @@ SKIA_NAME = 'external/skia.googlesource.com/skia'
 THIRD_PARTY_DART_PKG_NAME = 'third_party/dart-pkg'
 THIRD_PARTY_DART_PKG_PATH = ['third_party', 'dart-pkg', 'pub']
 
-COMMIT_SUBJECT = """\
+COMMIT_SUBJECT = '''\
 [roll] Update {deps}
 
 {logs}
 
 Test: CQ
-"""
+'''
 
-LOG_FORMAT = """\
+LOG_FORMAT = '''\
 {project} {old}..{new} ({count} commits)
 {commits}
-"""
+'''
 
-LOCAL_IMPORT_FORMAT = """\
+LOCAL_IMPORT_FORMAT = '''\
 <manifest>
   <imports>
     <localimport file="{local_manifest}"/>
   </imports>
 </manifest>
-"""
+'''
 
-THIRD_PARTY_DART_PKG_COMMIT_MSG = """\
+THIRD_PARTY_DART_PKG_COMMIT_MSG = '''\
 [roll] Update third-party dart packages
 
 Updated:
 {updated}
-"""
+'''
 
 
 def UpdateManifestProject(api, manifest, project_name, revision):
@@ -137,7 +139,8 @@ def UpdateManifestProject(api, manifest, project_name, revision):
       name='jiri edit %s' % project_name,
   )
   if len(changes['projects']) == 0:
-    api.step.active_result.presentation.step_text = 'manifest up-to-date, nothing to roll'
+    api.step.active_result.presentation.step_text = (
+        'manifest up-to-date, nothing to roll')
     return None, None
   old_rev = changes['projects'][0]['old_revision']
   new_rev = changes['projects'][0]['new_revision']
@@ -178,8 +181,8 @@ def ExtractDependencyVersionFromDEPS(api, deps_path, dependency):
       '\'%s\':\s*\'(?P<revision>[0-9a-f]{40})\'' % dependency_revision,
       contents)
   if not m:
-    raise api.step.InfraFailure(
-        'failed to find %s in DEPS' % dependency_revision)
+    raise api.step.InfraFailure('failed to find %s in DEPS' %
+                                dependency_revision)
   return m.group('revision')
 
 
@@ -208,8 +211,7 @@ def RollChanges(api, path, deps):
   """
   # Generate the commit message.
   commit_message = COMMIT_SUBJECT.format(
-      deps=', '.join(deps.keys()),
-      logs='\n'.join(deps.itervalues()))
+      deps=', '.join(deps.keys()), logs='\n'.join(deps.itervalues()))
 
   # Land the changes.
   api.auto_roller.attempt_roll(
@@ -217,6 +219,7 @@ def RollChanges(api, path, deps):
       repo_dir=api.path['start_dir'].join('integration'),
       commit_message=commit_message,
   )
+
 
 def Update3pDartPackages(api, jiri_manifest, local_manifest):
   """Updates fuchsia's third-party packages.
@@ -232,9 +235,9 @@ def Update3pDartPackages(api, jiri_manifest, local_manifest):
       root.
   """
   api.file.write_raw(
-    'overwrite jiri manifest',
-    jiri_manifest,
-    LOCAL_IMPORT_FORMAT.format(local_manifest=local_manifest),
+      'overwrite jiri manifest',
+      jiri_manifest,
+      LOCAL_IMPORT_FORMAT.format(local_manifest=local_manifest),
   )
   # Stash the manifest changes while we are updating to prevent overwriting.
   manifest_repo = api.path['start_dir'].join('integration')
@@ -243,7 +246,8 @@ def Update3pDartPackages(api, jiri_manifest, local_manifest):
     api.jiri.update(fetch_packages=True, gc=True)
     api.git('stash', 'pop')
 
-  third_party_dart_pkg_repo = api.path['start_dir'].join(*THIRD_PARTY_DART_PKG_PATH)
+  third_party_dart_pkg_repo = api.path['start_dir'].join(
+      *THIRD_PARTY_DART_PKG_PATH)
   with api.context(cwd=third_party_dart_pkg_repo):
     # Make sure third_party/dart-pkg is at origin/master before running the
     # update script to catch any manual commits that extend past the revision at
@@ -251,21 +255,25 @@ def Update3pDartPackages(api, jiri_manifest, local_manifest):
     api.step('checkout', ['git', 'checkout', 'origin/master'])
 
     api.python(
-      'update',
-      api.path['start_dir'].join('scripts', 'dart', 'update_3p_packages.py'),
-      args=['--debug'],
+        'update',
+        api.path['start_dir'].join('scripts', 'dart', 'update_3p_packages.py'),
+        args=['--debug'],
     )
 
     changed_files = api.git(
-        'ls-files', 'modified', '--deleted', '--others', '--exclude-standard',
+        'ls-files',
+        'modified',
+        '--deleted',
+        '--others',
+        '--exclude-standard',
         stdout=api.raw_io.output(),
     ).stdout
 
     commit_msg = THIRD_PARTY_DART_PKG_COMMIT_MSG.format(updated=changed_files)
     commit_step = api.git.commit(
-      message=commit_msg,
-      all_files=True,
-      ok_ret='any',
+        message=commit_msg,
+        all_files=True,
+        ok_ret='any',
     )
     commit_step.presentation.logs['commit message'] = commit_msg.splitlines()
 
@@ -278,141 +286,143 @@ def Update3pDartPackages(api, jiri_manifest, local_manifest):
     api.step.active_result.presentation.logs['revision'] = [revision]
     return revision
 
+
 def UpdateDeps(api, deps, manifest_repo, manifest_path, flutter_revision,
                flutter_manifest_path, dart_manifest_path,
                dart_third_party_pkg_manifest_path, skia_manifest_path,
                prebuilt_manifest_path):
-    """Updates dart- and flutter-related dependencies to be reflected in the roll.
+  """Updates dart- and flutter-related dependencies to be reflected in the roll.
 
     This method makes local changes to a checked out manifest repo.
 
     Args:
-      deps (OrderedDict): A dictionary mapping project name to a formatted log of
-        the corresponding changes.
+      deps (OrderedDict): A dictionary mapping project name to a formatted log
+        of the corresponding changes.
       manifest_repo (Path): A path to the repo of manifests.
       manifest_path (Path): The path to the main checked out manifest.
-      flutter_revision (str): The revision at which to checkout out flutter/flutter.
+      flutter_revision (str): The revision at which to checkout out
+        flutter/flutter.
       flutter_manifest_path (Path): The path to the flutter manifest.
       dart_manifest_path (Path): The path to the dart manifest.
       dart_third_party_pkg_manifest_path (Path): The path to the manifest of
         dart's third-party dependencies.
       prebuilt_manifest_path (Path): The path to the prebuilt manifest.
     """
-    # Set up a temporary sandbox directory to do the required manipulations to
-    # roll flutter, flutter engine, and dart.
-    with api.tempfile.temp_dir('sandbox-flutter-dart') as sandbox_dir:
-      # Attempt to update the manifest with a new flutter revision.
-      with api.step.nest('flutter/flutter'):
-        flutter_log, flutter_remote = UpdateManifestProject(
-            api=api,
-            manifest=flutter_manifest_path,
-            project_name=FLUTTER_NAME,
-            revision=flutter_revision,
-        )
-        if not flutter_log:
-          return
-        deps[FLUTTER_NAME] = flutter_log
+  # Set up a temporary sandbox directory to do the required manipulations to
+  # roll flutter, flutter engine, and dart.
+  with api.tempfile.temp_dir('sandbox-flutter-dart') as sandbox_dir:
+    # Attempt to update the manifest with a new flutter revision.
+    with api.step.nest('flutter/flutter'):
+      flutter_log, flutter_remote = UpdateManifestProject(
+          api=api,
+          manifest=flutter_manifest_path,
+          project_name=FLUTTER_NAME,
+          revision=flutter_revision,
+      )
+      if not flutter_log:
+        return
+      deps[FLUTTER_NAME] = flutter_log
 
-        # Get the flutter/flutter dependency on flutter/engine.
-        flutter_path = sandbox_dir.join('flutter')
-        api.git.checkout(
-            url=flutter_remote,
-            path=flutter_path,
-            ref=flutter_revision,
-        )
-        engine_revision = api.file.read_text(
-            name='read flutter engine version',
-            source=flutter_path.join('bin', 'internal', 'engine.version'),
-            test_data='xyz000',
-        ).strip()
+      # Get the flutter/flutter dependency on flutter/engine.
+      flutter_path = sandbox_dir.join('flutter')
+      api.git.checkout(
+          url=flutter_remote,
+          path=flutter_path,
+          ref=flutter_revision,
+      )
+      engine_revision = api.file.read_text(
+          name='read flutter engine version',
+          source=flutter_path.join('bin', 'internal', 'engine.version'),
+          test_data='xyz000',
+      ).strip()
 
-      # Attempt to update the manifest with a new engine revision.
-      with api.step.nest('flutter/engine'):
-        engine_log, engine_remote = UpdateManifestProject(
-            api=api,
-            manifest=flutter_manifest_path,
-            project_name=ENGINE_NAME,
-            revision=engine_revision,
-        )
-        if not engine_log:
-          return
-        deps[ENGINE_NAME] = engine_log
+    # Attempt to update the manifest with a new engine revision.
+    with api.step.nest('flutter/engine'):
+      engine_log, engine_remote = UpdateManifestProject(
+          api=api,
+          manifest=flutter_manifest_path,
+          project_name=ENGINE_NAME,
+          revision=engine_revision,
+      )
+      if not engine_log:
+        return
+      deps[ENGINE_NAME] = engine_log
 
-        # Get the flutter/engine dependency on Dart & Skia.
-        engine_path = sandbox_dir.join('engine')
-        api.git.checkout(
-            url=engine_remote,
-            path=engine_path,
-            ref=engine_revision,
-        )
+      # Get the flutter/engine dependency on Dart & Skia.
+      engine_path = sandbox_dir.join('engine')
+      api.git.checkout(
+          url=engine_remote,
+          path=engine_path,
+          ref=engine_revision,
+      )
 
-      with api.step.nest('skia'):
-        skia_revision = ExtractDependencyVersionFromDEPS(api,
-                                                         engine_path.join('DEPS'),
-                                                         'skia')
-        skia_log, skia_remote = UpdateManifestProject(
-            api=api,
-            manifest=skia_manifest_path,
-            project_name=SKIA_NAME,
-            revision=skia_revision,
-        )
-        if skia_log:
-          deps[SKIA_NAME] = skia_log
+    with api.step.nest('skia'):
+      skia_revision = ExtractDependencyVersionFromDEPS(api,
+                                                       engine_path.join('DEPS'),
+                                                       'skia')
+      skia_log, skia_remote = UpdateManifestProject(
+          api=api,
+          manifest=skia_manifest_path,
+          project_name=SKIA_NAME,
+          revision=skia_revision,
+      )
+      if skia_log:
+        deps[SKIA_NAME] = skia_log
 
-      with api.step.nest('dart sdk'):
-        dart_revision = ExtractDependencyVersionFromDEPS(api,
-                                                         engine_path.join('DEPS'),
-                                                         'dart')
-        dart_log, dart_remote = UpdateManifestProject(
-            api=api,
-            manifest=dart_manifest_path,
-            project_name=DART_SDK_NAME,
-            revision=dart_revision,
-        )
-        if not dart_log:
-          return
-        deps[DART_SDK_NAME] = dart_log
+    with api.step.nest('dart sdk'):
+      dart_revision = ExtractDependencyVersionFromDEPS(api,
+                                                       engine_path.join('DEPS'),
+                                                       'dart')
+      dart_log, dart_remote = UpdateManifestProject(
+          api=api,
+          manifest=dart_manifest_path,
+          project_name=DART_SDK_NAME,
+          revision=dart_revision,
+      )
+      if not dart_log:
+        return
+      deps[DART_SDK_NAME] = dart_log
 
-        # Update prebuilt for dart/sdk
-        api.jiri.edit_manifest(
+      # Update prebuilt for dart/sdk
+      api.jiri.edit_manifest(
           manifest=prebuilt_manifest_path,
-          packages=[(DART_SDK_PKG_NAME, "git_revision:" + dart_revision)])
+          packages=[(DART_SDK_PKG_NAME, 'git_revision:' + dart_revision)])
 
-        # Get dart/sdk.
-        dart_path = sandbox_dir.join('dart')
-        api.git.checkout(
-            url=dart_remote,
-            path=dart_path,
-            ref=dart_revision,
-        )
+      # Get dart/sdk.
+      dart_path = sandbox_dir.join('dart')
+      api.git.checkout(
+          url=dart_remote,
+          path=dart_path,
+          ref=dart_revision,
+      )
 
-      # Update the package manifests.
-      with api.step.nest('dart third-party packages'):
-        UpdatePkgManifest(
-            api,
-            dart_path=dart_path,
-            manifest_path=dart_third_party_pkg_manifest_path,
-        )
+    # Update the package manifests.
+    with api.step.nest('dart third-party packages'):
+      UpdatePkgManifest(
+          api,
+          dart_path=dart_path,
+          manifest_path=dart_third_party_pkg_manifest_path,
+      )
 
-      # Update fuchsia's third-party dart packages, not to be confused with
-      # the previous updating of dart's own third-party packages.
-      with api.step.nest('third-party dart packages'):
-        third_party_dart_pkg_revision = Update3pDartPackages(
+    # Update fuchsia's third-party dart packages, not to be confused with
+    # the previous updating of dart's own third-party packages.
+    with api.step.nest('third-party dart packages'):
+      third_party_dart_pkg_revision = Update3pDartPackages(
           api=api,
           jiri_manifest=api.path['start_dir'].join('.jiri_manifest'),
           local_manifest=os.path.relpath(
               str(manifest_path),
               str(api.path['start_dir']),
           ),
-        )
-        third_party_dart_pkg_log, _  = UpdateManifestProject(
-            api=api,
-            manifest=dart_manifest_path,
-            project_name=THIRD_PARTY_DART_PKG_NAME,
-            revision=third_party_dart_pkg_revision,
-        )
-        if third_party_dart_pkg_log:
-          deps[THIRD_PARTY_DART_PKG_NAME] = third_party_dart_pkg_log
+      )
+      third_party_dart_pkg_log, _ = UpdateManifestProject(
+          api=api,
+          manifest=dart_manifest_path,
+          project_name=THIRD_PARTY_DART_PKG_NAME,
+          revision=third_party_dart_pkg_revision,
+      )
+      if third_party_dart_pkg_log:
+        deps[THIRD_PARTY_DART_PKG_NAME] = third_party_dart_pkg_log
 
 
 def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
@@ -459,11 +469,11 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
 
 def GenTests(api):
   project_names = {
-    'flutter/flutter': FLUTTER_NAME,
-    'flutter/engine': ENGINE_NAME,
-    'skia': SKIA_NAME,
-    'dart sdk': DART_SDK_NAME,
-    'third-party dart packages': THIRD_PARTY_DART_PKG_NAME,
+      'flutter/flutter': FLUTTER_NAME,
+      'flutter/engine': ENGINE_NAME,
+      'skia': SKIA_NAME,
+      'dart sdk': DART_SDK_NAME,
+      'third-party dart packages': THIRD_PARTY_DART_PKG_NAME,
   }
   noop_edit = lambda name: api.step_data(
       '%s.jiri edit %s' % (name, project_names[name]),
@@ -527,75 +537,58 @@ def GenTests(api):
       nesting='third-party dart packages')
   third_party_dart_pkg_log_data = log_data('third-party dart packages')
 
-  # yapf: disable
-  yield (api.test('noop roll') +
-         api.properties(revision='abc123') +
-         flutter_check_data +
-         noop_edit('flutter/flutter'))
+  yield (api.test('noop roll') + api.properties(revision='abc123') +
+         flutter_check_data + noop_edit('flutter/flutter'))
 
-  yield (api.test('noop roll with lockfile') +
-         api.properties(revision='abc123', lockfiles=['manifest/topaz=jiri.lock']) +
-         flutter_check_data +
-         noop_edit('flutter/flutter'))
+  yield (api.test('noop roll with lockfile') + api.properties(
+      revision='abc123', lockfiles=['manifest/topaz=jiri.lock']) +
+         flutter_check_data + noop_edit('flutter/flutter'))
 
-  yield (api.test('flutter/flutter only') +
-         api.properties(revision='abc123') +
-         flutter_check_data + flutter_log_data +
-         engine_check_data +
+  yield (api.test('flutter/flutter only') + api.properties(revision='abc123') +
+         flutter_check_data + flutter_log_data + engine_check_data +
          noop_edit('flutter/engine') +
          api.step_data('check if done (0)', api.auto_roller.success()))
 
   yield (api.test('flutter/flutter and flutter/engine') +
-         api.properties(revision='abc123') +
-         flutter_check_data + flutter_log_data +
-         engine_check_data + engine_log_data +
-         dart_sdk_check_data +
-         noop_edit('dart sdk') +
-         skia_check_data +
+         api.properties(revision='abc123') + flutter_check_data +
+         flutter_log_data + engine_check_data + engine_log_data +
+         dart_sdk_check_data + noop_edit('dart sdk') + skia_check_data +
          noop_edit('skia') +
          api.step_data('check if done (0)', api.auto_roller.success()))
 
   yield (api.test('flutter/flutter, flutter/engine and skia') +
-         api.properties(revision='abc123') +
-         flutter_check_data + flutter_log_data +
-         engine_check_data + engine_log_data +
-         dart_sdk_check_data +
-         noop_edit('dart sdk') +
-         skia_check_data + skia_log_data +
+         api.properties(revision='abc123') + flutter_check_data +
+         flutter_log_data + engine_check_data + engine_log_data +
+         dart_sdk_check_data + noop_edit('dart sdk') + skia_check_data +
+         skia_log_data +
          api.step_data('check if done (0)', api.auto_roller.success()))
 
   yield (api.test('cannot find dart version') +
-         api.properties(revision='abc123') +
-         flutter_check_data + flutter_log_data +
-         engine_check_data + engine_log_data +
+         api.properties(revision='abc123') + flutter_check_data +
+         flutter_log_data + engine_check_data + engine_log_data +
          skia_check_data + skia_log_data +
-         api.step_data('dart sdk.read DEPS file for dart', api.raw_io.output_text('stuff')))
+         api.step_data('dart sdk.read DEPS file for dart',
+                       api.raw_io.output_text('stuff')))
 
   yield (api.test('flutter/flutter, flutter/engine, and dart') +
-         api.properties(revision='abc123') +
-         flutter_check_data + flutter_log_data +
-         engine_check_data + engine_log_data +
-         dart_sdk_check_data + dart_sdk_log_data +
-         skia_check_data +
-         noop_edit('skia') +
-         third_party_dart_pkg_check_data + third_party_dart_pkg_log_data +
+         api.properties(revision='abc123') + flutter_check_data +
+         flutter_log_data + engine_check_data + engine_log_data +
+         dart_sdk_check_data + dart_sdk_log_data + skia_check_data +
+         noop_edit('skia') + third_party_dart_pkg_check_data +
+         third_party_dart_pkg_log_data +
          api.step_data('check if done (0)', api.auto_roller.success()))
 
   yield (api.test('flutter/flutter, flutter/engine, skia and dart') +
-         api.properties(revision='abc123') +
-         flutter_check_data + flutter_log_data +
-         engine_check_data + engine_log_data +
-         dart_sdk_check_data + dart_sdk_log_data +
-         skia_check_data + skia_log_data +
-         third_party_dart_pkg_check_data + third_party_dart_pkg_log_data +
+         api.properties(revision='abc123') + flutter_check_data +
+         flutter_log_data + engine_check_data + engine_log_data +
+         dart_sdk_check_data + dart_sdk_log_data + skia_check_data +
+         skia_log_data + third_party_dart_pkg_check_data +
+         third_party_dart_pkg_log_data +
          api.step_data('check if done (0)', api.auto_roller.success()))
 
-  yield (api.test('no revision') +
-         flutter_check_data + flutter_log_data +
-         engine_check_data + engine_log_data +
-         dart_sdk_check_data + dart_sdk_log_data +
-         skia_check_data + skia_log_data +
+  yield (api.test('no revision') + flutter_check_data + flutter_log_data +
+         engine_check_data + engine_log_data + dart_sdk_check_data +
+         dart_sdk_log_data + skia_check_data + skia_log_data +
          third_party_dart_pkg_check_data + third_party_dart_pkg_log_data +
          api.step_data('check if done (0)', api.auto_roller.success()) +
          api.buildbucket.ci_build(revision='321abc'))
-  # yapf: enable
