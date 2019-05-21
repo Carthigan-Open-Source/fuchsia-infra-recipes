@@ -73,8 +73,12 @@ class AutoRollerApi(recipe_api.RecipeApi):
       step_result.presentation.logs['stdout'] = step_result.stdout.split('\n')
     return bool(step_result.stdout.strip())
 
-  def _create_and_push_change(self, gerrit_project, repo_dir, commit_message,
-                              commit_untracked):
+  def _create_and_push_change(self,
+                              gerrit_project,
+                              repo_dir,
+                              commit_message,
+                              commit_untracked,
+                              upstream_ref=UPSTREAM_REF):
     """Creates a Gerrit change containing modified files under repo_dir.
 
     Returns the full (unique) Gerrit change ID for the newly created change.
@@ -135,7 +139,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
       self.m.git.commit(message=updated_message, all_tracked=True)
 
       try:
-        self.m.git.push('HEAD:refs/for/%s' % UPSTREAM_REF)
+        self.m.git.push('HEAD:refs/for/%s' % upstream_ref)
       except:
         # Revive the existing roll attempt.
         self.m.gerrit.restore_change('restoring previous roll attempt',
@@ -150,7 +154,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
     # Represents the full (unique) change ID for this change and is necessary
     # for any API calls.
-    return '%s~%s~%s' % (gerrit_project, UPSTREAM_REF, change_id)
+    return '%s~%s~%s' % (gerrit_project, upstream_ref, change_id)
 
   def _trigger_cq(self, change_id, dry_run):
     """Triggers CQ for the given change_id."""
@@ -261,7 +265,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
                    dry_run=False,
                    origin_host=None,
                    commit_ids=None,
-                   send_comment=True):
+                   send_comment=True,
+                   upstream_ref=UPSTREAM_REF):
     """Attempts to submit local edits via the CQ.
 
     It additionally has two modes of operation, dry-run mode and production mode.
@@ -300,6 +305,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         the commits included in this roll.
       send_comment (bool): Whether to comment on the rolled commits once roll
         is complete.
+      upstream_ref (str): The git ref to roll changes onto.
     """
     self.m.gerrit.ensure_gerrit()
 
@@ -315,6 +321,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         repo_dir=repo_dir,
         commit_message=commit_message,
         commit_untracked=commit_untracked,
+        upstream_ref=upstream_ref,
     )
 
     # Trigger CQ for the change ID.
