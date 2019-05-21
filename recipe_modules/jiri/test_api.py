@@ -4,10 +4,16 @@
 
 from recipe_engine import recipe_test_api
 
+
 class JiriTestApi(recipe_test_api.RecipeTestApi):
+
   @staticmethod
-  def read_manifest_element(api, manifest, element_type, element_name, test_output,
-      nesting=None):
+  def read_manifest_element(api,
+                            manifest,
+                            element_type,
+                            element_name,
+                            test_output,
+                            nesting=None):
     """Simulates a call to JiriApi.read_manifest_element.
 
     Use this in-favor of creating testing step data directly in a test case.  It
@@ -33,22 +39,22 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
 
     step_name = 'read_manifest_%s.jiri manifest' % element_name
     if nesting:
-      step_name = '%s.%s' % (nesting, step_name) # pragma: no cover
+      step_name = '%s.%s' % (nesting, step_name)  # pragma: no cover
     step_output = api.json.output(test_output)
     return api.step_data(step_name, stdout=step_output)
 
   @property
   def read_manifest_project_output(self):
-      """A dict simulating output of reading a <project> from a manifest."""
-      return {
-          'gerrithost': 'project_gerrit_host',
-          'githooks': 'project_githooks',
-          'historydepth': 'project_historydepth',
-          'name': 'project_name',
-          'path': 'project_path',
-          'remote': 'project_remote',
-          'revision': 'project_revision',
-      }
+    """A dict simulating output of reading a <project> from a manifest."""
+    return {
+        'gerrithost': 'project_gerrit_host',
+        'githooks': 'project_githooks',
+        'historydepth': 'project_historydepth',
+        'name': 'project_name',
+        'path': 'project_path',
+        'remote': 'project_remote',
+        'revision': 'project_revision',
+    }
 
   @property
   def example_revision(self):  # pragma: no cover
@@ -156,7 +162,11 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
           'new_version': version,
       })
 
-    return {'projects': project_edits, 'imports': import_edits, 'packages': package_edits}
+    return {
+        'projects': project_edits,
+        'imports': import_edits,
+        'packages': package_edits
+    }
 
   def project(self, projects):
     """Provides test mock for the `project` method."""

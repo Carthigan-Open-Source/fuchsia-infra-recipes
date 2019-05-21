@@ -113,8 +113,7 @@ PROPERTIES = {
         Property(
             param_name="include_symbol_archive",
             kind=bool,
-            help=
-            'Whether to build and upload a tar archive of all symbolized binaries',
+            help='Whether to build and upload a tar archive of all symbolized binaries',
             default=False),
     'build.run_tests':
         Property(

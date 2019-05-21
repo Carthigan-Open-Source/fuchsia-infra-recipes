@@ -53,9 +53,7 @@ def RunSteps(api, url, ref):
   with api.context(
       infra_steps=True,
       cwd=tree_root_dir,
-      env_prefixes={
-          'PATH': [depot_tools_path]
-      }):
+      env_prefixes={'PATH': [depot_tools_path]}):
 
     # The gclient root is breakpad/.
     api.step('gclient config', [
@@ -128,9 +126,6 @@ def GenTests(api):
   revision = '9eac2058b70615519b2c4d8c6bdbfca1bd079e39'
   refs_data = api.gitiles.refs('refs', ('refs/heads/master', revision))
   yield (api.test('default') + refs_data)
-  yield (api.test('new_version') + refs_data +
-         api.step_data(
-             'cipd search fuchsia/tools/breakpad/${platform} '
-              + 'git_revision:' + revision, api.json.output({
-                  'result': []
-              })))
+  yield (api.test('new_version') + refs_data + api.step_data(
+      'cipd search fuchsia/tools/breakpad/${platform} ' + 'git_revision:' +
+      revision, api.json.output({'result': []})))

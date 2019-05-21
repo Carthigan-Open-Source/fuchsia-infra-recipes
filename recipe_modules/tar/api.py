@@ -24,7 +24,8 @@ class TarApi(recipe_api.RecipeApi):
     with self.m.step.nest('ensure bsdtar'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('fuchsia/tools/bsdtar/${platform}', version or 'latest')
+        pkgs.add_package('fuchsia/tools/bsdtar/${platform}', version or
+                         'latest')
         cipd_dir = self.m.path['start_dir'].join('cipd', 'bsdtar')
         self.m.cipd.ensure(cipd_dir, pkgs)
         self._bsdtar_path = cipd_dir.join('bsdtar')
@@ -58,11 +59,11 @@ class TarApi(recipe_api.RecipeApi):
     # '--long-opt arg'. It only supports '--long-opt=arg' or short-form like
     # '-s arg'.
     cmd = [
-      self._bsdtar_path,
-      '--extract',
-      '--verbose',
-      '-f',
-      path,
+        self._bsdtar_path,
+        '--extract',
+        '--verbose',
+        '-f',
+        path,
     ]
     if directory:
       cmd.extend(['-C', directory])
@@ -95,24 +96,20 @@ class TarArchive(object):
     if not directory:
       directory = self._module.m.context.cwd
     assert directory.is_parent_of(path), (
-        'directory must be a parent of path. directory: %s.%s, path: %s.%s'
-        % (directory.base, directory.pieces, path.base, path.pieces))
+        'directory must be a parent of path. directory: %s.%s, path: %s.%s' %
+        (directory.base, directory.pieces, path.base, path.pieces))
     self._entries.setdefault(str(directory), []).append(str(path))
 
   def tar(self, step_name):
     """Step to tar all staged files."""
     assert self._module._bsdtar_path
-    cmd = [
-      self._module._bsdtar_path,
-      '--create',
-      '-f',
-      self._path
-    ]
+    cmd = [self._module._bsdtar_path, '--create', '-f', self._path]
     if self._compression:
       cmd.append('--%s' % self._compression)
     for directory in sorted(self._entries):
-      cmd.extend(['-C', directory] + [
-          os.path.relpath(p, directory) for p in self._entries[directory]])
+      cmd.extend(
+          ['-C', directory] +
+          [os.path.relpath(p, directory) for p in self._entries[directory]])
 
     step_result = self._module.m.step(step_name, cmd)
     self._module.m.path.mock_add_paths(self._path)

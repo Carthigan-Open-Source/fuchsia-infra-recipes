@@ -11,14 +11,14 @@ class HashApi(recipe_api.RecipeApi):
   def __call__(self, name, source, algorithm, test_data=''):
     self.m.path.assert_absolute(source)
     assert algorithm in ['md5', 'sha1', 'sha224', 'sha256', 'sha384', 'sha512']
-    step_test_data=lambda: self.test_api(test_data)
+    step_test_data = lambda: self.test_api(test_data)
     result = self.m.python(
-      name,
-      self.resource('hashutil.py'),
-      args=['-a', algorithm, source],
-      stdout=self.m.raw_io.output(),
-      step_test_data=step_test_data,
-      infra_step=True)
+        name,
+        self.resource('hashutil.py'),
+        args=['-a', algorithm, source],
+        stdout=self.m.raw_io.output(),
+        step_test_data=step_test_data,
+        infra_step=True)
     return result.stdout.strip()
 
   def md5(self, name, source, test_data=''):

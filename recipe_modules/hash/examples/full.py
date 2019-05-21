@@ -3,8 +3,8 @@
 # found in the license file.
 
 DEPS = [
-  'hash',
-  'recipe_engine/path',
+    'hash',
+    'recipe_engine/path',
 ]
 
 

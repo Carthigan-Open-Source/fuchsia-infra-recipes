@@ -3,8 +3,8 @@
 # found in the LICENSE file.
 
 DEPS = [
-  'lkgs',
-  'recipe_engine/path',
+    'lkgs',
+    'recipe_engine/path',
 ]
 
 

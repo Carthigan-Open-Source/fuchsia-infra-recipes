@@ -1,7 +1,6 @@
 # Copyright 2018 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-
 """
 Recipe module that wraps the testsharder tool, which searches a Fuchsia
 build for test specifications and groups them into shards.
@@ -16,6 +15,7 @@ from recipe_engine import recipe_api
 
 # Test the fuchsia recipe locally or with led when updating this pin.
 TESTSHARDER_CIPD_VERSION = 'git_revision:63810dc95495860afbfedc325f02be6fd0f4a176'
+
 
 class Test(object):
   """Represents a test defined within the Fuchsia project."""
@@ -109,6 +109,7 @@ class Test(object):
       ret['deps'] = self.deps
     return ret
 
+
 class Shard(object):
   """Represents a shard of several tests with one common environment."""
 
@@ -119,8 +120,7 @@ class Shard(object):
         name=jsond['name'],
         tests=[Test.from_jsonish(test) for test in jsond['tests']],
         dimensions=jsond['environment']['dimensions'],
-        service_account=jsond['environment'].get('service_account', '')
-    )
+        service_account=jsond['environment'].get('service_account', ''))
 
   def __init__(self, name, tests, dimensions, service_account=''):
     """Initializes a Shard.
@@ -181,7 +181,9 @@ class Shard(object):
     ret = {
         'name': self.name,
         'tests': [test.render_to_jsonish() for test in self.tests],
-        'environment': { 'dimensions': self.dimensions },
+        'environment': {
+            'dimensions': self.dimensions
+        },
     }
     if self.service_account:
       ret['service_account'] = self.service_account
@@ -212,12 +214,7 @@ class TestsharderApi(recipe_api.RecipeApi):
           self.m.cipd.ensure(cipd_dir, pkgs)
           self._testsharder_path = cipd_dir.join('testsharder')
 
-  def execute(self,
-               step_name,
-               build_dir,
-               tags=(),
-               mode=None,
-               output_file=None):
+  def execute(self, step_name, build_dir, tags=(), mode=None, output_file=None):
     """Executes the testsharder tool.
 
     Args:
@@ -238,8 +235,10 @@ class TestsharderApi(recipe_api.RecipeApi):
     self._ensure_testsharder()
     cmd = [
         self._testsharder_path,
-        '-build-dir', build_dir,
-        '-output-file', self.m.json.output(leak_to=output_file),
+        '-build-dir',
+        build_dir,
+        '-output-file',
+        self.m.json.output(leak_to=output_file),
     ]
     for tag in tags:
       cmd += ['-tag', tag]

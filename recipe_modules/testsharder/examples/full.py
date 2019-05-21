@@ -7,6 +7,7 @@ DEPS = [
     'recipe_engine/path',
 ]
 
+
 def RunSteps(api):
   # Run the test sharder.
   shards = api.testsharder.execute(
@@ -35,30 +36,34 @@ def RunSteps(api):
       test.command
       test.deps
 
+
 def GenTests(api):
   step_data = lambda name: api.testsharder.execute(
-       step_name=name,
-       shards=[
+      step_name=name,
+      shards=[
           api.testsharder.shard(
-        name='QEMU',
-        tests=[api.testsharder.test(
-            name='test1',
-            path='/path/to/test1',
-            os='fuchsia',
-            command=['run', 'fuchsia-pkg://my-uri'],
-        )],
-        dimensions=dict(device_type='QEMU'),
-        service_account='myacct@example.iam.gserviceaccount.com'
-      ),
-      api.testsharder.shard(
-        name='Linux',
-        tests=[api.testsharder.test(
-            name='test2',
-            path='/path/to/test2',
-            os='linux',
-            deps=['/path/to/a/runtime/dep'],
-        )],
-        dimensions=dict(os='Linux'),
-      ),
-  ])
+              name='QEMU',
+              tests=[
+                  api.testsharder.test(
+                      name='test1',
+                      path='/path/to/test1',
+                      os='fuchsia',
+                      command=['run', 'fuchsia-pkg://my-uri'],
+                  )
+              ],
+              dimensions=dict(device_type='QEMU'),
+              service_account='myacct@example.iam.gserviceaccount.com'),
+          api.testsharder.shard(
+              name='Linux',
+              tests=[
+                  api.testsharder.test(
+                      name='test2',
+                      path='/path/to/test2',
+                      os='linux',
+                      deps=['/path/to/a/runtime/dep'],
+                  )
+              ],
+              dimensions=dict(os='Linux'),
+          ),
+      ])
   yield (api.test('basic') + step_data('shard test specs'))

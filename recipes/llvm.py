@@ -101,13 +101,13 @@ def RunSteps(api, repository, branch, revision, platform):
   with api.goma.build_with_goma():
     targets = PLATFORM_TO_TRIPLE[platform]
     for triple in targets:
-      build_dir = staging_dir.join(
-          'llvm_%s_build_dir' % triple.replace('-', '_'))
+      build_dir = staging_dir.join('llvm_%s_build_dir' %
+                                   triple.replace('-', '_'))
       api.file.ensure_directory('create %s llvm build dir' % triple, build_dir)
 
       if len(targets) > 1:
-        install_dir = staging_dir.join(
-            'llvm_%s_install_dir' % triple.replace('-', '_'))
+        install_dir = staging_dir.join('llvm_%s_install_dir' %
+                                       triple.replace('-', '_'))
         api.file.ensure_directory('create %s llvm install dir' % triple,
                                   install_dir)
       else:
@@ -123,8 +123,8 @@ def RunSteps(api, repository, branch, revision, platform):
         step_result = api.step(
             'xcrun', ['xcrun', '--show-sdk-path'],
             stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
-            step_test_data=
-            lambda: api.raw_io.test_api.stream_output('/some/xcode/path'))
+            step_test_data=lambda: api.raw_io.test_api.stream_output(
+                '/some/xcode/path'))
         sysroot = step_result.stdout.strip()
 
       if not platform.startswith('mac'):
@@ -144,17 +144,17 @@ def RunSteps(api, repository, branch, revision, platform):
       # TODO: deduplicate these flags with clang_toolchain recipe.
       if platform.startswith('linux'):
         extra_options.extend([
-          '-DCMAKE_SHARED_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
-          '-DCMAKE_MODULE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
-          '-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
+            '-DCMAKE_SHARED_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
+            '-DCMAKE_MODULE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
+            '-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
         ])
       elif platform == 'fuchsia':
         extra_options.extend([
-          '-DCROSS_TOOLCHAIN_FLAGS_NATIVE=' +
-          '-DCMAKE_SHARED_LINKER_FLAGS=-ldl -lpthread;' +
-          '-DCMAKE_MODULE_LINKER_FLAGS=-ldl -lpthread;' +
-          '-DCMAKE_EXE_LINKER_FLAGS=-ldl -lpthread;' +
-          '-DCMAKE_POLICY_DEFAULT_CMP0056=NEW'
+            '-DCROSS_TOOLCHAIN_FLAGS_NATIVE=' +
+            '-DCMAKE_SHARED_LINKER_FLAGS=-ldl -lpthread;' +
+            '-DCMAKE_MODULE_LINKER_FLAGS=-ldl -lpthread;' +
+            '-DCMAKE_EXE_LINKER_FLAGS=-ldl -lpthread;' +
+            '-DCMAKE_POLICY_DEFAULT_CMP0056=NEW'
         ])
 
       if platform != host_platform:
@@ -199,8 +199,7 @@ def RunSteps(api, repository, branch, revision, platform):
                    [cipd_dir.join('ninja'), 'install-distribution'])
 
       if platform == 'fuchsia':
-        api.file.copytree('copy %s libs' % triple,
-                          install_dir.join('lib'),
+        api.file.copytree('copy %s libs' % triple, install_dir.join('lib'),
                           pkg_dir.join('arch', target, 'lib'))
 
     if platform == 'fuchsia':
@@ -273,9 +272,8 @@ def GenTests(api):
            api.properties(platform=platform) +
            api.gitiles.refs('refs', ('refs/heads/master', revision)))
     yield (api.test(platform.replace('-', '_') + '_new_revision') +
-           api.properties(platform=platform) + api.gitiles.refs(
-               'refs', ('refs/heads/master', revision)) + api.step_data(
-                   'cipd search fuchsia/lib/llvm/%s ' % platform +
-                   'git_revision:' + revision, api.json.output({
-                       'result': []
-                   })))
+           api.properties(platform=platform) +
+           api.gitiles.refs('refs', ('refs/heads/master', revision)) +
+           api.step_data(
+               'cipd search fuchsia/lib/llvm/%s ' % platform + 'git_revision:' +
+               revision, api.json.output({'result': []})))

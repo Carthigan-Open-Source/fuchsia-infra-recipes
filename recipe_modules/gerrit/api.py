@@ -20,11 +20,14 @@ class GerritApi(recipe_api.RecipeApi):
       assert self._gerrit_host
       gerrit_host = self._gerrit_host
     cmd = [
-      self._gerrit_path,
-      subcmd,
-      '-host', gerrit_host,
-      '-input', self.m.json.input(input_json),
-      '-output', self.m.json.output(),
+        self._gerrit_path,
+        subcmd,
+        '-host',
+        gerrit_host,
+        '-input',
+        self.m.json.input(input_json),
+        '-output',
+        self.m.json.output(),
     ]
 
     # If there's test data, create a factory for it.
@@ -44,7 +47,8 @@ class GerritApi(recipe_api.RecipeApi):
       with self.m.context(infra_steps=True):
         cipd_dir = self.m.path['start_dir'].join('cipd', 'gerrit')
         pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('infra/tools/luci/gerrit/${platform}', version or 'latest')
+        pkgs.add_package('infra/tools/luci/gerrit/${platform}', version or
+                         'latest')
         self.m.cipd.ensure(cipd_dir, pkgs)
         self._gerrit_path = cipd_dir.join('gerrit')
         return self._gerrit_path
@@ -78,7 +82,12 @@ class GerritApi(recipe_api.RecipeApi):
         test_data=test_data,
     )
 
-  def create_change(self, name, project, subject, branch, topic=None,
+  def create_change(self,
+                    name,
+                    project,
+                    subject,
+                    branch,
+                    topic=None,
                     test_data=None):
     """Creates a new change for a given project on the gerrit host.
 
@@ -93,11 +102,13 @@ class GerritApi(recipe_api.RecipeApi):
         other changes in the same topic.
       test_data (recipe_test_api.StepTestData): Test JSON output data for this step.
     """
-    input_json = {'input': {
-      'project': project,
-      'subject': subject,
-      'branch': branch,
-    }}
+    input_json = {
+        'input': {
+            'project': project,
+            'subject': subject,
+            'branch': branch,
+        }
+    }
     if topic:
       input_json['input']['topic'] = topic
     return self(
@@ -107,8 +118,15 @@ class GerritApi(recipe_api.RecipeApi):
         test_data=test_data,
     )
 
-  def set_review(self, name, change_id, labels=None, message=None,
-                 reviewers=None, ccs=None, revision='current', test_data=None):
+  def set_review(self,
+                 name,
+                 change_id,
+                 labels=None,
+                 message=None,
+                 reviewers=None,
+                 ccs=None,
+                 revision='current',
+                 test_data=None):
     """Sets a change at a revision for review. Can optionally set labels,
     reviewers, and CCs.
 
@@ -127,11 +145,7 @@ class GerritApi(recipe_api.RecipeApi):
         (default is 'current').
       test_data (recipe_test_api.StepTestData): Test JSON output data for this step.
     """
-    input_json = {
-      'change_id': change_id,
-      'revision_id': revision,
-      'input': {}
-    }
+    input_json = {'change_id': change_id, 'revision_id': revision, 'input': {}}
     if labels:
       input_json['input']['labels'] = labels
     if message:
@@ -141,7 +155,10 @@ class GerritApi(recipe_api.RecipeApi):
     if reviewers:
       input_json['input']['reviewers'] += [{'reviewer': i} for i in reviewers]
     if ccs:
-      input_json['input']['reviewers'] += [{'reviewer': i, 'state': 'CC'} for i in ccs]
+      input_json['input']['reviewers'] += [{
+          'reviewer': i,
+          'state': 'CC'
+      } for i in ccs]
     return self(
         name=name,
         subcmd='set-review',
@@ -149,7 +166,11 @@ class GerritApi(recipe_api.RecipeApi):
         test_data=test_data,
     )
 
-  def change_details(self, name, change_id, gerrit_host=None, query_params=[],
+  def change_details(self,
+                     name,
+                     change_id,
+                     gerrit_host=None,
+                     query_params=[],
                      test_data=None):
     """Returns a JSON dict of details regarding a specific change.
 
@@ -164,7 +185,7 @@ class GerritApi(recipe_api.RecipeApi):
       test_data (recipe_test_api.StepTestData): Test JSON output data for this
         step.
     """
-    input_json={'change_id': change_id}
+    input_json = {'change_id': change_id}
     if query_params:
       input_json['params'] = {'o': query_params}
     return self(

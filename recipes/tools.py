@@ -148,9 +148,7 @@ def GenTests(api):
               '{0}.{1}.cipd search fuchsia/tools/{2}/{1} git_revision:{3}'
               .format(pkg, platform,
                       pkg.split('/')[-1], api.jiri.example_revision),
-              api.json.output({
-                  'result': []
-              })))
+              api.json.output({'result': []})))
 
   yield (api.test('prod_new') + api.buildbucket.ci_build(
       bucket='prod',
@@ -160,8 +158,8 @@ def GenTests(api):
       project='tools',
       manifest='tools',
       remote='https://fuchsia.googlesource.com/tools',
-      packages=packages) + list_step_data + reduce(lambda a, b: a + b,
-                                                   cipd_search_step_data))
+      packages=packages) + list_step_data +
+         reduce(lambda a, b: a + b, cipd_search_step_data))
 
   yield (api.test('prod') + api.buildbucket.ci_build(
       bucket='prod',

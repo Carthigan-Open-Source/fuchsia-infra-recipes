@@ -1,7 +1,6 @@
 # Copyright 2018 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-
 """Recipe for building GCC toolchain."""
 
 from recipe_engine.config import Enum, ReturnSchema, Single
@@ -9,25 +8,24 @@ from recipe_engine.recipe_api import Property, StepFailure
 
 import re
 
-
 DEPS = [
-  'infra/git',
-  'infra/gitiles',
-  'infra/goma',
-  'infra/hash',
-  'infra/jiri',
-  'infra/macos_sdk',
-  'recipe_engine/cipd',
-  'recipe_engine/context',
-  'recipe_engine/file',
-  'recipe_engine/json',
-  'recipe_engine/path',
-  'recipe_engine/platform',
-  'recipe_engine/properties',
-  'recipe_engine/raw_io',
-  'recipe_engine/step',
-  'recipe_engine/tempfile',
-  'recipe_engine/url',
+    'infra/git',
+    'infra/gitiles',
+    'infra/goma',
+    'infra/hash',
+    'infra/jiri',
+    'infra/macos_sdk',
+    'recipe_engine/cipd',
+    'recipe_engine/context',
+    'recipe_engine/file',
+    'recipe_engine/json',
+    'recipe_engine/path',
+    'recipe_engine/platform',
+    'recipe_engine/properties',
+    'recipe_engine/raw_io',
+    'recipe_engine/step',
+    'recipe_engine/tempfile',
+    'recipe_engine/url',
 ]
 
 BINUTILS_GIT = 'https://gnu.googlesource.com/binutils-gdb'
@@ -37,9 +35,10 @@ GCC_GIT = 'https://gnu.googlesource.com/gcc'
 GCC_REF = 'refs/tags/gcc-8_2_0-release'
 
 PROPERTIES = {
-  'binutils_revision': Property(kind=str, help='Revision in binutils repo',
-                                default=None),
-  'gcc_revision': Property(kind=str, help='Revision in GCC repo', default=None),
+    'binutils_revision':
+        Property(kind=str, help='Revision in binutils repo', default=None),
+    'gcc_revision':
+        Property(kind=str, help='Revision in GCC repo', default=None),
 }
 
 # Bump this number whenever changing this recipe in ways that affect the
@@ -97,14 +96,16 @@ def RunSteps(api, binutils_revision, gcc_revision):
         step_test_data=lambda: api.raw_io.test_api.stream_output(
             '/some/xcode/path'))
     host_sysroot = step_result.stdout.strip()
-  else: # pragma: no cover
+  else:  # pragma: no cover
     assert false, "what platform?"
 
   description = api.cipd.describe(cipd_pkg_name, 'latest')
 
-  [last_tag] = [cipd_tag.tag
-                for cipd_tag in description.tags
-                if cipd_tag.tag.startswith('git_revision:')]
+  [last_tag] = [
+      cipd_tag.tag
+      for cipd_tag in description.tags
+      if cipd_tag.tag.startswith('git_revision:')
+  ]
   last_revs = last_tag[len('git_revision:'):].split(',')
   if len(last_revs) == 2:
     [last_gcc_revision, last_binutils_revision] = last_revs
@@ -121,9 +122,8 @@ def RunSteps(api, binutils_revision, gcc_revision):
 
   with api.context(cwd=gcc_dir):
     # download GCC dependencies: GMP, ISL, MPC and MPFR libraries
-    api.step('download prerequisites', [
-      gcc_dir.join('contrib', 'download_prerequisites')
-    ])
+    api.step('download prerequisites',
+             [gcc_dir.join('contrib', 'download_prerequisites')])
 
   staging_dir = api.path.mkdtemp('gcc')
   pkg_name = 'gcc-%s' % api.platform.name.replace('mac', 'darwin')
@@ -139,12 +139,11 @@ def RunSteps(api, binutils_revision, gcc_revision):
   cc_path = staging_dir.join('host-cc')
   cxx_path = staging_dir.join('host-cxx')
   for script, compiler in [(cc_path, 'clang'), (cxx_path, 'clang++')]:
-    api.file.write_text('write %s script' % api.path.basename(script),
-                        script, '''#!/bin/sh
+    api.file.write_text(
+        'write %s script' % api.path.basename(script), script, '''#!/bin/sh
 exec %s %s --sysroot=%s "$@"
-''' % (api.goma.goma_dir.join('gomacc'),
-       cipd_dir.join('bin', compiler),
-       host_sysroot))
+''' % (api.goma.goma_dir.join('gomacc'), cipd_dir.join('bin',
+                                                       compiler), host_sysroot))
     api.step('make %s executable' % api.path.basename(script),
              ['chmod', '+x', script])
 
@@ -166,8 +165,8 @@ exec %s %s --sysroot=%s "$@"
     # satisfy libc++.a's implicit dependencies.
     host_compiler_args['CXXFLAGS'] += ' -lpthread -ldl'
 
-  host_compiler_args = sorted('%s=%s' % item
-                              for item in host_compiler_args.iteritems())
+  host_compiler_args = sorted(
+      '%s=%s' % item for item in host_compiler_args.iteritems())
 
   # We force LIMITS_H_TEST=true to tell the compiler to install a <limits.h>
   # that requires a system <limits.h> it can find via #include_next.  But we
@@ -177,26 +176,25 @@ exec %s %s --sysroot=%s "$@"
   mock_include_dir = staging_dir.join('mock-include')
   api.file.ensure_directory('create mock include dir', mock_include_dir)
   api.file.write_text('write dummy <limits.h>',
-                      mock_include_dir.join('limits.h'),
-                      '/* dummy */')
+                      mock_include_dir.join('limits.h'), '/* dummy */')
 
   with api.macos_sdk(), api.goma.build_with_goma():
     for target, enable_targets in [('aarch64', 'arm-eabi'),
                                    ('x86_64', 'x86_64-pep')]:
       # configure arguments that are the same for binutils and gcc.
-      common_args =  host_compiler_args + [
-          '--prefix=', # we're building a relocatable package
+      common_args = host_compiler_args + [
+          '--prefix=',  # we're building a relocatable package
           '--target=%s-elf' % target,
-          '--enable-initfini-array', # Fuchsia uses .init/.fini arrays
-          '--enable-gold', # Zircon uses gold for userspace build
+          '--enable-initfini-array',  # Fuchsia uses .init/.fini arrays
+          '--enable-gold',  # Zircon uses gold for userspace build
           # Enable plugins and threading for Gold.
           # This also happens to make it explicitly link in -lpthread and -dl,
           # which are required by host_clang's static libc++.
           '--enable-plugins',
           '--enable-threads',
-          '--disable-werror', # ignore warnings reported by Clang
-          '--disable-nls', # no need for localization
-          '--with-included-gettext', # use include gettext library
+          '--disable-werror',  # ignore warnings reported by Clang
+          '--disable-nls',  # no need for localization
+          '--with-included-gettext',  # use include gettext library
       ]
 
       # build binutils
@@ -205,6 +203,7 @@ exec %s %s --sysroot=%s "$@"
                                 binutils_build_dir)
 
       with api.context(cwd=binutils_build_dir):
+
         def binutils_make_step(name, prefix, jobs, make_args=[], logs=[]):
           # As of 2.32, gold/testsuite/Makefile.am unconditionally edits in
           # a -B.../ switch to make the compiler use the just-built gold as
@@ -214,28 +213,34 @@ exec %s %s --sysroot=%s "$@"
           # TODO(mcgrathr): Drop this when we roll to a binutils that has
           # this fixed upstream.
           make_args.append('MAKEOVERRIDES=editcc=-eb')
-          return api.step('%s %s binutils' % (name, target),
-                          ['make','-j%s' % jobs] + make_args +
-                          ['%s-%s' % (prefix, component)
-                           for component in ['binutils', 'gas', 'ld', 'gold']])
-        api.step('configure %s binutils' % target, [
-          binutils_dir.join('configure'),
-          '--enable-deterministic-archives', # more deterministic builds
-          '--enable-targets=%s' % enable_targets,
-        ] + common_args)
+          return api.step(
+              '%s %s binutils' % (name, target),
+              ['make', '-j%s' % jobs] + make_args + [
+                  '%s-%s' % (prefix, component)
+                  for component in ['binutils', 'gas', 'ld', 'gold']
+              ])
+
+        api.step(
+            'configure %s binutils' % target,
+            [
+                binutils_dir.join('configure'),
+                '--enable-deterministic-archives',  # more deterministic builds
+                '--enable-targets=%s' % enable_targets,
+            ] + common_args)
         binutils_make_step('build', 'all', api.goma.jobs)
         try:
           binutils_make_step('test', 'check', api.platform.cpu_count, ['-k'])
         except StepFailure as error:
           logs = {
-            l[0]: api.file.read_text('binutils %s %s' % (target, '/'.join(l)),
-                                     binutils_build_dir.join(*l)).splitlines()
-            for l in [
-              ('gas', 'testsuite', 'gas.log'),
-              ('binutils', 'binutils.log'),
-              ('ld', 'ld.log'),
-              ('gold', 'testsuite', 'test-suite.log'),
-            ]
+              l[0]:
+              api.file.read_text('binutils %s %s' % (target, '/'.join(l)),
+                                 binutils_build_dir.join(*l)).splitlines()
+              for l in [
+                  ('gas', 'testsuite', 'gas.log'),
+                  ('binutils', 'binutils.log'),
+                  ('ld', 'ld.log'),
+                  ('gold', 'testsuite', 'test-suite.log'),
+              ]
           }
           step_result = api.step('binutils test failure', cmd=None)
           for name, text in logs.iteritems():
@@ -249,9 +254,10 @@ exec %s %s --sysroot=%s "$@"
       api.file.ensure_directory('create gcc %s build dir' % target,
                                 gcc_build_dir)
 
-      with api.context(cwd=gcc_build_dir,
-                       env_prefixes={'PATH': [pkg_dir.join('bin')]}):
+      with api.context(
+          cwd=gcc_build_dir, env_prefixes={'PATH': [pkg_dir.join('bin')]}):
         gcc_goals = ['gcc', 'target-libgcc']
+
         def gcc_make_step(name, jobs, args):
           cmd = [
               'make',
@@ -261,46 +267,46 @@ exec %s %s --sysroot=%s "$@"
               'CPPFLAGS_FOR_TARGET=-idirafter %s' % mock_include_dir,
           ]
           return api.step('%s %s gcc' % (name, target), cmd + args)
-        api.step('configure %s gcc' % target, [
-          gcc_dir.join('configure'),
-          '--enable-languages=c,c++',
-          '--disable-libstdcxx', # we don't need libstdc++
-          '--disable-libssp', # we don't need libssp either
-          '--disable-libquadmath', # and nor do we need libquadmath
-        ] + common_args)
+
+        api.step(
+            'configure %s gcc' % target,
+            [
+                gcc_dir.join('configure'),
+                '--enable-languages=c,c++',
+                '--disable-libstdcxx',  # we don't need libstdc++
+                '--disable-libssp',  # we don't need libssp either
+                '--disable-libquadmath',  # and nor do we need libquadmath
+            ] + common_args)
         gcc_make_step('build', api.goma.jobs,
                       ['all-%s' % goal for goal in gcc_goals])
         try:
           gcc_make_step('test', api.platform.cpu_count, ['check-gcc'])
         finally:
           logs = {
-            l[-1]: api.file.read_text('gcc %s %s' % (target, '/'.join(l)),
-                                      gcc_build_dir.join(*l)).splitlines()
-            for l in [
-              ('gcc', 'testsuite', 'gcc', 'gcc.log'),
-              ('gcc', 'testsuite', 'g++', 'g++.log'),
-            ]
+              l[-1]: api.file.read_text('gcc %s %s' % (target, '/'.join(l)),
+                                        gcc_build_dir.join(*l)).splitlines()
+              for l in [
+                  ('gcc', 'testsuite', 'gcc', 'gcc.log'),
+                  ('gcc', 'testsuite', 'g++', 'g++.log'),
+              ]
           }
           step_result = api.step('test %s gcc logs' % target, cmd=None)
           for name, text in logs.iteritems():
             step_result.presentation.logs[name] = text
-        gcc_make_step('install', 1,
-                      ['DESTDIR=%s' % pkg_dir] +
+        gcc_make_step('install', 1, ['DESTDIR=%s' % pkg_dir] +
                       ['install-strip-%s' % goal for goal in gcc_goals])
 
   binutils_version = api.file.read_text('binutils version',
                                         binutils_dir.join('bfd', 'version.m4'))
   m = re.match(r'm4_define\(\[BFD_VERSION\], \[([^]]+)\]\)', binutils_version)
-  assert m and m.group(1), (
-      'bfd/version.m4 has unexpected format: %r' % binutils_version)
+  assert m and m.group(1), ('bfd/version.m4 has unexpected format: %r' %
+                            binutils_version)
   binutils_version = m.group(1)
   gcc_version = api.file.read_text('gcc version',
                                    gcc_dir.join('gcc', 'BASE-VER')).rstrip()
 
   pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name,
-      package_root=pkg_dir,
-      install_mode='copy')
+      package_name=cipd_pkg_name, package_root=pkg_dir, install_mode='copy')
   pkg_def.add_dir(pkg_dir)
   pkg_def.add_version_file('.versions/gcc.cipd_version')
 
@@ -315,9 +321,9 @@ exec %s %s --sysroot=%s "$@"
       package_path=cipd_pkg_file,
       refs=['latest'],
       tags={
-        'version': ','.join([gcc_version, binutils_version]),
-        'git_repository': cipd_git_repository,
-        'git_revision': cipd_git_revision,
+          'version': ','.join([gcc_version, binutils_version]),
+          'git_repository': cipd_git_repository,
+          'git_revision': cipd_git_revision,
       },
   )
 
@@ -328,55 +334,53 @@ def GenTests(api):
   cipd_revision = ','.join([gcc_revision, binutils_revision])
   if RECIPE_SALT:
     cipd_revision += ',%s' % RECIPE_SALT
+
   def describe_test_data(salt):
     return api.override_step_data(
         'cipd describe fuchsia/gcc/${platform}',
         api.cipd.example_describe(
-            'fuchsia/gcc/${platform}', 'latest',
+            'fuchsia/gcc/${platform}',
+            'latest',
             test_data_tags=[
-                'git_revision:b824b5a2484202f6eabbe118b1cf7682ce77b76e,5898623efb820fc56123da2e316756a9a32cb59b' + (',%s' % salt if salt else '')]))
+                'git_revision:b824b5a2484202f6eabbe118b1cf7682ce77b76e,5898623efb820fc56123da2e316756a9a32cb59b'
+                + (',%s' % salt if salt else '')
+            ]))
 
   for platform in ('linux', 'mac'):
-    yield (api.test(platform) +
-           api.platform.name(platform) +
+    yield (api.test(platform) + api.platform.name(platform) +
            api.gitiles.refs('binutils refs',
                             (BINUTILS_REF, binutils_revision)) +
-           api.gitiles.refs('gcc refs',
-                            (GCC_REF, gcc_revision)))
+           api.gitiles.refs('gcc refs', (GCC_REF, gcc_revision)))
     for salt in ('', RECIPE_SALT, 999):
       salt = '%s' % salt
-      yield (api.test(platform + '_new' + salt) +
-             api.platform.name(platform) +
+      yield (api.test(platform + '_new' + salt) + api.platform.name(platform) +
              api.gitiles.refs('binutils refs',
                               (BINUTILS_REF, binutils_revision)) +
-             api.gitiles.refs('gcc refs',
-                              (GCC_REF, gcc_revision)) +
-             api.step_data('cipd search fuchsia/gcc/${platform} ' +
-                           'git_revision:' + cipd_revision,
-                           api.json.output({'result': []})) +
-             describe_test_data(salt) +
-             api.step_data('binutils version', api.file.read_text(
-                 'm4_define([BFD_VERSION], [2.27.0])')) +
+             api.gitiles.refs('gcc refs', (GCC_REF, gcc_revision)) +
+             api.step_data(
+                 'cipd search fuchsia/gcc/${platform} ' + 'git_revision:' +
+                 cipd_revision, api.json.output({'result': []})) +
+             describe_test_data(salt) + api.step_data(
+                 'binutils version',
+                 api.file.read_text('m4_define([BFD_VERSION], [2.27.0])')) +
              api.step_data('gcc version', api.file.read_text('7.1.2\n')))
     yield (api.test(platform + '_binutils_test_fail' + salt) +
            api.platform.name(platform) +
            api.gitiles.refs('binutils refs',
                             (BINUTILS_REF, binutils_revision)) +
-           api.gitiles.refs('gcc refs',
-                            (GCC_REF, gcc_revision)) +
-           api.step_data('cipd search fuchsia/gcc/${platform} ' +
-                         'git_revision:' + cipd_revision,
-                         api.json.output({'result': []})) +
+           api.gitiles.refs('gcc refs', (GCC_REF, gcc_revision)) +
+           api.step_data(
+               'cipd search fuchsia/gcc/${platform} ' + 'git_revision:' +
+               cipd_revision, api.json.output({'result': []})) +
            describe_test_data(salt) +
            api.step_data('test x86_64 binutils', retcode=1))
     yield (api.test(platform + '_gcc_test_fail' + salt) +
            api.platform.name(platform) +
            api.gitiles.refs('binutils refs',
                             (BINUTILS_REF, binutils_revision)) +
-           api.gitiles.refs('gcc refs',
-                            (GCC_REF, gcc_revision)) +
-           api.step_data('cipd search fuchsia/gcc/${platform} ' +
-                         'git_revision:' + cipd_revision,
-                         api.json.output({'result': []})) +
+           api.gitiles.refs('gcc refs', (GCC_REF, gcc_revision)) +
+           api.step_data(
+               'cipd search fuchsia/gcc/${platform} ' + 'git_revision:' +
+               cipd_revision, api.json.output({'result': []})) +
            describe_test_data(salt) +
            api.step_data('test aarch64 gcc', retcode=1))

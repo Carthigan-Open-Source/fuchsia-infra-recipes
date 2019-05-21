@@ -19,7 +19,7 @@ DEPS = [
 
 PROPERTIES = {
     'project':
-      Property(kind=str, help='Jiri remote manifest project', default=None),
+        Property(kind=str, help='Jiri remote manifest project', default=None),
     'manifest':
         Property(kind=str, help='Jiri manifest to use. Should include //topaz'),
     'remote':
@@ -41,22 +41,14 @@ def RunSteps(api, project, remote, manifest):
 
 
 def GenTests(api):
-  yield (api.test('default_ci') +
-    api.buildbucket.ci_build(
-      git_repo='https://fuchsia.googlesource.com/topaz'
-    ) +
-    api.properties(
-      manifest='fuchsia',
-      remote='https://fuchsia.googlesource.com/manifest',
-    )
-  )
+  yield (api.test('default_ci') + api.buildbucket.ci_build(
+      git_repo='https://fuchsia.googlesource.com/topaz') + api.properties(
+          manifest='fuchsia',
+          remote='https://fuchsia.googlesource.com/manifest',
+      ))
 
-  yield (api.test('default_cq') +
-    api.buildbucket.try_build(
-      git_repo='https://fuchsia.googlesource.com/topaz'
-    ) +
-    api.properties(
-      manifest='fuchsia',
-      remote='https://fuchsia.googlesource.com/manifest',
-    )
-  )
+  yield (api.test('default_cq') + api.buildbucket.try_build(
+      git_repo='https://fuchsia.googlesource.com/topaz') + api.properties(
+          manifest='fuchsia',
+          remote='https://fuchsia.googlesource.com/manifest',
+      ))

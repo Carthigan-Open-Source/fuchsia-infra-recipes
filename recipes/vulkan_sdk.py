@@ -45,8 +45,8 @@ def RunSteps(api, version):
 
       cipd_pkg_name = 'fuchsia/third_party/vulkansdk/%s' % platform
       pkg_dir = sdk_path.join({
-        'linux-amd64': version,
-        'mac-amd64': 'vulkansdk-macos-' + version,
+          'linux-amd64': version,
+          'mac-amd64': 'vulkansdk-macos-' + version,
       }[platform])
       pkg_def = api.cipd.PackageDefinition(
           package_name=cipd_pkg_name, package_root=pkg_dir, install_mode='copy')

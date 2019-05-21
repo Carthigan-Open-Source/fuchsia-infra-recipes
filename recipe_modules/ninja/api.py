@@ -79,10 +79,9 @@ class NinjaApi(recipe_api.RecipeApi):
         }]
     }
     test_failure_output = '[1/1] CXX a.o\nerror info\n'
-    step_test_data = (lambda: self.m.json.test_api.output(
-                            test_json, name='ninja_info') +
-                        self.m.raw_io.test_api.output(
-                            test_failure_output, name='failure_summary'))
+    step_test_data = (
+        lambda: self.m.json.test_api.output(test_json, name='ninja_info') + self
+        .m.raw_io.test_api.output(test_failure_output, name='failure_summary'))
 
     return self.m.python(
         step_name,

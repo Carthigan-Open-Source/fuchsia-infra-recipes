@@ -8,6 +8,7 @@ from .api import Shard, Test
 
 
 class TestsharderTestApi(recipe_test_api.RecipeTestApi):
+
   def shard(self, *args, **kwargs):
     """Creates a Shard object representing a shard."""
     return Shard(*args, **kwargs)
@@ -24,5 +25,6 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
       shards (seq[Shard]): A sequence of Shard objects that will be mocked in
         as the result for an execute call.
     """
-    return self.step_data(step_name, self.m.json.output(
-       [shard.render_to_jsonish() for shard in shards]))
+    return self.step_data(
+        step_name,
+        self.m.json.output([shard.render_to_jsonish() for shard in shards]))

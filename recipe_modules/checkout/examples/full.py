@@ -22,8 +22,10 @@ PROPERTIES = {
             help='The name of that jiri should assign to the project',
             default='garnet'),
     'remote':
-        Property(kind=str, help='The remote URL of the manifest repo',
-                 default='https://fuchsia.googlesource.com/manifest'),
+        Property(
+            kind=str,
+            help='The remote URL of the manifest repo',
+            default='https://fuchsia.googlesource.com/manifest'),
     'use_snapshot':
         Property(kind=bool, help='Checkout from snapshot', default=False),
 }
@@ -122,12 +124,11 @@ def GenTests(api):
           'ref': 'refs/changes/cc/aabbcc/1',
           'host': 'fuchsia-review.googlesource.com',
           'project': 'zircon',
-      },
-                 {
-                     'ref': 'refs/changes/ff/ddeeff/2',
-                     'host': 'fuchsia-review.googlesource.com',
-                     'project': 'zircon',
-                 }])
+      }, {
+          'ref': 'refs/changes/ff/ddeeff/2',
+          'host': 'fuchsia-review.googlesource.com',
+          'project': 'zircon',
+      }])
 
   yield api.checkout.test(
       'when_patchfile_host_has_protocol',
@@ -225,6 +226,6 @@ def GenTests(api):
 
   yield api.checkout.test(
       'sso_manifest_remote',
-      properties=dict(remote='sso://manifest-host/manifest')
-  ) + api.buildbucket.ci_build(
-      git_repo='https://fuchsia.googlesource.com/not-garnet')
+      properties=dict(
+          remote='sso://manifest-host/manifest')) + api.buildbucket.ci_build(
+              git_repo='https://fuchsia.googlesource.com/not-garnet')

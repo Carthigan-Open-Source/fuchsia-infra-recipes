@@ -28,7 +28,8 @@ class CatapultApi(recipe_api.RecipeApi):
       with self.m.context(infra_steps=True):
         cipd_dir = self.m.path['start_dir'].join('cipd', 'catapult')
         pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('fuchsia/infra/catapult/${platform}', version or 'latest')
+        pkgs.add_package('fuchsia/infra/catapult/${platform}', version or
+                         'latest')
         self.m.cipd.ensure(cipd_dir, pkgs)
         self._catapult = cipd_dir.join('catapult')
         return self._catapult

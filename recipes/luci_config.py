@@ -34,8 +34,8 @@ PROPERTIES = {
     'remote':
         Property(kind=str, help='Remote manifest repository'),
     'starlark_paths':
-        Property(kind=list, help='Starlark file paths to validate',
-                 default=None),
+        Property(
+            kind=list, help='Starlark file paths to validate', default=None),
 }
 
 _PREBUILT_PROJECT_REMOTE = 'https://fuchsia.googlesource.com/infra/prebuilt'
@@ -50,7 +50,8 @@ def RunSteps(api, config_project, config_set, manifest, remote, starlark_paths):
         manifest=manifest,
         remote=remote,
         project=config_project,
-        build_input=api.buildbucket.build.input,)
+        build_input=api.buildbucket.build.input,
+    )
 
   # Find the required jiri projects.
   config_jiri_project, prebuilt_jiri_project = None, None
@@ -61,8 +62,8 @@ def RunSteps(api, config_project, config_set, manifest, remote, starlark_paths):
     if jiri_project['remote'] == _PREBUILT_PROJECT_REMOTE:
       prebuilt_jiri_project = jiri_project
   assert config_jiri_project, 'Failed to find project %s' % config_project
-  assert prebuilt_jiri_project, (
-      'Failed to find project with remote %s' % _PREBUILT_PROJECT_REMOTE)
+  assert prebuilt_jiri_project, ('Failed to find project with remote %s' %
+                                 _PREBUILT_PROJECT_REMOTE)
 
   # Needs to be kept in sync with //infra/prebuilt/tools/cipd.ensure.
   lucicfg_path = api.path['start_dir'].join(prebuilt_jiri_project['path'],
@@ -70,23 +71,22 @@ def RunSteps(api, config_project, config_set, manifest, remote, starlark_paths):
 
   # TODO(IN-138): Remove support for config_set.
   if config_set and not starlark_paths:
-    ValidateConfigSet(
-        api, config_jiri_project, prebuilt_jiri_project, lucicfg_path,
-        config_set)
+    ValidateConfigSet(api, config_jiri_project, prebuilt_jiri_project,
+                      lucicfg_path, config_set)
   elif starlark_paths and not config_set:
     with api.step.nest('validate'):
       for relative_path in starlark_paths:
         abs_path = api.path['start_dir'].join(config_jiri_project['path'],
                                               relative_path)
-        api.step(relative_path, [
-          lucicfg_path, 'validate', '-fail-on-warnings', abs_path
-        ])
+        api.step(relative_path,
+                 [lucicfg_path, 'validate', '-fail-on-warnings', abs_path])
   else:
     raise api.step.InfraFailure(
         'Exactly one of config_set or starlark_paths must be set')
 
-def ValidateConfigSet(
-    api, config_jiri_project, prebuilt_jiri_project, lucicfg_path, config_set):
+
+def ValidateConfigSet(api, config_jiri_project, prebuilt_jiri_project,
+                      lucicfg_path, config_set):
   services_path = api.path['start_dir'].join(config_jiri_project['path'],
                                              'services')
   path_to_validate = services_path
@@ -113,8 +113,8 @@ def ValidateConfigSet(
       source=buildbucket_directory,
       pattern='*buildbucket*.cfg')
   if not buildbucket_config_paths:
-    raise api.step.StepFailure(
-        'Found no buildbucket configs under %s' % services_path)
+    raise api.step.StepFailure('Found no buildbucket configs under %s' %
+                               services_path)
 
   for buildbucket_config_path in buildbucket_config_paths:
     # Flatten the existing config. Fails if it is not a valid config proto.
@@ -128,8 +128,8 @@ def ValidateConfigSet(
     # Compare the flattened to the copy in generated/ sub-dir. This enforces
     # that the generated copy stays up to date.
     expected_config = api.file.read_text(
-        'read generated/%s' % basename, buildbucket_directory.join(
-            'generated', basename))
+        'read generated/%s' % basename,
+        buildbucket_directory.join('generated', basename))
     with api.step.nest('diff %s' % basename):
       expected_lines = expected_config.split('\n')
       flattened_lines = flattened_config.split('\n')
@@ -185,24 +185,23 @@ def GenTests(api):
   for prefix, extra_step_data in (
       ('services-',
        api.path.exists(api.path['start_dir'].join('config/services'))),
-      ('generated-',
-       None)):
+      ('generated-', None)):
     step_data = properties + jiri_projects
     if extra_step_data:
       step_data += extra_step_data
     yield (api.test(prefix + 'no_diff') + step_data + glob_step_data +
            api.step_data(
                'flatten cr-buildbucket.cfg',
-               stdout=api.raw_io.output_text('foo\nbar\n')) + api.step_data(
-                   'read generated/cr-buildbucket.cfg',
-                   api.file.read_text(text_content='foo\nbar\n')))
+               stdout=api.raw_io.output_text('foo\nbar\n')) +
+           api.step_data('read generated/cr-buildbucket.cfg',
+                         api.file.read_text(text_content='foo\nbar\n')))
 
-    yield (api.test(prefix +  'diff') + step_data + glob_step_data +
+    yield (api.test(prefix + 'diff') + step_data + glob_step_data +
            api.step_data(
                'flatten cr-buildbucket.cfg',
-               stdout=api.raw_io.output_text('foo\nbaz\n')) + api.step_data(
-                   'read generated/cr-buildbucket.cfg',
-                   api.file.read_text(text_content='foo\nbar\n')))
+               stdout=api.raw_io.output_text('foo\nbaz\n')) +
+           api.step_data('read generated/cr-buildbucket.cfg',
+                         api.file.read_text(text_content='foo\nbar\n')))
 
     yield (api.test(prefix + 'no_buildbucket_configs') + step_data +
            api.step_data('glob buildbucket configs', api.file.glob_paths()))

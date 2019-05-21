@@ -23,22 +23,15 @@ def RunSteps(api):
 
 
 def GenTests(api):
-  yield (
-      api.test('basic')
-      + api.gitiles.refs('refs',
-          ('refs/heads/A', None),
-          ('refs/heads/B', None),
-      )
-      + api.gitiles.log(
-          'gitiles log: refs/heads/A',
-          'A',
-      )
-      + api.gitiles.log(
-          'gitiles log: refs/heads/B',
-          'B',
-      )
-      + api.gitiles.fetch(
-          'fetch https://host.com/project/+/master/OWNERS?format=TEXT',
-          'foobar'
-      )
-  )
+  yield (api.test('basic') + api.gitiles.refs(
+      'refs',
+      ('refs/heads/A', None),
+      ('refs/heads/B', None),
+  ) + api.gitiles.log(
+      'gitiles log: refs/heads/A',
+      'A',
+  ) + api.gitiles.log(
+      'gitiles log: refs/heads/B',
+      'B',
+  ) + api.gitiles.fetch(
+      'fetch https://host.com/project/+/master/OWNERS?format=TEXT', 'foobar'))

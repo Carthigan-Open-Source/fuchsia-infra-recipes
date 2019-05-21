@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+
 class FvmImage(object):
   """Represents an FVM (Fuchsia Volume Manager) image."""
   _FVM_SPARSE_BLK = 'fvm.sparse.blk'
@@ -28,17 +29,16 @@ class FvmImage(object):
       basename = self._api.path.basename(self._path)
       if basename == self._FVM_SPARSE_BLK:
         size_result = self._api.step(
-            '%s size' % basename,
-            [self._tool, self._path, 'size'],
+            '%s size' % basename, [self._tool, self._path, 'size'],
             stdout=self._api.raw_io.output(),
-            step_test_data=lambda: self._api.raw_io.test_api.stream_output('123'),
+            step_test_data=lambda: self._api.raw_io.test_api.stream_output('123'
+                                                                          ),
             infra_step=True)
         self._size = int(size_result.stdout)
       else:
-        self._size = self._api.file.filesizes(
-        '%s size' % basename, [self._path])[0]
+        self._size = self._api.file.filesizes('%s size' % basename,
+                                              [self._path])[0]
     return self._size
-
 
   def extend(self, factor):
     """Extends the size of the image by a scaling factor.
@@ -50,7 +50,7 @@ class FvmImage(object):
     """
     assert factor > 1, 'scaling factor must be greater than one'
     new_size = int(self.required_size * factor)
-    size_result =  self._api.step(
+    size_result = self._api.step(
         '%s extend' % self._api.path.basename(self._path),
         [self._tool, self._path, 'extend', '--length', new_size])
     self._size = new_size

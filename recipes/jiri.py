@@ -1,29 +1,27 @@
 # Copyright 2016 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-
 """Recipe for building Jiri."""
 
 from recipe_engine.recipe_api import Property
 from recipe_engine import config
 
-
 DEPS = [
-  'infra/checkout',
-  'infra/jiri',
-  'infra/git',
-  'infra/go',
-  'infra/gsutil',
-  'recipe_engine/buildbucket',
-  'recipe_engine/cipd',
-  'recipe_engine/context',
-  'recipe_engine/json',
-  'recipe_engine/path',
-  'recipe_engine/platform',
-  'recipe_engine/properties',
-  'recipe_engine/raw_io',
-  'recipe_engine/step',
-  'recipe_engine/time',
+    'infra/checkout',
+    'infra/jiri',
+    'infra/git',
+    'infra/go',
+    'infra/gsutil',
+    'recipe_engine/buildbucket',
+    'recipe_engine/cipd',
+    'recipe_engine/context',
+    'recipe_engine/json',
+    'recipe_engine/path',
+    'recipe_engine/platform',
+    'recipe_engine/properties',
+    'recipe_engine/raw_io',
+    'recipe_engine/step',
+    'recipe_engine/time',
 ]
 
 PROPERTIES = {
@@ -87,14 +85,16 @@ def RunSteps(api, project, manifest, remote):
         manifest=manifest,
         remote=remote,
         project=project,
-        build_input=build_input,)
+        build_input=build_input,
+    )
     revision = api.jiri.project([project]).json.output[0]['revision']
 
   staging_dir = api.path.mkdtemp('jiri')
 
   gopath = api.path['start_dir'].join('go')
-  with api.context(env={'GOPATH': gopath},
-                   env_prefixes={'PATH': [api.go.go_root.join('bin')]}):
+  with api.context(
+      env={'GOPATH': gopath},
+      env_prefixes={'PATH': [api.go.go_root.join('bin')]}):
     # Fetch missing dependencies
     api.go('get', '-v', '-d', '-t', 'fuchsia.googlesource.com/jiri/...')
     # Run all the tests.
@@ -106,14 +106,18 @@ def RunSteps(api, project, manifest, remote):
 
         with api.step.nest(platform):
           args = [
-            'build', '-o', staging_dir.join('jiri'),
+              'build',
+              '-o',
+              staging_dir.join('jiri'),
           ]
 
           if not api.properties.get('tryjob', False):
             build_time = api.time.utcnow().isoformat()
             ldflags = ' '.join([
-              '-X "fuchsia.googlesource.com/jiri/version.GitCommit=%s"' % revision,
-              '-X "fuchsia.googlesource.com/jiri/version.BuildTime=%s"' % build_time,
+                '-X "fuchsia.googlesource.com/jiri/version.GitCommit=%s"' %
+                revision,
+                '-X "fuchsia.googlesource.com/jiri/version.BuildTime=%s"' %
+                build_time,
             ])
             args.extend(['-ldflags', ldflags])
 
@@ -140,38 +144,30 @@ def GenTests(api):
     platform = '%s-%s' % (goos.replace('darwin', 'mac'), goarch)
     cipd_search_step_data.append(
         api.step_data(
-            '{0}.cipd search fuchsia/tools/jiri/{0} git_revision:{1}'.
-            format(platform, api.jiri.example_revision),
-            api.json.output({
-                'result': []
-            })))
+            '{0}.cipd search fuchsia/tools/jiri/{0} git_revision:{1}'.format(
+                platform, api.jiri.example_revision),
+            api.json.output({'result': []})))
 
-  yield (api.test('ci') +
-    api.buildbucket.ci_build(
+  yield (api.test('ci') + api.buildbucket.ci_build(
       git_repo='https://fuchsia.googlesource.com/jiri',
       revision=api.jiri.example_revision,
-    ) +
-    api.properties(project='jiri',
-                   manifest='jiri',
-                   remote='https://fuchsia.googlesource.com/manifest',
-                   target='linux-amd64'))
-  yield (api.test('ci_new') +
-    api.buildbucket.ci_build(
+  ) + api.properties(
+      project='jiri',
+      manifest='jiri',
+      remote='https://fuchsia.googlesource.com/manifest',
+      target='linux-amd64'))
+  yield (api.test('ci_new') + api.buildbucket.ci_build(
       git_repo='https://fuchsia.googlesource.com/jiri',
       revision=api.jiri.example_revision,
-    ) +
-    api.properties(project='jiri',
-                   manifest='jiri',
-                   remote='https://fuchsia.googlesource.com/manifest',
-                   target='linux-amd64') +
-    reduce(lambda a, b: a + b, cipd_search_step_data))
-  yield (api.test('cq_try') +
-    api.buildbucket.try_build(
-      git_repo='https://fuchsia.googlesource.com/jiri'
-    ) +
-    api.properties(
-        project='jiri',
-        manifest='jiri',
-        remote='https://fuchsia.googlesource.com/manifest',
-        target='linux-amd64',
-        tryjob=True))
+  ) + api.properties(
+      project='jiri',
+      manifest='jiri',
+      remote='https://fuchsia.googlesource.com/manifest',
+      target='linux-amd64') + reduce(lambda a, b: a + b, cipd_search_step_data))
+  yield (api.test('cq_try') + api.buildbucket.try_build(
+      git_repo='https://fuchsia.googlesource.com/jiri') + api.properties(
+          project='jiri',
+          manifest='jiri',
+          remote='https://fuchsia.googlesource.com/manifest',
+          target='linux-amd64',
+          tryjob=True))

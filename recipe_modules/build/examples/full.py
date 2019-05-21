@@ -174,6 +174,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
       tags=[],
   )
 
+
 def AssertEqual(name, exp, act):
   assert exp == act, "%s: expected %s but got %s" % (name, exp, act)
 
@@ -262,17 +263,14 @@ def GenTests(api):
   yield (api.build.test(
       'storage_sparse_too_large',
       properties={
-        'experimental.builder_tester': True,
-      }) +
-      api.step_data(
-        'check storage-sparse size.fvm.sparse.blk size',
-        api.raw_io.stream_output('101'),
-      ) +
-      api.step_data(
-        'check storage-sparse size.read max size',
-        api.file.read_text('100'),
-      )
-  )
+          'experimental.builder_tester': True,
+      }) + api.step_data(
+          'check storage-sparse size.fvm.sparse.blk size',
+          api.raw_io.stream_output('101'),
+      ) + api.step_data(
+          'check storage-sparse size.read max size',
+          api.file.read_text('100'),
+      ))
 
   yield api.build.test(
       'product',
@@ -339,7 +337,8 @@ def GenTests(api):
           gcs_bucket='###fuchsia-build###',
       ),
       create_shards=False,
-  ) + api.step_data('build.build fuchsia.ninja.zircon', retcode=1)
+  ) + api.step_data(
+      'build.build fuchsia.ninja.zircon', retcode=1)
 
   yield api.build.test(
       'clang_crash_in_fuchsia',
@@ -348,7 +347,8 @@ def GenTests(api):
           gcs_bucket='###fuchsia-build###',
       ),
       create_shards=False,
-  ) + api.step_data('build.build fuchsia.ninja.fuchsia', retcode=1)
+  ) + api.step_data(
+      'build.build fuchsia.ninja.fuchsia', retcode=1)
 
   # Test case for compilation database.
   yield api.build.test(

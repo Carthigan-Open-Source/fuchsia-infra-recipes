@@ -62,14 +62,14 @@ def RunSteps(api):
 
 def GenTests(api):
   revision = 'abc123'
-  revision_data = api.step_data('git rev-parse', api.raw_io.stream_output(revision))
+  revision_data = api.step_data('git rev-parse',
+                                api.raw_io.stream_output(revision))
 
   yield (api.test('not yet built for current revision') + revision_data +
          api.override_step_data(
-             'cipd search %s git_revision:%s' % (CIPD_PKG_NAME, revision),
-             api.json.output({'result': []})))
-  yield (
-      api.test('already built for current revision') + revision_data +
-      api.override_step_data(
-          'cipd search %s git_revision:%s' % (CIPD_PKG_NAME, revision),
-          api.cipd.example_search(CIPD_PKG_NAME)))
+             'cipd search %s git_revision:%s' %
+             (CIPD_PKG_NAME, revision), api.json.output({'result': []})))
+  yield (api.test('already built for current revision') + revision_data +
+         api.override_step_data(
+             'cipd search %s git_revision:%s' %
+             (CIPD_PKG_NAME, revision), api.cipd.example_search(CIPD_PKG_NAME)))

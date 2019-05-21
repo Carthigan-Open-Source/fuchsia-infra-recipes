@@ -8,27 +8,28 @@ from collections import namedtuple
 # Test output for the step that reads the images.json file produced and isolated by the
 # "builder" build.
 TEST_IMAGES_JSON = {
-  'zircon-a': {
-    'path':'fuchsia.zbi',
-    'type': 'zbi',
-    'name': 'zircon-a',
-    'bootserver_pave': ['--boot', '--zircona']
-  },
-  'netboot': {
-    'path': 'netboot.zbi',
-    'bootserver_netboot': ['--boot'],
-    'type': 'zbi',
-    'name': 'netboot'
-  }
+    'zircon-a': {
+        'path': 'fuchsia.zbi',
+        'type': 'zbi',
+        'name': 'zircon-a',
+        'bootserver_pave': ['--boot', '--zircona']
+    },
+    'netboot': {
+        'path': 'netboot.zbi',
+        'bootserver_netboot': ['--boot'],
+        'type': 'zbi',
+        'name': 'netboot'
+    }
 }
 
 # Test output for the step that reads the args.json file produced and isolated by the
 # "builder" build.
 TEST_BUILD_ARGS_JSON = {
-  'target': 'x64',
-  'variants': 'variants',
-  'build_type': 'build_type',
+    'target': 'x64',
+    'variants': 'variants',
+    'build_type': 'build_type',
 }
+
 
 class BuildArtifacts(object):
   """The outputs of a Fuchsia build needed for testing.
@@ -138,26 +139,27 @@ class BuildArtifacts(object):
       A string isolated ID hash.
     """
     layout = BuildArtifacts.DEFAULT_ISOLATED_LAYOUT
-    args = {'target': self.target, 'variants': self.variants, 'build_type': self.build_type}
+    args = {
+        'target': self.target,
+        'variants': self.variants,
+        'build_type': self.build_type
+    }
     with api.step.nest('isolate build artifacts'):
       self._args_file = api.path['start_dir'].join(layout.args)
-      _write_json(api=api,
-                  obj=args,
-                  path=self._args_file)
+      _write_json(api=api, obj=args, path=self._args_file)
 
       self._images_file = api.path['start_dir'].join(layout.images)
-      _write_json(api=api,
-                  obj=self._images,
-                  path=self._images_file)
+      _write_json(api=api, obj=self._images, path=self._images_file)
 
       if not self._shards:
         self._shards = []
       self._shards_file = api.path['start_dir'].join(layout.shards)
-      _write_json(api=api,
-                  obj=[s.render_to_jsonish() for s in self._shards],
-                  path=self._shards_file)
+      _write_json(
+          api=api,
+          obj=[s.render_to_jsonish() for s in self._shards],
+          path=self._shards_file)
 
-      return _Isolator(api,layout).isolate(self)
+      return _Isolator(api, layout).isolate(self)
 
   @property
   def fuchsia_build_dir(self):
@@ -244,6 +246,7 @@ class BuildArtifacts(object):
     """The shards needed by tester."""
     return self._shards
 
+
 class _Isolator:
   """Isolator isolates and downloads Fuchsia BuildArtifacts"""
 
@@ -285,19 +288,26 @@ class _Isolator:
 
     args_file = build_artifacts_dir.join(self._layout.args)
     args = self._api.json.read(
-        'read %s' % self._layout.args, args_file,
-        step_test_data=lambda: self._api.json.test_api.output(TEST_BUILD_ARGS_JSON)).json.output
+        'read %s' % self._layout.args,
+        args_file,
+        step_test_data=lambda: self._api.json.test_api.output(
+            TEST_BUILD_ARGS_JSON)).json.output
 
     images_file = build_artifacts_dir.join(self._layout.images)
-    images = self._api.json.read('read %s' % self._layout.images, images_file,
-      step_test_data=lambda: self._api.json.test_api.output(TEST_IMAGES_JSON)).json.output
+    images = self._api.json.read(
+        'read %s' % self._layout.images,
+        images_file,
+        step_test_data=lambda: self._api.json.test_api.output(TEST_IMAGES_JSON)
+    ).json.output
 
     shards_file = build_artifacts_dir.join(self._layout.shards)
-    shards_in_json = self._api.json.read(
-        'load test shards', shards_file).json.output
+    shards_in_json = self._api.json.read('load test shards',
+                                         shards_file).json.output
     shards = None
     if shards_in_json:
-      shards = [self._api.testsharder.Shard.from_jsonish(s) for s in shards_in_json]
+      shards = [
+          self._api.testsharder.Shard.from_jsonish(s) for s in shards_in_json
+      ]
 
     return BuildArtifacts(
         fuchsia_build_dir=build_artifacts_dir,
@@ -366,25 +376,24 @@ class _Isolator:
     )
     for image in inputs.images.values():
       symlink_tree.register_link(
-        linkname=root.join(image['path']),
-        target=inputs._fuchsia_build_dir.join(image['path'])
-      )
+          linkname=root.join(image['path']),
+          target=inputs._fuchsia_build_dir.join(image['path']))
 
     symlink_tree.register_link(
-      linkname=root.join(layout.shards),
-      target=inputs._shards_file,
+        linkname=root.join(layout.shards),
+        target=inputs._shards_file,
     )
     for shard in inputs.shards:
       for test in shard.tests:
         if test.os in ['linux', 'mac']:
           symlink_tree.register_link(
-            linkname=root.join(test.path),
-            target=inputs._fuchsia_build_dir.join(test.path),
+              linkname=root.join(test.path),
+              target=inputs._fuchsia_build_dir.join(test.path),
           )
           for dep in test.deps:
             symlink_tree.register_link(
-              linkname=root.join(dep),
-              target=inputs._fuchsia_build_dir.join(dep),
+                linkname=root.join(dep),
+                target=inputs._fuchsia_build_dir.join(dep),
             )
 
     symlink_tree.register_link(
@@ -404,6 +413,8 @@ class _Isolator:
           linkname=root.join(layout.secret_specs),
           target=inputs._secret_specs,
       )
+
+
 def _write_json(api, obj, path):
   """Write a python object to JSON.
 
@@ -411,7 +422,7 @@ def _write_json(api, obj, path):
     obj (Python object): Python object to be written as JSON.
     path (Path): The path at which to write the file.
   """
-  step_name='write %s' % api.path.basename(path)
+  step_name = 'write %s' % api.path.basename(path)
   obj_raw = api.json.dumps(obj, indent=2)
   api.file.write_raw(step_name, path, obj_raw)
   api.step.active_result.presentation.logs[api.path.basename(path)] = (

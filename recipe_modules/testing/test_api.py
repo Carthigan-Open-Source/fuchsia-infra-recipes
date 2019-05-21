@@ -6,6 +6,7 @@ from recipe_engine import recipe_test_api
 
 
 class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
+
   def test(self,
            name,
            clear_default_steps=False,
@@ -32,7 +33,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     Returns:
       TestData object.
     """
-    final_properties = {'tryjob':tryjob}
+    final_properties = {'tryjob': tryjob}
 
     # Provided properties override the defaults.
     final_properties.update(properties)
@@ -49,8 +50,10 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         extra_steps.extend(self.secrets_step_data())
       if not expect_failure:
         outputs = ['out.tar'] if on_device else ['output.fs']
-        extra_steps.append(self.tasks_step_data(
-          self.m.swarming.task_result(id='1', name='test', outputs=outputs)))
+        extra_steps.append(
+            self.tasks_step_data(
+                self.m.swarming.task_result(
+                    id='1', name='test', outputs=outputs)))
         extra_steps.append(self.test_step_data())
       extra_steps.append(self.args_test_data())
 
@@ -76,7 +79,8 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     args = self.m.json.output({
         'target': target,
         'variants': variants if variants else [],
-        'build_type': 'release'})
+        'build_type': 'release'
+    })
     return self.step_data('download build artifacts.read args.json', args)
 
   def shards_step_data(self, shards):
@@ -134,12 +138,11 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
             'name': 'hello',
             'output_file': 'hello.out',
             'result': result
-        },
-                  {
-                      'name': 'benchmark.catapult_json',
-                      'output_file': 'benchmark.catapult_json',
-                      'result': result
-                  }],
+        }, {
+            'name': 'benchmark.catapult_json',
+            'output_file': 'benchmark.catapult_json',
+            'result': result
+        }],
         'outputs': {
             'goodbye-txt': 'goodbye.txt'
         }

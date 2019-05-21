@@ -25,7 +25,8 @@ DEPS = [
 
 PROPERTIES = {
     'testbed':
-        Property(kind=str, help='The testbed swarming dimension.', default=None),
+        Property(
+            kind=str, help='The testbed swarming dimension.', default=None),
 }
 
 
@@ -53,7 +54,7 @@ def RunSteps(api, testbed):
   test_results = api.testing.deprecated_test(
       build_artifacts=build_artifacts,
       pool='fuchsia.tests.connectivity',
-      timeout_secs=60*60,
+      timeout_secs=60 * 60,
       pave=True,
       test_cmds=['run fuchsia-pkg://fuchsia.com/sl4f#meta/sl4f.cmx'],
       device_type='Intel NUC Kit NUC7i5DNHE',
@@ -71,7 +72,5 @@ def GenTests(api):
   # Test cases for running Fuchsia connectivity tests as a swarming task.
   yield api.fuchsia.test(
       'successful_run',
-      properties=dict(
-        run_tests=True,
-      ),
-    )
+      properties=dict(run_tests=True,),
+  )

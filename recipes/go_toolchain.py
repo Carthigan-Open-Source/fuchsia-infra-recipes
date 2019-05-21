@@ -1,33 +1,30 @@
 # Copyright 2017 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-
 """Recipe for building Go toolchain."""
 
 from recipe_engine.config import Enum, ReturnSchema, Single
 from recipe_engine.recipe_api import Property
 
-
 DEPS = [
-  'infra/checkout',
-  'infra/go',
-  'infra/gsutil',
-  'infra/jiri',
-  'recipe_engine/buildbucket',
-  'recipe_engine/cipd',
-  'recipe_engine/context',
-  'recipe_engine/file',
-  'recipe_engine/json',
-  'recipe_engine/path',
-  'recipe_engine/platform',
-  'recipe_engine/properties',
-  'recipe_engine/step',
+    'infra/checkout',
+    'infra/go',
+    'infra/gsutil',
+    'infra/jiri',
+    'recipe_engine/buildbucket',
+    'recipe_engine/cipd',
+    'recipe_engine/context',
+    'recipe_engine/file',
+    'recipe_engine/json',
+    'recipe_engine/path',
+    'recipe_engine/platform',
+    'recipe_engine/properties',
+    'recipe_engine/step',
 ]
 
 PROPERTIES = {
-  'platform':
-      Property(
-          kind=str, help='CIPD platform for the target', default=None),
+    'platform':
+        Property(kind=str, help='CIPD platform for the target', default=None),
 }
 
 
@@ -71,10 +68,10 @@ def RunSteps(api, platform):
       # in run.bash, ensuring that when the test runs, FD numbers will be
       # as expected.
       with api.step.nest('update run.bash'):
-        txt = api.file.read_text('read', run_bash,
-                                 test_data='#!/bin/bash\n# lol')
+        txt = api.file.read_text(
+            'read', run_bash, test_data='#!/bin/bash\n# lol')
         nlpos = txt.find('\n')
-        txt = txt[:nlpos+1] + 'exec 3>&-' + txt[nlpos:]
+        txt = txt[:nlpos + 1] + 'exec 3>&-' + txt[nlpos:]
         api.file.write_text('overwrite', run_bash, txt)
         api.step('chmod', ['chmod', '0755', run_bash])
 
@@ -84,16 +81,13 @@ def RunSteps(api, platform):
   if api.properties.get('tryjob'):
     return
 
-  go_version = api.file.read_text('read go version',
-                                  go_dir.join('VERSION'),
-                                  test_data='go1.8')
+  go_version = api.file.read_text(
+      'read go version', go_dir.join('VERSION'), test_data='go1.8')
   assert go_version, 'Cannot determine Go version'
 
   cipd_pkg_name = 'fuchsia/go/' + target_platform
   pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name,
-      package_root=go_dir,
-      install_mode='copy')
+      package_name=cipd_pkg_name, package_root=go_dir, install_mode='copy')
   pkg_def.add_dir(go_dir)
   pkg_def.add_version_file('.versions/go.cipd_version')
 
@@ -114,9 +108,9 @@ def RunSteps(api, platform):
       package_path=cipd_pkg_file,
       refs=['latest'],
       tags={
-        'version': go_version,
-        'git_repository': repository,
-        'git_revision': revision,
+          'version': go_version,
+          'git_repository': repository,
+          'git_revision': revision,
       },
   )
 
@@ -124,11 +118,11 @@ def RunSteps(api, platform):
       'fuchsia',
       cipd_pkg_file,
       api.gsutil.join('go', target_platform, cipd_pin.instance_id),
-      unauthenticated_url=True
-  )
+      unauthenticated_url=True)
 
 
 def GenTests(api):
+
   def props(platform):
     return {
         'platform': platform,
@@ -136,31 +130,20 @@ def GenTests(api):
         'checkout.manifest': 'third_party/go',
         'checkout.remote': 'https://fuchsia.googlesource.com/third_party/go',
     }
+
   def name(platform):
     return api.platform.name(platform.split('-')[0])
 
   for platform in ('linux-amd64', 'linux-arm64', 'mac-amd64'):
     yield (
-        api.checkout.test(
-            platform,
-            properties=props(platform),
-            tryjob=False) +
-        name(platform)
-    )
-    yield (
-        api.checkout.test(
-            platform + '_cq',
-            properties=props(platform),
-            tryjob=True) +
-        name(platform)
-    )
-    yield (
-        api.checkout.test(
-            platform + '_new',
-            properties=props(platform),
-            tryjob=False) +
-        name(platform) +
-        api.step_data('cipd search fuchsia/go/' + platform + ' ' +
-                      'git_revision:' + api.jiri.example_revision,
-                      api.cipd.example_search('fuchsia/go/' + platform, []))
-    )
+        api.checkout.test(platform, properties=props(platform), tryjob=False) +
+        name(platform))
+    yield (api.checkout.test(
+        platform + '_cq', properties=props(platform), tryjob=True) +
+           name(platform))
+    yield (api.checkout.test(
+        platform + '_new', properties=props(platform), tryjob=False) +
+           name(platform) + api.step_data(
+               'cipd search fuchsia/go/' + platform + ' ' + 'git_revision:' +
+               api.jiri.example_revision,
+               api.cipd.example_search('fuchsia/go/' + platform, [])))

@@ -44,7 +44,8 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
     with self.m.step.nest('ensure_buildset_lookup'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('fuchsia/infra/buildsetlookup/${platform}', version or 'latest')
+        pkgs.add_package('fuchsia/infra/buildsetlookup/${platform}', version or
+                         'latest')
         cipd_dir = self.m.path['start_dir'].join('cipd', 'buildsetlookup')
         self.m.cipd.ensure(cipd_dir, pkgs)
         self._buildset_lookup_tool = cipd_dir.join('buildsetlookup')

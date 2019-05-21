@@ -3,9 +3,9 @@
 # found in the LICENSE file.
 
 DEPS = [
-  'gsutil',
-  'recipe_engine/path',
-  'recipe_engine/buildbucket',
+    'gsutil',
+    'recipe_engine/path',
+    'recipe_engine/buildbucket',
 ]
 
 
@@ -19,39 +19,47 @@ def RunSteps(api):
   bucket = 'example'
   cloud_file = api.gsutil.join('path/', 'to', 'file/')
 
-  api.gsutil.upload(bucket, local_file, cloud_file,
+  api.gsutil.upload(
+      bucket,
+      local_file,
+      cloud_file,
       metadata={
-        'Test-Field': 'value',
-        'Remove-Me': None,
-        'x-custom-field': 'custom-value',
-        'Cache-Control': 'no-cache',
+          'Test-Field': 'value',
+          'Remove-Me': None,
+          'x-custom-field': 'custom-value',
+          'Cache-Control': 'no-cache',
       },
       unauthenticated_url=True)
 
   # Upload in parallel.
-  api.gsutil.upload(bucket, local_file, cloud_file,
+  api.gsutil.upload(
+      bucket,
+      local_file,
+      cloud_file,
       metadata={
-        'Test-Field': 'value',
-        'Remove-Me': None,
-        'x-custom-field': 'custom-value',
-        'Cache-Control': 'no-cache',
+          'Test-Field': 'value',
+          'Remove-Me': None,
+          'x-custom-field': 'custom-value',
+          'Cache-Control': 'no-cache',
       },
       unauthenticated_url=True,
       parallel_upload=True,
       multithreaded=True)
 
-  api.gsutil('cp',
-      'gs://%s/some/random/path/**' % bucket,
-      'gs://%s/staging' % bucket)
+  api.gsutil('cp', 'gs://%s/some/random/path/**' % bucket,
+             'gs://%s/staging' % bucket)
 
-  api.gsutil('cp',
-      api.gsutil.normalize('https://storage.cloud.google.com/' + bucket + '/' + cloud_file),
+  api.gsutil(
+      'cp',
+      api.gsutil.normalize('https://storage.cloud.google.com/' + bucket + '/' +
+                           cloud_file),
       local_file,
       name='gsutil download url')
 
   # Non-normalized URL.
   try:
-    api.gsutil('cp',
+    api.gsutil(
+        'cp',
         api.gsutil.normalize('https://someotherservice.localhost'),
         local_file,
         name='gsutil download url')
@@ -73,7 +81,6 @@ def RunSteps(api):
 
   anyFile = api.gsutil.join('path/', 'to/', 'file/')
   api.gsutil.upload_file_to_gcs(anyFile, "bucket")
-
 
 
 def GenTests(api):

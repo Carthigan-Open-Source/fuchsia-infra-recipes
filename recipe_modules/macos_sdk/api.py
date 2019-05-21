@@ -1,12 +1,13 @@
 # Copyright 2019 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-
 """The `macos_sdk` module provides safe functions to access a semi-hermetic
 XCode installation.
 Available only to Google-run bots."""
 from contextlib import contextmanager
 from recipe_engine import recipe_api
+
+
 class MacOSSDKApi(recipe_api.RecipeApi):
   """API for using OS X SDK distributed via CIPD."""
 

@@ -47,7 +47,8 @@ PROPERTIES = {
 
 def RunSteps(api, build_artifact_hash, gcs_bucket, host_cmd):
   upload_results = gcs_bucket is not ''
-  build_artifacts = api.testing.BuildArtifacts.download(api, build_artifact_hash)
+  build_artifacts = api.testing.BuildArtifacts.download(api,
+                                                        build_artifact_hash)
   build_artifacts.isolate(api)
 
   # Run all the tests
@@ -73,20 +74,22 @@ def RunSteps(api, build_artifact_hash, gcs_bucket, host_cmd):
   api.testing.requires_secrets
   api.testing.device_type
 
+
 def GenTests(api):
   yield api.testing.test(
-    'with_experiment_upload_test_outputs',
+      'with_experiment_upload_test_outputs',
       properties={
-          'experimental.upload_test_outputs':True,
+          'experimental.upload_test_outputs': True,
       },
   )
   # Test cases for running Fuchsia tests as a swarming task.
   yield api.testing.test(
       'isolated_tests_x64_with_secrets',
       properties={
-          'test.requires_secrets':True,
+          'test.requires_secrets': True,
       },
-  ) + api.path.exists(api.path['cleanup'].join('build-artifacts_tmp_1', 'secret_specs'))
+  ) + api.path.exists(api.path['cleanup'].join('build-artifacts_tmp_1',
+                                               'secret_specs'))
   yield api.testing.test(
       'isolated_tests_no_json',
       # Test a missing summary.json file. Clear the default steps and manage
@@ -102,30 +105,30 @@ def GenTests(api):
   yield api.testing.test(
       'isolated_tests_device',
       properties={
-          'test.device_type':'Intel NUC Kit NUC6i3SYK',
+          'test.device_type': 'Intel NUC Kit NUC6i3SYK',
       },
   )
   yield api.testing.test(
       'host_cmd_test_device',
       properties={
-          'test.device_type':'Intel NUC Kit NUC6i3SYK',
-          'host_cmd':['echo', 'hello'],
+          'test.device_type': 'Intel NUC Kit NUC6i3SYK',
+          'host_cmd': ['echo', 'hello'],
       },
   )
   yield api.testing.test(
       'isolated_test_device_no_pave',
       properties={
-          'test.device_type':'Intel NUC Kit NUC6i3SYK',
-          'test.pave':False,
+          'test.device_type': 'Intel NUC Kit NUC6i3SYK',
+          'test.pave': False,
       },
   )
   yield api.testing.test(
       'isolated_tests_device_arm64',
       properties={
-          'test.device_type':'Khadas Vim2 Max',
+          'test.device_type': 'Khadas Vim2 Max',
       },
       steps=[
-        api.testing.args_test_data('arm64'),
+          api.testing.args_test_data('arm64'),
       ],
   )
   yield api.testing.test(
@@ -166,12 +169,11 @@ def GenTests(api):
   yield api.testing.test(
       'upload_test_coverage',
       properties={
-          'test.build_type':'release',
+          'test.build_type': 'release',
       },
       steps=[
-        api.testing.args_test_data('x64', ['profile']),
-      ]
-  )
+          api.testing.args_test_data('x64', ['profile']),
+      ])
 
   # Test cases for testing in shards.
   # TODO(IN-984): during mass clean-up, move this into into api.testing.test_api.
@@ -180,6 +182,7 @@ def GenTests(api):
       'serial.txt',
       'out.tar',
   ]
+
   def test_task_data(*shard_names):
     results = []
     step_data = api.step_data(None)
@@ -190,11 +193,12 @@ def GenTests(api):
       step_data += api.testing.test_step_data(shard_name=name)
     step_data += api.testing.tasks_step_data(*results)
     return step_data
+
   yield (api.testing.test(
       'test_with_shards_arm64',
       clear_default_steps=True,
       properties={
-          'test.test_in_shards':True,
+          'test.test_in_shards': True,
       },
       steps=[
           api.testing.shards_step_data(shards=[
@@ -217,7 +221,7 @@ def GenTests(api):
       'test_with_Linux_shard',
       clear_default_steps=True,
       properties={
-          'test.test_in_shards':True,
+          'test.test_in_shards': True,
       },
       steps=[
           api.testing.shards_step_data(shards=[
@@ -241,7 +245,7 @@ def GenTests(api):
       'test_in_shards_mixed_failure',
       clear_default_steps=True,
       properties={
-          'test.test_in_shards':True,
+          'test.test_in_shards': True,
       },
       steps=[
           api.testing.shards_step_data(shards=[
@@ -302,50 +306,50 @@ def GenTests(api):
           api.testing.args_test_data(),
       ])
   yield (api.testing.test(
-    'with_experiment_serial_log',
-    clear_default_steps=True,
-    properties={
-        'test.test_in_shards':True,
-        'experimental.serial_log':True,
-    },
-    steps=[
-        api.testing.shards_step_data(shards=[
-            api.testsharder.shard(
-                name='Vim2',
-                tests=[
-                    api.testsharder.test(
-                        name='testa',
-                        path='/path/to/testa',
-                        os='linux',
-                    )
-                ],
-                dimensions=dict(device_type='Khadas Vim2 Max'),
-            ),
-        ]),
-        test_task_data('Vim2'),
-        api.testing.args_test_data('arm64'),
-    ]))
+      'with_experiment_serial_log',
+      clear_default_steps=True,
+      properties={
+          'test.test_in_shards': True,
+          'experimental.serial_log': True,
+      },
+      steps=[
+          api.testing.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='Vim2',
+                  tests=[
+                      api.testsharder.test(
+                          name='testa',
+                          path='/path/to/testa',
+                          os='linux',
+                      )
+                  ],
+                  dimensions=dict(device_type='Khadas Vim2 Max'),
+              ),
+          ]),
+          test_task_data('Vim2'),
+          api.testing.args_test_data('arm64'),
+      ]))
   yield (api.testing.test(
-    'with_experiment_ssh_into_qemu',
-    clear_default_steps=True,
-    properties={
-        'test.test_in_shards':True,
-        'experimental.ssh_into_qemu':True,
-    },
-    steps=[
-        api.testing.shards_step_data(shards=[
-            api.testsharder.shard(
-                name='QEMU',
-                tests=[
-                    api.testsharder.test(
-                        name='testa',
-                        path='/path/to/testa',
-                        os='fuchsia',
-                    )
-                ],
-                dimensions=dict(device_type='QEMU'),
-            ),
-        ]),
-        test_task_data('QEMU'),
-        api.testing.args_test_data('x64'),
-    ]))
+      'with_experiment_ssh_into_qemu',
+      clear_default_steps=True,
+      properties={
+          'test.test_in_shards': True,
+          'experimental.ssh_into_qemu': True,
+      },
+      steps=[
+          api.testing.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='QEMU',
+                  tests=[
+                      api.testsharder.test(
+                          name='testa',
+                          path='/path/to/testa',
+                          os='fuchsia',
+                      )
+                  ],
+                  dimensions=dict(device_type='QEMU'),
+              ),
+          ]),
+          test_task_data('QEMU'),
+          api.testing.args_test_data('x64'),
+      ]))

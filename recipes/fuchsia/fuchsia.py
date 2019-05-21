@@ -1,7 +1,6 @@
 # Copyright 2019 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-
 """ fuchsia.py - Builds and optionally tests the Fuchsia system.
 
 #### Bootstrapping Execution:
@@ -33,7 +32,6 @@ TODO(kjharland, IN-1102)
 TODO(kjharland, IN-1102)
 """
 
-
 from recipe_engine.recipe_api import Property
 
 from google import protobuf
@@ -61,80 +59,80 @@ DEPS = [
 
 
 def RunSteps(api):
-    run_tests = api.properties.get('run_tests', False)
-    run_tests = run_tests or api.properties.get('build.run_tests', False)
-    if run_tests:
-        RunBuildAndTestSteps(api)
-    else:
-        RunBuildOnlySteps(api)
+  run_tests = api.properties.get('run_tests', False)
+  run_tests = run_tests or api.properties.get('build.run_tests', False)
+  if run_tests:
+    RunBuildAndTestSteps(api)
+  else:
+    RunBuildOnlySteps(api)
 
 
 def RunBuildOnlySteps(api):
-    with api.step.nest('build') as build_step:
-        RunBuildSteps(api, build_step.presentation)
+  with api.step.nest('build') as build_step:
+    RunBuildSteps(api, build_step.presentation)
 
 
 def RunBuildAndTestSteps(api):
-    with api.step.nest('build') as build_step:
-        build = RunBuildSteps(api, build_step.presentation)
-        build_artifacts = CollectBuildArtifacts(api, build)
+  with api.step.nest('build') as build_step:
+    build = RunBuildSteps(api, build_step.presentation)
+    build_artifacts = CollectBuildArtifacts(api, build)
 
-    with api.step.nest('test') as test_step:
-        RunTestSteps(api, build_artifacts)
+  with api.step.nest('test') as test_step:
+    RunTestSteps(api, build_artifacts)
 
 
 def RunBuildSteps(api, presentation):
-    properties = ExtractKeysByPrefix(
-        api.properties.thaw(),
-        'checkout.',
-        'build.',
-    )
-    builder_name = '{}-subbuild'.format(api.buildbucket.build.builder.builder)
-    build = ScheduleChildBuild(api, builder_name, **properties)
-    presentation.links[build.builder.builder] = (
-        'https://ci.chromium.org/b/%s' % build.id)
-    builds_dict = api.buildbucket.collect_builds(
-        [build.id],
-        step_name='collect',
-    )
-    output_build = builds_dict[build.id]
-    if output_build.status == common_pb2.FAILURE:
-        raise api.step.StepFailure('build failed')
-    return output_build
+  properties = ExtractKeysByPrefix(
+      api.properties.thaw(),
+      'checkout.',
+      'build.',
+  )
+  builder_name = '{}-subbuild'.format(api.buildbucket.build.builder.builder)
+  build = ScheduleChildBuild(api, builder_name, **properties)
+  presentation.links[build.builder.builder] = ('https://ci.chromium.org/b/%s' %
+                                               build.id)
+  builds_dict = api.buildbucket.collect_builds(
+      [build.id],
+      step_name='collect',
+  )
+  output_build = builds_dict[build.id]
+  if output_build.status == common_pb2.FAILURE:
+    raise api.step.StepFailure('build failed')
+  return output_build
 
 
 def RunTestSteps(api, build_artifacts):
-    tryjob = len(api.buildbucket.build_input.gerrit_changes) > 0
+  tryjob = len(api.buildbucket.build_input.gerrit_changes) > 0
 
-    # Handle illegal settings around secrets.
-    if api.testing.requires_secrets:
-        if tryjob or api.testing.device_type != 'QEMU':
-            raise api.step.InfraFailure(
-                'the secrets pipeline is only supported in CI and on QEMU')
+  # Handle illegal settings around secrets.
+  if api.testing.requires_secrets:
+    if tryjob or api.testing.device_type != 'QEMU':
+      raise api.step.InfraFailure(
+          'the secrets pipeline is only supported in CI and on QEMU')
 
-    # TODO(IN-899) Retry this step a number of times before completely failing.
-    all_results = api.testing.test(build_artifacts)
+  # TODO(IN-899) Retry this step a number of times before completely failing.
+  all_results = api.testing.test(build_artifacts)
 
-    # Upload test results
-    gcs_bucket = api.properties.get('gcs_bucket')
-    if gcs_bucket and not tryjob:
-        for test_results in all_results:
-            test_results.upload_results(
-                gcs_bucket=gcs_bucket,
-                process_coverage_data='profile' in build_artifacts.variants,
-                llvm_profdata=build_artifacts.llvm_profdata,
-                llvm_cov=build_artifacts.llvm_cov,
-                ids_txt=build_artifacts.ids,
-            )
+  # Upload test results
+  gcs_bucket = api.properties.get('gcs_bucket')
+  if gcs_bucket and not tryjob:
+    for test_results in all_results:
+      test_results.upload_results(
+          gcs_bucket=gcs_bucket,
+          process_coverage_data='profile' in build_artifacts.variants,
+          llvm_profdata=build_artifacts.llvm_profdata,
+          llvm_cov=build_artifacts.llvm_cov,
+          ids_txt=build_artifacts.ids,
+      )
 
-    # Raise test failures
-    with api.step.defer_results():
-        for test_results in all_results:
-            test_results.raise_failures()
+  # Raise test failures
+  with api.step.defer_results():
+    for test_results in all_results:
+      test_results.raise_failures()
 
 
 def CollectBuildArtifacts(api, build):
-    """Downloads isolated build artifacts from a build.
+  """Downloads isolated build artifacts from a build.
 
     The build must have the outgoing property BUILD_ARTIFACT_HASH_PROPERTY.
 
@@ -147,25 +145,25 @@ def CollectBuildArtifacts(api, build):
     Raises:
       A StepFailure if no BUILD_ARTIFACT_HASH_PROPERTY is found.
     """
-    props = json_format.MessageToDict(build.output.properties)
-    build_artifact_hash = props.get(BUILD_ARTIFACT_HASH_PROPERTY)
-    if not build_artifact_hash:
-        raise api.step.StepFailure(
-            'no `%s` property found' % BUILD_ARTIFACT_HASH_PROPERTY)
-    return api.testing.BuildArtifacts.download(api, build_artifact_hash)
+  props = json_format.MessageToDict(build.output.properties)
+  build_artifact_hash = props.get(BUILD_ARTIFACT_HASH_PROPERTY)
+  if not build_artifact_hash:
+    raise api.step.StepFailure('no `%s` property found' %
+                               BUILD_ARTIFACT_HASH_PROPERTY)
+  return api.testing.BuildArtifacts.download(api, build_artifact_hash)
 
 
 def ExtractKeysByPrefix(input_dict, *prefixes):
-    """Extract all keys from inDict that start with any of the given prefixes"""
-    return {
-        k: v for k, v in input_dict.iteritems()
-        for prefix in prefixes
-        if k.startswith(prefix)
-    }
+  """Extract all keys from inDict that start with any of the given prefixes"""
+  return {
+      k: v for k, v in input_dict.iteritems()
+      for prefix in prefixes
+      if k.startswith(prefix)
+  }
 
 
 def ScheduleChildBuild(api, builder_name, **properties):
-    """Schedules a buildbucket job for a builder.
+  """Schedules a buildbucket job for a builder.
 
   The build receives these input properties by default:
     gcs_bucket: The name of the GCS bucket to upload data to.
@@ -180,26 +178,26 @@ def ScheduleChildBuild(api, builder_name, **properties):
   Returns:
      A Buildbucket Build (https://chromium.googlesource.com/infra/luci/luci-go/+/master/buildbucket/proto/build.proto)
   """
-    assert builder_name, "builder_name is required"
-    final_properties = {
-        'gcs_bucket': api.properties.get('gcs_bucket'),
-        'parent_id': str(api.buildbucket.build_id),
-    }
-    final_properties.update(properties)
-    parent = api.buildbucket.build.builder
-    req = api.buildbucket.schedule_request(
-        builder=builder_name,
-        project=parent.project,
-        bucket=parent.bucket,
-        properties=final_properties,
-    )
-    return api.buildbucket.schedule([req], step_name='schedule')[0]
+  assert builder_name, "builder_name is required"
+  final_properties = {
+      'gcs_bucket': api.properties.get('gcs_bucket'),
+      'parent_id': str(api.buildbucket.build_id),
+  }
+  final_properties.update(properties)
+  parent = api.buildbucket.build.builder
+  req = api.buildbucket.schedule_request(
+      builder=builder_name,
+      project=parent.project,
+      bucket=parent.bucket,
+      properties=final_properties,
+  )
+  return api.buildbucket.schedule([req], step_name='schedule')[0]
 
 
 def GenTests(api):
 
-    def ci_build_message(api, output_props=None, **kwargs):
-        """Generates a Buildbucket Build message.
+  def ci_build_message(api, output_props=None, **kwargs):
+    """Generates a Buildbucket Build message.
 
     Args:
       output_props (Dict): output properties to set on the build.
@@ -207,96 +205,96 @@ def GenTests(api):
 
     See BuildBucketTestApi.ci_build_message for full parameter documentation.
     """
-        msg = api.buildbucket.ci_build_message(**kwargs)
-        msg.output.properties.update(output_props if output_props else {})
-        return msg
+    msg = api.buildbucket.ci_build_message(**kwargs)
+    msg.output.properties.update(output_props if output_props else {})
+    return msg
 
-    def child_build_steps(api, build):
-        """Generates step data to schedule and collect from a child build
+  def child_build_steps(api, build):
+    """Generates step data to schedule and collect from a child build
 
     Args:
       build (Build): The build to schedule and collect from (https://chromium.googlesource.com/infra/luci/luci-go/+/master/buildbucket/proto/build.proto)
     """
-        mock_schedule_data = api.buildbucket.simulated_schedule_output(
-            step_name='build.schedule',
-            batch_response=rpc_pb2.BatchResponse(
-                responses=[dict(schedule_build=dict(id=build.id))],),
-        )
-        mock_collect_data = api.buildbucket.simulated_collect_output(
-            step_name='build.collect',
-            builds=[build],
-        )
-        return mock_schedule_data + mock_collect_data
+    mock_schedule_data = api.buildbucket.simulated_schedule_output(
+        step_name='build.schedule',
+        batch_response=rpc_pb2.BatchResponse(
+            responses=[dict(schedule_build=dict(id=build.id))],),
+    )
+    mock_collect_data = api.buildbucket.simulated_collect_output(
+        step_name='build.collect',
+        builds=[build],
+    )
+    return mock_schedule_data + mock_collect_data
 
-    yield api.fuchsia.test(
-        'successful_build_and_test',
-        clear_default_steps=True,
-        properties=dict(run_tests=True,),
-        steps=[
-            child_build_steps(
-                api=api,
-                build=ci_build_message(
-                    api=api,
-                    output_props={BUILD_ARTIFACT_HASH_PROPERTY: 'abc'},
-                    status='SUCCESS',
-                ),
-            ),
-            api.override_step_data(
-                'test.collect',
-                api.swarming.collect([
-                    api.swarming.task_result(
-                        id='610',
-                        name='QEMU',
-                        outputs=['out.tar'],
-                    ),
-                ])),
-        ])
+  yield api.fuchsia.test(
+      'successful_build_and_test',
+      clear_default_steps=True,
+      properties=dict(run_tests=True,),
+      steps=[
+          child_build_steps(
+              api=api,
+              build=ci_build_message(
+                  api=api,
+                  output_props={BUILD_ARTIFACT_HASH_PROPERTY: 'abc'},
+                  status='SUCCESS',
+              ),
+          ),
+          api.override_step_data(
+              'test.collect',
+              api.swarming.collect([
+                  api.swarming.task_result(
+                      id='610',
+                      name='QEMU',
+                      outputs=['out.tar'],
+                  ),
+              ])),
+      ])
 
-    yield api.fuchsia.test(
-        'build_failed',
-        clear_default_steps=True,
-        properties=dict(),
-        steps=[
-            child_build_steps(
-                api=api,
-                build=ci_build_message(
-                    api=api,
-                    output_props={BUILD_ARTIFACT_HASH_PROPERTY: 'abc'},
-                    status='FAILURE',
-                ),
-            ),
-        ])
+  yield api.fuchsia.test(
+      'build_failed',
+      clear_default_steps=True,
+      properties=dict(),
+      steps=[
+          child_build_steps(
+              api=api,
+              build=ci_build_message(
+                  api=api,
+                  output_props={BUILD_ARTIFACT_HASH_PROPERTY: 'abc'},
+                  status='FAILURE',
+              ),
+          ),
+      ])
 
-    yield api.fuchsia.test(
-        'build_passed_but_hash_is_missing',
-        clear_default_steps=True,
-        properties=dict(run_tests=True,),
-        steps=[
-            child_build_steps(
-                api=api,
-                build=ci_build_message(
-                    api=api,
-                    status='SUCCESS',
-                ),
-            )
-        ])
+  yield api.fuchsia.test(
+      'build_passed_but_hash_is_missing',
+      clear_default_steps=True,
+      properties=dict(run_tests=True,),
+      steps=[
+          child_build_steps(
+              api=api,
+              build=ci_build_message(
+                  api=api,
+                  status='SUCCESS',
+              ),
+          )
+      ])
 
-    # Test cases for exercising the secrets pipeline.
-    yield api.fuchsia.test(
-        'requires_secrets_illegaly',
-        clear_default_steps=True,
-        properties={
-            'build.run_tests': True,
-            'test.requires_secrets': True,
-            'test.device_type': 'NUC',
-        },
-        steps=[
-            child_build_steps(
-                api=api,
-                build=ci_build_message(
-                    api=api,
-                    status='SUCCESS',
-                    output_props={BUILD_ARTIFACT_HASH_PROPERTY: 'abc'},
-                ),
-            ),
-        ])
+  # Test cases for exercising the secrets pipeline.
+  yield api.fuchsia.test(
+      'requires_secrets_illegaly',
+      clear_default_steps=True,
+      properties={
+          'build.run_tests': True,
+          'test.requires_secrets': True,
+          'test.device_type': 'NUC',
+      },
+      steps=[
+          child_build_steps(
+              api=api,
+              build=ci_build_message(
+                  api=api,
+                  status='SUCCESS',
+                  output_props={BUILD_ARTIFACT_HASH_PROPERTY: 'abc'},
+              ),
+          ),
+      ])

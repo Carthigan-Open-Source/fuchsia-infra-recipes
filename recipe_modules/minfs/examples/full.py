@@ -10,24 +10,24 @@ DEPS = [
 
 
 def RunSteps(api):
-    minfs_path = api.path['start_dir'].join('out', 'build-zircon', 'tools',
-                                            'minfs')
+  minfs_path = api.path['start_dir'].join('out', 'build-zircon', 'tools',
+                                          'minfs')
 
-    # Ensure no default path exists & that it can be set.
-    assert not api.minfs.minfs_path
-    api.minfs.minfs_path = minfs_path
-    assert api.minfs.minfs_path == minfs_path
+  # Ensure no default path exists & that it can be set.
+  assert not api.minfs.minfs_path
+  api.minfs.minfs_path = minfs_path
+  assert api.minfs.minfs_path == minfs_path
 
-    # Create a 200mb minfs image with a specific name
-    api.minfs.create(
-        path=api.path.join(api.path['start_dir'], 'image.minfs'), size="200M")
+  # Create a 200mb minfs image with a specific name
+  api.minfs.create(
+      path=api.path.join(api.path['start_dir'], 'image.minfs'), size="200M")
 
-    # Copy a file from that image
-    api.minfs.cp('file-on-image.json', 'file-on-host.json', 'image.minfs')
+  # Copy a file from that image
+  api.minfs.cp('file-on-image.json', 'file-on-host.json', 'image.minfs')
 
-    # Copy everything from the image
-    api.minfs.copy_image('copy_image_step', 'image.minfs', 'output_path')
+  # Copy everything from the image
+  api.minfs.copy_image('copy_image_step', 'image.minfs', 'output_path')
 
 
 def GenTests(api):
-    yield api.test('basic')
+  yield api.test('basic')

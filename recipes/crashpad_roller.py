@@ -45,8 +45,7 @@ PROPERTIES = {
         Property(
             kind=List(str),
             default=[],
-            help=
-            'The list of lockfiles to update in "${manifest}=${lockfile}" format'
+            help='The list of lockfiles to update in "${manifest}=${lockfile}" format'
         ),
 }
 

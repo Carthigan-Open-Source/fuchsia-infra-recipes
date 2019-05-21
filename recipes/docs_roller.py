@@ -100,8 +100,8 @@ def gen_zircon_gndoc(api):
   zircon_data = api.path['cleanup'].join('zircon.json')
 
   with api.context(cwd=zircon_path):
-    gn_gen(api, [], api.path['start_dir'].join('out', 'build-zircon'), zircon_data,
-           'zircon', zircon_path)
+    gn_gen(api, [], api.path['start_dir'].join('out', 'build-zircon'),
+           zircon_data, 'zircon', zircon_path)
 
   gndoc(api, ["-in", zircon_data], zircon_path)
 
@@ -116,9 +116,7 @@ def gen_gndoc(api, packages):
         'import("//products/core.gni")',
     ]
     if packages:
-      args.append(
-          'base_package_labels += ["%s"]' %
-          '","'.join(packages))
+      args.append('base_package_labels += ["%s"]' % '","'.join(packages))
 
     data = api.path['cleanup'].join('%s.json' % target)
 
@@ -211,15 +209,16 @@ def GenTests(api):
                  "path": "/path/to/build",
                  "relativePath": "build",
                  "remote": "https://fuchsia.googlesource.com/build",
-             }])) + api.step_data('gndoc.gn args --list (zircon)',
-                                  api.json.output([{
-                                      "current": {
-                                          "file": "//zircon/out/x64/args.gn",
-                                          "line": 1,
-                                          "value": "\"x64\""
-                                      },
-                                      "default": {
-                                          "value": "\"\""
-                                      },
-                                      "name": "target_cpu"
-                                  }])))
+             }])) + api.step_data(
+                 'gndoc.gn args --list (zircon)',
+                 api.json.output([{
+                     "current": {
+                         "file": "//zircon/out/x64/args.gn",
+                         "line": 1,
+                         "value": "\"x64\""
+                     },
+                     "default": {
+                         "value": "\"\""
+                     },
+                     "name": "target_cpu"
+                 }])))

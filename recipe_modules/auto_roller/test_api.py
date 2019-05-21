@@ -10,16 +10,17 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
   def success(self):
     """Returns mock data indicating a successful roll."""
     return self.m.json.output({
-      'status': 'MERGED',
-      'labels': {'Commit-Queue': {'approved':{}}}
+        'status': 'MERGED',
+        'labels': {
+            'Commit-Queue': {
+                'approved': {}
+            }
+        }
     })
 
   def failure(self):
     """Returns mock data indicating a CQ failure."""
-    return self.m.json.output({
-      'status': 'NEW',
-      'labels': {'Commit-Queue': {}}
-    })
+    return self.m.json.output({'status': 'NEW', 'labels': {'Commit-Queue': {}}})
 
   def dry_run(self):
     """Returns mock data indicating a dry run is complete."""
@@ -41,6 +42,10 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
   def abandoned(self):
     """Returns mock data indicating a successful roll."""
     return self.m.json.output({
-      'status': 'ABANDONED',
-      'labels': {'Commit-Queue': {'approved':{}}}
+        'status': 'ABANDONED',
+        'labels': {
+            'Commit-Queue': {
+                'approved': {}
+            }
+        }
     })

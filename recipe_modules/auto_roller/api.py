@@ -4,7 +4,6 @@
 
 from recipe_engine import recipe_api
 
-
 UPSTREAM_REF = 'master'
 
 
@@ -65,7 +64,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
     if check_untracked:
       args.append('--others')
     with self.m.context(cwd=repo_dir):
-      step_result = self.m.git('ls-files', *args,
+      step_result = self.m.git(
+          'ls-files',
+          *args,
           name='check for no-op commit',
           stdout=self.m.raw_io.output(),
           step_test_data=lambda: self.m.raw_io.test_api.stream_output('hello'))
@@ -107,9 +108,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
         self.m.git('add', '--all', '--intent-to-add')
 
       # Compute the git diff for the uncommitted changes in the tree.
-      diff_step = self.m.git('diff',
-                 stdout=self.m.raw_io.output(),
-                 step_test_data=lambda: self.m.raw_io.test_api.stream_output('a diff'))
+      diff_step = self.m.git(
+          'diff',
+          stdout=self.m.raw_io.output(),
+          step_test_data=lambda: self.m.raw_io.test_api.stream_output('a diff'))
 
       # TODO(mknyszek): Include the committer's personal information (such as
       # the service account email for this recipe run) to the value that's
@@ -119,10 +121,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
       # (and do not conflict with themselves).
 
       # Hash the diff and commit information.
-      hash_step = self.m.git('hash-object',
-                 self.m.raw_io.input(diff_step.stdout),
-                 stdout=self.m.raw_io.output(),
-                 step_test_data=lambda: self.m.raw_io.test_api.stream_output('abc123'))
+      hash_step = self.m.git(
+          'hash-object',
+          self.m.raw_io.input(diff_step.stdout),
+          stdout=self.m.raw_io.output(),
+          step_test_data=lambda: self.m.raw_io.test_api.stream_output('abc123'))
 
       change_id = 'I%s' % hash_step.stdout.strip()
 
@@ -135,14 +138,15 @@ class AutoRollerApi(recipe_api.RecipeApi):
         self.m.git.push('HEAD:refs/for/%s' % UPSTREAM_REF)
       except:
         # Revive the existing roll attempt.
-        self.m.gerrit.restore_change('restoring previous roll attempt', change_id)
+        self.m.gerrit.restore_change('restoring previous roll attempt',
+                                     change_id)
 
       # Surface a link to the change by querying gerrit for the change ID. If
       # it's the only commit with that change ID (highly likely) then it will
       # open it automatically. Unfortunately the full change ID doesn't
       # exhibit this same behavior, so we avoid using it.
-      self.m.step.active_result.presentation.links[self._gerrit_link_name] = self._gerrit_link(
-        change_id)
+      self.m.step.active_result.presentation.links[
+          self._gerrit_link_name] = self._gerrit_link(change_id)
 
     # Represents the full (unique) change ID for this change and is necessary
     # for any API calls.
@@ -177,10 +181,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
     self.m.time.sleep(30)
 
     # TODO(mknyszek): Figure out a cleaner solution than polling.
-    for i in range(int(self.poll_timeout_secs/self.poll_interval_secs)):
+    for i in range(int(self.poll_timeout_secs / self.poll_interval_secs)):
       # Check the status of the CL.
       with self.m.context(infra_steps=True):
-        change = self.m.gerrit.change_details('check if done (%d)' % i, change_id)
+        change = self.m.gerrit.change_details('check if done (%d)' % i,
+                                              change_id)
 
       # If the CQ label is un-set, then that means either:
       # * CQ failed (production mode), or
@@ -248,8 +253,15 @@ class AutoRollerApi(recipe_api.RecipeApi):
             test_data=self.m.json.test_api.output({}),
         )
 
-  def attempt_roll(self, gerrit_project, repo_dir, commit_message, commit_untracked=False,
-                   dry_run=False, origin_host=None, commit_ids=None, send_comment=True):
+  def attempt_roll(self,
+                   gerrit_project,
+                   repo_dir,
+                   commit_message,
+                   commit_untracked=False,
+                   dry_run=False,
+                   origin_host=None,
+                   commit_ids=None,
+                   send_comment=True):
     """Attempts to submit local edits via the CQ.
 
     It additionally has two modes of operation, dry-run mode and production mode.
@@ -323,21 +335,22 @@ class AutoRollerApi(recipe_api.RecipeApi):
     elif result == CQResult.FAILURE:
       self._abandon_change_and_fail(reason='CQ failed', change_id=change_id)
     elif result == CQResult.TIMEOUT:
-      self._abandon_change_and_fail(reason='auto-roller timeout', change_id=change_id)
+      self._abandon_change_and_fail(
+          reason='auto-roller timeout', change_id=change_id)
 
   def _abandon_change_and_fail(self, reason, change_id):
     self.m.gerrit.abandon('abandon roll: ' + reason, change_id)
     gerrit_link = self._gerrit_link(change_id)
-    self.m.step.active_result.presentation.links[self._gerrit_link_name] = self._gerrit_link(
-      change_id)
+    self.m.step.active_result.presentation.links[
+        self._gerrit_link_name] = self._gerrit_link(change_id)
 
     raise self.m.step.StepFailure(
-      'Failed to roll changes: {reason}.\n\n'
-      'See the link titled "{link}" in the build console to access the Gerrit '
-      'change, and the failed tryjobs.'.format(
-          reason=reason, link=self._gerrit_link_name,
-      ))
-
+        'Failed to roll changes: {reason}.\n\n'
+        'See the link titled "{link}" in the build console to access the Gerrit '
+        'change, and the failed tryjobs.'.format(
+            reason=reason,
+            link=self._gerrit_link_name,
+        ))
 
   def _gerrit_link(self, change_id):
     return self.m.url.join(self.m.gerrit.host, 'q', change_id)

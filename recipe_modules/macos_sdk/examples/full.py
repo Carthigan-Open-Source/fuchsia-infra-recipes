@@ -9,9 +9,11 @@ DEPS = [
     'recipe_engine/step',
 ]
 
+
 def RunSteps(api):
   with api.macos_sdk():
     api.step('foo', ['do', 'foo'])
+
 
 def GenTests(api):
   for platform in ('linux', 'mac', 'win'):

@@ -20,88 +20,90 @@ DEPS = [
 
 PROPERTIES = {
     'project':
-    Property(kind=str, help='Jiri remote manifest project'),
+        Property(kind=str, help='Jiri remote manifest project'),
     'manifest':
-    Property(kind=str, help='Jiri manifest to use'),
+        Property(kind=str, help='Jiri manifest to use'),
     'remote':
-    Property(kind=str, help='Remote manifest repository'),
+        Property(kind=str, help='Remote manifest repository'),
     'checkout_snapshot':
-    Property(kind=bool,
-             help='Whether or not to checkout from a Jiri snapshot.'
-             ' Snapshot is expected to be found at the location specified by'
-             ' BuildBucket input.',
-             default=False),
+        Property(
+            kind=bool,
+            help='Whether or not to checkout from a Jiri snapshot.'
+            ' Snapshot is expected to be found at the location specified by'
+            ' BuildBucket input.',
+            default=False),
     'sdk_builders':
-    Property(kind=List(basestring),
-             help='List of SDK builders to trigger.',
-             default=[])
+        Property(
+            kind=List(basestring),
+            help='List of SDK builders to trigger.',
+            default=[])
 }
 
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, sdk_builders):
-    build = api.buildbucket.build
+  build = api.buildbucket.build
 
-    sdk_id = str(build.id)
+  sdk_id = str(build.id)
 
-    properties = {'sdk_id': sdk_id}
+  properties = {'sdk_id': sdk_id}
 
-    sdk_schedule_reqs = []
+  sdk_schedule_reqs = []
 
-    for sdk_builder in sdk_builders:
-        sdk_schedule_reqs.append(
-            api.buildbucket.schedule_request(builder=sdk_builder,
-                                             properties=properties))
+  for sdk_builder in sdk_builders:
+    sdk_schedule_reqs.append(
+        api.buildbucket.schedule_request(
+            builder=sdk_builder, properties=properties))
 
-    if checkout_snapshot:
-        if api.properties.get('tryjob'):
-            assert len(build.input.gerrit_changes) == 1
-            checkout = api.checkout.from_patchset_snapshot(
-                path=api.path['start_dir'],
-                gerrit_change=build.input.gerrit_changes[0])
-        else:
-            checkout = api.checkout.from_commit_snapshot(
-                path=api.path['start_dir'],
-                gitiles_commit=build.input.gitiles_commit)
+  if checkout_snapshot:
+    if api.properties.get('tryjob'):
+      assert len(build.input.gerrit_changes) == 1
+      checkout = api.checkout.from_patchset_snapshot(
+          path=api.path['start_dir'],
+          gerrit_change=build.input.gerrit_changes[0])
     else:
-        assert manifest
-        assert remote
-        checkout = api.checkout.fuchsia_with_options(
-            path=api.path['start_dir'],
-            build=build,
-            manifest=manifest,
-            remote=remote,
-            project=project,
-        )
+      checkout = api.checkout.from_commit_snapshot(
+          path=api.path['start_dir'], gitiles_commit=build.input.gitiles_commit)
+  else:
+    assert manifest
+    assert remote
+    checkout = api.checkout.fuchsia_with_options(
+        path=api.path['start_dir'],
+        build=build,
+        manifest=manifest,
+        remote=remote,
+        project=project,
+    )
 
-    # To avoid write conflicts, only upload a snapshot if this is the top-level
-    # build for this version of the SDK. Sub-builds will have the sdk_id set to
-    # something other than build_id.
-    api.gsutil.ensure_gsutil()
-    snapshot_file = api.path['cleanup'].join('jiri.snapshot')
-    api.jiri.snapshot(snapshot_file)
-    api.gsutil.upload(bucket='fuchsia-snapshots',
-                      src=snapshot_file,
-                      dst=sdk_id,
-                      link_name='jiri.snapshot',
-                      name='upload jiri.snapshot')
+  # To avoid write conflicts, only upload a snapshot if this is the top-level
+  # build for this version of the SDK. Sub-builds will have the sdk_id set to
+  # something other than build_id.
+  api.gsutil.ensure_gsutil()
+  snapshot_file = api.path['cleanup'].join('jiri.snapshot')
+  api.jiri.snapshot(snapshot_file)
+  api.gsutil.upload(
+      bucket='fuchsia-snapshots',
+      src=snapshot_file,
+      dst=sdk_id,
+      link_name='jiri.snapshot',
+      name='upload jiri.snapshot')
 
 
 def GenTests(api):
-    topaz_properties = api.properties(
-        project='integration',
-        manifest='fuchsia/topaz/topaz',
-        remote='https://fuchsia.googlesource.com/integration',
-        sdk_builders=['core-x64', 'core-arm64'])
+  topaz_properties = api.properties(
+      project='integration',
+      manifest='fuchsia/topaz/topaz',
+      remote='https://fuchsia.googlesource.com/integration',
+      sdk_builders=['core-x64', 'core-arm64'])
 
-    topaz_local_ci = topaz_properties + api.buildbucket.ci_build(
-        git_repo='https://fuchsia.googlesource.com/topaz',)
+  topaz_local_ci = topaz_properties + api.buildbucket.ci_build(
+      git_repo='https://fuchsia.googlesource.com/topaz',)
 
-    topaz_local_cq = topaz_properties + api.buildbucket.try_build(
-    ) + api.properties(tryjob=True)
+  topaz_local_cq = topaz_properties + api.buildbucket.try_build(
+  ) + api.properties(tryjob=True)
 
-    yield (api.test('local_ci') + topaz_local_ci)
-    yield (api.test('local_cq') + topaz_local_cq)
-    yield (api.test('snapshot_ci') + topaz_local_ci +
-           api.properties(checkout_snapshot=True))
-    yield (api.test('snapshot_cq') + topaz_local_cq +
-           api.properties(checkout_snapshot=True))
+  yield (api.test('local_ci') + topaz_local_ci)
+  yield (api.test('local_cq') + topaz_local_cq)
+  yield (api.test('snapshot_ci') + topaz_local_ci +
+         api.properties(checkout_snapshot=True))
+  yield (api.test('snapshot_cq') + topaz_local_cq +
+         api.properties(checkout_snapshot=True))

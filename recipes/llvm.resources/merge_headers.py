@@ -2,7 +2,6 @@
 # Copyright 2018 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-
 """Merges headers from two different paths, surrounding differing blocks with
 macro guards that can be specified via command line argument.
 
@@ -33,11 +32,11 @@ def copyfile(src_a, src_b, dst, def_a=None, def_b=None):
   out = []
   blocks = s.get_matching_blocks()
   for i in range(0, len(blocks) - 1):
-    out.extend(a[blocks[i].a:blocks[i].a+blocks[i].size])
-    diff_a = a[blocks[i].a+blocks[i].size:blocks[i+1].a]
+    out.extend(a[blocks[i].a:blocks[i].a + blocks[i].size])
+    diff_a = a[blocks[i].a + blocks[i].size:blocks[i + 1].a]
     if diff_a and def_a:
       out.extend(['#ifdef %s\n' % def_a] + diff_a + ['#endif\n'])
-    diff_b = b[blocks[i].b+blocks[i].size:blocks[i+1].b]
+    diff_b = b[blocks[i].b + blocks[i].size:blocks[i + 1].b]
     if diff_b and def_b:
       out.extend(['#ifdef %s\n' % def_b] + diff_b + ['#endif\n'])
 
@@ -69,8 +68,8 @@ def copytree(src_a, src_b, dst, def_a=None, def_b=None):
 
 def main():
   parser = argparse.ArgumentParser()
-  parser.add_argument('-o', '--out', default=os.getcwd(),
-                      help='destination path')
+  parser.add_argument(
+      '-o', '--out', default=os.getcwd(), help='destination path')
   parser.add_argument('--def1', help='define value for first path')
   parser.add_argument('--def2', help='define value for second path')
   parser.add_argument('path1', help='first path')

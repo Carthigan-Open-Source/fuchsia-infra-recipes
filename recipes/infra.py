@@ -40,7 +40,10 @@ PROPERTIES = {
     'remote':
         Property(kind=str, help='Remote manifest repository'),
     'cipd_path':
-        Property(kind=str, help='The CIPD base path to use for package uploads', default='fuchsia/infra'),
+        Property(
+            kind=str,
+            help='The CIPD base path to use for package uploads',
+            default='fuchsia/infra'),
 }
 
 # The current list of platforms that we build for.
@@ -53,7 +56,9 @@ GO_OS_ARCH = (
 # A JSON file at the root of the git project which lists the packages to publish.
 PACKAGES_TO_PUBLISH_FILE = "packages_to_publish.json"
 
-def UploadPackage(api, bin_name, bin_dir, cipd_path, revision, remote, platform):
+
+def UploadPackage(api, bin_name, bin_dir, cipd_path, revision, remote,
+                  platform):
   """
   Creates and uploads a CIPD package containing the tool at bin_dir/bin_name.
 
@@ -95,11 +100,13 @@ def RunSteps(api, cipd_path, project, manifest, remote):
 
   # Checkout the project at the specified patch.
   with api.context(infra_steps=True):
-    api.checkout.with_options(path=api.path['start_dir'],
-                 manifest=manifest,
-                 remote=remote,
-                 project=project,
-                 build_input=build_input,)
+    api.checkout.with_options(
+        path=api.path['start_dir'],
+        manifest=manifest,
+        remote=remote,
+        project=project,
+        build_input=build_input,
+    )
 
   # A string representing the absolute path where Jiri places the project.
   path = api.jiri.project([project]).json.output[0]['path']
@@ -111,7 +118,8 @@ def RunSteps(api, cipd_path, project, manifest, remote):
 
     # Load packages from PACKAGES_TO_PUBLISH_FILE if present.
     packages = ()
-    if api.path.exists(api.path.join(api.context.cwd, PACKAGES_TO_PUBLISH_FILE)):
+    if api.path.exists(
+        api.path.join(api.context.cwd, PACKAGES_TO_PUBLISH_FILE)):
       step_result = api.json.read('read packages', PACKAGES_TO_PUBLISH_FILE)
       packages = step_result.json.output
 
@@ -127,80 +135,72 @@ def RunSteps(api, cipd_path, project, manifest, remote):
           if not api.properties.get('tryjob', False):
             revision = str(build_input.gitiles_commit.id)
             assert revision
-            UploadPackage(api, bin_name, bin_dir, cipd_path, revision, remote, platform)
+            UploadPackage(api, bin_name, bin_dir, cipd_path, revision, remote,
+                          platform)
 
 
 def GenTests(api):
   revision = 'a1b2c3'
 
   ci_build = api.buildbucket.ci_build(
-    git_repo='https://fuchsia.googlesource.com/infra/infra',
-    revision=revision,
+      git_repo='https://fuchsia.googlesource.com/infra/infra',
+      revision=revision,
   )
   try_build = api.buildbucket.try_build(
-    git_repo='https://fuchsia.googlesource.com/infra/infra',
-  )
+      git_repo='https://fuchsia.googlesource.com/infra/infra',)
 
   def packages_to_publish_file(packages=()):
     return (
-      # Make sure PACKAGES_TO_PUBLISH_FILE exists.
-      api.path.exists(api.path['start_dir'].join(
-        'path', 'to', 'infra', 'infra', PACKAGES_TO_PUBLISH_FILE)) +
+        # Make sure PACKAGES_TO_PUBLISH_FILE exists.
+        api.path.exists(api.path['start_dir'].join(
+            'path', 'to', 'infra', 'infra', PACKAGES_TO_PUBLISH_FILE)) +
 
-      # Put the list of packages to update into the file.
-      api.step_data('read packages', api.json.output(packages))
-    )
+        # Put the list of packages to update into the file.
+        api.step_data('read packages', api.json.output(packages)))
 
   # Tests execution in the event that CIPD doesn't yet have this tool at the
   # specified revision.
-  yield (api.test('cipd_is_missing_revision') +
-    ci_build +
-    api.properties(
+  yield (api.test('cipd_is_missing_revision') + ci_build + api.properties(
       project='infra/infra',
       manifest='infra/infra',
-      remote='https://fuchsia.googlesource.com/infra/infra'
-    ) +
-    packages_to_publish_file(['fuchsia.googlesource.com/infra/infra/cmd/catapult']) +
-    api.step_data(
-        'cipd search fuchsia/infra/catapult/linux-amd64 git_revision:%s' % revision,
-        api.json.output({'result': []}),
-    )
-  )
+      remote='https://fuchsia.googlesource.com/infra/infra') +
+         packages_to_publish_file(
+             ['fuchsia.googlesource.com/infra/infra/cmd/catapult']) +
+         api.step_data(
+             'cipd search fuchsia/infra/catapult/linux-amd64 git_revision:%s' %
+             revision,
+             api.json.output({'result': []}),
+         ))
 
   # Tests execution in the event that CIPD already has this tool at the
   # specified revision.
-  yield (api.test('cipd_has_revision') +
-    ci_build +
-    api.properties(
+  yield (api.test('cipd_has_revision') + ci_build + api.properties(
       project='infra/infra',
       manifest='infra/infra',
-      remote='https://fuchsia.googlesource.com/infra/infra'
-    ) +
-    packages_to_publish_file(['fuchsia.googlesource.com/infra/infra/cmd/catapult']) +
-    api.step_data(
-        'cipd search fuchsia/infra/catapult/linux-amd64 git_revision:%s' % revision,
-        api.cipd.example_search('go/cmd/github.com/golang/dep/linux-amd64:%s' % revision),
-    )
-  )
+      remote='https://fuchsia.googlesource.com/infra/infra') +
+         packages_to_publish_file(
+             ['fuchsia.googlesource.com/infra/infra/cmd/catapult']) +
+         api.step_data(
+             'cipd search fuchsia/infra/catapult/linux-amd64 git_revision:%s' %
+             revision,
+             api.cipd.example_search(
+                 'go/cmd/github.com/golang/dep/linux-amd64:%s' % revision),
+         ))
 
   # Tests execution in the event that this is a tryjob.
-  yield (api.test('read_packages_from_file') +
-    ci_build +
-    packages_to_publish_file(['fx/pkg1', 'fx/pkg2']) +
-    api.properties(
-      project='infra/infra',
-      manifest='infra/infra',
-      tryjob=True,
-      remote='https://fuchsia.googlesource.com/infra/infra')
-  )
+  yield (api.test('read_packages_from_file') + ci_build +
+         packages_to_publish_file(['fx/pkg1', 'fx/pkg2']) + api.properties(
+             project='infra/infra',
+             manifest='infra/infra',
+             tryjob=True,
+             remote='https://fuchsia.googlesource.com/infra/infra'))
 
   # Tests execution in the event that this is a tryjob.
-  yield (api.test('cq_and_cipd_has_revision') +
-    try_build +
-    packages_to_publish_file(['fuchsia.googlesource.com/infra/infra/cmd/catapult']) +
-    api.properties(
-      project='infra/infra',
-      manifest='infra/infra',
-      tryjob=True,
-      remote='https://fuchsia.googlesource.com/infra/infra')
-  )
+  yield (api.test('cq_and_cipd_has_revision') + try_build +
+         packages_to_publish_file(
+             ['fuchsia.googlesource.com/infra/infra/cmd/catapult']) +
+         api.properties(
+             project='infra/infra',
+             manifest='infra/infra',
+             tryjob=True,
+             remote='https://fuchsia.googlesource.com/infra/infra'))

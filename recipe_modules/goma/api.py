@@ -98,16 +98,19 @@ class GomaApi(recipe_api.RecipeApi):
   def _run_jsonstatus(self):
     with self.m.context(env=self._goma_ctl_env):
       jsonstatus_result = self.m.python(
-          name='goma_jsonstatus', script=self.goma_ctl,
+          name='goma_jsonstatus',
+          script=self.goma_ctl,
           args=['jsonstatus',
                 self.m.json.output(leak_to=self.json_path)],
           step_test_data=lambda: self.m.json.test_api.output(
-              data={'notice': [{
-                  'infra_status': {
-                      'ping_status_code': 200,
-                      'num_user_error': 0,
-                  }
-              }]}))
+              data={
+                  'notice': [{
+                      'infra_status': {
+                          'ping_status_code': 200,
+                          'num_user_error': 0,
+                      }
+                  }]
+              }))
 
     self._jsonstatus = jsonstatus_result.json.output
     if self._jsonstatus is None:
@@ -135,14 +138,18 @@ class GomaApi(recipe_api.RecipeApi):
       if self._luci_context:
         if not self._goma_context:
           step_result = self.m.json.read(
-              'read context', self._luci_context, add_json_log=False,
+              'read context',
+              self._luci_context,
+              add_json_log=False,
               step_test_data=lambda: self.m.json.test_api.output({
-                'local_auth': {
-                  'accounts': [{'id': 'test', 'email': 'some@example.com'}],
-                  'default_account_id': 'test',
-                }
-              })
-          )
+                  'local_auth': {
+                      'accounts': [{
+                          'id': 'test',
+                          'email': 'some@example.com'
+                      }],
+                      'default_account_id': 'test',
+                  }
+              }))
           ctx = step_result.json.output.copy()
           if 'local_auth' not in ctx:  # pragma: no cover
             raise self.m.step.InfraFailure('local_auth missing in LUCI_CONTEXT')

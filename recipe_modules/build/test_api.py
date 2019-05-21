@@ -44,17 +44,17 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
 
     if create_shards:
       ret += self.create_shards_step_data(shards=[
-        self.m.testsharder.shard(
-            name='Vim2',
-            tests=[
-                self.m.testsharder.test(
-                    name='test',
-                    path='/path/to/test',
-                    os='linux',
-                )
-            ],
-            dimensions=dict(device_type='Khadas Vim2 Max'),
-        ),
+          self.m.testsharder.shard(
+              name='Vim2',
+              tests=[
+                  self.m.testsharder.test(
+                      name='test',
+                      path='/path/to/test',
+                      os='linux',
+                  )
+              ],
+              dimensions=dict(device_type='Khadas Vim2 Max'),
+          ),
       ])
     return ret
 
@@ -64,53 +64,47 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
     Args:
       arch (str): The target architecture of the build.
     """
-    return self.m.json.output(
-        [{
-            'name': 'zircon-a',
-            'type': 'zbi',
-            'path': 'fuchsia.zbi',
-            "bootserver_pave": ["--boot", "--zircona"],
-        }, {
-            'name': 'storage-full',
-            'type': 'blk',
-            'path': 'fvm.blk',
-        },
-         {
-             'name': 'storage-sparse',
-             'type': 'blk',
-             'path': 'fvm.sparse.blk',
-             "bootserver_pave": ["--fvm"],
-         },
-         {
-             'name': 'qemu-kernel',
-             'type': 'bin',
-             'path': '../build-zircon/build-%s/boot.bin' % arch,
-         },
-         {
-             'name': 'efi',
-             'type': 'blk',
-             'path': 'fuchsia.esp.blk',
-             'bootserver_pave': ['--efi'],
-         },
-         {
-             'name': 'netboot',
-             'type': 'zbi',
-             'path': 'netboot.zbi',
-             'bootserver_netboot': ['--boot'],
-         }, {
-             "name": "archive",
-             "path": "build-archive.tgz",
-             "type": "tgz",
-         }, {
-             "name": "archive",
-             "path": "build-archive.zip",
-             "type": "zip",
-         },
-         {
-             "name": "symbol-archive",
-             "path": "symbol-archive.tgz",
-             "type": "tgz",
-         }])
+    return self.m.json.output([{
+        'name': 'zircon-a',
+        'type': 'zbi',
+        'path': 'fuchsia.zbi',
+        "bootserver_pave": ["--boot", "--zircona"],
+    }, {
+        'name': 'storage-full',
+        'type': 'blk',
+        'path': 'fvm.blk',
+    }, {
+        'name': 'storage-sparse',
+        'type': 'blk',
+        'path': 'fvm.sparse.blk',
+        "bootserver_pave": ["--fvm"],
+    }, {
+        'name': 'qemu-kernel',
+        'type': 'bin',
+        'path': '../build-zircon/build-%s/boot.bin' % arch,
+    }, {
+        'name': 'efi',
+        'type': 'blk',
+        'path': 'fuchsia.esp.blk',
+        'bootserver_pave': ['--efi'],
+    }, {
+        'name': 'netboot',
+        'type': 'zbi',
+        'path': 'netboot.zbi',
+        'bootserver_netboot': ['--boot'],
+    }, {
+        "name": "archive",
+        "path": "build-archive.tgz",
+        "type": "tgz",
+    }, {
+        "name": "archive",
+        "path": "build-archive.zip",
+        "type": "zip",
+    }, {
+        "name": "symbol-archive",
+        "path": "symbol-archive.tgz",
+        "type": "tgz",
+    }])
 
   def mock_zedboot_image_manifest(self):
     """Returns a mock zedboot image manifest."""
@@ -144,7 +138,8 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
     """Returns a mock zircon.json file."""
     return self.m.json.output({
         'dir': zircon_build_dir_rel,
-        'targets': ['legacy-host_tests', 'manifest-%s' % target],
+        'targets': ['legacy-host_tests',
+                    'manifest-%s' % target],
     })
 
   def create_shards_step_data(self, shards):
@@ -160,4 +155,5 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
     Returns:
       RecipeTestApi.step_data for the extract_results step.
     """
-    return self.m.testsharder.execute(step_name='create test shards', shards=shards)
+    return self.m.testsharder.execute(
+        step_name='create test shards', shards=shards)

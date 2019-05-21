@@ -18,7 +18,10 @@ def compute(algorithm, file):
 
 def main():
   parser = argparse.ArgumentParser()
-  parser.add_argument('-a', '--algorithm', default='sha1',
+  parser.add_argument(
+      '-a',
+      '--algorithm',
+      default='sha1',
       choices=['md5', 'sha1', 'sha224', 'sha256', 'sha384', 'sha512'])
   parser.add_argument('file')
 

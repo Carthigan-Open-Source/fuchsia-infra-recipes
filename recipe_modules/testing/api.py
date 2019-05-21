@@ -158,9 +158,9 @@ class FuchsiaTestResults(object):
     with self._api.step.nest('upload %s test results' % self._env_name):
       if self._api.experimental.upload_test_outputs:
         self._api.artifacts.store_test_outputs(
-          gcs_bucket=gcs_bucket,
-          test_env=self.env_name,
-          test_outputs=self.summary.get('tests', ()),
+            gcs_bucket=gcs_bucket,
+            test_env=self.env_name,
+            test_outputs=self.summary.get('tests', ()),
         )
 
       for artifact in self._artifacts:
@@ -169,8 +169,8 @@ class FuchsiaTestResults(object):
             gcs_bucket,
             # Namespace with the test environment name to avoid collision
             # of artifacts across shards.
-            subpath='%s/%s' % (self._env_name, self._api.path.basename(artifact))
-        )
+            subpath='%s/%s' %
+            (self._env_name, self._api.path.basename(artifact)))
 
       if process_coverage_data:
         assert self._symbolizer_output
@@ -199,8 +199,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   BuildArtifacts = build_artifacts.BuildArtifacts
 
   def __init__(self, swarming_expiration_timeout_secs, swarming_io_timeout_secs,
-               test_in_shards, runtests_args, pool, device_type,
-               pave, timeout_secs, requires_secrets, *args, **kwargs):
+               test_in_shards, runtests_args, pool, device_type, pave,
+               timeout_secs, requires_secrets, *args, **kwargs):
     super(FuchsiaTestApi, self).__init__(*args, **kwargs)
     self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
     self._swarming_io_timeout_secs = swarming_io_timeout_secs
@@ -348,8 +348,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         symbolize_cmd,
         stdin=self.m.raw_io.input(data=data),
         stdout=self.m.raw_io.output(),
-        step_test_data=
-        lambda: self.m.raw_io.test_api.stream_output('blah\nblah\n'),
+        step_test_data=lambda: self.m.raw_io.test_api.stream_output(
+            'blah\nblah\n'),
         infra_step=True)
     symbolized_lines = symbolize_result.stdout.splitlines()
     if symbolized_lines:
@@ -405,8 +405,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       isolate_tree.register_link(
           target=build_artifacts.private_key,
           linkname=isolate_tree.root.join(
-              build_artifacts.DEFAULT_ISOLATED_LAYOUT.private_key,
-          ),
+              build_artifacts.DEFAULT_ISOLATED_LAYOUT.private_key,),
       )
 
     isolate_tree.create_links('create tree of build artifacts')
@@ -532,8 +531,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       '-use-kvm'
     ] # yapf: disable
 
-    botanist_cmd.append(
-        'zircon.autorun.system=/boot/bin/sh+/boot/%s' % RUNCMDS_BOOTFS_PATH)
+    botanist_cmd.append('zircon.autorun.system=/boot/bin/sh+/boot/%s' %
+                        RUNCMDS_BOOTFS_PATH)
 
     isolated_hash = self._isolate_build_artifacts(isolate_tree, build_artifacts)
 
@@ -544,8 +543,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     ensure_file = self.m.cipd.EnsureFile()
     ensure_file.add_package(
-        'fuchsia/qemu/linux-%s' % cipd_arch, self.qemu_version,
-        subdir='qemu')
+        'fuchsia/qemu/linux-%s' % cipd_arch, self.qemu_version, subdir='qemu')
     ensure_file.add_package('fuchsia/tools/botanist/linux-%s' % cipd_arch,
                             self.botanist_version)
 
@@ -613,8 +611,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       botanist_cmd.extend(['-hacky-host-cmd'] + host_cmd)
 
     # Add the kernel command line arg for invoking runcmds.
-    botanist_cmd.append(
-        'zircon.autorun.system=/boot/bin/sh+/boot/%s' % RUNCMDS_BOOTFS_PATH)
+    botanist_cmd.append('zircon.autorun.system=/boot/bin/sh+/boot/%s' %
+                        RUNCMDS_BOOTFS_PATH)
 
     # To freely archive files from the build directory, the source, and those we
     # dynamically create, we create a tree of symlinks in a fresh directory and
@@ -673,13 +671,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     ensure_file = self.m.cipd.EnsureFile()
     dimensions = {'pool': 'fuchsia.tests'}
 
-
-
     if shard.device_type == 'QEMU':
       dimensions.update(dict(os='Debian', cpu=build_artifacts.target, kvm='1'))
     else:
       if shard.targets_fuchsia and self.m.experimental.serial_log:
-          dimensions.update({'serial': '1'})
+        dimensions.update({'serial': '1'})
       dimensions.update(shard.dimensions)
 
     if shard.targets_fuchsia:
@@ -703,10 +699,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             output_image=build_artifacts.fuchsia_build_dir.join(
                 build_artifacts.images['zircon-a']['path']),
             manifest={
-              AUTHORIZED_KEY_PATH : build_artifacts.authorized_key,
+                AUTHORIZED_KEY_PATH: build_artifacts.authorized_key,
             },
         )
-        botanist_cmd.extend(['-ssh', build_artifacts.DEFAULT_ISOLATED_LAYOUT.private_key])
+        botanist_cmd.extend(
+            ['-ssh', build_artifacts.DEFAULT_ISOLATED_LAYOUT.private_key])
         config = './qemu.json'
         qemu_config = [{
             'type': 'qemu',
@@ -719,8 +716,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         }]
         self._write_json('write qemu config', qemu_config,
                          isolate_tree.root.join('qemu.json'))
-        ensure_file.add_package('fuchsia/qemu/${platform}', self.qemu_version,
-                                subdir='qemu')
+        ensure_file.add_package(
+            'fuchsia/qemu/${platform}', self.qemu_version, subdir='qemu')
 
       botanist_cmd.extend(['-config', config])
 
@@ -998,11 +995,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     return self.deprecated_test_async(*args, **kwargs)()
 
   # TODO(mknyszek): Rename to test and delete test when this is stable.
-  def test_in_shards(self,
-                     pool,
-                     build_artifacts,
-                     shards,
-                     timeout_secs=40 * 60):
+  def test_in_shards(self, pool, build_artifacts, shards, timeout_secs=40 * 60):
     """Tests a Fuchsia build by sharding.
 
     Expects the build and artifacts to be at the same place they were at
@@ -1034,10 +1027,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         # Copy the build_artifacts object to be modified for each shard.
         build_artifacts = copy.deepcopy(orig_build_artifacts)
 
-        is_legacy_qemu[shard.name] = (
-            not self.m.experimental.ssh_into_qemu and
-            shard.device_type == 'QEMU'
-        )
+        is_legacy_qemu[shard.name] = (not self.m.experimental.ssh_into_qemu and
+                                      shard.device_type == 'QEMU')
 
         # Produce runtests file for shard.
         test_locations = []
@@ -1115,8 +1106,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     with self.m.context(infra_steps=True):
       request_metadata = self.m.swarming.trigger(
-          'trigger %d task%s' % (len(task_requests),
-                                 's' if len(task_requests) > 0 else ''),
+          'trigger %d task%s' %
+          (len(task_requests), 's' if len(task_requests) > 0 else ''),
           task_requests)
 
       output_dir = self.m.path.mkdtemp('swarming')
@@ -1146,8 +1137,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                 path,
                 test_data='extra log contents',
             ).get_result()
-            test_results_step.presentation.logs[name] = (
-                contents.splitlines())
+            test_results_step.presentation.logs[name] = (contents.splitlines())
 
           # Extract results if the task was not subject to an infra failure;
           # otherwise, a step failure will raised on exiting the defer_results()
@@ -1171,7 +1161,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                 if ext in PRESENTABLE_EXTS:
                   present_file(name, path)
 
-
             # Analyze results if extraction was successful; otherwise, a step
             # failure will raised on exiting the defer_results() scope.
             assert test_results_map, (
@@ -1187,8 +1176,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                   symbolizer_output=symbolizer_output,
                   artifacts=test_artifacts,
               )
-              self.analyze_test_results(test_results,
-                  presentation=test_results_step.presentation)
+              self.analyze_test_results(
+                  test_results, presentation=test_results_step.presentation)
               fuchsia_test_results.append(test_results)
 
           else:

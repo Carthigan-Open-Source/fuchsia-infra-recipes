@@ -20,7 +20,8 @@ class CloudKmsApi(recipe_api.RecipeApi):
     with self.m.step.nest('ensure_cloudkms'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('infra/tools/luci/cloudkms/${platform}', version or 'latest')
+        pkgs.add_package('infra/tools/luci/cloudkms/${platform}', version or
+                         'latest')
         cipd_dir = self.m.path['start_dir'].join('cipd', 'cloudkms')
         self.m.cipd.ensure(cipd_dir, pkgs)
         self._cloudkms_path = cipd_dir.join('cloudkms')
@@ -48,7 +49,9 @@ class CloudKmsApi(recipe_api.RecipeApi):
     return self.m.step(step_name, [
         self._cloudkms_path,
         'decrypt',
-        '-input', ciphertext_file,
-        '-output', plaintext_file,
+        '-input',
+        ciphertext_file,
+        '-output',
+        plaintext_file,
         crypto_key_path,
     ])

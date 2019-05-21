@@ -36,7 +36,8 @@ class CheckoutResults(object):
     """Upload snapshot to a given GCS bucket."""
     assert gcs_bucket
     with self._api.m.step.nest('upload checkout results'):
-      self._api.m.gsutil.upload_file_to_gcs(self.snapshot_file, gcs_bucket, build_id)
+      self._api.m.gsutil.upload_file_to_gcs(self.snapshot_file, gcs_bucket,
+                                            build_id)
 
 
 class CheckoutApi(recipe_api.RecipeApi):
@@ -44,7 +45,8 @@ class CheckoutApi(recipe_api.RecipeApi):
 
   CheckoutResults = CheckoutResults
 
-  def __init__(self, project, manifest, attributes, remote, use_snapshot, *args, **kwargs):
+  def __init__(self, project, manifest, attributes, remote, use_snapshot, *args,
+               **kwargs):
     super(CheckoutApi, self).__init__(*args, **kwargs)
     self._project = project
     self._manifest = manifest
@@ -139,8 +141,15 @@ class CheckoutApi(recipe_api.RecipeApi):
 
     self.m.jiri.emit_source_manifest()
 
-  def from_patchset(self, path, manifest, remote, project, run_hooks,
-                    timeout_secs, gerrit_change, rebase_revision=None):
+  def from_patchset(self,
+                    path,
+                    manifest,
+                    remote,
+                    project,
+                    run_hooks,
+                    timeout_secs,
+                    gerrit_change,
+                    rebase_revision=None):
     """Initializes and populates a Jiri checkout from a remote manifest and Gerrit change.
 
     Args:
@@ -243,7 +252,7 @@ class CheckoutApi(recipe_api.RecipeApi):
           commit.project,
       )
       self.m.jiri.override(
-          project=commit.project, # See 1. above
+          project=commit.project,  # See 1. above
           remote=commit_remote,
           new_revision=revision)
     else:
@@ -253,7 +262,6 @@ class CheckoutApi(recipe_api.RecipeApi):
     self.m.jiri.update(run_hooks=False, timeout=timeout_secs)
     if run_hooks:
       self.m.jiri.run_hooks()
-
 
   def fuchsia_with_options(self,
                            path,
@@ -340,9 +348,7 @@ class CheckoutApi(recipe_api.RecipeApi):
       )
 
       return self._checkout_snapshot(
-          path=path,
-          snapshot_repo_dir=snapshot_repo_dir,
-          attributes=attributes)
+          path=path, snapshot_repo_dir=snapshot_repo_dir, attributes=attributes)
 
   def from_patchset_snapshot(self, path, gerrit_change, timeout_secs=20 * 60):
     """Uses Jiri to check out Fuchsia from a Jiri snapshot from a Gerrit patch.
@@ -437,8 +443,9 @@ class CheckoutApi(recipe_api.RecipeApi):
     # Perform cherrypicks if there is a cherrypick file.
     if self.m.path.exists(cherrypick_file):
       # Get the cherrypick json
-      cherrypick_json = self.m.file.read_raw(
-          'read cherrypick file', cherrypick_file, '{\"topaz\":[\"test\"]}')
+      cherrypick_json = self.m.file.read_raw('read cherrypick file',
+                                             cherrypick_file,
+                                             '{\"topaz\":[\"test\"]}')
       cherrypick_dict = self.m.json.loads(cherrypick_json)
 
       for project, cherrypicks in cherrypick_dict.items():

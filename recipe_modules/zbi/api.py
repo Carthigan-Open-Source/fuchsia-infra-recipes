@@ -57,7 +57,7 @@ class ZbiApi(recipe_api.RecipeApi):
     return self.m.step(step_name, cmd)
 
   def copy_and_overwrite_cmdline(self, step_name, input_image, output_image,
-                             cmdline_file):
+                                 cmdline_file):
     """
         Creates a copy of a ZBI and overwrites its kernel command line.
 

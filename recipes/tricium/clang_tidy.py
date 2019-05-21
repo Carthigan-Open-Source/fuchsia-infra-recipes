@@ -79,8 +79,8 @@ def RunSteps(api, project, manifest, remote, name, checks):
           err['DiagnosticMessage']['FileOffset'])
       api.tricium.add_comment(
           'ClangTidy/%s' % err['DiagnosticName'],
-          '%s: %s' % (err['DiagnosticName'],
-                      err['DiagnosticMessage']['Message']),
+          '%s: %s' %
+          (err['DiagnosticName'], err['DiagnosticMessage']['Message']),
           os.path.relpath(
               str(err['DiagnosticMessage']['FilePath']),
               str(checkout.root_dir)),

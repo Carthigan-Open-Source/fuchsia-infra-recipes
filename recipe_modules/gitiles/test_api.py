@@ -14,12 +14,8 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
     return hashlib.sha1(':'.join(bases)).hexdigest()
 
   def refs(self, step_name, *refs):
-    return self.step_data(
-        step_name,
-        self.m.json.output({
-          ref[0]: ref[1] for ref in refs
-        })
-    )
+    return self.step_data(step_name,
+                          self.m.json.output({ref[0]: ref[1] for ref in refs}))
 
   def log(self, step_name, s, n=3):
     commits = []
@@ -28,8 +24,10 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
       name = 'Fake %s' % (s)
       email = 'fake_%s@fake_%i.email.com' % (s, i)
       commits.append({
-          'id': self.hash(commit),
-          'tree': self.hash('tree', commit),
+          'id':
+              self.hash(commit),
+          'tree':
+              self.hash('tree', commit),
           'parents': [self.hash('parent', commit)],
           'author': {
               'name': name,
@@ -41,7 +39,8 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
               'email': email,
               'time': 'Mon Jan 01 00:00:00 2015',
           },
-          'message': 'fake %s msg %d' % (s, i),
+          'message':
+              'fake %s msg %d' % (s, i),
           'tree_diff': [{
               'type': 'add',
               'old_id': 40 * '0',

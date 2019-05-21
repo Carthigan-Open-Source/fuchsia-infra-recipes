@@ -10,7 +10,12 @@ TARGETS = ['arm64', 'x64']
 
 BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
-DEVICES = ['QEMU', 'Intel NUC Kit NUC6i3SYK', 'Intel NUC Kit NUC7i5DNHE', 'Khadas Vim2 Max',]
+DEVICES = [
+    'QEMU',
+    'Intel NUC Kit NUC6i3SYK',
+    'Intel NUC Kit NUC7i5DNHE',
+    'Khadas Vim2 Max',
+]
 
 DEPS = [
     'infra/build',
@@ -37,7 +42,8 @@ PROPERTIES = {
     'remote':
         Property(kind=str, help='Remote manifest repository'),
     'repo':
-        Property(kind=str, help='Repo to checkout, build, and test', default=None),
+        Property(
+            kind=str, help='Repo to checkout, build, and test', default=None),
     'target':
         Property(kind=Enum(*TARGETS), help='Target to build'),
     'build_type':
@@ -90,8 +96,8 @@ PROPERTIES = {
 
 def GitRevParse(api, desc, repo_path, rev):
   with api.context(cwd=api.path['start_dir'].join(repo_path)):
-    result = api.step(desc, ['git', 'rev-parse', rev],
-                      stdout=api.raw_io.output())
+    result = api.step(
+        desc, ['git', 'rev-parse', rev], stdout=api.raw_io.output())
     return result.stdout.strip()
 
 
@@ -132,10 +138,15 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
           '/pkgfs/packages/garnet_benchmarks/0/bin/benchmarks_perfcompare.sh',
           api.testing.results_dir_on_target,
           '--catapult-converter-args',
-          '--bots', 'dummy_bots',
-          '--masters', 'dummy_masters',
-          '--execution-timestamp-ms', '1', # Dummy timestamp
-          '--log-url', 'dummy_url'])
+          '--bots',
+          'dummy_bots',
+          '--masters',
+          'dummy_masters',
+          '--execution-timestamp-ms',
+          '1',  # Dummy timestamp
+          '--log-url',
+          'dummy_url'
+      ])
   ]
 
   # This builds Fuchsia at the given revision and kicks off a swarming task
@@ -143,8 +154,8 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
   # for the swarming job to complete and return the test results.  This
   # division into two parts allows swarming tasks to run concurrently.
   def TestVersion(before_or_after, git_rev):
-    with api.step.nest('build and launch tests for "%s" revision'
-                       % before_or_after):
+    with api.step.nest('build and launch tests for "%s" revision' %
+                       before_or_after):
       GitCheckout(api, repo, git_rev)
       build = api.build.with_options(
           build_dir=api.path['start_dir'].join('out'),
@@ -185,13 +196,15 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
       with api.step.nest('collect results for "%s" revision' % before_or_after):
         test_results = collect_func()
         # Make a copy of the perf test results directory.
-        copied_dir = api.path['start_dir'].join('perf_results_%s'
-                                                % before_or_after)
+        copied_dir = api.path['start_dir'].join('perf_results_%s' %
+                                                before_or_after)
         api.step('copy perf test results',
                  ['cp', '-r', test_results.results_dir, copied_dir])
 
-        return {'binary_size_data_file': copied_file,
-                'perf_test_results_dir': copied_dir}
+        return {
+            'binary_size_data_file': copied_file,
+            'perf_test_results_dir': copied_dir
+        }
 
     return finish_func
 
@@ -208,23 +221,22 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
   # Runs with the checkout in the "after" state.
   perfcompare_tool = api.path['start_dir'].join(
       'garnet/bin/perfcompare/perfcompare.py')
-  api.python('compare binary sizes before and after',
-             perfcompare_tool,
-             ['compare_sizes',
-              results_before['binary_size_data_file'],
-              results_after['binary_size_data_file']])
-  api.python('compare perf test results before and after',
-             perfcompare_tool,
-             ['compare_perf',
-              results_before['perf_test_results_dir'],
-              results_after['perf_test_results_dir']])
+  api.python('compare binary sizes before and after', perfcompare_tool, [
+      'compare_sizes', results_before['binary_size_data_file'],
+      results_after['binary_size_data_file']
+  ])
+  api.python('compare perf test results before and after', perfcompare_tool, [
+      'compare_perf', results_before['perf_test_results_dir'],
+      results_after['perf_test_results_dir']
+  ])
 
 
 def GenTests(api):
   # Since the recipe above runs Fuchsia twice (for the "before" and "after"
   # builds), adjust the dummy output to contain two sets of results.
-  step = api.testing.tasks_step_data(api.fuchsia.m.swarming.task_result(
-      id='1', name='test', outputs=['output.fs']))
+  step = api.testing.tasks_step_data(
+      api.fuchsia.m.swarming.task_result(
+          id='1', name='test', outputs=['output.fs']))
   step.step_data['collect results for "before" revision.collect'] = \
       step.step_data['collect']
   step.step_data['collect results for "after" revision.collect'] = \
@@ -233,9 +245,7 @@ def GenTests(api):
 
   yield api.fuchsia.test(
       'successful_run',
-      properties=dict(
-        run_tests=True,
-      ),
+      properties=dict(run_tests=True,),
       clear_default_steps=True,
       steps=[step],
-    )
+  )

@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 from recipe_engine import recipe_api
 
+
 class FuchsiaApi(recipe_api.RecipeApi):
   """APIs for checking out, building, and testing Fuchsia."""
 

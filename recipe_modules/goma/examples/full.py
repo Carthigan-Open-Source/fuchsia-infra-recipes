@@ -3,26 +3,26 @@
 # found in the LICENSE file.
 
 DEPS = [
-  'goma',
-  'recipe_engine/json',
-  'recipe_engine/platform',
-  'recipe_engine/properties',
-  'recipe_engine/step',
+    'goma',
+    'recipe_engine/json',
+    'recipe_engine/platform',
+    'recipe_engine/properties',
+    'recipe_engine/step',
 ]
 
 
 def RunSteps(api):
   api.goma.ensure_goma()
   api.goma.ensure_goma(canary=True)
-  api.step('gn', ['gn', 'gen', 'out/Release',
-                  '--args=use_goma=true goma_dir=%s' % api.goma.goma_dir])
+  api.step('gn', [
+      'gn', 'gen', 'out/Release',
+      '--args=use_goma=true goma_dir=%s' % api.goma.goma_dir
+  ])
 
   with api.goma.build_with_goma():
     # build something using goma.
-    api.step('echo goma jobs',
-             ['echo', str(api.goma.jobs)])
-    api.step('echo goma jobs second',
-             ['echo', str(api.goma.jobs)])
+    api.step('echo goma jobs', ['echo', str(api.goma.jobs)])
+    api.step('echo goma jobs second', ['echo', str(api.goma.jobs)])
 
 
 def GenTests(api):
@@ -41,12 +41,10 @@ def GenTests(api):
          api.goma(goma_dir='path/to/goma'))
 
   yield (api.test('linux_jobs') + api.platform.name('linux') +
-         api.properties.generic(**properties) +
-         api.goma(jobs=80))
+         api.properties.generic(**properties) + api.goma(jobs=80))
 
   yield (api.test('linux_deps_cache') + api.platform.name('linux') +
-         api.properties.generic(**properties) +
-         api.goma(deps_cache=True))
+         api.properties.generic(**properties) + api.goma(deps_cache=True))
 
   yield (api.test('linux_local_output_cache') + api.platform.name('linux') +
          api.properties.generic(**properties) +
@@ -60,7 +58,7 @@ def GenTests(api):
          api.step_data('post_goma.stop_goma', retcode=1) +
          api.properties.generic(**properties))
 
-  yield (api.test('linux_invalid_goma_jsonstatus') + api.platform.name('linux') +
-         api.step_data('post_goma.goma_jsonstatus',
-                       api.json.output(data=None)) +
-         api.properties.generic(**properties))
+  yield (
+      api.test('linux_invalid_goma_jsonstatus') + api.platform.name('linux') +
+      api.step_data('post_goma.goma_jsonstatus', api.json.output(data=None)) +
+      api.properties.generic(**properties))

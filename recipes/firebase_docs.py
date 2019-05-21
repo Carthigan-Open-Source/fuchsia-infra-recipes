@@ -128,12 +128,13 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir):
       dart_imports_content += 'import \'package:%s/%s\';\n' % (package, i)
 
   # TODO(juliehockett): Remove this once we have a story for generated pubspec.yaml files.
-  fidl_fuchsia_sys_path = api.path['start_dir'].join(
-      'out', 'x64', 'dartlang', 'gen', 'garnet', 'public', 'fidl',
-      'fuchsia.sys', 'fuchsia.sys_package')
-  api.file.write_text('write fidl_fuchsia_sys pubspec.yaml',
-                      fidl_fuchsia_sys_path.join('pubspec.yaml'),
-                      """name: fidl_fuchsia_sys
+  fidl_fuchsia_sys_path = api.path['start_dir'].join('out', 'x64', 'dartlang',
+                                                     'gen', 'garnet', 'public',
+                                                     'fidl', 'fuchsia.sys',
+                                                     'fuchsia.sys_package')
+  api.file.write_text(
+      'write fidl_fuchsia_sys pubspec.yaml',
+      fidl_fuchsia_sys_path.join('pubspec.yaml'), """name: fidl_fuchsia_sys
 environment:
   sdk: '>=2.0.0 <3.0.0'
 """)

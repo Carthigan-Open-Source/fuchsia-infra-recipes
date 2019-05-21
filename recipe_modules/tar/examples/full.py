@@ -3,12 +3,12 @@
 # found in the LICENSE file.
 
 DEPS = [
-  'recipe_engine/context',
-  'recipe_engine/file',
-  'recipe_engine/path',
-  'recipe_engine/platform',
-  'recipe_engine/step',
-  'tar',
+    'recipe_engine/context',
+    'recipe_engine/file',
+    'recipe_engine/path',
+    'recipe_engine/platform',
+    'recipe_engine/step',
+    'tar',
 ]
 
 
@@ -38,8 +38,11 @@ def RunSteps(api):
   api.step('report', ['echo', archive.path])
 
   # Extract the archive into a directory stripping one path component.
-  api.tar.extract('untaring', temp.join('output.tar'),
-                  directory=temp.join('output'), strip_components=1)
+  api.tar.extract(
+      'untaring',
+      temp.join('output.tar'),
+      directory=temp.join('output'),
+      strip_components=1)
   # List untarped content.
   with api.context(cwd=temp.join('output')):
     api.step('listing', ['find'])

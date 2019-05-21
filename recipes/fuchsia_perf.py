@@ -118,8 +118,7 @@ PROPERTIES = {
     'upload_to_dashboard':
         Property(
             kind=bool,
-            help=
-            'Whether to upload benchmark results. Make sure you set this to false when testing',
+            help='Whether to upload benchmark results. Make sure you set this to false when testing',
             default=True),
     'test_timeout_secs':
         Property(
@@ -213,8 +212,11 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
         upload_to_dashboard):
       with api.step.nest(step_name):
         api.catapult.upload(
-            input_file=api.raw_io.input_text(file_data), url=catapult_url, timeout='60s')
+            input_file=api.raw_io.input_text(file_data),
+            url=catapult_url,
+            timeout='60s')
   test_results.raise_failures()
+
 
 def GenTests(api):
   # Test API response for a call to the BuildBucket API's `get` method, which
@@ -237,29 +239,29 @@ def GenTests(api):
   yield api.fuchsia.test(
       'successful_run',
       properties=dict(
-        dashboard_masters_name='fuchsia.ci',
-        dashboard_bots_name='topaz-builder',
-        benchmarks_package='topaz_benchmarks',
-        run_tests=True,
+          dashboard_masters_name='fuchsia.ci',
+          dashboard_bots_name='topaz-builder',
+          benchmarks_package='topaz_benchmarks',
+          run_tests=True,
       ),
       steps=[
-        buildbucket_get_response,
+          buildbucket_get_response,
       ],
-    )
+  )
 
   yield api.fuchsia.test(
       'failed_run',
       properties=dict(
-        dashboard_masters_name='fuchsia.ci',
-        dashboard_bots_name='topaz-builder',
-        benchmarks_package='topaz_benchmarks',
-        run_tests=True,
+          dashboard_masters_name='fuchsia.ci',
+          dashboard_bots_name='topaz-builder',
+          benchmarks_package='topaz_benchmarks',
+          run_tests=True,
       ),
       steps=[
-        buildbucket_get_response,
-        api.fuchsia.test_step_data(failure=True),
+          buildbucket_get_response,
+          api.fuchsia.test_step_data(failure=True),
       ],
-    )
+  )
 
   # Tests running this recipe with a pending Gerrit change. Note
   # that upload_to_dashboard is false. Be sure to set this when
@@ -268,16 +270,16 @@ def GenTests(api):
       'with_patch',
       tryjob=True,
       properties=dict(
-        run_tests=True,
-        upload_to_dashboard=False,
-        dashboard_masters_name='fuchsia.try',
-        dashboard_bots_name='topaz-builder',
-        benchmarks_package='topaz_benchmarks',
+          run_tests=True,
+          upload_to_dashboard=False,
+          dashboard_masters_name='fuchsia.try',
+          dashboard_bots_name='topaz-builder',
+          benchmarks_package='topaz_benchmarks',
       ),
       steps=[
-        buildbucket_get_response,
+          buildbucket_get_response,
       ],
-    )
+  )
 
   yield api.fuchsia.test(
       'device_tests',
@@ -289,7 +291,7 @@ def GenTests(api):
           device_type='Intel NUC Kit NUC7i5DNHE',
       ),
       steps=[
-        buildbucket_get_response,
+          buildbucket_get_response,
       ],
   )
 
@@ -302,7 +304,7 @@ def GenTests(api):
           run_tests=True,
       ),
       steps=[
-        buildbucket_get_response,
-        api.step_data('extract results', api.raw_io.output_dir({})),
+          buildbucket_get_response,
+          api.step_data('extract results', api.raw_io.output_dir({})),
       ],
   )

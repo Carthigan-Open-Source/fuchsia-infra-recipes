@@ -16,10 +16,7 @@ from recipe_engine.config import Single
 
 PROPERTIES = {
     'macos_sdk.version':
-        Property(
-            param_name='version',
-            kind=Single(str),
-            default='10b61'),
+        Property(param_name='version', kind=Single(str), default='10b61'),
     'macos_sdk.cipd_package':
         Property(
             param_name='cipd_package',

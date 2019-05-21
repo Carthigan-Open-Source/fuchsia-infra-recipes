@@ -26,8 +26,8 @@ PROPERTIES = {
         Property(
             kind=str,
             help='Git repository URL',
-            default=
-            'https://fuchsia.googlesource.com/third_party/llvm-test-suite'),
+            default='https://fuchsia.googlesource.com/third_party/llvm-test-suite'
+        ),
     'platform':
         Property(kind=str, help='CIPD platform for the target', default=None),
     'clang_toolchain':
@@ -43,7 +43,8 @@ def RunSteps(api, repository, platform, clang_toolchain):
   build_input = api.buildbucket.build_input
   revision = build_input.gitiles_commit.id
   if build_input.gitiles_commit.host and build_input.gitiles_commit.project:
-    repository = 'https://%s/%s' % (build_input.gitiles_commit.host, build_input.gitiles_commit.project)
+    repository = 'https://%s/%s' % (build_input.gitiles_commit.host,
+                                    build_input.gitiles_commit.project)
 
   # TODO: factor this out into a host_build recipe module.
   host_platform = '%s-%s' % (api.platform.name.replace('win', 'windows'), {
@@ -80,7 +81,7 @@ def RunSteps(api, repository, platform, clang_toolchain):
     elif clang_toolchain['type'] == 'isolated':
       api.isolated.download(
           'download', isolated_hash=clang_instance, output_dir=clang_dir)
-    else: # pragma: no cover
+    else:  # pragma: no cover
       assert False, 'unsupported clang_toolchain package type'
 
   # Get sources for test-suite.
@@ -121,21 +122,21 @@ def RunSteps(api, repository, platform, clang_toolchain):
 
 def GenTests(api):
   revision = '75b05681239cb309a23fcb4f8864f177e5aa62da'
-  yield (api.test('cipd') +  api.buildbucket.ci_build(
-           project='fuchsia',
-           bucket='ci',
-           git_repo='https://fuchsia.googlesource.com/third_party/llvm-test-suite',
-           revision='a' * 40,
-         ) + api.platform.name('linux') + api.properties(clang_toolchain={
-          'type': 'cipd',
-          'instance': api.cipd.make_resolved_version(None),
-      }))
-  yield (api.test('isolate') +api.buildbucket.ci_build(
-           project='fuchsia',
-           bucket='ci',
-           git_repo='https://fuchsia.googlesource.com/third_party/llvm-test-suite',
-           revision='a' * 40,
-         ) + api.platform.name('linux') + api.properties(clang_toolchain={
-          'type': 'isolated',
-          'instance': 'abc123',
-      }))
+  yield (api.test('cipd') + api.buildbucket.ci_build(
+      project='fuchsia',
+      bucket='ci',
+      git_repo='https://fuchsia.googlesource.com/third_party/llvm-test-suite',
+      revision='a' * 40,
+  ) + api.platform.name('linux') + api.properties(clang_toolchain={
+      'type': 'cipd',
+      'instance': api.cipd.make_resolved_version(None),
+  }))
+  yield (api.test('isolate') + api.buildbucket.ci_build(
+      project='fuchsia',
+      bucket='ci',
+      git_repo='https://fuchsia.googlesource.com/third_party/llvm-test-suite',
+      revision='a' * 40,
+  ) + api.platform.name('linux') + api.properties(clang_toolchain={
+      'type': 'isolated',
+      'instance': 'abc123',
+  }))

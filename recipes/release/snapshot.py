@@ -60,9 +60,8 @@ def GetNextReleaseTag(api, remote):
       2bdcf7c40c23c3526092f708e28b0ba98f8fe4cd	refs/tags/20180920_00_RC01'''))
   step_result.presentation.logs['stdout'] = step_result.stdout.split('\n')
   # Find all the current release_versions
-  m = re.findall(
-      r'%s$' % api.release.CANDIDATE_NAME_PATTERN, step_result.stdout,
-      re.MULTILINE)
+  m = re.findall(r'%s$' % api.release.CANDIDATE_NAME_PATTERN,
+                 step_result.stdout, re.MULTILINE)
   # Find the max release_version
   release_version = -1
   for match in m:
@@ -105,8 +104,8 @@ def RunSteps(api, branch, builders, remote):
       # Remove an existing cherrypick file if it exists
       if api.path.exists(cherry_pick_file):
         api.git('rm', cherry_pick_file)
-      api.git.commit(
-          message='%s%s\n' % (api.release.COMMIT_MESSAGE_PREFIX, tag))
+      api.git.commit(message='%s%s\n' %
+                     (api.release.COMMIT_MESSAGE_PREFIX, tag))
       api.git('tag', tag)
       api.git('push', 'origin', 'HEAD:%s' % branch)
 

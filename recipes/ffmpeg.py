@@ -68,8 +68,8 @@ def RunSteps(api, project):
           build_images=False,
       )
       with api.context(infra_steps=True):
-        shared_build_dir = build_results.fuchsia_build_dir.join(
-            '%s-shared' % target)
+        shared_build_dir = build_results.fuchsia_build_dir.join('%s-shared' %
+                                                                target)
         lib_dir = pkg_dir.join('arch', target, 'lib')
         api.file.ensure_directory('create lib dir', lib_dir)
         api.file.copy('copy libffmpeg.so',
@@ -91,10 +91,10 @@ def RunSteps(api, project):
                           lib_variant_dir)
             debug_variant_dir = debug_dir.join(variant)
             api.file.ensure_directory('create debug dir', debug_variant_dir)
-            api.file.copy('copy libffmpeg.so (debug)',
-                          shared_variant_build_dir.join('lib.unstripped',
-                                                        'libffmpeg.so'),
-                          debug_variant_dir)
+            api.file.copy(
+                'copy libffmpeg.so (debug)',
+                shared_variant_build_dir.join('lib.unstripped', 'libffmpeg.so'),
+                debug_variant_dir)
 
   ffmpeg_dir = checkout.root_dir.join('third_party', 'ffmpeg')
   api.python(
@@ -106,8 +106,7 @@ def RunSteps(api, project):
       ] + SOURCE_PATTERNS)
   docs_dir = pkg_dir.join('pkg', 'ffmpeg', 'docs')
   api.file.ensure_directory('create docs dir', docs_dir)
-  api.file.copy('copy license',
-                ffmpeg_dir.join('LICENSE.md'),
+  api.file.copy('copy license', ffmpeg_dir.join('LICENSE.md'),
                 docs_dir.join('LICENSE.md'))
 
   cipd_pkg_name = 'fuchsia/lib/ffmpeg/fuchsia'
@@ -127,8 +126,8 @@ def RunSteps(api, project):
 
   with api.context(infra_steps=True):
     # api.checkout.fuchsia_with_options() will have ensured that jiri exists.
-    revision = api.jiri.project(
-        ['third_party/ffmpeg']).json.output[0]['revision']
+    revision = api.jiri.project(['third_party/ffmpeg'
+                                ]).json.output[0]['revision']
 
   cipd_pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
   if cipd_pins:
@@ -151,9 +150,10 @@ def GenTests(api):
       'default',
       clear_default_properties=True,
       properties=dict(project='third_party/ffmpeg'),
-  ) + api.step_data('cipd search fuchsia/lib/ffmpeg/fuchsia git_revision:' +
-                    api.jiri.example_revision,
-                    api.cipd.example_search('fuchsia/lib/ffmpeg/fuchsia', [])))
+  ) + api.step_data(
+      'cipd search fuchsia/lib/ffmpeg/fuchsia git_revision:' +
+      api.jiri.example_revision,
+      api.cipd.example_search('fuchsia/lib/ffmpeg/fuchsia', [])))
   yield api.fuchsia.test(
       'ci',
       clear_default_properties=True,

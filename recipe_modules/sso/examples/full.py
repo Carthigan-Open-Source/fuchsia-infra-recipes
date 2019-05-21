@@ -9,7 +9,6 @@ DEPS = [
     'recipe_engine/properties',
 ]
 
-
 PROPERTIES = {
     'remote': Property(
         kind=str,
@@ -25,15 +24,6 @@ def RunSteps(api, remote):
 
 
 def GenTests(api):
-  yield (
-      api.test('basic') +
-      api.properties(
-          remote='sso://fuchsia/topaz',
-      )
-  )
-  yield (
-      api.test('do_nothing') +
-      api.properties(
-          remote='https://fuchsia.googlesource.com/topaz',
-      )
-  )
+  yield (api.test('basic') + api.properties(remote='sso://fuchsia/topaz',))
+  yield (api.test('do_nothing') +
+         api.properties(remote='https://fuchsia.googlesource.com/topaz',))

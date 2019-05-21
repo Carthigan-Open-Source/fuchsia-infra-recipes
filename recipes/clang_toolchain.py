@@ -1,7 +1,6 @@
 # Copyright 2017 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-
 """Recipe for building Clang toolchain."""
 
 from recipe_engine.config import Enum, ReturnSchema, Single
@@ -10,40 +9,39 @@ from recipe_engine.recipe_api import Property
 import json
 import re
 
-
 DEPS = [
-  'infra/git',
-  'infra/gitiles',
-  'infra/goma',
-  'infra/gsutil',
-  'infra/macos_sdk',
-  'recipe_engine/buildbucket',
-  'recipe_engine/cipd',
-  'recipe_engine/context',
-  'recipe_engine/file',
-  'recipe_engine/isolated',
-  'recipe_engine/json',
-  'recipe_engine/path',
-  'recipe_engine/platform',
-  'recipe_engine/properties',
-  'recipe_engine/python',
-  'recipe_engine/runtime',
-  'recipe_engine/raw_io',
-  'recipe_engine/scheduler',
-  'recipe_engine/step',
-  'recipe_engine/tempfile',
+    'infra/git',
+    'infra/gitiles',
+    'infra/goma',
+    'infra/gsutil',
+    'infra/macos_sdk',
+    'recipe_engine/buildbucket',
+    'recipe_engine/cipd',
+    'recipe_engine/context',
+    'recipe_engine/file',
+    'recipe_engine/isolated',
+    'recipe_engine/json',
+    'recipe_engine/path',
+    'recipe_engine/platform',
+    'recipe_engine/properties',
+    'recipe_engine/python',
+    'recipe_engine/runtime',
+    'recipe_engine/raw_io',
+    'recipe_engine/scheduler',
+    'recipe_engine/step',
+    'recipe_engine/tempfile',
 ]
 
 TARGET_TO_ARCH = {
-  'x64': 'x86_64',
-  'arm64': 'aarch64',
+    'x64': 'x86_64',
+    'arm64': 'aarch64',
 }
 TARGETS = TARGET_TO_ARCH.keys()
 
 PLATFORM_TO_TRIPLE = {
-  'linux-amd64': 'x86_64-linux-gnu',
-  'linux-arm64': 'aarch64-linux-gnu',
-  'mac-amd64': 'x86_64-apple-darwin',
+    'linux-amd64': 'x86_64-linux-gnu',
+    'linux-arm64': 'aarch64-linux-gnu',
+    'mac-amd64': 'x86_64-apple-darwin',
 }
 PLATFORMS = PLATFORM_TO_TRIPLE.keys()
 
@@ -51,13 +49,14 @@ LIBXML2_GIT = 'https://fuchsia.googlesource.com/third_party/libxml2'
 ZLIB_GIT = 'https://fuchsia.googlesource.com/third_party/zlib'
 
 PROPERTIES = {
-  'repository':
-      Property(
-          kind=str, help='Git repository URL',
-          default='https://fuchsia.googlesource.com/third_party/llvm-project'),
-  'platform':
-      Property(
-          kind=str, help='CIPD platform for the target', default=None),
+    'repository':
+        Property(
+            kind=str,
+            help='Git repository URL',
+            default='https://fuchsia.googlesource.com/third_party/llvm-project'
+        ),
+    'platform':
+        Property(kind=str, help='CIPD platform for the target', default=None),
 }
 
 
@@ -69,9 +68,9 @@ def build_zlib(api, host, target, destdir, env=None):
   api.file.ensure_directory('make objdir', obj_dir)
   with api.context(cwd=obj_dir, env=env):
     api.step('configure', [
-      src_dir.join('configure'),
-      '--prefix=',
-      '--static',
+        src_dir.join('configure'),
+        '--prefix=',
+        '--static',
     ])
     api.step('build', ['make', '-j%d' % api.goma.jobs])
     api.step('install', ['make', 'install', 'DESTDIR=%s' % destdir])
@@ -87,16 +86,16 @@ def build_libxml2(api, host, target, destdir, env=None):
   api.file.ensure_directory('make objdir', obj_dir)
   with api.context(cwd=obj_dir):
     api.step('configure', [
-      src_dir.join('configure'),
-      '--prefix=',
-      '--build=%s' % host,
-      '--host=%s' % target,
-      '--disable-shared',
-      '--enable-static',
-      '--with-zlib=%s' % destdir,
-      '--without-icu',
-      '--without-lzma',
-      '--without-python',
+        src_dir.join('configure'),
+        '--prefix=',
+        '--build=%s' % host,
+        '--host=%s' % target,
+        '--disable-shared',
+        '--enable-static',
+        '--with-zlib=%s' % destdir,
+        '--without-icu',
+        '--without-lzma',
+        '--without-python',
     ] + ['%s=%s' % (k, v) for k, v in env.iteritems()])
     api.step('build', ['make', '-j%d' % api.goma.jobs])
     api.step('install', ['make', 'install', 'DESTDIR=%s' % destdir])
@@ -111,9 +110,7 @@ def upload_isolated(api, staging_dir):
 def upload_package(api, name, platform, staging_dir, version, revision, remote):
   cipd_pkg_name = 'fuchsia/%s/%s' % (name, platform)
   pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name,
-      package_root=staging_dir,
-      install_mode='copy')
+      package_name=cipd_pkg_name, package_root=staging_dir, install_mode='copy')
   pkg_def.add_dir(staging_dir)
   pkg_def.add_version_file('.versions/clang.cipd_version')
 
@@ -134,9 +131,9 @@ def upload_package(api, name, platform, staging_dir, version, revision, remote):
       package_path=cipd_pkg_file,
       refs=['latest'],
       tags={
-        'version': version,
-        'git_repository': remote,
-        'git_revision': revision,
+          'version': version,
+          'git_repository': remote,
+          'git_revision': revision,
       },
   )
 
@@ -144,8 +141,7 @@ def upload_package(api, name, platform, staging_dir, version, revision, remote):
       'fuchsia',
       cipd_pkg_file,
       api.gsutil.join(name, platform, cipd_pin.instance_id),
-      unauthenticated_url=True
-  )
+      unauthenticated_url=True)
 
   return cipd_pin.instance_id
 
@@ -161,7 +157,8 @@ def RunSteps(api, repository, platform):
   build_input = api.buildbucket.build_input
   revision = build_input.gitiles_commit.id
   if build_input.gitiles_commit.host and build_input.gitiles_commit.project:
-    repository = 'https://%s/%s' % (build_input.gitiles_commit.host, build_input.gitiles_commit.project)
+    repository = 'https://%s/%s' % (build_input.gitiles_commit.host,
+                                    build_input.gitiles_commit.project)
 
   # TODO: factor this out into a host_build recipe module.
   host_platform = '%s-%s' % (api.platform.name.replace('win', 'windows'), {
@@ -197,7 +194,10 @@ def RunSteps(api, repository, platform):
 
   with api.context(infra_steps=True):
     llvm_dir = api.path['start_dir'].join('llvm-project')
-    revision = api.git.checkout(repository, path=llvm_dir, ref=revision,
+    revision = api.git.checkout(
+        repository,
+        path=llvm_dir,
+        ref=revision,
         step_test_data=lambda: api.raw_io.test_api.stream_output(revision))
 
   lib_install_dir = staging_dir.join('lib_install')
@@ -217,16 +217,23 @@ def RunSteps(api, repository, platform):
         step_test_data=lambda: api.raw_io.test_api.stream_output(
             '/some/xcode/path'))
     target_sysroot = host_sysroot = step_result.stdout.strip()
-  else: # pragma: no cover
+  else:  # pragma: no cover
     assert false, "unsupported platform"
 
   with api.macos_sdk(), api.goma.build_with_goma():
     env = {
-      'CC': '%s %s' % (api.goma.goma_dir.join('gomacc'), cipd_dir.join('bin', 'clang')),
-      'CFLAGS': '-O3 -fPIC --target=%s --sysroot=%s' % (target_triple, target_sysroot),
-      'AR': cipd_dir.join('bin', 'llvm-ar'),
-      'NM': cipd_dir.join('bin', 'llvm-nm'),
-      'RANLIB': cipd_dir.join('bin', 'llvm-ranlib'),
+        'CC':
+            '%s %s' %
+            (api.goma.goma_dir.join('gomacc'), cipd_dir.join('bin', 'clang')),
+        'CFLAGS':
+            '-O3 -fPIC --target=%s --sysroot=%s' %
+            (target_triple, target_sysroot),
+        'AR':
+            cipd_dir.join('bin', 'llvm-ar'),
+        'NM':
+            cipd_dir.join('bin', 'llvm-nm'),
+        'RANLIB':
+            cipd_dir.join('bin', 'llvm-ranlib'),
     }
 
     with api.step.nest('zlib'):
@@ -239,152 +246,159 @@ def RunSteps(api, repository, platform):
     api.file.ensure_directory('create llvm build dir', build_dir)
 
     arguments = {
-      'cc': cipd_dir.join('bin', 'clang'),
-      'cxx': cipd_dir.join('bin', 'clang++'),
-      'ar': cipd_dir.join('bin', 'llvm-ar'),
-      'ld': cipd_dir.join('bin', 'ld.lld'),
-      'nm': cipd_dir.join('bin', 'llvm-nm'),
-      'objcopy': cipd_dir.join('bin', 'llvm-objcopy'),
-      'objdump': cipd_dir.join('bin', 'llvm-objdump'),
-      'ranlib': cipd_dir.join('bin', 'llvm-ranlib'),
-      'strip': cipd_dir.join('bin', 'llvm-strip'),
-      'gomacc': api.goma.goma_dir.join('gomacc'),
-      'ninja': cipd_dir.join('ninja'),
-      'target_triple': target_triple,
-      'host_triple': host_triple,
-      'target_sysroot': target_sysroot,
-      'host_sysroot': host_sysroot,
-      'pkgroot_include_dir': lib_install_dir.join('include'),
-      'libxml2_include_dir': lib_install_dir.join('include', 'libxml2'),
-      'platform_lib_dir': cipd_dir.join(target_platform, 'lib'),
-      'pkgroot_lib_dir': lib_install_dir.join('lib'),
-      'linux_arm64_sysroot': cipd_dir.join('linux-arm64'),
-      'linux_armhf_sysroot': cipd_dir.join('linux-armhf'),
-      'linux_i386_sysroot': cipd_dir.join('linux-i386'),
-      'linux_amd64_sysroot': cipd_dir.join('linux-amd64'),
-      'fuchsia_sdk': cipd_dir.join('sdk'),
+        'cc': cipd_dir.join('bin', 'clang'),
+        'cxx': cipd_dir.join('bin', 'clang++'),
+        'ar': cipd_dir.join('bin', 'llvm-ar'),
+        'ld': cipd_dir.join('bin', 'ld.lld'),
+        'nm': cipd_dir.join('bin', 'llvm-nm'),
+        'objcopy': cipd_dir.join('bin', 'llvm-objcopy'),
+        'objdump': cipd_dir.join('bin', 'llvm-objdump'),
+        'ranlib': cipd_dir.join('bin', 'llvm-ranlib'),
+        'strip': cipd_dir.join('bin', 'llvm-strip'),
+        'gomacc': api.goma.goma_dir.join('gomacc'),
+        'ninja': cipd_dir.join('ninja'),
+        'target_triple': target_triple,
+        'host_triple': host_triple,
+        'target_sysroot': target_sysroot,
+        'host_sysroot': host_sysroot,
+        'pkgroot_include_dir': lib_install_dir.join('include'),
+        'libxml2_include_dir': lib_install_dir.join('include', 'libxml2'),
+        'platform_lib_dir': cipd_dir.join(target_platform, 'lib'),
+        'pkgroot_lib_dir': lib_install_dir.join('lib'),
+        'linux_arm64_sysroot': cipd_dir.join('linux-arm64'),
+        'linux_armhf_sysroot': cipd_dir.join('linux-armhf'),
+        'linux_i386_sysroot': cipd_dir.join('linux-i386'),
+        'linux_amd64_sysroot': cipd_dir.join('linux-amd64'),
+        'fuchsia_sdk': cipd_dir.join('sdk'),
     }
 
     arguments.update({
-      'BOOTSTRAP_': 'BOOTSTRAP_',
-      'STAGE2_': 'STAGE2_',
+        'BOOTSTRAP_': 'BOOTSTRAP_',
+        'STAGE2_': 'STAGE2_',
     } if prod else {
-      'BOOTSTRAP_': '',
-      'STAGE2_': '',
+        'BOOTSTRAP_': '',
+        'STAGE2_': '',
     })
 
-    llvm_projects = [ 'clang', 'clang-tools-extra', 'lld' ]
-    llvm_runtimes = [ 'compiler-rt', 'libcxx', 'libcxxabi', 'libunwind' ]
+    llvm_projects = ['clang', 'clang-tools-extra', 'lld']
+    llvm_runtimes = ['compiler-rt', 'libcxx', 'libcxxabi', 'libunwind']
 
     options = [
-      '-GNinja',
-      '-DCMAKE_C_COMPILER_LAUNCHER={gomacc}',
-      '-DCMAKE_CXX_COMPILER_LAUNCHER={gomacc}',
-      '-DCMAKE_ASM_COMPILER_LAUNCHER={gomacc}',
-      '-DCMAKE_C_COMPILER={cc}',
-      '-DCMAKE_CXX_COMPILER={cxx}',
-      '-DCMAKE_ASM_COMPILER={cc}',
-      '-DCMAKE_MAKE_PROGRAM={ninja}',
-      '-DCMAKE_INSTALL_PREFIX=',
-      '-DLLVM_ENABLE_PROJECTS=%s' % ';'.join(llvm_projects),
-      '-DLLVM_ENABLE_RUNTIMES=%s' % ';'.join(llvm_runtimes),
+        '-GNinja',
+        '-DCMAKE_C_COMPILER_LAUNCHER={gomacc}',
+        '-DCMAKE_CXX_COMPILER_LAUNCHER={gomacc}',
+        '-DCMAKE_ASM_COMPILER_LAUNCHER={gomacc}',
+        '-DCMAKE_C_COMPILER={cc}',
+        '-DCMAKE_CXX_COMPILER={cxx}',
+        '-DCMAKE_ASM_COMPILER={cc}',
+        '-DCMAKE_MAKE_PROGRAM={ninja}',
+        '-DCMAKE_INSTALL_PREFIX=',
+        '-DLLVM_ENABLE_PROJECTS=%s' % ';'.join(llvm_projects),
+        '-DLLVM_ENABLE_RUNTIMES=%s' % ';'.join(llvm_runtimes),
     ]
 
     options.extend({
-      'linux': [
-        '-DCMAKE_AR={ar}',
-        '-DCMAKE_LINKER={ld}',
-        '-DCMAKE_NM={nm}',
-        '-DCMAKE_OBJCOPY={objcopy}',
-        '-DCMAKE_OBJDUMP={objdump}',
-        '-DCMAKE_RANLIB={ranlib}',
-        '-DCMAKE_STRIP={strip}',
-      ],
-      'mac': [],
+        'linux': [
+            '-DCMAKE_AR={ar}',
+            '-DCMAKE_LINKER={ld}',
+            '-DCMAKE_NM={nm}',
+            '-DCMAKE_OBJCOPY={objcopy}',
+            '-DCMAKE_OBJDUMP={objdump}',
+            '-DCMAKE_RANLIB={ranlib}',
+            '-DCMAKE_STRIP={strip}',
+        ],
+        'mac': [],
     }[api.platform.name])
 
     if api.platform.name == 'linux':
       options.extend([
-        # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
-        '-D{BOOTSTRAP_}CMAKE_C_FLAGS=-I{pkgroot_include_dir} -I{libxml2_include_dir}',
-        '-D{BOOTSTRAP_}CMAKE_CXX_FLAGS=-I{pkgroot_include_dir} -I{libxml2_include_dir}',
-        '-D{BOOTSTRAP_}CMAKE_SHARED_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L{platform_lib_dir} -L{pkgroot_lib_dir}',
-        '-D{BOOTSTRAP_}CMAKE_MODULE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L{platform_lib_dir} -L{pkgroot_lib_dir}',
-        '-D{BOOTSTRAP_}CMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L{platform_lib_dir} -L{pkgroot_lib_dir}',
-        '-D{BOOTSTRAP_}CMAKE_SYSROOT={target_sysroot}',
-        '-D{BOOTSTRAP_}LLVM_DEFAULT_TARGET_TRIPLE={target_triple}',
+          # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
+          '-D{BOOTSTRAP_}CMAKE_C_FLAGS=-I{pkgroot_include_dir} -I{libxml2_include_dir}',
+          '-D{BOOTSTRAP_}CMAKE_CXX_FLAGS=-I{pkgroot_include_dir} -I{libxml2_include_dir}',
+          '-D{BOOTSTRAP_}CMAKE_SHARED_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L{platform_lib_dir} -L{pkgroot_lib_dir}',
+          '-D{BOOTSTRAP_}CMAKE_MODULE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L{platform_lib_dir} -L{pkgroot_lib_dir}',
+          '-D{BOOTSTRAP_}CMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L{platform_lib_dir} -L{pkgroot_lib_dir}',
+          '-D{BOOTSTRAP_}CMAKE_SYSROOT={target_sysroot}',
+          '-D{BOOTSTRAP_}LLVM_DEFAULT_TARGET_TRIPLE={target_triple}',
       ])
 
       if prod:
         options.extend([
-          # Unprefixed flags are used by the first stage compiler.
-          '-DCMAKE_SHARED_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
-          '-DCMAKE_MODULE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
-          '-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
-          '-DCMAKE_SYSROOT={host_sysroot}',
-          '-DLLVM_DEFAULT_TARGET_TRIPLE={host_triple}',
+            # Unprefixed flags are used by the first stage compiler.
+            '-DCMAKE_SHARED_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
+            '-DCMAKE_MODULE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
+            '-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
+            '-DCMAKE_SYSROOT={host_sysroot}',
+            '-DLLVM_DEFAULT_TARGET_TRIPLE={host_triple}',
         ])
       else:
         options.extend([
-          '-DLLVM_ENABLE_LTO=OFF',
+            '-DLLVM_ENABLE_LTO=OFF',
         ])
 
       if host_triple != target_triple:
         options.extend([
-          '-D{BOOTSTRAP_}CMAKE_SYSTEM_NAME=Linux',
-          '-D{BOOTSTRAP_}CMAKE_C_COMPILER_TARGET={target_triple}',
-          '-D{BOOTSTRAP_}CMAKE_CXX_COMPILER_TARGET={target_triple}',
+            '-D{BOOTSTRAP_}CMAKE_SYSTEM_NAME=Linux',
+            '-D{BOOTSTRAP_}CMAKE_C_COMPILER_TARGET={target_triple}',
+            '-D{BOOTSTRAP_}CMAKE_CXX_COMPILER_TARGET={target_triple}',
         ])
     elif api.platform.name == 'mac':
       options.extend([
-        '-DLLVM_ENABLE_LTO=OFF',
+          '-DLLVM_ENABLE_LTO=OFF',
       ])
 
     # STAGE2_ prefixed flags are passed to the second stage by the first stage build.
     if ci:
       options.extend([
-        '-D{STAGE2_}LLVM_ENABLE_ASSERTIONS=ON',
+          '-D{STAGE2_}LLVM_ENABLE_ASSERTIONS=ON',
       ])
 
     options.extend([
-      '-D{STAGE2_}LINUX_aarch64-linux-gnu_SYSROOT={linux_arm64_sysroot}',
-      '-D{STAGE2_}LINUX_armv7-linux-gnueabihf_SYSROOT={linux_armhf_sysroot}',
-      '-D{STAGE2_}LINUX_i386-linux-gnu_SYSROOT={linux_i386_sysroot}',
-      '-D{STAGE2_}LINUX_x86_64-linux-gnu_SYSROOT={linux_amd64_sysroot}',
-      '-D{STAGE2_}FUCHSIA_SDK={fuchsia_sdk}',
+        '-D{STAGE2_}LINUX_aarch64-linux-gnu_SYSROOT={linux_arm64_sysroot}',
+        '-D{STAGE2_}LINUX_armv7-linux-gnueabihf_SYSROOT={linux_armhf_sysroot}',
+        '-D{STAGE2_}LINUX_i386-linux-gnu_SYSROOT={linux_i386_sysroot}',
+        '-D{STAGE2_}LINUX_x86_64-linux-gnu_SYSROOT={linux_amd64_sysroot}',
+        '-D{STAGE2_}FUCHSIA_SDK={fuchsia_sdk}',
     ])
 
     with api.step.nest('clang'), api.context(cwd=build_dir):
-      api.step('configure',
-               [cipd_dir.join('bin', 'cmake')] +
-               [option.format(**arguments) for option in options] +
-               ['-C', llvm_dir.join('clang', 'cmake', 'caches', 'Fuchsia%s.cmake' % ('' if prod else '-stage2')), llvm_dir.join('llvm')])
+      api.step(
+          'configure', [cipd_dir.join('bin', 'cmake')] +
+          [option.format(**arguments) for option in options] + [
+              '-C',
+              llvm_dir.join('clang', 'cmake', 'caches', 'Fuchsia%s.cmake' %
+                            ('' if prod else '-stage2')),
+              llvm_dir.join('llvm')
+          ])
       # Build and run tests.
       # TODO: we should be running check-all
       projects = ['llvm', 'clang', 'lld']
       api.step('build', [cipd_dir.join('ninja'), '-j%d' % api.goma.jobs])
-      api.step('test', [cipd_dir.join('ninja'), '-j%d' % api.goma.jobs] + [
-        'check-%s' % project for project in projects
-      ])
+      api.step('test', [cipd_dir.join('ninja'),
+                        '-j%d' % api.goma.jobs] +
+               ['check-%s' % project for project in projects])
       # Build the full (two-stage) distribution.
       target_prefix = 'stage2-' if prod else ''
-      api.step('distribution', [
-          cipd_dir.join('ninja'),
-          # This only applies to the first stage, second stage is invoked by
-          # CMake as a subprocess and will use Ninja's default.
-          '-j%d' % api.goma.jobs,
-          target_prefix + 'distribution',
-      ])
+      api.step(
+          'distribution',
+          [
+              cipd_dir.join('ninja'),
+              # This only applies to the first stage, second stage is invoked by
+              # CMake as a subprocess and will use Ninja's default.
+              '-j%d' % api.goma.jobs,
+              target_prefix + 'distribution',
+          ])
       with api.context(env={'DESTDIR': pkg_dir}):
         api.step('install', [
-          cipd_dir.join('ninja'),
-          target_prefix + 'install-distribution-stripped',
+            cipd_dir.join('ninja'),
+            target_prefix + 'install-distribution-stripped',
         ])
 
   step_result = api.file.read_text(
       'Version.inc',
-      build_dir.join(*((['tools', 'clang', 'stage2-bins'] if prod else []) +
-        ['tools', 'clang', 'include', 'clang', 'Basic', 'Version.inc'])),
+      build_dir.join(*(
+          (['tools', 'clang', 'stage2-bins'] if prod else []) +
+          ['tools', 'clang', 'include', 'clang', 'Basic', 'Version.inc'])),
       test_data='#define CLANG_VERSION_STRING "8.0.0"')
   m = re.search(r'CLANG_VERSION_STRING "([a-zA-Z0-9.-]+)"', step_result)
   assert m, 'Cannot determine Clang version'
@@ -393,56 +407,62 @@ def RunSteps(api, repository, platform):
   # TODO(TC-366): Ideally this would be done by the cmake build itself.
   # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
   resource_dir_switch = '--resource-dir=clang/%s' % clang_version
-  runtimes_targets = ['%s-fuchsia' % arch
-                      for arch in TARGET_TO_ARCH.itervalues()]
-  api.python('generate runtimes.json',
-             script=api.resource('runtimes.py'),
-             args=[resource_dir_switch] + runtimes_targets,
-             stdout=api.json.output(
-                 leak_to=pkg_dir.join('lib', 'runtime.json'),
-                 name='runtime.json'))
+  runtimes_targets = [
+      '%s-fuchsia' % arch for arch in TARGET_TO_ARCH.itervalues()
+  ]
+  api.python(
+      'generate runtimes.json',
+      script=api.resource('runtimes.py'),
+      args=[resource_dir_switch] + runtimes_targets,
+      stdout=api.json.output(
+          leak_to=pkg_dir.join('lib', 'runtime.json'), name='runtime.json'))
   for target in runtimes_targets:
-    api.python('generate %s.manifest' % target,
-               script=api.resource('runtimes.py'),
-               args=[resource_dir_switch, target],
-               stdout=api.raw_io.output(
-                   leak_to=pkg_dir.join('lib', '%s.manifest' % target)))
+    api.python(
+        'generate %s.manifest' % target,
+        script=api.resource('runtimes.py'),
+        args=[resource_dir_switch, target],
+        stdout=api.raw_io.output(
+            leak_to=pkg_dir.join('lib', '%s.manifest' % target)))
 
   api.python(
       'generate license',
       api.resource('generate_license.py'),
       args=['--include'] + [
-          llvm_dir.join(project, 'LICENSE.TXT') for project in
-              llvm_projects + ['llvm'] + llvm_runtimes
+          llvm_dir.join(project, 'LICENSE.TXT')
+          for project in llvm_projects + ['llvm'] + llvm_runtimes
       ] + [
           '--extract',
-          api.path['start_dir'].join('libxml2', 'src', 'Copyright'), '-',
+          api.path['start_dir'].join('libxml2', 'src', 'Copyright'),
+          '-',
           '--extract',
-          api.path['start_dir'].join('zlib', 'src', 'zlib.h'), '4-22',
+          api.path['start_dir'].join('zlib', 'src', 'zlib.h'),
+          '4-22',
       ],
       stdout=api.raw_io.output(leak_to=pkg_dir.join('LICENSE')))
 
   properties = {
-    'clang_toolchain': {
-        'git_repository': repository,
-        'git_revision': revision,
-    },
-    'gn_args': ['zircon_extra_args = { variants = [ "clang" ] }'],
+      'clang_toolchain': {
+          'git_repository': repository,
+          'git_revision': revision,
+      },
+      'gn_args': ['zircon_extra_args = { variants = [ "clang" ] }'],
   }
   if ci:
     properties.update({
-      'build.clang_toolchain': {
-        'type': 'isolated',
-        'instance': upload_isolated(api, pkg_dir),
-      },
+        'build.clang_toolchain': {
+            'type': 'isolated',
+            'instance': upload_isolated(api, pkg_dir),
+        },
     })
   elif prod:
     properties.update({
-      'build.clang_toolchain': {
-        'type': 'cipd',
-        'instance': upload_package(api, 'clang', target_platform, pkg_dir,
-                                   clang_version, revision, repository),
-      },
+        'build.clang_toolchain': {
+            'type':
+                'cipd',
+            'instance':
+                upload_package(api, 'clang', target_platform, pkg_dir,
+                               clang_version, revision, repository),
+        },
     })
 
   if target_platform == 'linux-amd64':
@@ -455,81 +475,68 @@ def RunSteps(api, repository, platform):
     # Do a full integration build. This will use the just-built toolchain
     # to build all of Fuchsia to check whether there are any regressions.
     api.scheduler.emit_trigger(
-      api.scheduler.BuildbucketTrigger(
-        properties=properties,
-        tags={
-          'buildset': 'commit/gitiles/%s/%s/+/%s' % (host, project, revision),
-          'gitiles_ref': ref,
-        }
-      ),
-      project='fuchsia',
-      jobs=(name % ('ci' if ci else 'prod') for name in (
-        'fuchsia-arm64-debug-clang_%s',
-        'fuchsia-arm64-release-clang_%s',
-        'fuchsia-x64-debug-clang_%s',
-        'fuchsia-x64-release-clang_%s',
-      )),
+        api.scheduler.BuildbucketTrigger(
+            properties=properties,
+            tags={
+                'buildset':
+                    'commit/gitiles/%s/%s/+/%s' % (host, project, revision),
+                'gitiles_ref':
+                    ref,
+            }),
+        project='fuchsia',
+        jobs=(name % ('ci' if ci else 'prod') for name in (
+            'fuchsia-arm64-debug-clang_%s',
+            'fuchsia-arm64-release-clang_%s',
+            'fuchsia-x64-debug-clang_%s',
+            'fuchsia-x64-release-clang_%s',
+        )),
     )
 
 
 def GenTests(api):
-  yield (api.test('ci') +
-         api.buildbucket.ci_build(
-           project='fuchsia',
-           bucket='ci',
-           git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
-           revision='a' * 40,
-         ) +
-         api.runtime(is_luci=True, is_experimental=False) +
-         api.platform.name('linux') +
-         api.properties(platform='linux-amd64') +
+  yield (api.test('ci') + api.buildbucket.ci_build(
+      project='fuchsia',
+      bucket='ci',
+      git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
+      revision='a' * 40,
+  ) + api.runtime(is_luci=True, is_experimental=False) +
+         api.platform.name('linux') + api.properties(platform='linux-amd64') +
          api.gitiles.refs('refs', ('refs/heads/master', 'b' * 40)))
 
-  yield (api.test('prod') +
-         api.buildbucket.ci_build(
-           project='fuchsia',
-           bucket='prod',
-           git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
-           revision='a' * 40,
-         ) +
-         api.runtime(is_luci=True, is_experimental=False) +
-         api.platform.name('linux') +
-         api.properties(platform='linux-amd64') +
+  yield (api.test('prod') + api.buildbucket.ci_build(
+      project='fuchsia',
+      bucket='prod',
+      git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
+      revision='a' * 40,
+  ) + api.runtime(is_luci=True, is_experimental=False) +
+         api.platform.name('linux') + api.properties(platform='linux-amd64') +
          api.gitiles.refs('refs', ('refs/heads/master', 'b' * 40)))
 
-  yield (api.test('cipd') +
-         api.buildbucket.ci_build(
-           project='fuchsia',
-           bucket='prod',
-           git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
-           revision='a' * 40,
-         ) +
-         api.runtime(is_luci=True, is_experimental=False) +
-         api.platform.name('linux') +
-         api.properties(platform='linux-amd64') +
-         api.step_data('cipd search fuchsia/clang/linux-amd64 ' +
-                       'git_revision:' + 'a' * 40,
-                       api.cipd.example_search('fuchsia/clang/linux-amd64', [])) +
-         api.gitiles.refs('refs', ('refs/heads/master', 'b' * 40)))
+  yield (
+      api.test('cipd') + api.buildbucket.ci_build(
+          project='fuchsia',
+          bucket='prod',
+          git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
+          revision='a' * 40,
+      ) + api.runtime(is_luci=True, is_experimental=False) +
+      api.platform.name('linux') + api.properties(platform='linux-amd64') +
+      api.step_data(
+          'cipd search fuchsia/clang/linux-amd64 ' + 'git_revision:' + 'a' * 40,
+          api.cipd.example_search('fuchsia/clang/linux-amd64', [])) +
+      api.gitiles.refs('refs', ('refs/heads/master', 'b' * 40)))
 
-  yield (api.test('arm64') +
-         api.buildbucket.ci_build(
-           project='fuchsia',
-           bucket='ci',
-           git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
-           revision='a' * 40,
-         ) +
-         api.runtime(is_luci=True, is_experimental=False) +
-         api.platform.name('linux') +
-         api.properties(platform='linux-arm64'))
+  yield (api.test('arm64') + api.buildbucket.ci_build(
+      project='fuchsia',
+      bucket='ci',
+      git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
+      revision='a' * 40,
+  ) + api.runtime(is_luci=True, is_experimental=False) +
+         api.platform.name('linux') + api.properties(platform='linux-arm64'))
 
-  yield (api.test('mac') +
-         api.buildbucket.ci_build(
-           project='fuchsia',
-           bucket='ci',
-           git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
-           revision='a' * 40,
-         ) +
-         api.runtime(is_luci=True, is_experimental=False) +
-         api.platform.name('mac') +
-         api.properties(platform='mac-amd64'))
+  yield (api.test('mac') + api.buildbucket.ci_build(
+      project='fuchsia',
+      bucket='ci',
+      git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
+      revision='a' * 40,
+  ) + api.runtime(is_luci=True, is_experimental=False) +
+         api.platform.name('mac') + api.properties(platform='mac-amd64'))

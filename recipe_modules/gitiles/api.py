@@ -18,7 +18,8 @@ class GitilesApi(recipe_api.RecipeApi):
     with self.m.step.nest('ensure_gitiles'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('infra/tools/luci/gitiles/${platform}', version or 'latest')
+        pkgs.add_package('infra/tools/luci/gitiles/${platform}', version or
+                         'latest')
         gitiles_dir = self.m.path['start_dir'].join('cipd', 'gitiles')
         self.m.cipd.ensure(gitiles_dir, pkgs)
         self._gitiles_path = gitiles_dir.join('gitiles')
@@ -34,16 +35,13 @@ class GitilesApi(recipe_api.RecipeApi):
     assert self._gitiles_path
     assert refspath.startswith('refs')
     cmd = [
-      self._gitiles_path,
-      'refs',
-      '-json-output', self.m.json.output(),
+        self._gitiles_path,
+        'refs',
+        '-json-output',
+        self.m.json.output(),
     ]
     cmd.extend([url, refspath])
-    return self.m.step(
-        step_name,
-        cmd,
-        step_test_data=test_data
-    ).json.output
+    return self.m.step(step_name, cmd, step_test_data=test_data).json.output
 
   def log(self, url, treeish, limit=0, step_name=None, test_data={}):
     """Returns the most recent commits for treeish object.
@@ -56,20 +54,24 @@ class GitilesApi(recipe_api.RecipeApi):
     """
     assert self._gitiles_path
     cmd = [
-      self._gitiles_path,
-      'log',
-      '-json-output', self.m.json.output(),
+        self._gitiles_path,
+        'log',
+        '-json-output',
+        self.m.json.output(),
     ]
     if limit:
       cmd.extend(['-limit', limit])
     cmd.extend([url, treeish])
     return self.m.step(
-      step_name or 'gitiles log: %s' % treeish,
-        cmd,
-        step_test_data=test_data
-    ).json.output
+        step_name or 'gitiles log: %s' % treeish, cmd,
+        step_test_data=test_data).json.output
 
-  def fetch(self, host, project, path, ref='master', step_name=None,
+  def fetch(self,
+            host,
+            project,
+            path,
+            ref='master',
+            step_name=None,
             timeout_secs=None):
     """Fetches raw file content from a Gitiles repository.
 
@@ -86,7 +88,7 @@ class GitilesApi(recipe_api.RecipeApi):
       Raw file content.
     """
     url = "https://{host}/{project}/+/{ref}/{path}?format=TEXT".format(
-      host=host, project=project, ref=ref, path=path)
+        host=host, project=project, ref=ref, path=path)
 
     step_name = step_name or 'fetch ' + url
     step_result = self.m.url.get_text(

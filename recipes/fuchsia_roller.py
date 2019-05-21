@@ -49,28 +49,27 @@ PROPERTIES = {
         Property(
             kind=List(str),
             default=[],
-            help=
-           'The list of lockfiles to update in "${manifest}=${lockfile}" format'),
+            help='The list of lockfiles to update in "${manifest}=${lockfile}" format'
+        ),
     # TODO: delete this property after we have full lockfile support in
     # integration repo
     'enforce_locks':
         Property(
             kind=bool,
             default=False,
-            help=
-            'Whether to enforce locks from lockfiles'),
+            help='Whether to enforce locks from lockfiles'),
     'dry_run':
         Property(
             kind=bool,
             default=False,
-            help=
-            'Whether to dry-run the auto-roller (CQ+1 and abandon the change)'),
+            help='Whether to dry-run the auto-roller (CQ+1 and abandon the change)'
+        ),
     'send_comment':
         Property(
             kind=bool,
             default=True,
-            help=
-            'Whether to comment on the rolled commits once roll is complete'),
+            help='Whether to comment on the rolled commits once roll is complete'
+        ),
 }
 
 COMMIT_MESSAGE = """[roll] Roll {project} {old}..{new} ({count} commits)
@@ -80,6 +79,7 @@ COMMIT_MESSAGE = """[roll] Roll {project} {old}..{new} ({count} commits)
 Test: CQ
 """
 
+
 def SsoToHttps(remote):
   """Transform a url of SSO scheme to its associated https version """
   if not remote or 'sso://' not in remote:
@@ -87,6 +87,7 @@ def SsoToHttps(remote):
   url = urlparse(remote)
   # Note that url.path contains a leading '/'.
   return 'https://%s.googlesource.com%s' % (url.netloc, url.path)
+
 
 # This recipe has two 'modes' of operation: production and dry-run. Which mode
 # of execution should be used is dictated by the 'dry_run' property.
@@ -117,7 +118,8 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
       roll_from_repo = SsoToHttps(origin_manifest_element.get('remote'))
 
       if not revision:
-        revision = api.gitiles.refs(roll_from_repo).get('refs/heads/master', None)
+        revision = api.gitiles.refs(roll_from_repo).get('refs/heads/master',
+                                                        None)
 
       # Determine whether to update manifest imports or projects.
       if roll_type == 'import':
@@ -132,10 +134,10 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
       changes = api.jiri.edit_manifest(
           import_in, projects=projects, imports=imports)
       for lock_entry in lockfiles:
-          fields = lock_entry.split('=')
-          manifest = fields[0]
-          lock = fields[1]
-          api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
+        fields = lock_entry.split('=')
+        manifest = fields[0]
+        lock = fields[1]
+        api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
 
       if len(changes[updated_section]) == 0:
         api.step.active_result.presentation.step_text = 'manifest up-to-date, nothing to roll'
@@ -186,8 +188,7 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
         dry_run=dry_run,
         origin_host=origin_manifest_element.get('gerrithost'),
         commit_ids=[commit['id'] for commit in log],
-        send_comment=send_comment
-    )
+        send_comment=send_comment)
 
 
 # yapf: disable

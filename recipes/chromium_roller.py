@@ -26,8 +26,8 @@ PROPERTIES = {
         Property(
             kind=bool,
             default=False,
-            help=
-            'Whether to dry-run the auto-roller (CQ+1 and abandon the change)'),
+            help='Whether to dry-run the auto-roller (CQ+1 and abandon the change)'
+        ),
 }
 
 COMMIT_MESSAGE = """[roll] Roll chromium {version}
@@ -35,13 +35,14 @@ COMMIT_MESSAGE = """[roll] Roll chromium {version}
 Test: CQ
 """
 
+
 def GetVersionsFromCIPD(api, cipd_pkg):
   return set([
       getattr(tag, 'tag')
-      for tag in getattr(
-          api.cipd.describe(cipd_pkg, 'latest'), 'tags')
+      for tag in getattr(api.cipd.describe(cipd_pkg, 'latest'), 'tags')
       if getattr(tag, 'tag').startswith('version:')
   ])
+
 
 def RunSteps(api, dry_run):
   topaz_path = api.path['start_dir'].join('topaz')
@@ -89,7 +90,8 @@ def RunSteps(api, dry_run):
       with api.step.nest('update %s' % cipd_pkg):
         # Extract 'subdir' for each package
         subdir_pattern = re.compile(
-            r'@Subdir (?P<subdir>[A-Za-z0-9\.\/\_]+)\n' + re.escape(cipd_pkg), re.MULTILINE)
+            r'@Subdir (?P<subdir>[A-Za-z0-9\.\/\_]+)\n' + re.escape(cipd_pkg),
+            re.MULTILINE)
         subdir = re.search(subdir_pattern, ensure_contents).group('subdir')
 
         # Replace the CIPD instance_id for each package
@@ -100,19 +102,18 @@ def RunSteps(api, dry_run):
         ensure_contents = re.sub(version_pattern, repl, ensure_contents)
 
         # Add each package to CipdApi EnsureFile object
-        cipd_api_ensure_file.add_package(name=cipd_pkg, version=version_instance_id, subdir=subdir)
+        cipd_api_ensure_file.add_package(
+            name=cipd_pkg, version=version_instance_id, subdir=subdir)
 
     api.file.write_text(
-        name='write cipd.ensure',
-        dest=ensure_file,
-        text_data=ensure_contents)
+        name='write cipd.ensure', dest=ensure_file, text_data=ensure_contents)
 
     # Ensure packages
     api.cipd.ensure(topaz_path, cipd_api_ensure_file)
 
     # Update //topaz/runtime/chromium/chromium_web_sources.gni
-    update_web_sources_path = topaz_path.join(
-        'runtime', 'chromium', 'update_chromium_web_sources.py')
+    update_web_sources_path = topaz_path.join('runtime', 'chromium',
+                                              'update_chromium_web_sources.py')
     api.step('update chromium_websources.gni', [update_web_sources_path])
 
     message = COMMIT_MESSAGE.format(version=version)

@@ -54,8 +54,8 @@ def platform_sysroot(api, cipd_dir, platform):
     step_result = api.step(
         'xcrun', ['xcrun', '--show-sdk-path'],
         stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
-        step_test_data=
-        lambda: api.raw_io.test_api.stream_output('/some/xcode/path'))
+        step_test_data=lambda: api.raw_io.test_api.stream_output(
+            '/some/xcode/path'))
     return step_result.stdout.strip()
 
 
@@ -178,8 +178,8 @@ def GenTests(api):
            api.properties(platform=platform + '-amd64'))
     yield (api.test(platform + '_new') + api.platform.name(platform) +
            api.properties(platform=platform + '-amd64') + api.step_data(
-               'cipd search fuchsia/third_party/bloaty/' + platform + '-amd64 '
-               + 'git_revision:deadbeef',
+               'cipd search fuchsia/third_party/bloaty/' + platform +
+               '-amd64 ' + 'git_revision:deadbeef',
                api.cipd.example_search(
                    'fuchsia/third_party/bloaty/' + platform + '-amd64 ', [])))
   yield (api.test('linux_arm64') + api.platform.name('linux') +

@@ -4,7 +4,6 @@
 
 # This ninja_wrapper.py code is copied from
 # https://cs.chromium.org/chromium/build/scripts/slave/recipe_modules/chromium/resources/ninja_wrapper.py?g=0
-
 """The wrapper runs ninja build command and provides detailed info of failure.
 
 The wrapper would just run ninja command if -o (--ninja_info_output) argument
@@ -37,7 +36,6 @@ The wrapper writes detailed info in JSON format:
 
 """
 
-
 import argparse
 import collections
 import json
@@ -65,9 +63,10 @@ _EDGE_NODE_RE = re.compile(r'^"([^"]+)" -> "([^"]+)"$')
 # node id, and the thrid matches edge's rule name. This match happens when
 # edge has only one input node and output node.
 _NODE_NODE_RE = re.compile(r'^"([^"]+)" -> "([^"]+)" \[label="([^"]+)"\]$')
-_GRAPH_IGNORED_LINES = ['digraph ninja {', 'rankdir="LR"',
-                        'edge [fontsize=10]',
-                        'node [fontsize=10, shape=box, height=0.25]', '}']
+_GRAPH_IGNORED_LINES = [
+    'digraph ninja {', 'rankdir="LR"', 'edge [fontsize=10]',
+    'node [fontsize=10, shape=box, height=0.25]', '}'
+]
 
 _RULE_RE = re.compile(r'^\[\d+/\d+\] (\S+)')
 _FAILED_RE = re.compile(r'^FAILED: (.*)$')
@@ -96,8 +95,7 @@ def run_ninja_tool(ninja_cmd, warning_collector):
   try:
     data = subprocess.check_output(ninja_cmd, stderr=subprocess.STDOUT)
   except Exception as e:
-    warning_collector.add(
-        'Exception occurs when running ninja tool: %r' % e)
+    warning_collector.add('Exception occurs when running ninja tool: %r' % e)
   return data
 
 
@@ -159,9 +157,8 @@ class Graph(object):
       edge.output_nodes.append(output_node)
       output_node.input_edge = edge
     else:
-      self.warning_collector.add(
-          'Edge id does not exist in graph when calling '
-          '_recording_edge_node func: %r' % edge_id)
+      self.warning_collector.add('Edge id does not exist in graph when calling '
+                                 '_recording_edge_node func: %r' % edge_id)
 
   def _record_node_edge(self, node_id, edge_id, order_only):
     """Records node's output edge and edge's input node."""
@@ -174,9 +171,8 @@ class Graph(object):
       else:
         edge.normal_input_nodes.append(input_node)
     else:
-      self.warning_collector.add(
-          'Edge id does not exist in graph when calling '
-          '_recording_node_edge func: %r' % edge_id)
+      self.warning_collector.add('Edge id does not exist in graph when calling '
+                                 '_recording_node_edge func: %r' % edge_id)
 
   def _record_node_node(self, node_input_id, node_output_id, edge_rule):
     """Records edge's rule name and its single input and output node."""
@@ -207,8 +203,8 @@ class Graph(object):
           break
       if not match:
         if line not in _GRAPH_IGNORED_LINES:
-          warning_collector.add(
-              'Unknown line when parsing graph output: %r' % line)
+          warning_collector.add('Unknown line when parsing graph output: %r' %
+                                line)
     return graph
 
   def get_root_deps(self, node_names):
@@ -282,9 +278,8 @@ def parse_ninja_deps(ninja_deps_output, warning_collector):
       failed_node, deps_num, _ = match.groups()
       deps_num = int(deps_num)
       if not index + deps_num <= total_length:
-        warning_collector.add(
-            'Expect %d deps, but %d line(s) left.'
-            % (deps_num, (total_length-index)))
+        warning_collector.add('Expect %d deps, but %d line(s) left.' %
+                              (deps_num, (total_length - index)))
       deps_info = DepsInfo()
       for dep in lines[index:index + deps_num]:
         dep = dep.strip()
@@ -305,8 +300,8 @@ def parse_ninja_deps(ninja_deps_output, warning_collector):
         deps_info = DepsInfo()
         deps[failed_node] = deps_info
       else:
-        warning_collector.add(
-            'Unknown line when parsing deps output: %r' % line)
+        warning_collector.add('Unknown line when parsing deps output: %r' %
+                              line)
   return deps
 
 
@@ -325,8 +320,8 @@ class NinjaBuildOutputStreamingParser(object):
     line = line.strip()
     if self._failure_begins and self._last_target:
       if not _RULE_RE.match(line) and not _FAILED_END_RE.match(line):
-        self._last_target['output'] += line +'\n'
-        self.failure_outputs += line +'\n'
+        self._last_target['output'] += line + '\n'
+        self.failure_outputs += line + '\n'
       else:
         # Output of failed edge ends, save its info.
         self._failure_begins = False
@@ -344,16 +339,14 @@ class NinjaBuildOutputStreamingParser(object):
           nodes = failed_nodes_match.group(1)
           # TODO(yichunli): Update split function, if ninja gets updated
           # and separates nodes by other delimiters rather than space.
-          target['output_nodes'] = [node for node in
-                                    nodes.split(' ') if node]
+          target['output_nodes'] = [node for node in nodes.split(' ') if node]
           target['output'] = ''
           target['dependencies'] = []
           self._last_target = target
-          self.failure_outputs += self._last_line + '\n' + line +'\n'
+          self.failure_outputs += self._last_line + '\n' + line + '\n'
         else:
-          self._warning_collector.add(
-              'Unknown line when parsing ninja '
-              'stdout: %r' % self._last_line)
+          self._warning_collector.add('Unknown line when parsing ninja '
+                                      'stdout: %r' % self._last_line)
     self._last_line = line
 
 
@@ -391,8 +384,7 @@ def get_detailed_info(ninja_path, build_path, failed_target_list,
       failed_nodes.extend(target['output_nodes'])
   if failed_nodes:
     failed_nodes = list(set(failed_nodes))
-    deps_command = [ninja_path, '-C', build_path,
-                    '-t', 'deps'] + failed_nodes
+    deps_command = [ninja_path, '-C', build_path, '-t', 'deps'] + failed_nodes
     ninja_deps_output = run_ninja_tool(deps_command, warning_collector)
     deps_dict = parse_ninja_deps(ninja_deps_output, warning_collector)
     auto_generated_deps = []
@@ -400,8 +392,8 @@ def get_detailed_info(ninja_path, build_path, failed_target_list,
       auto_generated_deps.extend(deps.auto_generated_deps)
     graph_dict = collections.defaultdict(list)
     if auto_generated_deps:
-      graph_command = [ninja_path, '-C', build_path,
-                       '-t', 'graph'] + auto_generated_deps
+      graph_command = [ninja_path, '-C', build_path, '-t', 'graph'
+                      ] + auto_generated_deps
       ninja_graph_output = run_ninja_tool(graph_command, warning_collector)
       graph = Graph.build_graph(ninja_graph_output, warning_collector)
       graph_dict = graph.get_root_deps(auto_generated_deps)
@@ -419,14 +411,16 @@ def get_detailed_info(ninja_path, build_path, failed_target_list,
 def parse_args(args):
   """Parse arguments."""
   parser = argparse.ArgumentParser()
-  parser.add_argument('-o', '--ninja_info_output',
-                      help=('Optional. Save result in file.'))
-  parser.add_argument('ninja_cmd', nargs='+',
-                      help=('Ninja build command, e.g., '
-                            '/absolute/path/to/ninja -C build/path '
-                            'build_target'))
-  parser.add_argument('--failure_output',
-                      help=('Save output of failed build edges in file.'))
+  parser.add_argument(
+      '-o', '--ninja_info_output', help=('Optional. Save result in file.'))
+  parser.add_argument(
+      'ninja_cmd',
+      nargs='+',
+      help=('Ninja build command, e.g., '
+            '/absolute/path/to/ninja -C build/path '
+            'build_target'))
+  parser.add_argument(
+      '--failure_output', help=('Save output of failed build edges in file.'))
   options = parser.parse_args(args)
   return options
 
@@ -452,8 +446,8 @@ def main():
   warning_collector = WarningCollector()
   # Ninja outputs info of build process to stdout whenever it fails or
   # successes.
-  popen = subprocess.Popen(ninja_cmd, stdout=subprocess.PIPE,
-                           universal_newlines=True)
+  popen = subprocess.Popen(
+      ninja_cmd, stdout=subprocess.PIPE, universal_newlines=True)
   ninja_parser = NinjaBuildOutputStreamingParser(warning_collector)
   for stdout_line in iter(popen.stdout.readline, ''):
     # Comma here makes print function not append '\n' to the end of line.
@@ -464,8 +458,7 @@ def main():
   return_code = popen.wait()
   if return_code:
     data = get_detailed_info(ninja_path, build_path,
-                             ninja_parser.failed_target_list,
-                             warning_collector)
+                             ninja_parser.failed_target_list, warning_collector)
     data['warnings'] = warning_collector.get()
     with open(options.ninja_info_output, 'w') as fw:
       json.dump(data, fw)

@@ -1,7 +1,6 @@
 # Copyright 2017 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-
 """Recipe for building Rust toolchain."""
 
 from recipe_engine.config import Enum, ReturnSchema, Single
@@ -10,51 +9,50 @@ from recipe_engine.recipe_api import Property
 import re
 from itertools import product
 
-
 DEPS = [
-  'infra/git',
-  'infra/gitiles',
-  'infra/goma',
-  'infra/jiri',
-  'infra/macos_sdk',
-  'recipe_engine/cipd',
-  'recipe_engine/context',
-  'recipe_engine/json',
-  'recipe_engine/path',
-  'recipe_engine/platform',
-  'recipe_engine/properties',
-  'recipe_engine/python',
-  'recipe_engine/raw_io',
-  'recipe_engine/file',
-  'recipe_engine/step',
-  'recipe_engine/url',
+    'infra/git',
+    'infra/gitiles',
+    'infra/goma',
+    'infra/jiri',
+    'infra/macos_sdk',
+    'recipe_engine/cipd',
+    'recipe_engine/context',
+    'recipe_engine/json',
+    'recipe_engine/path',
+    'recipe_engine/platform',
+    'recipe_engine/properties',
+    'recipe_engine/python',
+    'recipe_engine/raw_io',
+    'recipe_engine/file',
+    'recipe_engine/step',
+    'recipe_engine/url',
 ]
 
 TARGET_TO_ARCH = {
-  'x64': 'x86_64',
-  'arm64': 'aarch64',
+    'x64': 'x86_64',
+    'arm64': 'aarch64',
 }
 TARGETS = TARGET_TO_ARCH.keys()
 
 PLATFORM_TO_TRIPLE = {
-  'linux-amd64': 'x86_64-unknown-linux-gnu',
-  'linux-arm64': 'aarch64-unknown-linux-gnu',
-  'mac-amd64': 'x86_64-apple-darwin',
+    'linux-amd64': 'x86_64-unknown-linux-gnu',
+    'linux-arm64': 'aarch64-unknown-linux-gnu',
+    'mac-amd64': 'x86_64-apple-darwin',
 }
 PLATFORMS = PLATFORM_TO_TRIPLE.keys()
 
 PROPERTIES = {
-  'repository':
-      Property(
-          kind=str, help='Git repository URL',
-          default='https://fuchsia.googlesource.com/third_party/rust'),
-  'branch':
-      Property(kind=str, help='Git branch', default='refs/heads/master'),
-  'revision':
-      Property(kind=str, help='Revision', default=None),
-  'platform':
-      Property(
-          kind=str, help='CIPD platform for the target', default=None),
+    'repository':
+        Property(
+            kind=str,
+            help='Git repository URL',
+            default='https://fuchsia.googlesource.com/third_party/rust'),
+    'branch':
+        Property(kind=str, help='Git branch', default='refs/heads/master'),
+    'revision':
+        Property(kind=str, help='Revision', default=None),
+    'platform':
+        Property(kind=str, help='CIPD platform for the target', default=None),
 }
 
 BUILD_CONFIG = '''
@@ -170,11 +168,11 @@ def RunSteps(api, repository, branch, revision, platform):
 
   # get clang resource dir path (for libunwind)
   step_result = api.step(
-    'clang resource dir',
-    [cipd_dir.join('bin', 'clang'), '-print-resource-dir'],
-    stdout=api.raw_io.output(name='resource-dir', add_output_log=True),
-    step_test_data=lambda: api.raw_io.test_api.stream_output(
-        str(cipd_dir.join('lib', 'clang', '8.0.0'))))
+      'clang resource dir',
+      [cipd_dir.join('bin', 'clang'), '-print-resource-dir'],
+      stdout=api.raw_io.output(name='resource-dir', add_output_log=True),
+      step_test_data=lambda: api.raw_io.test_api.stream_output(
+          str(cipd_dir.join('lib', 'clang', '8.0.0'))))
   clang_resource_dir = step_result.stdout.strip()
 
   # build rust
@@ -185,8 +183,8 @@ def RunSteps(api, repository, branch, revision, platform):
   api.file.ensure_directory('create pkg_dir', pkg_dir)
 
   config_file = build_dir.join('config.toml')
-  api.file.write_text('write config.toml',
-      config_file,
+  api.file.write_text(
+      'write config.toml', config_file,
       BUILD_CONFIG.format(
           prefix=pkg_dir,
           linker=cipd_dir.join('bin', 'clang'),
@@ -197,13 +195,14 @@ def RunSteps(api, repository, branch, revision, platform):
           gomacc=api.goma.goma_dir.join('gomacc'),
           host_triple=PLATFORM_TO_TRIPLE[host_platform],
           thinlto=str(not api.platform.is_mac).lower(),
-          ldflags='-static-libstdc++ -ldl -lpthread' if not api.platform.is_mac else '',
-      )
-  )
+          ldflags='-static-libstdc++ -ldl -lpthread'
+          if not api.platform.is_mac else '',
+      ))
 
   cargo_dir = staging_dir.join('.cargo')
   api.file.ensure_directory('.cargo', cargo_dir)
-  api.file.write_text('write config',
+  api.file.write_text(
+      'write config',
       cargo_dir.join('config'),
       CARGO_CONFIG.format(
           ar=cipd_dir.join('bin', 'llvm-ar'),
@@ -222,51 +221,46 @@ def RunSteps(api, repository, branch, revision, platform):
   for gn_arch, tc_arch in TARGET_TO_ARCH.iteritems():
     env['CC_%s-fuchsia' % tc_arch] = cipd_dir.join('bin', 'clang')
     env['CXX_%s-fuchsia' % tc_arch] = cipd_dir.join('bin', 'clang++')
-    env['CFLAGS_%s-fuchsia' % tc_arch] = (
-      '--target=%s-fuchsia --sysroot=%s -I%s' % (
-        tc_arch,
-        sdk_dir.join('arch', gn_arch, 'sysroot'),
-        sdk_dir.join('pkg', 'fdio', 'include'),
-      )
-    )
-    env['CXXFLAGS_%s-fuchsia' % tc_arch] = (
-      '--target=%s-fuchsia --sysroot=%s -I%s' % (
-        tc_arch,
-        sdk_dir.join('arch', gn_arch, 'sysroot'),
-        sdk_dir.join('pkg', 'fdio', 'include'),
-      )
-    )
-    env['LDFLAGS_%s-fuchsia' % tc_arch] = (
-      '--target=%s-fuchsia --sysroot=%s -L%s' % (
-        tc_arch,
-        sdk_dir.join('arch', gn_arch, 'sysroot'),
-        sdk_dir.join('arch', gn_arch, 'lib'),
-      )
-    )
+    env['CFLAGS_%s-fuchsia' %
+        tc_arch] = ('--target=%s-fuchsia --sysroot=%s -I%s' % (
+            tc_arch,
+            sdk_dir.join('arch', gn_arch, 'sysroot'),
+            sdk_dir.join('pkg', 'fdio', 'include'),
+        ))
+    env['CXXFLAGS_%s-fuchsia' %
+        tc_arch] = ('--target=%s-fuchsia --sysroot=%s -I%s' % (
+            tc_arch,
+            sdk_dir.join('arch', gn_arch, 'sysroot'),
+            sdk_dir.join('pkg', 'fdio', 'include'),
+        ))
+    env['LDFLAGS_%s-fuchsia' %
+        tc_arch] = ('--target=%s-fuchsia --sysroot=%s -L%s' % (
+            tc_arch,
+            sdk_dir.join('arch', gn_arch, 'sysroot'),
+            sdk_dir.join('arch', gn_arch, 'lib'),
+        ))
   env_prefixes = {'PATH': [cipd_dir, cipd_dir.join('bin')]}
 
   with api.macos_sdk(), api.goma.build_with_goma():
     with api.context(cwd=build_dir, env=env, env_prefixes=env_prefixes):
       api.python(
-        'rust install',
-        rust_dir.join('x.py'),
-        args=['install', '--config', config_file])
+          'rust install',
+          rust_dir.join('x.py'),
+          args=['install', '--config', config_file])
 
   # package rust
-  step_result = api.step('rust version',
-      [pkg_dir.join('bin', 'rustc'), '--version'],
+  step_result = api.step(
+      'rust version', [pkg_dir.join('bin', 'rustc'), '--version'],
       stdout=api.raw_io.output(),
-      step_test_data=lambda:
-      api.raw_io.test_api.stream_output('rustc 1.19.0-nightly (75b056812 2017-05-15)'))
+      step_test_data=lambda: api.raw_io.test_api.stream_output(
+          'rustc 1.19.0-nightly (75b056812 2017-05-15)'))
   m = re.search(r'rustc ([0-9a-z.-]+)', step_result.stdout)
   assert m, 'Cannot determine Rust version'
   version = m.group(1)
 
   cipd_pkg_name = 'fuchsia/rust/${platform}'
   pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name,
-      package_root=pkg_dir,
-      install_mode='copy')
+      package_name=cipd_pkg_name, package_root=pkg_dir, install_mode='copy')
   pkg_def.add_dir(pkg_dir)
   pkg_def.add_version_file('.versions/rust.cipd_version')
 
@@ -287,21 +281,20 @@ def RunSteps(api, repository, branch, revision, platform):
       package_path=cipd_pkg_file,
       refs=['latest'],
       tags={
-        'version': version,
-        'git_repository': repository,
-        'git_revision': revision,
+          'version': version,
+          'git_repository': repository,
+          'git_revision': revision,
       },
   )
+
 
 def GenTests(api):
   revision = '75b05681239cb309a23fcb4f8864f177e5aa62da'
   for platform in ('linux', 'mac'):
-    yield (api.test(platform) +
-           api.platform.name(platform) +
+    yield (api.test(platform) + api.platform.name(platform) +
            api.gitiles.refs('refs', ('refs/heads/master', revision)))
-    yield (api.test(platform + '_new') +
-           api.platform.name(platform) +
+    yield (api.test(platform + '_new') + api.platform.name(platform) +
            api.gitiles.refs('refs', ('refs/heads/master', revision)) +
-           api.step_data('cipd search fuchsia/rust/${platform} ' +
-                         'git_revision:'+ revision,
-                         api.json.output({'result': []})))
+           api.step_data(
+               'cipd search fuchsia/rust/${platform} ' + 'git_revision:' +
+               revision, api.json.output({'result': []})))

@@ -67,7 +67,7 @@ PROPERTIES = {
         Property(
             kind=List(basestring),
             help='Attributes corresponding to optional packages or projects '
-                 'to checkout',
+            'to checkout',
             default=[]),
     'checkout_snapshot':
         Property(
@@ -112,15 +112,11 @@ PROPERTIES = {
             help='Whether to build and upload breakpad_symbols',
             default=False),
     'exclude_images':
-        Property(
-            kind=bool,
-            help='Whether to not build images',
-            default=False),
+        Property(kind=bool, help='Whether to not build images', default=False),
     'include_symbol_archive':
         Property(
             kind=bool,
-            help=
-            'Whether to build and upload a tar archive of all symbolized binaries',
+            help='Whether to build and upload a tar archive of all symbolized binaries',
             default=False),
 
     # ---------------------------TEST-related properties------------------------
@@ -186,52 +182,66 @@ PROPERTIES = {
             default=''),
 }
 
+
 def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
              target, build_type, packages, universe_packages, variants, gn_args,
              ninja_targets, board, product, exclude_images,
              include_breakpad_symbols, include_symbol_archive, test_in_shards,
              run_tests, runtests_args, test_pool, environment_tags, device_type,
              pave, test_timeout_secs, requires_secrets, gcs_bucket, spec_path):
+
   def SynthesizeProto():
-        return Fuchsia(
-            gcs_bucket=gcs_bucket,
-            checkout = Fuchsia.Checkout(
-                attributes=api.properties.get('checkout.attributes') or attributes,
-                manifest=api.properties.get('checkout.manifest') or manifest,
-                project=api.properties.get('checkout.project') or project,
-                remote=api.properties.get('checkout.remote') or remote,
-                use_snapshot=api.properties.get('checkout.use_snapshot') or checkout_snapshot,
-            ),
-            # TODO(IN-1102): clang_toolchain
-            build = Fuchsia.Build(
-                board=api.properties.get('build.board') or board,
-                build_type=api.properties.get('build.build_type') or build_type,
-                debug_symbol_bucket=api.properties.get('build.debug_symbol_bucket'),
-                environment_tags=api.properties.get('build.environment_tags') or environment_tags,
-                exclude_images=api.properties.get('build.exclude_images') or exclude_images,
-                gn_args=api.properties.get('build.gn_args') or gn_args,
-                include_breakpad_symbols=api.properties.get('build.include_breakpad_symbols') or include_breakpad_symbols,
-                include_symbol_archive=api.properties.get('build.include_symbol_archive') or include_symbol_archive,
-                ninja_targets=api.properties.get('build.ninja_targets') or ninja_targets,
-                packages=api.properties.get('build.packages') or packages,
-                product=api.properties.get('build.product') or product,
-                run_tests=api.properties.get('build.run_tests') or run_tests,
-                target=api.properties.get('build.target') or target,
-                universe_packages=api.properties.get('build.universe_packages') or universe_packages,
-                variants=api.properties.get('build.variants') or variants,
-            ),
-            test = Fuchsia.Test(
-                swarming_expiration_timeout_secs=api.properties.get('test.swarming_expiration_timeout_secs'),
-                swarming_io_timeout_secs=api.properties.get('test.swarming_io_timeout_secs'),
-                test_in_shards=api.properties.get('test.test_in_shards') or test_in_shards,
-                runtests_args=api.properties.get('test.runtests_args') or runtests_args,
-                pool=api.properties.get('test.pool') or test_pool,
-                device_type=api.properties.get('test.device_type') or device_type,
-                pave=api.properties.get('test.pave') or pave,
-                timeout_secs=api.properties.get('test.timeout_secs') or test_timeout_secs,
-                requires_secrets=api.properties.get('test.requires_secrets') or requires_secrets,
-            )
-        )
+    return Fuchsia(
+        gcs_bucket=gcs_bucket,
+        checkout=Fuchsia.Checkout(
+            attributes=api.properties.get('checkout.attributes') or attributes,
+            manifest=api.properties.get('checkout.manifest') or manifest,
+            project=api.properties.get('checkout.project') or project,
+            remote=api.properties.get('checkout.remote') or remote,
+            use_snapshot=api.properties.get('checkout.use_snapshot') or
+            checkout_snapshot,
+        ),
+        # TODO(IN-1102): clang_toolchain
+        build=Fuchsia.Build(
+            board=api.properties.get('build.board') or board,
+            build_type=api.properties.get('build.build_type') or build_type,
+            debug_symbol_bucket=api.properties.get('build.debug_symbol_bucket'),
+            environment_tags=api.properties.get('build.environment_tags') or
+            environment_tags,
+            exclude_images=api.properties.get('build.exclude_images') or
+            exclude_images,
+            gn_args=api.properties.get('build.gn_args') or gn_args,
+            include_breakpad_symbols=api.properties.get(
+                'build.include_breakpad_symbols') or include_breakpad_symbols,
+            include_symbol_archive=api.properties.get(
+                'build.include_symbol_archive') or include_symbol_archive,
+            ninja_targets=api.properties.get('build.ninja_targets') or
+            ninja_targets,
+            packages=api.properties.get('build.packages') or packages,
+            product=api.properties.get('build.product') or product,
+            run_tests=api.properties.get('build.run_tests') or run_tests,
+            target=api.properties.get('build.target') or target,
+            universe_packages=api.properties.get('build.universe_packages') or
+            universe_packages,
+            variants=api.properties.get('build.variants') or variants,
+        ),
+        test=Fuchsia.Test(
+            swarming_expiration_timeout_secs=api.properties.get(
+                'test.swarming_expiration_timeout_secs'),
+            swarming_io_timeout_secs=api.properties.get(
+                'test.swarming_io_timeout_secs'),
+            test_in_shards=api.properties.get('test.test_in_shards') or
+            test_in_shards,
+            runtests_args=api.properties.get('test.runtests_args') or
+            runtests_args,
+            pool=api.properties.get('test.pool') or test_pool,
+            device_type=api.properties.get('test.device_type') or device_type,
+            pave=api.properties.get('test.pave') or pave,
+            timeout_secs=api.properties.get('test.timeout_secs') or
+            test_timeout_secs,
+            requires_secrets=api.properties.get('test.requires_secrets') or
+            requires_secrets,
+        ))
 
   # Attempt to load the proto API from the given spec_file. If the file was
   # specified but not found, temporarily treat this as a warning to support a
@@ -239,35 +249,36 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
   # properties. If the file fails to parse, treat this as a failure.
   bb_build = api.buildbucket.build
   bb_input = api.build_input_resolver.resolve(
-    bb_build.input,
-    default_project_url='https://fuchsia.googlesource.com/fuchsia',
+      bb_build.input,
+      default_project_url='https://fuchsia.googlesource.com/fuchsia',
   )
 
   with api.step.nest('load spec') as bootstrap_step:
     if not spec_path:
-        spec_path = '{dir}/{bucket}/{builder}'.format(
-            dir=DEFAULT_SPEC_DIR,
-            bucket=bb_build.builder.bucket,
-            builder=bb_build.builder.builder,
-        )
+      spec_path = '{dir}/{bucket}/{builder}'.format(
+          dir=DEFAULT_SPEC_DIR,
+          bucket=bb_build.builder.bucket,
+          builder=bb_build.builder.builder,
+      )
     try:
-        bootstrap_step.presentation.step_text = "loading textproto " + spec_path
-        spec = api.textproto.load_from_build_input(
-            build_input=bb_input,
-            path=spec_path,
-            Type=Fuchsia,
-        )
+      bootstrap_step.presentation.step_text = "loading textproto " + spec_path
+      spec = api.textproto.load_from_build_input(
+          build_input=bb_input,
+          path=spec_path,
+          Type=Fuchsia,
+      )
     except api.textproto.NotFoundError as e:
-        message = spec_path + " not found. synthesizing instead"
-        bootstrap_step.presentation.status = api.step.WARNING
-        bootstrap_step.presentation.step_text = message
-        spec = SynthesizeProto()
+      message = spec_path + " not found. synthesizing instead"
+      bootstrap_step.presentation.status = api.step.WARNING
+      bootstrap_step.presentation.step_text = message
+      spec = SynthesizeProto()
     except api.textproto.ParseError as e:
-        raise api.step.StepFailure("failed to parse %s: %s" % (spec_path, str(e)))
+      raise api.step.StepFailure("failed to parse %s: %s" % (spec_path, str(e)))
 
     # Log the textproto to logdog so we can programmatically scrape spec files
     # to check into the tree.
-    bootstrap_step.presentation.logs['textproto'] = textpb.MessageToString(spec).split('\n')
+    bootstrap_step.presentation.logs['textproto'] = textpb.MessageToString(
+        spec).split('\n')
 
   tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and spec.gcs_bucket
@@ -282,8 +293,7 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
     if bb_input.gerrit_changes:
       assert len(bb_input.gerrit_changes) == 1
       checkout = api.checkout.from_patchset_snapshot(
-          path=api.path['start_dir'],
-          gerrit_change=bb_input.gerrit_changes[0])
+          path=api.path['start_dir'], gerrit_change=bb_input.gerrit_changes[0])
     else:
       checkout = api.checkout.from_commit_snapshot(
           path=api.path['start_dir'],
@@ -310,8 +320,7 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
   # Moreover, skip validation if checking out a snapshot, as that may have been
   # triggered by a project not corresponding to a repo in the checkout.
   triggered_by_ci_cq = (
-      len(bb_input.gerrit_changes) > 0 or bb_input.gitiles_commit.project
-  )
+      len(bb_input.gerrit_changes) > 0 or bb_input.gitiles_commit.project)
   if triggered_by_ci_cq and not spec.checkout.use_snapshot:
     if len(bb_input.gerrit_changes) > 0:
       project = bb_input.gerrit_changes[0].project
@@ -424,32 +433,34 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
 
 def GenTests(api):
   try_build = api.buildbucket.try_build_message(
-    project="fuchsia",
-    git_repo="https://fuchsia.googlesource.com/fuchsia",
+      project="fuchsia",
+      git_repo="https://fuchsia.googlesource.com/fuchsia",
   )
 
   ci_build = api.buildbucket.ci_build_message(
-    project="fuchsia",
-    git_repo="https://fuchsia.googlesource.com/fuchsia",
+      project="fuchsia",
+      git_repo="https://fuchsia.googlesource.com/fuchsia",
   )
 
   # Mock gitiles refs fetched when the buildbucket build input is an unresolved
   # Gerrit change or Gitiles commit.
   default_gitiles_refs_steps = api.gitiles.refs('refs', [
-      'refs/heads/master', 'deadbeef',
+      'refs/heads/master',
+      'deadbeef',
   ])
 
-  test_spec_data = textpb.MessageToString(Fuchsia(
-    checkout=Fuchsia.Checkout(
-      manifest='manifest',
-      remote='remote',
-      use_snapshot=True,
-    ),
-    build=Fuchsia.Build(
-      build_type='release',
-      target='x64',
-    ),
-  ))
+  test_spec_data = textpb.MessageToString(
+      Fuchsia(
+          checkout=Fuchsia.Checkout(
+              manifest='manifest',
+              remote='remote',
+              use_snapshot=True,
+          ),
+          build=Fuchsia.Build(
+              build_type='release',
+              target='x64',
+          ),
+      ))
 
   def gitiles_spec_url(build):
     commit = build.input.gitiles_commit
@@ -472,31 +483,28 @@ def GenTests(api):
     step_name = 'load spec.fetch {}?format=TEXT'.format(url)
     return api.gitiles.fetch(step_name, data=data)
 
-
   # Tests using an input spec file.
   #
   # Successful test. This is intentionally minimal just to get something working.
   yield api.fuchsia.test(
-    'with_spec_file',
-    bb_build=ci_build,
-    steps=[
-        spec_loaded_from_build_input(ci_build, test_spec_data),
-    ]
-  )
+      'with_spec_file',
+      bb_build=ci_build,
+      steps=[
+          spec_loaded_from_build_input(ci_build, test_spec_data),
+      ])
 
   # 404. Should not result in a failure.
   yield api.fuchsia.test(
-    'with_spec_file_404',
-    bb_build=ci_build,
-    steps=[spec_not_found_error(ci_build)],
+      'with_spec_file_404',
+      bb_build=ci_build,
+      steps=[spec_not_found_error(ci_build)],
   )
 
   # ParseError. Should result in a failure.
   yield api.fuchsia.test(
-    'with_malformed_spec_file',
-    bb_build=ci_build,
-    steps=[spec_loaded_from_build_input(ci_build, "this is not a spec")]
-  )
+      'with_malformed_spec_file',
+      bb_build=ci_build,
+      steps=[spec_loaded_from_build_input(ci_build, "this is not a spec")])
 
   # Tests using the defaults provided by fuchsia.test().
   yield api.fuchsia.test(
@@ -553,7 +561,7 @@ def GenTests(api):
           revision='69acf9677ff075e15329cc860d968c1f70be5e6a',
           target='x64',
           packages=['//topaz/packages:default'],
-          attributes=('debug-symbols-x64', ),
+          attributes=('debug-symbols-x64',),
       ),
       bb_build=ci_build,
       steps=[spec_not_found_error(ci_build)],

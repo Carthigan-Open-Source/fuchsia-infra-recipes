@@ -6,6 +6,7 @@ from recipe_engine import recipe_api
 
 ARTIFACTS_VERSION = 'git_revision:211d0d754c84136091204d1269ac443816e7f0a7'
 
+
 class ArtifactsApi(recipe_api.RecipeApi):
   """ArtifactsApi provides access to Fuchsia's CI artifacts storage."""
 

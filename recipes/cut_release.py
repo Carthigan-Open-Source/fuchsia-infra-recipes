@@ -1,23 +1,19 @@
 # Copyright 2018 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-
 """Recipe for automatically cutting new release branches."""
-
 
 from recipe_engine.config import Enum, List, Single
 from recipe_engine.recipe_api import Property
 
-
 DEPS = [
-  'infra/git',
-  'infra/lkgs',
-  'recipe_engine/context',
-  'recipe_engine/path',
-  'recipe_engine/properties',
-  'recipe_engine/time',
+    'infra/git',
+    'infra/lkgs',
+    'recipe_engine/context',
+    'recipe_engine/path',
+    'recipe_engine/properties',
+    'recipe_engine/time',
 ]
-
 
 PROPERTIES = {
     'release_repository':
@@ -25,18 +21,18 @@ PROPERTIES = {
             kind=str, help='The repository to cut a new release branch on.'),
     'release_names':
         Property(
-            kind=List(basestring), help='The overarching names for each release.'),
+            kind=List(basestring),
+            help='The overarching names for each release.'),
     'release_targets':
         Property(
             kind=List(basestring),
             help='The target platforms for the releases, typically an arch (e.g.'
-                 ' arm64, x64).'),
+            ' arm64, x64).'),
     'reference_builders':
         Property(
             kind=List(basestring),
             help='Builders to check for the last known good snapshot.'),
 }
-
 
 COMMIT_MESSAGE = """\
 [release] Cut release branch {branch_name}
@@ -95,8 +91,8 @@ def RunSteps(api, release_repository, release_names, release_targets,
 
 def GenTests(api):
   yield api.test('basic') + api.properties(
-    release_repository='https://fuchsia.googlesource.com/releases',
-    release_names=['garnet'],
-    release_targets=['x64'],
-    reference_builders=['garnet-x64-release-qemu_kvm'],
+      release_repository='https://fuchsia.googlesource.com/releases',
+      release_names=['garnet'],
+      release_targets=['x64'],
+      reference_builders=['garnet-x64-release-qemu_kvm'],
   )

@@ -145,12 +145,16 @@ class JiriApi(recipe_api.RecipeApi):
     if test_data is None:
       test_data = [
           {
-              'name': p,
+              'name':
+                  p,
               # Specify a path under start_dir to satisfy consumers that expect a
               # "realistic" path, such as LUCI's PathApi.abs_to_path.
-              'path': str(self.m.path['start_dir'].join('path', 'to', p)),
-              'version': 'git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337',
-              'manifest': str(self.m.path['start_dir'].join(p, 'manifest'))
+              'path':
+                  str(self.m.path['start_dir'].join('path', 'to', p)),
+              'version':
+                  'git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337',
+              'manifest':
+                  str(self.m.path['start_dir'].join(p, 'manifest'))
           } for p in packages
       ]
 
@@ -332,15 +336,16 @@ class JiriApi(recipe_api.RecipeApi):
         **kwargs)
     return step.json.output
 
-  def patch(self,
-            ref,
-            host=None,
-            project=None,
-            delete=False,
-            force=False,
-            rebase=False,
-            rebase_revision='', # Causes an error if set and rebase=False
-            cherrypick=False):
+  def patch(
+      self,
+      ref,
+      host=None,
+      project=None,
+      delete=False,
+      force=False,
+      rebase=False,
+      rebase_revision='',  # Causes an error if set and rebase=False
+      cherrypick=False):
     cmd = ['patch']
     if host:
       cmd.extend(['-host', host])

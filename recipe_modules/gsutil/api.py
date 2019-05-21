@@ -28,19 +28,21 @@ class GSUtilApi(recipe_api.RecipeApi):
         param = (field) if v is None else ('%s:%s' % (field, v))
         cmd_prefix.extend(['-h', param])
     if kwargs.pop('parallel_upload', False):
-      cmd_prefix.extend([
-        '-o',
-        'GSUtil:parallel_composite_upload_threshold=50M'
-      ])
+      cmd_prefix.extend(
+          ['-o', 'GSUtil:parallel_composite_upload_threshold=50M'])
     if kwargs.pop('multithreaded', False):
       cmd_prefix.extend(['-m'])
     cmd_prefix.extend([
-      '-o',
-      'GSUtil:software_update_check_period=0',
+        '-o',
+        'GSUtil:software_update_check_period=0',
     ])
-    return self.m.python(name, self._gsutil_tool, cmd_prefix + list(args),
-                         venv=self.resource('gsutil.vpython'),
-                         infra_step=infra_step, **kwargs)
+    return self.m.python(
+        name,
+        self._gsutil_tool,
+        cmd_prefix + list(args),
+        venv=self.resource('gsutil.vpython'),
+        infra_step=infra_step,
+        **kwargs)
 
   @recipe_api.non_step
   def normalize(self, url):
@@ -48,10 +50,10 @@ class GSUtilApi(recipe_api.RecipeApi):
     gs_prefix = 'gs://'
     # Defines the regex that matches a normalized URL.
     for prefix in (
-      gs_prefix,
-      'https://storage.cloud.google.com/',
-      'https://storage.googleapis.com/',
-      ):
+        gs_prefix,
+        'https://storage.cloud.google.com/',
+        'https://storage.googleapis.com/',
+    ):
       if url.startswith(prefix):
         return gs_prefix + url[len(prefix):]
     raise AssertionError("%s cannot be normalized" % url)
@@ -82,13 +84,13 @@ class GSUtilApi(recipe_api.RecipeApi):
 
     # See if it's innately supported by Google Storage
     if name in (
-      'Cache-Control',
-      'Content-Disposition',
-      'Content-Encoding',
-      'Content-Language',
-      'Content-MD5',
-      'Content-Type',
-      ):
+        'Cache-Control',
+        'Content-Disposition',
+        'Content-Encoding',
+        'Content-Language',
+        'Content-MD5',
+        'Content-Type',
+    ):
       return name
 
     # Add provider prefix
@@ -109,20 +111,29 @@ class GSUtilApi(recipe_api.RecipeApi):
         self._gsutil_tool = cipd_dir.join('gsutil')
         return self._gsutil_tool
 
-  def upload(self, bucket, src, dst, link_name='gsutil.upload',
-             unauthenticated_url=False, **kwargs):
+  def upload(self,
+             bucket,
+             src,
+             dst,
+             link_name='gsutil.upload',
+             unauthenticated_url=False,
+             **kwargs):
     step = self('cp', src, 'gs://%s/%s' % (bucket, dst), **kwargs)
     if link_name:
       step.presentation.links[link_name] = self._http_url(
           bucket, dst, unauthenticated_url=unauthenticated_url)
     return step
 
-  def copy(self, src_bucket, src, dst_bucket, dst, link_name='gsutil.copy',
-           unauthenticated_url=False, **kwargs):
-    step = self('cp',
-        'gs://%s/%s' % (src_bucket, src),
-        'gs://%s/%s' % (dst_bucket, dst),
-        **kwargs)
+  def copy(self,
+           src_bucket,
+           src,
+           dst_bucket,
+           dst,
+           link_name='gsutil.copy',
+           unauthenticated_url=False,
+           **kwargs):
+    step = self('cp', 'gs://%s/%s' % (src_bucket, src),
+                'gs://%s/%s' % (dst_bucket, dst), **kwargs)
     if link_name:
       step.presentation.links[link_name] = self._http_url(
           dst_bucket, dst, unauthenticated_url=unauthenticated_url)
@@ -150,7 +161,8 @@ class GSUtilApi(recipe_api.RecipeApi):
     # of the local file.
     if not build_id:
       if not self.m.buildbucket.build_id:  # pragma: no cover
-        raise self.m.step.StepFailure('one of build_id or buildbucket.build_id must be set')
+        raise self.m.step.StepFailure(
+            'one of build_id or buildbucket.build_id must be set')
       build_id = self.m.buildbucket.build_id
     basename = self.m.path.basename(path)
     dst = 'builds/%s/%s' % (build_id, subpath or basename)

@@ -60,9 +60,9 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
     if 'buildbucket' in properties:
       # Re-evaluate this restriction if a test really needs to specify its
       # own buildbucket properties.
-      raise ValueError(
-          'Test "%s": Do not specify a "buildbucket" property; '
-          'the test API should provide it.' % name)  # pragma: no cover
+      raise ValueError('Test "%s": Do not specify a "buildbucket" property; '
+                       'the test API should provide it.' %
+                       name)  # pragma: no cover
 
     if tryjob:
       final_properties.update(
@@ -85,18 +85,20 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
       get_bool = lambda flag, name: \
       final_properties.get(name, final_properties.get(flag+'.'+name, False))
       run_tests = get_bool('build', 'run_tests')
-      requires_secrets = get_bool('test','requires_secrets')
+      requires_secrets = get_bool('test', 'requires_secrets')
       on_device = final_properties.get('device_type', 'QEMU') != 'QEMU'
-      on_device = on_device or final_properties.get('test.device_type', 'QEMU') != 'QEMU'
+      on_device = on_device or final_properties.get('test.device_type',
+                                                    'QEMU') != 'QEMU'
 
       if requires_secrets:
         extra_steps.extend(self.m.testing.secrets_step_data())
       if run_tests and not expect_failure:
         outputs = ['out.tar'] if on_device else ['output.fs']
-        extra_steps.append(self.m.testing.tasks_step_data(
-          self.m.swarming.task_result(id='1', name='test', outputs=outputs)))
+        extra_steps.append(
+            self.m.testing.tasks_step_data(
+                self.m.swarming.task_result(
+                    id='1', name='test', outputs=outputs)))
         extra_steps.append(self.test_step_data())
-
 
     # Assemble the return value.
     ret = super(FuchsiaTestApi, self).test(name)
@@ -110,11 +112,13 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
     git_repo = "https://fuchsia.googlesource.com/" + project
     if tryjob:
       if not bb_build:
-        bb_build = self.m.buildbucket.try_build_message(project=project, git_repo=git_repo)
+        bb_build = self.m.buildbucket.try_build_message(
+            project=project, git_repo=git_repo)
       ret += self.m.buildbucket.build(bb_build)
     else:
       if not bb_build:
-        bb_build = self.m.buildbucket.ci_build_message(project=project, git_repo=git_repo)
+        bb_build = self.m.buildbucket.ci_build_message(
+            project=project, git_repo=git_repo)
       ret += self.m.buildbucket.build(bb_build)
 
     for s in extra_steps:
@@ -147,7 +151,8 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
              self.m.testsharder.execute(
                 step_name='download build artifacts.load test shards', shards=shards)
     else:
-      return self.m.testsharder.execute(step_name='create test shards', shards=shards)
+      return self.m.testsharder.execute(
+          step_name='create test shards', shards=shards)
 
   def test_step_data(self, failure=False, shard_name=''):
     """Returns mock step data for test results.
@@ -173,12 +178,11 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
             'name': 'hello',
             'output_file': 'hello.out',
             'result': result
-        },
-                  {
-                      'name': 'benchmark.catapult_json',
-                      'output_file': 'benchmark.catapult_json',
-                      'result': result
-                  }],
+        }, {
+            'name': 'benchmark.catapult_json',
+            'output_file': 'benchmark.catapult_json',
+            'result': result
+        }],
         'outputs': {
             'goodbye-txt': 'goodbye.txt'
         }

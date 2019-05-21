@@ -1,54 +1,56 @@
 # Copyright 2018 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-
 """Recipe for building Dart toolchain."""
 
 from recipe_engine.config import Enum
 from recipe_engine.recipe_api import Property
 
-
 DEPS = [
-  'infra/git',
-  'infra/gitiles',
-  'infra/goma',
-  'recipe_engine/cipd',
-  'recipe_engine/context',
-  'recipe_engine/file',
-  'recipe_engine/json',
-  'recipe_engine/path',
-  'recipe_engine/platform',
-  'recipe_engine/properties',
-  'recipe_engine/raw_io',
-  'recipe_engine/step',
+    'infra/git',
+    'infra/gitiles',
+    'infra/goma',
+    'recipe_engine/cipd',
+    'recipe_engine/context',
+    'recipe_engine/file',
+    'recipe_engine/json',
+    'recipe_engine/path',
+    'recipe_engine/platform',
+    'recipe_engine/properties',
+    'recipe_engine/raw_io',
+    'recipe_engine/step',
 ]
 
 DEPOT_TOOLS_GIT = 'https://chromium.googlesource.com/chromium/tools/depot_tools'
 DART_SDK_GIT = 'https://dart.googlesource.com/sdk.git'
 
 PROPERTIES = {
-  'repository':
-      Property(kind=str, help='Git repository URL', default=DART_SDK_GIT),
-  'branch':
-      Property(kind=str, help='Git branch', default='refs/heads/master'),
-  'revision':
-      Property(kind=str, help='Revision', default=None),
-  'host_cpu': Property(kind=Enum('arm64', 'x64'),
-                       help='GN $host_cpu toolchain will run on',
-                       default=None),
-  'host_os': Property(kind=Enum('linux', 'mac'),
-                      help='GN $host_os toolchain will run on',
-                      default=None),
+    'repository':
+        Property(kind=str, help='Git repository URL', default=DART_SDK_GIT),
+    'branch':
+        Property(kind=str, help='Git branch', default='refs/heads/master'),
+    'revision':
+        Property(kind=str, help='Revision', default=None),
+    'host_cpu':
+        Property(
+            kind=Enum('arm64', 'x64'),
+            help='GN $host_cpu toolchain will run on',
+            default=None),
+    'host_os':
+        Property(
+            kind=Enum('linux', 'mac'),
+            help='GN $host_os toolchain will run on',
+            default=None),
 }
 
 # Fuchsia targets the toolchain must support.
 FUCHSIA_TARGETS = [
-  'arm64',
-  'x64',
+    'arm64',
+    'x64',
 ]
 
 GN_CIPD_CPU_MAP = {
-  'x64': 'amd64',
+    'x64': 'amd64',
 }
 
 
@@ -66,7 +68,7 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
   if not revision:
     revision = api.gitiles.refs(repository).get(branch, None)
   cipd_pkg_name = 'fuchsia/dart-sdk/' + cipd_platform
-  pins  = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
+  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
   if len(pins) > 0:
     api.step('Package is up-to-date', cmd=None)
     return
@@ -94,7 +96,7 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
           step_test_data=lambda: api.raw_io.test_api.stream_output(
               '/some/xcode/path'))
       host_sysroot = step_result.stdout.strip()
-  else: # pragma: no cover
+  else:  # pragma: no cover
     assert false, "what platform?"
 
   with api.context(infra_steps=True):
@@ -109,16 +111,18 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
 
   # Use gclient to fetch the DEPS, but don't let it change dart/sdk itself.
   dart_dir = api.path['start_dir'].join('dart')
-  with api.context(infra_steps=True, cwd=dart_dir,
-                   env_prefixes={'PATH': [depot_tools_dir]}):
-    api.step('gclient config', [
-        'gclient',
-        'config',
-        '--unmanaged',
-        # TODO(mcgrathr): Set --cache-dir?
-        '-v',
-        DART_SDK_GIT,
-    ])
+  with api.context(
+      infra_steps=True, cwd=dart_dir, env_prefixes={'PATH': [depot_tools_dir]}):
+    api.step(
+        'gclient config',
+        [
+            'gclient',
+            'config',
+            '--unmanaged',
+            # TODO(mcgrathr): Set --cache-dir?
+            '-v',
+            DART_SDK_GIT,
+        ])
     api.step('gclient sync', [
         'gclient',
         'sync',
@@ -128,9 +132,9 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
         api.json.output(),
     ])
 
-  dart_targets = sorted(set([host_cpu] +
-                            ['sim' + cpu if cpu != host_cpu else cpu
-                             for cpu in FUCHSIA_TARGETS]))
+  dart_targets = sorted(
+      set([host_cpu] +
+          ['sim' + cpu if cpu != host_cpu else cpu for cpu in FUCHSIA_TARGETS]))
 
   gn_common = [
       'tools/gn.py',
@@ -140,8 +144,8 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
       # It actually wants a sysroot for the build host regardless of what
       # Dart target CPU the build is configured for, but wants it in the
       # form `%(target_cpu)s=%(host_sysroot)s`.
-      '--target-sysroot=' + ','.join('%s=%s' % (cpu, host_sysroot)
-                                     for cpu in dart_targets),
+      '--target-sysroot=' +
+      ','.join('%s=%s' % (cpu, host_sysroot) for cpu in dart_targets),
   ]
 
   # These are the names used by tools/gn.py.
@@ -149,6 +153,7 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
     out_prefix = 'xcodebuild'
   else:
     out_prefix = 'out'
+
   def out_dir(cpu):
     return dart_sdk_dir.join(out_prefix, 'Release' + cpu.upper())
 
@@ -158,21 +163,23 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
     for cpu in dart_targets:
       if cpu != host_cpu:
         api.step('gn %s' % cpu, gn_common + ['--arch=%s' % cpu])
-    api.step('build host (%s) SDK' % host_cpu, ninja + [
-        '-C',
-        out_dir(host_cpu),
-        'create_sdk',
-        'gen_snapshot',
-        'gen_snapshot_product',
-    ])
+    api.step(
+        'build host (%s) SDK' % host_cpu, ninja + [
+            '-C',
+            out_dir(host_cpu),
+            'create_sdk',
+            'gen_snapshot',
+            'gen_snapshot_product',
+        ])
     for cpu in dart_targets:
-      api.step('build %s' % cpu, ninja + [
-          '-C',
-          out_dir(cpu),
-          'gen_snapshot_fuchsia',
-          'gen_snapshot_product_fuchsia',
-          'runtime',
-      ])
+      api.step(
+          'build %s' % cpu, ninja + [
+              '-C',
+              out_dir(cpu),
+              'gen_snapshot_fuchsia',
+              'gen_snapshot_product_fuchsia',
+              'runtime',
+          ])
     api.step('run tests', [
         'tools/test.py',
         '--mode=release',
@@ -189,12 +196,13 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
 
   with api.step.nest('install'):
     pkg_dir = api.path['cleanup'].join('dart-sdk')
-    api.file.copytree('install dart-sdk',
-                      out_dir(host_cpu).join('dart-sdk'),
-                      pkg_dir,
-                      symlinks=True)
-    for cpu, is_host in [(host_cpu, True)] + [(cpu, False)
-                                              for cpu in dart_targets]:
+    api.file.copytree(
+        'install dart-sdk',
+        out_dir(host_cpu).join('dart-sdk'),
+        pkg_dir,
+        symlinks=True)
+    for cpu, is_host in [(host_cpu, True)
+                        ] + [(cpu, False) for cpu in dart_targets]:
       exe_dir = out_dir(cpu).join('exe.stripped')
       if not is_host and cpu.startswith('sim'):
         cpu = cpu[3:]
@@ -211,9 +219,7 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
   ).strip()
 
   pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name,
-      package_root=pkg_dir,
-      install_mode='copy')
+      package_name=cipd_pkg_name, package_root=pkg_dir, install_mode='copy')
   pkg_def.add_dir(pkg_dir)
   pkg_def.add_version_file('.versions/dart-sdk.cipd_version')
 
@@ -238,25 +244,20 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
 def GenTests(api):
   revision = '301b5a1f16414bc031091eb214ddd6c589e6ed9a'
   for platform in ('linux', 'mac'):
-    yield (api.test(platform) +
-           api.platform.name(platform) +
+    yield (api.test(platform) + api.platform.name(platform) +
            api.gitiles.refs('refs', ('refs/heads/master', revision)))
-    yield (api.test(platform + '_new') +
-           api.platform.name(platform) +
+    yield (api.test(platform + '_new') + api.platform.name(platform) +
            api.gitiles.refs('refs', ('refs/heads/master', revision)) +
            api.step_data(
                'cipd search fuchsia/dart-sdk/' + platform + '-amd64 ' +
-               'git_revision:' + revision,
-               api.json.output({'result': []})) +
+               'git_revision:' + revision, api.json.output({'result': []})) +
            api.step_data('gclient sync', api.json.output({'solutions': {}})))
   for host_os, host_cpu, cipd_host_cpu in [('linux', 'arm64', 'arm64')]:
     cipd_platform = host_os + '-' + cipd_host_cpu
-    yield (api.test(host_os + '_cross') +
-           api.platform.name(host_os) +
+    yield (api.test(host_os + '_cross') + api.platform.name(host_os) +
            api.properties(host_cpu=host_cpu, host_os=host_os) +
            api.gitiles.refs('refs', ('refs/heads/master', revision)) +
            api.step_data(
                'cipd search fuchsia/dart-sdk/' + cipd_platform + ' ' +
-               'git_revision:' + revision,
-               api.json.output({'result': []})) +
+               'git_revision:' + revision, api.json.output({'result': []})) +
            api.step_data('gclient sync', api.json.output({'solutions': {}})))

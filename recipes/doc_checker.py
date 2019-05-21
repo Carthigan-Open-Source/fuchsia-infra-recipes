@@ -20,7 +20,7 @@ DEPS = [
 
 PROPERTIES = {
     'project':
-      Property(kind=str, help='Jiri remote manifest project', default=None),
+        Property(kind=str, help='Jiri remote manifest project', default=None),
     'manifest':
         Property(kind=str, help='Jiri manifest to use. Should include //topaz'),
     'remote':
@@ -49,6 +49,7 @@ dependency_overrides:
     path: '../../../third_party/dart-pkg/pub/path'
 """
 
+
 def RunSteps(api, project, remote, manifest):
   checkout = api.checkout.fuchsia_with_options(
       path=api.path['start_dir'],
@@ -62,31 +63,23 @@ def RunSteps(api, project, remote, manifest):
   dart_sdk_path = checkout.root_dir.join('topaz', 'tools', 'prebuilt-dart-sdk',
                                          platform_dirname, 'bin')
   doc_checker_dir = checkout.root_dir.join('topaz', 'tools', 'doc_checker')
-  api.file.write_text(
-      'write doc_checker pubspec.yaml',
-      doc_checker_dir.join('pubspec.yaml'), DART_PUBSPEC)
+  api.file.write_text('write doc_checker pubspec.yaml',
+                      doc_checker_dir.join('pubspec.yaml'), DART_PUBSPEC)
   with api.context(cwd=doc_checker_dir):
     api.step('pub_install', [dart_sdk_path.join('pub'), 'install'])
   doc_checker_path = doc_checker_dir.join('bin', 'main.dart')
   with api.context(cwd=checkout.root_dir):
     api.step('doc_check', [dart_sdk_path.join('dart'), doc_checker_path])
 
+
 def GenTests(api):
-  yield (api.test('default_ci') +
-    api.buildbucket.ci_build(
-      git_repo='https://fuchsia.googlesource.com/topaz'
-    ) +
-    api.properties(
-      manifest='fuchsia',
-      remote='https://fuchsia.googlesource.com/manifest',
-    )
-  )
-  yield (api.test('default_cq') +
-    api.buildbucket.try_build(
-      git_repo='https://fuchsia.googlesource.com/topaz'
-    ) +
-    api.properties(
-      manifest='fuchsia',
-      remote='https://fuchsia.googlesource.com/manifest',
-    )
-  )
+  yield (api.test('default_ci') + api.buildbucket.ci_build(
+      git_repo='https://fuchsia.googlesource.com/topaz') + api.properties(
+          manifest='fuchsia',
+          remote='https://fuchsia.googlesource.com/manifest',
+      ))
+  yield (api.test('default_cq') + api.buildbucket.try_build(
+      git_repo='https://fuchsia.googlesource.com/topaz') + api.properties(
+          manifest='fuchsia',
+          remote='https://fuchsia.googlesource.com/manifest',
+      ))

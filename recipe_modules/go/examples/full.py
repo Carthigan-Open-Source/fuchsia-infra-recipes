@@ -3,12 +3,12 @@
 # found in the LICENSE file.
 
 DEPS = [
-  'go',
-  'recipe_engine/path',
-  'recipe_engine/platform',
-  'recipe_engine/properties',
-  'recipe_engine/raw_io',
-  'recipe_engine/step',
+    'go',
+    'recipe_engine/path',
+    'recipe_engine/platform',
+    'recipe_engine/properties',
+    'recipe_engine/raw_io',
+    'recipe_engine/step',
 ]
 
 
@@ -26,7 +26,8 @@ def RunSteps(api):
   api.go('test', 'fuchsia.googlesource.com/foo')
 
   # Run a go program.
-  input = api.raw_io.input("""package main
+  input = api.raw_io.input(
+      """package main
 
 import "fmt"
 
@@ -47,7 +48,4 @@ func main() {
 
 
 def GenTests(api):
-  yield (
-      api.test('basic') +
-      api.platform('linux', 64)
-  )
+  yield (api.test('basic') + api.platform('linux', 64))
