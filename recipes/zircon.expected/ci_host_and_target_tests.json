@@ -716,8 +716,10 @@
   {
     "cmd": [
       "[START_DIR]/zircon/prebuilt/downloads/symbolize",
-      "-ids",
-      "[START_DIR]/zircon/build-x64/ids.txt",
+      "-build-id-dir",
+      "[START_DIR]/zircon/build-x64/.build-id",
+      "-build-id-dir",
+      "[START_DIR]/zircon/prebuilt/downloads/clang/lib/debug/.build-id",
       "-llvm-symbolizer",
       "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
       "-json-output",
@@ -745,8 +747,10 @@
   {
     "cmd": [
       "[START_DIR]/zircon/prebuilt/downloads/symbolize",
-      "-ids",
-      "[START_DIR]/zircon/build-x64/ids.txt",
+      "-build-id-dir",
+      "[START_DIR]/zircon/build-x64/.build-id",
+      "-build-id-dir",
+      "[START_DIR]/zircon/prebuilt/downloads/clang/lib/debug/.build-id",
       "-llvm-symbolizer",
       "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
       "-json-output",

@@ -356,7 +356,11 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
   with api.step.nest('task results'):
     api.testing.analyze_task_result(
         result=result,
-        ids_txt=build_dir.join("ids.txt"),
+        build_id_dirs=(
+            build_dir.join('.build-id'),
+            api.path['start_dir'].join('zircon', 'prebuilt', 'downloads',
+                                       'clang', 'lib', 'debug', '.build-id'),
+        ),
         symbolize_tool=symbolize_tool,
         llvm_symbolizer=llvm_symbolizer,
         symbolizer_output=symbolizer_output,
@@ -493,10 +497,15 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
   llvm_symbolizer = api.path['start_dir'].join('zircon', 'prebuilt',
                                                'downloads', 'clang', 'bin',
                                                'llvm-symbolizer')
+  build_id_dirs = (
+      build_dir.join('.build-id'),
+      api.path['start_dir'].join('zircon', 'prebuilt', 'downloads', 'clang',
+                                 'lib', 'debug', '.build-id'),
+  )
   with api.step.nest('core tests task results'):
     api.testing.analyze_task_result(
         result=results_map[CORE_TESTS_TASK_NAME],
-        ids_txt=build_dir.join("ids.txt"),
+        build_id_dirs=build_id_dirs,
         symbolize_tool=symbolize_tool,
         llvm_symbolizer=llvm_symbolizer,
         symbolizer_output=symbolizer_output,
@@ -513,15 +522,10 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
 
   # Analyze booted tests results just like the fuchsia recipe module does.
   booted_result = results_map[BOOTED_TESTS_TASK_NAME]
-  symbolize_tool = api.path['start_dir'].join('zircon', 'prebuilt', 'downloads',
-                                              'symbolize')
-  llvm_symbolizer = api.path['start_dir'].join('zircon', 'prebuilt',
-                                               'downloads', 'clang', 'bin',
-                                               'llvm-symbolizer')
   with api.step.nest('booted tests task results'):
     api.testing.analyze_task_result(
         result=booted_result,
-        ids_txt=build_dir.join("ids.txt"),
+        build_id_dirs=build_id_dirs,
         symbolize_tool=symbolize_tool,
         llvm_symbolizer=llvm_symbolizer,
         symbolizer_output=symbolizer_output,
