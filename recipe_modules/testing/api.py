@@ -327,20 +327,27 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         gcs_bucket, self.m.gsutil.join(dst, 'index.html'), True)
 
   def _symbolize(self,
-                 ids_txt,
-                 data,
                  symbolize_tool,
                  llvm_symbolizer,
+                 data,
+                 build_id_dirs=(),
+                 ids_txt=None,
                  json_output=None):
     """Invokes zircon's symbolization script to symbolize the given data."""
+    assert build_id_dirs or ids_txt,\
+        'one of ids.txt or a build-id directory must be supplied'
     prev_step = self.m.step.active_result
     symbolize_cmd = [
         symbolize_tool,
-        '-ids',
-        ids_txt,
-        '-llvm-symbolizer',
-        llvm_symbolizer,
     ]
+    if ids_txt:
+      symbolize_cmd.extend(['-ids', ids_txt])
+    # Disable coverage for the following block. Once the ids.txt-to-build-id
+    # migration is complete, we will get coverage for free.
+    for build_id_dir in  build_id_dirs: # pragma: no cover
+      symbolize_cmd.extend(['-build-id-dir', build_id_dir])
+
+    symbolize_cmd.extend(['-llvm-symbolizer', llvm_symbolizer])
     if json_output:
       symbolize_cmd.extend(['-json-output', json_output])
     symbolize_result = self.m.step(
@@ -1192,17 +1199,20 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   def analyze_task_result(self,
                           result,
-                          ids_txt,
                           symbolize_tool,
                           llvm_symbolizer,
+                          build_id_dirs=(),
+                          ids_txt=None,
                           symbolizer_output=None):
     """Analyzes a swarming.TaskResult and reports results as a step.
 
     Args:
       result (api.swarming.TaskResult): The swarming task result to analyze.
-      ids_txt (Path): The path to the ids.txt file, which maps ELF build-ids, to file paths.
       symbolize_tool (Path): The path to the symbolize tool.
       llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
+      build_id_dirs (seq(Path)): A list of build-id directories.
+      ids_txt (Path|None): The path to the ids.txt file, which maps ELF
+        build-ids, to file paths.
       symbolizer_output (Path|None): A path to a file to write symbolized output.
 
     Raises:
@@ -1213,8 +1223,12 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     prev_step = self.m.step.active_result
     if result.output and symbolizer_output:
       # Always symbolize the result output if present in this case.
-      self._symbolize(ids_txt, result.output, symbolize_tool, llvm_symbolizer,
-                      symbolizer_output)
+      self._symbolize(symbolize_tool=symbolize_tool,
+                      ids_txt=ids_txt,
+                      build_id_dirs=build_id_dirs,
+                      llvm_symbolizer=llvm_symbolizer,
+                      data=result.output,
+                      json_output=symbolizer_output)
     kernel_output_lines = result.output.split('\n')
     prev_step.presentation.logs['kernel log'] = kernel_output_lines
 

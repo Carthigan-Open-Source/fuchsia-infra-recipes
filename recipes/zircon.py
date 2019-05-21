@@ -355,11 +355,11 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
                                                'llvm-symbolizer')
   with api.step.nest('task results'):
     api.testing.analyze_task_result(
-        result,
-        build_dir.join("ids.txt"),
-        symbolize_tool,
-        llvm_symbolizer,
-        symbolizer_output,
+        result=result,
+        ids_txt=build_dir.join("ids.txt"),
+        symbolize_tool=symbolize_tool,
+        llvm_symbolizer=llvm_symbolizer,
+        symbolizer_output=symbolizer_output,
     )
 
   # Extract test results.
@@ -495,11 +495,11 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
                                                'llvm-symbolizer')
   with api.step.nest('core tests task results'):
     api.testing.analyze_task_result(
-        results_map[CORE_TESTS_TASK_NAME],
-        build_dir.join("ids.txt"),
-        symbolize_tool,
-        llvm_symbolizer,
-        symbolizer_output,
+        result=results_map[CORE_TESTS_TASK_NAME],
+        ids_txt=build_dir.join("ids.txt"),
+        symbolize_tool=symbolize_tool,
+        llvm_symbolizer=llvm_symbolizer,
+        symbolizer_output=symbolizer_output,
     )
 
   # Because of the way these tests run (they are the only user-mode process in
@@ -520,11 +520,11 @@ def RunTestsInQEMU(api, target, build_dir, use_kvm):
                                                'llvm-symbolizer')
   with api.step.nest('booted tests task results'):
     api.testing.analyze_task_result(
-        booted_result,
-        build_dir.join("ids.txt"),
-        symbolize_tool,
-        llvm_symbolizer,
-        symbolizer_output,
+        result=booted_result,
+        ids_txt=build_dir.join("ids.txt"),
+        symbolize_tool=symbolize_tool,
+        llvm_symbolizer=llvm_symbolizer,
+        symbolizer_output=symbolizer_output,
     )
 
   # Extract test results from the MinFS image.
