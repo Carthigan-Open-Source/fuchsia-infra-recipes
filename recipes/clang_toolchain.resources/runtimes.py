@@ -27,7 +27,8 @@ def main():
 
   runtimes = []
   for target in args.targets:
-    libdir = '{resource_dir}/{target}/lib'.format(
+    cxx_lib_dir = '{target}/c++'.format(target=target)
+    runtime_dir = '{resource_dir}/{target}/lib'.format(
         resource_dir=args.resource_dir, target=target)
     manifest = {}
     for mode_ldflags in [[], ['-static-libstdc++']]:
@@ -39,7 +40,7 @@ def main():
         runtime = [
             {
                 'soname': soname,
-                'dist': libdir + '/' + soname,
+                'dist': runtime_dir + '/' + soname,
                 # TODO(mcgrathr): debug?
             } for soname in mode_runtimes
         ]
@@ -47,7 +48,7 @@ def main():
           runtime += [
               {
                   'soname': soname,
-                  'dist': libdir + '/' + mode_multilib + soname,
+                  'dist': cxx_lib_dir + '/' + mode_multilib + soname,
                   # TODO(mcgrathr): debug?
               }
               for soname in ['libc++.so.2', 'libc++abi.so.1', 'libunwind.so.1']
