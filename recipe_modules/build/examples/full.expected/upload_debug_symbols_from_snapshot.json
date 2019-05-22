@@ -125,7 +125,7 @@
       "gen",
       "[START_DIR]/out/x64",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" base_package_labels=[\"//topaz/packages:default\"] build_info_version=\"19700101_00_RC07\" use_goma=true goma_dir=\"[CACHE]/goma/client\" zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
+      "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_version=\"19700101_00_RC07\" build_info_product=\"core\" build_info_board=\"x64\" use_goma=true goma_dir=\"[CACHE]/goma/client\" zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
       "--tracelog=[CLEANUP]/gn_trace.json"
     ],
     "name": "build.build fuchsia.gn gen",

@@ -7,41 +7,67 @@ from recipe_engine import recipe_test_api
 
 class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
 
-  def test(self, name, properties=None, tryjob=False, create_shards=True):
+  def test(self,
+           name,
+           target='x64',
+           variants=(),
+           build_type='debug',
+           product='products/core.gni',
+           board='boards/x64.gni',
+           tryjob=False,
+           properties={},
+           create_shards=True):
     """Returns a test case appropriate for yielding from GenTests().
 
     Provides default property values for the common cases.
 
     Args:
       name: Test name.
+      target (str): A build target (e.g., 'x64' or 'arm64').
+      build_type (str): A build type (e.g., 'debug' or 'release')
+      variants (sequence[str]): Variant selectors to pass to GN.
+      packages (sequence[str]): A sequence of packages to pass to GN to build
+      product (str): A product to pass to GN to build.
+      board (str): A board to pass to GN to build.
       properties: A required dict of properties to override for this test.
 
     Returns:
       TestData object.
     """
-    properties = properties or {}
 
-    project = properties.get('project', 'topaz')
-
-    final_properties = dict(
-        target='x64',
-        packages=['//%s/packages:default' % project],
-    )
-
+    final_properties = {
+        'target': target,
+        'build.target': target,
+        'variants': variants,
+        'build.variants': variants,
+        'build_type': build_type,
+        'build.build_type': build_type,
+        'product': product,
+        'build.product': product,
+        'board': board,
+        'build.board': board,
+        'build.packages': ['//src/examples:package'],
+    }
     # Provided properties override the defaults.
     final_properties.update(properties)
 
     # Assemble the return value.
     ret = super(FuchsiaBuildTestApi, self).test(name)
 
-    ret += self.m.properties(**final_properties)
-
     # Add buildbucket properties
-    git_repo = 'https://fuchsia.googlesource.com/' + project
     if tryjob:
-      ret += self.m.buildbucket.try_build(project=project, git_repo=git_repo)
+      ret += self.m.buildbucket.try_build(
+          project='fuchsia',
+          git_repo='https://fuchsia.googlesource.com/fuchsia',
+      )
     else:
-      ret += self.m.buildbucket.ci_build(project=project, git_repo=git_repo)
+      final_properties['gcs_bucket'] = '###fuchsia-build###'
+      ret += self.m.buildbucket.ci_build(
+          project='fuchsia',
+          git_repo='https://fuchsia.googlesource.com/fuchsia',
+      )
+
+    ret += self.m.properties(**final_properties)
 
     if create_shards:
       ret += self.create_shards_step_data(shards=[

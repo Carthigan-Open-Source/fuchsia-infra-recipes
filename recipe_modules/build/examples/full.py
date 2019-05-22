@@ -187,7 +187,7 @@ def AssertEqual(name, exp, act):
 
 def GenTests(api):
   # Test cases that run no tests.
-  yield api.build.test('default', properties={})
+  yield api.build.test('default')
 
   yield api.build.test('default_cq', tryjob=True)
 
@@ -199,11 +199,9 @@ def GenTests(api):
   )
   yield api.build.test(
       'release',
+      build_type='release',
       properties=dict(
-          build_type='release',
           checkout_snapshot=True,
-          product='topaz/products/default.gni',
-          board='topaz/boards/x64.gni',
       ),
   )
 
@@ -231,9 +229,9 @@ def GenTests(api):
   )
   yield api.build.test(
       'asan',
+      target='arm64',
+      variants=['host_asan', 'asan'],
       properties=dict(
-          target='arm64',
-          variants=['host_asan', 'asan'],
           build_images=True,
           gcs_bucket='###fuchsia-build###',
       ),
@@ -247,26 +245,11 @@ def GenTests(api):
       properties=dict(ninja_targets=['//target:one', '//target:two']),
   )
   yield api.build.test(
-      'board',
-      properties=dict(board='topaz/boards/x64.gni'),
-  )
-  yield api.build.test(
-      'board_with_packages',
-      properties=dict(
-          board='topaz/boards/x64.gni',
-          packages=['//topaz/packages:default'],
-          gcs_bucket='###fuchsia-build###',
-      ),
-  )
-  yield api.build.test(
       'board_with_packages_builder_tester_api',
       properties=dict({
           'experimental.builder_tester': True,
-          'build.board': 'topaz/boards/x64.gni',
-          'build.packages': ['//topaz/packages:default'],
           'build.include_breakpad_symbols': True,
           'build.include_symbol_archive': True,
-          'gcs_bucket': '###fuchsia-build###',
       }),
   )
 
@@ -294,25 +277,18 @@ def GenTests(api):
           ))
 
   yield api.build.test(
-      'product',
-      properties=dict(product='topaz/products/default.gni'),
-  )
-  yield api.build.test(
       'product_with_universe_packages',
       properties=dict(
-          product='topaz/products/default.gni',
-          universe_packages=['//topaz/packages:default'],
+          universe_packages=['//packages:default'],
       ),
   )
 
   # Test case for generating build traces and bloaty analysis
   yield api.build.test(
       'upload_build_metrics',
+      build_type='release',
       properties=dict(
-          build_type='release',
-          target='x64',
           run_tests=True,
-          gcs_bucket='###fuchsia-build###',
       ),
   ) + api.path.exists(api.path['start_dir'].join('out', 'x64', 'obj', 'build',
                                                  'images', 'system.snapshot'))
@@ -374,7 +350,6 @@ def GenTests(api):
   yield api.build.test(
       'clang_toolchain_from_cipd',
       properties={
-          'target': 'x64',
           'build.clang_toolchain': {
               'type': 'cipd',
               'instance': api.cipd.make_resolved_version(None),
@@ -384,7 +359,6 @@ def GenTests(api):
   yield api.build.test(
       'clang_toolchain_from_isolate',
       properties={
-          'target': 'x64',
           'build.clang_toolchain': {
               'type': 'isolated',
               'instance': 'abc123',
@@ -396,7 +370,6 @@ def GenTests(api):
   yield api.build.test(
       'clang_crash_in_zircon',
       properties=dict(
-          target='x64',
           gcs_bucket='###fuchsia-build###',
       ),
       create_shards=False,
@@ -406,7 +379,6 @@ def GenTests(api):
   yield api.build.test(
       'clang_crash_in_fuchsia',
       properties=dict(
-          target='x64',
           gcs_bucket='###fuchsia-build###',
       ),
       create_shards=False,
