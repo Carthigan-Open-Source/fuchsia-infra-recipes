@@ -1316,6 +1316,7 @@
       "-u",
       "RECIPE[infra::clang_toolchain].resources/runtimes.py",
       "--resource-dir=clang/8.0.0",
+      "--manifest",
       "x86_64-fuchsia"
     ],
     "name": "generate x86_64-fuchsia.manifest",
@@ -1327,6 +1328,7 @@
       "-u",
       "RECIPE[infra::clang_toolchain].resources/runtimes.py",
       "--resource-dir=clang/8.0.0",
+      "--manifest",
       "aarch64-fuchsia"
     ],
     "name": "generate aarch64-fuchsia.manifest",

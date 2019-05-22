@@ -420,7 +420,7 @@ def RunSteps(api, repository, platform):
     api.python(
         'generate %s.manifest' % target,
         script=api.resource('runtimes.py'),
-        args=[resource_dir_switch, target],
+        args=[resource_dir_switch, '--manifest', target],
         stdout=api.raw_io.output(
             leak_to=pkg_dir.join('lib', '%s.manifest' % target)))
 
