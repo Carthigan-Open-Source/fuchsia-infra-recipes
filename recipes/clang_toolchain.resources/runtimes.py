@@ -27,9 +27,9 @@ def main():
 
   runtimes = []
   for target in args.targets:
-    cxx_lib_dir = '{target}/c++'.format(target=target)
     runtime_dir = '{resource_dir}/{target}/lib'.format(
         resource_dir=args.resource_dir, target=target)
+    cxx_lib_dir = '{target}/c++'.format(target=target)
     manifest = {}
     for mode_ldflags in [[], ['-static-libstdc++']]:
       for mode_cflags, mode_multilib, mode_runtimes in [
@@ -44,8 +44,10 @@ def main():
                 # TODO(mcgrathr): debug?
             } for soname in mode_runtimes
         ]
+        for lib in runtime:
+          manifest['lib/' + lib['soname']] = lib['dist']
         if not mode_ldflags:
-          runtime += [
+          cxx_lib = [
               {
                   'soname': soname,
                   'dist': cxx_lib_dir + '/' + mode_multilib + soname,
@@ -53,14 +55,16 @@ def main():
               }
               for soname in ['libc++.so.2', 'libc++abi.so.1', 'libunwind.so.1']
           ]
+          runtime.extend(cxx_lib)
+          for lib in cxx_lib:
+            manifest['lib/' + mode_multilib + lib['soname']] = lib['dist']
+
         runtimes.append({
             'target': target,
             'cflags': mode_cflags,
             'ldflags': mode_ldflags,
             'runtime': runtime,
         })
-        for lib in runtime:
-          manifest['lib/' + mode_multilib + lib['soname']] = lib['dist']
 
     if args.manifest:
       sys.stdout.write(''.join(
