@@ -4,8 +4,27 @@
 """Script to emit runtimes.json for Clang toolchain"""
 
 import argparse
+import collections
 import json
 import sys
+
+Target = collections.namedtuple('Target', ['triple', 'aliases'])
+
+
+class TargetAction(argparse.Action):
+
+  def __call__(self, parser, namespace, values, option_string=None):
+    targets = getattr(namespace, 'target')
+    targets.append(Target(triple=values, aliases=[]))
+
+
+class AliasAction(argparse.Action):
+
+  def __call__(self, parser, namespace, values, option_string=None):
+    targets = getattr(namespace, 'target')
+    if not targets:
+      raise argparse.ArgumentError(self, 'missing --target')
+    targets[-1].aliases.append(values)
 
 
 def main():
@@ -19,17 +38,23 @@ def main():
       default=False,
       help='Emit old manifest format instead of JSON')
   parser.add_argument(
-      'targets',
-      metavar='TUPLE...',
-      nargs='+',
-      help='--target=TUPLE values to support')
+      '--target',
+      metavar='TRIPLE',
+      default=[],
+      action=TargetAction,
+      help='--target=TRIPLE values to support')
+  parser.add_argument(
+      '--alias',
+      metavar='TRIPLE',
+      action=AliasAction,
+      help='--target=TRIPLE alias, applies to preceding --target')
   args = parser.parse_args()
 
   runtimes = []
-  for target in args.targets:
+  for target in args.target:
     runtime_dir = '{resource_dir}/{target}/lib'.format(
-        resource_dir=args.resource_dir, target=target)
-    cxx_lib_dir = '{target}/c++'.format(target=target)
+        resource_dir=args.resource_dir, target=target.triple)
+    cxx_lib_dir = '{target}/c++'.format(target=target.triple)
     manifest = {}
     for mode_ldflags in [[], ['-static-libstdc++']]:
       for mode_cflags, mode_multilib, mode_runtimes in [
@@ -60,7 +85,7 @@ def main():
             manifest['lib/' + mode_multilib + lib['soname']] = lib['dist']
 
         runtimes.append({
-            'target': target,
+            'target': [target.triple] + target.aliases,
             'cflags': mode_cflags,
             'ldflags': mode_ldflags,
             'runtime': runtime,

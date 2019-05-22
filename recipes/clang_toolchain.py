@@ -354,10 +354,10 @@ def RunSteps(api, repository, platform):
       ])
 
     options.extend([
-        '-D{STAGE2_}LINUX_aarch64-linux-gnu_SYSROOT={linux_arm64_sysroot}',
-        '-D{STAGE2_}LINUX_armv7-linux-gnueabihf_SYSROOT={linux_armhf_sysroot}',
-        '-D{STAGE2_}LINUX_i386-linux-gnu_SYSROOT={linux_i386_sysroot}',
-        '-D{STAGE2_}LINUX_x86_64-linux-gnu_SYSROOT={linux_amd64_sysroot}',
+        '-D{STAGE2_}LINUX_aarch64-unknown-linux-gnu_SYSROOT={linux_arm64_sysroot}',
+        '-D{STAGE2_}LINUX_armv7-unknown-linux-gnueabihf_SYSROOT={linux_armhf_sysroot}',
+        '-D{STAGE2_}LINUX_i386-unknown-linux-gnu_SYSROOT={linux_i386_sysroot}',
+        '-D{STAGE2_}LINUX_x86_64-unknown-linux-gnu_SYSROOT={linux_amd64_sysroot}',
         '-D{STAGE2_}FUCHSIA_SDK={fuchsia_sdk}',
     ])
 
@@ -407,22 +407,25 @@ def RunSteps(api, repository, platform):
   # TODO(TC-366): Ideally this would be done by the cmake build itself.
   # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
   resource_dir_switch = '--resource-dir=clang/%s' % clang_version
-  runtimes_targets = [
-      '%s-fuchsia' % arch for arch in TARGET_TO_ARCH.itervalues()
-  ]
+  runtime_targets = [[
+      '--target',
+      '%s-unknown-fuchsia' % arch,
+      '--alias',
+      '%s-fuchsia' % arch,
+  ] for arch in TARGET_TO_ARCH.itervalues()]
   api.python(
       'generate runtimes.json',
       script=api.resource('runtimes.py'),
-      args=[resource_dir_switch] + runtimes_targets,
+      args=[resource_dir_switch] + [t for ts in runtime_targets for t in ts],
       stdout=api.json.output(
           leak_to=pkg_dir.join('lib', 'runtime.json'), name='runtime.json'))
-  for target in runtimes_targets:
+  for target in runtime_targets:
     api.python(
-        'generate %s.manifest' % target,
+        'generate %s.manifest' % target[-1],
         script=api.resource('runtimes.py'),
-        args=[resource_dir_switch, '--manifest', target],
+        args=[resource_dir_switch, '--manifest'] + target,
         stdout=api.raw_io.output(
-            leak_to=pkg_dir.join('lib', '%s.manifest' % target)))
+            leak_to=pkg_dir.join('lib', '%s.manifest' % target[-1])))
 
   api.python(
       'generate license',
