@@ -33,11 +33,4 @@ PROPERTIES = {
             kind=bool,
             default=False,
         ),
-    'experimental.serial_log':
-        Property(
-            help='Enables DUT serial log output',
-            param_name='serial_log',
-            kind=bool,
-            default=False,
-        ),
 }

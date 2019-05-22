@@ -306,30 +306,6 @@ def GenTests(api):
           api.testing.args_test_data(),
       ])
   yield (api.testing.test(
-      'with_experiment_serial_log',
-      clear_default_steps=True,
-      properties={
-          'test.test_in_shards': True,
-          'experimental.serial_log': True,
-      },
-      steps=[
-          api.testing.shards_step_data(shards=[
-              api.testsharder.shard(
-                  name='Vim2',
-                  tests=[
-                      api.testsharder.test(
-                          name='testa',
-                          path='/path/to/testa',
-                          os='linux',
-                      )
-                  ],
-                  dimensions=dict(device_type='Khadas Vim2 Max'),
-              ),
-          ]),
-          test_task_data('Vim2'),
-          api.testing.args_test_data('arm64'),
-      ]))
-  yield (api.testing.test(
       'with_experiment_ssh_into_qemu',
       clear_default_steps=True,
       properties={

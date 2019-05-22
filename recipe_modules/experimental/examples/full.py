@@ -15,7 +15,6 @@ def RunSteps(api):
   assert api.experimental.resultstore
   assert api.experimental.ssh_into_qemu
   assert api.experimental.upload_test_outputs
-  assert api.experimental.serial_log
 
 
 def GenTests(api):
@@ -24,5 +23,4 @@ def GenTests(api):
       'experimental.resultstore': True,
       'experimental.ssh_into_qemu': True,
       'experimental.upload_test_outputs': True,
-      'experimental.serial_log': True,
   }))

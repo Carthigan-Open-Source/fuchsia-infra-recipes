@@ -681,8 +681,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if shard.device_type == 'QEMU':
       dimensions.update(dict(os='Debian', cpu=build_artifacts.target, kvm='1'))
     else:
-      if shard.targets_fuchsia and self.m.experimental.serial_log:
-        dimensions.update({'serial': '1'})
       dimensions.update(shard.dimensions)
 
     if shard.targets_fuchsia:
@@ -693,8 +691,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           '-images', IMAGES_JSON,
           '-timeout', '%ds' % timeout_secs,
           '-syslog', SYSLOG_NAME,
+          '-serial-log', SERIAL_LOG_NAME,
       ] #yapf: disable
       outputs.append(SYSLOG_NAME)
+      outputs.append(SERIAL_LOG_NAME)
 
       config = BOTANIST_DEVICE_CONFIG
       if shard.device_type == 'QEMU':
@@ -732,10 +732,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           'fuchsia/tools/botanist/${platform}',
           self.botanist_version,
       )
-
-      if self.m.experimental.serial_log:
-        botanist_cmd.extend(['-serial-log', SERIAL_LOG_NAME])
-        outputs.append(SERIAL_LOG_NAME)
 
       cmd.extend(botanist_cmd)
 

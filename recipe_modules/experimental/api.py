@@ -30,13 +30,12 @@ class ExperimentalApi(recipe_api.RecipeApi):
   """
 
   def __init__(self, builder_tester, resultstore, ssh_into_qemu,
-               upload_test_outputs, serial_log, *args, **kwargs):
+               upload_test_outputs, *args, **kwargs):
     super(ExperimentalApi, self).__init__(*args, **kwargs)
     self._builder_tester = builder_tester
     self._resultstore = resultstore
     self._ssh_into_qemu = ssh_into_qemu
     self._upload_test_outputs = upload_test_outputs
-    self._serial_log = serial_log
 
   # IN-785
   @property
@@ -57,8 +56,3 @@ class ExperimentalApi(recipe_api.RecipeApi):
   @property
   def upload_test_outputs(self):
     return self._upload_test_outputs
-
-  # IN-354
-  @property
-  def serial_log(self):
-    return self._serial_log
