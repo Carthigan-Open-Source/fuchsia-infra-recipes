@@ -125,7 +125,7 @@ def GenTests(api):
   def props(platform):
     return {
         'platform': platform,
-        'checkout.project': 'third_party/go',
+        'checkout.project': 'integration',
         'checkout.manifest': 'third_party/go',
         'checkout.remote': 'https://fuchsia.googlesource.com/third_party/go',
     }

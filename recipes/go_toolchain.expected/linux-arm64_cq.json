@@ -163,7 +163,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"third_party/go~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"integration~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -191,7 +191,7 @@
       "-time",
       "-j=50",
       "-name",
-      "third_party/go",
+      "integration",
       "-remote-branch",
       "master",
       "third_party/go",
@@ -232,7 +232,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-project",
-      "third_party/go",
+      "integration",
       "-rebase=true",
       "refs/changes/00/100/5"
     ],
