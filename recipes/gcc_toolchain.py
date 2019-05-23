@@ -9,11 +9,11 @@ import re
 
 DEPS = [
     'infra/git',
-    'infra/gitiles',
     'infra/goma',
     'infra/hash',
     'infra/jiri',
     'infra/macos_sdk',
+    'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',
@@ -33,48 +33,34 @@ BINUTILS_REF = 'refs/tags/binutils-2_32'
 GCC_GIT = 'https://gnu.googlesource.com/gcc'
 GCC_REF = 'refs/tags/gcc-9_1_0-release'
 
-PROPERTIES = {
-    'binutils_revision':
-        Property(kind=str, help='Revision in binutils repo', default=None),
-    'gcc_revision':
-        Property(kind=str, help='Revision in GCC repo', default=None),
-}
-
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
 # TODO(crbug.com/947158): Remove this when the recipes repo/rev are available.
-RECIPE_SALT = ''
+RECIPE_SALT = '1'
 
 
-def RunSteps(api, binutils_revision, gcc_revision):
-  api.gitiles.ensure_gitiles()
+def RunSteps(api):
   api.goma.ensure_goma()
 
-  if binutils_revision is None:
-    binutils_revision = api.gitiles.refs(
-        BINUTILS_GIT, step_name='binutils refs').get(BINUTILS_REF, None)
-  if gcc_revision is None:
-    gcc_revision = api.gitiles.refs(
-        GCC_GIT, step_name='gcc refs').get(GCC_REF, None)
+  binutils_dir = api.path['start_dir'].join('binutils-gdb')
+  gcc_dir = api.path['start_dir'].join('gcc')
 
-  cipd_pkg_name = 'fuchsia/gcc/${platform}'
-  cipd_git_repository = ','.join([GCC_GIT, BINUTILS_GIT])
-  cipd_git_revision = ','.join([gcc_revision, binutils_revision])
+  projects = {
+      'binutils-gdb': (BINUTILS_GIT, binutils_dir, BINUTILS_REF),
+      'gcc': (GCC_GIT, gcc_dir, GCC_REF),
+  }
 
-  # Add a bogus "salt" repository/revision to represent recipe changes when
-  # the upstream revisions haven't changed.  Bump this number whenever
-  # changing this recipe in ways that affect the package built without also
-  # changing any upstream revision pin.
-  # TODO(crbug.com/947158): Replace this with the recipes repo/rev when
-  # infra makes that available here.
-  if RECIPE_SALT: # pragma: no cover
-    cipd_git_repository += ',<salt>'
-    cipd_git_revision += ',%s' % RECIPE_SALT
+  gitiles_commit = api.buildbucket.build_input.gitiles_commit
+  if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
+    projects[gitiles_commit.project] = (
+        'https://%s/%s' % (gitiles_commit.host, gitiles_commit.project),
+        api.path['start_dir'].join(gitiles_commit.project), gitiles_commit.id)
 
-  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + cipd_git_revision)
-  if pins:
-    api.step('Package is up-to-date', cmd=None)
-    return
+  with api.context(infra_steps=True):
+    with api.step.nest('binutils-gdb'):
+      binutils_revision = api.git.checkout(*projects['binutils-gdb'])
+    with api.step.nest('gcc'):
+      gcc_revision = api.git.checkout(*projects['gcc'])
 
   with api.step.nest('ensure_packages'):
     with api.context(infra_steps=True):
@@ -97,22 +83,6 @@ def RunSteps(api, binutils_revision, gcc_revision):
     host_sysroot = step_result.stdout.strip()
   else:  # pragma: no cover
     assert False, "what platform?"
-
-  description = api.cipd.describe(cipd_pkg_name, 'latest')
-
-  [last_tag] = [
-      cipd_tag.tag
-      for cipd_tag in description.tags
-      if cipd_tag.tag.startswith('git_revision:')
-  ]
-  last_revs = last_tag[len('git_revision:'):].split(',')
-  assert len(last_revs) in (2, 3)
-
-  with api.context(infra_steps=True):
-    binutils_dir = api.path['start_dir'].join('binutils')
-    api.git.checkout(BINUTILS_GIT, binutils_dir, binutils_revision)
-    gcc_dir = api.path['start_dir'].join('gcc')
-    api.git.checkout(GCC_GIT, gcc_dir, gcc_revision)
 
   with api.context(cwd=gcc_dir):
     # download GCC dependencies: GMP, ISL, MPC and MPFR libraries
@@ -292,14 +262,30 @@ exec %s %s --sysroot=%s "$@"
         gcc_make_step('install', target, 1, ['DESTDIR=%s' % pkg_dir] +
                       ['install-strip-%s' % goal for goal in gcc_goals])
 
-  binutils_version = api.file.read_text('binutils version',
-                                        binutils_dir.join('bfd', 'version.m4'))
+  binutils_version = api.file.read_text(
+      'binutils version',
+      binutils_dir.join('bfd', 'version.m4'),
+      test_data='m4_define([BFD_VERSION], [2.27.0])')
   m = re.match(r'm4_define\(\[BFD_VERSION\], \[([^]]+)\]\)', binutils_version)
   assert m and m.group(1), ('bfd/version.m4 has unexpected format: %r' %
                             binutils_version)
   binutils_version = m.group(1)
   gcc_version = api.file.read_text('gcc version',
                                    gcc_dir.join('gcc', 'BASE-VER')).rstrip()
+
+  cipd_pkg_name = 'fuchsia/gcc/${platform}'
+  cipd_git_repository = ','.join([GCC_GIT, BINUTILS_GIT])
+  cipd_git_revision = ','.join([gcc_revision, binutils_revision])
+
+  # Add a bogus "salt" repository/revision to represent recipe changes when
+  # the upstream revisions haven't changed.  Bump this number whenever
+  # changing this recipe in ways that affect the package built without also
+  # changing any upstream revision pin.
+  # TODO(crbug.com/947158): Replace this with the recipes repo/rev when
+  # infra makes that available here.
+  if RECIPE_SALT:  # pragma: no cover
+    cipd_git_repository += ',<salt>'
+    cipd_git_revision += ',%s' % RECIPE_SALT
 
   pkg_def = api.cipd.PackageDefinition(
       package_name=cipd_pkg_name, package_root=pkg_dir, install_mode='copy')
@@ -312,6 +298,12 @@ exec %s %s --sysroot=%s "$@"
       pkg_def=pkg_def,
       output_package=cipd_pkg_file,
   )
+
+  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + cipd_git_revision)
+  if pins:
+    api.step('Package is up-to-date', cmd=None)
+    return
+
   step_result = api.cipd.register(
       package_name=cipd_pkg_name,
       package_path=cipd_pkg_file,
@@ -328,55 +320,36 @@ def GenTests(api):
   binutils_revision = '3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f'
   gcc_revision = '4b5e15daff8b54440e3fda451c318ad31e532fab'
   cipd_revision = ','.join([gcc_revision, binutils_revision])
-  if RECIPE_SALT: # pragma: no cover
+  if RECIPE_SALT:  # pragma: no cover
     cipd_revision += ',%s' % RECIPE_SALT
-
-  def describe_test_data(salt):
-    return api.override_step_data(
-        'cipd describe fuchsia/gcc/${platform}',
-        api.cipd.example_describe(
-            'fuchsia/gcc/${platform}',
-            'latest',
-            test_data_tags=[
-                'git_revision:b824b5a2484202f6eabbe118b1cf7682ce77b76e,5898623efb820fc56123da2e316756a9a32cb59b'
-                + (',%s' % salt if salt else '')
-            ]))
 
   for platform in ('linux', 'mac'):
     yield (api.test(platform) + api.platform.name(platform) +
-           api.gitiles.refs('binutils refs',
-                            (BINUTILS_REF, binutils_revision)) +
-           api.gitiles.refs('gcc refs', (GCC_REF, gcc_revision)))
+           api.step_data('binutils-gdb.git rev-parse',
+                         api.raw_io.stream_output(binutils_revision)) +
+           api.step_data('gcc.git rev-parse',
+                         api.raw_io.stream_output(gcc_revision)))
     for salt in ['', 999] + ([RECIPE_SALT] if RECIPE_SALT else []):
       salt = '%s' % salt
       yield (api.test(platform + '_new' + salt) + api.platform.name(platform) +
-             api.gitiles.refs('binutils refs',
-                              (BINUTILS_REF, binutils_revision)) +
-             api.gitiles.refs('gcc refs', (GCC_REF, gcc_revision)) +
+             api.step_data('binutils-gdb.git rev-parse',
+                           api.raw_io.stream_output(binutils_revision)) +
+             api.step_data('gcc.git rev-parse',
+                           api.raw_io.stream_output(gcc_revision)) +
              api.step_data(
                  'cipd search fuchsia/gcc/${platform} git_revision:' +
                  cipd_revision, api.json.output({'result': []})) +
-             describe_test_data(salt) + api.step_data(
-                 'binutils version',
-                 api.file.read_text('m4_define([BFD_VERSION], [2.27.0])')) +
              api.step_data('gcc version', api.file.read_text('7.1.2\n')))
       yield (api.test(platform + '_binutils_test_fail' + salt) +
+             api.buildbucket.ci_build(
+                 git_repo=BINUTILS_GIT, revision=binutils_revision) +
+             api.step_data('gcc.git rev-parse',
+                           api.raw_io.stream_output(gcc_revision)) +
              api.platform.name(platform) +
-             api.gitiles.refs('binutils refs',
-                              (BINUTILS_REF, binutils_revision)) +
-             api.gitiles.refs('gcc refs', (GCC_REF, gcc_revision)) +
-             api.step_data(
-                 'cipd search fuchsia/gcc/${platform} git_revision:' +
-                 cipd_revision, api.json.output({'result': []})) +
-             describe_test_data(salt) +
              api.step_data('test x86_64 binutils', retcode=1))
       yield (api.test(platform + '_gcc_test_fail' + salt) +
+             api.buildbucket.ci_build(git_repo=GCC_GIT, revision=gcc_revision) +
+             api.step_data('binutils-gdb.git rev-parse',
+                           api.raw_io.stream_output(binutils_revision)) +
              api.platform.name(platform) +
-             api.gitiles.refs('binutils refs',
-                              (BINUTILS_REF, binutils_revision)) +
-             api.gitiles.refs('gcc refs', (GCC_REF, gcc_revision)) +
-             api.step_data(
-                 'cipd search fuchsia/gcc/${platform} git_revision:' +
-                 cipd_revision, api.json.output({'result': []})) +
-             describe_test_data(salt) +
              api.step_data('test aarch64 gcc', retcode=1))
