@@ -1,0 +1,8 @@
+[
+  {
+    "failure": {
+      "humanReason": "starlark_paths must be set"
+    },
+    "name": "$result"
+  }
+]
