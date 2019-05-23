@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-import re
-
 
 class GSUtilApi(recipe_api.RecipeApi):
   """GSUtilApi provides support for GSUtil."""

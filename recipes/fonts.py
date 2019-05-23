@@ -3,8 +3,6 @@
 # found in the LICENSE file.
 """Recipe for downloading and packaging fonts."""
 
-from recipe_engine.recipe_api import Property
-
 from collections import namedtuple
 
 DEPS = [
@@ -146,9 +144,9 @@ def RunSteps(api):
           pkg_dir = cipd_pkg_dir.join(font.name)
           api.file.ensure_directory('make %s dir' % font.name, pkg_dir)
 
-          for file in font.files:
-            path = list(font.path) + [file]
-            api.file.copy(file, src_dir.join(*path), pkg_dir)
+          for filename in font.files:
+            path = list(font.path) + [filename]
+            api.file.copy(filename, src_dir.join(*path), pkg_dir)
           api.file.copy(font.license[-1], src_dir.join(*font.license), pkg_dir)
 
   cipd_pkg_name = 'fuchsia/third_party/fonts'

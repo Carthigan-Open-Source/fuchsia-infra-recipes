@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 
 from recipe_engine.recipe_api import Property
-import collections
 
 DEPS = [
     'infra/checkout',
@@ -56,7 +55,7 @@ def RunSteps(api, project, remote, use_snapshot):
       )
   assert checkout.root_dir
   assert checkout.snapshot_file
-  checkout.checkout_snapshot
+  checkout.checkout_snapshot  # pylint: disable=pointless-statement
   checkout.upload_results('gcs_bucket')
 
 

@@ -13,7 +13,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
            clear_default_steps=False,
            tryjob=False,
            expect_failure=False,
-           properties={},
+           properties=None,
            bb_build=None,
            steps=()):  # pragma: no cover
     """Returns a test case appropriate for yielding from GenTests().
@@ -37,6 +37,8 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
     Returns:
       TestData object.
     """
+    properties = properties or {}
+
     # Tests shouldn't try to create their own tryjob environment, in the same way
     # that cr-buildbucket builders shouldn't specify tryjob-related properties.
     if 'tryjob' in properties:
@@ -150,9 +152,9 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
                step_name='create test shards', shards=shards) +\
              self.m.testsharder.execute(
                 step_name='download build artifacts.load test shards', shards=shards)
-    else:
-      return self.m.testsharder.execute(
-          step_name='create test shards', shards=shards)
+
+    return self.m.testsharder.execute(
+        step_name='create test shards', shards=shards)
 
   def test_step_data(self, failure=False, shard_name=''):
     """Returns mock step data for test results.

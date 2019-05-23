@@ -21,9 +21,9 @@ class ArtifactsApi(recipe_api.RecipeApi):
     step_name = kwargs.pop('name', 'artifacts ' + command[1])
     return self.m.step(step_name, command, **kwargs)
 
-  def _ensure_artifacts(self, version=None):
+  def _ensure_artifacts(self):
     if self._exe:
-      return
+      return None
     with self.m.step.nest('ensure artifacts'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()

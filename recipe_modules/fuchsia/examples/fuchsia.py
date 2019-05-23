@@ -3,12 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia and running tests."""
 
-from contextlib import contextmanager
-
-from recipe_engine.config import Enum, List, ReturnSchema, Single
+from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
-
-import re
 
 TARGETS = ['arm64', 'x64']
 
@@ -185,8 +181,8 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
   if api.experimental.builder_tester:
     # TODO(IN-1006): Split the recipe into build.py and test.py at this point.
     if run_tests:
-      hash = build_artifacts.isolate(api)
-      build_artifacts = api.testing.BuildArtifacts.download(api, hash)
+      build_artifacts = api.testing.BuildArtifacts.download(
+          api, build_artifacts.isolate(api))
 
   if run_tests:
     if test_in_shards:

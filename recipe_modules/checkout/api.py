@@ -320,8 +320,6 @@ class CheckoutApi(recipe_api.RecipeApi):
     Args:
       path (Path): The Fuchsia checkout root.
       gitiles_commit (buildbucket.common_pb2.GitilesCommit): A Gitiles commit.
-      timeout_secs (int): How long to wait for the checkout to complete
-          before failing.
       attributes (seq(str)): A list of jiri manifest attributes; projects or
         packages with matching attributes - otherwise regarded as optional -
         will be downloaded.
@@ -350,15 +348,13 @@ class CheckoutApi(recipe_api.RecipeApi):
       return self._checkout_snapshot(
           path=path, snapshot_repo_dir=snapshot_repo_dir, attributes=attributes)
 
-  def from_patchset_snapshot(self, path, gerrit_change, timeout_secs=20 * 60):
+  def from_patchset_snapshot(self, path, gerrit_change):
     """Uses Jiri to check out Fuchsia from a Jiri snapshot from a Gerrit patch.
     The root of the checkout is returned via CheckoutResults.root_dir.
 
     Args:
       path (Path): The Fuchsia checkout root.
       gerrit_change (buildbucket.common_pb2.GerritChange): A Gerrit change.
-      timeout_secs (int): How long to wait for the checkout to complete
-          before failing
 
     Returns:
       A CheckoutResults containing details of the checkout.

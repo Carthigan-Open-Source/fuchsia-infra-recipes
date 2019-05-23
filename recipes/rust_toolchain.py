@@ -3,11 +3,9 @@
 # found in the LICENSE file.
 """Recipe for building Rust toolchain."""
 
-from recipe_engine.config import Enum, ReturnSchema, Single
 from recipe_engine.recipe_api import Property
 
 import re
-from itertools import product
 
 DEPS = [
     'infra/git',
@@ -51,8 +49,6 @@ PROPERTIES = {
         Property(kind=str, help='Git branch', default='refs/heads/master'),
     'revision':
         Property(kind=str, help='Revision', default=None),
-    'platform':
-        Property(kind=str, help='CIPD platform for the target', default=None),
 }
 
 BUILD_CONFIG = '''
@@ -124,7 +120,7 @@ rustflags = [
 '''
 
 
-def RunSteps(api, repository, branch, revision, platform):
+def RunSteps(api, repository, branch, revision):
   api.gitiles.ensure_gitiles()
   api.goma.ensure_goma()
   api.jiri.ensure_jiri()
@@ -143,7 +139,6 @@ def RunSteps(api, repository, branch, revision, platform):
           64: 'arm64',
       },
   }[api.platform.arch][api.platform.bits])
-  target_platform = platform or host_platform
 
   with api.step.nest('ensure_packages'):
     with api.context(infra_steps=True):

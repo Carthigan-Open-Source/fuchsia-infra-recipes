@@ -25,7 +25,7 @@ class GitilesApi(recipe_api.RecipeApi):
         self._gitiles_path = gitiles_dir.join('gitiles')
         return self._gitiles_path
 
-  def refs(self, url, refspath='refs', step_name='refs', test_data=[]):
+  def refs(self, url, refspath='refs', step_name='refs', test_data=None):
     """Resolves each ref in a repository to git revision
 
     Args:
@@ -34,6 +34,7 @@ class GitilesApi(recipe_api.RecipeApi):
     """
     assert self._gitiles_path
     assert refspath.startswith('refs')
+    test_data = test_data or []
     cmd = [
         self._gitiles_path,
         'refs',
@@ -43,7 +44,7 @@ class GitilesApi(recipe_api.RecipeApi):
     cmd.extend([url, refspath])
     return self.m.step(step_name, cmd, step_test_data=test_data).json.output
 
-  def log(self, url, treeish, limit=0, step_name=None, test_data={}):
+  def log(self, url, treeish, limit=0, step_name=None, test_data=None):
     """Returns the most recent commits for treeish object.
 
     Args:
@@ -53,6 +54,7 @@ class GitilesApi(recipe_api.RecipeApi):
       step_name (str): custom name for this step (optional).
     """
     assert self._gitiles_path
+    test_data = test_data or {}
     cmd = [
         self._gitiles_path,
         'log',

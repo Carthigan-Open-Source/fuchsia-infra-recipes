@@ -27,7 +27,7 @@ PROPERTIES = {
 TestProtoMessage = textpb.MessageToString(ExampleSpec(value='example_value'))
 
 
-class TestBed:
+class TestBed(object):
   """A Helper class for unit testing TextProtoApiMethods"""
 
   def __init__(self):

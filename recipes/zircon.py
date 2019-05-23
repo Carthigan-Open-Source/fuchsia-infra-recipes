@@ -3,10 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building Zircon."""
 
-import contextlib
-import pipes
-import re
-
 from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property, StepFailure
 
@@ -559,7 +555,7 @@ def ConstructTestTaskRequest(api,
                              target,
                              use_kvm,
                              isolated_hash,
-                             outputs=[],
+                             outputs=None,
                              timeout_secs=60 * 60):
   """ConstructTestTaskRequest returns a task request to execute on a remote
   machine.
@@ -585,6 +581,8 @@ def ConstructTestTaskRequest(api,
   Returns:
     The swarming task request (api.swarming.TaskRequest).
   """
+  outputs = outputs or []
+
   # If we're not using KVM, we'll be executing on an x86 machine, so we need to
   # make sure we're dropping in the correct binaries.
   if not use_kvm:
@@ -712,7 +710,7 @@ def Build(api, target, variants, gn_args, src_dir, test_cmd, needs_blkdev,
     manifest.update(
         _BlockDeviceTestExtraUserManifestLines(api, tmp_dir, block_device_path))
 
-  gn_args.extend(['use_goma=true', 'goma_dir="%s"' % api.goma.goma_dir]),
+  gn_args.extend(['use_goma=true', 'goma_dir="%s"' % api.goma.goma_dir])
 
   if variants:
     gn_args.append('variants=[%s]' % ', '.join(['"%s"' % v for v in variants]))

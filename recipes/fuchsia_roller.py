@@ -3,8 +3,8 @@
 # found in the LICENSE file.
 """Recipe for rolling Fuchsia layers into upper layers."""
 
-from recipe_engine.config import Enum, List, Single
-from recipe_engine.recipe_api import Property, StepFailure
+from recipe_engine.config import Enum, List
+from recipe_engine.recipe_api import Property
 
 from urlparse import urlparse
 
@@ -139,7 +139,7 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
         lock = fields[1]
         api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
 
-      if len(changes[updated_section]) == 0:
+      if not changes[updated_section]:
         api.step.active_result.presentation.step_text = 'manifest up-to-date, nothing to roll'
         return
       old_rev = changes[updated_section][0]['old_revision']

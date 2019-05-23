@@ -4,7 +4,6 @@
 
 from urlparse import urlparse
 
-import itertools
 import re
 
 from recipe_engine import recipe_api
@@ -41,7 +40,7 @@ class GitApi(recipe_api.RecipeApi):
                submodules=True,
                submodule_force=False,
                remote='origin',
-               file=None,
+               checkout_file=None,
                cache=True,
                **kwargs):
     """Checkout a given ref and return the checked out revision.
@@ -54,7 +53,7 @@ class GitApi(recipe_api.RecipeApi):
       submodules (bool): whether to sync and update submodules or not
       submodule_force (bool): whether to update submodules with --force
       remote (str): name of the remote to use
-      file (str): optional path to a single file to checkout
+      checkout_file (str): optional path to a single file to checkout
       cache (bool): whether to use the reference cache
     """
     if not path:
@@ -120,8 +119,8 @@ class GitApi(recipe_api.RecipeApi):
       if recursive:
         fetch_args.append('--recurse-submodules')
       self('fetch', '--tags', *fetch_args, **kwargs)
-      if file:
-        self('checkout', '-f', checkout_ref, '--', file, **kwargs)
+      if checkout_file:
+        self('checkout', '-f', checkout_ref, '--', checkout_file, **kwargs)
       else:
         self('checkout', '-f', checkout_ref, **kwargs)
       step_test_data = kwargs.pop(

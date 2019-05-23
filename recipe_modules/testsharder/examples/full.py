@@ -20,6 +20,7 @@ def RunSteps(api):
 
   # One may access a number of different aspects of the shard easily as it is a
   # Python object.
+  # pylint: disable=pointless-statement
   for shard in shards:
     shard.name
     # One may access all of the underlying swarming dimensions...
@@ -35,6 +36,7 @@ def RunSteps(api):
       test.os
       test.command
       test.deps
+  # pylint: enable=pointless-statement
 
 
 def GenTests(api):

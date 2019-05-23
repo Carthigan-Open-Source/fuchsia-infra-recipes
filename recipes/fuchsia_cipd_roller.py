@@ -102,7 +102,7 @@ def RunSteps(api, project, manifest, remote, import_in, packages, lockfiles,
     changes = api.jiri.edit_manifest(
         import_in, packages=[(package, version) for package in packages])
 
-    if len(changes['packages']) == 0:
+    if not changes['packages']:
       api.step('manifest up-to-date; nothing to roll', None)
       return
 

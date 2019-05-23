@@ -35,7 +35,7 @@ class Test(object):
         deps=jsond.get('deps', []),
     )
 
-  def __init__(self, name, path, os, command=[], deps=[]):
+  def __init__(self, name, path, os, command=None, deps=None):
     """Initializes a Test.
 
     Args:
@@ -53,8 +53,10 @@ class Test(object):
     self._path = path
     assert os in ['fuchsia', 'linux', 'mac'], 'OS "%s" is not supported' % os
     self._os = os
+    command = command or []
     assert all(isinstance(e, str) for e in command)
     self._command = command
+    deps = deps or []
     assert all(isinstance(dep, str) for dep in deps)
     self._deps = deps
 

@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building FFmpeg and uploading it and required source files."""
 
-from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -132,17 +131,16 @@ def RunSteps(api, project):
   cipd_pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
   if cipd_pins:
     api.step('Package is up-to-date', cmd=None)
-    return
-
-  cipd_pin = api.cipd.register(
-      package_name=cipd_pkg_name,
-      package_path=cipd_pkg_file,
-      refs=['latest'],
-      tags={
-          'git_repository': REPOSITORY,
-          'git_revision': revision,
-      },
-  )
+  else:
+    api.cipd.register(
+        package_name=cipd_pkg_name,
+        package_path=cipd_pkg_file,
+        refs=['latest'],
+        tags={
+            'git_repository': REPOSITORY,
+            'git_revision': revision,
+        },
+    )
 
 
 def GenTests(api):

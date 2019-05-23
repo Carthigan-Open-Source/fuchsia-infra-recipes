@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building some Breakpad tools."""
 
-from recipe_engine.config import Enum
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -37,7 +36,7 @@ def RunSteps(api, url, ref):
   revision = api.gitiles.refs(url).get(ref, None)
   cipd_pkg_name = 'fuchsia/tools/breakpad/${platform}'
   pins = api.cipd.search(cipd_pkg_name, 'git_revision:%s' % revision)
-  if len(pins) > 0:
+  if pins:
     api.step('Package is up-to-date', cmd=None)
     return
 
@@ -111,7 +110,7 @@ def RunSteps(api, url, ref):
       pkg_def=pkg_def,
       output_package=cipd_pkg_file,
   )
-  step_result = api.cipd.register(
+  api.cipd.register(
       package_name=cipd_pkg_name,
       package_path=cipd_pkg_file,
       refs=['latest'],

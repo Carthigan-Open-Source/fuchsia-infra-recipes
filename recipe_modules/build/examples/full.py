@@ -3,16 +3,11 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia."""
 
-from contextlib import contextmanager
-
-from recipe_engine.config import Enum, List, ReturnSchema, Single
+from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
 
-import re
-
 from recipe_engine.recipe_api import Property
-from recipe_engine.config import ConfigGroup, Single, Enum
-from RECIPE_MODULES.infra.build.api import FuchsiaBuildApi
+from recipe_engine.config import Enum
 
 TARGETS = ['arm64', 'x64']
 
@@ -142,6 +137,8 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
   # Example of isolating tester build inputs
   tester_inputs.isolate(api)
 
+  # These statements are just for test coverage, so don't lint them.
+  # pylint: disable=pointless-statement
   build.symbolize_tool
   build.llvm_symbolizer
   build.llvm_profdata
@@ -150,6 +147,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
   build.build_type
 
   build.storage_sparse
+  # pylint: enable=pointless-statement
 
   # This might raise a step failure if the size exceeds the maximum.
   try:
@@ -160,15 +158,18 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket)
 
+  # These statements are just for test coverage, so don't lint them.
+  # pylint: disable=pointless-statement
   api.build.variants
   api.build.build_type
   api.build.run_tests
   api.build.environment_tags
   api.build.debug_symbol_bucket
+  # pylint: enable=pointless-statement
 
   # Run the testsharder to collect test specifications and shard them.
   # Always create shards regardless test_in_shards in true or not.
-  shards = api.testsharder.execute(
+  api.testsharder.execute(
       'create test shards',
       build_dir=build.fuchsia_build_dir,
       tags=[],

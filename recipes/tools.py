@@ -4,10 +4,6 @@
 """Recipe for building and publishing tools."""
 
 from recipe_engine.recipe_api import Property
-from recipe_engine.config import List
-from recipe_engine import config
-
-from collections import namedtuple
 
 DEPS = [
     'infra/checkout',
@@ -71,7 +67,7 @@ def upload_package(api, name, platform, staging_dir, revision, remote):
     api.step('Package is up-to-date', cmd=None)
     return
 
-  step_result = api.cipd.register(
+  api.cipd.register(
       package_name=cipd_pkg_name,
       package_path=cipd_pkg_file,
       refs=['latest'],

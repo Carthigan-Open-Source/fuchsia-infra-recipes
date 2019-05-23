@@ -170,7 +170,7 @@ class GerritApi(recipe_api.RecipeApi):
                      name,
                      change_id,
                      gerrit_host=None,
-                     query_params=[],
+                     query_params=None,
                      test_data=None):
     """Returns a JSON dict of details regarding a specific change.
 
@@ -185,6 +185,7 @@ class GerritApi(recipe_api.RecipeApi):
       test_data (recipe_test_api.StepTestData): Test JSON output data for this
         step.
     """
+    query_params = query_params or []
     input_json = {'change_id': change_id}
     if query_params:
       input_json['params'] = {'o': query_params}

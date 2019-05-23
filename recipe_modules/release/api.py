@@ -14,6 +14,3 @@ class ReleaseApi(recipe_api.RecipeApi):
   CANDIDATE_NAME_PATTERN = r'\d{8}_(?P<version>\d{2})_RC\d{2}'
   COMMIT_MESSAGE_PATTERN = '%s(?P<candidate_name>%s)' % (
       re.escape(COMMIT_MESSAGE_PREFIX), CANDIDATE_NAME_PATTERN)
-
-  def __init__(self, *args, **kwargs):
-    super(ReleaseApi, self).__init__(*args, **kwargs)

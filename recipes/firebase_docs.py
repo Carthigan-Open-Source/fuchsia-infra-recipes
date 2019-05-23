@@ -165,15 +165,13 @@ environment:
     ])
 
 
-def gen_rustdoc(api, out_dir, docs_dir, cipd_dir, build_dir):
+def gen_rustdoc(api, docs_dir, build_dir):
   '''Generate rust output.
 
   The rustdoc script runs on GN targets. We find the Rust GN targets by finding all targets that generate a Cargo.toml file, and use those.
 
   Args:
-    out_dir (Path) - The output directory for generated files.
     docs_dir (Path) - The output directory for documentation.
-    cipd_dir (Path) - The cipd directory.
   '''
   step_result = api.step(
       'gn desc', [
@@ -274,7 +272,7 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
       gen_dartdoc(api, out_dir, docs_dir, cipd_dir)
   if 'rustdoc' in generators:
     with api.step.nest('rustdoc'):
-      gen_rustdoc(api, out_dir, docs_dir, cipd_dir, build.fuchsia_build_dir)
+      gen_rustdoc(api, docs_dir, build.fuchsia_build_dir)
 
   if not dry_run:
     with api.context(cwd=docs_dir, env={'PATH': cipd_dir.join('bin')}):

@@ -2,12 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from contextlib import contextmanager
-
-from recipe_engine.config import Enum, List, ReturnSchema, Single
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
-
-import re
 
 DEPS = [
     'infra/build',
@@ -46,7 +42,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, build_artifact_hash, gcs_bucket, host_cmd):
-  upload_results = gcs_bucket is not ''
+  upload_results = (gcs_bucket != '')
   build_artifacts = api.testing.BuildArtifacts.download(api,
                                                         build_artifact_hash)
   build_artifacts.isolate(api)
@@ -70,9 +66,12 @@ def RunSteps(api, build_artifact_hash, gcs_bucket, host_cmd):
     for test_results in all_results:
       test_results.raise_failures()
 
+  # These statements are solely for test coverage purposes.
+  # pylint: disable=pointless-statement
   api.testing.tests_in_shards
   api.testing.requires_secrets
   api.testing.device_type
+  # pylint: enable=pointless-statement
 
 
 def GenTests(api):

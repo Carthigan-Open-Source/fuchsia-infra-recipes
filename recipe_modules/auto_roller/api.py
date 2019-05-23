@@ -140,7 +140,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
       try:
         self.m.git.push('HEAD:refs/for/%s' % upstream_ref)
-      except:
+      except self.m.step.StepFailure:
         # Revive the existing roll attempt.
         self.m.gerrit.restore_change('restoring previous roll attempt',
                                      change_id)
@@ -347,7 +347,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
   def _abandon_change_and_fail(self, reason, change_id):
     self.m.gerrit.abandon('abandon roll: ' + reason, change_id)
-    gerrit_link = self._gerrit_link(change_id)
     self.m.step.active_result.presentation.links[
         self._gerrit_link_name] = self._gerrit_link(change_id)
 

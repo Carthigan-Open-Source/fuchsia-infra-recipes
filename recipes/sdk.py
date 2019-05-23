@@ -3,14 +3,9 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia SDKs."""
 
-from contextlib import contextmanager
-from recipe_engine.config import Enum
 from recipe_engine.recipe_api import Property
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-
-import collections
-import json
 
 DEPS = [
     'infra/checkout',
@@ -318,7 +313,6 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
       gcs_archive_path=gcs_archive_path,
       cipd_pkg_name=cipd_pkg_name,
       archive_path=full_archive_path,
-      remote=remote,
       revision=revision,
       update_latest=True,
       sdk_id=sdk_id,
@@ -326,8 +320,8 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
 
 
 def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
-                 cipd_pkg_name, archive_path, remote, revision, update_latest,
-                 sdk_id, build_id):
+                 cipd_pkg_name, archive_path, revision, update_latest, sdk_id,
+                 build_id):
   sdk_dir = api.path['cleanup'].join(sdk_name)
 
   # Extract the archive to a directory for CIPD processing.
@@ -351,7 +345,6 @@ def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
           cipd_pkg_name=cipd_pkg_name,
           sdk=archive_path,
           out_dir=sdk_dir,
-          remote=remote,
           revision=revision,
           update_latest=update_latest,
           sdk_id=sdk_id,
@@ -360,7 +353,7 @@ def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
 
 
 def UploadArchive(api, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, sdk,
-                  out_dir, remote, revision, update_latest, sdk_id, build_id):
+                  out_dir, revision, update_latest, sdk_id, build_id):
   api.gsutil.upload(
       bucket=gcs_archive_bucket,
       src=sdk,
@@ -399,7 +392,7 @@ def UploadArchive(api, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, sdk,
 
   # Upload the SDK to CIPD as well.
   pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if len(pins) > 0:
+  if pins:
     api.step('Package is up-to-date', cmd=None)
     return
 

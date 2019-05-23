@@ -5,8 +5,6 @@
 from google.protobuf import text_format as textpb
 from recipe_engine import recipe_api
 
-import re
-
 
 class TextProtoApi(recipe_api.RecipeApi):
   """API for working with textproto files."""

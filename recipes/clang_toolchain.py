@@ -3,10 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building Clang toolchain."""
 
-from recipe_engine.config import Enum, ReturnSchema, Single
 from recipe_engine.recipe_api import Property
 
-import json
 import re
 
 DEPS = [
@@ -60,7 +58,7 @@ PROPERTIES = {
 }
 
 
-def build_zlib(api, host, target, destdir, env=None):
+def build_zlib(api, destdir, env=None):
   zlib_dir = api.path['start_dir'].join('zlib')
   src_dir = zlib_dir.join('src')
   api.git.checkout(ZLIB_GIT, src_dir, ref='refs/tags/v1.2.9')
@@ -124,7 +122,7 @@ def upload_package(api, name, platform, staging_dir, version, revision, remote):
   cipd_pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
   if cipd_pins:
     api.step('Package is up-to-date', cmd=None)
-    return
+    return None
 
   cipd_pin = api.cipd.register(
       package_name=cipd_pkg_name,
@@ -218,7 +216,7 @@ def RunSteps(api, repository, platform):
             '/some/xcode/path'))
     target_sysroot = host_sysroot = step_result.stdout.strip()
   else:  # pragma: no cover
-    assert false, "unsupported platform"
+    assert False, "unsupported platform"
 
   with api.macos_sdk(), api.goma.build_with_goma():
     env = {
@@ -237,7 +235,7 @@ def RunSteps(api, repository, platform):
     }
 
     with api.step.nest('zlib'):
-      build_zlib(api, host_triple, target_triple, lib_install_dir, env)
+      build_zlib(api, lib_install_dir, env)
     with api.step.nest('libxml2'):
       build_libxml2(api, host_triple, target_triple, lib_install_dir, env)
 

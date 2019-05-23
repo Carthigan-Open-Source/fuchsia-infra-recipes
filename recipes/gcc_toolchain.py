@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building GCC toolchain."""
 
-from recipe_engine.config import Enum, ReturnSchema, Single
 from recipe_engine.recipe_api import Property, StepFailure
 
 import re
@@ -73,7 +72,7 @@ def RunSteps(api, binutils_revision, gcc_revision):
     cipd_git_revision += ',%s' % RECIPE_SALT
 
   pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + cipd_git_revision)
-  if len(pins) > 0:
+  if pins:
     api.step('Package is up-to-date', cmd=None)
     return
 
@@ -97,7 +96,7 @@ def RunSteps(api, binutils_revision, gcc_revision):
             '/some/xcode/path'))
     host_sysroot = step_result.stdout.strip()
   else:  # pragma: no cover
-    assert false, "what platform?"
+    assert False, "what platform?"
 
   description = api.cipd.describe(cipd_pkg_name, 'latest')
 
@@ -107,12 +106,7 @@ def RunSteps(api, binutils_revision, gcc_revision):
       if cipd_tag.tag.startswith('git_revision:')
   ]
   last_revs = last_tag[len('git_revision:'):].split(',')
-  if len(last_revs) == 2:
-    [last_gcc_revision, last_binutils_revision] = last_revs
-    last_salt = ''
-  else:
-    assert len(last_revs) == 3
-    [last_gcc_revision, last_binutils_revision, last_salt] = last_revs
+  assert len(last_revs) in (2, 3)
 
   with api.context(infra_steps=True):
     binutils_dir = api.path['start_dir'].join('binutils')
@@ -204,7 +198,7 @@ exec %s %s --sysroot=%s "$@"
 
       with api.context(cwd=binutils_build_dir):
 
-        def binutils_make_step(name, prefix, jobs, make_args=[], logs=[]):
+        def binutils_make_step(name, make_target, prefix, jobs, make_args=None):
           # As of 2.32, gold/testsuite/Makefile.am unconditionally edits in
           # a -B.../ switch to make the compiler use the just-built gold as
           # the linker for test suite binaries.  This is wrong when
@@ -212,9 +206,10 @@ exec %s %s --sysroot=%s "$@"
           # command line to work around the bug.
           # TODO(mcgrathr): Drop this when we roll to a binutils that has
           # this fixed upstream.
+          make_args = make_args or []
           make_args.append('MAKEOVERRIDES=editcc=-eb')
           return api.step(
-              '%s %s binutils' % (name, target),
+              '%s %s binutils' % (name, make_target),
               ['make', '-j%s' % jobs] + make_args + [
                   '%s-%s' % (prefix, component)
                   for component in ['binutils', 'gas', 'ld', 'gold']
@@ -227,9 +222,10 @@ exec %s %s --sysroot=%s "$@"
                 '--enable-deterministic-archives',  # more deterministic builds
                 '--enable-targets=%s' % enable_targets,
             ] + common_args)
-        binutils_make_step('build', 'all', api.goma.jobs)
+        binutils_make_step('build', target, 'all', api.goma.jobs)
         try:
-          binutils_make_step('test', 'check', api.platform.cpu_count, ['-k'])
+          binutils_make_step('test', target, 'check', api.platform.cpu_count,
+                             ['-k'])
         except StepFailure as error:
           logs = {
               l[0]:
@@ -246,7 +242,7 @@ exec %s %s --sysroot=%s "$@"
           for name, text in logs.iteritems():
             step_result.presentation.logs[name] = text
           raise error
-        binutils_make_step('install', 'install-strip', 1,
+        binutils_make_step('install', target, 'install-strip', 1,
                            ['DESTDIR=%s' % pkg_dir])
 
       # build gcc
@@ -258,7 +254,7 @@ exec %s %s --sysroot=%s "$@"
           cwd=gcc_build_dir, env_prefixes={'PATH': [pkg_dir.join('bin')]}):
         gcc_goals = ['gcc', 'target-libgcc']
 
-        def gcc_make_step(name, jobs, args):
+        def gcc_make_step(name, make_target, jobs, args):
           cmd = [
               'make',
               '-j%s' % jobs,
@@ -266,7 +262,7 @@ exec %s %s --sysroot=%s "$@"
               # Force flags for libgcc to get <limits.h> kludge.
               'CPPFLAGS_FOR_TARGET=-idirafter %s' % mock_include_dir,
           ]
-          return api.step('%s %s gcc' % (name, target), cmd + args)
+          return api.step('%s %s gcc' % (name, make_target), cmd + args)
 
         api.step(
             'configure %s gcc' % target,
@@ -277,10 +273,10 @@ exec %s %s --sysroot=%s "$@"
                 '--disable-libssp',  # we don't need libssp either
                 '--disable-libquadmath',  # and nor do we need libquadmath
             ] + common_args)
-        gcc_make_step('build', api.goma.jobs,
+        gcc_make_step('build', target, api.goma.jobs,
                       ['all-%s' % goal for goal in gcc_goals])
         try:
-          gcc_make_step('test', api.platform.cpu_count, ['check-gcc'])
+          gcc_make_step('test', target, api.platform.cpu_count, ['check-gcc'])
         finally:
           logs = {
               l[-1]: api.file.read_text('gcc %s %s' % (target, '/'.join(l)),
@@ -293,7 +289,7 @@ exec %s %s --sysroot=%s "$@"
           step_result = api.step('test %s gcc logs' % target, cmd=None)
           for name, text in logs.iteritems():
             step_result.presentation.logs[name] = text
-        gcc_make_step('install', 1, ['DESTDIR=%s' % pkg_dir] +
+        gcc_make_step('install', target, 1, ['DESTDIR=%s' % pkg_dir] +
                       ['install-strip-%s' % goal for goal in gcc_goals])
 
   binutils_version = api.file.read_text('binutils version',
@@ -358,7 +354,7 @@ def GenTests(api):
                               (BINUTILS_REF, binutils_revision)) +
              api.gitiles.refs('gcc refs', (GCC_REF, gcc_revision)) +
              api.step_data(
-                 'cipd search fuchsia/gcc/${platform} ' + 'git_revision:' +
+                 'cipd search fuchsia/gcc/${platform} git_revision:' +
                  cipd_revision, api.json.output({'result': []})) +
              describe_test_data(salt) + api.step_data(
                  'binutils version',
@@ -370,7 +366,7 @@ def GenTests(api):
                             (BINUTILS_REF, binutils_revision)) +
            api.gitiles.refs('gcc refs', (GCC_REF, gcc_revision)) +
            api.step_data(
-               'cipd search fuchsia/gcc/${platform} ' + 'git_revision:' +
+               'cipd search fuchsia/gcc/${platform} git_revision:' +
                cipd_revision, api.json.output({'result': []})) +
            describe_test_data(salt) +
            api.step_data('test x86_64 binutils', retcode=1))
@@ -380,7 +376,7 @@ def GenTests(api):
                             (BINUTILS_REF, binutils_revision)) +
            api.gitiles.refs('gcc refs', (GCC_REF, gcc_revision)) +
            api.step_data(
-               'cipd search fuchsia/gcc/${platform} ' + 'git_revision:' +
+               'cipd search fuchsia/gcc/${platform} git_revision:' +
                cipd_revision, api.json.output({'result': []})) +
            describe_test_data(salt) +
            api.step_data('test aarch64 gcc', retcode=1))

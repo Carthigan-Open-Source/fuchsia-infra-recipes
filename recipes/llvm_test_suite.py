@@ -121,7 +121,6 @@ def RunSteps(api, repository, platform, clang_toolchain):
 
 
 def GenTests(api):
-  revision = '75b05681239cb309a23fcb4f8864f177e5aa62da'
   yield (api.test('cipd') + api.buildbucket.ci_build(
       project='fuchsia',
       bucket='ci',

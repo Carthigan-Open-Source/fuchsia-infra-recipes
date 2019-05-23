@@ -23,8 +23,8 @@ def main():
   args = parser.parse_args()
 
   for path, _, files in os.walk(os.path.abspath(args.src)):
-    for file in files:
-      srcname = os.path.join(path, file)
+    for filename in files:
+      srcname = os.path.join(path, filename)
       relpath = os.path.relpath(srcname, args.src)
       dstname = os.path.join(args.dst, relpath)
       for pattern in args.pattern:

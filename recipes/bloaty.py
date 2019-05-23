@@ -4,7 +4,6 @@
 """Recipe for building Bloaty."""
 
 from recipe_engine.recipe_api import Property
-from recipe_engine import config
 
 DEPS = [
     'infra/git',
@@ -30,8 +29,6 @@ PROPERTIES = {
             kind=str,
             help='Git repository URL',
             default='https://fuchsia.googlesource.com/third_party/bloaty'),
-    'branch':
-        Property(kind=str, help='Git branch', default='refs/heads/master'),
     'revision':
         Property(kind=str, help='Revision', default=None),
     'platform':
@@ -57,10 +54,12 @@ def platform_sysroot(api, cipd_dir, platform):
         step_test_data=lambda: api.raw_io.test_api.stream_output(
             '/some/xcode/path'))
     return step_result.stdout.strip()
+  assert False, 'unsupported platform'  # pragma: no cover
+  return None  # pragma: no cover
 
 
 def cmake(api, cipd_dir, src_dir, platform, options=(), step_name='cmake'):
-  sysroot = platform_sysroot(api, cipd_dir, platform)
+  platform_sysroot(api, cipd_dir, platform)
   if platform.startswith('linux'):
     options = (
         '-DCMAKE_LINKER=%s' % cipd_dir.join('bin', 'ld.lld'),
@@ -122,7 +121,7 @@ def upload_package(api, pkg_name, pkg_file, pkg_dir, repository, revision):
       unauthenticated_url=True)
 
 
-def RunSteps(api, repository, branch, revision, platform):
+def RunSteps(api, repository, revision, platform):
   api.goma.ensure_goma()
   api.gsutil.ensure_gsutil()
 
@@ -159,8 +158,6 @@ def RunSteps(api, repository, branch, revision, platform):
                          'sysroot')
       api.cipd.ensure(cipd_dir, pkgs)
 
-  target = PLATFORM_TO_TRIPLE[target_platform]
-
   with api.goma.build_with_goma():
     with api.context(cwd=build_dir):
       cmake(api, cipd_dir, src_dir, target_platform)
@@ -172,7 +169,6 @@ def RunSteps(api, repository, branch, revision, platform):
 
 
 def GenTests(api):
-  revision = '75b05681239cb309a23fcb4f8864f177e5aa62da'
   for platform in ['linux', 'mac']:
     yield (api.test(platform) + api.platform.name(platform) +
            api.properties(platform=platform + '-amd64'))

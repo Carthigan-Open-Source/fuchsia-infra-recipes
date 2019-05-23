@@ -26,7 +26,7 @@ def RunSteps(api):
   api.go('test', 'fuchsia.googlesource.com/foo')
 
   # Run a go program.
-  input = api.raw_io.input(
+  input_program = api.raw_io.input(
       """package main
 
 import "fmt"
@@ -35,7 +35,7 @@ func main() {
 	fmt.Printf("Hello, world.\n")
 }""", '.go')
 
-  api.go('run', input)
+  api.go('run', input_program)
 
   # Run an inline go program.
   api.go.inline("""package main

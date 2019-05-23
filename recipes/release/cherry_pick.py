@@ -5,9 +5,8 @@
 
 import json
 import re
-import os
 
-from recipe_engine.config import List, Single
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -87,10 +86,10 @@ def RunSteps(api, branch, cherry_picks, pins, remote, gerrit_project, version):
       api.git.diff(ref=version, patch_file=patch_file)
       patch_contents = api.file.read_raw(
           'check patch exists', patch_file, test_data='###PATCH###')
-      if len(patch_contents) > 0:
+      if patch_contents:
         api.git.apply(patch=patch_file)
 
-    if len(cherry_picks):
+    if cherry_picks:
       cherry_pick_file = release_path.join('cherrypick.json')
       existing_cherry_picks = None
 
@@ -116,7 +115,7 @@ def RunSteps(api, branch, cherry_picks, pins, remote, gerrit_project, version):
       api.file.write_raw('write cherry-pick file', cherry_pick_file,
                          json.dumps(existing_cherry_picks))
 
-    if len(pins):
+    if pins:
       snapshot_file = release_path.join('snapshot')
       project_edits = []
       for pin in pins:

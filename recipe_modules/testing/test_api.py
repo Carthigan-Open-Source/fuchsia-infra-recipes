@@ -12,7 +12,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
            clear_default_steps=False,
            tryjob=False,
            expect_failure=False,
-           properties={},
+           properties=None,
            steps=()):  # pragma: no cover
     """Returns a test case appropriate for yielding from GenTests().
 
@@ -33,6 +33,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     Returns:
       TestData object.
     """
+    properties = properties or {}
     final_properties = {'tryjob': tryjob}
 
     # Provided properties override the defaults.

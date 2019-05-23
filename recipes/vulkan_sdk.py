@@ -4,7 +4,6 @@
 """Recipe for downloading and packaging Vulkan SDK."""
 
 from recipe_engine.recipe_api import Property
-from recipe_engine import config
 
 DEPS = [
     'recipe_engine/archive',
@@ -62,16 +61,15 @@ def RunSteps(api, version):
       cipd_pins = api.cipd.search(cipd_pkg_name, 'version:' + version)
       if cipd_pins:
         api.step('Package is up-to-date', cmd=None)
-        continue
-
-      cipd_pin = api.cipd.register(
-          package_name=cipd_pkg_name,
-          package_path=cipd_pkg_file,
-          refs=['latest'],
-          tags={
-              'version': version,
-          },
-      )
+      else:
+        api.cipd.register(
+            package_name=cipd_pkg_name,
+            package_path=cipd_pkg_file,
+            refs=['latest'],
+            tags={
+                'version': version,
+            },
+        )
 
 
 def GenTests(api):

@@ -3,11 +3,10 @@
 # found in the LICENSE file.
 """Recipe for running Tricium FuchsiaFormat analyzer."""
 
-from recipe_engine.config import Enum, List
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 import collections
-import re
 
 DEPS = [
     'infra/checkout',

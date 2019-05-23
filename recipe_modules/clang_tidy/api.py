@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 
 from recipe_engine import recipe_api
-from recipe_engine.config import List
 
 
 class ClangTidyApi(recipe_api.RecipeApi):

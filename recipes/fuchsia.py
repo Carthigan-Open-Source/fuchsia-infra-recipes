@@ -3,9 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia and running tests."""
 
-import os
-import re
-
 from google.protobuf import text_format as textpb
 from recipe_engine.config import Enum, List, Set, Single
 from recipe_engine.recipe_api import Property
@@ -322,7 +319,7 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
   triggered_by_ci_cq = (
       len(bb_input.gerrit_changes) > 0 or bb_input.gitiles_commit.project)
   if triggered_by_ci_cq and not spec.checkout.use_snapshot:
-    if len(bb_input.gerrit_changes) > 0:
+    if bb_input.gerrit_changes:
       project = bb_input.gerrit_changes[0].project
     else:
       project = bb_input.gitiles_commit.project
@@ -432,11 +429,6 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
 
 
 def GenTests(api):
-  try_build = api.buildbucket.try_build_message(
-      project="fuchsia",
-      git_repo="https://fuchsia.googlesource.com/fuchsia",
-  )
-
   ci_build = api.buildbucket.ci_build_message(
       project="fuchsia",
       git_repo="https://fuchsia.googlesource.com/fuchsia",

@@ -106,6 +106,9 @@ class BuildArtifacts(object):
     self._authorized_key = authorized_key
     self._private_key = private_key
     self._secret_specs = secret_specs
+    self._args_file = None
+    self._images_file = None
+    self._shards_file = None
 
   def __deepcopy__(self, memodict):
     # Shallow copy first.
@@ -247,7 +250,7 @@ class BuildArtifacts(object):
     return self._shards
 
 
-class _Isolator:
+class _Isolator(object):
   """Isolator isolates and downloads Fuchsia BuildArtifacts"""
 
   def __init__(self, api, layout):

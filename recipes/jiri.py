@@ -4,7 +4,6 @@
 """Recipe for building Jiri."""
 
 from recipe_engine.recipe_api import Property
-from recipe_engine import config
 
 DEPS = [
     'infra/checkout',
@@ -44,7 +43,7 @@ GO_OS_ARCH = (
 def upload_package(api, name, platform, staging_dir, revision, remote):
   cipd_pkg_name = 'fuchsia/tools/%s/%s' % (name, platform)
   pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if len(pins) > 0:
+  if pins:
     api.step('Package is up-to-date', cmd=None)
     return
 
@@ -61,7 +60,7 @@ def upload_package(api, name, platform, staging_dir, revision, remote):
       pkg_def=pkg_def,
       output_package=cipd_pkg_file,
   )
-  step_result = api.cipd.register(
+  api.cipd.register(
       package_name=cipd_pkg_name,
       package_path=cipd_pkg_file,
       refs=['latest'],

@@ -2,14 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from contextlib import contextmanager
-
 from recipe_engine import recipe_api
-
-import collections
-import os
-import re
-import pipes
 
 
 class ExperimentalApi(recipe_api.RecipeApi):

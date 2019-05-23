@@ -12,9 +12,6 @@ class SSOApi(recipe_api.RecipeApi):
   API for SSO utility functions.
   """
 
-  def __init__(self, *args, **kwargs):
-    super(SSOApi, self).__init__(*args, **kwargs)
-
   def sso_to_https(self, remote):
     """
     Transform a remote URL of SSO scheme to its associated https version.

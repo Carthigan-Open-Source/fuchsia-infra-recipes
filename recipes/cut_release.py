@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for automatically cutting new release branches."""
 
-from recipe_engine.config import Enum, List, Single
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -61,8 +61,7 @@ def RunSteps(api, release_repository, release_names, release_targets,
     # Cut releases for all given (release name, release target, reference
     # builder) tuples passed in as properties.
     snapshot_file = release_path.join('snapshot')
-    for i in range(len(release_names)):
-      name = release_names[i]
+    for i, name in enumerate(release_names):
       target = release_targets[i]
       builder = reference_builders[i]
 

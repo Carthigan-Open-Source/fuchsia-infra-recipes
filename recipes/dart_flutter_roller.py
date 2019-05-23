@@ -8,7 +8,7 @@ from collections import OrderedDict
 import os
 import re
 
-from recipe_engine.config import Enum, List, Single
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -138,7 +138,7 @@ def UpdateManifestProject(api, manifest, project_name, revision):
       },
       name='jiri edit %s' % project_name,
   )
-  if len(changes['projects']) == 0:
+  if not changes['projects']:
     api.step.active_result.presentation.step_text = (
         'manifest up-to-date, nothing to roll')
     return None, remote
@@ -174,12 +174,11 @@ def ExtractDependencyVersionFromDEPS(api, deps_path, dependency):
   contents = api.file.read_text(
       name='read DEPS file for %s' % dependency,
       source=deps_path,
-      test_data='\'%s\': \'abcdeabcdeabcdeabcdeabcdeabcdeabcdeabcde\'' %
+      test_data="'%s': 'abcdeabcdeabcdeabcdeabcdeabcdeabcdeabcde'" %
       dependency_revision,
   )
-  m = re.search(
-      '\'%s\':\s*\'(?P<revision>[0-9a-f]{40})\'' % dependency_revision,
-      contents)
+  m = re.search(r"'%s':\s*'(?P<revision>[0-9a-f]{40})'" % dependency_revision,
+                contents)
   if not m:
     raise api.step.InfraFailure('failed to find %s in DEPS' %
                                 dependency_revision)
@@ -201,11 +200,10 @@ def UpdatePkgManifest(api, dart_path, manifest_path):
   )
 
 
-def RollChanges(api, path, deps):
+def RollChanges(api, deps):
   """Rolls manifest changes in a git repository.
 
   Args:
-    path (Path): Path to the git repository containing the changes to roll.
     deps (dict[str]str): A map of dependencies that were updated to
     a log string, summarizing the update.
   """
@@ -287,7 +285,7 @@ def Update3pDartPackages(api, jiri_manifest, local_manifest):
     return revision
 
 
-def UpdateDeps(api, deps, manifest_repo, manifest_path, flutter_revision,
+def UpdateDeps(api, deps, manifest_path, flutter_revision,
                flutter_manifest_path, dart_manifest_path,
                dart_third_party_pkg_manifest_path, skia_manifest_path,
                prebuilt_manifest_path):
@@ -298,7 +296,6 @@ def UpdateDeps(api, deps, manifest_repo, manifest_path, flutter_revision,
     Args:
       deps (OrderedDict): A dictionary mapping project name to a formatted log
         of the corresponding changes.
-      manifest_repo (Path): A path to the repo of manifests.
       manifest_path (Path): The path to the main checked out manifest.
       flutter_revision (str): The revision at which to checkout out
         flutter/flutter.
@@ -359,7 +356,7 @@ def UpdateDeps(api, deps, manifest_repo, manifest_path, flutter_revision,
       skia_revision = ExtractDependencyVersionFromDEPS(api,
                                                        engine_path.join('DEPS'),
                                                        'skia')
-      skia_log, skia_remote = UpdateManifestProject(
+      skia_log, _ = UpdateManifestProject(
           api=api,
           manifest=skia_manifest_path,
           project_name=SKIA_NAME,
@@ -450,7 +447,7 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
     prebuilt_manifest_path = manifest_repo.join(*prebuilt_manifest.split('/'))
 
     deps = OrderedDict()
-    UpdateDeps(api, deps, manifest_repo, manifest_path, flutter_revision,
+    UpdateDeps(api, deps, manifest_path, flutter_revision,
                flutter_manifest_path, dart_manifest_path,
                dart_third_party_pkg_manifest_path, skia_manifest_path,
                prebuilt_manifest_path)
@@ -462,7 +459,7 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
         lock = fields[1]
         api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
     if deps:
-      RollChanges(api, manifest_repo, deps)
+      RollChanges(api, deps)
 
 
 def GenTests(api):

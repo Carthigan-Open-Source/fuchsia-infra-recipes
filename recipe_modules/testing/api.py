@@ -7,7 +7,7 @@ import collections
 import copy
 import os
 
-import build_artifacts
+from .build_artifacts import BuildArtifacts
 
 # List of available targets.
 TARGETS = ['x64', 'arm64']
@@ -68,8 +68,7 @@ class FuchsiaTestResults(object):
                outputs,
                api,
                symbolizer_output=None,
-               artifacts=(),
-               presentation=None):
+               artifacts=()):
     self._env_name = env_name
     self._results_dir = results_dir
     self._zircon_kernel_log = zircon_kernel_log
@@ -196,7 +195,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   """An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds."""
 
   FuchsiaTestResults = FuchsiaTestResults
-  BuildArtifacts = build_artifacts.BuildArtifacts
+  BuildArtifacts = BuildArtifacts
 
   def __init__(self, swarming_expiration_timeout_secs, swarming_io_timeout_secs,
                test_in_shards, runtests_args, pool, device_type, pave,
@@ -244,13 +243,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   def analyze_test_results(self, test_results, presentation=None):
     """Analyzes test results represented by FuchsiaTestResults objects
+
     Logs individual test results in separate steps.
 
     Args:
       test_results (FuchsiaTestResults): Fuchsia test result object
-      presentation (dict|None): A particular step's presentation on which to
-        log test result outputs; if not provided, that of the active result
-        will be used.
+      presentation (dict|None): A particular step's presentation on which to log
+        test result outputs; if not provided, that of the active result will be
+        used.
     """
     if not test_results.summary:
       return
@@ -344,7 +344,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       symbolize_cmd.extend(['-ids', ids_txt])
     # Disable coverage for the following block. Once the ids.txt-to-build-id
     # migration is complete, we will get coverage for free.
-    for build_id_dir in  build_id_dirs: # pragma: no cover
+    for build_id_dir in build_id_dirs:  # pragma: no cover
       symbolize_cmd.extend(['-build-id-dir', build_id_dir])
 
     symbolize_cmd.extend(['-llvm-symbolizer', llvm_symbolizer])
@@ -502,8 +502,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     Args:
       build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
       pool (str): Swarming pool from which the test task will be drawn.
-      timeout_secs (int): The amount of seconds to wait for the tests to
-        execute before giving up.
+      timeout_secs (int): The amount of seconds to wait for the tests to execute
+        before giving up.
       secret_bytes (str): secret bytes to pass to the QEMU task.
 
     Returns:
@@ -574,8 +574,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                                      pool,
                                      pave,
                                      timeout_secs,
-                                     extra_dimensions={},
-                                     host_cmd=[]):
+                                     extra_dimensions=None,
+                                     host_cmd=None):
     """Constructs a Swarming task request to run Fuchsia tests on a device.
 
     Expects the build and artifacts to be at the same place they were at
@@ -585,8 +585,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
       pool (str): Swarming pool from which the test task will be drawn.
       pave (bool): Whether or not the build artifacts should be paved.
-      timeout_secs (int): The amount of seconds to wait for the tests to
-        execute before giving up.
+      timeout_secs (int): The amount of seconds to wait for the tests to execute
+        before giving up.
       extra_dimensions (dict): Additional dimensions for swarming allocation
       host_cmd (List(string)): Command to run on host after paving
 
@@ -596,6 +596,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     # TODO(BLD-253): images in doc string should point to the schema once there is one.
     # TODO(IN-831): Remove "extra_dimensions" and "host_cmd" once ACTS is migrated to
     #               use standard host-target-interation test infra
+    extra_dimensions = extra_dimensions or {}
+    host_cmd = host_cmd or []
 
     # Construct the botanist command.
     botanist_cmd = [
@@ -654,8 +656,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     Args:
       build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
       shard (api.testsharder.Shard): A shard of tests.
-      timeout_secs (int): The amount of seconds to wait for the tests to
-        execute before giving up.
+      timeout_secs (int): The amount of seconds to wait for the tests to execute
+        before giving up.
 
     Returns:
       An api.swarming.TaskRequest representing the swarming task request.
@@ -850,8 +852,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                             timeout_secs=40 * 60,
                             pave=True,
                             requires_secrets=False,
-                            extra_dimensions={},
-                            host_cmd=[]):
+                            extra_dimensions=None,
+                            host_cmd=None):
     """Tests a Fuchsia build on the specified device.
 
     This can be done in two parts: It kicks off a swarming task and returns
@@ -864,12 +866,12 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     Args:
       build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
       pool (str): Swarming pool from which the test task will be drawn.
-      timeout_secs (int): The amount of seconds to wait for the tests to
-        execute before giving up.
-      requires_secrets (bool): Whether tests require plaintext secrets;
-        ignored if device_type == 'QEMU'.
-      pave (bool): Whether to pave the image to disk. Ignored if
-        device_type == 'QEMU'.
+      timeout_secs (int): The amount of seconds to wait for the tests to execute
+        before giving up.
+      requires_secrets (bool): Whether tests require plaintext secrets; ignored
+        if device_type == 'QEMU'.
+      pave (bool): Whether to pave the image to disk. Ignored if device_type ==
+        'QEMU'.
       extra_dimensions (dict): Additional dimensions for swarming allocation
       host_cmd (List(string)): Command to run on host after paving
 
@@ -883,6 +885,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     assert bool(test_cmds)
     assert bool(device_type)
+
+    extra_dimensions = extra_dimensions or {}
+    host_cmd = host_cmd or []
 
     self.m.minfs.minfs_path = build_artifacts.minfs
     self.m.zbi.zbi_path = build_artifacts.zbi
@@ -912,9 +917,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if build_artifacts.target == 'arm64' and device_type != 'QEMU':
       for image in build_artifacts.images.keys():
         if 'bootserver_pave' in build_artifacts.images[image]:
-          build_artifacts.images[image]['bootserver_pave'] = filter(
-              lambda x: x not in ('--zirconb', '--zirconr'),
-              build_artifacts.images[image]['bootserver_pave'])
+          build_artifacts.images[image]['bootserver_pave'] = [
+              x for x in build_artifacts.images[image]['bootserver_pave']
+              if x not in ('--zirconb', '--zirconr')
+          ]
 
     if device_type == 'QEMU':
       secret_bytes = ''
@@ -1008,8 +1014,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       pool (str): The Swarming pool to schedule test tasks in.
       build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
       shards (List): A list of Shards, each representing one test shard.
-      timeout_secs (int): The amount of seconds to wait for the tests to
-        execute before giving up.
+      timeout_secs (int): The amount of seconds to wait for the tests to execute
+        before giving up.
 
     Returns:
       A list of FuchsiaTestResults representing the completed test tasks that
@@ -1085,9 +1091,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         if build_artifacts.target == 'arm64' and shard.device_type != 'QEMU':
           for image in build_artifacts.images.keys():
             if 'bootserver_pave' in build_artifacts.images[image]:
-              build_artifacts.images[image]['bootserver_pave'] = filter(
-                  lambda x: x not in ('--zirconb', '--zirconr'),
-                  build_artifacts.images[image]['bootserver_pave'])
+              build_artifacts.images[image]['bootserver_pave'] = [
+                  x for x in build_artifacts.images[image]['bootserver_pave']
+                  if x not in ('--zirconb', '--zirconr')
+              ]
 
         if is_legacy_qemu[shard.name]:
           task_requests.append(
@@ -1110,8 +1117,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     with self.m.context(infra_steps=True):
       request_metadata = self.m.swarming.trigger(
           'trigger %d task%s' %
-          (len(task_requests), 's' if len(task_requests) > 0 else ''),
-          task_requests)
+          (len(task_requests), 's' if task_requests else ''), task_requests)
 
       output_dir = self.m.path.mkdtemp('swarming')
       results = self.m.swarming.collect(
@@ -1133,14 +1139,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
               llvm_symbolizer=build_artifacts.llvm_symbolizer,
           )
 
-          def present_file(name, path):
+          def present_file(name, path, step):
             """Records file contents to the test results step's presentation."""
             contents = self.m.file.read_text(
                 'read %s' % name,
                 path,
                 test_data='extra log contents',
             ).get_result()
-            test_results_step.presentation.logs[name] = (contents.splitlines())
+            step.presentation.logs[name] = contents.splitlines()
 
           # Extract results if the task was not subject to an infra failure;
           # otherwise, a step failure will raised on exiting the defer_results()
@@ -1162,7 +1168,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                 test_artifacts.append(path)
                 _, ext = os.path.splitext(name)
                 if ext in PRESENTABLE_EXTS:
-                  present_file(name, path)
+                  present_file(name, path, test_results_step)
 
             # Analyze results if extraction was successful; otherwise, a step
             # failure will raised on exiting the defer_results() scope.
@@ -1187,9 +1193,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             # If the result was unsuccessful, we still wish to try to recover
             # the syslog to aid in debugging.
             if SYSLOG_NAME in result.outputs:
-              present_file(SYSLOG_NAME, result.outputs[SYSLOG_NAME])
+              present_file(SYSLOG_NAME, result.outputs[SYSLOG_NAME],
+                           test_results_step)
             if SERIAL_LOG_NAME in result.outputs:
-              present_file(SERIAL_LOG_NAME, result.outputs[SERIAL_LOG_NAME])
+              present_file(SERIAL_LOG_NAME, result.outputs[SERIAL_LOG_NAME],
+                           test_results_step)
 
     return fuchsia_test_results
 
@@ -1219,12 +1227,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     prev_step = self.m.step.active_result
     if result.output and symbolizer_output:
       # Always symbolize the result output if present in this case.
-      self._symbolize(symbolize_tool=symbolize_tool,
-                      ids_txt=ids_txt,
-                      build_id_dirs=build_id_dirs,
-                      llvm_symbolizer=llvm_symbolizer,
-                      data=result.output,
-                      json_output=symbolizer_output)
+      self._symbolize(
+          symbolize_tool=symbolize_tool,
+          ids_txt=ids_txt,
+          build_id_dirs=build_id_dirs,
+          llvm_symbolizer=llvm_symbolizer,
+          data=result.output,
+          json_output=symbolizer_output)
     kernel_output_lines = result.output.split('\n')
     prev_step.presentation.logs['kernel log'] = kernel_output_lines
 

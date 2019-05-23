@@ -69,7 +69,7 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
     revision = api.gitiles.refs(repository).get(branch, None)
   cipd_pkg_name = 'fuchsia/dart-sdk/' + cipd_platform
   pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if len(pins) > 0:
+  if pins:
     api.step('Package is up-to-date', cmd=None)
     return
 
@@ -97,7 +97,7 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
               '/some/xcode/path'))
       host_sysroot = step_result.stdout.strip()
   else:  # pragma: no cover
-    assert false, "what platform?"
+    assert False, 'what platform?'
 
   with api.context(infra_steps=True):
     with api.step.nest('depot_tools'):

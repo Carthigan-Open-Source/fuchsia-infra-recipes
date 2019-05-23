@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building LLVM."""
 
-from recipe_engine.config import Enum, ReturnSchema, Single
 from recipe_engine.recipe_api import Property
 
 import re

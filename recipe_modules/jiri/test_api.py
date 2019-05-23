@@ -8,12 +8,13 @@ from recipe_engine import recipe_test_api
 class JiriTestApi(recipe_test_api.RecipeTestApi):
 
   @staticmethod
-  def read_manifest_element(api,
-                            manifest,
-                            element_type,
-                            element_name,
-                            test_output,
-                            nesting=None):
+  def read_manifest_element(
+      api,
+      manifest,  # pylint: disable=unused-argument
+      element_type,  # pylint: disable=unused-argument
+      element_name,
+      test_output,
+      nesting=None):
     """Simulates a call to JiriApi.read_manifest_element.
 
     Use this in-favor of creating testing step data directly in a test case.  It

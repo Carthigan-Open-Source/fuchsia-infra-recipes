@@ -3,9 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building AEMU."""
 
-from recipe_engine.config import Enum, ReturnSchema, Single
-from recipe_engine.recipe_api import Property
-
 DEPS = [
     'infra/git',
     'infra/macos_sdk',
@@ -47,7 +44,7 @@ def upload_package(api, pkg_name, pkg_dir, repository, revision):
     api.step('Package is up-to-date', cmd=None)
     return
 
-  cipd_pin = api.cipd.register(
+  api.cipd.register(
       package_name=cipd_pkg_name,
       package_path=cipd_pkg_file,
       refs=['latest'],

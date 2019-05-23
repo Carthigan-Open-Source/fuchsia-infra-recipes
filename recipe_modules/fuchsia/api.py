@@ -7,5 +7,4 @@ from recipe_engine import recipe_api
 class FuchsiaApi(recipe_api.RecipeApi):
   """APIs for checking out, building, and testing Fuchsia."""
 
-  def __init__(self, *args, **kwargs):
-    super(FuchsiaApi, self).__init__(*args, **kwargs)
+  pass

@@ -5,8 +5,6 @@
 
 import os
 
-from contextlib import contextmanager
-
 from recipe_engine.recipe_api import Property
 
 DEPS = [

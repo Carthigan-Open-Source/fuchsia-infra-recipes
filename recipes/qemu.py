@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building QEMU."""
 
-from recipe_engine.config import Enum, ReturnSchema, Single
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -60,6 +59,8 @@ def platform_sysroot(api, cipd_dir, platform):
         step_test_data=lambda: api.raw_io.test_api.stream_output(
             '/some/xcode/path'))
     return step_result.stdout.strip()
+  assert False, 'unsupported platform'  # pragma: no cover
+  return None  # pragma: no cover
 
 
 def environment(api,
@@ -115,7 +116,8 @@ def configure(api,
   ] + flags + ['%s=%s' % (k, v) for k, v in variables.iteritems()])
 
 
-def cmake(api, cipd_dir, src_dir, platform, options=[], step_name='cmake'):
+def cmake(api, cipd_dir, src_dir, platform, options=None, step_name='cmake'):
+  options = options or []
   if platform.startswith('linux'):
     options.extend([
         '-DCMAKE_LINKER=%s' % cipd_dir.join('bin', 'ld.lld'),
@@ -274,7 +276,8 @@ def build_pixman(api, cipd_dir, pkg_dir, platform, host):
     api.step('install', ['make', 'install', 'DESTDIR=%s' % pkg_dir])
 
 
-def build_sdl(api, cipd_dir, pkg_dir, platform, host, env={}):
+def build_sdl(api, cipd_dir, pkg_dir, platform, host):  # pylint: disable=unused-argument
+  # host isn't used, but keep it for symmetry with the other build_ functions.
   src_dir = cipd_dir.join('source', 'sdl')
   build_dir = api.path['start_dir'].join('sdl')
   api.file.ensure_directory('sdl', build_dir)
@@ -411,7 +414,7 @@ glib_cv_uscore=no
     api.step('install', ['make', 'install', 'DESTDIR=%s' % pkg_dir])
 
 
-def build_qemu(api, cipd_dir, pkg_dir, platform, host, revision, prod):
+def build_qemu(api, cipd_dir, platform, host, revision, prod):
   src_dir = api.path['start_dir'].join('qemu', 'src')
   api.file.ensure_directory('qemu/src', src_dir)
   repository = 'https://fuchsia.googlesource.com/third_party/qemu'
@@ -596,8 +599,6 @@ def RunSteps(api, repository, branch, revision, platform, prod):
   pkg_dir = api.path['start_dir'].join('pkgconfig')
   api.file.ensure_directory('create pkg dir', pkg_dir)
 
-  target = PLATFORM_TO_TRIPLE[target_platform]
-
   variables = {
       'PKG_CONFIG_SYSROOT_DIR':
           pkg_dir,
@@ -655,8 +656,7 @@ def RunSteps(api, repository, branch, revision, platform, prod):
       build_glib(api, cipd_dir, pkg_dir, target_platform, host_platform)
 
     with api.step.nest('qemu'):
-      build_qemu(api, cipd_dir, pkg_dir, target_platform, host_platform,
-                 revision, prod)
+      build_qemu(api, cipd_dir, target_platform, host_platform, revision, prod)
 
 
 def GenTests(api):

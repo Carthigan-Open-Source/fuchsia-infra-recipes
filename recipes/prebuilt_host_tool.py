@@ -62,7 +62,7 @@ def UploadPackage(api, bin_dir, bin_name, cipd_pkg_prefix, revision, remote,
 
   cipd_pkg_name = '%s/%s/%s' % (cipd_pkg_prefix, bin_name, platform)
   pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if len(pins) > 0:
+  if pins:
     api.step('Package is up-to-date', cmd=None)
     return
 

@@ -26,7 +26,7 @@ def RunSteps(api):
       submodules=True,
       submodule_force=True,
       remote=api.properties.get('remote'),
-      file=api.properties.get('checkout_file'),
+      checkout_file=api.properties.get('checkout_file'),
       cache=api.properties.get('cache'))
 
   root_dir = api.properties.get('path') or api.path['start_dir'].join('fuchsia')

@@ -16,8 +16,6 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    'tryjob':
-        Property(kind=bool, help='', default=False),
     'override':
         Property(
             kind=bool,
@@ -27,7 +25,7 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, tryjob, override):
+def RunSteps(api, override):
   # First, ensure we have jiri.
   api.jiri.ensure_jiri()
   assert api.jiri.jiri
@@ -156,7 +154,7 @@ def RunSteps(api, tryjob, override):
       force=True)
 
   # Clean up after ourselves.
-  api.jiri.clean(all=True)
+  api.jiri.clean(clean_all=True)
 
 
 # yapf: disable

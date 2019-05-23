@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia and isolating build artifacts."""
 
-from recipe_engine.config import Enum, List, Set, Single
 from recipe_engine.recipe_api import Property
 
 #TODO Make this constant importable for fuchsia.py and fuchsia_new.py
@@ -48,8 +47,8 @@ def RunSteps(api, gcs_bucket, parent_id):
   # We can only derive repo from buildbucket when triggered in CI or CQ;
   # validate the checkout then.
   bb_input = api.buildbucket.build_input
-  if len(bb_input.gerrit_changes) > 0 or bb_input.gitiles_commit.project:
-    if len(bb_input.gerrit_changes) > 0:
+  if bb_input.gerrit_changes or bb_input.gitiles_commit.project:
+    if bb_input.gerrit_changes:
       project = bb_input.gerrit_changes[0].project
     else:
       project = bb_input.gitiles_commit.project

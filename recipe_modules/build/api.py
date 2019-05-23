@@ -8,7 +8,7 @@ from recipe_engine import recipe_api
 import os
 import re
 
-from fvm import FvmImage
+from .fvm import FvmImage
 
 # Host architecture -> number of bits -> host platform name.
 # Add to this dictionary as we support building on more devices.
@@ -92,6 +92,7 @@ class FuchsiaBuildResults(object):
     # By convention, a maximum size of 0 means there is no maximum; -1 is to
     # distinguish from that initial state.
     self._max_storage_sparse_size = -1
+    self._zircon_build_dir = None
 
   def get_artifacts(self, shards=None):
     """Extracts BuildArtifacts from these FuchsiaBuildResults."""
@@ -374,7 +375,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                    target,
                    build_type,
                    packages,
-                   universe_packages=[],
+                   universe_packages=None,
                    variants=(),
                    gn_args=None,
                    ninja_targets=(),
@@ -416,6 +417,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     assert target in TARGETS
     assert build_type in BUILD_TYPES
     assert all(archive in ARCHIVES for archive in archives_to_build)
+
+    if universe_packages is None:
+      # TODO(olivernewman): Determine if we can remove the default value for
+      # this parameter. Otherwise, add test coverage for this block.
+      universe_packages = []  # pragma: no cover
 
     if checkout.checkout_snapshot:
       # Special handling for release snapshots
@@ -506,12 +512,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         yield
 
       return goma_context, self.m.platform.cpu_count
-    else:
-      self.m.goma.ensure_goma()
 
-      gn_args.extend(['use_goma=true', 'goma_dir="%s"' % self.m.goma.goma_dir]),
+    self.m.goma.ensure_goma()
 
-      return self.m.goma.build_with_goma, self.m.goma.jobs
+    gn_args.extend(['use_goma=true', 'goma_dir="%s"' % self.m.goma.goma_dir])
+
+    return self.m.goma.build_with_goma, self.m.goma.jobs
 
   def _run_ninja(self, step_name, build_dir, ninja_targets, jobs, build_id,
                  gcs_bucket):
@@ -605,7 +611,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       zedboot_image_manifest = self.m.json.read(
           'read zedboot image manifest',
           build.fuchsia_build_dir.join(ZEDBOOT_IMAGES_JSON),
-          step_test_data=lambda: self.test_api.mock_zedboot_image_manifest(),
+          step_test_data=self.test_api.mock_zedboot_image_manifest,
       ).json.output
 
       image_manifest.extend(zedboot_image_manifest)
@@ -613,7 +619,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       for image in image_manifest:
         name = image['name']
         path = image['path']
-        type = image['type']
+        image_type = image['type']
 
         # If an image is used in paving or netbooting, its manifest entry will
         # specify what flags to pass to the bootserver when doing so;
@@ -626,7 +632,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
         include_image = build_images and used_for_testing
 
-        include_archive = name in archives_to_build and type == 'tgz'
+        include_archive = name in archives_to_build and image_type == 'tgz'
 
         if include_image or include_archive:
           ninja_targets.append(path)
@@ -658,7 +664,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       test_spec_manifest = self.m.json.read(
           'read test spec manifest',
           build.fuchsia_build_dir.join(TESTS_JSON),
-          step_test_data=lambda: self.test_api.mock_test_spec_manifest(),
+          step_test_data=self.test_api.mock_test_spec_manifest,
       ).json.output
 
       for test_spec in test_spec_manifest:
@@ -764,7 +770,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     assert gcs_bucket
     self.m.gsutil.ensure_gsutil()
     # Upload archives.
-    for name, path in build_results.archives.iteritems():
+    for path in build_results.archives.itervalues():
       self.m.gsutil.upload_file_to_gcs(
           path=path,
           bucket=gcs_bucket,

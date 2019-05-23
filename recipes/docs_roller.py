@@ -3,9 +3,7 @@
 # found in the LICENSE file.
 """Recipe for generating docs."""
 
-from contextlib import contextmanager
-
-from recipe_engine.config import List, Single
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 TARGET_CPU = ['arm64', 'x64']
@@ -53,7 +51,7 @@ PROPERTIES = {
 def gndoc(api, args, project_dir):
   # Get the project list for linkifiying (need all projects).
   sources_path = api.path['cleanup'].join('projects.json')
-  project_result = api.jiri.project(out=sources_path)
+  api.jiri.project(out=sources_path)
 
   # Gather args for running gndoc tool.
   out_file = project_dir.join('docs', 'gen', 'build_arguments.md')
@@ -154,7 +152,7 @@ def RunSteps(api, project, manifest, remote, packages, run_gndoc, do_zircon):
 
   api.auto_roller.attempt_roll(
       gerrit_project='fuchsia',
-      repo_dir=api.path['start_dir'],
+      repo_dir=checkout.root_dir,
       commit_message=COMMIT_MESSAGE)
 
 

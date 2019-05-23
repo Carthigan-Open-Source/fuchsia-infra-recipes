@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-from urlparse import urlparse
-
 # Flags added to all jiri commands.
 COMMON_FLAGS = ['-vv', '-time', '-j=50']
 
@@ -42,7 +40,7 @@ class JiriApi(recipe_api.RecipeApi):
   def jiri(self):
     return self._jiri_executable
 
-  def init(self, dir=None, use_lock_file=False, attributes=(), **kwargs):
+  def init(self, directory=None, use_lock_file=False, attributes=(), **kwargs):
     cmd = [
         'init',
         '-analytics-opt=false',
@@ -55,12 +53,12 @@ class JiriApi(recipe_api.RecipeApi):
       cmd.append('-enable-lockfile=true')
     if attributes:
       cmd.append('-fetch-optional=%s' % ','.join(attributes))
-    if dir:
-      cmd.append(dir)
+    if directory:
+      cmd.append(directory)
 
     return self(*cmd, **kwargs)
 
-  def project(self, projects=[], list_remote=False, out=None, test_data=None):
+  def project(self, projects=None, list_remote=False, out=None, test_data=None):
     """
     Args:
       projects (List): A heterogeneous list of strings representing the name of
@@ -88,6 +86,10 @@ class JiriApi(recipe_api.RecipeApi):
     Returns:
       A step to provide structured info on existing projects and branches.
     """
+    # TODO(olivernewman): Determine if this parameter needs a default value. If
+    # not, add test coverage for the case where a value isn't passed.
+    projects = projects or []
+
     cmd = [
         'project',
         '-json-output',
@@ -116,7 +118,7 @@ class JiriApi(recipe_api.RecipeApi):
 
     return self(*cmd, step_test_data=lambda: self.test_api.project(test_data))
 
-  def package(self, packages=[], out=None, test_data=None):
+  def package(self, packages=None, out=None, test_data=None):
     """
     Args:
       packages (List): A heterogeneous list of strings representing the name of
@@ -136,6 +138,10 @@ class JiriApi(recipe_api.RecipeApi):
     Returns:
       A step to provide structured info on existing packages.
     """
+    # TODO(olivernewman): Determine if this parameter needs a default value. If
+    # not, add test coverage for the case where a value isn't passed.
+    packages = packages or []
+
     cmd = [
         'package',
         '-json-output',
@@ -210,10 +216,10 @@ class JiriApi(recipe_api.RecipeApi):
       cmd.append('-local-manifest=true')
     return self(*cmd)
 
-  def clean(self, all=False, **kwargs):
+  def clean(self, clean_all=False, **kwargs):
     cmd = [
         'project',
-        '-clean-all' if all else '-clean',
+        '-clean-all' if clean_all else '-clean',
     ]
     kwargs.setdefault('name', 'jiri project clean')
 
@@ -291,10 +297,10 @@ class JiriApi(recipe_api.RecipeApi):
 
     if imports:
       for i in imports:
-        if type(i) is str:
+        if isinstance(i, str):
           cmd.extend(['-import', i])
           test_imports.append((i, "HEAD"))
-        elif type(i) is tuple:
+        elif isinstance(i, tuple):
           cmd.extend(['-import', '%s=%s' % i])
           test_imports.append(i)
 
@@ -304,10 +310,10 @@ class JiriApi(recipe_api.RecipeApi):
 
     if projects:
       for p in projects:
-        if type(p) is str:
+        if isinstance(p, str):
           cmd.extend(['-project', p])
           test_projects.append((p, "HEAD"))
-        elif type(p) is tuple:
+        elif isinstance(p, tuple):
           cmd.extend(['-project', '%s=%s' % p])
           test_projects.append(p)
 
@@ -381,7 +387,7 @@ class JiriApi(recipe_api.RecipeApi):
               enable_project_lock=False,
               enable_package_lock=True,
               output=None,
-              manifests=[]):
+              manifests=None):
     """Generate jiri lockfile in json format for <manifest ...>. If no manifest
     provided, jiri will use .jiri_manifest by default.
 
@@ -392,6 +398,10 @@ class JiriApi(recipe_api.RecipeApi):
       output (Path): path to the generated lockfile.
       manifests (List): list of manifests to generate a lock file for.
     """
+    # TODO(olivernewman): Determine if this parameter needs a default value. If
+    # not, add test coverage for the case where a value isn't passed.
+    manifests = manifests or []
+
     cmd = [
         'resolve',
         '-local-manifest=%r' % local_manifest,
@@ -404,10 +414,10 @@ class JiriApi(recipe_api.RecipeApi):
       cmd.extend(manifests)
     return self(*cmd)
 
-  def snapshot(self, file=None, test_data=None, **kwargs):
+  def snapshot(self, snapshot_file=None, test_data=None, **kwargs):
     cmd = [
         'snapshot',
-        self.m.raw_io.output(name='snapshot', leak_to=file),
+        self.m.raw_io.output(name='snapshot', leak_to=snapshot_file),
     ]
     if test_data is None:
       test_data = self.test_api.example_snapshot
@@ -417,18 +427,18 @@ class JiriApi(recipe_api.RecipeApi):
         **kwargs)
     return step.raw_io.output
 
-  def source_manifest(self, file=None, test_data=None, **kwargs):
+  def source_manifest(self, output_file=None, test_data=None, **kwargs):
     """Generates a source manifest JSON file.
 
     Args:
-      file (Path): Optional output path for the source manifest.
+      output_file (Path): Optional output path for the source manifest.
 
     Returns:
       The contents of the source manifest as a Python dictionary.
     """
     cmd = [
         'source-manifest',
-        self.m.json.output(name='source manifest', leak_to=file),
+        self.m.json.output(name='source manifest', leak_to=output_file),
     ]
     if test_data is None:
       test_data = self.test_api.example_source_manifest

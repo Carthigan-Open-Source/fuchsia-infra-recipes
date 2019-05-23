@@ -32,9 +32,6 @@ TODO(kjharland, IN-1102)
 TODO(kjharland, IN-1102)
 """
 
-from recipe_engine.recipe_api import Property
-
-from google import protobuf
 from google.protobuf import json_format
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
@@ -77,7 +74,7 @@ def RunBuildAndTestSteps(api):
     build = RunBuildSteps(api, build_step.presentation)
     build_artifacts = CollectBuildArtifacts(api, build)
 
-  with api.step.nest('test') as test_step:
+  with api.step.nest('test'):
     RunTestSteps(api, build_artifacts)
 
 

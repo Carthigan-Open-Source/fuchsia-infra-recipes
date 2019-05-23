@@ -10,10 +10,6 @@ packages are uploaded.
 """
 
 from recipe_engine.recipe_api import Property
-from recipe_engine.config import List
-from recipe_engine import config
-
-import os
 
 DEPS = [
     'infra/checkout',
@@ -72,7 +68,7 @@ def UploadPackage(api, bin_name, bin_dir, cipd_path, revision, remote,
 
   cipd_pkg_name = '%s/%s/%s' % (cipd_path, bin_name, platform)
   pins = api.cipd.search(cipd_pkg_name, 'git_revision:%s' % revision)
-  if len(pins) > 0:
+  if pins:
     api.step('Package is up-to-date', cmd=None)
     return
 

@@ -38,10 +38,6 @@ def RunSteps(api):
 
 
 def GenTests(api):
-  read_output = '''test
-newline output
-'''
-
   has_errors_json = {
       'Diagnostics': [{
           'FileOffset': 1,

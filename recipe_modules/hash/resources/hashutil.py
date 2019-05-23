@@ -8,12 +8,12 @@ import hashlib
 import sys
 
 
-def compute(algorithm, file):
-  hash = hashlib.new(algorithm)
-  with open(file, "rb") as f:
+def compute(algorithm, file_name):
+  hasher = hashlib.new(algorithm)
+  with open(file_name, "rb") as f:
     for chunk in iter(lambda: f.read(4096), b""):
-      hash.update(chunk)
-  return hash.hexdigest()
+      hasher.update(chunk)
+  return hasher.hexdigest()
 
 
 def main():

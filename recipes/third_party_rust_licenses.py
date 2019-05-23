@@ -3,9 +3,6 @@
 # found in the LICENSE file.
 """Recipe for checking licenses in the repo hosting third-party Rust crates."""
 
-from recipe_engine.config import ReturnSchema, Single
-from recipe_engine.recipe_api import Property
-
 DEPS = [
     'infra/jiri',
     'recipe_engine/context',

@@ -33,7 +33,7 @@ def RunSteps(api):
   with api.context(cwd=checkout_dir):
     # Check if a CIPD upload already exists at this revision.
     pins = api.cipd.search(CIPD_PKG_NAME, tag='git_revision:%s' % revision)
-    if len(pins) > 0:
+    if pins:
       return
 
     # BaseTools binary is needed to build OVMF
@@ -49,7 +49,7 @@ def RunSteps(api):
       output_package=cipd_pkg_file,
       install_mode='copy',
   )
-  step_result = api.cipd.register(
+  api.cipd.register(
       package_name=CIPD_PKG_NAME,
       package_path=cipd_pkg_file,
       refs=['latest'],

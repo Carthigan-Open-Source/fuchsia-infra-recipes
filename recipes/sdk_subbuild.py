@@ -3,14 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia SDKs."""
 
-from contextlib import contextmanager
-from copy import deepcopy
-
-from recipe_engine.config import Enum, List
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
-
-import collections
-import json
 
 DEPS = [
     'infra/build',
@@ -66,8 +60,6 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, ninja_targets,
              packages, sdk_id):
   build = api.buildbucket.build
 
-  revision = build.input.gitiles_commit.id
-
   if checkout_snapshot:
     if api.properties.get('tryjob'):
       assert len(build.input.gerrit_changes) == 1
@@ -117,8 +109,6 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, ninja_targets,
 
 
 def GenTests(api):
-  revision = api.jiri.example_revision
-
   topaz_properties = api.properties(
       project='integration',
       manifest='fuchsia/topaz/topaz',

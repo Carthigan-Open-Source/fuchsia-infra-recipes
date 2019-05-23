@@ -57,16 +57,16 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, sdk_builders):
   if checkout_snapshot:
     if api.properties.get('tryjob'):
       assert len(build.input.gerrit_changes) == 1
-      checkout = api.checkout.from_patchset_snapshot(
+      api.checkout.from_patchset_snapshot(
           path=api.path['start_dir'],
           gerrit_change=build.input.gerrit_changes[0])
     else:
-      checkout = api.checkout.from_commit_snapshot(
+      api.checkout.from_commit_snapshot(
           path=api.path['start_dir'], gitiles_commit=build.input.gitiles_commit)
   else:
     assert manifest
     assert remote
-    checkout = api.checkout.fuchsia_with_options(
+    api.checkout.fuchsia_with_options(
         path=api.path['start_dir'],
         build=build,
         manifest=manifest,

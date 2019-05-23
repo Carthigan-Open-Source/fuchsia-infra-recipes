@@ -116,7 +116,7 @@ class GomaApi(recipe_api.RecipeApi):
     if self._jsonstatus is None:
       jsonstatus_result.presentation.status = self.m.step.WARNING
 
-  def start(self, env={}, **kwargs):
+  def start(self, env=None, **kwargs):
     """Start goma compiler_proxy.
 
     A user MUST execute ensure_goma beforehand.
@@ -124,6 +124,9 @@ class GomaApi(recipe_api.RecipeApi):
     """
     assert self._goma_dir
     assert not self._goma_started
+    # TODO(olivernewman): Determine if the default value can be removed for this
+    # parameter. If not, add a test to cover the case where it's not passed.
+    env = env or {}
 
     with self.m.step.nest('pre_goma') as nested_result:
       if 'GOMA_CACHE_DIR' not in env:
@@ -217,13 +220,13 @@ class GomaApi(recipe_api.RecipeApi):
         raise
 
   @contextmanager
-  def build_with_goma(self, env={}):
+  def build_with_goma(self, env=None):
     """Make context wrapping goma start/stop.
 
     Raises:
         StepFailure or InfraFailure if it fails to build.
     """
-
+    env = env or {}
     self.start(env)
     try:
       yield
