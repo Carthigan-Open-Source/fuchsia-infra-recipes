@@ -7,6 +7,7 @@ from recipe_engine.config import Enum
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    'infra/macos_sdk',
     'infra/git',
     'infra/gitiles',
     'infra/goma',
@@ -84,21 +85,6 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
 
   ninja = [cipd_dir.join('ninja'), '-j%d' % api.goma.jobs]
 
-  # TODO(mcgrathr): Move this logic into a host_build recipe module shared
-  # with gcc_toolchain.py and others.
-  if host_os == 'linux':
-    host_sysroot = cipd_dir
-  elif host_os == 'mac':
-    with api.context(infra_steps=True):
-      step_result = api.step(
-          'xcrun', ['xcrun', '--show-sdk-path'],
-          stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
-          step_test_data=lambda: api.raw_io.test_api.stream_output(
-              '/some/xcode/path'))
-      host_sysroot = step_result.stdout.strip()
-  else:  # pragma: no cover
-    assert False, 'what platform?'
-
   with api.context(infra_steps=True):
     with api.step.nest('depot_tools'):
       # TODO(phosek): Move this to a named cache so it's shared across builds.
@@ -106,8 +92,8 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
       api.git.checkout(DEPOT_TOOLS_GIT, depot_tools_dir, submodules=False)
 
     with api.step.nest('dart-sdk'):
-      dart_sdk_dir = api.path['start_dir'].join('dart', 'sdk')
-      api.git.checkout(repository, dart_sdk_dir, ref=revision, submodules=False)
+      sdk_dir = api.path['start_dir'].join('dart', 'sdk')
+      api.git.checkout(repository, sdk_dir, ref=revision, submodules=False)
 
   # Use gclient to fetch the DEPS, but don't let it change dart/sdk itself.
   dart_dir = api.path['start_dir'].join('dart')
@@ -136,28 +122,38 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
       set([host_cpu] +
           ['sim' + cpu if cpu != host_cpu else cpu for cpu in FUCHSIA_TARGETS]))
 
-  gn_common = [
-      'tools/gn.py',
-      '-v',
-      '--mode=release',
-      '--goma',
-      # It actually wants a sysroot for the build host regardless of what
-      # Dart target CPU the build is configured for, but wants it in the
-      # form `%(target_cpu)s=%(host_sysroot)s`.
-      '--target-sysroot=' +
-      ','.join('%s=%s' % (cpu, host_sysroot) for cpu in dart_targets),
-  ]
-
-  # These are the names used by tools/gn.py.
-  if api.platform.name == 'mac':
-    out_prefix = 'xcodebuild'
-  else:
-    out_prefix = 'out'
-
   def out_dir(cpu):
-    return dart_sdk_dir.join(out_prefix, 'Release' + cpu.upper())
+    return sdk_dir.join('xcodebuild' if api.platform.is_mac else 'out',
+                             'Release' + cpu.upper())
 
-  with api.goma.build_with_goma(), api.context(cwd=dart_sdk_dir):
+  with api.macos_sdk(), api.goma.build_with_goma(), api.context(cwd=sdk_dir):
+    # TODO(mcgrathr): Move this logic into a host_build recipe module shared
+    # with gcc_toolchain.py and others.
+    if host_os == 'linux':
+      host_sysroot = cipd_dir
+    elif host_os == 'mac':
+      with api.context(infra_steps=True):
+        step_result = api.step(
+            'xcrun', ['xcrun', '--show-sdk-path'],
+            stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
+            step_test_data=lambda: api.raw_io.test_api.stream_output(
+                '/some/xcode/path'))
+        host_sysroot = step_result.stdout.strip()
+    else:  # pragma: no cover
+      assert False, 'what platform?'
+
+    gn_common = [
+        'tools/gn.py',
+        '-v',
+        '--mode=release',
+        '--goma',
+        # It actually wants a sysroot for the build host regardless of what
+        # Dart target CPU the build is configured for, but wants it in the
+        # form `%(target_cpu)s=%(host_sysroot)s`.
+        '--target-sysroot=' +
+        ','.join('%s=%s' % (cpu, host_sysroot) for cpu in dart_targets),
+    ]
+
     api.step('gn host (%s)' % host_cpu,
              gn_common + ['--arch=%s' % host_cpu, '--platform-sdk'])
     for cpu in dart_targets:
