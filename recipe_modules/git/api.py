@@ -260,16 +260,27 @@ class GitApi(recipe_api.RecipeApi):
         stdout=self.m.raw_io.output(),
         **kwargs).stdout.strip()
 
-  def get_commit_message(self, commit='HEAD', **kwargs):
-    """Returns the message of the given commit."""
+  def get_commit_message(self, commit='HEAD', oneline=False, **kwargs):
+    """
+    Returns the message of the given commit.
+
+    Args:
+      commit (str): git ref to get message for.
+      oneline (bool): shorten message to oneline.
+    """
     step_test_data = kwargs.pop(
         'step_test_data', lambda: self.m.raw_io.test_api.stream_output(
             '[foo] bar\nbaz\n'))
-    return self(
+    args = [
         'show',
         commit,
         '--format=%B',
         '--no-patch',
+    ]
+    if oneline is True:
+      args.append('--oneline')
+    return self(
+        *args,
         step_test_data=step_test_data,
         stdout=self.m.raw_io.output(),
         **kwargs).stdout.strip()

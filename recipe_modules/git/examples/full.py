@@ -36,6 +36,7 @@ def RunSteps(api):
     api.git.get_remote_url('origin')
     api.git.get_timestamp()
     api.git.get_commit_message()
+    api.git.get_commit_message(oneline=True)
 
     # You can invoke arbitrary command on api.git.
     api.git('status', config={'foo': 'bar'})

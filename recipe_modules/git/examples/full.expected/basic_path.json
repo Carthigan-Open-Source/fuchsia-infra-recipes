@@ -154,6 +154,19 @@
   {
     "cmd": [
       "git",
+      "show",
+      "HEAD",
+      "--format=%B",
+      "--no-patch",
+      "--oneline"
+    ],
+    "cwd": "[START_DIR]/foo",
+    "name": "git show (3)",
+    "stdout": "/path/to/tmp/"
+  },
+  {
+    "cmd": [
+      "git",
       "-c",
       "foo=bar",
       "status"
