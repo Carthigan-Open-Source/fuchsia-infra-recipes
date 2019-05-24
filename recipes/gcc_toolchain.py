@@ -360,23 +360,23 @@ def GenTests(api):
                  'binutils version',
                  api.file.read_text('m4_define([BFD_VERSION], [2.27.0])')) +
              api.step_data('gcc version', api.file.read_text('7.1.2\n')))
-    yield (api.test(platform + '_binutils_test_fail' + salt) +
-           api.platform.name(platform) +
-           api.gitiles.refs('binutils refs',
-                            (BINUTILS_REF, binutils_revision)) +
-           api.gitiles.refs('gcc refs', (GCC_REF, gcc_revision)) +
-           api.step_data(
-               'cipd search fuchsia/gcc/${platform} git_revision:' +
-               cipd_revision, api.json.output({'result': []})) +
-           describe_test_data(salt) +
-           api.step_data('test x86_64 binutils', retcode=1))
-    yield (api.test(platform + '_gcc_test_fail' + salt) +
-           api.platform.name(platform) +
-           api.gitiles.refs('binutils refs',
-                            (BINUTILS_REF, binutils_revision)) +
-           api.gitiles.refs('gcc refs', (GCC_REF, gcc_revision)) +
-           api.step_data(
-               'cipd search fuchsia/gcc/${platform} git_revision:' +
-               cipd_revision, api.json.output({'result': []})) +
-           describe_test_data(salt) +
-           api.step_data('test aarch64 gcc', retcode=1))
+      yield (api.test(platform + '_binutils_test_fail' + salt) +
+             api.platform.name(platform) +
+             api.gitiles.refs('binutils refs',
+                              (BINUTILS_REF, binutils_revision)) +
+             api.gitiles.refs('gcc refs', (GCC_REF, gcc_revision)) +
+             api.step_data(
+                 'cipd search fuchsia/gcc/${platform} git_revision:' +
+                 cipd_revision, api.json.output({'result': []})) +
+             describe_test_data(salt) +
+             api.step_data('test x86_64 binutils', retcode=1))
+      yield (api.test(platform + '_gcc_test_fail' + salt) +
+             api.platform.name(platform) +
+             api.gitiles.refs('binutils refs',
+                              (BINUTILS_REF, binutils_revision)) +
+             api.gitiles.refs('gcc refs', (GCC_REF, gcc_revision)) +
+             api.step_data(
+                 'cipd search fuchsia/gcc/${platform} git_revision:' +
+                 cipd_revision, api.json.output({'result': []})) +
+             describe_test_data(salt) +
+             api.step_data('test aarch64 gcc', retcode=1))
