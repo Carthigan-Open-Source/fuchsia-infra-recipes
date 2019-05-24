@@ -92,7 +92,7 @@
     "name": "gcc refs",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"refs/tags/gcc-8_2_0-release\": \"4b5e15daff8b54440e3fda451c318ad31e532fab\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"refs/tags/gcc-8_3_0-release\": \"4b5e15daff8b54440e3fda451c318ad31e532fab\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -103,11 +103,11 @@
       "search",
       "fuchsia/gcc/${platform}",
       "-tag",
-      "git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,7",
+      "git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd search fuchsia/gcc/${platform} git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,7",
+    "name": "cipd search fuchsia/gcc/${platform} git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",

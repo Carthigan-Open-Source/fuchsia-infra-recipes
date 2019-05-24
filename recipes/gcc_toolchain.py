@@ -31,7 +31,7 @@ BINUTILS_GIT = 'https://gnu.googlesource.com/binutils-gdb'
 BINUTILS_REF = 'refs/tags/binutils-2_32'
 
 GCC_GIT = 'https://gnu.googlesource.com/gcc'
-GCC_REF = 'refs/tags/gcc-8_2_0-release'
+GCC_REF = 'refs/tags/gcc-8_3_0-release'
 
 PROPERTIES = {
     'binutils_revision':
@@ -43,7 +43,7 @@ PROPERTIES = {
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
 # TODO(crbug.com/947158): Remove this when the recipes repo/rev are available.
-RECIPE_SALT = 7
+RECIPE_SALT = ''
 
 
 def RunSteps(api, binutils_revision, gcc_revision):
@@ -67,7 +67,7 @@ def RunSteps(api, binutils_revision, gcc_revision):
   # changing any upstream revision pin.
   # TODO(crbug.com/947158): Replace this with the recipes repo/rev when
   # infra makes that available here.
-  if RECIPE_SALT:
+  if RECIPE_SALT: # pragma: no cover
     cipd_git_repository += ',<salt>'
     cipd_git_revision += ',%s' % RECIPE_SALT
 
@@ -328,7 +328,7 @@ def GenTests(api):
   binutils_revision = '3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f'
   gcc_revision = '4b5e15daff8b54440e3fda451c318ad31e532fab'
   cipd_revision = ','.join([gcc_revision, binutils_revision])
-  if RECIPE_SALT:
+  if RECIPE_SALT: # pragma: no cover
     cipd_revision += ',%s' % RECIPE_SALT
 
   def describe_test_data(salt):
@@ -347,7 +347,7 @@ def GenTests(api):
            api.gitiles.refs('binutils refs',
                             (BINUTILS_REF, binutils_revision)) +
            api.gitiles.refs('gcc refs', (GCC_REF, gcc_revision)))
-    for salt in ('', RECIPE_SALT, 999):
+    for salt in ['', 999] + ([RECIPE_SALT] if RECIPE_SALT else []):
       salt = '%s' % salt
       yield (api.test(platform + '_new' + salt) + api.platform.name(platform) +
              api.gitiles.refs('binutils refs',
