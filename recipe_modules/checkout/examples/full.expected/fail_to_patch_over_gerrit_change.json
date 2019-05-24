@@ -1,7 +1,10 @@
 [
   {
     "cmd": [],
-    "name": "checkout"
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
   },
   {
     "cmd": [],
@@ -202,9 +205,7 @@
   },
   {
     "failure": {
-      "failure": {
-        "step": ""
-      },
+      "failure": {},
       "humanReason": "This patch overwrites the original gerrit change: PatchInput(ref='refs/changes/cc/aabbcc/1', host='fuchsia-review.googlesource.com', project='garnet')\nInline this patch into the change instead of specifying in patches.json"
     },
     "name": "$result"

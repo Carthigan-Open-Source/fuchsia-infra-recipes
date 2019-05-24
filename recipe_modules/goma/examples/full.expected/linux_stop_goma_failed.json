@@ -210,16 +210,13 @@
     "name": "post_goma.stop_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "step returned non-zero exit code: 1",
       "@@@STEP_FAILURE@@@"
     ]
   },
   {
     "failure": {
-      "failure": {
-        "step": "Aggregate step failure."
-      },
-      "humanReason": "1 out of 3 aggregated steps failed: Step('post_goma.stop_goma') failed with return_code 1"
+      "failure": {},
+      "humanReason": "1 out of 3 aggregated steps failed: Step('post_goma.stop_goma') (retcode: 1)"
     },
     "name": "$result"
   }

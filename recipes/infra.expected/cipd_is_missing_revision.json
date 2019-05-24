@@ -356,11 +356,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/path/to/infra/infra",
-    "env": {
-      "GOARCH": "arm64",
-      "GOOS": "linux"
-    },
     "name": "Package is up-to-date"
   },
   {
@@ -409,11 +404,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/path/to/infra/infra",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin"
-    },
     "name": "Package is up-to-date (2)"
   },
   {

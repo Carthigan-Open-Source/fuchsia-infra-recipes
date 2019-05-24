@@ -344,16 +344,6 @@
   },
   {
     "cmd": [],
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/go/bin"
-      ]
-    },
     "name": "linux-amd64.Package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -455,16 +445,6 @@
   },
   {
     "cmd": [],
-    "env": {
-      "GOARCH": "arm64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/go/bin"
-      ]
-    },
     "name": "linux-arm64.Package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -566,16 +546,6 @@
   },
   {
     "cmd": [],
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin",
-      "GOPATH": "[START_DIR]/go"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/go/bin"
-      ]
-    },
     "name": "mac-amd64.Package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

@@ -34,7 +34,6 @@ class GitilesApi(recipe_api.RecipeApi):
     """
     assert self._gitiles_path
     assert refspath.startswith('refs')
-    test_data = test_data or []
     cmd = [
         self._gitiles_path,
         'refs',
@@ -54,7 +53,6 @@ class GitilesApi(recipe_api.RecipeApi):
       step_name (str): custom name for this step (optional).
     """
     assert self._gitiles_path
-    test_data = test_data or {}
     cmd = [
         self._gitiles_path,
         'log',

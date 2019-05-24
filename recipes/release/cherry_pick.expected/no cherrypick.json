@@ -33,9 +33,7 @@
   },
   {
     "failure": {
-      "failure": {
-        "step": ""
-      },
+      "failure": {},
       "humanReason": "No cherry-picks supplied"
     },
     "name": "$result"

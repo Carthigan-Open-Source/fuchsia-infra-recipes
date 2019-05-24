@@ -169,9 +169,7 @@
   },
   {
     "failure": {
-      "failure": {
-        "step": ""
-      },
+      "failure": {},
       "humanReason": "zircon missing remote= attribute"
     },
     "name": "$result"

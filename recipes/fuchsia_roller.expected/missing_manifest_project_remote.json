@@ -170,9 +170,7 @@
   },
   {
     "failure": {
-      "failure": {
-        "step": ""
-      },
+      "failure": {},
       "humanReason": "cobalt missing remote= attribute"
     },
     "name": "$result"

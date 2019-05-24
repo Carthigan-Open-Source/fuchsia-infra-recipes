@@ -1,7 +1,10 @@
 [
   {
     "cmd": [],
-    "name": "checkout"
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
   },
   {
     "cmd": [],
@@ -207,9 +210,7 @@
   },
   {
     "failure": {
-      "failure": {
-        "step": ""
-      },
+      "failure": {},
       "humanReason": "Found patch that ovewrites a previous patch. These changes should betested together locally instead of through patches.json:\nOriginal:  PatchInput(ref='refs/changes/cc/aabbcc/1', host='fuchsia-review.googlesource.com', project='zircon')\nDuplicate: PatchInput(ref='refs/changes/ff/ddeeff/2', host='fuchsia-review.googlesource.com', project='zircon')."
     },
     "name": "$result"

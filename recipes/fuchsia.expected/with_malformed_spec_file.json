@@ -3,7 +3,8 @@
     "cmd": [],
     "name": "load spec",
     "~followup_annotations": [
-      "@@@STEP_TEXT@loading textproto infra/config/generated/ci/builder@@@"
+      "@@@STEP_TEXT@loading textproto infra/config/generated/ci/builder@@@",
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
@@ -25,9 +26,7 @@
   },
   {
     "failure": {
-      "failure": {
-        "step": ""
-      },
+      "failure": {},
       "humanReason": "failed to parse infra/config/generated/ci/builder: 1:1 : Message type \"recipe_modules.infra.fuchsia.Fuchsia\" has no field named \"this\"."
     },
     "name": "$result"

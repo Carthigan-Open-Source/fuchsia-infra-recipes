@@ -221,7 +221,6 @@
   },
   {
     "cmd": [],
-    "infra_step": true,
     "name": "checkout.Warning: skipping patch for topaz which is not in the checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

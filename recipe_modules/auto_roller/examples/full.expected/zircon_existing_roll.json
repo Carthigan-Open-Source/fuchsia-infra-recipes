@@ -306,7 +306,6 @@
     "cwd": "[START_DIR]/garnet",
     "name": "git push",
     "~followup_annotations": [
-      "step returned non-zero exit code: 1",
       "@@@STEP_FAILURE@@@"
     ]
   },

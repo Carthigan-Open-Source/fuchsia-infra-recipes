@@ -129,7 +129,6 @@
     "name": "pre_goma.start_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "step returned non-zero exit code: 1",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -181,12 +180,7 @@
   },
   {
     "failure": {
-      "exception": {
-        "traceback": [
-          "<omitted by recipe engine>"
-        ]
-      },
-      "humanReason": "Infra Failure: Step('pre_goma.start_goma') returned 1"
+      "humanReason": "Infra Failure: Step('pre_goma.start_goma') (retcode: 1)"
     },
     "name": "$result"
   }

@@ -1230,9 +1230,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       symbolizer_output (Path|None): A path to a file to write symbolized output.
 
     Raises:
-      A StepFailure if a kernel panic is detected, a StepTimeout if the task
-      timed out, or an InfraFailure if the swarming task failed for a different
-      reason.
+      A StepFailure if a kernel panic is detected or an InfraFailure if the
+      swarming task failed for a different reason.
     """
     prev_step = self.m.step.active_result
     if result.output and symbolizer_output:
@@ -1276,7 +1275,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     try:
       result.analyze()
-    except (recipe_api.InfraFailure, recipe_api.StepTimeout):
+    except:
       update_presentation()
       raise
 

@@ -249,14 +249,13 @@
       "@@@STEP_LOG_LINE@flattened@foo@@@",
       "@@@STEP_LOG_LINE@flattened@baz@@@",
       "@@@STEP_LOG_LINE@flattened@@@@",
-      "@@@STEP_LOG_END@flattened@@@"
+      "@@@STEP_LOG_END@flattened@@@",
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
     "failure": {
-      "failure": {
-        "step": ""
-      },
+      "failure": {},
       "humanReason": "Found diff"
     },
     "name": "$result"

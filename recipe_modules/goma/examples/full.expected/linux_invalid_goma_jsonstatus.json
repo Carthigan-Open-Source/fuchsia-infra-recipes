@@ -144,7 +144,10 @@
   },
   {
     "cmd": [],
-    "name": "post_goma"
+    "name": "post_goma",
+    "~followup_annotations": [
+      "@@@STEP_WARNINGS@@@"
+    ]
   },
   {
     "cmd": [

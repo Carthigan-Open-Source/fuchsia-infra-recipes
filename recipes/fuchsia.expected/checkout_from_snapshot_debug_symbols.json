@@ -326,12 +326,43 @@
     "cmd": [
       "python",
       "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "<LUCI_CONTEXT>",
+      "/path/to/tmp/json"
+    ],
+    "name": "build.pre_goma.read context",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}",
+      "[CLEANUP]/luci_context._tmp_1"
+    ],
+    "infra_step": true,
+    "name": "build.pre_goma.write context",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
       "[CACHE]/goma/client/goma_ctl.py",
       "restart"
     ],
     "env": {
       "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache"
+      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
+      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
     "infra_step": true,
     "name": "build.pre_goma.start_goma",
@@ -637,7 +668,8 @@
     ],
     "env": {
       "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache"
+      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
+      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
     "name": "build.post_goma.goma_jsonstatus",
     "~followup_annotations": [
@@ -664,7 +696,8 @@
     ],
     "env": {
       "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache"
+      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
+      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
     "name": "build.post_goma.goma_stat",
     "~followup_annotations": [
@@ -680,7 +713,8 @@
     ],
     "env": {
       "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache"
+      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
+      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
     "name": "build.post_goma.stop_goma",
     "~followup_annotations": [

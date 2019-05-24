@@ -176,11 +176,6 @@
   },
   {
     "failure": {
-      "exception": {
-        "traceback": [
-          "<omitted by recipe engine>"
-        ]
-      },
       "humanReason": "Exactly one of config_set or starlark_paths must be set"
     },
     "name": "$result"

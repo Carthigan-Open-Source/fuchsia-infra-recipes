@@ -225,7 +225,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/integration",
     "name": "manifest up-to-date; nothing to roll"
   },
   {

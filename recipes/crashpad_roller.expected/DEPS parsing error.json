@@ -519,11 +519,6 @@
   },
   {
     "failure": {
-      "exception": {
-        "traceback": [
-          "<omitted by recipe engine>"
-        ]
-      },
       "humanReason": "failed to find crashpad/third_party/mini_chromium/mini_chromium in DEPS"
     },
     "name": "$result"

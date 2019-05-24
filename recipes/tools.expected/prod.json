@@ -355,11 +355,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "linux"
-    },
     "name": "fuchsia.googlesource.com/tools/gndoc.linux-amd64.Package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -454,11 +449,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "arm64",
-      "GOOS": "linux"
-    },
     "name": "fuchsia.googlesource.com/tools/gndoc.linux-arm64.Package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -553,11 +543,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin"
-    },
     "name": "fuchsia.googlesource.com/tools/gndoc.mac-amd64.Package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -656,11 +641,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "linux"
-    },
     "name": "fuchsia.googlesource.com/tools/symbolizer.linux-amd64.Package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -755,11 +735,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "arm64",
-      "GOOS": "linux"
-    },
     "name": "fuchsia.googlesource.com/tools/symbolizer.linux-arm64.Package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -854,11 +829,6 @@
   },
   {
     "cmd": [],
-    "cwd": "[START_DIR]/path/to/tools",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin"
-    },
     "name": "fuchsia.googlesource.com/tools/symbolizer.mac-amd64.Package is up-to-date",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
