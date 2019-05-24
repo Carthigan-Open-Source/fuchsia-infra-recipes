@@ -9,8 +9,8 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     'infra/macos_sdk',
     'infra/git',
-    'infra/gitiles',
     'infra/goma',
+    'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',
@@ -28,8 +28,6 @@ DART_SDK_GIT = 'https://dart.googlesource.com/sdk.git'
 PROPERTIES = {
     'repository':
         Property(kind=str, help='Git repository URL', default=DART_SDK_GIT),
-    'branch':
-        Property(kind=str, help='Git branch', default='refs/heads/master'),
     'revision':
         Property(kind=str, help='Revision', default=None),
     'host_cpu':
@@ -55,9 +53,13 @@ GN_CIPD_CPU_MAP = {
 }
 
 
-def RunSteps(api, repository, branch, revision, host_cpu, host_os):
-  api.gitiles.ensure_gitiles()
+def RunSteps(api, repository, revision, host_cpu, host_os):
   api.goma.ensure_goma()
+
+  gitiles_commit = api.buildbucket.build_input.gitiles_commit
+  if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
+    repository = 'https://%s/%s' % (gitiles_commit.host, gitiles_commit.project)
+    revision = gitiles_commit.id
 
   if not host_cpu:
     # TODO(mcgrathr): Native bots are all x64 and api.platform.arch is useless.
@@ -65,14 +67,6 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
   if not host_os:
     host_os = api.platform.name
   cipd_platform = '%s-%s' % (host_os, GN_CIPD_CPU_MAP.get(host_cpu, host_cpu))
-
-  if not revision:
-    revision = api.gitiles.refs(repository).get(branch, None)
-  cipd_pkg_name = 'fuchsia/dart-sdk/' + cipd_platform
-  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if pins:
-    api.step('Package is up-to-date', cmd=None)
-    return
 
   with api.step.nest('ensure_packages'):
     with api.context(infra_steps=True):
@@ -93,7 +87,8 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
 
     with api.step.nest('dart-sdk'):
       sdk_dir = api.path['start_dir'].join('dart', 'sdk')
-      api.git.checkout(repository, sdk_dir, ref=revision, submodules=False)
+      revision = api.git.checkout(
+          repository, sdk_dir, ref=revision, submodules=False)
 
   # Use gclient to fetch the DEPS, but don't let it change dart/sdk itself.
   dart_dir = api.path['start_dir'].join('dart')
@@ -124,7 +119,7 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
 
   def out_dir(cpu):
     return sdk_dir.join('xcodebuild' if api.platform.is_mac else 'out',
-                             'Release' + cpu.upper())
+                        'Release' + cpu.upper())
 
   with api.macos_sdk(), api.goma.build_with_goma(), api.context(cwd=sdk_dir):
     # TODO(mcgrathr): Move this logic into a host_build recipe module shared
@@ -214,6 +209,7 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
       test_data='2.0.0-edge.' + revision + '\n',
   ).strip()
 
+  cipd_pkg_name = 'fuchsia/dart-sdk/' + cipd_platform
   pkg_def = api.cipd.PackageDefinition(
       package_name=cipd_pkg_name, package_root=pkg_dir, install_mode='copy')
   pkg_def.add_dir(pkg_dir)
@@ -225,6 +221,12 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
       pkg_def=pkg_def,
       output_package=cipd_pkg_file,
   )
+
+  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
+  if pins:
+    api.step('Package is up-to-date', cmd=None)
+    return
+
   step_result = api.cipd.register(
       package_name=cipd_pkg_name,
       package_path=cipd_pkg_file,
@@ -240,10 +242,13 @@ def RunSteps(api, repository, branch, revision, host_cpu, host_os):
 def GenTests(api):
   revision = '301b5a1f16414bc031091eb214ddd6c589e6ed9a'
   for platform in ('linux', 'mac'):
-    yield (api.test(platform) + api.platform.name(platform) +
-           api.gitiles.refs('refs', ('refs/heads/master', revision)))
+    yield (api.test(platform) + api.platform.name(platform) + api.step_data(
+        'dart-sdk.git rev-parse', api.raw_io.stream_output(revision)) +
+           api.buildbucket.ci_build(git_repo=DART_SDK_GIT, revision=revision))
     yield (api.test(platform + '_new') + api.platform.name(platform) +
-           api.gitiles.refs('refs', ('refs/heads/master', revision)) +
+           api.buildbucket.ci_build(git_repo=DART_SDK_GIT, revision=revision) +
+           api.step_data('dart-sdk.git rev-parse',
+                         api.raw_io.stream_output(revision)) +
            api.step_data(
                'cipd search fuchsia/dart-sdk/' + platform + '-amd64 ' +
                'git_revision:' + revision, api.json.output({'result': []})) +
@@ -252,7 +257,9 @@ def GenTests(api):
     cipd_platform = host_os + '-' + cipd_host_cpu
     yield (api.test(host_os + '_cross') + api.platform.name(host_os) +
            api.properties(host_cpu=host_cpu, host_os=host_os) +
-           api.gitiles.refs('refs', ('refs/heads/master', revision)) +
+           api.buildbucket.ci_build(git_repo=DART_SDK_GIT, revision=revision) +
+           api.step_data('dart-sdk.git rev-parse',
+                         api.raw_io.stream_output(revision)) +
            api.step_data(
                'cipd search fuchsia/dart-sdk/' + cipd_platform + ' ' +
                'git_revision:' + revision, api.json.output({'result': []})) +

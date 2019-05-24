@@ -1,38 +1,6 @@
 [
   {
     "cmd": [],
-    "name": "ensure_gitiles"
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd/gitiles",
-      "-ensure-file",
-      "infra/tools/luci/gitiles/${platform} latest",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "ensure_gitiles.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gitiles/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "ensure_goma"
   },
   {
@@ -59,41 +27,6 @@
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/gitiles/gitiles",
-      "refs",
-      "-json-output",
-      "/path/to/tmp/json",
-      "https://dart.googlesource.com/sdk.git",
-      "refs"
-    ],
-    "name": "refs",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"refs/heads/master\": \"301b5a1f16414bc031091eb214ddd6c589e6ed9a\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "search",
-      "fuchsia/dart-sdk/mac-amd64",
-      "-tag",
-      "git_revision:301b5a1f16414bc031091eb214ddd6c589e6ed9a",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "name": "cipd search fuchsia/dart-sdk/mac-amd64 git_revision:301b5a1f16414bc031091eb214ddd6c589e6ed9a",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -398,7 +331,7 @@
       "remote",
       "add",
       "origin",
-      "https://dart.googlesource.com/sdk.git"
+      "https://dart.googlesource.com/sdk"
     ],
     "cwd": "[START_DIR]/dart/sdk",
     "infra_step": true,
@@ -424,7 +357,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/git/dart.googlesource.com-sdk.git"
+      "[CACHE]/git/dart.googlesource.com-sdk"
     ],
     "cwd": "[START_DIR]/dart/sdk",
     "infra_step": true,
@@ -439,7 +372,7 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/dart.googlesource.com-sdk.git",
+    "cwd": "[CACHE]/git/dart.googlesource.com-sdk",
     "infra_step": true,
     "name": "dart-sdk.cache.git init",
     "~followup_annotations": [
@@ -451,9 +384,9 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://dart.googlesource.com/sdk.git"
+      "https://dart.googlesource.com/sdk"
     ],
-    "cwd": "[CACHE]/git/dart.googlesource.com-sdk.git",
+    "cwd": "[CACHE]/git/dart.googlesource.com-sdk",
     "infra_step": true,
     "name": "dart-sdk.cache.remote set-url",
     "~followup_annotations": [
@@ -469,7 +402,7 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/dart.googlesource.com-sdk.git",
+    "cwd": "[CACHE]/git/dart.googlesource.com-sdk",
     "infra_step": true,
     "name": "dart-sdk.cache.git config",
     "~followup_annotations": [
@@ -484,7 +417,7 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[CACHE]/git/dart.googlesource.com-sdk.git",
+    "cwd": "[CACHE]/git/dart.googlesource.com-sdk",
     "infra_step": true,
     "name": "dart-sdk.cache.git fetch",
     "~followup_annotations": [
@@ -518,7 +451,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/dart.googlesource.com-sdk.git/objects\n",
+      "[CACHE]/git/dart.googlesource.com-sdk/objects\n",
       "[START_DIR]/dart/sdk/.git/objects/info/alternates"
     ],
     "cwd": "[START_DIR]/dart/sdk",
@@ -1065,6 +998,24 @@
   {
     "cmd": [
       "cipd",
+      "search",
+      "fuchsia/dart-sdk/mac-amd64",
+      "-tag",
+      "git_revision:301b5a1f16414bc031091eb214ddd6c589e6ed9a",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "cipd search fuchsia/dart-sdk/mac-amd64 git_revision:301b5a1f16414bc031091eb214ddd6c589e6ed9a",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "pkg-register",
       "[CLEANUP]/dart-sdk.cipd",
       "-ref",
@@ -1072,7 +1023,7 @@
       "-tag",
       "dart_sdk_version:2.0.0-edge.301b5a1f16414bc031091eb214ddd6c589e6ed9a",
       "-tag",
-      "git_repository:https://dart.googlesource.com/sdk.git",
+      "git_repository:https://dart.googlesource.com/sdk",
       "-tag",
       "git_revision:301b5a1f16414bc031091eb214ddd6c589e6ed9a",
       "-json-output",
