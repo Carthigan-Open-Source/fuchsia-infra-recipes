@@ -43,7 +43,7 @@ PROPERTIES = {
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
 # TODO(crbug.com/947158): Remove this when the recipes repo/rev are available.
-RECIPE_SALT = 6
+RECIPE_SALT = 7
 
 
 def RunSteps(api, binutils_revision, gcc_revision):
