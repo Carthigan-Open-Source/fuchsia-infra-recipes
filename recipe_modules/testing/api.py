@@ -28,8 +28,9 @@ QEMU_CIPD_VERSION = 'git_revision:0f0027d617976b4cbb7b937d5836f8ef0ac25ba1'
 BIGQUERY_PROJECT = 'fuchsia-infra'
 BIGQUERY_ARTIFACTS_DATASET = 'artifacts'
 
-# Image manifest names produced by the build.
+# Image and manifest names produced by the build.
 IMAGES_JSON = 'images.json'
+STORAGE_FULL = 'storage-full'
 
 TEST_RESULTS_ARCHIVE_NAME = 'out.tar'
 TEST_RESULTS_MINFS_NAME = 'output.fs'
@@ -538,8 +539,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       '-use-kvm'
     ] # yapf: disable
 
-    botanist_cmd.append('zircon.autorun.system=/boot/bin/sh+/boot/%s' %
-                        RUNCMDS_BOOTFS_PATH)
+    # storage-full not being present signifies the exclusion of the system
+    # partition, which means `boot` (i.e. running on boot) must be used instead
+    # of `system` (i.e., running after the system partition is mounted).
+    storage_free_build = STORAGE_FULL not in build_artifacts.images
+    arg_key = 'zircon.autorun.%s' % ('boot' if storage_free_build else 'system')
+    botanist_cmd.append('%s=/boot/bin/sh+/boot/%s' % (
+        arg_key, RUNCMDS_BOOTFS_PATH))
 
     isolated_hash = self._isolate_build_artifacts(isolate_tree, build_artifacts)
 
@@ -619,9 +625,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if host_cmd:
       botanist_cmd.extend(['-hacky-host-cmd'] + host_cmd)
 
-    # Add the kernel command line arg for invoking runcmds.
-    botanist_cmd.append('zircon.autorun.system=/boot/bin/sh+/boot/%s' %
-                        RUNCMDS_BOOTFS_PATH)
+    # storage-full not being present signifies the exclusion of the system
+    # partition, which means `boot` (i.e. running on boot) must be used instead
+    # of `system` (i.e., running after the system partition is mounted).
+    storage_free_build = STORAGE_FULL not in build_artifacts.images
+    arg_key = 'zircon.autorun.%s' % ('boot' if storage_free_build else 'system')
+    botanist_cmd.append('%s=/boot/bin/sh+/boot/%s' % (
+        arg_key, RUNCMDS_BOOTFS_PATH))
 
     # To freely archive files from the build directory, the source, and those we
     # dynamically create, we create a tree of symlinks in a fresh directory and
