@@ -92,7 +92,7 @@
     "name": "gcc refs",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"refs/tags/gcc-8_3_0-release\": \"4b5e15daff8b54440e3fda451c318ad31e532fab\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"refs/tags/gcc-9_1_0-release\": \"4b5e15daff8b54440e3fda451c318ad31e532fab\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]

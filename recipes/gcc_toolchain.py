@@ -31,7 +31,7 @@ BINUTILS_GIT = 'https://gnu.googlesource.com/binutils-gdb'
 BINUTILS_REF = 'refs/tags/binutils-2_32'
 
 GCC_GIT = 'https://gnu.googlesource.com/gcc'
-GCC_REF = 'refs/tags/gcc-8_3_0-release'
+GCC_REF = 'refs/tags/gcc-9_1_0-release'
 
 PROPERTIES = {
     'binutils_revision':
