@@ -12,7 +12,8 @@ DEPS = [
 
 def RunSteps(api):
   with api.macos_sdk():
-    api.step('foo', ['do', 'foo'])
+    api.step('foo', ['do', 'foo'] +
+             ['--with', api.macos_sdk.sdk_dir] if api.platform.is_mac else [])
 
 
 def GenTests(api):

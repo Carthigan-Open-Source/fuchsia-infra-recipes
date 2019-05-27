@@ -11,11 +11,17 @@ from recipe_engine import recipe_api
 class MacOSSDKApi(recipe_api.RecipeApi):
   """API for using OS X SDK distributed via CIPD."""
 
-  def __init__(self, version, cipd_package, cipd_version, *args, **kwargs):
+  def __init__(self, sdk_dir, version, cipd_package, cipd_version, *args, **kwargs):
     super(MacOSSDKApi, self).__init__(*args, **kwargs)
+    self._sdk_dir = sdk_dir
     self._sdk_version = version.lower()
     self._cipd_package = cipd_package
     self._cipd_version = cipd_version
+
+  @property
+  def sdk_dir(self):
+    assert self._sdk_dir
+    return self._sdk_dir
 
   @contextmanager
   def __call__(self):
@@ -48,9 +54,10 @@ class MacOSSDKApi(recipe_api.RecipeApi):
       return
     try:
       with self.m.context(infra_steps=True):
-        sdk_dir = self._ensure_sdk()
+        if not self._sdk_dir:
+          self._sdk_dir = self._ensure_sdk()
         self.m.step('select XCode',
-                    ['sudo', 'xcode-select', '--switch', sdk_dir])
+                    ['sudo', 'xcode-select', '--switch', self._sdk_dir])
       yield
     finally:
       with self.m.context(infra_steps=True):
