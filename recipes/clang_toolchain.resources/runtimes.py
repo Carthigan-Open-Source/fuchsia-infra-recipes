@@ -52,7 +52,7 @@ def main():
 
   runtimes = []
   for target in args.target:
-    runtime_dir = '{resource_dir}/{target}/lib'.format(
+    runtime_dir = '{resource_dir}/lib/{target}'.format(
         resource_dir=args.resource_dir, target=target.triple)
     cxx_lib_dir = '{target}/c++'.format(target=target.triple)
     manifest = {}
