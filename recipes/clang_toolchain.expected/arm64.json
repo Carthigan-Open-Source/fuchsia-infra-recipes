@@ -755,7 +755,7 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
-      "CFLAGS": "-O3 -fPIC --target=aarch64-linux-gnu --sysroot=[START_DIR]/cipd/linux-arm64",
+      "CFLAGS": "-O3 -fPIC --target=aarch64-unknown-linux-gnu --sysroot=[START_DIR]/cipd/linux-arm64",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
     },
@@ -773,7 +773,7 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
-      "CFLAGS": "-O3 -fPIC --target=aarch64-linux-gnu --sysroot=[START_DIR]/cipd/linux-arm64",
+      "CFLAGS": "-O3 -fPIC --target=aarch64-unknown-linux-gnu --sysroot=[START_DIR]/cipd/linux-arm64",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
     },
@@ -792,7 +792,7 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
-      "CFLAGS": "-O3 -fPIC --target=aarch64-linux-gnu --sysroot=[START_DIR]/cipd/linux-arm64",
+      "CFLAGS": "-O3 -fPIC --target=aarch64-unknown-linux-gnu --sysroot=[START_DIR]/cipd/linux-arm64",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
     },
@@ -1085,8 +1085,8 @@
     "cmd": [
       "[START_DIR]/libxml2/src/configure",
       "--prefix=",
-      "--build=x86_64-linux-gnu",
-      "--host=aarch64-linux-gnu",
+      "--build=x86_64-unknown-linux-gnu",
+      "--host=aarch64-unknown-linux-gnu",
       "--disable-shared",
       "--enable-static",
       "--with-zlib=[CLEANUP]/clang_tmp_1/lib_install",
@@ -1097,7 +1097,7 @@
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
-      "CFLAGS=-O3 -fPIC --target=aarch64-linux-gnu --sysroot=[START_DIR]/cipd/linux-arm64"
+      "CFLAGS=-O3 -fPIC --target=aarch64-unknown-linux-gnu --sysroot=[START_DIR]/cipd/linux-arm64"
     ],
     "cwd": "[START_DIR]/libxml2/obj",
     "name": "libxml2.configure",
@@ -1174,11 +1174,11 @@
       "-DCMAKE_MODULE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L[START_DIR]/cipd/linux-arm64/lib -L[CLEANUP]/clang_tmp_1/lib_install/lib",
       "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L[START_DIR]/cipd/linux-arm64/lib -L[CLEANUP]/clang_tmp_1/lib_install/lib",
       "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux-arm64",
-      "-DLLVM_DEFAULT_TARGET_TRIPLE=aarch64-linux-gnu",
       "-DLLVM_ENABLE_LTO=OFF",
       "-DCMAKE_SYSTEM_NAME=Linux",
-      "-DCMAKE_C_COMPILER_TARGET=aarch64-linux-gnu",
-      "-DCMAKE_CXX_COMPILER_TARGET=aarch64-linux-gnu",
+      "-DCMAKE_C_COMPILER_TARGET=aarch64-unknown-linux-gnu",
+      "-DCMAKE_CXX_COMPILER_TARGET=aarch64-unknown-linux-gnu",
+      "-DLLVM_DEFAULT_TARGET_TRIPLE=aarch64-unknown-linux-gnu",
       "-DLLVM_ENABLE_ASSERTIONS=ON",
       "-DLINUX_aarch64-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux-arm64",
       "-DLINUX_armv7-unknown-linux-gnueabihf_SYSROOT=[START_DIR]/cipd/linux-armhf",

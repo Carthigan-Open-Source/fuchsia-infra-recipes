@@ -36,9 +36,11 @@ TARGET_TO_ARCH = {
 }
 TARGETS = TARGET_TO_ARCH.keys()
 
+# We use cannonical target triples as those are also used internally within
+# Clang, but Clang itself still supports both cannonical and shorter forms.
 PLATFORM_TO_TRIPLE = {
-    'linux-amd64': 'x86_64-linux-gnu',
-    'linux-arm64': 'aarch64-linux-gnu',
+    'linux-amd64': 'x86_64-unknown-linux-gnu',
+    'linux-arm64': 'aarch64-unknown-linux-gnu',
     'mac-amd64': 'x86_64-apple-darwin',
 }
 PLATFORMS = PLATFORM_TO_TRIPLE.keys()
@@ -317,7 +319,6 @@ def RunSteps(api, repository, platform):
           '-D{BOOTSTRAP_}CMAKE_MODULE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L{platform_lib_dir} -L{pkgroot_lib_dir}',
           '-D{BOOTSTRAP_}CMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L{platform_lib_dir} -L{pkgroot_lib_dir}',
           '-D{BOOTSTRAP_}CMAKE_SYSROOT={target_sysroot}',
-          '-D{BOOTSTRAP_}LLVM_DEFAULT_TARGET_TRIPLE={target_triple}',
       ])
 
       if prod:
@@ -327,7 +328,6 @@ def RunSteps(api, repository, platform):
             '-DCMAKE_MODULE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
             '-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
             '-DCMAKE_SYSROOT={host_sysroot}',
-            '-DLLVM_DEFAULT_TARGET_TRIPLE={host_triple}',
         ])
       else:
         options.extend([
@@ -339,6 +339,7 @@ def RunSteps(api, repository, platform):
             '-D{BOOTSTRAP_}CMAKE_SYSTEM_NAME=Linux',
             '-D{BOOTSTRAP_}CMAKE_C_COMPILER_TARGET={target_triple}',
             '-D{BOOTSTRAP_}CMAKE_CXX_COMPILER_TARGET={target_triple}',
+            '-D{BOOTSTRAP_}LLVM_DEFAULT_TARGET_TRIPLE={target_triple}',
         ])
     elif api.platform.name == 'mac':
       options.extend([
