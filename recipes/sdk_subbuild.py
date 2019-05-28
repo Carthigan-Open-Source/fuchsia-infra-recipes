@@ -52,16 +52,23 @@ PROPERTIES = {
             help='Packages to build',
             default=['//topaz/packages/sdk:topaz']),
     'sdk_id':
-        Property(kind=str, help='SDK version id')
+        Property(kind=str, help='SDK version id'),
+    'target':
+        Property(kind=str, help='target CPU architecture'),
+    'tryjob':
+        Property(
+            kind=bool,
+            help='Whether or not this is part of a tryjob',
+            default=False),
 }
 
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, ninja_targets,
-             packages, sdk_id):
+             packages, sdk_id, target, tryjob):
   build = api.buildbucket.build
 
   if checkout_snapshot:
-    if api.properties.get('tryjob'):
+    if tryjob:
       assert len(build.input.gerrit_changes) == 1
       checkout = api.checkout.from_patchset_snapshot(
           path=api.path['start_dir'],
@@ -84,7 +91,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, ninja_targets,
       build_dir=api.path['start_dir'].join('out'),
       build_images=False,
       checkout=checkout,
-      target=api.properties.get('target'),
+      target=target,
       build_type='release',
       product='products/terminal.gni',
       # TODO(DX-1415): move SDK tools back to universe_packages.
@@ -114,12 +121,11 @@ def GenTests(api):
       manifest='fuchsia/topaz/topaz',
       remote='https://fuchsia.googlesource.com/integration',
       sdk_id='###SDK_ID###',
-  )
+      target='x64')
 
-  yield (api.test('basic') + topaz_properties + api.properties(target='x64'))
+  yield (api.test('basic') + topaz_properties)
   yield (api.test('snapshot') + topaz_properties +
-         api.properties(target='x64', checkout_snapshot=True) +
-         api.buildbucket.ci_build())
+         api.properties(checkout_snapshot=True) + api.buildbucket.ci_build())
   yield (api.test('snapshot_cq') + topaz_properties +
-         api.properties(target='x64', checkout_snapshot=True, tryjob=True) +
+         api.properties(checkout_snapshot=True, tryjob=True) +
          api.buildbucket.try_build())

@@ -86,7 +86,12 @@ PROPERTIES = {
             help='Whether to build embedded SDK images separately; this is a '
             'transitional property while consumers migrate off embedded '
             'images.',
-            default=False)
+            default=False),
+    'tryjob':
+        Property(
+            kind=bool,
+            help='Whether or not this is part of a tryjob',
+            default=False),
 }
 
 GCS_PATH_TEMPLATE = 'sdk/%s/%s-amd64'
@@ -153,7 +158,7 @@ def RelocateArtifacts(api, builds, include_images, sdk_id):
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
              sdk_name, cipd_root, include_images, publish, sdk_id,
-             embedded_images):
+             embedded_images, tryjob):
   build = api.buildbucket.build
 
   revision = build.input.gitiles_commit.id
@@ -207,7 +212,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
           step_name='schedule sdk builds'))
 
   if checkout_snapshot:
-    if api.properties.get('tryjob'):
+    if tryjob:
       assert len(build.input.gerrit_changes) == 1
       checkout = api.checkout.from_patchset_snapshot(
           path=api.path['start_dir'],
