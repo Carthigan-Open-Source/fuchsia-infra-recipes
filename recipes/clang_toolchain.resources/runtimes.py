@@ -91,11 +91,11 @@ def main():
             'runtime': runtime,
         })
 
-    if args.manifest:
-      sys.stdout.write(''.join(
-          sorted('%s=%s\n' % x for x in manifest.iteritems())))
-    else:
-      json.dump(runtimes, sys.stdout, indent=2, sort_keys=True)
+  if args.manifest:
+    sys.stdout.write(''.join(
+        sorted('%s=%s\n' % x for x in manifest.iteritems())))
+  else:
+    json.dump(runtimes, sys.stdout, indent=2, sort_keys=True)
 
   return 0
 
