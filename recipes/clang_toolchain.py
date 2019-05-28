@@ -36,14 +36,19 @@ TARGET_TO_ARCH = {
 }
 TARGETS = TARGET_TO_ARCH.keys()
 
-# We use cannonical target triples as those are also used internally within
-# Clang, but Clang itself still supports both cannonical and shorter forms.
 PLATFORM_TO_TRIPLE = {
-    'linux-amd64': 'x86_64-unknown-linux-gnu',
-    'linux-arm64': 'aarch64-unknown-linux-gnu',
+    'linux-amd64': 'x86_64-linux-gnu',
+    'linux-arm64': 'aarch64-linux-gnu',
     'mac-amd64': 'x86_64-apple-darwin',
 }
 PLATFORMS = PLATFORM_TO_TRIPLE.keys()
+
+# TODO(TC-476): remove this and switch to normalized triples.
+TRIPLE_TO_NORMALIZED_TRIPLE = {
+    'x86_64-linux-gnu': 'x86_64-unknown-linux-gnu',
+    'aarch64-linux-gnu': 'aarch64-unknown-linux-gnu',
+    'x86_64-apple-darwin': 'x86_64-apple-darwin',
+}
 
 LIBXML2_GIT = 'https://fuchsia.googlesource.com/third_party/libxml2'
 ZLIB_GIT = 'https://fuchsia.googlesource.com/third_party/zlib'
@@ -257,7 +262,7 @@ def RunSteps(api, repository, platform):
         'strip': cipd_dir.join('bin', 'llvm-strip'),
         'gomacc': api.goma.goma_dir.join('gomacc'),
         'ninja': cipd_dir.join('ninja'),
-        'target_triple': target_triple,
+        'target_triple': TRIPLE_TO_NORMALIZED_TRIPLE[target_triple],
         'host_triple': host_triple,
         'target_sysroot': target_sysroot,
         'host_sysroot': host_sysroot,

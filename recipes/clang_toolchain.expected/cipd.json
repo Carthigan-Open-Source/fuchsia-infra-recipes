@@ -755,7 +755,7 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
-      "CFLAGS": "-O3 -fPIC --target=x86_64-unknown-linux-gnu --sysroot=[START_DIR]/cipd/linux-amd64",
+      "CFLAGS": "-O3 -fPIC --target=x86_64-linux-gnu --sysroot=[START_DIR]/cipd/linux-amd64",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
     },
@@ -773,7 +773,7 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
-      "CFLAGS": "-O3 -fPIC --target=x86_64-unknown-linux-gnu --sysroot=[START_DIR]/cipd/linux-amd64",
+      "CFLAGS": "-O3 -fPIC --target=x86_64-linux-gnu --sysroot=[START_DIR]/cipd/linux-amd64",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
     },
@@ -792,7 +792,7 @@
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
       "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
-      "CFLAGS": "-O3 -fPIC --target=x86_64-unknown-linux-gnu --sysroot=[START_DIR]/cipd/linux-amd64",
+      "CFLAGS": "-O3 -fPIC --target=x86_64-linux-gnu --sysroot=[START_DIR]/cipd/linux-amd64",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
     },
@@ -1085,8 +1085,8 @@
     "cmd": [
       "[START_DIR]/libxml2/src/configure",
       "--prefix=",
-      "--build=x86_64-unknown-linux-gnu",
-      "--host=x86_64-unknown-linux-gnu",
+      "--build=x86_64-linux-gnu",
+      "--host=x86_64-linux-gnu",
       "--disable-shared",
       "--enable-static",
       "--with-zlib=[CLEANUP]/clang_tmp_1/lib_install",
@@ -1097,7 +1097,7 @@
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
-      "CFLAGS=-O3 -fPIC --target=x86_64-unknown-linux-gnu --sysroot=[START_DIR]/cipd/linux-amd64"
+      "CFLAGS=-O3 -fPIC --target=x86_64-linux-gnu --sysroot=[START_DIR]/cipd/linux-amd64"
     ],
     "cwd": "[START_DIR]/libxml2/obj",
     "name": "libxml2.configure",
