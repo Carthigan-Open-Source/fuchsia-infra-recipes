@@ -76,6 +76,16 @@ def RunSteps(api, path, branch, revision, remote, checkout_file, cache,
     # You can use api.git.rebase to rebase the current branch onto another one
     api.git.rebase('origin/master')
 
+    # You can use api.git.describe to describe a commit by its tag(s).
+    api.git.describe('foo', tags=True, contains=True)
+
+    # You can also specify your expected number of tags.
+    api.git.describe('foo', tags=True, contains=True, expected_num=2)
+    try:
+      api.git.describe('foo', tags=True, contains=True, expected_num=1)
+    except api.m.step.StepFailure:
+      pass
+
     # Get remote branch head if it exists.
     api.git.get_remote_branch_head(url=url, branch='master')
 
@@ -125,6 +135,7 @@ def RunSteps(api, path, branch, revision, remote, checkout_file, cache,
 
 
 def GenTests(api):
+  api.step_data('git describe', retcode=1)
   yield api.test('basic')
   yield api.test('basic_path') + api.properties(path='foo')
   yield api.test('basic_ref') + api.properties(revision='refs/foo/bar')

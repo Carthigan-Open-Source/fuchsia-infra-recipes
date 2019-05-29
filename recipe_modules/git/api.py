@@ -233,6 +233,53 @@ class GitApi(recipe_api.RecipeApi):
         step_test_data=step_test_data,
         **kwargs).stdout.strip()
 
+  def describe(self,
+               commit='HEAD',
+               tags=True,
+               contains=False,
+               exact_match=True,
+               expected_num=None,
+               **kwargs):
+    """
+    Describe a commit by its tag(s).
+
+    Args:
+      tags (bool): If True, use any tag in refs/tags namespace. Otherwise,
+        only use annotated tags.
+      contains (bool): If True, find the tag that comes after the given commit.
+        Automatically implies 'tags' flag.
+      exact_match (bool): If True, only output exact tag matches to the given
+        commit.
+      expected_num (int): If specified, raise exception if expected number
+        of tags which describe the given commit is not equal to actual.
+
+    Returns:
+      list: tag(s) describing the commit.
+    """
+    cmd = ['describe']
+    if tags is True:
+      cmd.append('--tags')
+    if contains is True:
+      cmd.append('--contains')
+    if exact_match is True:
+      cmd.append('--exact-match')
+    cmd.append(commit)
+    output = self(
+        *cmd,
+        stdout=self.m.raw_io.output(),
+        step_test_data=lambda: self.m.raw_io.test_api.stream_output(
+            'testtag1\ntesttag2'),
+        **kwargs).stdout.strip()
+    tags = output.split('\n')
+    if expected_num is not None and len(tags) != expected_num:
+      raise self.m.step.StepFailure(
+          'Expected number of matching tags ({expected_num}) does not match '
+          'actual ({actual_num}).'.format(
+              expected_num=expected_num,
+              actual_num=len(tags),
+          ))
+    return tags
+
   def get_remote_url(self, name, **kwargs):
     """Find and return the URL of given remote."""
     step_test_data = kwargs.pop(

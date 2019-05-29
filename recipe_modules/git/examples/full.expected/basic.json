@@ -186,6 +186,45 @@
   {
     "cmd": [
       "git",
+      "describe",
+      "--tags",
+      "--contains",
+      "--exact-match",
+      "foo"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git describe",
+    "stdout": "/path/to/tmp/"
+  },
+  {
+    "cmd": [
+      "git",
+      "describe",
+      "--tags",
+      "--contains",
+      "--exact-match",
+      "foo"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git describe (2)",
+    "stdout": "/path/to/tmp/"
+  },
+  {
+    "cmd": [
+      "git",
+      "describe",
+      "--tags",
+      "--contains",
+      "--exact-match",
+      "foo"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git describe (3)",
+    "stdout": "/path/to/tmp/"
+  },
+  {
+    "cmd": [
+      "git",
       "ls-remote",
       "--heads",
       "https://fuchsia.googlesource.com/fuchsia.git",
