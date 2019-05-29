@@ -25,6 +25,7 @@ DEPS = [
     'recipe_engine/isolated',
     'recipe_engine/json',
     'recipe_engine/path',
+    'recipe_engine/platform',
     'recipe_engine/properties',
     'recipe_engine/raw_io',
     'recipe_engine/step',
@@ -187,6 +188,7 @@ def GenTests(api):
   yield api.build.test('default_cq', tryjob=True)
 
   # Various property edge cases.
+  yield api.build.test('mac', properties={}) + api.platform.name('mac')
   yield api.build.test(
       'goma_local_cache',
       properties=dict(goma_local_cache=True),
