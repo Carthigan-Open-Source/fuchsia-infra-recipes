@@ -562,6 +562,26 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
               )
       raise
 
+    step_result = self.m.ninja(
+        step_name=step_name + ' check',
+        build_dir=build_dir,
+        targets=ninja_targets,
+        job_count=jobs,
+        dry_run=True,
+        debug='explain',
+        step_test_data=lambda: self.m.raw_io.test_api.stream_output(
+            'ninja: no work to do.'),
+    )
+
+    if 'ninja: no work to do.' not in step_result.stdout:
+      step_result.presentation.status = self.m.step.FAILURE
+      raise self.m.step.StepFailure(
+          """Failing build because ninja reported work to do.
+          This means that after completing a compile, another was run and
+          it resulted in still having work to do (that is, a no-op build
+          wasn't a no-op). Consult the first "ninja explain:" line for a
+          likely culprit.""")
+
   def _with_options(self, build, build_type, packages, universe_packages,
                     variants, gn_args, ninja_targets, board, product,
                     collect_build_metrics, build_images, archives_to_build,

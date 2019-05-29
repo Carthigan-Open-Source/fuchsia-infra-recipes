@@ -610,6 +610,33 @@
       "//generated_header.h"
     ],
     "name": "build.build fuchsia.ninja.zircon",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/buildtools/ninja",
+      "-C",
+      "[START_DIR]/out/build-zircon",
+      "-j",
+      "20",
+      "-n",
+      "-d",
+      "explain",
+      "//generated_header.h"
+    ],
+    "name": "build.build fuchsia.ninja.zircon check",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -632,6 +659,33 @@
       "//generated_fidl.json"
     ],
     "name": "build.build fuchsia.ninja.fuchsia",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/buildtools/ninja",
+      "-C",
+      "[START_DIR]/out/x64",
+      "-j",
+      "20",
+      "-n",
+      "-d",
+      "explain",
+      "//generated_fidl.json"
+    ],
+    "name": "build.build fuchsia.ninja.fuchsia check",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1071,6 +1125,33 @@
       "//generated_header.h"
     ],
     "name": "build (2).build fuchsia.ninja.zircon",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/buildtools/ninja",
+      "-C",
+      "[START_DIR]/out/build-zircon",
+      "-j",
+      "20",
+      "-n",
+      "-d",
+      "explain",
+      "//generated_header.h"
+    ],
+    "name": "build (2).build fuchsia.ninja.zircon check",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1093,6 +1174,33 @@
       "//generated_fidl.json"
     ],
     "name": "build (2).build fuchsia.ninja.fuchsia",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/buildtools/ninja",
+      "-C",
+      "[START_DIR]/out/x64",
+      "-j",
+      "20",
+      "-n",
+      "-d",
+      "explain",
+      "//generated_fidl.json"
+    ],
+    "name": "build (2).build fuchsia.ninja.fuchsia check",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

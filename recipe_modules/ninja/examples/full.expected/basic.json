@@ -18,11 +18,15 @@
       "[START_DIR]/build.ninja",
       "-k",
       "2",
+      "-n",
       "-v",
+      "-d",
+      "explain",
       "//foo",
       "//bar"
     ],
-    "name": "ninja"
+    "name": "ninja",
+    "stdout": "/path/to/tmp/"
   },
   {
     "jsonResult": null,

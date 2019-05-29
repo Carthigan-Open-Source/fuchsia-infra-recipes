@@ -16,7 +16,9 @@ def RunSteps(api):
       job_count=42,
       build_file=api.path['start_dir'].join('build.ninja'),
       fail_threshold=2,
+      dry_run=True,
       verbose=True,
+      debug='explain',
   )
 
 

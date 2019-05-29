@@ -466,6 +466,34 @@
       "manifest-arm64"
     ],
     "name": "arm64.build.build fuchsia.ninja.zircon",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/buildtools/ninja",
+      "-C",
+      "[START_DIR]/out/build-zircon",
+      "-j",
+      "20",
+      "-n",
+      "-d",
+      "explain",
+      "legacy-host_tests",
+      "manifest-arm64"
+    ],
+    "name": "arm64.build.build fuchsia.ninja.zircon check",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -494,6 +522,39 @@
       "path/on/disk/to/test"
     ],
     "name": "arm64.build.build fuchsia.ninja.fuchsia",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/buildtools/ninja",
+      "-C",
+      "[START_DIR]/out/arm64",
+      "-j",
+      "20",
+      "-n",
+      "-d",
+      "explain",
+      "arm64-shared/libffmpeg.so",
+      "arm64-lto-shared/libffmpeg.so",
+      "arm64-thinlto-shared/libffmpeg.so",
+      "arm64-profile-shared/libffmpeg.so",
+      "arm64-asan-shared/libffmpeg.so",
+      "arm64-ubsan-shared/libffmpeg.so",
+      "path/on/disk/to/test"
+    ],
+    "name": "arm64.build.build fuchsia.ninja.fuchsia check",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1289,6 +1350,34 @@
       "manifest-x64"
     ],
     "name": "x64.build.build fuchsia.ninja.zircon",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/buildtools/ninja",
+      "-C",
+      "[START_DIR]/out/build-zircon",
+      "-j",
+      "20",
+      "-n",
+      "-d",
+      "explain",
+      "legacy-host_tests",
+      "manifest-x64"
+    ],
+    "name": "x64.build.build fuchsia.ninja.zircon check",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1317,6 +1406,39 @@
       "path/on/disk/to/test"
     ],
     "name": "x64.build.build fuchsia.ninja.fuchsia",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/buildtools/ninja",
+      "-C",
+      "[START_DIR]/out/x64",
+      "-j",
+      "20",
+      "-n",
+      "-d",
+      "explain",
+      "x64-shared/libffmpeg.so",
+      "x64-lto-shared/libffmpeg.so",
+      "x64-thinlto-shared/libffmpeg.so",
+      "x64-profile-shared/libffmpeg.so",
+      "x64-asan-shared/libffmpeg.so",
+      "x64-ubsan-shared/libffmpeg.so",
+      "path/on/disk/to/test"
+    ],
+    "name": "x64.build.build fuchsia.ninja.fuchsia check",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]

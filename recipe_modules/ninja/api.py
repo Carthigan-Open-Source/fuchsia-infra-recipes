@@ -23,7 +23,10 @@ class NinjaApi(recipe_api.RecipeApi):
                job_count=None,
                build_file=None,
                fail_threshold=None,
-               verbose=False):
+               dry_run=False,
+               verbose=False,
+               debug=None,
+               step_test_data=None):
     """Runs Ninja.
 
     Args:
@@ -33,7 +36,9 @@ class NinjaApi(recipe_api.RecipeApi):
       build_file (Path): Ninja build file (default=build.ninja)
       fail_threshold (int): Keep going until this many jobs fail (Ninja default of 1).
       step_name (string): Step name (default: 'ninja').
+      dry_run (bool): Don't run any commands but act like they succeeded.
       verbose (bool): Show all command lines when building.
+      debug (string): Enable debugging.
 
     Returns:
       The step result of running Ninja.
@@ -53,8 +58,12 @@ class NinjaApi(recipe_api.RecipeApi):
       ninja_command.extend(['-f', build_file])
     if fail_threshold:
       ninja_command.extend(['-k', fail_threshold])
+    if dry_run:
+      ninja_command.append('-n')
     if verbose:
       ninja_command.append('-v')
+    if debug:
+      ninja_command.extend(['-d', debug])
 
     ninja_command.extend(targets)
 
@@ -79,14 +88,16 @@ class NinjaApi(recipe_api.RecipeApi):
         }]
     }
     test_failure_output = '[1/1] CXX a.o\nerror info\n'
-    step_test_data = (
-        lambda: self.m.json.test_api.output(test_json, name='ninja_info') + self
-        .m.raw_io.test_api.output(test_failure_output, name='failure_summary'))
+    if not step_test_data:
+      step_test_data = (lambda: self.m.json.test_api.output(
+          test_json, name='ninja_info') + self.m.raw_io.test_api.output(
+              test_failure_output, name='failure_summary'))
 
     return self.m.python(
         step_name,
         script=self.resource('ninja_wrapper.py'),
         args=ninja_wrapper_args,
+        stdout=self.m.raw_io.output_text(),
         step_test_data=step_test_data)
 
   def set_path(self, path):

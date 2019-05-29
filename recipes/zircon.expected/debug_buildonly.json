@@ -472,6 +472,7 @@
     ],
     "cwd": "[START_DIR]/zircon",
     "name": "build.ninja",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
