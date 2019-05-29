@@ -33,11 +33,15 @@ PROPERTIES = {
             default=''),
     'parent_id':
         Property(kind=str, help='Parent build\'s buildbucket id', default=None),
+    'tryjob':
+        Property(
+            kind=bool,
+            help='Whether or not this is part of a tryjob',
+            default=False),
 }
 
 
-def RunSteps(api, gcs_bucket, parent_id):
-  tryjob = api.properties.get('tryjob')
+def RunSteps(api, gcs_bucket, parent_id, tryjob):
   upload_results = not tryjob and gcs_bucket
   checkout = api.checkout()
 

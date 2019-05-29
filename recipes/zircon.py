@@ -127,6 +127,11 @@ PROPERTIES = {
     'gcs_bucket':
         Property(
             kind=str, help='GCS bucket for uploading test results', default=''),
+    'tryjob':
+        Property(
+            kind=bool,
+            help='Whether or not this is part of a tryjob',
+            default=False),
 }
 
 
@@ -748,7 +753,8 @@ def Build(api, target, variants, gn_args, src_dir, test_cmd, needs_blkdev,
 
 
 def RunSteps(api, project, manifest, remote, target, variants, gn_args, use_kvm,
-             run_tests, runtests_args, device_type, run_host_tests, gcs_bucket):
+             run_tests, runtests_args, device_type, run_host_tests, gcs_bucket,
+             tryjob):
   api.goma.ensure_goma()
 
   with api.context(infra_steps=True):
@@ -797,7 +803,7 @@ def RunSteps(api, project, manifest, remote, target, variants, gn_args, use_kvm,
       test_results = RunTestsInQEMU(api, target, build_dir, use_kvm)
     else:
       test_results = RunTestsOnDevice(api, target, build_dir, device_type)
-    if gcs_bucket and not api.properties.get('tryjob'):
+    if gcs_bucket and not tryjob:
       llvm_profdata = api.path['start_dir'].join('zircon', 'prebuilt',
                                                  'downloads', 'clang', 'bin',
                                                  'llvm-profdata')

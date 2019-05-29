@@ -41,6 +41,11 @@ PROPERTIES = {
         Property(kind=str, help='Jiri remote manifest project', default=None),
     'remote':
         Property(kind=str, help='Remote manifest repository'),
+    'tryjob':
+        Property(
+            kind=bool,
+            help='Whether or not this is part of a tryjob',
+            default=False),
 }
 
 
@@ -104,7 +109,7 @@ def GetBinPathComponents(build_dir, ninja_target):
 
 
 def RunSteps(api, cipd_pkg_prefix, manifest, ninja_targets, packages, product,
-             project, remote):
+             project, remote, tryjob):
 
   with api.context(infra_steps=True):
     assert manifest
@@ -132,7 +137,7 @@ def RunSteps(api, cipd_pkg_prefix, manifest, ninja_targets, packages, product,
       build_images=False,
   )
 
-  if not api.properties.get('tryjob', False):
+  if not tryjob:
     platform = '${platform}'
     for ninja_target in ninja_targets:
       bin_dir, bin_name = GetBinPathComponents(build.fuchsia_build_dir,

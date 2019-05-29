@@ -36,11 +36,17 @@ PROPERTIES = {
         Property(
             kind=List(basestring),
             help='List of SDK builders to trigger.',
-            default=[])
+            default=[]),
+    'tryjob':
+        Property(
+            kind=bool,
+            help='Whether or not this is part of a tryjob',
+            default=False),
 }
 
 
-def RunSteps(api, project, manifest, remote, checkout_snapshot, sdk_builders):
+def RunSteps(api, project, manifest, remote, checkout_snapshot, sdk_builders,
+             tryjob):
   build = api.buildbucket.build
 
   sdk_id = str(build.id)
@@ -55,7 +61,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, sdk_builders):
             builder=sdk_builder, properties=properties))
 
   if checkout_snapshot:
-    if api.properties.get('tryjob'):
+    if tryjob:
       assert len(build.input.gerrit_changes) == 1
       api.checkout.from_patchset_snapshot(
           path=api.path['start_dir'],

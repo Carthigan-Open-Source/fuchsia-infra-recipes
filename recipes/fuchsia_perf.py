@@ -125,6 +125,11 @@ PROPERTIES = {
             kind=Single((int, float)),
             help='How long to wait until timing out on tests',
             default=40 * 60),
+    'tryjob':
+        Property(
+            kind=bool,
+            help='Whether or not this is part of a tryjob',
+            default=False),
 }
 
 
@@ -132,7 +137,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
              variants, gn_args, ninja_targets, test_pool, catapult_url,
              device_type, pave, dashboard_masters_name, dashboard_bots_name,
              upload_to_dashboard, benchmarks_package, board, product,
-             test_timeout_secs):
+             test_timeout_secs, tryjob):
   test_timeout_secs = int(test_timeout_secs)
   api.catapult.ensure_catapult()
 
@@ -208,8 +213,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
     # The other files are the raw Fuchsia perf test results files (in
     # JSON format), which are returned as test results so that they
     # get archived, but which we skip here.
-    if (extension == '.catapult_json' and not api.properties.get('tryjob') and
-        upload_to_dashboard):
+    if extension == '.catapult_json' and not tryjob and upload_to_dashboard:
       with api.step.nest(step_name):
         api.catapult.upload(
             input_file=api.raw_io.input_text(file_data),

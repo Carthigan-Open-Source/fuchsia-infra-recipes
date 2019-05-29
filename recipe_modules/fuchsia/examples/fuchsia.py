@@ -109,18 +109,23 @@ PROPERTIES = {
             kind=str,
             help='GCS bucket for uploading checkout, build, and test results',
             default=''),
+    'tryjob':
+        Property(
+            kind=bool,
+            help='Whether or not this is part of a tryjob',
+            default=False),
 }
 
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, target,
              build_type, packages, variants, gn_args, ninja_targets, run_tests,
              runtests_args, device_type, requires_secrets, pave, board, product,
-             test_in_shards, gcs_bucket, host_cmd):
-  upload_results = not api.properties.get('tryjob') and gcs_bucket
+             test_in_shards, gcs_bucket, host_cmd, tryjob):
+  upload_results = not tryjob and gcs_bucket
   build = api.buildbucket.build
 
   if checkout_snapshot:
-    if api.properties.get('tryjob'):
+    if tryjob:
       assert len(build.input.gerrit_changes) == 1
       checkout = api.checkout.from_patchset_snapshot(
           path=api.path['start_dir'],

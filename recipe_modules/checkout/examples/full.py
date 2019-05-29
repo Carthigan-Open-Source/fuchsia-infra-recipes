@@ -27,16 +27,21 @@ PROPERTIES = {
             default='https://fuchsia.googlesource.com/manifest'),
     'use_snapshot':
         Property(kind=bool, help='Checkout from snapshot', default=False),
+    'tryjob':
+        Property(
+            kind=bool,
+            help='Whether or not this is part of a tryjob',
+            default=False),
 }
 
 
-def RunSteps(api, project, remote, use_snapshot):
+def RunSteps(api, project, remote, use_snapshot, tryjob):
   if api.experimental.builder_tester:
     checkout = api.checkout()
   else:
     build = api.buildbucket.build
     if use_snapshot:
-      if api.properties.get('tryjob'):
+      if tryjob:
         assert len(build.input.gerrit_changes) == 1
         checkout = api.checkout.from_patchset_snapshot(
             path=api.path['start_dir'],

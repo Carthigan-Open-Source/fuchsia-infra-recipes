@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from recipe_engine.recipe_api import Property
+
 DEPS = [
     'git',
     'recipe_engine/context',
@@ -14,22 +16,52 @@ DEPS = [
     'recipe_engine/time',
 ]
 
+PROPERTIES = {
+    'path':
+        Property(
+            kind=str,
+            help='Directory to clone into, relative to start_dir',
+            default=None),
+    'branch':
+        Property(kind=str, help='Git branch', default=None),
+    'revision':
+        Property(kind=str, help='Revision', default=None),
+    'remote':
+        Property(kind=str, help='Remote manifest repository', default=None),
+    'checkout_file':
+        Property(
+            kind=str, help='Optional single file to checkout', default=None),
+    'cache':
+        Property(
+            kind=bool, help='Whether to use the reference cache', default=None),
+    'snap_ref':
+        Property(kind=str, help='Commit hash ref to snap to', default=None),
+    'snap_path':
+        Property(
+            kind=str,
+            help='Directory to checkout snap in, relative to start_dir',
+            default=None),
+}
 
-def RunSteps(api):
+
+def RunSteps(api, path, branch, revision, remote, checkout_file, cache,
+             snap_ref, snap_path):
   url = 'https://fuchsia.googlesource.com/fuchsia.git'
+
+  absolute_path = api.path['start_dir'].join(path) if path else None
 
   api.git.checkout(
       url,
-      path=api.properties.get('path'),
-      ref=api.properties.get('revision'),
+      path=absolute_path,
+      ref=revision,
       recursive=True,
       submodules=True,
       submodule_force=True,
-      remote=api.properties.get('remote'),
-      checkout_file=api.properties.get('checkout_file'),
-      cache=api.properties.get('cache'))
+      remote=remote,
+      checkout_file=checkout_file,
+      cache=cache)
 
-  root_dir = api.properties.get('path') or api.path['start_dir'].join('fuchsia')
+  root_dir = absolute_path or api.path['start_dir'].join('fuchsia')
 
   with api.context(cwd=root_dir):
     api.git.get_hash()
@@ -80,22 +112,21 @@ def RunSteps(api):
     # Push it for review
     api.git.push('HEAD:refs/for/master')
 
-  if api.properties.get('snap_ref'):
+  if snap_ref:
     # Snap branch to snap ref.
     api.git.snap_branch(
         url=url,
-        snap_ref=api.properties.get('snap_ref'),
-        branch=api.properties.get('branch'),
+        snap_ref=snap_ref,
+        branch=branch,
         message='example snap',
-        path=api.properties.get('snap_path'),
+        path=api.path['start_dir'].join(snap_path) if snap_path else None,
         push=True,
     )
 
 
 def GenTests(api):
   yield api.test('basic')
-  yield api.test('basic_path') + api.properties(
-      path=api.path['start_dir'].join('foo'))
+  yield api.test('basic_path') + api.properties(path='foo')
   yield api.test('basic_ref') + api.properties(revision='refs/foo/bar')
   yield api.test('basic_branch') + api.properties(revision='refs/heads/testing')
   yield api.test('basic_hash') + api.properties(
@@ -115,7 +146,7 @@ def GenTests(api):
   yield api.test('snap_path') + api.properties(
       snap_ref='5n4p',
       branch='snap_branch',
-      snap_path=api.path['start_dir'].join('snap_workdir'),
+      snap_path='snap_workdir',
   )
   yield api.test('snap_to_same_ref') + api.properties(
       snap_ref='deadbeef',

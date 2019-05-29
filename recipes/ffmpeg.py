@@ -34,10 +34,15 @@ VARIANTS = ['lto', 'thinlto', 'profile', 'asan', 'ubsan']
 PROPERTIES = {
     'project':
         Property(kind=str, help='Jiri remote manifest project', default=None),
+    'tryjob':
+        Property(
+            kind=bool,
+            help='Whether or not this is part of a tryjob',
+            default=False),
 }
 
 
-def RunSteps(api, project):
+def RunSteps(api, project, tryjob):
   checkout = api.checkout.fuchsia_with_options(
       path=api.path['start_dir'],
       build=api.buildbucket.build,
@@ -120,7 +125,7 @@ def RunSteps(api, project):
       output_package=cipd_pkg_file,
   )
 
-  if api.properties.get('tryjob'):
+  if tryjob:
     return
 
   with api.context(infra_steps=True):

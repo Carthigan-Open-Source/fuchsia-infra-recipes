@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building GCC toolchain."""
 
-from recipe_engine.recipe_api import Property, StepFailure
+from recipe_engine.recipe_api import StepFailure
 
 import re
 

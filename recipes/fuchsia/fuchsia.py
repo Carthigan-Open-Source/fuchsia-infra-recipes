@@ -34,6 +34,8 @@ TODO(kjharland, IN-1102)
 
 from google.protobuf import json_format
 
+from recipe_engine.recipe_api import Property
+
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
 
@@ -54,38 +56,47 @@ DEPS = [
     'recipe_engine/swarming',
 ]
 
+PROPERTIES = {
+    'run_tests':
+        Property(kind=bool, help='Whether to run tests', default=False),
+    'gcs_bucket':
+        Property(
+            kind=str,
+            help='GCS bucket to upload build and test results to',
+            default=''),
+}
 
-def RunSteps(api):
-  run_tests = api.properties.get('run_tests', False)
+
+def RunSteps(api, run_tests, gcs_bucket):
   run_tests = run_tests or api.properties.get('build.run_tests', False)
   if run_tests:
-    RunBuildAndTestSteps(api)
+    RunBuildAndTestSteps(api, gcs_bucket)
   else:
-    RunBuildOnlySteps(api)
+    RunBuildOnlySteps(api, gcs_bucket)
 
 
-def RunBuildOnlySteps(api):
+def RunBuildOnlySteps(api, gcs_bucket):
   with api.step.nest('build') as build_step:
-    RunBuildSteps(api, build_step.presentation)
+    RunBuildSteps(api, build_step.presentation, gcs_bucket)
 
 
-def RunBuildAndTestSteps(api):
+def RunBuildAndTestSteps(api, gcs_bucket):
   with api.step.nest('build') as build_step:
-    build = RunBuildSteps(api, build_step.presentation)
+    build = RunBuildSteps(api, build_step.presentation, gcs_bucket)
     build_artifacts = CollectBuildArtifacts(api, build)
 
   with api.step.nest('test'):
-    RunTestSteps(api, build_artifacts)
+    RunTestSteps(api, build_artifacts, gcs_bucket)
 
 
-def RunBuildSteps(api, presentation):
+def RunBuildSteps(api, presentation, gcs_bucket):
   properties = ExtractKeysByPrefix(
       api.properties.thaw(),
       'checkout.',
       'build.',
   )
   builder_name = '{}-subbuild'.format(api.buildbucket.build.builder.builder)
-  build = ScheduleChildBuild(api, builder_name, **properties)
+  build = ScheduleChildBuild(api, builder_name, gcs_bucket, **properties)
   presentation.links[build.builder.builder] = ('https://ci.chromium.org/b/%s' %
                                                build.id)
   builds_dict = api.buildbucket.collect_builds(
@@ -98,7 +109,7 @@ def RunBuildSteps(api, presentation):
   return output_build
 
 
-def RunTestSteps(api, build_artifacts):
+def RunTestSteps(api, build_artifacts, gcs_bucket):
   tryjob = len(api.buildbucket.build_input.gerrit_changes) > 0
 
   # Handle illegal settings around secrets.
@@ -111,7 +122,6 @@ def RunTestSteps(api, build_artifacts):
   all_results = api.testing.test(build_artifacts)
 
   # Upload test results
-  gcs_bucket = api.properties.get('gcs_bucket')
   if gcs_bucket and not tryjob:
     for test_results in all_results:
       test_results.upload_results(
@@ -159,7 +169,7 @@ def ExtractKeysByPrefix(input_dict, *prefixes):
   }
 
 
-def ScheduleChildBuild(api, builder_name, **properties):
+def ScheduleChildBuild(api, builder_name, gcs_bucket, **properties):
   """Schedules a buildbucket job for a builder.
 
   The build receives these input properties by default:
@@ -171,13 +181,14 @@ def ScheduleChildBuild(api, builder_name, **properties):
   Args:
     builder_name (str): The name of the builder to trigger
     properties (Dict): The set of properties to pass to the builder.
+    gcs_bucket (str): The name of the GCS bucket to upload results to.
 
   Returns:
      A Buildbucket Build (https://chromium.googlesource.com/infra/luci/luci-go/+/master/buildbucket/proto/build.proto)
   """
   assert builder_name, "builder_name is required"
   final_properties = {
-      'gcs_bucket': api.properties.get('gcs_bucket'),
+      'gcs_bucket': gcs_bucket,
       'parent_id': str(api.buildbucket.build_id),
   }
   final_properties.update(properties)

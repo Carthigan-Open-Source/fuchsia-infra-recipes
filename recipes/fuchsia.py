@@ -177,6 +177,11 @@ PROPERTIES = {
             kind=str,
             help='Path to the spec file relative to the root of the project being validated',
             default=''),
+    'tryjob':
+        Property(
+            kind=bool,
+            help='Whether or not this is part of a tryjob',
+            default=False),
 }
 
 
@@ -185,7 +190,8 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
              ninja_targets, board, product, exclude_images,
              include_breakpad_symbols, include_symbol_archive, test_in_shards,
              run_tests, runtests_args, test_pool, environment_tags, device_type,
-             pave, test_timeout_secs, requires_secrets, gcs_bucket, spec_path):
+             pave, test_timeout_secs, requires_secrets, gcs_bucket, spec_path,
+             tryjob):
 
   def SynthesizeProto():
     return Fuchsia(
@@ -277,7 +283,6 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
     bootstrap_step.presentation.logs['textproto'] = textpb.MessageToString(
         spec).split('\n')
 
-  tryjob = api.properties.get('tryjob')
   upload_results = not tryjob and spec.gcs_bucket
 
   # Handle illegal settings around secrets.

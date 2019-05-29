@@ -24,10 +24,15 @@ DEPS = [
 PROPERTIES = {
     'platform':
         Property(kind=str, help='CIPD platform for the target', default=None),
+    'tryjob':
+        Property(
+            kind=bool,
+            help='Whether or not this is part of a tryjob',
+            default=False),
 }
 
 
-def RunSteps(api, platform):
+def RunSteps(api, platform, tryjob):
   api.gsutil.ensure_gsutil()
   api.go.ensure_go()
 
@@ -77,7 +82,7 @@ def RunSteps(api, platform):
       with api.context(env_prefixes={'PATH': [go_dir.join('bin')]}):
         api.step('test', [run_bash, '--no-rebuild'])
 
-  if api.properties.get('tryjob'):
+  if tryjob:
     return
 
   go_version = api.file.read_text(

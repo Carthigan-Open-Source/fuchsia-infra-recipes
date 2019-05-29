@@ -40,6 +40,11 @@ PROPERTIES = {
             kind=str,
             help='The CIPD base path to use for package uploads',
             default='fuchsia/infra'),
+    'tryjob':
+        Property(
+            kind=bool,
+            help='Whether or not this is part of a tryjob',
+            default=False),
 }
 
 # The current list of platforms that we build for.
@@ -88,7 +93,7 @@ def UploadPackage(api, bin_name, bin_dir, cipd_path, revision, remote,
   )
 
 
-def RunSteps(api, cipd_path, project, manifest, remote):
+def RunSteps(api, cipd_path, project, manifest, remote, tryjob):
   api.jiri.ensure_jiri()
   api.go.ensure_go()
 
@@ -128,7 +133,7 @@ def RunSteps(api, cipd_path, project, manifest, remote):
           api.go('build', '-o', bin_dir.join(bin_name), pkg)
 
           # Upload to CIPD.
-          if not api.properties.get('tryjob', False):
+          if not tryjob:
             revision = str(build_input.gitiles_commit.id)
             assert revision
             UploadPackage(api, bin_name, bin_dir, cipd_path, revision, remote,

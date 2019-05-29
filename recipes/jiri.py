@@ -30,6 +30,11 @@ PROPERTIES = {
         Property(kind=str, help='Jiri manifest to use'),
     'remote':
         Property(kind=str, help='Remote manifest repository'),
+    'tryjob':
+        Property(
+            kind=bool,
+            help='Whether or not this is part of a tryjob',
+            default=False),
 }
 
 # The current list of platforms that we build for.
@@ -71,7 +76,7 @@ def upload_package(api, name, platform, staging_dir, revision, remote):
   )
 
 
-def RunSteps(api, project, manifest, remote):
+def RunSteps(api, project, manifest, remote, tryjob):
   api.jiri.ensure_jiri()
   api.go.ensure_go()
   api.gsutil.ensure_gsutil()
@@ -110,7 +115,7 @@ def RunSteps(api, project, manifest, remote):
               staging_dir.join('jiri'),
           ]
 
-          if not api.properties.get('tryjob', False):
+          if not tryjob:
             build_time = api.time.utcnow().isoformat()
             ldflags = ' '.join([
                 '-X "fuchsia.googlesource.com/jiri/version.GitCommit=%s"' %
@@ -125,7 +130,7 @@ def RunSteps(api, project, manifest, remote):
           # Build the package.
           api.go(*args)
 
-          if not api.properties.get('tryjob', False):
+          if not tryjob:
             upload_package(api, 'jiri', platform, staging_dir, revision, remote)
 
             api.gsutil.upload(
