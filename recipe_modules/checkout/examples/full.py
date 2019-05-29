@@ -12,6 +12,7 @@ DEPS = [
     'recipe_engine/json',
     'recipe_engine/properties',
     'recipe_engine/path',
+    'recipe_engine/raw_io',
 ]
 
 PROPERTIES = {
@@ -27,6 +28,11 @@ PROPERTIES = {
             default='https://fuchsia.googlesource.com/manifest'),
     'use_snapshot':
         Property(kind=bool, help='Checkout from snapshot', default=False),
+    'is_release_version':
+        Property(
+            kind=bool,
+            help='Whether or not checkout is a release version',
+            default=False),
     'tryjob':
         Property(
             kind=bool,
@@ -35,7 +41,7 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, project, remote, use_snapshot, tryjob):
+def RunSteps(api, project, remote, use_snapshot, is_release_version, tryjob):
   if api.experimental.builder_tester:
     checkout = api.checkout()
   else:
@@ -57,10 +63,12 @@ def RunSteps(api, project, remote, use_snapshot, tryjob):
           manifest='minimal',
           remote=remote,
           project=project,
+          is_release_version=is_release_version,
       )
   assert checkout.root_dir
   assert checkout.snapshot_file
   checkout.checkout_snapshot  # pylint: disable=pointless-statement
+  checkout.release_version  # pylint: disable=pointless-statement
   checkout.upload_results('gcs_bucket')
 
 
@@ -91,6 +99,31 @@ def GenTests(api):
       ),
   ) + api.buildbucket.ci_build(
       git_repo='https://fuchsia.googlesource.com/integration')
+
+  yield api.checkout.test(
+      'global_integration_release_ci',
+      tryjob=False,
+      properties=dict(
+          project='integration',
+          bucket='global',
+          is_release_version=True,
+      ),
+  ) + api.buildbucket.ci_build(
+      git_repo='https://fuchsia.googlesource.com/integration') + api.step_data(
+          'checkout.git describe',
+          api.raw_io.stream_output('releases/20190603_00_RC000'))
+
+  yield api.checkout.test(
+      'global_integration_release_ci_invalid_tag',
+      tryjob=False,
+      properties=dict(
+          project='integration',
+          bucket='global',
+          is_release_version=True,
+      ),
+  ) + api.buildbucket.ci_build(
+      git_repo='https://fuchsia.googlesource.com/integration') + api.step_data(
+          'checkout.git describe', api.raw_io.stream_output('invalidtag'))
 
   yield api.checkout.test(
       'local_integration_tryjob',

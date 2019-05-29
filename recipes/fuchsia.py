@@ -74,6 +74,11 @@ PROPERTIES = {
             help='Whether or not to checkout from a Jiri snapshot.'
             ' Snapshot is expected to be found at revision in repository.',
             default=False),
+    'is_release_version':
+        Property(
+            kind=bool,
+            help='Whether or not checkout is a release version.',
+            default=False),
 
     # --------------------------BUILD-related properties------------------------
     'target':
@@ -188,12 +193,12 @@ PROPERTIES = {
 
 
 def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
-             target, build_type, packages, universe_packages, variants, gn_args,
-             ninja_targets, board, product, exclude_images,
-             include_breakpad_symbols, include_symbol_archive, test_in_shards,
-             run_tests, runtests_args, test_pool, environment_tags, device_type,
-             pave, test_timeout_secs, requires_secrets, gcs_bucket, spec_remote,
-             tryjob):
+             is_release_version, target, build_type, packages,
+             universe_packages, variants, gn_args, ninja_targets, board,
+             product, exclude_images, include_breakpad_symbols,
+             include_symbol_archive, test_in_shards, run_tests, runtests_args,
+             test_pool, environment_tags, device_type, pave, test_timeout_secs,
+             requires_secrets, gcs_bucket, spec_remote, tryjob):
 
   def SynthesizeProto():
     return Fuchsia(
@@ -205,6 +210,8 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
             remote=api.properties.get('checkout.remote') or remote,
             use_snapshot=api.properties.get('checkout.use_snapshot') or
             checkout_snapshot,
+            is_release_version=api.properties.get('checkout.is_release_version')
+            or is_release_version,
         ),
         # TODO(IN-1102): clang_toolchain
         build=Fuchsia.Build(
@@ -311,6 +318,7 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
         remote=spec.checkout.remote,
         project=spec.checkout.project,
         rebase_revision=bb_input.gitiles_commit.id,
+        is_release_version=spec.checkout.is_release_version,
     )
 
   if upload_results:

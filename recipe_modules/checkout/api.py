@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import re
+
 from recipe_engine import recipe_api
 from urlparse import urlparse
 
@@ -11,11 +13,13 @@ from . import patch
 class CheckoutResults(object):
   """Represents a Fuchsia source checkout."""
 
-  def __init__(self, api, root_dir, snapshot_file, is_from_snapshot):
+  def __init__(self, api, root_dir, snapshot_file, is_from_snapshot,
+               release_version):
     self._api = api
     self._root_dir = root_dir
     self._snapshot_file = snapshot_file
     self._is_from_snapshot = is_from_snapshot
+    self._release_version = release_version
 
   @property
   def root_dir(self):
@@ -32,6 +36,11 @@ class CheckoutResults(object):
     """Whether this checkout result is a result of checkout from snapshot"""
     return self._is_from_snapshot
 
+  @property
+  def release_version(self):
+    """Release version of checkout if applicable, otherwise None."""
+    return self._release_version
+
   def upload_results(self, gcs_bucket, build_id=None):
     """Upload snapshot to a given GCS bucket."""
     assert gcs_bucket
@@ -45,14 +54,15 @@ class CheckoutApi(recipe_api.RecipeApi):
 
   CheckoutResults = CheckoutResults
 
-  def __init__(self, project, manifest, attributes, remote, use_snapshot, *args,
-               **kwargs):
+  def __init__(self, project, manifest, attributes, remote, use_snapshot,
+               is_release_version, *args, **kwargs):
     super(CheckoutApi, self).__init__(*args, **kwargs)
     self._project = project
     self._manifest = manifest
     self._attributes = attributes
     self._remote = remote
     self._use_snapshot = use_snapshot
+    self._is_release_version = is_release_version
 
   def __call__(self):
     build = self.m.buildbucket.build
@@ -76,6 +86,7 @@ class CheckoutApi(recipe_api.RecipeApi):
           remote=self._remote,
           project=self._project,
           attributes=self._attributes,
+          is_release_version=self._is_release_version,
       )
 
     return checkout
@@ -271,6 +282,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                            project=None,
                            rebase_revision=None,
                            attributes=(),
+                           is_release_version=False,
                            timeout_secs=40 * 60):
     """Uses Jiri to check out a Fuchsia project.
 
@@ -288,6 +300,7 @@ class CheckoutApi(recipe_api.RecipeApi):
       attributes (seq(str)): A list of jiri manifest attributes; projects or
         packages with matching attributes - otherwise regarded as optional -
         will be downloaded.
+      is_release_version (bool): Whether the checkout is a release version.
       timeout_secs (int): How long to wait for the checkout to complete
           before failing
 
@@ -310,7 +323,10 @@ class CheckoutApi(recipe_api.RecipeApi):
         snapshot_file = self.m.path['cleanup'].join('jiri.snapshot')
         self.m.jiri.snapshot(snapshot_file)
         return self.finalize_checkout(
-            path=path, snapshot_file=snapshot_file, is_from_snapshot=False)
+            path=path,
+            snapshot_file=snapshot_file,
+            is_from_snapshot=False,
+            is_release_version=is_release_version)
 
   def from_commit_snapshot(self, path, gitiles_commit, attributes=()):
     """Uses Jiri to check out Fuchsia from a Jiri snapshot and Gitiles commit.
@@ -462,7 +478,10 @@ class CheckoutApi(recipe_api.RecipeApi):
                      '--keep-redundant-commits')
 
     return self.finalize_checkout(
-        path=path, snapshot_file=snapshot_file, is_from_snapshot=True)
+        path=path,
+        snapshot_file=snapshot_file,
+        is_from_snapshot=True,
+        is_release_version=False)
 
   def _apply_patchfile(self, path, gerrit_change):
     """Parses and applies the PatchFile for the given gerrit change."""
@@ -530,13 +549,34 @@ class CheckoutApi(recipe_api.RecipeApi):
     ).json.output
     return patch.PatchFile.from_json(js)
 
-  def finalize_checkout(self, path, snapshot_file, is_from_snapshot):
+  def _get_release_version(self, path):
+    """Get release version of checkout."""
+    with self.m.context(path.join('integration')):
+      head_tag = self.m.git.describe(
+          tags=True,
+          contains=False,
+          exact_match=True,
+          expected_num=1,
+      )[0]
+    match = re.match(r'releases/(?P<version>\d{8}_\d{2}_RC\d{3})', head_tag)
+    release_version_step_logs = self.m.step.active_result.presentation.logs
+    if not match:
+      raise self.m.step.StepFailure(
+          'Tag {head_tag} does not match release version format.'.format(
+              head_tag=head_tag))
+    version = match.group('version')
+    release_version_step_logs['release_version'] = [version]
+    return version
+
+  def finalize_checkout(self, path, snapshot_file, is_from_snapshot,
+                        is_release_version):
     """Finalizes a checkout; constructs a CheckoutResults object.
 
     Args:
       path (Path): The Fuchsia checkout root.
       snapshot_file (Path): Path to the snapshot file.
       is_from_snapshot (bool): Whether this checkout is from snapshot.
+      is_release_version (bool): Whether this checkout is a release version.
 
     Returns:
       A CheckoutResults containing details of the checkout.
@@ -548,9 +588,14 @@ class CheckoutApi(recipe_api.RecipeApi):
     snapshot_step_logs = self.m.step.active_result.presentation.logs
     snapshot_step_logs['snapshot_contents'] = snapshot_contents.split('\n')
 
+    # If using a release version, get the release version.
+    release_version = (
+        self._get_release_version(path) if is_release_version else None)
+
     return CheckoutResults(
         api=self,
         root_dir=path,
         snapshot_file=snapshot_file,
         is_from_snapshot=is_from_snapshot,
+        release_version=release_version,
     )

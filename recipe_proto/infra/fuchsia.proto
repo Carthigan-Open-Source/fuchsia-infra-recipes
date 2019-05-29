@@ -61,6 +61,9 @@ message Fuchsia {
 
     // The remote integration manifest repository.
     string remote = 7;
+
+    // Whether or not checkout is a release version.
+    bool is_release_version = 8;
   }
 
   // Describes how to build Fuchsia.

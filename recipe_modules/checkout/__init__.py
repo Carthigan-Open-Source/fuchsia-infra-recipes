@@ -49,4 +49,10 @@ PROPERTIES = {
             help='Whether or not to checkout from a Jiri snapshot.'
             ' Snapshot is expected to be found at revision in repository.',
             default=False),
+    'checkout.is_release_version':
+        Property(
+            param_name="is_release_version",
+            kind=bool,
+            help='Whether or not checkout is a release version.',
+            default=False),
 }

@@ -239,6 +239,7 @@ class GitApi(recipe_api.RecipeApi):
                contains=False,
                exact_match=True,
                expected_num=None,
+               test_data=None,
                **kwargs):
     """
     Describe a commit by its tag(s).
@@ -252,10 +253,14 @@ class GitApi(recipe_api.RecipeApi):
         commit.
       expected_num (int): If specified, raise exception if expected number
         of tags which describe the given commit is not equal to actual.
+      test_data (func): If specified, overwrite step test data.
 
     Returns:
       list: tag(s) describing the commit.
     """
+    if test_data is None:
+      test_data = lambda: self.m.raw_io.test_api.stream_output(
+          'testtag1\ntesttag2')
     cmd = ['describe']
     if tags is True:
       cmd.append('--tags')
@@ -265,10 +270,7 @@ class GitApi(recipe_api.RecipeApi):
       cmd.append('--exact-match')
     cmd.append(commit)
     output = self(
-        *cmd,
-        stdout=self.m.raw_io.output(),
-        step_test_data=lambda: self.m.raw_io.test_api.stream_output(
-            'testtag1\ntesttag2'),
+        *cmd, stdout=self.m.raw_io.output(), step_test_data=test_data,
         **kwargs).stdout.strip()
     tags = output.split('\n')
     if expected_num is not None and len(tags) != expected_num:

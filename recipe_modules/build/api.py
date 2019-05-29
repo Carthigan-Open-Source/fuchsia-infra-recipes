@@ -438,6 +438,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         if match:
           gn_args.append('build_info_version="%s"' %
                          match.group('candidate_name'))
+    elif checkout.release_version:
+      gn_args.append('build_info_version="{version}"'.format(
+          version=checkout.release_version))
+
+    if checkout.release_version or checkout.checkout_snapshot:
       # Parse product & board out of their paths
       if product:
         product_base = os.path.splitext(os.path.basename(product))[0]

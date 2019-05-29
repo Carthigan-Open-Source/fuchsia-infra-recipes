@@ -87,12 +87,17 @@ PROPERTIES = {
             kind=bool,
             help='Whether to build generated sources specifically.',
             default=False),
+    'release_version':
+        Property(
+            kind=str, help='The release version of the checkout.',
+            default=None),
 }
 
 
 def RunSteps(api, target, build_type, packages, universe_packages, variants,
              gn_args, ninja_targets, board, product, build_images, gcs_bucket,
-             checkout_snapshot, export_compdb, build_generated_sources):
+             checkout_snapshot, export_compdb, build_generated_sources,
+             release_version):
   upload_results = gcs_bucket
 
   if upload_results:
@@ -105,7 +110,8 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
       api=api,
       root_dir=api.path['start_dir'],
       snapshot_file=api.path['start_dir'].join('snapshot'),
-      is_from_snapshot=checkout_snapshot)
+      is_from_snapshot=checkout_snapshot,
+      release_version=release_version)
 
   if api.experimental.builder_tester:
     build = api.build(checkout, collect_build_metrics=True)
@@ -202,6 +208,17 @@ def GenTests(api):
           board='topaz/boards/x64.gni',
       ),
   )
+
+  yield api.build.test(
+      'release_with_version',
+      properties=dict(
+          build_type='release',
+          release_version='19700101_00_RC077',
+          product='topaz/products/default.gni',
+          board='topaz/boards/x64.gni',
+      ),
+  )
+
   yield api.build.test(
       'lto',
       properties=dict(build_type='lto'),
