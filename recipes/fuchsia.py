@@ -248,24 +248,23 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
             requires_secrets,
         ))
 
+  # Resolve the build input to always contain a Gitiles commit.
+  bb_build = api.buildbucket.build
+  api.build_input_resolver.resolve(
+      bb_build.input,
+      default_project_url='https://fuchsia.googlesource.com/fuchsia',
+  )
+  bb_input = bb_build.input
+
   # Attempt to load the proto API from the given spec_file. If the file was
   # specified but not found, temporarily treat this as a warning to support a
   # soft-transition away from properties, and synthesize it from the input
   # properties. If the file fails to parse, treat this as a failure.
-  bb_build = api.buildbucket.build
-  bb_input = api.build_input_resolver.resolve(
-      bb_build.input,
-      default_project_url='https://fuchsia.googlesource.com/fuchsia',
-  )
   with api.step.nest('load spec') as bootstrap_step:
     try:
-      # TODO(kjharland): Update the original bb build's input to bb_input,
-      # rather than doing it only for loading specs.
-      _build_for_specs = copy.deepcopy(bb_build)
-      _build_for_specs.input.CopyFrom(bb_input)
       bootstrap_step.presentation.step_text = "loading spec"
       spec = api.textproto.load_from_build(
-          build=_build_for_specs,
+          build=bb_build,
           spec_remote=spec_remote,
           spec_dir=DEFAULT_SPEC_DIR,
           Type=Fuchsia,

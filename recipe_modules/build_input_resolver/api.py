@@ -54,13 +54,18 @@ class BuildInputResolverApi(recipe_api.RecipeApi):
     '''Resolves the current Buildbucket build input.
 
     Args:
-      orig: The Buildbucket build input.
+      orig: The Buildbucket build input. This is modified in-place with the
+        resolved commit.
       default_project_url (string): URL to the project to set in the
         output BuildInput when the original build input is empty. Must
         but a valid URL matching: $scheme://$netloc/$path
+
+    Returns:
+      The resolved build input.
     '''
     if not self._resolved_input:
       self._resolved_input = self._resolve_once(orig, default_project_url)
+      orig.CopyFrom(self._resolved_input)
     return self._resolved_input
 
   def _resolve_once(self, orig, default_project_url):
