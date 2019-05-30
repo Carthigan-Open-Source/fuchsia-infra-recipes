@@ -544,8 +544,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     # of `system` (i.e., running after the system partition is mounted).
     storage_free_build = STORAGE_FULL not in build_artifacts.images
     arg_key = 'zircon.autorun.%s' % ('boot' if storage_free_build else 'system')
-    botanist_cmd.append('%s=/boot/bin/sh+/boot/%s' % (
-        arg_key, RUNCMDS_BOOTFS_PATH))
+    botanist_cmd.append('%s=/boot/bin/sh+/boot/%s' %
+                        (arg_key, RUNCMDS_BOOTFS_PATH))
 
     isolated_hash = self._isolate_build_artifacts(isolate_tree, build_artifacts)
 
@@ -630,8 +630,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     # of `system` (i.e., running after the system partition is mounted).
     storage_free_build = STORAGE_FULL not in build_artifacts.images
     arg_key = 'zircon.autorun.%s' % ('boot' if storage_free_build else 'system')
-    botanist_cmd.append('%s=/boot/bin/sh+/boot/%s' % (
-        arg_key, RUNCMDS_BOOTFS_PATH))
+    botanist_cmd.append('%s=/boot/bin/sh+/boot/%s' %
+                        (arg_key, RUNCMDS_BOOTFS_PATH))
 
     # To freely archive files from the build directory, the source, and those we
     # dynamically create, we create a tree of symlinks in a fresh directory and
@@ -906,10 +906,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     self._create_runcmds_script(device_type, test_cmds, runcmds_path)
 
     # Inject the runcmds script into the bootfs image.
-    if not pave and device_type != 'QEMU':
-      zbi_name = 'netboot'
-    else:
-      zbi_name = 'zircon-a'
+    [zbi_name] = [
+        image['name']
+        for image in build_artifacts.images.values()
+        if '--boot' in image.get(
+            'bootserver_%s' %
+            ('netboot' if not pave and device_type != 'QEMU' else 'pave'), [])
+    ]
     new_zbi_filename = 'test-infra.zbi'
     new_zbi_path = build_artifacts.fuchsia_build_dir.join(new_zbi_filename)
     self.m.zbi.copy_and_extend(
