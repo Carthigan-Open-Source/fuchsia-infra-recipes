@@ -462,7 +462,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     goma_context, goma_jobs = self._setup_toolchain(gn_args)
 
-    with self.m.step.nest('build'):
+    # macos_sdk() is a no-op when the platform is not mac.
+    with self.m.macos_sdk(), self.m.step.nest('build'):
       with goma_context():
         self._with_options(
             build=build,

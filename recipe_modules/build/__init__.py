@@ -5,6 +5,7 @@ DEPS = [
     'infra/gn',
     'infra/goma',
     'infra/gsutil',
+    'infra/macos_sdk',
     'infra/minfs',
     'infra/ninja',
     'infra/release',
