@@ -445,6 +445,7 @@ def GenTests(api):
       'deadbeef',
   ])
 
+  # TODO(kjharland): Use TextProtoTestApi.
   test_spec_data = textpb.MessageToString(
       Fuchsia(
           checkout=Fuchsia.Checkout(

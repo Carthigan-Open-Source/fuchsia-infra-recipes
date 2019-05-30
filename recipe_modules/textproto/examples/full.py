@@ -25,7 +25,7 @@ PROPERTIES = {
     'test': Property(kind=str, help='the name of the test case to run'),
 }
 
-TestProtoMessage = textpb.MessageToString(ExampleSpec(value='example_value'))
+TestProtoMessage = ExampleSpec(value='example_value')
 
 
 class TestBed(object):
@@ -61,7 +61,7 @@ def ExpectSuccess(api, build):
       spec_dir="specs",
       Type=ExampleSpec,
   )
-  assert textpb.MessageToString(message) == TestProtoMessage, message
+  assert message == TestProtoMessage, message
 
 
 def ExpectNotFoundError(api, build):
@@ -108,7 +108,7 @@ def GenTests(api):
           handler=ExpectNotFoundError,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
-      api.step_data('build_init', retcode=2)
+      api.textproto.spec_not_found()
   )
   yield (
       testbed.register(
@@ -126,7 +126,7 @@ def GenTests(api):
           handler=ExpectParseError,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
-      api.step_data('build_init', retcode=0, stdout=api.raw_io.output(''))
+      api.textproto.spec_loaded_ok(ExampleSpec())
   )
   yield (
       testbed.register(
@@ -135,7 +135,7 @@ def GenTests(api):
           handler=ExpectParseError,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
-      api.step_data('build_init', retcode=0, stdout=api.raw_io.output('not a proto'))
+      api.step_data('build_init', retcode=0, stdout=api.raw_io.output('this is not a proto'))
   )
   yield (
       testbed.register(
@@ -144,6 +144,6 @@ def GenTests(api):
           handler=ExpectSuccess,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
-      api.step_data('build_init', retcode=0, stdout=api.raw_io.output(TestProtoMessage))
+      api.textproto.spec_loaded_ok(TestProtoMessage)
   )
   #yapf:enable
