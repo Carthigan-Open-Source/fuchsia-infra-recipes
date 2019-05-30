@@ -9,7 +9,7 @@ from google.protobuf import text_format as textpb
 from recipe_engine.config import Enum, List, Set, Single
 from recipe_engine.recipe_api import Property
 
-from PB.recipe_modules.infra.fuchsia.fuchsia import Fuchsia
+from PB.infra.fuchsia import Fuchsia
 
 TARGETS = ['arm64', 'x64']
 
@@ -504,7 +504,8 @@ def GenTests(api):
       'cq',
       tryjob=True,
       properties={},
-      steps=[default_gitiles_refs_steps, spec_not_found()],
+      steps=[default_gitiles_refs_steps,
+             spec_not_found()],
   )
 
   # Test cases for running tests.
@@ -562,7 +563,8 @@ def GenTests(api):
           target='x64',
           packages=['//topaz/packages:default'],
       ),
-      steps=[default_gitiles_refs_steps, spec_not_found()],
+      steps=[default_gitiles_refs_steps,
+             spec_not_found()],
   )
 
   # Test passing universe packages.
@@ -627,7 +629,8 @@ def GenTests(api):
           device_type='QEMU',
           checkout_snapshot=False,
       ),
-      steps=[default_gitiles_refs_steps, spec_not_found()],
+      steps=[default_gitiles_refs_steps,
+             spec_not_found()],
   )
 
   yield api.fuchsia.test(
