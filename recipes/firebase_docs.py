@@ -279,6 +279,9 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
       api.step('firebase deploy', [
           node_modules_dir.join('.bin', 'firebase'),
           'deploy',
+          '--only',
+          'hosting',
+          '--debug',
       ])
 
 

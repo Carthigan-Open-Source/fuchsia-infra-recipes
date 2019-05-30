@@ -1182,7 +1182,10 @@
   {
     "cmd": [
       "[START_DIR]/cipd/node_modules/.bin/firebase",
-      "deploy"
+      "deploy",
+      "--only",
+      "hosting",
+      "--debug"
     ],
     "cwd": "[START_DIR]/firebase",
     "env": {
