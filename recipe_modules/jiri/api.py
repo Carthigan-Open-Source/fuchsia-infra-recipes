@@ -7,6 +7,9 @@ from recipe_engine import recipe_api
 # Flags added to all jiri commands.
 COMMON_FLAGS = ['-vv', '-time', '-j=50']
 
+# Default jiri version.
+JIRI_VERSION = 'git_revision:5679fd9e6edbc306040add106ecedbb4769c2c64'
+
 
 class JiriApi(recipe_api.RecipeApi):
   """JiriApi provides support for Jiri managed checkouts."""
@@ -26,11 +29,11 @@ class JiriApi(recipe_api.RecipeApi):
     name = kwargs.pop('name', 'jiri ' + subcommand)
     return self.m.step(name, full_cmd, **kwargs)
 
-  def ensure_jiri(self, version=None):
+  def ensure_jiri(self, version=JIRI_VERSION):
     with self.m.step.nest('ensure_jiri'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('fuchsia/tools/jiri/${platform}', version or 'stable')
+        pkgs.add_package('fuchsia/tools/jiri/${platform}', version)
         cipd_dir = self.m.path['start_dir'].join('cipd', 'jiri')
         self.m.cipd.ensure(cipd_dir, pkgs)
         self._jiri_executable = cipd_dir.join('jiri')
