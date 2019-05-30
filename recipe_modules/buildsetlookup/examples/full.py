@@ -17,6 +17,8 @@ def RunSteps(api):
       step_name='test',
       builder='fuchsia/ci/garnet-x64-qemu_kvm',
       buildset='commit/gitiles/fuchsia.googlesource.com/topaz/+/e3127e0bd6d57da7a5959ee70eb0a396590e6d53',
+      # Buildbucket SUCCESS status is 12.
+      build_status=12,
   )
 
 

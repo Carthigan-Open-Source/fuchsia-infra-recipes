@@ -4,6 +4,9 @@
 
 from recipe_engine import recipe_api
 
+# Default buildsetlookup version.
+BUILDSETLOOKUP_VERSION = 'git_revision:6d396fabbcf4777d512466990d247bdde55c3e46'
+
 
 class BuildSetLookupApi(recipe_api.RecipeApi):
   """APIs for retrieving the build ID for a given buildset and builder ID."""
@@ -12,7 +15,12 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
     super(BuildSetLookupApi, self).__init__(*args, **kwargs)
     self._buildset_lookup_tool = None
 
-  def __call__(self, step_name, builder, buildset, leak_to=None):
+  def __call__(self,
+               step_name,
+               builder,
+               buildset,
+               build_status=None,
+               leak_to=None):
     """Retrieves the build ID for a given buildset and builder ID.
 
     Args:
@@ -23,6 +31,8 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
       buildset (str): A fully-qualified buildbucket V2 buildset tag,
         consisting of commit/gitiles/<host>/<repo>/+/<commit ID>.  For example:
         'commit/gitiles/fuchsia.googlesource.com/topaz/+/e3127e0bd6d57da7a5959ee70eb0a396590e6d53'.
+      build_status (int): The expected buildbucket status code of the build. If
+        None, use tool's default (12, SUCCESS).
       leak_to (Path): If leak_to is provided, it must be a Path object. This path will be used in
         place of a random temporary file, and the file will not be deleted at the end of the step.
     """
@@ -35,17 +45,18 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
         '-build-set',
         buildset,
     ]
+    if build_status:
+      step_args.extend(['-build-status', build_status])
 
     return self.m.step(
         step_name, step_args, stdout=self.m.raw_io.output(leak_to=leak_to))
 
-  def ensure_buildset_lookup(self, version=None):
+  def ensure_buildset_lookup(self, version=BUILDSETLOOKUP_VERSION):
     """Ensures that the buildset lookup tool is installed."""
     with self.m.step.nest('ensure_buildset_lookup'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('fuchsia/infra/buildsetlookup/${platform}', version or
-                         'latest')
+        pkgs.add_package('fuchsia/infra/buildsetlookup/${platform}', version)
         cipd_dir = self.m.path['start_dir'].join('cipd', 'buildsetlookup')
         self.m.cipd.ensure(cipd_dir, pkgs)
         self._buildset_lookup_tool = cipd_dir.join('buildsetlookup')
