@@ -101,7 +101,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
             self.m.testing.tasks_step_data(
                 self.m.swarming.task_result(
                     id='1', name='test', outputs=outputs)))
-        extra_steps.append(self.test_step_data())
+        extra_steps.append(self.m.testing.test_step_data())
 
     # Assemble the return value.
     ret = super(FuchsiaTestApi, self).test(name)
@@ -130,71 +130,3 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
       # Provided steps override implicit steps.
       ret += s
     return ret
-
-  def shards_step_data(self, shards, load_back=True):
-    """Returns mock step data for test shards.
-
-    This should be used by any test which calls api.fuchsia.test*() and expects
-    to shard tests.
-
-    Args:
-      shards (seq[api.testsharder.Shard]): A set of example shards which should
-        be used as step data for the result of invoking the testsharder.
-
-    Returns:
-      RecipeTestApi.step_data for the extract_results step.
-    """
-    # The step 'downloading build artifacts.load test shards from json' is to moke
-    # shard data for isolate download shards. After this fuchsia.test_api split to build.test_api
-    # and testing.test_api, each of them will have their own shards_step_data() to return the
-    # shards step data with their specific step_name.
-    if load_back:
-      return self.m.testsharder.execute(
-               step_name='create test shards', shards=shards) +\
-             self.m.testsharder.execute(
-                step_name='download build artifacts.load test shards', shards=shards)
-
-    return self.m.testsharder.execute(
-        step_name='create test shards', shards=shards)
-
-  def test_step_data(self, failure=False, shard_name=''):
-    """Returns mock step data for test results.
-
-    This should be used by any test which calls api.fuchsia.test*() and expects
-    it to make it to the tests analysis phase.
-
-    Args:
-      failure (bool): Whether a test failed or not.
-
-    Returns:
-      RecipeTestApi.step_data for the extract_results step.
-    """
-    result = 'FAIL' if failure else 'PASS'
-
-    if shard_name:
-      step_name = '%s test results.extract' % shard_name
-    else:
-      step_name = 'extract results'
-
-    summary_json = self.m.json.dumps({
-        'tests': [{
-            'name': 'hello',
-            'output_file': 'hello.out',
-            'result': result
-        }, {
-            'name': 'benchmark.catapult_json',
-            'output_file': 'benchmark.catapult_json',
-            'result': result
-        }],
-        'outputs': {
-            'goodbye-txt': 'goodbye.txt'
-        }
-    })
-    return self.step_data(
-        step_name,
-        self.m.raw_io.output_dir({
-            'summary.json': summary_json,
-            'hello.out': 'hello',
-            'goodbye.txt': 'goodbye',
-            'benchmark.catapult_json': '["dummy_catapult_data"]',
-        }))

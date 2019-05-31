@@ -673,7 +673,8 @@ def GenTests(api):
       bb_build=ci_build,
       steps=[
           spec_not_found(),
-          api.fuchsia.shards_step_data(
+          api.testing.shards_step_data(
+              step_name='create test shards',
               shards=[
                   api.testsharder.shard(
                       name='QEMU',
@@ -697,8 +698,7 @@ def GenTests(api):
                       ],
                       dimensions=dict(device_type='NUC'),
                   ),
-              ],
-              load_back=False),
+              ]),
           api.testing.tasks_step_data(
               api.swarming.task_result(
                   id='610',
@@ -711,6 +711,6 @@ def GenTests(api):
                   outputs=testrunner_outputs,
               ),
           ),
-          api.fuchsia.test_step_data(shard_name='QEMU'),
-          api.fuchsia.test_step_data(shard_name='NUC'),
+          api.testing.test_step_data(shard_name='QEMU'),
+          api.testing.test_step_data(shard_name='NUC'),
       ])

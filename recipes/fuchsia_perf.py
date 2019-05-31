@@ -263,7 +263,7 @@ def GenTests(api):
       ),
       steps=[
           buildbucket_get_response,
-          api.fuchsia.test_step_data(failure=True),
+          api.testing.test_step_data(failure=True),
       ],
   )
 

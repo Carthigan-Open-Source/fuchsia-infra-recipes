@@ -84,7 +84,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     })
     return self.step_data('download build artifacts.read args.json', args)
 
-  def shards_step_data(self, shards):
+  def shards_step_data(self, shards, step_name=''):
     """Returns mock step data for test shards.
 
     This should be used by any test which calls api.fuchsia.test*() and expects
@@ -97,8 +97,9 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     Returns:
       RecipeTestApi.step_data for the extract_results step.
     """
-    return self.m.testsharder.execute(
-        step_name='download build artifacts.load test shards', shards=shards)
+    if not step_name:
+      step_name = 'download build artifacts.load test shards'
+    return self.m.testsharder.execute(step_name=step_name, shards=shards)
 
   def tasks_step_data(self, *task_results):
     """Returns mock step data for collecting Swarming test tasks.

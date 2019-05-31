@@ -880,10 +880,10 @@ def GenTests(api):
       'collect', api.swarming.collect(task_results=[booted_device_task_result]))
 
   qemu_test_data = (
-      qemu_trigger_data + qemu_collect_data + api.fuchsia.test_step_data())
+      qemu_trigger_data + qemu_collect_data + api.testing.test_step_data())
   failed_core_test_data = qemu_trigger_data + failed_core_test_collect_data
   device_test_data = (
-      device_trigger_data + device_collect_data + api.fuchsia.test_step_data())
+      device_trigger_data + device_collect_data + api.testing.test_step_data())
 
   yield (api.test('ci_arm64') + ci_build + api.properties(
       project='zircon',
