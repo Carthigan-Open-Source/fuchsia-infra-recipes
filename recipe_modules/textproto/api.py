@@ -5,9 +5,17 @@
 from google.protobuf import text_format as textpb
 from recipe_engine import recipe_api
 
+import base64
+
+BUILD_INIT_VERSION = 'git_revision:be0386fbb33c5ad10174ba2eb956a2a2ffa85d6f'
+
 
 class TextProtoApi(recipe_api.RecipeApi):
   """API for working with textproto files."""
+
+  def __init__(self, *args, **kwargs):
+    super(TextProtoApi, self).__init__(*args, **kwargs)
+    self._build_init_path = None
 
   class ParseError(Exception):
     pass
@@ -15,39 +23,69 @@ class TextProtoApi(recipe_api.RecipeApi):
   class NotFoundError(Exception):
     pass
 
-  def load_from_build_input(self, build_input, path, Type):
+  def _ensure_build_init(self):
+    with self.m.step.nest('ensure_build_init'):
+      with self.m.context(infra_steps=True):
+        pkgs = self.m.cipd.EnsureFile()
+        pkgs.add_package('fuchsia/infra/build_init/${platform}',
+                         BUILD_INIT_VERSION)
+        build_init_dir = self.m.path['start_dir'].join('cipd', 'build_init')
+        self.m.cipd.ensure(build_init_dir, pkgs)
+        self._build_init_path = build_init_dir.join('build_init')
+        return self._build_init_path
+
+  def load_from_build(self, build, spec_remote, spec_dir, Type):
     """Loads a textproto message from the given Buildbucket build input.
 
-        If the build input is for a gitiles commit, the Gitiles host, project,
-        and ref are inferred from the build input and the spec is fetched from
-        Gitiles.
+    If the build input is for a gitiles commit, the Gitiles host, project,
+    and ref are inferred from the build input and the spec is fetched from
+    Gitiles.
 
-        If the build input is for a gerrit change, the project is rebased on top
-        of the parent gitiles_commit in build_input.
+    If the build input is for a gerrit change, the project is rebased on top
+    of the parent gitiles_commit in build.
 
-        Args:
-          build_input: The resolved build input (See BuildInputResolverApi).
-          path (string): The path to the file relative to the project root.
-          Type: A factory constructor text_format.Message type to load the proto
-            into.
+    Args:
+      build: The BB build, with a resolved build input  (See BuildInputResolverApi).
+      spec_remote (string): URL of the specs git repository.
+      spec_dir (string): The directory within spec_remote containing specs.
 
-        Returns:
-          spec (Type): The parsed proto API spec.
+    Returns:
+      spec (Type): The parsed proto API spec.
 
-        Raises:
-          AssertionError if no Buildbucket build input is provided.
-          NotFoundError if the spec file could not be located.
-          ParseError if the proto fails to parse into the given Type.
-        """
-    if build_input.gerrit_changes:
-      change = build_input.gerrit_changes[0]
-      parent = build_input.gitiles_commit
-      textproto = self._read_file_from_gerrit_change(change, parent, path)
-    else:
-      change = build_input.gitiles_commit
-      textproto = self._read_file_from_gitiles_commit(change, path)
+    Raises:
+      NotFoundError if the spec file could not be located.
+      ParseError if the proto fails to parse into the given Type.
+    """
 
-    if not textproto.strip():
+    self._ensure_build_init()
+    assert self._build_init_path
+    # build_init takes a text build.proto on stdin. base64 encode just in case
+    # the input contains non utf-8 text which breaks logdog.
+    build_msg = base64.b64encode(build.SerializeToString())
+    cmd = [
+        self._build_init_path,
+        '-spec_remote',
+        spec_remote,
+        '-spec_dir',
+        spec_dir,
+    ]
+
+    # build_init creates a git checkout. Do this in separate directory to avoid
+    # clashing with jiri checkout.
+    with self.m.context(cwd=self.m.path.mkdtemp('build_init_workspace')):
+      step_result = self.m.step(
+          name='build_init',
+          cmd=cmd,
+          stdin=self.m.raw_io.input_text(data=build_msg),
+          stdout=self.m.raw_io.output(),
+          ok_ret=(0, 2)  # 0 = ok, 2 = file not found.
+      )
+
+    if step_result.retcode == 2:
+      raise TextProtoApi.NotFoundError()
+
+    textproto = step_result.stdout.strip()
+    if not textproto:
       # Return parse error if the file is empty. google.protobuf considers
       # that a valid proto so this results in an empty spec otherwise.
       raise TextProtoApi.ParseError('file is empty')
@@ -56,69 +94,3 @@ class TextProtoApi(recipe_api.RecipeApi):
       return textpb.Merge(textproto, Type())
     except Exception as e:
       raise TextProtoApi.ParseError(e)
-
-  def _read_file_from_gerrit_change(self, change, parent, path):
-    """Fetches raw file contents from a Gerrit change.
-
-      Args:
-        change: The input Gerrit change.
-        parent: The parent change to rebase on top of.
-        path (string): The path to the file relative to the project root.
-
-      Returns:
-        The string contents of the file.
-
-      Raises:
-        NotFoundError if the file could not be located.
-      """
-    wd = self.m.path['start_dir'].join('textproto_api', change.project)
-
-    # Checkout the patchset.
-    changeno = str(change.change)
-    patchset = change.patchset
-    self.m.git.checkout(
-        url="https://{}/{}".format(change.host, change.project),
-        ref='refs/changes/{}/{}/{}'.format(changeno[-2:], changeno, patchset),
-        remote='origin',
-        path=wd,
-        cache=False,
-        submodules=False,
-    )
-
-    # Rebase on top of the parent.
-    with self.m.context(cwd=wd):
-      self.m.git('fetch', 'origin', parent.id)
-      self.m.git.rebase('FETCH_HEAD')
-
-    # Read the file.
-    path = wd.join(path)
-    if not self.m.path.exists(path):
-      raise TextProtoApi.NotFoundError(path)
-    contents = self.m.file.read_text(name='read %s' % path, source=path)
-    return contents
-
-  def _read_file_from_gitiles_commit(self, commit, path):
-    """Fetches raw file contents from Gitiles.
-
-        The Gitiles host, project, and ref are inferred from the current
-        Buildbucket build input. This works whether the input is a GerritChange
-        or a GitilesCommit.
-
-        Args:
-          path (string): The path to the file relative to the project root.
-
-        Returns:
-          The string contents of the file.
-
-        Raises:
-          NotFoundError if the url is not found.
-        """
-    try:
-      return self.m.gitiles.fetch(
-          host=commit.host,
-          project=commit.project,
-          ref=commit.id,
-          path=path,
-      )
-    except (self.m.url.HTTPError, self.m.url.InfraHTTPError) as e:
-      raise TextProtoApi.NotFoundError(e)

@@ -1,0 +1,51 @@
+[
+  {
+    "cmd": [],
+    "name": "ensure_build_init"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/build_init",
+      "-ensure-file",
+      "fuchsia/infra/build_init/${platform} git_revision:be0386fbb33c5ad10174ba2eb956a2a2ffa85d6f",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure_build_init.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:be0\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/build_init/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/build_init/build_init",
+      "-spec_remote",
+      "https://fuchsia.googlesource.com/fuchsia",
+      "-spec_dir",
+      "specs"
+    ],
+    "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
+    "name": "build_init",
+    "stdin": "ekISQAoYZnVjaHNpYS5nb29nbGVzb3VyY2UuY29tEgdwcm9qZWN0GghkZWFkYmVlZiIRcmVmcy9oZWFkcy9tYXN0ZXI=",
+    "stdout": "/path/to/tmp/"
+  },
+  {
+    "jsonResult": null,
+    "name": "$result"
+  }
+]

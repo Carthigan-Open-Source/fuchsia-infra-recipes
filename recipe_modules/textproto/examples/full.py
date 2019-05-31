@@ -18,6 +18,7 @@ DEPS = [
     'recipe_engine/path',
     'recipe_engine/properties',
     'recipe_engine/url',
+    'recipe_engine/raw_io',
 ]
 
 PROPERTIES = {
@@ -33,16 +34,16 @@ class TestBed(object):
   def __init__(self):
     self._tests = {}
 
-  def register(self, api, name, handler, build_input):
+  def register(self, api, name, handler, build):
     self._tests[name] = {
         "handler": handler,
-        "build_input": build_input,
+        "build": build,
     }
     return api.test(name) + api.properties(test=name)
 
   def run(self, api, name):
     test = self._tests[name]
-    test['handler'](api, test['build_input'])
+    test['handler'](api, test['build'])
 
 
 # Global Test bed for all cases in this example.
@@ -53,147 +54,96 @@ def RunSteps(api, test):
   testbed.run(api, test)
 
 
-def ExpectSuccess(api, build_input):
-  spec_path = api.properties['spec_path']
-  message = api.textproto.load_from_build_input(build_input, spec_path,
-                                                ExampleSpec)
+def ExpectSuccess(api, build):
+  message = api.textproto.load_from_build(
+      build=build,
+      spec_remote="https://fuchsia.googlesource.com/fuchsia",
+      spec_dir="specs",
+      Type=ExampleSpec,
+  )
   assert textpb.MessageToString(message) == TestProtoMessage, message
 
 
-def ExpectNotFoundError(api, build_input):
-  spec_path = api.properties['spec_path']
+def ExpectNotFoundError(api, build):
   try:
-    api.textproto.load_from_build_input(build_input, spec_path, ExampleSpec)
+    api.textproto.load_from_build(
+        build=build,
+        spec_remote="https://fuchsia.googlesource.com/fuchsia",
+        spec_dir="specs",
+        Type=ExampleSpec,
+    )
   except api.textproto.NotFoundError:
     pass
 
 
-def ExpectParseError(api, build_input):
-  spec_path = api.properties['spec_path']
+def ExpectParseError(api, build):
   try:
-    api.textproto.load_from_build_input(build_input, spec_path, ExampleSpec)
+    api.textproto.load_from_build(
+        build=build,
+        spec_remote="https://fuchsia.googlesource.com/fuchsia",
+        spec_dir="specs",
+        Type=ExampleSpec,
+    )
   except api.textproto.ParseError:
     pass
 
 
 def GenTests(api):
-  resolved_try_input = build_pb2.Build.Input(
-      gerrit_changes=[
-          common_pb2.GerritChange(
-              host='fuchsia-review.googlesource.com',
+  example_build = build_pb2.Build(
+      input=build_pb2.Build.Input(
+          gitiles_commit=common_pb2.GitilesCommit(
+              host='fuchsia.googlesource.com',
               project='project',
-              change=456789,
-              patchset=1,
-          ),
-      ],
-      gitiles_commit=common_pb2.GitilesCommit(
-          host='fuchsia.googlesource.com',
-          project='project',
-          ref='refs/heads/master',
-          id='deadbeef',
-      ),
-  )
-
-  resolved_ci_input = build_pb2.Build.Input(
-      gitiles_commit=common_pb2.GitilesCommit(
-          host='fuchsia.googlesource.com',
-          project='project',
-          ref='refs/heads/master',
-          id='deadbeef',
-      ),)
+              ref='refs/heads/master',
+              id='deadbeef',
+          ),),)
 
   spec_name = 'spec.cfg'
-  spec_path = api.path['start_dir'].join('textproto_api', 'project', spec_name)
-  read_spec_step_name = 'read [START_DIR]/textproto_api/project/' + spec_name
-
-  def gitiles_spec_url(bi, spec_name):
-    commit = bi.gitiles_commit
-    return 'https://{host}/{repo}/+/{commit}/{path}'.format(
-        host=commit.host,
-        repo=commit.project,
-        commit=commit.id,
-        path=spec_name,
-    )
-
-  def gitiles_not_found_error(bi):
-    url = gitiles_spec_url(bi, spec_name)
-    step_name = 'fetch {}?format=TEXT'.format(url)
-    return api.url.error(step_name, status_code=404)
-
-  def gitiles_load_from_build_input(bi, data):
-    url = gitiles_spec_url(bi, spec_name)
-    step_name = 'fetch {}?format=TEXT'.format(url)
-    return api.gitiles.fetch(step_name, data=data)
 
   #yapf:disable
   yield (
       testbed.register(
           api,
-          name="gitiles_200",
-          handler=ExpectSuccess,
-          build_input=resolved_ci_input) +
-      api.properties(spec_path=spec_name)  +
-      gitiles_load_from_build_input(resolved_ci_input, TestProtoMessage)
-  )
-
-  yield (
-      testbed.register(
-          api,
-          name="gitiles_404",
+          name="spec_file_not_found",
           handler=ExpectNotFoundError,
-          build_input=resolved_ci_input) +
+          build=example_build) +
       api.properties(spec_path=spec_name)  +
-      gitiles_not_found_error(resolved_ci_input)
+      api.step_data('build_init', retcode=2)
   )
-
   yield (
       testbed.register(
           api,
-          name="patchset_spec_is_missing",
+          name="fatal_error",
           handler=ExpectNotFoundError,
-          build_input=resolved_try_input) +
-      api.properties(spec_path=spec_name)
+          build=example_build) +
+      api.properties(spec_path=spec_name)  +
+      api.step_data('build_init', retcode=1)
   )
-
   yield (
       testbed.register(
           api,
-          name="patchset_spec_is_ok",
+          name="spec_file_is_empty",
+          handler=ExpectParseError,
+          build=example_build) +
+      api.properties(spec_path=spec_name)  +
+      api.step_data('build_init', retcode=0, stdout=api.raw_io.output(''))
+  )
+  yield (
+      testbed.register(
+          api,
+          name="parse_error",
+          handler=ExpectParseError,
+          build=example_build) +
+      api.properties(spec_path=spec_name)  +
+      api.step_data('build_init', retcode=0, stdout=api.raw_io.output('not a proto'))
+  )
+  yield (
+      testbed.register(
+          api,
+          name="spec_file_is_ok",
           handler=ExpectSuccess,
-          build_input=resolved_try_input) +
-      api.properties(spec_path=spec_name) +
-      api.path.exists(spec_path) +
-      api.step_data(
-          read_spec_step_name,
-          api.file.read_text(TestProtoMessage),
-      )
-  )
-
-  yield (
-      testbed.register(
-          api,
-          name="patchset_spec_is_empty",
-          handler=ExpectParseError,
-          build_input=resolved_try_input) +
-      api.properties(spec_path=spec_name) +
-      api.path.exists(spec_path) +
-      api.step_data(
-          read_spec_step_name,
-          api.file.read_text(''),
-      )
-  )
-
-  yield (
-      testbed.register(
-          api,
-          name="patchset_spec_is_malformed",
-          handler=ExpectParseError,
-          build_input=resolved_try_input) +
-      api.properties(spec_path=spec_name) +
-      api.path.exists(spec_path) +
-      api.step_data(
-          read_spec_step_name,
-          api.file.read_text('this is not a textproto'),
-      )
+          build=example_build) +
+      api.properties(spec_path=spec_name)  +
+      api.step_data('build_init', retcode=0, stdout=api.raw_io.output(TestProtoMessage))
   )
   #yapf:enable

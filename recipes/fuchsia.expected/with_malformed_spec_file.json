@@ -3,23 +3,57 @@
     "cmd": [],
     "name": "load spec",
     "~followup_annotations": [
-      "@@@STEP_TEXT@loading textproto infra/config/generated/ci/builder@@@",
+      "@@@STEP_TEXT@loading spec@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
   {
+    "cmd": [],
+    "name": "load spec.ensure_build_init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::url]/resources/pycurl.py",
-      "--url",
-      "https://fuchsia.googlesource.com/fuchsia/+/2d72510e447ab60a9728aeea2362d8be2cbd7789/infra/config/generated/ci/builder?format=TEXT",
-      "--status-json",
-      "/path/to/tmp/json",
-      "--outfile",
-      "/path/to/tmp/"
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/build_init",
+      "-ensure-file",
+      "fuchsia/infra/build_init/${platform} git_revision:be0386fbb33c5ad10174ba2eb956a2a2ffa85d6f",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
-    "name": "load spec.fetch https://fuchsia.googlesource.com/fuchsia/+/2d72510e447ab60a9728aeea2362d8be2cbd7789/infra/config/generated/ci/builder?format=TEXT",
+    "infra_step": true,
+    "name": "load spec.ensure_build_init.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:be0\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/build_init/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/build_init/build_init",
+      "-spec_remote",
+      "http://fuchsia.googlesource.com/integration",
+      "-spec_dir",
+      "infra/config/generated"
+    ],
+    "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
+    "name": "load spec.build_init",
+    "stdin": "CNDsgNmu8bWSfBIWCgdmdWNoc2lhEgJjaRoHYnVpbGRlciIvdXNlcjpsdWNpLXNjaGVkdWxlckBhcHBzcG90LmdzZXJ2aWNlYWNjb3VudC5jb20yBgi5wqLYBXpiEmAKGGZ1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbRIHZnVjaHNpYRooMmQ3MjUxMGU0NDdhYjYwYTk3MjhhZWVhMjM2MmQ4YmUyY2JkNzc4OSIRcmVmcy9oZWFkcy9tYXN0ZXI=",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -27,7 +61,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "failed to parse infra/config/generated/ci/builder: 1:1 : Message type \"recipe_modules.infra.fuchsia.Fuchsia\" has no field named \"this\"."
+      "humanReason": "failed to parse spec: 1:1 : Message type \"recipe_modules.infra.fuchsia.Fuchsia\" has no field named \"this\"."
     },
     "name": "$result"
   }
