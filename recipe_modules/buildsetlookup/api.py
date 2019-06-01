@@ -45,7 +45,7 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
         '-build-set',
         buildset,
     ]
-    if build_status:
+    if build_status is not None:
       step_args.extend(['-build-status', build_status])
 
     return self.m.step(
