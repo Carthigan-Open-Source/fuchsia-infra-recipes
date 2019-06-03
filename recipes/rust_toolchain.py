@@ -182,7 +182,7 @@ def RunSteps(api, repository, branch, revision):
       'write config.toml', config_file,
       BUILD_CONFIG.format(
           prefix=pkg_dir,
-          linker=cipd_dir.join('bin', 'clang'),
+          linker=cipd_dir.join('bin', 'clang++'),
           cc=cipd_dir.join('bin', 'clang'),
           cxx=cipd_dir.join('bin', 'clang++'),
           ar=cipd_dir.join('bin', 'llvm-ar'),
