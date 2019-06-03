@@ -9,13 +9,14 @@ import re
 
 DEPS = [
     'infra/git',
-    'infra/gitiles',
     'infra/goma',
     'infra/gsutil',
     'infra/hash',
+    'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',
+    'recipe_engine/isolated',
     'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/platform',
@@ -44,22 +45,23 @@ LLVM_PROJECT_GIT = 'https://fuchsia.googlesource.com/third_party/llvm-project'
 PROPERTIES = {
     'repository':
         Property(kind=str, help='Git repository URL', default=LLVM_PROJECT_GIT),
-    'branch':
-        Property(kind=str, help='Git branch', default='refs/heads/master'),
     'revision':
         Property(kind=str, help='Revision', default=None),
     'platform':
         Property(kind=str, help='CIPD platform for the target', default=None),
+    'clang_toolchain':
+        Property(
+            kind=str, help='Clang toolchain used to build', default='goma')
 }
 
 
-def RunSteps(api, repository, branch, revision, platform):
-  api.gitiles.ensure_gitiles()
+def RunSteps(api, repository, revision, platform, clang_toolchain):
   api.goma.ensure_goma()
-  api.gsutil.ensure_gsutil()
 
-  if not revision:
-    revision = api.gitiles.refs(repository).get(branch, None)
+  gitiles_commit = api.buildbucket.build_input.gitiles_commit
+  if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
+    repository = 'https://%s/%s' % (gitiles_commit.host, gitiles_commit.project)
+    revision = gitiles_commit.id
 
   # TODO: factor this out into a host_build recipe module.
   host_platform = '%s-%s' % (api.platform.name.replace('win', 'windows'), {
@@ -81,7 +83,7 @@ def RunSteps(api, repository, branch, revision, platform):
       pkgs = api.cipd.EnsureFile()
       pkgs.add_package('infra/cmake/${platform}', 'version:3.9.2')
       pkgs.add_package('infra/ninja/${platform}', 'version:1.8.2')
-      pkgs.add_package('fuchsia/clang/${platform}', 'goma')
+      pkgs.add_package('fuchsia/clang/${platform}', clang_toolchain)
       if platform.startswith('linux'):
         pkgs.add_package('fuchsia/sysroot/%s' % platform, 'latest', 'sysroot')
       if platform.startswith('fuchsia'):
@@ -94,7 +96,7 @@ def RunSteps(api, repository, branch, revision, platform):
 
   with api.context(infra_steps=True):
     llvm_dir = api.path['start_dir'].join('llvm-project')
-    api.git.checkout(repository, llvm_dir, ref=revision, submodules=True)
+    revision = api.git.checkout(repository, llvm_dir, ref=revision)
 
   # build llvm
   with api.goma.build_with_goma():
@@ -143,9 +145,14 @@ def RunSteps(api, repository, branch, revision, platform):
       # TODO: deduplicate these flags with clang_toolchain recipe.
       if platform.startswith('linux'):
         extra_options.extend([
-            '-DCMAKE_SHARED_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
-            '-DCMAKE_MODULE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
-            '-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
+            '-DCMAKE_%s_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread' % mode
+            for mode in ['SHARED', 'MODULE', 'EXE']
+        ])
+      elif platform.startswith('mac'):
+        extra_options.extend([
+            '-DCMAKE_%s_LINKER_FLAGS=-nostdlib++ %s' %
+            (mode, cipd_dir.join('lib', 'libc++.a'))
+            for mode in ['SHARED', 'MODULE', 'EXE']
         ])
       elif platform == 'fuchsia':
         extra_options.extend([
@@ -228,6 +235,10 @@ def RunSteps(api, repository, branch, revision, platform):
   assert m, 'Cannot determine LLVM version'
   llvm_version = m.group(1)
 
+  isolated = api.isolated.isolated(pkg_dir)
+  isolated.add_dir(pkg_dir)
+  isolated.archive('isolate')
+
   cipd_pkg_name = 'fuchsia/lib/llvm/%s' % platform
   pkg_def = api.cipd.PackageDefinition(
       package_name=cipd_pkg_name, package_root=pkg_dir, install_mode='copy')
@@ -246,7 +257,7 @@ def RunSteps(api, repository, branch, revision, platform):
     api.step('Package is up-to-date', cmd=None)
     return
 
-  cipd_pin = api.cipd.register(
+  api.cipd.register(
       package_name=cipd_pkg_name,
       package_path=cipd_pkg_file,
       refs=['latest'],
@@ -257,22 +268,20 @@ def RunSteps(api, repository, branch, revision, platform):
       },
   )
 
-  api.gsutil.upload(
-      'fuchsia',
-      cipd_pkg_file,
-      api.gsutil.join('lib', 'llvm', platform, cipd_pin.instance_id),
-      unauthenticated_url=True)
-
 
 def GenTests(api):
   revision = '75b05681239cb309a23fcb4f8864f177e5aa62da'
   for platform in PLATFORMS:
-    yield (api.test(platform.replace('-', '_') + '_existing_pkg') +
-           api.properties(platform=platform) +
-           api.gitiles.refs('refs', ('refs/heads/master', revision)))
-    yield (api.test(platform.replace('-', '_') + '_new_revision') +
-           api.properties(platform=platform) +
-           api.gitiles.refs('refs', ('refs/heads/master', revision)) +
-           api.step_data(
-               'cipd search fuchsia/lib/llvm/%s ' % platform + 'git_revision:' +
-               revision, api.json.output({'result': []})))
+    yield (
+        api.test(platform.replace('-', '_') + '_existing_pkg') +
+        api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision) +
+        api.properties(platform=platform) +
+        api.step_data('git rev-parse', api.raw_io.stream_output(revision)))
+    yield (
+        api.test(platform.replace('-', '_') + '_new_revision') +
+        api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision) +
+        api.properties(platform=platform) +
+        api.step_data('git rev-parse', api.raw_io.stream_output(revision)) +
+        api.step_data(
+            'cipd search fuchsia/lib/llvm/%s ' % platform + 'git_revision:' +
+            revision, api.json.output({'result': []})))
