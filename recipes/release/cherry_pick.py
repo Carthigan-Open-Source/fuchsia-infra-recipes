@@ -13,6 +13,7 @@ DEPS = [
     'infra/git',
     'infra/jiri',
     'infra/auto_roller',
+    'infra/release',
     'recipe_engine/context',
     'recipe_engine/file',
     'recipe_engine/json',
@@ -55,7 +56,7 @@ PROPERTIES = {
             default=None),
 }
 
-COMMIT_MESSAGE = """[cherrypick] Cherry-pick onto {version}
+COMMIT_SUFFIX = """Cherry-pick onto {version}
 
 Cherry-picks:
 {cherry_picks}
@@ -123,8 +124,20 @@ def RunSteps(api, branch, cherry_picks, pins, remote, gerrit_project, version):
         project_edits.append((project, ref))
       api.jiri.edit_manifest(snapshot_file, projects=project_edits)
 
-    message = COMMIT_MESSAGE.format(
-        cherry_picks=''.join(cherry_picks), pins=''.join(pins), version=version)
+    # Extract the version into TWO match groups
+    m = re.match(r"^(\d{8}_\d{2}_RC)(\d{2})$", version)
+    # Increment the RC # in the second match group
+    # Recombine to form the new version
+    tag = m.groups()[0] + str(int(m.groups()[1]) + 1).zfill(2)
+
+    message = '{prefix}{tag} {message}'.format(
+        prefix=api.release.COMMIT_MESSAGE_PREFIX,
+        tag=tag,
+        message=COMMIT_SUFFIX.format(
+            cherry_picks=''.join(cherry_picks),
+            pins=''.join(pins),
+            version=version),
+    )
 
     api.auto_roller.attempt_roll(
         gerrit_project=gerrit_project,
@@ -135,12 +148,6 @@ def RunSteps(api, branch, cherry_picks, pins, remote, gerrit_project, version):
         commit_untracked=True,
         dry_run=True,
     )
-
-    # Extract the version into TWO match groups
-    m = re.match(r"^(\d{8}_\d{2}_RC)(\d{2})$", version)
-    # Increment the RC # in the second match group
-    # Recombine to form the new version
-    tag = m.groups()[0] + str(int(m.groups()[1]) + 1).zfill(2)
 
     with api.context(cwd=release_path):
       api.git('tag', tag)
