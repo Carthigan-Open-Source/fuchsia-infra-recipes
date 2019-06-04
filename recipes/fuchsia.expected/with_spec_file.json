@@ -31,7 +31,7 @@
       "-root",
       "[START_DIR]/cipd/build_init",
       "-ensure-file",
-      "fuchsia/infra/build_init/${platform} git_revision:be0386fbb33c5ad10174ba2eb956a2a2ffa85d6f",
+      "fuchsia/infra/build_init/${platform} git_revision:29b84f3107953e2a8b47442e7745df868b223bca",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -43,7 +43,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:be0\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:29b\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/build_init/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",

@@ -7,7 +7,7 @@ from recipe_engine import recipe_api
 
 import base64
 
-BUILD_INIT_VERSION = 'git_revision:be0386fbb33c5ad10174ba2eb956a2a2ffa85d6f'
+BUILD_INIT_VERSION = 'git_revision:29b84f3107953e2a8b47442e7745df868b223bca'
 
 
 class TextProtoApi(recipe_api.RecipeApi):
