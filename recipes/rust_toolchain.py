@@ -190,8 +190,8 @@ def RunSteps(api, repository, branch, revision):
           gomacc=api.goma.goma_dir.join('gomacc'),
           host_triple=PLATFORM_TO_TRIPLE[host_platform],
           thinlto=str(not api.platform.is_mac).lower(),
-          ldflags='-static-libstdc++ -ldl -lpthread'
-          if not api.platform.is_mac else '',
+          ldflags='-static-libstdc++ -ldl -lpthread' if not api.platform.is_mac
+          else '-nostdlib++ %s' % cipd_dir.join('lib', 'libc++.a'),
       ))
 
   cargo_dir = staging_dir.join('.cargo')
