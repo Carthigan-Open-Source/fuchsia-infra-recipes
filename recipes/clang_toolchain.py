@@ -348,8 +348,21 @@ def RunSteps(api, repository, platform):
         ])
     elif api.platform.name == 'mac':
       options.extend([
-          '-DLLVM_ENABLE_LTO=OFF',
+          '-D{BOOTSTRAP_}CMAKE_%s_LINKER_FLAGS=-nostdlib++ %s' %
+          (mode, cipd_dir.join('lib', 'libc++.a'))
+          for mode in ['SHARED', 'MODULE', 'EXE']
       ])
+
+      if prod:
+        options.extend([
+            '-DCMAKE_%s_LINKER_FLAGS=-nostdlib++ %s' %
+            (mode, cipd_dir.join('lib', 'libc++.a'))
+            for mode in ['SHARED', 'MODULE', 'EXE']
+        ])
+      else:
+        options.extend([
+            '-DLLVM_ENABLE_LTO=OFF',
+        ])
 
     # STAGE2_ prefixed flags are passed to the second stage by the first stage build.
     if ci:
@@ -518,6 +531,14 @@ def GenTests(api):
   ) + api.runtime(is_luci=True, is_experimental=False) +
          api.platform.name('linux') + api.properties(platform='linux-amd64') +
          api.gitiles.refs('refs', ('refs/heads/master', 'b' * 40)))
+
+  yield (api.test('mac_prod') + api.buildbucket.ci_build(
+      project='fuchsia',
+      bucket='prod',
+      git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
+      revision='a' * 40,
+  ) + api.runtime(is_luci=True, is_experimental=False) +
+         api.platform.name('mac') + api.properties(platform='mac-amd64'))
 
   yield (
       api.test('cipd') + api.buildbucket.ci_build(
