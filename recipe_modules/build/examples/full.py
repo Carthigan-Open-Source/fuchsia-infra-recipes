@@ -364,14 +364,3 @@ def GenTests(api):
       'generated_sources',
       properties=dict(build_generated_sources=True),
   )
-
-  # Test case for case when re-runing Ninja isn't a no-op.
-  yield (api.build.test(
-      'ninja_noop',
-      properties=dict(
-          target='x64',
-          gcs_bucket='###fuchsia-build###',
-      ),
-      create_shards=False,
-  ) + api.step_data('build.build fuchsia.ninja.fuchsia check',
-                    api.raw_io.stream_output('ninja: foo')))

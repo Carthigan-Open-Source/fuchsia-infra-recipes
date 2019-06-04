@@ -291,7 +291,6 @@
       "manifest-x64"
     ],
     "name": "build.build fuchsia.ninja.zircon",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_END@json.output[failure_json_summary] (invalid)@@@",
