@@ -86,7 +86,7 @@ def RunSteps(api, platform, tryjob):
     return
 
   go_version = api.file.read_text(
-      'read go version', go_dir.join('VERSION'), test_data='go1.8')
+      'read go version', go_dir.join('VERSION'), test_data='go1.8').strip()
   assert go_version, 'Cannot determine Go version'
 
   cipd_pkg_name = 'fuchsia/go/' + target_platform
