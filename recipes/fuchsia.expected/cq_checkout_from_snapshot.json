@@ -117,8 +117,7 @@
     ],
     "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
     "name": "load spec.build_init",
-    "stdin": "CNDsgNmu8bWSfBIXCgdmdWNoc2lhEgN0cnkaB2J1aWxkZXIiHHVzZXI6Y29tbWl0LWJvdEBjaHJvbWl1bS5vcmcyBgi5wqLYBXp0EkAKGGZ1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbRIHZnVjaHNpYRoIZGVhZGJlZWYiEXJlZnMvaGVhZHMvbWFzdGVyGjAKH2Z1Y2hzaWEtcmV2aWV3Lmdvb2dsZXNvdXJjZS5jb20SB2Z1Y2hzaWEYwMQHIAc=",
-    "stdout": "/path/to/tmp/",
+    "stdin": "CNDsgNmu8bWSfBIXCgdmdWNoc2lhEgN0cnkaB2J1aWxkZXIiHHVzZXI6Y29tbWl0LWJvdEBjaHJvbWl1bS5vcmcyBgi5wqLYBXp0EkAKGGZ1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbRIHZnVjaHNpYRoIZGVhZGJlZWYiEXJlZnMvaGVhZHMvbWFzdGVyGjAKH2Z1Y2hzaWEtcmV2aWV3Lmdvb2dsZXNvdXJjZS5jb20SB2Z1Y2hzaWEYwMQHIAeaARgKD2NxX2V4cGVyaW1lbnRhbBIFZmFsc2U=",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -248,8 +247,7 @@
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
     "infra_step": true,
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
+    "name": "git rev-parse"
   },
   {
     "cmd": [
@@ -434,7 +432,6 @@
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
     "name": "get build_info_version.git show",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -791,7 +788,6 @@
     ],
     "infra_step": true,
     "name": "build.build fuchsia.fvm.blk size",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@filesizes@[START_DIR]/out/x64/fvm.blk: \t111@@@",
@@ -882,7 +878,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

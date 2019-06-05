@@ -361,8 +361,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/super",
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
+    "name": "git rev-parse"
   },
   {
     "cmd": [
@@ -431,7 +430,6 @@
     "name": "git diff"
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

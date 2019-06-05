@@ -381,7 +381,6 @@
     ],
     "infra_step": true,
     "name": "build.build fuchsia.ninja.clang-crashreports.find reproducers",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@glob@[START_DIR]/out/x64/clang-crashreports/[START_DIR]/out/x64/clang-crashreports/foo.sh@@@",
@@ -401,7 +400,6 @@
     ],
     "infra_step": true,
     "name": "build.build fuchsia.ninja.clang-crashreports.find foo files",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@glob@[START_DIR]/out/x64/clang-crashreports/[START_DIR]/out/x64/clang-crashreports/foo.cpp@@@",

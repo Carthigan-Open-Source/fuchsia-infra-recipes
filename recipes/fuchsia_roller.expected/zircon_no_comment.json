@@ -128,7 +128,6 @@
     "cwd": "[START_DIR]/garnet",
     "infra_step": true,
     "name": "read_manifest_zircon.jiri manifest",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -356,7 +355,6 @@
     "cwd": "[START_DIR]/garnet",
     "infra_step": true,
     "name": "check for no-op commit",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@hello@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -369,8 +367,7 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "infra_step": true,
-    "name": "git diff",
-    "stdout": "/path/to/tmp/"
+    "name": "git diff"
   },
   {
     "cmd": [
@@ -380,8 +377,7 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "infra_step": true,
-    "name": "git hash-object",
-    "stdout": "/path/to/tmp/"
+    "name": "git hash-object"
   },
   {
     "cmd": [
@@ -454,7 +450,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

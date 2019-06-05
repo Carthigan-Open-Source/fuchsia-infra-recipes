@@ -4,8 +4,7 @@
       "cat",
       "{\"Name\": \"Name\", \"Value\": 1}"
     ],
-    "name": "write json to file",
-    "stdout": "[TMP_BASE]/data.json"
+    "name": "write json to file"
   },
   {
     "cmd": [],
@@ -48,7 +47,6 @@
     "name": "bqupload insert"
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

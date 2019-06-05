@@ -239,7 +239,6 @@
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
     "name": "binutils-gdb.git rev-parse",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -501,7 +500,6 @@
     "cwd": "[START_DIR]/gcc",
     "infra_step": true,
     "name": "gcc.git rev-parse",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -593,7 +591,6 @@
       "--show-sdk-path"
     ],
     "name": "xcrun",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@raw_io.output[sdk-path]@/some/xcode/path@@@",
       "@@@STEP_LOG_END@raw_io.output[sdk-path]@@@"
@@ -1413,7 +1410,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

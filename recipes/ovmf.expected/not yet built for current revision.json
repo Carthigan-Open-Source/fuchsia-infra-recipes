@@ -175,8 +175,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/edk2",
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
+    "name": "git rev-parse"
   },
   {
     "cmd": [
@@ -309,7 +308,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

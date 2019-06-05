@@ -248,8 +248,7 @@
     ],
     "cwd": "[START_DIR]/bloaty_src",
     "infra_step": true,
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
+    "name": "git rev-parse"
   },
   {
     "cmd": [
@@ -408,7 +407,6 @@
     ],
     "cwd": "[START_DIR]/bloaty_build",
     "name": "xcrun",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@raw_io.output[sdk-path]@/some/xcode/path@@@",
       "@@@STEP_LOG_END@raw_io.output[sdk-path]@@@"
@@ -616,7 +614,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

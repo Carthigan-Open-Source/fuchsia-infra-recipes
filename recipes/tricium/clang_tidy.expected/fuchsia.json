@@ -721,7 +721,6 @@
       "/path/to/tmp/json"
     ],
     "name": "merge compdbs.read zircon compdb",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -744,7 +743,6 @@
       "/path/to/tmp/json"
     ],
     "name": "merge compdbs.read compdb",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -827,7 +825,6 @@
       "HEAD^"
     ],
     "name": "clang-tidy.get changed files",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -862,7 +859,6 @@
       "[CLEANUP]/clang_tidy_fixes.yaml"
     ],
     "name": "clang-tidy.load yaml",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -902,7 +898,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

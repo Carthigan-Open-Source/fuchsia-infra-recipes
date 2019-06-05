@@ -128,7 +128,6 @@
     "cwd": "[START_DIR]/garnet",
     "infra_step": true,
     "name": "read_manifest_zircon.jiri manifest",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",

@@ -134,7 +134,6 @@
     ],
     "infra_step": true,
     "name": "flutter/flutter.read_manifest_external/github.com/flutter/flutter.jiri manifest",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -181,7 +180,6 @@
     "name": "rmtree [CLEANUP]/sandbox-flutter-dart_tmp_1"
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

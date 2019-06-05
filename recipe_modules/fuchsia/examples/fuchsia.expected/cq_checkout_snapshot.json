@@ -124,8 +124,7 @@
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
     "infra_step": true,
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
+    "name": "git rev-parse"
   },
   {
     "cmd": [
@@ -310,7 +309,6 @@
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
     "name": "get build_info_version.git show",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -698,7 +696,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

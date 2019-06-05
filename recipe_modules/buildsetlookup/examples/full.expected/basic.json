@@ -41,11 +41,9 @@
       "-build-status",
       "12"
     ],
-    "name": "test",
-    "stdout": "/path/to/tmp/"
+    "name": "test"
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

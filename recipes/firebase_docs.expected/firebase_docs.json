@@ -271,8 +271,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/api-docs-resources",
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
+    "name": "git rev-parse"
   },
   {
     "cmd": [
@@ -853,7 +852,6 @@
     ],
     "infra_step": true,
     "name": "build.build fuchsia.fvm.blk size",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@filesizes@[START_DIR]/out/x64/fvm.blk: \t111@@@",
@@ -1004,7 +1002,6 @@
     ],
     "infra_step": true,
     "name": "dartdoc.list dart packages",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/topaz/public/dart/fuchsia@@@",
@@ -1024,7 +1021,6 @@
     ],
     "infra_step": true,
     "name": "dartdoc.list fuchsia packages",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/topaz/public/dart/fuchsia/lib/fuchsia.dart@@@",
@@ -1125,7 +1121,6 @@
       "--format=json"
     ],
     "name": "rustdoc.gn desc",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1194,7 +1189,6 @@
     "name": "firebase deploy"
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

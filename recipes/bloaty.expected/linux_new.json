@@ -248,8 +248,7 @@
     ],
     "cwd": "[START_DIR]/bloaty_src",
     "infra_step": true,
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
+    "name": "git rev-parse"
   },
   {
     "cmd": [
@@ -616,7 +615,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

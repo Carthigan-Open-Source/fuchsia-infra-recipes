@@ -85,7 +85,6 @@
     "name": "verify licenses"
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

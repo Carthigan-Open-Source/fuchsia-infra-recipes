@@ -228,7 +228,6 @@
     "name": "manifest up-to-date; nothing to roll"
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

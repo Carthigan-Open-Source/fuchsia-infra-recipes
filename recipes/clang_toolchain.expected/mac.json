@@ -364,8 +364,7 @@
     ],
     "cwd": "[START_DIR]/llvm-project",
     "infra_step": true,
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
+    "name": "git rev-parse"
   },
   {
     "cmd": [
@@ -534,7 +533,6 @@
       "--show-sdk-path"
     ],
     "name": "xcrun",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@raw_io.output[sdk-path]@/some/xcode/path@@@",
       "@@@STEP_LOG_END@raw_io.output[sdk-path]@@@"
@@ -739,7 +737,6 @@
     ],
     "cwd": "[START_DIR]/zlib/src",
     "name": "zlib.git rev-parse",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1063,7 +1060,6 @@
     ],
     "cwd": "[START_DIR]/libxml2/src",
     "name": "libxml2.git rev-parse",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1401,7 +1397,6 @@
       "aarch64-fuchsia"
     ],
     "name": "generate runtimes.json",
-    "stdout": "[CLEANUP]/clang_tmp_1/clang-darwin/lib/runtime.json",
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output[runtime.json] (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output[runtime.json] (exception)@No JSON object could be decoded@@@",
@@ -1420,8 +1415,7 @@
       "--alias",
       "x86_64-fuchsia"
     ],
-    "name": "generate x86_64-fuchsia.manifest",
-    "stdout": "[CLEANUP]/clang_tmp_1/clang-darwin/lib/x86_64-fuchsia.manifest"
+    "name": "generate x86_64-fuchsia.manifest"
   },
   {
     "cmd": [
@@ -1435,8 +1429,7 @@
       "--alias",
       "aarch64-fuchsia"
     ],
-    "name": "generate aarch64-fuchsia.manifest",
-    "stdout": "[CLEANUP]/clang_tmp_1/clang-darwin/lib/aarch64-fuchsia.manifest"
+    "name": "generate aarch64-fuchsia.manifest"
   },
   {
     "cmd": [
@@ -1459,8 +1452,7 @@
       "[START_DIR]/zlib/src/zlib.h",
       "4-22"
     ],
-    "name": "generate license",
-    "stdout": "[CLEANUP]/clang_tmp_1/clang-darwin/LICENSE"
+    "name": "generate license"
   },
   {
     "cmd": [],
@@ -1473,7 +1465,7 @@
       "-root",
       "[CACHE]/isolated_client",
       "-ensure-file",
-      "infra/tools/luci/isolated/${platform} git_revision:4520b945a32ae72645adf048ff86bfdc87ac9810",
+      "infra/tools/luci/isolated/${platform} git_revision:82f395186c5d0d93f1326c1e57be8aec84812029",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1485,7 +1477,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:452\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:82f\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/isolated/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -1515,7 +1507,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

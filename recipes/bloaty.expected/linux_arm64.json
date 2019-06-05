@@ -248,8 +248,7 @@
     ],
     "cwd": "[START_DIR]/bloaty_src",
     "infra_step": true,
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
+    "name": "git rev-parse"
   },
   {
     "cmd": [
@@ -581,7 +580,6 @@
     "name": "Package is up-to-date"
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

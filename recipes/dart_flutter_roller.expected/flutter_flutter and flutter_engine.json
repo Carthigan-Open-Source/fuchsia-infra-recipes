@@ -134,7 +134,6 @@
     ],
     "infra_step": true,
     "name": "flutter/flutter.read_manifest_external/github.com/flutter/flutter.jiri manifest",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -477,7 +476,6 @@
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
     "name": "flutter/flutter.git rev-parse",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -574,7 +572,6 @@
     ],
     "infra_step": true,
     "name": "flutter/engine.read_manifest_external/github.com/flutter/engine.jiri manifest",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -917,7 +914,6 @@
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
     "name": "flutter/engine.git rev-parse",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1014,7 +1010,6 @@
     ],
     "infra_step": true,
     "name": "skia.read_manifest_external/skia.googlesource.com/skia.jiri manifest",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1090,7 +1085,6 @@
     ],
     "infra_step": true,
     "name": "dart sdk.read_manifest_dart/sdk.jiri manifest",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1357,7 +1351,6 @@
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/dart",
     "infra_step": true,
     "name": "dart sdk.git rev-parse",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1536,7 +1529,6 @@
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
     "name": "third-party dart packages.git ls-files",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1609,7 +1601,6 @@
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
     "name": "third-party dart packages.git rev-parse",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@revision@deadbeef@@@",
@@ -1638,7 +1629,6 @@
     ],
     "infra_step": true,
     "name": "third-party dart packages.read_manifest_third_party/dart-pkg.jiri manifest",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1727,7 +1717,6 @@
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "check for no-op commit",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@hello@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -1740,8 +1729,7 @@
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "git diff",
-    "stdout": "/path/to/tmp/"
+    "name": "git diff"
   },
   {
     "cmd": [
@@ -1751,8 +1739,7 @@
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "git hash-object",
-    "stdout": "/path/to/tmp/"
+    "name": "git hash-object"
   },
   {
     "cmd": [
@@ -1825,7 +1812,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

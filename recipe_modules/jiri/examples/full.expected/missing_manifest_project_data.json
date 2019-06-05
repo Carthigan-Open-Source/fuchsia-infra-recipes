@@ -198,7 +198,6 @@
       "minimal"
     ],
     "name": "read_manifest_test/project.jiri manifest",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
@@ -223,7 +222,6 @@
       "minimal"
     ],
     "name": "read_manifest_test/import.jiri manifest",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
@@ -248,7 +246,6 @@
       "minimal"
     ],
     "name": "read_manifest_test/package.jiri manifest",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
@@ -477,7 +474,6 @@
     "name": "jiri project clean"
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]
