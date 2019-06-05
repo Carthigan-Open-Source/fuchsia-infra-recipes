@@ -14,7 +14,6 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
 
     Args:
       name: Test name.
-      gcs_bucket: A gcs_bucket to upload result
       properties: A required dict of properties to override for this test.
 
     Returns:

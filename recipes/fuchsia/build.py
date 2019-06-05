@@ -42,7 +42,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, gcs_bucket, parent_id, tryjob):
-  upload_results = not tryjob and gcs_bucket
+  upload_results = bool(gcs_bucket)
   checkout = api.checkout()
 
   if upload_results:
@@ -110,7 +110,6 @@ def GenTests(api):
       'default_cq',
       tryjob=True,
       properties=dict({
-          'gcs_bucket': 'fuchsia-infra',
           'checkout.project': 'integration',
           'checkout.manifest': 'minimal',
           'checkout.remote': 'https://fuchsia.googlesource.com/manifest',

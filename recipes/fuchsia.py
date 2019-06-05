@@ -282,7 +282,7 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
     bootstrap_step.presentation.logs['textproto'] = textpb.MessageToString(
         spec).split('\n')
 
-  upload_results = not tryjob and spec.gcs_bucket
+  upload_results = bool(spec.gcs_bucket)
 
   # Handle illegal settings around secrets.
   if spec.test.requires_secrets:

@@ -57,7 +57,6 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
           project='integration',
           target='x64',
           packages=['//bundles/buildbot:core'],
-          gcs_bucket='###fuchsia-build###',
       )
     if 'buildbucket' in properties:
       # Re-evaluate this restriction if a test really needs to specify its
@@ -75,6 +74,8 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
               gerrit_project=project,
               tryjob=True,
           ))
+    else:
+      final_properties['gcs_bucket'] = '###fuchsia-build###'
 
     # Provided properties override the defaults.
     final_properties.update(properties)

@@ -69,7 +69,6 @@
       "@@@STEP_LOG_LINE@textproto@  pool: \"fuchsia.tests\"@@@",
       "@@@STEP_LOG_LINE@textproto@  timeout_secs: 2400@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
-      "@@@STEP_LOG_LINE@textproto@gcs_bucket: \"###fuchsia-build###\"@@@",
       "@@@STEP_LOG_LINE@textproto@@@@",
       "@@@STEP_LOG_END@textproto@@@",
       "@@@STEP_WARNINGS@@@"
