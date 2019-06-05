@@ -211,21 +211,21 @@ def RunSteps(api, repository, platform):
   target_triple = PLATFORM_TO_TRIPLE[target_platform]
   host_triple = PLATFORM_TO_TRIPLE[host_platform]
 
-  if api.platform.name == 'linux':
-    host_sysroot = cipd_dir.join(host_platform)
-    target_sysroot = cipd_dir.join(target_platform)
-  elif api.platform.name == 'mac':
-    # TODO(IN-148): Eventually use our own hermetic sysroot as for Linux.
-    step_result = api.step(
-        'xcrun', ['xcrun', '--show-sdk-path'],
-        stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
-        step_test_data=lambda: api.raw_io.test_api.stream_output(
-            '/some/xcode/path'))
-    target_sysroot = host_sysroot = step_result.stdout.strip()
-  else:  # pragma: no cover
-    assert False, "unsupported platform"
-
   with api.macos_sdk(), api.goma.build_with_goma():
+    if api.platform.name == 'linux':
+      host_sysroot = cipd_dir.join(host_platform)
+      target_sysroot = cipd_dir.join(target_platform)
+    elif api.platform.name == 'mac':
+      # TODO(IN-148): Eventually use our own hermetic sysroot as for Linux.
+      step_result = api.step(
+          'xcrun', ['xcrun', '--show-sdk-path'],
+          stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
+          step_test_data=lambda: api.raw_io.test_api.stream_output(
+              '/some/xcode/path'))
+      target_sysroot = host_sysroot = step_result.stdout.strip()
+    else:  # pragma: no cover
+      assert False, "unsupported platform"
+
     env = {
         'CC':
             '%s %s' %
