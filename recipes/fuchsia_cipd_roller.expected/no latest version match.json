@@ -202,6 +202,7 @@
     "name": "unable to find common <tag> to roll"
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

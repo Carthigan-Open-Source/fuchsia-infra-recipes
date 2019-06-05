@@ -651,6 +651,7 @@
       "[CLEANUP]/ninja_trace.json"
     ],
     "name": "upload build results.ninja tracing",
+    "stdout": "[CLEANUP]/ninja_trace.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -792,6 +793,7 @@
     ]
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

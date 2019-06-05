@@ -42,6 +42,7 @@
     "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
     "name": "build_init",
     "stdin": "ekISQAoYZnVjaHNpYS5nb29nbGVzb3VyY2UuY29tEgdwcm9qZWN0GghkZWFkYmVlZiIRcmVmcy9oZWFkcy9tYXN0ZXI=",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_FAILURE@@@"
     ]

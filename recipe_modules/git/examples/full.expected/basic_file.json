@@ -64,7 +64,8 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git rev-parse"
+    "name": "git rev-parse",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -115,7 +116,8 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git rev-parse (2)"
+    "name": "git rev-parse (2)",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -124,7 +126,8 @@
       "remote.origin.url"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git config"
+    "name": "git config",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -135,7 +138,8 @@
       "-s"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git show"
+    "name": "git show",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -146,7 +150,8 @@
       "--no-patch"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git show (2)"
+    "name": "git show (2)",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -158,7 +163,8 @@
       "--oneline"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git show (3)"
+    "name": "git show (3)",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -189,7 +195,8 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git describe"
+    "name": "git describe",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -201,7 +208,8 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git describe (2)"
+    "name": "git describe (2)",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -213,7 +221,8 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git describe (3)"
+    "name": "git describe (3)",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -224,7 +233,8 @@
       "master"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git ls-remote"
+    "name": "git ls-remote",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -235,7 +245,8 @@
       "dummytag"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git ls-remote (2)"
+    "name": "git ls-remote (2)",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -319,7 +330,8 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git diff"
+    "name": "git diff",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -329,7 +341,8 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git diff (2)"
+    "name": "git diff (2)",
+    "stdout": "[TMP_BASE]/git.patch"
   },
   {
     "cmd": [
@@ -351,6 +364,7 @@
     "name": "git push"
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

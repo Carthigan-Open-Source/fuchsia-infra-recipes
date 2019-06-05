@@ -275,6 +275,7 @@
     "cwd": "[START_DIR]/depot_tools",
     "infra_step": true,
     "name": "depot_tools.git rev-parse",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -501,6 +502,7 @@
     "cwd": "[START_DIR]/dart/sdk",
     "infra_step": true,
     "name": "dart-sdk.git rev-parse",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -950,6 +952,7 @@
     "name": "Package is up-to-date"
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

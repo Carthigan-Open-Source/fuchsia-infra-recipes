@@ -216,6 +216,7 @@
     "name": "doc_check"
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

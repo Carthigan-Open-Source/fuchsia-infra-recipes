@@ -98,7 +98,8 @@
     ],
     "cwd": "[START_DIR]/releases",
     "infra_step": true,
-    "name": "git rev-parse"
+    "name": "git rev-parse",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -152,7 +153,8 @@
     ],
     "cwd": "[START_DIR]/releases",
     "infra_step": true,
-    "name": "git diff"
+    "name": "git diff",
+    "stdout": "[CLEANUP]/20180830_00_RC00.patch"
   },
   {
     "cmd": [
@@ -255,6 +257,7 @@
     "cwd": "[START_DIR]/releases",
     "infra_step": true,
     "name": "check for no-op commit",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@hello@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -278,7 +281,8 @@
     ],
     "cwd": "[START_DIR]/releases",
     "infra_step": true,
-    "name": "git diff (2)"
+    "name": "git diff (2)",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -288,7 +292,8 @@
     ],
     "cwd": "[START_DIR]/releases",
     "infra_step": true,
-    "name": "git hash-object"
+    "name": "git hash-object",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -412,6 +417,7 @@
     "name": "git push (3)"
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

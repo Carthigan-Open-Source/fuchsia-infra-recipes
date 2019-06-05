@@ -373,7 +373,8 @@
     ],
     "cwd": "[START_DIR]/rust",
     "infra_step": true,
-    "name": "git rev-parse"
+    "name": "git rev-parse",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -425,6 +426,7 @@
       "-print-resource-dir"
     ],
     "name": "clang resource dir",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@raw_io.output[resource-dir]@[START_DIR]/cipd/lib/clang/8.0.0@@@",
       "@@@STEP_LOG_END@raw_io.output[resource-dir]@@@"
@@ -659,7 +661,8 @@
       "[CLEANUP]/rust_tmp_1/rust/bin/rustc",
       "--version"
     ],
-    "name": "rust version"
+    "name": "rust version",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -713,6 +716,7 @@
     "name": "Package is up-to-date"
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

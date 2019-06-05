@@ -284,6 +284,7 @@
     "cwd": "[START_DIR]/llvm-test-suite",
     "infra_step": true,
     "name": "git.git rev-parse",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -406,6 +407,7 @@
     ]
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

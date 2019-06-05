@@ -394,6 +394,7 @@
     "name": "go build (3)"
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

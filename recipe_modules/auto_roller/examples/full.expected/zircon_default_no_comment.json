@@ -175,7 +175,8 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/garnet",
-    "name": "git rev-parse"
+    "name": "git rev-parse",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -259,6 +260,7 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "name": "check for no-op commit",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@hello@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -270,7 +272,8 @@
       "diff"
     ],
     "cwd": "[START_DIR]/garnet",
-    "name": "git diff"
+    "name": "git diff",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -279,7 +282,8 @@
       "a diff"
     ],
     "cwd": "[START_DIR]/garnet",
-    "name": "git hash-object"
+    "name": "git hash-object",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -349,6 +353,7 @@
     ]
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

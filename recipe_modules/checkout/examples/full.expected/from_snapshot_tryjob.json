@@ -124,7 +124,8 @@
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
     "infra_step": true,
-    "name": "git rev-parse"
+    "name": "git rev-parse",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -310,6 +311,7 @@
     ],
     "infra_step": true,
     "name": "read_manifest_topaz.jiri manifest",
+    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -408,6 +410,7 @@
     ]
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

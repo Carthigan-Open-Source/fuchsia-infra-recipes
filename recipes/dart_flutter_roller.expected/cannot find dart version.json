@@ -134,6 +134,7 @@
     ],
     "infra_step": true,
     "name": "flutter/flutter.read_manifest_external/github.com/flutter/flutter.jiri manifest",
+    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -476,6 +477,7 @@
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
     "infra_step": true,
     "name": "flutter/flutter.git rev-parse",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -572,6 +574,7 @@
     ],
     "infra_step": true,
     "name": "flutter/engine.read_manifest_external/github.com/flutter/engine.jiri manifest",
+    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -914,6 +917,7 @@
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
     "name": "flutter/engine.git rev-parse",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1010,6 +1014,7 @@
     ],
     "infra_step": true,
     "name": "skia.read_manifest_external/skia.googlesource.com/skia.jiri manifest",
+    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

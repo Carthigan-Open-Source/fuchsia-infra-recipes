@@ -398,6 +398,7 @@
     "name": "build"
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

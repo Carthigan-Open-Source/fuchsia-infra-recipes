@@ -239,7 +239,8 @@
       "-r",
       "HEAD"
     ],
-    "name": "get changed files"
+    "name": "get changed files",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [],
@@ -263,6 +264,7 @@
       "--name-only"
     ],
     "name": "YAPF /path/to/file.star.check formatting",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -275,6 +277,7 @@
     ]
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

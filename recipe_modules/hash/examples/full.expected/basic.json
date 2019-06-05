@@ -9,7 +9,8 @@
       "[START_DIR]/file"
     ],
     "infra_step": true,
-    "name": "md5"
+    "name": "md5",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -21,7 +22,8 @@
       "[START_DIR]/file"
     ],
     "infra_step": true,
-    "name": "sha1"
+    "name": "sha1",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -33,7 +35,8 @@
       "[START_DIR]/file"
     ],
     "infra_step": true,
-    "name": "sha224"
+    "name": "sha224",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -45,7 +48,8 @@
       "[START_DIR]/file"
     ],
     "infra_step": true,
-    "name": "sha256"
+    "name": "sha256",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -57,7 +61,8 @@
       "[START_DIR]/file"
     ],
     "infra_step": true,
-    "name": "sha384"
+    "name": "sha384",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -69,9 +74,11 @@
       "[START_DIR]/file"
     ],
     "infra_step": true,
-    "name": "sha512"
+    "name": "sha512",
+    "stdout": "/path/to/tmp/"
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

@@ -98,7 +98,8 @@
     ],
     "cwd": "[START_DIR]/releases",
     "infra_step": true,
-    "name": "git rev-parse"
+    "name": "git rev-parse",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -163,6 +164,7 @@
     ],
     "infra_step": true,
     "name": "git ls-remote",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_LINE@stdout@      cc83301b8cf7ee60828623904bbf0bd310fde349\trefs/tags/20180920_00_RC00@@@",
@@ -235,6 +237,7 @@
     "name": "git push (2)"
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

@@ -251,7 +251,8 @@
     ],
     "cwd": "[START_DIR]/depot_tools",
     "infra_step": true,
-    "name": "git rev-parse"
+    "name": "git rev-parse",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -445,6 +446,7 @@
     ]
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

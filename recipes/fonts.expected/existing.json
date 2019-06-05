@@ -212,6 +212,7 @@
     ],
     "cwd": "[START_DIR]/src/fonts",
     "name": "fonts.git rev-parse",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1172,6 +1173,7 @@
     ],
     "cwd": "[START_DIR]/src/material-design-icons",
     "name": "material-design-icons.git rev-parse",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1479,6 +1481,7 @@
     ],
     "cwd": "[START_DIR]/src/noto-cjk",
     "name": "noto-cjk.git rev-parse",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1877,6 +1880,7 @@
     ]
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

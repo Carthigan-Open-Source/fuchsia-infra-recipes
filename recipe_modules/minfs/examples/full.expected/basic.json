@@ -28,6 +28,7 @@
     "name": "copy_image_step"
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

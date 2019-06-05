@@ -367,7 +367,8 @@
     "env": {
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go list"
+    "name": "go list",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [],
@@ -540,6 +541,7 @@
     ]
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

@@ -151,6 +151,7 @@
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
     "name": "crashpad.read_manifest_third_party/crashpad.jiri manifest",
+    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -462,7 +463,8 @@
       "HEAD"
     ],
     "cwd": "[CLEANUP]/git_checkout_tmp_1/crashpad",
-    "name": "git rev-parse"
+    "name": "git rev-parse",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -557,6 +559,7 @@
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
     "name": "mini_chromium.read_manifest_third_party/mini_chromium.jiri manifest",
+    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -613,6 +616,7 @@
       "[START_DIR]/integration/fuchsia/third_party/flower"
     ],
     "name": "lss.read_manifest_third_party/lss.jiri manifest",
+    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -699,6 +703,7 @@
     ],
     "cwd": "[START_DIR]/integration",
     "name": "check for no-op commit",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@hello@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -710,7 +715,8 @@
       "diff"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "git diff"
+    "name": "git diff",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -719,7 +725,8 @@
       "a diff"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "git hash-object"
+    "name": "git hash-object",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -789,6 +796,7 @@
     ]
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

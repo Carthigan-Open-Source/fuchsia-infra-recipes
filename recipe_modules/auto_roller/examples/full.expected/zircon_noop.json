@@ -175,7 +175,8 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/garnet",
-    "name": "git rev-parse"
+    "name": "git rev-parse",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -259,6 +260,7 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "name": "check for no-op commit",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -269,6 +271,7 @@
     "name": "no changes to roll"
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

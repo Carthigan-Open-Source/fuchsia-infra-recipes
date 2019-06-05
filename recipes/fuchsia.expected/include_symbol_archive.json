@@ -73,6 +73,7 @@
     "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
     "name": "load spec.build_init",
     "stdin": "CNDsgNmu8bWSfBIWCgdmdWNoc2lhEgJjaRoHYnVpbGRlciIvdXNlcjpsdWNpLXNjaGVkdWxlckBhcHBzcG90LmdzZXJ2aWNlYWNjb3VudC5jb20yBgi5wqLYBXpiEmAKGGZ1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbRIHZnVjaHNpYRooMmQ3MjUxMGU0NDdhYjYwYTk3MjhhZWVhMjM2MmQ4YmUyY2JkNzc4OSIRcmVmcy9oZWFkcy9tYXN0ZXI=",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -725,6 +726,7 @@
     ],
     "infra_step": true,
     "name": "build.build fuchsia.fvm.blk size",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@filesizes@[START_DIR]/out/x64/fvm.blk: \t111@@@",
@@ -936,6 +938,7 @@
       "[CLEANUP]/ninja_trace.json"
     ],
     "name": "upload build results.ninja tracing",
+    "stdout": "[CLEANUP]/ninja_trace.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1084,6 +1087,7 @@
     ],
     "infra_step": true,
     "name": "upload build results.fvm.sparse.blk size",
+    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1176,6 +1180,7 @@
     ]
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]

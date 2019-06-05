@@ -216,7 +216,8 @@
     ],
     "cwd": "[START_DIR]/releases",
     "infra_step": true,
-    "name": "git rev-parse"
+    "name": "git rev-parse",
+    "stdout": "/path/to/tmp/"
   },
   {
     "cmd": [
@@ -316,6 +317,7 @@
     "name": "git reset"
   },
   {
+    "jsonResult": null,
     "name": "$result"
   }
 ]
