@@ -31,6 +31,29 @@ PROPERTIES = {
             default=False),
 }
 
+# Files and directories to clean up before and after a build, mirroring what go
+# itself does for a release.
+# See https://github.com/golang/build/blob/6c34d49dff4864185cb351d06518ce3a76efb6a2/cmd/release/release.go#L240:L248
+PREBUILD_CLEAN_FILES = [
+    '.gitattributes',
+    '.gitignore',
+    '.hgignore',
+    '.hgtags',
+    'misc/dashboard',
+    'misc/makerelease',
+]
+PREBUILD_CLEAN_DIRS = [
+    '.git',
+    '.github',
+]
+# See https://github.com/golang/build/blob/6c34d49dff4864185cb351d06518ce3a76efb6a2/cmd/release/release.go#L464:L467
+POSTBUILD_CLEAN_FILES = [
+    'VERSION.cache',
+]
+POSTBUILD_CLEAN_DIRS = [
+    'pkg/bootstrap',
+]
+
 
 def RunSteps(api, platform, tryjob):
   api.gsutil.ensure_gsutil()
@@ -62,7 +85,14 @@ def RunSteps(api, platform, tryjob):
   env = {'GOOS': goos, 'GOARCH': goarch, 'GOROOT_BOOTSTRAP': api.go.go_root}
 
   with api.context(cwd=go_dir.join('src'), env=env):
+    with api.step.nest('pre-build file removal'):
+      for filename in PREBUILD_CLEAN_FILES:
+        api.file.remove(filename, go_dir.join(filename))
+      for dirname in PREBUILD_CLEAN_DIRS:
+        api.file.rmtree(dirname, go_dir.join(dirname))
+
     api.step('build', [go_dir.join('src', 'make.bash')])
+
     if host_platform == target_platform:
       run_bash = go_dir.join('src', 'run.bash')
 
@@ -81,6 +111,13 @@ def RunSteps(api, platform, tryjob):
 
       with api.context(env_prefixes={'PATH': [go_dir.join('bin')]}):
         api.step('test', [run_bash, '--no-rebuild'])
+
+  # Remove after testing, as some tests may rely on the contents.
+  with api.step.nest('post-build file removal'):
+    for filename in POSTBUILD_CLEAN_FILES:
+      api.file.remove(filename, go_dir.join(filename))
+    for dirname in POSTBUILD_CLEAN_DIRS:
+      api.file.rmtree(dirname, go_dir.join(dirname))
 
   if tryjob:
     return

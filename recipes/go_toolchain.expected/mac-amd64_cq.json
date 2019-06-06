@@ -386,6 +386,186 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "pre-build file removal"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[START_DIR]/path/to/third_party/go/.gitattributes"
+    ],
+    "cwd": "[START_DIR]/path/to/third_party/go/src",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "darwin",
+      "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
+    },
+    "infra_step": true,
+    "name": "pre-build file removal..gitattributes",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[START_DIR]/path/to/third_party/go/.gitignore"
+    ],
+    "cwd": "[START_DIR]/path/to/third_party/go/src",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "darwin",
+      "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
+    },
+    "infra_step": true,
+    "name": "pre-build file removal..gitignore",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[START_DIR]/path/to/third_party/go/.hgignore"
+    ],
+    "cwd": "[START_DIR]/path/to/third_party/go/src",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "darwin",
+      "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
+    },
+    "infra_step": true,
+    "name": "pre-build file removal..hgignore",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[START_DIR]/path/to/third_party/go/.hgtags"
+    ],
+    "cwd": "[START_DIR]/path/to/third_party/go/src",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "darwin",
+      "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
+    },
+    "infra_step": true,
+    "name": "pre-build file removal..hgtags",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[START_DIR]/path/to/third_party/go/misc/dashboard"
+    ],
+    "cwd": "[START_DIR]/path/to/third_party/go/src",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "darwin",
+      "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
+    },
+    "infra_step": true,
+    "name": "pre-build file removal.misc/dashboard",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[START_DIR]/path/to/third_party/go/misc/makerelease"
+    ],
+    "cwd": "[START_DIR]/path/to/third_party/go/src",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "darwin",
+      "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
+    },
+    "infra_step": true,
+    "name": "pre-build file removal.misc/makerelease",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[START_DIR]/path/to/third_party/go/.git"
+    ],
+    "cwd": "[START_DIR]/path/to/third_party/go/src",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "darwin",
+      "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
+    },
+    "infra_step": true,
+    "name": "pre-build file removal..git",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[START_DIR]/path/to/third_party/go/.github"
+    ],
+    "cwd": "[START_DIR]/path/to/third_party/go/src",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "darwin",
+      "GOROOT_BOOTSTRAP": "[START_DIR]/cipd/go"
+    },
+    "infra_step": true,
+    "name": "pre-build file removal..github",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/path/to/third_party/go/src/make.bash"
     ],
@@ -481,6 +661,42 @@
       ]
     },
     "name": "test"
+  },
+  {
+    "cmd": [],
+    "name": "post-build file removal"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[START_DIR]/path/to/third_party/go/VERSION.cache"
+    ],
+    "infra_step": true,
+    "name": "post-build file removal.VERSION.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[START_DIR]/path/to/third_party/go/pkg/bootstrap"
+    ],
+    "infra_step": true,
+    "name": "post-build file removal.pkg/bootstrap",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "jsonResult": null,
