@@ -340,9 +340,7 @@ class JiriApi(recipe_api.RecipeApi):
       )
 
     step = self(
-        *cmd,
-        step_test_data=lambda: self.m.json.test_api.output(test_data),
-        **kwargs)
+        *cmd, step_test_data=lambda: self.test_api.project(test_data), **kwargs)
     return step.json.output
 
   def patch(
@@ -429,6 +427,40 @@ class JiriApi(recipe_api.RecipeApi):
         step_test_data=lambda: self.test_api.snapshot(test_data),
         **kwargs)
     return step.raw_io.output
+
+  def diff(self,
+           snapshot_file_1,
+           snapshot_file_2,
+           max_cls=5,
+           out=None,
+           test_data=None,
+           **kwargs):
+    """
+    Take a diff of two snapshots and return per-project CL changes between
+    them as JSON.
+
+    Args:
+      snapshot_file_1 (Path): Path to first snapshot.
+      snapshot_file_2 (Path): Path to second snapshot.
+      max_cls (int): Maximum CLs per project to return.
+      out (Path): Path to write JSON output to.
+
+    Returns:
+      dict: Per-project CL changes as JSON.
+    """
+    cmd = [
+        'diff',
+        '-max-cls',
+        max_cls,
+        snapshot_file_1,
+        snapshot_file_2,
+        self.m.json.output(leak_to=out),
+    ]
+    if test_data is None:
+      test_data = self.test_api.example_diff
+    step = self(
+        *cmd, step_test_data=lambda: self.test_api.diff(test_data), **kwargs)
+    return step.json.output
 
   def source_manifest(self, output_file=None, test_data=None, **kwargs):
     """Generates a source manifest JSON file.

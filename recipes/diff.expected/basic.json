@@ -1,0 +1,239 @@
+[
+  {
+    "cmd": [],
+    "name": "ensure_jiri"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/jiri",
+      "-ensure-file",
+      "fuchsia/tools/jiri/${platform} git_revision:466f5b204a052ce43bd4e34df966c0c725382ce1",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure_jiri.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:466\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/jiri/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "init",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-analytics-opt=false",
+      "-rewrite-sso-to-https=true",
+      "-cache",
+      "[CACHE]/git",
+      "-shared"
+    ],
+    "cwd": "[CLEANUP]/tmp_tmp_3",
+    "name": "jiri init"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "import",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-name",
+      "project",
+      "-overwrite=true",
+      "-revision",
+      "foo",
+      "test/manifest/path",
+      "sso://fuchsia/project"
+    ],
+    "cwd": "[CLEANUP]/tmp_tmp_3",
+    "name": "jiri import"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "update",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-autoupdate=false",
+      "-attempts=3",
+      "-run-hooks=false",
+      "-fetch-packages=false"
+    ],
+    "cwd": "[CLEANUP]/tmp_tmp_3",
+    "name": "jiri update"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "snapshot",
+      "-vv",
+      "-time",
+      "-j=50",
+      "[CLEANUP]/tmp_tmp_1"
+    ],
+    "cwd": "[CLEANUP]/tmp_tmp_3",
+    "name": "jiri snapshot"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "import",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-name",
+      "project",
+      "-overwrite=true",
+      "-revision",
+      "bar",
+      "test/manifest/path",
+      "sso://fuchsia/project"
+    ],
+    "cwd": "[CLEANUP]/tmp_tmp_3",
+    "name": "jiri import (2)"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "update",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-autoupdate=false",
+      "-attempts=3",
+      "-run-hooks=false",
+      "-fetch-packages=false"
+    ],
+    "cwd": "[CLEANUP]/tmp_tmp_3",
+    "name": "jiri update (2)"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "snapshot",
+      "-vv",
+      "-time",
+      "-j=50",
+      "[CLEANUP]/tmp_tmp_2"
+    ],
+    "cwd": "[CLEANUP]/tmp_tmp_3",
+    "name": "jiri snapshot (2)"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "diff",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-max-cls",
+      "1000",
+      "[CLEANUP]/tmp_tmp_1",
+      "[CLEANUP]/tmp_tmp_2",
+      "/path/to/tmp/json"
+    ],
+    "name": "jiri diff",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"deleted_projects\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"deleted_test_project\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"path\": \"deleted_test_path\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"remote\": \"deleted_test_remote\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"revision\": \"deleted_test_rev\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"new_projects\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"new_test_name\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"path\": \"new_test_path\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"remote\": \"new_test_remote\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"revision\": \"new_test_rev\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"updated_projects\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"cls\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@        {@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"commit\": \"test_commit\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"number\": \"test_num\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"subject\": \"test_sub\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"url\": \"test_url\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        }@@@",
+      "@@@STEP_LOG_LINE@json.output@      ], @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"error\": \"error in retrieving CL\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"has_more_cls\": true, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"updated_test_name\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_path\": \"old_test_path\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_revision\": \"old_test_rev\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"path\": \"updated_test_path\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"remote\": \"updated_test_remote\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"revision\": \"updated_test_rev\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@diff@{@@@",
+      "@@@STEP_LOG_LINE@diff@    \"deleted_projects\": [@@@",
+      "@@@STEP_LOG_LINE@diff@        {@@@",
+      "@@@STEP_LOG_LINE@diff@            \"path\": \"deleted_test_path\", @@@",
+      "@@@STEP_LOG_LINE@diff@            \"remote\": \"deleted_test_remote\", @@@",
+      "@@@STEP_LOG_LINE@diff@            \"name\": \"deleted_test_project\", @@@",
+      "@@@STEP_LOG_LINE@diff@            \"revision\": \"deleted_test_rev\"@@@",
+      "@@@STEP_LOG_LINE@diff@        }@@@",
+      "@@@STEP_LOG_LINE@diff@    ], @@@",
+      "@@@STEP_LOG_LINE@diff@    \"updated_projects\": [@@@",
+      "@@@STEP_LOG_LINE@diff@        {@@@",
+      "@@@STEP_LOG_LINE@diff@            \"old_revision\": \"old_test_rev\", @@@",
+      "@@@STEP_LOG_LINE@diff@            \"remote\": \"updated_test_remote\", @@@",
+      "@@@STEP_LOG_LINE@diff@            \"name\": \"updated_test_name\", @@@",
+      "@@@STEP_LOG_LINE@diff@            \"cls\": [@@@",
+      "@@@STEP_LOG_LINE@diff@                {@@@",
+      "@@@STEP_LOG_LINE@diff@                    \"url\": \"test_url\", @@@",
+      "@@@STEP_LOG_LINE@diff@                    \"commit\": \"test_commit\", @@@",
+      "@@@STEP_LOG_LINE@diff@                    \"number\": \"test_num\", @@@",
+      "@@@STEP_LOG_LINE@diff@                    \"subject\": \"test_sub\"@@@",
+      "@@@STEP_LOG_LINE@diff@                }@@@",
+      "@@@STEP_LOG_LINE@diff@            ], @@@",
+      "@@@STEP_LOG_LINE@diff@            \"error\": \"error in retrieving CL\", @@@",
+      "@@@STEP_LOG_LINE@diff@            \"path\": \"updated_test_path\", @@@",
+      "@@@STEP_LOG_LINE@diff@            \"old_path\": \"old_test_path\", @@@",
+      "@@@STEP_LOG_LINE@diff@            \"has_more_cls\": true, @@@",
+      "@@@STEP_LOG_LINE@diff@            \"revision\": \"updated_test_rev\"@@@",
+      "@@@STEP_LOG_LINE@diff@        }@@@",
+      "@@@STEP_LOG_LINE@diff@    ], @@@",
+      "@@@STEP_LOG_LINE@diff@    \"new_projects\": [@@@",
+      "@@@STEP_LOG_LINE@diff@        {@@@",
+      "@@@STEP_LOG_LINE@diff@            \"path\": \"new_test_path\", @@@",
+      "@@@STEP_LOG_LINE@diff@            \"remote\": \"new_test_remote\", @@@",
+      "@@@STEP_LOG_LINE@diff@            \"name\": \"new_test_name\", @@@",
+      "@@@STEP_LOG_LINE@diff@            \"revision\": \"new_test_rev\"@@@",
+      "@@@STEP_LOG_LINE@diff@        }@@@",
+      "@@@STEP_LOG_LINE@diff@    ]@@@",
+      "@@@STEP_LOG_LINE@diff@}@@@",
+      "@@@STEP_LOG_END@diff@@@"
+    ]
+  },
+  {
+    "jsonResult": null,
+    "name": "$result"
+  }
+]

@@ -359,6 +359,84 @@
   {
     "cmd": [
       "[START_DIR]/cipd/jiri/jiri",
+      "snapshot",
+      "-vv",
+      "-time",
+      "-j=50",
+      "[CLEANUP]/tmp_tmp_1"
+    ],
+    "name": "jiri snapshot (2)"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "snapshot",
+      "-vv",
+      "-time",
+      "-j=50",
+      "[CLEANUP]/tmp_tmp_2"
+    ],
+    "name": "jiri snapshot (3)"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "diff",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-max-cls",
+      "5",
+      "[CLEANUP]/tmp_tmp_1",
+      "[CLEANUP]/tmp_tmp_2",
+      "/path/to/tmp/json"
+    ],
+    "name": "jiri diff",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"deleted_projects\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"deleted_test_project\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"path\": \"deleted_test_path\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"remote\": \"deleted_test_remote\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"revision\": \"deleted_test_rev\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"new_projects\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"new_test_name\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"path\": \"new_test_path\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"remote\": \"new_test_remote\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"revision\": \"new_test_rev\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"updated_projects\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"cls\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@        {@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"commit\": \"test_commit\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"number\": \"test_num\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"subject\": \"test_sub\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"url\": \"test_url\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        }@@@",
+      "@@@STEP_LOG_LINE@json.output@      ], @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"error\": \"error in retrieving CL\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"has_more_cls\": true, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"updated_test_name\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_path\": \"old_test_path\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_revision\": \"old_test_rev\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"path\": \"updated_test_path\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"remote\": \"updated_test_remote\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"revision\": \"updated_test_rev\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
       "source-manifest",
       "-vv",
       "-time",

@@ -70,6 +70,39 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
 </manifest>'''
 
   @property
+  def example_diff(self):
+    return {
+        'new_projects': [{
+            'name': 'new_test_name',
+            'path': 'new_test_path',
+            'remote': 'new_test_remote',
+            'revision': 'new_test_rev',
+        }],
+        'deleted_projects': [{
+            'name': 'deleted_test_project',
+            'path': 'deleted_test_path',
+            'remote': 'deleted_test_remote',
+            'revision': 'deleted_test_rev',
+        }],
+        'updated_projects': [{
+            'name': 'updated_test_name',
+            'path': 'updated_test_path',
+            'remote': 'updated_test_remote',
+            'revision': 'updated_test_rev',
+            'old_revision': 'old_test_rev',
+            'old_path': 'old_test_path',
+            'cls': [{
+                'number': 'test_num',
+                'url': 'test_url',
+                'commit': 'test_commit',
+                'subject': 'test_sub',
+            }],
+            'has_more_cls': True,
+            'error': 'error in retrieving CL',
+        }]
+    }
+
+  @property
   def example_source_manifest(self):
     return {
         'directories': {
@@ -183,6 +216,11 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
     """Provides test mock for the `snapshot` method."""
     assert data is not None
     return self.m.raw_io.output(data, name='snapshot')
+
+  def diff(self, diff):
+    """Provides test mock for the `diff` method."""
+    assert diff is not None
+    return self.m.json.output(diff)
 
   def source_manifest(self, data):
     """Provides test mock for the `source_manifest` method."""
