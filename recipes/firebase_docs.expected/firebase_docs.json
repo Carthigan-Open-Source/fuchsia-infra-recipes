@@ -607,7 +607,7 @@
       "gen",
       "[START_DIR]/out/x64",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" import(\"//products/core.gni\")  base_package_labels+=[\"//topaz/packages:default\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
+      "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" import(\"//products/core.gni\")  base_package_labels+=[\"//topaz/bundles:buildbot\",\"//bundles:kitchen_sink\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
     "name": "build.build fuchsia.gn gen",
     "~followup_annotations": [
@@ -1008,8 +1008,26 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/topaz/public/dart/fuchsia@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/topaz/public/dart/other@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/topaz/public/dart/topaz@@@",
       "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE[infra::firebase_docs].resources/parse_yaml.py",
+      "[START_DIR]/topaz/public/dart/fuchsia/pubspec.yaml"
+    ],
+    "name": "dartdoc.load fuchsia pubspec.yaml",
+    "stdout": "/path/to/tmp/json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"name\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -1039,24 +1057,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "name: fidl_fuchsia_sys\nenvironment:\n  sdk: '>=2.0.0 <3.0.0'\n",
-      "[START_DIR]/out/x64/dartlang/gen/garnet/public/fidl/fuchsia.sys/fuchsia.sys_package/pubspec.yaml"
-    ],
-    "infra_step": true,
-    "name": "dartdoc.write fidl_fuchsia_sys pubspec.yaml",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "name: Fuchsia\nhomepage: https://fuchsia-docs.firebaseapp.com/dart\ndescription: API documentation for fuchsia\ndependencies:\n fuchsia:\n    path: [START_DIR]/topaz/public/dart/fuchsia/\n fidl_fuchsia_sys:\n    path: [START_DIR]/out/x64/dartlang/gen/garnet/public/fidl/fuchsia.sys/fuchsia.sys_package/\n",
+      "name: Fuchsia\nhomepage: https://fuchsia-docs.firebaseapp.com/dart\ndescription: API documentation for fuchsia\ndependencies:\n fuchsia:\n    path: [START_DIR]/topaz/public/dart/fuchsia/\n",
       "[START_DIR]/docs_out/pubspec.yaml"
     ],
     "infra_step": true,
@@ -1097,8 +1098,6 @@
     "cmd": [
       "[START_DIR]/cipd/dart-sdk/bin/dartdoc",
       "--auto-include-dependencies",
-      "--exclude-packages",
-      "fidl_fuchsia_sys",
       "--exclude-packages",
       "Dart",
       "--output",

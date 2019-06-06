@@ -20,6 +20,7 @@ DEPS = [
     'recipe_engine/file',
     'recipe_engine/path',
     'recipe_engine/properties',
+    'recipe_engine/python',
     'recipe_engine/raw_io',
     'recipe_engine/step',
 ]
@@ -60,7 +61,7 @@ PROPERTIES = {
         Property(
             kind=List(basestring),
             help='Packages to build',
-            default=['//topaz/packages:default']),
+            default=['//topaz/bundles:buildbot', '//bundles:kitchen_sink']),
 }
 
 DARTDOC_PUBSPEC = """name: Fuchsia
@@ -103,17 +104,28 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir):
       api.path.basename(p) for p in api.file.listdir(
           'list dart packages',
           dart_packages_path,
-          test_data=('fuchsia', 'topaz'))
+          test_data=('fuchsia', 'topaz', 'other'))
   ]
 
   api.path.mock_add_paths(dart_packages_path.join('fuchsia', 'lib'))
+  api.path.mock_add_paths(dart_packages_path.join('fuchsia', 'pubspec.yaml'))
+  api.path.mock_add_paths(dart_packages_path.join('topaz', 'lib'))
 
   for package in dart_packages:
     if not api.path.exists(dart_packages_path.join(package, 'lib')):
       continue
 
-    # TODO(juliehockett): Remove this once the widgets library is standardized.
-    if package == 'widgets':
+    pubspec_path = dart_packages_path.join(package, 'pubspec.yaml')
+    if not api.path.exists(pubspec_path):
+      continue
+
+    pubspec = api.python(
+        'load %s pubspec.yaml' % package,
+        api.resource('parse_yaml.py'),
+        args=[pubspec_path],
+        stdout=api.json.output()).stdout
+
+    if not pubspec or pubspec['name'] != package:
       continue  # pragma: no cover
 
     dart_pubspec_content += ' %s:\n    path: %s/\n' % (
@@ -126,20 +138,6 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir):
     ]
     for i in package_imports:
       dart_imports_content += 'import \'package:%s/%s\';\n' % (package, i)
-
-  # TODO(juliehockett): Remove this once we have a story for generated pubspec.yaml files.
-  fidl_fuchsia_sys_path = api.path['start_dir'].join('out', 'x64', 'dartlang',
-                                                     'gen', 'garnet', 'public',
-                                                     'fidl', 'fuchsia.sys',
-                                                     'fuchsia.sys_package')
-  api.file.write_text(
-      'write fidl_fuchsia_sys pubspec.yaml',
-      fidl_fuchsia_sys_path.join('pubspec.yaml'), """name: fidl_fuchsia_sys
-environment:
-  sdk: '>=2.0.0 <3.0.0'
-""")
-  dart_pubspec_content += ' %s:\n    path: %s/\n' % ('fidl_fuchsia_sys',
-                                                     fidl_fuchsia_sys_path)
 
   # Build package pubspec.yaml depending on all desired source packages.
   api.file.write_text('write pubspec.yaml', out_dir.join('pubspec.yaml'),
@@ -156,8 +154,6 @@ environment:
     api.step('dartdoc', [
         cipd_dir.join('dart-sdk', 'bin', 'dartdoc'),
         '--auto-include-dependencies',
-        '--exclude-packages',
-        'fidl_fuchsia_sys',
         '--exclude-packages',
         'Dart',
         '--output',
@@ -289,7 +285,10 @@ def GenTests(api):
 
   yield (api.test('firebase_docs') + api.buildbucket.ci_build(
       git_repo='https://fuchsia.googlesource.com/topaz',) + api.step_data(
-          'dartdoc.list fuchsia packages', api.file.listdir(['fuchsia.dart'])) +
+          'dartdoc.load fuchsia pubspec.yaml',
+          stdout=api.json.output({'name': 'fuchsia'})) +
+         api.step_data('dartdoc.list fuchsia packages',
+                       api.file.listdir(['fuchsia.dart'])) +
          api.step_data(
              'rustdoc.gn desc',
              stdout=api.json.output({
