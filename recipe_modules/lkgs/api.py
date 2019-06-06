@@ -4,6 +4,9 @@
 
 from recipe_engine import recipe_api
 
+# Default LKGS version.
+LKGS_VERSION = 'git_revision:be0386fbb33c5ad10174ba2eb956a2a2ffa85d6f'
+
 
 class LkgsApi(recipe_api.RecipeApi):
   """APIs for deriving the last-known-good-snapshot for a builder."""
@@ -39,12 +42,12 @@ class LkgsApi(recipe_api.RecipeApi):
 
     return self.m.step(step_name, step_args)
 
-  def ensure_lkgs(self, version=None):
+  def ensure_lkgs(self, version=LKGS_VERSION):
     """Ensures that the lkgs tool is installed."""
     with self.m.step.nest('ensure_lkgs'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('fuchsia/infra/lkgs/${platform}', version or 'release')
+        pkgs.add_package('fuchsia/infra/lkgs/${platform}', version)
         cipd_dir = self.m.path['start_dir'].join('cipd', 'lkgs')
         self.m.cipd.ensure(cipd_dir, pkgs)
         self._lkgs_tool = cipd_dir.join('lkgs')
