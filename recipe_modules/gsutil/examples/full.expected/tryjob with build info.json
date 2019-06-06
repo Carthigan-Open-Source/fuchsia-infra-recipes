@@ -237,6 +237,26 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-r",
+      "path/to/dir",
+      "gs://bucket/builds/8945511751514863184/dir"
+    ],
+    "infra_step": true,
+    "name": "upload dir to bucket",
+    "~followup_annotations": [
+      "@@@STEP_LINK@dir@https://storage.cloud.google.com/bucket/builds/8945511751514863184/dir@@@"
+    ]
+  },
+  {
     "jsonResult": null,
     "name": "$result"
   }

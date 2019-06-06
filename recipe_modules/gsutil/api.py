@@ -115,8 +115,13 @@ class GSUtilApi(recipe_api.RecipeApi):
              dst,
              link_name='gsutil.upload',
              unauthenticated_url=False,
+             recursive=False,
              **kwargs):
-    step = self('cp', src, 'gs://%s/%s' % (bucket, dst), **kwargs)
+    args = ['cp']
+    if recursive:
+      args.append('-r')
+    args.extend([src, 'gs://%s/%s' % (bucket, dst)])
+    step = self(*args, **kwargs)
     if link_name:
       step.presentation.links[link_name] = self._http_url(
           bucket, dst, unauthenticated_url=unauthenticated_url)
@@ -137,19 +142,26 @@ class GSUtilApi(recipe_api.RecipeApi):
           dst_bucket, dst, unauthenticated_url=unauthenticated_url)
     return step
 
-  def upload_file_to_gcs(self, path, bucket, subpath=None, build_id=None):
-    """Uploads a file to a GCS bucket.
+  def upload_file_to_gcs(self,
+                         path,
+                         bucket,
+                         subpath=None,
+                         build_id=None,
+                         recursive=False):
+    """Uploads a file or directory to a GCS bucket.
 
     Will upload the file to
     gs://fuchsia-infra/<bucket>/<build id>/<subpath or basename of file>
 
     Args:
-      path (Path): A path to the file to upload.
+      path (Path): A path to the file or directory to upload.
       bucket (str): The name of the GCS bucket to upload to.
       subpath (str|None): If set, used as the end of the destination path; else
         basename(path) is used.
       build_id (int|None): The build_id defining the folder to upload the file to.
         If unspecified, the current build id will be used
+      recursive: If set and path is a directory, the contents of the directory
+        will be uploaded recursively.
     Returns:
       The upload step.
     """
@@ -169,4 +181,5 @@ class GSUtilApi(recipe_api.RecipeApi):
         src=path,
         dst=dst,
         link_name=basename,
-        name='upload %s to %s' % (basename, bucket))
+        name='upload %s to %s' % (basename, bucket),
+        recursive=recursive)
