@@ -1,232 +1,29 @@
 [
   {
     "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/repo"
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd",
+      "-ensure-file",
+      "@Subdir repo\nfuchsia/third_party/repo version:1.13.2",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
-    "infra_step": true,
-    "name": "makedirs"
-  },
-  {
-    "cmd": [
-      "git",
-      "init"
-    ],
-    "cwd": "[START_DIR]/repo",
-    "name": "git init"
-  },
-  {
-    "cmd": [
-      "git",
-      "remote",
-      "add",
-      "origin",
-      "https://gerrit.googlesource.com/git-repo"
-    ],
-    "cwd": "[START_DIR]/repo",
-    "name": "git remote"
-  },
-  {
-    "cmd": [],
-    "name": "cache"
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CACHE]/git/gerrit.googlesource.com-git--repo"
-    ],
-    "cwd": "[START_DIR]/repo",
-    "infra_step": true,
-    "name": "cache.makedirs",
+    "name": "ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"repo\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.13.2--\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/repo\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
-  },
-  {
-    "cmd": [
-      "git",
-      "init",
-      "--bare"
-    ],
-    "cwd": "[CACHE]/git/gerrit.googlesource.com-git--repo",
-    "name": "cache.git init",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "remote.origin.url",
-      "https://gerrit.googlesource.com/git-repo"
-    ],
-    "cwd": "[CACHE]/git/gerrit.googlesource.com-git--repo",
-    "name": "cache.remote set-url",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "config",
-      "--replace-all",
-      "remote.origin.fetch",
-      "+refs/heads/*:refs/heads/*",
-      "\\+refs/heads/\\*:.*"
-    ],
-    "cwd": "[CACHE]/git/gerrit.googlesource.com-git--repo",
-    "name": "cache.git config",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "fetch",
-      "--prune",
-      "--tags",
-      "origin"
-    ],
-    "cwd": "[CACHE]/git/gerrit.googlesource.com-git--repo",
-    "name": "cache.git fetch",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/repo/.git/objects/info"
-    ],
-    "cwd": "[START_DIR]/repo",
-    "infra_step": true,
-    "name": "cache.makedirs object/info",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CACHE]/git/gerrit.googlesource.com-git--repo/objects\n",
-      "[START_DIR]/repo/.git/objects/info/alternates"
-    ],
-    "cwd": "[START_DIR]/repo",
-    "infra_step": true,
-    "name": "cache.alternates",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "fetch",
-      "--tags",
-      "origin",
-      "stable"
-    ],
-    "cwd": "[START_DIR]/repo",
-    "name": "git fetch"
-  },
-  {
-    "cmd": [
-      "git",
-      "checkout",
-      "-f",
-      "FETCH_HEAD"
-    ],
-    "cwd": "[START_DIR]/repo",
-    "name": "git checkout"
-  },
-  {
-    "cmd": [
-      "git",
-      "rev-parse",
-      "HEAD"
-    ],
-    "cwd": "[START_DIR]/repo",
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
-  },
-  {
-    "cmd": [
-      "git",
-      "clean",
-      "-f",
-      "-d",
-      "-x"
-    ],
-    "cwd": "[START_DIR]/repo",
-    "name": "git clean"
-  },
-  {
-    "cmd": [],
-    "name": "submodule"
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "sync"
-    ],
-    "cwd": "[START_DIR]/repo",
-    "name": "submodule.git submodule sync",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "submodule",
-      "update",
-      "--init"
-    ],
-    "cwd": "[START_DIR]/repo",
-    "name": "submodule.git submodule update",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "checkout",
-      "-b",
-      "default"
-    ],
-    "cwd": "[START_DIR]/repo",
-    "name": "git checkout (2)"
   },
   {
     "cmd": [
@@ -245,7 +42,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/repo/repo",
+      "[START_DIR]/cipd/repo/repo",
       "init",
       "-u",
       "https://android.googlesource.com/platform/manifest",
@@ -257,7 +54,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/repo/repo",
+      "[START_DIR]/cipd/repo/repo",
       "sync",
       "-j2"
     ],
@@ -270,7 +67,7 @@
       "config",
       "remote.aosp.url"
     ],
-    "cwd": "[START_DIR]/aemu/src",
+    "cwd": "[START_DIR]/aemu/src/external/qemu",
     "name": "git config",
     "stdout": "/path/to/tmp/"
   },
@@ -280,8 +77,8 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/aemu/src",
-    "name": "git rev-parse (2)",
+    "cwd": "[START_DIR]/aemu/src/external/qemu",
+    "name": "git rev-parse",
     "stdout": "/path/to/tmp/"
   },
   {

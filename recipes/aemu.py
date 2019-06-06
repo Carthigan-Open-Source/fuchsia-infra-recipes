@@ -20,6 +20,9 @@ DEPS = [
 ]
 
 
+REPO_CIPD_PKG = ('fuchsia/third_party/repo', 'version:1.13.2', 'repo')
+
+
 def upload_isolated(api, pkg_dir):
   isolated = api.isolated.isolated(pkg_dir)
   isolated.add_dir(pkg_dir)
@@ -56,13 +59,12 @@ def upload_package(api, pkg_name, pkg_dir, repository, revision):
 
 
 def RunSteps(api):
-  repo_dir = api.path['start_dir'].join('repo')
-  api.git.checkout(
-      'https://gerrit.googlesource.com/git-repo',
-      path=repo_dir,
-      ref='refs/heads/stable')
-  with api.context(cwd=repo_dir):
-    api.git('checkout', '-b', 'default')
+  cipd_dir = api.path['start_dir'].join('cipd')
+  pkgs = api.cipd.EnsureFile()
+  pkgs.add_package(*REPO_CIPD_PKG)
+  api.cipd.ensure(cipd_dir, pkgs)
+
+  repo_dir = cipd_dir.join('repo')
 
   src_dir = api.path['start_dir'].join('aemu', 'src')
   api.file.ensure_directory('aemu src dir', src_dir)
@@ -78,15 +80,15 @@ def RunSteps(api):
               '-j%d' % api.platform.cpu_count])
     qemu_dir = src_dir.join('external', 'qemu')
 
+  with api.macos_sdk(), api.context(cwd=qemu_dir):
     repository = api.git.get_remote_url('aosp')
     revision = api.git.get_hash()
 
-    with api.macos_sdk(), api.context(cwd=qemu_dir):
-      api.python(
-          'cmake',
-          qemu_dir.join('android', 'build', 'python', 'cmake.py'),
-          ['--dist', install_dir],
-          venv=api.resource('cmake.vpython'))
+    api.python(
+        'cmake',
+        qemu_dir.join('android', 'build', 'python', 'cmake.py'),
+        ['--dist', install_dir],
+        venv=api.resource('cmake.vpython'))
 
   pkg_dir = qemu_dir.join('objs', 'distribution', 'emulator')
 
@@ -123,7 +125,7 @@ def GenTests(api):
           git_repo='https://android.googlesource.com/platform/external/qemu/',
           revision='a' * 40,
       ) + api.runtime(is_luci=True, is_experimental=False) +
-      api.step_data('git rev-parse (2)', api.raw_io.stream_output('a' * 40)) +
+      api.step_data('git rev-parse', api.raw_io.stream_output('a' * 40)) +
       api.platform.name('linux') + api.step_data(
           'cipd search fuchsia/third_party/aemu/linux-amd64 ' +
           'git_revision:' + 'a' * 40,
