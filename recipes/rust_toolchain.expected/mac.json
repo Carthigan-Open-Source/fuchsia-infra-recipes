@@ -630,7 +630,8 @@
       "CXX_aarch64-fuchsia": "[START_DIR]/cipd/bin/clang++",
       "CXX_x86_64-fuchsia": "[START_DIR]/cipd/bin/clang++",
       "LDFLAGS_aarch64-fuchsia": "--target=aarch64-fuchsia --sysroot=[START_DIR]/sdk/arch/arm64/sysroot -L[START_DIR]/sdk/arch/arm64/lib",
-      "LDFLAGS_x86_64-fuchsia": "--target=x86_64-fuchsia --sysroot=[START_DIR]/sdk/arch/x64/sysroot -L[START_DIR]/sdk/arch/x64/lib"
+      "LDFLAGS_x86_64-fuchsia": "--target=x86_64-fuchsia --sysroot=[START_DIR]/sdk/arch/x64/sysroot -L[START_DIR]/sdk/arch/x64/lib",
+      "RUST_BACKTRACE": "1"
     },
     "env_prefixes": {
       "PATH": [

@@ -212,6 +212,7 @@ def RunSteps(api, repository, branch, revision):
   env = {
       'CARGO_HOME': cargo_dir,
       'CFG_VERSION': revision,
+      'RUST_BACKTRACE': 1,
   }
   for gn_arch, tc_arch in TARGET_TO_ARCH.iteritems():
     env['CC_%s-fuchsia' % tc_arch] = cipd_dir.join('bin', 'clang')
