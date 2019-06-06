@@ -123,7 +123,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "infra/cmake/${platform} version:3.9.2\ninfra/ninja/${platform} version:1.8.2\ninfra/swig/${platform} version:3.0.12\nfuchsia/clang/${platform} goma",
+      "infra/cmake/${platform} version:3.9.2\ninfra/ninja/${platform} version:1.8.2\ninfra/swig/${platform} version:3.0.12\nfuchsia/clang/${platform} goma\n@Subdir sdk\nfuchsia/sdk/core/${platform} latest",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -150,37 +150,11 @@
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:3.0.12--\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/swig/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "ensure_sdk"
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/sdk",
-      "-ensure-file",
-      "fuchsia/sdk/${platform} latest",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "ensure_sdk.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"sdk\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/sdk/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/sdk/core/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -464,49 +438,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "\n[llvm]\noptimize = true\nthin-lto = false\nccache = \"[CACHE]/goma/client/gomacc\"\nninja = true\ntargets = \"X86;AArch64\"\nldflags = \"-nostdlib++ [START_DIR]/cipd/lib/libc++.a\"\nuse-libcxx = true\n\n[build]\ntarget = [\"x86_64-fuchsia\", \"aarch64-fuchsia\"]\ndocs = false\nextended = true\ncargo-native-static = true\n\n[install]\nprefix = \"[CLEANUP]/rust_tmp_1/rust\"\nsysconfdir = \"etc\"\n\n[rust]\noptimize = true\nchannel = \"nightly\"\nlld = true\nllvm-libunwind = true\n\n[target.x86_64-apple-darwin]\ncc = \"[START_DIR]/cipd/bin/clang\"\ncxx = \"[START_DIR]/cipd/bin/clang++\"\nlinker = \"[START_DIR]/cipd/bin/clang++\"\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nranlib = \"[START_DIR]/cipd/bin/llvm-ranlib\"\n\n[target.x86_64-fuchsia]\ncc = \"[START_DIR]/cipd/bin/clang\"\ncxx = \"[START_DIR]/cipd/bin/clang++\"\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nranlib = \"[START_DIR]/cipd/bin/llvm-ranlib\"\n\n[target.aarch64-fuchsia]\ncc = \"[START_DIR]/cipd/bin/clang\"\ncxx = \"[START_DIR]/cipd/bin/clang++\"\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nranlib = \"[START_DIR]/cipd/bin/llvm-ranlib\"\n\n[dist]\n",
-      "[CLEANUP]/rust_tmp_1/build/config.toml"
-    ],
-    "infra_step": true,
-    "name": "write config.toml"
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CLEANUP]/rust_tmp_1/.cargo"
-    ],
-    "infra_step": true,
-    "name": ".cargo"
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "\n[target.x86_64-fuchsia]\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nrustflags = [\n  \"-C\", \"link-arg=--sysroot=[START_DIR]/sdk/arch/x64/sysroot\",\n  \"-C\", \"link-arg=-L[START_DIR]/sdk/arch/x64/sysroot/lib\",\n  \"-C\", \"link-arg=-L[START_DIR]/sdk/arch/x64/lib\",\n  \"-C\", \"link-arg=-L[START_DIR]/cipd/lib/clang/8.0.0/x86_64-fuchsia/lib\",\n]\n\n[target.aarch64-fuchsia]\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nrustflags = [\n  \"-C\", \"link-arg=--sysroot=[START_DIR]/sdk/arch/arm64/sysroot\",\n  \"-C\", \"link-arg=-L[START_DIR]/sdk/arch/arm64/sysroot/lib\",\n  \"-C\", \"link-arg=-L[START_DIR]/sdk/arch/arm64/lib\",\n  \"-C\", \"link-arg=-L[START_DIR]/cipd/lib/clang/8.0.0/aarch64-fuchsia/lib\",\n]\n",
-      "[CLEANUP]/rust_tmp_1/.cargo/config"
-    ],
-    "infra_step": true,
-    "name": "write config"
-  },
-  {
-    "cmd": [
       "cipd",
       "ensure",
       "-root",
@@ -610,6 +541,61 @@
   },
   {
     "cmd": [
+      "xcrun",
+      "--show-sdk-path"
+    ],
+    "name": "xcrun",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output[sdk-path]@/some/xcode/path@@@",
+      "@@@STEP_LOG_END@raw_io.output[sdk-path]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "\n[llvm]\noptimize = true\nthin-lto = false\nccache = \"[CACHE]/goma/client/gomacc\"\nninja = true\ntargets = \"X86;AArch64\"\ncflags = \"--sysroot=/some/xcode/path\"\ncxxflags = \"--sysroot=/some/xcode/path\"\nldflags = \"--sysroot=/some/xcode/path -L[START_DIR]/cipd/lib\"\nuse-libcxx = true\n\n[build]\ntarget = [\"x86_64-fuchsia\", \"aarch64-fuchsia\"]\ndocs = false\nextended = true\ncargo-native-static = true\n\n[install]\nprefix = \"[CLEANUP]/rust_tmp_1/rust\"\nsysconfdir = \"etc\"\n\n[rust]\noptimize = true\nchannel = \"nightly\"\nlld = true\nllvm-libunwind = true\n\n[target.x86_64-apple-darwin]\ncc = \"[START_DIR]/cipd/bin/clang\"\ncxx = \"[START_DIR]/cipd/bin/clang++\"\nlinker = \"[START_DIR]/cipd/bin/clang++\"\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nranlib = \"[START_DIR]/cipd/bin/llvm-ranlib\"\n\n[target.x86_64-fuchsia]\ncc = \"[START_DIR]/cipd/bin/clang\"\ncxx = \"[START_DIR]/cipd/bin/clang++\"\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nranlib = \"[START_DIR]/cipd/bin/llvm-ranlib\"\n\n[target.aarch64-fuchsia]\ncc = \"[START_DIR]/cipd/bin/clang\"\ncxx = \"[START_DIR]/cipd/bin/clang++\"\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nranlib = \"[START_DIR]/cipd/bin/llvm-ranlib\"\n\n[dist]\n",
+      "[CLEANUP]/rust_tmp_1/build/config.toml"
+    ],
+    "infra_step": true,
+    "name": "write config.toml"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/rust_tmp_1/.cargo"
+    ],
+    "infra_step": true,
+    "name": ".cargo"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "\n[target.x86_64-fuchsia]\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nrustflags = [\n  \"-C\", \"link-arg=--sysroot=[START_DIR]/cipd/sdk/arch/x64/sysroot\",\n  \"-C\", \"link-arg=-L[START_DIR]/cipd/sdk/arch/x64/sysroot/lib\",\n  \"-C\", \"link-arg=-L[START_DIR]/cipd/sdk/arch/x64/lib\",\n]\n\n[target.aarch64-fuchsia]\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nrustflags = [\n  \"-C\", \"link-arg=--sysroot=[START_DIR]/cipd/sdk/arch/arm64/sysroot\",\n  \"-C\", \"link-arg=-L[START_DIR]/cipd/sdk/arch/arm64/sysroot/lib\",\n  \"-C\", \"link-arg=-L[START_DIR]/cipd/sdk/arch/arm64/lib\",\n]\n",
+      "[CLEANUP]/rust_tmp_1/.cargo/config"
+    ],
+    "infra_step": true,
+    "name": "write config"
+  },
+  {
+    "cmd": [
       "python",
       "-u",
       "[START_DIR]/rust/x.py",
@@ -623,14 +609,14 @@
       "CC_aarch64-fuchsia": "[START_DIR]/cipd/bin/clang",
       "CC_x86_64-fuchsia": "[START_DIR]/cipd/bin/clang",
       "CFG_VERSION": "75b05681239cb309a23fcb4f8864f177e5aa62da",
-      "CFLAGS_aarch64-fuchsia": "--target=aarch64-fuchsia --sysroot=[START_DIR]/sdk/arch/arm64/sysroot -I[START_DIR]/sdk/pkg/fdio/include",
-      "CFLAGS_x86_64-fuchsia": "--target=x86_64-fuchsia --sysroot=[START_DIR]/sdk/arch/x64/sysroot -I[START_DIR]/sdk/pkg/fdio/include",
-      "CXXFLAGS_aarch64-fuchsia": "--target=aarch64-fuchsia --sysroot=[START_DIR]/sdk/arch/arm64/sysroot -I[START_DIR]/sdk/pkg/fdio/include",
-      "CXXFLAGS_x86_64-fuchsia": "--target=x86_64-fuchsia --sysroot=[START_DIR]/sdk/arch/x64/sysroot -I[START_DIR]/sdk/pkg/fdio/include",
+      "CFLAGS_aarch64-fuchsia": "--target=aarch64-fuchsia --sysroot=[START_DIR]/cipd/sdk/arch/arm64/sysroot -I[START_DIR]/cipd/sdk/pkg/fdio/include",
+      "CFLAGS_x86_64-fuchsia": "--target=x86_64-fuchsia --sysroot=[START_DIR]/cipd/sdk/arch/x64/sysroot -I[START_DIR]/cipd/sdk/pkg/fdio/include",
+      "CXXFLAGS_aarch64-fuchsia": "--target=aarch64-fuchsia --sysroot=[START_DIR]/cipd/sdk/arch/arm64/sysroot -I[START_DIR]/cipd/sdk/pkg/fdio/include",
+      "CXXFLAGS_x86_64-fuchsia": "--target=x86_64-fuchsia --sysroot=[START_DIR]/cipd/sdk/arch/x64/sysroot -I[START_DIR]/cipd/sdk/pkg/fdio/include",
       "CXX_aarch64-fuchsia": "[START_DIR]/cipd/bin/clang++",
       "CXX_x86_64-fuchsia": "[START_DIR]/cipd/bin/clang++",
-      "LDFLAGS_aarch64-fuchsia": "--target=aarch64-fuchsia --sysroot=[START_DIR]/sdk/arch/arm64/sysroot -L[START_DIR]/sdk/arch/arm64/lib",
-      "LDFLAGS_x86_64-fuchsia": "--target=x86_64-fuchsia --sysroot=[START_DIR]/sdk/arch/x64/sysroot -L[START_DIR]/sdk/arch/x64/lib",
+      "LDFLAGS_aarch64-fuchsia": "--target=aarch64-fuchsia --sysroot=[START_DIR]/cipd/sdk/arch/arm64/sysroot -L[START_DIR]/cipd/sdk/arch/arm64/lib",
+      "LDFLAGS_x86_64-fuchsia": "--target=x86_64-fuchsia --sysroot=[START_DIR]/cipd/sdk/arch/x64/sysroot -L[START_DIR]/cipd/sdk/arch/x64/lib",
       "RUST_BACKTRACE": "1"
     },
     "env_prefixes": {

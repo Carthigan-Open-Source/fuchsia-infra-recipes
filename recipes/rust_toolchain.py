@@ -58,6 +58,8 @@ thin-lto = {thinlto}
 ccache = "{gomacc}"
 ninja = true
 targets = "X86;AArch64"
+cflags = "{cflags}"
+cxxflags = "{cxxflags}"
 ldflags = "{ldflags}"
 use-libcxx = true
 
@@ -106,7 +108,6 @@ rustflags = [
   "-C", "link-arg=--sysroot={x86_64_sysroot}",
   "-C", "link-arg=-L{x86_64_sysroot}/lib",
   "-C", "link-arg=-L{x86_64_lib}",
-  "-C", "link-arg=-L{clang_resource_dir}/x86_64-fuchsia/lib",
 ]
 
 [target.aarch64-fuchsia]
@@ -115,7 +116,6 @@ rustflags = [
   "-C", "link-arg=--sysroot={aarch64_sysroot}",
   "-C", "link-arg=-L{aarch64_sysroot}/lib",
   "-C", "link-arg=-L{aarch64_lib}",
-  "-C", "link-arg=-L{clang_resource_dir}/aarch64-fuchsia/lib",
 ]
 '''
 
@@ -147,15 +147,13 @@ def RunSteps(api, repository, branch, revision):
       pkgs.add_package('infra/ninja/${platform}', 'version:1.8.2')
       pkgs.add_package('infra/swig/${platform}', 'version:3.0.12')
       pkgs.add_package('fuchsia/clang/${platform}', 'goma')
+      if api.platform.is_linux:
+        pkgs.add_package('fuchsia/sysroot/%s' % host_platform, 'latest',
+                         'sysroot')
+      pkgs.add_package('fuchsia/sdk/core/${platform}', 'latest', 'sdk')
       cipd_dir = api.path['start_dir'].join('cipd')
       api.cipd.ensure(cipd_dir, pkgs)
-
-  with api.step.nest('ensure_sdk'):
-    with api.context(infra_steps=True):
-      pkgs = api.cipd.EnsureFile()
-      pkgs.add_package('fuchsia/sdk/${platform}', 'latest')
-      sdk_dir = api.path['start_dir'].join('sdk')
-      api.cipd.ensure(sdk_dir, pkgs)
+      sdk_dir = cipd_dir.join('sdk')
 
   with api.context(infra_steps=True):
     rust_dir = api.path['start_dir'].join('rust')
@@ -177,67 +175,84 @@ def RunSteps(api, repository, branch, revision):
   pkg_dir = staging_dir.join('rust')
   api.file.ensure_directory('create pkg_dir', pkg_dir)
 
-  config_file = build_dir.join('config.toml')
-  api.file.write_text(
-      'write config.toml', config_file,
-      BUILD_CONFIG.format(
-          prefix=pkg_dir,
-          linker=cipd_dir.join('bin', 'clang++'),
-          cc=cipd_dir.join('bin', 'clang'),
-          cxx=cipd_dir.join('bin', 'clang++'),
-          ar=cipd_dir.join('bin', 'llvm-ar'),
-          ranlib=cipd_dir.join('bin', 'llvm-ranlib'),
-          gomacc=api.goma.goma_dir.join('gomacc'),
-          host_triple=PLATFORM_TO_TRIPLE[host_platform],
-          thinlto=str(not api.platform.is_mac).lower(),
-          ldflags='-static-libstdc++ -ldl -lpthread' if not api.platform.is_mac
-          else '-nostdlib++ %s' % cipd_dir.join('lib', 'libc++.a'),
-      ))
-
-  cargo_dir = staging_dir.join('.cargo')
-  api.file.ensure_directory('.cargo', cargo_dir)
-  api.file.write_text(
-      'write config',
-      cargo_dir.join('config'),
-      CARGO_CONFIG.format(
-          ar=cipd_dir.join('bin', 'llvm-ar'),
-          x86_64_sysroot=sdk_dir.join('arch', 'x64', 'sysroot'),
-          aarch64_sysroot=sdk_dir.join('arch', 'arm64', 'sysroot'),
-          x86_64_lib=sdk_dir.join('arch', 'x64', 'lib'),
-          aarch64_lib=sdk_dir.join('arch', 'arm64', 'lib'),
-          clang_resource_dir=clang_resource_dir,
-      ),
-  )
-
-  env = {
-      'CARGO_HOME': cargo_dir,
-      'CFG_VERSION': revision,
-      'RUST_BACKTRACE': 1,
-  }
-  for gn_arch, tc_arch in TARGET_TO_ARCH.iteritems():
-    env['CC_%s-fuchsia' % tc_arch] = cipd_dir.join('bin', 'clang')
-    env['CXX_%s-fuchsia' % tc_arch] = cipd_dir.join('bin', 'clang++')
-    env['CFLAGS_%s-fuchsia' %
-        tc_arch] = ('--target=%s-fuchsia --sysroot=%s -I%s' % (
-            tc_arch,
-            sdk_dir.join('arch', gn_arch, 'sysroot'),
-            sdk_dir.join('pkg', 'fdio', 'include'),
-        ))
-    env['CXXFLAGS_%s-fuchsia' %
-        tc_arch] = ('--target=%s-fuchsia --sysroot=%s -I%s' % (
-            tc_arch,
-            sdk_dir.join('arch', gn_arch, 'sysroot'),
-            sdk_dir.join('pkg', 'fdio', 'include'),
-        ))
-    env['LDFLAGS_%s-fuchsia' %
-        tc_arch] = ('--target=%s-fuchsia --sysroot=%s -L%s' % (
-            tc_arch,
-            sdk_dir.join('arch', gn_arch, 'sysroot'),
-            sdk_dir.join('arch', gn_arch, 'lib'),
-        ))
-  env_prefixes = {'PATH': [cipd_dir, cipd_dir.join('bin')]}
-
   with api.macos_sdk(), api.goma.build_with_goma():
+    host_triple = PLATFORM_TO_TRIPLE[host_platform]
+    if api.platform.name == 'linux':
+      host_sysroot = cipd_dir.join('sysroot')
+    elif api.platform.name == 'mac':
+      # TODO(IN-148): Eventually use our own hermetic sysroot as for Linux.
+      step_result = api.step(
+          'xcrun', ['xcrun', '--show-sdk-path'],
+          stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
+          step_test_data=lambda: api.raw_io.test_api.stream_output(
+              '/some/xcode/path'))
+      host_sysroot = step_result.stdout.strip()
+    else:  # pragma: no cover
+      assert False, "unsupported platform"
+
+    config_file = build_dir.join('config.toml')
+    api.file.write_text(
+        'write config.toml', config_file,
+        BUILD_CONFIG.format(
+            prefix=pkg_dir,
+            linker=cipd_dir.join('bin', 'clang++'),
+            cc=cipd_dir.join('bin', 'clang'),
+            cxx=cipd_dir.join('bin', 'clang++'),
+            ar=cipd_dir.join('bin', 'llvm-ar'),
+            ranlib=cipd_dir.join('bin', 'llvm-ranlib'),
+            gomacc=api.goma.goma_dir.join('gomacc'),
+            host_triple=PLATFORM_TO_TRIPLE[host_platform],
+            thinlto=str(not api.platform.is_mac).lower(),
+            cflags='--sysroot=%s' % host_sysroot,
+            cxxflags='--sysroot=%s' % host_sysroot,
+            ldflags=('--sysroot=%s' % host_sysroot +
+                     ' -L%s' % cipd_dir.join('lib') if api.platform.is_mac else
+                     ' -static-libstdc++ -ldl -lpthread'),
+        ))
+
+    cargo_dir = staging_dir.join('.cargo')
+    api.file.ensure_directory('.cargo', cargo_dir)
+    api.file.write_text(
+        'write config',
+        cargo_dir.join('config'),
+        CARGO_CONFIG.format(
+            ar=cipd_dir.join('bin', 'llvm-ar'),
+            x86_64_sysroot=sdk_dir.join('arch', 'x64', 'sysroot'),
+            aarch64_sysroot=sdk_dir.join('arch', 'arm64', 'sysroot'),
+            x86_64_lib=sdk_dir.join('arch', 'x64', 'lib'),
+            aarch64_lib=sdk_dir.join('arch', 'arm64', 'lib'),
+            clang_resource_dir=clang_resource_dir,
+        ),
+    )
+
+    env = {
+        'CARGO_HOME': cargo_dir,
+        'CFG_VERSION': revision,
+        'RUST_BACKTRACE': 1,
+    }
+
+    for gn_arch, tc_arch in TARGET_TO_ARCH.iteritems():
+      env['CC_%s-fuchsia' % tc_arch] = cipd_dir.join('bin', 'clang')
+      env['CXX_%s-fuchsia' % tc_arch] = cipd_dir.join('bin', 'clang++')
+      env['CFLAGS_%s-fuchsia' %
+          tc_arch] = ('--target=%s-fuchsia --sysroot=%s -I%s' % (
+              tc_arch,
+              sdk_dir.join('arch', gn_arch, 'sysroot'),
+              sdk_dir.join('pkg', 'fdio', 'include'),
+          ))
+      env['CXXFLAGS_%s-fuchsia' %
+          tc_arch] = ('--target=%s-fuchsia --sysroot=%s -I%s' % (
+              tc_arch,
+              sdk_dir.join('arch', gn_arch, 'sysroot'),
+              sdk_dir.join('pkg', 'fdio', 'include'),
+          ))
+      env['LDFLAGS_%s-fuchsia' %
+          tc_arch] = ('--target=%s-fuchsia --sysroot=%s -L%s' % (
+              tc_arch,
+              sdk_dir.join('arch', gn_arch, 'sysroot'),
+              sdk_dir.join('arch', gn_arch, 'lib'),
+          ))
+    env_prefixes = {'PATH': [cipd_dir, cipd_dir.join('bin')]}
     with api.context(cwd=build_dir, env=env, env_prefixes=env_prefixes):
       api.python(
           'rust install',
