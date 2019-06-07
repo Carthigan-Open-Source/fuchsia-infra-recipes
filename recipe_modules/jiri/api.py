@@ -388,7 +388,8 @@ class JiriApi(recipe_api.RecipeApi):
               enable_project_lock=False,
               enable_package_lock=True,
               output=None,
-              manifests=None):
+              manifests=None,
+              step_test_data=None):
     """Generate jiri lockfile in json format for <manifest ...>. If no manifest
     provided, jiri will use .jiri_manifest by default.
 
@@ -398,6 +399,7 @@ class JiriApi(recipe_api.RecipeApi):
       enable_package_lock (bool): whether to generate locks for packages.
       output (Path): path to the generated lockfile.
       manifests (List): list of manifests to generate a lock file for.
+      step_test_data (str): test data for the stdout of this command.
     """
     # TODO(olivernewman): Determine if this parameter needs a default value. If
     # not, add test coverage for the case where a value isn't passed.
@@ -413,7 +415,13 @@ class JiriApi(recipe_api.RecipeApi):
       cmd.extend(['-output', output])
     if manifests:
       cmd.extend(manifests)
-    return self(*cmd)
+    step_result = self(
+        *cmd,
+        stdout=self.m.raw_io.output(),
+        step_test_data=lambda: self.m.raw_io.test_api.stream_output(
+            step_test_data))
+    step_result.presentation.logs['output'] = step_result.stdout.split('\n')
+    return step_result
 
   def snapshot(self, snapshot_file=None, test_data=None, **kwargs):
     cmd = [

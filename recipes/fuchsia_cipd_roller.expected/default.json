@@ -261,7 +261,12 @@
       "integration/flower"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "jiri resolve"
+    "name": "jiri resolve",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@output@@@@",
+      "@@@STEP_LOG_END@output@@@"
+    ]
   },
   {
     "cmd": [],
@@ -336,7 +341,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll chromium CIPD packages:\n\nchromium/fuchsia/webrunner-arm64\nchromium/fuchsia/webrunner-amd64\nchromium/fuchsia/fidl\n\nFrom: [OLD_VERSION]\nTo: version:70.0.3538.30\n\nTest: CQ\n\nChange-Id: Iabc123\n",
+      "[roll] Roll chromium CIPD packages:\n\nchromium/fuchsia/fidl old:https://chrome-infra-packages.appspot.com/p/chromium/fuchsia/fidl/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/chromium/fuchsia/fidl/+/version:70.0.3538.30\nchromium/fuchsia/webrunner-amd64 old:https://chrome-infra-packages.appspot.com/p/chromium/fuchsia/webrunner-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/chromium/fuchsia/webrunner-amd64/+/version:70.0.3538.30\nchromium/fuchsia/webrunner-arm64 old:https://chrome-infra-packages.appspot.com/p/chromium/fuchsia/webrunner-arm64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/chromium/fuchsia/webrunner-arm64/+/version:70.0.3538.30\n\nFrom: [OLD_VERSION]\nTo: version:70.0.3538.30\n\nTest: CQ\n\nChange-Id: Iabc123\n",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",

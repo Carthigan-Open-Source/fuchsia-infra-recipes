@@ -660,7 +660,12 @@
       "manifest/topaz"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "jiri resolve"
+    "name": "jiri resolve",
+    "stdout": "/path/to/tmp/",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@output@@@@",
+      "@@@STEP_LOG_END@output@@@"
+    ]
   },
   {
     "cmd": [],
