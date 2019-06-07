@@ -1,13 +1,10 @@
 #!/usr/bin/env vpython
-# Copyright 2018 The Fuchsia Authors. All rights reserved.
-# Use of this source code is governed by a BSD-style license that can be
-# found in the LICENSE file.
 
 # [VPYTHON:BEGIN]
 # python_version: "2.7"
 # wheel <
-#   name: "fuchsia/python/wheels/lit-py2"
-#   version: "version:0.7.1"
+#   name: "infra/python/wheels/pyyaml/${platform}_${py_python}_${py_abi}"
+#   version: "version:3.12"
 # >
 # [VPYTHON:END]
 

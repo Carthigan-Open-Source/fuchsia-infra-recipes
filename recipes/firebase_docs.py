@@ -19,6 +19,7 @@ DEPS = [
     'recipe_engine/json',
     'recipe_engine/file',
     'recipe_engine/path',
+    'recipe_engine/platform',
     'recipe_engine/properties',
     'recipe_engine/python',
     'recipe_engine/raw_io',
@@ -206,6 +207,27 @@ def gen_rustdoc(api, docs_dir, build_dir):
           "--out-dir",
           build_dir,
       ])
+
+  platform = '%s-%s' % (api.platform.name.replace('win', 'windows'), {
+      'intel': {
+          32: '386',
+          64: 'x64',
+      },
+      'arm': {
+          32: 'armv6',
+          64: 'arm64',
+      },
+  }[api.platform.arch][api.platform.bits])
+  rust_bin_dir = api.path['start_dir'].join('buildtools', platform, 'rust',
+                                            'bin')
+  with api.context(
+      env={
+          'RUSTC': rust_bin_dir.join('rustc'),
+          'RUSTDOC': rust_bin_dir.join('rustdoc')
+      },
+      cwd=api.path['start_dir'].join('third_party', 'rust_crates')):
+    api.step('cargo doc third_party/rust_crates',
+             [rust_bin_dir.join('cargo'), 'doc', '--target=x86_64-fuchsia'])
 
   # Move the output to the docs directory.
   step_result = api.step('move output to docs', [
