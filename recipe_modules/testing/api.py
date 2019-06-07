@@ -906,13 +906,16 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     self._create_runcmds_script(device_type, test_cmds, runcmds_path)
 
     # Inject the runcmds script into the bootfs image.
-    [zbi_name] = [
-        image['name']
-        for image in build_artifacts.images.values()
-        if '--boot' in image.get(
-            'bootserver_%s' %
-            ('netboot' if not pave and device_type != 'QEMU' else 'pave'), [])
-    ]
+    if device_type == 'QEMU':
+      zbi_name = 'zircon-a'
+    else:
+      [zbi_name] = [
+          image['name']
+          for image in build_artifacts.images.values()
+          if '--boot' in image.get(
+              'bootserver_%s' %
+              ('netboot' if not pave else 'pave'), [])
+      ]
     new_zbi_filename = 'test-infra.zbi'
     new_zbi_path = build_artifacts.fuchsia_build_dir.join(new_zbi_filename)
     self.m.zbi.copy_and_extend(
