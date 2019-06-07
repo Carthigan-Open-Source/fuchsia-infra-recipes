@@ -393,7 +393,7 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
   # Run all the tests
   all_results = []
 
-  if run_tests:
+  if spec.build.run_tests:
     test_timeout_secs = int(spec.test.timeout_secs)
     if spec.test.test_in_shards:
       all_results = api.testing.test_in_shards(
