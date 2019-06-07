@@ -1,6 +1,8 @@
 DEPS = [
+    'infra/jiri',
     'infra/gerrit',
     'infra/git',
+    'infra/gitiles',
     'recipe_engine/context',
     'recipe_engine/json',
     'recipe_engine/path',

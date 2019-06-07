@@ -6,6 +6,11 @@ from recipe_engine import recipe_api
 
 UPSTREAM_REF = 'master'
 
+LOG_FORMAT = '''\
+{project} {old}..{new} ({count} commits)
+{commits}
+'''
+
 
 class CQResult(object):
   """Represents the result of waiting for CQ to complete."""
@@ -360,3 +365,66 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
   def _gerrit_link(self, change_id):
     return self.m.url.join(self.m.gerrit.host, 'q', change_id)
+
+  def update_manifest_project(self, manifest, project_name, revision,
+                              updated_deps):
+    """Updates the revision for a project in a manifest.
+
+    Adds an entry to "updated_deps" if manifest is successfully updated;
+    otherwise, no new entries are added.
+
+    Args:
+      api (RecipeApi): Recipe API object.
+      manifest (Path): Path to the Jiri manifest to update.
+      project_name (str): Name of the project in the Jiri manifest to update.
+      revision (str): SHA-1 hash representing the updated revision for
+        project_name in the manifest.
+      updated_deps (OrderedDict): A dictionary mapping project name to a formatted
+          log of the corresponding changes.
+
+    Returns:
+      The project's remote property.
+    """
+    remote = self.m.jiri.read_manifest_element(
+        manifest=manifest,
+        element_type='project',
+        element_name=project_name,
+    ).get('remote')
+    changes = self.m.jiri.edit_manifest(
+        manifest=manifest,
+        projects=[(project_name, revision)],
+        test_data={
+            'projects': [{
+                'old_revision': 'abc123',
+                'new_revision': 'def456'
+            }],
+        },
+        name='jiri edit %s' % project_name,
+    )
+    if not changes['projects']:
+      self.m.step.active_result.presentation.step_text = (
+          'manifest up-to-date, nothing to roll')
+      return remote
+
+    old_rev = changes['projects'][0]['old_revision']
+    new_rev = changes['projects'][0]['new_revision']
+    log = self.m.gitiles.log(
+        remote,
+        '%s..%s' % (old_rev, new_rev),
+        step_name='log %s' % project_name)
+    formatted_log = LOG_FORMAT.format(
+        project=project_name,
+        old=old_rev[:7],
+        new=new_rev[:7],
+        count=len(log),
+        commits='\n'.join([
+            '{commit} {subject}'.format(
+                commit=commit['id'][:7],
+                subject=commit['message'].splitlines()[0],
+            ) for commit in log
+        ]),
+    )
+
+    # Add dependency update entry
+    updated_deps[project_name] = formatted_log
+    return remote

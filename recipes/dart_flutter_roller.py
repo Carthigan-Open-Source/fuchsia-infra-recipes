@@ -87,11 +87,6 @@ COMMIT_SUBJECT = '''\
 Test: CQ
 '''
 
-LOG_FORMAT = '''\
-{project} {old}..{new} ({count} commits)
-{commits}
-'''
-
 LOCAL_IMPORT_FORMAT = '''\
 <manifest>
   <imports>
@@ -106,59 +101,6 @@ THIRD_PARTY_DART_PKG_COMMIT_MSG = '''\
 Updated:
 {updated}
 '''
-
-
-def UpdateManifestProject(api, manifest, project_name, revision):
-  """Updates the revision for a project in a manifest.
-
-  Args:
-    api (RecipeApi): Recipe API object.
-    manifest (Path): Path to the Jiri manifest to update.
-    project_name (str): Name of the project in the Jiri manifest to update.
-    revision (str): SHA-1 hash representing the updated revision for
-      project_name in the manifest.
-
-  Returns:
-    A formatted log string summarizing the updates as well as the project's
-    remote property.
-  """
-  remote = api.jiri.read_manifest_element(
-      manifest=manifest,
-      element_type='project',
-      element_name=project_name,
-  ).get('remote')
-  changes = api.jiri.edit_manifest(
-      manifest=manifest,
-      projects=[(project_name, revision)],
-      test_data={
-          'projects': [{
-              'old_revision': 'abc123',
-              'new_revision': 'def456'
-          }],
-      },
-      name='jiri edit %s' % project_name,
-  )
-  if not changes['projects']:
-    api.step.active_result.presentation.step_text = (
-        'manifest up-to-date, nothing to roll')
-    return None, remote
-  old_rev = changes['projects'][0]['old_revision']
-  new_rev = changes['projects'][0]['new_revision']
-  log = api.gitiles.log(
-      remote, '%s..%s' % (old_rev, new_rev), step_name='log %s' % project_name)
-  formatted_log = LOG_FORMAT.format(
-      project=project_name,
-      old=old_rev[:7],
-      new=new_rev[:7],
-      count=len(log),
-      commits='\n'.join([
-          '{commit} {subject}'.format(
-              commit=commit['id'][:7],
-              subject=commit['message'].splitlines()[0],
-          ) for commit in log
-      ]),
-  )
-  return formatted_log, remote
 
 
 def ExtractDependencyVersionFromDEPS(api, deps_path, dependency):
@@ -285,7 +227,7 @@ def Update3pDartPackages(api, jiri_manifest, local_manifest):
     return revision
 
 
-def UpdateDeps(api, deps, manifest_path, flutter_revision,
+def UpdateDeps(api, updated_deps, manifest_path, flutter_revision,
                flutter_manifest_path, dart_manifest_path,
                dart_third_party_pkg_manifest_path, skia_manifest_path,
                prebuilt_manifest_path):
@@ -294,8 +236,8 @@ def UpdateDeps(api, deps, manifest_path, flutter_revision,
     This method makes local changes to a checked out manifest repo.
 
     Args:
-      deps (OrderedDict): A dictionary mapping project name to a formatted log
-        of the corresponding changes.
+      updated_deps (OrderedDict): A dictionary mapping project name to a
+        formatted log of the corresponding changes.
       manifest_path (Path): The path to the main checked out manifest.
       flutter_revision (str): The revision at which to checkout out
         flutter/flutter.
@@ -310,15 +252,14 @@ def UpdateDeps(api, deps, manifest_path, flutter_revision,
   with api.tempfile.temp_dir('sandbox-flutter-dart') as sandbox_dir:
     # Attempt to update the manifest with a new flutter revision.
     with api.step.nest('flutter/flutter'):
-      flutter_log, flutter_remote = UpdateManifestProject(
-          api=api,
+      flutter_remote = api.auto_roller.update_manifest_project(
           manifest=flutter_manifest_path,
           project_name=FLUTTER_NAME,
           revision=flutter_revision,
+          updated_deps=updated_deps,
       )
-      if not flutter_log:
+      if not updated_deps:
         return
-      deps[FLUTTER_NAME] = flutter_log
 
       # Get the flutter/flutter dependency on flutter/engine.
       flutter_path = sandbox_dir.join('flutter')
@@ -335,14 +276,12 @@ def UpdateDeps(api, deps, manifest_path, flutter_revision,
 
     # Attempt to update the manifest with a new engine revision.
     with api.step.nest('flutter/engine'):
-      engine_log, engine_remote = UpdateManifestProject(
-          api=api,
+      engine_remote = api.auto_roller.update_manifest_project(
           manifest=flutter_manifest_path,
           project_name=ENGINE_NAME,
           revision=engine_revision,
+          updated_deps=updated_deps,
       )
-      if engine_log:
-        deps[ENGINE_NAME] = engine_log
 
       # Get the flutter/engine dependency on Dart & Skia.
       engine_path = sandbox_dir.join('engine')
@@ -356,27 +295,23 @@ def UpdateDeps(api, deps, manifest_path, flutter_revision,
       skia_revision = ExtractDependencyVersionFromDEPS(api,
                                                        engine_path.join('DEPS'),
                                                        'skia')
-      skia_log, _ = UpdateManifestProject(
-          api=api,
+      api.auto_roller.update_manifest_project(
           manifest=skia_manifest_path,
           project_name=SKIA_NAME,
           revision=skia_revision,
+          updated_deps=updated_deps,
       )
-      if skia_log:
-        deps[SKIA_NAME] = skia_log
 
     with api.step.nest('dart sdk'):
       dart_revision = ExtractDependencyVersionFromDEPS(api,
                                                        engine_path.join('DEPS'),
                                                        'dart')
-      dart_log, dart_remote = UpdateManifestProject(
-          api=api,
+      dart_remote = api.auto_roller.update_manifest_project(
           manifest=dart_manifest_path,
           project_name=DART_SDK_NAME,
           revision=dart_revision,
+          updated_deps=updated_deps,
       )
-      if dart_log:
-        deps[DART_SDK_NAME] = dart_log
 
       # Update prebuilt for dart/sdk
       api.jiri.edit_manifest(
@@ -410,14 +345,12 @@ def UpdateDeps(api, deps, manifest_path, flutter_revision,
               str(api.path['start_dir']),
           ),
       )
-      third_party_dart_pkg_log, _ = UpdateManifestProject(
-          api=api,
+      api.auto_roller.update_manifest_project(
           manifest=dart_manifest_path,
           project_name=THIRD_PARTY_DART_PKG_NAME,
           revision=third_party_dart_pkg_revision,
+          updated_deps=updated_deps,
       )
-      if third_party_dart_pkg_log:
-        deps[THIRD_PARTY_DART_PKG_NAME] = third_party_dart_pkg_log
 
 
 def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
@@ -446,8 +379,8 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
         *dart_third_party_pkg_manifest.split('/'))
     prebuilt_manifest_path = manifest_repo.join(*prebuilt_manifest.split('/'))
 
-    deps = OrderedDict()
-    UpdateDeps(api, deps, manifest_path, flutter_revision,
+    updated_deps = OrderedDict()
+    UpdateDeps(api, updated_deps, manifest_path, flutter_revision,
                flutter_manifest_path, dart_manifest_path,
                dart_third_party_pkg_manifest_path, skia_manifest_path,
                prebuilt_manifest_path)
@@ -458,8 +391,8 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
         manifest = fields[0]
         lock = fields[1]
         api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
-    if deps:
-      RollChanges(api, deps)
+    if updated_deps:
+      RollChanges(api, updated_deps)
 
 
 def GenTests(api):

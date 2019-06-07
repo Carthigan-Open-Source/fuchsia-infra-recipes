@@ -62,74 +62,11 @@ COMMIT_SUBJECT_TEMPLATE = """\
 Test: CQ
 """
 
-LOG_TEMPLATE = """\
-{project} {old}..{new} ({count} commits)
-{commits}
-"""
-
 TEST_DEPS_DATA_TEMPLATE = """\
   '%s':
       Var('chromium_git') + '/linux-syscall-support.git@' +
       '8048ece6c16c91acfe0d36d1d3cc0890ab6e945c',
 """
-
-
-#TODO(IN-1229) - Move this into recipe_modules/auto_roller/api.py
-def UpdateManifestProject(api, manifest, project_name, revision, updated_deps):
-  """Updates the revision for a project in a manifest.
-
-  Adds an entry to "updated_deps" if manifest is successfully updated.
-  No new entries are added to "updated_deps" if the manifest is unchanged.
-
-  Args:
-    api (RecipeApi): Recipe API object.
-    manifest (Path): Path to the Jiri manifest to update.
-    project_name (str): Name of the project in the Jiri manifest to update.
-    revision (str): SHA-1 hash representing the updated revision for
-      project_name in the manifest.
-    updated_deps (OrderedDict): A dictionary mapping project name to a formatted
-        log of the corresponding changes.
-  """
-  remote = api.jiri.read_manifest_element(
-      manifest=manifest,
-      element_type='project',
-      element_name=project_name,
-  ).get('remote')
-  changes = api.jiri.edit_manifest(
-      manifest=manifest,
-      projects=[(project_name, revision)],
-      test_data={
-          'projects': [{
-              'old_revision': 'abc123',
-              'new_revision': 'def456'
-          }],
-      },
-      name='jiri edit %s' % project_name,
-  )
-
-  if not changes['projects']:
-    api.step.active_result.presentation.step_text = 'manifest up-to-date, nothing to roll'
-    return
-
-  old_rev = changes['projects'][0]['old_revision']
-  new_rev = changes['projects'][0]['new_revision']
-  log = api.gitiles.log(
-      remote, '%s..%s' % (old_rev, new_rev), step_name='log %s' % project_name)
-  formatted_log = LOG_TEMPLATE.format(
-      project=project_name,
-      old=old_rev[:7],
-      new=new_rev[:7],
-      count=len(log),
-      commits='\n'.join([
-          '{commit} {subject}'.format(
-              commit=commit['id'][:7],
-              subject=commit['message'].splitlines()[0],
-          ) for commit in log
-      ]),
-  )
-
-  # Add dependency update entry
-  updated_deps[project_name] = formatted_log
 
 
 def ExtractRevisionFromDEPS(api, deps_path, dep_name):
@@ -171,8 +108,11 @@ def UpdateCrashpadDeps(api, crashpad_revision, manifest):
   """
   updated_deps = OrderedDict()
   with api.step.nest('crashpad'):
-    UpdateManifestProject(api, manifest, CRASHPAD_PROJECT_NAME,
-                          crashpad_revision, updated_deps)
+    api.auto_roller.update_manifest_project(
+        manifest=manifest,
+        project_name=CRASHPAD_PROJECT_NAME,
+        revision=crashpad_revision,
+        updated_deps=updated_deps)
 
   # Only check for sub-dependency changes if Crashpad's revision has been updated
   if updated_deps:
@@ -191,12 +131,18 @@ def UpdateCrashpadDeps(api, crashpad_revision, manifest):
       lss_revision = ExtractRevisionFromDEPS(api, crashpad_deps_path, 'lss')
 
       with api.step.nest('mini_chromium'):
-        UpdateManifestProject(api, manifest, MINI_CHROMIUM_PROJECT_NAME,
-                              mini_chromium_revision, updated_deps)
+        api.auto_roller.update_manifest_project(
+            manifest=manifest,
+            project_name=MINI_CHROMIUM_PROJECT_NAME,
+            revision=mini_chromium_revision,
+            updated_deps=updated_deps)
 
       with api.step.nest('lss'):
-        UpdateManifestProject(api, manifest, LSS_PROJECT_NAME, lss_revision,
-                              updated_deps)
+        api.auto_roller.update_manifest_project(
+            manifest=manifest,
+            project_name=LSS_PROJECT_NAME,
+            revision=lss_revision,
+            updated_deps=updated_deps)
   return updated_deps
 
 

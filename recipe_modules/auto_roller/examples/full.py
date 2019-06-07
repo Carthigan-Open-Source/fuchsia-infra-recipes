@@ -7,7 +7,10 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     'infra/auto_roller',
+    'infra/jiri',
     'infra/git',
+    'infra/gitiles',
+    'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/properties',
     'recipe_engine/raw_io',
@@ -37,6 +40,9 @@ PROPERTIES = {
 
 def RunSteps(api, project, remote, commit_untracked_files, dry_run,
              send_comment):
+  api.gitiles.ensure_gitiles()
+  api.jiri.ensure_jiri()
+
   # Check out the repo.
   api.git.checkout(remote)
 
@@ -55,21 +61,54 @@ def RunSteps(api, project, remote, commit_untracked_files, dry_run,
       send_comment=send_comment,
   )
 
+  # Update project manifest
+  api.auto_roller.update_manifest_project(
+      manifest='manifest',
+      project_name='project_name',
+      revision='revision',
+      updated_deps={})
+
 
 def GenTests(api):
-  # Test a successful roll of zircon into garnet.
-  yield (api.test('zircon') + api.properties(
+  mock_manifest_data = api.jiri.read_manifest_element(
+      api=api,
+      manifest='manifest',
+      element_name='project_name',
+      element_type='project',
+      test_output={
+          'remote': 'https://fuchsia.googlesource.com/mock/remote',
+      })
+  mock_log_data = api.gitiles.log('log project_name', 'A')
+
+  noop_edit = api.step_data(
+      'jiri edit project_name',
+      api.json.output({'projects': []}),
+  )
+
+  # Test a successful roll of zircon into garnet w/ manifest update.
+  yield (api.test('zircon-manifest-update') + api.properties(
       project='garnet',
       remote='https://fuchsia.googlesource.com/garnet',
       poll_interval_secs=0.001,
       poll_timeout_secs=0.1) +
-         api.step_data('check if done (0)', api.auto_roller.success()))
+         api.step_data('check if done (0)', api.auto_roller.success()) +
+         mock_manifest_data + mock_log_data)
+
+  # Test a successful roll of zircon into garnet w/ no-op manifest update.
+  yield (api.test('zircon-no-manifest-update') + api.properties(
+      project='garnet',
+      remote='https://fuchsia.googlesource.com/garnet',
+      poll_interval_secs=0.001,
+      poll_timeout_secs=0.1) +
+         api.step_data('check if done (0)', api.auto_roller.success()) +
+         mock_manifest_data + noop_edit)
 
   # Test a successful roll of zircon into garnet with the default poll
   # configuration.
   yield (api.test('zircon_default') + api.properties(
       project='garnet', remote='https://fuchsia.googlesource.com/garnet') +
-         api.step_data('check if done (0)', api.auto_roller.success()))
+         api.step_data('check if done (0)', api.auto_roller.success()) +
+         mock_manifest_data + mock_log_data)
 
   # Test a successful roll of zircon into garnet without sending a comment
   # at the end once the roll is complete.
@@ -77,7 +116,8 @@ def GenTests(api):
       project='garnet',
       remote='https://fuchsia.googlesource.com/garnet',
       send_comment=False) +
-         api.step_data('check if done (0)', api.auto_roller.success()))
+         api.step_data('check if done (0)', api.auto_roller.success()) +
+         mock_manifest_data + mock_log_data)
 
   # Test a successful roll of zircon into garnet with the default poll
   # configuration, and include untracked files.
@@ -85,13 +125,15 @@ def GenTests(api):
       project='garnet',
       remote='https://fuchsia.googlesource.com/garnet',
       commit_untracked_files=True) +
-         api.step_data('check if done (0)', api.auto_roller.success()))
+         api.step_data('check if done (0)', api.auto_roller.success()) +
+         mock_manifest_data + mock_log_data)
 
   # Test a no-op roll of zircon into garnet with the default poll
   # configuration.
   yield (api.test('zircon_noop') + api.properties(
       project='garnet', remote='https://fuchsia.googlesource.com/garnet') +
-         api.step_data('check for no-op commit', api.raw_io.stream_output('')))
+         api.step_data('check for no-op commit', api.raw_io.stream_output('')) +
+         mock_manifest_data + mock_log_data)
 
   # Test a failure to roll zircon into garnet because CQ failed. The
   # Commit-Queue label is unset at the first check during polling.
@@ -118,7 +160,8 @@ def GenTests(api):
       dry_run=True,
       poll_interval_secs=0.001,
       poll_timeout_secs=0.1) +
-         api.step_data('check if done (0)', api.auto_roller.dry_run()))
+         api.step_data('check if done (0)', api.auto_roller.dry_run()) +
+         mock_manifest_data + mock_log_data)
 
   # Test a failure to roll zircon because the auto-roller timed out. Sets the
   # poll_timeout to be very close to the poll_interval so only one check is
@@ -139,7 +182,8 @@ def GenTests(api):
       remote='https://fuchsia.googlesource.com/garnet',
       poll_interval_secs=1,
       poll_timeout_secs=1) +
-         api.step_data('check if done (0)', api.auto_roller.success()))
+         api.step_data('check if done (0)', api.auto_roller.success()) +
+         mock_manifest_data + mock_log_data)
 
   # Test a successful roll of zircon with integral arguments to poll_*_secs.
   # This tests for any regression in supporting integral values for
@@ -147,4 +191,5 @@ def GenTests(api):
   yield (api.test('zircon_existing_roll') + api.properties(
       project='garnet', remote='https://fuchsia.googlesource.com/garnet') +
          api.step_data('git push', retcode=1) +
-         api.step_data('check if done (0)', api.auto_roller.success()))
+         api.step_data('check if done (0)', api.auto_roller.success()) +
+         mock_manifest_data + mock_log_data)
