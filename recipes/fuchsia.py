@@ -3,8 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia and running tests."""
 
-import copy
-
 from google.protobuf import text_format as textpb
 
 from recipe_engine.config import Enum, List, Set, Single
@@ -22,6 +20,8 @@ DEFAULT_SPEC_DIR = 'infra/config/generated'
 #TODO Make this constant importable for fuchsia.py and fuchsia_new.py
 BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
 
+TEST_MULTIPLIER_KEY = 'MULTIPLY'
+
 DEPS = [
     'infra/build',
     'infra/build_input_resolver',
@@ -33,6 +33,7 @@ DEPS = [
     'infra/gsutil',
     'infra/hash',
     'infra/jiri',
+    'infra/jsonutil',
     'infra/release',
     'infra/tar',
     'infra/testsharder',
@@ -162,6 +163,19 @@ def RunSteps(api, spec_remote, tryjob):
           args=['--repo', repo_path],
       )
 
+  # Check for properly formatted JSON in commit message before build
+  multipliers_path = None
+  if tryjob and spec.test.test_in_shards:
+    with api.step.nest('test multipliers'):
+      commit_msg = api.git.get_commit_message(name='get commit msg')
+      multipliers = api.jsonutil.extract_from_text(
+          'extract',
+          text=commit_msg,
+          key=TEST_MULTIPLIER_KEY,
+          default_contents=[])
+      multipliers_path = api.path.mkstemp()
+      api.file.write_json('write', multipliers_path, multipliers, indent=2)
+
   collect_build_metrics = upload_results
   archives_to_build = []
   # If we are not building images, then we need not build package-related
@@ -204,6 +218,7 @@ def RunSteps(api, spec_remote, tryjob):
         'create test shards',
         build_dir=build.fuchsia_build_dir,
         tags=spec.build.environment_tags,
+        multipliers=multipliers_path,
     )
 
   build_artifacts = build.get_artifacts(shards)
@@ -355,7 +370,8 @@ def GenTests(api):
 
   def test(name, tryjob=False):
     if tryjob:
-      return api.test(name) + try_build + default_gitiles_refs_steps
+      return api.test(name) + api.properties(
+          tryjob=True) + try_build + default_gitiles_refs_steps
     else:
       return api.test(name) + ci_build
 

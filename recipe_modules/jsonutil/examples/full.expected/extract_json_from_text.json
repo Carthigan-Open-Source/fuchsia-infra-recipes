@@ -1,0 +1,44 @@
+[
+  {
+    "cmd": [],
+    "name": "extract json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@value@[@@@",
+      "@@@STEP_LOG_LINE@value@  {@@@",
+      "@@@STEP_LOG_LINE@value@    \"target\": \"//src/foo/compat:tests\",@@@",
+      "@@@STEP_LOG_LINE@value@    \"total_runs\": 100@@@",
+      "@@@STEP_LOG_LINE@value@  },@@@",
+      "@@@STEP_LOG_LINE@value@  {@@@",
+      "@@@STEP_LOG_LINE@value@    \"target\": \"//src/foo/host:tests\",@@@",
+      "@@@STEP_LOG_LINE@value@    \"os\": \"linux\",@@@",
+      "@@@STEP_LOG_LINE@value@    \"total_runs\": 100@@@",
+      "@@@STEP_LOG_LINE@value@  }@@@",
+      "@@@STEP_LOG_LINE@value@]@@@",
+      "@@@STEP_LOG_END@value@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "extract missing json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@value@[]@@@",
+      "@@@STEP_LOG_END@value@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "extract malformatted json",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@value@not a JSON string@@@",
+      "@@@STEP_LOG_END@value@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "failed to load JSON: No JSON object could be decoded"
+    },
+    "name": "$result"
+  }
+]

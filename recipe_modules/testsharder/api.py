@@ -24,7 +24,7 @@ class Test(object):
   def from_jsonish(jsond):
     """Creates a new Test from a JSON-compatible dict."""
     return Test(
-        # TODO(IN-819): entries in pseudo_tests don't contribute a `name` fiels;
+        # TODO(IN-819): entries in pseudo_tests don't contribute a `name` field;
         # fallback to location for as long as pseud_tests.json exists.
         name=jsond.get('name', jsond.get('location')),
         # TODO(joshuaseaton): Delete location lookup once the build has stopped
@@ -216,7 +216,13 @@ class TestsharderApi(recipe_api.RecipeApi):
           self.m.cipd.ensure(cipd_dir, pkgs)
           self._testsharder_path = cipd_dir.join('testsharder')
 
-  def execute(self, step_name, build_dir, tags=(), mode=None, output_file=None):
+  def execute(self,
+              step_name,
+              build_dir,
+              tags=(),
+              mode=None,
+              output_file=None,
+              multipliers=None):
     """Executes the testsharder tool.
 
     Args:
@@ -230,6 +236,8 @@ class TestsharderApi(recipe_api.RecipeApi):
         See https://fuchsia.googlesource.com/tools/+/master/testsharder/mode.go
         for more details.
       output_file (Path): optional file path to leak output to.
+      multipliers (Path|None): path of a json manifest specifying tests to run
+        multiple times; if supplied, new shards will be created to run them.
 
     Returns:
       A list of Shards, each representing one test shard.
@@ -242,6 +250,8 @@ class TestsharderApi(recipe_api.RecipeApi):
         '-output-file',
         self.m.json.output(leak_to=output_file),
     ]
+    if multipliers:
+      cmd += ['-multipliers', multipliers]
     for tag in tags:
       cmd += ['-tag', tag]
     if mode:

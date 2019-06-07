@@ -2,13 +2,24 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from recipe_engine.recipe_api import Property
+
 DEPS = [
     'testsharder',
     'recipe_engine/path',
+    'recipe_engine/properties',
 ]
 
+PROPERTIES = {
+    'multipliers':
+        Property(
+            kind=str,
+            help='path to the json file that specifies how many times to run a test',
+            default=None),
+}
 
-def RunSteps(api):
+
+def RunSteps(api, multipliers):
   # Run the test sharder.
   shards = api.testsharder.execute(
       'shard test specs',
@@ -16,6 +27,7 @@ def RunSteps(api):
       tags=('one-tag', 'two-tag', 'red-tag', 'blue-tag'),
       mode='restricted',
       output_file=api.path['start_dir'].join('leak_output_here'),
+      multipliers=multipliers,
   )
 
   # One may access a number of different aspects of the shard easily as it is a
@@ -40,32 +52,77 @@ def RunSteps(api):
 
 
 def GenTests(api):
-  step_data = lambda name: api.testsharder.execute(
-      step_name=name,
-      shards=[
+
+  def step_data(name, multiply=False):
+    shards = [
+        api.testsharder.shard(
+            name='QEMU',
+            tests=[
+                api.testsharder.test(
+                    name='test1',
+                    path='/path/to/test1',
+                    os='fuchsia',
+                    command=['run', 'fuchsia-pkg://my-uri'],
+                )
+            ],
+            dimensions=dict(device_type='QEMU'),
+            service_account='myacct@example.iam.gserviceaccount.com'),
+        api.testsharder.shard(
+            name='Linux',
+            tests=[
+                api.testsharder.test(
+                    name='test2',
+                    path='/path/to/test2',
+                    os='linux',
+                    deps=['/path/to/a/runtime/dep'],
+                )
+            ],
+            dimensions=dict(os='Linux'),
+        ),
+    ]
+    if multiply:
+      shards += [
           api.testsharder.shard(
-              name='QEMU',
+              name='QEMU - test1',
               tests=[
                   api.testsharder.test(
                       name='test1',
                       path='/path/to/test1',
                       os='fuchsia',
                       command=['run', 'fuchsia-pkg://my-uri'],
-                  )
+                  ),
+                  api.testsharder.test(
+                      name='test1',
+                      path='/path/to/test1',
+                      os='fuchsia',
+                      command=['run', 'fuchsia-pkg://my-uri'],
+                  ),
               ],
               dimensions=dict(device_type='QEMU'),
               service_account='myacct@example.iam.gserviceaccount.com'),
           api.testsharder.shard(
-              name='Linux',
+              name='Linux - test2',
               tests=[
                   api.testsharder.test(
                       name='test2',
                       path='/path/to/test2',
                       os='linux',
                       deps=['/path/to/a/runtime/dep'],
-                  )
+                  ),
+                  api.testsharder.test(
+                      name='test2',
+                      path='/path/to/test2',
+                      os='linux',
+                      deps=['/path/to/a/runtime/dep'],
+                  ),
               ],
               dimensions=dict(os='Linux'),
           ),
-      ])
+      ]
+    return api.testsharder.execute(step_name=name, shards=shards)
+
   yield (api.test('basic') + step_data('shard test specs'))
+
+  yield (api.test('shard_with_multiplied_tests') +
+         api.properties(multipliers='test_multipliers.json') +
+         step_data('shard test specs', multiply=True))
