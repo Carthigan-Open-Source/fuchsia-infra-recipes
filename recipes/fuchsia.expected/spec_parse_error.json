@@ -61,7 +61,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "failed to parse spec: 1:1 : Message type \"infra.fuchsia.Fuchsia\" has no field named \"this\"."
+      "humanReason": "failed to parse spec: 1:1 : Message type \"infra.fuchsia.Fuchsia\" has no field named \"not\"."
     },
     "name": "$result"
   }

@@ -135,7 +135,7 @@ def GenTests(api):
           handler=ExpectParseError,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
-      api.step_data('build_init', retcode=0, stdout=api.raw_io.output('this is not a proto'))
+      api.textproto.spec_parse_error()
   )
   yield (
       testbed.register(

@@ -14,6 +14,16 @@ class TextProtoTestApi(recipe_test_api.RecipeTestApi):
     """
     return self.step_data(step_name, retcode=2)
 
+  def spec_parse_error(self, step_name='build_init'):
+    """
+    Returns mock step data that simulates a spec file that fails to parse.
+    """
+    return self.step_data(
+        step_name,
+        stdout=self.m.raw_io.output('not a proto message'),
+        retcode=0,
+    )
+
   def spec_loaded_ok(self, message, step_name='build_init'):
     """
     Returns mock step data that simulates successfully fetching a spec file.

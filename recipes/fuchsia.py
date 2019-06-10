@@ -453,52 +453,58 @@ def GenTests(api):
       'deadbeef',
   ])
 
-  # TODO(kjharland): Use TextProtoTestApi.
-  test_spec_data = textpb.MessageToString(
-      Fuchsia(
-          checkout=Fuchsia.Checkout(
-              manifest='manifest',
-              remote='remote',
-              use_snapshot=True,
-          ),
-          build=Fuchsia.Build(
-              build_type='release',
-              target='x64',
-          ),
-      ))
-
   def spec_not_found():
-    return api.step_data('load spec.build_init', retcode=2)
+    return api.textproto.spec_not_found(step_name='load spec.build_init')
 
-  def spec_loaded_ok(data):
-    return api.step_data(
-        'load spec.build_init',
-        retcode=0,
-        stdout=api.raw_io.output(data),
+  def spec_loaded_ok(message):
+    return api.textproto.spec_loaded_ok(
+        message=message,
+        step_name='load spec.build_init',
     )
 
   # Tests using an input spec file.
   #
   # Successful test. This is intentionally minimal just to get something working.
-  yield api.fuchsia.test(
-      'with_spec_file',
-      bb_build=ci_build,
-      steps=[
-          spec_loaded_ok(test_spec_data),
-      ])
+  yield (api.test('spec_file_loaded_ok_build_only') +
+         api.buildbucket.build(ci_build) + spec_loaded_ok(
+             Fuchsia(
+                 checkout=Fuchsia.Checkout(
+                     manifest='manifest',
+                     remote='remote',
+                     use_snapshot=True,
+                 ),
+                 build=Fuchsia.Build(
+                     build_type='release',
+                     target='x64',
+                 ),
+             )))
 
-  # 404. Should not result in a failure.
-  yield api.fuchsia.test(
-      'with_spec_file_404',
-      bb_build=ci_build,
-      steps=[spec_not_found()],
-  )
+  yield (api.test('spec_file_loaded_ok_with_tests') +
+         api.buildbucket.build(ci_build) + spec_loaded_ok(
+             Fuchsia(
+                 checkout=Fuchsia.Checkout(
+                     manifest='manifest',
+                     remote='remote',
+                     use_snapshot=True,
+                 ),
+                 build=Fuchsia.Build(
+                     build_type='release',
+                     target='x64',
+                     run_tests=True,
+                 ),
+                 test=Fuchsia.Test(
+                     device_type='QEMU',
+                     pool='fuchsia.tests',
+                 ))) + api.testing.tasks_step_data(
+                     api.swarming.task_result(
+                         id='610',
+                         name='QEMU',
+                         outputs=['out.tar'],
+                     )))
 
   # ParseError. Should result in a failure.
-  yield api.fuchsia.test(
-      'with_malformed_spec_file',
-      bb_build=ci_build,
-      steps=[spec_loaded_ok("this is not a spec")])
+  yield (api.fuchsia.test('spec_parse_error') +
+         api.textproto.spec_parse_error(step_name='load spec.build_init'))
 
   # Tests using the defaults provided by fuchsia.test().
   yield api.fuchsia.test(
