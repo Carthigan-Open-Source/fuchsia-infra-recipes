@@ -23,7 +23,7 @@
       "@@@STEP_LOG_LINE@textproto@gcs_bucket: \"###fuchsia-build###\"@@@",
       "@@@STEP_LOG_LINE@textproto@@@@",
       "@@@STEP_LOG_END@textproto@@@",
-      "@@@SET_BUILD_PROPERTY@gcs_bucket@[\"###fuchsia-build###\"]@@@",
+      "@@@SET_BUILD_PROPERTY@gcs_bucket@\"###fuchsia-build###\"@@@",
       "@@@STEP_WARNINGS@@@"
     ]
   },

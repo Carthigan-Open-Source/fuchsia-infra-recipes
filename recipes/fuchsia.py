@@ -443,12 +443,12 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
 
 
 def SetOutputPropertiesFromSpec(step, spec):
-  """Sets certain properties from the spec as output properties on this recipe. 
+  """Sets certain properties from the spec as output properties on this recipe.
 
   Some builders read data from these output properties, and fail if they are not
   present. This is to prevent them from failing.
   """
-  step.presentation.properties['gcs_bucket'] = [spec.gcs_bucket]
+  step.presentation.properties['gcs_bucket'] = spec.gcs_bucket
 
 
 def GenTests(api):
