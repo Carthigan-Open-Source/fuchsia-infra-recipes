@@ -173,6 +173,11 @@ def GenTests(api):
       steps=[
           api.testing.args_test_data('x64', ['profile']),
       ])
+  # Test case for ASan.
+  yield api.testing.test(
+      'asan_tests', steps=[
+          api.testing.args_test_data('x64', ['asan']),
+      ])
 
   # Test cases for testing in shards.
   # TODO(IN-984): during mass clean-up, move this into into api.testing.test_api.

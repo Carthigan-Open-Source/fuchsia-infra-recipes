@@ -539,6 +539,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       '-use-kvm'
     ] # yapf: disable
 
+    if 'asan' in build_artifacts.variants:
+      botanist_cmd.extend([
+          '-cpu',
+          str(8),
+          '-memory',
+          str(8096),
+      ])
+
     # storage-full not being present signifies the exclusion of the system
     # partition, which means `boot` (i.e. running on boot) must be used instead
     # of `system` (i.e., running after the system partition is mounted).
@@ -729,8 +737,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             'path': './qemu/bin',
             'target': build_artifacts.target,
             # TODO(joshuaseaton): Make cpu and memory values defaults.
-            'cpu': 4,
-            'memory': 4096,
+            'cpu': 8 if 'asan' in build_artifacts.variants else 4,
+            'memory': 8096 if 'asan' in build_artifacts.variants else 4096,
             'kvm': True,
         }]
         self._write_json('write qemu config', qemu_config,
@@ -913,8 +921,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           image['name']
           for image in build_artifacts.images.values()
           if '--boot' in image.get(
-              'bootserver_%s' %
-              ('netboot' if not pave else 'pave'), [])
+              'bootserver_%s' % ('netboot' if not pave else 'pave'), [])
       ]
     new_zbi_filename = 'test-infra.zbi'
     new_zbi_path = build_artifacts.fuchsia_build_dir.join(new_zbi_filename)
