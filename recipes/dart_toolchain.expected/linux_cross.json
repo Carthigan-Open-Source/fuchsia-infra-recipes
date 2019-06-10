@@ -681,20 +681,39 @@
   },
   {
     "cmd": [
-      "tools/test.py",
-      "--mode=release",
-      "--arch=arm64,simx64",
+      "tools/sdks/dart-sdk/bin/dart",
+      "tools/test.dart",
+      "-n",
+      "dartk-linux-release-arm64",
+      "-N",
+      "dartk-linux-release-arm64",
+      "--",
       "--progress=line",
       "--report",
       "--time",
-      "--runtime=vm",
-      "--compiler=dartk",
-      "--strong",
       "vm",
       "language"
     ],
     "cwd": "[START_DIR]/dart/sdk",
     "name": "run tests"
+  },
+  {
+    "cmd": [
+      "tools/sdks/dart-sdk/bin/dart",
+      "tools/test.dart",
+      "-n",
+      "dartk-linux-release-simx64",
+      "-N",
+      "dartk-linux-release-simx64",
+      "--",
+      "--progress=line",
+      "--report",
+      "--time",
+      "vm",
+      "language"
+    ],
+    "cwd": "[START_DIR]/dart/sdk",
+    "name": "run tests (2)"
   },
   {
     "cmd": [],

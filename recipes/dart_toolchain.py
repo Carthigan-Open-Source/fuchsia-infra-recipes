@@ -171,19 +171,23 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
               'gen_snapshot_product_fuchsia',
               'runtime',
           ])
-    api.step('run tests', [
-        'tools/test.py',
-        '--mode=release',
-        '--arch=%s' % ','.join(dart_targets),
-        '--progress=line',
-        '--report',
-        '--time',
-        '--runtime=vm',
-        '--compiler=dartk',
-        '--strong',
-        'vm',
-        'language',
-    ])
+    for cpu in dart_targets:
+      remote_config = 'dartk-linux-release-%s' % cpu
+      local_config = 'dartk-%s-release-%s' % (host_os, cpu)
+      api.step('run tests', [
+          'tools/sdks/dart-sdk/bin/dart',
+          'tools/test.dart',
+          '-n',
+          remote_config,
+          '-N',
+          local_config,
+          '--',
+          '--progress=line',
+          '--report',
+          '--time',
+          'vm',
+          'language',
+      ])
 
   with api.step.nest('install'):
     pkg_dir = api.path['cleanup'].join('dart-sdk')
