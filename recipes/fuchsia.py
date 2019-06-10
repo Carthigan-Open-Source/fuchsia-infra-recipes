@@ -6,6 +6,7 @@
 import copy
 
 from google.protobuf import text_format as textpb
+
 from recipe_engine.config import Enum, List, Set, Single
 from recipe_engine.recipe_api import Property
 
@@ -288,6 +289,7 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
     # to check into the tree.
     bootstrap_step.presentation.logs['textproto'] = textpb.MessageToString(
         spec).split('\n')
+    SetOutputPropertiesFromSpec(bootstrap_step, spec)
 
   upload_results = bool(spec.gcs_bucket)
 
@@ -438,6 +440,15 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
   # about the size of the production image without tests.
   if build_artifacts.build_type == 'release' and not spec.build.run_tests:
     build.check_storage_sparse_size()
+
+
+def SetOutputPropertiesFromSpec(step, spec):
+  """Sets certain properties from the spec as output properties on this recipe. 
+
+  Some builders read data from these output properties, and fail if they are not
+  present. This is to prevent them from failing.
+  """
+  step.presentation.properties['gcs_bucket'] = [spec.gcs_bucket]
 
 
 def GenTests(api):
