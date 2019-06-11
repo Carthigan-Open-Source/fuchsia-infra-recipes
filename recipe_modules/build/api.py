@@ -432,12 +432,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         snapshot_dir = self.m.path.dirname(checkout.snapshot_file)
         with self.m.context(cwd=self.m.path.abs_to_path(snapshot_dir)):
           commit_msg = self.m.git.get_commit_message(
-              step_test_data=lambda: self.m.raw_io.test_api.stream_output(
-                  '[release] 19700101_00_RC07\nother stuff'))
+              step_test_data=
+              lambda: self.m.raw_io.test_api.stream_output('[release] 19700101_00_RC07\nother stuff')
+          )
         match = re.match(self.m.release.COMMIT_MESSAGE_PATTERN, commit_msg)
         if match:
-          gn_args.append('build_info_version="%s"' %
-                         match.group('candidate_name'))
+          gn_args.append(
+              'build_info_version="%s"' % match.group('candidate_name'))
     elif checkout.release_version:
       gn_args.append('build_info_version="{version}"'.format(
           version=checkout.release_version))
@@ -588,6 +589,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           variants=variants,
       ) + list(gn_args)
 
+      if collect_build_metrics:
+        fuchsia_gn_args.append("zircon_tracelog=\"%s\"" % str(
+            self.m.path['cleanup'].join('zircon_gn_trace.json')))
+
       full_gn_args = [
           build.fuchsia_build_dir,
           '--check',
@@ -610,8 +615,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       image_manifest = self.m.json.read(
           'read image manifest',
           build.fuchsia_build_dir.join(IMAGES_JSON),
-          step_test_data=lambda: self.test_api.mock_image_manifest(build.target
-                                                                  ),
+          step_test_data=
+          lambda: self.test_api.mock_image_manifest(build.target),
       ).json.output
 
       zedboot_image_manifest = self.m.json.read(
@@ -694,8 +699,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         zircon_ninja_targets = self.m.json.read(
             'read zircon generated sources',
             build.zircon_build_dir.join('generated_sources.json'),
-            step_test_data=lambda: self.m.json.test_api.output(
-                ['//generated_header.h']),
+            step_test_data=
+            lambda: self.m.json.test_api.output(['//generated_header.h']),
         ).json.output
 
         ninja_targets = self.m.file.read_raw(
@@ -948,30 +953,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
   def _upload_tracing_data(self, build_results, gcs_bucket, build_id):
     """Uploads GN and ninja tracing results for this build to GCS"""
-    # Only upload if the bucket is specified.
-    gn_data = self._extract_gn_tracing_data(build_results)
-    ninja_data = self._extract_ninja_tracing_data(build_results)
-    self.m.gsutil.upload_file_to_gcs(
-        path=gn_data,
-        bucket=gcs_bucket,
-        build_id=build_id,
-    )
-    self.m.gsutil.upload_file_to_gcs(
-        path=ninja_data,
-        bucket=gcs_bucket,
-        build_id=build_id,
-    )
-
-  def _extract_ninja_tracing_data(self, build_results):
-    """Extracts the tracing data from the .ninja_log.
-
-    Args:
-      build_results (FuchsiaBuildResults): The build results.
-
-    Returns:
-      A Path to the file containing the gn tracing data in Chromium's
-      about:tracing html format.
-    """
     with self.m.step.nest('ensure ninjatrace'):
       with self.m.context(infra_steps=True):
         cipd_dir = self.m.path['cleanup'].join('cipd')
@@ -979,34 +960,66 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         pkgs.add_package('fuchsia/tools/ninjatrace/${platform}', 'latest')
         self.m.cipd.ensure(cipd_dir, pkgs)
 
-    trace = self.m.path['cleanup'].join('ninja_trace.json')
-    html = self.m.path['cleanup'].join('ninja_trace.html')
-    self.m.step(
-        'ninja tracing', [
-            cipd_dir.join('ninjatrace'),
-            '-filename',
-            build_results.fuchsia_build_dir.join('.ninja_log'),
-            '-trace-json',
-            trace,
-        ],
-        stdout=self.m.raw_io.output(leak_to=trace))
-    return self._trace2html('ninja trace2html', trace, html,
-                            build_results.checkout_root)
+    # Only upload if the bucket is specified.
+    gn_data = self._extract_gn_tracing_data(build_results.checkout_root,
+                                            'gn_trace')
+    zircon_gn_data = self._extract_gn_tracing_data(build_results.checkout_root,
+                                                   'zircon_gn_trace')
+    ninja_data = self._extract_ninja_tracing_data(
+        cipd_dir, build_results.fuchsia_build_dir, build_results.checkout_root,
+        'ninja_trace')
+    zircon_ninja_data = self._extract_ninja_tracing_data(
+        cipd_dir, build_results.zircon_build_dir, build_results.checkout_root,
+        'zircon_ninja_trace')
 
-  def _extract_gn_tracing_data(self, build_results):
-    """Extracts the tracing data from this GN run.
+    for data in [gn_data, zircon_gn_data, ninja_data, zircon_ninja_data]:
+      self.m.gsutil.upload_file_to_gcs(
+          path=data,
+          bucket=gcs_bucket,
+          build_id=build_id,
+      )
+
+  def _extract_ninja_tracing_data(self, cipd_dir, build_dir, checkout_root,
+                                  filename):
+    """Extracts the tracing data from the .ninja_log.
 
     Args:
-      build_results (FuchsiaBuildResults): The build results.
+      cipd_dir (Path): The CIPD directory.
+      build_dir (Path): The build directory.
+      checkout_root (Path): The checkout directory.
+      filename (str): The name of the output file (no extension).
 
     Returns:
       A Path to the file containing the gn tracing data in Chromium's
       about:tracing html format.
     """
-    return self._trace2html('gn trace2html',
-                            self.m.path['cleanup'].join('gn_trace.json'),
-                            self.m.path['cleanup'].join('gn_trace.html'),
-                            build_results.checkout_root)
+    trace = self.m.path['cleanup'].join('%s.json' % filename)
+    html = self.m.path['cleanup'].join('%s.html' % filename)
+    self.m.step(
+        'ninja tracing', [
+            cipd_dir.join('ninjatrace'),
+            '-filename',
+            build_dir.join('.ninja_log'),
+            '-trace-json',
+            trace,
+        ],
+        stdout=self.m.raw_io.output(leak_to=trace))
+    return self._trace2html('ninja trace2html', trace, html, checkout_root)
+
+  def _extract_gn_tracing_data(self, checkout_root, filename):
+    """Extracts the tracing data from this GN run.
+
+    Args:
+      checkout_root (Path): The checkout directory.
+      filename (str): The name of the output file (no extension).
+
+    Returns:
+      A Path to the file containing the gn tracing data in Chromium's
+      about:tracing html format.
+    """
+    return self._trace2html('gn trace2html', self.m.path['cleanup'].join(
+        '%s.json' % filename), self.m.path['cleanup'].join(
+            '%s.html' % filename), checkout_root)
 
   def _trace2html(self, name, trace, html, checkout_root):
     """Converts an about:tracing file to HTML using the trace2html tool"""
@@ -1054,8 +1067,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       if product:
         base_package_labels_format = 'base_package_labels+=[%s]'
 
-      args.append(base_package_labels_format %
-                  ','.join('"%s"' % pkg for pkg in packages))
+      args.append(base_package_labels_format % ','.join(
+          '"%s"' % pkg for pkg in packages))
 
     if universe_packages:
       universe_package_labels_format = 'universe_package_labels=[%s]'
@@ -1063,8 +1076,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       if product:
         universe_package_labels_format = 'universe_package_labels+=[%s]'
 
-      args.append(universe_package_labels_format %
-                  ','.join('"%s"' % pkg for pkg in universe_packages))
+      args.append(universe_package_labels_format % ','.join(
+          '"%s"' % pkg for pkg in universe_packages))
 
     args.extend({
         'lto': [
