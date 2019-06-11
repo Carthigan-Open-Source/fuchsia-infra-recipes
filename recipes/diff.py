@@ -77,14 +77,14 @@ def RunSteps(api, revision_1, revision_2, project, manifest, remote, max_cls):
       )
       api.jiri.snapshot(snapshot_file=snapshot_file)
 
-  diff = api.jiri.diff(
-      snapshot_file_1=snapshot_file_1,
-      snapshot_file_2=snapshot_file_2,
-      max_cls=max_cls,
-  )
-  # Display diff on build UI.
-  diff_logs = api.step.active_result.presentation.logs
-  diff_logs['diff'] = [json.dumps(diff, indent=4)]
+    diff = api.jiri.diff(
+        snapshot_file_1=snapshot_file_1,
+        snapshot_file_2=snapshot_file_2,
+        max_cls=max_cls,
+    )
+    # Display diff on build UI.
+    diff_logs = api.step.active_result.presentation.logs
+    diff_logs['diff'] = diff.split('\n')
 
 
 def GenTests(api):
