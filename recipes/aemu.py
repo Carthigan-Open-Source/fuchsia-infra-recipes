@@ -19,7 +19,6 @@ DEPS = [
     'recipe_engine/step',
 ]
 
-
 REPO_CIPD_PKG = ('fuchsia/third_party/repo', 'version:1.13.2', 'repo')
 
 

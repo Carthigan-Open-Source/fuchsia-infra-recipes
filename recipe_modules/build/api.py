@@ -433,13 +433,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         snapshot_dir = self.m.path.dirname(checkout.snapshot_file)
         with self.m.context(cwd=self.m.path.abs_to_path(snapshot_dir)):
           commit_msg = self.m.git.get_commit_message(
-              step_test_data=
-              lambda: self.m.raw_io.test_api.stream_output('[release] 19700101_00_RC07\nother stuff')
-          )
+              step_test_data=lambda: self.m.raw_io.test_api.stream_output(
+                  '[release] 19700101_00_RC07\nother stuff'))
         match = re.match(self.m.release.COMMIT_MESSAGE_PATTERN, commit_msg)
         if match:
-          gn_args.append(
-              'build_info_version="%s"' % match.group('candidate_name'))
+          gn_args.append('build_info_version="%s"' %
+                         match.group('candidate_name'))
     elif checkout.release_version:
       gn_args.append('build_info_version="{version}"'.format(
           version=checkout.release_version))
@@ -591,8 +590,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       ) + list(gn_args)
 
       if collect_build_metrics:
-        fuchsia_gn_args.append("zircon_tracelog=\"%s\"" % str(
-            self.m.path['cleanup'].join('zircon_gn_trace.json')))
+        fuchsia_gn_args.append(
+            "zircon_tracelog=\"%s\"" %
+            str(self.m.path['cleanup'].join('zircon_gn_trace.json')))
 
       full_gn_args = [
           build.fuchsia_build_dir,
@@ -616,8 +616,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       image_manifest = self.m.json.read(
           'read image manifest',
           build.fuchsia_build_dir.join(IMAGES_JSON),
-          step_test_data=
-          lambda: self.test_api.mock_image_manifest(build.target),
+          step_test_data=lambda: self.test_api.mock_image_manifest(build.target
+                                                                  ),
       ).json.output
 
       zedboot_image_manifest = self.m.json.read(
@@ -700,8 +700,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         zircon_ninja_targets = self.m.json.read(
             'read zircon generated sources',
             build.zircon_build_dir.join('generated_sources.json'),
-            step_test_data=
-            lambda: self.m.json.test_api.output(['//generated_header.h']),
+            step_test_data=lambda: self.m.json.test_api.output(
+                ['//generated_header.h']),
         ).json.output
 
         ninja_targets = self.m.file.read_raw(
@@ -1046,9 +1046,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       A Path to the file containing the gn tracing data in Chromium's
       about:tracing html format.
     """
-    return self._trace2html('gn trace2html', self.m.path['cleanup'].join(
-        '%s.json' % filename), self.m.path['cleanup'].join(
-            '%s.html' % filename), checkout_root)
+    return self._trace2html('gn trace2html',
+                            self.m.path['cleanup'].join('%s.json' % filename),
+                            self.m.path['cleanup'].join('%s.html' % filename),
+                            checkout_root)
 
   def _trace2html(self, name, trace, html, checkout_root):
     """Converts an about:tracing file to HTML using the trace2html tool"""
@@ -1096,8 +1097,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       if product:
         base_package_labels_format = 'base_package_labels+=[%s]'
 
-      args.append(base_package_labels_format % ','.join(
-          '"%s"' % pkg for pkg in packages))
+      args.append(base_package_labels_format %
+                  ','.join('"%s"' % pkg for pkg in packages))
 
     if universe_packages:
       universe_package_labels_format = 'universe_package_labels=[%s]'
@@ -1105,8 +1106,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       if product:
         universe_package_labels_format = 'universe_package_labels+=[%s]'
 
-      args.append(universe_package_labels_format % ','.join(
-          '"%s"' % pkg for pkg in universe_packages))
+      args.append(universe_package_labels_format %
+                  ','.join('"%s"' % pkg for pkg in universe_packages))
 
     args.extend({
         'lto': [

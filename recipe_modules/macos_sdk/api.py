@@ -11,7 +11,8 @@ from recipe_engine import recipe_api
 class MacOSSDKApi(recipe_api.RecipeApi):
   """API for using OS X SDK distributed via CIPD."""
 
-  def __init__(self, sdk_dir, version, cipd_package, cipd_version, *args, **kwargs):
+  def __init__(self, sdk_dir, version, cipd_package, cipd_version, *args,
+               **kwargs):
     super(MacOSSDKApi, self).__init__(*args, **kwargs)
     self._sdk_dir = sdk_dir
     self._sdk_version = version.lower()

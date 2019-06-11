@@ -40,21 +40,19 @@ PROPERTIES = {
         Property(
             kind=List(str),
             default=[],
-            help=
-            'The list of lockfiles to update in "${manifest}=${lockfile}" format'
+            help='The list of lockfiles to update in "${manifest}=${lockfile}" format'
         ),
     'dry_run':
         Property(
             kind=bool,
             default=False,
-            help=
-            'Whether to dry-run the auto-roller (CQ+1 and abandon the change)'),
+            help='Whether to dry-run the auto-roller (CQ+1 and abandon the change)'
+        ),
     'tag':
         Property(
             kind=str,
             default='version',
-            help=
-            'A CIPD tag common to all $packages where a common version can be extracted'
+            help='A CIPD tag common to all $packages where a common version can be extracted'
         )
 }
 
@@ -240,62 +238,60 @@ def GenTests(api):
                  version='mKI1nni0SW4F1cQAuYnkYU_RtDv47noSKO9vGHJVjzYC',
                  test_data_tags=[
                      'version:70.0.3538.30',
-                 ])) + api.step_data('check if done (0)',
-                                     api.auto_roller.dry_run()) +
+                 ])) +
+         api.step_data('check if done (0)', api.auto_roller.dry_run()) +
          api.buildbucket.build(
              api.buildbucket.ci_build_message(builder='chromium-roller')))
 
-  yield (
-      api.test('no latest version match') + default_properties + api.step_data(
-          'cipd describe chromium/fuchsia/fidl',
-          api.cipd.example_describe(
-              package_name='chromium/fuchsia/fidl',
-              version='GDGGW7Xs89z2apGaYf1mDvbQuHfYIoPexfedNzvKodUC',
-              test_data_tags=[
-                  'version:70.0.3538.30',
-              ])) + api.step_data(
-                  'cipd describe chromium/fuchsia/webrunner-amd64',
-                  api.cipd.example_describe(
-                      package_name='chromium/fuchsia/webrunner-amd64',
-                      version='r2S5xldLzzfJa2VzOYgoC6TsIWePSDLBI5FRywd_gHAC',
-                      test_data_tags=[
-                          'version:70.0.3538.30',
-                      ])) +
-      api.step_data(
-          'cipd describe chromium/fuchsia/webrunner-arm64',
-          api.cipd.example_describe(
-              package_name='chromium/fuchsia/webrunner-arm64',
-              version='mKI1nni0SW4F1cQAuYnkYU_RtDv47noSKO9vGHJVjzYC',
-              test_data_tags=[
-                  'version:70.0.3538.29',
-              ])))
+  yield (api.test('no latest version match') + default_properties +
+         api.step_data(
+             'cipd describe chromium/fuchsia/fidl',
+             api.cipd.example_describe(
+                 package_name='chromium/fuchsia/fidl',
+                 version='GDGGW7Xs89z2apGaYf1mDvbQuHfYIoPexfedNzvKodUC',
+                 test_data_tags=[
+                     'version:70.0.3538.30',
+                 ])) + api.step_data(
+                     'cipd describe chromium/fuchsia/webrunner-amd64',
+                     api.cipd.example_describe(
+                         package_name='chromium/fuchsia/webrunner-amd64',
+                         version='r2S5xldLzzfJa2VzOYgoC6TsIWePSDLBI5FRywd_gHAC',
+                         test_data_tags=[
+                             'version:70.0.3538.30',
+                         ])) +
+         api.step_data(
+             'cipd describe chromium/fuchsia/webrunner-arm64',
+             api.cipd.example_describe(
+                 package_name='chromium/fuchsia/webrunner-arm64',
+                 version='mKI1nni0SW4F1cQAuYnkYU_RtDv47noSKO9vGHJVjzYC',
+                 test_data_tags=[
+                     'version:70.0.3538.29',
+                 ])))
 
-  yield (
-      api.test('noop') + default_properties + api.step_data(
-          'cipd describe chromium/fuchsia/fidl',
-          api.cipd.example_describe(
-              package_name='chromium/fuchsia/fidl',
-              version='GDGGW7Xs89z2apGaYf1mDvbQuHfYIoPexfedNzvKodUC',
-              test_data_tags=[
-                  'version:70.0.3538.30',
-              ])) + api.step_data(
-                  'cipd describe chromium/fuchsia/webrunner-amd64',
-                  api.cipd.example_describe(
-                      package_name='chromium/fuchsia/webrunner-amd64',
-                      version='r2S5xldLzzfJa2VzOYgoC6TsIWePSDLBI5FRywd_gHAC',
-                      test_data_tags=[
-                          'version:70.0.3538.30',
-                      ])) +
-      api.step_data(
-          'cipd describe chromium/fuchsia/webrunner-arm64',
-          api.cipd.example_describe(
-              package_name='chromium/fuchsia/webrunner-arm64',
-              version='mKI1nni0SW4F1cQAuYnkYU_RtDv47noSKO9vGHJVjzYC',
-              test_data_tags=[
-                  'version:70.0.3538.30',
-              ])) + api.step_data('jiri edit', api.json.output({
-                  'packages': []
-              })))
+  yield (api.test('noop') + default_properties + api.step_data(
+      'cipd describe chromium/fuchsia/fidl',
+      api.cipd.example_describe(
+          package_name='chromium/fuchsia/fidl',
+          version='GDGGW7Xs89z2apGaYf1mDvbQuHfYIoPexfedNzvKodUC',
+          test_data_tags=[
+              'version:70.0.3538.30',
+          ])) + api.step_data(
+              'cipd describe chromium/fuchsia/webrunner-amd64',
+              api.cipd.example_describe(
+                  package_name='chromium/fuchsia/webrunner-amd64',
+                  version='r2S5xldLzzfJa2VzOYgoC6TsIWePSDLBI5FRywd_gHAC',
+                  test_data_tags=[
+                      'version:70.0.3538.30',
+                  ])) +
+         api.step_data(
+             'cipd describe chromium/fuchsia/webrunner-arm64',
+             api.cipd.example_describe(
+                 package_name='chromium/fuchsia/webrunner-arm64',
+                 version='mKI1nni0SW4F1cQAuYnkYU_RtDv47noSKO9vGHJVjzYC',
+                 test_data_tags=[
+                     'version:70.0.3538.30',
+                 ])) +
+         api.step_data('jiri edit', api.json.output({'packages': []})))
 
   yield (api.test('default_with_platform') + platform_pkg_properties +
          api.step_data(
@@ -313,29 +309,29 @@ def GenTests(api):
                  version='IX9BXIY7ZejVNabi6zF5lyq2KIW_ABFvBf1u3Cjr2dIC',
                  test_data_tags=[
                      'git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616',
-                 ])) + api.step_data('check if done (0)',
-                                     api.auto_roller.dry_run()) +
+                 ])) +
+         api.step_data('check if done (0)', api.auto_roller.dry_run()) +
          api.buildbucket.build(
              api.buildbucket.ci_build_message(builder='tools-roller')))
 
-  yield (
-      api.test('default_platform_not_resolved') + platform_pkg_properties +
-      api.step_data(
-          'cipd describe infra/tools/bb/${platform}',
-          api.cipd.example_describe(
-              package_name='infra/tools/bb/${platform}',
-              version='IX9BXIY7ZejVNabi6zF5lyq2KIW_ABFvBf1u3Cjr2dIC',
-              test_data_tags=[
-                  'git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616',
-              ])) +
-      api.step_data(
-          'cipd describe infra/tools/luci/gsutil/${platform}',
-          api.cipd.example_describe(
-              package_name='infra/tools/luci/gsutil/${platform}',
-              version='IX9BXIY7ZejVNabi6zF5lyq2KIW_ABFvBf1u3Cjr2dIC',
-              test_data_tags=[
-                  'git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616',
-              ])) + api.step_data('jiri resolve', api.raw_io.stream_output(''))
-      + api.step_data('check if done (0)', api.auto_roller.dry_run()) +
-      api.buildbucket.build(
-          api.buildbucket.ci_build_message(builder='tools-roller')))
+  yield (api.test('default_platform_not_resolved') + platform_pkg_properties +
+         api.step_data(
+             'cipd describe infra/tools/bb/${platform}',
+             api.cipd.example_describe(
+                 package_name='infra/tools/bb/${platform}',
+                 version='IX9BXIY7ZejVNabi6zF5lyq2KIW_ABFvBf1u3Cjr2dIC',
+                 test_data_tags=[
+                     'git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616',
+                 ])) +
+         api.step_data(
+             'cipd describe infra/tools/luci/gsutil/${platform}',
+             api.cipd.example_describe(
+                 package_name='infra/tools/luci/gsutil/${platform}',
+                 version='IX9BXIY7ZejVNabi6zF5lyq2KIW_ABFvBf1u3Cjr2dIC',
+                 test_data_tags=[
+                     'git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616',
+                 ])) +
+         api.step_data('jiri resolve', api.raw_io.stream_output('')) +
+         api.step_data('check if done (0)', api.auto_roller.dry_run()) +
+         api.buildbucket.build(
+             api.buildbucket.ci_build_message(builder='tools-roller')))
