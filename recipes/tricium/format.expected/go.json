@@ -248,8 +248,8 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/go",
-      "fmt",
+      "[START_DIR]/cipd/bin/gofmt",
+      "-w",
       "/path/to/file.go"
     ],
     "name": "GoFmt /path/to/file.go.formatting",
