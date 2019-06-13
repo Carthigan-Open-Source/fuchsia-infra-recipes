@@ -4,6 +4,7 @@
 
 import base64
 import hashlib
+import re
 
 from recipe_engine import recipe_test_api
 
@@ -17,12 +18,20 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
     return self.step_data(step_name,
                           self.m.json.output({ref[0]: ref[1] for ref in refs}))
 
-  def log(self, step_name, s, n=3):
+  def log(self, step_name, s, n=3, add_change_id=False):
     commits = []
     for i in xrange(n):
       commit = 'fake %s hash %d' % (s, i)
       name = 'Fake %s' % (s)
       email = 'fake_%s@fake_%i.email.com' % (s, i)
+
+      change_id_part = ''
+      if add_change_id:
+        # Using commit from above as Change-Id, but removing whitespace
+        # and possibly future punctuation.
+        alphanumeric_only_commit = re.sub(r'\W+', '', commit)
+        change_id_part = '\nChange-Id: I%s' % (alphanumeric_only_commit)
+
       commits.append({
           'id':
               self.hash(commit),
@@ -40,7 +49,7 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
               'time': 'Mon Jan 01 00:00:00 2015',
           },
           'message':
-              'fake %s msg %d' % (s, i),
+              'fake %s msg %d%s' % (s, i, change_id_part),
           'tree_diff': [{
               'type': 'add',
               'old_id': 40 * '0',

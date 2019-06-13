@@ -6,6 +6,7 @@
 from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
 
+import re
 from urlparse import urlparse
 
 # ROLL_TYPES lists the types of rolls we can perform on the target manifest.
@@ -180,6 +181,18 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
           ]),
       )
 
+    # Check for Change-Id in the commit message. If no Change-Id is in the
+    # message ignore and continue; attempt_roll() will just skip commenting
+    # on those revisions. Still passing revision hash into attempt_roll()
+    # because Change-Ids are sometimes copied when cherry-picking and are
+    # less reliable than a revision hash at uniquely identifying a CL.
+    commit_ids = []
+    for commit in log:
+      match = re.search(r'^Change-Id:\s*(\w+)\s*$', commit['message'],
+                        re.MULTILINE)
+      if match:
+        commit_ids.append(commit['id'])
+
     # Land the changes.
     api.auto_roller.attempt_roll(
         gerrit_project=project,
@@ -187,7 +200,7 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
         commit_message=message,
         dry_run=dry_run,
         origin_host=origin_manifest_element.get('gerrithost'),
-        commit_ids=[commit['id'] for commit in log],
+        commit_ids=commit_ids,
         send_comment=send_comment)
 
 
@@ -212,7 +225,7 @@ def GenTests(api):
           test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}) +
       api.gitiles.refs('refs', (
           'refs/heads/master', 'fc4dc762688d2263b254208f444f5c0a4b91bc07')) +
-      api.gitiles.log('log', 'A') + success_step_data +
+      api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
       api.jiri.read_manifest_element(api,
           manifest='manifest/garnet',
           element_name='zircon',
@@ -260,7 +273,7 @@ def GenTests(api):
                      roll_type='project',
                      import_from='cobalt',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
-      api.gitiles.log('log', 'A') + success_step_data +
+      api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
       api.jiri.read_manifest_element(api,
           manifest='manifest/garnet',
           element_name='cobalt',
@@ -277,7 +290,7 @@ def GenTests(api):
                      import_from='zircon',
                      remote='https://fuchsia.googlesource.com/garnet',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
-      api.gitiles.log('log', 'A') + success_step_data +
+      api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
       api.jiri.read_manifest_element(api,
           manifest='manifest/garnet',
           element_name='zircon',
@@ -292,7 +305,7 @@ def GenTests(api):
                      import_from='third_party/foo',
                      remote='https://fuchsia.googlesource.com/garnet',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
-      api.gitiles.log('log', 'A') + success_step_data +
+      api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
       api.jiri.read_manifest_element(api,
           manifest='manifest/garnet',
           element_name='third_party/foo',
@@ -322,7 +335,7 @@ def GenTests(api):
                      import_from='garnet',
                      remote='https://fuchsia.googlesource.com/peridot',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
-      api.gitiles.log('log', 'A') + success_step_data +
+      api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
       api.jiri.read_manifest_element(api,
           manifest='manifest/garnet',
           element_name='garnet',
@@ -337,7 +350,7 @@ def GenTests(api):
                      import_from='peridot',
                      remote='https://fuchsia.googlesource.com/topaz',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
-      api.gitiles.log('log', 'A') + success_step_data +
+      api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
       api.jiri.read_manifest_element(api,
           manifest='manifest/garnet',
           element_name='peridot',
@@ -355,7 +368,7 @@ def GenTests(api):
                      remote='https://fuchsia.googlesource.com/garnet',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
                      dry_run=True) +
-      api.gitiles.log('log', 'A') +
+      api.gitiles.log('log', 'A', add_change_id=True) +
       api.step_data('check if done (0)', api.auto_roller.dry_run()) +
       api.jiri.read_manifest_element(api,
           manifest='manifest/garnet',
@@ -372,7 +385,7 @@ def GenTests(api):
                      remote='https://fuchsia.googlesource.com/topaz',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
                      lockfiles=['manifest/topaz=jiri.lock']) +
-      api.gitiles.log('log', 'A') + success_step_data +
+      api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
       api.jiri.read_manifest_element(api,
           manifest='manifest/garnet',
           element_name='peridot',
@@ -388,6 +401,22 @@ def GenTests(api):
                      remote='https://fuchsia.googlesource.com/garnet',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
                      send_comment=False) +
+      api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
+      api.jiri.read_manifest_element(api,
+          manifest='manifest/garnet',
+          element_name='zircon',
+          element_type='import',
+          test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}))
+
+  # Test a successful roll without sending a comment because the change has
+  # no Change-Id.
+  yield (api.test('zircon_no_changeid') +
+      api.properties(project='garnet',
+                     manifest='manifest/garnet',
+                     import_in='manifest/garnet',
+                     import_from='zircon',
+                     remote='https://fuchsia.googlesource.com/garnet',
+                     revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
       api.gitiles.log('log', 'A') + success_step_data +
       api.jiri.read_manifest_element(api,
           manifest='manifest/garnet',
