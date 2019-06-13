@@ -472,6 +472,18 @@
   },
   {
     "cmd": [],
+    "name": "check sdk builds status"
+  },
+  {
+    "cmd": [],
+    "name": "check sdk builds status.builder status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@8945511751514863184@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "fetch sdk artifacts"
   },
   {

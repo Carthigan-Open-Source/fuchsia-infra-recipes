@@ -103,23 +103,80 @@ GCS_PATH_TEMPLATE = 'sdk/%s/%s-amd64'
 CIPD_PKG_NAME_TEMPLATE = '%s/sdk/%s/${platform}'
 
 
+def CheckBuildsStatus(api, builds, build_group_name):
+  """
+  Check a group of builds for SUCCESS, INFRA_FAILURE, and FAILURE.
+  Raise exception on one or more INFRA_FAILURE or FAILURE status.
+  For presentation, show step color, link and builder name for each build.
+
+  Args:
+    builds (dict): Map of build ID to buildbucket.Build.
+    build_group_name (str): Name of build group to display in step name.
+
+  Raises:
+    InfraFailure: One or more input builds had infra failure. Takes priority
+      over step failures.
+    StepFailure: One or more of input builds failed.
+  """
+  failed_builders, infra_failed_builders = [], []
+  with api.step.nest('check {build_group_name} builds status'.format(
+      build_group_name=build_group_name)):
+    for build_id, build in builds.iteritems():
+      with api.step.nest(
+          '{subbuild} status'.format(subbuild=build.builder.builder)):
+        # Show subbuild build links and status.
+        step_links = api.step.active_result.presentation.links
+        step_links[str(build_id)] = api.buildbucket.build_url(build_id=build_id)
+        # Add status color for each subbuild.
+        if build.status == common_pb2.SUCCESS:
+          api.step.active_result.presentation.status = api.step.SUCCESS
+        elif build.status == common_pb2.INFRA_FAILURE:
+          api.step.active_result.presentation.status = api.step.EXCEPTION
+          infra_failed_builders.append(build.builder.builder)
+        else:
+          api.step.active_result.presentation.status = api.step.FAILURE
+          failed_builders.append(build.builder.builder)
+
+  # Construct failure header and message. Include both types of failures,
+  # regardless of whether we raise purple or red.
+  failure_header = '{build_group_name} build(s) failed'.format(
+      build_group_name=build_group_name)
+  failure_message = []
+  if infra_failed_builders:
+    failure_message.append('infra failures: {infra_failed_builders}'.format(
+        infra_failed_builders=', '.join(infra_failed_builders)))
+  if failed_builders:
+    failure_message.append('step failures: {failed_builders}'.format(
+        failed_builders=', '.join(failed_builders)))
+  failure_message = ', '.join(failure_message)
+
+  # If there were any infra failures, raise purple.
+  if infra_failed_builders:
+    api.python.infra_failing_step(
+        failure_header,
+        failure_message,
+    )
+  # Otherwise if there were any step failures, raise red.
+  if failed_builders:
+    api.python.failing_step(
+        failure_header,
+        failure_message,
+    )
+
+
 def FetchSdkArtifacts(api, builds):
   with api.step.nest('fetch sdk artifacts'):
     isolated_output_path = api.path['start_dir'].join('archives')
     for build in builds.values():
       with api.step.nest(build.builder.builder):
-        if build.status == common_pb2.SUCCESS:
-          isolated_output = build.output.properties[ISOLATED_OUTPUT_KEY].strip(
-              '"')
-          output_dir = isolated_output_path.join(build.builder.builder)
-          api.file.ensure_directory('makedirs', dest=output_dir)
-          api.isolated.download(
-              step_name='download %s archive' % build.builder.builder,
-              isolated_hash=isolated_output,
-              output_dir=output_dir)
-        else:
-          # TODO(IN-887): Inline step failure into this build
-          raise api.step.StepFailure('build %s failed' % build.builder.builder)
+        isolated_output = build.output.properties[ISOLATED_OUTPUT_KEY].strip(
+            '"')
+        output_dir = isolated_output_path.join(build.builder.builder)
+        api.file.ensure_directory('makedirs', dest=output_dir)
+        api.isolated.download(
+            step_name='download %s archive' % build.builder.builder,
+            isolated_hash=isolated_output,
+            output_dir=output_dir)
 
 
 def RelocateArtifacts(api, builds, companion_images, sdk_id):
@@ -140,28 +197,23 @@ def RelocateArtifacts(api, builds, companion_images, sdk_id):
           for image in companion_images
           if image['builder'] == build.builder.builder)
       with api.step.nest(image_name):
-        if build.status == common_pb2.SUCCESS:
-          build_gcs_bucket = build.output.properties['gcs_bucket'].strip('"')
-          # build-archive.tgz
-          RelocateArtifact(
-              api=api,
-              src_bucket=build_gcs_bucket,
-              dst_bucket=image_bucket,
-              src_path='builds/%s/build-archive.tgz' % build.id,
-              dst_path='development/%s/images/%s.tgz' % (sdk_id, image_name),
-          )
-          # packages.tar.gz
-          RelocateArtifact(
-              api=api,
-              src_bucket=build_gcs_bucket,
-              dst_bucket=image_bucket,
-              src_path='builds/%s/packages.tar.gz' % build.id,
-              dst_path='development/%s/packages/%s.tar.gz' %
-              (sdk_id, image_name),
-          )
-        else:
-          # TODO(IN-887): Inline step failure into this build
-          raise api.step.StepFailure('build %s failed' % build.builder.builder)
+        build_gcs_bucket = build.output.properties['gcs_bucket'].strip('"')
+        # build-archive.tgz
+        RelocateArtifact(
+            api=api,
+            src_bucket=build_gcs_bucket,
+            dst_bucket=image_bucket,
+            src_path='builds/%s/build-archive.tgz' % build.id,
+            dst_path='development/%s/images/%s.tgz' % (sdk_id, image_name),
+        )
+        # packages.tar.gz
+        RelocateArtifact(
+            api=api,
+            src_bucket=build_gcs_bucket,
+            dst_bucket=image_bucket,
+            src_path='builds/%s/packages.tar.gz' % build.id,
+            dst_path='development/%s/packages/%s.tar.gz' % (sdk_id, image_name),
+        )
 
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
@@ -243,6 +295,9 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
       build_ids=[sdk_build.id for sdk_build in sdk_builds],
       step_name='collect sdk build results')
 
+  # Check SDK builds status and show failures on UI, if any.
+  CheckBuildsStatus(api, sdk_builds, 'sdk')
+
   # Download the individual SDK archives
   FetchSdkArtifacts(api, sdk_builds)
 
@@ -311,6 +366,9 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
     image_builds = api.buildbucket.collect_builds(
         build_ids=[image_build.id for image_build in image_builds],
         step_name='collect image build results')
+
+    # Check image builds status and show failures on UI, if any.
+    CheckBuildsStatus(api, image_builds, 'image')
 
     # Relocate the image build outputs into a well-known location based on
     # sdk_id.
@@ -456,6 +514,14 @@ def GenTests(api):
           AddHashProperty(api.buildbucket.ci_build_message(status='SUCCESS'))
       ],
       step_name='collect sdk build results')
+  ci_subbuilds_infra_failure = api.buildbucket.simulated_collect_output(
+      builds=[
+          AddHashProperty(
+              api.buildbucket.ci_build_message(status='INFRA_FAILURE')),
+          AddHashProperty(
+              api.buildbucket.ci_build_message(status='INFRA_FAILURE'))
+      ],
+      step_name='collect sdk build results')
   ci_subbuilds_failure = api.buildbucket.simulated_collect_output(
       builds=[
           AddHashProperty(api.buildbucket.ci_build_message(status='FAILURE')),
@@ -525,6 +591,8 @@ def GenTests(api):
          ci_image_builds + companion_images_properties)
   yield (api.test('local_ci_build_failure') + topaz_global_ci +
          ci_subbuilds_failure)
+  yield (api.test('local_ci_infra_failure') + topaz_global_ci +
+         ci_subbuilds_infra_failure)
   yield (api.test('global_ci_image_failure') + topaz_global_ci + ci_subbuilds +
          ci_image_builds_failure + companion_images_properties)
   yield (api.test('global_ci_new_upload') + topaz_global_ci + api.step_data(

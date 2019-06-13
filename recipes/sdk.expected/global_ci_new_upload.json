@@ -452,6 +452,18 @@
   },
   {
     "cmd": [],
+    "name": "check sdk builds status"
+  },
+  {
+    "cmd": [],
+    "name": "check sdk builds status.builder status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@8945511751514863184@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "fetch sdk artifacts"
   },
   {
@@ -711,6 +723,26 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check image builds status"
+  },
+  {
+    "cmd": [],
+    "name": "check image builds status.###OTHER_SDK_IMAGE_BUILDER### status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@9876543210@https://cr-buildbucket.appspot.com/build/9876543210@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check image builds status.###SDK_IMAGE_BUILDER### status",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@123456789@https://cr-buildbucket.appspot.com/build/123456789@@@"
     ]
   },
   {
