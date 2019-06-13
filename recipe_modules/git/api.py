@@ -104,7 +104,7 @@ class GitApi(recipe_api.RecipeApi):
                                  '%s\n' % objects_path)
 
       if not ref:
-        fetch_ref = self.m.properties.get('branch') or 'master'
+        fetch_ref = 'master'
         checkout_ref = 'FETCH_HEAD'
       elif self._GIT_HASH_RE.match(ref):
         fetch_ref = ''

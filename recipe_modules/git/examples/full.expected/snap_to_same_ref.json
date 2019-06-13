@@ -39,7 +39,7 @@
       "fetch",
       "--tags",
       "origin",
-      "snap_branch",
+      "master",
       "--recurse-submodules"
     ],
     "cwd": "[START_DIR]/fuchsia",
