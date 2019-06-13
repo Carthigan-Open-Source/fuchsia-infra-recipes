@@ -69,6 +69,14 @@ class GSUtilApi(recipe_api.RecipeApi):
       base = 'https://storage.cloud.google.com/%s/%s'
     return base % (bucket, dest)
 
+  @classmethod
+  def _directory_listing_url(cls, bucket, dest):
+    """Returns the URL for a GCS bucket subdirectory listing in the GCP
+    console.
+    """
+    return 'https://console.cloud.google.com/storage/browser/%s/%s' % (bucket,
+                                                                       dest)
+
   @staticmethod
   def _get_metadata_field(name, provider_prefix=None):
     """Returns: (str) the metadata field to use with Google Storage
@@ -123,8 +131,12 @@ class GSUtilApi(recipe_api.RecipeApi):
     args.extend([src, 'gs://%s/%s' % (bucket, dst)])
     step = self(*args, **kwargs)
     if link_name:
-      step.presentation.links[link_name] = self._http_url(
-          bucket, dst, unauthenticated_url=unauthenticated_url)
+      if recursive:
+        link_url = self._directory_listing_url(bucket, dst)
+      else:
+        link_url = self._http_url(
+            bucket, dst, unauthenticated_url=unauthenticated_url)
+      step.presentation.links[link_name] = link_url
     return step
 
   def copy(self,

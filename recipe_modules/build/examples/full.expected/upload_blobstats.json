@@ -952,7 +952,7 @@
     "name": "upload build results.upload blobstats to ###fuchsia-build###",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@blobstats@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/blobstats@@@"
+      "@@@STEP_LINK@blobstats@https://console.cloud.google.com/storage/browser/###fuchsia-build###/builds/8945511751514863184/blobstats@@@"
     ]
   },
   {

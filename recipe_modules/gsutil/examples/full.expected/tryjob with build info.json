@@ -253,7 +253,7 @@
     "infra_step": true,
     "name": "upload dir to bucket",
     "~followup_annotations": [
-      "@@@STEP_LINK@dir@https://storage.cloud.google.com/bucket/builds/8945511751514863184/dir@@@"
+      "@@@STEP_LINK@dir@https://console.cloud.google.com/storage/browser/bucket/builds/8945511751514863184/dir@@@"
     ]
   },
   {
