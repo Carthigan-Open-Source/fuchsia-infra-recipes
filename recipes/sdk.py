@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia SDKs."""
 
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
@@ -71,8 +72,17 @@ PROPERTIES = {
     'include_images':
         Property(
             kind=dict,
-            help='The Fuchsia Images to build alond with the sdk.',
+            help='The Fuchsia Images to build along with the sdk.',
             default={}),
+    'companion_images':
+        Property(
+            kind=List(dict),
+            help='The Fuchsia images built with a version of the SDK.'
+            ' Each object should have 3 properties:'
+            '   name: name of the image when referred to in the SDK'
+            '   builder: name of the builder generating the image'
+            '   gcs_base: base GCS path where the images should be installed',
+            default=[]),
     'publish':
         Property(
             kind=bool,
@@ -157,8 +167,8 @@ def RelocateArtifacts(api, builds, include_images, sdk_id):
 
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
-             sdk_name, cipd_root, include_images, publish, sdk_id,
-             embedded_images, tryjob):
+             sdk_name, cipd_root, include_images, companion_images, publish,
+             sdk_id, embedded_images, tryjob):
   build = api.buildbucket.build
 
   revision = build.input.gitiles_commit.id
@@ -169,6 +179,10 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
   if not sdk_id:
     sdk_id = str(build.id)
   properties = {'sdk_id': sdk_id}
+
+  # TODO(DX-1269): retire include_images.
+  if not include_images and companion_images:
+    include_images = {i['name']: i['builder'] for i in companion_images}
 
   if publish and include_images:
     image_schedule_reqs = []
@@ -486,6 +500,14 @@ def GenTests(api):
       publish=True,
       include_images={'###SDK_IMAGE###': '###SDK_IMAGE_BUILDER###'})
 
+  companion_images_properties = api.properties(
+      publish=True,
+      companion_images=[{
+          'name': '###SDK_IMAGE###',
+          'builder': '###SDK_IMAGE_BUILDER###',
+          'gcs_base': 'foobar/raboof',
+      }])
+
   yield (api.test('local_ci') + topaz_local_ci + ci_subbuilds)
   yield (api.test('local_ci_with_embedded') + topaz_local_ci +
          ci_subbuilds_with_images + api.properties(embedded_images=True))
@@ -506,3 +528,8 @@ def GenTests(api):
       'upload raw-core-sdk.cipd search fuchsia/sdk/core/${platform} ' +
       'git_revision:%s' % revision, api.json.output({'result': []})) +
          ci_subbuilds + ci_image_builds + publish_properties)
+  yield (api.test('global_ci_companion_images') + topaz_global_ci +
+         api.step_data(
+             'upload raw-core-sdk.cipd search fuchsia/sdk/core/${platform} ' +
+             'git_revision:%s' % revision, api.json.output({'result': []})) +
+         ci_subbuilds + ci_image_builds + companion_images_properties)
