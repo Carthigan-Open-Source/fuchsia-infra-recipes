@@ -50,8 +50,8 @@ PROPERTIES = {
         Property(
             kind=List(str),
             default=[],
-            help='The list of lockfiles to update in "${manifest}=${lockfile}" format'
-        ),
+            help=('The list of lockfiles to update in '
+                  '"${manifest}=${lockfile}" format')),
     # TODO: delete this property after we have full lockfile support in
     # integration repo
     'enforce_locks':
@@ -63,8 +63,8 @@ PROPERTIES = {
         Property(
             kind=bool,
             default=False,
-            help='Whether to dry-run the auto-roller (CQ+1 and abandon the change)'
-        ),
+            help=('Whether to dry-run the auto-roller (CQ+1 and abandon the '
+                  'change)')),
     'send_comment':
         Property(
             kind=bool,
