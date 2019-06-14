@@ -55,126 +55,6 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    # -----------------------CHECKOUT-related properties------------------------
-    # NOTE: These properties are ignored if checkout_snapshot is True.
-    'project':
-        Property(kind=str, help='Jiri remote manifest project', default=None),
-    'manifest':
-        Property(kind=str, help='Jiri manifest to use', default=None),
-    'remote':
-        Property(kind=str, help='Remote manifest repository', default=None),
-    'attributes':
-        Property(
-            kind=List(basestring),
-            help='Attributes corresponding to optional packages or projects '
-            'to checkout',
-            default=[]),
-    'checkout_snapshot':
-        Property(
-            kind=bool,
-            help='Whether or not to checkout from a Jiri snapshot.'
-            ' Snapshot is expected to be found at revision in repository.',
-            default=False),
-    'is_release_version':
-        Property(
-            kind=bool,
-            help='Whether or not checkout is a release version.',
-            default=False),
-
-    # --------------------------BUILD-related properties------------------------
-    'target':
-        Property(kind=Enum(*TARGETS), help='Target to build', default='arm64'),
-    'build_type':
-        Property(
-            kind=Enum(*BUILD_TYPES), help='The build type', default='debug'),
-    'packages':
-        Property(kind=List(basestring), help='Packages to build', default=[]),
-    'universe_packages':
-        Property(
-            kind=List(basestring),
-            help='Packages to build and add to the universe set',
-            default=[]),
-    'variants':
-        Property(
-            kind=List(basestring),
-            help='--variant arguments to GN in `select_variant`',
-            default=[]),
-    'gn_args':
-        Property(
-            kind=List(basestring), help='Extra args to pass to GN', default=[]),
-    'ninja_targets':
-        Property(
-            kind=Set(basestring),
-            help='A set of extra target args to pass to ninja',
-            default=[]),
-    'board':
-        Property(kind=str, help='Board to build', default=None),
-    'product':
-        Property(kind=str, help='Product to build', default=None),
-    'include_breakpad_symbols':
-        Property(
-            kind=bool,
-            help='Whether to build and upload breakpad_symbols',
-            default=False),
-    'exclude_images':
-        Property(kind=bool, help='Whether to not build images', default=False),
-    'include_symbol_archive':
-        Property(
-            kind=bool,
-            help='Whether to build and upload a tar archive of all symbolized binaries',
-            default=False),
-
-    # ---------------------------TEST-related properties------------------------
-    'test_in_shards':
-        Property(
-            kind=bool, help='Whether to run tests as shards', default=False),
-    'run_tests':
-        Property(kind=bool, help='Whether to run target tests', default=False),
-    'runtests_args':
-        Property(
-            kind=str,
-            help='Shell-quoted string to add to the runtests commandline',
-            default=''),
-    'test_pool':
-        Property(
-            kind=str,
-            help='Swarming pool from which a test task will be drawn',
-            default='fuchsia.tests'),
-    'environment_tags':
-        Property(
-            kind=List(str),
-            help='Tags of environments on which the testsharder will key',
-            default=[]),
-    'device_type':
-        Property(
-            kind=str,
-            help='The type of device to execute tests on, if the value is'
-            ' not QEMU it will be passed to Swarming as the device_type'
-            ' dimension',
-            default='QEMU'),
-    'pave':
-        Property(
-            kind=bool,
-            help='Whether to pave images the device for testing. (Ignored if'
-            ' device_type == QEMU)',
-            default=True),
-    'test_timeout_secs':
-        Property(
-            kind=Single((int, float)),
-            help='How long to wait until timing out on tests',
-            default=40 * 60),
-    'requires_secrets':
-        Property(
-            kind=bool,
-            help='Whether any plaintext needs to be supplied to the tests',
-            default=False),
-
-    # ---------------------------UPLOAD-related properties----------------------
-    'gcs_bucket':
-        Property(
-            kind=str,
-            help='GCS bucket for uploading checkout, build, and test results',
-            default=''),
     # --------------------------------------------------------------------------
     # TODO(IN-1102): Defaults to infra/config/generated/$bucket/$buildername.
     # There are over 200+ builders that run the fuchsia recipe, and this is just
@@ -193,69 +73,7 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
-             is_release_version, target, build_type, packages,
-             universe_packages, variants, gn_args, ninja_targets, board,
-             product, exclude_images, include_breakpad_symbols,
-             include_symbol_archive, test_in_shards, run_tests, runtests_args,
-             test_pool, environment_tags, device_type, pave, test_timeout_secs,
-             requires_secrets, gcs_bucket, spec_remote, tryjob):
-
-  def SynthesizeProto():
-    return Fuchsia(
-        gcs_bucket=gcs_bucket,
-        checkout=Fuchsia.Checkout(
-            attributes=api.properties.get('checkout.attributes') or attributes,
-            manifest=api.properties.get('checkout.manifest') or manifest,
-            project=api.properties.get('checkout.project') or project,
-            remote=api.properties.get('checkout.remote') or remote,
-            use_snapshot=api.properties.get('checkout.use_snapshot') or
-            checkout_snapshot,
-            is_release_version=api.properties.get('checkout.is_release_version')
-            or is_release_version,
-        ),
-        # TODO(IN-1102): clang_toolchain
-        build=Fuchsia.Build(
-            board=api.properties.get('build.board') or board,
-            build_type=api.properties.get('build.build_type') or build_type,
-            debug_symbol_bucket=api.properties.get('build.debug_symbol_bucket'),
-            environment_tags=api.properties.get('build.environment_tags') or
-            environment_tags,
-            exclude_images=api.properties.get('build.exclude_images') or
-            exclude_images,
-            gn_args=api.properties.get('build.gn_args') or gn_args,
-            include_breakpad_symbols=api.properties.get(
-                'build.include_breakpad_symbols') or include_breakpad_symbols,
-            include_symbol_archive=api.properties.get(
-                'build.include_symbol_archive') or include_symbol_archive,
-            ninja_targets=api.properties.get('build.ninja_targets') or
-            ninja_targets,
-            packages=api.properties.get('build.packages') or packages,
-            product=api.properties.get('build.product') or product,
-            run_tests=api.properties.get('build.run_tests') or run_tests,
-            target=api.properties.get('build.target') or target,
-            universe_packages=api.properties.get('build.universe_packages') or
-            universe_packages,
-            variants=api.properties.get('build.variants') or variants,
-        ),
-        test=Fuchsia.Test(
-            swarming_expiration_timeout_secs=api.properties.get(
-                'test.swarming_expiration_timeout_secs'),
-            swarming_io_timeout_secs=api.properties.get(
-                'test.swarming_io_timeout_secs'),
-            test_in_shards=api.properties.get('test.test_in_shards') or
-            test_in_shards,
-            runtests_args=api.properties.get('test.runtests_args') or
-            runtests_args,
-            pool=api.properties.get('test.pool') or test_pool,
-            device_type=api.properties.get('test.device_type') or device_type,
-            pave=api.properties.get('test.pave') or pave,
-            timeout_secs=api.properties.get('test.timeout_secs') or
-            test_timeout_secs,
-            requires_secrets=api.properties.get('test.requires_secrets') or
-            requires_secrets,
-        ))
-
+def RunSteps(api, spec_remote, tryjob):
   # Resolve the build input to always contain a Gitiles commit.
   bb_build = api.buildbucket.build
   api.build_input_resolver.resolve(
@@ -277,11 +95,6 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
           spec_dir=DEFAULT_SPEC_DIR,
           Type=Fuchsia,
       )
-    except api.textproto.NotFoundError as e:
-      message = "not found. synthesizing instead"
-      bootstrap_step.presentation.status = api.step.WARNING
-      bootstrap_step.presentation.step_text = message
-      spec = SynthesizeProto()
     except api.textproto.ParseError as e:
       raise api.step.StepFailure("failed to parse spec: %s" % str(e))
 
@@ -295,7 +108,7 @@ def RunSteps(api, attributes, project, manifest, remote, checkout_snapshot,
 
   # Handle illegal settings around secrets.
   if spec.test.requires_secrets:
-    if tryjob or spec.test.device_type != 'QEMU':
+    if tryjob or spec.test.device_type != 'QEMU': # pragma: no cover
       raise api.step.InfraFailure(
           'the secrets pipeline is only supported in CI and on QEMU')
 
@@ -452,7 +265,11 @@ def SetOutputPropertiesFromSpec(step, spec):
 
 
 def GenTests(api):
-  ci_build = api.buildbucket.ci_build_message(
+  ci_build = api.buildbucket.ci_build(
+      project="fuchsia",
+      git_repo="https://fuchsia.googlesource.com/fuchsia",
+  )
+  try_build = api.buildbucket.try_build(
       project="fuchsia",
       git_repo="https://fuchsia.googlesource.com/fuchsia",
   )
@@ -464,270 +281,101 @@ def GenTests(api):
       'deadbeef',
   ])
 
-  def spec_not_found():
-    return api.textproto.spec_not_found(step_name='load spec.build_init')
+  def test_step_data(deprecated=False):
+    test_data = api.testing.tasks_step_data(
+        api.swarming.task_result(
+            id='610',
+            name='QEMU',
+            outputs=['out.tar'],
+        ),
+    )
+    if not deprecated:
+      test_data += api.testing.shards_step_data(
+            step_name='create test shards',
+            shards=[
+                api.testsharder.shard(
+                    name='QEMU',
+                    tests=[
+                        api.testsharder.test(
+                            name='test0',
+                            path='/path/to/test0',
+                            os='fuchsia',
+                        )
+                    ],
+                    dimensions=dict(device_type='QEMU'),
+                ),
+        ]) + api.testing.test_step_data(shard_name='QEMU')
+    return test_data
 
-  def spec_loaded_ok(message):
-    return api.textproto.spec_loaded_ok(
-        message=message,
+  def spec_data(use_snapshot=False,
+                build_type='debug',
+                include_symbol_archive=False,
+                include_breakpad_symbols=False,
+                run_tests=True,
+                test_in_shards=True,
+                requires_secrets=False,
+                gcs_bucket=None):
+    test_spec = None
+    if run_tests:
+      test_spec = Fuchsia.Test(
+        timeout_secs=1800,
+        pool="fuchsia.tests",
+        test_in_shards=test_in_shards,
+        requires_secrets=requires_secrets,
+      )
+      if not test_in_shards:
+        test_spec.device_type = 'QEMU'
+
+    step_data = api.textproto.spec_loaded_ok(
+        message=Fuchsia(
+            checkout=Fuchsia.Checkout(
+                manifest='manifest',
+                remote='remote',
+                use_snapshot=use_snapshot,
+            ),
+            build=Fuchsia.Build(
+                build_type=build_type,
+                run_tests=run_tests,
+                board='boards/x64.gni',
+                product='products/core.gni',
+                target='x64',
+                include_symbol_archive=include_symbol_archive,
+                include_breakpad_symbols=include_breakpad_symbols,
+            ),
+            test=test_spec,
+            gcs_bucket=gcs_bucket,
+        ),
         step_name='load spec.build_init',
     )
+    if run_tests:
+      step_data += test_step_data(deprecated=not test_in_shards)
+    return step_data
 
-  # Tests using an input spec file.
-  #
-  # Successful test. This is intentionally minimal just to get something working.
-  yield (api.test('spec_file_loaded_ok_build_only') +
-         api.buildbucket.build(ci_build) + spec_loaded_ok(
-             Fuchsia(
-                 checkout=Fuchsia.Checkout(
-                     manifest='manifest',
-                     remote='remote',
-                     use_snapshot=True,
-                 ),
-                 build=Fuchsia.Build(
-                     build_type='release',
-                     target='x64',
-                 ),
-             )))
-
-  yield (api.test('spec_file_loaded_ok_with_tests') +
-         api.buildbucket.build(ci_build) + spec_loaded_ok(
-             Fuchsia(
-                 checkout=Fuchsia.Checkout(
-                     manifest='manifest',
-                     remote='remote',
-                     use_snapshot=True,
-                 ),
-                 build=Fuchsia.Build(
-                     build_type='release',
-                     target='x64',
-                     run_tests=True,
-                 ),
-                 test=Fuchsia.Test(
-                     device_type='QEMU',
-                     pool='fuchsia.tests',
-                 ))) + api.testing.tasks_step_data(
-                     api.swarming.task_result(
-                         id='610',
-                         name='QEMU',
-                         outputs=['out.tar'],
-                     )))
+  def test(name, tryjob=False):
+    if tryjob:
+      return api.test(name) + try_build + default_gitiles_refs_steps
+    else:
+      return api.test(name) + ci_build
 
   # ParseError. Should result in a failure.
-  yield (api.fuchsia.test('spec_parse_error') +
+  yield (test('spec_parse_error') +
          api.textproto.spec_parse_error(step_name='load spec.build_init'))
 
-  # Tests using the defaults provided by fuchsia.test().
-  yield api.fuchsia.test(
-      'default',
-      properties={},
-      bb_build=ci_build,
-      steps=[spec_not_found()],
-  )
+  yield test('ci') + spec_data()
+  yield test('cq', tryjob=True) + spec_data()
 
-  yield api.fuchsia.test(
-      'cq',
-      tryjob=True,
-      properties={},
-      steps=[default_gitiles_refs_steps,
-             spec_not_found()],
-  )
+  yield test('with_uploading') + spec_data(gcs_bucket='fuchsia-build')
 
-  # Test cases for running tests.
-  yield api.fuchsia.test(
-      'isolated_tests',
-      bb_build=ci_build,
-      steps=[spec_not_found()],
-  )
+  yield test('commit_snapshot') + spec_data(use_snapshot=True)
+  yield test('patchset_snapshot', tryjob=True) + spec_data(use_snapshot=True)
 
-  yield api.fuchsia.test(
-      'device_tests',
-      properties=dict(
-          run_tests=True,
-          device_type='Intel NUC Kit NUC7i5DNHE',
-      ),
-      bb_build=ci_build,
-      steps=[spec_not_found()],
-  )
+  yield (test('release-buid_only') +
+      spec_data(build_type='release', run_tests=False))
 
-  yield api.fuchsia.test(
-      'checkout_from_snapshot',
-      clear_default_properties=True,
-      properties=dict(
-          checkout_snapshot=True,
-          repository='https://fuchsia.googlesource.com/snapshots',
-          revision='69acf9677ff075e15329cc860d968c1f70be5e6a',
-          target='x64',
-          packages=['//topaz/packages:default'],
-      ),
-      bb_build=ci_build,
-      steps=[spec_not_found()],
-  )
+  yield (test('with_archives') +
+      spec_data(include_symbol_archive=True, include_breakpad_symbols=True))
 
-  yield api.fuchsia.test(
-      'checkout_from_snapshot_debug_symbols',
-      clear_default_properties=True,
-      properties=dict(
-          checkout_snapshot=True,
-          repository='https://fuchsia.googlesource.com/snapshots',
-          revision='69acf9677ff075e15329cc860d968c1f70be5e6a',
-          target='x64',
-          packages=['//topaz/packages:default'],
-          attributes=('debug-symbols-x64',),
-      ),
-      bb_build=ci_build,
-      steps=[spec_not_found()],
-  )
+  yield test('deprecated_test') + spec_data(test_in_shards=False)
 
-  yield api.fuchsia.test(
-      'cq_checkout_from_snapshot',
-      clear_default_properties=True,
-      tryjob=True,
-      properties=dict(
-          checkout_snapshot=True,
-          target='x64',
-          packages=['//topaz/packages:default'],
-      ),
-      steps=[default_gitiles_refs_steps,
-             spec_not_found()],
-  )
-
-  # Test passing universe packages.
-  yield api.fuchsia.test(
-      'with_universe_packages',
-      properties=dict(
-          target='x64',
-          universe_packages=['//topaz/packages:universe'],
-      ),
-      bb_build=ci_build,
-      steps=[spec_not_found()],
-  )
-
-  # Test cases for generating symbol files as part of the build
-  yield api.fuchsia.test(
-      'include_breakpad_symbols',
-      properties=dict(
-          # build_type and target determine the path used in the key of
-          # fuchsia.breakpad_symbol_summary below.
-          build_type='release',
-          target='x64',
-          ninja_targets=['build/gn:breakpad_symbols'],
-          include_breakpad_symbols=True,
-      ),
-      bb_build=ci_build,
-      steps=[spec_not_found()],
-  )
-
-  yield api.fuchsia.test(
-      'include_symbol_archive',
-      properties=dict(
-          build_type='release',
-          target='x64',
-          include_symbol_archive=True,
-      ),
-      bb_build=ci_build,
-      steps=[spec_not_found()],
-  )
-
-  # Test cases for exercising the secrets pipeline.
-  yield api.fuchsia.test(
-      'ci_requires_secrets',
-      tryjob=False,
-      properties=dict(
-          requires_secrets=True,
-          run_tests=True,
-          device_type='QEMU',
-      ),
-      bb_build=ci_build,
-      steps=[spec_not_found()],
-  )
-
-  yield api.fuchsia.test(
-      'cq_requires_secrets',
-      tryjob=True,
-      # Secrets are not supported for tryjobs.
-      expect_failure=True,
-      clear_default_steps=True,
-      properties=dict(
-          requires_secrets=True,
-          run_tests=True,
-          device_type='QEMU',
-          checkout_snapshot=False,
-      ),
-      steps=[default_gitiles_refs_steps,
-             spec_not_found()],
-  )
-
-  yield api.fuchsia.test(
-      'ci_requires_secrets_on_hardware',
-      tryjob=False,
-      # Secrets are not supported on hardware.
-      expect_failure=True,
-      clear_default_steps=True,
-      properties=dict(
-          requires_secrets=True,
-          run_tests=True,
-          device_type='Intel NUC Kit NUC7i5DNHE',
-      ),
-      bb_build=ci_build,
-      steps=[spec_not_found()],
-  )
-
-  # Test cases for testing in shards.
-  # TODO(IN-984): during mass clean-up, move this into into api.testing.test_api.
-  testrunner_outputs = [
-      'out.tar',
-      'testrunner-stdout.txt',
-      'testrunner-stderr.txt',
-  ]
-  yield api.fuchsia.test(
-      'test_in_shards',
-      clear_default_steps=True,
-      properties=dict(
-          run_tests=True,
-          test_in_shards=True,
-      ),
-      bb_build=ci_build,
-      steps=[
-          spec_not_found(),
-          api.testing.shards_step_data(
-              step_name='create test shards',
-              shards=[
-                  api.testsharder.shard(
-                      name='QEMU',
-                      tests=[
-                          api.testsharder.test(
-                              name='test0',
-                              path='/path/to/test0',
-                              os='fuchsia',
-                          )
-                      ],
-                      dimensions=dict(device_type='QEMU'),
-                  ),
-                  api.testsharder.shard(
-                      name='NUC',
-                      tests=[
-                          api.testsharder.test(
-                              name='test1',
-                              path='/path/to/test1',
-                              os='linux',
-                          )
-                      ],
-                      dimensions=dict(device_type='NUC'),
-                  ),
-              ]),
-          api.testing.tasks_step_data(
-              api.swarming.task_result(
-                  id='610',
-                  name='QEMU',
-                  outputs=testrunner_outputs,
-              ),
-              api.swarming.task_result(
-                  id='710',
-                  name='NUC',
-                  outputs=testrunner_outputs,
-              ),
-          ),
-          api.testing.test_step_data(shard_name='QEMU'),
-          api.testing.test_step_data(shard_name='NUC'),
-      ])
+  yield (test('requires_secrets') +
+      spec_data(requires_secrets=True, test_in_shards=False))
