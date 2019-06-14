@@ -16,7 +16,6 @@ ROLL_TYPES = ['import', 'project']
 
 DEPS = [
     'infra/auto_roller',
-    'infra/gerrit',
     'infra/gitiles',
     'infra/jiri',
     'recipe_engine/context',
@@ -169,36 +168,17 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
       # Get the commit history and generate a commit message.
       log = api.gitiles.log(
           roll_from_repo, '%s..%s' % (old_rev, new_rev), step_name='log')
-      origin_host = origin_manifest_element.get('gerrithost')
-      if origin_host:
-        api.gerrit.ensure_gerrit()
-
-      commit_lines = []
-
-      for commit in log:
-        commit_label = commit['id'][:7]
-
-        if origin_host:
-          change = api.gerrit.change_details(
-              'get gerrit change number',
-              commit['id'],
-              test_data=api.json.test_api.output({'_number': 12345}))
-          commit_label = '{label}:{gerrit_host}/c/{project_dir}/+/{change_number}'.format(
-              label=commit_label,
-              gerrit_host=origin_host.rstrip('/'),
-              project_dir=import_from,
-              change_number=str(change['_number']))
-        commit_lines.append('{commit} {subject}'.format(
-            commit=commit_label,
-            subject=commit['message'].splitlines()[0],
-        ))
-
       message = COMMIT_MESSAGE.format(
           project=import_from,
           old=old_rev[:7],
           new=new_rev[:7],
           count=len(log),
-          commits='\n'.join(commit_lines),
+          commits='\n'.join([
+              '{commit} {subject}'.format(
+                  commit=commit['id'][:7],
+                  subject=commit['message'].splitlines()[0],
+              ) for commit in log
+          ]),
       )
 
     # Check for Change-Id in the commit message. If no Change-Id is in the
@@ -219,7 +199,7 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
         repo_dir=project_dir,
         commit_message=message,
         dry_run=dry_run,
-        origin_host=origin_host,
+        origin_host=origin_manifest_element.get('gerrithost'),
         commit_ids=commit_ids,
         send_comment=send_comment)
 
@@ -443,20 +423,3 @@ def GenTests(api):
           element_name='zircon',
           element_type='import',
           test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}))
-
-  # Test a successful roll with links to the rolled commits in the commit
-  # message.
-  yield (api.test('zircon_with_commit_links') +
-      api.properties(project='garnet',
-                     manifest='manifest/garnet',
-                     import_in='manifest/garnet',
-                     import_from='zircon',
-                     remote='https://fuchsia.googlesource.com/garnet',
-                     revision='fc4dc762688d2263b254208f444f5c0a4b91bc07') +
-      api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
-      api.jiri.read_manifest_element(api,
-          manifest='manifest/garnet',
-          element_name='zircon',
-          element_type='import',
-          test_output={'remote': 'https://fuchsia.googlesource.com/zircon',
-                       'gerrithost': 'https://fuchsia-review.googlesource.com'}))
