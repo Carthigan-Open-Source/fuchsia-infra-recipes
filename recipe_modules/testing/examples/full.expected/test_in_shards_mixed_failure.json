@@ -1069,6 +1069,22 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "remove",
+      "[CLEANUP]/swarming_tmp_6/610/out.tar"
+    ],
+    "infra_step": true,
+    "name": "fuchsia-0000 test results.remove out.tar",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "copy",
       "[CLEANUP]/swarming_tmp_6/610/syslog.txt",
       "/path/to/tmp/"
@@ -1216,6 +1232,22 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "remove",
+      "[CLEANUP]/swarming_tmp_6/710/out.tar"
+    ],
+    "infra_step": true,
+    "name": "fuchsia-0001 test results.remove out.tar",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "copy",
       "[CLEANUP]/swarming_tmp_6/710/syslog.txt",
       "/path/to/tmp/"
@@ -1273,7 +1305,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "1 out of 13 aggregated steps failed: Timed out after 62 seconds. Last 10 lines of output:\nhello world!"
+      "humanReason": "1 out of 15 aggregated steps failed: Timed out after 62 seconds. Last 10 lines of output:\nhello world!"
     },
     "name": "$result"
   }
