@@ -69,11 +69,6 @@ PROPERTIES = {
             kind=str,
             help='The CIPD package root for upload.',
             default='fuchsia'),
-    'include_images':
-        Property(
-            kind=dict,
-            help='The Fuchsia Images to build along with the sdk.',
-            default={}),
     'companion_images':
         Property(
             kind=List(dict),
@@ -81,7 +76,7 @@ PROPERTIES = {
             ' Each object should have 3 properties:'
             '   name: name of the image when referred to in the SDK'
             '   builder: name of the builder generating the image'
-            '   gcs_base: base GCS path where the images should be installed',
+            '   bucket: GCS bucket where the images should be installed',
             default=[]),
     'publish':
         Property(
@@ -127,23 +122,23 @@ def FetchSdkArtifacts(api, builds):
           raise api.step.StepFailure('build %s failed' % build.builder.builder)
 
 
-def RelocateArtifacts(api, builds, include_images, sdk_id):
+def RelocateArtifacts(api, builds, companion_images, sdk_id):
 
-  def RelocateArtifact(api, src_bucket, src_path, dst_path):
+  def RelocateArtifact(api, src_bucket, dst_bucket, src_path, dst_path):
     api.gsutil.copy(
         src_bucket=src_bucket,
         src=src_path,
-        dst_bucket='fuchsia-sdk',
+        dst_bucket=dst_bucket,
         dst=dst_path,
         link_name='gsutil.copy',
         unauthenticated_url=False)
 
   with api.step.nest('relocate sdk image(s)'):
     for build in builds.values():
-      image_name = next(
-          image_name
-          for image_name, image_builder in include_images.iteritems()
-          if image_builder == build.builder.builder)
+      image_name, image_bucket = next(
+          (image['name'], image['bucket'])
+          for image in companion_images
+          if image['builder'] == build.builder.builder)
       with api.step.nest(image_name):
         if build.status == common_pb2.SUCCESS:
           build_gcs_bucket = build.output.properties['gcs_bucket'].strip('"')
@@ -151,15 +146,18 @@ def RelocateArtifacts(api, builds, include_images, sdk_id):
           RelocateArtifact(
               api=api,
               src_bucket=build_gcs_bucket,
+              dst_bucket=image_bucket,
               src_path='builds/%s/build-archive.tgz' % build.id,
-              dst_path='%s/images/%s.tgz' % (sdk_id, image_name),
+              dst_path='development/%s/images/%s.tgz' % (sdk_id, image_name),
           )
           # packages.tar.gz
           RelocateArtifact(
               api=api,
               src_bucket=build_gcs_bucket,
+              dst_bucket=image_bucket,
               src_path='builds/%s/packages.tar.gz' % build.id,
-              dst_path='%s/packages/%s.tar.gz' % (sdk_id, image_name),
+              dst_path='development/%s/packages/%s.tar.gz' %
+              (sdk_id, image_name),
           )
         else:
           # TODO(IN-887): Inline step failure into this build
@@ -167,8 +165,8 @@ def RelocateArtifacts(api, builds, include_images, sdk_id):
 
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
-             sdk_name, cipd_root, include_images, companion_images, publish,
-             sdk_id, embedded_images, tryjob):
+             sdk_name, cipd_root, companion_images, publish, sdk_id,
+             embedded_images, tryjob):
   build = api.buildbucket.build
 
   revision = build.input.gitiles_commit.id
@@ -180,14 +178,10 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
     sdk_id = str(build.id)
   properties = {'sdk_id': sdk_id}
 
-  # TODO(DX-1269): retire include_images.
-  if not include_images and companion_images:
-    include_images = {i['name']: i['builder'] for i in companion_images}
-
-  if publish and include_images:
+  if publish and companion_images:
     image_schedule_reqs = []
 
-    for image_builder in include_images.values():
+    for image_builder in [i['builder'] for i in companion_images]:
       image_schedule_reqs.append(
           api.buildbucket.schedule_request(
               builder=image_builder, properties=properties))
@@ -313,14 +307,14 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
     return
 
   api.gsutil.ensure_gsutil()
-  if include_images:
+  if companion_images:
     image_builds = api.buildbucket.collect_builds(
         build_ids=[image_build.id for image_build in image_builds],
         step_name='collect image build results')
 
     # Relocate the image build outputs into a well-known location based on
     # sdk_id.
-    RelocateArtifacts(api, image_builds, include_images, build.id)
+    RelocateArtifacts(api, image_builds, companion_images, build.id)
 
   gcs_archive_path = GCS_PATH_TEMPLATE % (sdk_name, api.platform.name)
   cipd_pkg_name = CIPD_PKG_NAME_TEMPLATE % (cipd_root, sdk_name)
@@ -484,28 +478,37 @@ def GenTests(api):
       step_name='collect sdk build results')
 
   image_build = api.buildbucket.ci_build_message(
-      builder='###SDK_IMAGE_BUILDER###', status='SUCCESS')
+      builder='###SDK_IMAGE_BUILDER###', status='SUCCESS', build_id=123456789)
   image_build.output.properties['gcs_bucket'] = '###BUCKET###'
+  other_image_build = api.buildbucket.ci_build_message(
+      builder='###OTHER_SDK_IMAGE_BUILDER###',
+      status='SUCCESS',
+      build_id=9876543210)
+  other_image_build.output.properties['gcs_bucket'] = '###BUCKET###'
 
   ci_image_builds = api.buildbucket.simulated_collect_output(
-      builds=[image_build], step_name='collect image build results')
+      builds=[image_build, other_image_build],
+      step_name='collect image build results')
   ci_image_builds_failure = api.buildbucket.simulated_collect_output(
       builds=[
           api.buildbucket.ci_build_message(
-              builder='###SDK_IMAGE_BUILDER###', status='FAILURE')
+              builder='###SDK_IMAGE_BUILDER###',
+              status='FAILURE',
+              build_id=123456789),
+          other_image_build,
       ],
       step_name='collect image build results')
-
-  publish_properties = api.properties(
-      publish=True,
-      include_images={'###SDK_IMAGE###': '###SDK_IMAGE_BUILDER###'})
 
   companion_images_properties = api.properties(
       publish=True,
       companion_images=[{
           'name': '###SDK_IMAGE###',
           'builder': '###SDK_IMAGE_BUILDER###',
-          'gcs_base': 'foobar/raboof',
+          'bucket': '###DEV_BUCKET###',
+      }, {
+          'name': '###OTHER_SDK_IMAGE###',
+          'builder': '###OTHER_SDK_IMAGE_BUILDER###',
+          'bucket': '###OTHER_DEV_BUCKET###',
       }])
 
   yield (api.test('local_ci') + topaz_local_ci + ci_subbuilds)
@@ -519,17 +522,12 @@ def GenTests(api):
   yield (api.test('local_ci_mac') + topaz_local_ci + api.platform.name('mac') +
          ci_subbuilds)
   yield (api.test('global_ci') + topaz_global_ci + ci_subbuilds +
-         ci_image_builds + publish_properties)
+         ci_image_builds + companion_images_properties)
   yield (api.test('local_ci_build_failure') + topaz_global_ci +
          ci_subbuilds_failure)
   yield (api.test('global_ci_image_failure') + topaz_global_ci + ci_subbuilds +
-         ci_image_builds_failure + publish_properties)
+         ci_image_builds_failure + companion_images_properties)
   yield (api.test('global_ci_new_upload') + topaz_global_ci + api.step_data(
       'upload raw-core-sdk.cipd search fuchsia/sdk/core/${platform} ' +
       'git_revision:%s' % revision, api.json.output({'result': []})) +
-         ci_subbuilds + ci_image_builds + publish_properties)
-  yield (api.test('global_ci_companion_images') + topaz_global_ci +
-         api.step_data(
-             'upload raw-core-sdk.cipd search fuchsia/sdk/core/${platform} ' +
-             'git_revision:%s' % revision, api.json.output({'result': []})) +
          ci_subbuilds + ci_image_builds + companion_images_properties)
