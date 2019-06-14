@@ -141,7 +141,7 @@ To debug a single test, you can do this, which limits the test run to a single
 test and runs it in pdb:
 
 ```
-python recipes.py test debug --filter [recipe_name].[test_name]
+python recipes.py debug [recipe_name] [test_name]
 ```
 
 ### Choosing unit test cases
@@ -237,7 +237,7 @@ work directory as is done on bots (`rm -rf .recipe_deps`).
 
 To run a test under
 [PDB (the Python DeBugger)](https://docs.python.org/library/pdb.html), run: `sh
-python recipes.py test debug --filter [recipe_name]`
+python recipes.py debug [recipe_name]`
 
 ## Developer workflow
 
