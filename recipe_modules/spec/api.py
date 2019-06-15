@@ -10,11 +10,11 @@ import base64
 BUILD_INIT_VERSION = 'git_revision:1a4351effa57e9ee52a456d46b70a7d315274733'
 
 
-class TextProtoApi(recipe_api.RecipeApi):
+class SpecApi(recipe_api.RecipeApi):
   """API for working with textproto files."""
 
   def __init__(self, *args, **kwargs):
-    super(TextProtoApi, self).__init__(*args, **kwargs)
+    super(SpecApi, self).__init__(*args, **kwargs)
     self._build_init_path = None
 
   class ParseError(Exception):
@@ -82,15 +82,15 @@ class TextProtoApi(recipe_api.RecipeApi):
       )
 
     if step_result.retcode == 2:
-      raise TextProtoApi.NotFoundError()
+      raise SpecApi.NotFoundError()
 
     textproto = step_result.stdout.strip()
     if not textproto:
       # Return parse error if the file is empty. google.protobuf considers
       # that a valid proto so this results in an empty spec otherwise.
-      raise TextProtoApi.ParseError('file is empty')
+      raise SpecApi.ParseError('file is empty')
 
     try:
       return textpb.Merge(textproto, Type())
     except Exception as e:
-      raise TextProtoApi.ParseError(e)
+      raise SpecApi.ParseError(e)

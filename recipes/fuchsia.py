@@ -37,7 +37,7 @@ DEPS = [
     'infra/tar',
     'infra/testsharder',
     'infra/testing',
-    'infra/textproto',
+    'infra/spec',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -89,13 +89,13 @@ def RunSteps(api, spec_remote, tryjob):
   with api.step.nest('load spec') as bootstrap_step:
     try:
       bootstrap_step.presentation.step_text = "loading spec"
-      spec = api.textproto.load_from_build(
+      spec = api.spec.load_from_build(
           build=bb_build,
           spec_remote=spec_remote,
           spec_dir=DEFAULT_SPEC_DIR,
           Type=Fuchsia,
       )
-    except api.textproto.ParseError as e:
+    except api.spec.ParseError as e:
       raise api.step.StepFailure("failed to parse spec: %s" % str(e))
 
     # Log the textproto to logdog so we can programmatically scrape spec files
@@ -108,7 +108,7 @@ def RunSteps(api, spec_remote, tryjob):
 
   # Handle illegal settings around secrets.
   if spec.test.requires_secrets:
-    if tryjob or spec.test.device_type != 'QEMU': # pragma: no cover
+    if tryjob or spec.test.device_type != 'QEMU':  # pragma: no cover
       raise api.step.InfraFailure(
           'the secrets pipeline is only supported in CI and on QEMU')
 
@@ -287,24 +287,23 @@ def GenTests(api):
             id='610',
             name='QEMU',
             outputs=['out.tar'],
-        ),
-    )
+        ),)
     if not deprecated:
       test_data += api.testing.shards_step_data(
-            step_name='create test shards',
-            shards=[
-                api.testsharder.shard(
-                    name='QEMU',
-                    tests=[
-                        api.testsharder.test(
-                            name='test0',
-                            path='/path/to/test0',
-                            os='fuchsia',
-                        )
-                    ],
-                    dimensions=dict(device_type='QEMU'),
-                ),
-        ]) + api.testing.test_step_data(shard_name='QEMU')
+          step_name='create test shards',
+          shards=[
+              api.testsharder.shard(
+                  name='QEMU',
+                  tests=[
+                      api.testsharder.test(
+                          name='test0',
+                          path='/path/to/test0',
+                          os='fuchsia',
+                      )
+                  ],
+                  dimensions=dict(device_type='QEMU'),
+              ),
+          ]) + api.testing.test_step_data(shard_name='QEMU')
     return test_data
 
   def spec_data(use_snapshot=False,
@@ -318,15 +317,16 @@ def GenTests(api):
     test_spec = None
     if run_tests:
       test_spec = Fuchsia.Test(
-        timeout_secs=1800,
-        pool="fuchsia.tests",
-        test_in_shards=test_in_shards,
-        requires_secrets=requires_secrets,
+          timeout_secs=1800,
+          pool="fuchsia.tests",
+          test_in_shards=test_in_shards,
+          requires_secrets=requires_secrets,
       )
       if not test_in_shards:
         test_spec.device_type = 'QEMU'
 
-    step_data = api.textproto.spec_loaded_ok(
+    step_data = api.spec.spec_loaded_ok(
+        step_name='load spec.build_init',
         message=Fuchsia(
             checkout=Fuchsia.Checkout(
                 manifest='manifest',
@@ -345,7 +345,6 @@ def GenTests(api):
             test=test_spec,
             gcs_bucket=gcs_bucket,
         ),
-        step_name='load spec.build_init',
     )
     if run_tests:
       step_data += test_step_data(deprecated=not test_in_shards)
@@ -359,8 +358,7 @@ def GenTests(api):
 
   # ParseError. Should result in a failure.
   yield (test('spec_parse_error') +
-         api.textproto.spec_parse_error(step_name='load spec.build_init'))
-
+         api.spec.spec_parse_error(step_name='load spec.build_init'))
   yield test('ci') + spec_data()
   yield test('cq', tryjob=True) + spec_data()
 
@@ -370,12 +368,12 @@ def GenTests(api):
   yield test('patchset_snapshot', tryjob=True) + spec_data(use_snapshot=True)
 
   yield (test('release-buid_only') +
-      spec_data(build_type='release', run_tests=False))
+         spec_data(build_type='release', run_tests=False))
 
   yield (test('with_archives') +
-      spec_data(include_symbol_archive=True, include_breakpad_symbols=True))
+         spec_data(include_symbol_archive=True, include_breakpad_symbols=True))
 
   yield test('deprecated_test') + spec_data(test_in_shards=False)
 
   yield (test('requires_secrets') +
-      spec_data(requires_secrets=True, test_in_shards=False))
+         spec_data(requires_secrets=True, test_in_shards=False))

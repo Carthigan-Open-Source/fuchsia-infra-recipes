@@ -4,7 +4,7 @@
 
 syntax = "proto3";
 
-package recipe_modules.infra.textproto.examples;
+package recipe_modules.infra.spec.examples;
 
 // An example for testing ProtoSpecApi.
 message ExampleSpec {

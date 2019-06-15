@@ -4,14 +4,14 @@
 
 from google.protobuf import text_format as textpb
 
-from PB.recipe_modules.infra.textproto.examples.specs import ExampleSpec
+from PB.recipe_modules.infra.spec.examples.specs import ExampleSpec
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/textproto',
+    'infra/spec',
     'infra/gitiles',
     'recipe_engine/buildbucket',
     'recipe_engine/file',
@@ -29,7 +29,7 @@ TestProtoMessage = ExampleSpec(value='example_value')
 
 
 class TestBed(object):
-  """A Helper class for unit testing TextProtoApiMethods"""
+  """A Helper class for unit testing SpecApiMethods"""
 
   def __init__(self):
     self._tests = {}
@@ -55,7 +55,7 @@ def RunSteps(api, test):
 
 
 def ExpectSuccess(api, build):
-  message = api.textproto.load_from_build(
+  message = api.spec.load_from_build(
       build=build,
       spec_remote="https://fuchsia.googlesource.com/fuchsia",
       spec_dir="specs",
@@ -66,25 +66,25 @@ def ExpectSuccess(api, build):
 
 def ExpectNotFoundError(api, build):
   try:
-    api.textproto.load_from_build(
+    api.spec.load_from_build(
         build=build,
         spec_remote="https://fuchsia.googlesource.com/fuchsia",
         spec_dir="specs",
         Type=ExampleSpec,
     )
-  except api.textproto.NotFoundError:
+  except api.spec.NotFoundError:
     pass
 
 
 def ExpectParseError(api, build):
   try:
-    api.textproto.load_from_build(
+    api.spec.load_from_build(
         build=build,
         spec_remote="https://fuchsia.googlesource.com/fuchsia",
         spec_dir="specs",
         Type=ExampleSpec,
     )
-  except api.textproto.ParseError:
+  except api.spec.ParseError:
     pass
 
 
@@ -108,7 +108,7 @@ def GenTests(api):
           handler=ExpectNotFoundError,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
-      api.textproto.spec_not_found()
+      api.spec.spec_not_found()
   )
   yield (
       testbed.register(
@@ -126,7 +126,7 @@ def GenTests(api):
           handler=ExpectParseError,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
-      api.textproto.spec_loaded_ok(ExampleSpec())
+      api.spec.spec_loaded_ok(ExampleSpec())
   )
   yield (
       testbed.register(
@@ -135,7 +135,7 @@ def GenTests(api):
           handler=ExpectParseError,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
-      api.textproto.spec_parse_error()
+      api.spec.spec_parse_error()
   )
   yield (
       testbed.register(
@@ -144,6 +144,6 @@ def GenTests(api):
           handler=ExpectSuccess,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
-      api.textproto.spec_loaded_ok(TestProtoMessage)
+      api.spec.spec_loaded_ok(TestProtoMessage)
   )
   #yapf:enable
