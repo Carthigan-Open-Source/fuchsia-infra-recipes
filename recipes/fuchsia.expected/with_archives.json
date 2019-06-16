@@ -21,7 +21,6 @@
       "@@@STEP_LOG_LINE@textproto@  pool: \"fuchsia.tests\"@@@",
       "@@@STEP_LOG_LINE@textproto@  test_in_shards: true@@@",
       "@@@STEP_LOG_LINE@textproto@  timeout_secs: 1800@@@",
-      "@@@STEP_LOG_LINE@textproto@  use_kvm: true@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
       "@@@STEP_LOG_LINE@textproto@@@@",
       "@@@STEP_LOG_END@textproto@@@",

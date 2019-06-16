@@ -230,7 +230,6 @@ def RunSteps(api, spec_remote, tryjob):
                   ),
               ],
               device_type=str(spec.test.device_type),
-              use_kvm=spec.test.use_kvm,
               requires_secrets=spec.test.requires_secrets,
           )
       ]
@@ -322,7 +321,6 @@ def GenTests(api):
           pool="fuchsia.tests",
           test_in_shards=test_in_shards,
           requires_secrets=requires_secrets,
-          use_kvm=True,
       )
       if not test_in_shards:
         test_spec.device_type = 'QEMU'
