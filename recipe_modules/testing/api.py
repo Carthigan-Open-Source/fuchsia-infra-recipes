@@ -494,7 +494,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     self.m.step.active_result.presentation.logs['runcmds'] = runcmds
 
   def _construct_qemu_task_request(self, task_name, build_artifacts, pool,
-                                   timeout_secs, secret_bytes):
+                                   timeout_secs, use_kvm, secret_bytes):
     """Constructs a Swarming task request which runs Fuchsia tests inside QEMU.
 
     Expects the build and artifacts to be at the same place they were at
@@ -536,8 +536,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       '-arch', build_artifacts.target,
       '-minfs', TEST_RESULTS_MINFS_NAME,
       '-pci-addr', TEST_FS_PCI_ADDR,
-      '-use-kvm'
     ] # yapf: disable
+    if use_kvm:
+      botanist_cmd.append('-use-kvm')
 
     if 'asan' in build_artifacts.variants:
       botanist_cmd.extend([
@@ -870,6 +871,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                             timeout_secs=40 * 60,
                             pave=True,
                             requires_secrets=False,
+                            use_kvm=True,
                             extra_dimensions=None,
                             host_cmd=None):
     """Tests a Fuchsia build on the specified device.
@@ -886,10 +888,12 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       pool (str): Swarming pool from which the test task will be drawn.
       timeout_secs (int): The amount of seconds to wait for the tests to execute
         before giving up.
-      requires_secrets (bool): Whether tests require plaintext secrets; ignored
-        if device_type == 'QEMU'.
       pave (bool): Whether to pave the image to disk. Ignored if device_type ==
         'QEMU'.
+      requires_secrets (bool): Whether tests require plaintext secrets; ignored
+        if device_type == 'QEMU'.
+      use_kvm (bool): If device type is QEMU, whether to enable KVM; defaults to
+        true and ignored if the device_type != "QEMU".
       extra_dimensions (dict): Additional dimensions for swarming allocation
       host_cmd (List(string)): Command to run on host after paving
 
@@ -954,6 +958,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           build_artifacts=build_artifacts,
           pool=pool,
           timeout_secs=timeout_secs,
+          use_kvm=use_kvm,
           secret_bytes=secret_bytes,
       )
     else:
@@ -1126,6 +1131,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                   pool=pool,
                   build_artifacts=build_artifacts,
                   timeout_secs=timeout_secs,
+                  use_kvm=True,
                   # TODO(IN-654): Add support for secret_bytes.
                   secret_bytes='',
               ))

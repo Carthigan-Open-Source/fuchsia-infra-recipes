@@ -149,5 +149,9 @@ message Fuchsia {
 
     // How long to wait until timing out on tests.
     int32 timeout_secs = 9;
+
+    // If device type is QEMU, whether to enable KVM; defaults to true and
+    // ignored if the device_type != "QEMU".
+    bool use_kvm = 10;
   }
 }
