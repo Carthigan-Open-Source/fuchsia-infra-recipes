@@ -307,11 +307,6 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
         input_image=build_dir.join('%s.zbi' % target),
         output_image=zedboot_path,
         cmdline_file=cmdline_file)
-    # Only use fastboot paths for the Vim2.
-    if device_type == 'Khadas Vim2 Max':
-      botanist_cmd.extend(['-fastboot', './fastboot'])
-      ensure_file.add_package('fuchsia/infra/external/fastboot/linux-amd64',
-                              'latest')
 
   # Botanist args must be added after all flags are set
   botanist_cmd.append('zircon.autorun.boot=/boot/bin/sh+/boot/' +
