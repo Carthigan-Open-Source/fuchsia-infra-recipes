@@ -778,6 +778,7 @@
       "build-archive.tgz",
       "zircon-r.zbi",
       "ids.txt",
+      "build/images:record_filesystem_sizes",
       "build/images:system_snapshot",
       "build/gn:package_archive",
       "path/on/disk/to/test"

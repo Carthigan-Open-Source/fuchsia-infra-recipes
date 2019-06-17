@@ -383,6 +383,10 @@
   },
   {
     "cmd": [],
+    "name": "check filesystem sizes"
+  },
+  {
+    "cmd": [],
     "name": "ensure_testsharder"
   },
   {

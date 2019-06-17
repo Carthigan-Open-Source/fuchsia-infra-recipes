@@ -252,7 +252,7 @@ def RunSteps(api, spec_remote, tryjob):
   # If run_tests is true, then tests are included in the image, and we only care
   # about the size of the production image without tests.
   if build_artifacts.build_type == 'release' and not spec.build.run_tests:
-    build.check_storage_sparse_size()
+    build.check_filesystem_sizes()
 
 
 def SetOutputPropertiesFromSpec(step, spec):

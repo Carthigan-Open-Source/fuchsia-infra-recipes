@@ -617,6 +617,7 @@
       "build-archive.tgz",
       "zircon-r.zbi",
       "ids.txt",
+      "build/images:record_filesystem_sizes",
       "build/images:system_snapshot",
       "build/gn:package_archive",
       "path/on/disk/to/test"
@@ -747,40 +748,7 @@
   },
   {
     "cmd": [],
-    "name": "check storage-sparse size",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@size, max = 123, 1000@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/x64/max_fvm_size.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "check storage-sparse size.read max size",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/build-zircon/tools/fvm",
-      "[START_DIR]/out/x64/fvm.sparse.blk",
-      "size"
-    ],
-    "infra_step": true,
-    "name": "check storage-sparse size.fvm.sparse.blk size",
-    "stdout": "/path/to/tmp/",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "check filesystem sizes"
   },
   {
     "jsonResult": null,

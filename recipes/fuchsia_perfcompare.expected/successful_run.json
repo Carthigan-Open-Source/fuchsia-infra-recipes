@@ -553,6 +553,7 @@
       "netboot.zbi",
       "zircon-r.zbi",
       "ids.txt",
+      "build/images:record_filesystem_sizes",
       "build/images:system_snapshot",
       "path/on/disk/to/test"
     ],
@@ -1261,6 +1262,7 @@
       "netboot.zbi",
       "zircon-r.zbi",
       "ids.txt",
+      "build/images:record_filesystem_sizes",
       "build/images:system_snapshot",
       "path/on/disk/to/test"
     ],
