@@ -152,11 +152,13 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
   build.llvm_cov
   build.variants
   build.build_type
+
+  build.storage_sparse
   # pylint: enable=pointless-statement
 
-  # This might raise a step failure if the size > limit.
+  # This might raise a step failure if the size exceeds the maximum.
   try:
-    build.check_filesystem_sizes()
+    build.check_storage_sparse_size()
   except api.step.StepFailure:
     pass
 
@@ -278,18 +280,16 @@ def GenTests(api):
       }),
   )
 
-  filesystem_sizes_too_large = [{
-      'name': 'img-name',
-      'value': 101,
-      'limit': 100,
-  }]
   yield (api.build.test(
       'storage_sparse_too_large',
       properties={
           'experimental.builder_tester': True,
       }) + api.step_data(
-          'check filesystem sizes.read filesystem sizes',
-          api.file.read_json(json_content=filesystem_sizes_too_large),
+          'check storage-sparse size.fvm.sparse.blk size',
+          api.raw_io.stream_output('101'),
+      ) + api.step_data(
+          'check storage-sparse size.read max size',
+          api.file.read_text('100'),
       ))
 
   yield api.build.test(
@@ -315,26 +315,6 @@ def GenTests(api):
       ),
   ) + api.path.exists(api.path['start_dir'].join('out', 'x64', 'obj', 'build',
                                                  'images', 'system.snapshot'))
-
-  # Test case for uploading filesystem sizes to BigQuery
-  filesystem_sizes = [{
-      'name': 'img-name',
-      'value': 1,
-      'limit': 1,
-  }, {
-      'name': 'other-img-name',
-      'value': 1,
-      'limit': 0,
-  }]
-  yield api.build.test(
-      'upload_filesystem_sizes',
-      properties={
-          'gcs_bucket': '###fuchsia-build###',
-      },
-  ) + api.step_data(
-      'check filesystem sizes.read filesystem sizes',
-      api.file.read_json(json_content=filesystem_sizes),
-  )
 
   # Test case for uploading debug symbols
   yield api.build.test(

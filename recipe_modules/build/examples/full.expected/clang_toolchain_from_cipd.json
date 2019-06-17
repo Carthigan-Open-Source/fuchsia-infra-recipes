@@ -393,27 +393,6 @@
   },
   {
     "cmd": [],
-    "name": "check filesystem sizes"
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/out/x64/filesystem_sizes.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "check filesystem sizes.read filesystem sizes",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "ensure_testsharder"
   },
   {

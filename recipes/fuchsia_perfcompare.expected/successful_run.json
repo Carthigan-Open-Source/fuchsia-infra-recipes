@@ -552,7 +552,6 @@
       "fuchsia.esp.blk",
       "netboot.zbi",
       "zircon-r.zbi",
-      "filesystem_sizes.json",
       "ids.txt",
       "build/images:system_snapshot",
       "path/on/disk/to/test"
@@ -1261,7 +1260,6 @@
       "fuchsia.esp.blk",
       "netboot.zbi",
       "zircon-r.zbi",
-      "filesystem_sizes.json",
       "ids.txt",
       "build/images:system_snapshot",
       "path/on/disk/to/test"

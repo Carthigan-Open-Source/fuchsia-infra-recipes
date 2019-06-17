@@ -5,6 +5,7 @@
 
 class FvmImage(object):
   """Represents an FVM (Fuchsia Volume Manager) image."""
+  _FVM_SPARSE_BLK = 'fvm.sparse.blk'
 
   def __init__(self, api, path, fvm_tool):
     """
@@ -26,8 +27,17 @@ class FvmImage(object):
     """
     if not self._size:
       basename = self._api.path.basename(self._path)
-      self._size = self._api.file.filesizes('%s size' % basename,
-                                            [self._path])[0]
+      if basename == self._FVM_SPARSE_BLK:
+        size_result = self._api.step(
+            '%s size' % basename, [self._tool, self._path, 'size'],
+            stdout=self._api.raw_io.output(),
+            step_test_data=lambda: self._api.raw_io.test_api.stream_output('123'
+                                                                          ),
+            infra_step=True)
+        self._size = int(size_result.stdout)
+      else:
+        self._size = self._api.file.filesizes('%s size' % basename,
+                                              [self._path])[0]
     return self._size
 
   def extend(self, factor):

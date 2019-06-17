@@ -37,8 +37,8 @@ STORAGE_FULL = 'storage-full'
 # Canonical name for fvm.sparse.blk.
 STORAGE_SPARSE = 'storage-sparse'
 
-# File in build out dir in which the sizes of filesystems are recorded.
-FILESYSTEM_SIZES_FILENAME = 'filesystem_sizes.json'
+# File in build in which the max allowable fvm.sparse.blk size is written.
+MAX_STORAGE_SPARSE_FILENAME = 'max_fvm_size.txt'
 
 # Manifests produced by the build.
 IMAGES_JSON = 'images.json'
@@ -82,13 +82,16 @@ class FuchsiaBuildResults(object):
     self._target = target
     self._variants = variants
     self._build_type = build_type
-    self._filesystem_sizes = None
     self._images = images if images else {}
     self._archives = archives if archives else {}
     self._checkout_root = checkout_root
     self._board = board
     self._product = product
+    self._storage_sparse = None
     self._storage_full = None
+    # By convention, a maximum size of 0 means there is no maximum; -1 is to
+    # distinguish from that initial state.
+    self._max_storage_sparse_size = -1
     self._zircon_build_dir = None
 
   def get_artifacts(self, shards=None):
@@ -224,39 +227,47 @@ class FuchsiaBuildResults(object):
     return self._storage_full
 
   @property
-  def filesystem_sizes(self):
-    """The filesystem_sizes data produced by the build."""
-    if not self._filesystem_sizes:
-      filesystem_sizes_file = self.fuchsia_build_dir.join(
-          FILESYSTEM_SIZES_FILENAME)
-      self._filesystem_sizes = self._api.file.read_json('read filesystem sizes',
-                                                        filesystem_sizes_file)
-    return self._filesystem_sizes
+  def storage_sparse(self):
+    """The storage-sparse image (fvm.sparse.blk) produced by the build."""
+    if self._storage_sparse:
+      return self._storage_sparse
+    elif STORAGE_SPARSE not in self.images:
+      return None
+    path = self.fuchsia_build_dir.join(self.images[STORAGE_SPARSE]['path'])
+    self._storage_sparse = FvmImage(self._api, path, self.fvm_tool)
+    return self._storage_sparse
 
-  def check_filesystem_sizes(self):
-    """Checks that filesystem sizes are less than the maximum allowed
+  def check_storage_sparse_size(self):
+    """Checks that the storage-sparse image size is less than the maximum allowed
 
     Raises:
       StepFailure if the size exceeds the maximum.
     """
-    with self._api.step.nest('check filesystem sizes') as size_step:
-      error_messages = []
-      for fs_dict in self.filesystem_sizes:
-        fs_name = fs_dict['name']
-        with self._api.step.nest(fs_name):
-          size = fs_dict['value']
-          limit = fs_dict['limit']
-          size_step.presentation.step_text = 'size, limit = %d, %d' % (
-              size,
-              limit,
-          )
-          if size > limit > 0:
-            size_step.presentation.status = self._api.step.FAILURE
-            error_messages.append(
-                '%s too large; was %d, but must be less than %d' %
-                (fs_name, size, limit))
-      if error_messages:
-        raise self._api.step.StepFailure('. '.join(error_messages))
+    if not self.storage_sparse:
+      return
+
+    with self._api.step.nest('check storage-sparse size') as size_step:
+      if self._max_storage_sparse_size < 0:
+        max_storage_sparse_size_file = self.fuchsia_build_dir.join(
+            MAX_STORAGE_SPARSE_FILENAME)
+        self._max_storage_sparse_size = int(
+            self._api.file.read_text(
+                'read max size',
+                source=max_storage_sparse_size_file,
+                test_data='1000',
+            ),)
+
+      size = self.storage_sparse.required_size
+      max_size = self._max_storage_sparse_size
+      size_step.presentation.step_text = 'size, max = %s, %s' % (
+          size,
+          max_size,
+      )
+      if size > max_size > 0:
+        size_step.presentation.status = self._api.step.FAILURE
+        raise self._api.step.StepFailure(
+            'storage-sparse too large; was %d, but must be less than %d' %
+            (size, max_size))
 
   def upload_results(self, gcs_bucket, build_id=None):
     """Upload build results to a given GCS bucket."""
@@ -644,10 +655,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 self.m.path.abspath(build.fuchsia_build_dir.join(path)))
             build.archives[name] = full_path
 
+      # ids.txt is needed for symbolization.
       if build_images:
-        # Needed for size checks and tracking.
-        ninja_targets.append('filesystem_sizes.json')
-        # ids.txt is needed for symbolization.
         ninja_targets.append('ids.txt')
         ninja_targets.append('build/images:system_snapshot')
 
@@ -783,7 +792,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     # Upload build metrics.
     self._upload_tracing_data(build_results, gcs_bucket, build_id)
     self._run_bloaty(build_results, gcs_bucket, build_id)
-    self._upload_fileystem_sizes(build_results)
+    self._upload_storage_sparse_size(build_results)
     if self._upload_blobstats:
       self._upload_blobstats_output(build_results, gcs_bucket, build_id)
     # TODO(IN-1093): Only attempt to upload debug symbols on GCE bots running Linux.
@@ -911,14 +920,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         build_id=build_id,
     )
 
-  def _upload_fileystem_sizes(self, build_results):
-    """Uploads filesystem sizes to BigQuery.
+  def _upload_storage_sparse_size(self, build_results):
+    """Calculates the storage-sparse size and uploads it to BigQuery.
 
     The upload also includes metadata about this build so that the data can
-    be used to create a self-contained BigQuery table. See INTK-709 and
-    INTK-1153 for context.
+    be used to create a self-contained BigQuery table. See INTK-709 for context.
     """
-    metadata = {
+    if not build_results.storage_sparse:
+      return
+    size_data = {
         'builder_name':
             self.m.buildbucket.builder_name,
         # This field is set to a string in the BQ table schema because it's just
@@ -934,18 +944,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             self.m.buildbucket.gitiles_commit.id,
         'gitiles_commit_project':
             self.m.buildbucket.gitiles_commit.project,
+        'image_name':
+            STORAGE_SPARSE,
+        'image_size':
+            build_results.storage_sparse.required_size,
     }
-    size_data = []
-    for fs_dict in build_results.filesystem_sizes:
-      datum = metadata.copy()
-      datum['image_name'] = fs_dict['name']
-      datum['image_size'] = fs_dict['value']
-      size_data.append(datum)
-    size_path = self.m.path['cleanup'].join('filesystem_sizes_bq.json')
-    self.m.file.write_raw('write filesystem sizes', size_path,
+    size_path = self.m.path['cleanup'].join('storage_sparse_size.json')
+    self.m.file.write_raw('write storage-sparse size', size_path,
                           self.m.json.dumps(size_data))
     self.m.bqupload.insert('upload storage-sparse size', 'fuchsia-infra',
-                           'fuchsia_build', 'filesystem_sizes', size_path)
+                           'fuchsia_build', 'fvm_size', size_path)
 
   def _upload_blobstats_output(self, build_results, gcs_bucket, build_id):
     """Runs the blobstats command and uploads the output files to GCS."""
