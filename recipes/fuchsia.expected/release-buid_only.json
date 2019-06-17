@@ -616,6 +616,7 @@
       "netboot.zbi",
       "build-archive.tgz",
       "zircon-r.zbi",
+      "filesystem_sizes.json",
       "ids.txt",
       "build/images:system_snapshot",
       "build/gn:package_archive",
@@ -747,10 +748,7 @@
   },
   {
     "cmd": [],
-    "name": "check storage-sparse size",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@size, max = 123, 1000@@@"
-    ]
+    "name": "check filesystem sizes"
   },
   {
     "cmd": [
@@ -760,24 +758,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/x64/max_fvm_size.txt",
+      "[START_DIR]/out/x64/filesystem_sizes.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "check storage-sparse size.read max size",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/build-zircon/tools/fvm",
-      "[START_DIR]/out/x64/fvm.sparse.blk",
-      "size"
-    ],
-    "infra_step": true,
-    "name": "check storage-sparse size.fvm.sparse.blk size",
-    "stdout": "/path/to/tmp/",
+    "name": "check filesystem sizes.read filesystem sizes",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

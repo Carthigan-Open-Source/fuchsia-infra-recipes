@@ -651,6 +651,7 @@
       "netboot.zbi",
       "build-archive.tgz",
       "zircon-r.zbi",
+      "filesystem_sizes.json",
       "ids.txt",
       "build/images:system_snapshot",
       "build/gn:package_archive",

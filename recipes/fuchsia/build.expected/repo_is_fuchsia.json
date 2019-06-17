@@ -607,6 +607,7 @@
       "netboot.zbi",
       "build-archive.tgz",
       "zircon-r.zbi",
+      "filesystem_sizes.json",
       "ids.txt",
       "build/images:system_snapshot",
       "build/gn:package_archive",
@@ -1063,13 +1064,17 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/build-zircon/tools/fvm",
-      "[START_DIR]/out/x64/fvm.sparse.blk",
-      "size"
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/x64/filesystem_sizes.json",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "upload build results.fvm.sparse.blk size",
-    "stdout": "/path/to/tmp/",
+    "name": "upload build results.read filesystem sizes",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1082,11 +1087,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"build_create_time_seconds\": 1527292217, \"build_id\": \"8945511751514863184\", \"builder_name\": \"builder\", \"gitiles_commit_host\": \"fuchsia.googlesource.com\", \"gitiles_commit_id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"gitiles_commit_project\": \"topaz\", \"image_name\": \"storage-sparse\", \"image_size\": 123}",
-      "[CLEANUP]/storage_sparse_size.json"
+      "[]",
+      "[CLEANUP]/filesystem_sizes_bq.json"
     ],
     "infra_step": true,
-    "name": "upload build results.write storage-sparse size",
+    "name": "upload build results.write filesystem sizes",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1129,8 +1134,8 @@
   {
     "cmd": [
       "[START_DIR]/cipd/bqupload/bqupload",
-      "fuchsia-infra.fuchsia_build.fvm_size",
-      "[CLEANUP]/storage_sparse_size.json"
+      "fuchsia-infra.fuchsia_build.filesystem_sizes",
+      "[CLEANUP]/filesystem_sizes_bq.json"
     ],
     "name": "upload build results.upload storage-sparse size",
     "~followup_annotations": [
