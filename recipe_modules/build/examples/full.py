@@ -381,3 +381,12 @@ def GenTests(api):
       'generated_sources',
       properties=dict(build_generated_sources=True),
   )
+
+  # Test case for uploading blobstats results.
+  yield api.build.test(
+      'upload_blobstats',
+      properties={
+          'build.upload_blobstats': True,
+          'gcs_bucket': '###fuchsia-build###',
+      },
+  )

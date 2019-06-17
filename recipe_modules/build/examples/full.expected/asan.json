@@ -1135,40 +1135,6 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/topaz/tools/prebuilt-dart-sdk/linux-x64/bin/dart",
-      "--packages=[START_DIR]/scripts/blobstats/blobstats.packages",
-      "[START_DIR]/scripts/blobstats/blobstats.dart",
-      "--output=[CLEANUP]/blobstats"
-    ],
-    "cwd": "[START_DIR]/out/arm64",
-    "name": "upload build results.blobstats",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-r",
-      "[CLEANUP]/blobstats",
-      "gs://###fuchsia-build###/builds/8945511751514863184/blobstats"
-    ],
-    "infra_step": true,
-    "name": "upload build results.upload blobstats to ###fuchsia-build###",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@blobstats@https://console.cloud.google.com/storage/browser/###fuchsia-build###/builds/8945511751514863184/blobstats@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "ensure_testsharder"
   },

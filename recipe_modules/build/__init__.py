@@ -134,4 +134,10 @@ PROPERTIES = {
             kind=List(str),
             help='Tags of environments on which the testsharder will key',
             default=[]),
+    'build.upload_blobstats':
+        Property(
+            param_name='upload_blobstats',
+            kind=bool,
+            help='Whether to upload the output of blobstats to GCS',
+            default=False),
 }
