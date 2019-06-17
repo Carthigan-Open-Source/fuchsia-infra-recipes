@@ -205,9 +205,9 @@ def RunSteps(api, repository, branch, revision):
             thinlto=str(not api.platform.is_mac).lower(),
             cflags='--sysroot=%s' % host_sysroot,
             cxxflags='--sysroot=%s' % host_sysroot,
-            ldflags=('--sysroot=%s' % host_sysroot +
-                     ' -L%s' % cipd_dir.join('lib') if api.platform.is_mac else
-                     ' -static-libstdc++ -ldl -lpthread'),
+            ldflags='--sysroot=%s' % host_sysroot +
+            (' -L%s' % cipd_dir.join('lib')
+             if api.platform.is_mac else ' -static-libstdc++ -ldl -lpthread'),
         ))
 
     cargo_dir = staging_dir.join('.cargo')
