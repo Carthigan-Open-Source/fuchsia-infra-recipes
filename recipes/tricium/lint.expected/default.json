@@ -895,6 +895,19 @@
     "name": "read [START_DIR]/out/x64/path/to/file"
   },
   {
+    "cmd": [
+      "git",
+      "diff-tree",
+      "--no-commit-id",
+      "--name-only",
+      "--diff-filter=d",
+      "-r",
+      "HEAD"
+    ],
+    "name": "get changed files",
+    "stdout": "/path/to/tmp/"
+  },
+  {
     "cmd": [],
     "name": "write results",
     "~followup_annotations": [
