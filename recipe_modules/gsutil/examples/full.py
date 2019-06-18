@@ -83,7 +83,7 @@ def RunSteps(api):
   api.gsutil.upload_file_to_gcs(any_file, "bucket")
 
   dir_path = api.gsutil.join('path/', 'to/', 'dir/')
-  api.gsutil.upload_file_to_gcs(dir_path, 'bucket', recursive=True)
+  api.gsutil.upload_directory_to_gcs(dir_path, 'bucket')
 
 
 def GenTests(api):

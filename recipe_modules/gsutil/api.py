@@ -125,9 +125,13 @@ class GSUtilApi(recipe_api.RecipeApi):
              unauthenticated_url=False,
              recursive=False,
              **kwargs):
-    args = ['cp']
     if recursive:
-      args.append('-r')
+      # `gsutil cp -r` fails if the source directory is empty, so instead we
+      # use the `rsync` command for directories.
+      args = ['rsync', '-r']
+      kwargs['multithreaded'] = True
+    else:
+      args = ['cp']
     args.extend([src, 'gs://%s/%s' % (bucket, dst)])
     step = self(*args, **kwargs)
     if link_name:
@@ -173,7 +177,8 @@ class GSUtilApi(recipe_api.RecipeApi):
       build_id (int|None): The build_id defining the folder to upload the file to.
         If unspecified, the current build id will be used
       recursive: If set and path is a directory, the contents of the directory
-        will be uploaded recursively.
+        will be uploaded recursively, preserving subdirectory structure
+        (consider calling upload_directory_to_gcs instead).
     Returns:
       The upload step.
     """
@@ -195,3 +200,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         link_name=basename,
         name='upload %s to %s' % (basename, bucket),
         recursive=recursive)
+
+  def upload_directory_to_gcs(self, path, bucket, subpath=None, build_id=None):
+    return self.upload_file_to_gcs(
+        path, bucket, subpath, build_id, recursive=True)

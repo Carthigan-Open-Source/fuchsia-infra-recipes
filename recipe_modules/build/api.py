@@ -962,11 +962,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       # didn't produce the input files that blobstats requires. Blobstats is
       # generally just a nice-to-have anyway, so either way it's probably okay
       # to silently continue without uploading results if blobstats fails.
-      self.m.gsutil.upload_file_to_gcs(
+      self.m.gsutil.upload_directory_to_gcs(
           path=blobstats_output_dir,
           bucket=gcs_bucket,
           build_id=build_id,
-          recursive=True,
       )
 
   def _run_blobstats(self, build_results, output_dir):

@@ -1052,9 +1052,10 @@
       "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
       "-u",
       "[START_DIR]/cipd/gsutil/gsutil",
+      "-m",
       "-o",
       "GSUtil:software_update_check_period=0",
-      "cp",
+      "rsync",
       "-r",
       "[CLEANUP]/blobstats",
       "gs://###fuchsia-build###/builds/8945511751514863184/blobstats"
