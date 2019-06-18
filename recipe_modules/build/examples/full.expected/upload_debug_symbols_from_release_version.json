@@ -103,7 +103,7 @@
       "gen",
       "[START_DIR]/out/x64",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" base_package_labels=[\"//topaz/packages:default\"] use_goma=true goma_dir=\"[CACHE]/goma/client\" zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
+      "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" base_package_labels=[\"//topaz/packages:default\"] build_info_version=\"20190618_00_RC000\" use_goma=true goma_dir=\"[CACHE]/goma/client\" zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
       "--tracelog=[CLEANUP]/gn_trace.json"
     ],
     "name": "build.build fuchsia.gn gen",
@@ -923,6 +923,55 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@bloaty.html@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/bloaty.html@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload build results.ensure upload_debug_symbols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/upload_debug_symbols",
+      "-ensure-file",
+      "fuchsia/tools/upload_debug_symbols/${platform} git_revision:8aad73ed2319a93ad13811c124b8bc58a07cbc4f",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "upload build results.ensure upload_debug_symbols.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:8aa\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/upload_debug_symbols/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/upload_debug_symbols/upload_debug_symbols",
+      "-bucket=fuchsia-infra-debug-symbols",
+      "[START_DIR]/out/x64/.build-id",
+      "[START_DIR]/out/build-zircon/.build-id",
+      "[START_DIR]/buildtools/linux-x64/clang/lib/debug/.build-id",
+      "[START_DIR]/prebuilt/build_ids"
+    ],
+    "name": "upload build results.upload debug symbols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
