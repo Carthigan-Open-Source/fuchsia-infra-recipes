@@ -1182,22 +1182,6 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "remove",
-      "[CLEANUP]/swarming_tmp_4/610/out.tar"
-    ],
-    "infra_step": true,
-    "name": "QEMU test results.remove out.tar",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "QEMU test results.all passed tests",
     "~followup_annotations": [

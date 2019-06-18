@@ -128,7 +128,6 @@ class GSUtilApi(recipe_api.RecipeApi):
     args = ['cp']
     if recursive:
       args.append('-r')
-      kwargs['multithreaded'] = True
     args.extend([src, 'gs://%s/%s' % (bucket, dst)])
     step = self(*args, **kwargs)
     if link_name:

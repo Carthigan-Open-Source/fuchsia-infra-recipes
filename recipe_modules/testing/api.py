@@ -69,14 +69,14 @@ class FuchsiaTestResults(object):
                outputs,
                api,
                symbolizer_output=None,
-               artifacts_dir=None):
+               artifacts=()):
     self._env_name = env_name
     self._results_dir = results_dir
     self._zircon_kernel_log = zircon_kernel_log
     self._outputs = outputs
     self._api = api
     self._symbolizer_output = symbolizer_output
-    self._artifacts_dir = artifacts_dir
+    self._artifacts = artifacts
 
     # Default to empty values if the summary file is missing.
     if 'summary.json' in outputs:
@@ -163,14 +163,14 @@ class FuchsiaTestResults(object):
             test_outputs=self.summary.get('tests', ()),
         )
 
-      if self._artifacts_dir:
+      for artifact in self._artifacts:
         self._api.gsutil.upload_file_to_gcs(
-            self._artifacts_dir,
+            artifact,
             gcs_bucket,
             # Namespace with the test environment name to avoid collision
             # of artifacts across shards.
-            subpath=self._env_name,
-            recursive=True)
+            subpath='%s/%s' %
+            (self._env_name, self._api.path.basename(artifact)))
 
       if process_coverage_data:
         assert self._symbolizer_output
@@ -1017,7 +1017,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             outputs=test_results_map,
             api=self.m,
             symbolizer_output=symbolizer_output,
-            artifacts_dir=output_dir,
         )
         self.analyze_test_results(test_results)
         return test_results
@@ -1173,28 +1172,26 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             step.presentation.logs[name] = contents.splitlines()
 
           # Extract results if the task was not subject to an infra failure;
-          # otherwise, a step failure will be raised on exiting the defer_results()
+          # otherwise, a step failure will raised on exiting the defer_results()
           # scope.
           if result.success:
-            results_dir = self.results_dir_on_host.join(result.id)
-            test_results_map = None
-            for name, absolute_path in result.outputs.iteritems():
+            test_artifacts = []
+            for name, path in result.outputs.iteritems():
               if name in [TEST_RESULTS_ARCHIVE_NAME, TEST_RESULTS_MINFS_NAME]:
+                results_dir = self.results_dir_on_host.join(result.id)
                 test_results_map = self._extract_test_results(
                     step_name='extract',
-                    archive_path=absolute_path,
+                    archive_path=path,
                     # Write test results to the a subdirectory of |results_dir_on_host|
                     # so as not to collide with host test results.
                     leak_to=results_dir,
                     is_minfs=is_legacy_qemu[result.name],
                 )
-                # Delete the file so it doesn't get uploaded with the other
-                # artifacts in output_dir.
-                self.m.file.remove('remove %s' % name, absolute_path)
               else:
+                test_artifacts.append(path)
                 _, ext = os.path.splitext(name)
                 if ext in PRESENTABLE_EXTS:
-                  present_file(name, absolute_path, test_results_step)
+                  present_file(name, path, test_results_step)
 
             # Analyze results if extraction was successful; otherwise, a step
             # failure will raised on exiting the defer_results() scope.
@@ -1209,7 +1206,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                   outputs=test_results_map.get_result(),
                   api=self.m,
                   symbolizer_output=symbolizer_output,
-                  artifacts_dir=output_dir,
+                  artifacts=test_artifacts,
               )
               self.analyze_test_results(
                   test_results, presentation=test_results_step.presentation)

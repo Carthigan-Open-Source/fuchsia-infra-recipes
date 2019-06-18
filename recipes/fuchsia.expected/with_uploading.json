@@ -1564,22 +1564,6 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "remove",
-      "[CLEANUP]/swarming_tmp_4/610/out.tar"
-    ],
-    "infra_step": true,
-    "name": "QEMU test results.remove out.tar",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "QEMU test results.all passed tests",
     "~followup_annotations": [
@@ -1607,28 +1591,6 @@
   {
     "cmd": [],
     "name": "upload QEMU test results"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-m",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-r",
-      "[CLEANUP]/swarming_tmp_4",
-      "gs://fuchsia-build/builds/8945511751514863184/QEMU"
-    ],
-    "infra_step": true,
-    "name": "upload QEMU test results.upload swarming_tmp_4 to fuchsia-build",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@swarming_tmp_4@https://console.cloud.google.com/storage/browser/fuchsia-build/builds/8945511751514863184/QEMU@@@"
-    ]
   },
   {
     "jsonResult": null,
