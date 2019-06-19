@@ -339,29 +339,16 @@ def GenTests(api):
           api.file.read_json(json_content=filesystem_sizes),
       )
 
-  # Test case for uploading debug symbols from snapshot
+  # Test case for uploading debug symbols
   yield api.build.test(
-      'upload_debug_symbols_from_snapshot',
+      'upload_debug_symbols',
       properties=dict(
           build_type='release',
           target='x64',
           run_tests=True,
           gcs_bucket='###fuchsia-build###',
-          checkout_snapshot=True,
       ),
-  )
-
-  # Test case for uploading debug symbols from release version
-  yield api.build.test(
-      'upload_debug_symbols_from_release_version',
-      properties=dict(
-          build_type='release',
-          target='x64',
-          run_tests=True,
-          gcs_bucket='###fuchsia-build###',
-          release_version='20190618_00_RC000',
-      ),
-  )
+  ) + api.path.exists(api.path['start_dir'].join('out', 'x64', 'ids.txt'))
 
   # Test case for custom Clang toolchain.
   yield api.build.test(
