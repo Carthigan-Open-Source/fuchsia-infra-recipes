@@ -328,11 +328,14 @@ class GitApi(recipe_api.RecipeApi):
     ]
     if oneline is True:
       args.append('--oneline')
-    return self(
+    step = self(
         *args,
         step_test_data=step_test_data,
         stdout=self.m.raw_io.output(),
-        **kwargs).stdout.strip()
+        **kwargs)
+    commit_msg = step.stdout.strip()
+    step.presentation.logs['commit message'] = commit_msg.splitlines()
+    return commit_msg
 
   def snap_branch(self,
                   url,

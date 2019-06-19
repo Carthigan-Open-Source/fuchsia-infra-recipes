@@ -13,7 +13,10 @@
     ],
     "name": "get build_info_version.git show",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@commit message@[release] 19700101_00_RC07@@@",
+      "@@@STEP_LOG_LINE@commit message@other stuff@@@",
+      "@@@STEP_LOG_END@commit message@@@"
     ]
   },
   {

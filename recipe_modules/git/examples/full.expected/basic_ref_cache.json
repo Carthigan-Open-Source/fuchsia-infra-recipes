@@ -260,7 +260,12 @@
       "--no-patch"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git show (2)"
+    "name": "git show (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
+      "@@@STEP_LOG_LINE@commit message@baz@@@",
+      "@@@STEP_LOG_END@commit message@@@"
+    ]
   },
   {
     "cmd": [
@@ -272,7 +277,12 @@
       "--oneline"
     ],
     "cwd": "[START_DIR]/fuchsia",
-    "name": "git show (3)"
+    "name": "git show (3)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
+      "@@@STEP_LOG_LINE@commit message@baz@@@",
+      "@@@STEP_LOG_END@commit message@@@"
+    ]
   },
   {
     "cmd": [
