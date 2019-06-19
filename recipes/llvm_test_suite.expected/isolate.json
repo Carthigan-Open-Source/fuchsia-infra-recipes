@@ -269,7 +269,9 @@
     "infra_step": true,
     "name": "git.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--test--suite/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
     ]
   },
   {
@@ -309,7 +311,6 @@
     "cwd": "[START_DIR]/llvm-test-suite",
     "infra_step": true,
     "name": "git.git rev-parse",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -432,7 +433,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

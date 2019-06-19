@@ -126,7 +126,6 @@
     "name": "rmtree [CLEANUP]/tar-example_tmp_1"
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

@@ -144,7 +144,9 @@
     "infra_step": true,
     "name": "cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-edk2/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
     ]
   },
   {
@@ -175,8 +177,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/edk2",
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
+    "name": "git rev-parse"
   },
   {
     "cmd": [
@@ -309,7 +310,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

@@ -302,8 +302,7 @@
       "-r",
       "HEAD"
     ],
-    "name": "get changed files",
-    "stdout": "/path/to/tmp/"
+    "name": "get changed files"
   },
   {
     "cmd": [],
@@ -317,7 +316,6 @@
       "hello.go"
     ],
     "name": "GoVet hello.go.run",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -341,7 +339,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

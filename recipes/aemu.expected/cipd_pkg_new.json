@@ -68,8 +68,7 @@
       "remote.aosp.url"
     ],
     "cwd": "[START_DIR]/aemu/src/external/qemu",
-    "name": "git config",
-    "stdout": "/path/to/tmp/"
+    "name": "git config"
   },
   {
     "cmd": [
@@ -78,8 +77,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/aemu/src/external/qemu",
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
+    "name": "git rev-parse"
   },
   {
     "cmd": [
@@ -214,7 +212,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

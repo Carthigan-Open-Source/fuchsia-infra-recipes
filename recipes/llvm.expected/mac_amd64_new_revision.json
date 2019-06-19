@@ -237,7 +237,9 @@
     "infra_step": true,
     "name": "cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
     ]
   },
   {
@@ -270,8 +272,7 @@
     ],
     "cwd": "[START_DIR]/llvm-project",
     "infra_step": true,
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
+    "name": "git rev-parse"
   },
   {
     "cmd": [
@@ -347,7 +348,9 @@
     "infra_step": true,
     "name": "pre_goma.write context",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@luci_context._tmp_2@{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}@@@",
+      "@@@STEP_LOG_END@luci_context._tmp_2@@@"
     ]
   },
   {
@@ -389,7 +392,6 @@
       "--show-sdk-path"
     ],
     "name": "xcrun",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@raw_io.output[sdk-path]@/some/xcode/path@@@",
       "@@@STEP_LOG_END@raw_io.output[sdk-path]@@@"
@@ -652,7 +654,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

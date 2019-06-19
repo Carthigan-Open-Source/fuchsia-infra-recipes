@@ -124,8 +124,7 @@
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
     "infra_step": true,
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
+    "name": "git rev-parse"
   },
   {
     "cmd": [
@@ -359,7 +358,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

@@ -250,7 +250,9 @@
     "infra_step": true,
     "name": "arm64.build.pre_goma.write context",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@luci_context._tmp_2@{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}@@@",
+      "@@@STEP_LOG_END@luci_context._tmp_2@@@"
     ]
   },
   {
@@ -1968,7 +1970,6 @@
     "name": "Package is up-to-date"
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

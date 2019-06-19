@@ -134,7 +134,6 @@
     ],
     "infra_step": true,
     "name": "flutter/flutter.read_manifest_external/github.com/flutter/flutter.jiri manifest",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -197,14 +196,12 @@
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "jiri resolve",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@output@@@@",
       "@@@STEP_LOG_END@output@@@"
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

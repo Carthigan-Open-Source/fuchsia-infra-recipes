@@ -624,7 +624,11 @@
     "infra_step": true,
     "name": "update run.bash.overwrite",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@run.bash@#!/bin/bash@@@",
+      "@@@STEP_LOG_LINE@run.bash@exec 3>&-@@@",
+      "@@@STEP_LOG_LINE@run.bash@# lol@@@",
+      "@@@STEP_LOG_END@run.bash@@@"
     ]
   },
   {
@@ -699,7 +703,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

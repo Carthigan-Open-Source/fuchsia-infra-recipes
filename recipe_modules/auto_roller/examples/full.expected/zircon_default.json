@@ -208,7 +208,9 @@
     "infra_step": true,
     "name": "cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-garnet/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
     ]
   },
   {
@@ -239,8 +241,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/garnet",
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
+    "name": "git rev-parse"
   },
   {
     "cmd": [
@@ -324,7 +325,6 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "name": "check for no-op commit",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@hello@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -336,8 +336,7 @@
       "diff"
     ],
     "cwd": "[START_DIR]/garnet",
-    "name": "git diff",
-    "stdout": "/path/to/tmp/"
+    "name": "git diff"
   },
   {
     "cmd": [
@@ -346,8 +345,7 @@
       "a diff"
     ],
     "cwd": "[START_DIR]/garnet",
-    "name": "git hash-object",
-    "stdout": "/path/to/tmp/"
+    "name": "git hash-object"
   },
   {
     "cmd": [
@@ -474,7 +472,6 @@
       "manifest"
     ],
     "name": "read_manifest_project_name.jiri manifest",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -610,7 +607,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

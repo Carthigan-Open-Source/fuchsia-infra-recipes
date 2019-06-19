@@ -230,8 +230,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "git diff",
-    "stdout": "/path/to/tmp/"
+    "name": "git diff"
   },
   {
     "cmd": [
@@ -249,11 +248,9 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "git diff (2)",
-    "stdout": "/path/to/tmp/"
+    "name": "git diff (2)"
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

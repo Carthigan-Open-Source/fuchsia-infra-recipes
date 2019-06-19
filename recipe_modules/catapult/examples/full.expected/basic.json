@@ -62,8 +62,7 @@
       "30s",
       "{}"
     ],
-    "name": "catapult upload",
-    "stdout": "/path/to/tmp/"
+    "name": "catapult upload"
   },
   {
     "cmd": [
@@ -76,7 +75,6 @@
     "name": "catapult upload (2)"
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

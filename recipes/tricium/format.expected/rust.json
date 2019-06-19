@@ -239,8 +239,7 @@
       "-r",
       "HEAD"
     ],
-    "name": "get changed files",
-    "stdout": "/path/to/tmp/"
+    "name": "get changed files"
   },
   {
     "cmd": [],
@@ -263,7 +262,6 @@
       "--name-only"
     ],
     "name": "RustFmt path/to/lib.rs.check formatting",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -287,7 +285,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

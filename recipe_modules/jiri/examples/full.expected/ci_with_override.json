@@ -193,7 +193,6 @@
       "topaz/topaz"
     ],
     "name": "jiri resolve",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@output@@@@",
       "@@@STEP_LOG_END@output@@@"
@@ -217,7 +216,6 @@
       "minimal"
     ],
     "name": "read_manifest_test/project.jiri manifest",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -250,7 +248,6 @@
       "minimal"
     ],
     "name": "read_manifest_test/import.jiri manifest",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -283,7 +280,6 @@
       "minimal"
     ],
     "name": "read_manifest_test/package.jiri manifest",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -395,8 +391,7 @@
       "[CLEANUP]/tmp_tmp_1",
       "[CLEANUP]/tmp_tmp_2"
     ],
-    "name": "jiri diff",
-    "stdout": "/path/to/tmp/"
+    "name": "jiri diff"
   },
   {
     "cmd": [
@@ -557,7 +552,6 @@
     "name": "jiri project clean"
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

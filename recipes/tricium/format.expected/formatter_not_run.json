@@ -239,8 +239,7 @@
       "-r",
       "HEAD"
     ],
-    "name": "get changed files",
-    "stdout": "/path/to/tmp/"
+    "name": "get changed files"
   },
   {
     "cmd": [],
@@ -250,7 +249,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

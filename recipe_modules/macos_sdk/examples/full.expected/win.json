@@ -4,7 +4,6 @@
     "name": "foo"
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

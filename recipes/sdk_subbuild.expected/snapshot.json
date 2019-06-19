@@ -65,8 +65,7 @@
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
     "infra_step": true,
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
+    "name": "git rev-parse"
   },
   {
     "cmd": [
@@ -230,7 +229,6 @@
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
     "name": "get build_info_version.git show",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -305,7 +303,9 @@
     "infra_step": true,
     "name": "build.pre_goma.write context",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@luci_context._tmp_1@{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}@@@",
+      "@@@STEP_LOG_END@luci_context._tmp_1@@@"
     ]
   },
   {
@@ -675,7 +675,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

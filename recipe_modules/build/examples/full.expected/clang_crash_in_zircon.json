@@ -72,7 +72,9 @@
     "infra_step": true,
     "name": "build.pre_goma.write context",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@luci_context._tmp_1@{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}@@@",
+      "@@@STEP_LOG_END@luci_context._tmp_1@@@"
     ]
   },
   {
@@ -355,7 +357,6 @@
     ],
     "infra_step": true,
     "name": "build.build fuchsia.ninja.clang-crashreports.find reproducers",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@glob@[START_DIR]/out/build-zircon/clang-crashreports/[START_DIR]/out/build-zircon/clang-crashreports/foo.sh@@@",
@@ -375,7 +376,6 @@
     ],
     "infra_step": true,
     "name": "build.build fuchsia.ninja.clang-crashreports.find foo files",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@glob@[START_DIR]/out/build-zircon/clang-crashreports/[START_DIR]/out/build-zircon/clang-crashreports/foo.cpp@@@",

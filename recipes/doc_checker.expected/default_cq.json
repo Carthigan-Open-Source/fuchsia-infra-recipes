@@ -302,7 +302,30 @@
       "[START_DIR]/topaz/tools/doc_checker/pubspec.yaml"
     ],
     "infra_step": true,
-    "name": "write doc_checker pubspec.yaml"
+    "name": "write doc_checker pubspec.yaml",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@pubspec.yaml@name: doc_checker@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@dependencies:@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@  args:@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@    path: '../../../third_party/dart-pkg/pub/args'@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@  markdown:@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@    path: '../../../third_party/dart-pkg/pub/markdown'@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@  http:@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@    path: '../../../third_party/dart-pkg/pub/http'@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@  path:@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@    path: '../../../third_party/dart-pkg/pub/path'@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@dependency_overrides:@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@  args:@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@    path: '../../../third_party/dart-pkg/pub/args'@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@  markdown:@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@    path: '../../../third_party/dart-pkg/pub/markdown'@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@  http:@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@    path: '../../../third_party/dart-pkg/pub/http'@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@  path:@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@    path: '../../../third_party/dart-pkg/pub/path'@@@",
+      "@@@STEP_LOG_END@pubspec.yaml@@@"
+    ]
   },
   {
     "cmd": [
@@ -320,7 +343,6 @@
     "name": "doc_check"
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

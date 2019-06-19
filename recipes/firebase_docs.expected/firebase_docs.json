@@ -240,7 +240,9 @@
     "infra_step": true,
     "name": "cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-api--docs--resources/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
     ]
   },
   {
@@ -271,8 +273,7 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/api-docs-resources",
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
+    "name": "git rev-parse"
   },
   {
     "cmd": [
@@ -573,7 +574,9 @@
     "infra_step": true,
     "name": "build.pre_goma.write context",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@luci_context._tmp_1@{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}@@@",
+      "@@@STEP_LOG_END@luci_context._tmp_1@@@"
     ]
   },
   {
@@ -854,7 +857,6 @@
     ],
     "infra_step": true,
     "name": "build.build fuchsia.fvm.blk size",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@filesizes@[START_DIR]/out/x64/fvm.blk: \t111@@@",
@@ -1005,7 +1007,6 @@
     ],
     "infra_step": true,
     "name": "dartdoc.list dart packages",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/topaz/public/dart/fuchsia@@@",
@@ -1022,7 +1023,6 @@
       "[START_DIR]/topaz/public/dart/fuchsia/pubspec.yaml"
     ],
     "name": "dartdoc.load fuchsia pubspec.yaml",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1043,7 +1043,6 @@
     ],
     "infra_step": true,
     "name": "dartdoc.list fuchsia packages",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/topaz/public/dart/fuchsia/lib/fuchsia.dart@@@",
@@ -1064,7 +1063,14 @@
     "infra_step": true,
     "name": "dartdoc.write pubspec.yaml",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@name: Fuchsia@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@homepage: https://fuchsia-docs.firebaseapp.com/dart@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@description: API documentation for fuchsia@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@dependencies:@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@ fuchsia:@@@",
+      "@@@STEP_LOG_LINE@pubspec.yaml@    path: [START_DIR]/topaz/public/dart/fuchsia/@@@",
+      "@@@STEP_LOG_END@pubspec.yaml@@@"
     ]
   },
   {
@@ -1081,7 +1087,10 @@
     "infra_step": true,
     "name": "dartdoc.write lib.dart",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@lib.dart@library Fuchsia;@@@",
+      "@@@STEP_LOG_LINE@lib.dart@import 'package:fuchsia/fuchsia.dart';@@@",
+      "@@@STEP_LOG_END@lib.dart@@@"
     ]
   },
   {
@@ -1125,7 +1134,6 @@
       "--format=json"
     ],
     "name": "rustdoc.gn desc",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1210,7 +1218,6 @@
     "name": "firebase deploy"
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

@@ -331,7 +331,9 @@
     "infra_step": true,
     "name": "cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
     ]
   },
   {
@@ -364,8 +366,7 @@
     ],
     "cwd": "[START_DIR]/llvm-project",
     "infra_step": true,
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
+    "name": "git rev-parse"
   },
   {
     "cmd": [
@@ -456,7 +457,9 @@
     "infra_step": true,
     "name": "pre_goma.write context",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@luci_context._tmp_2@{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}@@@",
+      "@@@STEP_LOG_END@luci_context._tmp_2@@@"
     ]
   },
   {
@@ -638,7 +641,9 @@
     "infra_step": true,
     "name": "zlib.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-zlib/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
     ]
   },
   {
@@ -676,7 +681,6 @@
     ],
     "cwd": "[START_DIR]/zlib/src",
     "name": "zlib.git rev-parse",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -962,7 +966,9 @@
     "infra_step": true,
     "name": "libxml2.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-libxml2/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
     ]
   },
   {
@@ -1000,7 +1006,6 @@
     ],
     "cwd": "[START_DIR]/libxml2/src",
     "name": "libxml2.git rev-parse",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1341,7 +1346,6 @@
       "aarch64-fuchsia"
     ],
     "name": "generate runtimes.json",
-    "stdout": "[CLEANUP]/clang_tmp_1/clang-linux/lib/runtime.json",
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output[runtime.json] (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output[runtime.json] (exception)@No JSON object could be decoded@@@",
@@ -1360,8 +1364,7 @@
       "--alias",
       "x86_64-fuchsia"
     ],
-    "name": "generate x86_64-fuchsia.manifest",
-    "stdout": "[CLEANUP]/clang_tmp_1/clang-linux/lib/x86_64-fuchsia.manifest"
+    "name": "generate x86_64-fuchsia.manifest"
   },
   {
     "cmd": [
@@ -1375,8 +1378,7 @@
       "--alias",
       "aarch64-fuchsia"
     ],
-    "name": "generate aarch64-fuchsia.manifest",
-    "stdout": "[CLEANUP]/clang_tmp_1/clang-linux/lib/aarch64-fuchsia.manifest"
+    "name": "generate aarch64-fuchsia.manifest"
   },
   {
     "cmd": [
@@ -1399,8 +1401,7 @@
       "[START_DIR]/zlib/src/zlib.h",
       "4-22"
     ],
-    "name": "generate license",
-    "stdout": "[CLEANUP]/clang_tmp_1/clang-linux/LICENSE"
+    "name": "generate license"
   },
   {
     "cmd": [
@@ -1481,7 +1482,6 @@
     "infra_step": true,
     "name": "luci-scheduler.EmitTriggers",
     "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"fuchsia-arm64-debug-clang_prod\", \"project\": \"fuchsia\"}, {\"job\": \"fuchsia-arm64-release-clang_prod\", \"project\": \"fuchsia\"}, {\"job\": \"fuchsia-x64-debug-clang_prod\", \"project\": \"fuchsia\"}, {\"job\": \"fuchsia-x64-release-clang_prod\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"build.clang_toolchain\": {\"instance\": null, \"type\": \"cipd\"}, \"clang_toolchain\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", \"git_revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"gn_args\": [\"zircon_extra_args = { variants = [ \\\"clang\\\" ] }\"]}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/fuchsia/+/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"gitiles_ref:refs/heads/master\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"builder/0\"}}], \"timestamp\": 1337000001500000}",
-    "stdout": "/path/to/tmp/json",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@input@{@@@",
       "@@@STEP_LOG_LINE@input@    \"batches\": [@@@",
@@ -1537,7 +1537,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

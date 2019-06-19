@@ -151,14 +151,12 @@
     ],
     "cwd": "[CLEANUP]/tmp_tmp_3",
     "name": "jiri diff",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@diff@@@@",
       "@@@STEP_LOG_END@diff@@@"
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

@@ -1588,7 +1588,12 @@
     "infra_step": true,
     "name": "glib.cache",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@linux-arm64.cache@@@@",
+      "@@@STEP_LOG_LINE@linux-arm64.cache@glib_cv_long_long_format=ll@@@",
+      "@@@STEP_LOG_LINE@linux-arm64.cache@glib_cv_stack_grows=no@@@",
+      "@@@STEP_LOG_LINE@linux-arm64.cache@glib_cv_uscore=no@@@",
+      "@@@STEP_LOG_END@linux-arm64.cache@@@"
     ]
   },
   {
@@ -2003,7 +2008,9 @@
     "infra_step": true,
     "name": "qemu.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-qemu/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
     ]
   },
   {
@@ -2073,7 +2080,6 @@
       ]
     },
     "name": "qemu.git rev-parse",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2540,7 +2546,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

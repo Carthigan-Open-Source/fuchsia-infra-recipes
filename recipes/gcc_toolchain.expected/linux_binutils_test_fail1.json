@@ -198,7 +198,9 @@
     "infra_step": true,
     "name": "binutils-gdb.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/gnu.googlesource.com-binutils--gdb/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
     ]
   },
   {
@@ -238,7 +240,6 @@
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
     "name": "binutils-gdb.git rev-parse",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -459,7 +460,9 @@
     "infra_step": true,
     "name": "gcc.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/gnu.googlesource.com-gcc/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
     ]
   },
   {
@@ -500,7 +503,6 @@
     "cwd": "[START_DIR]/gcc",
     "infra_step": true,
     "name": "gcc.git rev-parse",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -624,7 +626,12 @@
       "[CLEANUP]/gcc_tmp_1/host-cc"
     ],
     "infra_step": true,
-    "name": "write host-cc script"
+    "name": "write host-cc script",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@host-cc@#!/bin/sh@@@",
+      "@@@STEP_LOG_LINE@host-cc@exec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang --sysroot=[START_DIR]/cipd \"$@\"@@@",
+      "@@@STEP_LOG_END@host-cc@@@"
+    ]
   },
   {
     "cmd": [
@@ -646,7 +653,12 @@
       "[CLEANUP]/gcc_tmp_1/host-cxx"
     ],
     "infra_step": true,
-    "name": "write host-cxx script"
+    "name": "write host-cxx script",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@host-cxx@#!/bin/sh@@@",
+      "@@@STEP_LOG_LINE@host-cxx@exec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ --sysroot=[START_DIR]/cipd \"$@\"@@@",
+      "@@@STEP_LOG_END@host-cxx@@@"
+    ]
   },
   {
     "cmd": [
@@ -683,7 +695,11 @@
       "[CLEANUP]/gcc_tmp_1/mock-include/limits.h"
     ],
     "infra_step": true,
-    "name": "write dummy <limits.h>"
+    "name": "write dummy <limits.h>",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@limits.h@/* dummy */@@@",
+      "@@@STEP_LOG_END@limits.h@@@"
+    ]
   },
   {
     "cmd": [],
@@ -716,7 +732,9 @@
     "infra_step": true,
     "name": "pre_goma.write context",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@luci_context._tmp_2@{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}@@@",
+      "@@@STEP_LOG_END@luci_context._tmp_2@@@"
     ]
   },
   {

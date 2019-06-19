@@ -268,7 +268,6 @@
     "name": "fetch https://host.com/project/+/master/OWNERS?format=TEXT"
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

@@ -184,7 +184,6 @@
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "checkout.git describe",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

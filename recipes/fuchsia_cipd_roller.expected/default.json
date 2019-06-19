@@ -262,7 +262,6 @@
     ],
     "cwd": "[START_DIR]/integration",
     "name": "jiri resolve",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@output@@@@",
       "@@@STEP_LOG_END@output@@@"
@@ -311,7 +310,6 @@
     ],
     "cwd": "[START_DIR]/integration",
     "name": "check for no-op commit",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@hello@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -323,8 +321,7 @@
       "diff"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "git diff",
-    "stdout": "/path/to/tmp/"
+    "name": "git diff"
   },
   {
     "cmd": [
@@ -333,8 +330,7 @@
       "a diff"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "git hash-object",
-    "stdout": "/path/to/tmp/"
+    "name": "git hash-object"
   },
   {
     "cmd": [

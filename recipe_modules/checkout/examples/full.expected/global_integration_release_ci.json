@@ -181,7 +181,6 @@
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
     "name": "checkout.git describe",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@release_version@20190603_00_RC000@@@",
@@ -248,7 +247,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

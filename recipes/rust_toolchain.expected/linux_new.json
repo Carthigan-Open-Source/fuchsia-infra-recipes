@@ -319,7 +319,9 @@
     "infra_step": true,
     "name": "cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-rust/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
     ]
   },
   {
@@ -353,8 +355,7 @@
     ],
     "cwd": "[START_DIR]/rust",
     "infra_step": true,
-    "name": "git rev-parse",
-    "stdout": "/path/to/tmp/"
+    "name": "git rev-parse"
   },
   {
     "cmd": [
@@ -406,7 +407,6 @@
       "-print-resource-dir"
     ],
     "name": "clang resource dir",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@raw_io.output[resource-dir]@[START_DIR]/cipd/lib/clang/8.0.0@@@",
       "@@@STEP_LOG_END@raw_io.output[resource-dir]@@@"
@@ -473,7 +473,9 @@
     "infra_step": true,
     "name": "pre_goma.write context",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@luci_context._tmp_2@{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}@@@",
+      "@@@STEP_LOG_END@luci_context._tmp_2@@@"
     ]
   },
   {
@@ -506,7 +508,58 @@
       "[CLEANUP]/rust_tmp_1/build/config.toml"
     ],
     "infra_step": true,
-    "name": "write config.toml"
+    "name": "write config.toml",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@config.toml@@@@",
+      "@@@STEP_LOG_LINE@config.toml@[llvm]@@@",
+      "@@@STEP_LOG_LINE@config.toml@optimize = true@@@",
+      "@@@STEP_LOG_LINE@config.toml@thin-lto = true@@@",
+      "@@@STEP_LOG_LINE@config.toml@ccache = \"[CACHE]/goma/client/gomacc\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@ninja = true@@@",
+      "@@@STEP_LOG_LINE@config.toml@targets = \"X86;AArch64\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@cflags = \"--sysroot=[START_DIR]/cipd/sysroot\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@cxxflags = \"--sysroot=[START_DIR]/cipd/sysroot\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@ldflags = \"--sysroot=[START_DIR]/cipd/sysroot -static-libstdc++ -ldl -lpthread\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@use-libcxx = true@@@",
+      "@@@STEP_LOG_LINE@config.toml@@@@",
+      "@@@STEP_LOG_LINE@config.toml@[build]@@@",
+      "@@@STEP_LOG_LINE@config.toml@target = [\"x86_64-fuchsia\", \"aarch64-fuchsia\"]@@@",
+      "@@@STEP_LOG_LINE@config.toml@docs = false@@@",
+      "@@@STEP_LOG_LINE@config.toml@extended = true@@@",
+      "@@@STEP_LOG_LINE@config.toml@cargo-native-static = true@@@",
+      "@@@STEP_LOG_LINE@config.toml@@@@",
+      "@@@STEP_LOG_LINE@config.toml@[install]@@@",
+      "@@@STEP_LOG_LINE@config.toml@prefix = \"[CLEANUP]/rust_tmp_1/rust\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@sysconfdir = \"etc\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@@@@",
+      "@@@STEP_LOG_LINE@config.toml@[rust]@@@",
+      "@@@STEP_LOG_LINE@config.toml@optimize = true@@@",
+      "@@@STEP_LOG_LINE@config.toml@channel = \"nightly\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@lld = true@@@",
+      "@@@STEP_LOG_LINE@config.toml@llvm-libunwind = true@@@",
+      "@@@STEP_LOG_LINE@config.toml@@@@",
+      "@@@STEP_LOG_LINE@config.toml@[target.x86_64-unknown-linux-gnu]@@@",
+      "@@@STEP_LOG_LINE@config.toml@cc = \"[START_DIR]/cipd/bin/clang\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@cxx = \"[START_DIR]/cipd/bin/clang++\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@linker = \"[START_DIR]/cipd/bin/clang++\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@ar = \"[START_DIR]/cipd/bin/llvm-ar\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@ranlib = \"[START_DIR]/cipd/bin/llvm-ranlib\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@@@@",
+      "@@@STEP_LOG_LINE@config.toml@[target.x86_64-fuchsia]@@@",
+      "@@@STEP_LOG_LINE@config.toml@cc = \"[START_DIR]/cipd/bin/clang\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@cxx = \"[START_DIR]/cipd/bin/clang++\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@ar = \"[START_DIR]/cipd/bin/llvm-ar\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@ranlib = \"[START_DIR]/cipd/bin/llvm-ranlib\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@@@@",
+      "@@@STEP_LOG_LINE@config.toml@[target.aarch64-fuchsia]@@@",
+      "@@@STEP_LOG_LINE@config.toml@cc = \"[START_DIR]/cipd/bin/clang\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@cxx = \"[START_DIR]/cipd/bin/clang++\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@ar = \"[START_DIR]/cipd/bin/llvm-ar\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@ranlib = \"[START_DIR]/cipd/bin/llvm-ranlib\"@@@",
+      "@@@STEP_LOG_LINE@config.toml@@@@",
+      "@@@STEP_LOG_LINE@config.toml@[dist]@@@",
+      "@@@STEP_LOG_END@config.toml@@@"
+    ]
   },
   {
     "cmd": [
@@ -535,7 +588,26 @@
       "[CLEANUP]/rust_tmp_1/.cargo/config"
     ],
     "infra_step": true,
-    "name": "write config"
+    "name": "write config",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@config@@@@",
+      "@@@STEP_LOG_LINE@config@[target.x86_64-fuchsia]@@@",
+      "@@@STEP_LOG_LINE@config@ar = \"[START_DIR]/cipd/bin/llvm-ar\"@@@",
+      "@@@STEP_LOG_LINE@config@rustflags = [@@@",
+      "@@@STEP_LOG_LINE@config@  \"-C\", \"link-arg=--sysroot=[START_DIR]/cipd/sdk/arch/x64/sysroot\",@@@",
+      "@@@STEP_LOG_LINE@config@  \"-C\", \"link-arg=-L[START_DIR]/cipd/sdk/arch/x64/sysroot/lib\",@@@",
+      "@@@STEP_LOG_LINE@config@  \"-C\", \"link-arg=-L[START_DIR]/cipd/sdk/arch/x64/lib\",@@@",
+      "@@@STEP_LOG_LINE@config@]@@@",
+      "@@@STEP_LOG_LINE@config@@@@",
+      "@@@STEP_LOG_LINE@config@[target.aarch64-fuchsia]@@@",
+      "@@@STEP_LOG_LINE@config@ar = \"[START_DIR]/cipd/bin/llvm-ar\"@@@",
+      "@@@STEP_LOG_LINE@config@rustflags = [@@@",
+      "@@@STEP_LOG_LINE@config@  \"-C\", \"link-arg=--sysroot=[START_DIR]/cipd/sdk/arch/arm64/sysroot\",@@@",
+      "@@@STEP_LOG_LINE@config@  \"-C\", \"link-arg=-L[START_DIR]/cipd/sdk/arch/arm64/sysroot/lib\",@@@",
+      "@@@STEP_LOG_LINE@config@  \"-C\", \"link-arg=-L[START_DIR]/cipd/sdk/arch/arm64/lib\",@@@",
+      "@@@STEP_LOG_LINE@config@]@@@",
+      "@@@STEP_LOG_END@config@@@"
+    ]
   },
   {
     "cmd": [
@@ -642,8 +714,7 @@
       "[CLEANUP]/rust_tmp_1/rust/bin/rustc",
       "--version"
     ],
-    "name": "rust version",
-    "stdout": "/path/to/tmp/"
+    "name": "rust version"
   },
   {
     "cmd": [
@@ -715,7 +786,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

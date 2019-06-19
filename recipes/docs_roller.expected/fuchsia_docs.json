@@ -277,7 +277,6 @@
       "--json"
     ],
     "name": "gndoc.gn args --list (arm64)",
-    "stdout": "[CLEANUP]/arm64.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -303,7 +302,6 @@
       "--json"
     ],
     "name": "gndoc.gn args --list (x64)",
-    "stdout": "[CLEANUP]/x64.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -392,7 +390,6 @@
       "--exclude-standard"
     ],
     "name": "check for no-op commit",
-    "stdout": "/path/to/tmp/",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@stdout@hello@@@",
       "@@@STEP_LOG_END@stdout@@@"
@@ -403,8 +400,7 @@
       "git",
       "diff"
     ],
-    "name": "git diff",
-    "stdout": "/path/to/tmp/"
+    "name": "git diff"
   },
   {
     "cmd": [
@@ -412,8 +408,7 @@
       "hash-object",
       "a diff"
     ],
-    "name": "git hash-object",
-    "stdout": "/path/to/tmp/"
+    "name": "git hash-object"
   },
   {
     "cmd": [
@@ -481,7 +476,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]

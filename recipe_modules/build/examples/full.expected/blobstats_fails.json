@@ -69,7 +69,9 @@
     "infra_step": true,
     "name": "build.pre_goma.write context",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@luci_context._tmp_1@{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}@@@",
+      "@@@STEP_LOG_END@luci_context._tmp_1@@@"
     ]
   },
   {
@@ -716,7 +718,6 @@
       "[CLEANUP]/ninja_trace.json"
     ],
     "name": "upload build results.ninja tracing",
-    "stdout": "[CLEANUP]/ninja_trace.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -744,7 +745,6 @@
       "[CLEANUP]/zircon_ninja_trace.json"
     ],
     "name": "upload build results.ninja tracing (2)",
-    "stdout": "[CLEANUP]/zircon_ninja_trace.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1001,7 +1001,6 @@
     ]
   },
   {
-    "jsonResult": null,
     "name": "$result"
   }
 ]
