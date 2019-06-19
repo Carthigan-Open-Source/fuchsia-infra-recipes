@@ -350,6 +350,13 @@ def GenTests(api):
       ),
   ) + api.path.exists(api.path['start_dir'].join('out', 'x64', 'ids.txt'))
 
+  # Test case for skipping blobstats uploading if the blobstats script fails.
+  yield api.build.test(
+      'blobstats_fails',
+      properties=dict(gcs_bucket='###fuchsia-build###',),
+  ) + api.step_data(
+      'upload build results.blobstats', retcode=255)
+
   # Test case for custom Clang toolchain.
   yield api.build.test(
       'clang_toolchain_from_cipd',
@@ -403,13 +410,4 @@ def GenTests(api):
   yield api.build.test(
       'generated_sources',
       properties=dict(build_generated_sources=True),
-  )
-
-  # Test case for uploading blobstats results.
-  yield api.build.test(
-      'upload_blobstats',
-      properties={
-          'build.upload_blobstats': True,
-          'gcs_bucket': '###fuchsia-build###',
-      },
   )

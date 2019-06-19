@@ -280,7 +280,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                universe_packages, variants, gn_args, ninja_targets, board,
                product, exclude_images, run_tests, include_breakpad_symbols,
                include_symbol_archive, debug_symbol_bucket, environment_tags,
-               upload_blobstats, *args, **kwargs):
+               *args, **kwargs):
     super(FuchsiaBuildApi, self).__init__(*args, **kwargs)
     self._clang_toolchain = clang_toolchain
     self._target = target
@@ -298,7 +298,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._run_tests = run_tests
     self._debug_symbol_bucket = debug_symbol_bucket
     self._environment_tags = environment_tags
-    self._upload_blobstats = upload_blobstats
 
   @property
   def variants(self):
@@ -788,8 +787,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._upload_tracing_data(build_results, gcs_bucket, build_id)
     self._run_bloaty(build_results, gcs_bucket, build_id)
     self._upload_fileystem_sizes(build_results)
-    if self._upload_blobstats:
-      self._upload_blobstats_output(build_results, gcs_bucket, build_id)
+    self._upload_blobstats_output(build_results, gcs_bucket, build_id)
     # TODO(IN-1093): Only attempt to upload debug symbols on GCE bots running Linux.
     # TODO(IN-1176): Disabled uploading of debug symbols while it takes too
     # long.
@@ -959,27 +957,44 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   def _upload_blobstats_output(self, build_results, gcs_bucket, build_id):
     """Runs the blobstats command and uploads the output files to GCS."""
     blobstats_output_dir = self.m.path['cleanup'].join('blobstats')
-    self._run_blobstats(build_results, blobstats_output_dir)
-    self.m.gsutil.upload_file_to_gcs(
-        path=blobstats_output_dir,
-        bucket=gcs_bucket,
-        build_id=build_id,
-        recursive=True,
-    )
+    if self._run_blobstats(build_results, blobstats_output_dir):
+      # If blobstats failed, it's probably because the build intentionally
+      # didn't produce the input files that blobstats requires. Blobstats is
+      # generally just a nice-to-have anyway, so either way it's probably okay
+      # to silently continue without uploading results if blobstats fails.
+      self.m.gsutil.upload_file_to_gcs(
+          path=blobstats_output_dir,
+          bucket=gcs_bucket,
+          build_id=build_id,
+          recursive=True,
+      )
 
   def _run_blobstats(self, build_results, output_dir):
+    """Runs the blobstats script for this build.
+
+    Args:
+      build_results (FuchsiaBuildResults): The results of the build on which
+        blobstats will be run.
+      output_dir (Path): The directory that the blobstats output files will be
+        written to.
+
+    Returns:
+      A boolean indicating whether blobstats completed successfully.
+    """
     platform_dirname = '%s-x%d' % (self.m.platform.name, self.m.platform.bits)
     root_dir = build_results.checkout_root
     dart_binary_path = root_dir.join('topaz', 'tools', 'prebuilt-dart-sdk',
                                      platform_dirname, 'bin', 'dart')
     blobstats_src_dir = root_dir.join('scripts', 'blobstats')
+    command = [
+        dart_binary_path,
+        '--packages=%s' % blobstats_src_dir.join('blobstats.packages'),
+        blobstats_src_dir.join('blobstats.dart'),
+        '--output=%s' % output_dir,
+    ]
     with self.m.context(cwd=build_results.fuchsia_build_dir):
-      self.m.step('blobstats', [
-          dart_binary_path,
-          '--packages=%s' % blobstats_src_dir.join('blobstats.packages'),
-          blobstats_src_dir.join('blobstats.dart'),
-          '--output=%s' % output_dir,
-      ])
+      result = self.m.step('blobstats', command, ok_ret='any')
+    return result.retcode == 0
 
   def _upload_tracing_data(self, build_results, gcs_bucket, build_id):
     """Uploads GN and ninja tracing results for this build to GCS"""
