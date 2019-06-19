@@ -99,7 +99,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"fuchsia~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"topaz~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -130,8 +130,8 @@
       "integration",
       "-remote-branch",
       "master",
-      "stem",
-      "https://fuchsia.googlesource.com/fuchsia"
+      "topaz/topaz",
+      "https://fuchsia.googlesource.com/topaz"
     ],
     "infra_step": true,
     "name": "checkout.jiri import",
@@ -168,7 +168,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-project",
-      "fuchsia",
+      "topaz",
       "-rebase=true",
       "refs/changes/00/100/5"
     ],
@@ -396,7 +396,7 @@
       "gen",
       "[START_DIR]/out/x64",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" import(\"//products/core.gni\")  base_package_labels+=[\"//bundles/buildbot:core\"] select_variant=[\"clang\"] use_goma=true goma_dir=\"[CACHE]/goma/client\"",
+      "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" import(\"//products/core.gni\")  base_package_labels+=[\"//topaz/bundles/buildbot:core\"] select_variant=[\"clang\"] use_goma=true goma_dir=\"[CACHE]/goma/client\"",
       "--export-compile-commands"
     ],
     "name": "build.build fuchsia.gn gen",
@@ -898,7 +898,7 @@
     "cmd": [],
     "name": "write results",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@tricium@\"{\\\"comments\\\": [{\\\"category\\\": \\\"ClangTidy/fuchsia-default\\\", \\\"end_char\\\": 5, \\\"end_line\\\": 3, \\\"message\\\": \\\"fuchsia-default: error\\\", \\\"path\\\": \\\"../path/to/file\\\", \\\"start_char\\\": 5, \\\"start_line\\\": 3, \\\"suggestion\\\": [], \\\"url\\\": \\\"\\\"}]}\"@@@"
+      "@@@SET_BUILD_PROPERTY@tricium@\"{\\\"comments\\\": [{\\\"category\\\": \\\"Lint/ClangTidy_fuchsia-default\\\", \\\"end_char\\\": 5, \\\"end_line\\\": 3, \\\"message\\\": \\\"fuchsia-default: error\\\", \\\"path\\\": \\\"../path/to/file\\\", \\\"start_char\\\": 5, \\\"start_line\\\": 3, \\\"suggestion\\\": [], \\\"url\\\": \\\"\\\"}]}\"@@@"
     ]
   },
   {

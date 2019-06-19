@@ -5,7 +5,10 @@
 
 import os
 
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
+
+import collections
 
 DEPS = [
     'infra/checkout',
@@ -24,6 +27,31 @@ DEPS = [
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
+# namedtuple representing a linter.
+# |category| is the name of the linter.
+# |args| is a list of arguments to pass the linter executable.
+# |path| is the path from the cipd root to the linter executable.
+# |warning| is the warning Tricium will emit (modulo the file name).
+Linter = collections.namedtuple('Linter',
+                                ('category', 'args', 'path', 'warning'))
+ClangTidy = Linter(
+    category='ClangTidy',
+    args=[],
+    path=(),
+    warning='%s: %s',
+)
+
+EXT_TO_FORMATTER = {
+    '.c': [ClangTidy],
+    '.cc': [ClangTidy],
+    '.cpp': [ClangTidy],
+    '.h': [ClangTidy],
+    '.hh': [ClangTidy],
+    '.hpp': [ClangTidy],
+    '.go': [],
+    '.rs': [],
+}
+
 # NOTE: If these properties need to change, the configuration is not in
 # services/cr-buildbucket.cfg. Rather, the property definitions live in
 # internal configs in Chromium and the repo-specific overrides live in
@@ -37,15 +65,42 @@ PROPERTIES = {
         Property(kind=str, help='Manifest project remote', default=None),
     'name':
         Property(kind=str, help='Project for Jiri', default=None),
-    'checks':
-        Property(
-            kind=List(basestring),
-            help='Checks for clang-tidy to run',
-            default=None),
+    'linters':
+        Property(kind=List(basestring), help='Linters to be run', default=[]),
 }
 
 
-def RunSteps(api, project, manifest, remote, name, checks):
+def run_clang_tidy(api, checkout, name, linter):
+
+  compile_commands, build_dir = api.clang_tidy.gen_compdb_and_generated_headers(
+      checkout, name)
+
+  errors = api.clang_tidy.run('clang-tidy', checkout.root_dir, compile_commands)
+
+  # We iterate through all produced error sets...
+  for check in errors:
+    # ...and for each check, iterate through all the errors it produced...
+    for err in errors[check]:
+      # ...and extract the information from that error for a comment.
+      sline, schar = api.clang_tidy.get_line_from_offset(
+          api.path.abspath(
+              build_dir.join(err['DiagnosticMessage']['FilePath'])),
+          err['DiagnosticMessage']['FileOffset'])
+      api.tricium.add_comment(
+          'Lint/%s_%s' % (linter.category, err['DiagnosticName']),
+          linter.warning %
+          (err['DiagnosticName'], err['DiagnosticMessage']['Message']),
+          os.path.relpath(
+              str(err['DiagnosticMessage']['FilePath']),
+              str(checkout.root_dir)),
+          start_line=sline,
+          start_char=schar,
+          end_line=sline,
+          end_char=schar,
+      )
+
+
+def RunSteps(api, project, manifest, remote, name, linters):
   with api.context(infra_steps=True):
     # TODO(juliehockett): This is a hack to make the checkout work as expected, since
     # Tricium still uses the v1 scheduling API and thus doesn't set the Gerrit project.
@@ -60,34 +115,8 @@ def RunSteps(api, project, manifest, remote, name, checks):
         project=project,
     )
 
-  compile_commands, build_dir = api.clang_tidy.gen_compdb_and_generated_headers(
-      checkout, name)
-
-  errors = api.clang_tidy.run('clang-tidy', checkout.root_dir, compile_commands,
-                              checks)
-
-  # We iterate through all produced error sets...
-  for check in errors:
-    # ...and for each check, iterate through all the errors it produced...
-    for err in errors[check]:
-      # ...and extract the information from that error for a comment.
-      sline, schar = api.clang_tidy.get_line_from_offset(
-          api.path.abspath(
-              build_dir.join(err['DiagnosticMessage']['FilePath'])),
-          err['DiagnosticMessage']['FileOffset'])
-      api.tricium.add_comment(
-          'ClangTidy/%s' % err['DiagnosticName'],
-          '%s: %s' %
-          (err['DiagnosticName'], err['DiagnosticMessage']['Message']),
-          os.path.relpath(
-              str(err['DiagnosticMessage']['FilePath']),
-              str(checkout.root_dir)),
-          start_line=sline,
-          start_char=schar,
-          end_line=sline,
-          end_char=schar,
-      )
-
+  if 'ClangTidy' in linters:
+    run_clang_tidy(api, checkout, name, ClangTidy)
   api.tricium.write_comments(dump=True)
 
 
@@ -110,6 +139,7 @@ def GenTests(api):
           name='topaz',
           remote='https://fuchsia.googlesource.com/topaz',
           ref='HEAD',
+          linters=['ClangTidy'],
           paths=['path/to/file', 'other/path/to/file']) + api.step_data(
               'clang-tidy.load yaml', stdout=api.json.output(has_errors_json)))
 
@@ -120,5 +150,6 @@ def GenTests(api):
           name='fuchsia',
           remote='https://fuchsia.googlesource.com/fuchsia',
           ref='HEAD',
+          linters=['ClangTidy'],
           paths=['path/to/file', 'other/path/to/file']) + api.step_data(
               'clang-tidy.load yaml', stdout=api.json.output(has_errors_json)))
