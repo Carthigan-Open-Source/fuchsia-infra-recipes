@@ -3,10 +3,8 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'infra/gerrit',
     'infra/gitiles',
     'recipe_engine/buildbucket',
-    'recipe_engine/json',
     'recipe_engine/properties',
     'recipe_engine/step',
 ]

@@ -81,14 +81,7 @@ class BuildInputResolverApi(recipe_api.RecipeApi):
   def _resolve_gerrit_change(self, b):
     '''Resolves a BuildInput from a Gerrit change.'''
     change = b.gerrit_changes[0]
-    self.m.gerrit.ensure_gerrit()
-    details = self.m.gerrit.change_details(
-        'get_gerrit_details',
-        change_id=str(change.change),
-        gerrit_host=change.host)
-    # This doesn't work for branches like 'refs/meta/config', but that
-    # shouldn't be an issue.
-    ref = 'refs/heads/%s' % details['branch']
+    ref = _DEFAULT_REF  # TODO(IN-1223): Fetch proper ref from Gerrit.
     host = change.host.replace('-review.googlesource', '.googlesource')
     url = 'https://{}/{}'.format(host, change.project)
     revision = self._resolve_ref(url, ref)
