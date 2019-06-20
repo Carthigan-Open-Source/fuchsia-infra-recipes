@@ -116,7 +116,9 @@ def RunSteps(api, spec_remote, tryjob):
     if bb_input.gerrit_changes:
       assert len(bb_input.gerrit_changes) == 1
       checkout = api.checkout.from_patchset_snapshot(
-          path=api.path['start_dir'], gerrit_change=bb_input.gerrit_changes[0])
+          path=api.path['start_dir'],
+          gerrit_change=bb_input.gerrit_changes[0],
+          attributes=spec.checkout.attributes)
     else:
       checkout = api.checkout.from_commit_snapshot(
           path=api.path['start_dir'],
@@ -134,6 +136,7 @@ def RunSteps(api, spec_remote, tryjob):
         project=spec.checkout.project,
         rebase_revision=bb_input.gitiles_commit.id,
         is_release_version=spec.checkout.is_release_version,
+        attributes=spec.checkout.attributes,
     )
 
   if upload_results:

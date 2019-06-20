@@ -233,7 +233,8 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "-shared"
+      "-shared",
+      "-fetch-optional=attr1,attr2"
     ],
     "infra_step": true,
     "name": "jiri init"
@@ -247,6 +248,7 @@
       "-j=50",
       "-autoupdate=false",
       "-attempts=3",
+      "-override-optional=true",
       "[CLEANUP]/snapshot_repo/snapshot"
     ],
     "infra_step": true,

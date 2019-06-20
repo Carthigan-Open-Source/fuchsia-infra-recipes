@@ -364,13 +364,16 @@ class CheckoutApi(recipe_api.RecipeApi):
       return self._checkout_snapshot(
           path=path, snapshot_repo_dir=snapshot_repo_dir, attributes=attributes)
 
-  def from_patchset_snapshot(self, path, gerrit_change):
+  def from_patchset_snapshot(self, path, gerrit_change, attributes=()):
     """Uses Jiri to check out Fuchsia from a Jiri snapshot from a Gerrit patch.
     The root of the checkout is returned via CheckoutResults.root_dir.
 
     Args:
       path (Path): The Fuchsia checkout root.
       gerrit_change (buildbucket.common_pb2.GerritChange): A Gerrit change.
+      attributes (seq(str)): A list of jiri manifest attributes; projects or
+        packages with matching attributes - otherwise regarded as optional -
+        will be downloaded.
 
     Returns:
       A CheckoutResults containing details of the checkout.
@@ -429,7 +432,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         self.m.git('rebase', 'FETCH_HEAD')
 
       return self._checkout_snapshot(
-          path=path, snapshot_repo_dir=snapshot_repo_dir)
+          path=path, snapshot_repo_dir=snapshot_repo_dir, attributes=attributes)
 
   def _checkout_snapshot(self, path, snapshot_repo_dir, attributes=()):
     # Read the snapshot so it shows up in the step presentation.

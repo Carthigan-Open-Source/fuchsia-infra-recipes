@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -33,6 +34,12 @@ PROPERTIES = {
             kind=bool,
             help='Whether or not checkout is a release version',
             default=False),
+    'attributes':
+        Property(
+            kind=List(str),
+            help='Attributes corresponding to optional packages or projects '
+            'to checkout',
+            default=()),
     'tryjob':
         Property(
             kind=bool,
@@ -41,7 +48,8 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, project, remote, use_snapshot, is_release_version, tryjob):
+def RunSteps(api, project, remote, use_snapshot, is_release_version, attributes,
+             tryjob):
   if api.experimental.builder_tester:
     checkout = api.checkout()
   else:
@@ -51,11 +59,13 @@ def RunSteps(api, project, remote, use_snapshot, is_release_version, tryjob):
         assert len(build.input.gerrit_changes) == 1
         checkout = api.checkout.from_patchset_snapshot(
             path=api.path['start_dir'],
-            gerrit_change=build.input.gerrit_changes[0])
+            gerrit_change=build.input.gerrit_changes[0],
+            attributes=attributes)
       else:
         checkout = api.checkout.from_commit_snapshot(
             path=api.path['start_dir'],
-            gitiles_commit=build.input.gitiles_commit)
+            gitiles_commit=build.input.gitiles_commit,
+            attributes=attributes)
     else:
       checkout = api.checkout.fuchsia_with_options(
           path=api.path['start_dir'],
@@ -64,6 +74,7 @@ def RunSteps(api, project, remote, use_snapshot, is_release_version, tryjob):
           remote=remote,
           project=project,
           is_release_version=is_release_version,
+          attributes=attributes,
       )
   assert checkout.root_dir
   assert checkout.snapshot_file
@@ -107,6 +118,7 @@ def GenTests(api):
           project='integration',
           bucket='global',
           is_release_version=True,
+          attributes=['attr1', 'attr2'],
       ),
   ) + api.buildbucket.ci_build(
       git_repo='https://fuchsia.googlesource.com/integration') + api.step_data(
@@ -192,6 +204,7 @@ def GenTests(api):
       properties=dict(
           project='garnet',
           use_snapshot=True,
+          attributes=['attr1', 'attr2'],
       ),
       paths=[api.path['cleanup'].join('snapshot_repo', 'cherrypick.json')],
   ) + api.jiri.read_manifest_element(
@@ -221,6 +234,7 @@ def GenTests(api):
       properties=dict(
           project='garnet',
           use_snapshot=True,
+          attributes=['attr1', 'attr2'],
       ),
       paths=[api.path['cleanup'].join('snapshot_repo', 'cherrypick.json')],
   ) + api.jiri.read_manifest_element(
