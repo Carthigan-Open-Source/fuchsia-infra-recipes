@@ -34,5 +34,4 @@ def GenTests(api):
       'gitiles log: refs/heads/B',
       'B',
       add_change_id=True,
-  ) + api.gitiles.fetch(
-      'fetch https://host.com/project/+/master/OWNERS?format=TEXT', 'foobar'))
+  ) + api.gitiles.fetch('fetch', 'foobar'))

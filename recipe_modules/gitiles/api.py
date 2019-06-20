@@ -90,7 +90,7 @@ class GitilesApi(recipe_api.RecipeApi):
     url = "https://{host}/{project}/+/{ref}/{path}?format=TEXT".format(
         host=host, project=project, ref=ref, path=path)
 
-    step_name = step_name or 'fetch ' + url
+    step_name = step_name or 'fetch'
     step_result = self.m.url.get_text(
         url=url,
         step_name=step_name,

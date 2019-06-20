@@ -265,7 +265,7 @@
       "--outfile",
       "/path/to/tmp/"
     ],
-    "name": "fetch https://host.com/project/+/master/OWNERS?format=TEXT"
+    "name": "fetch"
   },
   {
     "name": "$result"
