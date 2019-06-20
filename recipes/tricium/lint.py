@@ -113,29 +113,35 @@ def run_clang_tidy(api, checkout, name, linter):
   compile_commands, build_dir = api.clang_tidy.gen_compdb_and_generated_headers(
       checkout, name)
 
-  errors = api.clang_tidy.run('clang-tidy', checkout.root_dir, compile_commands)
+  with api.step.nest('clang-tidy'):
+    errors = api.clang_tidy.run('run clang-tidy', checkout.root_dir,
+                                compile_commands)
 
-  # We iterate through all produced error sets...
-  for check in errors:
-    # ...and for each check, iterate through all the errors it produced...
-    for err in errors[check]:
-      # ...and extract the information from that error for a comment.
-      sline, schar = api.clang_tidy.get_line_from_offset(
-          api.path.abspath(
-              build_dir.join(err['DiagnosticMessage']['FilePath'])),
-          err['DiagnosticMessage']['FileOffset'])
-      api.tricium.add_comment(
-          'Lint/%s_%s' % (linter.category, err['DiagnosticName']),
-          linter.warning %
-          (err['DiagnosticName'], err['DiagnosticMessage']['Message']),
-          os.path.relpath(
-              str(err['DiagnosticMessage']['FilePath']),
-              str(checkout.root_dir)),
-          start_line=sline,
-          start_char=schar,
-          end_line=sline,
-          end_char=schar,
-      )
+    api.path.mock_add_paths('path/to/file')
+    # We iterate through all produced error sets...
+    for check in errors:
+      # ...and for each check, iterate through all the errors it produced...
+      for err in errors[check]:
+        # ...and extract the information from that error for a comment.
+        if not api.path.exists(err['DiagnosticMessage']['FilePath']
+                              ) or err['DiagnosticMessage']['FilePath'] == '':
+          continue  # pragma: no cover
+        sline, schar = api.clang_tidy.get_line_from_offset(
+            api.path.abspath(
+                build_dir.join(err['DiagnosticMessage']['FilePath'])),
+            err['DiagnosticMessage']['FileOffset'])
+        api.tricium.add_comment(
+            'Lint/%s_%s' % (linter.category, err['DiagnosticName']),
+            linter.warning %
+            (err['DiagnosticName'], err['DiagnosticMessage']['Message']),
+            os.path.relpath(
+                str(err['DiagnosticMessage']['FilePath']),
+                str(checkout.root_dir)),
+            start_line=sline,
+            start_char=schar,
+            end_line=sline,
+            end_char=schar,
+        )
 
 
 def RunSteps(api, project, manifest, remote, name, linters):
@@ -244,7 +250,8 @@ def GenTests(api):
           ref='HEAD',
           linters=['ClangTidy'],
           paths=['path/to/file', 'other/path/to/file']) + api.step_data(
-              'clang-tidy.load yaml', stdout=api.json.output(has_errors_json)))
+              'clang-tidy.run clang-tidy.load yaml',
+              stdout=api.json.output(has_errors_json)))
 
   yield (api.test('fuchsia') + api.buildbucket.try_build(
       git_repo='https://fuchsia.googlesource.com/fuchsia',) + api.properties(
@@ -255,7 +262,8 @@ def GenTests(api):
           ref='HEAD',
           linters=['ClangTidy'],
           paths=['path/to/file', 'other/path/to/file']) + api.step_data(
-              'clang-tidy.load yaml', stdout=api.json.output(has_errors_json)))
+              'clang-tidy.run clang-tidy.load yaml',
+              stdout=api.json.output(has_errors_json)))
 
   yield (api.test('govet') + api.buildbucket.try_build(
       git_repo='https://fuchsia.googlesource.com/fuchsia',) + api.properties(
