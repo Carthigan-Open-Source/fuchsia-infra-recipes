@@ -173,6 +173,13 @@ class FuchsiaTestResults(object):
         if self._api.testing.upload_to_catapult:
           self._api.upload.test_outputs_to_catapult(self._artifacts_dir)
 
+      self._api.gsutil.ensure_gsutil()
+      self._api.gsutil.upload(
+          bucket=gcs_bucket,
+          src=self._api.json.input(self.raw_summary),
+          dst='%s/summary.json' % self._env_name,
+      )
+
       if process_coverage_data:
         assert self._symbolizer_output
         self._api.testing._process_coverage(self, gcs_bucket,
