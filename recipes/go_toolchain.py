@@ -94,22 +94,8 @@ def RunSteps(api, platform, tryjob):
     api.step('build', [go_dir.join('src', 'make.bash')])
 
     if host_platform == target_platform:
-      run_bash = go_dir.join('src', 'run.bash')
-
-      # The recipe engine leaks a file descriptor into the environment, and
-      # this ends up propagating through tests until it eventually results in
-      # https://github.com/golang/go/issues/24285. This change closes FD 3
-      # in run.bash, ensuring that when the test runs, FD numbers will be
-      # as expected.
-      with api.step.nest('update run.bash'):
-        txt = api.file.read_text(
-            'read', run_bash, test_data='#!/bin/bash\n# lol')
-        nlpos = txt.find('\n')
-        txt = txt[:nlpos + 1] + 'exec 3>&-' + txt[nlpos:]
-        api.file.write_text('overwrite', run_bash, txt)
-        api.step('chmod', ['chmod', '0755', run_bash])
-
       with api.context(env_prefixes={'PATH': [go_dir.join('bin')]}):
+        run_bash = go_dir.join('src', 'run.bash')
         api.step('test', [run_bash, '--no-rebuild'])
 
   # Remove after testing, as some tests may rely on the contents.
