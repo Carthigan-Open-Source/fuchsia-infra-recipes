@@ -196,10 +196,10 @@ def filter_arm64_zedboot_images(device_type, build_artifacts):
   # recovery partition, we do not want to send the build Zedboot to
   # overwrite it.
   if build_artifacts.target == 'arm64' and device_type != 'QEMU':
-    for image in build_artifacts.images.keys():
-      if 'bootserver_pave' in build_artifacts.images[image]:
-        build_artifacts.images[image]['bootserver_pave'] = [
-            x for x in build_artifacts.images[image]['bootserver_pave']
+    for image in build_artifacts.images.values():
+      if 'bootserver_pave' in image:
+        image['bootserver_pave'] = [
+            x for x in image['bootserver_pave']
             if x not in ('--zirconb', '--zirconr')
         ]
 
