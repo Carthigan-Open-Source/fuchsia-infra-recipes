@@ -62,9 +62,9 @@ fx rustfmt <GN target>''',
 
 GoFmt = Formatter(
     category='GoFmt',
-    args=['-w'],
+    args=['-s', '-w'],
     path=['bin', 'gofmt'],
-    warning='File not formatted properly.\nRun the following to format:\n\ngo fmt %s',
+    warning='File not formatted properly.\nRun the following to format:\n\ngo fmt -s -w %s',
 )
 
 Yapf = Formatter(

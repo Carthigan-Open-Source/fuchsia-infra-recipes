@@ -248,6 +248,7 @@
   {
     "cmd": [
       "[START_DIR]/cipd/bin/gofmt",
+      "-s",
       "-w",
       "/path/to/file.go"
     ],
