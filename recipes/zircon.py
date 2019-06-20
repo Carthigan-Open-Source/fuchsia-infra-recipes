@@ -248,8 +248,6 @@ def IsolateImages(api,
   image_manifest_path = build_dir.join(image_manifest_name)
   images_raw = api.json.dumps(images, indent=2)
   api.file.write_raw('write image manifest', image_manifest_path, images_raw)
-  api.step.active_result.presentation.logs[image_manifest_name] = (
-      images_raw.splitlines())
   isolated.add_files([image_manifest_path] + list(extra_files))
   return isolated.archive('isolate zircon images')
 
@@ -650,7 +648,6 @@ def _BlockDeviceTestExtraUserManifestLines(api, tmp_dir, block_device_path):
     test_sh_basename = '%s.sh' % name
     test_sh_path = tmp_dir.join(test_sh_basename)
     api.file.write_text('write %s_sh' % name, test_sh_path, '\n'.join(test_sh))
-    api.step.active_result.presentation.logs[test_sh_basename] = test_sh
     # Put it under test/fs/ so that runtests finds it. See kDefaultTestDirs in
     # runtests.
     extra_user_manifest_entries['test/fs/%s' % test_sh_basename] = test_sh_path
@@ -698,7 +695,6 @@ def Build(api, target, variants, gn_args, src_dir, test_cmd, needs_blkdev,
     # power off the device (via `dm poweroff`).
     runcmds.extend([test_cmd])
   api.file.write_text('write runcmds', runcmds_path, '\n'.join(runcmds))
-  api.step.active_result.presentation.logs['runcmds.sh'] = runcmds
 
   manifest = {RUNCMDS_BOOTFS_PATH: runcmds_path}
 

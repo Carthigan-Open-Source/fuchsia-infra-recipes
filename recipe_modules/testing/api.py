@@ -394,7 +394,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if shard is None or shard.targets_fuchsia:
       image_list = build_artifacts.images.values()
       image_manifest_path = isolate_tree.root.join(IMAGES_JSON)
-      self._write_json('write image manifest', image_list, image_manifest_path)
+      self.m.file.write_json(
+          'write image manifest', image_manifest_path, image_list, indent=2)
       for image in image_list:
         register_link(image['path'])
 
@@ -491,7 +492,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     else:
       runcmds.extend(test_cmds)
     self.m.file.write_text('write runcmds', output_path, '\n'.join(runcmds))
-    self.m.step.active_result.presentation.logs['runcmds'] = runcmds
 
   def _construct_qemu_task_request(self, task_name, build_artifacts, pool,
                                    timeout_secs, secret_bytes):
@@ -689,9 +689,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     isolate_tree = self.m.file.symlink_tree(root=self.m.path.mkdtemp('isolate'))
 
     test_manifest = 'tests.json'
-    self._write_json('write test manifest',
-                     [test.render_to_jsonish() for test in shard.tests],
-                     isolate_tree.root.join(test_manifest))
+    self.m.file.write_json(
+        'write test manifest',
+        isolate_tree.root.join(test_manifest),
+        [test.render_to_jsonish() for test in shard.tests],
+        indent=2)
 
     cmd = []
     outputs = []
@@ -741,8 +743,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             'memory': 8096 if 'asan' in build_artifacts.variants else 4096,
             'kvm': True,
         }]
-        self._write_json('write qemu config', qemu_config,
-                         isolate_tree.root.join('qemu.json'))
+        self.m.file.write_json(
+            'write qemu config',
+            isolate_tree.root.join('qemu.json'),
+            qemu_config,
+            indent=2)
         ensure_file.add_package(
             'fuchsia/qemu/${platform}', self.qemu_version, subdir='qemu')
 
@@ -1072,8 +1077,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             dest=runtests_file,
             text_data='\n'.join(test_locations) + '\n',
         )
-        self.m.step.active_result.presentation.logs['tests-%s' %
-                                                    shard.name] = test_locations
 
         # Produce runcmds script for shard.
         runtests_file_bootfs_path = 'infra/shard.run'
@@ -1291,18 +1294,3 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     except:
       update_presentation()
       raise
-
-  # This method cannot live in api.json, as it makes use of api.file, which
-  # already depends on api.json.
-  def _write_json(self, step_name, obj, path):
-    """Write a python object to JSON.
-
-    Args:
-      step_name (str): The name of the step.
-      obj (Python object): Python object to be written as JSON.
-      path (Path): The path at which to write the file.
-    """
-    obj_raw = self.m.json.dumps(obj, indent=2)
-    self.m.file.write_raw(step_name, path, obj_raw)
-    self.m.step.active_result.presentation.logs[self.m.path.basename(path)] = (
-        obj_raw.splitlines())

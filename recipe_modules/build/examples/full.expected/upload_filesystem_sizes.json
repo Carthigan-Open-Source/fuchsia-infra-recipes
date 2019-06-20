@@ -400,7 +400,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"build_type\": \"debug\", \n  \"target\": \"x64\", \n  \"variants\": []\n}",
+      "{\n  \"variants\": [], \n  \"target\": \"x64\", \n  \"build_type\": \"debug\"\n}",
       "[START_DIR]/args.json"
     ],
     "infra_step": true,
@@ -408,9 +408,9 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@args.json@{@@@",
-      "@@@STEP_LOG_LINE@args.json@  \"build_type\": \"debug\", @@@",
+      "@@@STEP_LOG_LINE@args.json@  \"variants\": [], @@@",
       "@@@STEP_LOG_LINE@args.json@  \"target\": \"x64\", @@@",
-      "@@@STEP_LOG_LINE@args.json@  \"variants\": []@@@",
+      "@@@STEP_LOG_LINE@args.json@  \"build_type\": \"debug\"@@@",
       "@@@STEP_LOG_LINE@args.json@}@@@",
       "@@@STEP_LOG_END@args.json@@@"
     ]

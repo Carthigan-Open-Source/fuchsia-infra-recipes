@@ -149,18 +149,24 @@ class BuildArtifacts(object):
     }
     with api.step.nest('isolate build artifacts'):
       self._args_file = api.path['start_dir'].join(layout.args)
-      _write_json(api=api, obj=args, path=self._args_file)
+      api.file.write_json(
+          'write %s' % layout.args, data=args, dest=self._args_file, indent=2)
 
       self._images_file = api.path['start_dir'].join(layout.images)
-      _write_json(api=api, obj=self._images, path=self._images_file)
+      api.file.write_json(
+          'write %s' % layout.images,
+          data=self._images,
+          dest=self._images_file,
+          indent=2)
 
       if not self._shards:
         self._shards = []
       self._shards_file = api.path['start_dir'].join(layout.shards)
-      _write_json(
-          api=api,
-          obj=[s.render_to_jsonish() for s in self._shards],
-          path=self._shards_file)
+      api.file.write_json(
+          'write %s' % layout.shards,
+          data=[s.render_to_jsonish() for s in self._shards],
+          dest=self._shards_file,
+          indent=2)
 
       return _Isolator(api, layout).isolate(self)
 
@@ -416,17 +422,3 @@ class _Isolator(object):
           linkname=root.join(layout.secret_specs),
           target=inputs._secret_specs,
       )
-
-
-def _write_json(api, obj, path):
-  """Write a python object to JSON.
-
-  Args:
-    obj (Python object): Python object to be written as JSON.
-    path (Path): The path at which to write the file.
-  """
-  step_name = 'write %s' % api.path.basename(path)
-  obj_raw = api.json.dumps(obj, indent=2)
-  api.file.write_raw(step_name, path, obj_raw)
-  api.step.active_result.presentation.logs[api.path.basename(path)] = (
-      obj_raw.splitlines())

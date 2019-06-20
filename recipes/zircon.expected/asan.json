@@ -254,14 +254,7 @@
       "@@@STEP_LOG_LINE@runcmds@runtests -o /tmp/infra-test-output @@@",
       "@@@STEP_LOG_LINE@runcmds@umount /tmp/infra-test-output@@@",
       "@@@STEP_LOG_LINE@runcmds@dm poweroff@@@",
-      "@@@STEP_LOG_END@runcmds@@@",
-      "@@@STEP_LOG_LINE@runcmds.sh@mkdir /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds.sh@waitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000@@@",
-      "@@@STEP_LOG_LINE@runcmds.sh@mount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds.sh@runtests -o /tmp/infra-test-output @@@",
-      "@@@STEP_LOG_LINE@runcmds.sh@umount /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds.sh@dm poweroff@@@",
-      "@@@STEP_LOG_END@runcmds.sh@@@"
+      "@@@STEP_LOG_END@runcmds@@@"
     ]
   },
   {

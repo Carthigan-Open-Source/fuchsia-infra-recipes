@@ -78,8 +78,6 @@ class ClangTidyApi(recipe_api.RecipeApi):
       ).json.output
     compdb_raw = self.m.json.dumps(compdb, indent=2)
     self.m.file.write_raw('write merged compdb', compdb_merged, compdb_raw)
-    self.m.step.active_result.presentation.logs[
-        'compile_commands.json'] = compdb_raw.splitlines()
     return compdb_merged
 
   def get_line_from_offset(self, f, offset):
