@@ -538,12 +538,12 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       '-use-kvm'
     ] # yapf: disable
 
-    if 'asan' in build_artifacts.variants:
+    if [v for v in ['asan', 'profile'] if v in build_artifacts.variants]:
       botanist_cmd.extend([
           '-cpu',
           str(8),
           '-memory',
-          str(8096),
+          str(8192),
       ])
 
     # storage-full not being present signifies the exclusion of the system
@@ -737,9 +737,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             'type': 'qemu',
             'path': './qemu/bin',
             'target': build_artifacts.target,
-            # TODO(joshuaseaton): Make cpu and memory values defaults.
-            'cpu': 8 if 'asan' in build_artifacts.variants else 4,
-            'memory': 8096 if 'asan' in build_artifacts.variants else 4096,
+            'cpu': 8,
+            'memory': 8192,
             'kvm': True,
         }]
         self.m.file.write_json(
