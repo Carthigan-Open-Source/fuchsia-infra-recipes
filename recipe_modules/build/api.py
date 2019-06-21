@@ -630,10 +630,28 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
       image_manifest.extend(zedboot_image_manifest)
 
+      zircon_ninja = self.m.json.read(
+          'read zircon ninja instructions',
+          build.fuchsia_build_dir.join(ZIRCON_JSON),
+          step_test_data=lambda: self.test_api.mock_zircon_instructions(
+              build.target, '../build-zircon')).json.output
+
+      zircon_build_dir_str = self.m.path.realpath(
+          build.fuchsia_build_dir.join(zircon_ninja['dir']))
+      build._zircon_build_dir = self.m.path.abs_to_path(zircon_build_dir_str)
+
+      # Image targets to be passed to the Zircon build.
+      zircon_image_ninja_targets = []
+
       for image in image_manifest:
         name = image['name']
         path = image['path']
         image_type = image['type']
+
+        realpath = self.m.path.realpath(build.fuchsia_build_dir.join(path))
+        in_zircon = realpath.startswith(zircon_build_dir_str)
+        if in_zircon:
+          path = os.path.relpath(realpath, zircon_build_dir_str)
 
         # If an image is used in paving or netbooting, its manifest entry will
         # specify what flags to pass to the bootserver when doing so;
@@ -649,7 +667,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         include_archive = name in archives_to_build and image_type == 'tgz'
 
         if include_image or include_archive:
-          ninja_targets.append(path)
+          if in_zircon:
+            zircon_image_ninja_targets.append(path)
+          else:
+            ninja_targets.append(path)
           if include_image:
             build.images[name] = image
           else:
@@ -688,16 +709,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         if test.os != 'fuchsia':
           ninja_targets.append(test.path)
 
-      zircon_ninja = self.m.json.read(
-          'read zircon ninja instructions',
-          build.fuchsia_build_dir.join(ZIRCON_JSON),
-          step_test_data=lambda: self.test_api.mock_zircon_instructions(
-              build.target, '../build-zircon')).json.output
-
-      build._zircon_build_dir = self.m.path.abs_to_path(
-          self.m.path.realpath(
-              build.fuchsia_build_dir.join(zircon_ninja['dir'])))
-
       if build_generated_sources:
         # If specified, explicitly build the generated files. This is used by
         # tooling to get a minimal build to have all necessary headers present.
@@ -716,6 +727,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       else:
         # Otherwise, get the specified ones from Fuchsia.
         zircon_ninja_targets = zircon_ninja['targets']
+
+      zircon_ninja_targets.extend(zircon_image_ninja_targets)
 
       # ninja_targets prefixed with 'zircon/' are intended to be passed to the
       # zircon ninja invocation.
