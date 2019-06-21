@@ -85,13 +85,6 @@ PROPERTIES = {
             default=False),
     'sdk_id':
         Property(kind=str, help='SDK version id', default=None),
-    'embedded_images':
-        Property(
-            kind=bool,
-            help='Whether to build embedded SDK images separately; this is a '
-            'transitional property while consumers migrate off embedded '
-            'images.',
-            default=False),
     'tryjob':
         Property(
             kind=bool,
@@ -217,8 +210,7 @@ def RelocateArtifacts(api, builds, companion_images, sdk_id):
 
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
-             sdk_name, cipd_root, companion_images, publish, sdk_id,
-             embedded_images, tryjob):
+             sdk_name, cipd_root, companion_images, publish, sdk_id, tryjob):
   build = api.buildbucket.build
 
   revision = build.input.gitiles_commit.id
@@ -252,19 +244,6 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
     sdk_schedule_reqs.append(
         api.buildbucket.schedule_request(
             builder=builder_name, properties=properties))
-
-  if embedded_images:
-    properties.update({
-        'ninja_targets': ['sdk/archive/images.tar.gz'],
-    })
-    embedded_image_builder_names = [
-        'sdk-images-%s' % target for target in TARGETS
-    ]
-    for builder_name in embedded_image_builder_names:
-      sdk_schedule_reqs.append(
-          api.buildbucket.schedule_request(
-              builder=builder_name, properties=properties))
-    builder_names.extend(embedded_image_builder_names)
 
   sdk_builds.extend(
       api.buildbucket.schedule(
@@ -578,8 +557,6 @@ def GenTests(api):
       }])
 
   yield (api.test('local_ci') + topaz_local_ci + ci_subbuilds)
-  yield (api.test('local_ci_with_embedded') + topaz_local_ci +
-         ci_subbuilds_with_images + api.properties(embedded_images=True))
   yield (api.test('local_cq') + topaz_local_cq + cq_subbuilds)
   yield (api.test('snapshot_ci') + topaz_local_ci +
          api.properties(checkout_snapshot=True) + ci_subbuilds)
