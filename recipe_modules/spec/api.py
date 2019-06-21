@@ -35,7 +35,7 @@ class SpecApi(recipe_api.RecipeApi):
         return self._build_init_path
 
   def load_from_build(self, build, spec_remote, spec_dir, Type):
-    """Loads a textproto message from the given Buildbucket build input.
+    """Loads a spec message from the given Buildbucket build input.
 
     If the build input is for a gitiles commit, the Gitiles host, project,
     and ref are inferred from the build input and the spec is fetched from
@@ -84,13 +84,13 @@ class SpecApi(recipe_api.RecipeApi):
     if step_result.retcode == 2:
       raise SpecApi.NotFoundError()
 
-    textproto = step_result.stdout.strip()
-    if not textproto:
+    spec = step_result.stdout.strip()
+    if not spec:
       # Return parse error if the file is empty. google.protobuf considers
       # that a valid proto so this results in an empty spec otherwise.
       raise SpecApi.ParseError('file is empty')
 
     try:
-      return textpb.Merge(textproto, Type())
+      return textpb.Merge(spec, Type())
     except Exception as e:
       raise SpecApi.ParseError(e)
