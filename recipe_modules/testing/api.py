@@ -1023,7 +1023,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             outputs=test_results_map,
             api=self.m,
             symbolizer_output=symbolizer_output,
-            artifacts_dir=output_dir,
         )
         self.analyze_test_results(test_results)
         return test_results
