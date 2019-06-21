@@ -191,6 +191,19 @@ class FuchsiaTestResults(object):
                                        ', '.join(failed_tests))
 
 
+def filter_arm64_zedboot_images(device_type, build_artifacts):
+  # arm64 hardware targets have a stable version of Zedboot on their
+  # recovery partition, we do not want to send the build Zedboot to
+  # overwrite it.
+  if build_artifacts.target == 'arm64' and device_type != 'QEMU':
+    for image in build_artifacts.images.keys():
+      if 'bootserver_pave' in build_artifacts.images[image]:
+        build_artifacts.images[image]['bootserver_pave'] = [
+            x for x in build_artifacts.images[image]['bootserver_pave']
+            if x not in ('--zirconb', '--zirconr')
+        ]
+
+
 class FuchsiaTestApi(recipe_api.RecipeApi):
   """An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds."""
 
@@ -936,17 +949,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         manifest={RUNCMDS_BOOTFS_PATH: runcmds_path},
     )
     build_artifacts.images[zbi_name]['path'] = new_zbi_filename
-
-    # arm64 hardware targets have a stable version of Zedboot on their
-    # recovery partition, we do not want to send the build Zedboot to
-    # overwrite it.
-    if build_artifacts.target == 'arm64' and device_type != 'QEMU':
-      for image in build_artifacts.images.keys():
-        if 'bootserver_pave' in build_artifacts.images[image]:
-          build_artifacts.images[image]['bootserver_pave'] = [
-              x for x in build_artifacts.images[image]['bootserver_pave']
-              if x not in ('--zirconb', '--zirconr')
-          ]
+    filter_arm64_zedboot_images(device_type, build_artifacts)
 
     if device_type == 'QEMU':
       secret_bytes = ''
@@ -1109,17 +1112,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
               },
           )
           build_artifacts.images['zircon-a']['path'] = shard_zbi_filename
-
-        # arm64 hardware targets have a stable version of Zedboot on their
-        # recovery partition, we do not want to send the build Zedboot
-        # to overwrite it.
-        if build_artifacts.target == 'arm64' and shard.device_type != 'QEMU':
-          for image in build_artifacts.images.keys():
-            if 'bootserver_pave' in build_artifacts.images[image]:
-              build_artifacts.images[image]['bootserver_pave'] = [
-                  x for x in build_artifacts.images[image]['bootserver_pave']
-                  if x not in ('--zirconb', '--zirconr')
-              ]
+        filter_arm64_zedboot_images(shard.device_type, build_artifacts)
 
         if is_legacy_qemu[shard.name]:
           task_requests.append(
