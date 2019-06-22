@@ -92,9 +92,6 @@ PROPERTIES = {
             default=False),
 }
 
-GCS_PATH_TEMPLATE = 'sdk/%s/%s-amd64'
-CIPD_PKG_NAME_TEMPLATE = '%s/sdk/%s/${platform}'
-
 
 def CheckBuildsStatus(api, builds, build_group_name):
   """
@@ -353,14 +350,17 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
     # sdk_id.
     RelocateArtifacts(api, image_builds, companion_images, build.id)
 
-  gcs_archive_path = GCS_PATH_TEMPLATE % (sdk_name, api.platform.name)
-  cipd_pkg_name = CIPD_PKG_NAME_TEMPLATE % (cipd_root, sdk_name)
+  gcs_archive_path = 'sdk/%s/%s-amd64' % (sdk_name, api.platform.name)
+  new_gcs_archive_path = 'development/%s/sdk/%s-amd64/%s.tar.gz' % (
+      sdk_id, api.platform.name, sdk_name)
+  cipd_pkg_name = '%s/sdk/%s/${platform}' % (cipd_root, sdk_name)
 
   UploadRawSdk(
       api,
       sdk_name='raw-core-sdk',
       gcs_archive_bucket=gcs_bucket,
       gcs_archive_path=gcs_archive_path,
+      new_gcs_archive_path=new_gcs_archive_path,
       cipd_pkg_name=cipd_pkg_name,
       archive_path=full_archive_path,
       revision=revision,
@@ -370,8 +370,8 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
 
 
 def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
-                 cipd_pkg_name, archive_path, revision, update_latest, sdk_id,
-                 build_id):
+                 new_gcs_archive_path, cipd_pkg_name, archive_path, revision,
+                 update_latest, sdk_id, build_id):
   sdk_dir = api.path['cleanup'].join(sdk_name)
 
   # Extract the archive to a directory for CIPD processing.
@@ -386,12 +386,13 @@ def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
 
   if revision:
     with api.step.nest('upload ' + sdk_name):
-      # Upload the raw SDK to GCS and CIPD. Only upload sdk_id when
-      # update_latest is true.
+      # Upload the SDK to GCS and CIPD. Only upload sdk_id when update_latest is
+      # true.
       UploadArchive(
           api,
           gcs_archive_bucket=gcs_archive_bucket,
           gcs_archive_path=gcs_archive_path,
+          new_gcs_archive_path=new_gcs_archive_path,
           cipd_pkg_name=cipd_pkg_name,
           sdk=archive_path,
           out_dir=sdk_dir,
@@ -402,8 +403,9 @@ def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
       )
 
 
-def UploadArchive(api, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, sdk,
-                  out_dir, revision, update_latest, sdk_id, build_id):
+def UploadArchive(api, gcs_archive_bucket, gcs_archive_path,
+                  new_gcs_archive_path, cipd_pkg_name, sdk, out_dir, revision,
+                  update_latest, sdk_id, build_id):
   api.gsutil.upload(
       bucket=gcs_archive_bucket,
       src=sdk,
@@ -412,6 +414,16 @@ def UploadArchive(api, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, sdk,
       name='upload fuchsia-sdk %s' % sdk_id,
       # Publicly available.
       unauthenticated_url=True)
+
+  api.gsutil.upload(
+      bucket=gcs_archive_bucket,
+      src=sdk,
+      dst=new_gcs_archive_path,
+      link_name='archive',
+      name='upload new fuchsia-sdk %s' % sdk_id,
+      # Publicly available.
+      unauthenticated_url=True)
+
   # Only upload a snapshot if this build was invoked by the scheduler.  If the
   # sdk_id equals the build_id then the sdk_id was not passed as a property by
   # another recipe.
@@ -439,6 +451,12 @@ def UploadArchive(api, gcs_archive_bucket, gcs_archive_path, cipd_pkg_name, sdk,
         dst='%s/LATEST_ARCHIVE' % gcs_archive_path,
         link_name='LATEST_ARCHIVE',
         name='upload latest sdk_id')
+    api.gsutil.upload(
+        bucket=gcs_archive_bucket,
+        src=sdk_id_path,
+        dst='development/LATEST',
+        link_name='LATEST',
+        name='upload new latest sdk_id')
 
   # Upload the SDK to CIPD as well.
   pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)

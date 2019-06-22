@@ -1023,6 +1023,26 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/merged_sdk_archive.tar.gz",
+      "gs://fuchsia/development/8945511751514863184/sdk/linux-amd64/core.tar.gz"
+    ],
+    "infra_step": true,
+    "name": "upload raw-core-sdk.upload new fuchsia-sdk 8945511751514863184",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@archive@https://storage.googleapis.com/fuchsia/development/8945511751514863184/sdk/linux-amd64/core.tar.gz@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd/jiri/jiri",
       "snapshot",
       "-vv",
@@ -1092,6 +1112,26 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@LATEST_ARCHIVE@https://storage.cloud.google.com/fuchsia/sdk/core/linux-amd64/LATEST_ARCHIVE@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/sdk_id",
+      "gs://fuchsia/development/LATEST"
+    ],
+    "infra_step": true,
+    "name": "upload raw-core-sdk.upload new latest sdk_id",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@LATEST@https://storage.cloud.google.com/fuchsia/development/LATEST@@@"
     ]
   },
   {
