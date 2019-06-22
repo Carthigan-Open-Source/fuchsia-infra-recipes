@@ -149,6 +149,8 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
       ])
   ]
 
+  boots_per_revision = 1
+
   # This builds Fuchsia at the given revision and kicks off a swarming task
   # to run the tests.  It returns a function that, when called, will wait
   # for the swarming job to complete and return the test results.  This
@@ -177,33 +179,44 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
       api.step('binary size data', ['cat', snapshot_file])
 
       build_artifacts = build.get_artifacts()
-      collect_func = api.testing.deprecated_test_async(
-          build_artifacts=build_artifacts,
-          pool=test_pool,
-          pave=pave,
-          test_cmds=test_cmds,
-          device_type=device_type,
-          timeout_secs=test_timeout_secs,
-          # TODO(PT-119): Force perf tests to run on NUCs in 1842.  Newer NUCs have
-          # a slightly slower drive which appears to be effecting the large writes
-          # that some perf tests perform.
-          extra_dimensions={
-              'zone': 'cloud',
-          },
-      )
+      collect_funcs = []
+      for boot_idx in xrange(boots_per_revision):
+        with api.step.nest('boot %d of %d' %
+                           (boot_idx + 1, boots_per_revision)):
+          collect_funcs.append(
+              api.testing.deprecated_test_async(
+                  build_artifacts=build_artifacts,
+                  pool=test_pool,
+                  pave=pave,
+                  test_cmds=test_cmds,
+                  device_type=device_type,
+                  timeout_secs=test_timeout_secs,
+                  # TODO(PT-119): Force perf tests to run on NUCs in 1842.
+                  # Newer NUCs have a slightly slower drive which appears to be
+                  # effecting the large writes that some perf tests perform.
+                  extra_dimensions={
+                      'zone': 'cloud',
+                  }))
 
     def finish_func():
       with api.step.nest('collect results for "%s" revision' % before_or_after):
-        test_results = collect_func()
-        # Make a copy of the perf test results directory.
-        copied_dir = api.path['start_dir'].join('perf_results_%s' %
-                                                before_or_after)
-        api.step('copy perf test results',
-                 ['cp', '-r', test_results.results_dir, copied_dir])
+        results_dir = api.path['start_dir'].join('perf_results_%s' %
+                                                 before_or_after)
+        by_boot_dir = results_dir.join('by_boot')
+        api.step('make results directory', ['mkdir', '-p', by_boot_dir])
+        for boot_idx, collect_func in enumerate(collect_funcs):
+          with api.step.nest('boot %d of %d' %
+                             (boot_idx + 1, boots_per_revision)):
+            test_results = collect_func()
+            # Make a copy of the perf test results directory.
+            api.step('copy perf test results', [
+                'cp', '-r', test_results.results_dir,
+                by_boot_dir.join('boot%06d' % boot_idx)
+            ])
 
         return {
             'binary_size_data_file': copied_file,
-            'perf_test_results_dir': copied_dir
+            'perf_test_results_dir': results_dir
         }
 
     return finish_func
@@ -237,10 +250,10 @@ def GenTests(api):
   step = api.testing.tasks_step_data(
       api.fuchsia.m.swarming.task_result(
           id='1', name='test', outputs=['output.fs']))
-  step.step_data['collect results for "before" revision.collect'] = \
-      step.step_data['collect']
-  step.step_data['collect results for "after" revision.collect'] = \
-      step.step_data['collect']
+  step.step_data['collect results for "before" revision.boot 1 of 1.collect'] \
+      = step.step_data['collect']
+  step.step_data['collect results for "after" revision.boot 1 of 1.collect'] \
+      = step.step_data['collect']
   del step.step_data['collect']
 
   yield api.fuchsia.test(

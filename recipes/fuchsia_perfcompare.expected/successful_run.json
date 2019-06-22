@@ -702,6 +702,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build and launch tests for \"before\" revision.boot 1 of 1",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "python",
       "-u",
@@ -713,9 +720,9 @@
       "[CLEANUP]/runcmds"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"before\" revision.write runcmds",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 1.write runcmds",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@runcmds@mkdir /tmp/infra-test-output@@@",
       "@@@STEP_LOG_LINE@runcmds@waitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000@@@",
       "@@@STEP_LOG_LINE@runcmds@mount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output@@@",
@@ -734,9 +741,9 @@
       "-e",
       "infra/runcmds=[CLEANUP]/runcmds"
     ],
-    "name": "build and launch tests for \"before\" revision.create test zbi",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 1.create test zbi",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -745,9 +752,9 @@
       "[CLEANUP]/isolate_tmp_2/output.fs@1G",
       "create"
     ],
-    "name": "build and launch tests for \"before\" revision.create test image",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 1.create test image",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -762,9 +769,9 @@
       "[CLEANUP]/isolate_tmp_2/images.json"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"before\" revision.write image manifest",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 1.write image manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@images.json@[@@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",
       "@@@STEP_LOG_LINE@images.json@    \"path\": \"boot-created_by_recipe.bin\", @@@",
@@ -830,16 +837,16 @@
       "{\"[START_DIR]/out/x64/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_2/boot-created_by_recipe.bin\"], \"[START_DIR]/out/x64/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_2/fuchsia.esp.blk\"], \"[START_DIR]/out/x64/fvm.blk\": [\"[CLEANUP]/isolate_tmp_2/fvm.blk\"], \"[START_DIR]/out/x64/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_2/fvm.sparse.blk\"], \"[START_DIR]/out/x64/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_2/netboot.zbi\"], \"[START_DIR]/out/x64/test-infra.zbi\": [\"[CLEANUP]/isolate_tmp_2/test-infra.zbi\"], \"[START_DIR]/out/x64/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_2/zircon-r.zbi\"]}"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"before\" revision.create tree of build artifacts",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 1.create tree of build artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "build and launch tests for \"before\" revision.ensure isolated",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 1.ensure isolated",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -854,9 +861,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"before\" revision.ensure isolated.ensure_installed",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 1.ensure isolated.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -885,17 +892,17 @@
       "[CLEANUP]/isolate_tmp_2:."
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"before\" revision.isolate build artifacts",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 1.isolate build artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "build and launch tests for \"before\" revision.ensure swarming",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 1.ensure swarming",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -910,9 +917,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"before\" revision.ensure swarming.ensure_installed",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 1.ensure swarming.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -938,9 +945,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"before\" revision.trigger 1 task",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 1.trigger 1 task",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"tasks\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -1410,6 +1417,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "build and launch tests for \"after\" revision.boot 1 of 1",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "python",
       "-u",
@@ -1421,9 +1435,9 @@
       "[CLEANUP]/runcmds"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"after\" revision.write runcmds",
+    "name": "build and launch tests for \"after\" revision.boot 1 of 1.write runcmds",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@runcmds@mkdir /tmp/infra-test-output@@@",
       "@@@STEP_LOG_LINE@runcmds@waitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000@@@",
       "@@@STEP_LOG_LINE@runcmds@mount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output@@@",
@@ -1442,9 +1456,9 @@
       "-e",
       "infra/runcmds=[CLEANUP]/runcmds"
     ],
-    "name": "build and launch tests for \"after\" revision.create test zbi",
+    "name": "build and launch tests for \"after\" revision.boot 1 of 1.create test zbi",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1453,9 +1467,9 @@
       "[CLEANUP]/isolate_tmp_3/output.fs@1G",
       "create"
     ],
-    "name": "build and launch tests for \"after\" revision.create test image",
+    "name": "build and launch tests for \"after\" revision.boot 1 of 1.create test image",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1470,9 +1484,9 @@
       "[CLEANUP]/isolate_tmp_3/images.json"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"after\" revision.write image manifest",
+    "name": "build and launch tests for \"after\" revision.boot 1 of 1.write image manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@images.json@[@@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",
       "@@@STEP_LOG_LINE@images.json@    \"path\": \"boot-created_by_recipe.bin\", @@@",
@@ -1538,9 +1552,9 @@
       "{\"[START_DIR]/out/x64/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_3/boot-created_by_recipe.bin\"], \"[START_DIR]/out/x64/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_3/fuchsia.esp.blk\"], \"[START_DIR]/out/x64/fvm.blk\": [\"[CLEANUP]/isolate_tmp_3/fvm.blk\"], \"[START_DIR]/out/x64/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_3/fvm.sparse.blk\"], \"[START_DIR]/out/x64/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_3/netboot.zbi\"], \"[START_DIR]/out/x64/test-infra.zbi\": [\"[CLEANUP]/isolate_tmp_3/test-infra.zbi\"], \"[START_DIR]/out/x64/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_3/zircon-r.zbi\"]}"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"after\" revision.create tree of build artifacts",
+    "name": "build and launch tests for \"after\" revision.boot 1 of 1.create tree of build artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1558,9 +1572,9 @@
       "[CLEANUP]/isolate_tmp_3:."
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"after\" revision.isolate build artifacts",
+    "name": "build and launch tests for \"after\" revision.boot 1 of 1.isolate build artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
@@ -1576,9 +1590,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"after\" revision.trigger 1 task",
+    "name": "build and launch tests for \"after\" revision.boot 1 of 1.trigger 1 task",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"tasks\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -1599,6 +1613,24 @@
   },
   {
     "cmd": [
+      "mkdir",
+      "-p",
+      "[START_DIR]/perf_results_before/by_boot"
+    ],
+    "name": "collect results for \"before\" revision.make results directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect results for \"before\" revision.boot 1 of 1",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[CACHE]/swarming_client/swarming",
       "collect",
       "-server",
@@ -1612,9 +1644,9 @@
       "0"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.collect",
+    "name": "collect results for \"before\" revision.boot 1 of 1.collect",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"1\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
@@ -1642,9 +1674,9 @@
   },
   {
     "cmd": [],
-    "name": "collect results for \"before\" revision.task results",
+    "name": "collect results for \"before\" revision.boot 1 of 1.task results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_END@symbolized logs@@@",
@@ -1663,10 +1695,10 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.task results.symbolize logs",
+    "name": "collect results for \"before\" revision.boot 1 of 1.task results.symbolize logs",
     "stdin": "hello world!",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1678,16 +1710,16 @@
       "[CLEANUP]/test_results/target/1"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.extract results",
+    "name": "collect results for \"before\" revision.boot 1 of 1.extract results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "collect results for \"before\" revision.all test results",
+    "name": "collect results for \"before\" revision.boot 1 of 1.all test results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1695,16 +1727,34 @@
       "cp",
       "-r",
       "[CLEANUP]/test_results/target/1",
-      "[START_DIR]/perf_results_before"
+      "[START_DIR]/perf_results_before/by_boot/boot000000"
     ],
-    "name": "collect results for \"before\" revision.copy perf test results",
+    "name": "collect results for \"before\" revision.boot 1 of 1.copy perf test results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect results for \"after\" revision"
+  },
+  {
+    "cmd": [
+      "mkdir",
+      "-p",
+      "[START_DIR]/perf_results_after/by_boot"
+    ],
+    "name": "collect results for \"after\" revision.make results directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "collect results for \"after\" revision"
+    "name": "collect results for \"after\" revision.boot 1 of 1",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1721,9 +1771,9 @@
       "0"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.collect",
+    "name": "collect results for \"after\" revision.boot 1 of 1.collect",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"1\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
@@ -1751,9 +1801,9 @@
   },
   {
     "cmd": [],
-    "name": "collect results for \"after\" revision.task results",
+    "name": "collect results for \"after\" revision.boot 1 of 1.task results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_END@symbolized logs@@@",
@@ -1772,10 +1822,10 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.task results.symbolize logs",
+    "name": "collect results for \"after\" revision.boot 1 of 1.task results.symbolize logs",
     "stdin": "hello world!",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1787,16 +1837,16 @@
       "[CLEANUP]/test_results/target/1"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.extract results",
+    "name": "collect results for \"after\" revision.boot 1 of 1.extract results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "collect results for \"after\" revision.all test results",
+    "name": "collect results for \"after\" revision.boot 1 of 1.all test results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1804,11 +1854,11 @@
       "cp",
       "-r",
       "[CLEANUP]/test_results/target/1",
-      "[START_DIR]/perf_results_after"
+      "[START_DIR]/perf_results_after/by_boot/boot000000"
     ],
-    "name": "collect results for \"after\" revision.copy perf test results",
+    "name": "collect results for \"after\" revision.boot 1 of 1.copy perf test results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
