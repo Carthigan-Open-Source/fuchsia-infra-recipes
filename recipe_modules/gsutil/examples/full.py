@@ -80,10 +80,12 @@ def RunSteps(api):
   api.gsutil('cat', 'gs://%s/foo' % bucket)
 
   any_file = api.gsutil.join('path/', 'to/', 'file/')
-  api.gsutil.upload_file_to_gcs(any_file, "bucket")
+  api.gsutil.upload_file_to_gcs(
+      source=any_file, bucket='bucket', subpath='dest_file')
 
   dir_path = api.gsutil.join('path/', 'to/', 'dir/')
-  api.gsutil.upload_directory_to_gcs(dir_path, 'bucket')
+  api.gsutil.upload_directory_to_gcs(
+      source=dir_path, bucket='bucket', subpath='dest_dir')
 
 
 def GenTests(api):

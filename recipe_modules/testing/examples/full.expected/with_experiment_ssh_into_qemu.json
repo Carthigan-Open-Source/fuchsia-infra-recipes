@@ -795,10 +795,10 @@
       "gs://fuchsia_infra/builds/8945511751514863184/QEMU"
     ],
     "infra_step": true,
-    "name": "upload QEMU test results.upload swarming_tmp_4 to fuchsia_infra",
+    "name": "upload QEMU test results.upload QEMU to fuchsia_infra",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@swarming_tmp_4@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/QEMU@@@"
+      "@@@STEP_LINK@QEMU@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/QEMU@@@"
     ]
   },
   {

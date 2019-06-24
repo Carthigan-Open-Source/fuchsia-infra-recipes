@@ -558,14 +558,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                   base + '.*',
                   test_data=(crashreports_dir.join('foo.sh'),
                              crashreports_dir.join('foo.cpp')))
-              tgz = temp.join(base + '.tar.gz')
-              archive = self.m.tar.create(tgz, compression='gzip')
+              tgz_basename = '%s.tar.gz' % base
+              tgz_path = temp.join(tgz_basename)
+              archive = self.m.tar.create(tgz_path, compression='gzip')
               for f in files:
                 archive.add(f, crashreports_dir)
-              archive.tar('create %s.tar.gz' % base)
+              archive.tar('create %s' % tgz_basename)
               self.m.gsutil.upload_file_to_gcs(
-                  path=tgz,
+                  source=tgz_path,
                   bucket=gcs_bucket,
+                  subpath=tgz_basename,
                   build_id=build_id,
               )
       raise
@@ -802,8 +804,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     # Upload archives.
     for path in build_results.archives.itervalues():
       self.m.gsutil.upload_file_to_gcs(
-          path=path,
+          source=path,
           bucket=gcs_bucket,
+          subpath=self.m.path.basename(path),
           build_id=build_id,
       )
     # Upload build metrics.
@@ -860,8 +863,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         'snapshot': snapshot,
     }
 
-    build_packages_entry_file = self.m.path['tmp_base'].join(
-        'system.snapshot.json')
+    basename = 'system.snapshot.json'
+    build_packages_entry_file = self.m.path['tmp_base'].join(basename)
 
     self.m.step(
         'write build_packages_entry_file',
@@ -869,8 +872,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         stdout=self.m.raw_io.output(leak_to=build_packages_entry_file))
 
     self.m.gsutil.upload_file_to_gcs(
-        path=build_packages_entry_file,
+        source=build_packages_entry_file,
         bucket=gcs_bucket,
+        subpath=basename,
         build_id=build_id,
     )
 
@@ -919,7 +923,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         pkgs.add_package('fuchsia/third_party/bloaty/${platform}', 'latest')
         self.m.cipd.ensure(cipd_dir, pkgs)
 
-    bloaty_file = self.m.path['cleanup'].join('bloaty.html')
+    bloaty_basename = 'bloaty.html'
+    bloaty_file = self.m.path['cleanup'].join(bloaty_basename)
     self.m.step(
         'bloaty',
         [
@@ -942,8 +947,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             str(min(self.m.platform.cpu_count, 32)),
         ])
     self.m.gsutil.upload_file_to_gcs(
-        path=bloaty_file,
+        source=bloaty_file,
         bucket=gcs_bucket,
+        subpath=bloaty_basename,
         build_id=build_id,
     )
 
@@ -990,15 +996,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
   def _upload_blobstats_output(self, build_results, gcs_bucket, build_id):
     """Runs the blobstats command and uploads the output files to GCS."""
-    blobstats_output_dir = self.m.path['cleanup'].join('blobstats')
+    dir_name = 'blobstats'
+    blobstats_output_dir = self.m.path['cleanup'].join(dir_name)
     if self._run_blobstats(build_results, blobstats_output_dir):
       # If blobstats failed, it's probably because the build intentionally
       # didn't produce the input files that blobstats requires. Blobstats is
       # generally just a nice-to-have anyway, so either way it's probably okay
       # to silently continue without uploading results if blobstats fails.
       self.m.gsutil.upload_directory_to_gcs(
-          path=blobstats_output_dir,
+          source=blobstats_output_dir,
           bucket=gcs_bucket,
+          subpath=dir_name,
           build_id=build_id,
       )
 
@@ -1052,8 +1060,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     for data in [gn_data, zircon_gn_data, ninja_data, zircon_ninja_data]:
       self.m.gsutil.upload_file_to_gcs(
-          path=data,
+          source=data,
           bucket=gcs_bucket,
+          subpath=self.m.path.basename(data),
           build_id=build_id,
       )
 

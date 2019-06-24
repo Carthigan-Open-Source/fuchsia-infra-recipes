@@ -165,11 +165,12 @@ class FuchsiaTestResults(object):
 
       if self._artifacts_dir:
         self._api.gsutil.upload_directory_to_gcs(
-            self._artifacts_dir,
-            gcs_bucket,
+            source=self._artifacts_dir,
+            bucket=gcs_bucket,
             # Namespace with the test environment name to avoid collision
             # of artifacts across shards.
-            subpath=self._env_name)
+            subpath=self._env_name,
+        )
 
       if process_coverage_data:
         assert self._symbolizer_output

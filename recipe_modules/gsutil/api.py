@@ -159,9 +159,9 @@ class GSUtilApi(recipe_api.RecipeApi):
     return step
 
   def upload_file_to_gcs(self,
-                         path,
+                         source,
                          bucket,
-                         subpath=None,
+                         subpath,
                          build_id=None,
                          recursive=False):
     """Uploads a file or directory to a GCS bucket.
@@ -170,12 +170,12 @@ class GSUtilApi(recipe_api.RecipeApi):
     gs://fuchsia-infra/<bucket>/<build id>/<subpath or basename of file>
 
     Args:
-      path (Path): A path to the file or directory to upload.
+      source (Path): A path to the file or directory to upload.
       bucket (str): The name of the GCS bucket to upload to.
-      subpath (str|None): If set, used as the end of the destination path; else
-        basename(path) is used.
-      build_id (int|None): The build_id defining the folder to upload the file to.
-        If unspecified, the current build id will be used
+      subpath (str): The end of the destination path, within the build
+        subdirectory.
+      build_id (int|None): The build_id defining the folder to upload the
+        file to. If unspecified, the current build id will be used
       recursive: If set and path is a directory, the contents of the directory
         will be uploaded recursively, preserving subdirectory structure
         (consider calling upload_directory_to_gcs instead).
@@ -191,16 +191,15 @@ class GSUtilApi(recipe_api.RecipeApi):
         raise self.m.step.StepFailure(
             'one of build_id or buildbucket.build_id must be set')
       build_id = self.m.buildbucket.build_id
-    basename = self.m.path.basename(path)
-    dst = 'builds/%s/%s' % (build_id, subpath or basename)
+    dst = 'builds/%s/%s' % (build_id, subpath)
     return self.upload(
         bucket=bucket,
-        src=path,
+        src=source,
         dst=dst,
-        link_name=basename,
-        name='upload %s to %s' % (basename, bucket),
+        link_name=subpath,
+        name='upload %s to %s' % (subpath, bucket),
         recursive=recursive)
 
-  def upload_directory_to_gcs(self, path, bucket, subpath=None, build_id=None):
+  def upload_directory_to_gcs(self, source, bucket, subpath, build_id=None):
     return self.upload_file_to_gcs(
-        path, bucket, subpath, build_id, recursive=True)
+        source, bucket, subpath, build_id, recursive=True)

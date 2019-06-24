@@ -721,10 +721,10 @@
       "gs://fuchsia_infra/builds/8945511751514863184/Linux"
     ],
     "infra_step": true,
-    "name": "upload Linux test results.upload swarming_tmp_4 to fuchsia_infra",
+    "name": "upload Linux test results.upload Linux to fuchsia_infra",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@swarming_tmp_4@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/Linux@@@"
+      "@@@STEP_LINK@Linux@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/Linux@@@"
     ]
   },
   {

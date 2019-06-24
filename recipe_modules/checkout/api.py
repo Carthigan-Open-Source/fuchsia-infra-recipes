@@ -45,8 +45,12 @@ class CheckoutResults(object):
     """Upload snapshot to a given GCS bucket."""
     assert gcs_bucket
     with self._api.m.step.nest('upload checkout results'):
-      self._api.m.gsutil.upload_file_to_gcs(self.snapshot_file, gcs_bucket,
-                                            build_id)
+      self._api.m.gsutil.upload_file_to_gcs(
+          source=self.snapshot_file,
+          bucket=gcs_bucket,
+          subpath=self._api.m.path.basename(self.snapshot_file),
+          build_id=build_id,
+      )
 
 
 class CheckoutApi(recipe_api.RecipeApi):

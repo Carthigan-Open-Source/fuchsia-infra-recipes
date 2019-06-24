@@ -228,12 +228,12 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "path/to/file",
-      "gs://bucket/builds/8945511751514863184/file"
+      "gs://bucket/builds/8945511751514863184/dest_file"
     ],
     "infra_step": true,
-    "name": "upload file to bucket",
+    "name": "upload dest_file to bucket",
     "~followup_annotations": [
-      "@@@STEP_LINK@file@https://storage.cloud.google.com/bucket/builds/8945511751514863184/file@@@"
+      "@@@STEP_LINK@dest_file@https://storage.cloud.google.com/bucket/builds/8945511751514863184/dest_file@@@"
     ]
   },
   {
@@ -249,12 +249,12 @@
       "rsync",
       "-r",
       "path/to/dir",
-      "gs://bucket/builds/8945511751514863184/dir"
+      "gs://bucket/builds/8945511751514863184/dest_dir"
     ],
     "infra_step": true,
-    "name": "upload dir to bucket",
+    "name": "upload dest_dir to bucket",
     "~followup_annotations": [
-      "@@@STEP_LINK@dir@https://console.cloud.google.com/storage/browser/bucket/builds/8945511751514863184/dir@@@"
+      "@@@STEP_LINK@dest_dir@https://console.cloud.google.com/storage/browser/bucket/builds/8945511751514863184/dest_dir@@@"
     ]
   },
   {
