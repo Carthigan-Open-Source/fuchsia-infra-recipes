@@ -135,7 +135,7 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
   # files that catapult_converter produces.
   test_cmds = [
       ' '.join([
-          '/pkgfs/packages/garnet_benchmarks/0/bin/benchmarks_perfcompare.sh',
+          '/pkgfs/packages/fuchsia_benchmarks/0/bin/benchmarks_perfcompare.sh',
           api.testing.results_dir_on_target,
           '--catapult-converter-args',
           '--bots',

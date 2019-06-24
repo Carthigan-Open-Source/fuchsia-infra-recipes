@@ -716,7 +716,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "mkdir /tmp/infra-test-output\nwaitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000\nmount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output\n/pkgfs/packages/garnet_benchmarks/0/bin/benchmarks_perfcompare.sh /tmp/infra-test-output --catapult-converter-args --bots dummy_bots --masters dummy_masters --execution-timestamp-ms 1 --log-url dummy_url\numount /tmp/infra-test-output\ndm poweroff",
+      "mkdir /tmp/infra-test-output\nwaitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000\nmount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output\n/pkgfs/packages/fuchsia_benchmarks/0/bin/benchmarks_perfcompare.sh /tmp/infra-test-output --catapult-converter-args --bots dummy_bots --masters dummy_masters --execution-timestamp-ms 1 --log-url dummy_url\numount /tmp/infra-test-output\ndm poweroff",
       "[CLEANUP]/runcmds"
     ],
     "infra_step": true,
@@ -726,7 +726,7 @@
       "@@@STEP_LOG_LINE@runcmds@mkdir /tmp/infra-test-output@@@",
       "@@@STEP_LOG_LINE@runcmds@waitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000@@@",
       "@@@STEP_LOG_LINE@runcmds@mount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds@/pkgfs/packages/garnet_benchmarks/0/bin/benchmarks_perfcompare.sh /tmp/infra-test-output --catapult-converter-args --bots dummy_bots --masters dummy_masters --execution-timestamp-ms 1 --log-url dummy_url@@@",
+      "@@@STEP_LOG_LINE@runcmds@/pkgfs/packages/fuchsia_benchmarks/0/bin/benchmarks_perfcompare.sh /tmp/infra-test-output --catapult-converter-args --bots dummy_bots --masters dummy_masters --execution-timestamp-ms 1 --log-url dummy_url@@@",
       "@@@STEP_LOG_LINE@runcmds@umount /tmp/infra-test-output@@@",
       "@@@STEP_LOG_LINE@runcmds@dm poweroff@@@",
       "@@@STEP_LOG_END@runcmds@@@"
@@ -1431,7 +1431,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "mkdir /tmp/infra-test-output\nwaitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000\nmount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output\n/pkgfs/packages/garnet_benchmarks/0/bin/benchmarks_perfcompare.sh /tmp/infra-test-output --catapult-converter-args --bots dummy_bots --masters dummy_masters --execution-timestamp-ms 1 --log-url dummy_url\numount /tmp/infra-test-output\ndm poweroff",
+      "mkdir /tmp/infra-test-output\nwaitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000\nmount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output\n/pkgfs/packages/fuchsia_benchmarks/0/bin/benchmarks_perfcompare.sh /tmp/infra-test-output --catapult-converter-args --bots dummy_bots --masters dummy_masters --execution-timestamp-ms 1 --log-url dummy_url\numount /tmp/infra-test-output\ndm poweroff",
       "[CLEANUP]/runcmds"
     ],
     "infra_step": true,
@@ -1441,7 +1441,7 @@
       "@@@STEP_LOG_LINE@runcmds@mkdir /tmp/infra-test-output@@@",
       "@@@STEP_LOG_LINE@runcmds@waitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000@@@",
       "@@@STEP_LOG_LINE@runcmds@mount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds@/pkgfs/packages/garnet_benchmarks/0/bin/benchmarks_perfcompare.sh /tmp/infra-test-output --catapult-converter-args --bots dummy_bots --masters dummy_masters --execution-timestamp-ms 1 --log-url dummy_url@@@",
+      "@@@STEP_LOG_LINE@runcmds@/pkgfs/packages/fuchsia_benchmarks/0/bin/benchmarks_perfcompare.sh /tmp/infra-test-output --catapult-converter-args --bots dummy_bots --masters dummy_masters --execution-timestamp-ms 1 --log-url dummy_url@@@",
       "@@@STEP_LOG_LINE@runcmds@umount /tmp/infra-test-output@@@",
       "@@@STEP_LOG_LINE@runcmds@dm poweroff@@@",
       "@@@STEP_LOG_END@runcmds@@@"
