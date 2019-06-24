@@ -1021,8 +1021,7 @@
       "-bucket=fuchsia-infra-debug-symbols",
       "[START_DIR]/out/x64/.build-id",
       "[START_DIR]/out/build-zircon/.build-id",
-      "[START_DIR]/buildtools/linux-x64/clang/lib/debug/.build-id",
-      "[START_DIR]/prebuilt/build_ids"
+      "[START_DIR]/buildtools/linux-x64/clang/lib/debug/.build-id"
     ],
     "name": "upload build results.upload debug symbols",
     "~followup_annotations": [

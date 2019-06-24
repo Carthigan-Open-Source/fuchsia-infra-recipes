@@ -1030,6 +1030,54 @@
   },
   {
     "cmd": [],
+    "name": "upload build results.ensure upload_debug_symbols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/upload_debug_symbols",
+      "-ensure-file",
+      "fuchsia/tools/upload_debug_symbols/${platform} git_revision:6a50ad74d6deba0f28d7fe38eb22b0badbcbe818",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "upload build results.ensure upload_debug_symbols.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:6a5\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/upload_debug_symbols/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/upload_debug_symbols/upload_debug_symbols",
+      "-bucket=fuchsia-infra-debug-symbols",
+      "[START_DIR]/out/x64/.build-id",
+      "[START_DIR]/out/build-zircon/.build-id",
+      "[START_DIR]/buildtools/linux-x64/clang/lib/debug/.build-id"
+    ],
+    "name": "upload build results.upload debug symbols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "ensure_testsharder"
   },
   {

@@ -22,6 +22,7 @@ DEPS = [
     'infra/fuchsia',
     'infra/testing',
     'infra/testsharder',
+    'infra/upload_debug_symbols',
     'recipe_engine/cipd',
     'recipe_engine/file',
     'recipe_engine/isolated',
@@ -224,7 +225,7 @@ def GenTests(api):
   yield api.build.test(
       'release',
       build_type='release',
-      properties=dict(checkout_snapshot=True,),
+      properties=dict(checkout_snapshot=True),
   )
 
   yield api.build.test(
@@ -300,14 +301,14 @@ def GenTests(api):
 
   yield api.build.test(
       'product_with_universe_packages',
-      properties=dict(universe_packages=['//packages:default'],),
+      properties=dict(universe_packages=['//packages:default']),
   )
 
   # Test case for generating build traces and bloaty analysis
   yield api.build.test(
       'upload_build_metrics',
       build_type='release',
-      properties=dict(run_tests=True,),
+      properties=dict(run_tests=True),
   ) + api.path.exists(api.path['start_dir'].join('out', 'x64', 'obj', 'build',
                                                  'images', 'system.snapshot'))
 
@@ -333,34 +334,10 @@ def GenTests(api):
           api.file.read_json(json_content=filesystem_sizes),
       )
 
-  # Test case for uploading debug symbols from snapshot
-  yield api.build.test(
-      'upload_debug_symbols_from_snapshot',
-      properties=dict(
-          build_type='release',
-          target='x64',
-          run_tests=True,
-          gcs_bucket='###fuchsia-build###',
-          checkout_snapshot=True,
-      ),
-  )
-
-  # Test case for uploading debug symbols from release version
-  yield api.build.test(
-      'upload_debug_symbols_from_release_version',
-      properties=dict(
-          build_type='release',
-          target='x64',
-          run_tests=True,
-          gcs_bucket='###fuchsia-build###',
-          release_version='20190618_00_RC000',
-      ),
-  )
-
   # Test case for skipping blobstats uploading if the blobstats script fails.
   yield api.build.test(
       'blobstats_fails',
-      properties=dict(gcs_bucket='###fuchsia-build###',),
+      properties=dict(gcs_bucket='###fuchsia-build###'),
   ) + api.step_data(
       'upload build results.blobstats', retcode=255)
 
@@ -387,14 +364,14 @@ def GenTests(api):
   # Test case for crash in Clang.
   yield api.build.test(
       'clang_crash_in_zircon',
-      properties=dict(gcs_bucket='###fuchsia-build###',),
+      properties=dict(gcs_bucket='###fuchsia-build###'),
       create_shards=False,
   ) + api.step_data(
       'build.build fuchsia.ninja.zircon', retcode=1)
 
   yield api.build.test(
       'clang_crash_in_fuchsia',
-      properties=dict(gcs_bucket='###fuchsia-build###',),
+      properties=dict(gcs_bucket='###fuchsia-build###'),
       create_shards=False,
   ) + api.step_data(
       'build.build fuchsia.ninja.fuchsia', retcode=1)
