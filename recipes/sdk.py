@@ -454,7 +454,7 @@ def UploadArchive(api, gcs_archive_bucket, gcs_archive_path,
     api.gsutil.upload(
         bucket=gcs_archive_bucket,
         src=sdk_id_path,
-        dst='development/LATEST',
+        dst='development/LATEST_%s' % api.platform.name.upper(),
         link_name='LATEST',
         name='upload new latest sdk_id')
 

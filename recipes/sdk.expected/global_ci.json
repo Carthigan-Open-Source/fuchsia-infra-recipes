@@ -1125,13 +1125,13 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[CLEANUP]/sdk_id",
-      "gs://fuchsia/development/LATEST"
+      "gs://fuchsia/development/LATEST_LINUX"
     ],
     "infra_step": true,
     "name": "upload raw-core-sdk.upload new latest sdk_id",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@LATEST@https://storage.cloud.google.com/fuchsia/development/LATEST@@@"
+      "@@@STEP_LINK@LATEST@https://storage.cloud.google.com/fuchsia/development/LATEST_LINUX@@@"
     ]
   },
   {
