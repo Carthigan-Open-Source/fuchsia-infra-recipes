@@ -798,14 +798,27 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_execution_timeout_secs(timeout_secs).
       with_outputs(outputs).
       with_cipd_ensure_file(ensure_file).
-      # `${ISOLATED_OUTDIR}` is a magic string that Swarming will replace with
-      # a temporary directory into which files will be automatically collected
-      # upon exit of a task.
-      with_env_vars(
-          FUCHSIA_TEST_OUTDIR='${ISOLATED_OUTDIR}',
-          BUILDBUCKET_ID=str(self.m.buildbucket.build.id),
-      )
+      with_env_vars(**self._get_test_task_env_vars(shard))
     ) #yapf: disable
+
+  def _get_test_task_env_vars(self, shard):
+    build = self.m.buildbucket.build
+    commit = build.input.gitiles_commit
+    return dict(
+        # `${ISOLATED_OUTDIR}` is a magic string that Swarming will replace
+        # with a temporary directory into which files will be automatically
+        # collected upon exit of a task.
+        FUCHSIA_TEST_OUTDIR='${ISOLATED_OUTDIR}',
+        BUILDBUCKET_ID=str(build.id),
+
+        # Used by the catapult converter
+        BUILD_CREATE_TIME=str(build.create_time.seconds),
+        BUILDER_NAME=self.m.buildbucket.builder_name,
+        FUCHSIA_DEVICE_TYPE=shard.device_type,
+        INPUT_COMMIT_HOST=commit.host,
+        INPUT_COMMIT_PROJECT=commit.project,
+        INPUT_COMMIT_REF=commit.ref,
+    )
 
   def _extract_test_results(self,
                             step_name,
@@ -917,8 +930,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     # TODO(IN-831): Remove "extra_dimensions" and "host_cmd" once ACTS is migrated to
     #               use standard host-target-interation test infra
 
-    assert bool(test_cmds)
-    assert bool(device_type)
+    assert test_cmds
+    assert device_type
 
     extra_dimensions = extra_dimensions or {}
     host_cmd = host_cmd or []
