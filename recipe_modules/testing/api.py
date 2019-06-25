@@ -162,7 +162,7 @@ class FuchsiaTestResults(object):
         )
 
       if self._artifacts_dir:
-        self._api.gsutil.upload_directory_to_gcs(
+        self._api.upload.directory_to_gcs(
             source=self._artifacts_dir,
             bucket=gcs_bucket,
             # Namespace with the test environment name to avoid collision

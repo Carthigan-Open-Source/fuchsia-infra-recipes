@@ -43,7 +43,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
       gcs_bucket (string): The Cloud Storage bucket to use.
       src_path (Path): The path to the local file to upload.
     """
-    return self.m.gsutil.upload_file_to_gcs(
+    return self.m.upload.file_to_gcs(
         source=src_path,
         bucket=gcs_bucket,
         subpath=self.m.path.basename(src_path),

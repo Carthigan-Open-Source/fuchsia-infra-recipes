@@ -1,5 +1,5 @@
 DEPS = [
-    'infra/gsutil',
+    'infra/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',

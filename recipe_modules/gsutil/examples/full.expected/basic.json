@@ -218,10 +218,26 @@
     "name": "gsutil cat"
   },
   {
-    "failure": {
-      "failure": {},
-      "humanReason": "one of build_id or buildbucket.build_id must be set"
-    },
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "rsync",
+      "-r",
+      "[CLEANUP]/dir_to_upload",
+      "gs://example/path/to/dir"
+    ],
+    "infra_step": true,
+    "name": "gsutil rsync",
+    "~followup_annotations": [
+      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/example/path/to/dir@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

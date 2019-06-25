@@ -226,35 +226,15 @@
       "[START_DIR]/cipd/gsutil/gsutil",
       "-o",
       "GSUtil:software_update_check_period=0",
-      "cp",
-      "path/to/file",
-      "gs://bucket/builds/8945511751514863184/dest_file"
-    ],
-    "infra_step": true,
-    "name": "upload dest_file to bucket",
-    "~followup_annotations": [
-      "@@@STEP_LINK@dest_file@https://storage.cloud.google.com/bucket/builds/8945511751514863184/dest_file@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-m",
-      "-o",
-      "GSUtil:software_update_check_period=0",
       "rsync",
       "-r",
-      "path/to/dir",
-      "gs://bucket/builds/8945511751514863184/dest_dir"
+      "[CLEANUP]/dir_to_upload",
+      "gs://example/path/to/dir"
     ],
     "infra_step": true,
-    "name": "upload dest_dir to bucket",
+    "name": "gsutil rsync",
     "~followup_annotations": [
-      "@@@STEP_LINK@dest_dir@https://console.cloud.google.com/storage/browser/bucket/builds/8945511751514863184/dest_dir@@@"
+      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/example/path/to/dir@@@"
     ]
   },
   {

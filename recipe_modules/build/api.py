@@ -566,7 +566,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
               for f in files:
                 archive.add(f, crashreports_dir)
               archive.tar('create %s' % tgz_basename)
-              self.m.gsutil.upload_file_to_gcs(
+              self.m.upload.file_to_gcs(
                   source=tgz_path,
                   bucket=gcs_bucket,
                   subpath=tgz_basename,
@@ -847,7 +847,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self.m.gsutil.ensure_gsutil()
     # Upload archives.
     for path in build_results.archives.itervalues():
-      self.m.gsutil.upload_file_to_gcs(
+      self.m.upload.file_to_gcs(
           source=path,
           bucket=gcs_bucket,
           subpath=self.m.path.basename(path),
@@ -915,7 +915,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         ['cat', self.m.json.input(build_packages_entry)],
         stdout=self.m.raw_io.output(leak_to=build_packages_entry_file))
 
-    self.m.gsutil.upload_file_to_gcs(
+    self.m.upload.file_to_gcs(
         source=build_packages_entry_file,
         bucket=gcs_bucket,
         subpath=basename,
@@ -990,7 +990,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             '-jobs',
             str(min(self.m.platform.cpu_count, 32)),
         ])
-    self.m.gsutil.upload_file_to_gcs(
+    self.m.upload.file_to_gcs(
         source=bloaty_file,
         bucket=gcs_bucket,
         subpath=bloaty_basename,
@@ -1047,7 +1047,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       # didn't produce the input files that blobstats requires. Blobstats is
       # generally just a nice-to-have anyway, so either way it's probably okay
       # to silently continue without uploading results if blobstats fails.
-      self.m.gsutil.upload_directory_to_gcs(
+      self.m.upload.directory_to_gcs(
           source=blobstats_output_dir,
           bucket=gcs_bucket,
           subpath=dir_name,
@@ -1103,7 +1103,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         'zircon_ninja_trace')
 
     for data in [gn_data, zircon_gn_data, ninja_data, zircon_ninja_data]:
-      self.m.gsutil.upload_file_to_gcs(
+      self.m.upload.file_to_gcs(
           source=data,
           bucket=gcs_bucket,
           subpath=self.m.path.basename(data),

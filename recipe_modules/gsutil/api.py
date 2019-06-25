@@ -123,23 +123,28 @@ class GSUtilApi(recipe_api.RecipeApi):
              dst,
              link_name='gsutil.upload',
              unauthenticated_url=False,
-             recursive=False,
              **kwargs):
+    step = self('cp', src, 'gs://%s/%s' % (bucket, dst), **kwargs)
+    if link_name:
+      link_url = self._http_url(
+          bucket, dst, unauthenticated_url=unauthenticated_url)
+      step.presentation.links[link_name] = link_url
+    return step
+
+  def rsync(self,
+            bucket,
+            src,
+            dst,
+            link_name='gsutil.rsync',
+            recursive=True,
+            **kwargs):
+    args = ['rsync']
     if recursive:
-      # `gsutil cp -r` fails if the source directory is empty, so instead we
-      # use the `rsync` command for directories.
-      args = ['rsync', '-r']
-      kwargs['multithreaded'] = True
-    else:
-      args = ['cp']
+      args.append('-r')
     args.extend([src, 'gs://%s/%s' % (bucket, dst)])
     step = self(*args, **kwargs)
     if link_name:
-      if recursive:
-        link_url = self._directory_listing_url(bucket, dst)
-      else:
-        link_url = self._http_url(
-            bucket, dst, unauthenticated_url=unauthenticated_url)
+      link_url = self._directory_listing_url(bucket, dst)
       step.presentation.links[link_name] = link_url
     return step
 
@@ -157,49 +162,3 @@ class GSUtilApi(recipe_api.RecipeApi):
       step.presentation.links[link_name] = self._http_url(
           dst_bucket, dst, unauthenticated_url=unauthenticated_url)
     return step
-
-  def upload_file_to_gcs(self,
-                         source,
-                         bucket,
-                         subpath,
-                         build_id=None,
-                         recursive=False):
-    """Uploads a file or directory to a GCS bucket.
-
-    Will upload the file to
-    gs://fuchsia-infra/<bucket>/<build id>/<subpath or basename of file>
-
-    Args:
-      source (Path): A path to the file or directory to upload.
-      bucket (str): The name of the GCS bucket to upload to.
-      subpath (str): The end of the destination path, within the build
-        subdirectory.
-      build_id (int|None): The build_id defining the folder to upload the
-        file to. If unspecified, the current build id will be used
-      recursive: If set and path is a directory, the contents of the directory
-        will be uploaded recursively, preserving subdirectory structure
-        (consider calling upload_directory_to_gcs instead).
-    Returns:
-      The upload step.
-    """
-    self.m.gsutil.ensure_gsutil()
-
-    # The destination path is based on the buildbucket ID and the basename
-    # of the local file.
-    if not build_id:
-      if not self.m.buildbucket.build_id:  # pragma: no cover
-        raise self.m.step.StepFailure(
-            'one of build_id or buildbucket.build_id must be set')
-      build_id = self.m.buildbucket.build_id
-    dst = 'builds/%s/%s' % (build_id, subpath)
-    return self.upload(
-        bucket=bucket,
-        src=source,
-        dst=dst,
-        link_name=subpath,
-        name='upload %s to %s' % (subpath, bucket),
-        recursive=recursive)
-
-  def upload_directory_to_gcs(self, source, bucket, subpath, build_id=None):
-    return self.upload_file_to_gcs(
-        source, bucket, subpath, build_id, recursive=True)

@@ -7,6 +7,7 @@ DEPS = [
     'infra/minfs',
     'infra/tar',
     'infra/testsharder',
+    'infra/upload',
     'infra/zbi',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
