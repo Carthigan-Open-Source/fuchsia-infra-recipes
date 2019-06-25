@@ -572,46 +572,88 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
               )
       raise
 
+  def gen(self,
+          build,
+          build_type,
+          board,
+          product,
+          packages=(),
+          universe_packages=(),
+          variants=(),
+          gn_args=(),
+          collect_build_metrics=False,
+          export_compdb=False):
+    """Sets up and calls gn.
+
+    Args:
+      build (FuchsiaBuildResults): Build environment to configure.
+      build_type (str): One of the build types in BUILD_TYPES.
+      board (str): A board to pass to GN to build.
+      product (str): A product to pass to GN to build.
+      packages (sequence[str]): A sequence of packages to pass to GN to build.
+      universe_packages (sequence[str]): A sequence of packages to pass to GN
+        to build and add to the set of 'universe" packages.
+      variants (sequence[str]): A sequence of build variant selectors to pass
+        to GN in `select_variant`.
+      gn_args (sequence[str]): Additional arguments to pass to GN.
+      collect_build_metrics (bool): Whether to collect build metrics.
+      export_compdb (bool): Whether to generate a compilation database.
+    """
+
+    # Set the path to GN executable since it is not installed from CIPD.
+    self.m.gn.set_path(build.checkout_root.join('buildtools', 'gn'))
+
+    fuchsia_gn_args = self._prepare_gn_args(
+        board=board,
+        build_type=build_type,
+        is_debug=build_type == 'debug',
+        packages=packages,
+        universe_packages=universe_packages,
+        product=product,
+        target=build.target,
+        variants=variants,
+    ) + list(gn_args)
+
+    if collect_build_metrics:
+      fuchsia_gn_args.append(
+          "zircon_tracelog=\"%s\"" %
+          str(self.m.path['cleanup'].join('zircon_gn_trace.json')))
+
+    full_gn_args = [
+        build.fuchsia_build_dir,
+        '--check',
+        '--args=%s' % ' '.join(fuchsia_gn_args),
+    ]
+
+    if export_compdb:
+      full_gn_args.append('--export-compile-commands')
+
+    if collect_build_metrics:
+      tracelog_path = str(self.m.path['cleanup'].join('gn_trace.json'))
+      full_gn_args.append('--tracelog=%s' % tracelog_path)
+
+    self.m.gn('gen', *full_gn_args)
+
   def _with_options(self, build, build_type, packages, universe_packages,
                     variants, gn_args, ninja_targets, board, product,
                     collect_build_metrics, build_images, archives_to_build,
                     jobs, gcs_bucket, export_compdb, build_generated_sources):
     """Builds fuchsia given a FuchsiaBuildResults and other GN options."""
     with self.m.step.nest('build fuchsia'):
-      # Set the path to GN and Ninja executables since they are not installed from CIPD.
-      self.m.gn.set_path(build.checkout_root.join('buildtools', 'gn'))
+      # Set the path to Ninja executable since it is not installed from CIPD.
       self.m.ninja.set_path(build.checkout_root.join('buildtools', 'ninja'))
 
-      fuchsia_gn_args = self._prepare_gn_args(
-          board=board,
+      self.gen(
+          build=build,
           build_type=build_type,
-          is_debug=build_type == 'debug',
           packages=packages,
           universe_packages=universe_packages,
-          product=product,
-          target=build.target,
           variants=variants,
-      ) + list(gn_args)
-
-      if collect_build_metrics:
-        fuchsia_gn_args.append(
-            "zircon_tracelog=\"%s\"" %
-            str(self.m.path['cleanup'].join('zircon_gn_trace.json')))
-
-      full_gn_args = [
-          build.fuchsia_build_dir,
-          '--check',
-          '--args=%s' % ' '.join(fuchsia_gn_args),
-      ]
-
-      if export_compdb:
-        full_gn_args.append('--export-compile-commands')
-
-      if collect_build_metrics:
-        tracelog_path = str(self.m.path['cleanup'].join('gn_trace.json'))
-        full_gn_args.append('--tracelog=%s' % tracelog_path)
-
-      self.m.gn('gen', *full_gn_args)
+          gn_args=gn_args,
+          board=board,
+          product=product,
+          collect_build_metrics=collect_build_metrics,
+          export_compdb=export_compdb)
 
       # gn gen will have produced the image manifest. Read it in, ensure that
       # images needed for testing will be built, and record the paths on disk
