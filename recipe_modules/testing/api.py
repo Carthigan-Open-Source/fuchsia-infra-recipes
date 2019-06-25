@@ -7,8 +7,6 @@ import collections
 import copy
 import os
 
-from .build_artifacts import BuildArtifacts
-
 # List of available targets.
 TARGETS = ['x64', 'arm64']
 
@@ -209,7 +207,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   """An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds."""
 
   FuchsiaTestResults = FuchsiaTestResults
-  BuildArtifacts = BuildArtifacts
 
   def __init__(self, swarming_expiration_timeout_secs, swarming_io_timeout_secs,
                test_in_shards, runtests_args, pool, device_type, pave,

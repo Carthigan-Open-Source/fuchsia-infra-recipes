@@ -44,6 +44,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
 BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
 
 DEPS = [
+    'infra/build',
     'infra/fuchsia',
     'infra/testing',
     'infra/testsharder',
@@ -157,7 +158,7 @@ def CollectBuildArtifacts(api, build):
   if not build_artifact_hash:
     raise api.step.StepFailure('no `%s` property found' %
                                BUILD_ARTIFACT_HASH_PROPERTY)
-  return api.testing.BuildArtifacts.download(api, build_artifact_hash)
+  return api.build.BuildArtifacts.download(api, build_artifact_hash)
 
 
 def ExtractKeysByPrefix(input_dict, *prefixes):

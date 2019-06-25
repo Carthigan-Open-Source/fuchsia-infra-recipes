@@ -267,7 +267,7 @@ class _Isolator(object):
     """Isolates BuildArtifacts according to this Isolator's layout.
 
     Args:
-      buildArtifacts (BuildArtifacts): The BuildArtifacts to isolate.
+      inputs (BuildArtifacts): The BuildArtifacts to isolate.
 
     Returns:
       A string isolated ID hash.
@@ -312,11 +312,10 @@ class _Isolator(object):
     shards_file = build_artifacts_dir.join(self._layout.shards)
     shards_in_json = self._api.json.read('load test shards',
                                          shards_file).json.output
-    shards = None
-    if shards_in_json:
-      shards = [
-          self._api.testsharder.Shard.from_jsonish(s) for s in shards_in_json
-      ]
+    shards_in_json = shards_in_json or []
+    shards = [
+        self._api.testsharder.Shard.from_jsonish(s) for s in shards_in_json
+    ]
 
     return BuildArtifacts(
         fuchsia_build_dir=build_artifacts_dir,
@@ -344,7 +343,8 @@ class _Isolator(object):
     Args:
       symlink_tree (SymlinkTree): The tree of symlinks to write to.
       layout (_Layout): The layout to use for the symlinks.
-      buildArtifacts (BuildArtifacts): buildArtifacts provide paths to add to symlink tree.
+      inputs (BuildArtifacts): buildArtifacts provide paths to add to
+        symlink tree.
       root (Path): Root of symlink_tree
     """
     symlink_tree.register_link(

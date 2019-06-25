@@ -43,8 +43,7 @@ PROPERTIES = {
 
 def RunSteps(api, build_artifact_hash, gcs_bucket, host_cmd):
   upload_results = (gcs_bucket != '')
-  build_artifacts = api.testing.BuildArtifacts.download(api,
-                                                        build_artifact_hash)
+  build_artifacts = api.build.BuildArtifacts.download(api, build_artifact_hash)
   build_artifacts.isolate(api)
 
   # Run all the tests

@@ -15,8 +15,9 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
            product='products/core.gni',
            board='boards/x64.gni',
            tryjob=False,
-           properties={},
-           create_shards=True):
+           properties=None,
+           create_shards=True,
+           test_deps=None):
     """Returns a test case appropriate for yielding from GenTests().
 
     Provides default property values for the common cases.
@@ -29,7 +30,8 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
       packages (sequence[str]): A sequence of packages to pass to GN to build
       product (str): A product to pass to GN to build.
       board (str): A board to pass to GN to build.
-      properties: A required dict of properties to override for this test.
+      properties (dict): A dict of properties to override for this test.
+      test_deps (sequence[str]|None): Test dependency paths.
 
     Returns:
       TestData object.
@@ -49,6 +51,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         'build.packages': ['//src/examples:package'],
     }
     # Provided properties override the defaults.
+    properties = properties or {}
     final_properties.update(properties)
 
     # Assemble the return value.
@@ -78,6 +81,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
                       name='test',
                       path='/path/to/test',
                       os='linux',
+                      deps=test_deps,
                   )
               ],
               dimensions=dict(device_type='Khadas Vim2 Max'),

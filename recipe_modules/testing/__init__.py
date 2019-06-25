@@ -1,5 +1,6 @@
 DEPS = [
     'infra/artifacts',
+    'infra/build',
     'infra/cloudkms',
     'infra/experimental',
     'infra/gsutil',

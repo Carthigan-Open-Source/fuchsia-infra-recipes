@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia."""
 
+import copy
+
 from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
 
@@ -91,13 +93,18 @@ PROPERTIES = {
         Property(
             kind=str, help='The release version of the checkout.',
             default=None),
+    'extract_artifacts':
+        Property(
+            kind=bool,
+            help='Whether to extract the test input artifacts',
+            default=False)
 }
 
 
 def RunSteps(api, target, build_type, packages, universe_packages, variants,
              gn_args, ninja_targets, board, product, build_images, gcs_bucket,
              checkout_snapshot, export_compdb, build_generated_sources,
-             release_version):
+             release_version, extract_artifacts):
   upload_results = gcs_bucket
 
   if upload_results:
@@ -174,11 +181,28 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
 
   # Run the testsharder to collect test specifications and shard them.
   # Always create shards regardless test_in_shards in true or not.
-  api.testsharder.execute(
+  shards = api.testsharder.execute(
       'create test shards',
       build_dir=build.fuchsia_build_dir,
       tags=[],
   )
+
+  if extract_artifacts:
+    # Extract and manipulate a BuildArtifacts object for test coverage.
+    build_artifacts_no_shards = build.get_artifacts()
+    build_artifacts_no_shards.isolate(api)
+
+    build_artifacts = build.get_artifacts(shards)
+    AssertEqual('fuchsia_build_dir', build.fuchsia_build_dir,
+                build_artifacts.fuchsia_build_dir)
+    api.path.mock_add_paths(build_artifacts.secret_specs)
+    build_artifacts.isolate(api)
+    copy.deepcopy(build_artifacts)
+    # pylint: disable=pointless-statement
+    build_artifacts.ids
+    build_artifacts.secret_specs
+    # pylint: enable=pointless-statement
+    api.build.BuildArtifacts.download(api, '')
 
 
 def AssertEqual(name, exp, act):
@@ -200,9 +224,7 @@ def GenTests(api):
   yield api.build.test(
       'release',
       build_type='release',
-      properties=dict(
-          checkout_snapshot=True,
-      ),
+      properties=dict(checkout_snapshot=True,),
   )
 
   yield api.build.test(
@@ -278,18 +300,14 @@ def GenTests(api):
 
   yield api.build.test(
       'product_with_universe_packages',
-      properties=dict(
-          universe_packages=['//packages:default'],
-      ),
+      properties=dict(universe_packages=['//packages:default'],),
   )
 
   # Test case for generating build traces and bloaty analysis
   yield api.build.test(
       'upload_build_metrics',
       build_type='release',
-      properties=dict(
-          run_tests=True,
-      ),
+      properties=dict(run_tests=True,),
   ) + api.path.exists(api.path['start_dir'].join('out', 'x64', 'obj', 'build',
                                                  'images', 'system.snapshot'))
 
@@ -369,18 +387,14 @@ def GenTests(api):
   # Test case for crash in Clang.
   yield api.build.test(
       'clang_crash_in_zircon',
-      properties=dict(
-          gcs_bucket='###fuchsia-build###',
-      ),
+      properties=dict(gcs_bucket='###fuchsia-build###',),
       create_shards=False,
   ) + api.step_data(
       'build.build fuchsia.ninja.zircon', retcode=1)
 
   yield api.build.test(
       'clang_crash_in_fuchsia',
-      properties=dict(
-          gcs_bucket='###fuchsia-build###',
-      ),
+      properties=dict(gcs_bucket='###fuchsia-build###',),
       create_shards=False,
   ) + api.step_data(
       'build.build fuchsia.ninja.fuchsia', retcode=1)
@@ -395,4 +409,17 @@ def GenTests(api):
   yield api.build.test(
       'generated_sources',
       properties=dict(build_generated_sources=True),
+  )
+
+  yield api.build.test(
+      'extract_build_artifacts',
+      properties=dict(extract_artifacts=True),
+      test_deps=['some.dep'],
+  )
+  yield api.build.test(
+      'extract_build_artifacts_with_images',
+      properties={
+          'experimental.builder_tester': True,
+          'extract_artifacts': True
+      },
   )

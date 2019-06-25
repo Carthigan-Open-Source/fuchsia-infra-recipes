@@ -12,7 +12,6 @@ DEPS = [
     # TODO(IN-825): Delete this dependency once host-side tests are run only
     # in shards.
     'infra/tar',
-    'infra/testing',
     'infra/testsharder',
     'infra/zbi',
     'recipe_engine/cipd',

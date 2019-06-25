@@ -8,6 +8,7 @@ from recipe_engine import recipe_api
 import os
 import re
 
+from .build_artifacts import BuildArtifacts
 from .fvm import FvmImage
 
 # Host architecture -> number of bits -> host platform name.
@@ -95,7 +96,7 @@ class FuchsiaBuildResults(object):
 
   def get_artifacts(self, shards=None):
     """Extracts BuildArtifacts from these FuchsiaBuildResults."""
-    return self._api.testing.BuildArtifacts(
+    return BuildArtifacts(
         fuchsia_build_dir=self._fuchsia_build_dir,
         amber_files=self._fuchsia_build_dir.join('amber-files'),
         symbolize_tool=self.symbolize_tool,
@@ -281,6 +282,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   """APIs for building Fuchsia."""
 
   FuchsiaBuildResults = FuchsiaBuildResults
+  BuildArtifacts = BuildArtifacts
   HOST_TESTS_NINJA_TARGET = 'HOST_TESTS_NINJA_TARGET'
 
   def __init__(self, clang_toolchain, target, build_type, packages,
