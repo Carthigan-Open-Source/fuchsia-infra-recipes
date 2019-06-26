@@ -332,3 +332,28 @@ def GenTests(api):
           test_task_data('QEMU'),
           api.testing.args_test_data('x64'),
       ]))
+
+  yield (api.testing.test(
+      'upload_to_catapult',
+      clear_default_steps=True,
+      properties={
+          'test.test_in_shards': True,
+          'test.upload_to_catapult': True,
+      },
+      steps=[
+          api.testing.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='Vim2',
+                  tests=[
+                      api.testsharder.test(
+                          name='test',
+                          path='/path/to/test',
+                          os='linux',
+                      )
+                  ],
+                  dimensions=dict(device_type='QEMU'),
+              ),
+          ]),
+          test_task_data('Vim2'),
+          api.testing.args_test_data('arm64'),
+      ]))

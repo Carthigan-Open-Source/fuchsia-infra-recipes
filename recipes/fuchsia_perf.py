@@ -14,8 +14,6 @@ from recipe_engine.recipe_api import Property
 
 TARGETS = ['arm64', 'x64']
 
-DEFAULT_CATAPULT_URL = 'https://chromeperf.appspot.com'
-
 BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
 DEPS = [
@@ -25,6 +23,7 @@ DEPS = [
     'infra/fuchsia',
     'infra/minfs',
     'infra/testing',
+    'infra/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
     'recipe_engine/file',
@@ -72,11 +71,6 @@ PROPERTIES = {
             kind=str,
             help='Swarming pool from which a test task will be drawn',
             default='fuchsia.tests'),
-    'catapult_url':
-        Property(
-            kind=str,
-            help='Catapult dashboard URL',
-            default=DEFAULT_CATAPULT_URL),
     'device_type':
         Property(
             kind=str,
@@ -134,10 +128,9 @@ PROPERTIES = {
 
 
 def RunSteps(api, project, manifest, remote, target, build_type, packages,
-             variants, gn_args, ninja_targets, test_pool, catapult_url,
+             variants, gn_args, ninja_targets, test_pool, upload_to_dashboard,
              device_type, pave, dashboard_masters_name, dashboard_bots_name,
-             upload_to_dashboard, benchmarks_package, board, product,
-             test_timeout_secs, tryjob):
+             benchmarks_package, board, product, test_timeout_secs, tryjob):
   test_timeout_secs = int(test_timeout_secs)
   api.catapult.ensure_catapult()
 
@@ -204,21 +197,16 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
   )
 
   # Upload results for all of the benchmarks that ran successfully.
-  for test_filepath, file_data in test_results.passed_test_outputs.iteritems():
-    step_name = 'upload %s' % api.path.basename(test_filepath)
-    _, extension = api.path.splitext(api.path.basename(test_filepath))
-
-    # Only look at the Catapult HistogramSet JSON files.
-    #
-    # The other files are the raw Fuchsia perf test results files (in
-    # JSON format), which are returned as test results so that they
-    # get archived, but which we skip here.
-    if extension == '.catapult_json' and not tryjob and upload_to_dashboard:
-      with api.step.nest(step_name):
-        api.catapult.upload(
-            input_file=api.raw_io.input_text(file_data),
-            url=catapult_url,
-            timeout='60s')
+  if not tryjob and upload_to_dashboard:
+    catapult_dir = api.path.mkdtemp('catapult')
+    for test_name, file_data in test_results.passed_test_outputs.iteritems():
+      if api.catapult.is_catapult_file(test_name):
+        api.file.write_text(
+            'save catapult output for %s' % test_name,
+            catapult_dir.join(test_name),
+            file_data,
+        )
+    api.upload.test_outputs_to_catapult(catapult_dir)
   test_results.raise_failures()
 
 

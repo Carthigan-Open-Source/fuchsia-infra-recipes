@@ -66,3 +66,27 @@ class UploadApi(recipe_api.RecipeApi):
     if build_id is None:  # pragma: no cover
       raise self.m.step.StepFailure('build id must be set')
     return 'builds/%s/%s' % (build_id, relative_path)
+
+  def test_outputs_to_catapult(self, output_dir):
+    """Uploads test outputs to Catapult from a specified directory.
+
+    Uploads only Catapult HistogramSet JSON files with the expected catapult
+    extension.
+
+    Args:
+      output_dir (Path): A directory containing catapult files produced by
+        the tests.
+    """
+    self.m.catapult.ensure_catapult()
+    for filepath in self.m.file.glob_paths(
+        'locate catapult files',
+        output_dir,
+        pattern=self.m.catapult.FILE_PATTERN,
+        test_data=['benchmark.catapult_json'],
+    ):
+      self._upload_file_to_catapult(filepath)
+
+  def _upload_file_to_catapult(self, filepath):
+    basename = self.m.path.basename(filepath)
+    with self.m.step.nest('upload %s' % basename):
+      self.m.catapult.upload(input_file=filepath, timeout='60s')

@@ -93,8 +93,16 @@ class FuchsiaTestResults(object):
     return self._results_dir
 
   @property
+  def artifacts_dir(self):
+    """A path to the directory containing other files produced by the tests.
+
+    Anything that's not a pass/fail test result is considered an artifact.
+    """
+    return self._artifacts_dir
+
+  @property
   def outputs(self):
-    """A dict that maps test outputs to their contents.
+    """A dict that maps test output file paths to their contents.
 
     The output paths are relative paths to files containing stdout+stderr data
     and the values are strings containing those contents.
@@ -141,10 +149,9 @@ class FuchsiaTestResults(object):
     # TODO(kjharland): Sort test names first.
     for test in self.summary.get('tests', ()):
       if test['result'] == result:
-        # By convention we use the full path to the test binary as the 'name'
-        # field in the summary.  The 'output_file' field is a path to the file
-        # containing the stderr+stdout data for the test, and we inline the
-        # contents of that file as the value in the returned dict.
+        # The 'output_file' field is a path to the file containing the
+        # stderr+stdout data for the test, and we inline the contents of that
+        # file as the value in the returned dict.
         matches[test['name']] = self.outputs[test['output_file']]
 
     return matches
@@ -161,20 +168,25 @@ class FuchsiaTestResults(object):
             test_outputs=self.summary.get('tests', ()),
         )
 
-      if self._artifacts_dir:
-        self._api.upload.directory_to_gcs(
-            source=self._artifacts_dir,
-            bucket=gcs_bucket,
-            # Namespace with the test environment name to avoid collision
-            # of artifacts across shards.
-            subpath=self._env_name,
-        )
+      if self.artifacts_dir:
+        self._upload_artifacts(gcs_bucket)
+        if self._api.testing.upload_to_catapult:
+          self._api.upload.test_outputs_to_catapult(self._artifacts_dir)
 
       if process_coverage_data:
         assert self._symbolizer_output
         self._api.testing._process_coverage(self, gcs_bucket,
                                             self._symbolizer_output,
                                             llvm_profdata, llvm_cov, ids_txt)
+
+  def _upload_artifacts(self, gcs_bucket):
+    self._api.upload.directory_to_gcs(
+        source=self.artifacts_dir,
+        bucket=gcs_bucket,
+        # Namespace with the test environment name to avoid collision
+        # of artifacts across shards.
+        subpath=self._env_name,
+    )
 
   def raise_failures(self):
     """Raises a step failure if there were test failures."""
@@ -210,7 +222,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   def __init__(self, swarming_expiration_timeout_secs, swarming_io_timeout_secs,
                test_in_shards, runtests_args, pool, device_type, pave,
-               timeout_secs, requires_secrets, *args, **kwargs):
+               timeout_secs, requires_secrets, upload_to_catapult, *args,
+               **kwargs):
     super(FuchsiaTestApi, self).__init__(*args, **kwargs)
     self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
     self._swarming_io_timeout_secs = swarming_io_timeout_secs
@@ -221,6 +234,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     self._pave = pave
     self._timeout_secs = timeout_secs
     self._requires_secrets = requires_secrets
+    self._upload_to_catapult = upload_to_catapult
 
   def test(self, build_artifacts, host_cmd=None):
     self._timeout_secs = int(self._timeout_secs)
@@ -479,6 +493,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     separate subdirectories so as not to collide.
     """
     return self.m.path['cleanup'].join('test_results')
+
+  @property
+  def upload_to_catapult(self):
+    return self._upload_to_catapult
 
   def _create_runcmds_script(self, device_type, test_cmds, output_path):
     """Creates a script for running tests on boot."""
@@ -1184,10 +1202,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           # scope.
           if result.success:
             results_dir = self.results_dir_on_host.join(result.id)
-            test_results_map = None
+            deferred_test_results_map = None
             for name, absolute_path in result.outputs.iteritems():
               if name in [TEST_RESULTS_ARCHIVE_NAME, TEST_RESULTS_MINFS_NAME]:
-                test_results_map = self._extract_test_results(
+                deferred_test_results_map = self._extract_test_results(
                     step_name='extract',
                     archive_path=absolute_path,
                     # Write test results to the a subdirectory of |results_dir_on_host|
@@ -1205,15 +1223,15 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
             # Analyze results if extraction was successful; otherwise, a step
             # failure will raised on exiting the defer_results() scope.
-            assert test_results_map, (
+            assert deferred_test_results_map, (
                 'test archive not found amongst outputs of task %s' %
                 result.name)
-            if test_results_map.is_ok:
+            if deferred_test_results_map.is_ok:
               test_results = self.m.testing.FuchsiaTestResults(
                   env_name=result.name,
                   results_dir=results_dir,
                   zircon_kernel_log=result.output,
-                  outputs=test_results_map.get_result(),
+                  outputs=deferred_test_results_map.get_result(),
                   api=self.m,
                   symbolizer_output=symbolizer_output,
                   artifacts_dir=output_dir,

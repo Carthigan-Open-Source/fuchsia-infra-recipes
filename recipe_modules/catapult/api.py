@@ -2,11 +2,17 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import fnmatch
+
 from recipe_engine import recipe_api
+
+CATAPULT_URL = 'https://chromeperf.appspot.com'
 
 
 class CatapultApi(recipe_api.RecipeApi):
   """CatapultApi provides support for the Catapult infra tool."""
+
+  FILE_PATTERN = '*.catapult_json'
 
   def __init__(self, *args, **kwargs):
     super(CatapultApi, self).__init__(*args, **kwargs)
@@ -34,13 +40,12 @@ class CatapultApi(recipe_api.RecipeApi):
         self._catapult = cipd_dir.join('catapult')
         return self._catapult
 
-  def upload(self, input_file, url, timeout=None, **kwargs):
+  def upload(self, input_file, timeout=None, **kwargs):
     """
     Uploads performance JSON data to a dashboard.
 
     Args:
       input_file (Path): Full path to the input file to upload.
-      url (string): The url to upload data to.
       timeout (string): Optional request timeout duration string. e.g. 12s or
         1m.
       kwargs: Keyword argments passed to the returned step.
@@ -48,9 +53,14 @@ class CatapultApi(recipe_api.RecipeApi):
     Returns:
       A step to execute the upload subcommand.
     """
-    args = ['upload', '-url', url]
+    args = ['upload', '-url', CATAPULT_URL]
     if timeout:
       args += ['-timeout', timeout]
     args.append(input_file)
 
     return self(*args, **kwargs)
+
+  # TODO(olivernewman): Delete this method once the fuchsia_perf recipe is
+  # removed, and just rely on glob searches for catapult files.
+  def is_catapult_file(self, path):
+    return fnmatch.fnmatch(path, self.FILE_PATTERN)

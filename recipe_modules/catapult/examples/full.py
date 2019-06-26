@@ -26,7 +26,6 @@ def RunSteps(api):
   # Upload a histogram set to the Catapult dashboard.
   result = api.catapult.upload(
       input_file=api.json.input({}),
-      url='https://example.com',
       timeout='30s',
       # Verify kwargs are passed to the generated step
       stdout=api.raw_io.output(),
@@ -34,8 +33,11 @@ def RunSteps(api):
   ).stdout
   assert result == 'success!'
 
+  assert api.catapult.is_catapult_file('path/to/file.catapult_json')
+  assert not api.catapult.is_catapult_file('path/to/file.json')
+
   # Upload a histogram set without timeout.
-  api.catapult.upload(input_file=api.json.input({}), url='http://example.com')
+  api.catapult.upload(input_file=api.json.input({}))
 
 
 def GenTests(api):

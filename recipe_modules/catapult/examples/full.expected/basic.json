@@ -57,7 +57,7 @@
       "[START_DIR]/cipd/catapult/catapult",
       "upload",
       "-url",
-      "https://example.com",
+      "https://chromeperf.appspot.com",
       "-timeout",
       "30s",
       "{}"
@@ -69,7 +69,7 @@
       "[START_DIR]/cipd/catapult/catapult",
       "upload",
       "-url",
-      "http://example.com",
+      "https://chromeperf.appspot.com",
       "{}"
     ],
     "name": "catapult upload (2)"

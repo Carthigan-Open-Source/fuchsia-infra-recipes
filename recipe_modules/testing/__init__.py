@@ -84,5 +84,11 @@ PROPERTIES = {
             param_name='requires_secrets',
             kind=bool,
             help='Whether any plaintext needs to be supplied to the tests',
-            default=True)
+            default=True),
+    'test.upload_to_catapult':
+        Property(
+            param_name='upload_to_catapult',
+            kind=bool,
+            help='Whether to upload perf data to catapult',
+            default=False),
 }

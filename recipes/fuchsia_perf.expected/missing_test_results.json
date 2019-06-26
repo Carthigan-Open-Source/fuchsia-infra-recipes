@@ -1007,6 +1007,75 @@
     "name": "all test results"
   },
   {
+    "cmd": [],
+    "name": "ensure_catapult (2)"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/catapult",
+      "-ensure-file",
+      "fuchsia/infra/catapult/${platform} latest",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure_catapult (2).ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/catapult/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CLEANUP]/catapult_tmp_4",
+      "*.catapult_json"
+    ],
+    "infra_step": true,
+    "name": "locate catapult files",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/catapult_tmp_4/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload benchmark.catapult_json"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/catapult/catapult",
+      "upload",
+      "-url",
+      "https://chromeperf.appspot.com",
+      "-timeout",
+      "60s",
+      "[CLEANUP]/catapult_tmp_4/benchmark.catapult_json"
+    ],
+    "name": "upload benchmark.catapult_json.catapult upload",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
       "humanReason": "Test summary JSON not found, see kernel log for details"
