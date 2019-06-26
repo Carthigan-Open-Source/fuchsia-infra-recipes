@@ -722,6 +722,8 @@
   {
     "cmd": [
       "[START_DIR]/zircon/prebuilt/downloads/symbolize",
+      "-level",
+      "debug",
       "-build-id-dir",
       "[START_DIR]/zircon/build-x64/.build-id",
       "-build-id-dir",

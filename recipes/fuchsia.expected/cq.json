@@ -1354,6 +1354,8 @@
   {
     "cmd": [
       "[START_DIR]/zircon/prebuilt/downloads/symbolize",
+      "-level",
+      "debug",
       "-ids",
       "[START_DIR]/out/x64/ids.txt",
       "-llvm-symbolizer",

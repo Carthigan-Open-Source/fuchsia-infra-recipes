@@ -341,6 +341,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                  symbolize_tool,
                  llvm_symbolizer,
                  data,
+                 level='debug',
                  build_id_dirs=(),
                  ids_txt=None,
                  json_output=None):
@@ -351,6 +352,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     symbolize_cmd = [
         symbolize_tool,
     ]
+    if level:
+      symbolize_cmd.extend(['-level', level])
     if ids_txt:
       symbolize_cmd.extend(['-ids', ids_txt])
     # Disable coverage for the following block. Once the ids.txt-to-build-id

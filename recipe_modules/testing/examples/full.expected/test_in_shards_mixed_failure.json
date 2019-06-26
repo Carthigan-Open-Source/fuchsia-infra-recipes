@@ -963,6 +963,8 @@
   {
     "cmd": [
       "[CLEANUP]/build-artifacts_tmp_1/symbolize_tool",
+      "-level",
+      "debug",
       "-ids",
       "[CLEANUP]/build-artifacts_tmp_1/ids.txt",
       "-llvm-symbolizer",
@@ -1033,6 +1035,8 @@
   {
     "cmd": [
       "[CLEANUP]/build-artifacts_tmp_1/symbolize_tool",
+      "-level",
+      "debug",
       "-ids",
       "[CLEANUP]/build-artifacts_tmp_1/ids.txt",
       "-llvm-symbolizer",
@@ -1158,6 +1162,8 @@
   {
     "cmd": [
       "[CLEANUP]/build-artifacts_tmp_1/symbolize_tool",
+      "-level",
+      "debug",
       "-ids",
       "[CLEANUP]/build-artifacts_tmp_1/ids.txt",
       "-llvm-symbolizer",
