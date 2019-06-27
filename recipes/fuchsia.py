@@ -209,6 +209,8 @@ def RunSteps(api, spec_remote, tryjob):
 
   if upload_results:
     build.upload_results(gcs_bucket=spec.gcs_bucket)
+    if not tryjob:
+      build.upload_debug_symbols(gcs_bucket=api.build.debug_symbol_bucket)
 
   shards = None
 

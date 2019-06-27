@@ -1173,10 +1173,7 @@
   },
   {
     "cmd": [],
-    "name": "upload build results.ensure upload_debug_symbols",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "ensure upload_debug_symbols"
   },
   {
     "cmd": [
@@ -1190,9 +1187,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "upload build results.ensure upload_debug_symbols.ensure_installed",
+    "name": "ensure upload_debug_symbols.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -1214,10 +1211,7 @@
       "[START_DIR]/out/build-zircon/.build-id",
       "[START_DIR]/buildtools/linux-x64/clang/lib/debug/.build-id"
     ],
-    "name": "upload build results.upload debug symbols",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "upload debug symbols"
   },
   {
     "cmd": [],

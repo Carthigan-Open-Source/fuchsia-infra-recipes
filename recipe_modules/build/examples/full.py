@@ -170,6 +170,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
 
   if upload_results:
     build.upload_results(gcs_bucket=gcs_bucket)
+    build.upload_debug_symbols(gcs_bucket=gcs_bucket)
 
   # These statements are just for test coverage, so don't lint them.
   # pylint: disable=pointless-statement

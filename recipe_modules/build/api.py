@@ -267,6 +267,25 @@ class FuchsiaBuildResults(object):
       self._api.build._upload_build_results(self, gcs_bucket, build_id)
       self._api.build._upload_package_snapshot(self, gcs_bucket, build_id)
 
+  def upload_debug_symbols(self, gcs_bucket):
+    dirs = [
+        self.fuchsia_build_dir.join('.build-id'),
+        self.zircon_build_dir.join('.build-id'),
+        self.checkout_root.join(
+            'buildtools',
+            '{os}-{arch}'.format(
+                os=self._api.platform.name,
+                arch={'intel': 'x64'}[self._api.platform.arch],
+            ),
+            'clang',
+            'lib',
+            'debug',
+            '.build-id',
+        ),
+    ]
+    # TODO (IN-1434): Upload prebuilt build ids if present.
+    self._api.upload_debug_symbols('upload debug symbols', gcs_bucket, dirs)
+
 
 class FuchsiaBuildApi(recipe_api.RecipeApi):
   """APIs for building Fuchsia."""
@@ -847,30 +866,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._run_bloaty(build_results, gcs_bucket, build_id)
     self._upload_fileystem_sizes(build_results)
     self._upload_blobstats_output(build_results, gcs_bucket, build_id)
-    self._upload_debug_symbols(build_results)
-
-  def _upload_debug_symbols(self, build_results):
-    dirs = [
-        build_results.fuchsia_build_dir.join('.build-id'),
-        build_results.zircon_build_dir.join('.build-id'),
-        build_results.checkout_root.join(
-            'buildtools',
-            '{os}-{arch}'.format(
-                os=self.m.platform.name,
-                arch={'intel': 'x64'}[self.m.platform.arch],
-            ),
-            'clang',
-            'lib',
-            'debug',
-            '.build-id',
-        ),
-    ]
-    # TODO (IN-1434): Upload prebuilt build ids if present.
-    self.m.upload_debug_symbols(
-        'upload debug symbols',
-        self.debug_symbol_bucket,
-        dirs,
-    )
 
   def _upload_package_snapshot(self, build_results, gcs_bucket, build_id):
     assert gcs_bucket
