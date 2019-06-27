@@ -532,7 +532,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
       return goma_context, self.m.platform.cpu_count
 
-    self.m.goma.ensure_goma()
+    self.m.goma.ensure()
 
     gn_args.extend(['use_goma=true', 'goma_dir="%s"' % self.m.goma.goma_dir])
 
@@ -553,7 +553,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       if gcs_bucket and self.m.path.exists(crashreports_dir):
         with self.m.step.nest('clang-crashreports'):
           with self.m.context(infra_steps=True):
-            self.m.tar.ensure_tar()
+            self.m.tar.ensure()
             temp = self.m.path.mkdtemp('reproducers')
             reproducers = self.m.file.glob_paths(
                 'find reproducers',
@@ -852,7 +852,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       gcs_bucket (str): GCS bucket name to upload build results to.
     """
     assert gcs_bucket
-    self.m.gsutil.ensure_gsutil()
+    self.m.gsutil.ensure()
     # Upload archives.
     for path in build_results.archives.itervalues():
       self.m.upload.file_to_gcs(

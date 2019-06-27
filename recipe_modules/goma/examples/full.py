@@ -12,8 +12,8 @@ DEPS = [
 
 
 def RunSteps(api):
-  api.goma.ensure_goma()
-  api.goma.ensure_goma(canary=True)
+  api.goma.ensure()
+  api.goma.ensure(canary=True)
   api.step('gn', [
       'gn', 'gen', 'out/Release',
       '--args=use_goma=true goma_dir=%s' % api.goma.goma_dir

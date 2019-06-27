@@ -312,7 +312,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         is complete.
       upstream_ref (str): The git ref to roll changes onto.
     """
-    self.m.gerrit.ensure_gerrit()
+    self.m.gerrit.ensure()
 
     # Check to see if there are actually any changes in repo_dir before
     # continuing.

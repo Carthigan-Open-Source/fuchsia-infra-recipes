@@ -16,7 +16,7 @@ class CloudKmsApi(recipe_api.RecipeApi):
     super(CloudKmsApi, self).__init__(*args, **kwargs)
     self._cloudkms_path = None
 
-  def ensure_cloudkms(self, version=None):
+  def ensure(self, version=None):
     with self.m.step.nest('ensure_cloudkms'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()

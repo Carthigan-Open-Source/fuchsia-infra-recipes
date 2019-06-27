@@ -40,7 +40,7 @@ RECIPE_SALT = '1'
 
 
 def RunSteps(api):
-  api.goma.ensure_goma()
+  api.goma.ensure()
 
   binutils_dir = api.path['start_dir'].join('binutils-gdb')
   gcc_dir = api.path['start_dir'].join('gcc')

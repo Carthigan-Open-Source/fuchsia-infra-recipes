@@ -104,7 +104,7 @@ class GSUtilApi(recipe_api.RecipeApi):
       provider_prefix = 'x-goog-meta'
     return '%s-%s' % (provider_prefix, name)
 
-  def ensure_gsutil(self, version=None):
+  def ensure(self, version=None):
     if self._gsutil_tool:
       return self._gsutil_tool
 

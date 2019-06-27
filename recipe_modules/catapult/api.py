@@ -29,7 +29,7 @@ class CatapultApi(recipe_api.RecipeApi):
     name = kwargs.pop('name', 'catapult ' + subcommand)
     return self.m.step(name, full_cmd, **kwargs)
 
-  def ensure_catapult(self, version=None):
+  def ensure(self, version=None):
     with self.m.step.nest('ensure_catapult'):
       with self.m.context(infra_steps=True):
         cipd_dir = self.m.path['start_dir'].join('cipd', 'catapult')

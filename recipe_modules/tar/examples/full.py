@@ -14,10 +14,10 @@ DEPS = [
 
 def RunSteps(api):
   # Ensure that tar binary is installed.
-  api.tar.ensure_tar()
+  api.tar.ensure()
 
   # Ensuring again should have no effect.
-  api.tar.ensure_tar()
+  api.tar.ensure()
 
   # Prepare files.
   temp = api.path.mkdtemp('tar-example')

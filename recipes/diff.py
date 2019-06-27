@@ -53,7 +53,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, revision_1, revision_2, project, manifest, remote, max_cls):
-  api.jiri.ensure_jiri()
+  api.jiri.ensure()
   snapshot_file_1 = api.path.mkstemp()
   snapshot_file_2 = api.path.mkstemp()
 

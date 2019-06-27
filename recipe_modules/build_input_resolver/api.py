@@ -130,7 +130,7 @@ class BuildInputResolverApi(recipe_api.RecipeApi):
     Raises:
       AssertionError if the ref is not found.
     '''
-    self.m.gitiles.ensure_gitiles()
+    self.m.gitiles.ensure()
     # TODO(crbug.com/961538): When refspath is e.g. "refs/heads/master" the
     # output JSON has a malformed key "refs/heads/master/refs/heads/master". We
     # Fix the tool and use the input ref directly.

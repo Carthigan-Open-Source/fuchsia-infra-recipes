@@ -10,7 +10,7 @@ DEPS = [
 
 
 def RunSteps(api):
-  api.buildsetlookup.ensure_buildset_lookup()
+  api.buildsetlookup.ensure()
   assert api.buildsetlookup.buildset_lookup_tool
 
   api.buildsetlookup(

@@ -51,7 +51,7 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
     return self.m.step(
         step_name, step_args, stdout=self.m.raw_io.output(leak_to=leak_to))
 
-  def ensure_buildset_lookup(self, version=BUILDSETLOOKUP_VERSION):
+  def ensure(self, version=BUILDSETLOOKUP_VERSION):
     """Ensures that the buildset lookup tool is installed."""
     with self.m.step.nest('ensure_buildset_lookup'):
       with self.m.context(infra_steps=True):

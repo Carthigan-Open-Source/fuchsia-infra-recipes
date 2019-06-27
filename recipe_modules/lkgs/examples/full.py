@@ -9,7 +9,7 @@ DEPS = [
 
 
 def RunSteps(api):
-  api.lkgs.ensure_lkgs()
+  api.lkgs.ensure()
   assert api.lkgs.lkgs_tool
 
   api.lkgs(

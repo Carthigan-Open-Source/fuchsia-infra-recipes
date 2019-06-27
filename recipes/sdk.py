@@ -337,7 +337,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
   if not publish:
     return
 
-  api.gsutil.ensure_gsutil()
+  api.gsutil.ensure()
   if companion_images:
     image_builds = api.buildbucket.collect_builds(
         build_ids=[image_build.id for image_build in image_builds],
@@ -377,7 +377,7 @@ def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
   # Extract the archive to a directory for CIPD processing.
   with api.step.nest('extract ' + sdk_name):
     api.file.ensure_directory('create sdk dir', sdk_dir)
-    api.tar.ensure_tar()
+    api.tar.ensure()
     api.tar.extract(
         step_name='unpack sdk archive',
         path=archive_path,

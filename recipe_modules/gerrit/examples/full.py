@@ -10,7 +10,7 @@ DEPS = [
 
 
 def RunSteps(api):
-  api.gerrit.ensure_gerrit()
+  api.gerrit.ensure()
   api.gerrit.host = 'https://fuchsia-review.googlesource.com'
   assert api.gerrit.host == 'https://fuchsia-review.googlesource.com'
 

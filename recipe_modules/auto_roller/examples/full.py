@@ -40,8 +40,8 @@ PROPERTIES = {
 
 def RunSteps(api, project, remote, commit_untracked_files, dry_run,
              send_comment):
-  api.gitiles.ensure_gitiles()
-  api.jiri.ensure_jiri()
+  api.gitiles.ensure()
+  api.jiri.ensure()
 
   # Check out the repo.
   api.git.checkout(remote)

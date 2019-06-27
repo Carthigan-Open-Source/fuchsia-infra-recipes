@@ -42,7 +42,7 @@ class GerritApi(recipe_api.RecipeApi):
         step_test_data=step_test_data,
     ).json.output
 
-  def ensure_gerrit(self, version=None):
+  def ensure(self, version=None):
     with self.m.step.nest('ensure_gerrit'):
       with self.m.context(infra_steps=True):
         cipd_dir = self.m.path['start_dir'].join('cipd', 'gerrit')

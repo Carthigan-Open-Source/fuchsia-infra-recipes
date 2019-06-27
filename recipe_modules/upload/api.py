@@ -24,7 +24,7 @@ class UploadApi(recipe_api.RecipeApi):
     Returns:
       The upload step.
     """
-    self.m.gsutil.ensure_gsutil()
+    self.m.gsutil.ensure()
     return self.m.gsutil.upload(
         bucket=bucket,
         src=source,
@@ -51,7 +51,7 @@ class UploadApi(recipe_api.RecipeApi):
     Returns:
       The upload step.
     """
-    self.m.gsutil.ensure_gsutil()
+    self.m.gsutil.ensure()
     return self.m.gsutil.rsync(
         bucket=bucket,
         src=source,
@@ -77,7 +77,7 @@ class UploadApi(recipe_api.RecipeApi):
       output_dir (Path): A directory containing catapult files produced by
         the tests.
     """
-    self.m.catapult.ensure_catapult()
+    self.m.catapult.ensure()
     for filepath in self.m.file.glob_paths(
         'locate catapult files',
         output_dir,

@@ -12,7 +12,7 @@ DEPS = [
 
 
 def RunSteps(api):
-  api.jiri.ensure_jiri()
+  api.jiri.ensure()
 
   with api.context(infra_steps=True):
     api.jiri.init()

@@ -77,9 +77,9 @@ def upload_package(api, name, platform, staging_dir, revision, remote):
 
 
 def RunSteps(api, project, manifest, remote, tryjob):
-  api.jiri.ensure_jiri()
-  api.go.ensure_go()
-  api.gsutil.ensure_gsutil()
+  api.jiri.ensure()
+  api.go.ensure()
+  api.gsutil.ensure()
 
   build_input = api.buildbucket.build.input
 

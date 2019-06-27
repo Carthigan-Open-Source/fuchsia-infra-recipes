@@ -16,7 +16,7 @@ class TarApi(recipe_api.RecipeApi):
     super(TarApi, self).__init__(*args, **kwargs)
     self._bsdtar_path = None
 
-  def ensure_tar(self, version=None):
+  def ensure(self, version=None):
     """Ensures that bsdtar is installed."""
     if self._bsdtar_path:
       return self._bsdtar_path

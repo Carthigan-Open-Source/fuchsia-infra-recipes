@@ -75,7 +75,7 @@ class GomaApi(recipe_api.RecipeApi):
     assert self._goma_dir
     return self._goma_dir
 
-  def ensure_goma(self, canary=False):
+  def ensure(self, canary=False):
     if self._is_local:
       return self._goma_dir
 

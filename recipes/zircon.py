@@ -363,7 +363,7 @@ def RunTestsOnDevice(api, target, build_dir, device_type):
   # Extract test results.
   test_results_dir = api.testing.results_dir_on_host.join('target')
   with api.context(infra_steps=True):
-    api.tar.ensure_tar()
+    api.tar.ensure()
     test_results_map = api.tar.extract(
         step_name='extract results',
         path=result.outputs[output_archive_name],
@@ -746,7 +746,7 @@ def Build(api, target, variants, gn_args, src_dir, test_cmd, needs_blkdev,
 def RunSteps(api, project, manifest, remote, target, variants, gn_args, use_kvm,
              run_tests, runtests_args, device_type, run_host_tests, gcs_bucket,
              tryjob):
-  api.goma.ensure_goma()
+  api.goma.ensure()
 
   with api.context(infra_steps=True):
     assert manifest

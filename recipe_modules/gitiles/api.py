@@ -14,7 +14,7 @@ class GitilesApi(recipe_api.RecipeApi):
     super(GitilesApi, self).__init__(*args, **kwargs)
     self._gitiles_path = None
 
-  def ensure_gitiles(self, version=None):
+  def ensure(self, version=None):
     with self.m.step.nest('ensure_gitiles'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()

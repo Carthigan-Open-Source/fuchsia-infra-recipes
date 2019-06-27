@@ -306,7 +306,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   def _process_coverage(self, test_results, gcs_bucket, symbolizer_output,
                         llvm_profdata, llvm_cov, ids_txt):
-    self.m.gsutil.ensure_gsutil()
+    self.m.gsutil.ensure()
 
     with self.m.context(infra_steps=True):
       cipd_dir = self.m.path['cleanup'].join('cipd')
@@ -866,7 +866,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           out_dir=leak_to,
       ).raw_io.output_dir
 
-    self.m.tar.ensure_tar()
+    self.m.tar.ensure()
     return self.m.tar.extract(
         step_name=step_name,
         path=archive_path,
@@ -883,7 +883,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     Returns:
       The dictionary that maps secret spec name to the corresponding plaintext.
     """
-    self.m.cloudkms.ensure_cloudkms()
+    self.m.cloudkms.ensure()
 
     secret_spec_dir = build_artifacts.secret_specs
     secrets_map = {}

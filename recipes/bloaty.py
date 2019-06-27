@@ -122,8 +122,8 @@ def upload_package(api, pkg_name, pkg_file, pkg_dir, repository, revision):
 
 
 def RunSteps(api, repository, revision, platform):
-  api.goma.ensure_goma()
-  api.gsutil.ensure_gsutil()
+  api.goma.ensure()
+  api.gsutil.ensure()
 
   # TODO: factor this out into a host_build recipe module.
   host_platform = '%s-%s' % (api.platform.name.replace('win', 'windows'), {

@@ -356,8 +356,8 @@ def UpdateDeps(api, updated_deps, manifest_path, flutter_revision,
 def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
              dart_third_party_pkg_manifest, skia_manifest, prebuilt_manifest,
              lockfiles, enforce_locks):
-  api.gitiles.ensure_gitiles()
-  api.jiri.ensure_jiri()
+  api.gitiles.ensure()
+  api.jiri.ensure()
 
   with api.context(infra_steps=True):
     api.jiri.init(use_lock_file=enforce_locks)

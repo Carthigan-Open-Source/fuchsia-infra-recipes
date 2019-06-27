@@ -26,7 +26,7 @@ class GoApi(recipe_api.RecipeApi):
       go_cmd = [self.go_executable]
       return self.m.step(name, go_cmd + list(args or []), **kwargs)
 
-  def ensure_go(self, version=None):
+  def ensure(self, version=None):
     """Ensures that go distribution is installed."""
     with self.m.step.nest('ensure_go'):
       with self.m.context(infra_steps=True):

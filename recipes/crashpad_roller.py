@@ -147,8 +147,8 @@ def UpdateCrashpadDeps(api, crashpad_revision, manifest):
 
 
 def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):
-  api.gitiles.ensure_gitiles()
-  api.jiri.ensure_jiri()
+  api.gitiles.ensure()
+  api.jiri.ensure()
 
   with api.context(infra_steps=True):
     api.jiri.init(use_lock_file=True)

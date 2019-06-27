@@ -48,7 +48,7 @@ def RunSteps(api, release_repository, release_names, release_targets,
   assert len(release_names) == len(release_targets)
   assert len(release_names) == len(reference_builders)
 
-  api.lkgs.ensure_lkgs(version='latest')
+  api.lkgs.ensure(version='latest')
   with api.context(infra_steps=True):
     # Check out releases repository so we can push new branches to it.
     release_path = api.path['start_dir'].join('releases')

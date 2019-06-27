@@ -31,7 +31,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, url, ref):
-  api.gitiles.ensure_gitiles()
+  api.gitiles.ensure()
 
   revision = api.gitiles.refs(url).get(ref, None)
   cipd_pkg_name = 'fuchsia/tools/breakpad/${platform}'

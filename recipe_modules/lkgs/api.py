@@ -42,7 +42,7 @@ class LkgsApi(recipe_api.RecipeApi):
 
     return self.m.step(step_name, step_args)
 
-  def ensure_lkgs(self, version=LKGS_VERSION):
+  def ensure(self, version=LKGS_VERSION):
     """Ensures that the lkgs tool is installed."""
     with self.m.step.nest('ensure_lkgs'):
       with self.m.context(infra_steps=True):

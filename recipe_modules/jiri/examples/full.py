@@ -27,7 +27,7 @@ PROPERTIES = {
 
 def RunSteps(api, override):
   # First, ensure we have jiri.
-  api.jiri.ensure_jiri()
+  api.jiri.ensure()
   assert api.jiri.jiri
 
   # Setup a new jiri root.

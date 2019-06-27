@@ -54,7 +54,7 @@ GN_CIPD_CPU_MAP = {
 
 
 def RunSteps(api, repository, revision, host_cpu, host_os):
-  api.goma.ensure_goma()
+  api.goma.ensure()
 
   gitiles_commit = api.buildbucket.build_input.gitiles_commit
   if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:

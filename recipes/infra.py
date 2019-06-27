@@ -94,8 +94,8 @@ def UploadPackage(api, bin_name, bin_dir, cipd_path, revision, remote,
 
 
 def RunSteps(api, cipd_path, project, manifest, remote, tryjob):
-  api.jiri.ensure_jiri()
-  api.go.ensure_go()
+  api.jiri.ensure()
+  api.go.ensure()
 
   build_input = api.buildbucket.build.input
 

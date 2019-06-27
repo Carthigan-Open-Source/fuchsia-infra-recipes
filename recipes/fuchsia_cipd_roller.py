@@ -103,7 +103,7 @@ def _append_urls(packages, old_version, new_version):
 
 def RunSteps(api, project, manifest, remote, import_in, packages, lockfiles,
              dry_run, tag):
-  api.jiri.ensure_jiri()
+  api.jiri.ensure()
 
   with api.context(infra_steps=True):
     api.jiri.init(use_lock_file=True)

@@ -29,7 +29,7 @@ class JiriApi(recipe_api.RecipeApi):
     name = kwargs.pop('name', 'jiri ' + subcommand)
     return self.m.step(name, full_cmd, **kwargs)
 
-  def ensure_jiri(self, version=JIRI_VERSION):
+  def ensure(self, version=JIRI_VERSION):
     with self.m.step.nest('ensure_jiri'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()

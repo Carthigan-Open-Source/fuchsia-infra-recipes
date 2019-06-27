@@ -132,7 +132,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
              device_type, pave, dashboard_masters_name, dashboard_bots_name,
              benchmarks_package, board, product, test_timeout_secs, tryjob):
   test_timeout_secs = int(test_timeout_secs)
-  api.catapult.ensure_catapult()
+  api.catapult.ensure()
 
   checkout = api.checkout.fuchsia_with_options(
       path=api.path['start_dir'],

@@ -66,7 +66,7 @@ Pin rolls:
 
 
 def RunSteps(api, branch, cherry_picks, pins, remote, gerrit_project, version):
-  api.jiri.ensure_jiri()
+  api.jiri.ensure()
   with api.context(infra_steps=True):
     if len(cherry_picks) + len(pins) == 0:
       raise api.step.StepFailure('No cherry-picks supplied')

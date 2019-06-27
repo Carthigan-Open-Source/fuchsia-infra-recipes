@@ -121,9 +121,9 @@ rustflags = [
 
 
 def RunSteps(api, repository, branch, revision):
-  api.gitiles.ensure_gitiles()
-  api.goma.ensure_goma()
-  api.jiri.ensure_jiri()
+  api.gitiles.ensure()
+  api.goma.ensure()
+  api.jiri.ensure()
 
   if not revision:
     revision = api.gitiles.refs(repository).get(branch, None)

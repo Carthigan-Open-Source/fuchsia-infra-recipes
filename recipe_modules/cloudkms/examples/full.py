@@ -11,7 +11,7 @@ DEPS = [
 
 def RunSteps(api):
   # Ensure that the CloudKMS client is installed.
-  api.cloudkms.ensure_cloudkms()
+  api.cloudkms.ensure()
 
   # Decrypt ciphertext.txt with crypto/key/path to plaintext.txt.
   api.cloudkms.decrypt('decrypt secret', 'crypto/key/path',

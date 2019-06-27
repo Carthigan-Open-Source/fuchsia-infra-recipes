@@ -73,7 +73,7 @@ def GetNextReleaseTag(api, remote):
 
 
 def RunSteps(api, branch, builders, remote):
-  api.lkgs.ensure_lkgs(version='latest')
+  api.lkgs.ensure(version='latest')
   with api.context(infra_steps=True):
     # Check out releases repository so we can push new branches to it.
     release_path = api.path['start_dir'].join('releases')

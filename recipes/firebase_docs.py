@@ -242,7 +242,7 @@ def gen_rustdoc(api, docs_dir, build_dir):
 
 def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
              packages, generators):
-  api.jiri.ensure_jiri()
+  api.jiri.ensure()
 
   cipd_dir = api.path['start_dir'].join('cipd')
   node_modules_dir = cipd_dir.join('node_modules')

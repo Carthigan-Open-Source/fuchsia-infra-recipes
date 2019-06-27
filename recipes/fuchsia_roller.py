@@ -100,8 +100,8 @@ def SsoToHttps(remote):
 # api.auto_roller.attempt_roll() which handles committing changes.
 def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
              revision, lockfiles, enforce_locks, dry_run, send_comment):
-  api.jiri.ensure_jiri()
-  api.gitiles.ensure_gitiles()
+  api.jiri.ensure()
+  api.gitiles.ensure()
 
   with api.context(infra_steps=True):
     api.jiri.init(use_lock_file=enforce_locks)
@@ -172,7 +172,7 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
       origin_host = origin_manifest_element.get('gerrithost')
       current_host = api.gerrit.host
       if origin_host:
-        api.gerrit.ensure_gerrit()
+        api.gerrit.ensure()
         # change gerrit host to get change details from correct host
         api.gerrit.host = origin_host
 

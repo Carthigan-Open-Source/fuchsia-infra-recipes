@@ -125,7 +125,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         timeout_secs (int): A timeout for jiri update in seconds.
         run_hooks (bool): Whether or not to run the hooks.
     """
-    self.m.jiri.ensure_jiri()
+    self.m.jiri.ensure()
     self.m.jiri.init(attributes=attributes)
 
     if build_input and build_input.gerrit_changes:
@@ -176,7 +176,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         gerrit_change: The GerritChange message from the BuildBucket build input.
         rebase_revision: The revision to rebase gerrit_change on top of.
     """
-    self.m.gerrit.ensure_gerrit()
+    self.m.gerrit.ensure()
 
     # Fetch the project and update.
     details = self._get_change_details(gerrit_change)
@@ -397,7 +397,7 @@ class CheckoutApi(recipe_api.RecipeApi):
       # via the Gerrit recipe module because CQ does not provide this
       # information. This is the canonical way in which other Chrome Infra
       # tryjob recipes are able to rebase onto the destination branch.
-      self.m.gerrit.ensure_gerrit()
+      self.m.gerrit.ensure()
       details = self.m.gerrit.change_details(
           name='get change details',
           change_id='%s~%s' % (gerrit_change.project, gerrit_change.change),
@@ -444,7 +444,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     cherrypick_file = snapshot_repo_dir.join('cherrypick.json')
 
     # Create a checkout from the snapshot.
-    self.m.jiri.ensure_jiri()
+    self.m.jiri.ensure()
     self.m.jiri.init(attributes=attributes)
     # Hooks must be run during update for a snapshot, otherwise it will be
     # impossible to run them later. It's impossible because jiri doesn't record
