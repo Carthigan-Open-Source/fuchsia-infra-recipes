@@ -4,7 +4,6 @@
 
 from recipe_engine import recipe_api
 
-# Default buildsetlookup version.
 BUILDSETLOOKUP_VERSION = 'git_revision:6d396fabbcf4777d512466990d247bdde55c3e46'
 
 
@@ -20,7 +19,9 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
                builder,
                buildset,
                build_status=None,
-               leak_to=None):
+               leak_to=None,
+               retries=0,
+               interval=0):
     """Retrieves the build ID for a given buildset and builder ID.
 
     Args:
@@ -35,9 +36,11 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
         None, use tool's default (12, SUCCESS).
       leak_to (Path): If leak_to is provided, it must be a Path object. This path will be used in
         place of a random temporary file, and the file will not be deleted at the end of the step.
+      retries (int): Number of times to retry lookup, in case builds are not yet
+        triggered.
+      interval (int): Interval between retries in seconds.
     """
-    assert self._buildset_lookup_tool
-
+    self.ensure()
     step_args = [
         self._buildset_lookup_tool,
         '-builder-id',
@@ -48,20 +51,27 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
     if build_status is not None:
       step_args.extend(['-build-status', build_status])
 
-    return self.m.step(
-        step_name, step_args, stdout=self.m.raw_io.output(leak_to=leak_to))
+    for attempt in xrange(retries + 1):
+      try:
+        return self.m.step(
+            step_name,
+            step_args,
+            stdout=self.m.raw_io.output(leak_to=leak_to),
+        )
+      except self.m.step.StepFailure:
+        if attempt < retries:
+          self.m.time.sleep(interval)
+        else:
+          raise
 
-  def ensure(self, version=BUILDSETLOOKUP_VERSION):
+  def ensure(self):
     """Ensures that the buildset lookup tool is installed."""
-    with self.m.step.nest('ensure_buildset_lookup'):
-      with self.m.context(infra_steps=True):
-        pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('fuchsia/infra/buildsetlookup/${platform}', version)
-        cipd_dir = self.m.path['start_dir'].join('cipd', 'buildsetlookup')
-        self.m.cipd.ensure(cipd_dir, pkgs)
-        self._buildset_lookup_tool = cipd_dir.join('buildsetlookup')
-        return self._buildset_lookup_tool
-
-  @property
-  def buildset_lookup_tool(self):
-    return self._buildset_lookup_tool
+    if not self._buildset_lookup_tool:
+      with self.m.step.nest('ensure_buildset_lookup'):
+        with self.m.context(infra_steps=True):
+          pkgs = self.m.cipd.EnsureFile()
+          pkgs.add_package('fuchsia/infra/buildsetlookup/${platform}',
+                           BUILDSETLOOKUP_VERSION)
+          cipd_dir = self.m.path['start_dir'].join('cipd', 'buildsetlookup')
+          self.m.cipd.ensure(cipd_dir, pkgs)
+          self._buildset_lookup_tool = cipd_dir.join('buildsetlookup')

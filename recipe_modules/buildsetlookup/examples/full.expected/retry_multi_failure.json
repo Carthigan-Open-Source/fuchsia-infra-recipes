@@ -41,9 +41,31 @@
       "-build-status",
       "12"
     ],
-    "name": "test"
+    "name": "test",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
   },
   {
+    "cmd": [
+      "[START_DIR]/cipd/buildsetlookup/buildsetlookup",
+      "-builder-id",
+      "fuchsia/ci/garnet-x64-qemu_kvm",
+      "-build-set",
+      "commit/gitiles/fuchsia.googlesource.com/topaz/+/e3127e0bd6d57da7a5959ee70eb0a396590e6d53",
+      "-build-status",
+      "12"
+    ],
+    "name": "test (2)",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "Step('test (2)') (retcode: 1)"
+    },
     "name": "$result"
   }
 ]
