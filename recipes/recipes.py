@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for testing Recipes."""
 
+import os
+
 from recipe_engine.recipe_api import Property
 
 from PB.infra import presubmit as pb
@@ -20,6 +22,7 @@ DEPS = [
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
+    'recipe_engine/file',
     'recipe_engine/json',
     'recipe_engine/led',
     'recipe_engine/path',
@@ -42,6 +45,43 @@ PROPERTIES = {
             help='URL of the specs git repository',
             default='http://fuchsia.googlesource.com/integration'),
 }
+
+
+def get_affected_recipes(api):
+  """Collect affected recipes. For now assume we care about all recipes."""
+
+  with api.step.nest('get_affected_recipes'):
+    recipes_path = api.path['start_dir'].join('infra').join('recipes')
+    recipe_files = api.file.listdir(
+        'ls-recipes',
+        recipes_path.join('recipes'),
+        test_data=['recipes.py', 'fuchsia.py', 'sdk.expected', 'foo'])
+    recipes = []
+    for recipe_file in recipe_files:
+      name, ext = api.path.splitext(recipe_file)
+      if ext == '.py':
+        recipes.append(api.path.basename(name))
+
+    # Note that this command looks at the differences present in the most
+    # recent commit. It ignores any local changes.
+    # TODO(IN-1239) do something intelligent if local changes are present
+    changed_files = api.git.get_changed_files(
+        commit='HEAD', test_data=['recipes/fuchsia.py', 'recipes/foo'])
+
+    test_output = {'invalidRecipes': [], 'recipes': ['fuchsia'], 'error': ''}
+
+    res = api.step(
+        'recipes-analyze', [
+            recipes_path.join('recipes.py'), 'analyze',
+            api.json.input({
+                'recipes': recipes,
+                'files': changed_files
+            }),
+            api.json.output()
+        ],
+        step_test_data=lambda: api.json.test_api.output(test_output))
+
+    return res.json.output['recipes']
 
 
 def RunSteps(api, project, manifest, remote, spec_remote):
@@ -88,6 +128,9 @@ def RunSteps(api, project, manifest, remote, spec_remote):
       '{}:{}'.format(builder.bucket, builder.builder)
       for builder in spec.triggers.builders
   ])
+
+  affected_recipes = get_affected_recipes(api)
+  # TODO(IN-1239) use affected_recipes to filter builders
 
   # Spawn and collect all child builds. Do so within the recipes repository
   # (required for the 'edit-recipe-bundle' step).
