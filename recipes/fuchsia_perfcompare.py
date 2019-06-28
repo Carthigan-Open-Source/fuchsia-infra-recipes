@@ -41,9 +41,6 @@ PROPERTIES = {
         Property(kind=str, help='Jiri manifest to use'),
     'remote':
         Property(kind=str, help='Remote manifest repository'),
-    'repo':
-        Property(
-            kind=str, help='Repo to checkout, build, and test', default=None),
     'target':
         Property(kind=Enum(*TARGETS), help='Target to build'),
     'build_type':
@@ -94,15 +91,15 @@ PROPERTIES = {
 }
 
 
-def GitRevParse(api, desc, repo_path, rev):
-  with api.context(cwd=api.path['start_dir'].join(repo_path)):
+def GitRevParse(api, desc, git_dir, rev):
+  with api.context(cwd=git_dir):
     result = api.step(
         desc, ['git', 'rev-parse', rev], stdout=api.raw_io.output())
     return result.stdout.strip()
 
 
-def GitCheckout(api, repo_path, rev):
-  with api.context(cwd=api.path['start_dir'].join(repo_path)):
+def GitCheckout(api, git_dir, rev):
+  with api.context(cwd=git_dir):
     api.step('git checkout', ['git', 'checkout', rev])
 
 
@@ -110,16 +107,22 @@ def GitCheckout(api, repo_path, rev):
 # recent commits there.  This is to help developers debug the bot run and
 # understand what it is testing.  The change will often be rebased onto
 # tip-of-tree; the step records what the change was rebased onto.
-def GitLog(api, repo_path):
-  with api.context(cwd=api.path['start_dir'].join(repo_path)):
+def GitLog(api, git_dir):
+  with api.context(cwd=git_dir):
     api.step('git log for debugging', ['git', 'log', '--max-count=10'])
 
 
-def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
+def RunSteps(api, project, manifest, remote, target, build_type, packages,
              variants, gn_args, ninja_targets, test_pool, device_type, pave,
              board, product, test_timeout_secs):
+  # For now this recipe assumes that the change whose performance we are
+  # evaluating is in the following directory, source_dir, which is the
+  # checkout of fuchsia.git, which is checked out as the top-level
+  # directory in the Jiri checkout.
+  source_dir = api.path['start_dir']
+
   checkout = api.checkout.fuchsia_with_options(
-      path=api.path['start_dir'],
+      path=source_dir,
       build=api.buildbucket.build,
       manifest=manifest,
       remote=remote,
@@ -158,7 +161,7 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
   def TestVersion(before_or_after, git_rev):
     with api.step.nest('build and launch tests for "%s" revision' %
                        before_or_after):
-      GitCheckout(api, repo, git_rev)
+      GitCheckout(api, source_dir, git_rev)
       build = api.build.with_options(
           build_dir=api.path['start_dir'].join('out'),
           checkout=checkout,
@@ -221,9 +224,9 @@ def RunSteps(api, project, manifest, remote, repo, target, build_type, packages,
 
     return finish_func
 
-  rev_before = GitRevParse(api, 'get "before" revision', repo, 'HEAD^')
-  rev_after = GitRevParse(api, 'get "after" revision', repo, 'HEAD')
-  GitLog(api, repo)
+  rev_before = GitRevParse(api, 'get "before" revision', source_dir, 'HEAD^')
+  rev_after = GitRevParse(api, 'get "after" revision', source_dir, 'HEAD')
+  GitLog(api, source_dir)
   # Build the "before" and "after" revisions and launch swarming tasks to
   # test them.  Building will happen sequentially, but the swarming tasks
   # will run concurrently.

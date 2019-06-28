@@ -194,7 +194,6 @@
       "rev-parse",
       "HEAD^"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "name": "get \"before\" revision"
   },
   {
@@ -203,7 +202,6 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "name": "get \"after\" revision"
   },
   {
@@ -212,7 +210,6 @@
       "log",
       "--max-count=10"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "name": "git log for debugging"
   },
   {
@@ -225,7 +222,6 @@
       "checkout",
       ""
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "name": "build and launch tests for \"before\" revision.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -972,7 +968,6 @@
       "checkout",
       ""
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "name": "build and launch tests for \"after\" revision.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
