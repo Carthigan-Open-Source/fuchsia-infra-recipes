@@ -69,6 +69,8 @@ def RunSteps(api, path, branch, revision, remote, checkout_file, cache,
     api.git.get_timestamp()
     api.git.get_commit_message()
     api.git.get_commit_message(oneline=True)
+    api.git.get_changed_files()
+    api.git.get_changed_files(test_data=['foo.bar', 'bar.foo'])
 
     # You can invoke arbitrary command on api.git.
     api.git('status', config={'foo': 'bar'})

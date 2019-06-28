@@ -337,6 +337,36 @@ class GitApi(recipe_api.RecipeApi):
     step.presentation.logs['commit message'] = commit_msg.splitlines()
     return commit_msg
 
+  def get_changed_files(self, commit='HEAD', **kwargs):
+    """Return a list of files changed/added/removed in a CL.
+
+    Args:
+      commit (str): git ref to get the files for.
+    """
+    test_data = kwargs.pop('test_data', 'foo/bar/baz\0foo/baz\0')
+    if isinstance(test_data, (list, tuple)):
+      test_data = ''.join('{}\0'.format(x) for x in test_data)
+
+    step_test_data = lambda: self.m.raw_io.test_api.stream_output(test_data)
+
+    args = [
+        'diff-tree',
+        '--no-commit-id',
+        '--name-only',
+        '-r',  # Recurse into subrepos.
+        'HEAD',
+        '-z',  # Separate results with nuls.
+    ]
+
+    step = self(
+        *args,
+        step_test_data=step_test_data,
+        stdout=self.m.raw_io.output(),
+        **kwargs)
+    files = step.stdout.strip('\0').split('\0')
+    step.presentation.logs['files'] = files
+    return files
+
   def snap_branch(self,
                   url,
                   snap_ref,
