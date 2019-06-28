@@ -13,7 +13,6 @@ DEPS = [
     'infra/fuchsia',
     'infra/goma',
     'infra/gn',
-    'infra/gsutil',
     'infra/jiri',
     'infra/minfs',
     'infra/ninja',

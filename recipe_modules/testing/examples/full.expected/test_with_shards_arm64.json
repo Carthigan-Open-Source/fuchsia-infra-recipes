@@ -758,26 +758,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "\"{\\\"outputs\\\": {\\\"goodbye-txt\\\": \\\"goodbye.txt\\\"}, \\\"tests\\\": [{\\\"name\\\": \\\"hello\\\", \\\"output_file\\\": \\\"hello.out\\\", \\\"result\\\": \\\"PASS\\\"}, {\\\"name\\\": \\\"benchmark.catapult_json\\\", \\\"output_file\\\": \\\"benchmark.catapult_json\\\", \\\"result\\\": \\\"PASS\\\"}]}\"",
-      "gs://fuchsia_infra/Vim2/summary.json"
-    ],
-    "infra_step": true,
-    "name": "upload Vim2 test results.gsutil cp",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@gsutil.upload@https://storage.cloud.google.com/fuchsia_infra/Vim2/summary.json@@@"
-    ]
-  },
-  {
     "name": "$result"
   }
 ]
