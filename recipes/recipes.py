@@ -104,14 +104,12 @@ def RunSteps(api, project, manifest, remote, spec_remote):
     api.python('test', api.context.cwd.join('recipes.py'), args=['test', 'run'])
 
   # Load the spec file.
-  with api.step.nest('load spec') as bootstrap_step:
-    bootstrap_step.presentation.step_text = 'loading spec'
-    spec = api.spec.load_from_build(
-        build=bb_build,
-        spec_remote=spec_remote,
-        spec_dir=DEFAULT_SPEC_DIR,
-        Type=pb.Presubmit,
-    )
+  spec = api.spec.load_from_build(
+      build=bb_build,
+      spec_remote=spec_remote,
+      spec_dir=DEFAULT_SPEC_DIR,
+      Type=pb.Presubmit,
+  )
 
   assert spec.triggers, 'triggers is undefined'
   assert spec.triggers.builders or spec.triggers.tryjobs_for_project, 'need at least one builder to trigger'
@@ -181,7 +179,7 @@ def GenTests(api):
   yield (api.test('cq_try') +
          api.gitiles.refs('refs', ['refs/heads/master', 'c' * 40]) +
          api.spec.spec_loaded_ok(
-             step_name='load spec.build_init',
+             step_name='build_init',
              message=pb.Presubmit(
                  triggers=pb.Triggers(builders=[
                      build_pb2.BuilderID(
@@ -231,7 +229,7 @@ def GenTests(api):
     led_step_data +
     collect_step_data([passed_task_result]) +
     api.spec.spec_loaded_ok(
-      step_name='load spec.build_init',
+      step_name='build_init',
       message=pb.Presubmit(
         triggers=pb.Triggers(
           builders=[
@@ -253,7 +251,7 @@ def GenTests(api):
     led_step_data +
     collect_step_data([passed_task_result, failed_task_result]) +
     api.spec.spec_loaded_ok(
-      step_name='load spec.build_init',
+      step_name='build_init',
       message=pb.Presubmit(
         triggers=pb.Triggers(
           builders=[
