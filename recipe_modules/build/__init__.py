@@ -14,7 +14,6 @@ DEPS = [
     'infra/tar',
     'infra/testsharder',
     'infra/upload',
-    'infra/upload_debug_symbols',
     'infra/zbi',
     'recipe_engine/cipd',
     'recipe_engine/buildbucket',

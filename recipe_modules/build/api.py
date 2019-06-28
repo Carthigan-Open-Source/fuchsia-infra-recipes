@@ -59,6 +59,9 @@ BUILD_RESULTS_JSON = 'build_results.json'
 CHECKOUT_AUTHORIZED_KEY = '.ssh/authorized_keys'
 CHECKOUT_PRIVATE_KEY = '.ssh/pkey'
 
+# Please use led to test fuchsia recipe runs when updating these pins.
+UPLOAD_DEBUG_SYMBOLS_CIPD_VERSION = 'git_revision:6a50ad74d6deba0f28d7fe38eb22b0badbcbe818'
+
 
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
@@ -72,6 +75,7 @@ class FuchsiaBuildResults(object):
                checkout_root,
                board,
                product,
+               is_release_version,
                images=None,
                archives=None):
     assert target in TARGETS
@@ -86,6 +90,7 @@ class FuchsiaBuildResults(object):
     self._checkout_root = checkout_root
     self._board = board
     self._product = product
+    self._is_release_version = is_release_version
     self._storage_full = None
     self._zircon_build_dir = None
 
@@ -170,6 +175,11 @@ class FuchsiaBuildResults(object):
   def product(self):
     """The product for this build."""
     return self._product
+
+  @property
+  def is_release_version(self):
+    """Whether build is a release version."""
+    return self._is_release_version
 
   @property
   def symbolize_tool(self):
@@ -266,25 +276,6 @@ class FuchsiaBuildResults(object):
     with self._api.step.nest('upload build results'):
       self._api.build._upload_build_results(self, gcs_bucket, build_id)
       self._api.build._upload_package_snapshot(self, gcs_bucket, build_id)
-
-  def upload_debug_symbols(self, gcs_bucket):
-    dirs = [
-        self.fuchsia_build_dir.join('.build-id'),
-        self.zircon_build_dir.join('.build-id'),
-        self.checkout_root.join(
-            'buildtools',
-            '{os}-{arch}'.format(
-                os=self._api.platform.name,
-                arch={'intel': 'x64'}[self._api.platform.arch],
-            ),
-            'clang',
-            'lib',
-            'debug',
-            '.build-id',
-        ),
-    ]
-    # TODO (IN-1434): Upload prebuilt build ids if present.
-    self._api.upload_debug_symbols('upload debug symbols', gcs_bucket, dirs)
 
 
 class FuchsiaBuildApi(recipe_api.RecipeApi):
@@ -473,6 +464,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         checkout_root=checkout.root_dir,
         board=board,
         product=product,
+        is_release_version=is_release_version,
     )
 
     # We need to modify the arguments when setting up toolchain so make a copy.
@@ -866,6 +858,40 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._run_bloaty(build_results, gcs_bucket, build_id)
     self._upload_fileystem_sizes(build_results)
     self._upload_blobstats_output(build_results, gcs_bucket, build_id)
+    if build_results.is_release_version:
+      self._upload_debug_symbols(build_results)
+
+  def _upload_debug_symbols(self, build_results):
+    with self.m.step.nest('ensure upload_debug_symbols'):
+      with self.m.context(infra_steps=True):
+        pkgs = self.m.cipd.EnsureFile()
+        pkgs.add_package('fuchsia/tools/upload_debug_symbols/${platform}',
+                         UPLOAD_DEBUG_SYMBOLS_CIPD_VERSION)
+        cipd_dir = self.m.path['start_dir'].join('cipd', 'upload_debug_symbols')
+        self.m.cipd.ensure(cipd_dir, pkgs)
+        upload_debug_symbols_tool = cipd_dir.join('upload_debug_symbols')
+    cmd = [
+        upload_debug_symbols_tool,
+        '-bucket=' + self.debug_symbol_bucket,
+    ]
+    dirs = [
+        build_results.fuchsia_build_dir.join('.build-id'),
+        build_results.zircon_build_dir.join('.build-id'),
+        build_results.checkout_root.join(
+            'buildtools',
+            '{os}-{arch}'.format(
+                os=self.m.platform.name,
+                arch={'intel': 'x64'}[self.m.platform.arch],
+            ),
+            'clang',
+            'lib',
+            'debug',
+            '.build-id',
+        ),
+        build_results.checkout_root.join('prebuilt', 'build_ids'),
+    ]
+    cmd.extend(dirs)
+    self.m.step('upload debug symbols', cmd)
 
   def _upload_package_snapshot(self, build_results, gcs_bucket, build_id):
     assert gcs_bucket
