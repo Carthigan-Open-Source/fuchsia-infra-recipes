@@ -25,7 +25,6 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
     ret = super(CheckoutTestApi, self).test(name)
 
     properties['tryjob'] = tryjob
-    properties['checkout.repo'] = properties.get('checkout.repo', 'fuchsia')
 
     # Overwrite default properties with input properties.
     ret += self.m.properties(**properties)
