@@ -397,14 +397,14 @@
   },
   {
     "cmd": [],
-    "name": "check sdk builds status",
+    "name": "display sdk builds",
     "~followup_annotations": [
       "@@@STEP_FAILURE@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "check sdk builds status.builder status",
+    "name": "display sdk builds.builder",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@8945511751514863184@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@",
@@ -417,8 +417,9 @@
       "-u",
       "import sys; sys.exit(1)"
     ],
-    "name": "sdk build(s) failed",
+    "name": "display sdk builds.build(s) failed",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@step failures: builder@@@",
       "@@@STEP_FAILURE@@@"
     ]
@@ -426,7 +427,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('sdk build(s) failed') (retcode: 1)"
+      "humanReason": "Step('display sdk builds.build(s) failed') (retcode: 1)"
     },
     "name": "$result"
   }

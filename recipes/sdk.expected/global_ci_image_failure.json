@@ -494,11 +494,11 @@
   },
   {
     "cmd": [],
-    "name": "check sdk builds status"
+    "name": "display sdk builds"
   },
   {
     "cmd": [],
-    "name": "check sdk builds status.builder status",
+    "name": "display sdk builds.builder",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@8945511751514863184@https://cr-buildbucket.appspot.com/build/8945511751514863184@@@"
@@ -804,14 +804,14 @@
   },
   {
     "cmd": [],
-    "name": "check image builds status",
+    "name": "display image builds",
     "~followup_annotations": [
       "@@@STEP_FAILURE@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "check image builds status.###OTHER_SDK_IMAGE_BUILDER### status",
+    "name": "display image builds.###OTHER_SDK_IMAGE_BUILDER###",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@9876543210@https://cr-buildbucket.appspot.com/build/9876543210@@@"
@@ -819,7 +819,7 @@
   },
   {
     "cmd": [],
-    "name": "check image builds status.###SDK_IMAGE_BUILDER### status",
+    "name": "display image builds.###SDK_IMAGE_BUILDER###",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@123456789@https://cr-buildbucket.appspot.com/build/123456789@@@",
@@ -832,8 +832,9 @@
       "-u",
       "import sys; sys.exit(1)"
     ],
-    "name": "image build(s) failed",
+    "name": "display image builds.build(s) failed",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@step failures: ###SDK_IMAGE_BUILDER###@@@",
       "@@@STEP_FAILURE@@@"
     ]
@@ -841,7 +842,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('image build(s) failed') (retcode: 1)"
+      "humanReason": "Step('display image builds.build(s) failed') (retcode: 1)"
     },
     "name": "$result"
   }

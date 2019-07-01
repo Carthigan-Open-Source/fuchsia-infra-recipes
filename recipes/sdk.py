@@ -9,6 +9,7 @@ from recipe_engine.recipe_api import Property
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 DEPS = [
+    'infra/buildbucket_presentation',
     'infra/checkout',
     'infra/fuchsia',
     'infra/gsutil',
@@ -91,67 +92,6 @@ PROPERTIES = {
             help='Whether or not this is part of a tryjob',
             default=False),
 }
-
-
-def CheckBuildsStatus(api, builds, build_group_name):
-  """
-  Check a group of builds for SUCCESS, INFRA_FAILURE, and FAILURE.
-  Raise exception on one or more INFRA_FAILURE or FAILURE status.
-  For presentation, show step color, link and builder name for each build.
-
-  Args:
-    builds (dict): Map of build ID to buildbucket.Build.
-    build_group_name (str): Name of build group to display in step name.
-
-  Raises:
-    InfraFailure: One or more input builds had infra failure. Takes priority
-      over step failures.
-    StepFailure: One or more of input builds failed.
-  """
-  failed_builders, infra_failed_builders = [], []
-  with api.step.nest('check {build_group_name} builds status'.format(
-      build_group_name=build_group_name)):
-    for build_id, build in builds.iteritems():
-      with api.step.nest(
-          '{subbuild} status'.format(subbuild=build.builder.builder)):
-        # Show subbuild build links and status.
-        step_links = api.step.active_result.presentation.links
-        step_links[str(build_id)] = api.buildbucket.build_url(build_id=build_id)
-        # Add status color for each subbuild.
-        if build.status == common_pb2.SUCCESS:
-          api.step.active_result.presentation.status = api.step.SUCCESS
-        elif build.status == common_pb2.INFRA_FAILURE:
-          api.step.active_result.presentation.status = api.step.EXCEPTION
-          infra_failed_builders.append(build.builder.builder)
-        else:
-          api.step.active_result.presentation.status = api.step.FAILURE
-          failed_builders.append(build.builder.builder)
-
-  # Construct failure header and message. Include both types of failures,
-  # regardless of whether we raise purple or red.
-  failure_header = '{build_group_name} build(s) failed'.format(
-      build_group_name=build_group_name)
-  failure_message = []
-  if infra_failed_builders:
-    failure_message.append('infra failures: {infra_failed_builders}'.format(
-        infra_failed_builders=', '.join(infra_failed_builders)))
-  if failed_builders:
-    failure_message.append('step failures: {failed_builders}'.format(
-        failed_builders=', '.join(failed_builders)))
-  failure_message = ', '.join(failure_message)
-
-  # If there were any infra failures, raise purple.
-  if infra_failed_builders:
-    api.python.infra_failing_step(
-        failure_header,
-        failure_message,
-    )
-  # Otherwise if there were any step failures, raise red.
-  if failed_builders:
-    api.python.failing_step(
-        failure_header,
-        failure_message,
-    )
 
 
 def FetchSdkArtifacts(api, builds):
@@ -271,8 +211,12 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
       build_ids=[sdk_build.id for sdk_build in sdk_builds],
       step_name='collect sdk build results')
 
-  # Check SDK builds status and show failures on UI, if any.
-  CheckBuildsStatus(api, sdk_builds, 'sdk')
+  # Display SDK builds status and show failures on UI, if any.
+  api.buildbucket_presentation.display_builds(
+      step_name='display sdk builds',
+      builds=sdk_builds.values(),
+      raise_on_failure=True,
+  )
 
   # Download the individual SDK archives
   FetchSdkArtifacts(api, sdk_builds)
@@ -343,8 +287,12 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
         build_ids=[image_build.id for image_build in image_builds],
         step_name='collect image build results')
 
-    # Check image builds status and show failures on UI, if any.
-    CheckBuildsStatus(api, image_builds, 'image')
+    # Display SDK builds status and show failures on UI, if any.
+    api.buildbucket_presentation.display_builds(
+        step_name='display image builds',
+        builds=image_builds.values(),
+        raise_on_failure=True,
+    )
 
     # Relocate the image build outputs into a well-known location based on
     # sdk_id.
