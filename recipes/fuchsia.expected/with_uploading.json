@@ -1654,7 +1654,7 @@
       "GSUtil:software_update_check_period=0",
       "rsync",
       "-r",
-      "[CLEANUP]/swarming_tmp_4",
+      "[CLEANUP]/swarming_tmp_4/610",
       "gs://fuchsia-build/builds/8945511751514863184/QEMU"
     ],
     "infra_step": true,

@@ -1241,7 +1241,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                   outputs=deferred_test_results_map.get_result(),
                   api=self.m,
                   symbolizer_output=symbolizer_output,
-                  artifacts_dir=output_dir,
+                  # TODO(olivernewman): expose output_dir as a property of
+                  # TaskResult (in recipe engine).
+                  artifacts_dir=output_dir.join(result.id),
               )
               self.analyze_test_results(
                   test_results, presentation=test_results_step.presentation)
