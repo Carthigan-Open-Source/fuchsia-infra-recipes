@@ -156,10 +156,17 @@ class FuchsiaTestResults(object):
 
     return matches
 
-  def upload_results(self, gcs_bucket, process_coverage_data, llvm_profdata,
-                     llvm_cov, ids_txt):
+  def upload_results(self,
+                     gcs_bucket,
+                     process_coverage_data,
+                     llvm_profdata,
+                     llvm_cov,
+                     ids_txt,
+                     upload_to_catapult=None):
     """Upload select test results (e.g., coverage data) to a given GCS bucket."""
     assert gcs_bucket
+    if upload_to_catapult is None:
+      upload_to_catapult = self._api.testing.upload_to_catapult
     with self._api.step.nest('upload %s test results' % self._env_name):
       if self._api.experimental.upload_test_outputs:
         self._api.artifacts.store_test_outputs(
@@ -170,7 +177,7 @@ class FuchsiaTestResults(object):
 
       if self.artifacts_dir:
         self._upload_artifacts(gcs_bucket)
-        if self._api.testing.upload_to_catapult:
+        if upload_to_catapult:
           self._api.upload.test_outputs_to_catapult(self._artifacts_dir)
 
       if process_coverage_data:

@@ -260,6 +260,7 @@ def RunSteps(api, spec_remote, tryjob):
           llvm_profdata=build_artifacts.llvm_profdata,
           llvm_cov=build_artifacts.llvm_cov,
           ids_txt=build_artifacts.ids,
+          upload_to_catapult=spec.test.upload_to_catapult,
       )
 
   # Raise test failures
