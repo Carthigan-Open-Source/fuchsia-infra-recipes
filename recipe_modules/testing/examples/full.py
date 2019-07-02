@@ -184,6 +184,7 @@ def GenTests(api):
       'syslog.txt',
       'serial.txt',
       'out.tar',
+      'benchmark.catapult_json',
   ]
 
   def test_task_data(*shard_names):

@@ -37,7 +37,7 @@ SYSLOG_NAME = 'syslog.txt'
 
 # Extensions corresponding for files whose contents we may wish to write to
 # logdog for step presentation.
-PRESENTABLE_EXTS = ['.txt', '.json']
+PRESENTABLE_EXTS = ['.txt', '.json', '.catapult_json']
 
 # The log level to use for botanist invocations in test tasks. Can be one of
 # "fatal", "error", "warning", "info", "debug", or "trace", where "trace" is
