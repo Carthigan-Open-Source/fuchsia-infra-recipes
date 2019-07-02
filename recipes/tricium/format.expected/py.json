@@ -231,6 +231,34 @@
   },
   {
     "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-json-output",
+      "/path/to/tmp/json",
+      "integration"
+    ],
+    "name": "jiri project",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
       "git",
       "diff-tree",
       "--no-commit-id",
@@ -239,6 +267,7 @@
       "-r",
       "HEAD"
     ],
+    "cwd": "[START_DIR]/path/to/integration",
     "name": "get changed files"
   },
   {
@@ -251,6 +280,7 @@
       "--in-place",
       "/path/to/file.py"
     ],
+    "cwd": "[START_DIR]/path/to/integration",
     "name": "YAPF /path/to/file.py.formatting",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -262,6 +292,7 @@
       "diff",
       "--name-only"
     ],
+    "cwd": "[START_DIR]/path/to/integration",
     "name": "YAPF /path/to/file.py.check formatting",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

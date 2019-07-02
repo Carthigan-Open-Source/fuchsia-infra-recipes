@@ -11,6 +11,7 @@ import collections
 DEPS = [
     'infra/checkout',
     'infra/git',
+    'infra/jiri',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -157,9 +158,9 @@ def RunSteps(api, project, manifest, remote, formatters, name):
     # Tricium still uses the v1 scheduling API and thus doesn't set the Gerrit project.
     # Remove this once we fully switch Tricium over to the v2 API.
     api.buildbucket.build.input.gerrit_changes[0].project = name
-
+    checkout_root = api.path['start_dir']
     api.checkout.with_options(
-        path=api.path['start_dir'],
+        path=checkout_root,
         manifest=manifest,
         remote=remote,
         project=project,
@@ -169,7 +170,7 @@ def RunSteps(api, project, manifest, remote, formatters, name):
 
   with api.step.nest('ensure_packages'):
     with api.context(infra_steps=True):
-      cipd_dir = api.path['start_dir'].join('cipd')
+      cipd_dir = checkout_root.join('cipd')
       pkgs = api.cipd.EnsureFile()
       if 'ClangFormat' in formatters:
         pkgs.add_package('fuchsia/clang/${platform}', 'goma')
@@ -183,9 +184,9 @@ def RunSteps(api, project, manifest, remote, formatters, name):
         pkgs.add_package('infra/tools/yapf', 'latest')
       api.cipd.ensure(cipd_dir, pkgs)
 
-  project_dir = api.path['start_dir'].join(*name.split('/'))
-  if name == 'fuchsia':
-    project_dir = api.path['start_dir']
+  jiri_projects = api.jiri.project(projects=[project]).json.output
+  assert len(jiri_projects) == 1, str(jiri_projects)
+  project_dir = checkout_root.join(jiri_projects[0]['path'])
 
   if 'ClangFormat' in formatters:
     run_clang_format(api, project_dir, cipd_dir, ClangFormat)
