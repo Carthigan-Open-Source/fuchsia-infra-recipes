@@ -37,7 +37,7 @@
       "refs",
       "-json-output",
       "/path/to/tmp/json",
-      "https://fuchsia.googlesource.com/fuchsia",
+      "https://fuchsia.googlesource.com/garnet",
       "refs/heads"
     ],
     "name": "refs",
@@ -120,7 +120,7 @@
     ],
     "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
     "name": "load spec.build_init",
-    "stdin": "CNDsgNmu8bWSfBIXCgdmdWNoc2lhEgN0cnkaB2J1aWxkZXIiHHVzZXI6Y29tbWl0LWJvdEBjaHJvbWl1bS5vcmcyBgi5wqLYBXp0EkAKGGZ1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbRIHZnVjaHNpYRoIZGVhZGJlZWYiEXJlZnMvaGVhZHMvbWFzdGVyGjAKH2Z1Y2hzaWEtcmV2aWV3Lmdvb2dsZXNvdXJjZS5jb20SB2Z1Y2hzaWEYwMQHIAeaARgKD2NxX2V4cGVyaW1lbnRhbBIFZmFsc2U=",
+    "stdin": "CNDsgNmu8bWSfBIWCgZnYXJuZXQSA3RyeRoHYnVpbGRlciIcdXNlcjpjb21taXQtYm90QGNocm9taXVtLm9yZzIGCLnCotgFenISPwoYZnVjaHNpYS5nb29nbGVzb3VyY2UuY29tEgZnYXJuZXQaCGRlYWRiZWVmIhFyZWZzL2hlYWRzL21hc3RlchovCh9mdWNoc2lhLXJldmlldy5nb29nbGVzb3VyY2UuY29tEgZnYXJuZXQYwMQHIAeaARgKD2NxX2V4cGVyaW1lbnRhbBIFZmFsc2U=",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -164,7 +164,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"fuchsia~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"garnet~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -213,7 +213,7 @@
       "remote",
       "add",
       "origin",
-      "https://fuchsia-review.googlesource.com/fuchsia"
+      "https://fuchsia-review.googlesource.com/garnet"
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
     "infra_step": true,
@@ -299,7 +299,7 @@
     "cmd": [
       "git",
       "fetch",
-      "https://fuchsia.googlesource.com/fuchsia",
+      "https://fuchsia.googlesource.com/garnet",
       "master"
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
@@ -392,9 +392,15 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output[source manifest]@{@@@",
       "@@@STEP_LOG_LINE@json.output[source manifest]@  \"directories\": {@@@",
-      "@@@STEP_LOG_LINE@json.output[source manifest]@    \"manifest\": {@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@    \".\": {@@@",
       "@@@STEP_LOG_LINE@json.output[source manifest]@      \"git_checkout\": {@@@",
-      "@@@STEP_LOG_LINE@json.output[source manifest]@        \"repo_url\": \"https://fuchsia.googlesource.com/manifest\", @@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@        \"repo_url\": \"https://fuchsia.googlesource.com/fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@        \"revision\": \"4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b\"@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@      }@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@    }, @@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@    \"garnet\": {@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@      \"git_checkout\": {@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@        \"repo_url\": \"https://fuchsia.googlesource.com/garnet\", @@@",
       "@@@STEP_LOG_LINE@json.output[source manifest]@        \"revision\": \"4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b\"@@@",
       "@@@STEP_LOG_LINE@json.output[source manifest]@      }@@@",
       "@@@STEP_LOG_LINE@json.output[source manifest]@    }@@@",
@@ -433,6 +439,7 @@
       "--format=%B",
       "--no-patch"
     ],
+    "cwd": "[START_DIR]/garnet",
     "name": "test multipliers.get commit msg",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

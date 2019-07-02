@@ -89,7 +89,7 @@ def RunSteps(api, spec_remote, tryjob):
   # properties. If the file fails to parse, treat this as a failure.
   with api.step.nest('load spec') as bootstrap_step:
     try:
-      bootstrap_step.presentation.step_text = "loading spec"
+      bootstrap_step.presentation.step_text = 'loading spec'
       spec = api.spec.load_from_build(
           build=bb_build,
           spec_remote=spec_remote,
@@ -97,7 +97,7 @@ def RunSteps(api, spec_remote, tryjob):
           Type=Fuchsia,
       )
     except api.spec.ParseError as e:
-      raise api.step.StepFailure("failed to parse spec: %s" % str(e))
+      raise api.step.StepFailure('failed to parse spec: %s' % str(e))
 
     # Log the textproto to logdog so we can programmatically scrape spec files
     # to check into the tree.
@@ -167,7 +167,20 @@ def RunSteps(api, spec_remote, tryjob):
   multipliers_path = None
   if tryjob and spec.test.test_in_shards:
     with api.step.nest('test multipliers'):
-      commit_msg = api.git.get_commit_message(name='get commit msg')
+      # Get project dir for gerrit change from source manifest
+      gerrit_change = bb_input.gerrit_changes[0]
+      project_dir = checkout.root_dir
+      repo_url = 'https://%s/%s' % (gerrit_change.host.replace(
+          '-review', ''), gerrit_change.project)
+      dirs = checkout.source_manifest['directories']
+      for d in dirs.keys():
+        if dirs[d]['git_checkout']['repo_url'] == repo_url:
+          if d != '.':
+            project_dir = checkout.root_dir.join(d)
+          break
+
+      with api.context(cwd=project_dir):
+        commit_msg = api.git.get_commit_message(name='get commit msg')
       multipliers = api.jsonutil.extract_from_text(
           'extract',
           text=commit_msg,
@@ -285,13 +298,15 @@ def SetOutputPropertiesFromSpec(step, spec):
 
 def GenTests(api):
   ci_build = api.buildbucket.ci_build(
-      project="fuchsia",
-      git_repo="https://fuchsia.googlesource.com/fuchsia",
+      project='fuchsia',
+      git_repo='https://fuchsia.googlesource.com/fuchsia',
   )
-  try_build = api.buildbucket.try_build(
-      project="fuchsia",
-      git_repo="https://fuchsia.googlesource.com/fuchsia",
-  )
+
+  def try_build(project='fuchsia'):
+    return api.buildbucket.try_build(
+        project=project,
+        git_repo='https://fuchsia.googlesource.com/%s' % project,
+    )
 
   # Mock gitiles refs fetched when the buildbucket build input is an unresolved
   # Gerrit change or Gitiles commit.
@@ -299,6 +314,33 @@ def GenTests(api):
       'refs/heads/master',
       'deadbeef',
   ])
+
+  def source_manifest_for_cq(use_snapshot=False):
+    step_name = '%sjiri source-manifest' % ('' if use_snapshot else 'checkout.')
+    return api.step_data(
+        step_name,
+        api.json.output(
+            {
+                'directories': {
+                    '.': {
+                        'git_checkout': {
+                            'repo_url':
+                                'https://fuchsia.googlesource.com/fuchsia',
+                            'revision':
+                                '4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b',
+                        }
+                    },
+                    'garnet': {
+                        'git_checkout': {
+                            'repo_url':
+                                'https://fuchsia.googlesource.com/garnet',
+                            'revision':
+                                '4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b'
+                        }
+                    }
+                }
+            },
+            name='source manifest'))
 
   def test_step_data(deprecated=False):
     test_data = api.testing.tasks_step_data(
@@ -337,7 +379,7 @@ def GenTests(api):
     if run_tests:
       test_spec = Fuchsia.Test(
           timeout_secs=1800,
-          pool="fuchsia.tests",
+          pool='fuchsia.tests',
           test_in_shards=test_in_shards,
           requires_secrets=requires_secrets,
       )
@@ -369,10 +411,11 @@ def GenTests(api):
       step_data += test_step_data(deprecated=not test_in_shards)
     return step_data
 
-  def test(name, tryjob=False):
+  def test(name, tryjob=False, project='fuchsia', use_snapshot=False):
     if tryjob:
-      return api.test(name) + api.properties(
-          tryjob=True) + try_build + default_gitiles_refs_steps
+      return api.test(name) + api.properties(tryjob=True) + try_build(
+          project) + default_gitiles_refs_steps + source_manifest_for_cq(
+              use_snapshot)
     else:
       return api.test(name) + ci_build
 
@@ -385,7 +428,9 @@ def GenTests(api):
   yield test('with_uploading') + spec_data(gcs_bucket='fuchsia-build')
 
   yield test('commit_snapshot') + spec_data(use_snapshot=True)
-  yield test('patchset_snapshot', tryjob=True) + spec_data(use_snapshot=True)
+  yield test(
+      'patchset_snapshot', tryjob=True, project='garnet',
+      use_snapshot=True) + spec_data(use_snapshot=True)
 
   yield (test('release-buid_only') +
          spec_data(build_type='release', run_tests=False))

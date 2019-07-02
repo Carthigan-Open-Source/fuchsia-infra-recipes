@@ -20,6 +20,7 @@ DEPS = [
     'infra/checkout',
     'infra/experimental',
     'infra/fuchsia',
+    'infra/jiri',
     'infra/testing',
     'infra/testsharder',
     'recipe_engine/cipd',
@@ -118,7 +119,9 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
       root_dir=api.path['start_dir'],
       snapshot_file=api.path['start_dir'].join('snapshot'),
       is_from_snapshot=checkout_snapshot,
-      release_version=release_version)
+      release_version=release_version,
+      source_manifest=api.jiri.test_api.example_source_manifest,
+  )
 
   if api.experimental.builder_tester:
     build = api.build(checkout, collect_build_metrics=True)

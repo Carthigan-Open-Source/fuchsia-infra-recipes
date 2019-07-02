@@ -496,9 +496,10 @@ class JiriApi(recipe_api.RecipeApi):
     return step.json.output
 
   def emit_source_manifest(self):
-    """Emits a source manifest for this build for the current jiri checkout."""
+    """Emits and returns a source manifest for this build for the current jiri checkout."""
     manifest = self.source_manifest()
     self.m.source_manifest.set_json_manifest('checkout', manifest)
+    return manifest
 
   def read_manifest_element(self, manifest, element_type, element_name):
     """Reads information about a <project>, <import> or <package> from a

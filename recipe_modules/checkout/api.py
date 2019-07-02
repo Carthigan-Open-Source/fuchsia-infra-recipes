@@ -14,12 +14,13 @@ class CheckoutResults(object):
   """Represents a Fuchsia source checkout."""
 
   def __init__(self, api, root_dir, snapshot_file, is_from_snapshot,
-               release_version):
+               release_version, source_manifest):
     self._api = api
     self._root_dir = root_dir
     self._snapshot_file = snapshot_file
     self._is_from_snapshot = is_from_snapshot
     self._release_version = release_version
+    self.source_manifest = source_manifest
 
   @property
   def root_dir(self):
@@ -124,6 +125,9 @@ class CheckoutApi(recipe_api.RecipeApi):
             build.
         timeout_secs (int): A timeout for jiri update in seconds.
         run_hooks (bool): Whether or not to run the hooks.
+
+    Returns:
+        A Python dictionary representing the source manifest.
     """
     self.m.jiri.ensure()
     self.m.jiri.init(attributes=attributes)
@@ -154,7 +158,7 @@ class CheckoutApi(recipe_api.RecipeApi):
           run_hooks=run_hooks,
           timeout_secs=timeout_secs)
 
-    self.m.jiri.emit_source_manifest()
+    return self.m.jiri.emit_source_manifest()
 
   def from_patchset(self,
                     path,
@@ -313,7 +317,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     """
     with self.m.step.nest("checkout"):
       with self.m.context(infra_steps=True):
-        self.with_options(
+        source_manifest = self.with_options(
             path,
             manifest,
             remote,
@@ -330,7 +334,9 @@ class CheckoutApi(recipe_api.RecipeApi):
             path=path,
             snapshot_file=snapshot_file,
             is_from_snapshot=False,
-            is_release_version=is_release_version)
+            is_release_version=is_release_version,
+            source_manifest=source_manifest,
+        )
 
   def from_commit_snapshot(self, path, gitiles_commit, attributes=()):
     """Uses Jiri to check out Fuchsia from a Jiri snapshot and Gitiles commit.
@@ -398,21 +404,7 @@ class CheckoutApi(recipe_api.RecipeApi):
       # information. This is the canonical way in which other Chrome Infra
       # tryjob recipes are able to rebase onto the destination branch.
       self.m.gerrit.ensure()
-      details = self.m.gerrit.change_details(
-          name='get change details',
-          change_id='%s~%s' % (gerrit_change.project, gerrit_change.change),
-          gerrit_host='https://%s' % gerrit_change.host,
-          query_params=["CURRENT_REVISION"],
-          test_data=self.m.json.test_api.output({
-              'branch': 'master',
-              'current_revision': 'a1b2c3',
-              'revisions': {
-                  'a1b2c3': {
-                      'ref': 'refs/changes/00/100/5'
-                  }
-              }
-          }),
-      )
+      details = self._get_change_details(gerrit_change)
 
       current_revision = details['current_revision']
 
@@ -456,8 +448,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         timeout=None,
         # If attributes are set, override snapshot's current configuration.
         override_optional=bool(attributes))
-    self.m.source_manifest.set_json_manifest('checkout',
-                                             self.m.jiri.source_manifest())
+    source_manifest = self.m.jiri.emit_source_manifest()
 
     # Perform cherrypicks if there is a cherrypick file.
     if self.m.path.exists(cherrypick_file):
@@ -488,7 +479,9 @@ class CheckoutApi(recipe_api.RecipeApi):
         path=path,
         snapshot_file=snapshot_file,
         is_from_snapshot=True,
-        is_release_version=False)
+        is_release_version=False,
+        source_manifest=source_manifest,
+    )
 
   def _apply_patchfile(self, path, gerrit_change):
     """Parses and applies the PatchFile for the given gerrit change."""
@@ -579,7 +572,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     return version
 
   def finalize_checkout(self, path, snapshot_file, is_from_snapshot,
-                        is_release_version):
+                        is_release_version, source_manifest):
     """Finalizes a checkout; constructs a CheckoutResults object.
 
     Args:
@@ -587,6 +580,7 @@ class CheckoutApi(recipe_api.RecipeApi):
       snapshot_file (Path): Path to the snapshot file.
       is_from_snapshot (bool): Whether this checkout is from snapshot.
       is_release_version (bool): Whether this checkout is a release version.
+      source_manifest (dict): A Python dictionary representing the source manifest.
 
     Returns:
       A CheckoutResults containing details of the checkout.
@@ -608,4 +602,5 @@ class CheckoutApi(recipe_api.RecipeApi):
         snapshot_file=snapshot_file,
         is_from_snapshot=is_from_snapshot,
         release_version=release_version,
+        source_manifest=source_manifest,
     )
