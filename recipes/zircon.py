@@ -20,18 +20,11 @@ from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property, StepFailure
 
 DEPS = [
-    'infra/artifacts',
+    'infra/build',
     'infra/checkout',
-    'infra/experimental',
     'infra/fuchsia',
-    'infra/goma',
-    'infra/gn',
     'infra/jiri',
-    'infra/minfs',
-    'infra/ninja',
-    'infra/tar',
     'infra/testing',
-    'infra/zbi',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -41,12 +34,9 @@ DEPS = [
     'recipe_engine/path',
     'recipe_engine/platform',
     'recipe_engine/properties',
-    'recipe_engine/python',
     'recipe_engine/raw_io',
-    'recipe_engine/source_manifest',
     'recipe_engine/step',
     'recipe_engine/swarming',
-    'recipe_engine/tempfile',
 ]
 
 TARGETS = ['x64', 'arm64']
@@ -104,16 +94,16 @@ def PrebuiltPath(api, checkout_root, *path):
   return checkout_root.join('prebuilt', *path)
 
 
-def RunTestsOnHost(api, build_dir):
+def RunTestsOnHost(api, zircon_build_dir):
   """Runs host tests.
 
   Args:
-    build_dir (Path): Path to the build directory.
+    zircon_build_dir (Path): Path to the zircon_build directory.
   Returns:
     A FuchsiaTestResults representing the completed test.
   """
-  runtests = build_dir.join('tools', 'runtests')
-  host_test_dir = build_dir.join('host_tests')
+  runtests = zircon_build_dir.join('tools', 'runtests')
+  host_test_dir = zircon_build_dir.join('host_tests')
 
   # Write test results to the 'host' subdirectory of |results_dir_on_host|
   # so as not to collide with target test results.
@@ -153,13 +143,13 @@ def RunTestsOnHost(api, build_dir):
     return test_results
 
 
-def RunCoreTestsInQEMU(api, target, build_dir):
+def RunCoreTestsInQEMU(api, target, zircon_build_dir):
   """Executes Zircon tests in QEMU on a different machine.
 
   Args:
     api (recipe_engine.Api): The recipe engine API for this recipe.
     target (str): The zircon target architecture to execute tests on.
-    build_dir (Path): Path to the build directory.
+    zircon_build_dir (Path): Path to the build directory.
 
   Returns:
     A FuchsiaTestResults representing the completed test.
@@ -170,7 +160,7 @@ def RunCoreTestsInQEMU(api, target, build_dir):
   isolate_tree = api.file.symlink_tree(root=api.path.mkdtemp('isolate'))
   for image_name in [core_tests_zbi_name, qemu_kernel_name]:
     isolate_tree.register_link(
-        target=build_dir.join(image_name),
+        target=zircon_build_dir.join(image_name),
         linkname=isolate_tree.root.join(image_name))
   isolate_tree.create_links('create tree of images')
 
@@ -245,7 +235,7 @@ def RunCoreTestsInQEMU(api, target, build_dir):
   clang_dir = PrebuiltPath(api, api.path['start_dir'], 'third_party', 'clang')
   llvm_symbolizer = clang_dir.join('bin', 'llvm-symbolizer')
   build_id_dirs = (
-      build_dir.join('.build-id'),
+      zircon_build_dir.join('.build-id'),
       clang_dir.join('lib', 'debug', '.build-id'),
   )
   with api.step.nest('core tests task results'):
@@ -268,8 +258,6 @@ def RunCoreTestsInQEMU(api, target, build_dir):
 
 
 def RunSteps(api, project, manifest, remote, target, variants, run_host_tests):
-  api.goma.ensure()
-
   with api.context(infra_steps=True):
     assert manifest
     assert remote
@@ -281,37 +269,32 @@ def RunSteps(api, project, manifest, remote, target, variants, run_host_tests):
         project=project,
     )
 
-  api.ninja.set_path(api.path['start_dir'].join('buildtools', 'ninja'))
-  api.gn.set_path(api.path['start_dir'].join('buildtools', 'gn'))
-
-  src_dir = api.path['start_dir'].join('zircon')
-  gn_args = ['use_goma=true', 'goma_dir="%s"' % api.goma.goma_dir]
-
-  if variants:
-    gn_args.append('variants=[%s]' % ', '.join(['"%s"' % v for v in variants]))
-
-  build_dir = src_dir.join('build-%s' % target)
-
   with api.step.nest('build'):
-    # Build zircon.
-    if run_host_tests:
-      ninja_targets = ['tools', 'legacy-host_tests']
-    else:
-      ninja_targets = ['core-tests-%s' % target]
+    gn_results = api.build.gen(
+        checkout_root=api.path['start_dir'],
+        fuchsia_build_dir=api.path['start_dir'].join('out', 'default'),
+        target=target,
+        build_type='debug',
+        product='products/bringup.gni',
+        variants=variants,
+    )
 
-    with api.goma.build_with_goma(), api.context(cwd=src_dir):
-      api.gn('gen', build_dir, '--args=%s' % ' '.join(gn_args))
-      api.ninja(
-          build_dir=build_dir,
-          targets=ninja_targets,
-          job_count=api.goma.jobs,
-          verbose=True)
+    if run_host_tests:
+      zircon_targets = ['tools', 'legacy-host_tests']
+    else:
+      zircon_targets = ['core-tests-%s' % target]
+
+    api.build.ninja(
+        checkout_root=api.path['start_dir'],
+        gn_results=gn_results,
+        zircon_targets=zircon_targets,
+    )
 
   if run_host_tests:
-    test_results = RunTestsOnHost(api, build_dir)
+    test_results = RunTestsOnHost(api, gn_results.zircon_build_dir)
     test_results.raise_failures()
   else:
-    RunCoreTestsInQEMU(api, target, build_dir)
+    RunCoreTestsInQEMU(api, target, gn_results.zircon_build_dir)
 
 
 def GenTests(api):

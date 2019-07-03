@@ -33,38 +33,6 @@
   },
   {
     "cmd": [],
-    "name": "ensure_goma (2)"
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/goma/client",
-      "-ensure-file",
-      "infra_internal/goma/client/${platform} release",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "ensure_goma (2).ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-release---------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra_internal/goma/client/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "checkout"
   },
   {
@@ -257,10 +225,51 @@
     "name": "build"
   },
   {
-    "cmd": [],
-    "name": "build.pre_goma",
+    "cmd": [
+      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
+      "gen",
+      "[START_DIR]/out/default",
+      "--check",
+      "--args=import(\"//products/bringup.gni\")  gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=true select_variant=[\"clang\"] target_cpu=\"x64\" use_goma=true"
+    ],
+    "name": "build.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[START_DIR]/out/default/zircon.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "build.read zircon ninja instructions",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../default.zircon\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"targets\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"legacy-host_tests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest-$cpu\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ninja",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ninja.pre_goma",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -271,9 +280,9 @@
       "<LUCI_CONTEXT>",
       "/path/to/tmp/json"
     ],
-    "name": "build.pre_goma.read context",
+    "name": "build.ninja.pre_goma.read context",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -288,9 +297,9 @@
       "[CLEANUP]/luci_context._tmp_1"
     ],
     "infra_step": true,
-    "name": "build.pre_goma.write context",
+    "name": "build.ninja.pre_goma.write context",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@luci_context._tmp_1@{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}@@@",
       "@@@STEP_LOG_END@luci_context._tmp_1@@@"
     ]
@@ -308,22 +317,9 @@
       "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
     "infra_step": true,
-    "name": "build.pre_goma.start_goma",
+    "name": "build.ninja.pre_goma.start_goma",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/buildtools/gn",
-      "gen",
-      "[START_DIR]/zircon/build-x64",
-      "--args=use_goma=true goma_dir=\"[CACHE]/goma/client\" variants=[\"clang\"]"
-    ],
-    "cwd": "[START_DIR]/zircon",
-    "name": "build.gn gen",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -336,26 +332,47 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/buildtools/ninja",
+      "[START_DIR]/prebuilt/third_party/ninja/linux-x64/ninja",
       "-C",
-      "[START_DIR]/zircon/build-x64",
+      "[START_DIR]/out/default.zircon",
       "-j",
       "20",
-      "-v",
       "legacy-host_tests",
+      "legacy-host_tests",
+      "manifest-$cpu",
       "tools"
     ],
-    "cwd": "[START_DIR]/zircon",
-    "name": "build.ninja",
+    "name": "build.ninja.zircon",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/prebuilt/third_party/ninja/linux-x64/ninja",
+      "-C",
+      "[START_DIR]/out/default",
+      "-j",
+      "20"
+    ],
+    "name": "build.ninja.fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "build.post_goma",
+    "name": "build.ninja.post_goma",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -371,9 +388,9 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
-    "name": "build.post_goma.goma_jsonstatus",
+    "name": "build.ninja.post_goma.goma_jsonstatus",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"notice\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -399,9 +416,9 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
-    "name": "build.post_goma.goma_stat",
+    "name": "build.ninja.post_goma.goma_stat",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -416,17 +433,17 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
-    "name": "build.post_goma.stop_goma",
+    "name": "build.ninja.post_goma.stop_goma",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/zircon/build-x64/tools/runtests",
+      "[START_DIR]/out/default.zircon/tools/runtests",
       "-o",
       "[CLEANUP]/test_results/host",
-      "[START_DIR]/zircon/build-x64/host_tests"
+      "[START_DIR]/out/default.zircon/host_tests"
     ],
     "env": {
       "ASAN_SYMBOLIZER_PATH": "[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-symbolizer"
