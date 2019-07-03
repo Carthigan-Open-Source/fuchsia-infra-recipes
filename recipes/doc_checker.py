@@ -58,8 +58,8 @@ def RunSteps(api, project, remote, manifest):
       remote=remote,
       project=project,
   )
-  # TODO(IN-893): use api.platform.arch instead of bits once it's implemented
-  platform_dirname = '%s-x%d' % (api.platform.name, api.platform.bits)
+  arch = {'intel': 'x', 'arm': 'arm'}
+  platform_dirname = '%s-%s%d' % (api.platform.name, arch[api.platform.arch], api.platform.bits)
   dart_sdk_path = checkout.root_dir.join('topaz', 'tools', 'prebuilt-dart-sdk',
                                          platform_dirname, 'bin')
   doc_checker_dir = checkout.root_dir.join('topaz', 'tools', 'doc_checker')
