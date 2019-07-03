@@ -530,36 +530,6 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/tests.json",
-      "/path/to/tmp/json"
-    ],
-    "name": "build.build fuchsia.read test spec manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"test\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"//public/lib/foo:foo_tests\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"os\": \"linux\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"path\": \"path/on/disk/to/test\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"test\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"//lib/bar:bar_unittests\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"os\": \"fuchsia\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"path\": \"path/on/fuchsia/to/test\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
       "[START_DIR]/out/default.zircon/generated_sources.json",
       "/path/to/tmp/json"
     ],

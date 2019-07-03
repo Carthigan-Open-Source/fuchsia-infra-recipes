@@ -5,6 +5,7 @@
 from contextlib import contextmanager
 from recipe_engine import recipe_api
 
+import copy
 import os
 import re
 
@@ -313,6 +314,7 @@ class GNResults(object):
     self._canonical_zircon_ninja_targets = zircon_ninja_instructions['targets']
 
     self._image_manifest = None
+    self._archives = None
     self._test_manifest = None
     self._generated_sources = None
     self._zircon_generated_sources = None
@@ -354,6 +356,21 @@ class GNResults(object):
 
       self._image_manifest.extend(zedboot_image_manifest)
     return self._image_manifest
+
+  @property
+  def archives(self):
+    """Returns the archives (dict[str]str) in the GN graph.
+
+    Maps archive name to path relative to the fuchsia build directory.
+
+    TODO(IN-882): Make this backed by its own build API module.
+    """
+    if not self._archives:
+      self._archives = {}
+      for image in self.image_manifest:
+        if image['type'] == 'tgz':
+          self._archives[image['name']] = image['path']
+    return self._archives
 
   @property
   def test_manifest(self):
@@ -556,7 +573,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       universe_packages = []  # pragma: no cover
 
     # We need to modify the arguments when setting up toolchain so make a copy.
-    gn_args = gn_args[:] if gn_args else []
+    gn_args = copy.copy(gn_args) if gn_args else []
     if checkout.checkout_snapshot:
       # Special handling for release snapshots
       with self.m.step.nest('get build_info_version'):
@@ -693,6 +710,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
               )
       raise
 
+  # TODO(joshuaseaton): Move the logic of _setup_toolchain() into gen() and
+  # ninja() so that these methods may be used standalone.
   def gen(self,
           checkout_root,
           fuchsia_build_dir,
@@ -816,17 +835,95 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self.m.gn('gen', *gen_options)
     return self.GNResults(self.m, fuchsia_build_dir)
 
-  def _with_options(self, checkout_root, fuchsia_build_dir, build_type, target,
-                    packages, universe_packages, variants, gn_args,
+  def ninja(self,
+            checkout_root,
+            gn_results,
+            jobs,
+            targets=(),
+            zircon_targets=(),
+            build_canonical_zircon_targets=True,
+            build_images=False,
+            image_filter=None,
+            archives_to_build=(),
+            build_host_tests=False,
+            build_generated_sources=False,
+            gcs_bucket=None):
+    """A high-level ninja abstraction that consumes GN build APIs - exposed
+    through GNResults - in determining what to run.
+
+    Args:
+      checkout_root (str): The fuchsia checkout root.
+      gn_results (GNResults): GN gen results.
+      jobs (int): Number of ninja jobs.
+      targets (seq(str)): Fuchsia ninja targets.
+      zircon_targets (seq(str)): Zircon ninja targets.
+      build_canonical_zircon_targets (bool): Whether to build the zircon ninja
+        targets given in the fuchsia build 'instructions' of zircon.json.
+      build_images (bool): Whether to build images within the GN graph.
+      image_filter (lamda): A bool-valued map on the contents of
+        gn_results.image_manifest. If build_images is true, then only the images
+        for which this function is true will be built.
+      archives_to_build (seq(str)): A list of archives in the GN graph to build.
+      build_host_tests (bool): Whether to build host test executables in the
+        GN graph.
+      build_generated_sources (bool): Whether to build generated sources.
+      gcs_bucket (str|None): A GCS bucket to upload crash reports to.
+    """
+    # Set the path to Ninja executable since it is not installed from CIPD.
+    self.m.ninja.set_path(
+        self._prebuilt_path(checkout_root, 'third_party',
+                            'ninja').join('ninja'))
+
+    targets = list(targets)
+    zircon_targets = list(zircon_targets)
+
+    if build_images:
+      image_filter = image_filter or (lambda image : True)
+      filtered_image_manifest = filter(image_filter, gn_results.image_manifest)
+      for image in filtered_image_manifest:
+        abspath = self.m.path.abs_to_path(
+            self.m.path.realpath(gn_results.fuchsia_build_dir.join(image['path']))
+        )
+        if gn_results.zircon_build_dir.is_parent_of(abspath):
+          zircon_targets.append(os.path.relpath(
+            str(abspath), str(gn_results.zircon_build_dir),
+          ))
+        else:
+          targets.append(image['path'])
+
+    if archives_to_build:
+      targets.extend([
+          archive for name, archive in gn_results.archives.iteritems()
+          if name in archives_to_build
+      ])
+
+    if build_host_tests:
+      for test_spec in gn_results.test_manifest:
+        test = self.m.testsharder.Test.from_jsonish(test_spec['test'])
+        if test.os != 'fuchsia':
+          targets.append(test.path)
+
+    if build_generated_sources:
+      zircon_targets.extend(gn_results.zircon_generated_sources)
+      targets.extend(gn_results.generated_sources)
+
+    if build_canonical_zircon_targets:
+      zircon_targets.extend(gn_results.canonical_zircon_ninja_targets)
+
+    with self.m.step.nest('ninja'):
+      self._run_ninja('zircon', gn_results.zircon_build_dir,
+                      zircon_targets, jobs, self.m.buildbucket.build.id,
+                      gcs_bucket)
+      self._run_ninja('fuchsia', gn_results.fuchsia_build_dir, targets, jobs,
+                      self.m.buildbucket.build.id, gcs_bucket)
+
+
+  def _with_options(self, checkout_root, fuchsia_build_dir, build_type,
+                    target, packages, universe_packages, variants, gn_args,
                     ninja_targets, board, product, collect_build_metrics,
                     build_images, archives_to_build, jobs, gcs_bucket,
                     export_compdb, build_generated_sources):
     with self.m.step.nest('build fuchsia'):
-      # Set the path to Ninja executable since it is not installed from CIPD.
-      self.m.ninja.set_path(
-          self._prebuilt_path(checkout_root, 'third_party',
-                              'ninja').join('ninja'))
-
       gn_results = self.gen(
           checkout_root=checkout_root,
           fuchsia_build_dir=fuchsia_build_dir,
@@ -841,23 +938,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           record_tracelogs=collect_build_metrics,
           export_compdb=export_compdb)
 
-      zircon_build_dir_str = str(gn_results.zircon_build_dir)
-
-      # Image targets to be passed to the Zircon build.
-      zircon_image_ninja_targets = []
-
-      images = {}
-      archives = {}
-      for image in gn_results.image_manifest:
+      def image_filter(image):
         name = image['name']
-        path = image['path']
-        image_type = image['type']
-
-        realpath = self.m.path.realpath(fuchsia_build_dir.join(path))
-        in_zircon = realpath.startswith(zircon_build_dir_str)
-        if in_zircon:
-          path = os.path.relpath(realpath, zircon_build_dir_str)
-
         # If an image is used in paving or netbooting, its manifest entry will
         # specify what flags to pass to the bootserver when doing so;
         # conversely, if these arguments are present, we know the image is
@@ -867,29 +949,27 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             image.get('bootserver_netboot', []) or  # used to netboot
             name in ['qemu-kernel', STORAGE_FULL]  # used for qemu
         )
-        include_image = build_images and used_for_testing
+        return used_for_testing
 
-        include_archive = name in archives_to_build and image_type == 'tgz'
-
-        if include_image or include_archive:
-          if in_zircon:
-            zircon_image_ninja_targets.append(path)
-          else:
-            ninja_targets.append(path)
-          if include_image:
-            images[name] = image
-          else:
-            full_path = self.m.path.abs_to_path(
-                self.m.path.abspath(fuchsia_build_dir.join(path)))
-            archives[name] = full_path
+      images = {}
+      ninja_targets = copy.copy(ninja_targets)
 
       if build_images:
+        images = {
+            image['name']: image
+            for image in gn_results.image_manifest if image_filter(image)
+        }
         # ids.txt is needed for symbolization.
         ninja_targets.append('ids.txt')
         # Needed for size checks and tracking.
         ninja_targets.append('build/images:record_filesystem_sizes')
         ninja_targets.append('build/images:system_snapshot')
 
+      archives = {
+        name: self.m.path.abspath(fuchsia_build_dir.join(archive))
+        for name, archive in gn_results.archives.iteritems()
+        if name in archives_to_build
+      }
       # TODO(IN-882): Once the following two archives are added to images.json,
       # the following logic will happen automatically in the above for-loop.
       if 'package-archive' in archives_to_build:
@@ -899,31 +979,30 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       if 'breakpad-symbol-archive' in archives_to_build:
         ninja_targets.append('build/gn:breakpad_symbols')
         archives['breakpad-symbols-archive'] = (
-            fuchsia_build_dir.join('breakpad_symbols',
-                                   'breakpad_symbols.tar.gz'))
-
-      for test_spec in gn_results.test_manifest:
-        test = self.m.testsharder.Test.from_jsonish(test_spec['test'])
-        if test.os != 'fuchsia':
-          ninja_targets.append(test.path)
+            fuchsia_build_dir.join(
+                'breakpad_symbols', 'breakpad_symbols.tar.gz'))
 
       if build_generated_sources:
-        # If specified, explicitly build the generated files. This is used by
-        # tooling to get a minimal build to have all necessary headers present.
-        zircon_ninja_targets = gn_results.zircon_generated_sources
-        ninja_targets = gn_results.generated_sources
+        self.ninja(
+          checkout_root=checkout_root,
+          gn_results=gn_results,
+          jobs=jobs,
+          gcs_bucket=gcs_bucket,
+          build_generated_sources=True,
+          build_canonical_zircon_targets=False,
+        )
       else:
-        # Otherwise, get the specified ones from Fuchsia.
-        zircon_ninja_targets = gn_results.canonical_zircon_ninja_targets
-
-      zircon_ninja_targets.extend(zircon_image_ninja_targets)
-
-      with self.m.step.nest('ninja'):
-        self._run_ninja('zircon', gn_results.zircon_build_dir,
-                        zircon_ninja_targets, jobs, self.m.buildbucket.build.id,
-                        gcs_bucket)
-        self._run_ninja('fuchsia', fuchsia_build_dir, ninja_targets, jobs,
-                        self.m.buildbucket.build.id, gcs_bucket)
+        self.ninja(
+          checkout_root=checkout_root,
+          gn_results=gn_results,
+          jobs=jobs,
+          gcs_bucket=gcs_bucket,
+          targets=ninja_targets,
+          build_images=build_images,
+          image_filter=image_filter,
+          archives_to_build=archives_to_build,
+          build_host_tests=True,
+        )
 
       # NOTE: Until zircon is built with GN and we have a unified build
       # directory, we simulate this by symlinking* zircon images into the
