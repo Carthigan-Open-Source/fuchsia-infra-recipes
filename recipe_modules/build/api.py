@@ -416,6 +416,60 @@ class GNResults(object):
     return self._zircon_generated_sources
 
 
+class ToolchainContext(object):
+  """A ToolchainContext provides specifications for building with a specific
+  toolchain."""
+
+  def __init__(self, api):
+    if api.build._clang_toolchain:
+      # TODO: in thise case, we should pass use_ccache=true as a GN arg, and
+      # update the context to contribute a definition of CCACHE_DIR in its
+      # environment.
+      with api.step.nest('clang_toolchain'), api.context(infra_steps=True):
+        clang_instance = api.build._clang_toolchain['instance']
+        clang_type = api.build._clang_toolchain['type']
+        clang_dir = api.path.mkdtemp('clang')
+
+        def cipd():
+          pkgs = api.cipd.EnsureFile()
+          pkgs.add_package('fuchsia/clang/${platform}', clang_instance)
+          api.cipd.ensure(clang_dir, pkgs)
+
+        def isolated():
+          api.isolated.download(
+              'download', isolated_hash=clang_instance, output_dir=clang_dir)
+
+        {'cipd': cipd, 'isolated': isolated}[clang_type]()
+
+        @contextmanager
+        def null_context():
+          yield
+
+        self._context = null_context
+        self._ninja_jobs = api.platform.cpu_count
+        self._gn_args = ['clang_prefix="%s"' % clang_dir.join('bin')]
+
+    else:
+      api.goma.ensure()
+      self._context = api.goma.build_with_goma
+      self._ninja_jobs = api.goma.jobs
+      self._gn_args = ['use_goma=true', 'goma_dir="%s"' % api.goma.goma_dir]
+
+  def __call__(self):
+    """Returns a context for building with the associated toolchain."""
+    return self._context()
+
+  @property
+  def ninja_jobs(self):
+    """Returns the number (int) of recommended ninja jobs."""
+    return self._ninja_jobs
+
+  @property
+  def gn_args(self):
+    """Returns GN args list(str) contributed by the toolchain."""
+    return copy.copy(self._gn_args)
+
+
 class FuchsiaBuildApi(recipe_api.RecipeApi):
   """APIs for building Fuchsia."""
 
@@ -445,6 +499,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._run_tests = run_tests
     self._debug_symbol_bucket = debug_symbol_bucket
     self._environment_tags = environment_tags
+
+  def initialize(self):
+    self._toolchain_context = ToolchainContext(self.m)
 
   @property
   def variants(self):
@@ -605,66 +662,27 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         board_base = os.path.splitext(os.path.basename(board))[0]
         gn_args.append('build_info_board="%s"' % board_base)
 
-    goma_context, goma_jobs = self._setup_toolchain(gn_args)
-
     # macos_sdk() is a no-op when the platform is not mac.
     with self.m.macos_sdk(), self.m.step.nest('build'):
-      with goma_context():
-        return self._with_options(
-            checkout_root=checkout.root_dir,
-            fuchsia_build_dir=build_dir.join('default'),
-            build_type=build_type,
-            target=target,
-            packages=packages,
-            universe_packages=universe_packages,
-            variants=variants,
-            gn_args=gn_args,
-            ninja_targets=list(ninja_targets),
-            board=board,
-            product=product,
-            collect_build_metrics=collect_build_metrics,
-            build_images=build_images,
-            archives_to_build=archives_to_build,
-            jobs=goma_jobs,
-            gcs_bucket=gcs_bucket,
-            export_compdb=export_compdb,
-            build_generated_sources=build_generated_sources,
-        )
-
-  def _setup_toolchain(self, gn_args):
-    if self._clang_toolchain:
-      with self.m.step.nest('clang_toolchain'), self.m.context(
-          infra_steps=True):
-        clang_instance = self._clang_toolchain['instance']
-        clang_dir = self.m.path.mkdtemp('clang')
-
-        def cipd():
-          pkgs = self.m.cipd.EnsureFile()
-          pkgs.add_package('fuchsia/clang/${platform}', clang_instance)
-          self.m.cipd.ensure(clang_dir, pkgs)
-
-        def isolated():
-          self.m.isolated.download(
-              'download', isolated_hash=clang_instance, output_dir=clang_dir)
-
-        {
-            'cipd': cipd,
-            'isolated': isolated,
-        }[self._clang_toolchain['type']]()
-
-        gn_args.append('clang_prefix="%s"' % clang_dir.join('bin'))
-
-      @contextmanager
-      def goma_context():
-        yield
-
-      return goma_context, self.m.platform.cpu_count
-
-    self.m.goma.ensure()
-
-    gn_args.extend(['use_goma=true', 'goma_dir="%s"' % self.m.goma.goma_dir])
-
-    return self.m.goma.build_with_goma, self.m.goma.jobs
+      return self._with_options(
+          checkout_root=checkout.root_dir,
+          fuchsia_build_dir=build_dir.join('default'),
+          build_type=build_type,
+          target=target,
+          packages=packages,
+          universe_packages=universe_packages,
+          variants=variants,
+          gn_args=gn_args,
+          ninja_targets=list(ninja_targets),
+          board=board,
+          product=product,
+          collect_build_metrics=collect_build_metrics,
+          build_images=build_images,
+          archives_to_build=archives_to_build,
+          gcs_bucket=gcs_bucket,
+          export_compdb=export_compdb,
+          build_generated_sources=build_generated_sources,
+      )
 
   def _run_ninja(self, step_name, build_dir, ninja_targets, jobs, build_id,
                  gcs_bucket):
@@ -710,8 +728,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
               )
       raise
 
-  # TODO(joshuaseaton): Move the logic of _setup_toolchain() into gen() and
-  # ninja() so that these methods may be used standalone.
   def gen(self,
           checkout_root,
           fuchsia_build_dir,
@@ -750,6 +766,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self._prebuilt_path(checkout_root, 'third_party', 'gn').join('gn'))
 
     args = list(args)
+    args.extend(self._toolchain_context.gn_args)
     args.extend([
         'target_cpu="%s"' % target,
         'is_debug=%s' % ('true' if build_type == 'debug' else 'false'),
@@ -838,7 +855,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   def ninja(self,
             checkout_root,
             gn_results,
-            jobs,
             targets=(),
             zircon_targets=(),
             build_canonical_zircon_targets=True,
@@ -854,7 +870,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     Args:
       checkout_root (str): The fuchsia checkout root.
       gn_results (GNResults): GN gen results.
-      jobs (int): Number of ninja jobs.
       targets (seq(str)): Fuchsia ninja targets.
       zircon_targets (seq(str)): Zircon ninja targets.
       build_canonical_zircon_targets (bool): Whether to build the zircon ninja
@@ -878,16 +893,18 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     zircon_targets = list(zircon_targets)
 
     if build_images:
-      image_filter = image_filter or (lambda image : True)
+      image_filter = image_filter or (lambda image: True)
       filtered_image_manifest = filter(image_filter, gn_results.image_manifest)
       for image in filtered_image_manifest:
         abspath = self.m.path.abs_to_path(
-            self.m.path.realpath(gn_results.fuchsia_build_dir.join(image['path']))
-        )
+            self.m.path.realpath(
+                gn_results.fuchsia_build_dir.join(image['path'])))
         if gn_results.zircon_build_dir.is_parent_of(abspath):
-          zircon_targets.append(os.path.relpath(
-            str(abspath), str(gn_results.zircon_build_dir),
-          ))
+          zircon_targets.append(
+              os.path.relpath(
+                  str(abspath),
+                  str(gn_results.zircon_build_dir),
+              ))
         else:
           targets.append(image['path'])
 
@@ -911,18 +928,18 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       zircon_targets.extend(gn_results.canonical_zircon_ninja_targets)
 
     with self.m.step.nest('ninja'):
-      self._run_ninja('zircon', gn_results.zircon_build_dir,
-                      zircon_targets, jobs, self.m.buildbucket.build.id,
-                      gcs_bucket)
-      self._run_ninja('fuchsia', gn_results.fuchsia_build_dir, targets, jobs,
-                      self.m.buildbucket.build.id, gcs_bucket)
+      with self._toolchain_context():
+        jobs = self._toolchain_context.ninja_jobs
+        self._run_ninja('zircon', gn_results.zircon_build_dir, zircon_targets,
+                        jobs, self.m.buildbucket.build.id, gcs_bucket)
+        self._run_ninja('fuchsia', gn_results.fuchsia_build_dir, targets, jobs,
+                        self.m.buildbucket.build.id, gcs_bucket)
 
-
-  def _with_options(self, checkout_root, fuchsia_build_dir, build_type,
-                    target, packages, universe_packages, variants, gn_args,
+  def _with_options(self, checkout_root, fuchsia_build_dir, build_type, target,
+                    packages, universe_packages, variants, gn_args,
                     ninja_targets, board, product, collect_build_metrics,
-                    build_images, archives_to_build, jobs, gcs_bucket,
-                    export_compdb, build_generated_sources):
+                    build_images, archives_to_build, gcs_bucket, export_compdb,
+                    build_generated_sources):
     with self.m.step.nest('build fuchsia'):
       gn_results = self.gen(
           checkout_root=checkout_root,
@@ -957,7 +974,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       if build_images:
         images = {
             image['name']: image
-            for image in gn_results.image_manifest if image_filter(image)
+            for image in gn_results.image_manifest
+            if image_filter(image)
         }
         # ids.txt is needed for symbolization.
         ninja_targets.append('ids.txt')
@@ -966,9 +984,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         ninja_targets.append('build/images:system_snapshot')
 
       archives = {
-        name: self.m.path.abspath(fuchsia_build_dir.join(archive))
-        for name, archive in gn_results.archives.iteritems()
-        if name in archives_to_build
+          name: self.m.path.abspath(fuchsia_build_dir.join(archive))
+          for name, archive in gn_results.archives.iteritems()
+          if name in archives_to_build
       }
       # TODO(IN-882): Once the following two archives are added to images.json,
       # the following logic will happen automatically in the above for-loop.
@@ -979,29 +997,27 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       if 'breakpad-symbol-archive' in archives_to_build:
         ninja_targets.append('build/gn:breakpad_symbols')
         archives['breakpad-symbols-archive'] = (
-            fuchsia_build_dir.join(
-                'breakpad_symbols', 'breakpad_symbols.tar.gz'))
+            fuchsia_build_dir.join('breakpad_symbols',
+                                   'breakpad_symbols.tar.gz'))
 
       if build_generated_sources:
         self.ninja(
-          checkout_root=checkout_root,
-          gn_results=gn_results,
-          jobs=jobs,
-          gcs_bucket=gcs_bucket,
-          build_generated_sources=True,
-          build_canonical_zircon_targets=False,
+            checkout_root=checkout_root,
+            gn_results=gn_results,
+            gcs_bucket=gcs_bucket,
+            build_generated_sources=True,
+            build_canonical_zircon_targets=False,
         )
       else:
         self.ninja(
-          checkout_root=checkout_root,
-          gn_results=gn_results,
-          jobs=jobs,
-          gcs_bucket=gcs_bucket,
-          targets=ninja_targets,
-          build_images=build_images,
-          image_filter=image_filter,
-          archives_to_build=archives_to_build,
-          build_host_tests=True,
+            checkout_root=checkout_root,
+            gn_results=gn_results,
+            gcs_bucket=gcs_bucket,
+            targets=ninja_targets,
+            build_images=build_images,
+            image_filter=image_filter,
+            archives_to_build=archives_to_build,
+            build_host_tests=True,
         )
 
       # NOTE: Until zircon is built with GN and we have a unified build
