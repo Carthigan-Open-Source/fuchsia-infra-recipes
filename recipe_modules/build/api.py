@@ -68,31 +68,30 @@ class FuchsiaBuildResults(object):
 
   def __init__(self,
                api,
+               checkout_root,
                target,
                variants,
                build_type,
                fuchsia_build_dir,
-               checkout_root,
+               zircon_build_dir,
                board,
                product,
-               is_release_version,
                images=None,
                archives=None):
     assert target in TARGETS
     self._api = api
+    self._checkout_root = checkout_root
     self._fuchsia_build_dir = fuchsia_build_dir
+    self._zircon_build_dir = zircon_build_dir
     self._target = target
     self._variants = variants
     self._build_type = build_type
     self._filesystem_sizes = None
     self._images = images if images else {}
     self._archives = archives if archives else {}
-    self._checkout_root = checkout_root
     self._board = board
     self._product = product
-    self._is_release_version = is_release_version
     self._storage_full = None
-    self._zircon_build_dir = None
 
   def get_artifacts(self, shards=None):
     """Extracts BuildArtifacts from these FuchsiaBuildResults."""
@@ -175,11 +174,6 @@ class FuchsiaBuildResults(object):
   def product(self):
     """The product for this build."""
     return self._product
-
-  @property
-  def is_release_version(self):
-    """Whether build is a release version."""
-    return self._is_release_version
 
   @property
   def symbolize_tool(self):
@@ -270,12 +264,23 @@ class FuchsiaBuildResults(object):
       if error_messages:
         raise self._api.step.StepFailure('. '.join(error_messages))
 
-  def upload_results(self, gcs_bucket, build_id=None):
-    """Upload build results to a given GCS bucket."""
+  def upload_results(self,
+                     gcs_bucket,
+                     build_id=None,
+                     upload_debug_symbols=False):
+    """Uploads artifacts from the build to Google Cloud Storage.
+
+    Args:
+      gcs_bucket (str): GCS bucket name to upload build results to.
+      build_id (str|None): A buildbucket ID used to namespace the GCS
+          upload location; if None, the current build's ID is used.
+      upload_debug_symbols (bool): Whether to upload debug symbols.
+    """
     assert gcs_bucket
     with self._api.step.nest('upload build results'):
-      self._api.build._upload_build_results(self, gcs_bucket, build_id)
-      self._api.build._upload_package_snapshot(self, gcs_bucket, build_id)
+      self._api.build._upload_build_results(self, gcs_bucket, build_id,
+          upload_debug_symbols)
+    self._api.build._upload_package_snapshot(self, gcs_bucket, build_id)
 
 
 class FuchsiaBuildApi(recipe_api.RecipeApi):
@@ -283,7 +288,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
   FuchsiaBuildResults = FuchsiaBuildResults
   BuildArtifacts = BuildArtifacts
-  HOST_TESTS_NINJA_TARGET = 'HOST_TESTS_NINJA_TARGET'
 
   def __init__(self, clang_toolchain, target, build_type, packages,
                universe_packages, variants, gn_args, ninja_targets, board,
@@ -379,7 +383,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                    packages,
                    universe_packages=None,
                    variants=(),
-                   gn_args=None,
+                   gn_args=(),
                    ninja_targets=(),
                    board=None,
                    product=None,
@@ -393,7 +397,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     Args:
       checkout (CheckoutResult): The Fuchsia checkout result.
-      target (str): The build target, see TARGETS for allowed targets
+      target (str): The build target, see TARGETS for allowed targets.
       build_type (str): One of the build types in BUILD_TYPES
       packages (sequence[str]): A sequence of packages to pass to GN to build
       universe_packages (sequence[str]): A sequence of packages to pass to GN
@@ -425,8 +429,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       # this parameter. Otherwise, add test coverage for this block.
       universe_packages = []  # pragma: no cover
 
-    is_release_version = checkout.release_version or checkout.checkout_snapshot
-
+    # We need to modify the arguments when setting up toolchain so make a copy.
+    gn_args = gn_args[:] if gn_args else []
     if checkout.checkout_snapshot:
       # Special handling for release snapshots
       with self.m.step.nest('get build_info_version'):
@@ -446,38 +450,24 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       gn_args.append('build_info_version="{version}"'.format(
           version=checkout.release_version))
 
-    if is_release_version:
-      # Parse product & board out of their paths
-      if product:
-        product_base = os.path.splitext(os.path.basename(product))[0]
-        gn_args.append('build_info_product="%s"' % product_base)
-      if board:
-        board_base = os.path.splitext(os.path.basename(board))[0]
-        gn_args.append('build_info_board="%s"' % board_base)
-
-    build = self.FuchsiaBuildResults(
-        api=self.m,
-        target=target,
-        variants=variants,
-        build_type=build_type,
-        fuchsia_build_dir=build_dir.join(target),
-        checkout_root=checkout.root_dir,
-        board=board,
-        product=product,
-        is_release_version=is_release_version,
-    )
-
-    # We need to modify the arguments when setting up toolchain so make a copy.
-    gn_args = gn_args[:] if gn_args else []
+    # Parse product & board out of their paths
+    if product:
+      product_base = os.path.splitext(os.path.basename(product))[0]
+      gn_args.append('build_info_product="%s"' % product_base)
+    if board:
+      board_base = os.path.splitext(os.path.basename(board))[0]
+      gn_args.append('build_info_board="%s"' % board_base)
 
     goma_context, goma_jobs = self._setup_toolchain(gn_args)
 
     # macos_sdk() is a no-op when the platform is not mac.
     with self.m.macos_sdk(), self.m.step.nest('build'):
       with goma_context():
-        self._with_options(
-            build=build,
+        return self._with_options(
+            checkout_root=checkout.root_dir,
+            fuchsia_build_dir=build_dir.join('default'),
             build_type=build_type,
+            target=target,
             packages=packages,
             universe_packages=universe_packages,
             variants=variants,
@@ -493,7 +483,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             export_compdb=export_compdb,
             build_generated_sources=build_generated_sources,
         )
-    return build
 
   def _setup_toolchain(self, gn_args):
     if self._clang_toolchain:
@@ -575,10 +564,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       raise
 
   def gen(self,
-          build,
+          checkout_root,
+          fuchsia_build_dir,
+          target,
           build_type,
-          board,
           product,
+          board=None,
           packages=(),
           universe_packages=(),
           variants=(),
@@ -588,10 +579,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     """Sets up and calls gn.
 
     Args:
-      build (FuchsiaBuildResults): Build environment to configure.
+      checkout_root (str): The fuchsia checkout root.
+      target (str): The build target, see TARGETS for allowed targets.
       build_type (str): One of the build types in BUILD_TYPES.
-      board (str): A board to pass to GN to build.
       product (str): A product to pass to GN to build.
+      board (str|None): A board to pass to GN to build.
       packages (sequence[str]): A sequence of packages to pass to GN to build.
       universe_packages (sequence[str]): A sequence of packages to pass to GN
         to build and add to the set of 'universe" packages.
@@ -603,7 +595,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     """
 
     # Set the path to GN executable since it is not installed from CIPD.
-    self.m.gn.set_path(build.checkout_root.join('buildtools', 'gn'))
+    self.m.gn.set_path(checkout_root.join('buildtools', 'gn'))
 
     fuchsia_gn_args = self._prepare_gn_args(
         board=board,
@@ -612,7 +604,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         packages=packages,
         universe_packages=universe_packages,
         product=product,
-        target=build.target,
+        target=target,
         variants=variants,
     ) + list(gn_args)
 
@@ -622,7 +614,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           str(self.m.path['cleanup'].join('zircon_gn_trace.json')))
 
     full_gn_args = [
-        build.fuchsia_build_dir,
+        fuchsia_build_dir,
         '--check',
         '--args=%s' % ' '.join(fuchsia_gn_args),
     ]
@@ -636,17 +628,19 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     self.m.gn('gen', *full_gn_args)
 
-  def _with_options(self, build, build_type, packages, universe_packages,
-                    variants, gn_args, ninja_targets, board, product,
-                    collect_build_metrics, build_images, archives_to_build,
-                    jobs, gcs_bucket, export_compdb, build_generated_sources):
-    """Builds fuchsia given a FuchsiaBuildResults and other GN options."""
+  def _with_options(self, checkout_root, fuchsia_build_dir, build_type,
+                    target, packages, universe_packages, variants, gn_args,
+                    ninja_targets, board, product, collect_build_metrics,
+                    build_images, archives_to_build, jobs, gcs_bucket,
+                    export_compdb, build_generated_sources):
     with self.m.step.nest('build fuchsia'):
       # Set the path to Ninja executable since it is not installed from CIPD.
-      self.m.ninja.set_path(build.checkout_root.join('buildtools', 'ninja'))
+      self.m.ninja.set_path(checkout_root.join('buildtools', 'ninja'))
 
       self.gen(
-          build=build,
+          checkout_root=checkout_root,
+          fuchsia_build_dir=fuchsia_build_dir,
+          target=target,
           build_type=build_type,
           packages=packages,
           universe_packages=universe_packages,
@@ -663,14 +657,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       # TODO(BLD-253): Point to the schema once there is one.
       image_manifest = self.m.json.read(
           'read image manifest',
-          build.fuchsia_build_dir.join(IMAGES_JSON),
-          step_test_data=lambda: self.test_api.mock_image_manifest(build.target
-                                                                  ),
+          fuchsia_build_dir.join(IMAGES_JSON),
+          step_test_data=self.test_api.mock_image_manifest,
       ).json.output
 
       zedboot_image_manifest = self.m.json.read(
           'read zedboot image manifest',
-          build.fuchsia_build_dir.join(ZEDBOOT_IMAGES_JSON),
+          fuchsia_build_dir.join(ZEDBOOT_IMAGES_JSON),
           step_test_data=self.test_api.mock_zedboot_image_manifest,
       ).json.output
 
@@ -678,23 +671,25 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
       zircon_ninja = self.m.json.read(
           'read zircon ninja instructions',
-          build.fuchsia_build_dir.join(ZIRCON_JSON),
-          step_test_data=lambda: self.test_api.mock_zircon_instructions(
-              build.target, '../build-zircon')).json.output
+          fuchsia_build_dir.join(ZIRCON_JSON),
+          step_test_data=self.test_api.mock_zircon_instructions,
+          ).json.output
 
       zircon_build_dir_str = self.m.path.realpath(
-          build.fuchsia_build_dir.join(zircon_ninja['dir']))
-      build._zircon_build_dir = self.m.path.abs_to_path(zircon_build_dir_str)
+          fuchsia_build_dir.join(zircon_ninja['dir']))
+      zircon_build_dir = self.m.path.abs_to_path(zircon_build_dir_str)
 
       # Image targets to be passed to the Zircon build.
       zircon_image_ninja_targets = []
 
+      images = {}
+      archives = {}
       for image in image_manifest:
         name = image['name']
         path = image['path']
         image_type = image['type']
 
-        realpath = self.m.path.realpath(build.fuchsia_build_dir.join(path))
+        realpath = self.m.path.realpath(fuchsia_build_dir.join(path))
         in_zircon = realpath.startswith(zircon_build_dir_str)
         if in_zircon:
           path = os.path.relpath(realpath, zircon_build_dir_str)
@@ -718,11 +713,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           else:
             ninja_targets.append(path)
           if include_image:
-            build.images[name] = image
+            images[name] = image
           else:
             full_path = self.m.path.abs_to_path(
-                self.m.path.abspath(build.fuchsia_build_dir.join(path)))
-            build.archives[name] = full_path
+                self.m.path.abspath(fuchsia_build_dir.join(path)))
+            archives[name] = full_path
 
       if build_images:
         # ids.txt is needed for symbolization.
@@ -735,18 +730,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       # the following logic will happen automatically in the above for-loop.
       if 'package-archive' in archives_to_build:
         ninja_targets.append('build/gn:package_archive')
-        build.archives['package-archive'] = (
-            build.fuchsia_build_dir.join('packages.tar.gz'))
+        archives['package-archive'] = fuchsia_build_dir.join('packages.tar.gz')
 
       if 'breakpad-symbol-archive' in archives_to_build:
         ninja_targets.append('build/gn:breakpad_symbols')
-        build.archives['breakpad-symbols-archive'] = (
-            build.fuchsia_build_dir.join('breakpad_symbols',
+        archives['breakpad-symbols-archive'] = (
+            fuchsia_build_dir.join('breakpad_symbols',
                                          'breakpad_symbols.tar.gz'))
 
       test_spec_manifest = self.m.json.read(
           'read test spec manifest',
-          build.fuchsia_build_dir.join(TESTS_JSON),
+          fuchsia_build_dir.join(TESTS_JSON),
           step_test_data=self.test_api.mock_test_spec_manifest,
       ).json.output
 
@@ -760,14 +754,14 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # tooling to get a minimal build to have all necessary headers present.
         zircon_ninja_targets = self.m.json.read(
             'read zircon generated sources',
-            build.zircon_build_dir.join('generated_sources.json'),
+            zircon_build_dir.join('generated_sources.json'),
             step_test_data=lambda: self.m.json.test_api.output(
                 ['//generated_header.h']),
         ).json.output
 
         ninja_targets = self.m.file.read_raw(
             'read generated sources',
-            build.fuchsia_build_dir.join('all_fidl_json.txt'),
+            fuchsia_build_dir.join('all_fidl_json.txt'),
             '//generated_fidl.json',
         ).splitlines()
       else:
@@ -777,9 +771,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       zircon_ninja_targets.extend(zircon_image_ninja_targets)
 
       with self.m.step.nest('ninja'):
-        self._run_ninja('zircon', build.zircon_build_dir, zircon_ninja_targets,
+        self._run_ninja('zircon', zircon_build_dir, zircon_ninja_targets,
                         jobs, self.m.buildbucket.build.id, gcs_bucket)
-        self._run_ninja('fuchsia', build.fuchsia_build_dir, ninja_targets, jobs,
+        self._run_ninja('fuchsia', fuchsia_build_dir, ninja_targets, jobs,
                         self.m.buildbucket.build.id, gcs_bucket)
 
       # NOTE: Until zircon is built with GN and we have a unified build
@@ -790,16 +784,30 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       # TODO(crbug.com/917604): *Actually we copy instead of symlink until the
       # attached isolated symlinking bug is fixed, which prevents symlinked
       # files from registering as downloadable from the isolate server.
-      for name, image in build.images.iteritems():
+      for name, image in images.iteritems():
         current_path = self.m.path.abs_to_path(
-            self.m.path.abspath(build.fuchsia_build_dir.join(image['path'])))
-        if build.zircon_build_dir.is_parent_of(current_path):
+            self.m.path.abspath(fuchsia_build_dir.join(image['path'])))
+        if zircon_build_dir.is_parent_of(current_path):
           filename = self.m.path.basename(current_path)
           new_filename = '%s-created_by_recipe%s' % (os.path.splitext(filename))
-          new_path = build.fuchsia_build_dir.join(new_filename)
+          new_path = fuchsia_build_dir.join(new_filename)
           self.m.file.copy('copy %s to fuchsia build dir' % name, current_path,
                            new_path)
-          build.images[name]['path'] = new_filename
+          images[name]['path'] = new_filename
+
+      results = self.FuchsiaBuildResults(
+          api=self.m,
+          target=target,
+          variants=variants,
+          build_type=build_type,
+          fuchsia_build_dir=fuchsia_build_dir,
+          zircon_build_dir=zircon_build_dir,
+          checkout_root=checkout_root,
+          board=board,
+          product=product,
+          images=images,
+          archives=archives,
+      )
 
       # The build produces an fvm.blk that is just big enough to fit its inputs.
       # In a small number of cases, there is not enough padding for tests to run
@@ -808,26 +816,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       # Note that this image is only used by QEMU and that no host side disk
       # blocks are allocated right away, so the operation is cheap regardless of
       # the size we extend to.
-      if build.storage_full:
-        build.storage_full.extend(2)
+      if results.storage_full:
+        results.storage_full.extend(2)
+      return results
 
-  def _upload_build_results(self, build_results, gcs_bucket, build_id):
-    """Uploads artifacts from the build to Google Cloud Storage.
-
-    More specifically, provided archive_gcs_bucket is set, this method uploads
-    multiple sets of artifacts:
-    * Images and tools necessary to boot Fuchsia
-    * Package artifacts
-    * GN and Ninja tracing data
-    * Bloaty McBloatface data
-    * Optionally, symbols for the Fuchsia binaries
-    * Optionally, blobstats output
-
-    Args:
-      build_results (FuchsiaBuildResults): The Fuchsia build results to get
-        artifacts from.
-      gcs_bucket (str): GCS bucket name to upload build results to.
-    """
+  def _upload_build_results(self, build_results, gcs_bucket, build_id,
+          upload_debug_symbols):
     assert gcs_bucket
     self.m.gsutil.ensure()
     # Upload archives.
@@ -843,7 +837,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._run_bloaty(build_results, gcs_bucket, build_id)
     self._upload_fileystem_sizes(build_results)
     self._upload_blobstats_output(build_results, gcs_bucket, build_id)
-    if build_results.is_release_version:
+    if upload_debug_symbols:
       self._upload_debug_symbols(build_results)
 
   def _upload_debug_symbols(self, build_results):

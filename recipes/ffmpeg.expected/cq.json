@@ -406,7 +406,7 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/out/arm64",
+      "[START_DIR]/out/default",
       "--check",
       "--args=target_cpu=\"arm64\" is_debug=false gocache_dir=\"[CACHE]/go\" base_package_labels=[\"//third_party/ffmpeg/packages:ffmpeg\"] select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
@@ -420,7 +420,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/arm64/images.json",
+      "[START_DIR]/out/default/images.json",
       "/path/to/tmp/json"
     ],
     "name": "arm64.build.build fuchsia.read image manifest",
@@ -451,7 +451,7 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"qemu-kernel\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../build-zircon/build-arm64/boot.bin\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/boot.bin\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"bin\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
@@ -494,7 +494,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/arm64/zedboot_images.json",
+      "[START_DIR]/out/default/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "arm64.build.build fuchsia.read zedboot image manifest",
@@ -518,17 +518,17 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/arm64/zircon.json",
+      "[START_DIR]/out/default/zircon.json",
       "/path/to/tmp/json"
     ],
     "name": "arm64.build.build fuchsia.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../build-zircon\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../default.zircon\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"targets\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    \"legacy-host_tests\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest-$cpu\"@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -539,7 +539,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/arm64/tests.json",
+      "[START_DIR]/out/default/tests.json",
       "/path/to/tmp/json"
     ],
     "name": "arm64.build.build fuchsia.read test spec manifest",
@@ -583,11 +583,11 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/build-zircon",
+      "[START_DIR]/out/default.zircon",
       "-j",
       "20",
       "legacy-host_tests",
-      "manifest-arm64"
+      "manifest-$cpu"
     ],
     "name": "arm64.build.build fuchsia.ninja.zircon",
     "~followup_annotations": [
@@ -606,7 +606,7 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/arm64",
+      "[START_DIR]/out/default",
       "-j",
       "20",
       "arm64-shared/libffmpeg.so",
@@ -718,7 +718,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/arm64/arm64-shared/libffmpeg.so",
+      "[START_DIR]/out/default/arm64-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/lib"
     ],
     "infra_step": true,
@@ -753,7 +753,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/arm64/arm64-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/default/arm64-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/debug"
     ],
     "infra_step": true,
@@ -795,7 +795,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/arm64/arm64-lto-shared/libffmpeg.so",
+      "[START_DIR]/out/default/arm64-lto-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/lib/lto"
     ],
     "infra_step": true,
@@ -830,7 +830,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/arm64/arm64-lto-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/default/arm64-lto-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/debug/lto"
     ],
     "infra_step": true,
@@ -872,7 +872,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/arm64/arm64-thinlto-shared/libffmpeg.so",
+      "[START_DIR]/out/default/arm64-thinlto-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/lib/thinlto"
     ],
     "infra_step": true,
@@ -907,7 +907,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/arm64/arm64-thinlto-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/default/arm64-thinlto-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/debug/thinlto"
     ],
     "infra_step": true,
@@ -949,7 +949,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/arm64/arm64-profile-shared/libffmpeg.so",
+      "[START_DIR]/out/default/arm64-profile-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/lib/profile"
     ],
     "infra_step": true,
@@ -984,7 +984,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/arm64/arm64-profile-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/default/arm64-profile-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/debug/profile"
     ],
     "infra_step": true,
@@ -1026,7 +1026,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/arm64/arm64-asan-shared/libffmpeg.so",
+      "[START_DIR]/out/default/arm64-asan-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/lib/asan"
     ],
     "infra_step": true,
@@ -1061,7 +1061,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/arm64/arm64-asan-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/default/arm64-asan-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/debug/asan"
     ],
     "infra_step": true,
@@ -1103,7 +1103,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/arm64/arm64-ubsan-shared/libffmpeg.so",
+      "[START_DIR]/out/default/arm64-ubsan-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/lib/ubsan"
     ],
     "infra_step": true,
@@ -1138,7 +1138,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/arm64/arm64-ubsan-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/default/arm64-ubsan-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/arm64/debug/ubsan"
     ],
     "infra_step": true,
@@ -1229,7 +1229,7 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/default",
       "--check",
       "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" base_package_labels=[\"//third_party/ffmpeg/packages:ffmpeg\"] select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
@@ -1243,7 +1243,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/images.json",
+      "[START_DIR]/out/default/images.json",
       "/path/to/tmp/json"
     ],
     "name": "x64.build.build fuchsia.read image manifest",
@@ -1274,7 +1274,7 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"qemu-kernel\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../build-zircon/build-x64/boot.bin\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/boot.bin\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"bin\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
@@ -1317,7 +1317,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/zedboot_images.json",
+      "[START_DIR]/out/default/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "x64.build.build fuchsia.read zedboot image manifest",
@@ -1341,17 +1341,17 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/zircon.json",
+      "[START_DIR]/out/default/zircon.json",
       "/path/to/tmp/json"
     ],
     "name": "x64.build.build fuchsia.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../build-zircon\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../default.zircon\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"targets\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    \"legacy-host_tests\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest-x64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest-$cpu\"@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -1362,7 +1362,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/tests.json",
+      "[START_DIR]/out/default/tests.json",
       "/path/to/tmp/json"
     ],
     "name": "x64.build.build fuchsia.read test spec manifest",
@@ -1406,11 +1406,11 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/build-zircon",
+      "[START_DIR]/out/default.zircon",
       "-j",
       "20",
       "legacy-host_tests",
-      "manifest-x64"
+      "manifest-$cpu"
     ],
     "name": "x64.build.build fuchsia.ninja.zircon",
     "~followup_annotations": [
@@ -1429,7 +1429,7 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/default",
       "-j",
       "20",
       "x64-shared/libffmpeg.so",
@@ -1541,7 +1541,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/x64/x64-shared/libffmpeg.so",
+      "[START_DIR]/out/default/x64-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/lib"
     ],
     "infra_step": true,
@@ -1576,7 +1576,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/x64/x64-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/default/x64-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/debug"
     ],
     "infra_step": true,
@@ -1618,7 +1618,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/x64/x64-lto-shared/libffmpeg.so",
+      "[START_DIR]/out/default/x64-lto-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/lib/lto"
     ],
     "infra_step": true,
@@ -1653,7 +1653,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/x64/x64-lto-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/default/x64-lto-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/debug/lto"
     ],
     "infra_step": true,
@@ -1695,7 +1695,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/x64/x64-thinlto-shared/libffmpeg.so",
+      "[START_DIR]/out/default/x64-thinlto-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/lib/thinlto"
     ],
     "infra_step": true,
@@ -1730,7 +1730,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/x64/x64-thinlto-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/default/x64-thinlto-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/debug/thinlto"
     ],
     "infra_step": true,
@@ -1772,7 +1772,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/x64/x64-profile-shared/libffmpeg.so",
+      "[START_DIR]/out/default/x64-profile-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/lib/profile"
     ],
     "infra_step": true,
@@ -1807,7 +1807,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/x64/x64-profile-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/default/x64-profile-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/debug/profile"
     ],
     "infra_step": true,
@@ -1849,7 +1849,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/x64/x64-asan-shared/libffmpeg.so",
+      "[START_DIR]/out/default/x64-asan-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/lib/asan"
     ],
     "infra_step": true,
@@ -1884,7 +1884,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/x64/x64-asan-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/default/x64-asan-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/debug/asan"
     ],
     "infra_step": true,
@@ -1926,7 +1926,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/x64/x64-ubsan-shared/libffmpeg.so",
+      "[START_DIR]/out/default/x64-ubsan-shared/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/lib/ubsan"
     ],
     "infra_step": true,
@@ -1961,7 +1961,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/x64/x64-ubsan-shared/lib.unstripped/libffmpeg.so",
+      "[START_DIR]/out/default/x64-ubsan-shared/lib.unstripped/libffmpeg.so",
       "[CLEANUP]/ffmpeg_tmp_1/root/arch/x64/debug/ubsan"
     ],
     "infra_step": true,

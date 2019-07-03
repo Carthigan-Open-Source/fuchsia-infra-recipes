@@ -608,9 +608,9 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/default",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" import(\"//products/core.gni\")  base_package_labels+=[\"//topaz/bundles:buildbot\",\"//bundles:kitchen_sink\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
+      "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" import(\"//products/core.gni\")  base_package_labels+=[\"//topaz/bundles:buildbot\",\"//bundles:kitchen_sink\"] build_info_product=\"core\" use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
     "name": "build.build fuchsia.gn gen",
     "~followup_annotations": [
@@ -622,7 +622,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/images.json",
+      "[START_DIR]/out/default/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read image manifest",
@@ -653,7 +653,7 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"qemu-kernel\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../build-zircon/build-x64/boot.bin\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/boot.bin\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"bin\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
@@ -696,7 +696,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/zedboot_images.json",
+      "[START_DIR]/out/default/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read zedboot image manifest",
@@ -720,17 +720,17 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/zircon.json",
+      "[START_DIR]/out/default/zircon.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../build-zircon\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../default.zircon\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"targets\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    \"legacy-host_tests\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest-x64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest-$cpu\"@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -741,7 +741,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/tests.json",
+      "[START_DIR]/out/default/tests.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read test spec manifest",
@@ -785,12 +785,12 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/build-zircon",
+      "[START_DIR]/out/default.zircon",
       "-j",
       "20",
       "legacy-host_tests",
-      "manifest-x64",
-      "build-x64/boot.bin"
+      "manifest-$cpu",
+      "boot.bin"
     ],
     "name": "build.build fuchsia.ninja.zircon",
     "~followup_annotations": [
@@ -809,7 +809,7 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/default",
       "-j",
       "20",
       "fuchsia.zbi",
@@ -836,8 +836,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/build-zircon/build-x64/boot.bin",
-      "[START_DIR]/out/x64/boot-created_by_recipe.bin"
+      "[START_DIR]/out/default.zircon/boot.bin",
+      "[START_DIR]/out/default/boot-created_by_recipe.bin"
     ],
     "infra_step": true,
     "name": "build.build fuchsia.copy qemu-kernel to fuchsia build dir",
@@ -853,20 +853,20 @@
       "--json-output",
       "/path/to/tmp/json",
       "filesizes",
-      "[START_DIR]/out/x64/fvm.blk"
+      "[START_DIR]/out/default/fvm.blk"
     ],
     "infra_step": true,
     "name": "build.build fuchsia.fvm.blk size",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@filesizes@[START_DIR]/out/x64/fvm.blk: \t111@@@",
+      "@@@STEP_LOG_LINE@filesizes@[START_DIR]/out/default/fvm.blk: \t111@@@",
       "@@@STEP_LOG_END@filesizes@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/out/build-zircon/tools/fvm",
-      "[START_DIR]/out/x64/fvm.blk",
+      "[START_DIR]/out/default.zircon/tools/fvm",
+      "[START_DIR]/out/default/fvm.blk",
       "extend",
       "--length",
       "222"
@@ -1127,7 +1127,7 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "desc",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/default",
       "//*",
       "outputs",
       "--type=action",
@@ -1140,18 +1140,18 @@
       "@@@STEP_LOG_LINE@json.output@  \"//topaz/not_target:no_outputs\": {}, @@@",
       "@@@STEP_LOG_LINE@json.output@  \"//topaz/not_target:not_target\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"//out/x64/not_target.h\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"//out/default/not_target.h\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"//out/x64/not_target.cc\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  \"//topaz/target:missing_outputs\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"//out/x64/missing/Cargo.toml\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"//out/default/missing/Cargo.toml\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  \"//topaz/target:target_cargo\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"//out/x64/target/Cargo.toml\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"//out/default/target/Cargo.toml\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -1161,10 +1161,10 @@
   {
     "cmd": [
       "[START_DIR]/tools/devshell/contrib/lib/rust/rustdoc.py",
-      "[START_DIR]/out/x64/target/Cargo.toml",
+      "[START_DIR]/out/default/target/Cargo.toml",
       "--no-deps",
       "--out-dir",
-      "[START_DIR]/out/x64"
+      "[START_DIR]/out/default"
     ],
     "env": {
       "FUCHSIA_DIR": "[START_DIR]"

@@ -394,9 +394,9 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/default",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" import(\"//products/core.gni\")  base_package_labels+=[\"//project/bundles/buildbot:core\"] select_variant=[\"clang\"] use_goma=true goma_dir=\"[CACHE]/goma/client\"",
+      "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" import(\"//products/core.gni\")  base_package_labels+=[\"//project/bundles/buildbot:core\"] select_variant=[\"clang\"] build_info_product=\"core\" use_goma=true goma_dir=\"[CACHE]/goma/client\"",
       "--export-compile-commands"
     ],
     "name": "build.build fuchsia.gn gen",
@@ -409,7 +409,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/images.json",
+      "[START_DIR]/out/default/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read image manifest",
@@ -440,7 +440,7 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"qemu-kernel\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../build-zircon/build-x64/boot.bin\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/boot.bin\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"bin\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
@@ -483,7 +483,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/zedboot_images.json",
+      "[START_DIR]/out/default/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read zedboot image manifest",
@@ -507,17 +507,17 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/zircon.json",
+      "[START_DIR]/out/default/zircon.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../build-zircon\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../default.zircon\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"targets\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    \"legacy-host_tests\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest-x64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest-$cpu\"@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -528,7 +528,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/tests.json",
+      "[START_DIR]/out/default/tests.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read test spec manifest",
@@ -558,7 +558,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/build-zircon/generated_sources.json",
+      "[START_DIR]/out/default.zircon/generated_sources.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read zircon generated sources",
@@ -578,7 +578,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/x64/all_fidl_json.txt",
+      "[START_DIR]/out/default/all_fidl_json.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -606,7 +606,7 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/build-zircon",
+      "[START_DIR]/out/default.zircon",
       "-j",
       "20",
       "//generated_header.h"
@@ -628,7 +628,7 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/default",
       "-j",
       "20",
       "//generated_fidl.json"
@@ -717,7 +717,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/build-zircon/compile_commands.json",
+      "[START_DIR]/out/default.zircon/compile_commands.json",
       "/path/to/tmp/json"
     ],
     "name": "merge compdbs.read zircon compdb",
@@ -739,7 +739,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/compile_commands.json",
+      "[START_DIR]/out/default/compile_commands.json",
       "/path/to/tmp/json"
     ],
     "name": "merge compdbs.read compdb",
@@ -853,9 +853,9 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/default",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" import(\"//products/core.gni\")  base_package_labels+=[\"//bundles/buildbot:core\"] select_variant=[\"clang\"] use_goma=true goma_dir=\"[CACHE]/goma/client\"",
+      "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" import(\"//products/core.gni\")  base_package_labels+=[\"//bundles/buildbot:core\"] select_variant=[\"clang\"] build_info_product=\"core\" use_goma=true goma_dir=\"[CACHE]/goma/client\"",
       "--export-compile-commands"
     ],
     "name": "build (2).build fuchsia.gn gen",
@@ -868,7 +868,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/images.json",
+      "[START_DIR]/out/default/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build (2).build fuchsia.read image manifest",
@@ -899,7 +899,7 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"qemu-kernel\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../build-zircon/build-x64/boot.bin\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/boot.bin\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"bin\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
@@ -942,7 +942,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/zedboot_images.json",
+      "[START_DIR]/out/default/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "build (2).build fuchsia.read zedboot image manifest",
@@ -966,17 +966,17 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/zircon.json",
+      "[START_DIR]/out/default/zircon.json",
       "/path/to/tmp/json"
     ],
     "name": "build (2).build fuchsia.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../build-zircon\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../default.zircon\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"targets\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    \"legacy-host_tests\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest-x64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest-$cpu\"@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -987,7 +987,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/tests.json",
+      "[START_DIR]/out/default/tests.json",
       "/path/to/tmp/json"
     ],
     "name": "build (2).build fuchsia.read test spec manifest",
@@ -1017,7 +1017,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/build-zircon/generated_sources.json",
+      "[START_DIR]/out/default.zircon/generated_sources.json",
       "/path/to/tmp/json"
     ],
     "name": "build (2).build fuchsia.read zircon generated sources",
@@ -1037,7 +1037,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/x64/all_fidl_json.txt",
+      "[START_DIR]/out/default/all_fidl_json.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1065,7 +1065,7 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/build-zircon",
+      "[START_DIR]/out/default.zircon",
       "-j",
       "20",
       "//generated_header.h"
@@ -1087,7 +1087,7 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/default",
       "-j",
       "20",
       "//generated_fidl.json"
@@ -1176,7 +1176,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/build-zircon/compile_commands.json",
+      "[START_DIR]/out/default.zircon/compile_commands.json",
       "/path/to/tmp/json"
     ],
     "name": "merge compdbs (2).read zircon compdb",
@@ -1198,7 +1198,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/compile_commands.json",
+      "[START_DIR]/out/default/compile_commands.json",
       "/path/to/tmp/json"
     ],
     "name": "merge compdbs (2).read compdb",

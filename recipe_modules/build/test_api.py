@@ -89,7 +89,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
       ])
     return ret
 
-  def mock_image_manifest(self, arch):
+  def mock_image_manifest(self):
     """Returns a mock image manifest.
 
     Args:
@@ -112,7 +112,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
     }, {
         'name': 'qemu-kernel',
         'type': 'bin',
-        'path': '../build-zircon/build-%s/boot.bin' % arch,
+        'path': '../default.zircon/boot.bin',
     }, {
         'name': 'efi',
         'type': 'blk',
@@ -165,12 +165,11 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         },
     ])
 
-  def mock_zircon_instructions(self, target, zircon_build_dir_rel):
+  def mock_zircon_instructions(self):
     """Returns a mock zircon.json file."""
     return self.m.json.output({
-        'dir': zircon_build_dir_rel,
-        'targets': ['legacy-host_tests',
-                    'manifest-%s' % target],
+        'dir': '../default.zircon',
+        'targets': ['legacy-host_tests', 'manifest-$cpu'],
     })
 
   def create_shards_step_data(self, shards):

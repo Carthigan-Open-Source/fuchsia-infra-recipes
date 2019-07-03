@@ -337,7 +337,7 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/default",
       "--check",
       "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" base_package_labels=[\"//bundles/buildbot:core\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
@@ -351,7 +351,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/images.json",
+      "[START_DIR]/out/default/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build and launch tests for \"before\" revision.build.build fuchsia.read image manifest",
@@ -382,7 +382,7 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"qemu-kernel\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../build-zircon/build-x64/boot.bin\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/boot.bin\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"bin\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
@@ -425,7 +425,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/zedboot_images.json",
+      "[START_DIR]/out/default/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "build and launch tests for \"before\" revision.build.build fuchsia.read zedboot image manifest",
@@ -449,17 +449,17 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/zircon.json",
+      "[START_DIR]/out/default/zircon.json",
       "/path/to/tmp/json"
     ],
     "name": "build and launch tests for \"before\" revision.build.build fuchsia.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../build-zircon\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../default.zircon\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"targets\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    \"legacy-host_tests\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest-x64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest-$cpu\"@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -470,7 +470,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/tests.json",
+      "[START_DIR]/out/default/tests.json",
       "/path/to/tmp/json"
     ],
     "name": "build and launch tests for \"before\" revision.build.build fuchsia.read test spec manifest",
@@ -514,12 +514,12 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/build-zircon",
+      "[START_DIR]/out/default.zircon",
       "-j",
       "20",
       "legacy-host_tests",
-      "manifest-x64",
-      "build-x64/boot.bin"
+      "manifest-$cpu",
+      "boot.bin"
     ],
     "name": "build and launch tests for \"before\" revision.build.build fuchsia.ninja.zircon",
     "~followup_annotations": [
@@ -538,7 +538,7 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/default",
       "-j",
       "20",
       "obj/build/images/system.snapshot",
@@ -566,8 +566,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/build-zircon/build-x64/boot.bin",
-      "[START_DIR]/out/x64/boot-created_by_recipe.bin"
+      "[START_DIR]/out/default.zircon/boot.bin",
+      "[START_DIR]/out/default/boot-created_by_recipe.bin"
     ],
     "infra_step": true,
     "name": "build and launch tests for \"before\" revision.build.build fuchsia.copy qemu-kernel to fuchsia build dir",
@@ -583,20 +583,20 @@
       "--json-output",
       "/path/to/tmp/json",
       "filesizes",
-      "[START_DIR]/out/x64/fvm.blk"
+      "[START_DIR]/out/default/fvm.blk"
     ],
     "infra_step": true,
     "name": "build and launch tests for \"before\" revision.build.build fuchsia.fvm.blk size",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@filesizes@[START_DIR]/out/x64/fvm.blk: \t111@@@",
+      "@@@STEP_LOG_LINE@filesizes@[START_DIR]/out/default/fvm.blk: \t111@@@",
       "@@@STEP_LOG_END@filesizes@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/out/build-zircon/tools/fvm",
-      "[START_DIR]/out/x64/fvm.blk",
+      "[START_DIR]/out/default.zircon/tools/fvm",
+      "[START_DIR]/out/default/fvm.blk",
       "extend",
       "--length",
       "222"
@@ -679,7 +679,7 @@
   {
     "cmd": [
       "cp",
-      "[START_DIR]/out/x64/obj/build/images/system.snapshot",
+      "[START_DIR]/out/default/obj/build/images/system.snapshot",
       "[START_DIR]/snapshot_before"
     ],
     "name": "build and launch tests for \"before\" revision.copy binary size data",
@@ -690,7 +690,7 @@
   {
     "cmd": [
       "cat",
-      "[START_DIR]/out/x64/obj/build/images/system.snapshot"
+      "[START_DIR]/out/default/obj/build/images/system.snapshot"
     ],
     "name": "build and launch tests for \"before\" revision.binary size data",
     "~followup_annotations": [
@@ -730,10 +730,10 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/build-zircon/tools/zbi",
+      "[START_DIR]/out/default.zircon/tools/zbi",
       "-o",
-      "[START_DIR]/out/x64/test-infra.zbi",
-      "[START_DIR]/out/x64/fuchsia.zbi",
+      "[START_DIR]/out/default/test-infra.zbi",
+      "[START_DIR]/out/default/fuchsia.zbi",
       "-e",
       "infra/runcmds=[CLEANUP]/runcmds"
     ],
@@ -744,7 +744,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/build-zircon/tools/minfs",
+      "[START_DIR]/out/default.zircon/tools/minfs",
       "[CLEANUP]/isolate_tmp_2/output.fs@1G",
       "create"
     ],
@@ -830,7 +830,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/x64/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_2/boot-created_by_recipe.bin\"], \"[START_DIR]/out/x64/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_2/fuchsia.esp.blk\"], \"[START_DIR]/out/x64/fvm.blk\": [\"[CLEANUP]/isolate_tmp_2/fvm.blk\"], \"[START_DIR]/out/x64/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_2/fvm.sparse.blk\"], \"[START_DIR]/out/x64/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_2/netboot.zbi\"], \"[START_DIR]/out/x64/test-infra.zbi\": [\"[CLEANUP]/isolate_tmp_2/test-infra.zbi\"], \"[START_DIR]/out/x64/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_2/zircon-r.zbi\"]}"
+      "{\"[START_DIR]/out/default/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_2/boot-created_by_recipe.bin\"], \"[START_DIR]/out/default/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_2/fuchsia.esp.blk\"], \"[START_DIR]/out/default/fvm.blk\": [\"[CLEANUP]/isolate_tmp_2/fvm.blk\"], \"[START_DIR]/out/default/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_2/fvm.sparse.blk\"], \"[START_DIR]/out/default/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_2/netboot.zbi\"], \"[START_DIR]/out/default/test-infra.zbi\": [\"[CLEANUP]/isolate_tmp_2/test-infra.zbi\"], \"[START_DIR]/out/default/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_2/zircon-r.zbi\"]}"
     ],
     "infra_step": true,
     "name": "build and launch tests for \"before\" revision.boot 1 of 1.create tree of build artifacts",
@@ -1051,7 +1051,7 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/default",
       "--check",
       "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" base_package_labels=[\"//bundles/buildbot:core\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
     ],
@@ -1065,7 +1065,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/images.json",
+      "[START_DIR]/out/default/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build and launch tests for \"after\" revision.build.build fuchsia.read image manifest",
@@ -1096,7 +1096,7 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"qemu-kernel\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../build-zircon/build-x64/boot.bin\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/boot.bin\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"bin\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
@@ -1139,7 +1139,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/zedboot_images.json",
+      "[START_DIR]/out/default/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "build and launch tests for \"after\" revision.build.build fuchsia.read zedboot image manifest",
@@ -1163,17 +1163,17 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/zircon.json",
+      "[START_DIR]/out/default/zircon.json",
       "/path/to/tmp/json"
     ],
     "name": "build and launch tests for \"after\" revision.build.build fuchsia.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../build-zircon\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../default.zircon\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"targets\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    \"legacy-host_tests\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest-x64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest-$cpu\"@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -1184,7 +1184,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/tests.json",
+      "[START_DIR]/out/default/tests.json",
       "/path/to/tmp/json"
     ],
     "name": "build and launch tests for \"after\" revision.build.build fuchsia.read test spec manifest",
@@ -1228,12 +1228,12 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/build-zircon",
+      "[START_DIR]/out/default.zircon",
       "-j",
       "20",
       "legacy-host_tests",
-      "manifest-x64",
-      "build-x64/boot.bin"
+      "manifest-$cpu",
+      "boot.bin"
     ],
     "name": "build and launch tests for \"after\" revision.build.build fuchsia.ninja.zircon",
     "~followup_annotations": [
@@ -1252,7 +1252,7 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/default",
       "-j",
       "20",
       "obj/build/images/system.snapshot",
@@ -1280,8 +1280,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/build-zircon/build-x64/boot.bin",
-      "[START_DIR]/out/x64/boot-created_by_recipe.bin"
+      "[START_DIR]/out/default.zircon/boot.bin",
+      "[START_DIR]/out/default/boot-created_by_recipe.bin"
     ],
     "infra_step": true,
     "name": "build and launch tests for \"after\" revision.build.build fuchsia.copy qemu-kernel to fuchsia build dir",
@@ -1297,20 +1297,20 @@
       "--json-output",
       "/path/to/tmp/json",
       "filesizes",
-      "[START_DIR]/out/x64/fvm.blk"
+      "[START_DIR]/out/default/fvm.blk"
     ],
     "infra_step": true,
     "name": "build and launch tests for \"after\" revision.build.build fuchsia.fvm.blk size",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@filesizes@[START_DIR]/out/x64/fvm.blk: \t111@@@",
+      "@@@STEP_LOG_LINE@filesizes@[START_DIR]/out/default/fvm.blk: \t111@@@",
       "@@@STEP_LOG_END@filesizes@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/out/build-zircon/tools/fvm",
-      "[START_DIR]/out/x64/fvm.blk",
+      "[START_DIR]/out/default.zircon/tools/fvm",
+      "[START_DIR]/out/default/fvm.blk",
       "extend",
       "--length",
       "222"
@@ -1393,7 +1393,7 @@
   {
     "cmd": [
       "cp",
-      "[START_DIR]/out/x64/obj/build/images/system.snapshot",
+      "[START_DIR]/out/default/obj/build/images/system.snapshot",
       "[START_DIR]/snapshot_after"
     ],
     "name": "build and launch tests for \"after\" revision.copy binary size data",
@@ -1404,7 +1404,7 @@
   {
     "cmd": [
       "cat",
-      "[START_DIR]/out/x64/obj/build/images/system.snapshot"
+      "[START_DIR]/out/default/obj/build/images/system.snapshot"
     ],
     "name": "build and launch tests for \"after\" revision.binary size data",
     "~followup_annotations": [
@@ -1444,10 +1444,10 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/build-zircon/tools/zbi",
+      "[START_DIR]/out/default.zircon/tools/zbi",
       "-o",
-      "[START_DIR]/out/x64/test-infra.zbi",
-      "[START_DIR]/out/x64/fuchsia.zbi",
+      "[START_DIR]/out/default/test-infra.zbi",
+      "[START_DIR]/out/default/fuchsia.zbi",
       "-e",
       "infra/runcmds=[CLEANUP]/runcmds"
     ],
@@ -1458,7 +1458,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/build-zircon/tools/minfs",
+      "[START_DIR]/out/default.zircon/tools/minfs",
       "[CLEANUP]/isolate_tmp_3/output.fs@1G",
       "create"
     ],
@@ -1544,7 +1544,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/x64/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_3/boot-created_by_recipe.bin\"], \"[START_DIR]/out/x64/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_3/fuchsia.esp.blk\"], \"[START_DIR]/out/x64/fvm.blk\": [\"[CLEANUP]/isolate_tmp_3/fvm.blk\"], \"[START_DIR]/out/x64/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_3/fvm.sparse.blk\"], \"[START_DIR]/out/x64/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_3/netboot.zbi\"], \"[START_DIR]/out/x64/test-infra.zbi\": [\"[CLEANUP]/isolate_tmp_3/test-infra.zbi\"], \"[START_DIR]/out/x64/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_3/zircon-r.zbi\"]}"
+      "{\"[START_DIR]/out/default/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_3/boot-created_by_recipe.bin\"], \"[START_DIR]/out/default/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_3/fuchsia.esp.blk\"], \"[START_DIR]/out/default/fvm.blk\": [\"[CLEANUP]/isolate_tmp_3/fvm.blk\"], \"[START_DIR]/out/default/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_3/fvm.sparse.blk\"], \"[START_DIR]/out/default/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_3/netboot.zbi\"], \"[START_DIR]/out/default/test-infra.zbi\": [\"[CLEANUP]/isolate_tmp_3/test-infra.zbi\"], \"[START_DIR]/out/default/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_3/zircon-r.zbi\"]}"
     ],
     "infra_step": true,
     "name": "build and launch tests for \"after\" revision.boot 1 of 1.create tree of build artifacts",
@@ -1685,7 +1685,7 @@
       "-level",
       "debug",
       "-ids",
-      "[START_DIR]/out/x64/ids.txt",
+      "[START_DIR]/out/default/ids.txt",
       "-llvm-symbolizer",
       "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
       "-json-output",
@@ -1700,7 +1700,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/build-zircon/tools/minfs",
+      "[START_DIR]/out/default.zircon/tools/minfs",
       "[CLEANUP]/swarming_tmp_4/1/output.fs",
       "cp",
       "::",
@@ -1814,7 +1814,7 @@
       "-level",
       "debug",
       "-ids",
-      "[START_DIR]/out/x64/ids.txt",
+      "[START_DIR]/out/default/ids.txt",
       "-llvm-symbolizer",
       "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
       "-json-output",
@@ -1829,7 +1829,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/build-zircon/tools/minfs",
+      "[START_DIR]/out/default.zircon/tools/minfs",
       "[CLEANUP]/swarming_tmp_5/1/output.fs",
       "cp",
       "::",

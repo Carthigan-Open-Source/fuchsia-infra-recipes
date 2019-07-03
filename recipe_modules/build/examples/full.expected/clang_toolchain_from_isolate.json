@@ -71,9 +71,9 @@
     "cmd": [
       "[START_DIR]/buildtools/gn",
       "gen",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/default",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  clang_prefix=\"[CLEANUP]/clang_tmp_1/bin\" zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
+      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_product=\"core\" build_info_board=\"x64\" clang_prefix=\"[CLEANUP]/clang_tmp_1/bin\" zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
       "--tracelog=[CLEANUP]/gn_trace.json"
     ],
     "name": "build.build fuchsia.gn gen",
@@ -86,7 +86,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/images.json",
+      "[START_DIR]/out/default/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read image manifest",
@@ -117,7 +117,7 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"qemu-kernel\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../build-zircon/build-x64/boot.bin\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/boot.bin\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"bin\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
@@ -160,7 +160,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/zedboot_images.json",
+      "[START_DIR]/out/default/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read zedboot image manifest",
@@ -184,17 +184,17 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/zircon.json",
+      "[START_DIR]/out/default/zircon.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../build-zircon\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../default.zircon\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"targets\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    \"legacy-host_tests\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest-x64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest-$cpu\"@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -205,7 +205,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/x64/tests.json",
+      "[START_DIR]/out/default/tests.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read test spec manifest",
@@ -249,11 +249,11 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/build-zircon",
+      "[START_DIR]/out/default.zircon",
       "-j",
       "2",
       "legacy-host_tests",
-      "manifest-x64"
+      "manifest-$cpu"
     ],
     "name": "build.build fuchsia.ninja.zircon",
     "~followup_annotations": [
@@ -272,7 +272,7 @@
       "--",
       "[START_DIR]/buildtools/ninja",
       "-C",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/default",
       "-j",
       "2",
       "build-archive.tgz",
@@ -357,7 +357,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/.ssh/authorized_keys\": [\"[CLEANUP]/build_artifacts_tmp_2/authorized_key\"], \"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/build_artifacts_tmp_2/private_key\"], \"[START_DIR]/args.json\": [\"[CLEANUP]/build_artifacts_tmp_2/args.json\"], \"[START_DIR]/images.json\": [\"[CLEANUP]/build_artifacts_tmp_2/images.json\"], \"[START_DIR]/out/build-zircon/tools/minfs\": [\"[CLEANUP]/build_artifacts_tmp_2/minfs\"], \"[START_DIR]/out/build-zircon/tools/zbi\": [\"[CLEANUP]/build_artifacts_tmp_2/zbi\"], \"[START_DIR]/out/x64/amber-files\": [\"[CLEANUP]/build_artifacts_tmp_2/amber-files\"], \"[START_DIR]/out/x64/ids.txt\": [\"[CLEANUP]/build_artifacts_tmp_2/ids.txt\"], \"[START_DIR]/shards.json\": [\"[CLEANUP]/build_artifacts_tmp_2/shards.json\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-cov\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_cov\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-profdata\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_profdata\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_symbolizer\"], \"[START_DIR]/zircon/prebuilt/downloads/symbolize\": [\"[CLEANUP]/build_artifacts_tmp_2/symbolize_tool\"]}"
+      "{\"[START_DIR]/.ssh/authorized_keys\": [\"[CLEANUP]/build_artifacts_tmp_2/authorized_key\"], \"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/build_artifacts_tmp_2/private_key\"], \"[START_DIR]/args.json\": [\"[CLEANUP]/build_artifacts_tmp_2/args.json\"], \"[START_DIR]/images.json\": [\"[CLEANUP]/build_artifacts_tmp_2/images.json\"], \"[START_DIR]/out/default.zircon/tools/minfs\": [\"[CLEANUP]/build_artifacts_tmp_2/minfs\"], \"[START_DIR]/out/default.zircon/tools/zbi\": [\"[CLEANUP]/build_artifacts_tmp_2/zbi\"], \"[START_DIR]/out/default/amber-files\": [\"[CLEANUP]/build_artifacts_tmp_2/amber-files\"], \"[START_DIR]/out/default/ids.txt\": [\"[CLEANUP]/build_artifacts_tmp_2/ids.txt\"], \"[START_DIR]/shards.json\": [\"[CLEANUP]/build_artifacts_tmp_2/shards.json\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-cov\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_cov\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-profdata\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_profdata\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_symbolizer\"], \"[START_DIR]/zircon/prebuilt/downloads/symbolize\": [\"[CLEANUP]/build_artifacts_tmp_2/symbolize_tool\"]}"
     ],
     "infra_step": true,
     "name": "isolate build artifacts.create_links",
@@ -439,7 +439,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/x64/breakpad_symbols/breakpad_symbols.tar.gz",
+      "[START_DIR]/out/default/breakpad_symbols/breakpad_symbols.tar.gz",
       "gs://###fuchsia-build###/builds/8945511751514863184/breakpad_symbols.tar.gz"
     ],
     "infra_step": true,
@@ -459,7 +459,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/x64/packages.tar.gz",
+      "[START_DIR]/out/default/packages.tar.gz",
       "gs://###fuchsia-build###/builds/8945511751514863184/packages.tar.gz"
     ],
     "infra_step": true,
@@ -479,7 +479,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/x64/build-archive.tgz",
+      "[START_DIR]/out/default/build-archive.tgz",
       "gs://###fuchsia-build###/builds/8945511751514863184/build-archive.tgz"
     ],
     "infra_step": true,
@@ -499,7 +499,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/x64/symbol-archive.tgz",
+      "[START_DIR]/out/default/symbol-archive.tgz",
       "gs://###fuchsia-build###/builds/8945511751514863184/symbol-archive.tgz"
     ],
     "infra_step": true,
@@ -576,7 +576,7 @@
     "cmd": [
       "[CLEANUP]/cipd/ninjatrace",
       "-filename",
-      "[START_DIR]/out/x64/.ninja_log",
+      "[START_DIR]/out/default/.ninja_log",
       "-trace-json",
       "[CLEANUP]/ninja_trace.json"
     ],
@@ -603,7 +603,7 @@
     "cmd": [
       "[CLEANUP]/cipd/ninjatrace",
       "-filename",
-      "[START_DIR]/out/build-zircon/.ninja_log",
+      "[START_DIR]/out/default.zircon/.ninja_log",
       "-trace-json",
       "[CLEANUP]/zircon_ninja_trace.json"
     ],
@@ -751,7 +751,7 @@
       "-bloaty",
       "[CLEANUP]/cipd/bloaty",
       "-input",
-      "[START_DIR]/out/x64/ids.txt",
+      "[START_DIR]/out/default/ids.txt",
       "-output",
       "[CLEANUP]/bloaty.html",
       "-top-files",
@@ -795,7 +795,7 @@
       "[START_DIR]/scripts/blobstats/blobstats.dart",
       "--output=[CLEANUP]/blobstats"
     ],
-    "cwd": "[START_DIR]/out/x64",
+    "cwd": "[START_DIR]/out/default",
     "name": "upload build results.blobstats",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -821,6 +821,55 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@blobstats@https://console.cloud.google.com/storage/browser/###fuchsia-build###/builds/8945511751514863184/blobstats@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload build results.ensure upload_debug_symbols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/upload_debug_symbols",
+      "-ensure-file",
+      "fuchsia/tools/upload_debug_symbols/${platform} git_revision:6a50ad74d6deba0f28d7fe38eb22b0badbcbe818",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "upload build results.ensure upload_debug_symbols.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:6a5\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/upload_debug_symbols/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/upload_debug_symbols/upload_debug_symbols",
+      "-bucket=fuchsia-infra-debug-symbols",
+      "[START_DIR]/out/default/.build-id",
+      "[START_DIR]/out/default.zircon/.build-id",
+      "[START_DIR]/buildtools/linux-x64/clang/lib/debug/.build-id",
+      "[START_DIR]/prebuilt/build_ids"
+    ],
+    "name": "upload build results.upload debug symbols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -859,7 +908,7 @@
     "cmd": [
       "[START_DIR]/cipd/testsharder/testsharder",
       "-build-dir",
-      "[START_DIR]/out/x64",
+      "[START_DIR]/out/default",
       "-output-file",
       "/path/to/tmp/json"
     ],

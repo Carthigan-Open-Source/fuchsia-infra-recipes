@@ -315,14 +315,14 @@ def GenTests(api):
              'rustdoc.gn desc',
              stdout=api.json.output({
                  "//topaz/target:target_cargo": {
-                     "outputs": ["//out/x64/target/Cargo.toml"]
+                     "outputs": ["//out/default/target/Cargo.toml"]
                  },
                  "//topaz/not_target:not_target": {
                      "outputs":
-                         ["//out/x64/not_target.h", "//out/x64/not_target.cc"]
+                         ["//out/default/not_target.h", "//out/x64/not_target.cc"]
                  },
                  "//topaz/target:missing_outputs": {
-                     "outputs": ["//out/x64/missing/Cargo.toml"]
+                     "outputs": ["//out/default/missing/Cargo.toml"]
                  },
                  "//topaz/not_target:no_outputs": {}
              })))
