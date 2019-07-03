@@ -565,23 +565,16 @@ class CheckoutApi(recipe_api.RecipeApi):
           exact_match=True,
           expected_num=1,
       )[0]
-    # Soft-transitioning release versions from v1 to v2.
-    # TODO (atyfto): Delete match_v1.
-    match_v2 = re.match(
+    match = re.match(
         r'releases/(?P<version>\d+\.\d{8}\.\d+\.\d+)',
         head_tag,
     )
-    match_v1 = re.match(
-        r'releases/(?P<version>\d{8}_\d{2}_RC\d{3})',
-        head_tag,
-    )
     release_version_step_logs = self.m.step.active_result.presentation.logs
-    if not match_v2 and not match_v1:
+    if not match:
       raise self.m.step.StepFailure(
           'Tag {head_tag} does not match release version format.'.format(
               head_tag=head_tag))
-    version = (
-        match_v2.group('version') if match_v2 else match_v1.group('version'))
+    version = match.group('version')
     release_version_step_logs['release_version'] = [version]
     return version
 

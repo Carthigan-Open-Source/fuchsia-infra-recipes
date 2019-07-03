@@ -112,21 +112,7 @@ def GenTests(api):
       git_repo='https://fuchsia.googlesource.com/integration')
 
   yield api.checkout.test(
-      'global_integration_release_ci_tag_v1',
-      tryjob=False,
-      properties=dict(
-          project='integration',
-          bucket='global',
-          is_release_version=True,
-          attributes=['attr1', 'attr2'],
-      ),
-  ) + api.buildbucket.ci_build(
-      git_repo='https://fuchsia.googlesource.com/integration') + api.step_data(
-          'checkout.git describe',
-          api.raw_io.stream_output('releases/20190603_00_RC000'))
-
-  yield api.checkout.test(
-      'global_integration_release_ci_tag_v2',
+      'global_integration_release_ci',
       tryjob=False,
       properties=dict(
           project='integration',
