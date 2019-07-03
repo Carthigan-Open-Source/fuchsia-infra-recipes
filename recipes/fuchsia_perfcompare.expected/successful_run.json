@@ -339,7 +339,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" base_package_labels=[\"//bundles/buildbot:core\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
+      "--args=base_package_labels=[\"//bundles/buildbot:core\"] gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=true target_cpu=\"x64\" use_goma=true"
     ],
     "name": "build and launch tests for \"before\" revision.build.build fuchsia.gn gen",
     "~followup_annotations": [
@@ -517,9 +517,9 @@
       "[START_DIR]/out/default.zircon",
       "-j",
       "20",
+      "boot.bin",
       "legacy-host_tests",
-      "manifest-$cpu",
-      "boot.bin"
+      "manifest-$cpu"
     ],
     "name": "build and launch tests for \"before\" revision.build.build fuchsia.ninja.zircon",
     "~followup_annotations": [
@@ -541,17 +541,17 @@
       "[START_DIR]/out/default",
       "-j",
       "20",
-      "obj/build/images/system.snapshot",
+      "build/images:record_filesystem_sizes",
+      "build/images:system_snapshot",
+      "fuchsia.esp.blk",
       "fuchsia.zbi",
       "fvm.blk",
       "fvm.sparse.blk",
-      "fuchsia.esp.blk",
-      "netboot.zbi",
-      "zircon-r.zbi",
       "ids.txt",
-      "build/images:record_filesystem_sizes",
-      "build/images:system_snapshot",
-      "path/on/disk/to/test"
+      "netboot.zbi",
+      "obj/build/images/system.snapshot",
+      "path/on/disk/to/test",
+      "zircon-r.zbi"
     ],
     "name": "build and launch tests for \"before\" revision.build.build fuchsia.ninja.fuchsia",
     "~followup_annotations": [
@@ -1053,7 +1053,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" base_package_labels=[\"//bundles/buildbot:core\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
+      "--args=base_package_labels=[\"//bundles/buildbot:core\"] gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=true target_cpu=\"x64\" use_goma=true"
     ],
     "name": "build and launch tests for \"after\" revision.build.build fuchsia.gn gen",
     "~followup_annotations": [
@@ -1231,9 +1231,9 @@
       "[START_DIR]/out/default.zircon",
       "-j",
       "20",
+      "boot.bin",
       "legacy-host_tests",
-      "manifest-$cpu",
-      "boot.bin"
+      "manifest-$cpu"
     ],
     "name": "build and launch tests for \"after\" revision.build.build fuchsia.ninja.zircon",
     "~followup_annotations": [
@@ -1255,17 +1255,17 @@
       "[START_DIR]/out/default",
       "-j",
       "20",
-      "obj/build/images/system.snapshot",
+      "build/images:record_filesystem_sizes",
+      "build/images:system_snapshot",
+      "fuchsia.esp.blk",
       "fuchsia.zbi",
       "fvm.blk",
       "fvm.sparse.blk",
-      "fuchsia.esp.blk",
-      "netboot.zbi",
-      "zircon-r.zbi",
       "ids.txt",
-      "build/images:record_filesystem_sizes",
-      "build/images:system_snapshot",
-      "path/on/disk/to/test"
+      "netboot.zbi",
+      "obj/build/images/system.snapshot",
+      "path/on/disk/to/test",
+      "zircon-r.zbi"
     ],
     "name": "build and launch tests for \"after\" revision.build.build fuchsia.ninja.fuchsia",
     "~followup_annotations": [

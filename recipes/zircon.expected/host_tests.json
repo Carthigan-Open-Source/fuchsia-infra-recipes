@@ -310,8 +310,8 @@
       "-j",
       "20",
       "-v",
-      "tools",
-      "legacy-host_tests"
+      "legacy-host_tests",
+      "tools"
     ],
     "cwd": "[START_DIR]/zircon",
     "name": "build.ninja",

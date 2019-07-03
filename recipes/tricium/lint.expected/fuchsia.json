@@ -398,7 +398,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" import(\"//products/core.gni\")  base_package_labels+=[\"//bundles/buildbot:core\"] select_variant=[\"clang\"] build_info_product=\"core\" use_goma=true goma_dir=\"[CACHE]/goma/client\"",
+      "--args=import(\"//products/core.gni\")  base_package_labels+=[\"//bundles/buildbot:core\"] build_info_product=\"core\" gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=false select_variant=[\"clang\"] target_cpu=\"x64\" use_goma=true",
       "--export-compile-commands"
     ],
     "name": "build.build fuchsia.gn gen",

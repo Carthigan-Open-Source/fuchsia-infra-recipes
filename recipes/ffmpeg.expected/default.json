@@ -286,7 +286,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=target_cpu=\"arm64\" is_debug=false gocache_dir=\"[CACHE]/go\" base_package_labels=[\"//third_party/ffmpeg/packages:ffmpeg\"] select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
+      "--args=base_package_labels=[\"//third_party/ffmpeg/packages:ffmpeg\"] gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=false select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\"] target_cpu=\"arm64\" use_goma=true"
     ],
     "name": "arm64.build.build fuchsia.gn gen",
     "~followup_annotations": [
@@ -487,11 +487,11 @@
       "[START_DIR]/out/default",
       "-j",
       "20",
-      "arm64-shared/libffmpeg.so",
-      "arm64-lto-shared/libffmpeg.so",
-      "arm64-thinlto-shared/libffmpeg.so",
-      "arm64-profile-shared/libffmpeg.so",
       "arm64-asan-shared/libffmpeg.so",
+      "arm64-lto-shared/libffmpeg.so",
+      "arm64-profile-shared/libffmpeg.so",
+      "arm64-shared/libffmpeg.so",
+      "arm64-thinlto-shared/libffmpeg.so",
       "arm64-ubsan-shared/libffmpeg.so",
       "path/on/disk/to/test"
     ],
@@ -1109,7 +1109,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=false gocache_dir=\"[CACHE]/go\" base_package_labels=[\"//third_party/ffmpeg/packages:ffmpeg\"] select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\"] use_goma=true goma_dir=\"[CACHE]/goma/client\""
+      "--args=base_package_labels=[\"//third_party/ffmpeg/packages:ffmpeg\"] gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=false select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\"] target_cpu=\"x64\" use_goma=true"
     ],
     "name": "x64.build.build fuchsia.gn gen",
     "~followup_annotations": [
@@ -1310,13 +1310,13 @@
       "[START_DIR]/out/default",
       "-j",
       "20",
-      "x64-shared/libffmpeg.so",
-      "x64-lto-shared/libffmpeg.so",
-      "x64-thinlto-shared/libffmpeg.so",
-      "x64-profile-shared/libffmpeg.so",
+      "path/on/disk/to/test",
       "x64-asan-shared/libffmpeg.so",
-      "x64-ubsan-shared/libffmpeg.so",
-      "path/on/disk/to/test"
+      "x64-lto-shared/libffmpeg.so",
+      "x64-profile-shared/libffmpeg.so",
+      "x64-shared/libffmpeg.so",
+      "x64-thinlto-shared/libffmpeg.so",
+      "x64-ubsan-shared/libffmpeg.so"
     ],
     "name": "x64.build.build fuchsia.ninja.fuchsia",
     "~followup_annotations": [

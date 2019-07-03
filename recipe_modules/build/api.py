@@ -576,7 +576,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           gn_args=(),
           collect_build_metrics=False,
           export_compdb=False):
-    """Sets up and calls gn.
+    """Sets up and calls `gn gen`.
 
     Args:
       checkout_root (str): The fuchsia checkout root.
@@ -613,10 +613,26 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           "zircon_tracelog=\"%s\"" %
           str(self.m.path['cleanup'].join('zircon_gn_trace.json')))
 
+    def sorted_with_imports_first(arglist):
+      """Sorts arguments while ensuring that imports come first.
+
+      The `--args` passed to gen are sorted for a deterministic ordering with
+      imports coming first, as otherwise they might blindly redefine variables
+      set or modified by other arguments). This will ease reviews, as a
+      re-ordering of build logic will yield the same GN invocation.
+      """
+      import_args, normal_args = [], []
+      for arg in arglist:
+        if arg.startswith('import('):
+          import_args.append(arg)
+        else:
+          normal_args.append(arg)
+      return sorted(import_args) + sorted(normal_args)
+
     full_gn_args = [
         fuchsia_build_dir,
         '--check',
-        '--args=%s' % ' '.join(fuchsia_gn_args),
+        '--args=%s' % ' '.join(sorted_with_imports_first(fuchsia_gn_args)),
     ]
 
     if export_compdb:

@@ -105,7 +105,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=target_cpu=\"x64\" is_debug=true gocache_dir=\"[CACHE]/go\" import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_product=\"core\" build_info_board=\"x64\" use_goma=true goma_dir=\"[CACHE]/goma/client\" zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=true target_cpu=\"x64\" use_goma=true zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
       "--export-compile-commands",
       "--tracelog=[CLEANUP]/gn_trace.json"
     ],
@@ -309,10 +309,10 @@
       "-j",
       "20",
       "build-archive.tgz",
-      "symbol-archive.tgz",
-      "build/gn:package_archive",
       "build/gn:breakpad_symbols",
-      "path/on/disk/to/test"
+      "build/gn:package_archive",
+      "path/on/disk/to/test",
+      "symbol-archive.tgz"
     ],
     "name": "build.build fuchsia.ninja.fuchsia",
     "~followup_annotations": [

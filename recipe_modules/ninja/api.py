@@ -56,7 +56,9 @@ class NinjaApi(recipe_api.RecipeApi):
     if verbose:
       ninja_command.append('-v')
 
-    ninja_command.extend(targets)
+    # Sort the targets for a deterministic ordering. This will ease reviews,
+    # as a re-ordering of build logic will yield the same ninja invocation.
+    ninja_command.extend(sorted(targets))
 
     # Use ninja_wrapper to run ninja build
     ninja_wrapper_args = [
