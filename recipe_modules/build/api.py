@@ -776,21 +776,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
       zircon_ninja_targets.extend(zircon_image_ninja_targets)
 
-      # ninja_targets prefixed with 'zircon/' are intended to be passed to the
-      # zircon ninja invocation.
-      zircon_ninja_target_inputs = [
-          ninja_target for ninja_target in ninja_targets
-          if ninja_target.startswith('zircon/')
-      ]
-      ninja_targets = [
-          ninja_target for ninja_target in ninja_targets
-          if ninja_target not in zircon_ninja_target_inputs
-      ]
-      zircon_ninja_targets.extend([
-          zircon_ninja_target[len('zircon/'):]
-          for zircon_ninja_target in zircon_ninja_target_inputs
-      ])
-
       with self.m.step.nest('ninja'):
         self._run_ninja('zircon', build.zircon_build_dir, zircon_ninja_targets,
                         jobs, self.m.buildbucket.build.id, gcs_bucket)
