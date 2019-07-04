@@ -610,7 +610,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=import(\"//products/core.gni\")  base_package_labels+=[\"//topaz/bundles:buildbot\",\"//bundles:kitchen_sink\"] build_info_product=\"core\" gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=false target_cpu=\"x64\" use_goma=true"
+      "--args=import(\"//products/core.gni\")  base_package_labels+=[\"//topaz/bundles:buildbot\",\"//bundles:kitchen_sink\"] gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=false target_cpu=\"x64\" use_goma=true"
     ],
     "name": "build.build fuchsia.gn gen",
     "~followup_annotations": [
