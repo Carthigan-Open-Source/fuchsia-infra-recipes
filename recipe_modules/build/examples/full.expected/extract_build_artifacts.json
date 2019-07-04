@@ -101,7 +101,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/prebuilt/gn/linux-x64/gn",
+      "[START_DIR]/buildtools/gn",
       "gen",
       "[START_DIR]/out/x64",
       "--check",
@@ -279,7 +279,7 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/prebuilt/ninja/linux-x64/ninja",
+      "[START_DIR]/buildtools/ninja",
       "-C",
       "[START_DIR]/out/build-zircon",
       "-j",
@@ -302,7 +302,7 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/prebuilt/ninja/linux-x64/ninja",
+      "[START_DIR]/buildtools/ninja",
       "-C",
       "[START_DIR]/out/x64",
       "-j",
@@ -459,7 +459,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/.ssh/authorized_keys\": [\"[CLEANUP]/build_artifacts_tmp_2/authorized_key\"], \"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/build_artifacts_tmp_2/private_key\"], \"[START_DIR]/args.json\": [\"[CLEANUP]/build_artifacts_tmp_2/args.json\"], \"[START_DIR]/images.json\": [\"[CLEANUP]/build_artifacts_tmp_2/images.json\"], \"[START_DIR]/out/build-zircon/tools/minfs\": [\"[CLEANUP]/build_artifacts_tmp_2/minfs\"], \"[START_DIR]/out/build-zircon/tools/zbi\": [\"[CLEANUP]/build_artifacts_tmp_2/zbi\"], \"[START_DIR]/out/x64/amber-files\": [\"[CLEANUP]/build_artifacts_tmp_2/amber-files\"], \"[START_DIR]/out/x64/ids.txt\": [\"[CLEANUP]/build_artifacts_tmp_2/ids.txt\"], \"[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-cov\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_cov\"], \"[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-profdata\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_profdata\"], \"[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_symbolizer\"], \"[START_DIR]/prebuilt/tools/symbolize/linux-x64/symbolize\": [\"[CLEANUP]/build_artifacts_tmp_2/symbolize_tool\"], \"[START_DIR]/shards.json\": [\"[CLEANUP]/build_artifacts_tmp_2/shards.json\"]}"
+      "{\"[START_DIR]/.ssh/authorized_keys\": [\"[CLEANUP]/build_artifacts_tmp_2/authorized_key\"], \"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/build_artifacts_tmp_2/private_key\"], \"[START_DIR]/args.json\": [\"[CLEANUP]/build_artifacts_tmp_2/args.json\"], \"[START_DIR]/images.json\": [\"[CLEANUP]/build_artifacts_tmp_2/images.json\"], \"[START_DIR]/out/build-zircon/tools/minfs\": [\"[CLEANUP]/build_artifacts_tmp_2/minfs\"], \"[START_DIR]/out/build-zircon/tools/zbi\": [\"[CLEANUP]/build_artifacts_tmp_2/zbi\"], \"[START_DIR]/out/x64/amber-files\": [\"[CLEANUP]/build_artifacts_tmp_2/amber-files\"], \"[START_DIR]/out/x64/ids.txt\": [\"[CLEANUP]/build_artifacts_tmp_2/ids.txt\"], \"[START_DIR]/shards.json\": [\"[CLEANUP]/build_artifacts_tmp_2/shards.json\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-cov\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_cov\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-profdata\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_profdata\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_symbolizer\"], \"[START_DIR]/zircon/prebuilt/downloads/symbolize\": [\"[CLEANUP]/build_artifacts_tmp_2/symbolize_tool\"]}"
     ],
     "infra_step": true,
     "name": "isolate build artifacts.create_links",
@@ -1096,7 +1096,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/.ssh/authorized_keys\": [\"[CLEANUP]/build_artifacts_tmp_3/authorized_key\"], \"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/build_artifacts_tmp_3/private_key\"], \"[START_DIR]/args.json\": [\"[CLEANUP]/build_artifacts_tmp_3/args.json\"], \"[START_DIR]/images.json\": [\"[CLEANUP]/build_artifacts_tmp_3/images.json\"], \"[START_DIR]/out/build-zircon/tools/minfs\": [\"[CLEANUP]/build_artifacts_tmp_3/minfs\"], \"[START_DIR]/out/build-zircon/tools/zbi\": [\"[CLEANUP]/build_artifacts_tmp_3/zbi\"], \"[START_DIR]/out/x64/amber-files\": [\"[CLEANUP]/build_artifacts_tmp_3/amber-files\"], \"[START_DIR]/out/x64/ids.txt\": [\"[CLEANUP]/build_artifacts_tmp_3/ids.txt\"], \"[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-cov\": [\"[CLEANUP]/build_artifacts_tmp_3/llvm_cov\"], \"[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-profdata\": [\"[CLEANUP]/build_artifacts_tmp_3/llvm_profdata\"], \"[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_3/llvm_symbolizer\"], \"[START_DIR]/prebuilt/tools/symbolize/linux-x64/symbolize\": [\"[CLEANUP]/build_artifacts_tmp_3/symbolize_tool\"], \"[START_DIR]/shards.json\": [\"[CLEANUP]/build_artifacts_tmp_3/shards.json\"]}"
+      "{\"[START_DIR]/.ssh/authorized_keys\": [\"[CLEANUP]/build_artifacts_tmp_3/authorized_key\"], \"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/build_artifacts_tmp_3/private_key\"], \"[START_DIR]/args.json\": [\"[CLEANUP]/build_artifacts_tmp_3/args.json\"], \"[START_DIR]/images.json\": [\"[CLEANUP]/build_artifacts_tmp_3/images.json\"], \"[START_DIR]/out/build-zircon/tools/minfs\": [\"[CLEANUP]/build_artifacts_tmp_3/minfs\"], \"[START_DIR]/out/build-zircon/tools/zbi\": [\"[CLEANUP]/build_artifacts_tmp_3/zbi\"], \"[START_DIR]/out/x64/amber-files\": [\"[CLEANUP]/build_artifacts_tmp_3/amber-files\"], \"[START_DIR]/out/x64/ids.txt\": [\"[CLEANUP]/build_artifacts_tmp_3/ids.txt\"], \"[START_DIR]/shards.json\": [\"[CLEANUP]/build_artifacts_tmp_3/shards.json\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-cov\": [\"[CLEANUP]/build_artifacts_tmp_3/llvm_cov\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-profdata\": [\"[CLEANUP]/build_artifacts_tmp_3/llvm_profdata\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_3/llvm_symbolizer\"], \"[START_DIR]/zircon/prebuilt/downloads/symbolize\": [\"[CLEANUP]/build_artifacts_tmp_3/symbolize_tool\"]}"
     ],
     "infra_step": true,
     "name": "isolate build artifacts (2).create_links",
@@ -1215,7 +1215,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"/path/to/test\": [\"/path/to/test\"], \"[START_DIR]/.ssh/authorized_keys\": [\"[CLEANUP]/build_artifacts_tmp_4/authorized_key\"], \"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/build_artifacts_tmp_4/private_key\"], \"[START_DIR]/args.json\": [\"[CLEANUP]/build_artifacts_tmp_4/args.json\"], \"[START_DIR]/images.json\": [\"[CLEANUP]/build_artifacts_tmp_4/images.json\"], \"[START_DIR]/out/build-zircon/tools/minfs\": [\"[CLEANUP]/build_artifacts_tmp_4/minfs\"], \"[START_DIR]/out/build-zircon/tools/zbi\": [\"[CLEANUP]/build_artifacts_tmp_4/zbi\"], \"[START_DIR]/out/x64/amber-files\": [\"[CLEANUP]/build_artifacts_tmp_4/amber-files\"], \"[START_DIR]/out/x64/ids.txt\": [\"[CLEANUP]/build_artifacts_tmp_4/ids.txt\"], \"[START_DIR]/out/x64/secret_specs\": [\"[CLEANUP]/build_artifacts_tmp_4/secret_specs\"], \"[START_DIR]/out/x64/some.dep\": [\"[CLEANUP]/build_artifacts_tmp_4/some.dep\"], \"[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-cov\": [\"[CLEANUP]/build_artifacts_tmp_4/llvm_cov\"], \"[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-profdata\": [\"[CLEANUP]/build_artifacts_tmp_4/llvm_profdata\"], \"[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_4/llvm_symbolizer\"], \"[START_DIR]/prebuilt/tools/symbolize/linux-x64/symbolize\": [\"[CLEANUP]/build_artifacts_tmp_4/symbolize_tool\"], \"[START_DIR]/shards.json\": [\"[CLEANUP]/build_artifacts_tmp_4/shards.json\"]}"
+      "{\"/path/to/test\": [\"/path/to/test\"], \"[START_DIR]/.ssh/authorized_keys\": [\"[CLEANUP]/build_artifacts_tmp_4/authorized_key\"], \"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/build_artifacts_tmp_4/private_key\"], \"[START_DIR]/args.json\": [\"[CLEANUP]/build_artifacts_tmp_4/args.json\"], \"[START_DIR]/images.json\": [\"[CLEANUP]/build_artifacts_tmp_4/images.json\"], \"[START_DIR]/out/build-zircon/tools/minfs\": [\"[CLEANUP]/build_artifacts_tmp_4/minfs\"], \"[START_DIR]/out/build-zircon/tools/zbi\": [\"[CLEANUP]/build_artifacts_tmp_4/zbi\"], \"[START_DIR]/out/x64/amber-files\": [\"[CLEANUP]/build_artifacts_tmp_4/amber-files\"], \"[START_DIR]/out/x64/ids.txt\": [\"[CLEANUP]/build_artifacts_tmp_4/ids.txt\"], \"[START_DIR]/out/x64/secret_specs\": [\"[CLEANUP]/build_artifacts_tmp_4/secret_specs\"], \"[START_DIR]/out/x64/some.dep\": [\"[CLEANUP]/build_artifacts_tmp_4/some.dep\"], \"[START_DIR]/shards.json\": [\"[CLEANUP]/build_artifacts_tmp_4/shards.json\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-cov\": [\"[CLEANUP]/build_artifacts_tmp_4/llvm_cov\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-profdata\": [\"[CLEANUP]/build_artifacts_tmp_4/llvm_profdata\"], \"[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_4/llvm_symbolizer\"], \"[START_DIR]/zircon/prebuilt/downloads/symbolize\": [\"[CLEANUP]/build_artifacts_tmp_4/symbolize_tool\"]}"
     ],
     "infra_step": true,
     "name": "isolate build artifacts (3).create_links",
