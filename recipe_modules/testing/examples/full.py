@@ -198,6 +198,12 @@ def GenTests(api):
     return step_data
 
   yield (api.testing.test(
+      'test_with_no_shards',
+      clear_default_steps=True,
+      properties={
+          'test.test_in_shards': True,
+      }))
+  yield (api.testing.test(
       'test_with_shards_arm64',
       clear_default_steps=True,
       properties={

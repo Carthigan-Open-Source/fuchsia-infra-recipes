@@ -210,8 +210,7 @@ def RunSteps(api, spec_remote, tryjob):
   if upload_results:
     build.upload_results(gcs_bucket=spec.gcs_bucket)
 
-  shards = None
-
+  shards = []
   if spec.test.test_in_shards:
     # Run the testsharder to collect test specifications and shard them.
     shards = api.testsharder.execute(
@@ -232,7 +231,7 @@ def RunSteps(api, spec_remote, tryjob):
       all_results = api.testing.test_in_shards(
           pool=str(spec.test.pool),
           build_artifacts=build_artifacts,
-          shards=build_artifacts.shards,
+          shards=shards,
           timeout_secs=test_timeout_secs)
     else:
       all_results = [

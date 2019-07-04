@@ -1089,7 +1089,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       A list of FuchsiaTestResults representing the completed test tasks that
       were not subject to an infra failure.
     """
-    assert shards
+    # If no shards have been provided, then we have successfully run the empty
+    # set of tests.
+    if not shards:
+      return []
 
     self.m.minfs.minfs_path = build_artifacts.minfs
     self.m.zbi.zbi_path = build_artifacts.zbi
