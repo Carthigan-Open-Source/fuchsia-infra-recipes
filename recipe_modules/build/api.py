@@ -116,6 +116,15 @@ class FuchsiaBuildResults(object):
         secret_specs=self.secret_specs,
     )
 
+  def prebuilt_path(self, *path):
+    """Returns the Path to the host-platform subdir under the given subdirs."""
+    path = list(path)
+    path.append('{os}-{arch}'.format(
+        os=self._api.platform.name,
+        arch={'intel': 'x64'}[self._api.platform.arch],
+    ))
+    return self._checkout_root.join('prebuilt', *path)
+
   @property
   def target(self):
     """The build target for this build."""
@@ -184,26 +193,25 @@ class FuchsiaBuildResults(object):
   @property
   def symbolize_tool(self):
     """The path to the symbolize tool."""
-    return self.checkout_root.join('zircon', 'prebuilt', 'downloads',
-                                   'symbolize')
+    return self.prebuilt_path('tools', 'symbolize').join('symbolize')
 
   @property
   def llvm_symbolizer(self):
     """The path to the llvm_symbolizer tool."""
-    return self.checkout_root.join('zircon', 'prebuilt', 'downloads', 'clang',
-                                   'bin', 'llvm-symbolizer')
+    return self.prebuilt_path('third_party', 'clang').join(
+        'bin', 'llvm-symbolizer')
 
   @property
   def llvm_profdata(self):
     """The path to the llvm_profdata tool."""
-    return self.checkout_root.join('zircon', 'prebuilt', 'downloads', 'clang',
-                                   'bin', 'llvm-profdata')
+    return self.prebuilt_path('third_party', 'clang').join(
+        'bin', 'llvm-profdata')
 
   @property
   def llvm_cov(self):
     """The path to the llvm_cov tool."""
-    return self.checkout_root.join('zircon', 'prebuilt', 'downloads', 'clang',
-                                   'bin', 'llvm-cov')
+    return self.prebuilt_path('third_party', 'clang').join(
+        'bin', 'llvm-cov')
 
   @property
   def zbi(self):
@@ -603,7 +611,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     """
 
     # Set the path to GN executable since it is not installed from CIPD.
-    self.m.gn.set_path(build.checkout_root.join('buildtools', 'gn'))
+    self.m.gn.set_path(build.prebuilt_path('gn').join('gn'))
 
     fuchsia_gn_args = self._prepare_gn_args(
         board=board,
@@ -643,7 +651,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     """Builds fuchsia given a FuchsiaBuildResults and other GN options."""
     with self.m.step.nest('build fuchsia'):
       # Set the path to Ninja executable since it is not installed from CIPD.
-      self.m.ninja.set_path(build.checkout_root.join('buildtools', 'ninja'))
+      self.m.ninja.set_path(build.prebuilt_path('ninja').join('ninja'))
 
       self.gen(
           build=build,
@@ -877,17 +885,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     dirs = [
         build_results.fuchsia_build_dir.join('.build-id'),
         build_results.zircon_build_dir.join('.build-id'),
-        build_results.checkout_root.join(
-            'buildtools',
-            '{os}-{arch}'.format(
-                os=self.m.platform.name,
-                arch={'intel': 'x64'}[self.m.platform.arch],
-            ),
-            'clang',
-            'lib',
-            'debug',
-            '.build-id',
-        ),
+        build_results.prebuilt_path('third_party', 'clang').join(
+            'lib', 'debug', '.build-id'),
         build_results.checkout_root.join('prebuilt', 'build_ids'),
     ]
     cmd.extend(dirs)
