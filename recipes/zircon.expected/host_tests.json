@@ -99,12 +99,30 @@
       "-name",
       "zircon",
       "-revision",
-      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "HEAD",
       "manifest",
-      "https://fuchsia.googlesource.com/zircon"
+      "https://fuchsia.googlesource.com/fuchsia"
     ],
     "infra_step": true,
     "name": "checkout.jiri import",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "override",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-revision",
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "fuchsia",
+      "https://fuchsia.googlesource.com/fuchsia"
+    ],
+    "infra_step": true,
+    "name": "checkout.jiri override",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -204,61 +222,6 @@
   },
   {
     "cmd": [],
-    "name": "validate checkout"
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[START_DIR]/scripts/style/verify-fidl-libraries.py",
-      "--repo",
-      "./"
-    ],
-    "name": "validate checkout.validate FIDL namespaces",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CLEANUP]/zircon_tmp"
-    ],
-    "infra_step": true,
-    "name": "makedirs tmp"
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "mkdir /tmp/infra-test-output\nwaitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000\nmount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output\nruntests -o /tmp/infra-test-output \numount /tmp/infra-test-output\ndm poweroff",
-      "[CLEANUP]/zircon_tmp/runcmds"
-    ],
-    "infra_step": true,
-    "name": "write runcmds",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@runcmds@mkdir /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds@waitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000@@@",
-      "@@@STEP_LOG_LINE@runcmds@mount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds@runtests -o /tmp/infra-test-output @@@",
-      "@@@STEP_LOG_LINE@runcmds@umount /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds@dm poweroff@@@",
-      "@@@STEP_LOG_END@runcmds@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "build"
   },
   {
@@ -323,7 +286,7 @@
       "[START_DIR]/buildtools/gn",
       "gen",
       "[START_DIR]/zircon/build-x64",
-      "--args=use_goma=true goma_dir=\"[CACHE]/goma/client\" variants=[\"gcc\"]"
+      "--args=use_goma=true goma_dir=\"[CACHE]/goma/client\" variants=[\"clang\"]"
     ],
     "cwd": "[START_DIR]/zircon",
     "name": "build.gn gen",
@@ -347,8 +310,6 @@
       "-j",
       "20",
       "-v",
-      "x64",
-      "core-tests-x64",
       "tools",
       "legacy-host_tests"
     ],
@@ -426,20 +387,6 @@
     "name": "build.post_goma.stop_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/zircon/build-x64/tools/zbi",
-      "-o",
-      "[START_DIR]/zircon/build-x64/x64.zbi",
-      "[START_DIR]/zircon/build-x64/x64.zbi",
-      "-e",
-      "infra/runcmds=[CLEANUP]/zircon_tmp/runcmds"
-    ],
-    "name": "build.create test zbi",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
