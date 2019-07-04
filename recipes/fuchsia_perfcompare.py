@@ -88,6 +88,15 @@ PROPERTIES = {
             kind=Single((int, float)),
             help='How long to wait until timing out on tests',
             default=40 * 60),
+    # This property is not intended to be set by a config.  It is just here
+    # so that a test case can pass a smaller number in order to reduce the
+    # size of the generated test expectations.
+    'boots_per_revision':
+        Property(
+            kind=int,
+            help='Number of boots of Fuchsia to run performance tests on,'
+            ' in order to deal with cross-boot variation of performance',
+            default=5),
 }
 
 
@@ -114,7 +123,7 @@ def GitLog(api, git_dir):
 
 def RunSteps(api, project, manifest, remote, target, build_type, packages,
              variants, gn_args, ninja_targets, test_pool, device_type, pave,
-             board, product, test_timeout_secs):
+             board, product, test_timeout_secs, boots_per_revision):
   # For now this recipe assumes that the change whose performance we are
   # evaluating is in the following directory, source_dir, which is the
   # checkout of fuchsia.git, which is checked out as the top-level
@@ -151,8 +160,6 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
           'dummy_url'
       ])
   ]
-
-  boots_per_revision = 1
 
   # This builds Fuchsia at the given revision and kicks off a swarming task
   # to run the tests.  It returns a function that, when called, will wait
@@ -247,15 +254,22 @@ def GenTests(api):
   step = api.testing.tasks_step_data(
       api.fuchsia.m.swarming.task_result(
           id='1', name='test', outputs=['output.fs']))
-  step.step_data['collect results for "before" revision.boot 1 of 1.collect'] \
-      = step.step_data['collect']
-  step.step_data['collect results for "after" revision.boot 1 of 1.collect'] \
-      = step.step_data['collect']
+  collect_step_names = [
+      'collect results for "before" revision.boot 1 of 2.collect',
+      'collect results for "before" revision.boot 2 of 2.collect',
+      'collect results for "after" revision.boot 1 of 2.collect',
+      'collect results for "after" revision.boot 2 of 2.collect',
+  ]
+  for name in collect_step_names:
+    step.step_data[name] = step.step_data['collect']
   del step.step_data['collect']
 
   yield api.fuchsia.test(
       'successful_run',
-      properties=dict(run_tests=True,),
+      # Pass a smaller value than the default for boots_per_revision to
+      # reduce the size of the test expectations output, but use a number
+      # >1 in order to test multiple boots.
+      properties=dict(run_tests=True, boots_per_revision=2),
       clear_default_steps=True,
       steps=[step],
   )

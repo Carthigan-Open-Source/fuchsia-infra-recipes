@@ -699,7 +699,7 @@
   },
   {
     "cmd": [],
-    "name": "build and launch tests for \"before\" revision.boot 1 of 1",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -716,7 +716,7 @@
       "[CLEANUP]/runcmds"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"before\" revision.boot 1 of 1.write runcmds",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 2.write runcmds",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@runcmds@mkdir /tmp/infra-test-output@@@",
@@ -737,7 +737,7 @@
       "-e",
       "infra/runcmds=[CLEANUP]/runcmds"
     ],
-    "name": "build and launch tests for \"before\" revision.boot 1 of 1.create test zbi",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 2.create test zbi",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -748,7 +748,7 @@
       "[CLEANUP]/isolate_tmp_2/output.fs@1G",
       "create"
     ],
-    "name": "build and launch tests for \"before\" revision.boot 1 of 1.create test image",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 2.create test image",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -765,7 +765,7 @@
       "[CLEANUP]/isolate_tmp_2/images.json"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"before\" revision.boot 1 of 1.write image manifest",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 2.write image manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@images.json@[@@@",
@@ -833,14 +833,14 @@
       "{\"[START_DIR]/out/default/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_2/boot-created_by_recipe.bin\"], \"[START_DIR]/out/default/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_2/fuchsia.esp.blk\"], \"[START_DIR]/out/default/fvm.blk\": [\"[CLEANUP]/isolate_tmp_2/fvm.blk\"], \"[START_DIR]/out/default/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_2/fvm.sparse.blk\"], \"[START_DIR]/out/default/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_2/netboot.zbi\"], \"[START_DIR]/out/default/test-infra.zbi\": [\"[CLEANUP]/isolate_tmp_2/test-infra.zbi\"], \"[START_DIR]/out/default/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_2/zircon-r.zbi\"]}"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"before\" revision.boot 1 of 1.create tree of build artifacts",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 2.create tree of build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "build and launch tests for \"before\" revision.boot 1 of 1.ensure isolated",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 2.ensure isolated",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -857,7 +857,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"before\" revision.boot 1 of 1.ensure isolated.ensure_installed",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 2.ensure isolated.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -888,7 +888,7 @@
       "[CLEANUP]/isolate_tmp_2:."
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"before\" revision.boot 1 of 1.isolate build artifacts",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 2.isolate build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
@@ -896,7 +896,7 @@
   },
   {
     "cmd": [],
-    "name": "build and launch tests for \"before\" revision.boot 1 of 1.ensure swarming",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 2.ensure swarming",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -913,7 +913,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"before\" revision.boot 1 of 1.ensure swarming.ensure_installed",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 2.ensure swarming.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -941,7 +941,198 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"before\" revision.boot 1 of 1.trigger 1 task",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 2.trigger 1 task",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"tasks\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"request\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"all tests\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"0\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@Swarming task UI: all tests@https://example.swarmingserver.appspot.com/task?id=0@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build and launch tests for \"before\" revision.boot 2 of 2",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "mkdir /tmp/infra-test-output\nwaitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000\nmount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output\n/pkgfs/packages/fuchsia_benchmarks/0/bin/benchmarks_perfcompare.sh /tmp/infra-test-output --catapult-converter-args --bots dummy_bots --masters dummy_masters --execution-timestamp-ms 1 --log-url dummy_url\numount /tmp/infra-test-output\ndm poweroff",
+      "[CLEANUP]/runcmds"
+    ],
+    "infra_step": true,
+    "name": "build and launch tests for \"before\" revision.boot 2 of 2.write runcmds",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@runcmds@mkdir /tmp/infra-test-output@@@",
+      "@@@STEP_LOG_LINE@runcmds@waitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000@@@",
+      "@@@STEP_LOG_LINE@runcmds@mount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output@@@",
+      "@@@STEP_LOG_LINE@runcmds@/pkgfs/packages/fuchsia_benchmarks/0/bin/benchmarks_perfcompare.sh /tmp/infra-test-output --catapult-converter-args --bots dummy_bots --masters dummy_masters --execution-timestamp-ms 1 --log-url dummy_url@@@",
+      "@@@STEP_LOG_LINE@runcmds@umount /tmp/infra-test-output@@@",
+      "@@@STEP_LOG_LINE@runcmds@dm poweroff@@@",
+      "@@@STEP_LOG_END@runcmds@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default.zircon/tools/zbi",
+      "-o",
+      "[START_DIR]/out/default/test-infra.zbi",
+      "[START_DIR]/out/default/fuchsia.zbi",
+      "-e",
+      "infra/runcmds=[CLEANUP]/runcmds"
+    ],
+    "name": "build and launch tests for \"before\" revision.boot 2 of 2.create test zbi",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default.zircon/tools/minfs",
+      "[CLEANUP]/isolate_tmp_3/output.fs@1G",
+      "create"
+    ],
+    "name": "build and launch tests for \"before\" revision.boot 2 of 2.create test image",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[\n  {\n    \"path\": \"boot-created_by_recipe.bin\", \n    \"type\": \"bin\", \n    \"name\": \"qemu-kernel\"\n  }, \n  {\n    \"path\": \"fvm.sparse.blk\", \n    \"type\": \"blk\", \n    \"name\": \"storage-sparse\", \n    \"bootserver_pave\": [\n      \"--fvm\"\n    ]\n  }, \n  {\n    \"path\": \"test-infra.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-a\", \n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ]\n  }, \n  {\n    \"path\": \"fuchsia.esp.blk\", \n    \"type\": \"blk\", \n    \"name\": \"efi\", \n    \"bootserver_pave\": [\n      \"--efi\"\n    ]\n  }, \n  {\n    \"path\": \"zircon-r.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-r\", \n    \"bootserver_pave\": [\n      \"--zircon-r\"\n    ]\n  }, \n  {\n    \"path\": \"netboot.zbi\", \n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"type\": \"zbi\", \n    \"name\": \"netboot\"\n  }, \n  {\n    \"path\": \"fvm.blk\", \n    \"type\": \"blk\", \n    \"name\": \"storage-full\"\n  }\n]",
+      "[CLEANUP]/isolate_tmp_3/images.json"
+    ],
+    "infra_step": true,
+    "name": "build and launch tests for \"before\" revision.boot 2 of 2.write image manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@images.json@[@@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"boot-created_by_recipe.bin\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"bin\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"qemu-kernel\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fvm.sparse.blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"storage-sparse\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--fvm\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ]@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"test-infra.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-a\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--boot\", @@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--zircona\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ]@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fuchsia.esp.blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"efi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--efi\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ]@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"zircon-r.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-r\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--zircon-r\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ]@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"netboot.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_netboot\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--boot\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ], @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"netboot\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fvm.blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"storage-full\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }@@@",
+      "@@@STEP_LOG_LINE@images.json@]@@@",
+      "@@@STEP_LOG_END@images.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
+      "--link-json",
+      "{\"[START_DIR]/out/default/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_3/boot-created_by_recipe.bin\"], \"[START_DIR]/out/default/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_3/fuchsia.esp.blk\"], \"[START_DIR]/out/default/fvm.blk\": [\"[CLEANUP]/isolate_tmp_3/fvm.blk\"], \"[START_DIR]/out/default/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_3/fvm.sparse.blk\"], \"[START_DIR]/out/default/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_3/netboot.zbi\"], \"[START_DIR]/out/default/test-infra.zbi\": [\"[CLEANUP]/isolate_tmp_3/test-infra.zbi\"], \"[START_DIR]/out/default/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_3/zircon-r.zbi\"]}"
+    ],
+    "infra_step": true,
+    "name": "build and launch tests for \"before\" revision.boot 2 of 2.create tree of build artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/isolated_client/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-dirs",
+      "[CLEANUP]/isolate_tmp_3:."
+    ],
+    "infra_step": true,
+    "name": "build and launch tests for \"before\" revision.boot 2 of 2.isolate build artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/swarming_client/swarming",
+      "spawn-tasks",
+      "-server",
+      "https://example.swarmingserver.appspot.com",
+      "-json-input",
+      "{\"requests\": [{\"name\": \"all tests\", \"priority\": \"200\", \"service_account\": \"\", \"task_slices\": [{\"expiration_secs\": \"600\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/linux-amd64\", \"path\": \".\", \"version\": \"git_revision:b62b95feba1ccf11f8cabf978ffe538a46fdc271\"}, {\"package_name\": \"fuchsia/qemu/linux-amd64\", \"path\": \"qemu\", \"version\": \"git_revision:0f0027d617976b4cbb7b937d5836f8ef0ac25ba1\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"images.json\", \"-arch\", \"x64\", \"-minfs\", \"output.fs\", \"-pci-addr\", \"06.0\", \"-use-kvm\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"cpu\", \"value\": \"x64\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"2400\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"output.fs\"]}}], \"user\": null}]}",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "build and launch tests for \"before\" revision.boot 2 of 2.trigger 1 task",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1413,7 +1604,7 @@
   },
   {
     "cmd": [],
-    "name": "build and launch tests for \"after\" revision.boot 1 of 1",
+    "name": "build and launch tests for \"after\" revision.boot 1 of 2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1430,7 +1621,7 @@
       "[CLEANUP]/runcmds"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"after\" revision.boot 1 of 1.write runcmds",
+    "name": "build and launch tests for \"after\" revision.boot 1 of 2.write runcmds",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@runcmds@mkdir /tmp/infra-test-output@@@",
@@ -1451,7 +1642,7 @@
       "-e",
       "infra/runcmds=[CLEANUP]/runcmds"
     ],
-    "name": "build and launch tests for \"after\" revision.boot 1 of 1.create test zbi",
+    "name": "build and launch tests for \"after\" revision.boot 1 of 2.create test zbi",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1459,10 +1650,10 @@
   {
     "cmd": [
       "[START_DIR]/out/default.zircon/tools/minfs",
-      "[CLEANUP]/isolate_tmp_3/output.fs@1G",
+      "[CLEANUP]/isolate_tmp_4/output.fs@1G",
       "create"
     ],
-    "name": "build and launch tests for \"after\" revision.boot 1 of 1.create test image",
+    "name": "build and launch tests for \"after\" revision.boot 1 of 2.create test image",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1476,10 +1667,10 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"path\": \"boot-created_by_recipe.bin\", \n    \"type\": \"bin\", \n    \"name\": \"qemu-kernel\"\n  }, \n  {\n    \"path\": \"fvm.sparse.blk\", \n    \"type\": \"blk\", \n    \"name\": \"storage-sparse\", \n    \"bootserver_pave\": [\n      \"--fvm\"\n    ]\n  }, \n  {\n    \"path\": \"test-infra.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-a\", \n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ]\n  }, \n  {\n    \"path\": \"fuchsia.esp.blk\", \n    \"type\": \"blk\", \n    \"name\": \"efi\", \n    \"bootserver_pave\": [\n      \"--efi\"\n    ]\n  }, \n  {\n    \"path\": \"zircon-r.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-r\", \n    \"bootserver_pave\": [\n      \"--zircon-r\"\n    ]\n  }, \n  {\n    \"path\": \"netboot.zbi\", \n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"type\": \"zbi\", \n    \"name\": \"netboot\"\n  }, \n  {\n    \"path\": \"fvm.blk\", \n    \"type\": \"blk\", \n    \"name\": \"storage-full\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_3/images.json"
+      "[CLEANUP]/isolate_tmp_4/images.json"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"after\" revision.boot 1 of 1.write image manifest",
+    "name": "build and launch tests for \"after\" revision.boot 1 of 2.write image manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@images.json@[@@@",
@@ -1544,10 +1735,10 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/default/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_3/boot-created_by_recipe.bin\"], \"[START_DIR]/out/default/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_3/fuchsia.esp.blk\"], \"[START_DIR]/out/default/fvm.blk\": [\"[CLEANUP]/isolate_tmp_3/fvm.blk\"], \"[START_DIR]/out/default/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_3/fvm.sparse.blk\"], \"[START_DIR]/out/default/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_3/netboot.zbi\"], \"[START_DIR]/out/default/test-infra.zbi\": [\"[CLEANUP]/isolate_tmp_3/test-infra.zbi\"], \"[START_DIR]/out/default/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_3/zircon-r.zbi\"]}"
+      "{\"[START_DIR]/out/default/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_4/boot-created_by_recipe.bin\"], \"[START_DIR]/out/default/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_4/fuchsia.esp.blk\"], \"[START_DIR]/out/default/fvm.blk\": [\"[CLEANUP]/isolate_tmp_4/fvm.blk\"], \"[START_DIR]/out/default/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_4/fvm.sparse.blk\"], \"[START_DIR]/out/default/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_4/netboot.zbi\"], \"[START_DIR]/out/default/test-infra.zbi\": [\"[CLEANUP]/isolate_tmp_4/test-infra.zbi\"], \"[START_DIR]/out/default/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_4/zircon-r.zbi\"]}"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"after\" revision.boot 1 of 1.create tree of build artifacts",
+    "name": "build and launch tests for \"after\" revision.boot 1 of 2.create tree of build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1564,10 +1755,10 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/isolate_tmp_3:."
+      "[CLEANUP]/isolate_tmp_4:."
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"after\" revision.boot 1 of 1.isolate build artifacts",
+    "name": "build and launch tests for \"after\" revision.boot 1 of 2.isolate build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
@@ -1585,7 +1776,198 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"after\" revision.boot 1 of 1.trigger 1 task",
+    "name": "build and launch tests for \"after\" revision.boot 1 of 2.trigger 1 task",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"tasks\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"request\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"all tests\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"0\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@Swarming task UI: all tests@https://example.swarmingserver.appspot.com/task?id=0@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build and launch tests for \"after\" revision.boot 2 of 2",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "mkdir /tmp/infra-test-output\nwaitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000\nmount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output\n/pkgfs/packages/fuchsia_benchmarks/0/bin/benchmarks_perfcompare.sh /tmp/infra-test-output --catapult-converter-args --bots dummy_bots --masters dummy_masters --execution-timestamp-ms 1 --log-url dummy_url\numount /tmp/infra-test-output\ndm poweroff",
+      "[CLEANUP]/runcmds"
+    ],
+    "infra_step": true,
+    "name": "build and launch tests for \"after\" revision.boot 2 of 2.write runcmds",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@runcmds@mkdir /tmp/infra-test-output@@@",
+      "@@@STEP_LOG_LINE@runcmds@waitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000@@@",
+      "@@@STEP_LOG_LINE@runcmds@mount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output@@@",
+      "@@@STEP_LOG_LINE@runcmds@/pkgfs/packages/fuchsia_benchmarks/0/bin/benchmarks_perfcompare.sh /tmp/infra-test-output --catapult-converter-args --bots dummy_bots --masters dummy_masters --execution-timestamp-ms 1 --log-url dummy_url@@@",
+      "@@@STEP_LOG_LINE@runcmds@umount /tmp/infra-test-output@@@",
+      "@@@STEP_LOG_LINE@runcmds@dm poweroff@@@",
+      "@@@STEP_LOG_END@runcmds@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default.zircon/tools/zbi",
+      "-o",
+      "[START_DIR]/out/default/test-infra.zbi",
+      "[START_DIR]/out/default/fuchsia.zbi",
+      "-e",
+      "infra/runcmds=[CLEANUP]/runcmds"
+    ],
+    "name": "build and launch tests for \"after\" revision.boot 2 of 2.create test zbi",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default.zircon/tools/minfs",
+      "[CLEANUP]/isolate_tmp_5/output.fs@1G",
+      "create"
+    ],
+    "name": "build and launch tests for \"after\" revision.boot 2 of 2.create test image",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[\n  {\n    \"path\": \"boot-created_by_recipe.bin\", \n    \"type\": \"bin\", \n    \"name\": \"qemu-kernel\"\n  }, \n  {\n    \"path\": \"fvm.sparse.blk\", \n    \"type\": \"blk\", \n    \"name\": \"storage-sparse\", \n    \"bootserver_pave\": [\n      \"--fvm\"\n    ]\n  }, \n  {\n    \"path\": \"test-infra.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-a\", \n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ]\n  }, \n  {\n    \"path\": \"fuchsia.esp.blk\", \n    \"type\": \"blk\", \n    \"name\": \"efi\", \n    \"bootserver_pave\": [\n      \"--efi\"\n    ]\n  }, \n  {\n    \"path\": \"zircon-r.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-r\", \n    \"bootserver_pave\": [\n      \"--zircon-r\"\n    ]\n  }, \n  {\n    \"path\": \"netboot.zbi\", \n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"type\": \"zbi\", \n    \"name\": \"netboot\"\n  }, \n  {\n    \"path\": \"fvm.blk\", \n    \"type\": \"blk\", \n    \"name\": \"storage-full\"\n  }\n]",
+      "[CLEANUP]/isolate_tmp_5/images.json"
+    ],
+    "infra_step": true,
+    "name": "build and launch tests for \"after\" revision.boot 2 of 2.write image manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@images.json@[@@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"boot-created_by_recipe.bin\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"bin\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"qemu-kernel\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fvm.sparse.blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"storage-sparse\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--fvm\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ]@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"test-infra.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-a\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--boot\", @@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--zircona\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ]@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fuchsia.esp.blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"efi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--efi\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ]@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"zircon-r.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-r\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--zircon-r\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ]@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"netboot.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_netboot\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--boot\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ], @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"netboot\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fvm.blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"storage-full\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }@@@",
+      "@@@STEP_LOG_LINE@images.json@]@@@",
+      "@@@STEP_LOG_END@images.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
+      "--link-json",
+      "{\"[START_DIR]/out/default/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_5/boot-created_by_recipe.bin\"], \"[START_DIR]/out/default/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_5/fuchsia.esp.blk\"], \"[START_DIR]/out/default/fvm.blk\": [\"[CLEANUP]/isolate_tmp_5/fvm.blk\"], \"[START_DIR]/out/default/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_5/fvm.sparse.blk\"], \"[START_DIR]/out/default/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_5/netboot.zbi\"], \"[START_DIR]/out/default/test-infra.zbi\": [\"[CLEANUP]/isolate_tmp_5/test-infra.zbi\"], \"[START_DIR]/out/default/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_5/zircon-r.zbi\"]}"
+    ],
+    "infra_step": true,
+    "name": "build and launch tests for \"after\" revision.boot 2 of 2.create tree of build artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/isolated_client/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-dirs",
+      "[CLEANUP]/isolate_tmp_5:."
+    ],
+    "infra_step": true,
+    "name": "build and launch tests for \"after\" revision.boot 2 of 2.isolate build artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/swarming_client/swarming",
+      "spawn-tasks",
+      "-server",
+      "https://example.swarmingserver.appspot.com",
+      "-json-input",
+      "{\"requests\": [{\"name\": \"all tests\", \"priority\": \"200\", \"service_account\": \"\", \"task_slices\": [{\"expiration_secs\": \"600\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/linux-amd64\", \"path\": \".\", \"version\": \"git_revision:b62b95feba1ccf11f8cabf978ffe538a46fdc271\"}, {\"package_name\": \"fuchsia/qemu/linux-amd64\", \"path\": \"qemu\", \"version\": \"git_revision:0f0027d617976b4cbb7b937d5836f8ef0ac25ba1\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"images.json\", \"-arch\", \"x64\", \"-minfs\", \"output.fs\", \"-pci-addr\", \"06.0\", \"-use-kvm\", \"zircon.autorun.system=/boot/bin/sh+/boot/infra/runcmds\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"cpu\", \"value\": \"x64\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"2400\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": [\"output.fs\"]}}], \"user\": null}]}",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "build and launch tests for \"after\" revision.boot 2 of 2.trigger 1 task",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1619,7 +2001,7 @@
   },
   {
     "cmd": [],
-    "name": "collect results for \"before\" revision.boot 1 of 1",
+    "name": "collect results for \"before\" revision.boot 1 of 2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1635,11 +2017,11 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[CLEANUP]/swarming_tmp_4",
+      "[CLEANUP]/swarming_tmp_6",
       "0"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 1 of 1.collect",
+    "name": "collect results for \"before\" revision.boot 1 of 2.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1669,7 +2051,7 @@
   },
   {
     "cmd": [],
-    "name": "collect results for \"before\" revision.boot 1 of 1.task results",
+    "name": "collect results for \"before\" revision.boot 1 of 2.task results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
@@ -1692,7 +2074,7 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 1 of 1.task results.symbolize logs",
+    "name": "collect results for \"before\" revision.boot 1 of 2.task results.symbolize logs",
     "stdin": "hello world!",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -1701,20 +2083,20 @@
   {
     "cmd": [
       "[START_DIR]/out/default.zircon/tools/minfs",
-      "[CLEANUP]/swarming_tmp_4/1/output.fs",
+      "[CLEANUP]/swarming_tmp_6/1/output.fs",
       "cp",
       "::",
       "[CLEANUP]/test_results/target/1"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 1 of 1.extract results",
+    "name": "collect results for \"before\" revision.boot 1 of 2.extract results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "collect results for \"before\" revision.boot 1 of 1.all test results",
+    "name": "collect results for \"before\" revision.boot 1 of 2.all test results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1726,7 +2108,121 @@
       "[CLEANUP]/test_results/target/1",
       "[START_DIR]/perf_results_before/by_boot/boot000000"
     ],
-    "name": "collect results for \"before\" revision.boot 1 of 1.copy perf test results",
+    "name": "collect results for \"before\" revision.boot 1 of 2.copy perf test results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect results for \"before\" revision.boot 2 of 2",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/swarming_client/swarming",
+      "collect",
+      "-server",
+      "https://example.swarmingserver.appspot.com",
+      "-task-summary-json",
+      "/path/to/tmp/json",
+      "-task-output-stdout",
+      "json",
+      "-output-dir",
+      "[CLEANUP]/swarming_tmp_7",
+      "0"
+    ],
+    "infra_step": true,
+    "name": "collect results for \"before\" revision.boot 2 of 2.collect",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"1\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"output.fs\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 0, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"test\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"1\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@Swarming task output: test@hello world!@@@",
+      "@@@STEP_LOG_END@Swarming task output: test@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect results for \"before\" revision.boot 2 of 2.task results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_END@symbolized logs@@@",
+      "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
+      "@@@STEP_LOG_END@kernel log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/zircon/prebuilt/downloads/symbolize",
+      "-level",
+      "debug",
+      "-ids",
+      "[START_DIR]/out/default/ids.txt",
+      "-llvm-symbolizer",
+      "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
+      "-json-output",
+      "[CLEANUP]/symbolizer-output.json"
+    ],
+    "infra_step": true,
+    "name": "collect results for \"before\" revision.boot 2 of 2.task results.symbolize logs",
+    "stdin": "hello world!",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default.zircon/tools/minfs",
+      "[CLEANUP]/swarming_tmp_7/1/output.fs",
+      "cp",
+      "::",
+      "[CLEANUP]/test_results/target/1"
+    ],
+    "infra_step": true,
+    "name": "collect results for \"before\" revision.boot 2 of 2.extract results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect results for \"before\" revision.boot 2 of 2.all test results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cp",
+      "-r",
+      "[CLEANUP]/test_results/target/1",
+      "[START_DIR]/perf_results_before/by_boot/boot000001"
+    ],
+    "name": "collect results for \"before\" revision.boot 2 of 2.copy perf test results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1748,7 +2244,7 @@
   },
   {
     "cmd": [],
-    "name": "collect results for \"after\" revision.boot 1 of 1",
+    "name": "collect results for \"after\" revision.boot 1 of 2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1764,11 +2260,11 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[CLEANUP]/swarming_tmp_5",
+      "[CLEANUP]/swarming_tmp_8",
       "0"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 1 of 1.collect",
+    "name": "collect results for \"after\" revision.boot 1 of 2.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1798,7 +2294,7 @@
   },
   {
     "cmd": [],
-    "name": "collect results for \"after\" revision.boot 1 of 1.task results",
+    "name": "collect results for \"after\" revision.boot 1 of 2.task results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
@@ -1821,7 +2317,7 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 1 of 1.task results.symbolize logs",
+    "name": "collect results for \"after\" revision.boot 1 of 2.task results.symbolize logs",
     "stdin": "hello world!",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -1830,20 +2326,20 @@
   {
     "cmd": [
       "[START_DIR]/out/default.zircon/tools/minfs",
-      "[CLEANUP]/swarming_tmp_5/1/output.fs",
+      "[CLEANUP]/swarming_tmp_8/1/output.fs",
       "cp",
       "::",
       "[CLEANUP]/test_results/target/1"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 1 of 1.extract results",
+    "name": "collect results for \"after\" revision.boot 1 of 2.extract results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "collect results for \"after\" revision.boot 1 of 1.all test results",
+    "name": "collect results for \"after\" revision.boot 1 of 2.all test results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1855,7 +2351,121 @@
       "[CLEANUP]/test_results/target/1",
       "[START_DIR]/perf_results_after/by_boot/boot000000"
     ],
-    "name": "collect results for \"after\" revision.boot 1 of 1.copy perf test results",
+    "name": "collect results for \"after\" revision.boot 1 of 2.copy perf test results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect results for \"after\" revision.boot 2 of 2",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/swarming_client/swarming",
+      "collect",
+      "-server",
+      "https://example.swarmingserver.appspot.com",
+      "-task-summary-json",
+      "/path/to/tmp/json",
+      "-task-output-stdout",
+      "json",
+      "-output-dir",
+      "[CLEANUP]/swarming_tmp_9",
+      "0"
+    ],
+    "infra_step": true,
+    "name": "collect results for \"after\" revision.boot 2 of 2.collect",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"1\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"output.fs\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 0, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"test\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"1\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@Swarming task output: test@hello world!@@@",
+      "@@@STEP_LOG_END@Swarming task output: test@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect results for \"after\" revision.boot 2 of 2.task results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_END@symbolized logs@@@",
+      "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
+      "@@@STEP_LOG_END@kernel log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/zircon/prebuilt/downloads/symbolize",
+      "-level",
+      "debug",
+      "-ids",
+      "[START_DIR]/out/default/ids.txt",
+      "-llvm-symbolizer",
+      "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
+      "-json-output",
+      "[CLEANUP]/symbolizer-output.json"
+    ],
+    "infra_step": true,
+    "name": "collect results for \"after\" revision.boot 2 of 2.task results.symbolize logs",
+    "stdin": "hello world!",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default.zircon/tools/minfs",
+      "[CLEANUP]/swarming_tmp_9/1/output.fs",
+      "cp",
+      "::",
+      "[CLEANUP]/test_results/target/1"
+    ],
+    "infra_step": true,
+    "name": "collect results for \"after\" revision.boot 2 of 2.extract results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect results for \"after\" revision.boot 2 of 2.all test results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cp",
+      "-r",
+      "[CLEANUP]/test_results/target/1",
+      "[START_DIR]/perf_results_after/by_boot/boot000001"
+    ],
+    "name": "collect results for \"after\" revision.boot 2 of 2.copy perf test results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

@@ -968,6 +968,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     runcmds_path = self.m.path['cleanup'].join('runcmds')
     self._create_runcmds_script(device_type, test_cmds, runcmds_path)
 
+    # Copy build_artifacts because we modify its contents below.
+    build_artifacts = copy.deepcopy(build_artifacts)
+
     # Inject the runcmds script into the bootfs image.
     if device_type == 'QEMU':
       zbi_name = 'zircon-a'
