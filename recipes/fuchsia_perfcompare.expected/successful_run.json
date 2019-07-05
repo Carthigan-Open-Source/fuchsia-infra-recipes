@@ -335,7 +335,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/buildtools/gn",
+      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
       "[START_DIR]/out/default",
       "--check",
@@ -512,7 +512,7 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/buildtools/ninja",
+      "[START_DIR]/prebuilt/third_party/ninja/linux-x64/ninja",
       "-C",
       "[START_DIR]/out/default.zircon",
       "-j",
@@ -536,7 +536,7 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/buildtools/ninja",
+      "[START_DIR]/prebuilt/third_party/ninja/linux-x64/ninja",
       "-C",
       "[START_DIR]/out/default",
       "-j",
@@ -1240,7 +1240,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/buildtools/gn",
+      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
       "[START_DIR]/out/default",
       "--check",
@@ -1417,7 +1417,7 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/buildtools/ninja",
+      "[START_DIR]/prebuilt/third_party/ninja/linux-x64/ninja",
       "-C",
       "[START_DIR]/out/default.zircon",
       "-j",
@@ -1441,7 +1441,7 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/buildtools/ninja",
+      "[START_DIR]/prebuilt/third_party/ninja/linux-x64/ninja",
       "-C",
       "[START_DIR]/out/default",
       "-j",
@@ -2063,13 +2063,13 @@
   },
   {
     "cmd": [
-      "[START_DIR]/zircon/prebuilt/downloads/symbolize",
+      "[START_DIR]/prebuilt/tools/symbolize/linux-x64/symbolize",
       "-level",
       "debug",
       "-ids",
       "[START_DIR]/out/default/ids.txt",
       "-llvm-symbolizer",
-      "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
+      "[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-symbolizer",
       "-json-output",
       "[CLEANUP]/symbolizer-output.json"
     ],
@@ -2177,13 +2177,13 @@
   },
   {
     "cmd": [
-      "[START_DIR]/zircon/prebuilt/downloads/symbolize",
+      "[START_DIR]/prebuilt/tools/symbolize/linux-x64/symbolize",
       "-level",
       "debug",
       "-ids",
       "[START_DIR]/out/default/ids.txt",
       "-llvm-symbolizer",
-      "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
+      "[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-symbolizer",
       "-json-output",
       "[CLEANUP]/symbolizer-output.json"
     ],
@@ -2306,13 +2306,13 @@
   },
   {
     "cmd": [
-      "[START_DIR]/zircon/prebuilt/downloads/symbolize",
+      "[START_DIR]/prebuilt/tools/symbolize/linux-x64/symbolize",
       "-level",
       "debug",
       "-ids",
       "[START_DIR]/out/default/ids.txt",
       "-llvm-symbolizer",
-      "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
+      "[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-symbolizer",
       "-json-output",
       "[CLEANUP]/symbolizer-output.json"
     ],
@@ -2420,13 +2420,13 @@
   },
   {
     "cmd": [
-      "[START_DIR]/zircon/prebuilt/downloads/symbolize",
+      "[START_DIR]/prebuilt/tools/symbolize/linux-x64/symbolize",
       "-level",
       "debug",
       "-ids",
       "[START_DIR]/out/default/ids.txt",
       "-llvm-symbolizer",
-      "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
+      "[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-symbolizer",
       "-json-output",
       "[CLEANUP]/symbolizer-output.json"
     ],

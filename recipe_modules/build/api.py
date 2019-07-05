@@ -115,6 +115,15 @@ class FuchsiaBuildResults(object):
         secret_specs=self.secret_specs,
     )
 
+  def prebuilt_path(self, *path):
+    """Returns the Path to the host-platform subdir under the given subdirs."""
+    path = list(path)
+    path.append('{os}-{arch}'.format(
+        os=self._api.platform.name,
+        arch={'intel': 'x64'}[self._api.platform.arch],
+    ))
+    return self._checkout_root.join('prebuilt', *path)
+
   @property
   def target(self):
     """The build target for this build."""
@@ -178,26 +187,24 @@ class FuchsiaBuildResults(object):
   @property
   def symbolize_tool(self):
     """The path to the symbolize tool."""
-    return self.checkout_root.join('zircon', 'prebuilt', 'downloads',
-                                   'symbolize')
+    return self.prebuilt_path('tools', 'symbolize').join('symbolize')
 
   @property
   def llvm_symbolizer(self):
     """The path to the llvm_symbolizer tool."""
-    return self.checkout_root.join('zircon', 'prebuilt', 'downloads', 'clang',
-                                   'bin', 'llvm-symbolizer')
+    return self.prebuilt_path('third_party', 'clang').join(
+        'bin', 'llvm-symbolizer')
 
   @property
   def llvm_profdata(self):
     """The path to the llvm_profdata tool."""
-    return self.checkout_root.join('zircon', 'prebuilt', 'downloads', 'clang',
-                                   'bin', 'llvm-profdata')
+    return self.prebuilt_path('third_party', 'clang').join(
+        'bin', 'llvm-profdata')
 
   @property
   def llvm_cov(self):
     """The path to the llvm_cov tool."""
-    return self.checkout_root.join('zircon', 'prebuilt', 'downloads', 'clang',
-                                   'bin', 'llvm-cov')
+    return self.prebuilt_path('third_party', 'clang').join('bin', 'llvm-cov')
 
   @property
   def zbi(self):
@@ -279,7 +286,7 @@ class FuchsiaBuildResults(object):
     assert gcs_bucket
     with self._api.step.nest('upload build results'):
       self._api.build._upload_build_results(self, gcs_bucket, build_id,
-          upload_debug_symbols)
+                                            upload_debug_symbols)
     self._api.build._upload_package_snapshot(self, gcs_bucket, build_id)
 
 
@@ -332,6 +339,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   def debug_symbol_bucket(self):
     """The GCS bucket to upload debug symbols"""
     return self._debug_symbol_bucket
+
+  def _prebuilt_path(self, checkout_root, *path):
+    """Returns the Path to the host-platform subdir under the given subdirs."""
+    path = list(path)
+    path.append('{os}-{arch}'.format(
+        os=self.m.platform.name,
+        arch={'intel': 'x64'}[self.m.platform.arch],
+    ))
+    return checkout_root.join('prebuilt', *path)
 
   def __call__(self, checkout, collect_build_metrics):
     """Builds Fuchsia from a Jiri checkout
@@ -440,12 +456,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         snapshot_dir = self.m.path.dirname(checkout.snapshot_file)
         with self.m.context(cwd=self.m.path.abs_to_path(snapshot_dir)):
           commit_msg = self.m.git.get_commit_message(
-              step_test_data=lambda: self.m.raw_io.test_api.stream_output(
-                  '[release] 19700101_00_RC07\nother stuff'))
+              step_test_data=
+              lambda: self.m.raw_io.test_api.stream_output('[release] 19700101_00_RC07\nother stuff')
+          )
         match = re.match(self.m.release.COMMIT_MESSAGE_PATTERN, commit_msg)
         if match:
-          gn_args.append('build_info_version="%s"' %
-                         match.group('candidate_name'))
+          gn_args.append(
+              'build_info_version="%s"' % match.group('candidate_name'))
     elif checkout.release_version:
       gn_args.append('build_info_version="{version}"'.format(
           version=checkout.release_version))
@@ -599,7 +616,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     """
 
     # Set the path to GN executable since it is not installed from CIPD.
-    self.m.gn.set_path(checkout_root.join('buildtools', 'gn'))
+    self.m.gn.set_path(
+        self._prebuilt_path(checkout_root, 'third_party', 'gn').join('gn'))
 
     fuchsia_gn_args = self._prepare_gn_args(
         board=board,
@@ -613,9 +631,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     ) + list(gn_args)
 
     if collect_build_metrics:
-      fuchsia_gn_args.append(
-          "zircon_tracelog=\"%s\"" %
-          str(self.m.path['cleanup'].join('zircon_gn_trace.json')))
+      fuchsia_gn_args.append("zircon_tracelog=\"%s\"" % str(
+          self.m.path['cleanup'].join('zircon_gn_trace.json')))
 
     def sorted_with_imports_first(arglist):
       """Sorts arguments while ensuring that imports come first.
@@ -648,14 +665,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     self.m.gn('gen', *full_gn_args)
 
-  def _with_options(self, checkout_root, fuchsia_build_dir, build_type,
-                    target, packages, universe_packages, variants, gn_args,
+  def _with_options(self, checkout_root, fuchsia_build_dir, build_type, target,
+                    packages, universe_packages, variants, gn_args,
                     ninja_targets, board, product, collect_build_metrics,
                     build_images, archives_to_build, jobs, gcs_bucket,
                     export_compdb, build_generated_sources):
     with self.m.step.nest('build fuchsia'):
       # Set the path to Ninja executable since it is not installed from CIPD.
-      self.m.ninja.set_path(checkout_root.join('buildtools', 'ninja'))
+      self.m.ninja.set_path(
+          self._prebuilt_path(checkout_root, 'third_party',
+                              'ninja').join('ninja'))
 
       self.gen(
           checkout_root=checkout_root,
@@ -693,7 +712,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           'read zircon ninja instructions',
           fuchsia_build_dir.join(ZIRCON_JSON),
           step_test_data=self.test_api.mock_zircon_instructions,
-          ).json.output
+      ).json.output
 
       zircon_build_dir_str = self.m.path.realpath(
           fuchsia_build_dir.join(zircon_ninja['dir']))
@@ -756,7 +775,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         ninja_targets.append('build/gn:breakpad_symbols')
         archives['breakpad-symbols-archive'] = (
             fuchsia_build_dir.join('breakpad_symbols',
-                                         'breakpad_symbols.tar.gz'))
+                                   'breakpad_symbols.tar.gz'))
 
       test_spec_manifest = self.m.json.read(
           'read test spec manifest',
@@ -775,8 +794,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         zircon_ninja_targets = self.m.json.read(
             'read zircon generated sources',
             zircon_build_dir.join('generated_sources.json'),
-            step_test_data=lambda: self.m.json.test_api.output(
-                ['//generated_header.h']),
+            step_test_data=
+            lambda: self.m.json.test_api.output(['//generated_header.h']),
         ).json.output
 
         ninja_targets = self.m.file.read_raw(
@@ -791,8 +810,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       zircon_ninja_targets.extend(zircon_image_ninja_targets)
 
       with self.m.step.nest('ninja'):
-        self._run_ninja('zircon', zircon_build_dir, zircon_ninja_targets,
-                        jobs, self.m.buildbucket.build.id, gcs_bucket)
+        self._run_ninja('zircon', zircon_build_dir, zircon_ninja_targets, jobs,
+                        self.m.buildbucket.build.id, gcs_bucket)
         self._run_ninja('fuchsia', fuchsia_build_dir, ninja_targets, jobs,
                         self.m.buildbucket.build.id, gcs_bucket)
 
@@ -841,7 +860,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       return results
 
   def _upload_build_results(self, build_results, gcs_bucket, build_id,
-          upload_debug_symbols):
+                            upload_debug_symbols):
     assert gcs_bucket
     self.m.gsutil.ensure()
     # Upload archives.
@@ -876,17 +895,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     dirs = [
         build_results.fuchsia_build_dir.join('.build-id'),
         build_results.zircon_build_dir.join('.build-id'),
-        build_results.checkout_root.join(
-            'buildtools',
-            '{os}-{arch}'.format(
-                os=self.m.platform.name,
-                arch={'intel': 'x64'}[self.m.platform.arch],
-            ),
-            'clang',
-            'lib',
-            'debug',
-            '.build-id',
-        ),
+        build_results.prebuilt_path('third_party', 'clang').join(
+            'lib', 'debug', '.build-id'),
         build_results.checkout_root.join('prebuilt', 'build_ids'),
     ]
     cmd.extend(dirs)
@@ -1147,10 +1157,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       A Path to the file containing the gn tracing data in Chromium's
       about:tracing html format.
     """
-    return self._trace2html('gn trace2html',
-                            self.m.path['cleanup'].join('%s.json' % filename),
-                            self.m.path['cleanup'].join('%s.html' % filename),
-                            checkout_root)
+    return self._trace2html('gn trace2html', self.m.path['cleanup'].join(
+        '%s.json' % filename), self.m.path['cleanup'].join(
+            '%s.html' % filename), checkout_root)
 
   def _trace2html(self, name, trace, html, checkout_root):
     """Converts an about:tracing file to HTML using the trace2html tool"""
@@ -1198,8 +1207,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       if product:
         base_package_labels_format = 'base_package_labels+=[%s]'
 
-      args.append(base_package_labels_format %
-                  ','.join('"%s"' % pkg for pkg in packages))
+      args.append(base_package_labels_format % ','.join(
+          '"%s"' % pkg for pkg in packages))
 
     if universe_packages:
       universe_package_labels_format = 'universe_package_labels=[%s]'
@@ -1207,8 +1216,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       if product:
         universe_package_labels_format = 'universe_package_labels+=[%s]'
 
-      args.append(universe_package_labels_format %
-                  ','.join('"%s"' % pkg for pkg in universe_packages))
+      args.append(universe_package_labels_format % ','.join(
+          '"%s"' % pkg for pkg in universe_packages))
 
     args.extend({
         'lto': [

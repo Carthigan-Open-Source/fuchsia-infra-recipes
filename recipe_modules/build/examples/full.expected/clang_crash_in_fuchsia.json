@@ -105,7 +105,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/buildtools/gn",
+      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
       "[START_DIR]/out/default",
       "--check",
@@ -284,7 +284,7 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/buildtools/ninja",
+      "[START_DIR]/prebuilt/third_party/ninja/linux-x64/ninja",
       "-C",
       "[START_DIR]/out/default.zircon",
       "-j",
@@ -307,7 +307,7 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/buildtools/ninja",
+      "[START_DIR]/prebuilt/third_party/ninja/linux-x64/ninja",
       "-C",
       "[START_DIR]/out/default",
       "-j",
