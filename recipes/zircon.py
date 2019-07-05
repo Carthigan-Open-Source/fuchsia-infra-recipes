@@ -94,6 +94,16 @@ PROPERTIES = {
 }
 
 
+def PrebuiltPath(api, checkout_root, *path):
+  """Returns the Path to the host-platform subdir under the given subdirs."""
+  path = list(path)
+  path.append('{os}-{arch}'.format(
+      os=api.platform.name,
+      arch={'intel': 'x64'}[api.platform.arch],
+  ))
+  return checkout_root.join('prebuilt', *path)
+
+
 def RunTestsOnHost(api, build_dir):
   """Runs host tests.
 
@@ -113,9 +123,8 @@ def RunTestsOnHost(api, build_dir):
   # one's PATH and the path to the symbolizer must be set as
   # ASAN_SYMBOLIZER_PATH. See the following for documentation:
   # https://clang.llvm.org/docs/AddressSanitizer.html#symbolizing-the-reports
-  llvm_symbolizer = api.path['start_dir'].join('zircon', 'prebuilt',
-                                               'downloads', 'clang', 'bin',
-                                               'llvm-symbolizer')
+  llvm_symbolizer = PrebuiltPath(api, api.path['start_dir'], 'third_party',
+                                 'clang').join('bin', 'llvm-symbolizer')
   with api.context(env={"ASAN_SYMBOLIZER_PATH": llvm_symbolizer}):
 
     # Allow the runtests invocation to fail without resulting in a step failure.
@@ -229,15 +238,13 @@ def RunCoreTestsInQEMU(api, target, build_dir):
 
   # Analyze core tests results.
   symbolizer_output = api.path['cleanup'].join('symbolizer-output.json')
-  symbolize_tool = api.path['start_dir'].join('zircon', 'prebuilt', 'downloads',
-                                              'symbolize')
-  llvm_symbolizer = api.path['start_dir'].join('zircon', 'prebuilt',
-                                               'downloads', 'clang', 'bin',
-                                               'llvm-symbolizer')
+  symbolize_tool = PrebuiltPath(api, api.path['start_dir'], 'tools',
+                                'symbolize').join('symbolize')
+  clang_dir = PrebuiltPath(api, api.path['start_dir'], 'third_party', 'clang')
+  llvm_symbolizer = clang_dir.join('bin', 'llvm-symbolizer')
   build_id_dirs = (
       build_dir.join('.build-id'),
-      api.path['start_dir'].join('zircon', 'prebuilt', 'downloads', 'clang',
-                                 'lib', 'debug', '.build-id'),
+      clang_dir.join('lib', 'debug', '.build-id'),
   )
   with api.step.nest('core tests task results'):
     api.testing.analyze_task_result(

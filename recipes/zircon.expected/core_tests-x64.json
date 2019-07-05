@@ -594,15 +594,15 @@
   },
   {
     "cmd": [
-      "[START_DIR]/zircon/prebuilt/downloads/symbolize",
+      "[START_DIR]/prebuilt/tools/symbolize/linux-x64/symbolize",
       "-level",
       "debug",
       "-build-id-dir",
       "[START_DIR]/zircon/build-x64/.build-id",
       "-build-id-dir",
-      "[START_DIR]/zircon/prebuilt/downloads/clang/lib/debug/.build-id",
+      "[START_DIR]/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id",
       "-llvm-symbolizer",
-      "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer",
+      "[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-symbolizer",
       "-json-output",
       "[CLEANUP]/symbolizer-output.json"
     ],

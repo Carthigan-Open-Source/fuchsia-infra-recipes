@@ -397,7 +397,7 @@
       "[START_DIR]/zircon/build-x64/host_tests"
     ],
     "env": {
-      "ASAN_SYMBOLIZER_PATH": "[START_DIR]/zircon/prebuilt/downloads/clang/bin/llvm-symbolizer"
+      "ASAN_SYMBOLIZER_PATH": "[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-symbolizer"
     },
     "name": "run host tests"
   },
