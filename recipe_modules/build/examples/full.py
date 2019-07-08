@@ -85,11 +85,6 @@ PROPERTIES = {
             kind=bool,
             help='Whether to export a compdb from GN.',
             default=False),
-    'build_generated_sources':
-        Property(
-            kind=bool,
-            help='Whether to build generated sources specifically.',
-            default=False),
     'release_version':
         Property(
             kind=str, help='The release version of the checkout.',
@@ -104,8 +99,7 @@ PROPERTIES = {
 
 def RunSteps(api, target, build_type, packages, universe_packages, variants,
              gn_args, ninja_targets, board, product, build_images, gcs_bucket,
-             checkout_snapshot, export_compdb, build_generated_sources,
-             release_version, extract_artifacts):
+             checkout_snapshot, release_version, extract_artifacts):
   upload_results = gcs_bucket
 
   if upload_results:
@@ -142,9 +136,33 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
         build_images=build_images,
         archives_to_build=archives_to_build,
         gcs_bucket=gcs_bucket,
-        export_compdb=export_compdb,
-        build_generated_sources=build_generated_sources,
     )
+
+  # One may more precisely parametrize a build by using the gen() and ninja()
+  # methods.
+  gn_results = api.build.gen(
+    checkout_root=api.path['start_dir'],
+    fuchsia_build_dir=api.path['start_dir'].join('another', 'out'),
+    target=target,
+    build_type=build_type,
+    board=board,
+    product=product,
+    packages=packages,
+    universe_packages=universe_packages,
+    variants=variants,
+    args=gn_args,
+    export_compdb=True,
+  )
+
+  gn_results.zircon_compdb
+  gn_results.fuchsia_compdb
+
+  api.build.ninja(
+      checkout_root=api.path['start_dir'],
+      gn_results=gn_results,
+      build_generated_sources=True,
+  )
+
 
   # Example of extracing BuildArtifacts from build results.
   tester_inputs = build.get_artifacts()

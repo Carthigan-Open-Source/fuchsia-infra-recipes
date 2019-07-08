@@ -35,25 +35,27 @@ class ClangTidyApi(recipe_api.RecipeApi):
     else:
       packages = ['//%s/bundles/buildbot:core' % project]
 
-    build = self.m.build.with_options(
-        build_dir=self.m.path['start_dir'].join('out'),
-        checkout=checkout,
+    gn_results = self.m.build.gen(
+        checkout_root=checkout.root_dir,
+        fuchsia_build_dir=self.m.path['start_dir'].join('out', 'default'),
         target='x64',
         build_type='release',
+        product='products/core.gni',
         packages=packages,
         variants=['clang'],
-        product='products/core.gni',
-        build_images=False,
         export_compdb=True,
+    )
+
+    self.m.build.ninja(
+        checkout_root=checkout.root_dir,
+        gn_results=gn_results,
+        build_canonical_zircon_targets=False,
         build_generated_sources=True,
     )
 
-    compdb = build.fuchsia_build_dir.join('compile_commands.json')
-    zircon_compdb = build.zircon_build_dir.join('compile_commands.json')
-    self.m.path.mock_add_paths(compdb)
-    self.m.path.mock_add_paths(zircon_compdb)
-    return self._merge_compile_commands(compdb,
-                                        zircon_compdb), build.fuchsia_build_dir
+    return self._merge_compile_commands(
+        gn_results.fuchsia_compdb, gn_results.zircon_compdb), \
+        gn_results.fuchsia_build_dir
 
   def _merge_compile_commands(self, compdb_file, zircon_compdb_file):
     compdb_merged = self.m.path['cleanup'].join('compile_commands.json')

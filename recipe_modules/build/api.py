@@ -297,8 +297,9 @@ class GNResults(object):
 
   It exposes the API of the build, which defines how one can invoke ninja.
   """
+  _COMPDB_FILENAME = 'compile_commands.json'
 
-  def __init__(self, api, fuchsia_build_dir):
+  def __init__(self, api, fuchsia_build_dir, compdb_exported=False):
     self._api = api
     self._fuchsia_build_dir = fuchsia_build_dir
 
@@ -318,6 +319,14 @@ class GNResults(object):
     self._test_manifest = None
     self._generated_sources = None
     self._zircon_generated_sources = None
+    self._fuchsia_compdb = None
+    self._zircon_compdb = None
+
+    if compdb_exported:
+      self._fuchsia_compdb = self._fuchsia_build_dir.join(self._COMPDB_FILENAME)
+      api.path.mock_add_paths(self._fuchsia_compdb)
+      self._zircon_compdb = self._zircon_build_dir.join(self._COMPDB_FILENAME)
+      api.path.mock_add_paths(self._zircon_compdb)
 
   @property
   def fuchsia_build_dir(self):
@@ -414,6 +423,24 @@ class GNResults(object):
               ['//generated_header.h']),
       ).json.output
     return self._zircon_generated_sources
+
+  @property
+  def fuchsia_compdb(self):
+    """The path to the fuchsia compilation database (Path|None).
+
+    See https://gn.googlesource.com/gn/+/master/docs/reference.md#compilation-database
+    for more detail.
+    """
+    return self._fuchsia_compdb
+
+  @property
+  def zircon_compdb(self):
+    """The path to the zircon compilation database (Path|None).
+
+    See https://gn.googlesource.com/gn/+/master/docs/reference.md#compilation-database
+    for more detail.
+    """
+    return self._zircon_compdb
 
 
 class ToolchainContext(object):
@@ -590,9 +617,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                    collect_build_metrics=False,
                    build_images=True,
                    archives_to_build=(),
-                   gcs_bucket=None,
-                   export_compdb=False,
-                   build_generated_sources=False):
+                   gcs_bucket=None):
     """Builds Fuchsia from a Jiri checkout.
 
     Args:
@@ -614,8 +639,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       archives_to_build (seq(str)): A tuple of canonical names of archives to
         build.
       gcs_bucket (str): GCS bucket name to upload build results to.
-      export_compdb (bool): Whether to generate a compilation database.
-      build_generated_sources (bool): Specifically build generated files.
 
     Returns:
       A FuchsiaBuildResults, representing the recently completed build.
@@ -680,8 +703,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           build_images=build_images,
           archives_to_build=archives_to_build,
           gcs_bucket=gcs_bucket,
-          export_compdb=export_compdb,
-          build_generated_sources=build_generated_sources,
       )
 
   def _run_ninja(self, step_name, build_dir, ninja_targets, jobs, build_id,
@@ -850,7 +871,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                          str(self.m.path['cleanup'].join('gn_trace.json')))
 
     self.m.gn('gen', *gen_options)
-    return self.GNResults(self.m, fuchsia_build_dir)
+    return self.GNResults(self.m, fuchsia_build_dir, export_compdb)
 
   def ninja(self,
             checkout_root,
@@ -938,8 +959,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   def _with_options(self, checkout_root, fuchsia_build_dir, build_type, target,
                     packages, universe_packages, variants, gn_args,
                     ninja_targets, board, product, collect_build_metrics,
-                    build_images, archives_to_build, gcs_bucket, export_compdb,
-                    build_generated_sources):
+                    build_images, archives_to_build, gcs_bucket):
     with self.m.step.nest('build fuchsia'):
       gn_results = self.gen(
           checkout_root=checkout_root,
@@ -952,8 +972,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           args=gn_args,
           board=board,
           product=product,
-          record_tracelogs=collect_build_metrics,
-          export_compdb=export_compdb)
+          record_tracelogs=collect_build_metrics)
 
       def image_filter(image):
         name = image['name']
@@ -1000,25 +1019,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             fuchsia_build_dir.join('breakpad_symbols',
                                    'breakpad_symbols.tar.gz'))
 
-      if build_generated_sources:
-        self.ninja(
-            checkout_root=checkout_root,
-            gn_results=gn_results,
-            gcs_bucket=gcs_bucket,
-            build_generated_sources=True,
-            build_canonical_zircon_targets=False,
-        )
-      else:
-        self.ninja(
-            checkout_root=checkout_root,
-            gn_results=gn_results,
-            gcs_bucket=gcs_bucket,
-            targets=ninja_targets,
-            build_images=build_images,
-            image_filter=image_filter,
-            archives_to_build=archives_to_build,
-            build_host_tests=True,
-        )
+      self.ninja(
+          checkout_root=checkout_root,
+          gn_results=gn_results,
+          gcs_bucket=gcs_bucket,
+          targets=ninja_targets,
+          build_images=build_images,
+          image_filter=image_filter,
+          archives_to_build=archives_to_build,
+          build_host_tests=True,
+      )
 
       # NOTE: Until zircon is built with GN and we have a unified build
       # directory, we simulate this by symlinking* zircon images into the

@@ -287,6 +287,117 @@
     ]
   },
   {
+    "cmd": [
+      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
+      "gen",
+      "[START_DIR]/another/out",
+      "--check",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  clang_prefix=\"[CLEANUP]/clang_tmp_1/bin\" gocache_dir=\"[CACHE]/go\" is_debug=true target_cpu=\"x64\"",
+      "--export-compile-commands"
+    ],
+    "name": "gn gen"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[START_DIR]/another/out/zircon.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "read zircon ninja instructions",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../default.zircon\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"targets\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"legacy-host_tests\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest-$cpu\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[START_DIR]/another/default.zircon/generated_sources.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "read zircon generated sources",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"//generated_header.h\"@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/another/out/all_fidl_json.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "read generated sources"
+  },
+  {
+    "cmd": [],
+    "name": "ninja"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/prebuilt/third_party/ninja/linux-x64/ninja",
+      "-C",
+      "[START_DIR]/another/default.zircon",
+      "-j",
+      "2",
+      "//generated_header.h",
+      "legacy-host_tests",
+      "manifest-$cpu"
+    ],
+    "name": "ninja.zircon",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "--ninja_info_output",
+      "/path/to/tmp/json",
+      "--failure_output",
+      "/path/to/tmp/",
+      "--",
+      "[START_DIR]/prebuilt/third_party/ninja/linux-x64/ninja",
+      "-C",
+      "[START_DIR]/another/out",
+      "-j",
+      "2",
+      "//generated_fidl.json"
+    ],
+    "name": "ninja.fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "isolate build artifacts"
   },
