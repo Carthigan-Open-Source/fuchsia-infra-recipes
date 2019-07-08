@@ -59,7 +59,8 @@ def RunSteps(api, project, remote, manifest):
       project=project,
   )
   arch = {'intel': 'x', 'arm': 'arm'}
-  platform_dirname = '%s-%s%d' % (api.platform.name, arch[api.platform.arch], api.platform.bits)
+  platform_dirname = '%s-%s%d' % (api.platform.name, arch[api.platform.arch],
+                                  api.platform.bits)
   dart_sdk_path = checkout.root_dir.join('topaz', 'tools', 'prebuilt-dart-sdk',
                                          platform_dirname, 'bin')
   doc_checker_dir = checkout.root_dir.join('topaz', 'tools', 'doc_checker')
@@ -69,7 +70,9 @@ def RunSteps(api, project, remote, manifest):
     api.step('pub_install', [dart_sdk_path.join('pub'), 'install'])
   doc_checker_path = doc_checker_dir.join('bin', 'main.dart')
   with api.context(cwd=checkout.root_dir):
-    api.step('doc_check', [dart_sdk_path.join('dart'), doc_checker_path])
+    api.step(
+        'doc_check',
+        [dart_sdk_path.join('dart'), doc_checker_path, '--local-links-only'])
 
 
 def GenTests(api):

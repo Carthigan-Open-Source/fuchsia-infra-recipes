@@ -338,7 +338,8 @@
   {
     "cmd": [
       "[START_DIR]/topaz/tools/prebuilt-dart-sdk/linux-x64/bin/dart",
-      "[START_DIR]/topaz/tools/doc_checker/bin/main.dart"
+      "[START_DIR]/topaz/tools/doc_checker/bin/main.dart",
+      "--local-links-only"
     ],
     "name": "doc_check"
   },
