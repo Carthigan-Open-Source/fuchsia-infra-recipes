@@ -260,11 +260,11 @@ def GenTests(api):
 
   yield api.build.test(
       'lto',
-      properties=dict(build_type='lto'),
+      properties=dict(variants=['lto']),
   )
   yield api.build.test(
       'thinlto',
-      properties=dict(build_type='thinlto'),
+      properties=dict(variants=['thinlto']),
   )
   yield api.build.test(
       'host_asan',

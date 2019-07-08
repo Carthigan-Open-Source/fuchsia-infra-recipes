@@ -816,18 +816,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       args.append(universe_package_labels_format %
                   ','.join('"%s"' % pkg for pkg in universe_packages))
 
-    args.extend({
-        'lto': [
-            'use_lto=true',
-            'use_thinlto=false',
-        ],
-        'thinlto': [
-            'use_lto=true',
-            'use_thinlto=true',
-            'thinlto_cache_dir="%s"' % self.m.path['cache'].join('thinlto'),
-        ],
-    }.get(build_type, []))
-
     if variants:
       # Apply double-quotes to `select_variant_shortcut`s (a string;
       # e.g host-asan), but do not for `selector`s (a scope;
@@ -836,6 +824,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           v if re.match('^{.*}$', v) else '"%s"' % v for v in variants
       ]
       args.append('select_variant=[%s]' % ','.join(formatted_variants))
+
+      if 'thinlto' in variants:
+        args.append('thinlto_cache_dir="%s"' %
+                    self.m.path['cache'].join('thinlto'))
 
     if record_tracelogs:
       args.append("zircon_tracelog=\"%s\"" %

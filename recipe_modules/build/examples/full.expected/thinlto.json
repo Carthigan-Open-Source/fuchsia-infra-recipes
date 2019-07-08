@@ -48,7 +48,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=false target_cpu=\"x64\" thinlto_cache_dir=\"[CACHE]/thinlto\" use_goma=true use_lto=true use_thinlto=true zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=true select_variant=[\"thinlto\"] target_cpu=\"x64\" thinlto_cache_dir=\"[CACHE]/thinlto\" use_goma=true zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
       "--tracelog=[CLEANUP]/gn_trace.json"
     ],
     "name": "build.build fuchsia.gn gen",
@@ -394,7 +394,7 @@
       "gen",
       "[START_DIR]/another/out",
       "--check",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=false target_cpu=\"x64\" thinlto_cache_dir=\"[CACHE]/thinlto\" use_goma=true use_lto=true use_thinlto=true",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=true select_variant=[\"thinlto\"] target_cpu=\"x64\" thinlto_cache_dir=\"[CACHE]/thinlto\" use_goma=true",
       "--export-compile-commands"
     ],
     "name": "gn gen"
@@ -606,7 +606,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"variants\": [], \n  \"target\": \"x64\", \n  \"build_type\": \"thinlto\"\n}",
+      "{\n  \"variants\": [\n    \"thinlto\"\n  ], \n  \"target\": \"x64\", \n  \"build_type\": \"debug\"\n}",
       "[START_DIR]/args.json"
     ],
     "infra_step": true,
@@ -614,9 +614,11 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@args.json@{@@@",
-      "@@@STEP_LOG_LINE@args.json@  \"variants\": [], @@@",
+      "@@@STEP_LOG_LINE@args.json@  \"variants\": [@@@",
+      "@@@STEP_LOG_LINE@args.json@    \"thinlto\"@@@",
+      "@@@STEP_LOG_LINE@args.json@  ], @@@",
       "@@@STEP_LOG_LINE@args.json@  \"target\": \"x64\", @@@",
-      "@@@STEP_LOG_LINE@args.json@  \"build_type\": \"thinlto\"@@@",
+      "@@@STEP_LOG_LINE@args.json@  \"build_type\": \"debug\"@@@",
       "@@@STEP_LOG_LINE@args.json@}@@@",
       "@@@STEP_LOG_END@args.json@@@"
     ]
