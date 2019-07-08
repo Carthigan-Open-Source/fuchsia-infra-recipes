@@ -13,8 +13,13 @@ class GerritApi(recipe_api.RecipeApi):
     self._gerrit_host = gerrit_host
     self._gerrit_path = None
 
-  def __call__(self, name, subcmd, input_json, gerrit_host=None,
-               test_data=None):
+  def __call__(self,
+               name,
+               subcmd,
+               input_json,
+               gerrit_host=None,
+               test_data=None,
+               **kwargs):
     assert self._gerrit_path
     if not gerrit_host:
       assert self._gerrit_host
@@ -37,10 +42,7 @@ class GerritApi(recipe_api.RecipeApi):
 
     # Run the gerrit client command.
     return self.m.step(
-        name,
-        cmd,
-        step_test_data=step_test_data,
-    ).json.output
+        name, cmd, step_test_data=step_test_data, **kwargs).json.output
 
   def ensure(self, version=None):
     with self.m.step.nest('ensure_gerrit'):
@@ -171,7 +173,8 @@ class GerritApi(recipe_api.RecipeApi):
                      change_id,
                      gerrit_host=None,
                      query_params=None,
-                     test_data=None):
+                     test_data=None,
+                     **kwargs):
     """Returns a JSON dict of details regarding a specific change.
 
     Args:
@@ -195,7 +198,7 @@ class GerritApi(recipe_api.RecipeApi):
         input_json=input_json,
         gerrit_host=gerrit_host,
         test_data=test_data,
-    )
+        **kwargs)
 
   def restore_change(self, name, change_id, message=None, test_data=None):
     """Restores a change.

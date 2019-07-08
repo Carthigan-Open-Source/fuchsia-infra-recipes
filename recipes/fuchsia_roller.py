@@ -185,12 +185,14 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
           change = api.gerrit.change_details(
               'get gerrit change number',
               commit['id'],
-              test_data=api.json.test_api.output({'_number': 12345}))
-          commit_label = '{label}:{gerrit_host}/c/{project_dir}/+/{change_number}'.format(
-              label=commit_label,
-              gerrit_host=origin_host.rstrip('/'),
-              project_dir=import_from,
-              change_number=str(change['_number']))
+              test_data=api.json.test_api.output({'_number': 12345}),
+              ok_ret='any')
+          if change:
+            commit_label = '{label}:{gerrit_host}/c/{project_dir}/+/{change_number}'.format(
+                label=commit_label,
+                gerrit_host=origin_host.rstrip('/'),
+                project_dir=import_from,
+                change_number=str(change['_number']))
         commit_lines.append('{commit} {subject}'.format(
             commit=commit_label,
             subject=commit['message'].splitlines()[0],
