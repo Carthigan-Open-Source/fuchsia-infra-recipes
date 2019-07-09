@@ -192,14 +192,14 @@ class FuchsiaBuildResults(object):
   @property
   def llvm_symbolizer(self):
     """The path to the llvm_symbolizer tool."""
-    return self.prebuilt_path('third_party', 'clang').join(
-        'bin', 'llvm-symbolizer')
+    return self.prebuilt_path('third_party',
+                              'clang').join('bin', 'llvm-symbolizer')
 
   @property
   def llvm_profdata(self):
     """The path to the llvm_profdata tool."""
-    return self.prebuilt_path('third_party', 'clang').join(
-        'bin', 'llvm-profdata')
+    return self.prebuilt_path('third_party',
+                              'clang').join('bin', 'llvm-profdata')
 
   @property
   def llvm_cov(self):
@@ -296,6 +296,7 @@ class GNResults(object):
 
   It exposes the API of the build, which defines how one can invoke ninja.
   """
+
   def __init__(self, api, fuchsia_build_dir):
     self._api = api
     self._fuchsia_build_dir = fuchsia_build_dir
@@ -308,9 +309,7 @@ class GNResults(object):
 
     self._zircon_build_dir = api.path.abs_to_path(
         api.path.realpath(
-            fuchsia_build_dir.join(zircon_ninja_instructions['dir']),
-        ),
-    )
+            fuchsia_build_dir.join(zircon_ninja_instructions['dir']),),)
     self._canonical_zircon_ninja_targets = zircon_ninja_instructions['targets']
 
     self._image_manifest = None
@@ -398,7 +397,6 @@ class GNResults(object):
               ['//generated_header.h']),
       ).json.output
     return self._zircon_generated_sources
-
 
 
 class FuchsiaBuildApi(recipe_api.RecipeApi):
@@ -568,13 +566,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         snapshot_dir = self.m.path.dirname(checkout.snapshot_file)
         with self.m.context(cwd=self.m.path.abs_to_path(snapshot_dir)):
           commit_msg = self.m.git.get_commit_message(
-              step_test_data=
-              lambda: self.m.raw_io.test_api.stream_output('[release] 19700101_00_RC07\nother stuff')
-          )
+              step_test_data=lambda: self.m.raw_io.test_api.stream_output(
+                  '[release] 19700101_00_RC07\nother stuff'))
         match = re.match(self.m.release.COMMIT_MESSAGE_PATTERN, commit_msg)
         if match:
-          gn_args.append(
-              'build_info_version="%s"' % match.group('candidate_name'))
+          gn_args.append('build_info_version="%s"' %
+                         match.group('candidate_name'))
     elif checkout.release_version:
       gn_args.append('build_info_version="{version}"'.format(
           version=checkout.release_version))
@@ -784,9 +781,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       args.append('select_variant=[%s]' % ','.join(formatted_variants))
 
     if record_tracelogs:
-      args.append(
-          "zircon_tracelog=\"%s\"" %
-          str(self.m.path['cleanup'].join('zircon_gn_trace.json')))
+      args.append("zircon_tracelog=\"%s\"" %
+                  str(self.m.path['cleanup'].join('zircon_gn_trace.json')))
 
     def sorted_with_imports_first(arglist):
       """Sorts arguments while ensuring that imports come first.
@@ -814,9 +810,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       gen_options.append('--export-compile-commands')
 
     if record_tracelogs:
-      gen_options.append(
-          '--tracelog=%s' %
-          str(self.m.path['cleanup'].join('gn_trace.json')))
+      gen_options.append('--tracelog=%s' %
+                         str(self.m.path['cleanup'].join('gn_trace.json')))
 
     self.m.gn('gen', *gen_options)
     return self.GNResults(self.m, fuchsia_build_dir)
@@ -1010,8 +1005,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     dirs = [
         build_results.fuchsia_build_dir.join('.build-id'),
         build_results.zircon_build_dir.join('.build-id'),
-        build_results.prebuilt_path('third_party', 'clang').join(
-            'lib', 'debug', '.build-id'),
+        build_results.prebuilt_path('third_party',
+                                    'clang').join('lib', 'debug', '.build-id'),
         build_results.checkout_root.join('prebuilt', 'build_ids'),
     ]
     cmd.extend(dirs)
@@ -1272,9 +1267,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       A Path to the file containing the gn tracing data in Chromium's
       about:tracing html format.
     """
-    return self._trace2html('gn trace2html', self.m.path['cleanup'].join(
-        '%s.json' % filename), self.m.path['cleanup'].join(
-            '%s.html' % filename), checkout_root)
+    return self._trace2html('gn trace2html',
+                            self.m.path['cleanup'].join('%s.json' % filename),
+                            self.m.path['cleanup'].join('%s.html' % filename),
+                            checkout_root)
 
   def _trace2html(self, name, trace, html, checkout_root):
     """Converts an about:tracing file to HTML using the trace2html tool"""

@@ -311,8 +311,8 @@ def GenTests(api):
       'upload_build_metrics',
       build_type='release',
       properties=dict(run_tests=True,),
-  ) + api.path.exists(api.path['start_dir'].join('out', 'default', 'obj', 'build',
-                                                 'images', 'system.snapshot'))
+  ) + api.path.exists(api.path['start_dir'].join(
+      'out', 'default', 'obj', 'build', 'images', 'system.snapshot'))
 
   # Test case for uploading filesystem sizes to BigQuery
   filesystem_sizes = [{
