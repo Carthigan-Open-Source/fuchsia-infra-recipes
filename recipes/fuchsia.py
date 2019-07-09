@@ -221,8 +221,9 @@ def RunSteps(api, spec_remote, tryjob):
   )
 
   if upload_results:
-    build.upload_results(gcs_bucket=spec.gcs_bucket,
-                         upload_debug_symbols=spec.checkout.is_release_version)
+    build.upload_results(
+        gcs_bucket=spec.gcs_bucket,
+        upload_debug_symbols=spec.checkout.is_release_version)
 
   shards = []
   if spec.test.test_in_shards:
@@ -273,7 +274,11 @@ def RunSteps(api, spec_remote, tryjob):
           llvm_profdata=build_artifacts.llvm_profdata,
           llvm_cov=build_artifacts.llvm_cov,
           ids_txt=build_artifacts.ids,
-          upload_to_catapult=spec.test.upload_to_catapult,
+          # Mixing data from and pre-submit and post-submit in catapult results
+          # in a confusing UI, so always exclude pre-submit (tryjob). We set
+          # upload_to_catapult to True for some tryjobs because it makes
+          # generating our configs easier.
+          upload_to_catapult=(not tryjob and spec.test.upload_to_catapult),
       )
 
   # Raise test failures
