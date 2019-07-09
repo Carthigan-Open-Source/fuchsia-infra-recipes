@@ -290,11 +290,123 @@ class FuchsiaBuildResults(object):
     self._api.build._upload_package_snapshot(self, gcs_bucket, build_id)
 
 
+class GNResults(object):
+  """GNResults is represents the result of a `gn gen` invocation in the fuchsia
+  build.
+
+  It exposes the API of the build, which defines how one can invoke ninja.
+  """
+  def __init__(self, api, fuchsia_build_dir):
+    self._api = api
+    self._fuchsia_build_dir = fuchsia_build_dir
+
+    zircon_ninja_instructions = api.json.read(
+        'read zircon ninja instructions',
+        fuchsia_build_dir.join(ZIRCON_JSON),
+        step_test_data=api.build.test_api.mock_zircon_instructions,
+    ).json.output
+
+    self._zircon_build_dir = api.path.abs_to_path(
+        api.path.realpath(
+            fuchsia_build_dir.join(zircon_ninja_instructions['dir']),
+        ),
+    )
+    self._canonical_zircon_ninja_targets = zircon_ninja_instructions['targets']
+
+    self._image_manifest = None
+    self._test_manifest = None
+    self._generated_sources = None
+    self._zircon_generated_sources = None
+
+  @property
+  def fuchsia_build_dir(self):
+    """Returns the fuchsia build directory (Path)."""
+    return self._fuchsia_build_dir
+
+  @property
+  def zircon_build_dir(self):
+    """Returns the associated zircon build directory (Path)."""
+    return self._zircon_build_dir
+
+  @property
+  def canonical_zircon_ninja_targets(self):
+    """Returns the canonical zircon ninja targets (list(string)) that the
+    fuchsia build is informed of."""
+    return self._canonical_zircon_ninja_targets
+
+  @property
+  def image_manifest(self):
+    """Returns the manifest of images (dict) in the GN graph.
+
+    TODO(BLD-253): Point to the schema once there is one.
+    """
+    if not self._image_manifest:
+      self._image_manifest = self._api.json.read(
+          'read image manifest',
+          self.fuchsia_build_dir.join(IMAGES_JSON),
+          step_test_data=self._api.build.test_api.mock_image_manifest,
+      ).json.output
+
+      zedboot_image_manifest = self._api.json.read(
+          'read zedboot image manifest',
+          self.fuchsia_build_dir.join(ZEDBOOT_IMAGES_JSON),
+          step_test_data=self._api.build.test_api.mock_zedboot_image_manifest,
+      ).json.output
+
+      self._image_manifest.extend(zedboot_image_manifest)
+    return self._image_manifest
+
+  @property
+  def test_manifest(self):
+    """Returns the manifest of tests (dict) in the GN graph.
+
+    TODO(BLD-253): Point to the schema once there is one.
+    """
+    if not self._test_manifest:
+      self._test_manifest = self._api.json.read(
+          'read test spec manifest',
+          self.fuchsia_build_dir.join(TESTS_JSON),
+          step_test_data=self._api.build.test_api.mock_test_spec_manifest,
+      ).json.output
+    return self._test_manifest
+
+  @property
+  def generated_sources(self):
+    """Returns the generated source files (list(str)) from the fuchsia build.
+
+    The returned paths are relative to the fuchsia build directory.
+    """
+    if not self._generated_sources:
+      self._generated_sources = self._api.file.read_raw(
+          'read generated sources',
+          self.fuchsia_build_dir.join('all_fidl_json.txt'),
+          '//generated_fidl.json',
+      ).splitlines()
+    return self._generated_sources
+
+  @property
+  def zircon_generated_sources(self):
+    """Returns the generated source files (list(str)) from the zircon build.
+
+    The returned paths are relative to the zircon build directory.
+    """
+    if not self._zircon_generated_sources:
+      self._zircon_generated_sources = self._api.json.read(
+          'read zircon generated sources',
+          self.zircon_build_dir.join('generated_sources.json'),
+          step_test_data=lambda: self._api.json.test_api.output(
+              ['//generated_header.h']),
+      ).json.output
+    return self._zircon_generated_sources
+
+
+
 class FuchsiaBuildApi(recipe_api.RecipeApi):
   """APIs for building Fuchsia."""
 
   FuchsiaBuildResults = FuchsiaBuildResults
   BuildArtifacts = BuildArtifacts
+  GNResults = GNResults
 
   def __init__(self, clang_toolchain, target, build_type, packages,
                universe_packages, variants, gn_args, ninja_targets, board,
@@ -594,8 +706,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           packages=(),
           universe_packages=(),
           variants=(),
-          gn_args=(),
-          collect_build_metrics=False,
+          args=(),
+          record_tracelogs=False,
           export_compdb=False):
     """Sets up and calls `gn gen`.
 
@@ -611,28 +723,70 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       variants (sequence[str]): A sequence of build variant selectors to pass
         to GN in `select_variant`.
       gn_args (sequence[str]): Additional arguments to pass to GN.
-      collect_build_metrics (bool): Whether to collect build metrics.
+      record_tracelogs (bool): Whether to record tracelogs.
       export_compdb (bool): Whether to generate a compilation database.
-    """
 
+    Returns:
+      A GNResults object.
+    """
     # Set the path to GN executable since it is not installed from CIPD.
     self.m.gn.set_path(
         self._prebuilt_path(checkout_root, 'third_party', 'gn').join('gn'))
 
-    fuchsia_gn_args = self._prepare_gn_args(
-        board=board,
-        build_type=build_type,
-        is_debug=build_type == 'debug',
-        packages=packages,
-        universe_packages=universe_packages,
-        product=product,
-        target=target,
-        variants=variants,
-    ) + list(gn_args)
+    args = list(args)
+    args.extend([
+        'target_cpu="%s"' % target,
+        'is_debug=%s' % ('true' if build_type == 'debug' else 'false'),
+        'gocache_dir="%s"' % self.m.path['cache'].join('go'),
+    ])
 
-    if collect_build_metrics:
-      fuchsia_gn_args.append("zircon_tracelog=\"%s\"" % str(
-          self.m.path['cleanup'].join('zircon_gn_trace.json')))
+    if board:
+      args.append('import("//%s") ' % board)
+    if product:
+      args.append('import("//%s") ' % product)
+    if packages:
+      base_package_labels_format = 'base_package_labels=[%s]'
+      # if product is set, append to base_package_labels.
+      if product:
+        base_package_labels_format = 'base_package_labels+=[%s]'
+
+      args.append(base_package_labels_format %
+                  ','.join('"%s"' % pkg for pkg in packages))
+
+    if universe_packages:
+      universe_package_labels_format = 'universe_package_labels=[%s]'
+      # if product is set, append to universe_package_labels.
+      if product:
+        universe_package_labels_format = 'universe_package_labels+=[%s]'
+
+      args.append(universe_package_labels_format %
+                  ','.join('"%s"' % pkg for pkg in universe_packages))
+
+    args.extend({
+        'lto': [
+            'use_lto=true',
+            'use_thinlto=false',
+        ],
+        'thinlto': [
+            'use_lto=true',
+            'use_thinlto=true',
+            'thinlto_cache_dir="%s"' % self.m.path['cache'].join('thinlto'),
+        ],
+    }.get(build_type, []))
+
+    if variants:
+      # Apply double-quotes to `select_variant_shortcut`s (a string;
+      # e.g host-asan), but do not for `selector`s (a scope;
+      # e.g {variant="asan-fuzzer" target_type=["fuzzed_executable"]})
+      formatted_variants = [
+          v if re.match('^{.*}$', v) else '"%s"' % v for v in variants
+      ]
+      args.append('select_variant=[%s]' % ','.join(formatted_variants))
+
+    if record_tracelogs:
+      args.append(
+          "zircon_tracelog=\"%s\"" %
+          str(self.m.path['cleanup'].join('zircon_gn_trace.json')))
 
     def sorted_with_imports_first(arglist):
       """Sorts arguments while ensuring that imports come first.
@@ -650,20 +804,22 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           normal_args.append(arg)
       return sorted(import_args) + sorted(normal_args)
 
-    full_gn_args = [
+    gen_options = [
         fuchsia_build_dir,
         '--check',
-        '--args=%s' % ' '.join(sorted_with_imports_first(fuchsia_gn_args)),
+        '--args=%s' % ' '.join(sorted_with_imports_first(args)),
     ]
 
     if export_compdb:
-      full_gn_args.append('--export-compile-commands')
+      gen_options.append('--export-compile-commands')
 
-    if collect_build_metrics:
-      tracelog_path = str(self.m.path['cleanup'].join('gn_trace.json'))
-      full_gn_args.append('--tracelog=%s' % tracelog_path)
+    if record_tracelogs:
+      gen_options.append(
+          '--tracelog=%s' %
+          str(self.m.path['cleanup'].join('gn_trace.json')))
 
-    self.m.gn('gen', *full_gn_args)
+    self.m.gn('gen', *gen_options)
+    return self.GNResults(self.m, fuchsia_build_dir)
 
   def _with_options(self, checkout_root, fuchsia_build_dir, build_type, target,
                     packages, universe_packages, variants, gn_args,
@@ -676,7 +832,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           self._prebuilt_path(checkout_root, 'third_party',
                               'ninja').join('ninja'))
 
-      self.gen(
+      gn_results = self.gen(
           checkout_root=checkout_root,
           fuchsia_build_dir=fuchsia_build_dir,
           target=target,
@@ -684,46 +840,20 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           packages=packages,
           universe_packages=universe_packages,
           variants=variants,
-          gn_args=gn_args,
+          args=gn_args,
           board=board,
           product=product,
-          collect_build_metrics=collect_build_metrics,
+          record_tracelogs=collect_build_metrics,
           export_compdb=export_compdb)
 
-      # gn gen will have produced the image manifest. Read it in, ensure that
-      # images needed for testing will be built, and record the paths on disk
-      # where the produced images will be found.
-      # TODO(BLD-253): Point to the schema once there is one.
-      image_manifest = self.m.json.read(
-          'read image manifest',
-          fuchsia_build_dir.join(IMAGES_JSON),
-          step_test_data=self.test_api.mock_image_manifest,
-      ).json.output
-
-      zedboot_image_manifest = self.m.json.read(
-          'read zedboot image manifest',
-          fuchsia_build_dir.join(ZEDBOOT_IMAGES_JSON),
-          step_test_data=self.test_api.mock_zedboot_image_manifest,
-      ).json.output
-
-      image_manifest.extend(zedboot_image_manifest)
-
-      zircon_ninja = self.m.json.read(
-          'read zircon ninja instructions',
-          fuchsia_build_dir.join(ZIRCON_JSON),
-          step_test_data=self.test_api.mock_zircon_instructions,
-      ).json.output
-
-      zircon_build_dir_str = self.m.path.realpath(
-          fuchsia_build_dir.join(zircon_ninja['dir']))
-      zircon_build_dir = self.m.path.abs_to_path(zircon_build_dir_str)
+      zircon_build_dir_str = str(gn_results.zircon_build_dir)
 
       # Image targets to be passed to the Zircon build.
       zircon_image_ninja_targets = []
 
       images = {}
       archives = {}
-      for image in image_manifest:
+      for image in gn_results.image_manifest:
         name = image['name']
         path = image['path']
         image_type = image['type']
@@ -777,13 +907,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             fuchsia_build_dir.join('breakpad_symbols',
                                    'breakpad_symbols.tar.gz'))
 
-      test_spec_manifest = self.m.json.read(
-          'read test spec manifest',
-          fuchsia_build_dir.join(TESTS_JSON),
-          step_test_data=self.test_api.mock_test_spec_manifest,
-      ).json.output
-
-      for test_spec in test_spec_manifest:
+      for test_spec in gn_results.test_manifest:
         test = self.m.testsharder.Test.from_jsonish(test_spec['test'])
         if test.os != 'fuchsia':
           ninja_targets.append(test.path)
@@ -791,27 +915,18 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       if build_generated_sources:
         # If specified, explicitly build the generated files. This is used by
         # tooling to get a minimal build to have all necessary headers present.
-        zircon_ninja_targets = self.m.json.read(
-            'read zircon generated sources',
-            zircon_build_dir.join('generated_sources.json'),
-            step_test_data=
-            lambda: self.m.json.test_api.output(['//generated_header.h']),
-        ).json.output
-
-        ninja_targets = self.m.file.read_raw(
-            'read generated sources',
-            fuchsia_build_dir.join('all_fidl_json.txt'),
-            '//generated_fidl.json',
-        ).splitlines()
+        zircon_ninja_targets = gn_results.zircon_generated_sources
+        ninja_targets = gn_results.generated_sources
       else:
         # Otherwise, get the specified ones from Fuchsia.
-        zircon_ninja_targets = zircon_ninja['targets']
+        zircon_ninja_targets = gn_results.canonical_zircon_ninja_targets
 
       zircon_ninja_targets.extend(zircon_image_ninja_targets)
 
       with self.m.step.nest('ninja'):
-        self._run_ninja('zircon', zircon_build_dir, zircon_ninja_targets, jobs,
-                        self.m.buildbucket.build.id, gcs_bucket)
+        self._run_ninja('zircon', gn_results.zircon_build_dir,
+                        zircon_ninja_targets, jobs, self.m.buildbucket.build.id,
+                        gcs_bucket)
         self._run_ninja('fuchsia', fuchsia_build_dir, ninja_targets, jobs,
                         self.m.buildbucket.build.id, gcs_bucket)
 
@@ -826,7 +941,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       for name, image in images.iteritems():
         current_path = self.m.path.abs_to_path(
             self.m.path.abspath(fuchsia_build_dir.join(image['path'])))
-        if zircon_build_dir.is_parent_of(current_path):
+        if gn_results.zircon_build_dir.is_parent_of(current_path):
           filename = self.m.path.basename(current_path)
           new_filename = '%s-created_by_recipe%s' % (os.path.splitext(filename))
           new_path = fuchsia_build_dir.join(new_filename)
@@ -840,7 +955,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           variants=variants,
           build_type=build_type,
           fuchsia_build_dir=fuchsia_build_dir,
-          zircon_build_dir=zircon_build_dir,
+          zircon_build_dir=gn_results.zircon_build_dir,
           checkout_root=checkout_root,
           board=board,
           product=product,
@@ -1174,69 +1289,3 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                                   'trace2html'),
         args=['--output', html, trace])
     return html
-
-  def _prepare_gn_args(self,
-                       target,
-                       is_debug=False,
-                       board=None,
-                       build_type=None,
-                       packages=(),
-                       universe_packages=(),
-                       product=None,
-                       variants=()):
-    """Creates Fuchsia-specific GN command line arguments.
-
-    GN's declare_args() macro allows the GN client to define their own command line flags.
-    This adapter converts Fuchia's declared args to a list of strings for GN.
-    """
-    args = [
-        'target_cpu="%s"' % target,
-        'is_debug=%s' % ('true' if is_debug else 'false'),
-        'gocache_dir="%s"' % self.m.path['cache'].join('go'),
-    ]
-
-    if board:
-      args.append('import("//%s") ' % board)
-
-    if product:
-      args.append('import("//%s") ' % product)
-
-    if packages:
-      base_package_labels_format = 'base_package_labels=[%s]'
-      # if product is set, append to base_package_labels.
-      if product:
-        base_package_labels_format = 'base_package_labels+=[%s]'
-
-      args.append(base_package_labels_format % ','.join(
-          '"%s"' % pkg for pkg in packages))
-
-    if universe_packages:
-      universe_package_labels_format = 'universe_package_labels=[%s]'
-      # if product is set, append to universe_package_labels.
-      if product:
-        universe_package_labels_format = 'universe_package_labels+=[%s]'
-
-      args.append(universe_package_labels_format % ','.join(
-          '"%s"' % pkg for pkg in universe_packages))
-
-    args.extend({
-        'lto': [
-            'use_lto=true',
-            'use_thinlto=false',
-        ],
-        'thinlto': [
-            'use_lto=true',
-            'use_thinlto=true',
-            'thinlto_cache_dir="%s"' % self.m.path['cache'].join('thinlto'),
-        ],
-    }.get(build_type, []))
-
-    if variants:
-      # Apply double-quotes to `select_variant_shortcut`s (a string;
-      # e.g host-asan), but do not for `selector`s (a scope;
-      # e.g {variant="asan-fuzzer" target_type=["fuzzed_executable"]})
-      args.append('select_variant=[%s]' % ','.join([
-          '%s' % v if re.match('^{.*}$', v) else '"%s"' % v for v in variants
-      ]))
-
-    return args
