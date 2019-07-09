@@ -27,8 +27,7 @@ def RunSteps(api, multipliers):
       tags=('one-tag', 'two-tag', 'red-tag', 'blue-tag'),
       mode='restricted',
       output_file=api.path['start_dir'].join('leak_output_here'),
-      multipliers=multipliers,
-  )
+      multipliers=multipliers)
 
   # One may access a number of different aspects of the shard easily as it is a
   # Python object.

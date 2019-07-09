@@ -1133,7 +1133,7 @@
       "-root",
       "[START_DIR]/cipd/testsharder",
       "-ensure-file",
-      "fuchsia/tools/testsharder/${platform} git_revision:69976c249457f15433742ac1d3c9537714b29baf",
+      "fuchsia/tools/testsharder/${platform} git_revision:e53a7a8417bc4073d92d5f0fd138cd53acdb1143",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1145,7 +1145,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:699\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:e53\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/testsharder/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -1160,7 +1160,9 @@
       "-build-dir",
       "[START_DIR]/out/default",
       "-output-file",
-      "/path/to/tmp/json"
+      "/path/to/tmp/json",
+      "-max-shard-size",
+      "200"
     ],
     "name": "create test shards",
     "~followup_annotations": [

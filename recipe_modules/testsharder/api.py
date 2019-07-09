@@ -14,7 +14,7 @@ https://fuchsia.googlesource.com/tools/+/master/cmd/testsharder/
 from recipe_engine import recipe_api
 
 # Test the fuchsia recipe locally or with led when updating this pin.
-TESTSHARDER_CIPD_VERSION = 'git_revision:69976c249457f15433742ac1d3c9537714b29baf'
+TESTSHARDER_CIPD_VERSION = 'git_revision:e53a7a8417bc4073d92d5f0fd138cd53acdb1143'
 
 
 class Test(object):
@@ -249,6 +249,12 @@ class TestsharderApi(recipe_api.RecipeApi):
         build_dir,
         '-output-file',
         self.m.json.output(leak_to=output_file),
+        # Hard-coded because we think it will work well enough for all
+        # builders. If we need to tweak it per builder it can be made an
+        # argument to execute(). Ideally the infrastructure would shard based
+        # on expected execution duration.
+        '-max-shard-size',
+        200
     ]
     if multipliers:
       cmd += ['-multipliers', multipliers]
