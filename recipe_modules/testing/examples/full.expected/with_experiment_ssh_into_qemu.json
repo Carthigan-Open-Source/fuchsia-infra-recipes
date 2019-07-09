@@ -345,7 +345,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"path\": \"/path/to/testa\", \n    \"os\": \"fuchsia\", \n    \"name\": \"testa\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_3/tests.json"
+      "[CLEANUP]/isolate_tmp_4/tests.json"
     ],
     "infra_step": true,
     "name": "shard QEMU.write test manifest",
@@ -384,7 +384,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"target\": \"x64\", \n    \"kvm\": true, \n    \"memory\": 8192, \n    \"path\": \"./qemu/bin\", \n    \"type\": \"qemu\", \n    \"cpu\": 8\n  }\n]",
-      "[CLEANUP]/isolate_tmp_3/qemu.json"
+      "[CLEANUP]/isolate_tmp_4/qemu.json"
     ],
     "infra_step": true,
     "name": "shard QEMU.write qemu config",
@@ -412,7 +412,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"path\": \"netboot.zbi\", \n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"type\": \"zbi\", \n    \"name\": \"netboot\"\n  }, \n  {\n    \"path\": \"fuchsia-QEMU.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-a\", \n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ]\n  }\n]",
-      "[CLEANUP]/isolate_tmp_3/images.json"
+      "[CLEANUP]/isolate_tmp_4/images.json"
     ],
     "infra_step": true,
     "name": "shard QEMU.write image manifest",
@@ -446,7 +446,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[CLEANUP]/build-artifacts_tmp_1/fuchsia-QEMU.zbi\": [\"[CLEANUP]/isolate_tmp_3/fuchsia-QEMU.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_3/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/private_key\": [\"[CLEANUP]/isolate_tmp_3/private_key\"]}"
+      "{\"[CLEANUP]/build-artifacts_tmp_1/fuchsia-QEMU.zbi\": [\"[CLEANUP]/isolate_tmp_4/fuchsia-QEMU.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_4/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/private_key\": [\"[CLEANUP]/isolate_tmp_4/private_key\"]}"
     ],
     "infra_step": true,
     "name": "shard QEMU.create tree of build artifacts",
@@ -466,7 +466,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/isolate_tmp_3:."
+      "[CLEANUP]/isolate_tmp_4:."
     ],
     "infra_step": true,
     "name": "shard QEMU.isolate build artifacts",
@@ -519,7 +519,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "trigger 1 tasks",
+    "name": "trigger 1 task",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"tasks\": [@@@",
@@ -546,7 +546,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[CLEANUP]/swarming_tmp_4",
+      "[CLEANUP]/swarming_tmp_3",
       "0"
     ],
     "infra_step": true,
@@ -618,6 +618,40 @@
     ]
   },
   {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_3/0/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "QEMU test results.read syslog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_3/0/serial.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "QEMU test results.read serial.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "QEMU test results.ensure bsdtar",
     "~followup_annotations": [
@@ -658,61 +692,11 @@
       "--extract",
       "--verbose",
       "-f",
-      "[CLEANUP]/swarming_tmp_4/0/out.tar",
+      "[CLEANUP]/swarming_tmp_3/0/out.tar",
       "-C",
       "[CLEANUP]/test_results/0"
     ],
     "name": "QEMU test results.extract",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "remove",
-      "[CLEANUP]/swarming_tmp_4/0/out.tar"
-    ],
-    "infra_step": true,
-    "name": "QEMU test results.remove out.tar",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_4/0/syslog.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "QEMU test results.read syslog.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_4/0/serial.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "QEMU test results.read serial.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -740,6 +724,22 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@stdio@[\"dummy_catapult_data\"]@@@",
       "@@@STEP_LOG_END@stdio@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CLEANUP]/swarming_tmp_3/0/out.tar"
+    ],
+    "infra_step": true,
+    "name": "QEMU test results.remove out.tar",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -793,7 +793,7 @@
       "GSUtil:software_update_check_period=0",
       "rsync",
       "-r",
-      "[CLEANUP]/swarming_tmp_4/0",
+      "[CLEANUP]/swarming_tmp_3/0",
       "gs://fuchsia_infra/builds/8945511751514863184/QEMU"
     ],
     "infra_step": true,

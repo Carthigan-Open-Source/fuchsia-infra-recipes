@@ -209,17 +209,373 @@ class FuchsiaTestResults(object):
                                        ', '.join(failed_tests))
 
 
-def filter_arm64_zedboot_images(device_type, build_artifacts):
-  # arm64 hardware targets have a stable version of Zedboot on their
-  # recovery partition, we do not want to send the build Zedboot to
-  # overwrite it.
-  if build_artifacts.target == 'arm64' and device_type != 'QEMU':
-    for image in build_artifacts.images.values():
-      if 'bootserver_pave' in image:
-        image['bootserver_pave'] = [
-            x for x in image['bootserver_pave']
-            if x not in ('--zirconb', '--zirconr')
-        ]
+class _ShardedTestRunner(object):
+  """Handles the running and analyzing of tests that have been split into
+  shards.
+  """
+
+  def __init__(self, api, shards, build_artifacts, pool, swarming_output_dir,
+               timeout_secs):
+    self._api = api
+    self._pool = pool
+    self._build_artifacts = build_artifacts
+    self._shards = shards
+    self._swarming_output_dir = swarming_output_dir
+    self._timeout_secs = timeout_secs
+    self._symbolizer_output_file = self._api.path['cleanup'].join(
+        'symbolizer-output.json')
+    self._uses_legacy_qemu = {
+        shard.name: (not self._api.experimental.ssh_into_qemu
+                     and shard.device_type == 'QEMU')
+        for shard in self._shards
+    } # yapf: disable
+
+  def run_tests(self):
+    """Runs all the test shards and outputs a FuchsiaTestResults object for
+    each shard.
+    """
+    task_requests = self._generate_swarming_task_requests()
+    with self._api.context(infra_steps=True):
+      step_name = 'trigger %s %s' % (
+          len(task_requests),
+          'task' if len(task_requests) == 1 else 'tasks',
+      )
+      request_metadata = self._api.swarming.trigger(step_name, task_requests)
+      task_results = self._api.swarming.collect(
+          'collect',
+          tasks=request_metadata,
+          output_dir=self._swarming_output_dir)
+
+    return self._present_results(task_results)
+
+  def _generate_swarming_task_requests(self):
+    task_requests = []
+    for shard in self._shards:
+      with self._api.step.nest('shard %s' % shard.name):
+        # Copy the build_artifacts object to be modified for each shard.
+        build_artifacts = copy.deepcopy(self._build_artifacts)
+        self._install_test_files(shard, build_artifacts)
+        task_requests.append(
+            self._construct_task_request(shard, build_artifacts))
+
+    return task_requests
+
+  def _install_test_files(self, shard, build_artifacts):
+    test_list_path = self._create_test_list(shard)
+    runtests_file_bootfs_path = 'infra/shard.run'
+    runcmds_path = self._api.path['cleanup'].join('runcmds-%s' % shard.name)
+    self._api.testing._create_runcmds_script(
+        device_type=shard.device_type,
+        test_cmds=[
+            'runtests -o %s -f /boot/%s' % (
+                self._api.testing.results_dir_on_target,
+                runtests_file_bootfs_path,
+            )
+        ],
+        output_path=runcmds_path,
+    )
+
+    # Create new zbi image for shard and update the associated image path.
+    if 'zircon-a' in build_artifacts.images:
+      shard_zbi_filename = 'fuchsia-%s.zbi' % shard.name
+      shard_zbi_path = build_artifacts.fuchsia_build_dir.join(
+          shard_zbi_filename)
+      self._api.zbi.copy_and_extend(
+          step_name='create zbi',
+          # TODO(IN-655): Add support for using the netboot image in non-paving
+          # cases.
+          input_image=build_artifacts.fuchsia_build_dir.join(
+              build_artifacts.images['zircon-a']['path']),
+          output_image=shard_zbi_path,
+          manifest={
+              RUNCMDS_BOOTFS_PATH: runcmds_path,
+              runtests_file_bootfs_path: test_list_path,
+          },
+      )
+      build_artifacts.images['zircon-a']['path'] = shard_zbi_filename
+    self._api.testing._filter_arm64_zedboot_images(shard.device_type,
+                                                   build_artifacts)
+
+  def _create_test_list(self, shard):
+    test_locations = []
+    for test in shard.tests:
+      test_locations.append(test.path)
+    test_list_path = self._api.path['cleanup'].join('tests-%s' % shard.name)
+    self._api.file.write_text(
+        name='write test list',
+        dest=test_list_path,
+        text_data='\n'.join(test_locations) + '\n',
+    )
+    return test_list_path
+
+  def _construct_task_request(self, shard, build_artifacts):
+    if self._uses_legacy_qemu[shard.name]:
+      return self._api.testing._construct_legacy_qemu_task_request(
+          task_name=shard.name,
+          pool=self._pool,
+          build_artifacts=build_artifacts,
+          timeout_secs=self._timeout_secs,
+          # TODO(IN-654): Add support for secret_bytes.
+          secret_bytes='',
+      )
+    else:
+      return self._construct_test_task_request(
+          build_artifacts=build_artifacts,
+          shard=shard,
+          timeout_secs=self._timeout_secs,
+      )
+
+  def _construct_test_task_request(self, build_artifacts, shard, timeout_secs):
+    """Constructs a Swarming task request to run a shard of Fuchsia tests.
+
+    Args:
+      build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
+      shard (api.testsharder.Shard): A shard of tests.
+      timeout_secs (int): The amount of seconds to wait for the tests to execute
+        before giving up.
+
+    Returns:
+      An api.swarming.TaskRequest representing the swarming task request.
+    """
+    # To freely archive files from the build directory, the source, and those we
+    # dynamically create, we create a tree of symlinks in a fresh directory and
+    # isolate that. This solves the problems of (a) finding a root directory
+    # that works for all artifacts, (b) being able to create files in that
+    # directory without fear of collision, and (c) not having to isolate
+    # extraneous files.
+    isolate_tree = self._api.file.symlink_tree(
+        root=self._api.path.mkdtemp('isolate'))
+
+    test_manifest = 'tests.json'
+    self._api.file.write_json(
+        'write test manifest',
+        isolate_tree.root.join(test_manifest),
+        [test.render_to_jsonish() for test in shard.tests],
+        indent=2)
+
+    cmd = []
+    outputs = []
+    ensure_file = self._api.cipd.EnsureFile()
+    dimensions = {'pool': 'fuchsia.tests'}
+
+    if shard.device_type == 'QEMU':
+      dimensions.update(os='Debian', cpu=build_artifacts.target, kvm='1')
+    else:
+      dimensions.update(shard.dimensions)
+
+    if shard.targets_fuchsia:
+      botanist_cmd = [
+          './botanist',
+          '-level', BOTANIST_LOG_LEVEL,
+          'run',
+          '-images', IMAGES_JSON,
+          '-timeout', '%ds' % timeout_secs,
+          '-syslog', SYSLOG_NAME,
+          '-serial-log', SERIAL_LOG_NAME,
+      ] #yapf: disable
+      outputs.append(SYSLOG_NAME)
+      outputs.append(SERIAL_LOG_NAME)
+
+      config = BOTANIST_DEVICE_CONFIG
+      if shard.device_type == 'QEMU':
+        config = './qemu.json'
+        self._api.zbi.zbi_path = build_artifacts.zbi
+        self._api.zbi.copy_and_extend(
+            'embed authorized key',
+            input_image=build_artifacts.fuchsia_build_dir.join(
+                build_artifacts.images['zircon-a']['path']),
+            output_image=build_artifacts.fuchsia_build_dir.join(
+                build_artifacts.images['zircon-a']['path']),
+            manifest={
+                AUTHORIZED_KEY_PATH: build_artifacts.authorized_key,
+            },
+        )
+        botanist_cmd.extend(
+            ['-ssh', build_artifacts.DEFAULT_ISOLATED_LAYOUT.private_key])
+        qemu_config = [{
+            'type': 'qemu',
+            'path': './qemu/bin',
+            'target': build_artifacts.target,
+            'cpu': 8,
+            'memory': 8192,
+            'kvm': True,
+        }]
+        self._api.file.write_json(
+            'write qemu config',
+            isolate_tree.root.join('qemu.json'),
+            qemu_config,
+            indent=2)
+        ensure_file.add_package(
+            'fuchsia/qemu/${platform}',
+            self._api.testing.qemu_version,
+            subdir='qemu')
+
+      botanist_cmd.extend(['-config', config])
+
+      ensure_file.add_package(
+          'fuchsia/tools/botanist/${platform}',
+          self._api.testing.botanist_version,
+      )
+
+      cmd.extend(botanist_cmd)
+
+    cmd.extend([
+        './testrunner',
+        '-archive', TEST_RESULTS_ARCHIVE_NAME,
+        test_manifest,
+    ]) #yapf: disable
+    outputs.append(TEST_RESULTS_ARCHIVE_NAME)
+
+    isolated_hash = self._api.testing._isolate_build_artifacts(
+        isolate_tree, build_artifacts, shard)
+    ensure_file.add_package(
+        'fuchsia/tools/testrunner/${platform}',
+        self._api.testing.testrunner_version,
+    )
+
+    request = (self._api.swarming.task_request().
+        with_name(shard.name).
+        with_service_account(shard.service_account)
+    ) #yapf: disable
+    return request.with_slice(0, request[0].
+      with_command(cmd).
+      with_isolated(isolated_hash).
+      with_dimensions(**dimensions).
+      with_expiration_secs(self._api.testing.swarming_expiration_timeout_secs).
+      with_io_timeout_secs(self._api.testing.swarming_io_timeout_secs).
+      with_execution_timeout_secs(timeout_secs).
+      with_outputs(outputs).
+      with_cipd_ensure_file(ensure_file).
+      with_env_vars(**self._test_task_env_vars(shard))
+    ) #yapf: disable
+
+  def _test_task_env_vars(self, shard):
+    build = self._api.buildbucket.build
+    commit = build.input.gitiles_commit
+    return dict(
+        # `${ISOLATED_OUTDIR}` is a magic string that Swarming will replace
+        # with a temporary directory into which files will be automatically
+        # collected upon exit of a task.
+        FUCHSIA_TEST_OUTDIR='${ISOLATED_OUTDIR}',
+        BUILDBUCKET_ID=str(build.id),
+
+        # Used by the catapult converter
+        BUILD_CREATE_TIME=str(build.create_time.seconds),
+        BUILDER_NAME=self._api.buildbucket.builder_name,
+        FUCHSIA_DEVICE_TYPE=shard.device_type,
+        INPUT_COMMIT_HOST=commit.host,
+        INPUT_COMMIT_PROJECT=commit.project,
+        INPUT_COMMIT_REF=commit.ref,
+    )
+
+  def _present_results(self, task_results):
+    """Parses the swarming task results and produces and logs the test results.
+    """
+    fuchsia_test_results = []
+    with self._api.step.defer_results():
+      for task_result in task_results:
+        with self._api.step.nest('%s test results' % task_result.name):
+          test_results_step = self._api.step.active_result
+          # Figure out what happened to the swarming task.
+          self._api.testing.analyze_task_result(
+              result=task_result,
+              ids_txt=self._build_artifacts.ids,
+              symbolizer_output=self._symbolizer_output_file,
+              symbolize_tool=self._build_artifacts.symbolize_tool,
+              llvm_symbolizer=self._build_artifacts.llvm_symbolizer,
+          )
+          if task_result.success:
+            test_results = self._process_task_outputs(task_result,
+                                                      test_results_step)
+            if test_results:
+              fuchsia_test_results.append(test_results)
+          else:
+            # If the task was unsuccessful, we still wish to try to recover the
+            # syslog to aid in debugging.
+            self._present_task_logs(task_result, test_results_step)
+
+    return fuchsia_test_results
+
+  def _process_task_outputs(self, task_result, test_results_step):
+    """Reads the test results and output files of a swarming TaskResult and
+    returns a corresponding FuchsiaTestResults object.
+
+    If the parsing fails, the returned FuchsiaTestResults will be None.
+    """
+    # Extract results if the task was not subject to an infra failure;
+    # otherwise, a step failure will be raised on exiting the defer_results()
+    # scope.
+    test_results_archive = None
+    for relative_path, absolute_path in task_result.outputs.iteritems():
+      if relative_path in [TEST_RESULTS_ARCHIVE_NAME, TEST_RESULTS_MINFS_NAME]:
+        test_results_archive = absolute_path
+      elif os.path.splitext(relative_path)[1] in PRESENTABLE_EXTS:
+        self._present_output_file(
+            name=relative_path, path=absolute_path, step=test_results_step)
+
+    assert test_results_archive, (
+        'test archive not found amongst outputs of task %s' % task_result.name)
+    test_results = self._parse_test_results(task_result, test_results_archive,
+                                            test_results_step)
+    # Delete the archive so it doesn't get uploaded with the other files in
+    # the swarming task's output directory.
+    self._api.file.remove(
+        'remove %s' % self._api.path.basename(test_results_archive),
+        test_results_archive)
+    return test_results
+
+  def _parse_test_results(self, task_result, results_archive_path,
+                          test_results_step):
+    """Unpacks the results archive produced by a test shard.
+
+    Returns a FuchsiaTestResults object whose outputs correspond to the
+    contents of the archive.
+    """
+    results_dir = self._api.testing.results_dir_on_host.join(task_result.id)
+    deferred_test_results_map = self._api.testing._extract_test_results_archive(
+        step_name='extract',
+        archive_path=results_archive_path,
+        # Write test results to the a subdirectory of |results_dir_on_host|
+        # so as not to collide with host test results.
+        leak_to=results_dir,
+        is_minfs=self._uses_legacy_qemu[task_result.name],
+    )
+
+    # If extraction failed, a step failure will raised on exiting the
+    # defer_results() scope. Otherwise, analyze and return the results.
+    if not deferred_test_results_map.is_ok:  # pragma: no cover
+      return None
+    test_results = self._api.testing.FuchsiaTestResults(
+        env_name=task_result.name,
+        results_dir=results_dir,
+        zircon_kernel_log=task_result.output,
+        outputs=deferred_test_results_map.get_result(),
+        api=self._api,
+        symbolizer_output=self._symbolizer_output_file,
+        # TODO(olivernewman): expose output_dir as a property of
+        # TaskResult (in recipe engine).
+        artifacts_dir=self._swarming_output_dir.join(task_result.id),
+    )
+    self._api.testing.analyze_test_results(
+        test_results, presentation=test_results_step.presentation)
+    return test_results
+
+  def _present_task_logs(self, task_result, test_results_step):
+    for log_name in [SYSLOG_NAME, SERIAL_LOG_NAME]:
+      if log_name in task_result.outputs:
+        self._present_output_file(
+            name=log_name,
+            path=task_result.outputs[log_name],
+            step=test_results_step)
+
+  def _present_output_file(self, name, path, step):
+    """Records file contents to the test results step's presentation."""
+    contents = self._api.file.read_text(
+        'read %s' % name,
+        path,
+        test_data='extra log contents',
+    ).get_result()
+    step.presentation.logs[name] = contents.splitlines()
 
 
 class FuchsiaTestApi(recipe_api.RecipeApi):
@@ -299,17 +655,17 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       output_str = test_results.outputs[output_path]
       presentation.logs[output_name] = output_str.split('\n')
 
-    def report_test_result(test, output, passed):
-      step_result = self.m.step(test, None)
-      step_result.presentation.logs['stdio'] = output.split('\n')
-      if not passed:
-        step_result.presentation.status = self.m.step.FAILURE
-
     for test, output in test_results.failed_test_outputs.iteritems():
-      report_test_result(test, output, passed=False)
+      self._report_test_result(test, output, passed=False)
     with self.m.step.nest('all passed tests'):
       for test, output in test_results.passed_test_outputs.iteritems():
-        report_test_result(test, output, passed=True)
+        self._report_test_result(test, output, passed=True)
+
+  def _report_test_result(self, test, output, passed):
+    step_result = self.m.step(test, None)
+    step_result.presentation.logs['stdio'] = output.split('\n')
+    if not passed:
+      step_result.presentation.status = self.m.step.FAILURE
 
   def _process_coverage(self, test_results, gcs_bucket, symbolizer_output,
                         llvm_profdata, llvm_cov, ids_txt):
@@ -505,6 +861,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   def upload_to_catapult(self):
     return self._upload_to_catapult
 
+  @property
+  def swarming_expiration_timeout_secs(self):
+    return self._swarming_expiration_timeout_secs
+
+  @property
+  def swarming_io_timeout_secs(self):
+    return self._swarming_io_timeout_secs
+
   def _create_runcmds_script(self, device_type, test_cmds, output_path):
     """Creates a script for running tests on boot."""
     # The device topological path is the toplogical path to the block device
@@ -531,8 +895,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       runcmds.extend(test_cmds)
     self.m.file.write_text('write runcmds', output_path, '\n'.join(runcmds))
 
-  def _construct_qemu_task_request(self, task_name, build_artifacts, pool,
-                                   timeout_secs, secret_bytes):
+  def _construct_legacy_qemu_task_request(self, task_name, build_artifacts,
+                                          pool, timeout_secs, secret_bytes):
     """Constructs a Swarming task request which runs Fuchsia tests inside QEMU.
 
     Expects the build and artifacts to be at the same place they were at
@@ -706,151 +1070,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_cipd_ensure_file(ensure_file)
     )) #yapf: disable
 
-  def _construct_test_task_request(self, build_artifacts, shard, timeout_secs):
-    """Constructs a Swarming task request to run Fuchsia tests.
-
-    Args:
-      build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
-      shard (api.testsharder.Shard): A shard of tests.
-      timeout_secs (int): The amount of seconds to wait for the tests to execute
-        before giving up.
-
-    Returns:
-      An api.swarming.TaskRequest representing the swarming task request.
-    """
-    # To freely archive files from the build directory, the source, and those we
-    # dynamically create, we create a tree of symlinks in a fresh directory and
-    # isolate that. This solves the problems of (a) finding a root directory
-    # that works for all artifacts, (b) being able to create files in that
-    # directory without fear of collision, and (c) not having to isolate
-    # extraneous files.
-    isolate_tree = self.m.file.symlink_tree(root=self.m.path.mkdtemp('isolate'))
-
-    test_manifest = 'tests.json'
-    self.m.file.write_json(
-        'write test manifest',
-        isolate_tree.root.join(test_manifest),
-        [test.render_to_jsonish() for test in shard.tests],
-        indent=2)
-
-    cmd = []
-    outputs = []
-    ensure_file = self.m.cipd.EnsureFile()
-    dimensions = {'pool': 'fuchsia.tests'}
-
-    if shard.device_type == 'QEMU':
-      dimensions.update(dict(os='Debian', cpu=build_artifacts.target, kvm='1'))
-    else:
-      dimensions.update(shard.dimensions)
-
-    if shard.targets_fuchsia:
-      botanist_cmd = [
-          './botanist',
-          '-level', BOTANIST_LOG_LEVEL,
-          'run',
-          '-images', IMAGES_JSON,
-          '-timeout', '%ds' % timeout_secs,
-          '-syslog', SYSLOG_NAME,
-          '-serial-log', SERIAL_LOG_NAME,
-      ] #yapf: disable
-      outputs.append(SYSLOG_NAME)
-      outputs.append(SERIAL_LOG_NAME)
-
-      config = BOTANIST_DEVICE_CONFIG
-      if shard.device_type == 'QEMU':
-        self.m.zbi.zbi_path = build_artifacts.zbi
-        self.m.zbi.copy_and_extend(
-            'embed authorized key',
-            input_image=build_artifacts.fuchsia_build_dir.join(
-                build_artifacts.images['zircon-a']['path']),
-            output_image=build_artifacts.fuchsia_build_dir.join(
-                build_artifacts.images['zircon-a']['path']),
-            manifest={
-                AUTHORIZED_KEY_PATH: build_artifacts.authorized_key,
-            },
-        )
-        botanist_cmd.extend(
-            ['-ssh', build_artifacts.DEFAULT_ISOLATED_LAYOUT.private_key])
-        config = './qemu.json'
-        qemu_config = [{
-            'type': 'qemu',
-            'path': './qemu/bin',
-            'target': build_artifacts.target,
-            'cpu': 8,
-            'memory': 8192,
-            'kvm': True,
-        }]
-        self.m.file.write_json(
-            'write qemu config',
-            isolate_tree.root.join('qemu.json'),
-            qemu_config,
-            indent=2)
-        ensure_file.add_package(
-            'fuchsia/qemu/${platform}', self.qemu_version, subdir='qemu')
-
-      botanist_cmd.extend(['-config', config])
-
-      ensure_file.add_package(
-          'fuchsia/tools/botanist/${platform}',
-          self.botanist_version,
-      )
-
-      cmd.extend(botanist_cmd)
-
-    cmd.extend([
-        './testrunner',
-        '-archive', TEST_RESULTS_ARCHIVE_NAME,
-        test_manifest,
-    ]) #yapf: disable
-    outputs.append(TEST_RESULTS_ARCHIVE_NAME)
-
-    isolated_hash = self._isolate_build_artifacts(isolate_tree, build_artifacts,
-                                                  shard)
-    ensure_file.add_package(
-        'fuchsia/tools/testrunner/${platform}',
-        self.testrunner_version,
-    )
-
-    request = (self.m.swarming.task_request().
-        with_name(shard.name).
-        with_service_account(shard.service_account)
-    ) #yapf: disable
-    return request.with_slice(0, request[0].
-      with_command(cmd).
-      with_isolated(isolated_hash).
-      with_dimensions(**dimensions).
-      with_expiration_secs(self._swarming_expiration_timeout_secs).
-      with_io_timeout_secs(self._swarming_io_timeout_secs).
-      with_execution_timeout_secs(timeout_secs).
-      with_outputs(outputs).
-      with_cipd_ensure_file(ensure_file).
-      with_env_vars(**self._get_test_task_env_vars(shard))
-    ) #yapf: disable
-
-  def _get_test_task_env_vars(self, shard):
-    build = self.m.buildbucket.build
-    commit = build.input.gitiles_commit
-    return dict(
-        # `${ISOLATED_OUTDIR}` is a magic string that Swarming will replace
-        # with a temporary directory into which files will be automatically
-        # collected upon exit of a task.
-        FUCHSIA_TEST_OUTDIR='${ISOLATED_OUTDIR}',
-        BUILDBUCKET_ID=str(build.id),
-
-        # Used by the catapult converter
-        BUILD_CREATE_TIME=str(build.create_time.seconds),
-        BUILDER_NAME=self.m.buildbucket.builder_name,
-        FUCHSIA_DEVICE_TYPE=shard.device_type,
-        INPUT_COMMIT_HOST=commit.host,
-        INPUT_COMMIT_PROJECT=commit.project,
-        INPUT_COMMIT_REF=commit.ref,
-    )
-
-  def _extract_test_results(self,
-                            step_name,
-                            archive_path,
-                            is_minfs=False,
-                            leak_to=None):
+  def _extract_test_results_archive(self,
+                                    step_name,
+                                    archive_path,
+                                    is_minfs=False,
+                                    leak_to=None):
     """Extracts test results from an archive.
 
     Args:
@@ -991,13 +1215,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         manifest={RUNCMDS_BOOTFS_PATH: runcmds_path},
     )
     build_artifacts.images[zbi_name]['path'] = new_zbi_filename
-    filter_arm64_zedboot_images(device_type, build_artifacts)
+    self._filter_arm64_zedboot_images(device_type, build_artifacts)
 
     if device_type == 'QEMU':
       secret_bytes = ''
       if requires_secrets:
         secret_bytes = self.m.json.dumps(self._decrypt_secrets(build_artifacts))
-      task = self._construct_qemu_task_request(
+      task = self._construct_legacy_qemu_task_request(
           task_name='all tests',
           build_artifacts=build_artifacts,
           pool=pool,
@@ -1048,7 +1272,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         archive_name = result.outputs.keys()[0]
 
         test_results_dir = self.results_dir_on_host.join('target', result.id)
-        test_results_map = self._extract_test_results(
+        test_results_map = self._extract_test_results_archive(
             step_name='extract results',
             is_minfs=device_type == 'QEMU',
             archive_path=result.outputs[archive_name],
@@ -1089,8 +1313,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         before giving up.
 
     Returns:
-      A list of FuchsiaTestResults representing the completed test tasks that
-      were not subject to an infra failure.
+      A list of FuchsiaTestResults objects representing the completed test
+      tasks that were not subject to an infra failure.
     """
     # If no shards have been provided, then we have successfully run the empty
     # set of tests.
@@ -1099,173 +1323,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     self.m.minfs.minfs_path = build_artifacts.minfs
     self.m.zbi.zbi_path = build_artifacts.zbi
-
-    orig_build_artifacts = build_artifacts
-
-    # Generate Swarming task requests.
-    task_requests = []
-    is_legacy_qemu = {}
-    for shard in shards:
-      with self.m.step.nest('shard %s' % shard.name):
-        # Copy the build_artifacts object to be modified for each shard.
-        build_artifacts = copy.deepcopy(orig_build_artifacts)
-
-        is_legacy_qemu[shard.name] = (not self.m.experimental.ssh_into_qemu and
-                                      shard.device_type == 'QEMU')
-
-        # Produce runtests file for shard.
-        test_locations = []
-        for test in shard.tests:
-          test_locations.append(test.path)
-        runtests_file = self.m.path['cleanup'].join('tests-%s' % shard.name)
-        self.m.file.write_text(
-            name='write test list',
-            dest=runtests_file,
-            text_data='\n'.join(test_locations) + '\n',
-        )
-
-        # Produce runcmds script for shard.
-        runtests_file_bootfs_path = 'infra/shard.run'
-        runcmds_path = self.m.path['cleanup'].join('runcmds-%s' % shard.name)
-        self._create_runcmds_script(
-            device_type=shard.device_type,
-            test_cmds=[
-                'runtests -o %s -f /boot/%s' % (
-                    self.results_dir_on_target,
-                    runtests_file_bootfs_path,
-                )
-            ],
-            output_path=runcmds_path,
-        )
-
-        # Create new zbi image for shard and update the associated image path.
-        if build_artifacts.images.get('zircon-a'):
-          shard_zbi_filename = 'fuchsia-%s.zbi' % shard.name
-          shard_zbi_path = build_artifacts.fuchsia_build_dir.join(
-              shard_zbi_filename)
-          self.m.zbi.copy_and_extend(
-              step_name='create zbi',
-              # TODO(IN-655): Add support for using the netboot image in non-paving
-              # cases.
-              input_image=build_artifacts.fuchsia_build_dir.join(
-                  build_artifacts.images['zircon-a']['path']),
-              output_image=shard_zbi_path,
-              manifest={
-                  RUNCMDS_BOOTFS_PATH: runcmds_path,
-                  runtests_file_bootfs_path: runtests_file,
-              },
-          )
-          build_artifacts.images['zircon-a']['path'] = shard_zbi_filename
-        filter_arm64_zedboot_images(shard.device_type, build_artifacts)
-
-        if is_legacy_qemu[shard.name]:
-          task_requests.append(
-              self._construct_qemu_task_request(
-                  task_name=shard.name,
-                  pool=pool,
-                  build_artifacts=build_artifacts,
-                  timeout_secs=timeout_secs,
-                  # TODO(IN-654): Add support for secret_bytes.
-                  secret_bytes='',
-              ))
-        else:
-          task_requests.append(
-              self._construct_test_task_request(
-                  build_artifacts=build_artifacts,
-                  shard=shard,
-                  timeout_secs=timeout_secs,
-              ))
-
-    with self.m.context(infra_steps=True):
-      request_metadata = self.m.swarming.trigger(
-          'trigger %d task%s' %
-          (len(task_requests), 's' if task_requests else ''), task_requests)
-
-      output_dir = self.m.path.mkdtemp('swarming')
-      results = self.m.swarming.collect(
-          'collect', tasks=request_metadata, output_dir=output_dir)
-
-    # Iterate over all task results, check them, and collect test results.
-    fuchsia_test_results = []
-    symbolizer_output = self.m.path['cleanup'].join('symbolizer-output.json')
-    with self.m.step.defer_results():
-      for result in results:
-        with self.m.step.nest('%s test results' % result.name):
-          test_results_step = self.m.step.active_result
-          # Figure out what happened to the swarming tasks.
-          self.analyze_task_result(
-              result=result,
-              ids_txt=build_artifacts.ids,
-              symbolizer_output=symbolizer_output,
-              symbolize_tool=build_artifacts.symbolize_tool,
-              llvm_symbolizer=build_artifacts.llvm_symbolizer,
-          )
-
-          def present_file(name, path, step):
-            """Records file contents to the test results step's presentation."""
-            contents = self.m.file.read_text(
-                'read %s' % name,
-                path,
-                test_data='extra log contents',
-            ).get_result()
-            step.presentation.logs[name] = contents.splitlines()
-
-          # Extract results if the task was not subject to an infra failure;
-          # otherwise, a step failure will be raised on exiting the defer_results()
-          # scope.
-          if result.success:
-            results_dir = self.results_dir_on_host.join(result.id)
-            deferred_test_results_map = None
-            for name, absolute_path in result.outputs.iteritems():
-              if name in [TEST_RESULTS_ARCHIVE_NAME, TEST_RESULTS_MINFS_NAME]:
-                deferred_test_results_map = self._extract_test_results(
-                    step_name='extract',
-                    archive_path=absolute_path,
-                    # Write test results to the a subdirectory of |results_dir_on_host|
-                    # so as not to collide with host test results.
-                    leak_to=results_dir,
-                    is_minfs=is_legacy_qemu[result.name],
-                )
-                # Delete the file so it doesn't get uploaded with the other
-                # artifacts in output_dir.
-                self.m.file.remove('remove %s' % name, absolute_path)
-              else:
-                _, ext = os.path.splitext(name)
-                if ext in PRESENTABLE_EXTS:
-                  present_file(name, absolute_path, test_results_step)
-
-            # Analyze results if extraction was successful; otherwise, a step
-            # failure will raised on exiting the defer_results() scope.
-            assert deferred_test_results_map, (
-                'test archive not found amongst outputs of task %s' %
-                result.name)
-            if deferred_test_results_map.is_ok:
-              test_results = self.m.testing.FuchsiaTestResults(
-                  env_name=result.name,
-                  results_dir=results_dir,
-                  zircon_kernel_log=result.output,
-                  outputs=deferred_test_results_map.get_result(),
-                  api=self.m,
-                  symbolizer_output=symbolizer_output,
-                  # TODO(olivernewman): expose output_dir as a property of
-                  # TaskResult (in recipe engine).
-                  artifacts_dir=output_dir.join(result.id),
-              )
-              self.analyze_test_results(
-                  test_results, presentation=test_results_step.presentation)
-              fuchsia_test_results.append(test_results)
-
-          else:
-            # If the result was unsuccessful, we still wish to try to recover
-            # the syslog to aid in debugging.
-            if SYSLOG_NAME in result.outputs:
-              present_file(SYSLOG_NAME, result.outputs[SYSLOG_NAME],
-                           test_results_step)
-            if SERIAL_LOG_NAME in result.outputs:
-              present_file(SERIAL_LOG_NAME, result.outputs[SERIAL_LOG_NAME],
-                           test_results_step)
-
-    return fuchsia_test_results
+    swarming_output_dir = self.m.path.mkdtemp('swarming')
+    test_runner = _ShardedTestRunner(self.m, shards, build_artifacts, pool,
+                                     swarming_output_dir, timeout_secs)
+    return test_runner.run_tests()
 
   def analyze_task_result(self,
                           result,
@@ -1277,13 +1338,15 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     """Analyzes a swarming.TaskResult and reports results as a step.
 
     Args:
-      result (api.swarming.TaskResult): The swarming task result to analyze.
+      task_result (api.swarming.TaskResult): The swarming task result to
+        analyze.
       symbolize_tool (Path): The path to the symbolize tool.
       llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
       build_id_dirs (seq(Path)): A list of build-id directories.
       ids_txt (Path|None): The path to the ids.txt file, which maps ELF
         build-ids, to file paths.
-      symbolizer_output (Path|None): A path to a file to write symbolized output.
+      symbolizer_output (Path|None): A path to a file to write symbolized
+        output.
 
     Raises:
       A StepFailure if a kernel panic is detected or an InfraFailure if the
@@ -1310,27 +1373,38 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       raise self.m.step.StepFailure(
           'Found kernel panic. See symbolized output for details.')
 
-    def update_presentation():
-      """Updates the current step to reflect test task errors"""
-      # If the task completed, but the executed command returned a non-zero
-      # exit code, this points to a tooling failure.
-      if result.state == self.m.swarming.TaskState.COMPLETED:
-        text = 'tooling failure'  # pragma: no cover
-      else:
-        text = (result.state.name).replace('_', ' ').lower()
-
-      # Report timeouts as red, not purple, as it is likelier that the task is
-      # timing out due to a bug in the system under test.
-      if result.state == self.m.swarming.TaskState.TIMED_OUT:
-        status = self.m.step.FAILURE
-      else:
-        status = self.m.step.EXCEPTION
-
-      prev_step.presentation.step_text = text
-      prev_step.presentation.status = status
-
     try:
       result.analyze()
     except:
-      update_presentation()
+      self._present_task_errors(result, prev_step)
       raise
+
+  def _present_task_errors(self, task_result, step):
+    """Updates the current step to reflect test task errors"""
+    # If the task completed, but the executed command returned a non-zero exit
+    # code, this points to a tooling failure.
+    if task_result.state == self.m.swarming.TaskState.COMPLETED:
+      text = 'tooling failure'  # pragma: no cover
+    else:
+      text = (task_result.state.name).replace('_', ' ').lower()
+    step.presentation.step_text = text
+
+    # Report timeouts as red, not purple, as it is likelier that the task is
+    # timing out due to a bug in the system under test.
+    if task_result.state == self.m.swarming.TaskState.TIMED_OUT:
+      status = self.m.step.FAILURE
+    else:
+      status = self.m.step.EXCEPTION
+    step.presentation.status = status
+
+  def _filter_arm64_zedboot_images(self, device_type, build_artifacts):
+    # arm64 hardware targets have a stable version of Zedboot on their
+    # recovery partition, we do not want to send the build Zedboot to
+    # overwrite it.
+    if build_artifacts.target == 'arm64' and device_type != 'QEMU':
+      for image in build_artifacts.images.values():
+        if 'bootserver_pave' in image:
+          image['bootserver_pave'] = [
+              x for x in image['bootserver_pave']
+              if x not in ('--zirconb', '--zirconr')
+          ]
