@@ -38,9 +38,6 @@ BUILD_TYPE = 'release'
 # sdk subbuild.  They need to be kept in sync with sdk_subbuild.py
 ISOLATED_OUTPUT_KEY = 'isolated_output_hash'
 
-# Name of snapshot file to upload into destination bucket.
-SNAPSHOT_BASENAME = 'jiri.snapshot'
-
 TARGETS = ['arm64', 'x64']
 
 PROPERTIES = {
@@ -375,18 +372,22 @@ def UploadArchive(api, gcs_archive_bucket, gcs_archive_path,
       # Publicly available.
       unauthenticated_url=True)
 
-  # Only upload a snapshot if this build was invoked by the scheduler. If the
+  # Only upload a snapshot if this build was invoked by the scheduler.  If the
   # sdk_id equals the build_id then the sdk_id was not passed as a property by
   # another recipe.
   if sdk_id == build_id:
-    snapshot_file = api.path['cleanup'].join(SNAPSHOT_BASENAME)
+    # Note that this will upload the snapshot to a location different from the
+    # path that api.fuchsia copied it to. This uses a path based on the hash of
+    # the SDK artifact, not based on the hash of the snapshot itself. Clients can
+    # use this to find the snapshot used to build a specific SDK artifact.
+    snapshot_file = api.path['cleanup'].join('jiri.snapshot')
     api.jiri.snapshot(snapshot_file)
     api.gsutil.upload(
-        bucket=gcs_archive_bucket,
+        bucket='fuchsia-snapshots',
         src=snapshot_file,
-        dst='development/%s/%s' % (sdk_id, SNAPSHOT_BASENAME),
-        link_name=SNAPSHOT_BASENAME,
-        name='upload %s' % SNAPSHOT_BASENAME)
+        dst=sdk_id,
+        link_name='jiri.snapshot',
+        name='upload jiri.snapshot')
 
   if update_latest:
     # Record the sdk_id of the most recently uploaded archive for downstream autorollers.

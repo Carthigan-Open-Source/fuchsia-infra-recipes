@@ -1066,13 +1066,13 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[CLEANUP]/jiri.snapshot",
-      "gs://fuchsia/development/8945511751514863184/jiri.snapshot"
+      "gs://fuchsia-snapshots/8945511751514863184"
     ],
     "infra_step": true,
     "name": "upload raw-core-sdk.upload jiri.snapshot",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@jiri.snapshot@https://storage.cloud.google.com/fuchsia/development/8945511751514863184/jiri.snapshot@@@"
+      "@@@STEP_LINK@jiri.snapshot@https://storage.cloud.google.com/fuchsia-snapshots/8945511751514863184@@@"
     ]
   },
   {
