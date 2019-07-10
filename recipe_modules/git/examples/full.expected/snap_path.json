@@ -399,6 +399,10 @@
     "name": "git push"
   },
   {
+    "cmd": [],
+    "name": "snap branch"
+  },
+  {
     "cmd": [
       "python",
       "-u",
@@ -412,7 +416,10 @@
     ],
     "cwd": "[START_DIR]/snap_workdir",
     "infra_step": true,
-    "name": "makedirs (2)"
+    "name": "snap branch.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -420,7 +427,10 @@
       "init"
     ],
     "cwd": "[START_DIR]/snap_workdir",
-    "name": "git init (2)"
+    "name": "snap branch.git init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -431,11 +441,17 @@
       "https://fuchsia.googlesource.com/fuchsia.git"
     ],
     "cwd": "[START_DIR]/snap_workdir",
-    "name": "git remote (2)"
+    "name": "snap branch.git remote",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "cache"
+    "name": "snap branch.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -451,9 +467,9 @@
     ],
     "cwd": "[START_DIR]/snap_workdir",
     "infra_step": true,
-    "name": "cache.makedirs",
+    "name": "snap branch.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -463,9 +479,9 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git",
-    "name": "cache.git init",
+    "name": "snap branch.cache.git init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -476,9 +492,9 @@
       "https://fuchsia.googlesource.com/fuchsia.git"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git",
-    "name": "cache.remote set-url",
+    "name": "snap branch.cache.remote set-url",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -491,9 +507,9 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git",
-    "name": "cache.git config",
+    "name": "snap branch.cache.git config",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -505,9 +521,9 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-fuchsia.git",
-    "name": "cache.git fetch",
+    "name": "snap branch.cache.git fetch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -524,9 +540,9 @@
     ],
     "cwd": "[START_DIR]/snap_workdir",
     "infra_step": true,
-    "name": "cache.makedirs object/info",
+    "name": "snap branch.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -542,9 +558,9 @@
     ],
     "cwd": "[START_DIR]/snap_workdir",
     "infra_step": true,
-    "name": "cache.alternates",
+    "name": "snap branch.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-fuchsia.git/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -558,7 +574,10 @@
       "snap_branch"
     ],
     "cwd": "[START_DIR]/snap_workdir",
-    "name": "git fetch (2)"
+    "name": "snap branch.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -568,7 +587,10 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/snap_workdir",
-    "name": "git checkout (2)"
+    "name": "snap branch.git checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -577,7 +599,10 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/snap_workdir",
-    "name": "git rev-parse (3)"
+    "name": "snap branch.git rev-parse",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -588,11 +613,17 @@
       "-x"
     ],
     "cwd": "[START_DIR]/snap_workdir",
-    "name": "git clean (2)"
+    "name": "snap branch.git clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "submodule (2)"
+    "name": "snap branch.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -601,9 +632,9 @@
       "sync"
     ],
     "cwd": "[START_DIR]/snap_workdir",
-    "name": "submodule (2).git submodule sync",
+    "name": "snap branch.submodule.git submodule sync",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -614,9 +645,9 @@
       "--init"
     ],
     "cwd": "[START_DIR]/snap_workdir",
-    "name": "submodule (2).git submodule update",
+    "name": "snap branch.submodule.git submodule update",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -626,7 +657,10 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/snap_workdir",
-    "name": "git rev-parse (4)"
+    "name": "snap branch.git rev-parse (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -637,7 +671,10 @@
       "origin/snap_branch"
     ],
     "cwd": "[START_DIR]/snap_workdir",
-    "name": "git checkout (3)"
+    "name": "snap branch.git checkout (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -647,7 +684,10 @@
       "5n4p"
     ],
     "cwd": "[START_DIR]/snap_workdir",
-    "name": "git reset"
+    "name": "snap branch.git reset",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -660,7 +700,10 @@
       "example snap"
     ],
     "cwd": "[START_DIR]/snap_workdir",
-    "name": "git merge"
+    "name": "snap branch.git merge",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -670,7 +713,10 @@
       "tmp_branch:refs/heads/snap_branch"
     ],
     "cwd": "[START_DIR]/snap_workdir",
-    "name": "git push (2)"
+    "name": "snap branch.git push",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "name": "$result"

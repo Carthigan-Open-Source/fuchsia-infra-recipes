@@ -392,30 +392,31 @@ class GitApi(recipe_api.RecipeApi):
     """
     assert not (not checkout and not path), \
         'Cannot attempt snap with neither a checkout nor a path.'
-    path = path or self.m.path.mkdtemp()
-    with self.m.context(cwd=path):
-      if checkout:
-        self.checkout(
-            url=url,
-            ref=branch,
-            path=path,
-        )
-      # If branch HEAD is already at snap ref, no further action needed.
-      if self.get_hash() == snap_ref:
-        return
+    with self.m.step.nest('snap branch'):
+      path = path or self.m.path.mkdtemp()
+      with self.m.context(cwd=path):
+        if checkout:
+          self.checkout(
+              url=url,
+              ref=branch,
+              path=path,
+          )
+        # If branch HEAD is already at snap ref, no further action needed.
+        if self.get_hash() == snap_ref:
+          return
 
-      remote_branch = 'origin/{branch}'.format(branch=branch)
-      # Create temporary branch off target branch.
-      self('checkout', '-b', tmp_branch, remote_branch)
-      # Reset temporary branch to snap ref, preserving history.
-      self('reset', '--hard', snap_ref)
-      self('merge', '--strategy', 'ours', remote_branch, '--message', message)
-      if push:
-        # Push snapped temporary branch to target branch.
-        self.push('{tmp_branch}:refs/heads/{branch}'.format(
-            tmp_branch=tmp_branch,
-            branch=branch,
-        ))
+        remote_branch = 'origin/{branch}'.format(branch=branch)
+        # Create temporary branch off target branch.
+        self('checkout', '-b', tmp_branch, remote_branch)
+        # Reset temporary branch to snap ref, preserving history.
+        self('reset', '--hard', snap_ref)
+        self('merge', '--strategy', 'ours', remote_branch, '--message', message)
+        if push:
+          # Push snapped temporary branch to target branch.
+          self.push('{tmp_branch}:refs/heads/{branch}'.format(
+              tmp_branch=tmp_branch,
+              branch=branch,
+          ))
 
   def get_remote_branch_head(self, url, branch):
     """
