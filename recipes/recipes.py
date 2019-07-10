@@ -63,8 +63,8 @@ def RunSteps(api, project, manifest, remote):
 
   # TODO(IN-1239) Don't use hardcoded builder list.
   builders = [
-      'luci.fuchsia.try:fuchsia-x64-debug',
-      'luci.fuchsia.try:fuchsia-arm64-debug',
+      'luci.fuchsia.ci:fuchsia-x64-debug',
+      'luci.fuchsia.ci:fuchsia-arm64-debug',
   ]
 
   # Spawn and collect all child builds. Do so within the recipes repository
