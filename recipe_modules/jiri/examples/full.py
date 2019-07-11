@@ -204,8 +204,29 @@ def GenTests(api):
           element_name='test/package',
           test_output=api.jiri.read_manifest_project_output))
 
-  yield (api.test('basic_cq') +
+  # This should result in an infra failure.
+  yield (api.test('patch_error') +
+      api.step_data('jiri patch', retcode=1) +
+      api.jiri.read_manifest_element(api,
+          manifest='minimal',
+          element_type='import',
+          element_name='test/import',
+          test_output=api.jiri.read_manifest_project_output) +
+      api.jiri.read_manifest_element(api,
+          manifest='minimal',
+          element_type='project',
+          element_name='test/project',
+          test_output=api.jiri.read_manifest_project_output) +
+      api.jiri.read_manifest_element(api,
+          manifest='minimal',
+          element_type='package',
+          element_name='test/package',
+          test_output=api.jiri.read_manifest_project_output))
+
+  # This should result in a non-infra failure.
+  yield (api.test('patch_rebase_error') +
       api.properties(tryjob=True) +
+      api.step_data('jiri patch', retcode=api.jiri.RebaseError.EXIT_CODE) +
       api.jiri.read_manifest_element(api,
           manifest='minimal',
           element_type='import',

@@ -316,7 +316,7 @@ class CheckoutApi(recipe_api.RecipeApi):
       A CheckoutResults containing details of the checkout.
     """
     with self.m.step.nest("checkout"):
-      with self.m.context(infra_steps=True):
+      try:
         source_manifest = self.with_options(
             path,
             manifest,
@@ -327,7 +327,16 @@ class CheckoutApi(recipe_api.RecipeApi):
             build_input=build.input,
             timeout_secs=timeout_secs,
         )
+      except self.m.jiri.RebaseError:
+        # A failure to rebase is closer to user error than an infra failure.
+        # It can be fixed by the user by rebasing their change and then
+        # retrying the patch. The infrastructure is working properly.
+        raise
+      except recipe_api.StepFailure as e:
+        # All other failures are the infra's fault.
+        raise recipe_api.InfraFailure(e.name or e.reason, result=e.result)
 
+      with self.m.context(infra_steps=True):
         snapshot_file = self.m.path['cleanup'].join('jiri.snapshot')
         self.m.jiri.snapshot(snapshot_file)
         return self.finalize_checkout(

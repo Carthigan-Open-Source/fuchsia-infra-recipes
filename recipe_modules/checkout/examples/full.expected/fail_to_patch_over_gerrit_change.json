@@ -3,7 +3,7 @@
     "cmd": [],
     "name": "checkout",
     "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -54,7 +54,6 @@
       "[CACHE]/git",
       "-shared"
     ],
-    "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -106,7 +105,6 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "infra_step": true,
     "name": "checkout.get change details",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -136,7 +134,6 @@
       "minimal",
       "https://fuchsia.googlesource.com/manifest"
     ],
-    "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -154,7 +151,6 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
-    "infra_step": true,
     "name": "checkout.jiri update",
     "timeout": 2400,
     "~followup_annotations": [
@@ -175,7 +171,6 @@
       "-rebase=true",
       "refs/changes/00/100/5"
     ],
-    "infra_step": true,
     "name": "checkout.jiri patch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -189,7 +184,6 @@
       "[START_DIR]/garnet/patches.json",
       "/path/to/tmp/json"
     ],
-    "infra_step": true,
     "name": "checkout.read patches-json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -205,7 +199,6 @@
   },
   {
     "failure": {
-      "failure": {},
       "humanReason": "This patch overwrites the original gerrit change: PatchInput(ref='refs/changes/cc/aabbcc/1', host='fuchsia-review.googlesource.com', project='garnet')\nInline this patch into the change instead of specifying in patches.json"
     },
     "name": "$result"

@@ -3,9 +3,12 @@
 # found in the LICENSE file.
 
 from recipe_engine import recipe_test_api
+from RECIPE_MODULES.infra.jiri.api import JiriApi
 
 
 class JiriTestApi(recipe_test_api.RecipeTestApi):
+  # Exposed for use in examples
+  RebaseError = JiriApi.RebaseError
 
   @staticmethod
   def read_manifest_element(

@@ -176,7 +176,6 @@
       "[CACHE]/git",
       "-shared"
     ],
-    "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -228,7 +227,6 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "infra_step": true,
     "name": "checkout.get change details",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -256,7 +254,6 @@
       "manifest",
       "remote"
     ],
-    "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -274,7 +271,6 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
-    "infra_step": true,
     "name": "checkout.jiri update",
     "timeout": 2400,
     "~followup_annotations": [
@@ -297,7 +293,6 @@
       "deadbeef",
       "refs/changes/00/100/5"
     ],
-    "infra_step": true,
     "name": "checkout.jiri patch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -318,7 +313,6 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
-    "infra_step": true,
     "name": "checkout.jiri update (2)",
     "timeout": 2400,
     "~followup_annotations": [
@@ -335,7 +329,6 @@
       "-attempts=3",
       "-local-manifest=true"
     ],
-    "infra_step": true,
     "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -351,7 +344,6 @@
       "-attempts=3",
       "-local-manifest=true"
     ],
-    "infra_step": true,
     "name": "checkout.jiri fetch-packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -366,7 +358,6 @@
       "-j=50",
       "/path/to/tmp/json"
     ],
-    "infra_step": true,
     "name": "checkout.jiri source-manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

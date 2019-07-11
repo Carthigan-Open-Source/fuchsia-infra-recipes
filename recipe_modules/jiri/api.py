@@ -14,6 +14,11 @@ JIRI_VERSION = 'git_revision:c76f9edefeb0eac2cf89d9ff6f5bb6df44477922'
 class JiriApi(recipe_api.RecipeApi):
   """JiriApi provides support for Jiri managed checkouts."""
 
+  class RebaseError(recipe_api.StepFailure):
+    # Keep in sync with
+    # https://fuchsia.googlesource.com/jiri/+/master/cmd/jiri/patch.go
+    EXIT_CODE = 24
+
   def __init__(self, *args, **kwargs):
     super(JiriApi, self).__init__(*args, **kwargs)
     self._jiri_executable = None
@@ -343,16 +348,33 @@ class JiriApi(recipe_api.RecipeApi):
         *cmd, step_test_data=lambda: self.test_api.project(test_data), **kwargs)
     return step.json.output
 
-  def patch(
-      self,
-      ref,
-      host=None,
-      project=None,
-      delete=False,
-      force=False,
-      rebase=False,
-      rebase_revision='',  # Causes an error if set and rebase=False
-      cherrypick=False):
+  def patch(self,
+            ref,
+            host=None,
+            project=None,
+            delete=False,
+            force=False,
+            rebase=False,
+            rebase_revision='',
+            cherrypick=False):
+    """Patches in a CL to the current workspace.
+
+    Args:
+      ref (str): The git ref to patch in.
+      host (str): The gerrit host from which to retrieve the ref.
+      project (str): The gerrit project (repo) from which to retrieve the ref.
+      delete (bool): Delete the existing branch if already exists.
+      force (bool): Use -force when deleting the existing branch.
+      rebase (bool): Rebase the patch on top of rebase_revision after downloading it.
+      rebase_revision (str): The revision on which to rebase.
+      cherrypick (bool): Cherrypick instead of check out.
+
+    Raises:
+      RebaseError: If the command failed due to being unable to rebase the
+        patch on top of HEAD.
+    Returns:
+      StepData for the patch step.
+    """
     cmd = ['patch']
     if host:
       cmd.extend(['-host', host])
@@ -370,7 +392,10 @@ class JiriApi(recipe_api.RecipeApi):
       cmd.extend(['-cherry-pick=true'])
     cmd.extend([ref])
 
-    return self(*cmd)
+    step_result = self(*cmd, ok_ret=(0, JiriApi.RebaseError.EXIT_CODE))
+    if step_result.retcode == JiriApi.RebaseError.EXIT_CODE:
+      raise JiriApi.RebaseError('Failed to rebase')
+    return step_result
 
   def override(self, project, remote, new_revision='HEAD'):
     """Overrides a given project entry with a new revision.

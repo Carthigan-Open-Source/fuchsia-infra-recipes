@@ -524,20 +524,16 @@
       "-force=true",
       "refs/changes/1/2/3"
     ],
-    "name": "jiri patch"
+    "name": "jiri patch",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
   },
   {
-    "cmd": [
-      "[START_DIR]/cipd/jiri/jiri",
-      "project",
-      "-vv",
-      "-time",
-      "-j=50",
-      "-clean-all"
-    ],
-    "name": "jiri project clean"
-  },
-  {
+    "failure": {
+      "failure": {},
+      "humanReason": "Step('jiri patch') (retcode: 1)"
+    },
     "name": "$result"
   }
 ]

@@ -143,6 +143,17 @@ def GenTests(api):
   )
 
   yield api.checkout.test(
+      'local_integration_tryjob_patch_failure',
+      properties=dict(project='garnet',)) + api.step_data(
+          'checkout.jiri patch', retcode=1)
+
+  yield api.checkout.test(
+      'local_integration_tryjob_patch_rebase_failure',
+      properties=dict(project='garnet',),
+  ) + api.step_data(
+      'checkout.jiri patch', retcode=api.jiri.RebaseError.EXIT_CODE)
+
+  yield api.checkout.test(
       'local_integration_ci',
       tryjob=False,
   ) + api.buildbucket.ci_build(
