@@ -109,14 +109,24 @@ def RunSteps(api, project, manifest, remote):
   with api.context(cwd=recipes_path):
     subbuild_ids = []
     for b in builders:
-      with api.step.nest(b.replace('.', '_')):
+      with api.step.nest(b.replace('.', '_')) as outer_step:
         testing_cl = 'https://fuchsia-review.googlesource.com/c/fuchsia/+/300448'
 
         led_name = 'luci.{}'.format(b.replace('/', ':'))
         res = (
             api.led('get-builder', led_name).then('edit-recipe-bundle').then(
                 'edit-cr-cl', testing_cl).then('launch'))
-      subbuild_ids.append(res.result['swarming']['task_id'])
+
+        # Grabbing link from substep to show in unexpanded main step.  The led
+        # module has very similar code, but getting to that link requires
+        # expanding this step in the UI.
+        # https://chromium.googlesource.com/infra/luci/recipes-py/+/c311cdcc/recipe_modules/led/api.py#83
+        swarming = res.result['swarming']
+        outer_step.presentation.links['Swarming task'] = (
+            'https://%s/task?id=%s' %
+            (swarming['host_name'], swarming['task_id']))
+
+        subbuild_ids.append(swarming['task_id'])
 
   # TODO(IN-1239) Create build steps and use api.cq to collect results.
   # For now, faking the results of swarming.collect into looking like steps.

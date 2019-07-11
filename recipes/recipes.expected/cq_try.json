@@ -351,7 +351,10 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia_try/fuchsia-x64-debug"
+    "name": "fuchsia_try/fuchsia-x64-debug",
+    "~followup_annotations": [
+      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=deadbeef@@@"
+    ]
   },
   {
     "cmd": [
@@ -448,7 +451,10 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia_try/fuchsia-arm64-debug"
+    "name": "fuchsia_try/fuchsia-arm64-debug",
+    "~followup_annotations": [
+      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=defaced@@@"
+    ]
   },
   {
     "cmd": [
