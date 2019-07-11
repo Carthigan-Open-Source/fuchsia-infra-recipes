@@ -36,8 +36,8 @@ class TestBed(object):
 
   def register(self, api, name, handler, build):
     self._tests[name] = {
-        "handler": handler,
-        "build": build,
+        'handler': handler,
+        'build': build,
     }
     return api.test(name) + api.properties(test=name)
 
@@ -57,8 +57,8 @@ def RunSteps(api, test):
 def ExpectSuccess(api, build):
   message = api.spec.load_from_build(
       build=build,
-      spec_remote="https://fuchsia.googlesource.com/fuchsia",
-      spec_dir="specs",
+      spec_remote='https://fuchsia.googlesource.com/fuchsia',
+      spec_dir='specs',
       Type=ExampleSpec,
   )
   assert message == TestProtoMessage, message
@@ -68,8 +68,8 @@ def ExpectNotFoundError(api, build):
   try:
     api.spec.load_from_build(
         build=build,
-        spec_remote="https://fuchsia.googlesource.com/fuchsia",
-        spec_dir="specs",
+        spec_remote='https://fuchsia.googlesource.com/fuchsia',
+        spec_dir='specs',
         Type=ExampleSpec,
     )
   except api.spec.NotFoundError:
@@ -80,8 +80,8 @@ def ExpectParseError(api, build):
   try:
     api.spec.load_from_build(
         build=build,
-        spec_remote="https://fuchsia.googlesource.com/fuchsia",
-        spec_dir="specs",
+        spec_remote='https://fuchsia.googlesource.com/fuchsia',
+        spec_dir='specs',
         Type=ExampleSpec,
     )
   except api.spec.ParseError:
@@ -96,7 +96,7 @@ def GenTests(api):
               project='project',
               ref='refs/heads/master',
               id='deadbeef',
-          ),),)
+          )))
 
   spec_name = 'spec.cfg'
 
@@ -104,7 +104,7 @@ def GenTests(api):
   yield (
       testbed.register(
           api,
-          name="spec_file_not_found",
+          name='spec_file_not_found',
           handler=ExpectNotFoundError,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
@@ -115,7 +115,7 @@ def GenTests(api):
   yield (
       testbed.register(
           api,
-          name="spec_file_not_found_fallback_succeeds",
+          name='spec_file_not_found_fallback_succeeds',
           handler=ExpectNotFoundError,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
@@ -127,7 +127,7 @@ def GenTests(api):
   yield (
       testbed.register(
           api,
-          name="fatal_error",
+          name='fatal_error',
           handler=ExpectNotFoundError,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
@@ -136,7 +136,7 @@ def GenTests(api):
   yield (
       testbed.register(
           api,
-          name="spec_file_is_empty",
+          name='spec_file_is_empty',
           handler=ExpectParseError,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
@@ -145,7 +145,7 @@ def GenTests(api):
   yield (
       testbed.register(
           api,
-          name="parse_error",
+          name='parse_error',
           handler=ExpectParseError,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
@@ -154,7 +154,7 @@ def GenTests(api):
   yield (
       testbed.register(
           api,
-          name="spec_file_is_ok",
+          name='spec_file_is_ok',
           handler=ExpectSuccess,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
