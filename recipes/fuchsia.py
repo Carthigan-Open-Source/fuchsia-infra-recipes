@@ -165,7 +165,7 @@ def RunSteps(api, spec_remote, tryjob):
 
   # Check for properly formatted JSON in commit message before build
   multipliers_path = None
-  if tryjob and spec.test.test_in_shards:
+  if bb_input.gerrit_changes and spec.test.test_in_shards:
     with api.step.nest('test multipliers'):
       # Get project dir for gerrit change from source manifest
       gerrit_change = bb_input.gerrit_changes[0]
