@@ -427,7 +427,7 @@
   },
   {
     "cmd": [],
-    "name": "luci_fuchsia_try_fuchsia-x64-debug"
+    "name": "fuchsia_try/fuchsia-x64-debug"
   },
   {
     "cmd": [
@@ -441,7 +441,7 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "luci_fuchsia_try_fuchsia-x64-debug.ensure_installed",
+    "name": "fuchsia_try/fuchsia-x64-debug.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -464,7 +464,7 @@
       "luci.fuchsia.try:fuchsia-x64-debug"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "luci_fuchsia_try_fuchsia-x64-debug.led get-builder",
+    "name": "fuchsia_try/fuchsia-x64-debug.led get-builder",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -479,8 +479,23 @@
       "edit-recipe-bundle"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "luci_fuchsia_try_fuchsia-x64-debug.led edit-recipe-bundle",
+    "name": "fuchsia_try/fuchsia-x64-debug.led edit-recipe-bundle",
     "stdin": "{\"task_data\": \"foo\"}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/led/led",
+      "edit-cr-cl",
+      "https://fuchsia-review.googlesource.com/c/fuchsia/+/300448"
+    ],
+    "cwd": "[START_DIR]/infra/recipes",
+    "name": "fuchsia_try/fuchsia-x64-debug.led edit-cr-cl",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
@@ -494,7 +509,7 @@
       "launch"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "luci_fuchsia_try_fuchsia-x64-debug.led launch",
+    "name": "fuchsia_try/fuchsia-x64-debug.led launch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -509,7 +524,7 @@
   },
   {
     "cmd": [],
-    "name": "luci_fuchsia_try_fuchsia-arm64-debug"
+    "name": "fuchsia_try/fuchsia-arm64-debug"
   },
   {
     "cmd": [
@@ -518,7 +533,7 @@
       "luci.fuchsia.try:fuchsia-arm64-debug"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "luci_fuchsia_try_fuchsia-arm64-debug.led get-builder",
+    "name": "fuchsia_try/fuchsia-arm64-debug.led get-builder",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -533,8 +548,23 @@
       "edit-recipe-bundle"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "luci_fuchsia_try_fuchsia-arm64-debug.led edit-recipe-bundle",
+    "name": "fuchsia_try/fuchsia-arm64-debug.led edit-recipe-bundle",
     "stdin": "{\"task_data\": \"foo\"}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/led/led",
+      "edit-cr-cl",
+      "https://fuchsia-review.googlesource.com/c/fuchsia/+/300448"
+    ],
+    "cwd": "[START_DIR]/infra/recipes",
+    "name": "fuchsia_try/fuchsia-arm64-debug.led edit-cr-cl",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
@@ -548,7 +578,7 @@
       "launch"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "luci_fuchsia_try_fuchsia-arm64-debug.led launch",
+    "name": "fuchsia_try/fuchsia-arm64-debug.led launch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

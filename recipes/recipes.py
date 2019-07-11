@@ -98,8 +98,8 @@ def RunSteps(api, project, manifest, remote):
 
   # TODO(IN-1239) Don't use hardcoded builder list.
   builders = [
-      'luci.fuchsia.try:fuchsia-x64-debug',
-      'luci.fuchsia.try:fuchsia-arm64-debug',
+      'fuchsia.try/fuchsia-x64-debug',
+      'fuchsia.try/fuchsia-arm64-debug',
   ]
 
   affected_recipes = get_affected_recipes(api)
@@ -112,9 +112,13 @@ def RunSteps(api, project, manifest, remote):
   with api.context(cwd=recipes_path):
     subbuild_ids = []
     for b in builders:
-      with api.step.nest(b.replace('.', '_').replace(':', '_')):
+      with api.step.nest(b.replace('.', '_')):
+        testing_cl = 'https://fuchsia-review.googlesource.com/c/fuchsia/+/300448'
+
+        led_name = 'luci.{}'.format(b.replace('/', ':'))
         res = (
-            api.led('get-builder', b).then('edit-recipe-bundle').then('launch'))
+            api.led('get-builder', led_name).then('edit-recipe-bundle').then(
+                'edit-cr-cl', testing_cl).then('launch'))
       subbuild_ids.append(res.result['swarming']['task_id'])
 
   # TODO(IN-1239) Create build steps and use api.cq to collect results.
@@ -182,8 +186,8 @@ def GenTests(api):
   yield (api.test('cq_try') +
          api.gitiles.refs('refs', ['refs/heads/master', 'c' * 40]) +
          affected_recipes_data(['fuchsia']) +
-         led_step_data('luci_fuchsia_try_fuchsia-x64-debug', 'deadbeef') +
-         led_step_data('luci_fuchsia_try_fuchsia-arm64-debug', 'defaced') +
+         led_step_data('fuchsia_try/fuchsia-x64-debug', 'deadbeef') +
+         led_step_data('fuchsia_try/fuchsia-arm64-debug', 'defaced') +
          api.buildbucket.try_build(
              git_repo='https://fuchsia.googlesource.com/infra/recipes') +
          api.properties.tryserver(
@@ -220,8 +224,8 @@ def GenTests(api):
     props +
     ci_build +
     affected_recipes_data(['fuchsia']) +
-    led_step_data('luci_fuchsia_try_fuchsia-x64-debug', 'deadbeef') +
-    led_step_data('luci_fuchsia_try_fuchsia-arm64-debug', 'defaced') +
+    led_step_data('fuchsia_try/fuchsia-x64-debug', 'deadbeef') +
+    led_step_data('fuchsia_try/fuchsia-arm64-debug', 'defaced') +
     collect_step_data([task_result(1), task_result(2)]))
 
   yield (
@@ -229,16 +233,16 @@ def GenTests(api):
     props +
     ci_build +
     affected_recipes_data(['fuchsia']) +
-    led_step_data('luci_fuchsia_try_fuchsia-x64-debug', 'deadbeef') +
-    led_step_data('luci_fuchsia_try_fuchsia-arm64-debug', None, retcode=-1))
+    led_step_data('fuchsia_try/fuchsia-x64-debug', 'deadbeef') +
+    led_step_data('fuchsia_try/fuchsia-arm64-debug', None, retcode=-1))
 
   yield (
     api.test('one_pass_one_fail') +
     props +
     ci_build +
     affected_recipes_data(['fuchsia']) +
-    led_step_data('luci_fuchsia_try_fuchsia-x64-debug', 'deadbeef') +
-    led_step_data('luci_fuchsia_try_fuchsia-arm64-debug', 'defaced') +
+    led_step_data('fuchsia_try/fuchsia-x64-debug', 'deadbeef') +
+    led_step_data('fuchsia_try/fuchsia-arm64-debug', 'defaced') +
     collect_step_data([task_result(1), task_result(2, failed=True)]))
 
   yield (
