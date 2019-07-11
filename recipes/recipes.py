@@ -90,12 +90,6 @@ def RunSteps(api, project, manifest, remote):
   with api.context(cwd=recipes_path):
     api.python('test', api.context.cwd.join('recipes.py'), args=['test', 'run'])
 
-  # Check out the current change.
-  commit = bb_build.input.gitiles_commit
-  url = 'https://{}/{}'.format(commit.host, commit.project)
-  checkout_path = api.path['start_dir'].join('checkout')
-  api.git.checkout(url=url, ref=commit.ref, path=checkout_path)
-
   # TODO(IN-1239) Don't use hardcoded builder list.
   builders = [
       'fuchsia.try/fuchsia-x64-debug',
