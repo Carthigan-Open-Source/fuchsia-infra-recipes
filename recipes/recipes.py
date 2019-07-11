@@ -112,8 +112,9 @@ def RunSteps(api, project, manifest, remote):
   with api.context(cwd=recipes_path):
     subbuild_ids = []
     for b in builders:
-      res = (
-          api.led('get-builder', b).then('edit-recipe-bundle').then('launch'))
+      with api.step.nest(b.replace('.', '_').replace(':', '_')):
+        res = (
+            api.led('get-builder', b).then('edit-recipe-bundle').then('launch'))
       subbuild_ids.append(res.result['swarming']['task_id'])
 
   # TODO(IN-1239) Create build steps and use api.cq to collect results.
@@ -144,32 +145,27 @@ def RunSteps(api, project, manifest, remote):
 
 def GenTests(api):
   #yapf:disable
-  def led_step_data(i, task_id, retcode=0):
-    i_part = '' if i == 1 else ' ({})'.format(i)
-
-    if task_id:
-      launch_data = {
-          'swarming': {
-              'host_name': 'chromium-swarm.appspot.com',
-              'task_id': task_id,
-          }
-      }
-    else:
-      launch_data = {}
-
-    get_builder_data = api.step_data(
-        'led get-builder' + i_part,
+  def led_step_data(name, task_id=0, retcode=0):
+    get_builder_step_data = api.step_data(
+        '{}.led get-builder'.format(name),
         stdout=api.json.output({'task_data': 'foo'}),
         retcode=retcode)
 
-    launch_data = api.step_data(
-        'led launch' + i_part,
+    launch_data = {
+        'swarming': {
+            'host_name': 'chromium-swarm.appspot.com',
+            'task_id': task_id or 0,
+        }
+    }
+
+    launch_step_data = api.step_data(
+        '{}.led launch'.format(name),
         stdout=api.json.output(launch_data),
         retcode=retcode)
 
     if retcode:
-      return get_builder_data
-    return get_builder_data + launch_data
+      return get_builder_step_data
+    return get_builder_step_data + launch_step_data
 
   def affected_recipes_data(recipes,
                             error=None,
@@ -186,8 +182,8 @@ def GenTests(api):
   yield (api.test('cq_try') +
          api.gitiles.refs('refs', ['refs/heads/master', 'c' * 40]) +
          affected_recipes_data(['fuchsia']) +
-         led_step_data(1, 'deadbeef') +
-         led_step_data(2, 'defaced') +
+         led_step_data('luci_fuchsia_try_fuchsia-x64-debug', 'deadbeef') +
+         led_step_data('luci_fuchsia_try_fuchsia-arm64-debug', 'defaced') +
          api.buildbucket.try_build(
              git_repo='https://fuchsia.googlesource.com/infra/recipes') +
          api.properties.tryserver(
@@ -224,8 +220,8 @@ def GenTests(api):
     props +
     ci_build +
     affected_recipes_data(['fuchsia']) +
-    led_step_data(1, 'deadbeef') +
-    led_step_data(2, 'defaced') +
+    led_step_data('luci_fuchsia_try_fuchsia-x64-debug', 'deadbeef') +
+    led_step_data('luci_fuchsia_try_fuchsia-arm64-debug', 'defaced') +
     collect_step_data([task_result(1), task_result(2)]))
 
   yield (
@@ -233,16 +229,16 @@ def GenTests(api):
     props +
     ci_build +
     affected_recipes_data(['fuchsia']) +
-    led_step_data(1, 'deadbeef') +
-    led_step_data(2, None, retcode=-1))
+    led_step_data('luci_fuchsia_try_fuchsia-x64-debug', 'deadbeef') +
+    led_step_data('luci_fuchsia_try_fuchsia-arm64-debug', None, retcode=-1))
 
   yield (
     api.test('one_pass_one_fail') +
     props +
     ci_build +
     affected_recipes_data(['fuchsia']) +
-    led_step_data(1, 'deadbeef') +
-    led_step_data(2, 'defaced') +
+    led_step_data('luci_fuchsia_try_fuchsia-x64-debug', 'deadbeef') +
+    led_step_data('luci_fuchsia_try_fuchsia-arm64-debug', 'defaced') +
     collect_step_data([task_result(1), task_result(2, failed=True)]))
 
   yield (
