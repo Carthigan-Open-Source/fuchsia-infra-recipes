@@ -17,7 +17,7 @@
       "-root",
       "[CACHE]/isolated_client",
       "-ensure-file",
-      "infra/tools/luci/isolated/${platform} git_revision:4520b945a32ae72645adf048ff86bfdc87ac9810",
+      "infra/tools/luci/isolated/${platform} git_revision:81f8525a0214a266d8ad33d072a7b23c89d51752",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -29,7 +29,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:452\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:81f\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/isolated/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -850,9 +850,9 @@
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@Swarming task UI: fuchsia-0000@https://example.swarmingserver.appspot.com/task?id=0@@@",
-      "@@@STEP_LINK@Swarming task UI: fuchsia-0001@https://example.swarmingserver.appspot.com/task?id=1@@@",
-      "@@@STEP_LINK@Swarming task UI: fuchsia-0002@https://example.swarmingserver.appspot.com/task?id=2@@@"
+      "@@@STEP_LINK@task UI: fuchsia-0000@https://example.swarmingserver.appspot.com/task?id=0@@@",
+      "@@@STEP_LINK@task UI: fuchsia-0001@https://example.swarmingserver.appspot.com/task?id=1@@@",
+      "@@@STEP_LINK@task UI: fuchsia-0002@https://example.swarmingserver.appspot.com/task?id=2@@@"
     ]
   },
   {
@@ -937,82 +937,15 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@Swarming task output: fuchsia-0002@hello world!@@@",
-      "@@@STEP_LOG_END@Swarming task output: fuchsia-0002@@@",
-      "@@@STEP_LOG_LINE@Swarming task output: fuchsia-0000@hello world!@@@",
-      "@@@STEP_LOG_END@Swarming task output: fuchsia-0000@@@",
-      "@@@STEP_LOG_LINE@Swarming task output: fuchsia-0001@hello world!@@@",
-      "@@@STEP_LOG_END@Swarming task output: fuchsia-0001@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "fuchsia-0002 test results",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@timed out@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_END@symbolized logs@@@",
-      "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
-      "@@@STEP_LOG_END@kernel log@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CLEANUP]/build-artifacts_tmp_1/symbolize_tool",
-      "-level",
-      "debug",
-      "-ids",
-      "[CLEANUP]/build-artifacts_tmp_1/ids.txt",
-      "-llvm-symbolizer",
-      "[CLEANUP]/build-artifacts_tmp_1/llvm_symbolizer",
-      "-json-output",
-      "[CLEANUP]/symbolizer-output.json"
-    ],
-    "infra_step": true,
-    "name": "fuchsia-0002 test results.symbolize logs",
-    "stdin": "hello world!",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_3/810/syslog.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "fuchsia-0002 test results.read syslog.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_3/810/serial.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "fuchsia-0002 test results.read serial.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_LOG_LINE@task stdout&#x2f;stderr: fuchsia-0000@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout&#x2f;stderr: fuchsia-0000@@@",
+      "@@@STEP_LOG_LINE@task stdout&#x2f;stderr: fuchsia-0001@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout&#x2f;stderr: fuchsia-0001@@@",
+      "@@@STEP_LOG_LINE@task stdout&#x2f;stderr: fuchsia-0002@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout&#x2f;stderr: fuchsia-0002@@@",
+      "@@@STEP_LINK@task isolated outputs: fuchsia-0000@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
+      "@@@STEP_LINK@task isolated outputs: fuchsia-0001@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
+      "@@@STEP_LINK@task isolated outputs: fuchsia-0002@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
   },
   {
@@ -1341,6 +1274,76 @@
     ],
     "infra_step": true,
     "name": "fuchsia-0001 test results.remove out.tar",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia-0002 test results",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@timed out@@@",
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_END@symbolized logs@@@",
+      "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
+      "@@@STEP_LOG_END@kernel log@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@syslog.txt@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial.txt@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/build-artifacts_tmp_1/symbolize_tool",
+      "-level",
+      "debug",
+      "-ids",
+      "[CLEANUP]/build-artifacts_tmp_1/ids.txt",
+      "-llvm-symbolizer",
+      "[CLEANUP]/build-artifacts_tmp_1/llvm_symbolizer",
+      "-json-output",
+      "[CLEANUP]/symbolizer-output.json"
+    ],
+    "infra_step": true,
+    "name": "fuchsia-0002 test results.symbolize logs",
+    "stdin": "hello world!",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_3/810/syslog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "fuchsia-0002 test results.read syslog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_3/810/serial.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "fuchsia-0002 test results.read serial.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
