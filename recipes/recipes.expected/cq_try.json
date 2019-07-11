@@ -532,7 +532,7 @@
     "cmd": [
       "[CACHE]/led/led",
       "get-builder",
-      "luci.fuchsia.ci:fuchsia-x64-debug"
+      "luci.fuchsia.try:fuchsia-x64-debug"
     ],
     "cwd": "[START_DIR]/infra/recipes",
     "name": "led get-builder",
@@ -579,7 +579,7 @@
     "cmd": [
       "[CACHE]/led/led",
       "get-builder",
-      "luci.fuchsia.ci:fuchsia-arm64-debug"
+      "luci.fuchsia.try:fuchsia-arm64-debug"
     ],
     "cwd": "[START_DIR]/infra/recipes",
     "name": "led get-builder (2)",
