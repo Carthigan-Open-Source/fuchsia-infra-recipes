@@ -16,6 +16,7 @@ DEPS = [
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
+    'recipe_engine/file',
     'recipe_engine/json',
     'recipe_engine/led',
     'recipe_engine/path',
@@ -34,6 +35,40 @@ PROPERTIES = {
     'remote':
         Property(kind=str, help='Remote manifest repository'),
 }
+
+
+def get_affected_recipes(api):
+  """Collect affected recipes. For now assume we care about all recipes."""
+
+  with api.step.nest('get_affected_recipes'):
+    recipes_path = api.path['start_dir'].join('infra').join('recipes')
+    recipe_files = api.file.listdir(
+        'ls-recipes',
+        recipes_path.join('recipes'),
+        test_data=['recipes.py', 'fuchsia.py', 'sdk.expected', 'foo'])
+    recipes = []
+    for recipe_file in recipe_files:
+      name, ext = api.path.splitext(recipe_file)
+      if ext == '.py':
+        recipes.append(api.path.basename(name))
+
+    # Note that this command looks at the differences present in the most
+    # recent commit. It ignores any local changes.
+    # TODO(IN-1239) do something intelligent if local changes are present
+    with api.context(cwd=recipes_path):
+      changed_files = api.git.get_changed_files(
+          commit='HEAD', test_data=['recipes/fuchsia.py', 'recipes/foo'])
+
+    res = api.step('recipes-analyze', [
+        recipes_path.join('recipes.py'), 'analyze',
+        api.json.input({
+            'recipes': recipes,
+            'files': changed_files
+        }),
+        api.json.output()
+    ])
+
+    return res.json.output['recipes']
 
 
 def RunSteps(api, project, manifest, remote):
@@ -66,6 +101,11 @@ def RunSteps(api, project, manifest, remote):
       'luci.fuchsia.try:fuchsia-x64-debug',
       'luci.fuchsia.try:fuchsia-arm64-debug',
   ]
+
+  affected_recipes = get_affected_recipes(api)
+  # TODO(IN-1239) Support more than fuchsia recipe.
+  if 'fuchsia' not in affected_recipes:
+    return
 
   # Spawn and collect all child builds. Do so within the recipes repository
   # (required for the 'edit-recipe-bundle' step).
@@ -131,8 +171,21 @@ def GenTests(api):
       return get_builder_data
     return get_builder_data + launch_data
 
+  def affected_recipes_data(recipes,
+                            error=None,
+                            invalid_recipes=(),
+                            step_name='get_affected_recipes.recipes-analyze'):
+    output = {
+        'recipes': list(recipes),
+        'error': error or '',
+        'invalidRecipes': list(invalid_recipes),
+    }
+    retcode = -1 if error else 0
+    return api.step_data(step_name, api.json.output(output), retcode=retcode)
+
   yield (api.test('cq_try') +
          api.gitiles.refs('refs', ['refs/heads/master', 'c' * 40]) +
+         affected_recipes_data(['fuchsia']) +
          led_step_data(1, 'deadbeef') +
          led_step_data(2, 'defaced') +
          api.buildbucket.try_build(
@@ -170,6 +223,7 @@ def GenTests(api):
     api.test('two_pass') +
     props +
     ci_build +
+    affected_recipes_data(['fuchsia']) +
     led_step_data(1, 'deadbeef') +
     led_step_data(2, 'defaced') +
     collect_step_data([task_result(1), task_result(2)]))
@@ -178,6 +232,7 @@ def GenTests(api):
     api.test('one_pass_one_broken') +
     props +
     ci_build +
+    affected_recipes_data(['fuchsia']) +
     led_step_data(1, 'deadbeef') +
     led_step_data(2, None, retcode=-1))
 
@@ -185,8 +240,15 @@ def GenTests(api):
     api.test('one_pass_one_fail') +
     props +
     ci_build +
+    affected_recipes_data(['fuchsia']) +
     led_step_data(1, 'deadbeef') +
     led_step_data(2, 'defaced') +
     collect_step_data([task_result(1), task_result(2, failed=True)]))
+
+  yield (
+      api.test('fuchsia_recipe_unaffected') +
+      props +
+      ci_build +
+      affected_recipes_data(['qemu']))
 
   #yapf:enable
