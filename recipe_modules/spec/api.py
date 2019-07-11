@@ -6,8 +6,9 @@ from google.protobuf import text_format as textpb
 from recipe_engine import recipe_api
 
 import base64
+import os
 
-BUILD_INIT_VERSION = 'git_revision:1a4351effa57e9ee52a456d46b70a7d315274733'
+BUILD_INIT_VERSION = 'git_revision:aa291e29c67583e0833e94b458a49ab82333606a'
 
 
 class SpecApi(recipe_api.RecipeApi):
@@ -48,6 +49,8 @@ class SpecApi(recipe_api.RecipeApi):
       build: The BB build, with a resolved build input  (See BuildInputResolverApi).
       spec_remote (string): URL of the specs git repository.
       spec_dir (string): The directory within spec_remote containing specs.
+        Specifically we'll look for the spec in
+        "<spec_dir>/<project>/specs/<bucket>/<builder>.textproto".
 
     Returns:
       spec (Type): The parsed proto API spec.
@@ -62,12 +65,15 @@ class SpecApi(recipe_api.RecipeApi):
     # build_init takes a text build.proto on stdin. base64 encode just in case
     # the input contains non utf-8 text which breaks logdog.
     build_msg = base64.b64encode(build.SerializeToString())
+    # This path is relative to the git remote, and doesn't contain any local
+    # directory placeholder, so it's safe to use os.path.join() rather than
+    # the standard recipe idiom of <Path object>.join().
+    spec_path = os.path.join(spec_dir, build.builder.project, 'specs',
+                             build.builder.bucket,
+                             build.builder.builder + '.textproto')
     cmd = [
-        self._build_init_path,
-        '-spec_remote',
-        spec_remote,
-        '-spec_dir',
-        spec_dir,
+        self._build_init_path, '-spec_remote', spec_remote, '-spec_path',
+        spec_path, '-spec_dir', ''
     ]
 
     # build_init creates a git checkout. Do this in separate directory to avoid
@@ -80,6 +86,21 @@ class SpecApi(recipe_api.RecipeApi):
           stdout=self.m.raw_io.output(),
           ok_ret=(0, 2)  # 0 = ok, 2 = file not found.
       )
+
+    if step_result.retcode == 2:
+      # Temporarily fall back to using old code path. TODO(IN-1227): Remove.
+      cmd = [
+          self._build_init_path, '-spec_remote', spec_remote, '-spec_dir',
+          spec_dir
+      ]
+      with self.m.context(cwd=self.m.path.mkdtemp('build_init_workspace')):
+        step_result = self.m.step(
+            name='build_init fallback',
+            cmd=cmd,
+            stdin=self.m.raw_io.input_text(data=build_msg),
+            stdout=self.m.raw_io.output(),
+            ok_ret=(0, 2)  # 0 = ok, 2 = file not found.
+        )
 
     if step_result.retcode == 2:
       raise SpecApi.NotFoundError()
