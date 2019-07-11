@@ -143,7 +143,11 @@
   },
   {
     "cmd": [],
-    "name": "get_affected_recipes"
+    "name": "get_affected_recipes",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@affected recipes@qemu@@@",
+      "@@@STEP_LOG_END@affected recipes@@@"
+    ]
   },
   {
     "cmd": [

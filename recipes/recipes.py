@@ -40,7 +40,7 @@ PROPERTIES = {
 def get_affected_recipes(api):
   """Collect affected recipes. For now assume we care about all recipes."""
 
-  with api.step.nest('get_affected_recipes'):
+  with api.step.nest('get_affected_recipes') as outer_step:
     recipes_path = api.path['start_dir'].join('infra').join('recipes')
     recipe_files = api.file.listdir(
         'ls-recipes',
@@ -67,6 +67,9 @@ def get_affected_recipes(api):
         }),
         api.json.output()
     ])
+
+    outer_step.presentation.logs['affected recipes'] = res.json.output[
+        'recipes']
 
     return res.json.output['recipes']
 
