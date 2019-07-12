@@ -512,27 +512,6 @@
   },
   {
     "cmd": [],
-    "name": "get build_info_version"
-  },
-  {
-    "cmd": [
-      "git",
-      "show",
-      "HEAD",
-      "--format=%B",
-      "--no-patch"
-    ],
-    "cwd": "[CLEANUP]/snapshot_repo",
-    "name": "get build_info_version.git show",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@commit message@[release] 19700101_00_RC07@@@",
-      "@@@STEP_LOG_LINE@commit message@other stuff@@@",
-      "@@@STEP_LOG_END@commit message@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "build"
   },
   {
@@ -548,7 +527,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" build_info_version=\"19700101_00_RC07\" gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=true target_cpu=\"x64\" use_goma=true"
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=true target_cpu=\"x64\" use_goma=true"
     ],
     "name": "build.build fuchsia.gn gen",
     "~followup_annotations": [

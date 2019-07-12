@@ -664,22 +664,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     # We need to modify the arguments when setting up toolchain so make a copy.
     gn_args = copy.copy(gn_args) if gn_args else []
-    if checkout.checkout_snapshot:
-      # Special handling for release snapshots
-      with self.m.step.nest('get build_info_version'):
-        # In the case of releases, the snapshot file is produced by a commit
-        # with a well defined message format. If we can extract the release
-        # name, we pass it into to the build as the version string.
-        snapshot_dir = self.m.path.dirname(checkout.snapshot_file)
-        with self.m.context(cwd=self.m.path.abs_to_path(snapshot_dir)):
-          commit_msg = self.m.git.get_commit_message(
-              step_test_data=lambda: self.m.raw_io.test_api.stream_output(
-                  '[release] 19700101_00_RC07\nother stuff'))
-        match = re.match(self.m.release.COMMIT_MESSAGE_PATTERN, commit_msg)
-        if match:
-          gn_args.append('build_info_version="%s"' %
-                         match.group('candidate_name'))
-    elif checkout.release_version:
+    if checkout.release_version:
       gn_args.append('build_info_version="{version}"'.format(
           version=checkout.release_version))
 

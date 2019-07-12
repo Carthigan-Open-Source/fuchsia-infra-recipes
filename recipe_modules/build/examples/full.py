@@ -244,11 +244,6 @@ def GenTests(api):
       'goma_local_cache',
       properties=dict(goma_local_cache=True),
   )
-  yield api.build.test(
-      'release',
-      build_type='release',
-      properties=dict(checkout_snapshot=True,),
-  )
 
   yield api.build.test(
       'release_with_version',

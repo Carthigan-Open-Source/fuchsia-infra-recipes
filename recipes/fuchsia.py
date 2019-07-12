@@ -34,7 +34,6 @@ DEPS = [
     'infra/hash',
     'infra/jiri',
     'infra/jsonutil',
-    'infra/release',
     'infra/tar',
     'infra/testsharder',
     'infra/testing',
