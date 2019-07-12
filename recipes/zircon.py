@@ -215,7 +215,9 @@ def RunCoreTestsInQEMU(api, target, build_dir):
 
   ensure_file = api.cipd.EnsureFile()
   ensure_file.add_package(
-      'fuchsia/qemu/${platform}', api.testing.qemu_version, subdir='qemu')
+      'fuchsia/third_party/qemu/${platform}',
+      api.testing.qemu_version,
+      subdir='qemu')
   ensure_file.add_package('fuchsia/tools/botanist/${platform}',
                           api.testing.botanist_version)
 

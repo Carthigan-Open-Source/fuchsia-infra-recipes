@@ -20,7 +20,7 @@ RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 
 BOTANIST_CIPD_VERSION = 'git_revision:e53a7a8417bc4073d92d5f0fd138cd53acdb1143'
 TESTRUNNER_CIPD_VERSION = 'git_revision:4f136c3778538a68dbb60df323f5cc084dbb0290'
-QEMU_CIPD_VERSION = 'git_revision:0f0027d617976b4cbb7b937d5836f8ef0ac25ba1'
+QEMU_CIPD_VERSION = 'git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f'
 
 # Name of BigQuery project and table for uploading artifacts.
 BIGQUERY_PROJECT = 'fuchsia-infra'
@@ -406,7 +406,7 @@ class _ShardedTestRunner(object):
             qemu_config,
             indent=2)
         ensure_file.add_package(
-            'fuchsia/qemu/${platform}',
+            'fuchsia/third_party/qemu/${platform}',
             self._api.testing.qemu_version,
             subdir='qemu')
 
@@ -966,7 +966,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     ensure_file = self.m.cipd.EnsureFile()
     ensure_file.add_package(
-        'fuchsia/qemu/linux-%s' % cipd_arch, self.qemu_version, subdir='qemu')
+        'fuchsia/third_party/qemu/linux-%s' % cipd_arch,
+        self.qemu_version,
+        subdir='qemu')
     ensure_file.add_package('fuchsia/tools/botanist/linux-%s' % cipd_arch,
                             self.botanist_version)
 
