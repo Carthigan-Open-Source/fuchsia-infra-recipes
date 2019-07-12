@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building and publishing CIPD prebuilts"""
 
-from recipe_engine.config import List
+from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -20,11 +20,18 @@ DEPS = [
     'recipe_engine/step',
 ]
 
+TARGETS = ['arm64', 'x64']
+
 PROPERTIES = {
     'cipd_pkg_prefix':
         Property(
             kind=str,
             help='The CIPD prefix where the tool binaries should be uploaded',
+            default=None),
+    'cipd_pkg_name':
+        Property(
+            kind=str,
+            help='The exact CIPD path where the tool binaries should be uploaded (overrides cipd_pkg_prefix)',
             default=None),
     'manifest':
         Property(kind=str, help='Jiri manifest to use'),
@@ -37,6 +44,10 @@ PROPERTIES = {
         Property(kind=List(basestring), help='Packages to build', default=[]),
     'product':
         Property(kind=str, help='Product to build', default=None),
+    'board':
+        Property(kind=str, help='Board to build', default=None),
+    'target':
+        Property(kind=Enum(*TARGETS), help='Target to build'),
     'project':
         Property(kind=str, help='Jiri remote manifest project', default=None),
     'remote':
@@ -50,8 +61,8 @@ PROPERTIES = {
 
 
 # TODO(IN-581): Extract common UploadPackage functionality to api.cipd
-def UploadPackage(api, bin_dir, bin_name, cipd_pkg_prefix, revision, remote,
-                  platform):
+def UploadPackage(api, bin_dir, bin_name, cipd_pkg_prefix, cipd_pkg_name,
+                  revision, remote, platform):
   """Creates and uploads a CIPD package containing the tool at '$bin_dir/$bin_name'.
 
   The tool is published to CIPD under the path '$cipd_pkg_prefix/$bin_name/$platform'
@@ -61,11 +72,13 @@ def UploadPackage(api, bin_dir, bin_name, cipd_pkg_prefix, revision, remote,
     bin_dir: The absolute path to the parent directory of bin_name.
     bin_name: The name of the tool binary
     cipd_pkg_prefix: The CIPD package prefix where the tool binary should be uploaded
+    cipd_pkg_name: The CIPD package path where the tool binary should be uploaded
     revision: The revision at which the tool binary was built
     remote: The git remote where code for the tool binary lives
   """
 
-  cipd_pkg_name = '%s/%s/%s' % (cipd_pkg_prefix, bin_name, platform)
+  cipd_pkg_name = cipd_pkg_name or '%s/%s/%s' % (cipd_pkg_prefix, bin_name,
+                                                 platform)
   pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
   if pins:
     api.step('Package is up-to-date', cmd=None)
@@ -87,10 +100,11 @@ def UploadPackage(api, bin_dir, bin_name, cipd_pkg_prefix, revision, remote,
   )
 
 
-def GetBinPathComponents(build_dir, ninja_target):
+def GetBinPathComponents(api, build_dir, ninja_target):
   """Returns a binary's path based on its ninja target.
 
   Args:
+    api: The RecipeApi object
     build_dir: The Fuchsia build output directory
     ninja_target: A specific Ninja target that was built
 
@@ -98,14 +112,24 @@ def GetBinPathComponents(build_dir, ninja_target):
     bin_dir: The absolute path to the parent directory of bin_name.
     bin_name: The name of the tool binary
   """
-  parts = ninja_target.split('/')
-  bin_dir = build_dir.join(*parts[:-1])
-  bin_name = parts[-1]
+  if ninja_target.endswith('/'):
+    # This shouldn't happen and would be considered an user error
+    # Just in case, sanitize ninja_target for api.path.split()
+    # to prevent returning empty string as target_name
+    ninja_target = ninja_target[:-1]
+
+  # ninja_target can be expressed in two formats
+  #   1) path to binary (e.g. "tools/json_validator")
+  #   2) path to ninja target (e.g. "tools:validator.zip")
+  # The following logic supports both of these formats
+  target_dir, target_name = api.path.split(ninja_target)
+  bin_dir = build_dir if ':' in ninja_target else build_dir.join(target_dir)
+  bin_name = target_name.split(':')[-1]
   return bin_dir, bin_name
 
 
-def RunSteps(api, cipd_pkg_prefix, manifest, ninja_targets, packages, product,
-             project, remote, tryjob):
+def RunSteps(api, cipd_pkg_prefix, cipd_pkg_name, manifest, target,
+             ninja_targets, packages, product, board, project, remote, tryjob):
 
   with api.context(infra_steps=True):
     assert manifest
@@ -125,9 +149,10 @@ def RunSteps(api, cipd_pkg_prefix, manifest, ninja_targets, packages, product,
   build = api.build.with_options(
       build_dir=api.path['start_dir'].join('out'),
       checkout=checkout,
-      target='x64',
+      target=target,
       build_type='release',
       packages=packages,
+      board=board,
       product=product,
       ninja_targets=ninja_targets,
       build_images=False,
@@ -136,10 +161,10 @@ def RunSteps(api, cipd_pkg_prefix, manifest, ninja_targets, packages, product,
   if not tryjob:
     platform = '${platform}'
     for ninja_target in ninja_targets:
-      bin_dir, bin_name = GetBinPathComponents(build.fuchsia_build_dir,
+      bin_dir, bin_name = GetBinPathComponents(api, build.fuchsia_build_dir,
                                                ninja_target)
-      UploadPackage(api, bin_dir, bin_name, cipd_pkg_prefix, revision, remote,
-                    platform)
+      UploadPackage(api, bin_dir, bin_name, cipd_pkg_prefix, cipd_pkg_name,
+                    revision, remote, platform)
 
 
 def GenTests(api):
@@ -153,6 +178,24 @@ def GenTests(api):
       cipd_pkg_prefix='fuchsia/tools',
       manifest='manifest/build',
       ninja_targets=['tools/json_validator'],
+      target='x64',
+      packages=['//build/packages:json_validator'],
+      project='build',
+      remote='https://fuchsia.googlesource.com/build',
+  ) + api.step_data(
+      # Mock api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
+      # by expanding the internal step name and providing a result for the step
+      'cipd search fuchsia/tools/json_validator/${platform} git_revision:%s' %
+      revision,
+      api.json.output({'result': []}),
+  )
+  yield api.test(
+      'gn_target_with_trailing_fwd_slash'
+  ) + ci_build + api.properties(
+      cipd_pkg_prefix='fuchsia/tools',
+      manifest='manifest/build',
+      ninja_targets=['tools/json_validator/'],
+      target='x64',
       packages=['//build/packages:json_validator'],
       project='build',
       remote='https://fuchsia.googlesource.com/build',
@@ -167,6 +210,7 @@ def GenTests(api):
       cipd_pkg_prefix='fuchsia/tools',
       manifest='manifest/build',
       ninja_targets=['tools/json_validator'],
+      target='x64',
       packages=['//build/packages:json_validator'],
       project='build',
       remote='https://fuchsia.googlesource.com/build',
@@ -180,6 +224,7 @@ def GenTests(api):
       cipd_pkg_prefix='fuchsia/tools',
       manifest='manifest/build',
       ninja_targets=['tools/json_validator'],
+      target='x64',
       packages=['//build/packages:json_validator'],
       project='build',
       remote='https://fuchsia.googlesource.com/build',
