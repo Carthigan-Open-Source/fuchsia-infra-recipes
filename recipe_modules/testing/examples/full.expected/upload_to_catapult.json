@@ -534,12 +534,12 @@
       "@@@STEP_LOG_END@symbolized logs@@@",
       "@@@STEP_LOG_LINE@kernel log@hello world!@@@",
       "@@@STEP_LOG_END@kernel log@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LOG_LINE@benchmark.catapult_json@extra log contents@@@",
       "@@@STEP_LOG_END@benchmark.catapult_json@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial.txt@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
@@ -573,11 +573,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/0/syslog.txt",
+      "[CLEANUP]/swarming_tmp_3/0/benchmark.catapult_json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "Vim2 test results.read syslog.txt",
+    "name": "Vim2 test results.read benchmark.catapult_json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -607,11 +607,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/0/benchmark.catapult_json",
+      "[CLEANUP]/swarming_tmp_3/0/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "Vim2 test results.read benchmark.catapult_json",
+    "name": "Vim2 test results.read syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

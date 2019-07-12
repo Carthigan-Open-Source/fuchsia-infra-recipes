@@ -506,7 +506,7 @@ class _ShardedTestRunner(object):
     # otherwise, a step failure will be raised on exiting the defer_results()
     # scope.
     test_results_archive = None
-    for relative_path, absolute_path in task_result.outputs.iteritems():
+    for relative_path, absolute_path in sorted(task_result.outputs.iteritems()):
       if relative_path in [TEST_RESULTS_ARCHIVE_NAME, TEST_RESULTS_MINFS_NAME]:
         test_results_archive = absolute_path
       elif os.path.splitext(relative_path)[1] in PRESENTABLE_EXTS:
