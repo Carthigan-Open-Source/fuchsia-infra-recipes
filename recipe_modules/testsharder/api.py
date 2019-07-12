@@ -14,7 +14,7 @@ https://fuchsia.googlesource.com/tools/+/master/cmd/testsharder/
 from recipe_engine import recipe_api
 
 # Test the fuchsia recipe locally or with led when updating this pin.
-TESTSHARDER_CIPD_VERSION = 'git_revision:e20e3f4a71cc9b4a6b549eb2d35dc9baaaf17502'
+TESTSHARDER_CIPD_VERSION = 'git_revision:69282376d4bbdd24f2d88e24165ba6aca7a0d47e'
 
 
 class Test(object):
