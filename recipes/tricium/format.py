@@ -75,10 +75,18 @@ Yapf = Formatter(
     warning=('File not formatted properly.\nRun the following to format:\n'
              'yapf --in-place %s'))
 
+DartFmt = Formatter(
+    category='DartFmt',
+    args=['-w'],
+    path=['bin', 'dartfmt'],
+    warning='File not formatted properly.\nRun the following to format:\n\ndartfmt -w %s',
+)
+
 EXT_TO_FORMATTER = {
     '.c': [ClangFormat],
     '.cc': [ClangFormat],
     '.cpp': [ClangFormat],
+    '.dart': [DartFmt],
     '.h': [ClangFormat],
     '.hh': [ClangFormat],
     '.hpp': [ClangFormat],
@@ -180,6 +188,8 @@ def RunSteps(api, project, manifest, remote, formatters, name):
         pkgs.add_package('fuchsia/rust/${platform}', 'latest')
       if 'GoFmt' in formatters:
         pkgs.add_package('fuchsia/go/${platform}', 'latest')
+      if 'DartFmt' in formatters:
+        pkgs.add_package('fuchsia/dart-sdk/${platform}', 'latest')
       if 'YAPF' in formatters:
         pkgs.add_package('infra/tools/yapf', 'latest')
       api.cipd.ensure(cipd_dir, pkgs)
@@ -326,4 +336,12 @@ def GenTests(api):
          api.properties(
              formatters=['YAPF']) +
          changed_files_data(['/path/to/file.star'])
+  ) # yapf: disable
+
+  yield (api.test('dart') +
+        try_build +
+        basic_properties +
+        api.properties(
+            formatters=['DartFmt']) +
+        changed_files_data(['/path/to/file.dart'])
   ) # yapf: disable
