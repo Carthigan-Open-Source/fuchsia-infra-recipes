@@ -14,6 +14,7 @@ DEPS = [
     'infra/checkout',
     'infra/clang_tidy',
     'infra/git',
+    'infra/jiri',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
     'recipe_engine/json',
@@ -38,56 +39,38 @@ from recipe_engine.recipe_api import Property
 Comment = collections.namedtuple(
     'Comment', ('file', 'message', 'sline', 'schar', 'eline', 'echar'))
 
-
-def go_vet_parse(results, root_dir):
-  comments = []
-  for package in results:
-    for error in results[package]:
-      for warning in results[package][error]:
-        pos = warning['posn'].split(':')
-        comments.append(
-            Comment(
-                file=os.path.relpath(pos[0], str(root_dir)),
-                sline=pos[1],
-                schar=pos[2],
-                eline=pos[1],
-                echar=pos[2],
-                message=warning['message']))
-  return comments
+# All linter classes are expected to have the following API:
+# category: str
+# args: list(str)
+# path: seq(str)
+# parse: func(results, root_dir) -> list(Comment)
 
 
-# namedtuple representing a linter.
-# |category| is the name of the linter.
-# |args| is a list of arguments to pass the linter executable.
-# |path| is the path from the cipd root to the linter executable.
-# |warning| is the warning Tricium will emit (modulo the file name).
-Linter = collections.namedtuple(
-    'Linter', ('category', 'args', 'path', 'warning', 'parse'))
-ClangTidy = Linter(
-    category='ClangTidy',
-    args=[],
-    path=(),
-    warning='%s: %s',
-    parse=None,
-)
+class GoVet(object):
+  category = 'GoVet'
+  args = ['vet', '-json']
+  path = ('bin', 'go')
 
-GoVet = Linter(
-    category='GoVet',
-    args=['vet', '-json'],
-    path=('bin', 'go'),
-    warning='%s',
-    parse=go_vet_parse,
-)
+  @staticmethod
+  def parse(results, root_dir):
+    comments = []
+    for package in results:
+      for error in results[package]:
+        for warning in results[package][error]:
+          pos = warning['posn'].split(':')
+          comments.append(
+              Comment(
+                  file=os.path.relpath(pos[0], str(root_dir)),
+                  sline=pos[1],
+                  schar=pos[2],
+                  eline=pos[1],
+                  echar=pos[2],
+                  message=warning['message']))
+    return comments
+
 
 EXT_TO_LINTER = {
-    '.c': [ClangTidy],
-    '.cc': [ClangTidy],
-    '.cpp': [ClangTidy],
-    '.h': [ClangTidy],
-    '.hh': [ClangTidy],
-    '.hpp': [ClangTidy],
     '.go': [GoVet],
-    '.rs': [],
 }
 
 # NOTE: If these properties need to change, the configuration is not in
@@ -108,7 +91,7 @@ PROPERTIES = {
 }
 
 
-def run_clang_tidy(api, checkout, name, linter):
+def run_clang_tidy(api, checkout, name):
 
   compile_commands, build_dir = api.clang_tidy.gen_compdb_and_generated_headers(
       checkout, name)
@@ -131,8 +114,8 @@ def run_clang_tidy(api, checkout, name, linter):
                 build_dir.join(err['DiagnosticMessage']['FilePath'])),
             err['DiagnosticMessage']['FileOffset'])
         api.tricium.add_comment(
-            'Lint/%s_%s' % (linter.category, err['DiagnosticName']),
-            linter.warning %
+            'Lint/ClangTidy_%s' % err['DiagnosticName'],
+            '%s: %s' %
             (err['DiagnosticName'], err['DiagnosticMessage']['Message']),
             os.path.relpath(
                 str(err['DiagnosticMessage']['FilePath']),
@@ -151,8 +134,9 @@ def RunSteps(api, project, manifest, remote, name, linters):
     # Remove this once we fully switch Tricium over to the v2 API.
     api.buildbucket.build.input.gerrit_changes[0].project = name
 
+    checkout_root = api.path['start_dir']
     checkout = api.checkout.fuchsia_with_options(
-        path=api.path['start_dir'],
+        path=checkout_root,
         build=api.buildbucket.build,
         manifest=manifest,
         remote=remote,
@@ -174,11 +158,15 @@ def RunSteps(api, project, manifest, remote, name, linters):
 
   # clang-tidy parallelizes and deduplicates itself, so special-case it.
   if 'ClangTidy' in linters:
-    run_clang_tidy(api, checkout, name, ClangTidy)
+    run_clang_tidy(api, checkout, name)
 
-  with api.context(cwd=checkout.root_dir):
-    # --diff-filter=d excludes deleted files, because we don't want to
-    # check those for linting.
+  jiri_projects = api.jiri.project(projects=[project]).json.output
+  assert len(jiri_projects) == 1, str(jiri_projects)
+  project_dir = checkout_root.join(jiri_projects[0]['path'])
+
+  with api.context(cwd=project_dir):
+    # --diff-filter=d excludes deleted files, because we don't want to lint
+    # those.
     paths = api.git(
         'diff-tree',
         '--no-commit-id',
@@ -191,13 +179,9 @@ def RunSteps(api, project, manifest, remote, name, linters):
 
     for f in paths:
       _, ext = api.path.splitext(f)
-      if ext not in EXT_TO_LINTER:
-        continue  # pragma: no cover
-
-      for linter in EXT_TO_LINTER[ext]:
-        # Check that this linter is on for this run. Also skip ClangTidy.
-        if (linter.category not in linter or linter.category == 'ClangTidy'):
-          continue  # pragma: no cover
+      for linter in EXT_TO_LINTER.get(ext, ()):
+        if linter.category not in linters:
+          continue
 
         with api.step.nest('%s %s' % (linter.category, f)):
           # Run the linter tool.
@@ -209,7 +193,7 @@ def RunSteps(api, project, manifest, remote, name, linters):
             for comment in comments:
               api.tricium.add_comment(
                   'Lint/%s' % linter.category,
-                  linter.warning % comment.message,
+                  comment.message,
                   comment.file,
                   start_line=comment.sline,
                   start_char=comment.schar,
@@ -233,10 +217,10 @@ def GenTests(api):
   }
 
   go_vet_errors_json = {
-      "hello": {
-          "unreachable": [{
-              "posn": "path/to/hello.go:9:2",
-              "message": "unreachable code"
+      'hello': {
+          'unreachable': [{
+              'posn': 'path/to/hello.go:9:2',
+              'message': 'unreachable code'
           }]
       }
   }
@@ -276,3 +260,13 @@ def GenTests(api):
               'get changed files', stdout=api.raw_io.output('hello.go\n')) +
          api.step_data(
              'GoVet hello.go.run', stdout=api.json.output(go_vet_errors_json)))
+
+  yield (api.test('govet_skipped') + api.buildbucket.try_build(
+      git_repo='https://fuchsia.googlesource.com/fuchsia',) + api.properties(
+          manifest='stem',
+          project='integration',
+          name='fuchsia',
+          remote='https://fuchsia.googlesource.com/fuchsia',
+          ref='HEAD',
+          linters=['NotGoVet']) + api.step_data(
+              'get changed files', stdout=api.raw_io.output('hello.go\n')))
