@@ -145,7 +145,6 @@ def RunSteps(api, cipd_pkg_prefix, cipd_pkg_name, manifest, target,
     revision = str(build.input.gitiles_commit.id)
     assert revision
 
-  # TODO(IN-580): Extract ninja build functionality into its own recipe_module
   build = api.build.with_options(
       build_dir=api.path['start_dir'].join('out'),
       checkout=checkout,
