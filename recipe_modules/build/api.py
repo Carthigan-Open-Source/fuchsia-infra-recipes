@@ -106,6 +106,8 @@ class FuchsiaBuildResults(object):
         minfs=self.minfs,
         zbi=self.zbi,
         target=self.target,
+        board=self.board,
+        product=self.product,
         variants=self.variants,
         build_type=self.build_type,
         images=self.images,
@@ -541,6 +543,14 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   @property
   def build_type(self):
     return self._build_type
+
+  @property
+  def board(self):
+    return self._board
+
+  @property
+  def product(self):
+    return self._product
 
   @property
   def run_tests(self):

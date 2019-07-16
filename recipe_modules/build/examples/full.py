@@ -222,6 +222,8 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
     # pylint: disable=pointless-statement
     build_artifacts.ids
     build_artifacts.secret_specs
+    build_artifacts.board
+    build_artifacts.product
     # pylint: enable=pointless-statement
     api.build.BuildArtifacts.download(api, '')
 

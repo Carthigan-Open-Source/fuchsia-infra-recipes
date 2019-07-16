@@ -218,7 +218,7 @@ class _ShardedTestRunner(object):
                timeout_secs):
     self._api = api
     self._pool = pool
-    self._build_artifacts = build_artifacts
+    self._original_build_artifacts = build_artifacts
     self._shards = shards
     self._swarming_output_dir = swarming_output_dir
     self._timeout_secs = timeout_secs
@@ -253,7 +253,7 @@ class _ShardedTestRunner(object):
     for shard in self._shards:
       with self._api.step.nest('shard %s' % shard.name):
         # Copy the build_artifacts object to be modified for each shard.
-        build_artifacts = copy.deepcopy(self._build_artifacts)
+        build_artifacts = copy.deepcopy(self._original_build_artifacts)
         self._install_test_files(shard, build_artifacts)
         task_requests.append(
             self._construct_task_request(shard, build_artifacts))
@@ -446,18 +446,28 @@ class _ShardedTestRunner(object):
       with_execution_timeout_secs(timeout_secs).
       with_outputs(outputs).
       with_cipd_ensure_file(ensure_file).
-      with_env_vars(**self._test_task_env_vars(shard))
+      with_env_vars(**self._test_task_env_vars(shard, build_artifacts))
     ) #yapf: disable
 
-  def _test_task_env_vars(self, shard):
+  def _test_task_env_vars(self, shard, build_artifacts):
+    """Returns the environment variables to be set for the test task.
+
+    Returns:
+      A dict mapping string env var names to string values.
+    """
     build = self._api.buildbucket.build
     commit = build.input.gitiles_commit
-    return dict(
+    env_vars = dict(
         # `${ISOLATED_OUTDIR}` is a magic string that Swarming will replace
         # with a temporary directory into which files will be automatically
         # collected upon exit of a task.
         FUCHSIA_TEST_OUTDIR='${ISOLATED_OUTDIR}',
         BUILDBUCKET_ID=str(build.id),
+        BUILD_BOARD=build_artifacts.board,
+        BUILD_TYPE=build_artifacts.build_type,
+        BUILD_PRODUCT=build_artifacts.product,
+        BUILD_TARGET=build_artifacts.target,
+        BUILDBUCKET_BUCKET=build.builder.bucket,
 
         # Used by the catapult converter
         BUILD_CREATE_TIME=str(build.create_time.seconds),
@@ -467,6 +477,13 @@ class _ShardedTestRunner(object):
         INPUT_COMMIT_PROJECT=commit.project,
         INPUT_COMMIT_REF=commit.ref,
     )
+    # For some reason, empty string environment variables sent to the swarming
+    # API get interpreted as null and rejected. So don't bother sending them to
+    # avoid breaking the task request.
+    # TODO(olivernewman): Figure out whether this logic should be moved into
+    # the upstream swarming module (or obviated by fixing the "" -> null
+    # behavior).
+    return {k: v for k, v in env_vars.iteritems() if v}
 
   def _present_results(self, task_results):
     """Parses the swarming task results and produces and logs the test results.
@@ -479,10 +496,10 @@ class _ShardedTestRunner(object):
           # Figure out what happened to the swarming task.
           self._api.testing.analyze_task_result(
               result=task_result,
-              ids_txt=self._build_artifacts.ids,
+              ids_txt=self._original_build_artifacts.ids,
               symbolizer_output=self._symbolizer_output_file,
-              symbolize_tool=self._build_artifacts.symbolize_tool,
-              llvm_symbolizer=self._build_artifacts.llvm_symbolizer,
+              symbolize_tool=self._original_build_artifacts.symbolize_tool,
+              llvm_symbolizer=self._original_build_artifacts.llvm_symbolizer,
           )
           if task_result.success:
             test_results = self._process_task_outputs(task_result,
