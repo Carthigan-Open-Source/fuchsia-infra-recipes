@@ -450,9 +450,14 @@ class _ShardedTestRunner(object):
     ) #yapf: disable
 
   def _test_task_env_vars(self, shard, build_artifacts):
+    """Returns the environment variables to be set for the test task.
+
+    Returns:
+      A dict mapping string env var names to string values.
+    """
     build = self._api.buildbucket.build
     commit = build.input.gitiles_commit
-    return dict(
+    env_vars = dict(
         # `${ISOLATED_OUTDIR}` is a magic string that Swarming will replace
         # with a temporary directory into which files will be automatically
         # collected upon exit of a task.
@@ -472,6 +477,8 @@ class _ShardedTestRunner(object):
         INPUT_COMMIT_PROJECT=commit.project,
         INPUT_COMMIT_REF=commit.ref,
     )
+    # Swarming env vars must be strings, so exclude any that are None.
+    return {k: v for k, v in env_vars.iteritems() if v is not None}
 
   def _present_results(self, task_results):
     """Parses the swarming task results and produces and logs the test results.
