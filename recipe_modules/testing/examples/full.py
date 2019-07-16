@@ -364,3 +364,31 @@ def GenTests(api):
           test_task_data('Vim2'),
           api.testing.args_test_data('arm64'),
       ]))
+
+  yield api.testing.test(
+      'set_test_task_env_vars',
+      clear_default_steps=True,
+      properties={
+          'build.board': 'board/x64.gni',
+          'build.build_type': 'release',
+          'build.target': 'arm64',
+          'build.product': 'core',
+          'test.test_in_shards': True,
+      },
+      steps=[
+          api.testing.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='Vim2',
+                  tests=[
+                      api.testsharder.test(
+                          name='test',
+                          path='/path/to/test',
+                          os='linux',
+                      )
+                  ],
+                  dimensions=dict(device_type='Khadas Vim2 Max'),
+              ),
+          ]),
+          test_task_data('Vim2'),
+          api.testing.args_test_data('arm64'),
+      ])
