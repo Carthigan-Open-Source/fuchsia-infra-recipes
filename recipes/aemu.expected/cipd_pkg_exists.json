@@ -86,6 +86,8 @@
       "RECIPE[infra::aemu].resources/cmake.vpython",
       "-u",
       "[START_DIR]/aemu/src/external/qemu/android/build/python/cmake.py",
+      "--cmake_option",
+      "ANDROIDSTUDIO=OFF",
       "--dist",
       "[START_DIR]/aemu/install"
     ],

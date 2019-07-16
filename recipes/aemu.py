@@ -85,8 +85,12 @@ def RunSteps(api):
 
     api.python(
         'cmake',
-        qemu_dir.join('android', 'build', 'python', 'cmake.py'),
-        ['--dist', install_dir],
+        qemu_dir.join('android', 'build', 'python', 'cmake.py'), [
+            '--cmake_option',
+            'ANDROIDSTUDIO=OFF',
+            '--dist',
+            install_dir,
+        ],
         venv=api.resource('cmake.vpython'))
 
   pkg_dir = qemu_dir.join('objs', 'distribution', 'emulator')
