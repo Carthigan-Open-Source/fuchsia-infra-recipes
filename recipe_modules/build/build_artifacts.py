@@ -87,8 +87,8 @@ class BuildArtifacts(object):
 
   def __init__(self, fuchsia_build_dir, amber_files, symbolize_tool,
                llvm_symbolizer, llvm_profdata, llvm_cov, minfs, zbi, target,
-               board, product, variants, build_type, images, shards, ids,
-               authorized_key, private_key, secret_specs):
+               variants, build_type, images, shards, ids, authorized_key,
+               private_key, secret_specs):
     self._fuchsia_build_dir = fuchsia_build_dir
     self._amber_files = amber_files
     self._symbolize_tool = symbolize_tool
@@ -98,8 +98,6 @@ class BuildArtifacts(object):
     self._minfs = minfs
     self._zbi = zbi
     self._target = target
-    self._board = board
-    self._product = product
     self._variants = variants
     self._build_type = build_type
     self._images = images
@@ -238,16 +236,6 @@ class BuildArtifacts(object):
     return self._target
 
   @property
-  def board(self):
-    """The board to build."""
-    return self._board
-
-  @property
-  def product(self):
-    """The product to build."""
-    return self._product
-
-  @property
   def variants(self):
     """The variants of this build."""
     return self._variants
@@ -339,8 +327,6 @@ class _Isolator(object):
         minfs=build_artifacts_dir.join(self._layout.minfs),
         zbi=build_artifacts_dir.join(self._layout.zbi),
         target=args['target'],
-        board=self._api.build.board,
-        product=self._api.build.product,
         variants=args['variants'],
         build_type=args['build_type'],
         images=images,

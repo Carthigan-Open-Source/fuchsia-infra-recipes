@@ -106,8 +106,6 @@ class FuchsiaBuildResults(object):
         minfs=self.minfs,
         zbi=self.zbi,
         target=self.target,
-        board=self.board,
-        product=self.product,
         variants=self.variants,
         build_type=self.build_type,
         images=self.images,
@@ -459,14 +457,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   @property
   def build_type(self):
     return self._build_type
-
-  @property
-  def board(self):
-    return self._board
-
-  @property
-  def product(self):
-    return self._product
 
   @property
   def run_tests(self):
@@ -888,18 +878,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     zircon_targets = list(zircon_targets)
 
     if build_images:
-      image_filter = image_filter or (lambda image: True)
+      image_filter = image_filter or (lambda image : True)
       filtered_image_manifest = filter(image_filter, gn_results.image_manifest)
       for image in filtered_image_manifest:
         abspath = self.m.path.abs_to_path(
-            self.m.path.realpath(
-                gn_results.fuchsia_build_dir.join(image['path'])))
+            self.m.path.realpath(gn_results.fuchsia_build_dir.join(image['path']))
+        )
         if gn_results.zircon_build_dir.is_parent_of(abspath):
-          zircon_targets.append(
-              os.path.relpath(
-                  str(abspath),
-                  str(gn_results.zircon_build_dir),
-              ))
+          zircon_targets.append(os.path.relpath(
+            str(abspath), str(gn_results.zircon_build_dir),
+          ))
         else:
           targets.append(image['path'])
 
@@ -923,13 +911,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       zircon_targets.extend(gn_results.canonical_zircon_ninja_targets)
 
     with self.m.step.nest('ninja'):
-      self._run_ninja('zircon', gn_results.zircon_build_dir, zircon_targets,
-                      jobs, self.m.buildbucket.build.id, gcs_bucket)
+      self._run_ninja('zircon', gn_results.zircon_build_dir,
+                      zircon_targets, jobs, self.m.buildbucket.build.id,
+                      gcs_bucket)
       self._run_ninja('fuchsia', gn_results.fuchsia_build_dir, targets, jobs,
                       self.m.buildbucket.build.id, gcs_bucket)
 
-  def _with_options(self, checkout_root, fuchsia_build_dir, build_type, target,
-                    packages, universe_packages, variants, gn_args,
+
+  def _with_options(self, checkout_root, fuchsia_build_dir, build_type,
+                    target, packages, universe_packages, variants, gn_args,
                     ninja_targets, board, product, collect_build_metrics,
                     build_images, archives_to_build, jobs, gcs_bucket,
                     export_compdb, build_generated_sources):
@@ -967,8 +957,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       if build_images:
         images = {
             image['name']: image
-            for image in gn_results.image_manifest
-            if image_filter(image)
+            for image in gn_results.image_manifest if image_filter(image)
         }
         # ids.txt is needed for symbolization.
         ninja_targets.append('ids.txt')
@@ -977,9 +966,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         ninja_targets.append('build/images:system_snapshot')
 
       archives = {
-          name: self.m.path.abspath(fuchsia_build_dir.join(archive))
-          for name, archive in gn_results.archives.iteritems()
-          if name in archives_to_build
+        name: self.m.path.abspath(fuchsia_build_dir.join(archive))
+        for name, archive in gn_results.archives.iteritems()
+        if name in archives_to_build
       }
       # TODO(IN-882): Once the following two archives are added to images.json,
       # the following logic will happen automatically in the above for-loop.
@@ -990,29 +979,29 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       if 'breakpad-symbol-archive' in archives_to_build:
         ninja_targets.append('build/gn:breakpad_symbols')
         archives['breakpad-symbols-archive'] = (
-            fuchsia_build_dir.join('breakpad_symbols',
-                                   'breakpad_symbols.tar.gz'))
+            fuchsia_build_dir.join(
+                'breakpad_symbols', 'breakpad_symbols.tar.gz'))
 
       if build_generated_sources:
         self.ninja(
-            checkout_root=checkout_root,
-            gn_results=gn_results,
-            jobs=jobs,
-            gcs_bucket=gcs_bucket,
-            build_generated_sources=True,
-            build_canonical_zircon_targets=False,
+          checkout_root=checkout_root,
+          gn_results=gn_results,
+          jobs=jobs,
+          gcs_bucket=gcs_bucket,
+          build_generated_sources=True,
+          build_canonical_zircon_targets=False,
         )
       else:
         self.ninja(
-            checkout_root=checkout_root,
-            gn_results=gn_results,
-            jobs=jobs,
-            gcs_bucket=gcs_bucket,
-            targets=ninja_targets,
-            build_images=build_images,
-            image_filter=image_filter,
-            archives_to_build=archives_to_build,
-            build_host_tests=True,
+          checkout_root=checkout_root,
+          gn_results=gn_results,
+          jobs=jobs,
+          gcs_bucket=gcs_bucket,
+          targets=ninja_targets,
+          build_images=build_images,
+          image_filter=image_filter,
+          archives_to_build=archives_to_build,
+          build_host_tests=True,
         )
 
       # NOTE: Until zircon is built with GN and we have a unified build
