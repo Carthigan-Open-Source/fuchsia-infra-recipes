@@ -348,6 +348,226 @@
     ]
   },
   {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/reference-docs"
+    ],
+    "infra_step": true,
+    "name": "makedirs (2)"
+  },
+  {
+    "cmd": [
+      "git",
+      "init"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "name": "git init (2)"
+  },
+  {
+    "cmd": [
+      "git",
+      "remote",
+      "add",
+      "origin",
+      "https://fuchsia.googlesource.com/reference-docs"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "name": "git remote (2)"
+  },
+  {
+    "cmd": [],
+    "name": "cache (2)"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CACHE]/git/fuchsia.googlesource.com-reference--docs"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "infra_step": true,
+    "name": "cache (2).makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "init",
+      "--bare"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
+    "name": "cache (2).git init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "remote.origin.url",
+      "https://fuchsia.googlesource.com/reference-docs"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
+    "name": "cache (2).remote set-url",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--replace-all",
+      "remote.origin.fetch",
+      "+refs/heads/*:refs/heads/*",
+      "\\+refs/heads/\\*:.*"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
+    "name": "cache (2).git config",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--prune",
+      "--tags",
+      "origin"
+    ],
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
+    "name": "cache (2).git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]/reference-docs/.git/objects/info"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "infra_step": true,
+    "name": "cache (2).makedirs object/info",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/git/fuchsia.googlesource.com-reference--docs/objects\n",
+      "[START_DIR]/reference-docs/.git/objects/info/alternates"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "infra_step": true,
+    "name": "cache (2).alternates",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-reference--docs/objects@@@",
+      "@@@STEP_LOG_END@alternates@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--tags",
+      "origin",
+      "master"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "name": "git fetch (2)"
+  },
+  {
+    "cmd": [
+      "git",
+      "checkout",
+      "-f",
+      "FETCH_HEAD"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "name": "git checkout (2)"
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "name": "git rev-parse (2)"
+  },
+  {
+    "cmd": [
+      "git",
+      "clean",
+      "-f",
+      "-d",
+      "-x"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "name": "git clean (2)"
+  },
+  {
+    "cmd": [],
+    "name": "submodule (2)"
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "sync"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "name": "submodule (2).git submodule sync",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "submodule",
+      "update",
+      "--init"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "name": "submodule (2).git submodule update",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "checkout"
   },
@@ -547,7 +767,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=import(\"//products/core.gni\")  base_package_labels+=[\"//topaz/bundles:buildbot\",\"//bundles:kitchen_sink\"] gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=false target_cpu=\"x64\" use_goma=true"
+      "--args=import(\"//products/core.gni\")  base_package_labels+=[\"//topaz/bundles:buildbot\",\"//bundles:kitchen_sink\",\"//tools/fidl/fidldoc\"] gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=false target_cpu=\"x64\" use_goma=true"
     ],
     "name": "build.build fuchsia.gn gen",
     "~followup_annotations": [
@@ -1195,6 +1415,127 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@skipped@//topaz/target:missing_outputs@@@",
       "@@@STEP_LOG_END@skipped@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fidldoc"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/default/all_fidl_json.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "fidldoc.read all_fidl_json.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default/host_x64/fidldoc",
+      "--verbose",
+      "--path",
+      "/reference/fidl",
+      "--out",
+      "[START_DIR]/fidldoc_out"
+    ],
+    "cwd": "[START_DIR]/out/default",
+    "name": "fidldoc.run fidldoc",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[START_DIR]/reference-docs/out"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "infra_step": true,
+    "name": "fidldoc.Clear reference-docs/out",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[START_DIR]/fidldoc_out",
+      "[START_DIR]/reference-docs/out"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "infra_step": true,
+    "name": "fidldoc.Move docs to reference-docs/out",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "add",
+      "-A"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "name": "fidldoc.git add",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "commit",
+      "-m",
+      "[fidldoc] Updating fidldocs"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "name": "fidldoc.git commit",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "origin"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "name": "fidldoc.fetch reference-docs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "push",
+      "origin",
+      "HEAD:master"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "name": "fidldoc.git push",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
