@@ -251,9 +251,9 @@
     "cmd": [],
     "name": "normalized_tryjobs",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@tryjobs@luci.fuchsia.try:cobalt-x64-linux@@@",
-      "@@@STEP_LOG_LINE@tryjobs@luci.fuchsia.try:fuchsia-arm64-debug@@@",
-      "@@@STEP_LOG_LINE@tryjobs@luci.fuchsia.try:fuchsia-x64-debug@@@",
+      "@@@STEP_LOG_LINE@tryjobs@fuchsia.try:cobalt-x64-linux@@@",
+      "@@@STEP_LOG_LINE@tryjobs@fuchsia.try:fuchsia-arm64-debug@@@",
+      "@@@STEP_LOG_LINE@tryjobs@fuchsia.try:fuchsia-x64-debug@@@",
       "@@@STEP_LOG_END@tryjobs@@@"
     ]
   },
@@ -334,7 +334,7 @@
   },
   {
     "cmd": [],
-    "name": "get and check builders against affected recipes.luci.fuchsia.try:cobalt-x64-linux",
+    "name": "get and check builders against affected recipes.fuchsia.try:cobalt-x64-linux",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_SUMMARY_TEXT@skipped@@@",
@@ -354,7 +354,7 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "get and check builders against affected recipes.luci.fuchsia.try:cobalt-x64-linux.ensure_installed",
+    "name": "get and check builders against affected recipes.fuchsia.try:cobalt-x64-linux.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -377,7 +377,7 @@
       "luci.fuchsia.try:cobalt-x64-linux"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "get and check builders against affected recipes.luci.fuchsia.try:cobalt-x64-linux.led get-builder",
+    "name": "get and check builders against affected recipes.fuchsia.try:cobalt-x64-linux.led get-builder",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -389,14 +389,17 @@
       "@@@STEP_LOG_LINE@json.output@        }@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"top_level\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"led: bb-1-fuchsia.try:cobalt-x64-linux\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "get and check builders against affected recipes.luci.fuchsia.try:fuchsia-arm64-debug",
+    "name": "get and check builders against affected recipes.fuchsia.try:fuchsia-arm64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_SUMMARY_TEXT@skipped@@@",
@@ -411,7 +414,7 @@
       "luci.fuchsia.try:fuchsia-arm64-debug"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "get and check builders against affected recipes.luci.fuchsia.try:fuchsia-arm64-debug.led get-builder",
+    "name": "get and check builders against affected recipes.fuchsia.try:fuchsia-arm64-debug.led get-builder",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -423,14 +426,17 @@
       "@@@STEP_LOG_LINE@json.output@        }@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"top_level\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"led: bb-1-fuchsia.try:fuchsia-arm64-debug\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "get and check builders against affected recipes.luci.fuchsia.try:fuchsia-x64-debug",
+    "name": "get and check builders against affected recipes.fuchsia.try:fuchsia-x64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_SUMMARY_TEXT@skipped@@@",
@@ -445,7 +451,7 @@
       "luci.fuchsia.try:fuchsia-x64-debug"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "get and check builders against affected recipes.luci.fuchsia.try:fuchsia-x64-debug.led get-builder",
+    "name": "get and check builders against affected recipes.fuchsia.try:fuchsia-x64-debug.led get-builder",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -457,7 +463,10 @@
       "@@@STEP_LOG_LINE@json.output@        }@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"top_level\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"led: bb-1-fuchsia.try:fuchsia-x64-debug\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -467,6 +476,20 @@
     "name": "configure and launch builds",
     "~followup_annotations": [
       "@@@STEP_SUMMARY_TEXT@LAUNCHED 0 BUILDS@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "passed builds",
+    "~followup_annotations": [
+      "@@@STEP_SUMMARY_TEXT@0 PASSES@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failed builds",
+    "~followup_annotations": [
+      "@@@STEP_SUMMARY_TEXT@0 FAILURES@@@"
     ]
   },
   {

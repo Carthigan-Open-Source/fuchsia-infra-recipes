@@ -251,9 +251,9 @@
     "cmd": [],
     "name": "normalized_tryjobs",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@tryjobs@luci.fuchsia.try:cobalt-x64-linux@@@",
-      "@@@STEP_LOG_LINE@tryjobs@luci.fuchsia.try:fuchsia-arm64-debug@@@",
-      "@@@STEP_LOG_LINE@tryjobs@luci.fuchsia.try:fuchsia-x64-debug@@@",
+      "@@@STEP_LOG_LINE@tryjobs@fuchsia.try:cobalt-x64-linux@@@",
+      "@@@STEP_LOG_LINE@tryjobs@fuchsia.try:fuchsia-arm64-debug@@@",
+      "@@@STEP_LOG_LINE@tryjobs@fuchsia.try:fuchsia-x64-debug@@@",
       "@@@STEP_LOG_END@tryjobs@@@"
     ]
   },
@@ -334,7 +334,7 @@
   },
   {
     "cmd": [],
-    "name": "get and check builders against affected recipes.luci.fuchsia.try:cobalt-x64-linux",
+    "name": "get and check builders against affected recipes.fuchsia.try:cobalt-x64-linux",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_SUMMARY_TEXT@skipped@@@",
@@ -354,7 +354,7 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "get and check builders against affected recipes.luci.fuchsia.try:cobalt-x64-linux.ensure_installed",
+    "name": "get and check builders against affected recipes.fuchsia.try:cobalt-x64-linux.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -377,7 +377,7 @@
       "luci.fuchsia.try:cobalt-x64-linux"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "get and check builders against affected recipes.luci.fuchsia.try:cobalt-x64-linux.led get-builder",
+    "name": "get and check builders against affected recipes.fuchsia.try:cobalt-x64-linux.led get-builder",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -389,14 +389,17 @@
       "@@@STEP_LOG_LINE@json.output@        }@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"top_level\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"led: bb-1-fuchsia.try:cobalt-x64-linux\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "get and check builders against affected recipes.luci.fuchsia.try:fuchsia-arm64-debug",
+    "name": "get and check builders against affected recipes.fuchsia.try:fuchsia-arm64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_SUMMARY_TEXT@SELECTED@@@",
@@ -411,7 +414,7 @@
       "luci.fuchsia.try:fuchsia-arm64-debug"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "get and check builders against affected recipes.luci.fuchsia.try:fuchsia-arm64-debug.led get-builder",
+    "name": "get and check builders against affected recipes.fuchsia.try:fuchsia-arm64-debug.led get-builder",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -423,14 +426,17 @@
       "@@@STEP_LOG_LINE@json.output@        }@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"top_level\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"led: bb-1-fuchsia.try:fuchsia-arm64-debug\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "get and check builders against affected recipes.luci.fuchsia.try:fuchsia-x64-debug",
+    "name": "get and check builders against affected recipes.fuchsia.try:fuchsia-x64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_SUMMARY_TEXT@SELECTED@@@",
@@ -445,7 +451,7 @@
       "luci.fuchsia.try:fuchsia-x64-debug"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "get and check builders against affected recipes.luci.fuchsia.try:fuchsia-x64-debug.led get-builder",
+    "name": "get and check builders against affected recipes.fuchsia.try:fuchsia-x64-debug.led get-builder",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -457,7 +463,10 @@
       "@@@STEP_LOG_LINE@json.output@        }@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  ], @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"top_level\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"led: bb-1-fuchsia.try:fuchsia-x64-debug\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -471,7 +480,7 @@
   },
   {
     "cmd": [],
-    "name": "configure and launch builds.luci.fuchsia.try:fuchsia-arm64-debug",
+    "name": "configure and launch builds.fuchsia.try:fuchsia-arm64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=defaced@@@"
@@ -483,8 +492,8 @@
       "edit-recipe-bundle"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "configure and launch builds.luci.fuchsia.try:fuchsia-arm64-debug.led edit-recipe-bundle",
-    "stdin": "{\"job_slices\": [{\"userland\": {\"recipe_properties\": {\"recipe\": \"fuchsia\"}}}]}",
+    "name": "configure and launch builds.fuchsia.try:fuchsia-arm64-debug.led edit-recipe-bundle",
+    "stdin": "{\"job_slices\": [{\"userland\": {\"recipe_properties\": {\"recipe\": \"fuchsia\"}}}], \"top_level\": {\"name\": \"fuchsia.try:fuchsia-arm64-debug\"}}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
@@ -499,7 +508,7 @@
       "https://fuchsia-review.googlesource.com/c/fuchsia/+/300448"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "configure and launch builds.luci.fuchsia.try:fuchsia-arm64-debug.led edit-cr-cl",
+    "name": "configure and launch builds.fuchsia.try:fuchsia-arm64-debug.led edit-cr-cl",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
@@ -513,7 +522,7 @@
       "launch"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "configure and launch builds.luci.fuchsia.try:fuchsia-arm64-debug.led launch",
+    "name": "configure and launch builds.fuchsia.try:fuchsia-arm64-debug.led launch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -528,7 +537,7 @@
   },
   {
     "cmd": [],
-    "name": "configure and launch builds.luci.fuchsia.try:fuchsia-x64-debug",
+    "name": "configure and launch builds.fuchsia.try:fuchsia-x64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=deadbeef@@@"
@@ -540,8 +549,8 @@
       "edit-recipe-bundle"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "configure and launch builds.luci.fuchsia.try:fuchsia-x64-debug.led edit-recipe-bundle",
-    "stdin": "{\"job_slices\": [{\"userland\": {\"recipe_properties\": {\"recipe\": \"fuchsia\"}}}]}",
+    "name": "configure and launch builds.fuchsia.try:fuchsia-x64-debug.led edit-recipe-bundle",
+    "stdin": "{\"job_slices\": [{\"userland\": {\"recipe_properties\": {\"recipe\": \"fuchsia\"}}}], \"top_level\": {\"name\": \"fuchsia.try:fuchsia-x64-debug\"}}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
@@ -556,7 +565,7 @@
       "https://fuchsia-review.googlesource.com/c/fuchsia/+/300448"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "configure and launch builds.luci.fuchsia.try:fuchsia-x64-debug.led edit-cr-cl",
+    "name": "configure and launch builds.fuchsia.try:fuchsia-x64-debug.led edit-cr-cl",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
@@ -570,7 +579,7 @@
       "launch"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "configure and launch builds.luci.fuchsia.try:fuchsia-x64-debug.led launch",
+    "name": "configure and launch builds.fuchsia.try:fuchsia-x64-debug.led launch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -632,55 +641,77 @@
     "name": "collect",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"1\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"29\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 0, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"task-1\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia.try:fuchsia-x64-debug\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": 1@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": 29@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"2\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"31\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 0, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"task-2\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia.try:fuchsia-arm64-debug\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": 2@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": 31@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@task stdout&#x2f;stderr: task-1@hello world!@@@",
-      "@@@STEP_LOG_END@task stdout&#x2f;stderr: task-1@@@",
-      "@@@STEP_LOG_LINE@task stdout&#x2f;stderr: task-2@hello world!@@@",
-      "@@@STEP_LOG_END@task stdout&#x2f;stderr: task-2@@@",
-      "@@@STEP_LINK@task isolated outputs: task-1@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
-      "@@@STEP_LINK@task isolated outputs: task-2@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+      "@@@STEP_LOG_LINE@task stdout&#x2f;stderr: fuchsia.try:fuchsia-arm64-debug@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout&#x2f;stderr: fuchsia.try:fuchsia-arm64-debug@@@",
+      "@@@STEP_LOG_LINE@task stdout&#x2f;stderr: fuchsia.try:fuchsia-x64-debug@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout&#x2f;stderr: fuchsia.try:fuchsia-x64-debug@@@",
+      "@@@STEP_LINK@task isolated outputs: fuchsia.try:fuchsia-arm64-debug@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
+      "@@@STEP_LINK@task isolated outputs: fuchsia.try:fuchsia-x64-debug@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "task-1"
+    "name": "passed builds",
+    "~followup_annotations": [
+      "@@@STEP_SUMMARY_TEXT@2 PASSES@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "task-2"
+    "name": "passed builds.fuchsia.try:fuchsia-arm64-debug",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=defaced@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "passed builds.fuchsia.try:fuchsia-x64-debug",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=deadbeef@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failed builds",
+    "~followup_annotations": [
+      "@@@STEP_SUMMARY_TEXT@0 FAILURES@@@"
+    ]
   },
   {
     "name": "$result"
