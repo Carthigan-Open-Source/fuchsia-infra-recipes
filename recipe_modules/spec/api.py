@@ -8,7 +8,7 @@ from recipe_engine import recipe_api
 import base64
 import os
 
-BUILD_INIT_VERSION = 'git_revision:aa291e29c67583e0833e94b458a49ab82333606a'
+BUILD_INIT_VERSION = 'git_revision:a1149116962cf648718df0bcc8b4e85f47ce3763'
 
 
 class SpecApi(recipe_api.RecipeApi):
@@ -73,7 +73,7 @@ class SpecApi(recipe_api.RecipeApi):
                              build.builder.builder + '.textproto')
     cmd = [
         self._build_init_path, '-spec_remote', spec_remote, '-spec_path',
-        spec_path, '-spec_dir', ''
+        spec_path
     ]
 
     # build_init creates a git checkout. Do this in separate directory to avoid
@@ -86,21 +86,6 @@ class SpecApi(recipe_api.RecipeApi):
           stdout=self.m.raw_io.output(),
           ok_ret=(0, 2)  # 0 = ok, 2 = file not found.
       )
-
-    if step_result.retcode == 2:
-      # Temporarily fall back to using old code path. TODO(IN-1227): Remove.
-      cmd = [
-          self._build_init_path, '-spec_remote', spec_remote, '-spec_dir',
-          spec_dir
-      ]
-      with self.m.context(cwd=self.m.path.mkdtemp('build_init_workspace')):
-        step_result = self.m.step(
-            name='build_init fallback',
-            cmd=cmd,
-            stdin=self.m.raw_io.input_text(data=build_msg),
-            stdout=self.m.raw_io.output(),
-            ok_ret=(0, 2)  # 0 = ok, 2 = file not found.
-        )
 
     if step_result.retcode == 2:
       raise SpecApi.NotFoundError()

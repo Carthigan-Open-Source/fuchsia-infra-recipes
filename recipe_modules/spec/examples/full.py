@@ -108,21 +108,7 @@ def GenTests(api):
           handler=ExpectNotFoundError,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
-      api.spec.spec_not_found() +
-      # Handle fall-back
-      api.spec.spec_not_found(step_name='build_init fallback')
-  )
-  yield (
-      testbed.register(
-          api,
-          name='spec_file_not_found_fallback_succeeds',
-          handler=ExpectNotFoundError,
-          build=example_build) +
-      api.properties(spec_path=spec_name)  +
-      api.spec.spec_not_found() +
-      # Handle fall-back
-      api.spec.spec_loaded_ok(
-          TestProtoMessage, step_name='build_init fallback')
+      api.spec.spec_not_found()
   )
   yield (
       testbed.register(
