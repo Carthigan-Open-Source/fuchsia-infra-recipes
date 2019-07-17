@@ -71,10 +71,10 @@ def get_affected_recipes(api):
         api.json.output()
     ])
 
-    parent_step.presentation.logs['affected recipes'] = res.json.output[
-        'recipes']
+    affected_recipes = [x for x in res.json.output['recipes'] if x != 'recipes']
+    parent_step.presentation.logs['affected recipes'] = affected_recipes
 
-    return res.json.output['recipes']
+    return affected_recipes
 
 
 def norm_builder_name(name):
