@@ -128,6 +128,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "checkout api docs"
+  },
+  {
     "cmd": [
       "python",
       "-u",
@@ -140,7 +144,10 @@
       "[START_DIR]/api-docs-resources"
     ],
     "infra_step": true,
-    "name": "makedirs"
+    "name": "checkout api docs.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -148,7 +155,10 @@
       "init"
     ],
     "cwd": "[START_DIR]/api-docs-resources",
-    "name": "git init"
+    "name": "checkout api docs.git init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -159,11 +169,17 @@
       "https://fuchsia.googlesource.com/api-docs-resources"
     ],
     "cwd": "[START_DIR]/api-docs-resources",
-    "name": "git remote"
+    "name": "checkout api docs.git remote",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "cache"
+    "name": "checkout api docs.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -179,9 +195,9 @@
     ],
     "cwd": "[START_DIR]/api-docs-resources",
     "infra_step": true,
-    "name": "cache.makedirs",
+    "name": "checkout api docs.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -191,9 +207,9 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-api--docs--resources",
-    "name": "cache.git init",
+    "name": "checkout api docs.cache.git init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -204,9 +220,9 @@
       "https://fuchsia.googlesource.com/api-docs-resources"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-api--docs--resources",
-    "name": "cache.remote set-url",
+    "name": "checkout api docs.cache.remote set-url",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -219,9 +235,9 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-api--docs--resources",
-    "name": "cache.git config",
+    "name": "checkout api docs.cache.git config",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -233,9 +249,9 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-api--docs--resources",
-    "name": "cache.git fetch",
+    "name": "checkout api docs.cache.git fetch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -252,9 +268,9 @@
     ],
     "cwd": "[START_DIR]/api-docs-resources",
     "infra_step": true,
-    "name": "cache.makedirs object/info",
+    "name": "checkout api docs.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -270,9 +286,9 @@
     ],
     "cwd": "[START_DIR]/api-docs-resources",
     "infra_step": true,
-    "name": "cache.alternates",
+    "name": "checkout api docs.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-api--docs--resources/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -286,7 +302,10 @@
       "master"
     ],
     "cwd": "[START_DIR]/api-docs-resources",
-    "name": "git fetch"
+    "name": "checkout api docs.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -296,7 +315,10 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/api-docs-resources",
-    "name": "git checkout"
+    "name": "checkout api docs.git checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -305,7 +327,10 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/api-docs-resources",
-    "name": "git rev-parse"
+    "name": "checkout api docs.git rev-parse",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -316,11 +341,17 @@
       "-x"
     ],
     "cwd": "[START_DIR]/api-docs-resources",
-    "name": "git clean"
+    "name": "checkout api docs.git clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "submodule"
+    "name": "checkout api docs.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -329,9 +360,9 @@
       "sync"
     ],
     "cwd": "[START_DIR]/api-docs-resources",
-    "name": "submodule.git submodule sync",
+    "name": "checkout api docs.submodule.git submodule sync",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -342,10 +373,14 @@
       "--init"
     ],
     "cwd": "[START_DIR]/api-docs-resources",
-    "name": "submodule.git submodule update",
+    "name": "checkout api docs.submodule.git submodule update",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout fidldoc"
   },
   {
     "cmd": [
@@ -360,7 +395,10 @@
       "[START_DIR]/reference-docs"
     ],
     "infra_step": true,
-    "name": "makedirs (2)"
+    "name": "checkout fidldoc.makedirs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -368,7 +406,10 @@
       "init"
     ],
     "cwd": "[START_DIR]/reference-docs",
-    "name": "git init (2)"
+    "name": "checkout fidldoc.git init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -379,11 +420,17 @@
       "https://fuchsia.googlesource.com/reference-docs"
     ],
     "cwd": "[START_DIR]/reference-docs",
-    "name": "git remote (2)"
+    "name": "checkout fidldoc.git remote",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "cache (2)"
+    "name": "checkout fidldoc.cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -399,9 +446,9 @@
     ],
     "cwd": "[START_DIR]/reference-docs",
     "infra_step": true,
-    "name": "cache (2).makedirs",
+    "name": "checkout fidldoc.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -411,9 +458,9 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
-    "name": "cache (2).git init",
+    "name": "checkout fidldoc.cache.git init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -424,9 +471,9 @@
       "https://fuchsia.googlesource.com/reference-docs"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
-    "name": "cache (2).remote set-url",
+    "name": "checkout fidldoc.cache.remote set-url",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -439,9 +486,9 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
-    "name": "cache (2).git config",
+    "name": "checkout fidldoc.cache.git config",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -453,9 +500,9 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
-    "name": "cache (2).git fetch",
+    "name": "checkout fidldoc.cache.git fetch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -472,9 +519,9 @@
     ],
     "cwd": "[START_DIR]/reference-docs",
     "infra_step": true,
-    "name": "cache (2).makedirs object/info",
+    "name": "checkout fidldoc.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -490,9 +537,9 @@
     ],
     "cwd": "[START_DIR]/reference-docs",
     "infra_step": true,
-    "name": "cache (2).alternates",
+    "name": "checkout fidldoc.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-reference--docs/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -506,7 +553,10 @@
       "master"
     ],
     "cwd": "[START_DIR]/reference-docs",
-    "name": "git fetch (2)"
+    "name": "checkout fidldoc.git fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -516,7 +566,10 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/reference-docs",
-    "name": "git checkout (2)"
+    "name": "checkout fidldoc.git checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -525,7 +578,10 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/reference-docs",
-    "name": "git rev-parse (2)"
+    "name": "checkout fidldoc.git rev-parse",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -536,11 +592,17 @@
       "-x"
     ],
     "cwd": "[START_DIR]/reference-docs",
-    "name": "git clean (2)"
+    "name": "checkout fidldoc.git clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "submodule (2)"
+    "name": "checkout fidldoc.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -549,9 +611,9 @@
       "sync"
     ],
     "cwd": "[START_DIR]/reference-docs",
-    "name": "submodule (2).git submodule sync",
+    "name": "checkout fidldoc.submodule.git submodule sync",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -562,20 +624,27 @@
       "--init"
     ],
     "cwd": "[START_DIR]/reference-docs",
-    "name": "submodule (2).git submodule update",
+    "name": "checkout fidldoc.submodule.git submodule update",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout fuchsia"
+  },
+  {
+    "cmd": [],
+    "name": "checkout fuchsia.checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "checkout"
-  },
-  {
-    "cmd": [],
-    "name": "checkout.ensure_jiri",
+    "name": "checkout fuchsia.checkout.ensure_jiri",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -590,9 +659,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "checkout.ensure_jiri.ensure_installed",
+    "name": "checkout fuchsia.checkout.ensure_jiri.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -619,9 +688,9 @@
       "[CACHE]/git",
       "-shared"
     ],
-    "name": "checkout.jiri init",
+    "name": "checkout fuchsia.checkout.jiri init",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -638,9 +707,9 @@
       "topaz/topaz",
       "https://fuchsia.googlesource.com/integration"
     ],
-    "name": "checkout.jiri import",
+    "name": "checkout fuchsia.checkout.jiri import",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -655,9 +724,9 @@
       "topaz",
       "https://fuchsia.googlesource.com/topaz"
     ],
-    "name": "checkout.jiri override",
+    "name": "checkout fuchsia.checkout.jiri override",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -671,10 +740,10 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
-    "name": "checkout.jiri update",
+    "name": "checkout fuchsia.checkout.jiri update",
     "timeout": 2400,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -686,9 +755,9 @@
       "-j=50",
       "-attempts=3"
     ],
-    "name": "checkout.jiri run-hooks",
+    "name": "checkout fuchsia.checkout.jiri run-hooks",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -700,9 +769,9 @@
       "-j=50",
       "/path/to/tmp/json"
     ],
-    "name": "checkout.jiri source-manifest",
+    "name": "checkout fuchsia.checkout.jiri source-manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output[source manifest]@{@@@",
       "@@@STEP_LOG_LINE@json.output[source manifest]@  \"directories\": {@@@",
       "@@@STEP_LOG_LINE@json.output[source manifest]@    \"manifest\": {@@@",
@@ -726,9 +795,9 @@
       "[CLEANUP]/jiri.snapshot"
     ],
     "infra_step": true,
-    "name": "checkout.jiri snapshot",
+    "name": "checkout fuchsia.checkout.jiri snapshot",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -743,9 +812,9 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "checkout.read snapshot",
+    "name": "checkout fuchsia.checkout.read snapshot",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@snapshot_contents@@@@",
       "@@@STEP_LOG_END@snapshot_contents@@@"
     ]
@@ -1509,18 +1578,6 @@
     ],
     "cwd": "[START_DIR]/reference-docs",
     "name": "fidldoc.git commit",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "fetch",
-      "origin"
-    ],
-    "cwd": "[START_DIR]/reference-docs",
-    "name": "fidldoc.fetch reference-docs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

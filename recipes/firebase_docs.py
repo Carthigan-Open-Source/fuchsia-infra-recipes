@@ -270,7 +270,6 @@ def gen_fidldoc(api, docs_dir, build_dir, host_cpu, dry_run):
         dest=docs_dir.join('out'))
     api.git.commit(FIDLDOC_COMMIT_MESSAGE, all_files=True)
     if not dry_run:
-      api.git('fetch', 'origin', name="fetch reference-docs")
       api.git.push(ref='HEAD:master')
 
 
@@ -294,20 +293,23 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
       api.cipd.ensure(node_modules_dir, pkgs)
 
   resources_dir = api.path['start_dir'].join('api-docs-resources')
-  api.git.checkout(API_DOCS_RESOURCES_REPOSITORY, path=resources_dir)
+  with api.step.nest('checkout api docs'):
+    api.git.checkout(API_DOCS_RESOURCES_REPOSITORY, path=resources_dir)
 
   # The fidldocs get checked into their own repository.
   fidldoc_docs_dir = api.path['start_dir'].join('reference-docs')
-  api.git.checkout(REFERENCE_DOCS_REPOSITORY, path=fidldoc_docs_dir)
+  with api.step.nest('checkout fidldoc'):
+    api.git.checkout(REFERENCE_DOCS_REPOSITORY, path=fidldoc_docs_dir)
 
   checkout_root = api.path['start_dir']
-  checkout = api.checkout.fuchsia_with_options(
-      path=checkout_root,
-      manifest=manifest,
-      remote=remote,
-      project=project,
-      build=api.buildbucket.build,
-  )
+  with api.step.nest('checkout fuchsia'):
+    checkout = api.checkout.fuchsia_with_options(
+        path=checkout_root,
+        manifest=manifest,
+        remote=remote,
+        project=project,
+        build=api.buildbucket.build,
+    )
 
   build = api.build.with_options(
       build_dir=api.path['start_dir'].join('out'),
