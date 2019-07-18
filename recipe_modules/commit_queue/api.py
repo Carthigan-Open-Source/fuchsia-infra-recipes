@@ -35,14 +35,15 @@ class CommitQueueApi(recipe_api.RecipeApi):
       self._cfg = config_pb2.Config()
       textpb.Parse(text, self._cfg)
 
-  def all_tryjobs(self):
+  def all_tryjobs(self, include_experimental=False):
     self._load()
 
     res = set()
     if self._cfg:
       for group in self._cfg.config_groups:
         for builder in group.verifiers.tryjob.builders:
-          res.add(builder.name)
+          if include_experimental or not builder.experiment_percentage:
+            res.add(builder.name)
 
     step = self.m.step('all_tryjobs', None)
     step.presentation.logs['tryjobs'] = sorted(res)

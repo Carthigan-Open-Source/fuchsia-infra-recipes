@@ -40,6 +40,29 @@ PROPERTIES = {
         Property(kind=str, help='Remote manifest repository'),
 }
 
+# These are CLs in various repositories that are unlikely to conflict
+# with future updates. They don't change anything functional. They're
+# required because try jobs require CLs to test against. We can't use
+# just one CL because no single repository is included in all
+# manifests. For now the recipe name is sufficient information to
+# select an appropriate CL, but that may change at some point in the
+# future.
+TEST_CLS = {
+    'cobalt': 'https://fuchsia-review.googlesource.com/c/302236',
+    'fuchsia': 'https://fuchsia-review.googlesource.com/c/300448',
+    'go_toolchain': 'https://fuchsia-review.googlesource.com/c/302389',
+    'infra': 'https://fuchsia-review.googlesource.com/c/302234',
+    'jiri': 'https://fuchsia-review.googlesource.com/c/302388',
+    'tools': 'https://fuchsia-review.googlesource.com/c/302235',
+}
+
+BROKEN_BUILDERS = {
+    # TODO(SCN-1286) Re-enable when working.
+    'fuchsia.try:topaz-x64-perf-dawson_canyon',
+    # TODO(LE-740) Re-enable when working.
+    'fuchsia.try:peridot-x64-perf-dawson_canyon',
+}
+
 
 def get_affected_recipes(api):
   """Collect affected recipes. For now assume we care about all recipes."""
@@ -87,10 +110,27 @@ def norm_builder_name(name):
 @attr.s
 class Build(object):
   name = attr.ib()
-  data = attr.ib()
+  _data = attr.ib()
   recipes = attr.ib()
   swarming_host = attr.ib(default=None)
   swarming_id = attr.ib(default=None)
+  selected = attr.ib(default=True)
+
+  def include_cl(self, cl):
+    self._data = self._data.then('edit-cr-cl', cl)
+
+  def include_recipe_bundle(self):
+    self._data = self._data.then('edit-recipe-bundle')
+
+  def launch(self):
+    res = self._data.then('launch')
+
+    # Grabbing link from substep to show in unexpanded main step.  The led
+    # module has very similar code, but getting to that link requires
+    # expanding this step in the UI.
+    # https://chromium.googlesource.com/infra/luci/recipes-py/+/c311cdcc/recipe_modules/led/api.py#83
+    self.swarming_host = res.result['swarming']['host_name']
+    self.swarming_id = res.result['swarming']['task_id']
 
   @property
   def swarming_link(self):
@@ -116,7 +156,9 @@ def RunSteps(api, project, manifest, remote):
   with api.context(cwd=recipes_path):
     api.python('test', api.context.cwd.join('recipes.py'), args=['test', 'run'])
 
-  builders = [norm_builder_name(x) for x in api.commit_queue.all_tryjobs()]
+  builders = [norm_builder_name(x)
+              for x in api.commit_queue.all_tryjobs()
+              if norm_builder_name(x) not in BROKEN_BUILDERS]
   step = api.step('normalized_tryjobs', None)
   step.presentation.logs['tryjobs'] = sorted(builders)
 
@@ -133,37 +175,37 @@ def RunSteps(api, project, manifest, remote):
           for slice_ in builder_data.result['job_slices']:
             recipes.add(slice_['userland']['recipe_properties']['recipe'])
 
+          builder_data.result['top_level']['name'] = b
+
           parent_step.presentation.logs['recipes_used'] = recipes
 
           if recipes.intersection(affected_recipes):
-            builds[b] = Build(name=b, data=builder_data, recipes=recipes)
             parent_step.step_summary_text = 'SELECTED'
+            builds[b] = Build(name=b, data=builder_data, recipes=recipes)
           else:
             parent_step.step_summary_text = 'skipped'
-    nest.step_summary_text = 'SELECTED {} BUILDS'.format(len(builds))
+    num_selected = len([x for x in builds.itervalues() if x.selected])
+    nest.step_summary_text = 'SELECTED {} BUILDS'.format(num_selected)
 
   # Spawn and collect all child builds. Do so within the recipes repository
   # (required for the 'edit-recipe-bundle' step).
   with api.step.nest('configure and launch builds') as nest:
-    with api.context(cwd=recipes_path):
-      for build in builds.itervalues():
-        with api.step.nest(build.name) as parent_step:
-          testing_cl = 'https://fuchsia-review.googlesource.com/c/fuchsia/+/300448'
-          build.data.result['top_level']['name'] = build.name
-          res = build.data.then('edit-recipe-bundle').then(
-              'edit-cr-cl', testing_cl).then('launch')
+    for build in builds.itervalues():
+      with api.step.nest(build.name) as parent_step:
+        recipe = list(build.recipes)[0]
+        cl = TEST_CLS.get(recipe, TEST_CLS['fuchsia'])
+        build.include_cl(cl)
 
-          # Grabbing link from substep to show in unexpanded main step.  The led
-          # module has very similar code, but getting to that link requires
-          # expanding this step in the UI.
-          # https://chromium.googlesource.com/infra/luci/recipes-py/+/c311cdcc/recipe_modules/led/api.py#83
-          build.swarming_host = res.result['swarming']['host_name']
-          build.swarming_id = res.result['swarming']['task_id']
+        with api.context(cwd=recipes_path):
+          build.include_recipe_bundle()
 
-          parent_step.presentation.links['Swarming task'] = build.swarming_link
+        build.launch()
 
+        parent_step.presentation.links['Swarming task'] = build.swarming_link
+
+    num_launched = len([x for x in builds.itervalues() if x.selected])
     nest.presentation.step_summary_text = 'LAUNCHED {} BUILDS'.format(
-        len(builds))
+        num_launched)
 
   # TODO(IN-1239) Create build steps and use api.cq to collect results.
   # For now, faking the results of swarming.collect into looking like steps.
@@ -171,9 +213,9 @@ def RunSteps(api, project, manifest, remote):
   # a build id. Eventually should be able to create builds on the fly that
   # then launch swarming jobs.
   results = []
-  if builds:
-    results = api.swarming.collect('collect',
-                                   [x.swarming_id for x in builds.itervalues()])
+  task_ids = [x.swarming_id for x in builds.itervalues() if x.selected]
+  if task_ids:
+    results = api.swarming.collect('collect', task_ids)
 
   # Process results.
   failed = [task for task in results if not task.success]
@@ -201,7 +243,7 @@ def RunSteps(api, project, manifest, remote):
 
 def GenTests(api):
   #yapf:disable
-  def led_step_data(name, recipe, task_id=0, skip=False):
+  def led_step_data(name, recipe, task_id=0, skip=False, filter_out=False):
     builder_data = {
         'top_level': {
             'name': 'led: bb-1-{}'.format(name),
@@ -222,7 +264,7 @@ def GenTests(api):
         'led get-builder'.format(name),
         stdout=api.json.output(builder_data))
 
-    if skip:
+    if skip or filter_out:
       return result
 
     launch_data = {

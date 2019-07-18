@@ -42,6 +42,31 @@ config_groups: <
   gerrit: <
     url: "https://fuchsia-review.googlesource.com"
     projects: <
+      name: "docs"
+      ref_regexp: "refs/heads/.+"
+    >
+  >
+
+  verifiers: <
+    gerrit_cq_ability: <
+      committer_list: "project-fuchsia-committers"
+      dry_run_access_list: "project-fuchsia-tryjob-access"
+    >
+    tryjob: <
+      builders: <
+        name: "fuchsia/try/doc-checker"
+        experiment_percentage: 100
+        location_regexp: ".*"
+        location_regexp_exclude: ".+/[+]/.*\\.md"
+      >
+    >
+  >
+>
+
+config_groups: <
+  gerrit: <
+    url: "https://fuchsia-review.googlesource.com"
+    projects: <
       name: "experiences"
       ref_regexp: "refs/heads/.+"
     >
