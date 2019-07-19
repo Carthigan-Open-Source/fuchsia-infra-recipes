@@ -645,15 +645,21 @@
   },
   {
     "cmd": [],
-    "name": "passed builds",
+    "name": "attempt 1"
+  },
+  {
+    "cmd": [],
+    "name": "attempt 1.passed builds",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_SUMMARY_TEXT@0 PASSES@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "failed builds",
+    "name": "attempt 1.failed builds",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_SUMMARY_TEXT@0 FAILURES@@@"
     ]
   },
