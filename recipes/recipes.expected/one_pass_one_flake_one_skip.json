@@ -354,7 +354,7 @@
     "cmd": [],
     "name": "get and check builders against affected recipes",
     "~followup_annotations": [
-      "@@@STEP_SUMMARY_TEXT@SELECTED 2 BUILDS@@@"
+      "@@@STEP_SUMMARY_TEXT@selected 2 builds@@@"
     ]
   },
   {
@@ -500,7 +500,7 @@
     "cmd": [],
     "name": "configure and launch builds",
     "~followup_annotations": [
-      "@@@STEP_SUMMARY_TEXT@LAUNCHED 2 BUILDS@@@"
+      "@@@STEP_SUMMARY_TEXT@launched 2 builds@@@"
     ]
   },
   {

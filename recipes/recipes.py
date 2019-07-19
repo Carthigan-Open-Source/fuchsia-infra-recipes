@@ -3,8 +3,6 @@
 # found in the LICENSE file.
 """Recipe for testing Recipes."""
 
-import collections
-import os
 import re
 
 import attr
@@ -114,7 +112,6 @@ class Build(object):
   recipes = attr.ib()
   swarming_host = attr.ib(default=None)
   swarming_id = attr.ib(default=None)
-  selected = attr.ib(default=True)
 
   def include_cl(self, cl):
     self._data = self._data.then('edit-cr-cl', cl)
@@ -167,7 +164,6 @@ def RunSteps(api, project, manifest, remote):
   builds = {}
   with api.step.nest('get and check builders against affected recipes') as nest:
     with api.context(cwd=recipes_path):
-      subbuild_ids = []
       for b in builders:
         with api.step.nest(b) as parent_step:
           builder_data = api.led('get-builder', 'luci.{}'.format(b))
@@ -184,11 +180,9 @@ def RunSteps(api, project, manifest, remote):
             builds[b] = Build(name=b, data=builder_data, recipes=recipes)
           else:
             parent_step.step_summary_text = 'skipped'
-    num_selected = len([x for x in builds.itervalues() if x.selected])
-    nest.step_summary_text = 'SELECTED {} BUILDS'.format(num_selected)
+    nest.step_summary_text = 'selected {} builds'.format(len(builds))
 
-  # Spawn and collect all child builds. Do so within the recipes repository
-  # (required for the 'edit-recipe-bundle' step).
+  # Spawn and collect all child builds.
   with api.step.nest('configure and launch builds') as nest:
     for build in builds.itervalues():
       with api.step.nest(build.name) as parent_step:
@@ -203,9 +197,8 @@ def RunSteps(api, project, manifest, remote):
 
         parent_step.presentation.links['Swarming task'] = build.swarming_link
 
-    num_launched = len([x for x in builds.itervalues() if x.selected])
-    nest.presentation.step_summary_text = 'LAUNCHED {} BUILDS'.format(
-        num_launched)
+    nest.presentation.step_summary_text = 'launched {} builds'.format(
+        len(builds))
 
   def collect(builds, name):
     # TODO(IN-1239) Create build steps and use api.cq to collect results.
@@ -265,7 +258,7 @@ def RunSteps(api, project, manifest, remote):
 
 
 def GenTests(api):
-  #yapf:disable
+  # yapf:disable
   def led_step_data(name, recipe, task_id=0, skip=False, flake=False):
     builder_data = {
         'top_level': {
@@ -365,67 +358,67 @@ def GenTests(api):
                                   api.swarming.collect(results))
 
   yield (
-    api.test('two_pass_one_skip') +
-    props +
-    ci_build +
-    api.commit_queue.test_data() +
-    affected_recipes_data(['fuchsia']) +
-    led_step_data('fuchsia.try:cobalt-x64-linux',
-                  'cobalt',
-                  skip=True) +
-    led_step_data('fuchsia.try:fuchsia-x64-debug',
-                  'fuchsia',
-                  task_id='deadbeef') +
-    led_step_data('fuchsia.try:fuchsia-arm64-debug',
-                  'fuchsia',
-                  task_id='defaced') +
-    collect_step_data([task_result('fuchsia.try:fuchsia-x64-debug'),
-                       task_result('fuchsia.try:fuchsia-arm64-debug')]))
+      api.test('two_pass_one_skip') +
+      props +
+      ci_build +
+      api.commit_queue.test_data() +
+      affected_recipes_data(['fuchsia']) +
+      led_step_data('fuchsia.try:cobalt-x64-linux',
+                    'cobalt',
+                    skip=True) +
+      led_step_data('fuchsia.try:fuchsia-x64-debug',
+                    'fuchsia',
+                    task_id='deadbeef') +
+      led_step_data('fuchsia.try:fuchsia-arm64-debug',
+                    'fuchsia',
+                    task_id='defaced') +
+      collect_step_data([task_result('fuchsia.try:fuchsia-x64-debug'),
+                         task_result('fuchsia.try:fuchsia-arm64-debug')]))
 
   yield (
-    api.test('one_pass_one_fail_one_skip') +
-    props +
-    ci_build +
-    api.commit_queue.test_data() +
-    affected_recipes_data(['fuchsia']) +
-    led_step_data('fuchsia.try:cobalt-x64-linux',
-                  'cobalt',
-                  skip=True) +
-    led_step_data('fuchsia.try:fuchsia-x64-debug',
-                  'fuchsia',
-                  task_id='deadbeef') +
-    led_step_data('fuchsia.try:fuchsia-arm64-debug',
-                  'fuchsia',
-                  task_id='defaced',
-                  flake=True) +
-    collect_step_data([task_result('fuchsia.try:fuchsia-x64-debug'),
-                       task_result('fuchsia.try:fuchsia-arm64-debug',
-                                   failed=True)]) +
-    collect_step_data([task_result('fuchsia.try:fuchsia-arm64-debug',
-                                   failed=True)],
-                      attempt_num=2))
+      api.test('one_pass_one_fail_one_skip') +
+      props +
+      ci_build +
+      api.commit_queue.test_data() +
+      affected_recipes_data(['fuchsia']) +
+      led_step_data('fuchsia.try:cobalt-x64-linux',
+                    'cobalt',
+                    skip=True) +
+      led_step_data('fuchsia.try:fuchsia-x64-debug',
+                    'fuchsia',
+                    task_id='deadbeef') +
+      led_step_data('fuchsia.try:fuchsia-arm64-debug',
+                    'fuchsia',
+                    task_id='defaced',
+                    flake=True) +
+      collect_step_data([task_result('fuchsia.try:fuchsia-x64-debug'),
+                         task_result('fuchsia.try:fuchsia-arm64-debug',
+                                     failed=True)]) +
+      collect_step_data([task_result('fuchsia.try:fuchsia-arm64-debug',
+                                     failed=True)],
+                        attempt_num=2))
 
   yield (
-    api.test('one_pass_one_flake_one_skip') +
-    props +
-    ci_build +
-    api.commit_queue.test_data() +
-    affected_recipes_data(['fuchsia']) +
-    led_step_data('fuchsia.try:cobalt-x64-linux',
-                  'cobalt',
-                  skip=True) +
-    led_step_data('fuchsia.try:fuchsia-x64-debug',
-                  'fuchsia',
-                  task_id='deadbeef') +
-    led_step_data('fuchsia.try:fuchsia-arm64-debug',
-                  'fuchsia',
-                  task_id='defaced',
-                  flake=True) +
-    collect_step_data([task_result('fuchsia.try:fuchsia-x64-debug'),
-                       task_result('fuchsia.try:fuchsia-arm64-debug',
-                                   failed=True)]) +
-    collect_step_data([task_result('fuchsia.try:fuchsia-arm64-debug')],
-                      attempt_num=2))
+      api.test('one_pass_one_flake_one_skip') +
+      props +
+      ci_build +
+      api.commit_queue.test_data() +
+      affected_recipes_data(['fuchsia']) +
+      led_step_data('fuchsia.try:cobalt-x64-linux',
+                    'cobalt',
+                    skip=True) +
+      led_step_data('fuchsia.try:fuchsia-x64-debug',
+                    'fuchsia',
+                    task_id='deadbeef') +
+      led_step_data('fuchsia.try:fuchsia-arm64-debug',
+                    'fuchsia',
+                    task_id='defaced',
+                    flake=True) +
+      collect_step_data([task_result('fuchsia.try:fuchsia-x64-debug'),
+                         task_result('fuchsia.try:fuchsia-arm64-debug',
+                                     failed=True)]) +
+      collect_step_data([task_result('fuchsia.try:fuchsia-arm64-debug')],
+                        attempt_num=2))
 
   yield (
       api.test('fuchsia_recipe_unaffected') +
@@ -443,4 +436,4 @@ def GenTests(api):
                     'fuchsia',
                     skip=True))
 
-  #yapf:enable
+  # yapf:enable
