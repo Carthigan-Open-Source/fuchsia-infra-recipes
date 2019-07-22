@@ -6,6 +6,9 @@
 import re
 
 import attr
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -38,27 +41,11 @@ PROPERTIES = {
         Property(kind=str, help='Remote manifest repository'),
 }
 
-# These are CLs in various repositories that are unlikely to conflict
-# with future updates. They don't change anything functional. They're
-# required because try jobs require CLs to test against. We can't use
-# just one CL because no single repository is included in all
-# manifests. For now the recipe name is sufficient information to
-# select an appropriate CL, but that may change at some point in the
-# future.
-TEST_CLS = {
-    'cobalt': 'https://fuchsia-review.googlesource.com/c/302236',
-    'fuchsia': 'https://fuchsia-review.googlesource.com/c/300448',
-    'go_toolchain': 'https://fuchsia-review.googlesource.com/c/302389',
-    'infra': 'https://fuchsia-review.googlesource.com/c/302234',
-    'jiri': 'https://fuchsia-review.googlesource.com/c/302388',
-    'tools': 'https://fuchsia-review.googlesource.com/c/302235',
-}
-
 BROKEN_BUILDERS = {
     # TODO(SCN-1286) Re-enable when working.
-    'fuchsia.try:topaz-x64-perf-dawson_canyon',
+    'fuchsia/try/topaz-x64-perf-dawson_canyon',
     # TODO(LE-740) Re-enable when working.
-    'fuchsia.try:peridot-x64-perf-dawson_canyon',
+    'fuchsia/try/peridot-x64-perf-dawson_canyon',
 }
 
 
@@ -99,22 +86,13 @@ def get_affected_recipes(api):
     return affected_recipes
 
 
-def norm_builder_name(name):
-  name = name.replace('luci.', '')
-  name = re.split(r'[/:]', name)
-  return '{}:{}'.format('.'.join(name[:-1]), name[-1])
-
-
 @attr.s
 class Build(object):
   name = attr.ib()
   _data = attr.ib()
-  recipes = attr.ib()
+  recipe = attr.ib()
   swarming_host = attr.ib(default=None)
   swarming_id = attr.ib(default=None)
-
-  def include_cl(self, cl):
-    self._data = self._data.then('edit-cr-cl', cl)
 
   def include_recipe_bundle(self):
     self._data = self._data.then('edit-recipe-bundle')
@@ -132,6 +110,28 @@ class Build(object):
   @property
   def swarming_link(self):
     return 'https://{}/task?id={}'.format(self.swarming_host, self.swarming_id)
+
+
+def create_build(api, name):
+  predicate = rpc_pb2.BuildPredicate()
+  (predicate.builder.project,
+   predicate.builder.bucket,
+   predicate.builder.builder) = name.split('/')
+  predicate.status = 0  # Only grab successful builds.
+
+  builds = api.buildbucket.search(predicate, limit=1)
+  assert len(builds) == 1
+
+  data = api.led('get-build', builds[0].id)
+
+  data.result['top_level']['name'] = name
+
+  recipes = set()
+  for slice_ in data.result['job_slices']:
+    recipes.add(slice_['userland']['recipe_properties']['recipe'])
+  assert len(recipes) == 1
+
+  return Build(name=name, data=data, recipe=recipes.pop())
 
 
 def RunSteps(api, project, manifest, remote):
@@ -153,9 +153,9 @@ def RunSteps(api, project, manifest, remote):
   with api.context(cwd=recipes_path):
     api.python('test', api.context.cwd.join('recipes.py'), args=['test', 'run'])
 
-  builders = [norm_builder_name(x)
-              for x in api.commit_queue.all_tryjobs()
-              if norm_builder_name(x) not in BROKEN_BUILDERS]
+  builders = sorted(x
+                    for x in api.commit_queue.all_tryjobs()
+                    if x not in BROKEN_BUILDERS)
   step = api.step('normalized_tryjobs', None)
   step.presentation.logs['tryjobs'] = sorted(builders)
 
@@ -166,18 +166,12 @@ def RunSteps(api, project, manifest, remote):
     with api.context(cwd=recipes_path):
       for b in builders:
         with api.step.nest(b) as parent_step:
-          builder_data = api.led('get-builder', 'luci.{}'.format(b))
-          recipes = set()
-          for slice_ in builder_data.result['job_slices']:
-            recipes.add(slice_['userland']['recipe_properties']['recipe'])
+          build = create_build(api, b)
+          parent_step.presentation.logs['recipe_used'] = [build.recipe]
 
-          builder_data.result['top_level']['name'] = b
-
-          parent_step.presentation.logs['recipes_used'] = recipes
-
-          if recipes.intersection(affected_recipes):
+          if build.recipe in affected_recipes:
             parent_step.step_summary_text = 'SELECTED'
-            builds[b] = Build(name=b, data=builder_data, recipes=recipes)
+            builds[build.name] = build
           else:
             parent_step.step_summary_text = 'skipped'
     nest.step_summary_text = 'selected {} builds'.format(len(builds))
@@ -186,10 +180,6 @@ def RunSteps(api, project, manifest, remote):
   with api.step.nest('configure and launch builds') as nest:
     for build in builds.itervalues():
       with api.step.nest(build.name) as parent_step:
-        recipe = list(build.recipes)[0]
-        cl = TEST_CLS.get(recipe, TEST_CLS['fuchsia'])
-        build.include_cl(cl)
-
         with api.context(cwd=recipes_path):
           build.include_recipe_bundle()
 
@@ -259,7 +249,12 @@ def RunSteps(api, project, manifest, remote):
 
 def GenTests(api):
   # yapf:disable
-  def led_step_data(name, recipe, task_id=0, skip=False, flake=False):
+  def build_led_data(name, recipe, task_id=0, skip=False, flake=False):
+    result = api.buildbucket.simulated_search_results(
+        [build_pb2.Build(id=37, status=common_pb2.SUCCESS)],
+        'get and check builders against affected recipes.'
+        '{}.buildbucket.search'.format(name))
+
     builder_data = {
         'top_level': {
             'name': 'led: bb-1-{}'.format(name),
@@ -275,9 +270,9 @@ def GenTests(api):
         ],
     }
 
-    result = api.step_data(
+    result += api.step_data(
         'get and check builders against affected recipes.{}.'
-        'led get-builder'.format(name),
+        'led get-build'.format(name),
         stdout=api.json.output(builder_data))
 
     if skip:
@@ -317,15 +312,15 @@ def GenTests(api):
          api.gitiles.refs('refs', ['refs/heads/master', 'c' * 40]) +
          api.commit_queue.test_data() +
          affected_recipes_data(['none']) +
-         led_step_data('fuchsia.try:fuchsia-x64-debug',
-                       'fuchsia',
-                       skip=True) +
-         led_step_data('fuchsia.try:fuchsia-arm64-debug',
-                       'fuchsia',
-                       skip=True) +
-         led_step_data('fuchsia.try:cobalt-x64-linux',
-                       'cobalt',
-                       skip=True) +
+         build_led_data('fuchsia/try/fuchsia-x64-debug',
+                        'fuchsia',
+                        skip=True) +
+         build_led_data('fuchsia/try/fuchsia-arm64-debug',
+                        'fuchsia',
+                        skip=True) +
+         build_led_data('fuchsia/try/cobalt-x64-linux',
+                        'cobalt',
+                        skip=True) +
          api.buildbucket.try_build(
              git_repo='https://fuchsia.googlesource.com/infra/recipes') +
          api.properties.tryserver(
@@ -363,17 +358,17 @@ def GenTests(api):
       ci_build +
       api.commit_queue.test_data() +
       affected_recipes_data(['fuchsia']) +
-      led_step_data('fuchsia.try:cobalt-x64-linux',
-                    'cobalt',
-                    skip=True) +
-      led_step_data('fuchsia.try:fuchsia-x64-debug',
-                    'fuchsia',
-                    task_id='deadbeef') +
-      led_step_data('fuchsia.try:fuchsia-arm64-debug',
-                    'fuchsia',
-                    task_id='defaced') +
-      collect_step_data([task_result('fuchsia.try:fuchsia-x64-debug'),
-                         task_result('fuchsia.try:fuchsia-arm64-debug')]))
+      build_led_data('fuchsia/try/cobalt-x64-linux',
+                     'cobalt',
+                     skip=True) +
+      build_led_data('fuchsia/try/fuchsia-x64-debug',
+                     'fuchsia',
+                     task_id='deadbeef') +
+      build_led_data('fuchsia/try/fuchsia-arm64-debug',
+                     'fuchsia',
+                     task_id='defaced') +
+      collect_step_data([task_result('fuchsia/try/fuchsia-x64-debug'),
+                         task_result('fuchsia/try/fuchsia-arm64-debug')]))
 
   yield (
       api.test('one_pass_one_fail_one_skip') +
@@ -381,20 +376,20 @@ def GenTests(api):
       ci_build +
       api.commit_queue.test_data() +
       affected_recipes_data(['fuchsia']) +
-      led_step_data('fuchsia.try:cobalt-x64-linux',
-                    'cobalt',
-                    skip=True) +
-      led_step_data('fuchsia.try:fuchsia-x64-debug',
-                    'fuchsia',
-                    task_id='deadbeef') +
-      led_step_data('fuchsia.try:fuchsia-arm64-debug',
-                    'fuchsia',
-                    task_id='defaced',
-                    flake=True) +
-      collect_step_data([task_result('fuchsia.try:fuchsia-x64-debug'),
-                         task_result('fuchsia.try:fuchsia-arm64-debug',
+      build_led_data('fuchsia/try/cobalt-x64-linux',
+                     'cobalt',
+                     skip=True) +
+      build_led_data('fuchsia/try/fuchsia-x64-debug',
+                     'fuchsia',
+                     task_id='deadbeef') +
+      build_led_data('fuchsia/try/fuchsia-arm64-debug',
+                     'fuchsia',
+                     task_id='defaced',
+                     flake=True) +
+      collect_step_data([task_result('fuchsia/try/fuchsia-x64-debug'),
+                         task_result('fuchsia/try/fuchsia-arm64-debug',
                                      failed=True)]) +
-      collect_step_data([task_result('fuchsia.try:fuchsia-arm64-debug',
+      collect_step_data([task_result('fuchsia/try/fuchsia-arm64-debug',
                                      failed=True)],
                         attempt_num=2))
 
@@ -404,20 +399,20 @@ def GenTests(api):
       ci_build +
       api.commit_queue.test_data() +
       affected_recipes_data(['fuchsia']) +
-      led_step_data('fuchsia.try:cobalt-x64-linux',
-                    'cobalt',
-                    skip=True) +
-      led_step_data('fuchsia.try:fuchsia-x64-debug',
-                    'fuchsia',
-                    task_id='deadbeef') +
-      led_step_data('fuchsia.try:fuchsia-arm64-debug',
-                    'fuchsia',
-                    task_id='defaced',
-                    flake=True) +
-      collect_step_data([task_result('fuchsia.try:fuchsia-x64-debug'),
-                         task_result('fuchsia.try:fuchsia-arm64-debug',
+      build_led_data('fuchsia/try/cobalt-x64-linux',
+                     'cobalt',
+                     skip=True) +
+      build_led_data('fuchsia/try/fuchsia-x64-debug',
+                     'fuchsia',
+                     task_id='deadbeef') +
+      build_led_data('fuchsia/try/fuchsia-arm64-debug',
+                     'fuchsia',
+                     task_id='defaced',
+                     flake=True) +
+      collect_step_data([task_result('fuchsia/try/fuchsia-x64-debug'),
+                         task_result('fuchsia/try/fuchsia-arm64-debug',
                                      failed=True)]) +
-      collect_step_data([task_result('fuchsia.try:fuchsia-arm64-debug')],
+      collect_step_data([task_result('fuchsia/try/fuchsia-arm64-debug')],
                         attempt_num=2))
 
   yield (
@@ -426,14 +421,14 @@ def GenTests(api):
       ci_build +
       api.commit_queue.test_data() +
       affected_recipes_data(['qemu']) +
-      led_step_data('fuchsia.try:cobalt-x64-linux',
-                    'cobalt',
-                    skip=True) +
-      led_step_data('fuchsia.try:fuchsia-x64-debug',
-                    'fuchsia',
-                    skip=True) +
-      led_step_data('fuchsia.try:fuchsia-arm64-debug',
-                    'fuchsia',
-                    skip=True))
+      build_led_data('fuchsia/try/cobalt-x64-linux',
+                     'cobalt',
+                     skip=True) +
+      build_led_data('fuchsia/try/fuchsia-x64-debug',
+                     'fuchsia',
+                     skip=True) +
+      build_led_data('fuchsia/try/fuchsia-arm64-debug',
+                     'fuchsia',
+                     skip=True))
 
   # yapf:enable
