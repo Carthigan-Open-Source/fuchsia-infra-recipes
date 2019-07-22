@@ -194,7 +194,7 @@ def RunSteps(api, project, manifest, remote, formatters, name):
         pkgs.add_package('infra/tools/yapf', 'latest')
       api.cipd.ensure(cipd_dir, pkgs)
 
-  jiri_projects = api.jiri.project(projects=[project]).json.output
+  jiri_projects = api.jiri.project(projects=[name]).json.output
   assert len(jiri_projects) == 1, str(jiri_projects)
   project_dir = checkout_root.join(jiri_projects[0]['path'])
 

@@ -238,7 +238,7 @@
       "-j=50",
       "-json-output",
       "/path/to/tmp/json",
-      "integration"
+      "fuchsia"
     ],
     "name": "jiri project",
     "~followup_annotations": [
@@ -248,9 +248,9 @@
       "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"integration\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/integration\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/integration\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/fuchsia\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
@@ -267,7 +267,7 @@
       "-r",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/path/to/integration",
+    "cwd": "[START_DIR]/path/to/fuchsia",
     "name": "get changed files"
   },
   {
@@ -280,7 +280,7 @@
       "-w",
       "/path/to/file.dart"
     ],
-    "cwd": "[START_DIR]/path/to/integration",
+    "cwd": "[START_DIR]/path/to/fuchsia",
     "name": "DartFmt /path/to/file.dart.formatting",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -292,7 +292,7 @@
       "diff",
       "--name-only"
     ],
-    "cwd": "[START_DIR]/path/to/integration",
+    "cwd": "[START_DIR]/path/to/fuchsia",
     "name": "DartFmt /path/to/file.dart.check formatting",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
