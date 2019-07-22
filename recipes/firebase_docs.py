@@ -67,6 +67,8 @@ PROPERTIES = {
             kind=List(basestring),
             help='Packages to build',
             default=['//topaz/bundles:buildbot', '//bundles:kitchen_sink']),
+    'output_name':
+        Property(kind=str, help='Name of top-level output reference-docs directory', default='all'),
 }
 
 DARTDOC_PUBSPEC = """name: Fuchsia
@@ -237,7 +239,7 @@ def gen_rustdoc(api, docs_dir, build_dir, platform):
   step_result.presentation.logs['skipped'] = skipped
 
 
-def gen_fidldoc(api, docs_dir, build_dir, host_cpu, dry_run):
+def gen_fidldoc(api, docs_dir, build_dir, host_cpu, output_name, dry_run):
   '''Generate fidl output.
 
   The fidldoc tool runs on the all_fidl_json.txt file. Pushes the resulting
@@ -247,6 +249,8 @@ def gen_fidldoc(api, docs_dir, build_dir, host_cpu, dry_run):
     docs_dir (Path) - The output directory for documentation (repository).
     build_dir (Path) - The build directory.
     host_cpu (str) - Host CPU.
+    output_name (str) - Output name of the directory.
+    dry_run (str) - Run but don't push.
   '''
   out_dir = api.path['start_dir'].join('fidldoc_out')
   all_fidl_json_txt = build_dir.join('all_fidl_json.txt')
@@ -256,25 +260,25 @@ def gen_fidldoc(api, docs_dir, build_dir, host_cpu, dry_run):
   with api.context(cwd=build_dir):
     fidldoc_path = build_dir.join('host_%s/fidldoc' % host_cpu)
     api.step('run fidldoc', [
-        fidldoc_path, '--verbose', '--path', '/reference/fidl', '--out', out_dir
+        fidldoc_path, '--verbose', '--path', '/reference/fidl/', '--out', out_dir
     ] + all_fidl_json)
 
   # Push resulting docs to the reference-docs repository.
   with api.context(cwd=docs_dir):
     # Clear the repository and move results in.
     api.file.rmtree(
-        name='Clear reference-docs/out', source=docs_dir.join('out'))
+        name='Clear reference-docs/out', source=docs_dir.join(output_name))
     api.file.move(
         name='Move docs to reference-docs/out',
         source=out_dir,
-        dest=docs_dir.join('out'))
+        dest=docs_dir.join(output_name, 'fidl'))
     api.git.commit(FIDLDOC_COMMIT_MESSAGE, all_files=True)
     if not dry_run:
       api.git.push(ref='HEAD:master')
 
 
 def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
-             packages, generators):
+             packages, generators, output_name):
   api.jiri.ensure()
 
   cipd_dir = api.path['start_dir'].join('cipd')
@@ -345,7 +349,7 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
       gen_rustdoc(api, docs_dir, build.fuchsia_build_dir, platform)
   if 'fidldoc' in generators:
     with api.step.nest('fidldoc'):
-      gen_fidldoc(api, fidldoc_docs_dir, build.fuchsia_build_dir, cpu, dry_run)
+      gen_fidldoc(api, fidldoc_docs_dir, build.fuchsia_build_dir, cpu, output_name, dry_run)
 
   if not dry_run:
     with api.context(cwd=docs_dir, env={'PATH': cipd_dir.join('bin')}):
