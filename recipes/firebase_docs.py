@@ -68,7 +68,10 @@ PROPERTIES = {
             help='Packages to build',
             default=['//topaz/bundles:buildbot', '//bundles:kitchen_sink']),
     'output_name':
-        Property(kind=str, help='Name of top-level output reference-docs directory', default='all'),
+        Property(
+            kind=str,
+            help='Name of top-level output reference-docs directory',
+            default='all'),
 }
 
 DARTDOC_PUBSPEC = """name: Fuchsia
@@ -260,7 +263,8 @@ def gen_fidldoc(api, docs_dir, build_dir, host_cpu, output_name, dry_run):
   with api.context(cwd=build_dir):
     fidldoc_path = build_dir.join('host_%s/fidldoc' % host_cpu)
     api.step('run fidldoc', [
-        fidldoc_path, '--verbose', '--path', '/reference/fidl/', '--out', out_dir
+        fidldoc_path, '--verbose', '--path', '/reference/fidl/', '--out',
+        out_dir
     ] + all_fidl_json)
 
   # Push resulting docs to the reference-docs repository.
@@ -315,13 +319,20 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
         build=api.buildbucket.build,
     )
 
-  build = api.build.with_options(
-      build_dir=api.path['start_dir'].join('out'),
-      checkout=checkout,
+  gn_results = api.build.gen(
+      checkout_root=checkout.root_dir,
+      fuchsia_build_dir=api.path['start_dir'].join('out', 'default'),
       target=target,
       build_type=build_type,
+      product='products/core.gni',
       packages=packages + ["//tools/fidl/fidldoc"],
-      product='products/core.gni')
+      export_compdb=True,
+  )
+
+  api.build.ninja(
+      checkout_root=checkout.root_dir,
+      gn_results=gn_results,
+  )
 
   out_dir = api.path['start_dir'].join('docs_out')
   docs_dir = api.path['start_dir'].join('firebase')
@@ -346,12 +357,14 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
       gen_dartdoc(api, out_dir, docs_dir, cipd_dir)
   if 'rustdoc' in generators:
     with api.step.nest('rustdoc'):
-      gen_rustdoc(api, docs_dir, build.fuchsia_build_dir, platform)
+      gen_rustdoc(api, docs_dir, gn_results.fuchsia_build_dir, platform)
   if 'fidldoc' in generators:
     with api.step.nest('fidldoc'):
-      gen_fidldoc(api, fidldoc_docs_dir, build.fuchsia_build_dir, cpu, output_name, dry_run)
+      gen_fidldoc(api, fidldoc_docs_dir, gn_results.fuchsia_build_dir, cpu,
+                  output_name, dry_run)
 
-  if not dry_run:
+  # Only deploy if running the default 'all' one, to avoid deploying partial docs to firebase.
+  if not dry_run and output_name == "all":
     with api.context(cwd=docs_dir, env={'PATH': cipd_dir.join('bin')}):
       api.step('firebase deploy', [
           node_modules_dir.join('.bin', 'firebase'),
@@ -364,26 +377,27 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
 
 def GenTests(api):
 
-  yield (
-      api.test('firebase_docs') + api.buildbucket.ci_build(
-          git_repo='https://fuchsia.googlesource.com/topaz',) + api.step_data(
-              'dartdoc.load fuchsia pubspec.yaml',
-              stdout=api.json.output({'name': 'fuchsia'})) +
-      api.step_data('dartdoc.list fuchsia packages',
-                    api.file.listdir(['fuchsia.dart'])) +
-      api.step_data(
-          'rustdoc.gn desc',
+  yield (api.test('firebase_docs') + api.buildbucket.ci_build(
+      git_repo='https://fuchsia.googlesource.com/topaz',) + api.step_data(
+          'dartdoc.load fuchsia pubspec.yaml',
           stdout=api.json.output({
-              "//topaz/target:target_cargo": {
-                  "outputs": ["//out/default/target/Cargo.toml"]
-              },
-              "//topaz/not_target:not_target": {
-                  "outputs":
-                      ["//out/default/not_target.h", "//out/x64/not_target.cc"]
-              },
-              "//topaz/target:missing_outputs": {
-                  "outputs": ["//out/default/missing/Cargo.toml"]
-              },
-              "//topaz/not_target:no_outputs": {}
-          })) + api.step_data('fidldoc.read all_fidl_json.txt',
-                              api.raw_io.output('foo.fidl\nbar.fidl\n')))
+              'name': 'fuchsia'
+          })) + api.step_data('dartdoc.list fuchsia packages',
+                              api.file.listdir(['fuchsia.dart'])) +
+         api.step_data(
+             'rustdoc.gn desc',
+             stdout=api.json.output({
+                 "//topaz/target:target_cargo": {
+                     "outputs": ["//out/default/target/Cargo.toml"]
+                 },
+                 "//topaz/not_target:not_target": {
+                     "outputs": [
+                         "//out/default/not_target.h", "//out/x64/not_target.cc"
+                     ]
+                 },
+                 "//topaz/target:missing_outputs": {
+                     "outputs": ["//out/default/missing/Cargo.toml"]
+                 },
+                 "//topaz/not_target:no_outputs": {}
+             })) + api.step_data('fidldoc.read all_fidl_json.txt',
+                                 api.raw_io.output('foo.fidl\nbar.fidl\n')))
