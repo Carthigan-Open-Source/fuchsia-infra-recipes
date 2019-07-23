@@ -39,6 +39,8 @@ PROPERTIES = {
         Property(kind=str, help='Jiri manifest to use'),
     'remote':
         Property(kind=str, help='Remote manifest repository'),
+    'unittest_only':
+        Property(kind=bool, help='Finish after unit tests', default=False),
 }
 
 BROKEN_BUILDERS = {
@@ -149,7 +151,7 @@ def create_build(api, name):
   return build
 
 
-def RunSteps(api, project, manifest, remote):
+def RunSteps(api, project, manifest, remote, unittest_only):
   # Resolve the build input to always contain a Gitiles commit.
   bb_build = api.buildbucket.build
   api.build_input_resolver.resolve(bb_build.input)
@@ -167,6 +169,9 @@ def RunSteps(api, project, manifest, remote):
   recipes_path = api.path['start_dir'].join('infra', 'recipes')
   with api.context(cwd=recipes_path):
     api.python('test', api.context.cwd.join('recipes.py'), args=['test', 'run'])
+
+  if unittest_only:
+    return
 
   builders = sorted(x
                     for x in api.commit_queue.all_tryjobs()
@@ -341,12 +346,14 @@ def GenTests(api):
              remote='https://fuchsia.googlesource.com/infra/recipes',
          ))
 
-  props = api.properties(
-      project='garnet',
-      manifest='manifest/garnet',
-      remote='https://fuchsia.googlesource.com/garnet',
-      import_in='manifest/third_party',
-      import_from='zircon')
+  def props(unittest_only=False):
+    return api.properties(
+        project='garnet',
+        manifest='manifest/garnet',
+        remote='https://fuchsia.googlesource.com/garnet',
+        import_in='manifest/third_party',
+        import_from='zircon',
+        unittest_only=unittest_only)
 
   ci_build = api.buildbucket.ci_build(
       project='infra/recipes',
@@ -367,7 +374,7 @@ def GenTests(api):
 
   yield (
       api.test('two_pass_one_skip') +
-      props +
+      props() +
       ci_build +
       api.commit_queue.test_data() +
       affected_recipes_data(['fuchsia']) +
@@ -385,7 +392,7 @@ def GenTests(api):
 
   yield (
       api.test('one_pass_one_fail_one_skip') +
-      props +
+      props() +
       ci_build +
       api.commit_queue.test_data() +
       affected_recipes_data(['fuchsia']) +
@@ -408,7 +415,7 @@ def GenTests(api):
 
   yield (
       api.test('one_pass_one_flake_one_skip') +
-      props +
+      props() +
       ci_build +
       api.commit_queue.test_data() +
       affected_recipes_data(['fuchsia']) +
@@ -430,7 +437,7 @@ def GenTests(api):
 
   yield (
       api.test('fuchsia_recipe_unaffected') +
-      props +
+      props() +
       ci_build +
       api.commit_queue.test_data() +
       affected_recipes_data(['qemu']) +
@@ -446,7 +453,7 @@ def GenTests(api):
 
   yield (
       api.test('recipes') +
-      props +
+      props() +
       ci_build +
       api.commit_queue.test_data('recipes-only') +
       affected_recipes_data(['recipes']) +
@@ -454,5 +461,10 @@ def GenTests(api):
                      'recipes',
                      task_id='deadbeef') +
       collect_step_data([task_result('fuchsia/try/recipes')]))
+
+  yield (
+      api.test('unittest_only') +
+      props(unittest_only=True) +
+      ci_build)
 
   # yapf:enable
