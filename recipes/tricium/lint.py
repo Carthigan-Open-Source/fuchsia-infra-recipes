@@ -16,6 +16,7 @@ DEPS = [
     'infra/git',
     'infra/jiri',
     'recipe_engine/buildbucket',
+    'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/json',
     'recipe_engine/path',
@@ -88,6 +89,16 @@ PROPERTIES = {
         Property(kind=str, help='Project for Jiri', default=None),
     'linters':
         Property(kind=List(basestring), help='Linters to be run', default=[]),
+    'cipd_packages':
+        Property(
+            kind=List(basestring),
+            help='CIPD packages to fetch before running linters',
+            default=[]),
+    'cipd_versions':
+        Property(
+            kind=List(basestring),
+            help='Versions of cipd_packages. Must have the same number of elements',
+            default=[])
 }
 
 
@@ -127,7 +138,8 @@ def run_clang_tidy(api, checkout, name):
         )
 
 
-def RunSteps(api, project, manifest, remote, name, linters):
+def RunSteps(api, project, manifest, remote, name, linters, cipd_packages,
+             cipd_versions):
   with api.context(infra_steps=True):
     # TODO(juliehockett): This is a hack to make the checkout work as expected, since
     # Tricium still uses the v1 scheduling API and thus doesn't set the Gerrit project.
@@ -155,6 +167,14 @@ def RunSteps(api, project, manifest, remote, name, linters):
   }[api.platform.arch][api.platform.bits])
 
   cipd_dir = checkout.root_dir.join('buildtools', host_platform)
+
+  if cipd_packages:
+    with api.context(infra_steps=True):
+      assert len(cipd_packages) == len(cipd_versions)
+      ensure_file = api.cipd.EnsureFile()
+      for pkg, version in zip(cipd_packages, cipd_versions):
+        ensure_file.add_package(pkg, version)
+      api.cipd.ensure(cipd_dir, ensure_file)
 
   # clang-tidy parallelizes and deduplicates itself, so special-case it.
   if 'ClangTidy' in linters:
@@ -270,3 +290,13 @@ def GenTests(api):
           ref='HEAD',
           linters=['NotGoVet']) + api.step_data(
               'get changed files', stdout=api.raw_io.output('hello.go\n')))
+
+  yield (api.test('cipd') + api.buildbucket.try_build(
+      git_repo='https://fuchsia.googlesource.com/fuchsia',) + api.properties(
+          manifest='stem',
+          project='integration',
+          name='fuchsia',
+          remote='https://fuchsia.googlesource.com/fuchsia',
+          ref='HEAD',
+          cipd_packages=['foo/bar'],
+          cipd_versions=['some-cipd-version']))
