@@ -1169,9 +1169,7 @@
       "-build-dir",
       "[START_DIR]/out/default",
       "-output-file",
-      "/path/to/tmp/json",
-      "-max-shard-size",
-      "200"
+      "/path/to/tmp/json"
     ],
     "name": "create test shards",
     "~followup_annotations": [

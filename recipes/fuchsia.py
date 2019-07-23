@@ -228,11 +228,18 @@ def RunSteps(api, spec_remote, tryjob):
   shards = []
   if spec.test.test_in_shards:
     # Run the testsharder to collect test specifications and shard them.
+    # TODO(IN-1534): get this value from the spec
+    max_shard_size = 200
+    # Disable sub-sharding on arm64 because we don't currently have enough
+    # capacity.
+    if spec.build.target == 'arm64':
+      max_shard_size = None
     shards = api.testsharder.execute(
         'create test shards',
         build_dir=build.fuchsia_build_dir,
-        tags=spec.build.environment_tags,
+        max_shard_size=max_shard_size,
         multipliers=multipliers_path,
+        tags=spec.build.environment_tags,
     )
 
   build_artifacts = build.get_artifacts(shards)
@@ -373,6 +380,7 @@ def GenTests(api):
     return test_data
 
   def spec_data(use_snapshot=False,
+                build_target='x64',
                 build_type='debug',
                 include_symbol_archive=False,
                 include_breakpad_symbols=False,
@@ -404,7 +412,7 @@ def GenTests(api):
                 run_tests=run_tests,
                 board='boards/x64.gni',
                 product='products/core.gni',
-                target='x64',
+                target=build_target,
                 include_symbol_archive=include_symbol_archive,
                 include_breakpad_symbols=include_breakpad_symbols,
             ),
@@ -447,3 +455,5 @@ def GenTests(api):
 
   yield (test('requires_secrets') +
          spec_data(requires_secrets=True, test_in_shards=False))
+
+  yield test('arm64') + spec_data(build_target='arm64')

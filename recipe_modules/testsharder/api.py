@@ -219,25 +219,28 @@ class TestsharderApi(recipe_api.RecipeApi):
   def execute(self,
               step_name,
               build_dir,
-              tags=(),
+              max_shard_size=None,
               mode=None,
+              multipliers=None,
               output_file=None,
-              multipliers=None):
+              tags=()):
     """Executes the testsharder tool.
 
     Args:
       step_name (str): name of the step.
       build_dir (Path): path to a Fuchsia build directory root, in
         which GN has been run (ninja need not have been executed).
-      tags (list(str)): tags on which to filter test specs.
+      max_shard_size (long|None):  Additional shards will be created if needed
+        to keep the number of tests per shard <= this number.
       mode (str|None): mode in which the testsharder may run (e.g.,
         normal or restricted); if None, the default normal mode will
         be used.
         See https://fuchsia.googlesource.com/tools/+/master/testsharder/mode.go
-        for more details.
-      output_file (Path): optional file path to leak output to.
+        for more details
       multipliers (Path|None): path of a json manifest specifying tests to run
         multiple times; if supplied, new shards will be created to run them.
+      output_file (Path): optional file path to leak output to.
+      tags (list(str)): tags on which to filter test specs.
 
     Returns:
       A list of Shards, each representing one test shard.
@@ -249,13 +252,9 @@ class TestsharderApi(recipe_api.RecipeApi):
         build_dir,
         '-output-file',
         self.m.json.output(leak_to=output_file),
-        # Hard-coded because we think it will work well enough for all
-        # builders. If we need to tweak it per builder it can be made an
-        # argument to execute(). Ideally the infrastructure would shard based
-        # on expected execution duration.
-        '-max-shard-size',
-        200
     ]
+    if max_shard_size:
+      cmd += ['-max-shard-size', max_shard_size]
     if multipliers:
       cmd += ['-multipliers', multipliers]
     for tag in tags:

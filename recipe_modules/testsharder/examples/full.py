@@ -24,10 +24,11 @@ def RunSteps(api, multipliers):
   shards = api.testsharder.execute(
       'shard test specs',
       build_dir=api.path['start_dir'].join('out'),
-      tags=('one-tag', 'two-tag', 'red-tag', 'blue-tag'),
+      max_shard_size=200,
       mode='restricted',
+      multipliers=multipliers,
       output_file=api.path['start_dir'].join('leak_output_here'),
-      multipliers=multipliers)
+      tags=('one-tag', 'two-tag', 'red-tag', 'blue-tag'),)
 
   # One may access a number of different aspects of the shard easily as it is a
   # Python object.
