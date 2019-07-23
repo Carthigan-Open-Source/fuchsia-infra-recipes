@@ -172,12 +172,12 @@ def RunSteps(api, project, manifest, remote):
                     for x in api.commit_queue.all_tryjobs()
                     if x not in BROKEN_BUILDERS)
   step = api.step('normalized_tryjobs', None)
-  step.presentation.logs['tryjobs'] = sorted(builders)
+  step.presentation.logs['tryjobs'] = builders
 
   affected_recipes = get_affected_recipes(api)
 
   builds = {}
-  with api.step.nest('get and check builders against affected recipes') as nest:
+  with api.step.nest('get builders') as nest:
     with api.context(cwd=recipes_path):
       for b in builders:
         with api.step.nest(b) as parent_step:
@@ -193,7 +193,7 @@ def RunSteps(api, project, manifest, remote):
 
   # Spawn and collect all child builds.
   with api.step.nest('configure and launch builds') as nest:
-    for build in builds.itervalues():
+    for _, build in sorted(builds.iteritems()):
       with api.step.nest(build.name) as parent_step:
         with api.context(cwd=recipes_path):
           build.include_recipe_bundle()
@@ -249,7 +249,7 @@ def RunSteps(api, project, manifest, remote):
 
   # Spawn and collect all child builds.
   with api.step.nest('relaunch failed builds') as relaunch_step:
-    for build in failed_builds.itervalues():
+    for _, build in sorted(failed_builds.iteritems()):
       with api.step.nest(build.name) as parent_step:
         build.launch()
         parent_step.presentation.links['Swarming task'] = build.swarming_link
@@ -267,8 +267,7 @@ def GenTests(api):
   def build_led_data(name, recipe, task_id=0, skip=False, flake=False):
     result = api.buildbucket.simulated_search_results(
         [build_pb2.Build(id=37, status=common_pb2.SUCCESS)],
-        'get and check builders against affected recipes.'
-        '{}.buildbucket.search'.format(name))
+        'get builders.{}.buildbucket.search'.format(name))
 
     builder_data = {
         'top_level': {
@@ -286,8 +285,7 @@ def GenTests(api):
     }
 
     result += api.step_data(
-        'get and check builders against affected recipes.{}.'
-        'led get-build'.format(name),
+        'get builders.{}.led get-build'.format(name),
         stdout=api.json.output(builder_data))
 
     if skip:

@@ -353,14 +353,14 @@
   },
   {
     "cmd": [],
-    "name": "get and check builders against affected recipes",
+    "name": "get builders",
     "~followup_annotations": [
       "@@@STEP_SUMMARY_TEXT@selected 0 builds@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "get and check builders against affected recipes.fuchsia/try/cobalt-x64-linux",
+    "name": "get builders.fuchsia/try/cobalt-x64-linux",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_SUMMARY_TEXT@skipped@@@",
@@ -377,7 +377,7 @@
     ],
     "cwd": "[START_DIR]/infra/recipes",
     "infra_step": true,
-    "name": "get and check builders against affected recipes.fuchsia/try/cobalt-x64-linux.buildbucket.search",
+    "name": "get builders.fuchsia/try/cobalt-x64-linux.buildbucket.search",
     "stdin": "{\"requests\": [{\"searchBuilds\": {\"fields\": \"builds.*.builder,builds.*.createTime,builds.*.createdBy,builds.*.critical,builds.*.endTime,builds.*.id,builds.*.input,builds.*.number,builds.*.output,builds.*.startTime,builds.*.status,builds.*.updateTime\", \"pageSize\": 1, \"predicate\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"cobalt-x64-linux\", \"project\": \"fuchsia\"}}}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -429,7 +429,7 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "get and check builders against affected recipes.fuchsia/try/cobalt-x64-linux.ensure_installed",
+    "name": "get builders.fuchsia/try/cobalt-x64-linux.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -452,7 +452,7 @@
       "37"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "get and check builders against affected recipes.fuchsia/try/cobalt-x64-linux.led get-build",
+    "name": "get builders.fuchsia/try/cobalt-x64-linux.led get-build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -474,7 +474,7 @@
   },
   {
     "cmd": [],
-    "name": "get and check builders against affected recipes.fuchsia/try/fuchsia-arm64-debug",
+    "name": "get builders.fuchsia/try/fuchsia-arm64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_SUMMARY_TEXT@skipped@@@",
@@ -491,7 +491,7 @@
     ],
     "cwd": "[START_DIR]/infra/recipes",
     "infra_step": true,
-    "name": "get and check builders against affected recipes.fuchsia/try/fuchsia-arm64-debug.buildbucket.search",
+    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.buildbucket.search",
     "stdin": "{\"requests\": [{\"searchBuilds\": {\"fields\": \"builds.*.builder,builds.*.createTime,builds.*.createdBy,builds.*.critical,builds.*.endTime,builds.*.id,builds.*.input,builds.*.number,builds.*.output,builds.*.startTime,builds.*.status,builds.*.updateTime\", \"pageSize\": 1, \"predicate\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"fuchsia-arm64-debug\", \"project\": \"fuchsia\"}}}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -538,7 +538,7 @@
       "37"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "get and check builders against affected recipes.fuchsia/try/fuchsia-arm64-debug.led get-build",
+    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.led get-build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -560,7 +560,7 @@
   },
   {
     "cmd": [],
-    "name": "get and check builders against affected recipes.fuchsia/try/fuchsia-x64-debug",
+    "name": "get builders.fuchsia/try/fuchsia-x64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_SUMMARY_TEXT@skipped@@@",
@@ -577,7 +577,7 @@
     ],
     "cwd": "[START_DIR]/infra/recipes",
     "infra_step": true,
-    "name": "get and check builders against affected recipes.fuchsia/try/fuchsia-x64-debug.buildbucket.search",
+    "name": "get builders.fuchsia/try/fuchsia-x64-debug.buildbucket.search",
     "stdin": "{\"requests\": [{\"searchBuilds\": {\"fields\": \"builds.*.builder,builds.*.createTime,builds.*.createdBy,builds.*.critical,builds.*.endTime,builds.*.id,builds.*.input,builds.*.number,builds.*.output,builds.*.startTime,builds.*.status,builds.*.updateTime\", \"pageSize\": 1, \"predicate\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"fuchsia-x64-debug\", \"project\": \"fuchsia\"}}}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -624,7 +624,7 @@
       "37"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "get and check builders against affected recipes.fuchsia/try/fuchsia-x64-debug.led get-build",
+    "name": "get builders.fuchsia/try/fuchsia-x64-debug.led get-build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
