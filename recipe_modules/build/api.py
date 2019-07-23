@@ -1069,7 +1069,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   def _upload_build_results(self, build_results, gcs_bucket, build_id,
                             upload_debug_symbols):
     assert gcs_bucket
-    self.m.gsutil.ensure()
     # Upload archives.
     for path in build_results.archives.itervalues():
       self.m.upload.file_to_gcs(

@@ -281,7 +281,6 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
   if not publish:
     return
 
-  api.gsutil.ensure()
   if companion_images:
     image_builds = api.buildbucket.collect_builds(
         build_ids=[image_build.id for image_build in image_builds],

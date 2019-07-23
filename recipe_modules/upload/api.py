@@ -24,7 +24,6 @@ class UploadApi(recipe_api.RecipeApi):
     Returns:
       The upload step.
     """
-    self.m.gsutil.ensure()
     return self.m.gsutil.upload(
         bucket=bucket,
         src=source,
@@ -51,7 +50,6 @@ class UploadApi(recipe_api.RecipeApi):
     Returns:
       The upload step.
     """
-    self.m.gsutil.ensure()
     return self.m.gsutil.rsync(
         bucket=bucket,
         src=source,

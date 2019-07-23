@@ -429,7 +429,7 @@
   },
   {
     "cmd": [],
-    "name": "build.build fuchsia.ninja.clang-crashreports.ensure_gsutil",
+    "name": "build.build fuchsia.ninja.clang-crashreports.ensure gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -441,20 +441,20 @@
       "-root",
       "[START_DIR]/cipd/gsutil",
       "-ensure-file",
-      "infra/tools/gsutil latest",
+      "infra/gsutil version:4.41",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build.build fuchsia.ninja.clang-crashreports.ensure_gsutil.ensure_installed",
+    "name": "build.build fuchsia.ninja.clang-crashreports.ensure gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/gsutil\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.41----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/gsutil\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",

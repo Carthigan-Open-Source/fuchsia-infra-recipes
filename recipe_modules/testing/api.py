@@ -669,7 +669,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   def _process_coverage(self, test_results, gcs_bucket, symbolizer_output,
                         llvm_profdata, llvm_cov, ids_txt):
-    self.m.gsutil.ensure()
 
     with self.m.context(infra_steps=True):
       cipd_dir = self.m.path['cleanup'].join('cipd')

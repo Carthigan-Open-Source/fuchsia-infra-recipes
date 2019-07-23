@@ -83,7 +83,6 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, sdk_builders,
   # To avoid write conflicts, only upload a snapshot if this is the top-level
   # build for this version of the SDK. Sub-builds will have the sdk_id set to
   # something other than build_id.
-  api.gsutil.ensure()
   snapshot_file = api.path['cleanup'].join('jiri.snapshot')
   api.jiri.snapshot(snapshot_file)
   api.gsutil.upload(

@@ -4,6 +4,8 @@
 
 from recipe_engine import recipe_api
 
+GSUTIL_CIPD_VERSION = 'version:4.41'
+
 
 class GSUtilApi(recipe_api.RecipeApi):
   """GSUtilApi provides support for GSUtil."""
@@ -14,6 +16,7 @@ class GSUtilApi(recipe_api.RecipeApi):
 
   def __call__(self, *args, **kwargs):
     """Return a step to run arbitrary gsutil command."""
+    self._ensure()
     assert self._gsutil_tool
     name = kwargs.pop('name', 'gsutil ' + args[0])
     infra_step = kwargs.pop('infra_step', True)
@@ -104,14 +107,14 @@ class GSUtilApi(recipe_api.RecipeApi):
       provider_prefix = 'x-goog-meta'
     return '%s-%s' % (provider_prefix, name)
 
-  def ensure(self, version=None):
+  def _ensure(self):
     if self._gsutil_tool:
       return self._gsutil_tool
 
-    with self.m.step.nest('ensure_gsutil'):
+    with self.m.step.nest('ensure gsutil'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('infra/tools/gsutil', version or 'latest')
+        pkgs.add_package('infra/gsutil', GSUTIL_CIPD_VERSION)
         cipd_dir = self.m.path['start_dir'].join('cipd', 'gsutil')
         self.m.cipd.ensure(cipd_dir, pkgs)
         self._gsutil_tool = cipd_dir.join('gsutil')

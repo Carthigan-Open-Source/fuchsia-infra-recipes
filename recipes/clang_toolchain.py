@@ -154,7 +154,6 @@ def upload_package(api, name, platform, staging_dir, version, revision, remote):
 def RunSteps(api, repository, platform):
   api.gitiles.ensure()
   api.goma.ensure()
-  api.gsutil.ensure()
 
   prod = api.buildbucket.builder_id.bucket == 'prod'
   ci = api.buildbucket.builder_id.bucket == 'ci'

@@ -79,8 +79,7 @@ def RunSteps(api, spec_remote, tryjob):
   bb_build = api.buildbucket.build
   api.build_input_resolver.resolve(
       bb_build.input,
-      default_project_url='https://fuchsia.googlesource.com/fuchsia',
-  )
+      default_project_url='https://fuchsia.googlesource.com/fuchsia')
   bb_input = bb_build.input
 
   # Attempt to load the proto API from the given spec_file. If the file was

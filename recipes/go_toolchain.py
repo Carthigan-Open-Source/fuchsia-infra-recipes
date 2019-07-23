@@ -56,7 +56,6 @@ POSTBUILD_CLEAN_DIRS = [
 
 
 def RunSteps(api, platform, tryjob):
-  api.gsutil.ensure()
   api.go.ensure()
 
   # TODO: factor this out into a host_build recipe module.

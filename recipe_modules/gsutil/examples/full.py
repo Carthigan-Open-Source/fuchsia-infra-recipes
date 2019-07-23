@@ -10,10 +10,8 @@ DEPS = [
 
 
 def RunSteps(api):
-  api.gsutil.ensure()
 
   # Ensuring again should have no effect.
-  api.gsutil.ensure()
 
   local_file = api.path['cleanup'].join('file')
   bucket = 'example'
