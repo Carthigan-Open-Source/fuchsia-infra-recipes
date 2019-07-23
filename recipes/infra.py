@@ -128,16 +128,17 @@ def RunSteps(api, cipd_path, project, manifest, remote, tryjob):
       env = {'GOOS': goos, 'GOARCH': goarch}
       platform = '%s-%s' % (goos.replace('darwin', 'mac'), goarch)
       with api.context(env=env):
-        for pkg in packages:
-          bin_name = pkg.split('/')[-1]
-          api.go('build', '-o', bin_dir.join(bin_name), pkg)
+        with api.step.nest('CIPD packages'):
+          for pkg in packages:
+            bin_name = pkg.split('/')[-1]
+            api.go('build', '-o', bin_dir.join(bin_name), pkg)
 
-          # Upload to CIPD.
-          if not tryjob:
-            revision = str(build_input.gitiles_commit.id)
-            assert revision
-            UploadPackage(api, bin_name, bin_dir, cipd_path, revision, remote,
-                          platform)
+            # Upload to CIPD.
+            if not tryjob:
+              revision = str(build_input.gitiles_commit.id)
+              assert revision
+              UploadPackage(api, bin_name, bin_dir, cipd_path, revision, remote,
+                            platform)
 
 
 def GenTests(api):
@@ -164,29 +165,29 @@ def GenTests(api):
   yield (api.test('cipd_is_missing_revision') + ci_build + api.properties(
       project='infra/infra',
       manifest='infra/infra',
-      remote='https://fuchsia.googlesource.com/infra/infra') +
-         packages_to_publish_file(
-             ['fuchsia.googlesource.com/infra/infra/cmd/catapult']) +
-         api.step_data(
-             'cipd search fuchsia/infra/catapult/linux-amd64 git_revision:%s' %
-             revision,
-             api.json.output({'result': []}),
-         ))
+      remote='https://fuchsia.googlesource.com/infra/infra'
+  ) + packages_to_publish_file([
+      'fuchsia.googlesource.com/infra/infra/cmd/catapult'
+  ]) + api.step_data(
+      'CIPD packages.cipd search fuchsia/infra/catapult/linux-amd64 git_revision:%s'
+      % revision,
+      api.json.output({'result': []}),
+  ))
 
   # Tests execution in the event that CIPD already has this tool at the
   # specified revision.
   yield (api.test('cipd_has_revision') + ci_build + api.properties(
       project='infra/infra',
       manifest='infra/infra',
-      remote='https://fuchsia.googlesource.com/infra/infra') +
-         packages_to_publish_file(
-             ['fuchsia.googlesource.com/infra/infra/cmd/catapult']) +
-         api.step_data(
-             'cipd search fuchsia/infra/catapult/linux-amd64 git_revision:%s' %
-             revision,
-             api.cipd.example_search(
-                 'go/cmd/github.com/golang/dep/linux-amd64:%s' % revision),
-         ))
+      remote='https://fuchsia.googlesource.com/infra/infra'
+  ) + packages_to_publish_file([
+      'fuchsia.googlesource.com/infra/infra/cmd/catapult'
+  ]) + api.step_data(
+      'CIPD packages.cipd search fuchsia/infra/catapult/linux-amd64 git_revision:%s'
+      % revision,
+      api.cipd.example_search(
+          'go/cmd/github.com/golang/dep/linux-amd64:%s' % revision),
+  ))
 
   # Tests execution in the event that this is a tryjob.
   yield (api.test('read_packages_from_file') + ci_build +

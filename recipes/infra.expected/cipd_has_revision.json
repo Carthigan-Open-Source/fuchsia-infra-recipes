@@ -238,6 +238,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "CIPD packages"
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "build",
@@ -251,7 +255,10 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go build"
+    "name": "CIPD packages.go build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -268,8 +275,9 @@
       "GOARCH": "amd64",
       "GOOS": "linux"
     },
-    "name": "cipd search fuchsia/infra/catapult/linux-amd64 git_revision:a1b2c3",
+    "name": "CIPD packages.cipd search fuchsia/infra/catapult/linux-amd64 git_revision:a1b2c3",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -283,7 +291,14 @@
   },
   {
     "cmd": [],
-    "name": "Package is up-to-date"
+    "name": "CIPD packages.Package is up-to-date",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "CIPD packages (2)"
   },
   {
     "cmd": [
@@ -299,7 +314,10 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go build (2)"
+    "name": "CIPD packages (2).go build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -316,8 +334,9 @@
       "GOARCH": "arm64",
       "GOOS": "linux"
     },
-    "name": "cipd search fuchsia/infra/catapult/linux-arm64 git_revision:a1b2c3",
+    "name": "CIPD packages (2).cipd search fuchsia/infra/catapult/linux-arm64 git_revision:a1b2c3",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -331,7 +350,14 @@
   },
   {
     "cmd": [],
-    "name": "Package is up-to-date (2)"
+    "name": "CIPD packages (2).Package is up-to-date",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "CIPD packages (3)"
   },
   {
     "cmd": [
@@ -347,7 +373,10 @@
       "GOOS": "darwin",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go build (3)"
+    "name": "CIPD packages (3).go build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -364,8 +393,9 @@
       "GOARCH": "amd64",
       "GOOS": "darwin"
     },
-    "name": "cipd search fuchsia/infra/catapult/mac-amd64 git_revision:a1b2c3",
+    "name": "CIPD packages (3).cipd search fuchsia/infra/catapult/mac-amd64 git_revision:a1b2c3",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -379,7 +409,10 @@
   },
   {
     "cmd": [],
-    "name": "Package is up-to-date (3)"
+    "name": "CIPD packages (3).Package is up-to-date",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "name": "$result"

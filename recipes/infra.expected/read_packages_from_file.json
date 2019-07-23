@@ -239,6 +239,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "CIPD packages"
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "build",
@@ -252,7 +256,10 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go build"
+    "name": "CIPD packages.go build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -268,7 +275,14 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go build (2)"
+    "name": "CIPD packages.go build (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "CIPD packages (2)"
   },
   {
     "cmd": [
@@ -284,7 +298,10 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go build (3)"
+    "name": "CIPD packages (2).go build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -300,7 +317,14 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go build (4)"
+    "name": "CIPD packages (2).go build (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "CIPD packages (3)"
   },
   {
     "cmd": [
@@ -316,7 +340,10 @@
       "GOOS": "darwin",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go build (5)"
+    "name": "CIPD packages (3).go build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -332,7 +359,10 @@
       "GOOS": "darwin",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go build (6)"
+    "name": "CIPD packages (3).go build (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "name": "$result"
