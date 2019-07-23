@@ -80,7 +80,7 @@ def get_affected_recipes(api):
         api.json.output()
     ])
 
-    affected_recipes = [x for x in res.json.output['recipes'] if x != 'recipes']
+    affected_recipes = res.json.output['recipes']
     parent_step.presentation.logs['affected recipes'] = affected_recipes
 
     return affected_recipes
@@ -93,6 +93,9 @@ class Build(object):
   recipe = attr.ib()
   swarming_host = attr.ib(default=None)
   swarming_id = attr.ib(default=None)
+
+  def include_cl(self, cl):
+    self._data = self._data.then('edit-cr-cl', cl)
 
   def include_recipe_bundle(self):
     self._data = self._data.then('edit-recipe-bundle')
@@ -131,7 +134,19 @@ def create_build(api, name):
     recipes.add(slice_['userland']['recipe_properties']['recipe'])
   assert len(recipes) == 1
 
-  return Build(name=name, data=data, recipe=recipes.pop())
+  build = Build(name=name, data=data, recipe=recipes.pop())
+
+  # If this build is being triggered from a change to this recipe, we need
+  # to explicitly pass a CL. The most recent passing run of
+  # fuchsia.try/recipes could take anywhere from about three to 75 minutes,
+  # and the three minute version does not test much of what this recipe
+  # actually does. In that case alter the build to run on a specific CL
+  # that modifies the cobalt recipe alone. (The cobalt build usually takes
+  # less than 10 minutes.)
+  if build.recipe == 'recipes':
+    build.include_cl('https://fuchsia-review.googlesource.com/c/303171')
+
+  return build
 
 
 def RunSteps(api, project, manifest, remote):
@@ -430,5 +445,16 @@ def GenTests(api):
       build_led_data('fuchsia/try/fuchsia-arm64-debug',
                      'fuchsia',
                      skip=True))
+
+  yield (
+      api.test('recipes') +
+      props +
+      ci_build +
+      api.commit_queue.test_data('recipes-only') +
+      affected_recipes_data(['recipes']) +
+      build_led_data('fuchsia/try/recipes',
+                     'recipes',
+                     task_id='deadbeef') +
+      collect_step_data([task_result('fuchsia/try/recipes')]))
 
   # yapf:enable
