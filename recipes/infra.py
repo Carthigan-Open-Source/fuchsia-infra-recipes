@@ -58,8 +58,8 @@ GO_OS_ARCH = (
 PACKAGES_TO_PUBLISH_FILE = "packages_to_publish.json"
 
 
-def UploadPackage(api, bin_name, bin_dir, cipd_path, revision, remote,
-                  platform):
+def UploadPackage(api, bin_name, bin_dir, cipd_path, install_mode, revision,
+                  remote, platform):
   """
   Creates and uploads a CIPD package containing the tool at bin_dir/bin_name.
 
@@ -69,6 +69,7 @@ def UploadPackage(api, bin_name, bin_dir, cipd_path, revision, remote,
     bin_dir: The absolute path to the parent directory of bin_name.
     bin_name: The name of the tool binary
     cipd_path: The CIPD base path to use for package uploads
+    install_mode: CIPD client install mode. See CIPD PackageDefinition.
   """
 
   cipd_pkg_name = '%s/%s/%s' % (cipd_path, bin_name, platform)
@@ -80,6 +81,7 @@ def UploadPackage(api, bin_name, bin_dir, cipd_path, revision, remote,
   pkg_def = api.cipd.PackageDefinition(
       package_name=cipd_pkg_name,
       package_root=bin_dir,
+      install_mode=install_mode,
   )
   pkg_def.add_file(bin_dir.join(bin_name))
 
@@ -91,6 +93,36 @@ def UploadPackage(api, bin_name, bin_dir, cipd_path, revision, remote,
           'git_revision': revision,
       },
   )
+
+
+def ParsePublishOptions(pkg):
+  """
+  Parse a package's publish options.
+
+  Args:
+    pkg (str|dict): Package's publish options.
+      If str: Path to package source.
+      If dict:
+        required keys:
+          path (str): Path to package source.
+        optional keys:
+          install_mode (None|'copy'|'symlink'): CIPD client install mode.
+            See CIPD PackageDefinition. Defaults to None.
+
+  Returns:
+    A tuple of:
+      str: Path to package source.
+      str: Binary name.
+      None|'copy'|'symlink': CIPD client install mode. Defaults to None.
+  """
+  if isinstance(pkg, dict):
+    source_path = pkg['path']
+    install_mode = pkg.get('install_mode', None)
+  else:
+    source_path = pkg
+    install_mode = None
+  bin_name = source_path.split('/')[-1]
+  return source_path, bin_name, install_mode
 
 
 def RunSteps(api, cipd_path, project, manifest, remote, tryjob):
@@ -130,15 +162,15 @@ def RunSteps(api, cipd_path, project, manifest, remote, tryjob):
       with api.context(env=env):
         with api.step.nest('CIPD packages'):
           for pkg in packages:
-            bin_name = pkg.split('/')[-1]
-            api.go('build', '-o', bin_dir.join(bin_name), pkg)
+            source_path, bin_name, install_mode = ParsePublishOptions(pkg)
+            api.go('build', '-o', bin_dir.join(bin_name), source_path)
 
             # Upload to CIPD.
             if not tryjob:
               revision = str(build_input.gitiles_commit.id)
               assert revision
-              UploadPackage(api, bin_name, bin_dir, cipd_path, revision, remote,
-                            platform)
+              UploadPackage(api, bin_name, bin_dir, cipd_path, install_mode,
+                            revision, remote, platform)
 
 
 def GenTests(api):
@@ -167,9 +199,18 @@ def GenTests(api):
       manifest='infra/infra',
       remote='https://fuchsia.googlesource.com/infra/infra'
   ) + packages_to_publish_file([
-      'fuchsia.googlesource.com/infra/infra/cmd/catapult'
+      'fuchsia.googlesource.com/infra/infra/cmd/catapult',
+      # Test expanded package publish options.
+      {
+          'path': 'fuchsia.googlesource.com/infra/infra/cmd/foobar',
+          'install_mode': 'copy',
+      }
   ]) + api.step_data(
       'CIPD packages.cipd search fuchsia/infra/catapult/linux-amd64 git_revision:%s'
+      % revision,
+      api.json.output({'result': []}),
+  ) + api.step_data(
+      'CIPD packages.cipd search fuchsia/infra/foobar/linux-amd64 git_revision:%s'
       % revision,
       api.json.output({'result': []}),
   ))
