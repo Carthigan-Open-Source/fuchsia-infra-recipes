@@ -26,7 +26,7 @@ def RunSteps(api):
   api.tricium_analyze.project = 'topaz'
   api.tricium_analyze.cipd_dir = api.path['start_dir'].join('cipd')
 
-  exts = ['cpp', 'go', 'gn', 'dart', 'rs', 'py', 'o']
+  exts = ['cpp', 'go', 'gn', 'dart', 'rs', 'py', 'o', 'fidl']
   for ext in exts:
     api.path.mock_add_paths(api.path['start_dir'].join('path', 'to',
                                                        'file.%s' % ext))
@@ -59,6 +59,19 @@ def GenTests(api):
       }
   }
 
+  fidl_lint_errors_json = [
+      {
+          "category": "fidl-lint/vector-bounds-not-specified",
+          "message": "Specify bounds for vector",
+          "path": "topaz/app/term/term.fidl",
+          "start_line": 29,
+          "start_char": 14,
+          "end_line": 29,
+          "end_char": 20,
+          "suggestions": []
+      },
+  ]
+
   try_build = api.buildbucket.try_build(
       git_repo='https://fuchsia.googlesource.com/topaz')
 
@@ -74,6 +87,11 @@ def GenTests(api):
          api.properties(**{'analyses': ['GoVet']}) + api.step_data(
              'analyze [START_DIR]/path/to/file.go.go vet.run',
              stdout=api.json.output(go_vet_errors_json)))
+
+  yield (api.test('fidl_lint') + try_build +
+         api.properties(**{'analyses': ['FidlLint']}) + api.step_data(
+             'analyze [START_DIR]/path/to/file.fidl.fidl-lint.run',
+             stdout=api.json.output(fidl_lint_errors_json)))
 
   yield (api.test('clang_format') + try_build +
          api.properties(**{'analyses': ['ClangFormat']}) + api.step_data(
@@ -104,3 +122,8 @@ def GenTests(api):
          api.properties(**{'analyses': ['DartFmt']}) + api.step_data(
              'analyze [START_DIR]/path/to/file.dart.check file formatting',
              stdout=api.raw_io.output('path/to/file.dart')))
+
+  yield (api.test('fidl_format') + try_build +
+         api.properties(**{'analyses': ['FidlFormat']}) + api.step_data(
+             'analyze [START_DIR]/path/to/file.fidl.check file formatting',
+             stdout=api.raw_io.output('path/to/file.fidl')))

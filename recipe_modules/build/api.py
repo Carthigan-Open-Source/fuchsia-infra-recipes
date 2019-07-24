@@ -871,7 +871,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             archives_to_build=(),
             build_host_tests=False,
             build_generated_sources=False,
-            gcs_bucket=None):
+            gcs_bucket=None,
+            build_fuchsia=True):
     """A high-level ninja abstraction that consumes GN build APIs - exposed
     through GNResults - in determining what to run.
 
@@ -891,6 +892,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         GN graph.
       build_generated_sources (bool): Whether to build generated sources.
       gcs_bucket (str|None): A GCS bucket to upload crash reports to.
+      build_fuchsia (bool): Don't run Ninja on Fuchsia, only Zircon. Useful when
+        targets = () indicates no targets should be built for Fuchsia, rather
+        than indicating all targets should be built.
     """
     # Set the path to Ninja executable since it is not installed from CIPD.
     self.m.ninja.set_path(
@@ -940,8 +944,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         jobs = self._toolchain_context.ninja_jobs
         self._run_ninja('zircon', gn_results.zircon_build_dir, zircon_targets,
                         jobs, self.m.buildbucket.build.id, gcs_bucket)
-        self._run_ninja('fuchsia', gn_results.fuchsia_build_dir, targets, jobs,
-                        self.m.buildbucket.build.id, gcs_bucket)
+        if build_fuchsia:
+          self._run_ninja('fuchsia', gn_results.fuchsia_build_dir, targets, jobs,
+                          self.m.buildbucket.build.id, gcs_bucket)
 
   def _with_options(self, checkout_root, fuchsia_build_dir, build_type, target,
                     packages, universe_packages, variants, gn_args,

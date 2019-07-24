@@ -22,6 +22,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         '.h': [self._ClangFormat, self._ClangTidy],
         '.hh': [self._ClangFormat, self._ClangTidy],
         '.hpp': [self._ClangFormat, self._ClangTidy],
+        '.fidl': [self._FidlFormat, self._FidlLint],
         '.gn': [self._GNFormat],
         '.gni': [self._GNFormat],
         '.go': [self._GoFmt, self._GoVet],
@@ -34,6 +35,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     # Track which analyses have been run, so that it can skip building/preprocessing.
     self._analyses_run = []
     self.__platform = None
+    self.__gn_results = None
 
     # CIPD directory assumes a layout like //prebuilt/third_party:
     # cipd_dir
@@ -48,6 +50,23 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     self.cipd_dir = None
     self.checkout = None
     self.project = None
+
+  @property
+  def _gn_results(self):
+    if not self.__gn_results:
+      assert self.checkout
+      # If any build-based analyzers are desired on topaz, experiences, etc.,
+      # we should add these build config parameters to properties.
+      self.__gn_results = self.m.build.gen(
+          checkout_root=self.checkout.root_dir,
+          fuchsia_build_dir=self.m.path['start_dir'].join('out', 'default'),
+          target='x64',
+          build_type='release',
+          board='boards/x64.gni',
+          product='products/core.gni',
+          packages=['//bundles:kitchen_sink'],
+      )
+    return self.__gn_results
 
   @property
   def _platform(self):
@@ -96,6 +115,32 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
       if filename:  # ignore whitespace-only lines
         self.m.tricium.add_comment('Format/%s' % category, message, filename)
     self.m.git('reset', '--hard', 'HEAD', name='reset')
+
+  def _FidlFormat(self, filename):
+    assert self.checkout
+    with self.m.step.nest('fidl-format'):
+      # Both fidl-lint and fidl-format build the same thing.
+      if 'FidlLint' not in self._analyses_run and 'FidlFormat' not in self._analyses_run:
+        # Build the tool.
+        self.m.build.ninja(
+            checkout_root=self.checkout.root_dir,
+            gn_results=self._gn_results,
+            zircon_targets=['tools'],
+            build_canonical_zircon_targets=False,
+            build_fuchsia=False,
+        )
+
+      self.m.step('run', [
+          self._gn_results.zircon_build_dir.join('tools', 'fidl-format'),
+          '-i',
+          filename,
+      ])
+    self._analyses_run.append('FidlFormat')
+    self._diff_format(
+        'FidlFormat', '''File not formatted properly.
+Run the following to format:
+
+fx format-code --files=%s''' % file)
 
   def _GoFmt(self, filename):
     with self.m.step.nest('gofmt'):
@@ -196,6 +241,40 @@ clang-format-diff.py \\
 -sort-includes \\
 -binary ${FUCHSIA_DIR}/prebuilt/third_party/clang/${HOST_PLATFORM}/bin/clang-format'''
     )
+
+  def _FidlLint(self, filename):
+    assert self.checkout
+    with self.m.step.nest('fidl-lint'):
+      # Both fidl-lint and fidl-format build the same thing.
+      if 'FidlLint' not in self._analyses_run and 'FidlFormat' not in self._analyses_run:
+        # Build the tool.
+        self.m.build.ninja(
+            checkout_root=self.checkout.root_dir,
+            gn_results=self._gn_results,
+            zircon_targets=['tools'],
+            build_canonical_zircon_targets=False,
+            build_fuchsia=False,
+       )
+
+      results = self.m.step(
+          'run', [
+              self._gn_results.zircon_build_dir.join('tools', 'fidl-lint'),
+              '--format=json',
+              filename,
+          ],
+          stdout=self.m.json.output()).stdout
+
+      for result in results:
+        self.m.tricium.add_comment(
+            'Lint/FidlLint',
+            result['message'],
+            os.path.relpath(result['path'], str(self.checkout.root_dir)),
+            start_line=result['start_line'],
+            start_char=result['start_char'],
+            end_line=result['end_line'],
+            end_char=result['end_char'])
+
+    self._analyses_run.append('FidlLint')
 
   def _GoVet(self, filename):
     with self.m.step.nest('go vet'):

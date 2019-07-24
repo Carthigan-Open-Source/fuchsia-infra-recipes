@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
+    'infra/build',
     'infra/clang_tidy',
     'infra/git',
     'recipe_engine/context',
