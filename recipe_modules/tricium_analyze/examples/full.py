@@ -1,0 +1,106 @@
+# Copyright 2019 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+"""Recipe for uploading build and test outputs."""
+
+DEPS = [
+    'infra/checkout',
+    'infra/tricium_analyze',
+    'recipe_engine/buildbucket',
+    'recipe_engine/json',
+    'recipe_engine/path',
+    'recipe_engine/properties',
+    'recipe_engine/raw_io',
+    'recipe_engine/step',
+]
+
+
+def RunSteps(api):
+  checkout = api.checkout.fuchsia_with_options(
+      path=api.path['start_dir'],
+      build=api.buildbucket.build,
+      manifest='minimal',
+      remote="https://fuchsia.googlesource.com/fuchsia")
+
+  api.tricium_analyze.checkout = checkout
+  api.tricium_analyze.project = 'topaz'
+  api.tricium_analyze.cipd_dir = api.path['start_dir'].join('cipd')
+
+  exts = ['cpp', 'go', 'gn', 'dart', 'rs', 'py', 'o']
+  for ext in exts:
+    api.path.mock_add_paths(api.path['start_dir'].join('path', 'to',
+                                                       'file.%s' % ext))
+    api.tricium_analyze(api.path['start_dir'].join('path', 'to',
+                                                   'file.%s' % ext))
+
+  # Re-analyzing another C++ file won't re-run the analysis.
+  api.tricium_analyze(api.path['start_dir'].join('path', 'to', 'another',
+                                                 'file.cpp'))
+
+
+def GenTests(api):
+  clang_tidy_errors_json = {
+      'Diagnostics': [{
+          'DiagnosticMessage': {
+              'FileOffset': 12,
+              'Message': 'error',
+              'FilePath': '[START_DIR]/path/to/file.cpp'
+          },
+          'DiagnosticName': 'fuchsia-default',
+      }]
+  }
+
+  go_vet_errors_json = {
+      'hello': {
+          'unreachable': [{
+              'posn': 'path/to/file.go:9:2',
+              'message': 'unreachable code'
+          }]
+      }
+  }
+
+  try_build = api.buildbucket.try_build(
+      git_repo='https://fuchsia.googlesource.com/topaz')
+
+  yield (api.test('no_analysis') + try_build)
+
+  yield (api.test('clang_tidy') + try_build + api.properties(
+      **{'analyses': ['ClangTidy']}
+  ) + api.step_data(
+      'analyze [START_DIR]/path/to/file.cpp.clang-tidy.run clang-tidy.load yaml',
+      stdout=api.json.output(clang_tidy_errors_json)))
+
+  yield (api.test('go_vet') + try_build +
+         api.properties(**{'analyses': ['GoVet']}) + api.step_data(
+             'analyze [START_DIR]/path/to/file.go.go vet.run',
+             stdout=api.json.output(go_vet_errors_json)))
+
+  yield (api.test('clang_format') + try_build +
+         api.properties(**{'analyses': ['ClangFormat']}) + api.step_data(
+             'analyze [START_DIR]/path/to/file.cpp.check file formatting',
+             stdout=api.raw_io.output('path/to/file.cpp')))
+
+  yield (api.test('gofmt') + try_build +
+         api.properties(**{'analyses': ['GoFmt']}) + api.step_data(
+             'analyze [START_DIR]/path/to/file.go.check file formatting',
+             stdout=api.raw_io.output('path/to/file.go')))
+
+  yield (api.test('gn_format') + try_build +
+         api.properties(**{'analyses': ['GNFormat']}) + api.step_data(
+             'analyze [START_DIR]/path/to/file.gn.check file formatting',
+             stdout=api.raw_io.output('path/to/file.gn')))
+
+  yield (api.test('rustfmt') + try_build +
+         api.properties(**{'analyses': ['RustFmt']}) + api.step_data(
+             'analyze [START_DIR]/path/to/file.rs.check file formatting',
+             stdout=api.raw_io.output('path/to/file.rs')))
+
+  yield (api.test('yapf') + try_build +
+         api.properties(**{'analyses': ['Yapf']}) + api.step_data(
+             'analyze [START_DIR]/path/to/file.py.check file formatting',
+             stdout=api.raw_io.output('path/to/file.py')))
+
+  yield (api.test('dartfmt') + try_build +
+         api.properties(**{'analyses': ['DartFmt']}) + api.step_data(
+             'analyze [START_DIR]/path/to/file.dart.check file formatting',
+             stdout=api.raw_io.output('path/to/file.dart')))

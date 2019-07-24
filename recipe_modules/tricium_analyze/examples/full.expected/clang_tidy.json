@@ -83,7 +83,6 @@
       "[CACHE]/git",
       "-shared"
     ],
-    "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -135,7 +134,6 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "infra_step": true,
     "name": "checkout.get change details",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -158,14 +156,11 @@
       "-vv",
       "-time",
       "-j=50",
-      "-name",
-      "integration",
       "-remote-branch",
       "master",
-      "topaz/topaz",
-      "https://fuchsia.googlesource.com/topaz"
+      "minimal",
+      "https://fuchsia.googlesource.com/fuchsia"
     ],
-    "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -183,7 +178,6 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
-    "infra_step": true,
     "name": "checkout.jiri update",
     "timeout": 2400,
     "~followup_annotations": [
@@ -204,7 +198,6 @@
       "-rebase=true",
       "refs/changes/00/100/5"
     ],
-    "infra_step": true,
     "name": "checkout.jiri patch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -225,7 +218,6 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
-    "infra_step": true,
     "name": "checkout.jiri update (2)",
     "timeout": 2400,
     "~followup_annotations": [
@@ -242,7 +234,6 @@
       "-attempts=3",
       "-local-manifest=true"
     ],
-    "infra_step": true,
     "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -258,7 +249,6 @@
       "-attempts=3",
       "-local-manifest=true"
     ],
-    "infra_step": true,
     "name": "checkout.jiri fetch-packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -273,7 +263,6 @@
       "-j=50",
       "/path/to/tmp/json"
     ],
-    "infra_step": true,
     "name": "checkout.jiri source-manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -325,6 +314,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "analyze [START_DIR]/path/to/file.cpp"
+  },
+  {
     "cmd": [
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
@@ -333,7 +326,10 @@
       "--args=import(\"//products/core.gni\")  base_package_labels+=[\"//topaz/bundles/buildbot:core\"] gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=false select_variant=[\"clang\"] target_cpu=\"x64\" use_goma=true",
       "--export-compile-commands"
     ],
-    "name": "gn gen"
+    "name": "analyze [START_DIR]/path/to/file.cpp.gn gen",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -343,8 +339,9 @@
       "[START_DIR]/out/default/zircon.json",
       "/path/to/tmp/json"
     ],
-    "name": "read zircon ninja instructions",
+    "name": "analyze [START_DIR]/path/to/file.cpp.read zircon ninja instructions",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"dir\": \"../default.zircon\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"targets\": [@@@",
@@ -363,8 +360,9 @@
       "[START_DIR]/out/default.zircon/generated_sources.json",
       "/path/to/tmp/json"
     ],
-    "name": "read zircon generated sources",
+    "name": "analyze [START_DIR]/path/to/file.cpp.read zircon generated sources",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  \"//generated_header.h\"@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
@@ -383,17 +381,23 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "read generated sources"
-  },
-  {
-    "cmd": [],
-    "name": "ninja"
-  },
-  {
-    "cmd": [],
-    "name": "ninja.pre_goma",
+    "name": "analyze [START_DIR]/path/to/file.cpp.read generated sources",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "analyze [START_DIR]/path/to/file.cpp.ninja",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "analyze [START_DIR]/path/to/file.cpp.ninja.pre_goma",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -404,9 +408,9 @@
       "<LUCI_CONTEXT>",
       "/path/to/tmp/json"
     ],
-    "name": "ninja.pre_goma.read context",
+    "name": "analyze [START_DIR]/path/to/file.cpp.ninja.pre_goma.read context",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -421,9 +425,9 @@
       "[CLEANUP]/luci_context._tmp_1"
     ],
     "infra_step": true,
-    "name": "ninja.pre_goma.write context",
+    "name": "analyze [START_DIR]/path/to/file.cpp.ninja.pre_goma.write context",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@luci_context._tmp_1@{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}@@@",
       "@@@STEP_LOG_END@luci_context._tmp_1@@@"
     ]
@@ -441,9 +445,9 @@
       "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
     "infra_step": true,
-    "name": "ninja.pre_goma.start_goma",
+    "name": "analyze [START_DIR]/path/to/file.cpp.ninja.pre_goma.start_goma",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -463,9 +467,9 @@
       "20",
       "//generated_header.h"
     ],
-    "name": "ninja.zircon",
+    "name": "analyze [START_DIR]/path/to/file.cpp.ninja.zircon",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -485,16 +489,16 @@
       "20",
       "//generated_fidl.json"
     ],
-    "name": "ninja.fuchsia",
+    "name": "analyze [START_DIR]/path/to/file.cpp.ninja.fuchsia",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ninja.post_goma",
+    "name": "analyze [START_DIR]/path/to/file.cpp.ninja.post_goma",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -510,9 +514,9 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
-    "name": "ninja.post_goma.goma_jsonstatus",
+    "name": "analyze [START_DIR]/path/to/file.cpp.ninja.post_goma.goma_jsonstatus",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"notice\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -538,9 +542,9 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
-    "name": "ninja.post_goma.goma_stat",
+    "name": "analyze [START_DIR]/path/to/file.cpp.ninja.post_goma.goma_stat",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -555,14 +559,17 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
-    "name": "ninja.post_goma.stop_goma",
+    "name": "analyze [START_DIR]/path/to/file.cpp.ninja.post_goma.stop_goma",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "merge compdbs"
+    "name": "analyze [START_DIR]/path/to/file.cpp.merge compdbs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -572,9 +579,9 @@
       "[START_DIR]/out/default.zircon/compile_commands.json",
       "/path/to/tmp/json"
     ],
-    "name": "merge compdbs.read zircon compdb",
+    "name": "analyze [START_DIR]/path/to/file.cpp.merge compdbs.read zircon compdb",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"command\": \"clang++ zircon.cpp\"@@@",
@@ -594,9 +601,9 @@
       "[START_DIR]/out/default/compile_commands.json",
       "/path/to/tmp/json"
     ],
-    "name": "merge compdbs.read compdb",
+    "name": "analyze [START_DIR]/path/to/file.cpp.merge compdbs.read compdb",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"command\": \"clang++ foo.cpp\"@@@",
@@ -620,8 +627,9 @@
       "[CLEANUP]/compile_commands.json"
     ],
     "infra_step": true,
-    "name": "write merged compdb",
+    "name": "analyze [START_DIR]/path/to/file.cpp.write merged compdb",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@compile_commands.json@[@@@",
       "@@@STEP_LOG_LINE@compile_commands.json@  {@@@",
       "@@@STEP_LOG_LINE@compile_commands.json@    \"command\": \"clang++ zircon.cpp\"@@@",
@@ -635,7 +643,10 @@
   },
   {
     "cmd": [],
-    "name": "clang-tidy"
+    "name": "analyze [START_DIR]/path/to/file.cpp.clang-tidy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -649,9 +660,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "clang-tidy.ensure_installed",
+    "name": "analyze [START_DIR]/path/to/file.cpp.clang-tidy.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -671,9 +682,9 @@
   },
   {
     "cmd": [],
-    "name": "clang-tidy.run clang-tidy",
+    "name": "analyze [START_DIR]/path/to/file.cpp.clang-tidy.run clang-tidy",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -684,9 +695,9 @@
       "--no-color",
       "HEAD^"
     ],
-    "name": "clang-tidy.run clang-tidy.get changed files",
+    "name": "analyze [START_DIR]/path/to/file.cpp.clang-tidy.run clang-tidy.get changed files",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -704,9 +715,9 @@
       "-clang-tidy-binary",
       "[CLEANUP]/cipd/clang-tidy/bin/clang-tidy"
     ],
-    "name": "clang-tidy.run clang-tidy.clang-tidy-diff.py",
+    "name": "analyze [START_DIR]/path/to/file.cpp.clang-tidy.run clang-tidy.clang-tidy-diff.py",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -718,15 +729,15 @@
       "RECIPE_MODULE[infra::clang_tidy]/resources/parse_yaml.py",
       "[CLEANUP]/clang_tidy_fixes.yaml"
     ],
-    "name": "clang-tidy.run clang-tidy.load yaml",
+    "name": "analyze [START_DIR]/path/to/file.cpp.clang-tidy.run clang-tidy.load yaml",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"Diagnostics\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"DiagnosticMessage\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"FileOffset\": 12, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"FilePath\": \"path/to/file\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"FilePath\": \"[START_DIR]/path/to/file.cpp\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"Message\": \"error\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"DiagnosticName\": \"fuchsia-default\"@@@",
@@ -744,62 +755,42 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/default/path/to/file",
+      "[START_DIR]/out/default/[START_DIR]/path/to/file.cpp",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "clang-tidy.read [START_DIR]/out/default/path/to/file",
+    "name": "analyze [START_DIR]/path/to/file.cpp.clang-tidy.read [START_DIR]/out/default/[START_DIR]/path/to/file.cpp",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/jiri/jiri",
-      "project",
-      "-vv",
-      "-time",
-      "-j=50",
-      "-json-output",
-      "/path/to/tmp/json",
-      "integration"
-    ],
-    "name": "jiri project",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"integration\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/integration\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/integration\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "diff-tree",
-      "--no-commit-id",
-      "--name-only",
-      "--diff-filter=d",
-      "-r",
-      "HEAD"
-    ],
-    "cwd": "[START_DIR]/path/to/integration",
-    "name": "get changed files"
   },
   {
     "cmd": [],
-    "name": "write results",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@tricium@\"{\\\"comments\\\": [{\\\"category\\\": \\\"Lint/ClangTidy_fuchsia-default\\\", \\\"end_char\\\": 5, \\\"end_line\\\": 3, \\\"message\\\": \\\"fuchsia-default: error\\\", \\\"path\\\": \\\"../path/to/file\\\", \\\"start_char\\\": 5, \\\"start_line\\\": 3, \\\"suggestion\\\": [], \\\"url\\\": \\\"\\\"}]}\"@@@"
-    ]
+    "name": "analyze [START_DIR]/path/to/file.go"
+  },
+  {
+    "cmd": [],
+    "name": "analyze [START_DIR]/path/to/file.gn"
+  },
+  {
+    "cmd": [],
+    "name": "analyze [START_DIR]/path/to/file.dart"
+  },
+  {
+    "cmd": [],
+    "name": "analyze [START_DIR]/path/to/file.rs"
+  },
+  {
+    "cmd": [],
+    "name": "analyze [START_DIR]/path/to/file.py"
+  },
+  {
+    "cmd": [],
+    "name": "analyze [START_DIR]/path/to/file.o"
+  },
+  {
+    "cmd": [],
+    "name": "analyze [START_DIR]/path/to/another/file.cpp"
   },
   {
     "name": "$result"

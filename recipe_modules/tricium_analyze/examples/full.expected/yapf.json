@@ -83,7 +83,6 @@
       "[CACHE]/git",
       "-shared"
     ],
-    "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -131,11 +130,10 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"fuchsia~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"topaz~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
-    "infra_step": true,
     "name": "checkout.get change details",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -158,14 +156,11 @@
       "-vv",
       "-time",
       "-j=50",
-      "-name",
-      "integration",
       "-remote-branch",
       "master",
-      "stem",
+      "minimal",
       "https://fuchsia.googlesource.com/fuchsia"
     ],
-    "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -183,7 +178,6 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
-    "infra_step": true,
     "name": "checkout.jiri update",
     "timeout": 2400,
     "~followup_annotations": [
@@ -200,11 +194,10 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-project",
-      "fuchsia",
+      "topaz",
       "-rebase=true",
       "refs/changes/00/100/5"
     ],
-    "infra_step": true,
     "name": "checkout.jiri patch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -225,7 +218,6 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
-    "infra_step": true,
     "name": "checkout.jiri update (2)",
     "timeout": 2400,
     "~followup_annotations": [
@@ -242,7 +234,6 @@
       "-attempts=3",
       "-local-manifest=true"
     ],
-    "infra_step": true,
     "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -258,7 +249,6 @@
       "-attempts=3",
       "-local-manifest=true"
     ],
-    "infra_step": true,
     "name": "checkout.jiri fetch-packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -273,7 +263,6 @@
       "-j=50",
       "/path/to/tmp/json"
     ],
-    "infra_step": true,
     "name": "checkout.jiri source-manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -325,80 +314,77 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/cipd/jiri/jiri",
-      "project",
-      "-vv",
-      "-time",
-      "-j=50",
-      "-json-output",
-      "/path/to/tmp/json",
-      "integration"
-    ],
-    "name": "jiri project",
+    "cmd": [],
+    "name": "analyze [START_DIR]/path/to/file.cpp"
+  },
+  {
+    "cmd": [],
+    "name": "analyze [START_DIR]/path/to/file.go"
+  },
+  {
+    "cmd": [],
+    "name": "analyze [START_DIR]/path/to/file.gn"
+  },
+  {
+    "cmd": [],
+    "name": "analyze [START_DIR]/path/to/file.dart"
+  },
+  {
+    "cmd": [],
+    "name": "analyze [START_DIR]/path/to/file.rs"
+  },
+  {
+    "cmd": [],
+    "name": "analyze [START_DIR]/path/to/file.py"
+  },
+  {
+    "cmd": [],
+    "name": "analyze [START_DIR]/path/to/file.py.yapf",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"integration\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/integration\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/integration\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/yapf",
+      "--in-place",
+      "[START_DIR]/path/to/file.py"
+    ],
+    "name": "analyze [START_DIR]/path/to/file.py.yapf.run",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
       "git",
-      "diff-tree",
-      "--no-commit-id",
-      "--name-only",
-      "--diff-filter=d",
-      "-r",
-      "HEAD"
+      "diff",
+      "--name-only"
     ],
-    "cwd": "[START_DIR]/path/to/integration",
-    "name": "get changed files"
-  },
-  {
-    "cmd": [],
-    "name": "GoVet hello.go"
+    "name": "analyze [START_DIR]/path/to/file.py.check file formatting",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
-      "[START_DIR]/buildtools/linux-amd64/bin/go",
-      "vet",
-      "-json",
-      "hello.go"
+      "git",
+      "reset",
+      "--hard",
+      "HEAD"
     ],
-    "cwd": "[START_DIR]/path/to/integration",
-    "name": "GoVet hello.go.run",
+    "name": "analyze [START_DIR]/path/to/file.py.reset",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"hello\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"unreachable\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"message\": \"unreachable code\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"posn\": \"path/to/hello.go:9:2\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "write results",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@tricium@\"{\\\"comments\\\": [{\\\"category\\\": \\\"Lint/GoVet\\\", \\\"end_char\\\": \\\"2\\\", \\\"end_line\\\": \\\"9\\\", \\\"message\\\": \\\"unreachable code\\\", \\\"path\\\": \\\"../path/to/hello.go\\\", \\\"start_char\\\": \\\"2\\\", \\\"start_line\\\": \\\"9\\\", \\\"suggestion\\\": [], \\\"url\\\": \\\"\\\"}]}\"@@@"
-    ]
+    "name": "analyze [START_DIR]/path/to/file.o"
+  },
+  {
+    "cmd": [],
+    "name": "analyze [START_DIR]/path/to/another/file.cpp"
   },
   {
     "name": "$result"
