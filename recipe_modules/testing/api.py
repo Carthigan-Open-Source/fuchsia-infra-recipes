@@ -320,12 +320,9 @@ class _ShardedTestRunner(object):
       )
     else:
       return self._construct_test_task_request(
-          build_artifacts=build_artifacts,
-          shard=shard,
-          timeout_secs=self._timeout_secs,
-      )
+          build_artifacts=build_artifacts, shard=shard)
 
-  def _construct_test_task_request(self, build_artifacts, shard, timeout_secs):
+  def _construct_test_task_request(self, build_artifacts, shard):
     """Constructs a Swarming task request to run a shard of Fuchsia tests.
 
     Args:
@@ -369,7 +366,7 @@ class _ShardedTestRunner(object):
           '-level', BOTANIST_LOG_LEVEL,
           'run',
           '-images', IMAGES_JSON,
-          '-timeout', '%ds' % timeout_secs,
+          '-timeout', '%ds' % self._timeout_secs,
           '-syslog', SYSLOG_NAME,
           '-serial-log', SERIAL_LOG_NAME,
       ] #yapf: disable
@@ -443,7 +440,7 @@ class _ShardedTestRunner(object):
       with_dimensions(**dimensions).
       with_expiration_secs(self._api.testing.swarming_expiration_timeout_secs).
       with_io_timeout_secs(self._api.testing.swarming_io_timeout_secs).
-      with_execution_timeout_secs(timeout_secs).
+      with_execution_timeout_secs(self._timeout_secs).
       with_outputs(outputs).
       with_cipd_ensure_file(ensure_file).
       with_env_vars(**self._test_task_env_vars(shard, build_artifacts))
@@ -605,8 +602,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                timeout_secs, requires_secrets, upload_to_catapult, *args,
                **kwargs):
     super(FuchsiaTestApi, self).__init__(*args, **kwargs)
-    self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
-    self._swarming_io_timeout_secs = swarming_io_timeout_secs
+    # Expose these attributes so that they can be populated with the
+    # corresponding spec values from within the fuchsia recipe.
+    # TODO(olivernewman): Figure out a better way of passing these values from
+    # the spec into swarming.
+    self.swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
+    self.swarming_io_timeout_secs = swarming_io_timeout_secs
+
     self._test_in_shards = test_in_shards
     self._runtests_args = runtests_args
     self._pool = pool
@@ -877,14 +879,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   def upload_to_catapult(self):
     return self._upload_to_catapult
 
-  @property
-  def swarming_expiration_timeout_secs(self):
-    return self._swarming_expiration_timeout_secs
-
-  @property
-  def swarming_io_timeout_secs(self):
-    return self._swarming_io_timeout_secs
-
   def _create_runcmds_script(self, device_type, test_cmds, output_path):
     """Creates a script for running tests on boot."""
     # The device topological path is the toplogical path to the block device
@@ -993,9 +987,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_command(botanist_cmd).
       with_isolated(isolated_hash).
       with_dimensions(pool=pool, os='Debian', cpu=build_artifacts.target, kvm='1').
-      with_io_timeout_secs(self._swarming_io_timeout_secs).
+      with_io_timeout_secs(self.swarming_io_timeout_secs).
       with_execution_timeout_secs(timeout_secs).
-      with_expiration_secs(self._swarming_expiration_timeout_secs).
+      with_expiration_secs(self.swarming_expiration_timeout_secs).
       with_secret_bytes(secret_bytes).
       with_outputs([TEST_RESULTS_MINFS_NAME]).
       with_cipd_ensure_file(ensure_file)
@@ -1081,8 +1075,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_command(botanist_cmd).
       with_isolated(isolated_hash).
       with_dimensions(**dimensions).
-      with_expiration_secs(self._swarming_expiration_timeout_secs).
-      with_io_timeout_secs(self._swarming_io_timeout_secs).
+      with_expiration_secs(self.swarming_expiration_timeout_secs).
+      with_io_timeout_secs(self.swarming_io_timeout_secs).
       with_execution_timeout_secs(timeout_secs).
       with_outputs([TEST_RESULTS_ARCHIVE_NAME]).
       with_cipd_ensure_file(ensure_file)

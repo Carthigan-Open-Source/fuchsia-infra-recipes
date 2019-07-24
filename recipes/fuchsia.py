@@ -247,19 +247,22 @@ def RunSteps(api, spec_remote, tryjob):
   all_results = []
 
   if spec.build.run_tests:
-    test_timeout_secs = int(spec.test.timeout_secs)
+    api.testing.swarming_expiration_timeout_secs = (
+        spec.test.swarming_expiration_timeout_secs)
+    api.testing.swarming_io_timeout_secs = spec.test.swarming_io_timeout_secs
     if spec.test.test_in_shards:
       all_results = api.testing.test_in_shards(
           pool=str(spec.test.pool),
           build_artifacts=build_artifacts,
           shards=shards,
-          timeout_secs=test_timeout_secs)
+          timeout_secs=spec.test.timeout_secs,
+      )
     else:
       all_results = [
           api.testing.deprecated_test(
               build_artifacts=build_artifacts,
               pool=str(spec.test.pool),
-              timeout_secs=test_timeout_secs,
+              timeout_secs=spec.test.timeout_secs,
               pave=spec.test.pave,
               test_cmds=[
                   'runtests -o %s %s' % (
@@ -390,10 +393,12 @@ def GenTests(api):
     test_spec = None
     if run_tests:
       test_spec = Fuchsia.Test(
-          timeout_secs=1800,
+          timeout_secs=30 * 60,
           pool='fuchsia.tests',
           test_in_shards=test_in_shards,
           requires_secrets=requires_secrets,
+          swarming_expiration_timeout_secs=10 * 60,
+          swarming_io_timeout_secs=3 * 60,
       )
       if not test_in_shards:
         test_spec.device_type = 'QEMU'
