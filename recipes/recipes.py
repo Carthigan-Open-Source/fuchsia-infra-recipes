@@ -122,7 +122,7 @@ def create_build(api, name):
   (predicate.builder.project,
    predicate.builder.bucket,
    predicate.builder.builder) = name.split('/')
-  predicate.status = 12  # Only grab successful builds.
+  predicate.status = common_pb2.SUCCESS
 
   builds = api.buildbucket.search(predicate, limit=1)
   assert len(builds) == 1
