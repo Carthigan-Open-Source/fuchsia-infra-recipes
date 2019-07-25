@@ -126,7 +126,6 @@ def ParsePublishOptions(pkg):
 
 
 def RunSteps(api, cipd_path, project, manifest, remote, tryjob):
-  api.jiri.ensure()
   api.go.ensure()
 
   build_input = api.buildbucket.build.input

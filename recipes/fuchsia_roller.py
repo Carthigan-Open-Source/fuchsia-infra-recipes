@@ -100,7 +100,6 @@ def SsoToHttps(remote):
 # api.auto_roller.attempt_roll() which handles committing changes.
 def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
              revision, lockfiles, enforce_locks, dry_run, send_comment):
-  api.jiri.ensure()
   api.gitiles.ensure()
 
   with api.context(infra_steps=True):

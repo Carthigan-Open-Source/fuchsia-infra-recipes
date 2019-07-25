@@ -1,7 +1,7 @@
 [
   {
     "cmd": [],
-    "name": "ensure_jiri"
+    "name": "ensure jiri"
   },
   {
     "cmd": [
@@ -14,8 +14,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[CLEANUP]/tmp_tmp_3",
     "infra_step": true,
-    "name": "ensure_jiri.ensure_installed",
+    "name": "ensure jiri.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

@@ -39,8 +39,6 @@ def RunSteps(api, config_project, manifest, remote, starlark_paths):
   if not starlark_paths:
     raise api.step.InfraFailure('starlark_paths must be set')
 
-  api.jiri.ensure()
-
   with api.context(infra_steps=True):
     api.checkout.with_options(
         path=api.path['start_dir'],

@@ -129,7 +129,6 @@ class CheckoutApi(recipe_api.RecipeApi):
     Returns:
         A Python dictionary representing the source manifest.
     """
-    self.m.jiri.ensure()
     self.m.jiri.init(attributes=attributes)
 
     if build_input and build_input.gerrit_changes:
@@ -445,7 +444,6 @@ class CheckoutApi(recipe_api.RecipeApi):
     cherrypick_file = snapshot_repo_dir.join('cherrypick.json')
 
     # Create a checkout from the snapshot.
-    self.m.jiri.ensure()
     self.m.jiri.init(attributes=attributes)
     # Hooks must be run during update for a snapshot, otherwise it will be
     # impossible to run them later. It's impossible because jiri doesn't record

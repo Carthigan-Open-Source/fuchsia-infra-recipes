@@ -26,12 +26,11 @@ PROPERTIES = {
 
 
 def RunSteps(api, override):
-  # First, ensure we have jiri.
-  api.jiri.ensure()
-  assert api.jiri.jiri
-
   # Setup a new jiri root.
   api.jiri.init('dir', use_lock_file=True, attributes=['a', 'b'])
+
+  # Get jiri executable.
+  assert api.jiri.jiri
 
   # Import the manifest.
   api.jiri.import_manifest(

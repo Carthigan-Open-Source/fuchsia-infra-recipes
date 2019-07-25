@@ -12,8 +12,6 @@ DEPS = [
 
 
 def RunSteps(api):
-  api.jiri.ensure()
-
   with api.context(infra_steps=True):
     api.jiri.init()
     api.jiri.import_manifest('flower',

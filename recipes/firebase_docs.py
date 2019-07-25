@@ -283,8 +283,6 @@ def gen_fidldoc(api, docs_dir, build_dir, host_cpu, output_name, dry_run):
 
 def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
              packages, generators, output_name):
-  api.jiri.ensure()
-
   cipd_dir = api.path['start_dir'].join('cipd')
   node_modules_dir = cipd_dir.join('node_modules')
   with api.step.nest('ensure_packages'):

@@ -127,8 +127,6 @@ def gen_gndoc(api, packages):
 
 
 def RunSteps(api, project, manifest, remote, packages, run_gndoc, do_zircon):
-  api.jiri.ensure()
-
   with api.step.nest('ensure_packages'):
     with api.context(infra_steps=True):
       pkgs = api.cipd.EnsureFile()
