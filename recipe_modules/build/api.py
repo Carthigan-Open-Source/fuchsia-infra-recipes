@@ -680,8 +680,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         board_base = os.path.splitext(os.path.basename(board))[0]
         gn_args.append('build_info_board="%s"' % board_base)
 
-    # macos_sdk() is a no-op when the platform is not mac.
-    with self.m.macos_sdk(), self.m.step.nest('build'):
+    with self.m.step.nest('build'):
       return self._with_options(
           checkout_root=checkout.root_dir,
           fuchsia_build_dir=build_dir.join('default'),
@@ -857,8 +856,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       gen_options.append('--tracelog=%s' %
                          str(self.m.path['cleanup'].join('gn_trace.json')))
 
-    self.m.gn('gen', *gen_options)
-    return self.GNResults(self.m, fuchsia_build_dir, export_compdb)
+    with self.m.macos_sdk():
+      self.m.gn('gen', *gen_options)
+      return self.GNResults(self.m, fuchsia_build_dir, export_compdb)
 
   def ninja(self,
             checkout_root,
@@ -935,7 +935,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     if build_canonical_zircon_targets:
       zircon_targets.extend(gn_results.canonical_zircon_ninja_targets)
 
-    with self.m.step.nest('ninja'):
+    with self.m.macos_sdk(), self.m.step.nest('ninja'):
       with self._toolchain_context():
         jobs = self._toolchain_context.ninja_jobs
         self._run_ninja('zircon', gn_results.zircon_build_dir, zircon_targets,
