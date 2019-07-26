@@ -34,6 +34,7 @@ TEST_RESULTS_ARCHIVE_NAME = 'out.tar'
 TEST_RESULTS_MINFS_NAME = 'output.fs'
 SERIAL_LOG_NAME = 'serial.txt'
 SYSLOG_NAME = 'syslog.txt'
+TEST_SUMMARY_JSON = 'summary.json'
 
 # Extensions corresponding for files whose contents we may wish to write to
 # logdog for step presentation.
@@ -67,22 +68,22 @@ class FuchsiaTestResults(object):
                outputs,
                api,
                symbolizer_output=None,
-               artifacts_dir=None):
+               output_dir=None):
     self._env_name = env_name
     self._results_dir = results_dir
     self._zircon_kernel_log = zircon_kernel_log
     self._outputs = outputs
     self._api = api
     self._symbolizer_output = symbolizer_output
-    self._artifacts_dir = artifacts_dir
+    self._output_dir = output_dir
 
     # Default to empty values if the summary file is missing.
-    if 'summary.json' in outputs:
+    if TEST_SUMMARY_JSON in outputs:
       # Cache the summary file if present.
-      self._raw_summary = outputs['summary.json']
+      self._raw_summary = outputs[TEST_SUMMARY_JSON]
       # TODO(kjharland): Raise explicit step failure when parsing fails so
       # that it's clear that the summary file is malformed.
-      self._summary = api.json.loads(outputs['summary.json'])
+      self._summary = api.json.loads(outputs[TEST_SUMMARY_JSON])
     else:
       self._raw_summary = ''
       self._summary = {}
@@ -93,12 +94,13 @@ class FuchsiaTestResults(object):
     return self._results_dir
 
   @property
-  def artifacts_dir(self):
-    """A path to the directory containing other files produced by the tests.
+  def output_dir(self):
+    """A path to the directory containing files produced by the tests.
 
-    Anything that's not a pass/fail test result is considered an artifact.
+    If it's set, anything that's in this directory will be uploaded to GCS when
+    upload_results() is called.
     """
-    return self._artifacts_dir
+    return self._output_dir
 
   @property
   def outputs(self):
@@ -175,10 +177,18 @@ class FuchsiaTestResults(object):
             test_outputs=self.summary.get('tests', ()),
         )
 
-      if self.artifacts_dir:
-        self._upload_artifacts(gcs_bucket)
+      if self.output_dir:
+        if self._raw_summary:
+          # Save the summary JSON to the test shard output dir so it gets
+          # uploaded to GCS for easy access by e.g. Dachsiaboard.
+          summary_path = self.output_dir.join(TEST_SUMMARY_JSON)
+          assert not self._api.path.exists(summary_path), (
+              'test output files should not be named %s' % TEST_SUMMARY_JSON)
+          self._api.file.write_text('write %s' % TEST_SUMMARY_JSON,
+                                    summary_path, self._raw_summary)
+        self._upload_outputs(gcs_bucket)
         if upload_to_catapult:
-          self._api.upload.test_outputs_to_catapult(self._artifacts_dir)
+          self._api.upload.test_outputs_to_catapult(self._output_dir)
 
       if process_coverage_data:
         assert self._symbolizer_output
@@ -186,9 +196,9 @@ class FuchsiaTestResults(object):
                                             self._symbolizer_output,
                                             llvm_profdata, llvm_cov, ids_txt)
 
-  def _upload_artifacts(self, gcs_bucket):
+  def _upload_outputs(self, gcs_bucket):
     self._api.upload.directory_to_gcs(
-        source=self.artifacts_dir,
+        source=self.output_dir,
         bucket=gcs_bucket,
         # Namespace with the test environment name to avoid collision
         # of artifacts across shards.
@@ -566,9 +576,9 @@ class _ShardedTestRunner(object):
         outputs=deferred_test_results_map.get_result(),
         api=self._api,
         symbolizer_output=self._symbolizer_output_file,
-        # TODO(olivernewman): expose output_dir as a property of
-        # TaskResult (in recipe engine).
-        artifacts_dir=self._swarming_output_dir.join(task_result.id),
+        # TODO(IN-1555): use task_result.output_dir once it has the expected
+        # Path type (it's a string for now).
+        output_dir=self._swarming_output_dir.join(task_result.id),
     )
     self._api.testing.analyze_test_results(
         test_results, presentation=test_results_step.presentation)
@@ -665,7 +675,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     # Log the summary file's contents.
     raw_summary_log = test_results.raw_summary.split('\n')
-    presentation.logs['summary.json'] = raw_summary_log
+    presentation.logs[TEST_SUMMARY_JSON] = raw_summary_log
 
     # Log the contents of each output file mentioned in the summary.
     # Note this assumes the outputs are all valid unicode (See IN-656).
@@ -701,7 +711,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         [
             cipd_dir.join('covargs'),
             '-summary',
-            test_results.results_dir.join('summary.json'),
+            test_results.results_dir.join(TEST_SUMMARY_JSON),
             # TODO: this is already in build_results, maybe we should pass it
             # to this method rather than constructing it manually.
             '-ids',
