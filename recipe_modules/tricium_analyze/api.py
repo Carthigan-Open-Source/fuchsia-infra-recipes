@@ -93,7 +93,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         stdout=self.m.raw_io.output()).stdout.strip().split('\n')
 
     for filename in diff_result:
-      self.m.tricium.add_comment('Format/%s' % category, message, filename)
+      if filename:  # ignore whitespace-only lines
+        self.m.tricium.add_comment('Format/%s' % category, message, filename)
     self.m.git('reset', '--hard', 'HEAD', name='reset')
 
   def _GoFmt(self, filename):
