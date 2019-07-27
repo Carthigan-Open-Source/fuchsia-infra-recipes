@@ -827,10 +827,10 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@task stdout&#x2f;stderr: fuchsia&#x2f;try&#x2f;fuchsia-arm64-debug@hello world!@@@",
-      "@@@STEP_LOG_END@task stdout&#x2f;stderr: fuchsia&#x2f;try&#x2f;fuchsia-arm64-debug@@@",
-      "@@@STEP_LOG_LINE@task stdout&#x2f;stderr: fuchsia&#x2f;try&#x2f;fuchsia-x64-debug@hello world!@@@",
-      "@@@STEP_LOG_END@task stdout&#x2f;stderr: fuchsia&#x2f;try&#x2f;fuchsia-x64-debug@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: fuchsia&#x2f;try&#x2f;fuchsia-arm64-debug@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout+stderr: fuchsia&#x2f;try&#x2f;fuchsia-arm64-debug@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: fuchsia&#x2f;try&#x2f;fuchsia-x64-debug@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout+stderr: fuchsia&#x2f;try&#x2f;fuchsia-x64-debug@@@",
       "@@@STEP_LINK@task isolated outputs: fuchsia/try/fuchsia-arm64-debug@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_LINK@task isolated outputs: fuchsia/try/fuchsia-x64-debug@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]

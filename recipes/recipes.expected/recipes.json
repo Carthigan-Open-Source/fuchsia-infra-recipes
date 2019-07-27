@@ -547,8 +547,8 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@task stdout&#x2f;stderr: fuchsia&#x2f;try&#x2f;recipes@hello world!@@@",
-      "@@@STEP_LOG_END@task stdout&#x2f;stderr: fuchsia&#x2f;try&#x2f;recipes@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: fuchsia&#x2f;try&#x2f;recipes@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout+stderr: fuchsia&#x2f;try&#x2f;recipes@@@",
       "@@@STEP_LINK@task isolated outputs: fuchsia/try/recipes@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
   },

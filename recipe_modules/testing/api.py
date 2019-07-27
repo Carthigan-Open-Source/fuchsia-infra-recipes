@@ -576,9 +576,7 @@ class _ShardedTestRunner(object):
         outputs=deferred_test_results_map.get_result(),
         api=self._api,
         symbolizer_output=self._symbolizer_output_file,
-        # TODO(IN-1555): use task_result.output_dir once it has the expected
-        # Path type (it's a string for now).
-        output_dir=self._swarming_output_dir.join(task_result.id),
+        output_dir=task_result.output_dir,
     )
     self._api.testing.analyze_test_results(
         test_results, presentation=test_results_step.presentation)

@@ -552,8 +552,8 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@task stdout&#x2f;stderr: Vim2@hello world!@@@",
-      "@@@STEP_LOG_END@task stdout&#x2f;stderr: Vim2@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: Vim2@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout+stderr: Vim2@@@",
       "@@@STEP_LINK@task isolated outputs: Vim2@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
   },

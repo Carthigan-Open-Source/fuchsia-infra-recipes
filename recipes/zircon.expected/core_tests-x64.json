@@ -626,8 +626,8 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@task stdout&#x2f;stderr: core tests@core-tests succeeded RZMm59f7zOSs6aZUIXZR@@@",
-      "@@@STEP_LOG_END@task stdout&#x2f;stderr: core tests@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: core tests@core-tests succeeded RZMm59f7zOSs6aZUIXZR@@@",
+      "@@@STEP_LOG_END@task stdout+stderr: core tests@@@",
       "@@@STEP_LINK@task isolated outputs: core tests@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
   },

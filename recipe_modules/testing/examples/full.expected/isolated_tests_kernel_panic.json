@@ -531,8 +531,8 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@task stdout&#x2f;stderr: test@KERNEL PANIC@@@",
-      "@@@STEP_LOG_END@task stdout&#x2f;stderr: test@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: test@KERNEL PANIC@@@",
+      "@@@STEP_LOG_END@task stdout+stderr: test@@@",
       "@@@STEP_LINK@task isolated outputs: test@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
   },
