@@ -6,6 +6,10 @@ from recipe_engine import recipe_api
 
 import os
 
+FORMATTING_MESSAGE = '''File not formatted properly.
+Run the following to format:
+
+fx format-code --files=%s'''
 
 class TriciumAnalyzeApi(recipe_api.RecipeApi):
   """API for running analyses on Tricium."""
@@ -104,7 +108,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         if analysis.__name__.lstrip('_') in self._enabled:
           analysis(filename)
 
-  def _diff_format(self, category, message):
+  def _diff_format(self, category, filename):
     diff_result = self.m.git(
         'diff',
         '--name-only',
@@ -113,7 +117,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
     for filename in diff_result:
       if filename:  # ignore whitespace-only lines
-        self.m.tricium.add_comment('Format/%s' % category, message, filename)
+        self.m.tricium.add_comment('Format/%s' % category, FORMATTING_MESSAGE % filename, filename)
     self.m.git('reset', '--hard', 'HEAD', name='reset')
 
   def _FidlFormat(self, filename):
@@ -136,11 +140,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
           filename,
       ])
     self._analyses_run.append('FidlFormat')
-    self._diff_format(
-        'FidlFormat', '''File not formatted properly.
-Run the following to format:
-
-fx format-code --files=%s''' % file)
+    self._diff_format('FidlFormat', filename)
 
   def _GoFmt(self, filename):
     with self.m.step.nest('gofmt'):
@@ -149,11 +149,7 @@ fx format-code --files=%s''' % file)
           filename
       ])
     self._analyses_run.append('GoFmt')
-    self._diff_format(
-        'GoFmt', '''File not formatted properly.
-Run the following to format:
-
-go fmt -s -w %s''' % filename)
+    self._diff_format('GoFmt', filename)
 
   def _GNFormat(self, filename):
     with self.m.step.nest('gn format'):
@@ -161,11 +157,7 @@ go fmt -s -w %s''' % filename)
           'run',
           [self.cipd_dir.join('gn', self._platform, 'gn'), 'format', filename])
     self._analyses_run.append('GNFormat')
-    self._diff_format(
-        'GNFormat', '''File not formatted properly.
-Run the following to format:
-
-gn format %s''' % filename)
+    self._diff_format('GNFormat', filename)
 
   def _RustFmt(self, filename):
     with self.m.step.nest('rustfmt'):
@@ -174,21 +166,13 @@ gn format %s''' % filename)
           filename,
       ])
     self._analyses_run.append('RustFmt')
-    self._diff_format(
-        'RustFmt', '''File not formatted properly.
-Run the following to format, where <GN target> is the target containing %s:
-
-fx rustfmt <GN target>''' % filename)
+    self._diff_format('RustFmt', filename)
 
   def _Yapf(self, filename):
     with self.m.step.nest('yapf'):
       self.m.step('run', [self.cipd_dir.join('yapf'), '--in-place', filename])
     self._analyses_run.append('YAPF')
-    self._diff_format(
-        'YAPF', '''File not formatted properly.
-Run the following to format:
-
-yapf --in-place %s''' % filename)
+    self._diff_format('YAPF', filename)
 
   def _DartFmt(self, filename):
     with self.m.step.nest('dartfmt'):
@@ -197,14 +181,9 @@ yapf --in-place %s''' % filename)
           filename
       ])
     self._analyses_run.append('DartFmt')
-    self._diff_format(
-        'DartFmt', '''File not formatted properly.
-Run the following to format:
-
-dartfmt -w %s''' % filename)
+    self._diff_format('DartFmt', filename)
 
   def _ClangFormat(self, filename):
-    del filename  # unused
     # If clang-format has been run already, it needn't be run again as it runs on the whole diff.
     if 'ClangFormat' in self._analyses_run:
       return
@@ -229,18 +208,7 @@ dartfmt -w %s''' % filename)
           stdin=self.m.raw_io.input_text(data=paths.stdout))
 
     self._analyses_run.append('ClangFormat')
-    self._diff_format(
-        'ClangFormat', '''File not formatted properly.
-Run the following to format:
-
-git diff -U0 --no-color HEAD^ | \\
-clang-format-diff.py \\
--p1 -i \\
--style=file \\
--fallback-style=Google \\
--sort-includes \\
--binary ${FUCHSIA_DIR}/prebuilt/third_party/clang/${HOST_PLATFORM}/bin/clang-format'''
-    )
+    self._diff_format('ClangFormat', filename)
 
   def _FidlLint(self, filename):
     assert self.checkout
