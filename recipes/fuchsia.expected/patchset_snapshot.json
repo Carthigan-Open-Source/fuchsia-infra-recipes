@@ -961,8 +961,6 @@
       "[START_DIR]/out/default",
       "-output-file",
       "/path/to/tmp/json",
-      "-max-shard-size",
-      "200",
       "-multipliers",
       "[CLEANUP]/tmp_tmp_2"
     ],

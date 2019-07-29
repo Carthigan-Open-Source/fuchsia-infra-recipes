@@ -225,17 +225,10 @@ def RunSteps(api, spec_remote, tryjob):
 
   shards = []
   if spec.test.test_in_shards:
-    # Run the testsharder to collect test specifications and shard them.
-    # TODO(IN-1534): get this value from the spec
-    max_shard_size = 200
-    # Disable sub-sharding on arm64 because we don't currently have enough
-    # capacity.
-    if spec.build.target == 'arm64':
-      max_shard_size = None
     shards = api.testsharder.execute(
         'create test shards',
         build_dir=build.fuchsia_build_dir,
-        max_shard_size=max_shard_size,
+        max_shard_size=spec.test.max_shard_size,
         multipliers=multipliers_path,
         tags=spec.build.environment_tags,
     )
@@ -385,6 +378,7 @@ def GenTests(api):
                 build_type='debug',
                 include_symbol_archive=False,
                 include_breakpad_symbols=False,
+                max_shard_size=0,
                 run_tests=True,
                 test_in_shards=True,
                 requires_secrets=False,
@@ -392,6 +386,7 @@ def GenTests(api):
     test_spec = None
     if run_tests:
       test_spec = Fuchsia.Test(
+          max_shard_size=max_shard_size,
           timeout_secs=30 * 60,
           pool='fuchsia.tests',
           test_in_shards=test_in_shards,
@@ -459,4 +454,4 @@ def GenTests(api):
   yield (test('requires_secrets') +
          spec_data(requires_secrets=True, test_in_shards=False))
 
-  yield test('arm64') + spec_data(build_target='arm64')
+  yield test('max_shard_size') + spec_data(max_shard_size=200)
