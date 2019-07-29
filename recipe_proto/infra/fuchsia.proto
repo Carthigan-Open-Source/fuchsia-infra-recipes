@@ -152,5 +152,8 @@ message Fuchsia {
 
     // Whether to upload perf results to Catapult
     bool upload_to_catapult = 10;
+
+    // Maximum number of tests in a given testing swarming task
+    int32 max_shard_size = 11;
   }
 }
