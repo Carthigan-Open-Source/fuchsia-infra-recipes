@@ -93,7 +93,6 @@ def RunSteps(api, project, manifest, remote, cipd_packages):
 
     api.tricium_analyze.cipd_dir = cipd_dir
     api.tricium_analyze.checkout = checkout
-    api.tricium_analyze.project = project_name
     for path in paths:
       api.tricium_analyze(path)
 

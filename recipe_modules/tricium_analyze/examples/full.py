@@ -7,6 +7,7 @@ DEPS = [
     'infra/checkout',
     'infra/tricium_analyze',
     'recipe_engine/buildbucket',
+    'recipe_engine/context',
     'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/properties',
@@ -23,19 +24,19 @@ def RunSteps(api):
       remote="https://fuchsia.googlesource.com/fuchsia")
 
   api.tricium_analyze.checkout = checkout
-  api.tricium_analyze.project = 'topaz'
   api.tricium_analyze.cipd_dir = api.path['start_dir'].join('cipd')
 
   exts = ['cpp', 'go', 'gn', 'dart', 'rs', 'py', 'o', 'fidl']
-  for ext in exts:
-    api.path.mock_add_paths(api.path['start_dir'].join('path', 'to',
-                                                       'file.%s' % ext))
-    api.tricium_analyze(api.path['start_dir'].join('path', 'to',
-                                                   'file.%s' % ext))
+  with api.context(cwd=checkout.root_dir):
+    for ext in exts:
+        api.path.mock_add_paths(api.path['start_dir'].join('path', 'to',
+                                                        'file.%s' % ext))
+        api.tricium_analyze(api.path['start_dir'].join('path', 'to',
+                                                    'file.%s' % ext))
 
-  # Re-analyzing another C++ file won't re-run the analysis.
-  api.tricium_analyze(api.path['start_dir'].join('path', 'to', 'another',
-                                                 'file.cpp'))
+    # Re-analyzing another C++ file won't re-run the analysis.
+    api.tricium_analyze(api.path['start_dir'].join('path', 'to', 'another',
+                                                    'file.cpp'))
 
 def GenTests(api):
   clang_tidy_errors_json = {

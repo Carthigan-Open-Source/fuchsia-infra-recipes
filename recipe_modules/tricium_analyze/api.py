@@ -55,7 +55,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     # ...
     self.cipd_dir = None
     self.checkout = None
-    self.project = None
 
   @property
   def _gn_results(self):
@@ -240,7 +239,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         self.m.tricium.add_comment(
             'Lint/FidlLint',
             result['message'],
-            os.path.relpath(result['path'], str(self.checkout.root_dir)),
+            # All file paths reported to tricium should be relative to the root of the git repo.
+            # The caller ensures that cwd is the root of the git repo.
+            os.path.relpath(result['path'], self.m.path.abspath(self.m.context.cwd)),
             start_line=result['start_line'],
             start_char=result['start_char'],
             end_line=result['end_line'],
@@ -250,8 +251,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
   def _GoVet(self, filename):
     with self.m.step.nest('go vet') as step:
-      prev_cwd = self.m.context.cwd or self.m.path['start_dir']
-      with self.m.context(cwd=prev_cwd.join(self.m.path.dirname(filename))):
+      cwd = self.m.context.cwd
+      with self.m.context(cwd=cwd.join(self.m.path.dirname(filename))):
         stderr = self.m.step(
             'run', [
                 self.cipd_dir.join('go', self._platform, 'bin', 'go'), 'vet',
@@ -291,7 +292,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             self.m.tricium.add_comment(
                 'Lint/GoVet',
                 warning['message'],
-                os.path.relpath(pos[0], str(self.checkout.root_dir)),
+                # All file paths reported to tricium should be relative to the root of the git repo.
+                # The caller ensures that cwd is the root of the git repo.
+                os.path.relpath(pos[0], self.m.path.abspath(cwd)),
                 start_line=pos[1],
                 start_char=pos[2],
                 end_line=pos[1],
@@ -305,7 +308,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
       return
 
     assert self.checkout
-    assert self.project
 
     with self.m.step.nest('clang-tidy'):
       self.m.build.ninja(
@@ -379,9 +381,11 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 'Lint/ClangTidy',
                 '%s: %s' % (err['DiagnosticName'],
                             err['DiagnosticMessage']['Message']),
+                # All file paths reported to tricium should be relative to the root of the git repo.
+                # The caller ensures that cwd is the root of the git repo.
                 os.path.relpath(
                     str(err['DiagnosticMessage']['FilePath']),
-                    str(self.checkout.root_dir)),
+                    self.m.path.abspath(self.m.context.cwd)),
                 start_line=sline,
                 start_char=schar,
                 end_line=sline,
