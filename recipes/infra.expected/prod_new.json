@@ -231,11 +231,11 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/foo"
+    "name": "fuchsia.googlesource.com/infra/infra/foo"
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/foo.linux-amd64",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -248,7 +248,7 @@
       "[CLEANUP]/infra/infra_tmp_1/foo",
       "-gcflags=-trimpath=path/to/infra/infra",
       "-ldflags=-s -w",
-      "fuchsia.googlesource.com/tools/foo"
+      "fuchsia.googlesource.com/infra/infra/foo"
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -256,7 +256,7 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "fuchsia.googlesource.com/tools/foo.linux-amd64.go build",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.linux-amd64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -266,7 +266,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"foo\"}, {\"version_file\": \".versions/foo.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/foo/linux-amd64\", \"root\": \"[CLEANUP]/infra/infra_tmp_1\"}",
+      "{\"data\": [{\"file\": \"foo\"}, {\"version_file\": \".versions/foo.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/infra/infra/foo/linux-amd64\", \"root\": \"[CLEANUP]/infra/infra_tmp_1\"}",
       "-out",
       "[CLEANUP]/foo.cipd",
       "-hash-algo",
@@ -279,13 +279,13 @@
       "GOARCH": "amd64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/foo.linux-amd64.build fuchsia/tools/foo/linux-amd64",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.linux-amd64.build fuchsia/infra/infra/foo/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/foo/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/infra/infra/foo/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -295,7 +295,7 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/tools/foo/linux-amd64",
+      "fuchsia/infra/infra/foo/linux-amd64",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-json-output",
@@ -306,7 +306,7 @@
       "GOARCH": "amd64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/foo.linux-amd64.cipd search fuchsia/tools/foo/linux-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.linux-amd64.cipd search fuchsia/infra/infra/foo/linux-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -334,13 +334,13 @@
       "GOARCH": "amd64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/foo.linux-amd64.register fuchsia/tools/foo/linux-amd64",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.linux-amd64.register fuchsia/infra/infra/foo/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/foo/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/infra/infra/foo/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -348,7 +348,7 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/foo.linux-arm64",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -361,7 +361,7 @@
       "[CLEANUP]/infra/infra_tmp_1/foo",
       "-gcflags=-trimpath=path/to/infra/infra",
       "-ldflags=-s -w",
-      "fuchsia.googlesource.com/tools/foo"
+      "fuchsia.googlesource.com/infra/infra/foo"
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -369,7 +369,7 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "fuchsia.googlesource.com/tools/foo.linux-arm64.go build",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.linux-arm64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -379,7 +379,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"foo\"}, {\"version_file\": \".versions/foo.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/foo/linux-arm64\", \"root\": \"[CLEANUP]/infra/infra_tmp_1\"}",
+      "{\"data\": [{\"file\": \"foo\"}, {\"version_file\": \".versions/foo.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/infra/infra/foo/linux-arm64\", \"root\": \"[CLEANUP]/infra/infra_tmp_1\"}",
       "-out",
       "[CLEANUP]/foo.cipd",
       "-hash-algo",
@@ -392,13 +392,13 @@
       "GOARCH": "arm64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/foo.linux-arm64.build fuchsia/tools/foo/linux-arm64",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.linux-arm64.build fuchsia/infra/infra/foo/linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/foo/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/infra/infra/foo/linux-arm64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -408,7 +408,7 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/tools/foo/linux-arm64",
+      "fuchsia/infra/infra/foo/linux-arm64",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-json-output",
@@ -419,7 +419,7 @@
       "GOARCH": "arm64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/foo.linux-arm64.cipd search fuchsia/tools/foo/linux-arm64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.linux-arm64.cipd search fuchsia/infra/infra/foo/linux-arm64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -447,13 +447,13 @@
       "GOARCH": "arm64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/foo.linux-arm64.register fuchsia/tools/foo/linux-arm64",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.linux-arm64.register fuchsia/infra/infra/foo/linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/foo/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/infra/infra/foo/linux-arm64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -461,7 +461,7 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/foo.mac-amd64",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -474,7 +474,7 @@
       "[CLEANUP]/infra/infra_tmp_1/foo",
       "-gcflags=-trimpath=path/to/infra/infra",
       "-ldflags=-s -w",
-      "fuchsia.googlesource.com/tools/foo"
+      "fuchsia.googlesource.com/infra/infra/foo"
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -482,7 +482,7 @@
       "GOOS": "darwin",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "fuchsia.googlesource.com/tools/foo.mac-amd64.go build",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.mac-amd64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -492,7 +492,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"foo\"}, {\"version_file\": \".versions/foo.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/foo/mac-amd64\", \"root\": \"[CLEANUP]/infra/infra_tmp_1\"}",
+      "{\"data\": [{\"file\": \"foo\"}, {\"version_file\": \".versions/foo.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/infra/infra/foo/mac-amd64\", \"root\": \"[CLEANUP]/infra/infra_tmp_1\"}",
       "-out",
       "[CLEANUP]/foo.cipd",
       "-hash-algo",
@@ -505,13 +505,13 @@
       "GOARCH": "amd64",
       "GOOS": "darwin"
     },
-    "name": "fuchsia.googlesource.com/tools/foo.mac-amd64.build fuchsia/tools/foo/mac-amd64",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.mac-amd64.build fuchsia/infra/infra/foo/mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/foo/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/infra/infra/foo/mac-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -521,7 +521,7 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/tools/foo/mac-amd64",
+      "fuchsia/infra/infra/foo/mac-amd64",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-json-output",
@@ -532,7 +532,7 @@
       "GOARCH": "amd64",
       "GOOS": "darwin"
     },
-    "name": "fuchsia.googlesource.com/tools/foo.mac-amd64.cipd search fuchsia/tools/foo/mac-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.mac-amd64.cipd search fuchsia/infra/infra/foo/mac-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -560,13 +560,13 @@
       "GOARCH": "amd64",
       "GOOS": "darwin"
     },
-    "name": "fuchsia.googlesource.com/tools/foo.mac-amd64.register fuchsia/tools/foo/mac-amd64",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.mac-amd64.register fuchsia/infra/infra/foo/mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/foo/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/infra/infra/foo/mac-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -574,11 +574,11 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/bar"
+    "name": "fuchsia.googlesource.com/infra/infra/bar"
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/bar.linux-amd64",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -591,7 +591,7 @@
       "[CLEANUP]/infra/infra_tmp_1/bar",
       "-gcflags=-trimpath=path/to/infra/infra",
       "-ldflags=-s -w",
-      "fuchsia.googlesource.com/tools/bar"
+      "fuchsia.googlesource.com/infra/infra/bar"
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -599,7 +599,7 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "fuchsia.googlesource.com/tools/bar.linux-amd64.go build",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.linux-amd64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -609,7 +609,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"bar\"}, {\"version_file\": \".versions/bar.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/bar/linux-amd64\", \"root\": \"[CLEANUP]/infra/infra_tmp_1\"}",
+      "{\"data\": [{\"file\": \"bar\"}, {\"version_file\": \".versions/bar.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/infra/infra/bar/linux-amd64\", \"root\": \"[CLEANUP]/infra/infra_tmp_1\"}",
       "-out",
       "[CLEANUP]/bar.cipd",
       "-hash-algo",
@@ -622,13 +622,13 @@
       "GOARCH": "amd64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/bar.linux-amd64.build fuchsia/tools/bar/linux-amd64",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.linux-amd64.build fuchsia/infra/infra/bar/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/bar/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/infra/infra/bar/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -638,7 +638,7 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/tools/bar/linux-amd64",
+      "fuchsia/infra/infra/bar/linux-amd64",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-json-output",
@@ -649,7 +649,7 @@
       "GOARCH": "amd64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/bar.linux-amd64.cipd search fuchsia/tools/bar/linux-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.linux-amd64.cipd search fuchsia/infra/infra/bar/linux-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -677,13 +677,13 @@
       "GOARCH": "amd64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/bar.linux-amd64.register fuchsia/tools/bar/linux-amd64",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.linux-amd64.register fuchsia/infra/infra/bar/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/bar/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/infra/infra/bar/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -691,7 +691,7 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/bar.linux-arm64",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -704,7 +704,7 @@
       "[CLEANUP]/infra/infra_tmp_1/bar",
       "-gcflags=-trimpath=path/to/infra/infra",
       "-ldflags=-s -w",
-      "fuchsia.googlesource.com/tools/bar"
+      "fuchsia.googlesource.com/infra/infra/bar"
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -712,7 +712,7 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "fuchsia.googlesource.com/tools/bar.linux-arm64.go build",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.linux-arm64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -722,7 +722,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"bar\"}, {\"version_file\": \".versions/bar.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/bar/linux-arm64\", \"root\": \"[CLEANUP]/infra/infra_tmp_1\"}",
+      "{\"data\": [{\"file\": \"bar\"}, {\"version_file\": \".versions/bar.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/infra/infra/bar/linux-arm64\", \"root\": \"[CLEANUP]/infra/infra_tmp_1\"}",
       "-out",
       "[CLEANUP]/bar.cipd",
       "-hash-algo",
@@ -735,13 +735,13 @@
       "GOARCH": "arm64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/bar.linux-arm64.build fuchsia/tools/bar/linux-arm64",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.linux-arm64.build fuchsia/infra/infra/bar/linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/bar/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/infra/infra/bar/linux-arm64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -751,7 +751,7 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/tools/bar/linux-arm64",
+      "fuchsia/infra/infra/bar/linux-arm64",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-json-output",
@@ -762,7 +762,7 @@
       "GOARCH": "arm64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/bar.linux-arm64.cipd search fuchsia/tools/bar/linux-arm64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.linux-arm64.cipd search fuchsia/infra/infra/bar/linux-arm64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -790,13 +790,13 @@
       "GOARCH": "arm64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/bar.linux-arm64.register fuchsia/tools/bar/linux-arm64",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.linux-arm64.register fuchsia/infra/infra/bar/linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/bar/linux-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/infra/infra/bar/linux-arm64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -804,7 +804,7 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/bar.mac-amd64",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -817,7 +817,7 @@
       "[CLEANUP]/infra/infra_tmp_1/bar",
       "-gcflags=-trimpath=path/to/infra/infra",
       "-ldflags=-s -w",
-      "fuchsia.googlesource.com/tools/bar"
+      "fuchsia.googlesource.com/infra/infra/bar"
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -825,7 +825,7 @@
       "GOOS": "darwin",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "fuchsia.googlesource.com/tools/bar.mac-amd64.go build",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.mac-amd64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -835,7 +835,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"bar\"}, {\"version_file\": \".versions/bar.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/bar/mac-amd64\", \"root\": \"[CLEANUP]/infra/infra_tmp_1\"}",
+      "{\"data\": [{\"file\": \"bar\"}, {\"version_file\": \".versions/bar.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/infra/infra/bar/mac-amd64\", \"root\": \"[CLEANUP]/infra/infra_tmp_1\"}",
       "-out",
       "[CLEANUP]/bar.cipd",
       "-hash-algo",
@@ -848,13 +848,13 @@
       "GOARCH": "amd64",
       "GOOS": "darwin"
     },
-    "name": "fuchsia.googlesource.com/tools/bar.mac-amd64.build fuchsia/tools/bar/mac-amd64",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.mac-amd64.build fuchsia/infra/infra/bar/mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/bar/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/infra/infra/bar/mac-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -864,7 +864,7 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/tools/bar/mac-amd64",
+      "fuchsia/infra/infra/bar/mac-amd64",
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-json-output",
@@ -875,7 +875,7 @@
       "GOARCH": "amd64",
       "GOOS": "darwin"
     },
-    "name": "fuchsia.googlesource.com/tools/bar.mac-amd64.cipd search fuchsia/tools/bar/mac-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.mac-amd64.cipd search fuchsia/infra/infra/bar/mac-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -903,13 +903,13 @@
       "GOARCH": "amd64",
       "GOOS": "darwin"
     },
-    "name": "fuchsia.googlesource.com/tools/bar.mac-amd64.register fuchsia/tools/bar/mac-amd64",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.mac-amd64.register fuchsia/infra/infra/bar/mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/bar/mac-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/infra/infra/bar/mac-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"

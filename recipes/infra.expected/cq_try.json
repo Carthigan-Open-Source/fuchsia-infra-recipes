@@ -339,11 +339,11 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/foo"
+    "name": "fuchsia.googlesource.com/infra/infra/foo"
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/foo.linux-amd64",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -355,7 +355,7 @@
       "-o",
       "[CLEANUP]/infra/infra_tmp_1/foo",
       "-gcflags=-trimpath=path/to/infra/infra",
-      "fuchsia.googlesource.com/tools/foo"
+      "fuchsia.googlesource.com/infra/infra/foo"
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -363,14 +363,14 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "fuchsia.googlesource.com/tools/foo.linux-amd64.go build",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.linux-amd64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/foo.linux-arm64",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -382,7 +382,7 @@
       "-o",
       "[CLEANUP]/infra/infra_tmp_1/foo",
       "-gcflags=-trimpath=path/to/infra/infra",
-      "fuchsia.googlesource.com/tools/foo"
+      "fuchsia.googlesource.com/infra/infra/foo"
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -390,14 +390,14 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "fuchsia.googlesource.com/tools/foo.linux-arm64.go build",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.linux-arm64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/foo.mac-amd64",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -409,7 +409,7 @@
       "-o",
       "[CLEANUP]/infra/infra_tmp_1/foo",
       "-gcflags=-trimpath=path/to/infra/infra",
-      "fuchsia.googlesource.com/tools/foo"
+      "fuchsia.googlesource.com/infra/infra/foo"
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -417,18 +417,18 @@
       "GOOS": "darwin",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "fuchsia.googlesource.com/tools/foo.mac-amd64.go build",
+    "name": "fuchsia.googlesource.com/infra/infra/foo.mac-amd64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/bar"
+    "name": "fuchsia.googlesource.com/infra/infra/bar"
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/bar.linux-amd64",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -440,7 +440,7 @@
       "-o",
       "[CLEANUP]/infra/infra_tmp_1/bar",
       "-gcflags=-trimpath=path/to/infra/infra",
-      "fuchsia.googlesource.com/tools/bar"
+      "fuchsia.googlesource.com/infra/infra/bar"
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -448,14 +448,14 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "fuchsia.googlesource.com/tools/bar.linux-amd64.go build",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.linux-amd64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/bar.linux-arm64",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -467,7 +467,7 @@
       "-o",
       "[CLEANUP]/infra/infra_tmp_1/bar",
       "-gcflags=-trimpath=path/to/infra/infra",
-      "fuchsia.googlesource.com/tools/bar"
+      "fuchsia.googlesource.com/infra/infra/bar"
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -475,14 +475,14 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "fuchsia.googlesource.com/tools/bar.linux-arm64.go build",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.linux-arm64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/bar.mac-amd64",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -494,7 +494,7 @@
       "-o",
       "[CLEANUP]/infra/infra_tmp_1/bar",
       "-gcflags=-trimpath=path/to/infra/infra",
-      "fuchsia.googlesource.com/tools/bar"
+      "fuchsia.googlesource.com/infra/infra/bar"
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -502,7 +502,7 @@
       "GOOS": "darwin",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "fuchsia.googlesource.com/tools/bar.mac-amd64.go build",
+    "name": "fuchsia.googlesource.com/infra/infra/bar.mac-amd64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

@@ -47,7 +47,7 @@ def upload_isolated(api, staging_dir):
 
 
 def upload_package(api, name, platform, staging_dir, revision, remote):
-  cipd_pkg_name = 'fuchsia/tools/%s/%s' % (name, platform)
+  cipd_pkg_name = 'fuchsia/infra/infra/%s/%s' % (name, platform)
   pkg_def = api.cipd.PackageDefinition(
       package_name=cipd_pkg_name,
       package_root=staging_dir,
@@ -130,7 +130,8 @@ def RunSteps(api, project, manifest, remote):
 
 def GenTests(api):
   packages = [
-      'fuchsia.googlesource.com/tools/foo', 'fuchsia.googlesource.com/tools/bar'
+      'fuchsia.googlesource.com/infra/infra/foo',
+      'fuchsia.googlesource.com/infra/infra/bar',
   ]
   list_step_data = api.step_data(
       'go list', stdout=api.raw_io.output('\n'.join(packages)))
@@ -140,7 +141,7 @@ def GenTests(api):
       platform = '%s-%s' % (goos.replace('darwin', 'mac'), goarch)
       cipd_search_step_data.append(
           api.step_data(
-              '{0}.{1}.cipd search fuchsia/tools/{2}/{1} git_revision:{3}'
+              '{0}.{1}.cipd search fuchsia/infra/infra/{2}/{1} git_revision:{3}'
               .format(pkg, platform,
                       pkg.split('/')[-1], api.jiri.example_revision),
               api.json.output({'result': []})))
