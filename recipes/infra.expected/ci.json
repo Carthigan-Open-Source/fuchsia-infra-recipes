@@ -245,7 +245,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[CLEANUP]/infra/infra_tmp_1/foo",
+      "[CLEANUP]/infra_tmp_1/foo",
       "-gcflags=-trimpath=path/to/infra/infra",
       "fuchsia.googlesource.com/infra/infra/foo"
     ],
@@ -312,7 +312,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/infra/infra_tmp_1:."
+      "[CLEANUP]/infra_tmp_1:."
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -338,7 +338,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[CLEANUP]/infra/infra_tmp_1/foo",
+      "[CLEANUP]/infra_tmp_1/foo",
       "-gcflags=-trimpath=path/to/infra/infra",
       "fuchsia.googlesource.com/infra/infra/foo"
     ],
@@ -365,7 +365,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/infra/infra_tmp_1:."
+      "[CLEANUP]/infra_tmp_1:."
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -391,7 +391,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[CLEANUP]/infra/infra_tmp_1/foo",
+      "[CLEANUP]/infra_tmp_1/foo",
       "-gcflags=-trimpath=path/to/infra/infra",
       "fuchsia.googlesource.com/infra/infra/foo"
     ],
@@ -418,7 +418,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/infra/infra_tmp_1:."
+      "[CLEANUP]/infra_tmp_1:."
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -448,7 +448,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[CLEANUP]/infra/infra_tmp_1/bar",
+      "[CLEANUP]/infra_tmp_1/bar",
       "-gcflags=-trimpath=path/to/infra/infra",
       "fuchsia.googlesource.com/infra/infra/bar"
     ],
@@ -475,7 +475,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/infra/infra_tmp_1:."
+      "[CLEANUP]/infra_tmp_1:."
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -501,7 +501,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[CLEANUP]/infra/infra_tmp_1/bar",
+      "[CLEANUP]/infra_tmp_1/bar",
       "-gcflags=-trimpath=path/to/infra/infra",
       "fuchsia.googlesource.com/infra/infra/bar"
     ],
@@ -528,7 +528,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/infra/infra_tmp_1:."
+      "[CLEANUP]/infra_tmp_1:."
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -554,7 +554,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[CLEANUP]/infra/infra_tmp_1/bar",
+      "[CLEANUP]/infra_tmp_1/bar",
       "-gcflags=-trimpath=path/to/infra/infra",
       "fuchsia.googlesource.com/infra/infra/bar"
     ],
@@ -581,7 +581,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/infra/infra_tmp_1:."
+      "[CLEANUP]/infra_tmp_1:."
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
