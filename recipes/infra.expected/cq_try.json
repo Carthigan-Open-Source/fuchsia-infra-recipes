@@ -80,6 +80,64 @@
     "name": "jiri init"
   },
   {
+    "cmd": [],
+    "name": "ensure_gerrit"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/gerrit",
+      "-ensure-file",
+      "infra/tools/luci/gerrit/${platform} latest",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure_gerrit.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gerrit/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/gerrit/gerrit",
+      "change-detail",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
+      "{\"change_id\": \"infra/infra~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "get change details",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"branch\": \"master\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"a1b2c3\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"revisions\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"a1b2c3\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"ref\": \"refs/changes/00/100/5\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd/jiri/jiri",
       "import",
@@ -88,8 +146,8 @@
       "-j=50",
       "-name",
       "infra/infra",
-      "-revision",
-      "a1b2c3",
+      "-remote-branch",
+      "master",
       "infra/infra",
       "https://fuchsia.googlesource.com/infra/infra"
     ],
@@ -105,10 +163,46 @@
       "-j=50",
       "-autoupdate=false",
       "-attempts=3",
-      "-run-hooks=false"
+      "-run-hooks=false",
+      "-fetch-packages=false"
     ],
     "infra_step": true,
     "name": "jiri update"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "patch",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-project",
+      "infra/infra",
+      "-rebase=true",
+      "refs/changes/00/100/5"
+    ],
+    "infra_step": true,
+    "name": "jiri patch"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "update",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-autoupdate=false",
+      "-attempts=3",
+      "-gc=true",
+      "-rebase-tracked",
+      "-local-manifest=true",
+      "-run-hooks=false",
+      "-fetch-packages=false"
+    ],
+    "infra_step": true,
+    "name": "jiri update (2)"
   },
   {
     "cmd": [
@@ -117,10 +211,24 @@
       "-vv",
       "-time",
       "-j=50",
-      "-attempts=3"
+      "-attempts=3",
+      "-local-manifest=true"
     ],
     "infra_step": true,
     "name": "jiri run-hooks"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "fetch-packages",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-attempts=3",
+      "-local-manifest=true"
+    ],
+    "infra_step": true,
+    "name": "jiri fetch-packages"
   },
   {
     "cmd": [
@@ -158,7 +266,36 @@
       "/path/to/tmp/json",
       "infra/infra"
     ],
+    "infra_step": true,
     "name": "jiri project",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"infra/infra\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/infra/infra\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/infra/infra\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-json-output",
+      "/path/to/tmp/json",
+      "infra/infra"
+    ],
+    "name": "jiri project (2)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
@@ -190,41 +327,23 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
-      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "packages_to_publish.json",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/path/to/infra/infra",
-    "name": "read packages",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"fx/pkg1\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"fx/pkg2\"@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "CIPD packages"
-  },
-  {
-    "cmd": [
       "[START_DIR]/cipd/go/bin/go",
-      "build",
-      "-o",
-      "[CLEANUP]/infra_tmp_1/pkg1",
-      "fx/pkg1"
+      "list",
+      "./cmd/..."
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
-      "GOARCH": "amd64",
-      "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "CIPD packages.go build",
+    "name": "go list"
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia.googlesource.com/tools/foo"
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia.googlesource.com/tools/foo.linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -234,8 +353,9 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[CLEANUP]/infra_tmp_1/pkg2",
-      "fx/pkg2"
+      "[CLEANUP]/infra/infra_tmp_1/foo",
+      "-gcflags=-trimpath=path/to/infra/infra",
+      "fuchsia.googlesource.com/tools/foo"
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -243,22 +363,26 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "CIPD packages.go build (2)",
+    "name": "fuchsia.googlesource.com/tools/foo.linux-amd64.go build",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "CIPD packages (2)"
+    "name": "fuchsia.googlesource.com/tools/foo.linux-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[CLEANUP]/infra_tmp_1/pkg1",
-      "fx/pkg1"
+      "[CLEANUP]/infra/infra_tmp_1/foo",
+      "-gcflags=-trimpath=path/to/infra/infra",
+      "fuchsia.googlesource.com/tools/foo"
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -266,7 +390,14 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "CIPD packages (2).go build",
+    "name": "fuchsia.googlesource.com/tools/foo.linux-arm64.go build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia.googlesource.com/tools/foo.mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -276,8 +407,67 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[CLEANUP]/infra_tmp_1/pkg2",
-      "fx/pkg2"
+      "[CLEANUP]/infra/infra_tmp_1/foo",
+      "-gcflags=-trimpath=path/to/infra/infra",
+      "fuchsia.googlesource.com/tools/foo"
+    ],
+    "cwd": "[START_DIR]/path/to/infra/infra",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "darwin",
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "name": "fuchsia.googlesource.com/tools/foo.mac-amd64.go build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia.googlesource.com/tools/bar"
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia.googlesource.com/tools/bar.linux-amd64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
+      "build",
+      "-o",
+      "[CLEANUP]/infra/infra_tmp_1/bar",
+      "-gcflags=-trimpath=path/to/infra/infra",
+      "fuchsia.googlesource.com/tools/bar"
+    ],
+    "cwd": "[START_DIR]/path/to/infra/infra",
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "linux",
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "name": "fuchsia.googlesource.com/tools/bar.linux-amd64.go build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "fuchsia.googlesource.com/tools/bar.linux-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
+      "build",
+      "-o",
+      "[CLEANUP]/infra/infra_tmp_1/bar",
+      "-gcflags=-trimpath=path/to/infra/infra",
+      "fuchsia.googlesource.com/tools/bar"
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -285,30 +475,14 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "CIPD packages (2).go build (2)",
+    "name": "fuchsia.googlesource.com/tools/bar.linux-arm64.go build",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "CIPD packages (3)"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/go/bin/go",
-      "build",
-      "-o",
-      "[CLEANUP]/infra_tmp_1/pkg1",
-      "fx/pkg1"
-    ],
-    "cwd": "[START_DIR]/path/to/infra/infra",
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin",
-      "GOROOT": "[START_DIR]/cipd/go"
-    },
-    "name": "CIPD packages (3).go build",
+    "name": "fuchsia.googlesource.com/tools/bar.mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -318,8 +492,9 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[CLEANUP]/infra_tmp_1/pkg2",
-      "fx/pkg2"
+      "[CLEANUP]/infra/infra_tmp_1/bar",
+      "-gcflags=-trimpath=path/to/infra/infra",
+      "fuchsia.googlesource.com/tools/bar"
     ],
     "cwd": "[START_DIR]/path/to/infra/infra",
     "env": {
@@ -327,9 +502,9 @@
       "GOOS": "darwin",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "CIPD packages (3).go build (2)",
+    "name": "fuchsia.googlesource.com/tools/bar.mac-amd64.go build",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
