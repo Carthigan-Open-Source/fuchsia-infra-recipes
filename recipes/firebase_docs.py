@@ -242,7 +242,7 @@ def gen_rustdoc(api, docs_dir, build_dir, platform):
   step_result.presentation.logs['skipped'] = skipped
 
 
-def gen_fidldoc(api, docs_dir, build_dir, host_cpu, output_name, dry_run):
+def gen_fidldoc(api, build_dir, host_cpu, output_name, dry_run):
   '''Generate fidl output.
 
   The fidldoc tool runs on the all_fidl_json.txt file. Pushes the resulting
@@ -268,14 +268,22 @@ def gen_fidldoc(api, docs_dir, build_dir, host_cpu, output_name, dry_run):
     ] + all_fidl_json)
 
   # Push resulting docs to the reference-docs repository.
-  with api.context(cwd=docs_dir):
+
+  # The fidldocs get checked into their own repository. Checking it out here reduces the likelihood
+  # of a race with another bot trying to commit in between this bot's checkout and commit steps.
+  fidldoc_docs_dir = api.path['start_dir'].join('reference-docs')
+  with api.step.nest('checkout fidldoc'):
+    api.git.checkout(REFERENCE_DOCS_REPOSITORY, path=fidldoc_docs_dir)
+
+  with api.context(cwd=fidldoc_docs_dir):
     # Clear the repository and move results in.
     api.file.rmtree(
-        name='Clear reference-docs/out', source=docs_dir.join(output_name))
+        name='Clear reference-docs/out',
+        source=fidldoc_docs_dir.join(output_name))
     api.file.move(
         name='Move docs to reference-docs/out',
         source=out_dir,
-        dest=docs_dir.join(output_name, 'fidl'))
+        dest=fidldoc_docs_dir.join(output_name, 'fidl'))
     api.git.commit(FIDLDOC_COMMIT_MESSAGE, all_files=True)
     if not dry_run:
       api.git.push(ref='HEAD:master')
@@ -301,11 +309,6 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
   resources_dir = api.path['start_dir'].join('api-docs-resources')
   with api.step.nest('checkout api docs'):
     api.git.checkout(API_DOCS_RESOURCES_REPOSITORY, path=resources_dir)
-
-  # The fidldocs get checked into their own repository.
-  fidldoc_docs_dir = api.path['start_dir'].join('reference-docs')
-  with api.step.nest('checkout fidldoc'):
-    api.git.checkout(REFERENCE_DOCS_REPOSITORY, path=fidldoc_docs_dir)
 
   checkout_root = api.path['start_dir']
   with api.step.nest('checkout fuchsia'):
@@ -359,8 +362,7 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
       gen_rustdoc(api, docs_dir, gn_results.fuchsia_build_dir, platform)
   if 'fidldoc' in generators:
     with api.step.nest('fidldoc'):
-      gen_fidldoc(api, fidldoc_docs_dir, gn_results.fuchsia_build_dir, cpu,
-                  output_name, dry_run)
+      gen_fidldoc(api, gn_results.fuchsia_build_dir, cpu, output_name, dry_run)
 
   # Only deploy if running the default 'all' one, to avoid deploying partial docs to firebase.
   if not dry_run and output_name == "all":
