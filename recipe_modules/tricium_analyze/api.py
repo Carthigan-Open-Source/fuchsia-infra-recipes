@@ -11,6 +11,7 @@ Run the following to format:
 
 fx format-code --files=%s'''
 
+
 class TriciumAnalyzeApi(recipe_api.RecipeApi):
   """API for running analyses on Tricium."""
 
@@ -117,7 +118,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
     for filename in diff_result:
       if filename:  # ignore whitespace-only lines
-        self.m.tricium.add_comment('Format/%s' % category, FORMATTING_MESSAGE % filename, filename)
+        self.m.tricium.add_comment('Format/%s' % category,
+                                   FORMATTING_MESSAGE % filename, filename)
     self.m.git('reset', '--hard', 'HEAD', name='reset')
 
   def _FidlFormat(self, filename):
@@ -222,7 +224,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             zircon_targets=['tools'],
             build_canonical_zircon_targets=False,
             build_fuchsia=False,
-       )
+        )
 
       results = self.m.step(
           'run', [
@@ -245,28 +247,53 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     self._analyses_run.append('FidlLint')
 
   def _GoVet(self, filename):
-    with self.m.step.nest('go vet'):
-      abspath = self.m.path.dirname(self.m.path.abspath(filename))
-      with self.m.context(cwd=self.m.path.abs_to_path(abspath)):
-        results = self.m.step(
+    with self.m.step.nest('go vet') as step:
+      prev_cwd = self.m.context.cwd or self.m.path['start_dir']
+      with self.m.context(cwd=prev_cwd.join(self.m.path.dirname(filename))):
+        stderr = self.m.step(
             'run', [
                 self.cipd_dir.join('go', self._platform, 'bin', 'go'), 'vet',
                 '-json'
             ],
-            stdout=self.m.json.output()).stdout
+            stderr=self.m.raw_io.output()).stderr
 
-        for package in results:
-          for error in results[package]:
-            for warning in results[package][error]:
-              pos = warning['posn'].split(':')
-              self.m.tricium.add_comment(
-                  'Lint/GoVet',
-                  warning['message'],
-                  os.path.relpath(pos[0], str(self.checkout.root_dir)),
-                  start_line=pos[1],
-                  start_char=pos[2],
-                  end_line=pos[1],
-                  end_char=pos[2])
+      stderr_lines = stderr.splitlines()
+      step.presentation.logs['stderr'] = stderr_lines
+      # Unfortunately `go vet -json` does not output only valid JSON, so
+      # we have to parse the output manually.
+      # Look at the test cases in examples/ for the expected output format.
+      result = None
+      result_lines = []
+      for line in stderr_lines:
+        if result_lines:
+          result_lines.append(line)
+          # Ends the JSON object
+          if line == '}':
+            result = self.m.json.loads('\n'.join(result_lines))
+            break
+        # Empty JSON object
+        elif line == '{}':
+          result = {}
+          break
+        # Start new non-empty JSON object
+        elif line == '{':
+          assert not result_lines
+          result_lines.append(line)
+
+      assert result is not None
+
+      for package in result:
+        for error in result[package]:
+          for warning in result[package][error]:
+            pos = warning['posn'].split(':')
+            self.m.tricium.add_comment(
+                'Lint/GoVet',
+                warning['message'],
+                os.path.relpath(pos[0], str(self.checkout.root_dir)),
+                start_line=pos[1],
+                start_char=pos[2],
+                end_line=pos[1],
+                end_char=pos[2])
     self._analyses_run.append('GoVet')
 
   def _ClangTidy(self, filename):

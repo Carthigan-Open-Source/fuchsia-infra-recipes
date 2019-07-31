@@ -50,14 +50,26 @@ def GenTests(api):
       }]
   }
 
-  go_vet_errors_json = {
-      'hello': {
-          'unreachable': [{
-              'posn': 'path/to/file.go:9:2',
-              'message': 'unreachable code'
-          }]
-      }
-  }
+  go_vet_output = '''go: finding github.com/julienschmidt/httprouter v1.2.0
+go: extracting golang.org/x/text v0.3.2
+# fuchsia.googlesource.com/tools/artifacts
+{
+	"fuchsia.googlesource.com/tools/artifacts": {
+		"unreachable": [
+			{
+				"posn": "/b/s/w/ir/k/go/src/fuchsia.googlesource.com/tools/artifacts/artifacts.go:39:2",
+				"message": "unreachable code"
+			}
+		]
+	}
+}
+'''
+
+  go_vet_output_no_warnings = '''go: finding github.com/julienschmidt/httprouter v1.2.0
+go: extracting golang.org/x/text v0.3.2
+# fuchsia.googlesource.com/tools/artifacts
+{}
+'''
 
   fidl_lint_errors_json = [
       {
@@ -86,7 +98,12 @@ def GenTests(api):
   yield (api.test('go_vet') + try_build +
          api.properties(**{'analyses': ['GoVet']}) + api.step_data(
              'analyze [START_DIR]/path/to/file.go.go vet.run',
-             stdout=api.json.output(go_vet_errors_json)))
+             stderr=api.raw_io.output(go_vet_output)))
+
+  yield (api.test('go_vet_no_warnings') + try_build +
+         api.properties(**{'analyses': ['GoVet']}) + api.step_data(
+             'analyze [START_DIR]/path/to/file.go.go vet.run',
+             stderr=api.raw_io.output(go_vet_output_no_warnings)))
 
   yield (api.test('fidl_lint') + try_build +
          api.properties(**{'analyses': ['FidlLint']}) + api.step_data(

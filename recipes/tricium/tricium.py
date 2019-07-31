@@ -24,10 +24,6 @@ DEPS = [
     'recipe_engine/tricium',
 ]
 
-# NOTE: If these properties need to change, the configuration is not in
-# services/cr-buildbucket.cfg. Rather, the property definitions live in
-# internal configs in Chromium and the repo-specific overrides live in
-# repositories/<repo>/tricium-[dev|prod].cfg.
 PROPERTIES = {
     'project':
         Property(kind=str, help='Manifest project name', default=None),
