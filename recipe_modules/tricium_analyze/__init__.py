@@ -4,9 +4,9 @@
 
 DEPS = [
     'infra/build',
-    'infra/clang_tidy',
     'infra/git',
     'recipe_engine/context',
+    'recipe_engine/file',
     'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/platform',
@@ -26,4 +26,11 @@ PROPERTIES = {
             kind=List(basestring),
             help='Enabled analyses',
             default=[]),
+    'compdb_filtered_paths':
+        Property(
+            help='List of paths to filter out of the compilation database (e.g. gen/llcpp or third_party)',
+            param_name='compdb_filtered_paths',
+            kind=List(str),
+            default=[],
+        ),
 }

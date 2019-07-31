@@ -37,14 +37,24 @@ def RunSteps(api):
   api.tricium_analyze(api.path['start_dir'].join('path', 'to', 'another',
                                                  'file.cpp'))
 
-
 def GenTests(api):
   clang_tidy_errors_json = {
       'Diagnostics': [{
           'DiagnosticMessage': {
               'FileOffset': 12,
               'Message': 'error',
-              'FilePath': '[START_DIR]/path/to/file.cpp'
+              'FilePath': '../../path/to/file.cpp'
+          },
+          'DiagnosticName': 'fuchsia-default',
+      }]
+  }
+
+  clang_tidy_errors_json_bad_offset = {
+      'Diagnostics': [{
+          'DiagnosticMessage': {
+              'FileOffset': 65,
+              'Message': 'error',
+              'FilePath': '../../path/to/file.cpp'
           },
           'DiagnosticName': 'fuchsia-default',
       }]
@@ -92,8 +102,19 @@ go: extracting golang.org/x/text v0.3.2
   yield (api.test('clang_tidy') + try_build + api.properties(
       **{'analyses': ['ClangTidy']}
   ) + api.step_data(
-      'analyze [START_DIR]/path/to/file.cpp.clang-tidy.run clang-tidy.load yaml',
+      'analyze [START_DIR]/path/to/file.cpp.clang-tidy.load yaml',
       stdout=api.json.output(clang_tidy_errors_json)))
+
+  yield (api.test('clang_tidy_error') + try_build + api.properties(
+      **{'analyses': ['ClangTidy']}
+        ) +
+        api.step_data('analyze [START_DIR]/path/to/file.cpp.clang-tidy.clang-tidy-diff.py', retcode=1))
+
+  yield (api.test('clang_tidy_bad_offset') + try_build + api.properties(
+      **{'analyses': ['ClangTidy']}
+  ) + api.step_data(
+      'analyze [START_DIR]/path/to/file.cpp.clang-tidy.load yaml',
+      stdout=api.json.output(clang_tidy_errors_json_bad_offset)))
 
   yield (api.test('go_vet') + try_build +
          api.properties(**{'analyses': ['GoVet']}) + api.step_data(

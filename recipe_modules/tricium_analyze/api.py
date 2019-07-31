@@ -15,9 +15,10 @@ fx format-code --files=%s'''
 class TriciumAnalyzeApi(recipe_api.RecipeApi):
   """API for running analyses on Tricium."""
 
-  def __init__(self, analyses, *args, **kwargs):
+  def __init__(self, analyses, compdb_filtered_paths, *args, **kwargs):
     super(TriciumAnalyzeApi, self).__init__(*args, **kwargs)
     self._enabled = analyses
+    self._compdb_filtered_paths = compdb_filtered_paths
 
     self._ext_to_analysis = {
         '.c': [self._ClangFormat, self._ClangTidy],
@@ -70,6 +71,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
           board='boards/x64.gni',
           product='products/core.gni',
           packages=['//bundles:kitchen_sink'],
+          export_compdb=True,
       )
     return self.__gn_results
 
@@ -305,42 +307,173 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     assert self.checkout
     assert self.project
 
-    compile_commands, build_dir = self.m.clang_tidy.gen_compdb_and_generated_headers(
-        self.checkout, self.project)
-
     with self.m.step.nest('clang-tidy'):
-      errors = self.m.clang_tidy.run('run clang-tidy', self.checkout.root_dir,
-                                     compile_commands)
+      self.m.build.ninja(
+          checkout_root=self.checkout.root_dir,
+          gn_results=self._gn_results,
+          build_canonical_zircon_targets=False,
+          build_generated_sources=True,
+      )
 
-      self.m.path.mock_add_paths('path/to/file')
-      # We iterate through all produced error sets...
-      for check in errors:
-        # ...and for each check, iterate through all the errors it produced...
-        for err in errors[check]:
-          # ...and extract the information from that error for a comment.
-          if not self.m.path.exists(
-              err['DiagnosticMessage']
-              ['FilePath']) or err['DiagnosticMessage']['FilePath'] == '':
-            continue  # pragma: no cover
+      compile_commands = self._gn_results.filtered_compdb(
+          self._compdb_filtered_paths)
 
-          # Extract the line and character for this warning.
-          sline, schar = self.m.clang_tidy.get_line_from_offset(
-              self.m.path.abspath(
-                  build_dir.join(err['DiagnosticMessage']['FilePath'])),
-              err['DiagnosticMessage']['FileOffset'])
+      clang_tidy = self.cipd_dir.join('clang', self._platform, 'bin',
+                                      'clang-tidy')
+      clang_tidy_diff = self.cipd_dir.join('clang', self._platform, 'share',
+                                           'clang', 'clang-tidy-diff.py')
+      warnings_file = self.m.path['cleanup'].join('clang_tidy_fixes.yaml')
 
-          # Add the comment to Tricium.
-          self.m.tricium.add_comment(
-              'Lint/ClangTidy',
-              '%s: %s' %
-              (err['DiagnosticName'], err['DiagnosticMessage']['Message']),
-              os.path.relpath(
-                  str(err['DiagnosticMessage']['FilePath']),
-                  str(self.checkout.root_dir)),
-              start_line=sline,
-              start_char=schar,
-              end_line=sline,
-              end_char=schar,
-          )
+      with self.m.context(cwd=self.checkout.root_dir):
+        diff = self.m.git(
+            'diff',
+            '-U0',
+            '--no-color',
+            'HEAD^',
+            name='get changed files',
+            stdout=self.m.raw_io.output())
+        clang_tidy_args = [
+            '-p1',
+            '-path',
+            compile_commands,
+            '-export-fixes',
+            warnings_file,
+            '-clang-tidy-binary',
+            clang_tidy,
+        ]
 
-    self._analyses_run.append('ClangTidy')
+        step_result = self.m.python(
+            name='clang-tidy-diff.py',
+            script=clang_tidy_diff,
+            args=clang_tidy_args,
+            stdin=self.m.raw_io.input_text(data=diff.stdout),
+            # This script may return 1 if there are compile
+            # errors -- that's okay, since this is a linter
+            # check. We'll log them below.
+            ok_ret='any')
+
+        assert (step_result.retcode in (0, 1))
+        if step_result.retcode == 1:
+          self.m.step.active_result.presentation.status = 'WARNING'
+        errors = self._parse_warnings(warnings_file)
+
+        self.m.path.mock_add_paths('[START_DIR]/path/to/file.cpp')
+        # We iterate through all produced error sets...
+        for check in errors:
+          # ...and for each check, iterate through all the errors it produced...
+          for err in errors[check]:
+            # ...and extract the information from that error for a comment.
+            error_filepath = self.m.path.abspath(
+                self._gn_results.fuchsia_build_dir.join(
+                    err['DiagnosticMessage']['FilePath']))
+            if not self.m.path.exists(
+                error_filepath) or err['DiagnosticMessage']['FilePath'] == '':
+              continue  # pragma: no cover
+
+            # Extract the line and character for this warning.
+            sline, schar = self._get_line_from_offset(
+                error_filepath, err['DiagnosticMessage']['FileOffset'])
+
+            # Add the comment to Tricium.
+            self.m.tricium.add_comment(
+                'Lint/ClangTidy',
+                '%s: %s' % (err['DiagnosticName'],
+                            err['DiagnosticMessage']['Message']),
+                os.path.relpath(
+                    str(err['DiagnosticMessage']['FilePath']),
+                    str(self.checkout.root_dir)),
+                start_line=sline,
+                start_char=schar,
+                end_line=sline,
+                end_char=schar,
+            )
+
+      self._analyses_run.append('ClangTidy')
+
+  def _parse_warnings(self, warnings_file):
+    """Parse all warnings output by clang-tidy.
+
+    Clang-Tidy issues warnings as follows:
+      - DiagnosticName:  'check name'
+        Message:         'error message'
+        FileOffset:      <offset (int)>
+        FilePath:        'file path'
+        Replacements:
+          - FilePath:        'replacement file path'
+            Offset:          <replacement start offset (int)>
+            Length:          <replacement length (int)>
+            ReplacementText: 'replacement text'
+
+    Args:
+      raw_warnings (str): YAML-encoded warnings as output by the clang-tidy binary
+
+    Returns:
+      A dict of parsed warnings by check.
+        Schema:
+          {
+            '<check name>': [
+                {
+                  'DiagnosticName':   'check name'
+                  'Message':          'error message',
+                  'StartLine':         <error start line (int)>,
+                  'StartChar':         <error start char (int)>,
+                  'Replacements': [
+                      {
+                        'File':       'replacement file path',
+                        'StartLine':  <replacement start line (int)>,
+                        'StartChar':  <replacement start char (int)>,
+                        'EndLine':    <replacement end line (int)>,
+                        'EndChar':    <replacement end char (int)>,
+                        'Text':       'replacement text'
+                      },
+                      ...
+                    ]
+                },
+                ...
+              ],
+            '<other check name>': [ ... ]
+          }
+    """
+    self.m.path.mock_add_paths(warnings_file)
+    if not self.m.path.exists(warnings_file):
+      return {}  # pragma: no cover
+    parsed_results = self.m.python(
+        'load yaml',
+        self.resource('parse_yaml.py'),
+        args=[warnings_file],
+        stdout=self.m.json.output()).stdout
+    if not parsed_results:
+      return {}
+    all_warnings = {}
+    for warning in parsed_results['Diagnostics']:
+      if warning['DiagnosticName'] not in all_warnings:
+        all_warnings[warning['DiagnosticName']] = []
+      all_warnings[warning['DiagnosticName']].append(warning)
+    return all_warnings
+
+  def _get_line_from_offset(self, f, offset):
+    """Get the file line and char number from a file offset.
+
+    Clang-Tidy emits warnings that mark the location of the error by the char
+    offset from the beginning of the file. This converts that number into a line
+    and char position.
+
+    Args:
+      filename (str): Path to file.
+      offset (int): Offset to convert.
+    """
+    file_data = self.m.file.read_text(
+        'read %s' % f, f, test_data='''test
+d
+newlineoutput''')
+    line = 1
+    char = 0
+    for i, c in enumerate(file_data):
+      if c == '\n':
+        line += 1
+        char = 0
+      else:
+        char += 1
+      if i + 1 == offset:
+        return line, char
+    return 0, 0

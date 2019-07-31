@@ -3,6 +3,15 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+# [VPYTHON:BEGIN]
+# python_version: "2.7"
+# wheel <
+#   name: "infra/python/wheels/pyyaml/${platform}_${py_python}_${py_abi}"
+#   version: "version:3.12"
+# >
+# [VPYTHON:END]
+
+
 import argparse
 import json
 import sys

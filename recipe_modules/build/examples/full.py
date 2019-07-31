@@ -154,8 +154,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
     export_compdb=True,
   )
 
-  gn_results.zircon_compdb
-  gn_results.fuchsia_compdb
+  gn_results.filtered_compdb(['third_party'])
 
   api.build.ninja(
       checkout_root=api.path['start_dir'],

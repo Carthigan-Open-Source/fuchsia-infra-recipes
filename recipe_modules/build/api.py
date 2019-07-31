@@ -426,23 +426,59 @@ class GNResults(object):
       ).json.output
     return self._zircon_generated_sources
 
-  @property
-  def fuchsia_compdb(self):
-    """The path to the fuchsia compilation database (Path|None).
+  def filtered_compdb(self, filters):
+    """The path to a merged compilation database, filtered via the passed filters."""
+    with self._api.step.nest('merge compdbs'):
+      compdb = []
+      compdb += self._api.json.read(
+          'read zircon compdb',
+          self._zircon_compdb,
+          stdout=self._api.json.output(),
+          step_test_data=lambda: self._api.json.test_api.output([{
+              'directory': '[START_DIR]/out/default.zircon',
+              'file': '../../zircon.cpp',
+              'command': 'clang++ zircon.cpp',}]),
+      ).json.output
 
-    See https://gn.googlesource.com/gn/+/master/docs/reference.md#compilation-database
-    for more detail.
-    """
-    return self._fuchsia_compdb
+      compdb += self._api.json.read(
+          'read compdb',
+          self._fuchsia_compdb,
+          stdout=self._api.json.output(),
+          step_test_data=lambda: self._api.json.test_api.output([{
+              'directory': '[START_DIR]/out/default',
+              'file': '../../foo.cpp',
+              'command': 'clang++ foo.cpp',
+            },
+            {
+              'directory': '[START_DIR]/out/default',
+              'file': '../../third_party/foo.cpp',
+              'command': 'clang++ third_party/foo.cpp',
+            },
+            {
+              'directory': '[START_DIR]/out/default',
+              'file': '../../out/default/foo.cpp',
+              'command': 'clang++ foo.cpp',
+            }]),
+      ).json.output
 
-  @property
-  def zircon_compdb(self):
-    """The path to the zircon compilation database (Path|None).
+    def keep_in_compdb(entry):
+      # Filenames are relative to the build directory, and the build directory is absolute.
+      build_dir = self._api.path.abs_to_path(entry['directory'])
+      full_path = self._api.path.abs_to_path(
+          self._api.path.realpath(
+              self._api.path.join(build_dir, entry['file'])))
+      if build_dir.is_parent_of(full_path):
+        return False
 
-    See https://gn.googlesource.com/gn/+/master/docs/reference.md#compilation-database
-    for more detail.
-    """
-    return self._zircon_compdb
+      segments = entry['file'].split(os.sep)
+      if any(bad_segments in segments for bad_segments in filters):
+        return False
+      return True
+
+    compdb_filtered = [entry for entry in compdb if keep_in_compdb(entry)]
+    compdb_path = self._api.path['cleanup'].join('compile_commands.json')
+    self._api.file.write_json('write merged compdb', compdb_path, compdb_filtered)
+    return compdb_path
 
 
 class ToolchainContext(object):
