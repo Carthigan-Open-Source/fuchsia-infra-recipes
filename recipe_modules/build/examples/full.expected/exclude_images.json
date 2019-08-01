@@ -1176,7 +1176,7 @@
       "-root",
       "[START_DIR]/cipd/upload_debug_symbols",
       "-ensure-file",
-      "fuchsia/tools/upload_debug_symbols/${platform} git_revision:6a50ad74d6deba0f28d7fe38eb22b0badbcbe818",
+      "fuchsia/tools/upload_debug_symbols/${platform} git_revision:f27ac5c04a66464712e1302006923af83065c1b8",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1188,7 +1188,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:6a5\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:f27\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/upload_debug_symbols/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",

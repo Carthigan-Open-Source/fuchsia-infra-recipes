@@ -61,7 +61,7 @@ CHECKOUT_AUTHORIZED_KEY = '.ssh/authorized_keys'
 CHECKOUT_PRIVATE_KEY = '.ssh/pkey'
 
 # Please use led to test fuchsia recipe runs when updating these pins.
-UPLOAD_DEBUG_SYMBOLS_CIPD_VERSION = 'git_revision:6a50ad74d6deba0f28d7fe38eb22b0badbcbe818'
+UPLOAD_DEBUG_SYMBOLS_CIPD_VERSION = 'git_revision:f27ac5c04a66464712e1302006923af83065c1b8'
 
 
 class FuchsiaBuildResults(object):
