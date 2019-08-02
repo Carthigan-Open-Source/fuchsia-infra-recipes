@@ -1,6 +1,8 @@
 # Copyright 2018 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
+
+# TODO(IN-1665): Delete this recipe after merging fxr/306749.
 """Recipe for building and publishing infra tools."""
 
 from recipe_engine.recipe_api import Property

@@ -46,10 +46,14 @@ def upload_isolated(api, staging_dir):
   return isolated.archive('isolate')
 
 
-def upload_package(api, name, platform, staging_dir, revision, remote):
-  cipd_pkg_name = 'fuchsia/tools/%s/%s' % (name, platform)
+def upload_package(api, project, name, platform, staging_dir, revision, remote):
+  gitiles_commit = api.buildbucket.build.input.gitiles_commit
+  assert gitiles_commit.host, 'we should only be uploading to CIPD in CI'
+
+  cipd_dir = gitiles_commit.host.split('.')[0].replace('-', '_')
+  cipd_pkg_name = '%s/%s/%s/%s' % (cipd_dir, project, name, platform)
   pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name,
+      package_name=str(cipd_pkg_name),
       package_root=staging_dir,
       install_mode='copy',
   )
@@ -94,7 +98,7 @@ def RunSteps(api, project, manifest, remote):
     revision = api.jiri.project([project]).json.output[0]['revision']
 
   path = api.jiri.project([project]).json.output[0]['path']
-  staging_dir = api.path.mkdtemp('tools')
+  staging_dir = api.path.mkdtemp('staging')
 
   with api.context(cwd=api.path['start_dir'].join(path)):
     # Run all the tests.
@@ -123,7 +127,7 @@ def RunSteps(api, project, manifest, remote):
             if api.buildbucket.builder_id.bucket == 'ci':
               upload_isolated(api, staging_dir)
             elif api.buildbucket.builder_id.bucket == 'prod':
-              upload_package(api, output, platform, staging_dir, revision,
+              upload_package(api, project, output, platform, staging_dir, revision,
                              remote)
 
 
