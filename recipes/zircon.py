@@ -134,6 +134,7 @@ def RunTestsOnHost(api, zircon_build_dir):
   with api.step.nest('host test results'):
     test_results = api.testing.FuchsiaTestResults(
         env_name="%s-%s" % (api.platform.name, api.platform.bits),
+        from_fuchsia=False,
         results_dir=test_results_dir,
         zircon_kernel_log=None,  # We did not run tests on target.
         outputs=test_results_map,

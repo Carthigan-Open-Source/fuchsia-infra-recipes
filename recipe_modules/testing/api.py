@@ -58,6 +58,7 @@ class FuchsiaTestResults(object):
 
   def __init__(self,
                env_name,
+               from_fuchsia,
                results_dir,
                zircon_kernel_log,
                outputs,
@@ -65,6 +66,7 @@ class FuchsiaTestResults(object):
                symbolizer_output=None,
                output_dir=None):
     self._env_name = env_name
+    self._from_fuchsia = from_fuchsia
     self._results_dir = results_dir
     self._zircon_kernel_log = zircon_kernel_log
     self._outputs = outputs
@@ -185,7 +187,8 @@ class FuchsiaTestResults(object):
         if upload_to_catapult:
           self._api.upload.test_outputs_to_catapult(self._output_dir)
 
-      if process_coverage_data:
+      # TODO(TC-613): coverage is currently only supported for tests on fuchsia.
+      if process_coverage_data and self._from_fuchsia:
         assert self._symbolizer_output
         self._api.testing._process_coverage(self, gcs_bucket,
                                             self._symbolizer_output,
@@ -234,6 +237,9 @@ class _ShardedTestRunner(object):
                      and shard.device_type == 'QEMU')
         for shard in self._shards
     } # yapf: disable
+    self._targets_fuchsia = {
+        shard.name: shard.targets_fuchsia for shard in self._shards
+    }
 
   def run_tests(self):
     """Runs all the test shards and outputs a FuchsiaTestResults object for
@@ -566,6 +572,7 @@ class _ShardedTestRunner(object):
       return None
     test_results = self._api.testing.FuchsiaTestResults(
         env_name=task_result.name,
+        from_fuchsia=self._targets_fuchsia[task_result.name],
         results_dir=results_dir,
         zircon_kernel_log=task_result.output,
         outputs=deferred_test_results_map.get_result(),
@@ -1299,6 +1306,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with self.m.step.nest('all test results'):
         test_results = self.m.testing.FuchsiaTestResults(
             env_name=result.name,
+            from_fuchsia=True,
             results_dir=test_results_dir,
             zircon_kernel_log=result.output,
             outputs=test_results_map,
