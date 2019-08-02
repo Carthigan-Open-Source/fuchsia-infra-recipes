@@ -275,7 +275,7 @@
       "-key",
       "target_cpu",
       "-out",
-      "[START_DIR]/zircon/docs/gen/build_arguments.md",
+      "[START_DIR]/docs/gen/zircon_build_arguments.md",
       "-s",
       "[CLEANUP]/projects.json",
       "-in",

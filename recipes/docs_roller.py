@@ -48,19 +48,21 @@ PROPERTIES = {
 }
 
 
-def gndoc(api, args, project_dir):
+def gndoc(api, args, out_file):
   # Get the project list for linkifiying (need all projects).
   sources_path = api.path['cleanup'].join('projects.json')
   api.jiri.project(out=sources_path)
 
+  # Output the docs in //docs/gen
+  gen_doc_dir = api.path['start_dir'].join('docs', 'gen')
+
   # Gather args for running gndoc tool.
-  out_file = project_dir.join('docs', 'gen', 'build_arguments.md')
   gndoc_cmd = [
       api.path['start_dir'].join('cipd', 'gndoc'),
       '-key',
       'target_cpu',
       '-out',
-      out_file,
+      gen_doc_dir.join(out_file),
       '-s',
       sources_path,
   ] + args
@@ -101,7 +103,7 @@ def gen_zircon_gndoc(api):
     gn_gen(api, [], api.path['start_dir'].join('out', 'build-zircon'),
            zircon_data, 'zircon', zircon_path)
 
-  gndoc(api, ["-in", zircon_data], zircon_path)
+  gndoc(api, ["-in", zircon_data], 'zircon_build_arguments.md')
 
 
 def gen_gndoc(api, packages):
@@ -123,7 +125,7 @@ def gen_gndoc(api, packages):
     # Add targets to gndoc command
     gndoc_args.extend(["-in", api.path['cleanup'].join('%s.json' % target)])
 
-  gndoc(api, gndoc_args, api.path['start_dir'])
+  gndoc(api, gndoc_args, 'build_arguments.md')
 
 
 def RunSteps(api, project, manifest, remote, packages, run_gndoc, do_zircon):
