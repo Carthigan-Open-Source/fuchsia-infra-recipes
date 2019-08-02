@@ -5,7 +5,6 @@ from recipe_engine import recipe_api
 
 import collections
 import copy
-import os
 
 # List of available targets.
 TARGETS = ['x64', 'arm64']
@@ -35,10 +34,6 @@ TEST_RESULTS_MINFS_NAME = 'output.fs'
 SERIAL_LOG_NAME = 'serial.txt'
 SYSLOG_NAME = 'syslog.txt'
 TEST_SUMMARY_JSON = 'summary.json'
-
-# Extensions corresponding for files whose contents we may wish to write to
-# logdog for step presentation.
-PRESENTABLE_EXTS = ['.txt', '.json', '.catapult_json']
 
 # The log level to use for botanist invocations in test tasks. Can be one of
 # "fatal", "error", "warning", "info", "debug", or "trace", where "trace" is
@@ -526,6 +521,9 @@ class _ShardedTestRunner(object):
 
     If the parsing fails, the returned FuchsiaTestResults will be None.
     """
+    test_results_step.presentation.links['test outputs'] = (
+        task_result.isolated_outputs.url)
+
     # Extract results if the task was not subject to an infra failure;
     # otherwise, a step failure will be raised on exiting the defer_results()
     # scope.
@@ -533,9 +531,6 @@ class _ShardedTestRunner(object):
     for relative_path, absolute_path in sorted(task_result.outputs.iteritems()):
       if relative_path in [TEST_RESULTS_ARCHIVE_NAME, TEST_RESULTS_MINFS_NAME]:
         test_results_archive = absolute_path
-      elif os.path.splitext(relative_path)[1] in PRESENTABLE_EXTS:
-        self._present_output_file(
-            name=relative_path, path=absolute_path, step=test_results_step)
 
     assert test_results_archive, (
         'test archive not found amongst outputs of task %s' % task_result.name)
