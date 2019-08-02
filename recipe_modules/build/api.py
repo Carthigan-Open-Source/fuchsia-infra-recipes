@@ -323,6 +323,7 @@ class GNResults(object):
     self._zircon_generated_sources = None
     self._fuchsia_compdb = None
     self._zircon_compdb = None
+    self._zbi_tests = None
 
     if compdb_exported:
       self._fuchsia_compdb = self._fuchsia_build_dir.join(self._COMPDB_FILENAME)
@@ -479,6 +480,18 @@ class GNResults(object):
     compdb_path = self._api.path['cleanup'].join('compile_commands.json')
     self._api.file.write_json('write merged compdb', compdb_path, compdb_filtered)
     return compdb_path
+
+  @property
+  def zbi_tests(self):
+    """Returns the ZBI tests from the Fuchsia build directory."""
+    if not self._zbi_tests:
+      zbi_tests = self._api.json.read(
+          'read zbi test manifest',
+          self.fuchsia_build_dir.join('zbi_tests.json'),
+          step_test_data=lambda: self._api.json.test_api.output([]),
+      ).json.output
+      self._zbi_tests = {zbi_test['name']: zbi_test for zbi_test in zbi_tests}
+    return self._zbi_tests
 
 
 class ToolchainContext(object):
@@ -907,6 +920,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             archives_to_build=(),
             build_host_tests=False,
             build_generated_sources=False,
+            build_zbi_tests=False,
             gcs_bucket=None,
             build_fuchsia=True):
     """A high-level ninja abstraction that consumes GN build APIs - exposed
@@ -927,6 +941,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       build_host_tests (bool): Whether to build host test executables in the
         GN graph.
       build_generated_sources (bool): Whether to build generated sources.
+      build_zbi_tests (bool): Whether to build the zbi tests in the GN graph.
       gcs_bucket (str|None): A GCS bucket to upload crash reports to.
       build_fuchsia (bool): Don't run Ninja on Fuchsia, only Zircon. Useful when
         targets = () indicates no targets should be built for Fuchsia, rather
@@ -940,21 +955,23 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     targets = list(targets)
     zircon_targets = list(zircon_targets)
 
+    def append_target(path):
+      abspath = self.m.path.abs_to_path(
+          self.m.path.realpath(gn_results.fuchsia_build_dir.join(path)))
+      if gn_results.zircon_build_dir.is_parent_of(abspath):
+        zircon_targets.append(
+            os.path.relpath(
+                str(abspath),
+                str(gn_results.zircon_build_dir),
+            ))
+      else:
+        targets.append(path)
+
     if build_images:
       image_filter = image_filter or (lambda image: True)
       filtered_image_manifest = filter(image_filter, gn_results.image_manifest)
       for image in filtered_image_manifest:
-        abspath = self.m.path.abs_to_path(
-            self.m.path.realpath(
-                gn_results.fuchsia_build_dir.join(image['path'])))
-        if gn_results.zircon_build_dir.is_parent_of(abspath):
-          zircon_targets.append(
-              os.path.relpath(
-                  str(abspath),
-                  str(gn_results.zircon_build_dir),
-              ))
-        else:
-          targets.append(image['path'])
+        append_target(image['path'])
 
     if archives_to_build:
       targets.extend([
@@ -971,6 +988,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     if build_generated_sources:
       zircon_targets.extend(gn_results.zircon_generated_sources)
       targets.extend(gn_results.generated_sources)
+
+    if build_zbi_tests:
+      for zbi_test in gn_results.zbi_tests.itervalues():
+        append_target(zbi_test['path'])
 
     if build_canonical_zircon_targets:
       zircon_targets.extend(gn_results.canonical_zircon_ninja_targets)

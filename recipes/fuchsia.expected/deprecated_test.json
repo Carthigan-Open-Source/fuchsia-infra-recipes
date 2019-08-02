@@ -447,6 +447,11 @@
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"zip\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"qemu-kernel\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/multiboot.bin\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"type\": \"kernel\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"symbol-archive\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"symbol-archive.tgz\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"tgz\"@@@",
@@ -590,7 +595,8 @@
       "20",
       "boot.bin",
       "legacy-host_tests",
-      "manifest-$cpu"
+      "manifest-$cpu",
+      "multiboot.bin"
     ],
     "name": "build.build fuchsia.ninja.zircon",
     "~followup_annotations": [
@@ -708,8 +714,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/default.zircon/boot.bin",
-      "[START_DIR]/out/default/boot-created_by_recipe.bin"
+      "[START_DIR]/out/default.zircon/multiboot.bin",
+      "[START_DIR]/out/default/multiboot-created_by_recipe.bin"
     ],
     "infra_step": true,
     "name": "build.build fuchsia.copy qemu-kernel to fuchsia build dir",
@@ -798,7 +804,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"path\": \"boot-created_by_recipe.bin\", \n    \"type\": \"bin\", \n    \"name\": \"qemu-kernel\"\n  }, \n  {\n    \"path\": \"fvm.sparse.blk\", \n    \"type\": \"blk\", \n    \"name\": \"storage-sparse\", \n    \"bootserver_pave\": [\n      \"--fvm\"\n    ]\n  }, \n  {\n    \"path\": \"test-infra.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-a\", \n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ]\n  }, \n  {\n    \"path\": \"fuchsia.esp.blk\", \n    \"type\": \"blk\", \n    \"name\": \"efi\", \n    \"bootserver_pave\": [\n      \"--efi\"\n    ]\n  }, \n  {\n    \"path\": \"zircon-r.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-r\", \n    \"bootserver_pave\": [\n      \"--zircon-r\"\n    ]\n  }, \n  {\n    \"path\": \"netboot.zbi\", \n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"type\": \"zbi\", \n    \"name\": \"netboot\"\n  }, \n  {\n    \"path\": \"fvm.blk\", \n    \"type\": \"blk\", \n    \"name\": \"storage-full\"\n  }\n]",
+      "[\n  {\n    \"path\": \"multiboot-created_by_recipe.bin\", \n    \"type\": \"kernel\", \n    \"name\": \"qemu-kernel\"\n  }, \n  {\n    \"path\": \"fvm.sparse.blk\", \n    \"type\": \"blk\", \n    \"name\": \"storage-sparse\", \n    \"bootserver_pave\": [\n      \"--fvm\"\n    ]\n  }, \n  {\n    \"path\": \"test-infra.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-a\", \n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ]\n  }, \n  {\n    \"path\": \"fuchsia.esp.blk\", \n    \"type\": \"blk\", \n    \"name\": \"efi\", \n    \"bootserver_pave\": [\n      \"--efi\"\n    ]\n  }, \n  {\n    \"path\": \"zircon-r.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-r\", \n    \"bootserver_pave\": [\n      \"--zircon-r\"\n    ]\n  }, \n  {\n    \"path\": \"netboot.zbi\", \n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"type\": \"zbi\", \n    \"name\": \"netboot\"\n  }, \n  {\n    \"path\": \"fvm.blk\", \n    \"type\": \"blk\", \n    \"name\": \"storage-full\"\n  }\n]",
       "[CLEANUP]/isolate_tmp_3/images.json"
     ],
     "infra_step": true,
@@ -806,8 +812,8 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@images.json@[@@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"boot-created_by_recipe.bin\", @@@",
-      "@@@STEP_LOG_LINE@images.json@    \"type\": \"bin\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"multiboot-created_by_recipe.bin\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"kernel\", @@@",
       "@@@STEP_LOG_LINE@images.json@    \"name\": \"qemu-kernel\"@@@",
       "@@@STEP_LOG_LINE@images.json@  }, @@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",
@@ -866,7 +872,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/default/boot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_3/boot-created_by_recipe.bin\"], \"[START_DIR]/out/default/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_3/fuchsia.esp.blk\"], \"[START_DIR]/out/default/fvm.blk\": [\"[CLEANUP]/isolate_tmp_3/fvm.blk\"], \"[START_DIR]/out/default/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_3/fvm.sparse.blk\"], \"[START_DIR]/out/default/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_3/netboot.zbi\"], \"[START_DIR]/out/default/test-infra.zbi\": [\"[CLEANUP]/isolate_tmp_3/test-infra.zbi\"], \"[START_DIR]/out/default/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_3/zircon-r.zbi\"]}"
+      "{\"[START_DIR]/out/default/fuchsia.esp.blk\": [\"[CLEANUP]/isolate_tmp_3/fuchsia.esp.blk\"], \"[START_DIR]/out/default/fvm.blk\": [\"[CLEANUP]/isolate_tmp_3/fvm.blk\"], \"[START_DIR]/out/default/fvm.sparse.blk\": [\"[CLEANUP]/isolate_tmp_3/fvm.sparse.blk\"], \"[START_DIR]/out/default/multiboot-created_by_recipe.bin\": [\"[CLEANUP]/isolate_tmp_3/multiboot-created_by_recipe.bin\"], \"[START_DIR]/out/default/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_3/netboot.zbi\"], \"[START_DIR]/out/default/test-infra.zbi\": [\"[CLEANUP]/isolate_tmp_3/test-infra.zbi\"], \"[START_DIR]/out/default/zircon-r.zbi\": [\"[CLEANUP]/isolate_tmp_3/zircon-r.zbi\"]}"
     ],
     "infra_step": true,
     "name": "create tree of build artifacts"

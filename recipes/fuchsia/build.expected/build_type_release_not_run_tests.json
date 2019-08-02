@@ -431,6 +431,11 @@
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"zip\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"qemu-kernel\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/multiboot.bin\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"type\": \"kernel\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"symbol-archive\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"symbol-archive.tgz\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"tgz\"@@@",
@@ -574,7 +579,8 @@
       "20",
       "boot.bin",
       "legacy-host_tests",
-      "manifest-$cpu"
+      "manifest-$cpu",
+      "multiboot.bin"
     ],
     "name": "build.build fuchsia.ninja.zircon",
     "~followup_annotations": [
@@ -692,8 +698,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/default.zircon/boot.bin",
-      "[START_DIR]/out/default/boot-created_by_recipe.bin"
+      "[START_DIR]/out/default.zircon/multiboot.bin",
+      "[START_DIR]/out/default/multiboot-created_by_recipe.bin"
     ],
     "infra_step": true,
     "name": "build.build fuchsia.copy qemu-kernel to fuchsia build dir",

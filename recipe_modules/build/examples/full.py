@@ -155,11 +155,13 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
   )
 
   gn_results.filtered_compdb(['third_party'])
+  gn_results.zbi_tests  # pylint: disable=pointless-statement
 
   api.build.ninja(
       checkout_root=api.path['start_dir'],
       gn_results=gn_results,
       build_generated_sources=True,
+      build_zbi_tests=True,
   )
 
 
@@ -439,4 +441,12 @@ def GenTests(api):
           'experimental.builder_tester': True,
           'extract_artifacts': True
       },
+  )
+
+  yield api.build.test(
+      'zbi_tests',
+      properties=dict(build_generated_sources=True),
+  ) + api.step_data(
+      'read zbi test manifest',
+      api.json.output([api.build.mock_zbi_test('arm64')]),
   )

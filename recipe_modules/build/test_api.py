@@ -132,6 +132,10 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         "path": "build-archive.zip",
         "type": "zip",
     }, {
+        "name": "qemu-kernel",
+        "path": "../default.zircon/multiboot.bin",
+        "type": "kernel"
+    }, {
         "name": "symbol-archive",
         "path": "symbol-archive.tgz",
         "type": "tgz",
@@ -187,3 +191,12 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
     """
     return self.m.testsharder.execute(
         step_name='create test shards', shards=shards)
+
+  def mock_zbi_test(self, target):
+    return {
+        'cpu': target,
+        'name': 'zbi-test-{}'.format(target),
+        'type': 'zbi',
+        'success_string': 'purple monkey dishwasher',
+        'path': '../default.zircon/zbi-test-{}.zbi'.format(target),
+    }
