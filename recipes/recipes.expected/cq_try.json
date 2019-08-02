@@ -427,6 +427,15 @@
     "cmd": [],
     "name": "get_affected_recipes",
     "~followup_annotations": [
+      "@@@STEP_LOG_LINE@changed files (raw)@recipes/fuchsia.py@@@",
+      "@@@STEP_LOG_LINE@changed files (raw)@recipes/foo@@@",
+      "@@@STEP_LOG_LINE@changed files (raw)@recipes/non_expected_json_file.json@@@",
+      "@@@STEP_LOG_LINE@changed files (raw)@recipe_modules/foo/full.expected/bar.json@@@",
+      "@@@STEP_LOG_END@changed files (raw)@@@",
+      "@@@STEP_LOG_LINE@changed files (filtered)@recipes/fuchsia.py@@@",
+      "@@@STEP_LOG_LINE@changed files (filtered)@recipes/foo@@@",
+      "@@@STEP_LOG_LINE@changed files (filtered)@recipes/non_expected_json_file.json@@@",
+      "@@@STEP_LOG_END@changed files (filtered)@@@",
       "@@@STEP_LOG_LINE@affected recipes@none@@@",
       "@@@STEP_LOG_END@affected recipes@@@"
     ]
@@ -468,6 +477,8 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@files@recipes/fuchsia.py@@@",
       "@@@STEP_LOG_LINE@files@recipes/foo@@@",
+      "@@@STEP_LOG_LINE@files@recipes/non_expected_json_file.json@@@",
+      "@@@STEP_LOG_LINE@files@recipe_modules/foo/full.expected/bar.json@@@",
       "@@@STEP_LOG_END@files@@@"
     ]
   },
@@ -475,7 +486,7 @@
     "cmd": [
       "[START_DIR]/infra/recipes/recipes.py",
       "analyze",
-      "{\"files\": [\"recipes/fuchsia.py\", \"recipes/foo\"], \"recipes\": [\"fuchsia\", \"recipes\"]}",
+      "{\"files\": [\"recipes/fuchsia.py\", \"recipes/foo\", \"recipes/non_expected_json_file.json\"], \"recipes\": [\"fuchsia\", \"recipes\"]}",
       "/path/to/tmp/json"
     ],
     "name": "get_affected_recipes.recipes-analyze",

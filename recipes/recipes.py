@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for testing Recipes."""
 
+import os
 import re
 
 import attr
@@ -71,13 +72,34 @@ def get_affected_recipes(api):
     # TODO(IN-1239) do something intelligent if local changes are present
     with api.context(cwd=recipes_path):
       changed_files = api.git.get_changed_files(
-          commit='HEAD', test_data=['recipes/fuchsia.py', 'recipes/foo'])
+          commit='HEAD',
+          test_data=[
+              'recipes/fuchsia.py',
+              'recipes/foo',
+              'recipes/non_expected_json_file.json',
+              'recipe_modules/foo/full.expected/bar.json',
+          ])
+    parent_step.presentation.logs['changed files (raw)'] = changed_files
+
+    def is_expected_json(path):
+      # We want to ignore expected JSON files--they won't affect how recipes
+      # run. It's possible there are JSON files used as data for recipes
+      # instead of as expected test outputs, so determine which files to
+      # ignore very narrowly.
+      return (
+          os.path.splitext(path)[1] == '.json' and
+          os.path.dirname(path).endswith('.expected'))
+
+    filtered_changed_files = [
+        x for x in changed_files if not is_expected_json(x)]
+    parent_step.presentation.logs['changed files (filtered)'] = (
+        filtered_changed_files or ['no changed files'])
 
     res = api.step('recipes-analyze', [
         recipes_path.join('recipes.py'), 'analyze',
         api.json.input({
             'recipes': recipes,
-            'files': changed_files
+            'files': filtered_changed_files
         }),
         api.json.output()
     ])
