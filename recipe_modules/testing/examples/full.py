@@ -233,6 +233,31 @@ def GenTests(api):
           test_task_data('Vim2'),
           api.testing.args_test_data('arm64'),
       ]))
+  yield (api.testing.test(
+      'test_with_shards_arm64_serial_failure',
+      clear_default_steps=True,
+      properties={
+          'test.test_in_shards': True,
+      },
+      steps=[
+          api.testing.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='Vim2',
+                  tests=[
+                      api.testsharder.test(
+                          name='test',
+                          path='/path/to/test',
+                          os='linux',
+                      )
+                  ],
+                  dimensions=dict(device_type='Khadas Vim2 Max'),
+              ),
+          ]),
+          test_task_data('Vim2'),
+          api.testing.args_test_data('arm64'),
+          api.step_data('check log serial.txt.read serial.txt',
+                        api.raw_io.output_text('...DEVICE SUSPEND TIMED OUT\n'))
+      ]))
   yield api.testing.test(
       'test_with_Linux_shard',
       clear_default_steps=True,

@@ -214,6 +214,29 @@ class FuchsiaTestResults(object):
       raise self._api.step.StepFailure('Test failure(s): ' +
                                        ', '.join(failed_tests))
 
+    # TODO(9936): Replace with running binary tool once created.
+    if self._output_dir:
+      # Check serial log for failure messages
+      fail_strings = ['DEVICE SUSPEND TIMED OUT', 'ASSERT FAILED']
+      log_path = self.output_dir.join(SERIAL_LOG_NAME)
+      self._api.path.mock_add_paths(log_path)
+      if self._api.path.exists(log_path):
+        self._check_log_for_failures(log_path, fail_strings)
+
+  def _check_log_for_failures(self, log_path, fail_strings):
+    """Checks for fail strings in log and fails accordingly."""
+    log_name = self._api.path.basename(log_path)
+    with self._api.step.nest('check log %s' % log_name):
+      contents = self._api.file.read_text(
+          'read %s' % log_name,
+          log_path,
+          test_data='extra log contents',
+      ).get_result()
+      for fail_str in fail_strings:
+        if fail_str in contents:
+          raise self._api.step.StepFailure(
+              'Found failure string in log %s: %s' % (log_name, fail_str))
+
 
 class _ShardedTestRunner(object):
   """Handles the running and analyzing of tests that have been split into

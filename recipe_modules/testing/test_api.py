@@ -51,10 +51,12 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         extra_steps.extend(self.secrets_step_data())
       if not expect_failure:
         outputs = ['out.tar'] if on_device else ['output.fs']
+        task_result = self.m.swarming.task_result(
+            id='1', name='test', outputs=outputs)
+        # needed for checking serial log
+        task_result['output_dir'] = 'output_dir'
         extra_steps.append(
-            self.tasks_step_data(
-                self.m.swarming.task_result(
-                    id='1', name='test', outputs=outputs)))
+            self.tasks_step_data(task_result))
         extra_steps.append(self.test_step_data())
       extra_steps.append(self.args_test_data())
 
