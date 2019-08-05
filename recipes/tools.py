@@ -5,6 +5,8 @@
 
 from recipe_engine.recipe_api import Property
 
+import os
+
 DEPS = [
     'infra/checkout',
     'infra/jiri',
@@ -51,7 +53,8 @@ def upload_package(api, project, name, platform, staging_dir, revision, remote):
   assert gitiles_commit.host, 'we should only be uploading to CIPD in CI'
 
   cipd_dir = gitiles_commit.host.split('.')[0].replace('-', '_')
-  cipd_pkg_name = '%s/%s/%s/%s' % (cipd_dir, project, name, platform)
+  cipd_pkg_name = '%s/%s/%s/%s' % (cipd_dir, os.path.basename(project), name,
+                                   platform)
   pkg_def = api.cipd.PackageDefinition(
       package_name=str(cipd_pkg_name),
       package_root=staging_dir,
@@ -127,8 +130,8 @@ def RunSteps(api, project, manifest, remote):
             if api.buildbucket.builder_id.bucket == 'ci':
               upload_isolated(api, staging_dir)
             elif api.buildbucket.builder_id.bucket == 'prod':
-              upload_package(api, project, output, platform, staging_dir, revision,
-                             remote)
+              upload_package(api, project, output, platform, staging_dir,
+                             revision, remote)
 
 
 def GenTests(api):
