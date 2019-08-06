@@ -1363,6 +1363,115 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "clangdoc"
+  },
+  {
+    "cmd": [],
+    "name": "clangdoc.filter compile commands",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "clangdoc.filter compile commands.merge compdbs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[START_DIR]/out/default.zircon/compile_commands.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "clangdoc.filter compile commands.merge compdbs.read zircon compdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"command\": \"clang++ zircon.cpp\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"directory\": \"[START_DIR]/out/default.zircon\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"file\": \"../../zircon.cpp\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[START_DIR]/out/default/compile_commands.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "clangdoc.filter compile commands.merge compdbs.read compdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"command\": \"clang++ foo.cpp\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"directory\": \"[START_DIR]/out/default\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"file\": \"../../foo.cpp\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"command\": \"clang++ third_party/foo.cpp\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"directory\": \"[START_DIR]/out/default\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"file\": \"../../third_party/foo.cpp\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"command\": \"clang++ foo.cpp\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"directory\": \"[START_DIR]/out/default\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"file\": \"../../out/default/foo.cpp\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[{\"directory\": \"[START_DIR]/out/default.zircon\", \"command\": \"clang++ zircon.cpp\", \"file\": \"../../zircon.cpp\"}, {\"directory\": \"[START_DIR]/out/default\", \"command\": \"clang++ foo.cpp\", \"file\": \"../../foo.cpp\"}]",
+      "[CLEANUP]/compile_commands.json"
+    ],
+    "infra_step": true,
+    "name": "clangdoc.filter compile commands.write merged compdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@compile_commands.json@[{\"directory\": \"[START_DIR]/out/default.zircon\", \"command\": \"clang++ zircon.cpp\", \"file\": \"../../zircon.cpp\"}, {\"directory\": \"[START_DIR]/out/default\", \"command\": \"clang++ foo.cpp\", \"file\": \"../../foo.cpp\"}]@@@",
+      "@@@STEP_LOG_END@compile_commands.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/clang-doc",
+      "--output",
+      "[START_DIR]/firebase/public/cpp",
+      "--public",
+      "--format=html",
+      "[CLEANUP]/compile_commands.json"
+    ],
+    "name": "clangdoc.run clang-doc",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd/node_modules/.bin/firebase",
       "deploy",
