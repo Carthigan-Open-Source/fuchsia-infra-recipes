@@ -32,6 +32,8 @@ PROPERTIES = {
         Property(kind=str, help='Jiri manifest to use'),
     'remote':
         Property(kind=str, help='Remote manifest repository'),
+    'publish':
+        Property(kind=bool, help='Whether to publish the tools', default=False),
 }
 
 # The current list of platforms that we build for.
@@ -103,7 +105,7 @@ def list_main_packages(api, path):
   return tuple(main_packages)
 
 
-def RunSteps(api, project, manifest, remote):
+def RunSteps(api, project, manifest, remote, publish):
   api.go.ensure()
 
   build_input = api.buildbucket.build.input
@@ -140,18 +142,17 @@ def RunSteps(api, project, manifest, remote):
                 'build', '-o',
                 staging_dir.join(output),
                 '-gcflags=-trimpath=%s' % path
-            ] + (['-ldflags=-s -w'] if
-                 api.buildbucket.builder_id.bucket == 'prod' else []) + [pkg]
+            ] + (['-ldflags=-s -w'] if publish else []) + [pkg]
 
             # Build the package.
             api.go(*args)
 
-            # Upload the package to CIPD.
-            if api.buildbucket.builder_id.bucket == 'ci':
-              upload_isolated(api, staging_dir)
-            elif api.buildbucket.builder_id.bucket == 'prod':
+            # Upload the outputs.
+            if publish:
               upload_package(api, project, output, platform, staging_dir,
                              revision, remote)
+            else:
+              upload_isolated(api, staging_dir)
 
 
 def GenTests(api):
@@ -170,26 +171,26 @@ def GenTests(api):
                       pkg.split('/')[-1], api.jiri.example_revision),
               api.json.output({'result': []})))
 
-  yield (api.test('prod_new') + api.buildbucket.ci_build(
-      bucket='prod',
+  yield (api.test('publish_new_pkg') + api.buildbucket.ci_build(
       git_repo='https://fuchsia.googlesource.com/tools',
       revision=api.jiri.example_revision,
   ) + api.properties(
       project='tools',
       manifest='tools',
       remote='https://fuchsia.googlesource.com/tools',
-      packages=packages) + list_step_data +
+      packages=packages,
+      publish=True) + list_step_data +
          reduce(lambda a, b: a + b, cipd_search_step_data))
 
-  yield (api.test('prod') + api.buildbucket.ci_build(
-      bucket='prod',
+  yield (api.test('publish_existing_pkg') + api.buildbucket.ci_build(
       git_repo='https://fuchsia.googlesource.com/tools',
       revision=api.jiri.example_revision,
   ) + api.properties(
       project='tools',
       manifest='tools',
       remote='https://fuchsia.googlesource.com/tools',
-      packages=packages) + list_step_data)
+      packages=packages,
+      publish=True) + list_step_data)
 
   yield (api.test('ci') + api.buildbucket.ci_build(
       git_repo='https://fuchsia.googlesource.com/tools',
