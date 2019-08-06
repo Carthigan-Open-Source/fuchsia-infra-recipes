@@ -567,7 +567,7 @@
   },
   {
     "cmd": [],
-    "name": "prepare zbi-test-arm64"
+    "name": "prepare test: zbi-test-arm64 - QEMU"
   },
   {
     "cmd": [
@@ -578,7 +578,7 @@
       "{\"[START_DIR]/out/default/../default.zircon/boot.bin\": [\"[CLEANUP]/isolate_tmp_2/qemu-kernel\"], \"[START_DIR]/out/default/../default.zircon/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_2/zbi-test-arm64.zbi\"]}"
     ],
     "infra_step": true,
-    "name": "prepare zbi-test-arm64.create tree of images",
+    "name": "prepare test: zbi-test-arm64 - QEMU.create tree of images",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -595,7 +595,7 @@
       "[CLEANUP]/isolate_tmp_2/images.json"
     ],
     "infra_step": true,
-    "name": "prepare zbi-test-arm64.write image manifest",
+    "name": "prepare test: zbi-test-arm64 - QEMU.write image manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@images.json@[@@@",
@@ -617,7 +617,7 @@
   },
   {
     "cmd": [],
-    "name": "prepare zbi-test-arm64.ensure isolated",
+    "name": "prepare test: zbi-test-arm64 - QEMU.ensure isolated",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -634,7 +634,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "prepare zbi-test-arm64.ensure isolated.ensure_installed",
+    "name": "prepare test: zbi-test-arm64 - QEMU.ensure isolated.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -665,7 +665,7 @@
       "[CLEANUP]/isolate_tmp_2:."
     ],
     "infra_step": true,
-    "name": "prepare zbi-test-arm64.isolate images",
+    "name": "prepare test: zbi-test-arm64 - QEMU.isolate images",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
@@ -710,25 +710,25 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"zbi-test-arm64\", \"priority\": \"200\", \"service_account\": \"\", \"task_slices\": [{\"expiration_secs\": \"600\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/${platform}\", \"path\": \".\", \"version\": \"git_revision:e53a7a8417bc4073d92d5f0fd138cd53acdb1143\"}, {\"package_name\": \"fuchsia/third_party/qemu/${platform}\", \"path\": \"qemu\", \"version\": \"git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"images.json\", \"-arch\", \"arm64\", \"-use-kvm\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"cpu\", \"value\": \"arm64\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": []}}], \"user\": null}]}",
+      "{\"requests\": [{\"name\": \"zbi-test-arm64 - QEMU\", \"priority\": \"200\", \"service_account\": \"\", \"task_slices\": [{\"expiration_secs\": \"600\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/tools/botanist/${platform}\", \"path\": \".\", \"version\": \"git_revision:e53a7a8417bc4073d92d5f0fd138cd53acdb1143\"}, {\"package_name\": \"fuchsia/third_party/qemu/${platform}\", \"path\": \"qemu\", \"version\": \"git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"images.json\", \"-arch\", \"arm64\", \"-use-kvm\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"cpu\", \"value\": \"arm64\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"180\", \"outputs\": []}}], \"user\": null}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "trigger tests",
+    "name": "trigger zbi tests",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"tasks\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"request\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"name\": \"zbi-test-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"zbi-test-arm64 - QEMU\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"0\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@task UI: zbi-test-arm64@https://example.swarmingserver.appspot.com/task?id=0@@@"
+      "@@@STEP_LINK@task UI: zbi-test-arm64 - QEMU@https://example.swarmingserver.appspot.com/task?id=0@@@"
     ]
   },
   {
@@ -755,7 +755,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 0, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"zbi-test-arm64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"zbi-test-arm64 - QEMU\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
@@ -767,14 +767,14 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@task stdout+stderr: zbi-test-arm64@purple monkey dishwasher@@@",
-      "@@@STEP_LOG_END@task stdout+stderr: zbi-test-arm64@@@",
-      "@@@STEP_LINK@task isolated outputs: zbi-test-arm64@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+      "@@@STEP_LOG_LINE@task stdout+stderr: zbi-test-arm64 - QEMU@purple monkey dishwasher@@@",
+      "@@@STEP_LOG_END@task stdout+stderr: zbi-test-arm64 - QEMU@@@",
+      "@@@STEP_LINK@task isolated outputs: zbi-test-arm64 - QEMU@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "test task results",
+    "name": "zbi-test-arm64 - QEMU",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
@@ -798,19 +798,8 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "test task results.symbolize logs",
+    "name": "zbi-test-arm64 - QEMU.symbolize logs",
     "stdin": "purple monkey dishwasher",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "check logs for success strings"
-  },
-  {
-    "cmd": [],
-    "name": "check logs for success strings.zbi-test-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
