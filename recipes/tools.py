@@ -104,7 +104,10 @@ def RunSteps(api, project, manifest, remote):
   staging_dir = api.path.mkdtemp('staging')
 
   with api.context(cwd=api.path['start_dir'].join(path)):
-    # Run all the tests.
+    # Build everything before running tests. Otherwise `go test` will itself
+    # do the building and a build error might confusingly be presented as a
+    # test error.
+    api.go('build', '-v', './...')
     api.go('test', '-v', './...')
 
     step_result = api.go('list', './cmd/...', stdout=api.raw_io.output())

@@ -315,6 +315,19 @@
   {
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
+      "build",
+      "-v",
+      "./..."
+    ],
+    "cwd": "[START_DIR]/path/to/tools",
+    "env": {
+      "GOROOT": "[START_DIR]/cipd/go"
+    },
+    "name": "go build"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/go/bin/go",
       "test",
       "-v",
       "./..."
