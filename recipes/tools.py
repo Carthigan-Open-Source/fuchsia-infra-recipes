@@ -107,7 +107,7 @@ def RunSteps(api, project, manifest, remote):
     # Run all the tests.
     api.go('test', '-v', './...')
 
-    step_result = api.go('list', './cmd/*', stdout=api.raw_io.output())
+    step_result = api.go('list', './cmd/...', stdout=api.raw_io.output())
     for pkg in step_result.stdout.splitlines():
       with api.step.nest(pkg):
         for goos, goarch in GO_OS_ARCH:
