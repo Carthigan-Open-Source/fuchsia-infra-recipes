@@ -135,10 +135,7 @@ def RunSteps(api, project, manifest, remote):
 
 
 def GenTests(api):
-  packages = [
-      'fuchsia.googlesource.com/tools/gndoc',
-      'fuchsia.googlesource.com/tools/symbolizer'
-  ]
+  packages = ['go.fuchsia.dev/tools/gndoc', 'go.fuchsia.dev/tools/symbolizer']
   list_step_data = api.step_data(
       'go list', stdout=api.raw_io.output('\n'.join(packages)))
   cipd_search_step_data = []

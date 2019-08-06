@@ -231,11 +231,11 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/gndoc"
+    "name": "go.fuchsia.dev/tools/gndoc"
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/gndoc.linux-amd64",
+    "name": "go.fuchsia.dev/tools/gndoc.linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -248,7 +248,7 @@
       "[CLEANUP]/staging_tmp_1/gndoc",
       "-gcflags=-trimpath=path/to/tools",
       "-ldflags=-s -w",
-      "fuchsia.googlesource.com/tools/gndoc"
+      "go.fuchsia.dev/tools/gndoc"
     ],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
@@ -256,7 +256,7 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.linux-amd64.go build",
+    "name": "go.fuchsia.dev/tools/gndoc.linux-amd64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -279,7 +279,7 @@
       "GOARCH": "amd64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.linux-amd64.build fuchsia/tools/gndoc/linux-amd64",
+    "name": "go.fuchsia.dev/tools/gndoc.linux-amd64.build fuchsia/tools/gndoc/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -306,7 +306,7 @@
       "GOARCH": "amd64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.linux-amd64.cipd search fuchsia/tools/gndoc/linux-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "go.fuchsia.dev/tools/gndoc.linux-amd64.cipd search fuchsia/tools/gndoc/linux-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -334,7 +334,7 @@
       "GOARCH": "amd64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.linux-amd64.register fuchsia/tools/gndoc/linux-amd64",
+    "name": "go.fuchsia.dev/tools/gndoc.linux-amd64.register fuchsia/tools/gndoc/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -348,7 +348,7 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/gndoc.linux-arm64",
+    "name": "go.fuchsia.dev/tools/gndoc.linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -361,7 +361,7 @@
       "[CLEANUP]/staging_tmp_1/gndoc",
       "-gcflags=-trimpath=path/to/tools",
       "-ldflags=-s -w",
-      "fuchsia.googlesource.com/tools/gndoc"
+      "go.fuchsia.dev/tools/gndoc"
     ],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
@@ -369,7 +369,7 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.linux-arm64.go build",
+    "name": "go.fuchsia.dev/tools/gndoc.linux-arm64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -392,7 +392,7 @@
       "GOARCH": "arm64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.linux-arm64.build fuchsia/tools/gndoc/linux-arm64",
+    "name": "go.fuchsia.dev/tools/gndoc.linux-arm64.build fuchsia/tools/gndoc/linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -419,7 +419,7 @@
       "GOARCH": "arm64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.linux-arm64.cipd search fuchsia/tools/gndoc/linux-arm64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "go.fuchsia.dev/tools/gndoc.linux-arm64.cipd search fuchsia/tools/gndoc/linux-arm64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -447,7 +447,7 @@
       "GOARCH": "arm64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.linux-arm64.register fuchsia/tools/gndoc/linux-arm64",
+    "name": "go.fuchsia.dev/tools/gndoc.linux-arm64.register fuchsia/tools/gndoc/linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -461,7 +461,7 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/gndoc.mac-amd64",
+    "name": "go.fuchsia.dev/tools/gndoc.mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -474,7 +474,7 @@
       "[CLEANUP]/staging_tmp_1/gndoc",
       "-gcflags=-trimpath=path/to/tools",
       "-ldflags=-s -w",
-      "fuchsia.googlesource.com/tools/gndoc"
+      "go.fuchsia.dev/tools/gndoc"
     ],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
@@ -482,7 +482,7 @@
       "GOOS": "darwin",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.mac-amd64.go build",
+    "name": "go.fuchsia.dev/tools/gndoc.mac-amd64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -505,7 +505,7 @@
       "GOARCH": "amd64",
       "GOOS": "darwin"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.mac-amd64.build fuchsia/tools/gndoc/mac-amd64",
+    "name": "go.fuchsia.dev/tools/gndoc.mac-amd64.build fuchsia/tools/gndoc/mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -532,7 +532,7 @@
       "GOARCH": "amd64",
       "GOOS": "darwin"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.mac-amd64.cipd search fuchsia/tools/gndoc/mac-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "go.fuchsia.dev/tools/gndoc.mac-amd64.cipd search fuchsia/tools/gndoc/mac-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -560,7 +560,7 @@
       "GOARCH": "amd64",
       "GOOS": "darwin"
     },
-    "name": "fuchsia.googlesource.com/tools/gndoc.mac-amd64.register fuchsia/tools/gndoc/mac-amd64",
+    "name": "go.fuchsia.dev/tools/gndoc.mac-amd64.register fuchsia/tools/gndoc/mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -574,11 +574,11 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/symbolizer"
+    "name": "go.fuchsia.dev/tools/symbolizer"
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-amd64",
+    "name": "go.fuchsia.dev/tools/symbolizer.linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -591,7 +591,7 @@
       "[CLEANUP]/staging_tmp_1/symbolizer",
       "-gcflags=-trimpath=path/to/tools",
       "-ldflags=-s -w",
-      "fuchsia.googlesource.com/tools/symbolizer"
+      "go.fuchsia.dev/tools/symbolizer"
     ],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
@@ -599,7 +599,7 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-amd64.go build",
+    "name": "go.fuchsia.dev/tools/symbolizer.linux-amd64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -622,7 +622,7 @@
       "GOARCH": "amd64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-amd64.build fuchsia/tools/symbolizer/linux-amd64",
+    "name": "go.fuchsia.dev/tools/symbolizer.linux-amd64.build fuchsia/tools/symbolizer/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -649,7 +649,7 @@
       "GOARCH": "amd64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-amd64.cipd search fuchsia/tools/symbolizer/linux-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "go.fuchsia.dev/tools/symbolizer.linux-amd64.cipd search fuchsia/tools/symbolizer/linux-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -677,7 +677,7 @@
       "GOARCH": "amd64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-amd64.register fuchsia/tools/symbolizer/linux-amd64",
+    "name": "go.fuchsia.dev/tools/symbolizer.linux-amd64.register fuchsia/tools/symbolizer/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -691,7 +691,7 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-arm64",
+    "name": "go.fuchsia.dev/tools/symbolizer.linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -704,7 +704,7 @@
       "[CLEANUP]/staging_tmp_1/symbolizer",
       "-gcflags=-trimpath=path/to/tools",
       "-ldflags=-s -w",
-      "fuchsia.googlesource.com/tools/symbolizer"
+      "go.fuchsia.dev/tools/symbolizer"
     ],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
@@ -712,7 +712,7 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-arm64.go build",
+    "name": "go.fuchsia.dev/tools/symbolizer.linux-arm64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -735,7 +735,7 @@
       "GOARCH": "arm64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-arm64.build fuchsia/tools/symbolizer/linux-arm64",
+    "name": "go.fuchsia.dev/tools/symbolizer.linux-arm64.build fuchsia/tools/symbolizer/linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -762,7 +762,7 @@
       "GOARCH": "arm64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-arm64.cipd search fuchsia/tools/symbolizer/linux-arm64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "go.fuchsia.dev/tools/symbolizer.linux-arm64.cipd search fuchsia/tools/symbolizer/linux-arm64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -790,7 +790,7 @@
       "GOARCH": "arm64",
       "GOOS": "linux"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.linux-arm64.register fuchsia/tools/symbolizer/linux-arm64",
+    "name": "go.fuchsia.dev/tools/symbolizer.linux-arm64.register fuchsia/tools/symbolizer/linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -804,7 +804,7 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia.googlesource.com/tools/symbolizer.mac-amd64",
+    "name": "go.fuchsia.dev/tools/symbolizer.mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -817,7 +817,7 @@
       "[CLEANUP]/staging_tmp_1/symbolizer",
       "-gcflags=-trimpath=path/to/tools",
       "-ldflags=-s -w",
-      "fuchsia.googlesource.com/tools/symbolizer"
+      "go.fuchsia.dev/tools/symbolizer"
     ],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
@@ -825,7 +825,7 @@
       "GOOS": "darwin",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.mac-amd64.go build",
+    "name": "go.fuchsia.dev/tools/symbolizer.mac-amd64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -848,7 +848,7 @@
       "GOARCH": "amd64",
       "GOOS": "darwin"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.mac-amd64.build fuchsia/tools/symbolizer/mac-amd64",
+    "name": "go.fuchsia.dev/tools/symbolizer.mac-amd64.build fuchsia/tools/symbolizer/mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -875,7 +875,7 @@
       "GOARCH": "amd64",
       "GOOS": "darwin"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.mac-amd64.cipd search fuchsia/tools/symbolizer/mac-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "go.fuchsia.dev/tools/symbolizer.mac-amd64.cipd search fuchsia/tools/symbolizer/mac-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -903,7 +903,7 @@
       "GOARCH": "amd64",
       "GOOS": "darwin"
     },
-    "name": "fuchsia.googlesource.com/tools/symbolizer.mac-amd64.register fuchsia/tools/symbolizer/mac-amd64",
+    "name": "go.fuchsia.dev/tools/symbolizer.mac-amd64.register fuchsia/tools/symbolizer/mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
