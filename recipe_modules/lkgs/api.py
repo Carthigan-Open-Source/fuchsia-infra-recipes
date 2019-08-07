@@ -26,7 +26,7 @@ class LkgsApi(recipe_api.RecipeApi):
       output_file (Path|Placeholder): The location to dump the retrieved
         snapshot.
     """
-    assert self._lkgs_tool
+    self._ensure()
 
     step_args = [
         self._lkgs_tool,
@@ -42,18 +42,13 @@ class LkgsApi(recipe_api.RecipeApi):
 
     return self.m.step(step_name, step_args)
 
-  def ensure(self, version=LKGS_VERSION):
+  def _ensure(self):
     """Ensures that the lkgs tool is installed."""
-    with self.m.step.nest('ensure_lkgs'):
-      with self.m.context(infra_steps=True):
-        pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('fuchsia/infra/lkgs/${platform}', version)
-        cipd_dir = self.m.path['start_dir'].join('cipd', 'lkgs')
-        self.m.cipd.ensure(cipd_dir, pkgs)
-        self._lkgs_tool = cipd_dir.join('lkgs')
-
-        return self._lkgs_tool
-
-  @property
-  def lkgs_tool(self):
-    return self._lkgs_tool
+    if not self._lkgs_tool:
+      with self.m.step.nest('ensure lkgs'):
+        with self.m.context(infra_steps=True):
+          pkgs = self.m.cipd.EnsureFile()
+          pkgs.add_package('fuchsia/infra/lkgs/${platform}', LKGS_VERSION)
+          cipd_dir = self.m.path['start_dir'].join('cipd', 'lkgs')
+          self.m.cipd.ensure(cipd_dir, pkgs)
+          self._lkgs_tool = cipd_dir.join('lkgs')

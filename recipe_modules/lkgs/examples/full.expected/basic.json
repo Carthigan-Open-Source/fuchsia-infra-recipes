@@ -1,7 +1,7 @@
 [
   {
     "cmd": [],
-    "name": "ensure_lkgs"
+    "name": "ensure lkgs"
   },
   {
     "cmd": [
@@ -15,7 +15,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure_lkgs.ensure_installed",
+    "name": "ensure lkgs.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

@@ -9,9 +9,6 @@ DEPS = [
 
 
 def RunSteps(api):
-  api.lkgs.ensure()
-  assert api.lkgs.lkgs_tool
-
   api.lkgs(
       step_name='hello',
       builder=['fuchsia/ci/garnet-x64-qemu_kvm'],
