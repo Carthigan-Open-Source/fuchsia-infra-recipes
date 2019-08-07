@@ -670,7 +670,9 @@
   },
   {
     "cmd": [
-      "python",
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[infra::tricium_analyze]/resources/clang-tidy-diff.vpython",
       "-u",
       "[START_DIR]/cipd/clang/linux-x64/share/clang/clang-tidy-diff.py",
       "-p1",

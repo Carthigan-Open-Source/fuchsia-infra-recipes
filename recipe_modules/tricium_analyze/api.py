@@ -352,7 +352,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             # This script may return 1 if there are compile
             # errors -- that's okay, since this is a linter
             # check. We'll log them below.
-            ok_ret='any')
+            ok_ret='any',
+            venv=self.resource('clang-tidy-diff.vpython'))
 
         assert (step_result.retcode in (0, 1))
         if step_result.retcode == 1:
