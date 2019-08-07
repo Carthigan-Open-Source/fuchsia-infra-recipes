@@ -10,7 +10,7 @@
       "-root",
       "[START_DIR]/cipd/lkgs",
       "-ensure-file",
-      "fuchsia/infra/lkgs/${platform} git_revision:be0386fbb33c5ad10174ba2eb956a2a2ffa85d6f",
+      "fuchsia/infra/lkgs/${platform} git_revision:073b49ada1681f04993bda3383771f62770ca6f6",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -22,7 +22,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:be0\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:073\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/lkgs/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -37,7 +37,9 @@
       "-output-file",
       "[START_DIR]/snapshot",
       "-builder-id",
-      "fuchsia/ci/garnet-x64-qemu_kvm"
+      "fuchsia/ci/garnet-x64-qemu_kvm",
+      "-gitiles-ref",
+      "refs/heads/master"
     ],
     "name": "hello"
   },
