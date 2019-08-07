@@ -4,7 +4,7 @@
 
 from recipe_engine import recipe_api
 
-ARTIFACTS_VERSION = 'git_revision:211d0d754c84136091204d1269ac443816e7f0a7'
+ARTIFACTS_VERSION = 'git_revision:76afdab6dec30f87a8d08291922e7a572033d9bc'
 
 
 class ArtifactsApi(recipe_api.RecipeApi):
@@ -27,7 +27,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
     with self.m.step.nest('ensure artifacts'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('fuchsia/tools/artifacts/${platform}',
+        pkgs.add_package('fuchsia/infra/artifacts/${platform}',
                          ARTIFACTS_VERSION)
         cipd_dir = self.m.path['start_dir'].join('cipd', 'artifacts')
         self.m.cipd.ensure(cipd_dir, pkgs)

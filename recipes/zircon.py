@@ -209,7 +209,7 @@ def RunCoreTestsInQEMU(api, target, zircon_build_dir):
       'fuchsia/third_party/qemu/${platform}',
       api.testing.qemu_version,
       subdir='qemu')
-  ensure_file.add_package('fuchsia/tools/botanist/${platform}',
+  ensure_file.add_package('fuchsia/infra/botanist/${platform}',
                           api.testing.botanist_version)
 
   request = api.swarming.task_request().with_name(CORE_TESTS_TASK_NAME)

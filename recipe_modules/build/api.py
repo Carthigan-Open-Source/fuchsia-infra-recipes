@@ -61,7 +61,7 @@ CHECKOUT_AUTHORIZED_KEY = '.ssh/authorized_keys'
 CHECKOUT_PRIVATE_KEY = '.ssh/pkey'
 
 # Please use led to test fuchsia recipe runs when updating these pins.
-UPLOAD_DEBUG_SYMBOLS_CIPD_VERSION = 'git_revision:f27ac5c04a66464712e1302006923af83065c1b8'
+UPLOAD_DEBUG_SYMBOLS_CIPD_VERSION = 'git_revision:76afdab6dec30f87a8d08291922e7a572033d9bc'
 
 
 class FuchsiaBuildResults(object):
@@ -1145,7 +1145,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     with self.m.step.nest('ensure upload_debug_symbols'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('fuchsia/tools/upload_debug_symbols/${platform}',
+        pkgs.add_package('fuchsia/infra/upload_debug_symbols/${platform}',
                          UPLOAD_DEBUG_SYMBOLS_CIPD_VERSION)
         cipd_dir = self.m.path['start_dir'].join('cipd', 'upload_debug_symbols')
         self.m.cipd.ensure(cipd_dir, pkgs)
