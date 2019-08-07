@@ -947,7 +947,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     # comfortably without going overboard on size.
     #
     minfs_image_path = isolate_tree.root.join(TEST_RESULTS_MINFS_NAME)
-    self.m.minfs.create(minfs_image_path, '1G', name='create test image')
+    self.m.minfs.create(minfs_image_path, '2G', name='create test image')
 
     botanist_cmd = [
       './botanist',

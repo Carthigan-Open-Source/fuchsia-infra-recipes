@@ -742,7 +742,7 @@
   {
     "cmd": [
       "[START_DIR]/out/default.zircon/tools/minfs",
-      "[CLEANUP]/isolate_tmp_2/output.fs@1G",
+      "[CLEANUP]/isolate_tmp_2/output.fs@2G",
       "create"
     ],
     "name": "build and launch tests for \"before\" revision.boot 1 of 2.create test image",
@@ -1003,7 +1003,7 @@
   {
     "cmd": [
       "[START_DIR]/out/default.zircon/tools/minfs",
-      "[CLEANUP]/isolate_tmp_3/output.fs@1G",
+      "[CLEANUP]/isolate_tmp_3/output.fs@2G",
       "create"
     ],
     "name": "build and launch tests for \"before\" revision.boot 2 of 2.create test image",
@@ -1618,7 +1618,7 @@
   {
     "cmd": [
       "[START_DIR]/out/default.zircon/tools/minfs",
-      "[CLEANUP]/isolate_tmp_4/output.fs@1G",
+      "[CLEANUP]/isolate_tmp_4/output.fs@2G",
       "create"
     ],
     "name": "build and launch tests for \"after\" revision.boot 1 of 2.create test image",
@@ -1809,7 +1809,7 @@
   {
     "cmd": [
       "[START_DIR]/out/default.zircon/tools/minfs",
-      "[CLEANUP]/isolate_tmp_5/output.fs@1G",
+      "[CLEANUP]/isolate_tmp_5/output.fs@2G",
       "create"
     ],
     "name": "build and launch tests for \"after\" revision.boot 2 of 2.create test image",

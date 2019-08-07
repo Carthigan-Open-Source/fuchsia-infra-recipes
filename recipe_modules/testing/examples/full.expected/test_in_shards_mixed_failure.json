@@ -431,7 +431,7 @@
   {
     "cmd": [
       "[CLEANUP]/build-artifacts_tmp_1/minfs",
-      "[CLEANUP]/isolate_tmp_4/output.fs@1G",
+      "[CLEANUP]/isolate_tmp_4/output.fs@2G",
       "create"
     ],
     "name": "shard fuchsia-0000.create test image",
@@ -733,7 +733,7 @@
   {
     "cmd": [
       "[CLEANUP]/build-artifacts_tmp_1/minfs",
-      "[CLEANUP]/isolate_tmp_6/output.fs@1G",
+      "[CLEANUP]/isolate_tmp_6/output.fs@2G",
       "create"
     ],
     "name": "shard fuchsia-0002.create test image",

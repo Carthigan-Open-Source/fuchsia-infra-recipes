@@ -410,7 +410,7 @@
   {
     "cmd": [
       "[CLEANUP]/build-artifacts_tmp_1/minfs",
-      "[CLEANUP]/isolate_tmp_2/output.fs@1G",
+      "[CLEANUP]/isolate_tmp_2/output.fs@2G",
       "create"
     ],
     "name": "test.create test image",

@@ -1090,7 +1090,7 @@
   {
     "cmd": [
       "[START_DIR]/out/default.zircon/tools/minfs",
-      "[CLEANUP]/isolate_tmp_5/output.fs@1G",
+      "[CLEANUP]/isolate_tmp_5/output.fs@2G",
       "create"
     ],
     "name": "shard QEMU.create test image",
