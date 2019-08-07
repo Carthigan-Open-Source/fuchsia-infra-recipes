@@ -342,6 +342,8 @@
     "cmd": [
       "[START_DIR]/cipd/go/bin/go",
       "list",
+      "-f",
+      "{{ .ImportPath  }},{{ .Name }}",
       "./cmd/..."
     ],
     "cwd": "[START_DIR]/path/to/tools",

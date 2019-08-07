@@ -85,6 +85,24 @@ def upload_package(api, project, name, platform, staging_dir, revision, remote):
   )
 
 
+def list_main_packages(api, path):
+  """Returns the 'main' go packages seq(str) on a given path (str)."""
+  # Template to pass to `go list` under -f; the listed output will be in that
+  # format. See https://golang.org/pkg/cmd/go/internal/list/ for more details.
+  # While it might seem cleaner to use the -json list option over templating,
+  # the output format is not parsable by python's json.loads()
+  list_entry_template = '{{ .ImportPath  }},{{ .Name }}'
+  list_entries = api.go(
+      'list', '-f', list_entry_template, path,
+      stdout=api.raw_io.output()).stdout.splitlines()
+  main_packages = []
+  for entry in list_entries:
+    pkg, name = entry.split(',')
+    if name == 'main':
+      main_packages.append(pkg)
+  return tuple(main_packages)
+
+
 def RunSteps(api, project, manifest, remote):
   api.go.ensure()
 
@@ -110,8 +128,7 @@ def RunSteps(api, project, manifest, remote):
     api.go('build', '-v', './...')
     api.go('test', '-v', './...')
 
-    step_result = api.go('list', './cmd/...', stdout=api.raw_io.output())
-    for pkg in step_result.stdout.splitlines():
+    for pkg in list_main_packages(api, './cmd/...'):
       with api.step.nest(pkg):
         for goos, goarch in GO_OS_ARCH:
           env = {'GOOS': goos, 'GOARCH': goarch}
@@ -139,8 +156,9 @@ def RunSteps(api, project, manifest, remote):
 
 def GenTests(api):
   packages = ['go.fuchsia.dev/tools/gndoc', 'go.fuchsia.dev/tools/symbolizer']
+  list_entries = ['%s,main' % pkg for pkg in packages]
   list_step_data = api.step_data(
-      'go list', stdout=api.raw_io.output('\n'.join(packages)))
+      'go list', stdout=api.raw_io.output('\n'.join(list_entries)))
   cipd_search_step_data = []
   for goos, goarch in GO_OS_ARCH:
     for pkg in packages:
