@@ -75,9 +75,9 @@
       "x-custom-field:custom-value",
       "-o",
       "GSUtil:parallel_composite_upload_threshold=50M",
-      "-m",
       "-o",
       "GSUtil:software_update_check_period=0",
+      "-m",
       "cp",
       "[CLEANUP]/file",
       "gs://example/path/to/file"
@@ -228,6 +228,8 @@
       "GSUtil:software_update_check_period=0",
       "rsync",
       "-r",
+      "-j",
+      "html",
       "[CLEANUP]/dir_to_upload",
       "gs://example/path/to/dir"
     ],

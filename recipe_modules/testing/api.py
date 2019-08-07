@@ -728,16 +728,17 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     # TODO: move this into gsutil module/deduplicate this with other GCS logic
     dst = 'builds/%s/coverage' % self.m.buildbucket.build_id
-    step_result = self.m.gsutil(
-        'cp',
-        '-r',
-        '-z',
-        'html',
-        '-a',
-        'public-read',
-        output_dir,
-        'gs://%s/%s' % (gcs_bucket, dst),
+    step_result = self.m.gsutil.rsync(
         name='upload coverage',
+        src=output_dir,
+        bucket=gcs_bucket,
+        dst=dst,
+        recursive=True,
+        gzip_exts=['html'],
+        options={
+            'parallel_process_count': self.m.platform.cpu_count,
+            'parallel_thread_count': 1,
+        },
         multithreaded=True)
     step_result.presentation.links['index.html'] = self.m.gsutil._http_url(
         gcs_bucket, self.m.gsutil.join(dst, 'index.html'), True)
@@ -774,8 +775,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         symbolize_cmd,
         stdin=self.m.raw_io.input(data=data),
         stdout=self.m.raw_io.output(),
-        step_test_data=lambda: self.m.raw_io.test_api.stream_output(
-            'blah\nblah\n'),
+        step_test_data=
+        lambda: self.m.raw_io.test_api.stream_output('blah\nblah\n'),
         infra_step=True)
     symbolized_lines = symbolize_result.stdout.splitlines()
     if symbolized_lines:
@@ -974,8 +975,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     # of `system` (i.e., running after the system partition is mounted).
     storage_free_build = STORAGE_FULL not in build_artifacts.images
     arg_key = 'zircon.autorun.%s' % ('boot' if storage_free_build else 'system')
-    botanist_cmd.append('%s=/boot/bin/sh+/boot/%s' %
-                        (arg_key, RUNCMDS_BOOTFS_PATH))
+    botanist_cmd.append(
+        '%s=/boot/bin/sh+/boot/%s' % (arg_key, RUNCMDS_BOOTFS_PATH))
 
     isolated_hash = self._isolate_build_artifacts(isolate_tree, build_artifacts)
 
@@ -1062,8 +1063,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     # of `system` (i.e., running after the system partition is mounted).
     storage_free_build = STORAGE_FULL not in build_artifacts.images
     arg_key = 'zircon.autorun.%s' % ('boot' if storage_free_build else 'system')
-    botanist_cmd.append('%s=/boot/bin/sh+/boot/%s' %
-                        (arg_key, RUNCMDS_BOOTFS_PATH))
+    botanist_cmd.append(
+        '%s=/boot/bin/sh+/boot/%s' % (arg_key, RUNCMDS_BOOTFS_PATH))
 
     # To freely archive files from the build directory, the source, and those we
     # dynamically create, we create a tree of symlinks in a fresh directory and

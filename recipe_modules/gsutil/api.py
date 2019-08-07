@@ -28,15 +28,13 @@ class GSUtilApi(recipe_api.RecipeApi):
         field = self._get_metadata_field(k)
         param = (field) if v is None else ('%s:%s' % (field, v))
         cmd_prefix.extend(['-h', param])
-    if kwargs.pop('parallel_upload', False):
-      cmd_prefix.extend(
-          ['-o', 'GSUtil:parallel_composite_upload_threshold=50M'])
+    options = kwargs.pop('options', {})
+    options['software_update_check_period'] = 0
+    if options:
+      for k, v in options.iteritems():
+        cmd_prefix.extend(['-o', 'GSUtil:%s=%s' % (k, v)])
     if kwargs.pop('multithreaded', False):
       cmd_prefix.extend(['-m'])
-    cmd_prefix.extend([
-        '-o',
-        'GSUtil:software_update_check_period=0',
-    ])
     return self.m.python(
         name,
         self._gsutil_tool,
@@ -140,10 +138,13 @@ class GSUtilApi(recipe_api.RecipeApi):
             dst,
             link_name='gsutil.rsync',
             recursive=True,
+            gzip_exts=(),
             **kwargs):
     args = ['rsync']
     if recursive:
       args.append('-r')
+    if gzip_exts:
+      args.extend(['-j'] + gzip_exts)
     args.extend([src, 'gs://%s/%s' % (bucket, dst)])
     step = self(*args, **kwargs)
     if link_name:

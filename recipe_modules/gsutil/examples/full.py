@@ -41,7 +41,9 @@ def RunSteps(api):
           'Cache-Control': 'no-cache',
       },
       unauthenticated_url=True,
-      parallel_upload=True,
+      options={
+          'parallel_composite_upload_threshold': '50M',
+      },
       multithreaded=True)
 
   api.gsutil('cp', 'gs://%s/some/random/path/**' % bucket,
@@ -79,7 +81,12 @@ def RunSteps(api):
 
   local_dir = api.path['cleanup'].join('dir_to_upload')
   new_cloud_dir = 'path/to/dir'
-  api.gsutil.rsync(bucket, local_dir, new_cloud_dir, recursive=True)
+  api.gsutil.rsync(
+      bucket,
+      local_dir,
+      new_cloud_dir,
+      recursive=True,
+      gzip_exts=['html'])
 
 
 def GenTests(api):
