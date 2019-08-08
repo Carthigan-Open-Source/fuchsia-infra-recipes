@@ -230,7 +230,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=import(\"//products/bringup.gni\")  base_package_labels+=[\"//garnet/tests/zircon:zbi_tests\"] gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=true select_variant=[\"clang\"] target_cpu=\"arm64\" use_goma=true"
+      "--args=import(\"//products/bringup.gni\")  base_package_labels+=[\"//garnet/tests/zircon:zbi_tests\"] goma_dir=\"[CACHE]/goma/client\" is_debug=true select_variant=[\"clang\"] target_cpu=\"arm64\" use_goma=true"
     ],
     "name": "build.gn gen",
     "~followup_annotations": [

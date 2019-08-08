@@ -273,7 +273,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=base_package_labels=[\"//bundles/buildbot:core\"] gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=true target_cpu=\"x64\" use_goma=true"
+      "--args=base_package_labels=[\"//bundles/buildbot:core\"] goma_dir=\"[CACHE]/goma/client\" is_debug=true target_cpu=\"x64\" use_goma=true"
     ],
     "name": "build and launch tests for \"before\" revision.build.build fuchsia.gn gen",
     "~followup_annotations": [
@@ -1181,7 +1181,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=base_package_labels=[\"//bundles/buildbot:core\"] gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=true target_cpu=\"x64\" use_goma=true"
+      "--args=base_package_labels=[\"//bundles/buildbot:core\"] goma_dir=\"[CACHE]/goma/client\" is_debug=true target_cpu=\"x64\" use_goma=true"
     ],
     "name": "build and launch tests for \"after\" revision.build.build fuchsia.gn gen",
     "~followup_annotations": [

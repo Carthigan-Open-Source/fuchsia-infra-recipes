@@ -438,7 +438,8 @@ class GNResults(object):
           step_test_data=lambda: self._api.json.test_api.output([{
               'directory': '[START_DIR]/out/default.zircon',
               'file': '../../zircon.cpp',
-              'command': 'clang++ zircon.cpp',}]),
+              'command': 'clang++ zircon.cpp',
+          }]),
       ).json.output
 
       compdb += self._api.json.read(
@@ -449,17 +450,15 @@ class GNResults(object):
               'directory': '[START_DIR]/out/default',
               'file': '../../foo.cpp',
               'command': 'clang++ foo.cpp',
-            },
-            {
+          }, {
               'directory': '[START_DIR]/out/default',
               'file': '../../third_party/foo.cpp',
               'command': 'clang++ third_party/foo.cpp',
-            },
-            {
+          }, {
               'directory': '[START_DIR]/out/default',
               'file': '../../out/default/foo.cpp',
               'command': 'clang++ foo.cpp',
-            }]),
+          }]),
       ).json.output
 
     def keep_in_compdb(entry):
@@ -478,7 +477,8 @@ class GNResults(object):
 
     compdb_filtered = [entry for entry in compdb if keep_in_compdb(entry)]
     compdb_path = self._api.path['cleanup'].join('compile_commands.json')
-    self._api.file.write_json('write merged compdb', compdb_path, compdb_filtered)
+    self._api.file.write_json('write merged compdb', compdb_path,
+                              compdb_filtered)
     return compdb_path
 
   @property
@@ -834,7 +834,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     args.extend([
         'target_cpu="%s"' % target,
         'is_debug=%s' % ('true' if build_type == 'debug' else 'false'),
-        'gocache_dir="%s"' % self.m.path['cache'].join('go'),
     ])
 
     if board:
@@ -1002,8 +1001,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self._run_ninja('zircon', gn_results.zircon_build_dir, zircon_targets,
                         jobs, self.m.buildbucket.build.id, gcs_bucket)
         if build_fuchsia:
-          self._run_ninja('fuchsia', gn_results.fuchsia_build_dir, targets, jobs,
-                          self.m.buildbucket.build.id, gcs_bucket)
+          self._run_ninja('fuchsia', gn_results.fuchsia_build_dir, targets,
+                          jobs, self.m.buildbucket.build.id, gcs_bucket)
 
   def _with_options(self, checkout_root, fuchsia_build_dir, build_type, target,
                     packages, universe_packages, variants, gn_args,

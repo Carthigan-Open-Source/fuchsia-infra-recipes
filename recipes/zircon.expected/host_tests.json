@@ -230,7 +230,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=import(\"//products/bringup.gni\")  gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=true select_variant=[\"clang\"] target_cpu=\"x64\" use_goma=true"
+      "--args=import(\"//products/bringup.gni\")  goma_dir=\"[CACHE]/goma/client\" is_debug=true select_variant=[\"clang\"] target_cpu=\"x64\" use_goma=true"
     ],
     "name": "build.gn gen",
     "~followup_annotations": [

@@ -339,7 +339,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=base_package_labels=[\"//third_party/ffmpeg/packages:ffmpeg\"] gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=false select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\"] target_cpu=\"arm64\" thinlto_cache_dir=\"[CACHE]/thinlto\" use_goma=true"
+      "--args=base_package_labels=[\"//third_party/ffmpeg/packages:ffmpeg\"] goma_dir=\"[CACHE]/goma/client\" is_debug=false select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\"] target_cpu=\"arm64\" thinlto_cache_dir=\"[CACHE]/thinlto\" use_goma=true"
     ],
     "name": "arm64.build.build fuchsia.gn gen",
     "~followup_annotations": [
@@ -1164,7 +1164,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=base_package_labels=[\"//third_party/ffmpeg/packages:ffmpeg\"] gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=false select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\"] target_cpu=\"x64\" thinlto_cache_dir=\"[CACHE]/thinlto\" use_goma=true"
+      "--args=base_package_labels=[\"//third_party/ffmpeg/packages:ffmpeg\"] goma_dir=\"[CACHE]/goma/client\" is_debug=false select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\"] target_cpu=\"x64\" thinlto_cache_dir=\"[CACHE]/thinlto\" use_goma=true"
     ],
     "name": "x64.build.build fuchsia.gn gen",
     "~followup_annotations": [

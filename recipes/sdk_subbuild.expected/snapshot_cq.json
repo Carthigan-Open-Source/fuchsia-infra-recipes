@@ -344,7 +344,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=import(\"//products/terminal.gni\")  base_package_labels+=[\"//topaz/packages/sdk:topaz\",\"//sdk/bundles:tools\"] build_info_product=\"terminal\" build_sdk_archives=true gocache_dir=\"[CACHE]/go\" goma_dir=\"[CACHE]/goma/client\" is_debug=false sdk_id=\"###SDK_ID###\" target_cpu=\"x64\" use_goma=true"
+      "--args=import(\"//products/terminal.gni\")  base_package_labels+=[\"//topaz/packages/sdk:topaz\",\"//sdk/bundles:tools\"] build_info_product=\"terminal\" build_sdk_archives=true goma_dir=\"[CACHE]/goma/client\" is_debug=false sdk_id=\"###SDK_ID###\" target_cpu=\"x64\" use_goma=true"
     ],
     "name": "build.build fuchsia.gn gen",
     "~followup_annotations": [
