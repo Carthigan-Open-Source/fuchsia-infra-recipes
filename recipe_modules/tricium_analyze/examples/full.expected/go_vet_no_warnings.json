@@ -371,6 +371,10 @@
   },
   {
     "cmd": [],
+    "name": "analyze [START_DIR]/path/to/file.test.fidl"
+  },
+  {
+    "cmd": [],
     "name": "analyze [START_DIR]/path/to/another/file.cpp"
   },
   {

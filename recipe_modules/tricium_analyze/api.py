@@ -125,6 +125,11 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
   def _FidlFormat(self, filename):
     assert self.checkout
+    # Fidl test files often purposefully formatted in unrecommended ways
+    # so they should be skipped.
+    if str(filename).endswith('.test.fidl'):
+      return
+
     with self.m.step.nest('fidl-format'):
       # Both fidl-lint and fidl-format build the same thing.
       if 'FidlLint' not in self._analyses_run and 'FidlFormat' not in self._analyses_run:
@@ -215,6 +220,11 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
   def _FidlLint(self, filename):
     assert self.checkout
+    # Fidl test files are often purposefully use syntax that does not follow
+    # linting rules so they should be skipped.
+    if str(filename).endswith('.test.fidl'):
+      return
+
     with self.m.step.nest('fidl-lint'):
       # Both fidl-lint and fidl-format build the same thing.
       if 'FidlLint' not in self._analyses_run and 'FidlFormat' not in self._analyses_run:

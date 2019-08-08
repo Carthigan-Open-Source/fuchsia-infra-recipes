@@ -26,7 +26,7 @@ def RunSteps(api):
   api.tricium_analyze.checkout = checkout
   api.tricium_analyze.cipd_dir = api.path['start_dir'].join('cipd')
 
-  exts = ['cpp', 'go', 'gn', 'dart', 'rs', 'py', 'o', 'fidl']
+  exts = ['cpp', 'go', 'gn', 'dart', 'rs', 'py', 'o', 'fidl', 'test.fidl']
   with api.context(cwd=checkout.root_dir):
     for ext in exts:
         api.path.mock_add_paths(api.path['start_dir'].join('path', 'to',
