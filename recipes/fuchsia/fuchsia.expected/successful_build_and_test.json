@@ -626,7 +626,10 @@
     "name": "test.task results.symbolize logs",
     "stdin": "hello world!",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@json.output[symbolizer-output.json] (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output[symbolizer-output.json] (exception)@@@"
     ]
   },
   {

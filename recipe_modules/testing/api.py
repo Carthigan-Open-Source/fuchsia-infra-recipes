@@ -34,6 +34,7 @@ TEST_RESULTS_MINFS_NAME = 'output.fs'
 SERIAL_LOG_NAME = 'serial.txt'
 SYSLOG_NAME = 'syslog.txt'
 TEST_SUMMARY_JSON = 'summary.json'
+SYMBOLIZER_OUTPUT_JSON = 'symbolizer-output.json'
 
 # The log level to use for botanist invocations in test tasks. Can be one of
 # "fatal", "error", "warning", "info", "debug", or "trace", where "trace" is
@@ -231,7 +232,7 @@ class _ShardedTestRunner(object):
     self._swarming_output_dir = swarming_output_dir
     self._timeout_secs = timeout_secs
     self._symbolizer_output_file = self._api.path['cleanup'].join(
-        'symbolizer-output.json')
+        SYMBOLIZER_OUTPUT_JSON)
     self._uses_legacy_qemu = {
         shard.name: (not self._api.experimental.ssh_into_qemu
                      and shard.device_type == 'QEMU')
@@ -769,7 +770,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     symbolize_cmd.extend(['-llvm-symbolizer', llvm_symbolizer])
     if json_output:
-      symbolize_cmd.extend(['-json-output', json_output])
+      symbolize_cmd.extend([
+          '-json-output',
+          self.m.json.output(leak_to=json_output, name=SYMBOLIZER_OUTPUT_JSON)
+      ])
     symbolize_result = self.m.step(
         'symbolize logs',
         symbolize_cmd,
