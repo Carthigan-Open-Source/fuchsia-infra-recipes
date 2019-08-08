@@ -76,6 +76,9 @@ class GomaApi(recipe_api.RecipeApi):
     return self._goma_dir
 
   def ensure(self, canary=False):
+    # TODO: Revert once all the Macs recover.
+    if self.m.platform.is_mac: #pragma: no cover
+      self.m.file.rmtree('remove Goma cache', self.m.path['cache'].join('goma'))
     if self._is_local:
       return self._goma_dir
 
