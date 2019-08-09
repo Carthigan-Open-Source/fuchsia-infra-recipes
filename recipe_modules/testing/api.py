@@ -225,8 +225,6 @@ class _ShardedTestRunner(object):
     self._shards = shards
     self._swarming_output_dir = swarming_output_dir
     self._timeout_secs = timeout_secs
-    self._symbolizer_output_file = self._api.path['cleanup'].join(
-        SYMBOLIZER_OUTPUT_JSON)
     self._uses_legacy_qemu = {
         shard.name: (not self._api.experimental.ssh_into_qemu
                      and shard.device_type == 'QEMU')
@@ -496,17 +494,19 @@ class _ShardedTestRunner(object):
       for task_result in task_results:
         with self._api.step.nest('%s test results' % task_result.name):
           test_results_step = self._api.step.active_result
+          symbolizer_output = self._api.path['cleanup'].join(
+              task_result.name + '-' + SYMBOLIZER_OUTPUT_JSON)
           # Figure out what happened to the swarming task.
           self._api.testing.analyze_task_result(
               result=task_result,
               ids_txt=self._original_build_artifacts.ids,
-              symbolizer_output=self._symbolizer_output_file,
+              symbolizer_output=symbolizer_output,
               symbolize_tool=self._original_build_artifacts.symbolize_tool,
               llvm_symbolizer=self._original_build_artifacts.llvm_symbolizer,
           )
           if task_result.success:
-            test_results = self._process_task_outputs(task_result,
-                                                      test_results_step)
+            test_results = self._process_task_outputs(
+                task_result, test_results_step, symbolizer_output)
             if test_results:
               fuchsia_test_results.append(test_results)
           else:
@@ -516,7 +516,8 @@ class _ShardedTestRunner(object):
 
     return fuchsia_test_results
 
-  def _process_task_outputs(self, task_result, test_results_step):
+  def _process_task_outputs(self, task_result, test_results_step,
+                            symbolizer_output):
     """Reads the test results and output files of a swarming TaskResult and
     returns a corresponding FuchsiaTestResults object.
 
@@ -535,8 +536,8 @@ class _ShardedTestRunner(object):
 
     assert test_results_archive, (
         'test archive not found amongst outputs of task %s' % task_result.name)
-    test_results = self._parse_test_results(task_result, test_results_archive,
-                                            test_results_step)
+    test_results = self._parse_test_results(
+        task_result, test_results_archive, test_results_step, symbolizer_output)
     # Delete the archive so it doesn't get uploaded with the other files in
     # the swarming task's output directory.
     self._api.file.remove(
@@ -545,7 +546,7 @@ class _ShardedTestRunner(object):
     return test_results
 
   def _parse_test_results(self, task_result, results_archive_path,
-                          test_results_step):
+                          test_results_step, symbolizer_output):
     """Unpacks the results archive produced by a test shard.
 
     Returns a FuchsiaTestResults object whose outputs correspond to the
@@ -572,7 +573,7 @@ class _ShardedTestRunner(object):
         zircon_kernel_log=task_result.output,
         outputs=deferred_test_results_map.get_result(),
         api=self._api,
-        symbolizer_output=self._symbolizer_output_file,
+        symbolizer_output=symbolizer_output,
         output_dir=task_result.output_dir,
     )
     self._api.testing.analyze_test_results(

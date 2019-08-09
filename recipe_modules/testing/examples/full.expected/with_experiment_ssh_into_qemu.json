@@ -639,7 +639,7 @@
       "-llvm-symbolizer",
       "[CLEANUP]/build-artifacts_tmp_1/llvm_symbolizer",
       "-json-output",
-      "[CLEANUP]/symbolizer-output.json"
+      "[CLEANUP]/QEMU-symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "QEMU test results.symbolize logs",

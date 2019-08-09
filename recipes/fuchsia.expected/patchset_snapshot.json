@@ -1336,7 +1336,7 @@
       "-llvm-symbolizer",
       "[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-symbolizer",
       "-json-output",
-      "[CLEANUP]/symbolizer-output.json"
+      "[CLEANUP]/QEMU-symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "QEMU test results.symbolize logs",

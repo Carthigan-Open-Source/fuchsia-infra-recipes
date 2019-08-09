@@ -1006,7 +1006,7 @@
       "-llvm-symbolizer",
       "[CLEANUP]/build-artifacts_tmp_1/llvm_symbolizer",
       "-json-output",
-      "[CLEANUP]/symbolizer-output.json"
+      "[CLEANUP]/fuchsia-0000-symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "fuchsia-0000 test results.symbolize logs",
@@ -1099,7 +1099,7 @@
       "-llvm-symbolizer",
       "[CLEANUP]/build-artifacts_tmp_1/llvm_symbolizer",
       "-json-output",
-      "[CLEANUP]/symbolizer-output.json"
+      "[CLEANUP]/fuchsia-0001-symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "fuchsia-0001 test results.symbolize logs",
@@ -1231,7 +1231,7 @@
       "-llvm-symbolizer",
       "[CLEANUP]/build-artifacts_tmp_1/llvm_symbolizer",
       "-json-output",
-      "[CLEANUP]/symbolizer-output.json"
+      "[CLEANUP]/fuchsia-0002-symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "fuchsia-0002 test results.symbolize logs",
