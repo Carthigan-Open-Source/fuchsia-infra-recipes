@@ -271,15 +271,23 @@ def RunSteps(api, spec_remote, tryjob):
     for test_results in all_results:
       test_results.upload_results(
           gcs_bucket=spec.gcs_bucket,
-          process_coverage_data='profile' in build_artifacts.variants,
-          llvm_profdata=build_artifacts.llvm_profdata,
-          llvm_cov=build_artifacts.llvm_cov,
-          ids_txt=build_artifacts.ids,
           # Mixing data from and pre-submit and post-submit in catapult results
           # in a confusing UI, so always exclude pre-submit (tryjob). We set
           # upload_to_catapult to True for some tryjobs because it makes
           # generating our configs easier.
           upload_to_catapult=(not tryjob and spec.test.upload_to_catapult),
+      )
+
+    if 'profile' in build_artifacts.variants:
+      api.testing.process_coverage(
+          test_results=(
+            # TODO(TC-613): coverage is only supported for tests on Fuchsia.
+            result for result in all_results if result.from_fuchsia
+          ),
+          ids_txt=build_artifacts.ids,
+          llvm_profdata=build_artifacts.llvm_profdata,
+          llvm_cov=build_artifacts.llvm_cov,
+          gcs_bucket=spec.gcs_bucket,
       )
 
   # Raise test failures
@@ -374,6 +382,7 @@ def GenTests(api):
     return test_data
 
   def spec_data(use_snapshot=False,
+                variants=(),
                 build_target='x64',
                 build_type='debug',
                 include_symbol_archive=False,
@@ -406,6 +415,7 @@ def GenTests(api):
                 use_snapshot=use_snapshot,
             ),
             build=Fuchsia.Build(
+                variants=variants,
                 build_type=build_type,
                 run_tests=run_tests,
                 board='boards/x64.gni',
@@ -437,6 +447,8 @@ def GenTests(api):
   yield test('cq', tryjob=True) + spec_data()
 
   yield test('with_uploading') + spec_data(gcs_bucket='fuchsia-build')
+
+  yield test('profile') + spec_data(variants=['profile'], gcs_bucket='fuchsia-build')
 
   yield test('commit_snapshot') + spec_data(use_snapshot=True)
   yield test(

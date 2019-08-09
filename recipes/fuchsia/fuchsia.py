@@ -125,12 +125,15 @@ def RunTestSteps(api, build_artifacts, gcs_bucket):
   # Upload test results
   if gcs_bucket and not tryjob:
     for test_results in all_results:
-      test_results.upload_results(
-          gcs_bucket=gcs_bucket,
-          process_coverage_data='profile' in build_artifacts.variants,
+      test_results.upload_results(gcs_bucket=gcs_bucket)
+
+    if 'profile' in build_artifacts.variants: # pragma: no cover
+      api.testing.process_coverage(
+          test_results=all_results,
+          ids_txt=build_artifacts.ids,
           llvm_profdata=build_artifacts.llvm_profdata,
           llvm_cov=build_artifacts.llvm_cov,
-          ids_txt=build_artifacts.ids,
+          gcs_bucket=gcs_bucket
       )
 
   # Raise test failures

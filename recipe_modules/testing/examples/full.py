@@ -52,12 +52,17 @@ def RunSteps(api, build_artifact_hash, gcs_bucket, host_cmd):
   # Upload test results
   if upload_results:
     for test_results in all_results:
-      test_results.upload_results(
-          gcs_bucket=gcs_bucket,
-          process_coverage_data='profile' in build_artifacts.variants,
+      test_results.upload_results(gcs_bucket=gcs_bucket)
+
+    if 'profile' in build_artifacts.variants:
+      api.testing.process_coverage(
+          test_results=(
+            result for result in all_results if result.from_fuchsia
+          ),
+          ids_txt=build_artifacts.ids,
           llvm_profdata=build_artifacts.llvm_profdata,
           llvm_cov=build_artifacts.llvm_cov,
-          ids_txt=build_artifacts.ids,
+          gcs_bucket=gcs_bucket
       )
 
   # Raise test failures
@@ -167,6 +172,7 @@ def GenTests(api):
   yield api.testing.test(
       'upload_test_coverage',
       properties={
+          'gcs_bucket': 'fuchsia-build',
           'test.build_type': 'release',
       },
       steps=[

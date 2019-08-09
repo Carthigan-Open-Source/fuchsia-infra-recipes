@@ -134,6 +134,11 @@ class FuchsiaTestResults(object):
     """The display name of the environment for these tests"""
     return self._env_name
 
+  @property
+  def from_fuchsia(self):
+    """Whether the results came from Fuchsia target."""
+    return self._from_fuchsia
+
   def _filter_outputs_by_test_result(self, result):
     """Returns all entries in |self.outputs| whose result is |result|.
 
@@ -158,10 +163,6 @@ class FuchsiaTestResults(object):
 
   def upload_results(self,
                      gcs_bucket,
-                     process_coverage_data,
-                     llvm_profdata,
-                     llvm_cov,
-                     ids_txt,
                      upload_to_catapult=None):
     """Upload select test results (e.g., coverage data) to a given GCS bucket."""
     assert gcs_bucket
@@ -187,13 +188,6 @@ class FuchsiaTestResults(object):
         self._upload_outputs(gcs_bucket)
         if upload_to_catapult:
           self._api.upload.test_outputs_to_catapult(self._output_dir)
-
-      # TODO(TC-613): coverage is currently only supported for tests on fuchsia.
-      if process_coverage_data and self._from_fuchsia:
-        assert self._symbolizer_output
-        self._api.testing._process_coverage(self, gcs_bucket,
-                                            self._symbolizer_output,
-                                            llvm_profdata, llvm_cov, ids_txt)
 
   def _upload_outputs(self, gcs_bucket):
     self._api.upload.directory_to_gcs(
@@ -697,9 +691,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if not passed:
       step_result.presentation.status = self.m.step.FAILURE
 
-  def _process_coverage(self, test_results, gcs_bucket, symbolizer_output,
-                        llvm_profdata, llvm_cov, ids_txt):
-
+  def process_coverage(self, test_results, ids_txt, llvm_profdata, llvm_cov,
+                       gcs_bucket):
     with self.m.context(infra_steps=True):
       cipd_dir = self.m.path['cleanup'].join('cipd')
       pkgs = self.m.cipd.EnsureFile()
@@ -707,25 +700,25 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       self.m.cipd.ensure(cipd_dir, pkgs)
 
     output_dir = self.m.path['cleanup'].join('coverage')
-    self.m.step(
-        'covargs',
-        [
-            cipd_dir.join('covargs'),
-            '-summary',
-            test_results.results_dir.join(TEST_SUMMARY_JSON),
-            # TODO: this is already in build_results, maybe we should pass it
-            # to this method rather than constructing it manually.
-            '-ids',
-            ids_txt,
-            '-symbolize-dump',
-            symbolizer_output,
-            '-output-dir',
-            output_dir,
-            '-llvm-profdata',
-            llvm_profdata,
-            '-llvm-cov',
-            llvm_cov,
-        ])
+
+    cmd = [
+        cipd_dir.join('covargs'),
+        '-output-dir',
+        output_dir,
+        '-llvm-profdata',
+        llvm_profdata,
+        '-llvm-cov',
+        llvm_cov,
+        '-ids',
+        ids_txt,
+    ]
+
+    cmd.append('-summary')
+    cmd.extend(results.results_dir.join(TEST_SUMMARY_JSON) for results in test_results)
+    cmd.append('-symbolize-dump')
+    cmd.extend(result.symbolizer_output() for result in test_results)
+
+    self.m.step('covargs', cmd)
 
     # TODO: move this into gsutil module/deduplicate this with other GCS logic
     dst = 'builds/%s/coverage' % self.m.buildbucket.build_id
