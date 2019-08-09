@@ -800,30 +800,50 @@
   },
   {
     "cmd": [],
-    "name": "configure and launch builds",
+    "name": "configure builds"
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect"
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0",
     "~followup_annotations": [
-      "@@@STEP_SUMMARY_TEXT@launched 0 builds@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "attempt 1"
-  },
-  {
-    "cmd": [],
-    "name": "attempt 1.passed builds",
+    "name": "launch/collect.0.launch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@0 PASSES@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "attempt 1.failed builds",
+    "name": "launch/collect.0.collect",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@0 FAILURES@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "passes",
+    "~followup_annotations": [
+      "@@@STEP_SUMMARY_TEXT@0 passed@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures",
+    "~followup_annotations": [
+      "@@@STEP_SUMMARY_TEXT@0 failed@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "all builds passed"
   },
   {
     "name": "$result"

@@ -660,17 +660,13 @@
   },
   {
     "cmd": [],
-    "name": "configure and launch builds",
-    "~followup_annotations": [
-      "@@@STEP_SUMMARY_TEXT@launched 2 builds@@@"
-    ]
+    "name": "configure builds"
   },
   {
     "cmd": [],
-    "name": "configure and launch builds.fuchsia/try/fuchsia-arm64-debug",
+    "name": "configure builds.fuchsia/try/fuchsia-arm64-debug",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=defaced@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -679,7 +675,7 @@
       "edit-recipe-bundle"
     ],
     "cwd": "[START_DIR]/infra/recipes",
-    "name": "configure and launch builds.fuchsia/try/fuchsia-arm64-debug.led edit-recipe-bundle",
+    "name": "configure builds.fuchsia/try/fuchsia-arm64-debug.led edit-recipe-bundle",
     "stdin": "{\"job_slices\": [{\"userland\": {\"recipe_properties\": {\"recipe\": \"fuchsia\"}}}], \"top_level\": {\"name\": \"fuchsia/try/fuchsia-arm64-debug\"}}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -689,13 +685,62 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "configure builds.fuchsia/try/fuchsia-x64-debug",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/led/led",
+      "edit-recipe-bundle"
+    ],
+    "cwd": "[START_DIR]/infra/recipes",
+    "name": "configure builds.fuchsia/try/fuchsia-x64-debug.led edit-recipe-bundle",
+    "stdin": "{\"job_slices\": [{\"userland\": {\"recipe_properties\": {\"recipe\": \"fuchsia\"}}}], \"top_level\": {\"name\": \"fuchsia/try/fuchsia-x64-debug\"}}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect"
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_SUMMARY_TEXT@2 launched, 2 passed@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.launch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.launch.fuchsia/try/fuchsia-arm64-debug",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=defaced@@@"
+    ]
+  },
+  {
     "cmd": [
       "[CACHE]/led/led",
       "launch"
     ],
-    "name": "configure and launch builds.fuchsia/try/fuchsia-arm64-debug.led launch",
+    "name": "launch/collect.0.launch.fuchsia/try/fuchsia-arm64-debug.led launch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"swarming\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"host_name\": \"chromium-swarm.appspot.com\", @@@",
@@ -708,25 +753,10 @@
   },
   {
     "cmd": [],
-    "name": "configure and launch builds.fuchsia/try/fuchsia-x64-debug",
+    "name": "launch/collect.0.launch.fuchsia/try/fuchsia-x64-debug",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=deadbeef@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/led/led",
-      "edit-recipe-bundle"
-    ],
-    "cwd": "[START_DIR]/infra/recipes",
-    "name": "configure and launch builds.fuchsia/try/fuchsia-x64-debug.led edit-recipe-bundle",
-    "stdin": "{\"job_slices\": [{\"userland\": {\"recipe_properties\": {\"recipe\": \"fuchsia\"}}}], \"top_level\": {\"name\": \"fuchsia/try/fuchsia-x64-debug\"}}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@json.output (invalid)@@@",
-      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
-      "@@@STEP_LOG_END@json.output (exception)@@@"
     ]
   },
   {
@@ -734,9 +764,9 @@
       "[CACHE]/led/led",
       "launch"
     ],
-    "name": "configure and launch builds.fuchsia/try/fuchsia-x64-debug.led launch",
+    "name": "launch/collect.0.launch.fuchsia/try/fuchsia-x64-debug.led launch",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"swarming\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"host_name\": \"chromium-swarm.appspot.com\", @@@",
@@ -749,13 +779,16 @@
   },
   {
     "cmd": [],
-    "name": "attempt 1"
+    "name": "launch/collect.0.collect",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "attempt 1.ensure swarming",
+    "name": "launch/collect.0.collect.ensure swarming",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -770,9 +803,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "attempt 1.ensure swarming.ensure_installed",
+    "name": "launch/collect.0.collect.ensure swarming.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -796,15 +829,17 @@
       "/path/to/tmp/json",
       "-task-output-stdout",
       "json",
+      "-timeout",
+      "5m",
       "defaced",
       "deadbeef"
     ],
     "infra_step": true,
-    "name": "attempt 1.collect",
+    "name": "launch/collect.0.collect.collect",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"29\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"deadbeef\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
@@ -817,10 +852,10 @@
       "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": 29@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"deadbeef\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"31\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"defaced\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
@@ -833,7 +868,7 @@
       "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": 31@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"defaced\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -848,35 +883,46 @@
   },
   {
     "cmd": [],
-    "name": "attempt 1.passed builds",
+    "name": "launch/collect.0.collect.passed builds",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LINK@fuchsia/try/fuchsia-arm64-debug (attempt 1)@https://chromium-swarm.appspot.com/task?id=defaced@@@",
+      "@@@STEP_LINK@fuchsia/try/fuchsia-x64-debug (attempt 1)@https://chromium-swarm.appspot.com/task?id=deadbeef@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "passes",
+    "~followup_annotations": [
+      "@@@STEP_SUMMARY_TEXT@2 passed@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "passes.fuchsia/try/fuchsia-arm64-debug (attempt 1)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@2 PASSES@@@"
+      "@@@STEP_LINK@Swarming task@https://None/task?id=None@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "attempt 1.passed builds.fuchsia/try/fuchsia-arm64-debug",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=defaced@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "attempt 1.passed builds.fuchsia/try/fuchsia-x64-debug",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=deadbeef@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "attempt 1.failed builds",
+    "name": "passes.fuchsia/try/fuchsia-x64-debug (attempt 1)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@0 FAILURES@@@"
+      "@@@STEP_LINK@Swarming task@https://None/task?id=None@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "failures",
+    "~followup_annotations": [
+      "@@@STEP_SUMMARY_TEXT@0 failed@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "all builds passed"
   },
   {
     "name": "$result"

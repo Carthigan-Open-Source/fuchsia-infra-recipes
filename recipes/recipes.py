@@ -4,7 +4,6 @@
 """Recipe for testing Recipes."""
 
 import os
-import re
 
 import attr
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
@@ -50,6 +49,9 @@ BROKEN_BUILDERS = {
     # TODO(LE-740) Re-enable when working.
     'fuchsia/try/peridot-x64-perf-dawson_canyon',
 }
+
+MAX_ATTEMPTS = 2
+COLLECT_TIMEOUT = '5m'
 
 
 def get_affected_recipes(api):
@@ -117,6 +119,8 @@ class Build(object):
   recipe = attr.ib()
   swarming_host = attr.ib(default=None)
   swarming_id = attr.ib(default=None)
+  attempts = attr.ib(default=0)
+  result = attr.ib(default=None)
 
   def include_cl(self, cl):
     self._data = self._data.then('edit-cr-cl', cl)
@@ -126,6 +130,8 @@ class Build(object):
 
   def launch(self):
     res = self._data.then('launch')
+    self.result = None
+    self.attempts += 1
 
     # Grabbing link from substep to show in unexpanded main step.  The led
     # module has very similar code, but getting to that link requires
@@ -137,6 +143,10 @@ class Build(object):
   @property
   def swarming_link(self):
     return 'https://{}/task?id={}'.format(self.swarming_host, self.swarming_id)
+
+  @property
+  def success(self):
+    return self.result and self.result.success
 
 
 def create_build(api, name):
@@ -218,80 +228,165 @@ def RunSteps(api, project, manifest, remote, unittest_only):
             parent_step.step_summary_text = 'skipped'
     nest.step_summary_text = 'selected {} builds'.format(len(builds))
 
-  # Spawn and collect all child builds.
-  with api.step.nest('configure and launch builds') as nest:
+  # Configure child builds.
+  with api.step.nest('configure builds') as nest:
     for _, build in sorted(builds.iteritems()):
       with api.step.nest(build.name) as parent_step:
         with api.context(cwd=recipes_path):
           build.include_recipe_bundle()
 
-        build.launch()
+  def is_complete(result):
+    # At the moment results have a bunch of fields set to None if incomplete.
+    # On the assumption this will be changed at some point I'm also checking
+    # the state explicitly.
+    if result.name is None:
+      return False
 
-        parent_step.presentation.links['Swarming task'] = build.swarming_link
+    return result.state not in {api.swarming.TaskState.RUNNING,
+                                api.swarming.TaskState.PENDING}
 
-    nest.presentation.step_summary_text = 'launched {} builds'.format(
-        len(builds))
+  def _name(build):
+    return '{} (attempt {})'.format(build.name, build.attempts)
 
-  def collect(builds, name):
-    # TODO(IN-1239) Create build steps and use api.cq to collect results.
-    # For now, faking the results of swarming.collect into looking like steps.
-    # Can't use cq.record_triggered_build_ids because the swarming hash is not
-    # a build id. Eventually should be able to create builds on the fly that
-    # then launch swarming jobs.
-    with api.step.nest(name):
-      results = []
-      task_ids = [x.swarming_id for x in builds.itervalues()]
-      if task_ids:
-        results = api.swarming.collect('collect', task_ids)
+  def add_result_link(step, result):
+    """Add a swarming link with the build name to the given step."""
+    build = builds_by_id[result.id]
+    name = _name(build)
+    swarming_link = build.swarming_link
+    step.presentation.links[name] = swarming_link
+    if is_complete(result):
+      build.result = result
+      build.swarming_id = build.swarming_host = None
 
-      failed = [task for task in results if not task.success]
-      passed = [task for task in results if task.success]
+  def add_result_step(result):
+    """Create a new step with the swarming link."""
+    build = builds_by_id[result.id]
+    swarming_link = build.swarming_link
 
-      def create_result_step(task, passed):
-        step = api.step(task.name, None)
-        step.presentation.links['Swarming task'] = (
-            builds[task.name].swarming_link)
-        step.presentation.status = (
-            api.step.SUCCESS if passed else api.step.FAILURE)
+    step = api.step(_name(build), None)
+    step.presentation.links['Swarming task'] = swarming_link
+    if result.success:
+      step.presentation.status = api.step.SUCCESS
+    else:
+      step.presentation.status = api.step.FAILURE
 
-      with api.step.nest('passed builds') as parent_step:
-        for task in passed:
-          create_result_step(task, passed=True)
-        parent_step.presentation.step_summary_text = '{} PASSES'.format(
-            len(passed))
+  def launch_collect(n):
+    """Launch necessary builds and process the ones that complete.
 
-      with api.step.nest('failed builds') as parent_step:
-        for task in failed:
-          create_result_step(task, passed=False)
-        parent_step.presentation.step_summary_text = '{} FAILURES'.format(
-            len(failed))
+    Launch any builds that are not currently running, have not passed,
+    and have not exceeded MAX_ATTEMPTS.
 
-      return {x.name for x in failed}
+    After launching builds, wait for all builds to complete (those just
+    launched as well as those that have been running for awhile), but
+    timeout after COLLECT_TIMEOUT.  Summarize the jobs that have just
+    passed or failed as well as those still running (with swarming
+    links).
 
-  failed = collect(builds, 'attempt 1')
-  if not failed:
-    return
+    Args:
+      n (int): Number of times launch_collect() has previously been
+        called.
 
-  failed_builds = {x.name: x for x in builds.itervalues() if x.name in failed}
+    Returns:
+      Number of jobs still running or to be relaunched. As long as this
+      is positive the caller should continue calling launch_collect().
+    """
 
-  # Spawn and collect all child builds.
-  with api.step.nest('relaunch failed builds') as relaunch_step:
-    for _, build in sorted(failed_builds.iteritems()):
-      with api.step.nest(build.name) as parent_step:
-        build.launch()
-        parent_step.presentation.links['Swarming task'] = build.swarming_link
-    relaunch_step.presentation.step_summary_text = 'launched {} builds'.format(
-        len(failed_builds))
+    with api.step.nest(str(n)) as n_step:
+      summary = []
+      # Launch builds
+      with api.step.nest('launch'):
+        num_launches = 0
+        for _, build in sorted(builds.iteritems()):
+          # If swarming_id is set then there is already a running build.
+          if build.swarming_id:
+            continue
 
-  failed = collect(failed_builds, 'attempt 2')
+          if build.success:
+            continue
+
+          if build.attempts >= MAX_ATTEMPTS:
+            continue
+
+          with api.step.nest(build.name) as build_step:
+            build.launch()
+            builds_by_id[build.swarming_id] = build
+            num_launches += 1
+
+            build_step.presentation.links['Swarming task'] = (
+                build.swarming_link)
+
+        if num_launches:
+          summary.append('{} launched'.format(num_launches))
+
+      # TODO(IN-1239) Create build steps and use api.cq to collect results.
+      # For now, faking the results of swarming.collect into looking like steps.
+      # Can't use cq.record_triggered_build_ids because the swarming hash is not
+      # a build id. Eventually should be able to create builds on the fly that
+      # then launch swarming jobs.
+      with api.step.nest('collect'):
+        results = []
+        task_ids = [x.swarming_id for x in builds.itervalues() if x.swarming_id]
+        if task_ids:
+          results = api.swarming.collect('collect',
+                                         task_ids,
+                                         timeout=COLLECT_TIMEOUT)
+
+        completed = [result for result in results if is_complete(result)]
+        incomplete = [result for result in results if not is_complete(result)]
+        failed = [result for result in completed if not result.success]
+        passed = [result for result in completed if result.success]
+
+        def process_build_list(name, build_list):
+          """Create a step with swarming links to each build."""
+          if build_list:
+            with api.step.nest('{} builds'.format(name)) as step:
+              for result in build_list:
+                add_result_link(step, result)
+            summary.append('{} {}'.format(len(build_list), name))
+
+        process_build_list('passed', passed)
+        process_build_list('failed', failed)
+        process_build_list('incomplete', incomplete)
+
+        n_step.presentation.step_summary_text = ', '.join(summary)
+
+        to_be_relaunched = [
+            x
+            for x in builds.itervalues()
+            if not x.success and x.attempts < MAX_ATTEMPTS
+        ]
+        return len(to_be_relaunched) + len(incomplete)
+
+  with api.step.nest('launch/collect'):
+    builds_by_id = {}
+    n = 0
+    while launch_collect(n):
+      n += 1
+
+  passed = [x for x in builds.itervalues() if x.success]
+  failed = [x for x in builds.itervalues() if not x.success]
+
+  with api.step.nest('passes') as step:
+    for build in passed:
+      add_result_step(build.result)
+    step.presentation.step_summary_text = '{} passed'.format(len(passed))
+
+  with api.step.nest('failures') as step:
+    for build in failed:
+      add_result_step(build.result)
+    step.presentation.step_summary_text = '{} failed'.format(len(failed))
+
   if failed:
-    raise api.step.StepFailure(
-        'subbuild(s) failed: {}'.format(', '.join(failed)))
+    raise api.step.StepFailure('subbuild(s) failed: {}'.format(', '.join(
+        x.name for x in failed)))
+
+  else:
+    api.step('all builds passed', None)
 
 
 def GenTests(api):
   # yapf:disable
-  def build_led_data(name, recipe, task_id=0, skip=False, flake=False):
+  def build_data(name, recipe):
     result = api.buildbucket.simulated_search_results(
         [build_pb2.Build(id=37, status=common_pb2.SUCCESS)],
         'get builders.{}.buildbucket.search'.format(name))
@@ -315,9 +410,9 @@ def GenTests(api):
         'get builders.{}.led get-build'.format(name),
         stdout=api.json.output(builder_data))
 
-    if skip:
-      return result
+    return result
 
+  def led_data(name, task_id=0, n=0):
     launch_data = {
         'swarming': {
             'host_name': 'chromium-swarm.appspot.com',
@@ -325,16 +420,9 @@ def GenTests(api):
         }
     }
 
-    result += api.step_data(
-        'configure and launch builds.{}.led launch'.format(name),
+    return api.step_data(
+        'launch/collect.{}.launch.{}.led launch'.format(n, name),
         stdout=api.json.output(launch_data))
-
-    if flake:
-      result += api.step_data(
-          'relaunch failed builds.{}.led launch'.format(name),
-          stdout=api.json.output(launch_data))
-
-    return result
 
   def affected_recipes_data(recipes,
                             error=None,
@@ -352,15 +440,9 @@ def GenTests(api):
          api.gitiles.refs('refs', ['refs/heads/master', 'c' * 40]) +
          api.commit_queue.test_data() +
          affected_recipes_data(['none']) +
-         build_led_data('fuchsia/try/fuchsia-x64-debug',
-                        'fuchsia',
-                        skip=True) +
-         build_led_data('fuchsia/try/fuchsia-arm64-debug',
-                        'fuchsia',
-                        skip=True) +
-         build_led_data('fuchsia/try/cobalt-x64-linux',
-                        'cobalt',
-                        skip=True) +
+         build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia') +
+         build_data('fuchsia/try/fuchsia-arm64-debug', 'fuchsia') +
+         build_data('fuchsia/try/cobalt-x64-linux', 'cobalt') +
          api.buildbucket.try_build(
              git_repo='https://fuchsia.googlesource.com/infra/recipes') +
          api.properties.tryserver(
@@ -382,17 +464,21 @@ def GenTests(api):
       git_repo='https://fuchsia.googlesource.com/infra/recipes',
   )
 
-  def task_result(name, failed=False):
+  def incomplete(task_id):
+    return task_result(task_id, None)
+
+  def task_result(task_id, name, failed=False):
     return api.swarming.task_result(
-        id=len(name),
+        id=task_id,
         name=name,
-        state=api.swarming.TaskState.COMPLETED,
+        state=None if not name else api.swarming.TaskState.COMPLETED,
         failure=failed,
     )
 
-  def collect_step_data(results, attempt_num=1):
-    return api.override_step_data('attempt {}.collect'.format(attempt_num),
-                                  api.swarming.collect(results))
+  def collect_step_data(results, n=0):
+    return api.override_step_data(
+        'launch/collect.{}.collect.collect'.format(n),
+        api.swarming.collect(results))
 
   yield (
       api.test('two_pass_one_skip') +
@@ -400,17 +486,16 @@ def GenTests(api):
       ci_build +
       api.commit_queue.test_data() +
       affected_recipes_data(['fuchsia']) +
-      build_led_data('fuchsia/try/cobalt-x64-linux',
-                     'cobalt',
-                     skip=True) +
-      build_led_data('fuchsia/try/fuchsia-x64-debug',
-                     'fuchsia',
-                     task_id='deadbeef') +
-      build_led_data('fuchsia/try/fuchsia-arm64-debug',
-                     'fuchsia',
-                     task_id='defaced') +
-      collect_step_data([task_result('fuchsia/try/fuchsia-x64-debug'),
-                         task_result('fuchsia/try/fuchsia-arm64-debug')]))
+      build_data('fuchsia/try/cobalt-x64-linux', 'cobalt') +
+      build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia') +
+      led_data('fuchsia/try/fuchsia-x64-debug', task_id='deadbeef') +
+      build_data('fuchsia/try/fuchsia-arm64-debug', 'fuchsia') +
+      led_data('fuchsia/try/fuchsia-arm64-debug', task_id='defaced') +
+      collect_step_data([
+          task_result('deadbeef', 'fuchsia/try/fuchsia-x64-debug'),
+          task_result('defaced', 'fuchsia/try/fuchsia-arm64-debug'),
+      ])
+  )
 
   yield (
       api.test('one_pass_one_fail_one_skip') +
@@ -418,22 +503,20 @@ def GenTests(api):
       ci_build +
       api.commit_queue.test_data() +
       affected_recipes_data(['fuchsia']) +
-      build_led_data('fuchsia/try/cobalt-x64-linux',
-                     'cobalt',
-                     skip=True) +
-      build_led_data('fuchsia/try/fuchsia-x64-debug',
-                     'fuchsia',
-                     task_id='deadbeef') +
-      build_led_data('fuchsia/try/fuchsia-arm64-debug',
-                     'fuchsia',
-                     task_id='defaced',
-                     flake=True) +
-      collect_step_data([task_result('fuchsia/try/fuchsia-x64-debug'),
-                         task_result('fuchsia/try/fuchsia-arm64-debug',
-                                     failed=True)]) +
-      collect_step_data([task_result('fuchsia/try/fuchsia-arm64-debug',
-                                     failed=True)],
-                        attempt_num=2))
+      build_data('fuchsia/try/cobalt-x64-linux', 'cobalt') +
+      build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia') +
+      led_data('fuchsia/try/fuchsia-x64-debug', task_id='x1') +
+      build_data('fuchsia/try/fuchsia-arm64-debug', 'fuchsia') +
+      led_data('fuchsia/try/fuchsia-arm64-debug', task_id='a1', n=0) +
+      collect_step_data([
+          task_result('x1', 'fuchsia/try/fuchsia-x64-debug'),
+          task_result('a1', 'fuchsia/try/fuchsia-arm64-debug', failed=True),
+      ]) +
+      led_data('fuchsia/try/fuchsia-arm64-debug', task_id='a2', n=1) +
+      collect_step_data([
+          task_result('a2', 'fuchsia/try/fuchsia-arm64-debug', failed=True),
+      ], n=1)
+  )
 
   yield (
       api.test('one_pass_one_flake_one_skip') +
@@ -441,21 +524,20 @@ def GenTests(api):
       ci_build +
       api.commit_queue.test_data() +
       affected_recipes_data(['fuchsia']) +
-      build_led_data('fuchsia/try/cobalt-x64-linux',
-                     'cobalt',
-                     skip=True) +
-      build_led_data('fuchsia/try/fuchsia-x64-debug',
-                     'fuchsia',
-                     task_id='deadbeef') +
-      build_led_data('fuchsia/try/fuchsia-arm64-debug',
-                     'fuchsia',
-                     task_id='defaced',
-                     flake=True) +
-      collect_step_data([task_result('fuchsia/try/fuchsia-x64-debug'),
-                         task_result('fuchsia/try/fuchsia-arm64-debug',
-                                     failed=True)]) +
-      collect_step_data([task_result('fuchsia/try/fuchsia-arm64-debug')],
-                        attempt_num=2))
+      build_data('fuchsia/try/cobalt-x64-linux', 'cobalt') +
+      build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia') +
+      led_data('fuchsia/try/fuchsia-x64-debug', task_id='x1') +
+      build_data('fuchsia/try/fuchsia-arm64-debug', 'fuchsia') +
+      led_data('fuchsia/try/fuchsia-arm64-debug', task_id='a1', n=0) +
+      collect_step_data([
+          task_result('x1', 'fuchsia/try/fuchsia-x64-debug'),
+          task_result('a1', 'fuchsia/try/fuchsia-arm64-debug', failed=True),
+      ]) +
+      led_data('fuchsia/try/fuchsia-arm64-debug', task_id='a2', n=1) +
+      collect_step_data([
+          task_result('a2', 'fuchsia/try/fuchsia-arm64-debug'),
+      ], n=1)
+  )
 
   yield (
       api.test('fuchsia_recipe_unaffected') +
@@ -463,15 +545,10 @@ def GenTests(api):
       ci_build +
       api.commit_queue.test_data() +
       affected_recipes_data(['qemu']) +
-      build_led_data('fuchsia/try/cobalt-x64-linux',
-                     'cobalt',
-                     skip=True) +
-      build_led_data('fuchsia/try/fuchsia-x64-debug',
-                     'fuchsia',
-                     skip=True) +
-      build_led_data('fuchsia/try/fuchsia-arm64-debug',
-                     'fuchsia',
-                     skip=True))
+      build_data('fuchsia/try/cobalt-x64-linux', 'cobalt') +
+      build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia') +
+      build_data('fuchsia/try/fuchsia-arm64-debug', 'fuchsia')
+  )
 
   yield (
       api.test('recipes') +
@@ -479,14 +556,48 @@ def GenTests(api):
       ci_build +
       api.commit_queue.test_data('recipes-only') +
       affected_recipes_data(['recipes']) +
-      build_led_data('fuchsia/try/recipes',
-                     'recipes',
-                     task_id='deadbeef') +
-      collect_step_data([task_result('fuchsia/try/recipes')]))
+      build_data('fuchsia/try/recipes', 'recipes') +
+      led_data('fuchsia/try/recipes', task_id='deadbeef') +
+      collect_step_data([task_result('deadbeef', 'fuchsia/try/recipes')])
+  )
 
   yield (
       api.test('unittest_only') +
       props(unittest_only=True) +
-      ci_build)
+      ci_build
+  )
+
+  yield (
+      api.test('long_test_with_flakes') +
+      props() +
+      ci_build +
+      api.commit_queue.test_data('only-fuchsia-debug') +
+      affected_recipes_data(['fuchsia']) +
+      build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia') +
+      led_data('fuchsia/try/fuchsia-x64-debug', task_id='x1', n=0) +
+      build_data('fuchsia/try/fuchsia-arm64-debug', 'fuchsia') +
+      led_data('fuchsia/try/fuchsia-arm64-debug', task_id='a1', n=0) +
+      collect_step_data([], n=0) +
+      collect_step_data([], n=1) +
+      collect_step_data([incomplete('a1'), incomplete('x1')], n=2) +
+      collect_step_data([], n=3) +
+      collect_step_data([
+          task_result('x1', 'fuchsia/try/fuchsia-x64-debug', failed=True)
+      ], n=4) +
+      led_data('fuchsia/try/fuchsia-x64-debug', task_id='x2', n=5) +
+      collect_step_data([], n=5) +
+      collect_step_data([
+          task_result('x2', 'fuchsia/try/fuchsia-x64-debug', failed=True),
+      ], n=6) +
+      collect_step_data([], n=7) +
+      collect_step_data([
+          task_result('a1', 'fuchsia/try/fuchsia-arm64-debug', failed=True),
+      ], n=8) +
+      led_data('fuchsia/try/fuchsia-arm64-debug', task_id='a2', n=9) +
+      collect_step_data([
+          task_result('a2', 'fuchsia/try/fuchsia-arm64-debug', failed=True),
+      ], n=9)
+  )
+
 
   # yapf:enable
