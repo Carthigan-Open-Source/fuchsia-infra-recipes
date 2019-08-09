@@ -88,12 +88,12 @@ def get_affected_recipes(api):
       # run. It's possible there are JSON files used as data for recipes
       # instead of as expected test outputs, so determine which files to
       # ignore very narrowly.
-      return (
-          os.path.splitext(path)[1] == '.json' and
-          os.path.dirname(path).endswith('.expected'))
+      return (os.path.splitext(path)[1] == '.json' and
+              os.path.dirname(path).endswith('.expected'))
 
     filtered_changed_files = [
-        x for x in changed_files if not is_expected_json(x)]
+        x for x in changed_files if not is_expected_json(x)
+    ]
     parent_step.presentation.logs['changed files (filtered)'] = (
         filtered_changed_files or ['no changed files'])
 
@@ -153,7 +153,7 @@ def create_build(api, name):
   predicate = rpc_pb2.BuildPredicate()
   (predicate.builder.project,
    predicate.builder.bucket,
-   predicate.builder.builder) = name.split('/')
+   predicate.builder.builder) = name.split('/')  # yapf:disable
   predicate.status = common_pb2.SUCCESS
 
   builds = api.buildbucket.search(predicate, limit=1)
@@ -205,9 +205,8 @@ def RunSteps(api, project, manifest, remote, unittest_only):
   if unittest_only:
     return
 
-  builders = sorted(x
-                    for x in api.commit_queue.all_tryjobs()
-                    if x not in BROKEN_BUILDERS)
+  builders = sorted(
+      x for x in api.commit_queue.all_tryjobs() if x not in BROKEN_BUILDERS)
   step = api.step('normalized_tryjobs', None)
   step.presentation.logs['tryjobs'] = builders
 
@@ -242,8 +241,10 @@ def RunSteps(api, project, manifest, remote, unittest_only):
     if result.name is None:
       return False
 
-    return result.state not in {api.swarming.TaskState.RUNNING,
-                                api.swarming.TaskState.PENDING}
+    return result.state not in {
+        api.swarming.TaskState.RUNNING,
+        api.swarming.TaskState.PENDING,
+    }
 
   def _name(build):
     return '{} (attempt {})'.format(build.name, build.attempts)
@@ -327,9 +328,8 @@ def RunSteps(api, project, manifest, remote, unittest_only):
         results = []
         task_ids = [x.swarming_id for x in builds.itervalues() if x.swarming_id]
         if task_ids:
-          results = api.swarming.collect('collect',
-                                         task_ids,
-                                         timeout=COLLECT_TIMEOUT)
+          results = api.swarming.collect(
+              'collect', task_ids, timeout=COLLECT_TIMEOUT)
 
         completed = [result for result in results if is_complete(result)]
         incomplete = [result for result in results if not is_complete(result)]
@@ -351,8 +351,7 @@ def RunSteps(api, project, manifest, remote, unittest_only):
         n_step.presentation.step_summary_text = ', '.join(summary)
 
         to_be_relaunched = [
-            x
-            for x in builds.itervalues()
+            x for x in builds.itervalues()
             if not x.success and x.attempts < MAX_ATTEMPTS
         ]
         return len(to_be_relaunched) + len(incomplete)
