@@ -93,30 +93,6 @@ go: extracting golang.org/x/text v0.3.2
           "end_char": 20,
           "suggestions": []
       },
-      {
-          "category": "fidl-lint/invalid-case-for-decl-name",
-          "end_char": 29,
-          "end_line": 23,
-          "message": "structs must be named in UpperCamelCase",
-          "path": "zircon/tools/fidl/examples/types.test.fidl",
-          "start_char": 7,
-          "start_line": 23,
-          "suggestions": [
-             {
-               "description": "change 'this_is_another_struct' to 'ThisIsAnotherStruct'",
-               "replacements": [
-                 {
-                   "end_char": 29,
-                   "end_line": 23,
-                   "path": "zircon/tools/fidl/examples/types.test.fidl",
-                   "replacement": "ThisIsAnotherStruct",
-                   "start_char": 7,
-                   "start_line": 23
-                 }
-               ]
-             }
-          ]
-      },
   ]
 
   try_build = api.buildbucket.try_build(
