@@ -56,9 +56,9 @@ def RunSteps(api, build_artifact_hash, gcs_bucket, host_cmd):
 
     if 'profile' in build_artifacts.variants:
       api.testing.process_coverage(
-          test_results=(
+          test_results=[
             result for result in all_results if result.from_fuchsia
-          ),
+          ],
           ids_txt=build_artifacts.ids,
           llvm_profdata=build_artifacts.llvm_profdata,
           llvm_cov=build_artifacts.llvm_cov,

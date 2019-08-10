@@ -1731,7 +1731,8 @@
       "[START_DIR]/out/default/ids.txt",
       "-summary",
       "[CLEANUP]/test_results/610/summary.json",
-      "-symbolize-dump"
+      "-symbolize-dump",
+      "[CLEANUP]/QEMU-symbolizer-output.json"
     ],
     "name": "covargs"
   },

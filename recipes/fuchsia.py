@@ -280,10 +280,10 @@ def RunSteps(api, spec_remote, tryjob):
 
     if 'profile' in build_artifacts.variants:
       api.testing.process_coverage(
-          test_results=(
+          test_results=[
             # TODO(TC-613): coverage is only supported for tests on Fuchsia.
             result for result in all_results if result.from_fuchsia
-          ),
+          ],
           ids_txt=build_artifacts.ids,
           llvm_profdata=build_artifacts.llvm_profdata,
           llvm_cov=build_artifacts.llvm_cov,

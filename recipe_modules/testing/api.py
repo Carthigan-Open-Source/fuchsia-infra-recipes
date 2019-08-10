@@ -101,6 +101,11 @@ class FuchsiaTestResults(object):
     return self._output_dir
 
   @property
+  def symbolizer_output(self):
+    """A path to symbolizer output."""
+    return self._symbolizer_output
+
+  @property
   def outputs(self):
     """A dict that maps test output file paths to their contents.
 
@@ -161,9 +166,7 @@ class FuchsiaTestResults(object):
 
     return matches
 
-  def upload_results(self,
-                     gcs_bucket,
-                     upload_to_catapult=None):
+  def upload_results(self, gcs_bucket, upload_to_catapult=None):
     """Upload select test results (e.g., coverage data) to a given GCS bucket."""
     assert gcs_bucket
     if upload_to_catapult is None:
@@ -720,10 +723,12 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         ids_txt,
     ]
 
+    #results = [result for result in test_results]
     cmd.append('-summary')
-    cmd.extend(results.results_dir.join(TEST_SUMMARY_JSON) for results in test_results)
+    cmd.extend(
+        [result.results_dir.join(TEST_SUMMARY_JSON) for result in test_results])
     cmd.append('-symbolize-dump')
-    cmd.extend(result.symbolizer_output() for result in test_results)
+    cmd.extend([result.symbolizer_output for result in test_results])
 
     self.m.step('covargs', cmd)
 
@@ -779,8 +784,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         symbolize_cmd,
         stdin=self.m.raw_io.input(data=data),
         stdout=self.m.raw_io.output(),
-        step_test_data=lambda: self.m.raw_io.test_api.stream_output(
-            'blah\nblah\n'),
+        step_test_data=
+        lambda: self.m.raw_io.test_api.stream_output('blah\nblah\n'),
         infra_step=True)
     symbolized_lines = symbolize_result.stdout.splitlines()
     if symbolized_lines:
@@ -979,8 +984,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     # of `system` (i.e., running after the system partition is mounted).
     storage_free_build = STORAGE_FULL not in build_artifacts.images
     arg_key = 'zircon.autorun.%s' % ('boot' if storage_free_build else 'system')
-    botanist_cmd.append('%s=/boot/bin/sh+/boot/%s' %
-                        (arg_key, RUNCMDS_BOOTFS_PATH))
+    botanist_cmd.append(
+        '%s=/boot/bin/sh+/boot/%s' % (arg_key, RUNCMDS_BOOTFS_PATH))
 
     isolated_hash = self._isolate_build_artifacts(isolate_tree, build_artifacts)
 
@@ -1067,8 +1072,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     # of `system` (i.e., running after the system partition is mounted).
     storage_free_build = STORAGE_FULL not in build_artifacts.images
     arg_key = 'zircon.autorun.%s' % ('boot' if storage_free_build else 'system')
-    botanist_cmd.append('%s=/boot/bin/sh+/boot/%s' %
-                        (arg_key, RUNCMDS_BOOTFS_PATH))
+    botanist_cmd.append(
+        '%s=/boot/bin/sh+/boot/%s' % (arg_key, RUNCMDS_BOOTFS_PATH))
 
     # To freely archive files from the build directory, the source, and those we
     # dynamically create, we create a tree of symlinks in a fresh directory and
