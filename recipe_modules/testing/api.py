@@ -359,6 +359,12 @@ class _ShardedTestRunner(object):
     ensure_file = self._api.cipd.EnsureFile()
     dimensions = {'pool': 'fuchsia.tests'}
 
+    # TODO(INTK-1284): Remove me once NUCs across both labs are stable, or once
+    # the 1842 lab is no more.
+    if shard.device_type == "Intel NUC Kit NUC7i5DNHE":  # pragma: no cover
+      # This forces the task to run on a stable NUC in 1950.
+      dimensions['zone'] = 'us'
+
     if shard.device_type == 'QEMU':
       dimensions.update(os='Debian', cpu=build_artifacts.target, kvm='1')
     else:
@@ -773,8 +779,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         symbolize_cmd,
         stdin=self.m.raw_io.input(data=data),
         stdout=self.m.raw_io.output(),
-        step_test_data=
-        lambda: self.m.raw_io.test_api.stream_output('blah\nblah\n'),
+        step_test_data=lambda: self.m.raw_io.test_api.stream_output(
+            'blah\nblah\n'),
         infra_step=True)
     symbolized_lines = symbolize_result.stdout.splitlines()
     if symbolized_lines:
@@ -973,8 +979,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     # of `system` (i.e., running after the system partition is mounted).
     storage_free_build = STORAGE_FULL not in build_artifacts.images
     arg_key = 'zircon.autorun.%s' % ('boot' if storage_free_build else 'system')
-    botanist_cmd.append(
-        '%s=/boot/bin/sh+/boot/%s' % (arg_key, RUNCMDS_BOOTFS_PATH))
+    botanist_cmd.append('%s=/boot/bin/sh+/boot/%s' %
+                        (arg_key, RUNCMDS_BOOTFS_PATH))
 
     isolated_hash = self._isolate_build_artifacts(isolate_tree, build_artifacts)
 
@@ -1061,8 +1067,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     # of `system` (i.e., running after the system partition is mounted).
     storage_free_build = STORAGE_FULL not in build_artifacts.images
     arg_key = 'zircon.autorun.%s' % ('boot' if storage_free_build else 'system')
-    botanist_cmd.append(
-        '%s=/boot/bin/sh+/boot/%s' % (arg_key, RUNCMDS_BOOTFS_PATH))
+    botanist_cmd.append('%s=/boot/bin/sh+/boot/%s' %
+                        (arg_key, RUNCMDS_BOOTFS_PATH))
 
     # To freely archive files from the build directory, the source, and those we
     # dynamically create, we create a tree of symlinks in a fresh directory and
