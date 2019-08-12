@@ -723,12 +723,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         ids_txt,
     ]
 
-    #results = [result for result in test_results]
-    cmd.append('-summary')
-    cmd.extend(
-        [result.results_dir.join(TEST_SUMMARY_JSON) for result in test_results])
-    cmd.append('-symbolize-dump')
-    cmd.extend([result.symbolizer_output for result in test_results])
+    for result in test_results:
+      cmd.extend([
+        '-summary', result.results_dir.join(TEST_SUMMARY_JSON),
+        '-symbolize-dump', result.symbolizer_output,
+      ])
 
     self.m.step('covargs', cmd)
 
