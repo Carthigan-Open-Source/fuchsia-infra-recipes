@@ -163,6 +163,84 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         },
     ])
 
+  def mock_tool_paths_manifest(self):
+    return self.m.json.output([
+        {
+            'label': '//tools/foo:foo_tool',
+            'name': 'foo',
+            'path': 'path/to/foo_tool',
+        },
+        {
+            'label': '//tools/bar:bar_tool',
+            'name': 'bar',
+            'path': 'path/to/bar_tool',
+        },
+        {
+            'label':
+                '//tools/llvm-symbolizer',
+            'name':
+                'llvm-symbolizer',
+            'path':
+                '../../prebuilt/third_party/clang/linux-x64/bin/llvm-symbolizer',
+        },
+        {
+            'label':
+                '//tools/llvm-profdata',
+            'name':
+                'llvm-profdata',
+            'path':
+                '../../prebuilt/third_party/clang/linux-x64/bin/llvm-profdata',
+        },
+        {
+            'label': '//tools/llvm-cov',
+            'name': 'llvm-cov',
+            'path': '../../prebuilt/third_party/clang/linux-x64/bin/llvm-cov',
+        },
+        {
+            'label': '//tools/ninja',
+            'name': 'ninja',
+            'path': '../../prebuilt/third_party/ninja/linux-x64/ninja',
+        },
+        {
+            'label': '//tools/clang-doc',
+            'name': 'clang-doc',
+            'path': '../../prebuilt/third_party/clang/linux-x64/bin/clang-doc',
+        },
+        {
+            "label": "//tools/clang-format",
+            "name": "clang-format",
+            "path": "../../prebuilt/third_party/clang/linux-x64/bin/clang-format"
+        },
+        {
+            "label": "//tools/clang-tidy",
+            "name": "clang-tidy",
+            "path": "../../prebuilt/third_party/clang/linux-x64/bin/clang-tidy"
+        },
+        {
+            "label":
+                "//tools/fidl:fidl-lint",
+            "name":
+                "fidl-lint",
+            "path":
+                "../default.zircon/host-x64-linux-clang/obj/tools/fidl/fidl-lint.debug"
+        },
+        {
+            'label': '//tools/minfs',
+            'name': 'minfs',
+            'path': '../default.zircon/tools/minfs',
+        },
+        {
+            'label': '//tools/fvm',
+            'name': 'fvm',
+            'path': '../default.zircon/tools/fvm',
+        },
+        {
+            'label': '//tools/zbi',
+            'name': 'zbi',
+            'path': '../default.zircon/tools/zbi',
+        },
+    ])
+
   def mock_zircon_instructions(self):
     """Returns a mock zircon.json file."""
     return self.m.json.output({

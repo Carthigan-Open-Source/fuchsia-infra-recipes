@@ -224,6 +224,7 @@ def gen_rustdoc(api, docs_dir, build_dir, platform):
           build_dir,
       ])
 
+  # TODO(35609): Add tools to tool_paths.json.
   rust_bin_dir = api.path['start_dir'].join('prebuilt', 'third_party', 'rust',
                                             platform, 'bin')
   with api.context(
@@ -265,6 +266,7 @@ def gen_fidldoc(api, build_dir, host_cpu, output_name, dry_run):
                                      all_fidl_json_txt).splitlines()
 
   with api.context(cwd=build_dir):
+    # TODO(35609): Add to tool_paths.json.
     fidldoc_path = build_dir.join('host_%s/fidldoc' % host_cpu)
     api.step('run fidldoc', [
         fidldoc_path, '--verbose', '--path', '/reference/fidl/', '--out',
@@ -313,8 +315,7 @@ def gen_clang_doc(api, docs_dir, build_dir, gn_results, platform):
 
   with api.context(cwd=build_dir):
     api.step('run clang-doc', [
-        api.path['start_dir'].join('prebuilt', 'third_party', 'clang', platform,
-                                   'bin', 'clang-doc'), '--output',
+        gn_results.tool('clang-doc'), '--output',
         docs_dir.join('public', 'cpp'), '--public', '--format=html',
         compile_commands
     ])

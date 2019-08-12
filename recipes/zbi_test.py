@@ -198,10 +198,12 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants):
 
   # Analyze tests results.
   symbolizer_output = api.path['cleanup'].join('symbolizer-output.json')
+
+  # TODO(35609): Add to tool_paths.json.
   symbolize_tool = PrebuiltPath(api, api.path['start_dir'], 'tools',
                                 'symbolize').join('symbolize')
   clang_dir = PrebuiltPath(api, api.path['start_dir'], 'third_party', 'clang')
-  llvm_symbolizer = clang_dir.join('bin', 'llvm-symbolizer')
+  llvm_symbolizer = gn_results.tool('llvm-symbolizer')
   build_id_dirs = (
       gn_results.zircon_build_dir.join('.build-id'),
       clang_dir.join('lib', 'debug', '.build-id'),

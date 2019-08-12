@@ -72,6 +72,8 @@ def RunSteps(api, project, manifest, remote, cipd_packages):
         api.cipd.ensure(cipd_dir, pkgs)
   # Otherwise, rely on the ones downloaded as part of the checkout.
   else:
+    # TODO(35609): Replace with getting tool paths from gn_results.tool
+    # once all tools are in tool_paths.json.
     cipd_dir = checkout.root_dir.join('prebuilt', 'third_party')
 
   jiri_projects = api.jiri.project(projects=[project_name]).json.output

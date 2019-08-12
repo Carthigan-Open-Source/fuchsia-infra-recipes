@@ -45,21 +45,12 @@ PROPERTIES = {
 }
 
 
-def PrebuiltPath(api, checkout_root, *path):
-  """Returns the Path to the host-platform subdir under the given subdirs."""
-  path = list(path)
-  path.append('{os}-{arch}'.format(
-      os=api.platform.name,
-      arch={'intel': 'x64'}[api.platform.arch],
-  ))
-  return checkout_root.join('prebuilt', *path)
-
-
-def RunTestsOnHost(api, zircon_build_dir):
+def RunTestsOnHost(api, zircon_build_dir, llvm_symbolizer):
   """Runs host tests.
 
   Args:
     zircon_build_dir (Path): Path to the zircon_build directory.
+    llvm_symbolizer (Path): Path to the llvm-symbolizer tool.
   Returns:
     A FuchsiaTestResults representing the completed test.
   """
@@ -74,8 +65,6 @@ def RunTestsOnHost(api, zircon_build_dir):
   # one's PATH and the path to the symbolizer must be set as
   # ASAN_SYMBOLIZER_PATH. See the following for documentation:
   # https://clang.llvm.org/docs/AddressSanitizer.html#symbolizing-the-reports
-  llvm_symbolizer = PrebuiltPath(api, api.path['start_dir'], 'third_party',
-                                 'clang').join('bin', 'llvm-symbolizer')
   with api.context(env={"ASAN_SYMBOLIZER_PATH": llvm_symbolizer}):
 
     # Allow the runtests invocation to fail without resulting in a step failure.
@@ -132,7 +121,8 @@ def RunSteps(api, project, manifest, remote, variants):
         gn_results=gn_results,
         zircon_targets=['tools', 'legacy-host_tests'])
 
-  test_results = RunTestsOnHost(api, gn_results.zircon_build_dir)
+  test_results = RunTestsOnHost(api, gn_results.zircon_build_dir,
+                                gn_results.tool('llvm-symbolizer'))
   test_results.raise_failures()
 
 

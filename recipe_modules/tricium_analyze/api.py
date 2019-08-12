@@ -211,7 +211,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                                     'clang-format-diff.py'),
           args=[
               '-p1', '-i', '-style=file', '-sort-includes', '-binary',
-              self.cipd_dir.join('clang', self._platform, 'bin', 'clang-format')
+              self._gn_results.tool('clang-format')
           ],
           stdin=self.m.raw_io.input_text(data=paths.stdout))
 
@@ -239,7 +239,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
       results = self.m.step(
           'run', [
-              self._gn_results.zircon_build_dir.join('tools', 'fidl-lint'),
+              self._gn_results.tool('fidl-lint'),
               '--format=json',
               filename,
           ],
@@ -337,8 +337,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
       compile_commands = self._gn_results.filtered_compdb(
           self._compdb_filtered_paths)
 
-      clang_tidy = self.cipd_dir.join('clang', self._platform, 'bin',
-                                      'clang-tidy')
+      clang_tidy = self._gn_results.tool('clang-tidy')
       clang_tidy_diff = self.cipd_dir.join('clang', self._platform, 'share',
                                            'clang', 'clang-tidy-diff.py')
       warnings_file = self.m.path['cleanup'].join('clang_tidy_fixes.yaml')

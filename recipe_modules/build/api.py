@@ -47,6 +47,7 @@ IMAGES_JSON = 'images.json'
 ZEDBOOT_IMAGES_JSON = 'zedboot_images.json'
 TESTS_JSON = 'tests.json'
 ZIRCON_JSON = 'zircon.json'
+TOOL_PATHS_JSON = 'tool_paths.json'
 
 # Name of BigQuery project and table for uploading artifacts.
 BIGQUERY_PROJECT = 'fuchsia-infra'
@@ -74,6 +75,7 @@ class FuchsiaBuildResults(object):
                zircon_build_dir,
                board,
                product,
+               gn_results,
                images=None,
                archives=None):
     assert target in TARGETS
@@ -89,6 +91,7 @@ class FuchsiaBuildResults(object):
     self._archives = archives if archives else {}
     self._board = board
     self._product = product
+    self._gn_results = gn_results
     self._storage_full = None
 
   def get_artifacts(self, shards=None):
@@ -185,40 +188,41 @@ class FuchsiaBuildResults(object):
 
   @property
   def symbolize_tool(self):
-    """The path to the symbolize tool."""
+    """The path to the symbolize tool.
+
+    TODO(35609): Add to tool_paths.json manifest.
+    """
     return self.prebuilt_path('tools', 'symbolize').join('symbolize')
 
   @property
   def llvm_symbolizer(self):
     """The path to the llvm_symbolizer tool."""
-    return self.prebuilt_path('third_party',
-                              'clang').join('bin', 'llvm-symbolizer')
+    return self._gn_results.tool('llvm-symbolizer')
 
   @property
   def llvm_profdata(self):
     """The path to the llvm_profdata tool."""
-    return self.prebuilt_path('third_party',
-                              'clang').join('bin', 'llvm-profdata')
+    return self._gn_results.tool('llvm-profdata')
 
   @property
   def llvm_cov(self):
     """The path to the llvm_cov tool."""
-    return self.prebuilt_path('third_party', 'clang').join('bin', 'llvm-cov')
+    return self._gn_results.tool('llvm-cov')
 
   @property
   def zbi(self):
     """The path to the zbi tool."""
-    return self.zircon_build_dir.join('tools', 'zbi')
+    return self._gn_results.tool('zbi')
 
   @property
   def minfs(self):
     """The path to the minfs tool."""
-    return self.zircon_build_dir.join('tools', 'minfs')
+    return self._gn_results.tool('minfs')
 
   @property
   def fvm_tool(self):
     """The path to the fvm tool."""
-    return self.zircon_build_dir.join('tools', 'fvm')
+    return self._gn_results.tool('fvm')
 
   @property
   def storage_full(self):
@@ -312,6 +316,7 @@ class GNResults(object):
     self._image_manifest = None
     self._archives = None
     self._test_manifest = None
+    self._tools = None
     self._generated_sources = None
     self._zircon_generated_sources = None
     self._fuchsia_compdb = None
@@ -419,6 +424,24 @@ class GNResults(object):
               ['//generated_header.h']),
       ).json.output
     return self._zircon_generated_sources
+
+  def tool(self, name):
+    """Returns the path to the specified tool provided from the tool_paths
+    manifest.
+    """
+    if not self._tools:
+      self._tools = {}
+      tool_paths_manifest = self._api.json.read(
+          'read tool_paths manifest',
+          self._fuchsia_build_dir.join(TOOL_PATHS_JSON),
+          step_test_data=self._api.build.test_api.mock_tool_paths_manifest
+      ).json.output
+      for tool in tool_paths_manifest:
+        assert tool['name'] not in self._tools, 'only one tool with name %s is allowed' % tool['name']
+        tool_path = self._api.path.abs_to_path(
+            self._api.path.realpath(self._fuchsia_build_dir.join(tool['path'])))
+        self._tools[tool['name']] = tool_path
+    return self._tools[name]
 
   def filtered_compdb(self, filters):
     """The path to a merged compilation database, filtered via the passed filters."""
@@ -925,9 +948,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         than indicating all targets should be built.
     """
     # Set the path to Ninja executable since it is not installed from CIPD.
-    self.m.ninja.set_path(
-        self._prebuilt_path(checkout_root, 'third_party',
-                            'ninja').join('ninja'))
+    self.m.ninja.set_path(gn_results.tool('ninja'))
 
     targets = list(targets)
     zircon_targets = list(zircon_targets)
@@ -1086,6 +1107,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           checkout_root=checkout_root,
           board=board,
           product=product,
+          gn_results=gn_results,
           images=images,
           archives=archives,
       )
@@ -1267,6 +1289,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     """
     platform_dirname = '%s-x%d' % (self.m.platform.name, self.m.platform.bits)
     root_dir = build_results.checkout_root
+
+    # TODO(35609): Add to tool_paths.json manifest.
     dart_binary_path = root_dir.join('topaz', 'tools', 'prebuilt-dart-sdk',
                                      platform_dirname, 'bin', 'dart')
     blobstats_src_dir = root_dir.join('scripts', 'blobstats')
