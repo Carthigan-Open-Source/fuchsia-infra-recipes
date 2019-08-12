@@ -362,12 +362,6 @@ class _ShardedTestRunner(object):
     ensure_file = self._api.cipd.EnsureFile()
     dimensions = {'pool': 'fuchsia.tests'}
 
-    # TODO(INTK-1284): Remove me once NUCs across both labs are stable, or once
-    # the 1842 lab is no more.
-    if shard.device_type == "Intel NUC Kit NUC7i5DNHE":  # pragma: no cover
-      # This forces the task to run on a stable NUC in 1950.
-      dimensions['zone'] = 'us'
-
     if shard.device_type == 'QEMU':
       dimensions.update(os='Debian', cpu=build_artifacts.target, kvm='1')
     else:
