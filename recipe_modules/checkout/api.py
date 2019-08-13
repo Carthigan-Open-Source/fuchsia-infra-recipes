@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import functools
 import re
 
 from recipe_engine import recipe_api
@@ -54,6 +55,25 @@ class CheckoutResults(object):
       )
 
 
+def _nest(func):
+  """Nest function call within "checkout" step.
+
+  Check whether already inside a "checkout" step since some public methods
+  in CheckoutApi call other public methods.
+  """
+  @functools.wraps(func)
+  def wrapper(self, *args, **kwargs):
+    if not getattr(self, '_nested', False):
+      with self.m.step.nest('checkout'):
+        self._nested = True
+        ret = func(self, *args, **kwargs)
+        self._nested = False
+        return ret
+    else:
+      return func(self, *args, **kwargs)
+  return wrapper
+
+
 class CheckoutApi(recipe_api.RecipeApi):
   """An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds."""
 
@@ -68,6 +88,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     self._remote = remote
     self._use_snapshot = use_snapshot
     self._is_release_version = is_release_version
+    self._nested = False
 
   def __call__(self):
     build = self.m.buildbucket.build
@@ -96,6 +117,7 @@ class CheckoutApi(recipe_api.RecipeApi):
 
     return checkout
 
+  @_nest
   def with_options(self,
                    path,
                    manifest,
@@ -159,6 +181,7 @@ class CheckoutApi(recipe_api.RecipeApi):
 
     return self.m.jiri.emit_source_manifest()
 
+  @_nest
   def from_patchset(self,
                     path,
                     manifest,
@@ -219,6 +242,7 @@ class CheckoutApi(recipe_api.RecipeApi):
       self.m.jiri.run_hooks(local_manifest=True)
       self.m.jiri.fetch_packages(local_manifest=True)
 
+  @_nest
   def from_commit(self, manifest, remote, commit, project, run_hooks,
                   timeout_secs):
     """Populates a Jiri checkout from a remote manifest and Gitiles commmit.
@@ -281,6 +305,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     if run_hooks:
       self.m.jiri.run_hooks()
 
+  @_nest
   def fuchsia_with_options(self,
                            path,
                            build,
@@ -314,38 +339,38 @@ class CheckoutApi(recipe_api.RecipeApi):
     Returns:
       A CheckoutResults containing details of the checkout.
     """
-    with self.m.step.nest("checkout"):
-      try:
-        source_manifest = self.with_options(
-            path,
-            manifest,
-            remote,
-            project=project,
-            rebase_revision=rebase_revision,
-            attributes=attributes,
-            build_input=build.input,
-            timeout_secs=timeout_secs,
-        )
-      except self.m.jiri.RebaseError:
-        # A failure to rebase is closer to user error than an infra failure.
-        # It can be fixed by the user by rebasing their change and then
-        # retrying the patch. The infrastructure is working properly.
-        raise
-      except recipe_api.StepFailure as e:
-        # All other failures are the infra's fault.
-        raise recipe_api.InfraFailure(e.name or e.reason, result=e.result)
+    try:
+      source_manifest = self.with_options(
+          path,
+          manifest,
+          remote,
+          project=project,
+          rebase_revision=rebase_revision,
+          attributes=attributes,
+          build_input=build.input,
+          timeout_secs=timeout_secs,
+      )
+    except self.m.jiri.RebaseError:
+      # A failure to rebase is closer to user error than an infra failure.
+      # It can be fixed by the user by rebasing their change and then
+      # retrying the patch. The infrastructure is working properly.
+      raise
+    except recipe_api.StepFailure as e:
+      # All other failures are the infra's fault.
+      raise recipe_api.InfraFailure(e.name or e.reason, result=e.result)
 
-      with self.m.context(infra_steps=True):
-        snapshot_file = self.m.path['cleanup'].join('jiri.snapshot')
-        self.m.jiri.snapshot(snapshot_file)
-        return self.finalize_checkout(
-            path=path,
-            snapshot_file=snapshot_file,
-            is_from_snapshot=False,
-            is_release_version=is_release_version,
-            source_manifest=source_manifest,
-        )
+    with self.m.context(infra_steps=True):
+      snapshot_file = self.m.path['cleanup'].join('jiri.snapshot')
+      self.m.jiri.snapshot(snapshot_file)
+      return self.finalize_checkout(
+          path=path,
+          snapshot_file=snapshot_file,
+          is_from_snapshot=False,
+          is_release_version=is_release_version,
+          source_manifest=source_manifest,
+      )
 
+  @_nest
   def from_commit_snapshot(self, path, gitiles_commit, attributes=()):
     """Uses Jiri to check out Fuchsia from a Jiri snapshot and Gitiles commit.
 
@@ -382,6 +407,7 @@ class CheckoutApi(recipe_api.RecipeApi):
       return self._checkout_snapshot(
           path=path, snapshot_repo_dir=snapshot_repo_dir, attributes=attributes)
 
+  @_nest
   def from_patchset_snapshot(self, path, gerrit_change, attributes=()):
     """Uses Jiri to check out Fuchsia from a Jiri snapshot from a Gerrit patch.
     The root of the checkout is returned via CheckoutResults.root_dir.

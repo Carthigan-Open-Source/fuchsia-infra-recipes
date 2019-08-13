@@ -330,7 +330,7 @@ def GenTests(api):
   ])
 
   def source_manifest_for_cq(use_snapshot=False):
-    step_name = '%sjiri source-manifest' % ('' if use_snapshot else 'checkout.')
+    step_name = 'checkout.jiri source-manifest'
     return api.step_data(
         step_name,
         api.json.output(

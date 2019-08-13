@@ -223,7 +223,8 @@ def GenTests(api):
       manifest=api.path['cleanup'].join('snapshot_repo', 'snapshot'),
       element_type='project',
       element_name='topaz',
-      test_output={'path': 'topaz'})
+      test_output={'path': 'topaz'},
+      nesting='checkout')
 
   yield api.checkout.test(
       'from_snapshot_dot_path',
@@ -237,7 +238,8 @@ def GenTests(api):
       manifest=api.path['cleanup'].join('snapshot_repo', 'snapshot'),
       element_type='project',
       element_name='topaz',
-      test_output={'path': '.'})
+      test_output={'path': '.'},
+      nesting='checkout')
 
   yield api.checkout.test(
       'from_snapshot_not_tryjob',
@@ -253,7 +255,8 @@ def GenTests(api):
       manifest=api.path['cleanup'].join('snapshot_repo', 'snapshot'),
       element_type='project',
       element_name='topaz',
-      test_output={'path': 'topaz'})
+      test_output={'path': 'topaz'},
+      nesting='checkout')
 
   yield api.checkout.test(
       'from_snapshot_tryjob_builder_tester',
@@ -268,7 +271,8 @@ def GenTests(api):
       manifest=api.path['cleanup'].join('snapshot_repo', 'snapshot'),
       element_type='project',
       element_name='topaz',
-      test_output={'path': 'topaz'})
+      test_output={'path': 'topaz'},
+      nesting='checkout')
 
   yield api.checkout.test(
       'from_snapshot_not_tryjob_builder_tester',
@@ -284,7 +288,8 @@ def GenTests(api):
       manifest=api.path['cleanup'].join('snapshot_repo', 'snapshot'),
       element_type='project',
       element_name='topaz',
-      test_output={'path': 'topaz'})
+      test_output={'path': 'topaz'},
+      nesting='checkout')
 
   yield api.checkout.test(
       'sso_manifest_remote',
