@@ -677,6 +677,10 @@
   {
     "cmd": [
       "[CLEANUP]/cipd/covargs",
+      "-level",
+      "debug",
+      "-json-output",
+      "/path/to/tmp/json",
       "-output-dir",
       "[CLEANUP]/coverage",
       "-llvm-profdata",
@@ -690,7 +694,12 @@
       "-symbolize-dump",
       "[CLEANUP]/symbolizer-output.json"
     ],
-    "name": "covargs"
+    "name": "covargs",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@json.output[covargs-output.json] (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output[covargs-output.json] (exception)@No JSON object could be decoded@@@",
+      "@@@STEP_LOG_END@json.output[covargs-output.json] (exception)@@@"
+    ]
   },
   {
     "cmd": [],

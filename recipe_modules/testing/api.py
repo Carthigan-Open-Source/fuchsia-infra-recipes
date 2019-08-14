@@ -37,6 +37,8 @@ TEST_SUMMARY_JSON = 'summary.json'
 KERNEL_LOG = 'kernel_log.txt'
 SYMBOLIZED_LOGS = 'symbolized_logs.txt'
 SYMBOLIZER_OUTPUT_JSON = 'symbolizer-output.json'
+COVARGS_LOG_LEVEL = 'debug'
+COVARGS_OUTPUT_JSON = 'covargs-output.json'
 
 # The log level to use for botanist invocations in test tasks. Can be one of
 # "fatal", "error", "warning", "info", "debug", or "trace", where "trace" is
@@ -48,7 +50,6 @@ BOTANIST_DEVICE_CONFIG = '/etc/botanist/config.json'
 
 # System path at which authorized SSH keys are stored.
 AUTHORIZED_KEY_PATH = 'data/ssh/authorized_keys'
-
 
 class FuchsiaTestResults(object):
   """Represents the result of testing of a Fuchsia build."""
@@ -745,6 +746,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     cmd = [
         cipd_dir.join('covargs'),
+        '-level',
+        COVARGS_LOG_LEVEL,
+        '-json-output',
+        self.m.json.output(name=COVARGS_OUTPUT_JSON),
         '-output-dir',
         output_dir,
         '-llvm-profdata',
