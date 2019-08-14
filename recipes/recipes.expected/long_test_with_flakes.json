@@ -259,6 +259,9 @@
     "cmd": [],
     "name": "get_affected_recipes",
     "~followup_annotations": [
+      "@@@STEP_LOG_LINE@all recipes@fuchsia@@@",
+      "@@@STEP_LOG_LINE@all recipes@recipes@@@",
+      "@@@STEP_LOG_END@all recipes@@@",
       "@@@STEP_LOG_LINE@changed files (raw)@recipes/fuchsia.py@@@",
       "@@@STEP_LOG_LINE@changed files (raw)@recipes/foo@@@",
       "@@@STEP_LOG_LINE@changed files (raw)@recipes/non_expected_json_file.json@@@",
@@ -280,7 +283,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[START_DIR]/infra/recipes/recipes"
+      "[START_DIR]/infra/recipes/recipes",
+      "--recursive"
     ],
     "infra_step": true,
     "name": "get_affected_recipes.ls-recipes",

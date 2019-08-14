@@ -58,29 +58,29 @@ def get_affected_recipes(api):
   """Collect affected recipes. For now assume we care about all recipes."""
 
   with api.step.nest('get_affected_recipes') as parent_step:
-    recipes_path = api.path['start_dir'].join('infra').join('recipes')
-    recipe_files = api.file.listdir(
-        'ls-recipes',
-        recipes_path.join('recipes'),
-        test_data=['recipes.py', 'fuchsia.py', 'sdk.expected', 'foo'])
+    recipes_root = api.path['start_dir'].join('infra').join('recipes')
+    recipes_dir = recipes_root.join('recipes')
+    recipe_files = api.file.listdir('ls-recipes', recipes_dir, recursive=True)
+
     recipes = []
     for recipe_file in recipe_files:
-      name, ext = api.path.splitext(recipe_file)
+      path = os.path.relpath(
+          api.path.realpath(recipe_file), api.path.realpath(recipes_dir))
+      # Files inside folders that end in ".resources" are never recipes.
+      if os.path.dirname(path).endswith('.resources'):
+        continue
+
+      name, ext = os.path.splitext(path)
       if ext == '.py':
-        recipes.append(api.path.basename(name))
+        recipes.append(name)
+
+    parent_step.presentation.logs['all recipes'] = recipes
 
     # Note that this command looks at the differences present in the most
     # recent commit. It ignores any local changes.
     # TODO(IN-1239) do something intelligent if local changes are present
-    with api.context(cwd=recipes_path):
-      changed_files = api.git.get_changed_files(
-          commit='HEAD',
-          test_data=[
-              'recipes/fuchsia.py',
-              'recipes/foo',
-              'recipes/non_expected_json_file.json',
-              'recipe_modules/foo/full.expected/bar.json',
-          ])
+    with api.context(cwd=recipes_root):
+      changed_files = api.git.get_changed_files(commit='HEAD')
     parent_step.presentation.logs['changed files (raw)'] = changed_files
 
     def is_expected_json(path):
@@ -98,7 +98,7 @@ def get_affected_recipes(api):
         filtered_changed_files or ['no changed files'])
 
     res = api.step('recipes-analyze', [
-        recipes_path.join('recipes.py'), 'analyze',
+        recipes_root.join('recipes.py'), 'analyze',
         api.json.input({
             'recipes': recipes,
             'files': filtered_changed_files
@@ -423,17 +423,40 @@ def GenTests(api):
         'launch/collect.{}.launch.{}.led launch'.format(n, name),
         stdout=api.json.output(launch_data))
 
-  def affected_recipes_data(recipes,
+  def affected_recipes_data(affected_recipes,
+                            recipe_files=None,
+                            changed_files=None,
                             error=None,
                             invalid_recipes=(),
                             step_name='get_affected_recipes.recipes-analyze'):
+    if not recipe_files:
+      recipe_files = ['foo', 'fuchsia.py', 'recipes.py', 'sdk.expected']
+    res = api.step_data(
+        'get_affected_recipes.ls-recipes',
+        stdout=api.raw_io.output(
+            ''.join('{}\n'.format(x) for x in recipe_files)))
+
+    if not changed_files:
+      changed_files = [
+          'recipes/fuchsia.py',
+          'recipes/foo',
+          'recipes/non_expected_json_file.json',
+          'recipe_modules/foo/full.expected/bar.json',
+      ]
+    res += api.step_data(
+        'get_affected_recipes.git diff-tree',
+        stdout=api.raw_io.output(
+            ''.join('{}\0'.format(x) for x in changed_files)))
+
     output = {
-        'recipes': list(recipes),
+        'recipes': list(affected_recipes),
         'error': error or '',
         'invalidRecipes': list(invalid_recipes),
     }
     retcode = -1 if error else 0
-    return api.step_data(step_name, api.json.output(output), retcode=retcode)
+    res += api.step_data(step_name, api.json.output(output), retcode=retcode)
+
+    return res
 
   yield (api.test('cq_try') +
          api.gitiles.refs('refs', ['refs/heads/master', 'c' * 40]) +
@@ -478,6 +501,16 @@ def GenTests(api):
     return api.override_step_data(
         'launch/collect.{}.collect.collect'.format(n),
         api.swarming.collect(results))
+
+  yield (
+      api.test('recursive_ls') +
+      props() +
+      ci_build +
+      api.commit_queue.test_data('empty') +
+      affected_recipes_data(
+          affected_recipes=[],
+          recipe_files=['fuchsia/fuchsia.py', 'abc.resources/bar.py', 'abc.py'],
+      ))
 
   yield (
       api.test('two_pass_one_skip') +

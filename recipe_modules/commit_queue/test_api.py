@@ -172,6 +172,33 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
       >
     >
     """,
+    'empty': """
+    submit_options: <
+      max_burst: 4
+      burst_delay: <
+        seconds: 480
+      >
+    >
+
+    config_groups: <
+      gerrit: <
+        url: "https://fuchsia-review.googlesource.com"
+        projects: <
+          name: "experiences"
+          ref_regexp: "refs/heads/.+"
+        >
+      >
+      verifiers: <
+        gerrit_cq_ability: <
+          committer_list: "project-fuchsia-committers"
+          dry_run_access_list: "project-fuchsia-tryjob-access"
+        >
+        tree_status: <
+          url: "https://fuchsia-stem-status.appspot.com"
+        >
+      >
+    >
+    """,
 }
 
 
