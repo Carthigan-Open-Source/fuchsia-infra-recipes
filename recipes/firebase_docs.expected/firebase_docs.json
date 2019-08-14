@@ -921,7 +921,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/buildtools/gn",
+      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "desc",
       "[START_DIR]/out/default",
       "//*",
@@ -972,14 +972,14 @@
   },
   {
     "cmd": [
-      "[START_DIR]/buildtools/linux-x64/rust/bin/cargo",
+      "[START_DIR]/prebuilt/third_party/rust/linux-x64/bin/cargo",
       "doc",
       "--target=x86_64-fuchsia"
     ],
     "cwd": "[START_DIR]/third_party/rust_crates",
     "env": {
-      "RUSTC": "[START_DIR]/buildtools/linux-x64/rust/bin/rustc",
-      "RUSTDOC": "[START_DIR]/buildtools/linux-x64/rust/bin/rustdoc"
+      "RUSTC": "[START_DIR]/prebuilt/third_party/rust/linux-x64/bin/rustc",
+      "RUSTDOC": "[START_DIR]/prebuilt/third_party/rust/linux-x64/bin/rustdoc"
     },
     "name": "rustdoc.cargo doc third_party/rust_crates",
     "~followup_annotations": [

@@ -23,6 +23,7 @@ DEPS = [
     'recipe_engine/context',
     'recipe_engine/json',
     'recipe_engine/path',
+    'recipe_engine/platform',
     'recipe_engine/properties',
     'recipe_engine/raw_io',
     'recipe_engine/step',
@@ -70,12 +71,14 @@ def gndoc(api, args, out_file):
   api.step("gndoc", gndoc_cmd)
 
 
-def gn_gen(api, args, build_dir, outfile, target, root=None):
+def gn_gen(api, args, build_dir, outfile, target, platform, root=None):
+  gn = api.path['start_dir'].join('prebuilt', 'third_party', 'gn', platform,
+                                  'gn')
   # The build directory is root_build_dir, as this will end up in the
   # generated documenation for any arg that is declared in this directory.
   # $root_build_dir is a clear way to indicate from where the arg is named.
   gen_args = [
-      api.path['start_dir'].join('buildtools', 'gn'),
+      gn,
       'gen',
       build_dir,
   ]
@@ -87,26 +90,23 @@ def gn_gen(api, args, build_dir, outfile, target, root=None):
 
   api.step(
       'gn args --list (%s)' % target,
-      [
-          api.path['start_dir'].join('buildtools', 'gn'), 'args', build_dir,
-          '--list', '--json'
-      ],
+      [gn, 'args', build_dir, '--list', '--json'],
       stdout=api.raw_io.output(leak_to=outfile),
   )
 
 
-def gen_zircon_gndoc(api):
+def gen_zircon_gndoc(api, platform):
   zircon_path = api.path['start_dir'].join('zircon')
   zircon_data = api.path['cleanup'].join('zircon.json')
 
   with api.context(cwd=zircon_path):
     gn_gen(api, [], api.path['start_dir'].join('out', 'build-zircon'),
-           zircon_data, 'zircon', zircon_path)
+           zircon_data, 'zircon', platform, zircon_path)
 
   gndoc(api, ["-in", zircon_data], 'zircon_build_arguments.md')
 
 
-def gen_gndoc(api, packages):
+def gen_gndoc(api, packages, platform):
   gndoc_args = []
   # Generate a gn args json file for each build target.
   for target in TARGET_CPU:
@@ -121,7 +121,7 @@ def gen_gndoc(api, packages):
     data = api.path['cleanup'].join('%s.json' % target)
 
     gn_gen(api, args, api.path['start_dir'].join('root_build_dir'), data,
-           target)
+           target, platform)
     # Add targets to gndoc command
     gndoc_args.extend(["-in", api.path['cleanup'].join('%s.json' % target)])
 
@@ -144,11 +144,23 @@ def RunSteps(api, project, manifest, remote, packages, run_gndoc, do_zircon):
       project=project,
   )
 
+  cpu = {
+      'intel': {
+          32: '386',
+          64: 'x64',
+      },
+      'arm': {
+          32: 'armv6',
+          64: 'arm64',
+      },
+  }[api.platform.arch][api.platform.bits]
+  platform = '%s-%s' % (api.platform.name.replace('win', 'windows'), cpu)
+
   if run_gndoc:
     with api.step.nest('gndoc'):
       if do_zircon:
-        gen_zircon_gndoc(api)
-      gen_gndoc(api, packages)
+        gen_zircon_gndoc(api, platform)
+      gen_gndoc(api, packages, platform)
 
   api.auto_roller.attempt_roll(
       gerrit_project='fuchsia',

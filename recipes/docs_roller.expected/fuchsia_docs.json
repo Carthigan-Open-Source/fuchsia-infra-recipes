@@ -220,7 +220,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/buildtools/gn",
+      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
       "[START_DIR]/root_build_dir",
       "--args=import(\"//boards/arm64.gni\") import(\"//products/core.gni\") base_package_labels += [\"//fuchsia/packages:default\"]"
@@ -232,7 +232,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/buildtools/gn",
+      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "args",
       "[START_DIR]/root_build_dir",
       "--list",
@@ -245,7 +245,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/buildtools/gn",
+      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
       "[START_DIR]/root_build_dir",
       "--args=import(\"//boards/x64.gni\") import(\"//products/core.gni\") base_package_labels += [\"//fuchsia/packages:default\"]"
@@ -257,7 +257,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/buildtools/gn",
+      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "args",
       "[START_DIR]/root_build_dir",
       "--list",

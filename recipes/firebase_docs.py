@@ -184,7 +184,8 @@ def gen_rustdoc(api, docs_dir, build_dir, platform):
   '''
   step_result = api.step(
       'gn desc', [
-          api.path['start_dir'].join('buildtools', 'gn'),
+          api.path['start_dir'].join('prebuilt', 'third_party', 'gn', platform,
+                                     'gn'),
           'desc',
           build_dir,
           '//*',
@@ -220,8 +221,8 @@ def gen_rustdoc(api, docs_dir, build_dir, platform):
           build_dir,
       ])
 
-  rust_bin_dir = api.path['start_dir'].join('buildtools', platform, 'rust',
-                                            'bin')
+  rust_bin_dir = api.path['start_dir'].join('prebuilt', 'third_party', 'rust',
+                                            platform, 'bin')
   with api.context(
       env={
           'RUSTC': rust_bin_dir.join('rustc'),
@@ -309,8 +310,8 @@ def gen_clang_doc(api, docs_dir, build_dir, gn_results, platform):
 
   with api.context(cwd=build_dir):
     api.step('run clang-doc', [
-        api.path['start_dir'].join('prebuilt', 'third_party', 'clang',
-                                   platform, 'bin', 'clang-doc'), '--output',
+        api.path['start_dir'].join('prebuilt', 'third_party', 'clang', platform,
+                                   'bin', 'clang-doc'), '--output',
         docs_dir.join('public', 'cpp'), '--public', '--format=html',
         compile_commands
     ])
