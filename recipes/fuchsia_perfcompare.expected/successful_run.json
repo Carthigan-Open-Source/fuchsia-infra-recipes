@@ -2054,26 +2054,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "blah\nblah\n",
-      "[CLEANUP]/symbolizer-output.json"
-    ],
-    "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 1 of 2.task results.symbolizer-output.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@symbolizer-output.json@blah@@@",
-      "@@@STEP_LOG_LINE@symbolizer-output.json@blah@@@",
-      "@@@STEP_LOG_END@symbolizer-output.json@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/out/default.zircon/tools/minfs",
       "[CLEANUP]/swarming_tmp_6/1/output.fs",
       "cp",
@@ -2188,26 +2168,6 @@
       "@@@STEP_LOG_END@json.output[symbolizer-output.json] (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output[symbolizer-output.json] (exception)@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "blah\nblah\n",
-      "[CLEANUP]/symbolizer-output.json"
-    ],
-    "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 2 of 2.task results.symbolizer-output.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@symbolizer-output.json@blah@@@",
-      "@@@STEP_LOG_LINE@symbolizer-output.json@blah@@@",
-      "@@@STEP_LOG_END@symbolizer-output.json@@@"
     ]
   },
   {
@@ -2345,26 +2305,6 @@
   },
   {
     "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "blah\nblah\n",
-      "[CLEANUP]/symbolizer-output.json"
-    ],
-    "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 1 of 2.task results.symbolizer-output.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@symbolizer-output.json@blah@@@",
-      "@@@STEP_LOG_LINE@symbolizer-output.json@blah@@@",
-      "@@@STEP_LOG_END@symbolizer-output.json@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/out/default.zircon/tools/minfs",
       "[CLEANUP]/swarming_tmp_8/1/output.fs",
       "cp",
@@ -2479,26 +2419,6 @@
       "@@@STEP_LOG_END@json.output[symbolizer-output.json] (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output[symbolizer-output.json] (exception)@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "blah\nblah\n",
-      "[CLEANUP]/symbolizer-output.json"
-    ],
-    "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 2 of 2.task results.symbolizer-output.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@symbolizer-output.json@blah@@@",
-      "@@@STEP_LOG_LINE@symbolizer-output.json@blah@@@",
-      "@@@STEP_LOG_END@symbolizer-output.json@@@"
     ]
   },
   {
