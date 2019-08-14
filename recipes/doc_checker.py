@@ -8,6 +8,7 @@ Requires topaz source to be present in the manifest.
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    'infra/build',
     'infra/checkout',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
@@ -27,52 +28,42 @@ PROPERTIES = {
         Property(kind=str, help='Remote manifest repository'),
 }
 
-DART_PUBSPEC = """name: doc_checker
-dependencies:
-  args:
-    path: '../../../third_party/dart-pkg/pub/args'
-  markdown:
-    path: '../../../third_party/dart-pkg/pub/markdown'
-  http:
-    path: '../../../third_party/dart-pkg/pub/http'
-  path:
-    path: '../../../third_party/dart-pkg/pub/path'
-
-dependency_overrides:
-  args:
-    path: '../../../third_party/dart-pkg/pub/args'
-  markdown:
-    path: '../../../third_party/dart-pkg/pub/markdown'
-  http:
-    path: '../../../third_party/dart-pkg/pub/http'
-  path:
-    path: '../../../third_party/dart-pkg/pub/path'
-"""
-
 
 def RunSteps(api, project, remote, manifest):
+  checkout_root_dir = api.path['start_dir']
   checkout = api.checkout.fuchsia_with_options(
-      path=api.path['start_dir'],
+      path=checkout_root_dir,
       build=api.buildbucket.build,
       manifest=manifest,
       remote=remote,
       project=project,
   )
-  arch = {'intel': 'x', 'arm': 'arm'}
-  platform_dirname = '%s-%s%d' % (api.platform.name, arch[api.platform.arch],
-                                  api.platform.bits)
-  dart_sdk_path = checkout.root_dir.join('topaz', 'tools', 'prebuilt-dart-sdk',
-                                         platform_dirname, 'bin')
-  doc_checker_dir = checkout.root_dir.join('topaz', 'tools', 'doc_checker')
-  api.file.write_text('write doc_checker pubspec.yaml',
-                      doc_checker_dir.join('pubspec.yaml'), DART_PUBSPEC)
-  with api.context(cwd=doc_checker_dir):
-    api.step('pub_install', [dart_sdk_path.join('pub'), 'install'])
-  doc_checker_path = doc_checker_dir.join('bin', 'main.dart')
+
+  fuchsia_build_dir = checkout_root_dir.join('out', 'default')
+  doc_checker_output_path = 'host_x64/dart-tools/doc_checker'
+  with api.step.nest('build'):
+    gn_results = api.build.gen(
+        checkout_root=checkout_root_dir,
+        fuchsia_build_dir=fuchsia_build_dir,
+        # Target doesn't matter since it's a host-side target
+        target='x64',
+        build_type='debug',
+        packages=['//topaz/packages/tools:doc_checker'],
+        # Product doesn't matter; bringup.gni is faster that core.gni
+        product='products/bringup.gni',
+    )
+
+    api.build.ninja(
+        checkout_root=checkout_root_dir,
+        gn_results=gn_results,
+        targets=[doc_checker_output_path],
+        # Skip building zircon since it is unnecessary
+        build_zircon=False,
+    )
+
+  doc_checker_path = fuchsia_build_dir.join(doc_checker_output_path)
   with api.context(cwd=checkout.root_dir):
-    api.step(
-        'doc_check',
-        [dart_sdk_path.join('dart'), doc_checker_path, '--local-links-only'])
+    api.step('doc_check', [doc_checker_path, '--local-links-only'])
 
 
 def GenTests(api):
