@@ -597,6 +597,26 @@
   },
   {
     "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "blah\nblah\n",
+      "[CLEANUP]/Vim2-symbolizer-output.json"
+    ],
+    "infra_step": true,
+    "name": "Vim2 test results.symbolizer-output.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@Vim2-symbolizer-output.json@blah@@@",
+      "@@@STEP_LOG_LINE@Vim2-symbolizer-output.json@blah@@@",
+      "@@@STEP_LOG_END@Vim2-symbolizer-output.json@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[CLEANUP]/build-artifacts_tmp_1/minfs",
       "[CLEANUP]/swarming_tmp_3/0/out.tar",
       "cp",
@@ -670,6 +690,42 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "hello world!",
+      "[CLEANUP]/swarming_tmp_3/0/kernel_log.txt"
+    ],
+    "infra_step": true,
+    "name": "upload Vim2 test results.write kernel_log.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@kernel_log.txt@hello world!@@@",
+      "@@@STEP_LOG_END@kernel_log.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/Vim2-symbolizer-output.json",
+      "[CLEANUP]/swarming_tmp_3/0/symbolized_logs.txt"
+    ],
+    "infra_step": true,
+    "name": "upload Vim2 test results.copy symbolized_logs.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

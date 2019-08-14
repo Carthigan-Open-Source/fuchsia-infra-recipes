@@ -578,6 +578,26 @@
     ]
   },
   {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "blah\nblah\n",
+      "[CLEANUP]/Linux-symbolizer-output.json"
+    ],
+    "infra_step": true,
+    "name": "Linux test results.symbolizer-output.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@Linux-symbolizer-output.json@blah@@@",
+      "@@@STEP_LOG_LINE@Linux-symbolizer-output.json@blah@@@",
+      "@@@STEP_LOG_END@Linux-symbolizer-output.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "Linux test results.ensure bsdtar",
     "~followup_annotations": [
@@ -689,6 +709,42 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "hello world!",
+      "[CLEANUP]/swarming_tmp_3/0/kernel_log.txt"
+    ],
+    "infra_step": true,
+    "name": "upload Linux test results.write kernel_log.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@kernel_log.txt@hello world!@@@",
+      "@@@STEP_LOG_END@kernel_log.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/Linux-symbolizer-output.json",
+      "[CLEANUP]/swarming_tmp_3/0/symbolized_logs.txt"
+    ],
+    "infra_step": true,
+    "name": "upload Linux test results.copy symbolized_logs.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

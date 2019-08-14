@@ -34,6 +34,8 @@ TEST_RESULTS_MINFS_NAME = 'output.fs'
 SERIAL_LOG_NAME = 'serial.txt'
 SYSLOG_NAME = 'syslog.txt'
 TEST_SUMMARY_JSON = 'summary.json'
+KERNEL_LOG = 'kernel_log.txt'
+SYMBOLIZED_LOGS = 'symbolized_logs.txt'
 SYMBOLIZER_OUTPUT_JSON = 'symbolizer-output.json'
 
 # The log level to use for botanist invocations in test tasks. Can be one of
@@ -188,6 +190,19 @@ class FuchsiaTestResults(object):
               'test output files should not be named %s' % TEST_SUMMARY_JSON)
           self._api.file.write_text('write %s' % TEST_SUMMARY_JSON,
                                     summary_path, self._raw_summary)
+        # Also upload symbolized logs and kernel output.
+        if self._zircon_kernel_log:
+          kernel_log_path = self.output_dir.join(KERNEL_LOG)
+          self._api.file.write_text('write %s' % KERNEL_LOG,
+                                    kernel_log_path, self._zircon_kernel_log)
+        if self._symbolizer_output:
+          # symbolizer_output is already a file we need to copy it to the
+          # outputs folder
+          symbolized_logs_path = self.output_dir.join(SYMBOLIZED_LOGS)
+          self._api.file.copy('copy %s' % SYMBOLIZED_LOGS,
+                              self._symbolizer_output,
+                              symbolized_logs_path)
+
         self._upload_outputs(gcs_bucket)
         if upload_to_catapult:
           self._api.upload.test_outputs_to_catapult(self._output_dir)
@@ -773,7 +788,19 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                  build_id_dirs=(),
                  ids_txt=None,
                  json_output=None):
-    """Invokes zircon's symbolization script to symbolize the given data."""
+    """Invokes zircon's symbolization script to symbolize the given data.
+
+    Args:
+      symbolize_tool (Path): The path to the symbolize tool.
+      llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
+      data (String): Step output.
+      level (String): Debug level passed to the symbolize tool.
+      build_id_dirs (seq(Path)): A list of build-id directories.
+      ids_txt (Path|None): The path to the ids.txt file, which maps ELF
+        build-ids, to file paths.
+      ids_txt: Ids of the build artifacts.
+      json_output: A string with the path to save the symbolizer output to.
+    """
     assert build_id_dirs or ids_txt,\
         'one of ids.txt or a build-id directory must be supplied'
     prev_step = self.m.step.active_result
@@ -804,6 +831,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         lambda: self.m.raw_io.test_api.stream_output('blah\nblah\n'),
         infra_step=True)
     symbolized_lines = symbolize_result.stdout.splitlines()
+    self.m.file.write_text(SYMBOLIZER_OUTPUT_JSON,
+                           json_output, symbolize_result.stdout)
     if symbolized_lines:
       prev_step.presentation.logs['symbolized logs'] = symbolized_lines
 
