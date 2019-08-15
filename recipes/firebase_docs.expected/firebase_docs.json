@@ -963,6 +963,7 @@
       "[START_DIR]/out/default"
     ],
     "env": {
+      "FUCHSIA_BUILD_DIR": "[START_DIR]/out/default",
       "FUCHSIA_DIR": "[START_DIR]"
     },
     "name": "rustdoc.rustdoc //topaz/target:target_cargo",

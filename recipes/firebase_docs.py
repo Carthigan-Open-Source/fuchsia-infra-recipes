@@ -211,7 +211,11 @@ def gen_rustdoc(api, docs_dir, build_dir, platform):
       skipped.append(target)
       continue
 
-    with api.context(env={'FUCHSIA_DIR': api.path['start_dir']}):
+    with api.context(
+        env={
+            'FUCHSIA_DIR': api.path['start_dir'],
+            'FUCHSIA_BUILD_DIR': build_dir,
+        }):
       api.step('rustdoc %s' % target, [
           api.path['start_dir'].join('tools', 'devshell', 'contrib', 'lib',
                                      'rust', 'rustdoc.py'),
