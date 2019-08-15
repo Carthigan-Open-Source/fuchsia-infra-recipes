@@ -107,6 +107,12 @@ def get_affected_recipes(api):
     ])
 
     affected_recipes = res.json.output['recipes']
+
+    if 'infra/config/recipes.cfg' in changed_files:
+      step = api.step('recipes.cfg in changed files', None)
+      step.presentation.step_summary_text = 'marking all recipes as affected'
+      affected_recipes = recipes
+
     parent_step.presentation.logs['affected recipes'] = affected_recipes
 
     return affected_recipes
@@ -511,6 +517,17 @@ def GenTests(api):
       affected_recipes_data(
           affected_recipes=[],
           recipe_files=['fuchsia/fuchsia.py', 'abc.resources/bar.py', 'abc.py'],
+      ))
+
+  yield (
+      api.test('recipes_cfg') +
+      props() +
+      ci_build +
+      api.commit_queue.test_data('empty') +
+      affected_recipes_data(
+          affected_recipes=[],
+          recipe_files=['a.py', 'b.py', 'c.py', 'd.py', 'e.py'],
+          changed_files=['infra/config/recipes.cfg'],
       ))
 
   yield (
