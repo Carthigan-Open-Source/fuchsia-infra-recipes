@@ -7,6 +7,8 @@ from recipe_engine import recipe_test_api
 
 class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
 
+  DEFAULT_GCS_BUCKET = '###fuchsia-build###'
+
   def test(self,
            name,
            clear_default_properties=False,
@@ -74,7 +76,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
               tryjob=True,
           ))
     else:
-      final_properties['gcs_bucket'] = '###fuchsia-build###'
+      final_properties['gcs_bucket'] = FuchsiaTestApi.DEFAULT_GCS_BUCKET
 
     # Provided properties override the defaults.
     final_properties.update(properties)
