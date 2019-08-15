@@ -1338,7 +1338,7 @@
     "name": "failures.fuchsia/try/fuchsia-arm64-debug (attempt 2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@Swarming task@https://None/task?id=None@@@",
+      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=a2@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1347,7 +1347,7 @@
     "name": "failures.fuchsia/try/fuchsia-x64-debug (attempt 2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@Swarming task@https://None/task?id=None@@@",
+      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=x2@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },

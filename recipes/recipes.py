@@ -121,6 +121,7 @@ class Build(object):
   swarming_id = attr.ib(default=None)
   attempts = attr.ib(default=0)
   result = attr.ib(default=None)
+  in_progress = attr.ib(default=False)
 
   def include_cl(self, cl):
     self._data = self._data.then('edit-cr-cl', cl)
@@ -132,6 +133,7 @@ class Build(object):
     res = self._data.then('launch')
     self.result = None
     self.attempts += 1
+    self.in_progress = True
 
     # Grabbing link from substep to show in unexpanded main step.  The led
     # module has very similar code, but getting to that link requires
@@ -257,7 +259,7 @@ def RunSteps(api, project, manifest, remote, unittest_only):
     step.presentation.links[name] = swarming_link
     if is_complete(result):
       build.result = result
-      build.swarming_id = build.swarming_host = None
+      build.in_progress = False
 
   def add_result_step(result):
     """Create a new step with the swarming link."""
@@ -298,8 +300,7 @@ def RunSteps(api, project, manifest, remote, unittest_only):
       with api.step.nest('launch'):
         num_launches = 0
         for _, build in sorted(builds.iteritems()):
-          # If swarming_id is set then there is already a running build.
-          if build.swarming_id:
+          if build.in_progress:
             continue
 
           if build.success:
@@ -326,7 +327,7 @@ def RunSteps(api, project, manifest, remote, unittest_only):
       # then launch swarming jobs.
       with api.step.nest('collect'):
         results = []
-        task_ids = [x.swarming_id for x in builds.itervalues() if x.swarming_id]
+        task_ids = [x.swarming_id for x in builds.itervalues() if x.in_progress]
         if task_ids:
           results = api.swarming.collect(
               'collect', task_ids, timeout=COLLECT_TIMEOUT)
