@@ -373,18 +373,18 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
   api.file.rmtree('remove old docs', docs_dir)
   api.file.copytree('copy resources', resources_dir, docs_dir)
 
-  if 'dartdoc' in generators:
-    with api.step.nest('dartdoc'):
-      gen_dartdoc(api, out_dir, docs_dir, cipd_dir)
-  if 'rustdoc' in generators:
-    with api.step.nest('rustdoc'):
-      gen_rustdoc(api, docs_dir, gn_results.fuchsia_build_dir, gn_results)
-  if 'fidldoc' in generators:
-    with api.step.nest('fidldoc'):
-      gen_fidldoc(api, gn_results.fuchsia_build_dir, output_name, dry_run)
   if 'clangdoc' in generators:
     with api.step.nest('clangdoc'):
       gen_clang_doc(api, docs_dir, api.path['start_dir'], gn_results)
+  if 'dartdoc' in generators:
+    with api.step.nest('dartdoc'):
+      gen_dartdoc(api, out_dir, docs_dir, cipd_dir)
+  if 'fidldoc' in generators:
+    with api.step.nest('fidldoc'):
+      gen_fidldoc(api, gn_results.fuchsia_build_dir, output_name, dry_run)
+  if 'rustdoc' in generators:
+    with api.step.nest('rustdoc'):
+      gen_rustdoc(api, docs_dir, gn_results.fuchsia_build_dir, gn_results)
 
   # Only deploy if running the default 'all' one, to avoid deploying partial docs to firebase.
   if not dry_run and output_name == 'all':
