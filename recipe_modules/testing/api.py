@@ -324,8 +324,6 @@ class _ShardedTestRunner(object):
           },
       )
       build_artifacts.images['zircon-a']['path'] = shard_zbi_filename
-    self._api.testing._filter_arm64_zedboot_images(shard.device_type,
-                                                   build_artifacts)
 
   def _create_test_list(self, shard):
     test_locations = []
@@ -1268,7 +1266,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         manifest={RUNCMDS_BOOTFS_PATH: runcmds_path},
     )
     build_artifacts.images[zbi_name]['path'] = new_zbi_filename
-    self._filter_arm64_zedboot_images(device_type, build_artifacts)
 
     if device_type == 'QEMU':
       secret_bytes = ''
@@ -1450,15 +1447,3 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     else:
       status = self.m.step.EXCEPTION
     step.presentation.status = status
-
-  def _filter_arm64_zedboot_images(self, device_type, build_artifacts):
-    # arm64 hardware targets have a stable version of Zedboot on their
-    # recovery partition, we do not want to send the build Zedboot to
-    # overwrite it.
-    if build_artifacts.target == 'arm64' and device_type != 'QEMU':
-      for image in build_artifacts.images.values():
-        if 'bootserver_pave' in image:
-          image['bootserver_pave'] = [
-              x for x in image['bootserver_pave']
-              if x not in ('--zirconb', '--zirconr')
-          ]
