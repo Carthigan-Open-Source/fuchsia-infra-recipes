@@ -41,7 +41,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
 from PB.recipe_modules.recipe_engine.led.properties import InputProperties as LedInputProperties
 
-# The name of the output property subbuliders must generate. It is an isolated
+# The name of the output property subbuilders must generate. It is an isolated
 # hash for the isolated containing build artifacts for testing.
 BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
 
@@ -268,52 +268,19 @@ def GenTests(api):
     Args:
       build (build_pb2.Build): The build to schedule and collect from.
     """
-    # TODO(olivernewman): Our recipe shouldn't be dealing with the
-    # internals of led data, but right now there's no LedTestApi.
-    # Create a LedTestApi and eliminate most of this code here.
-    job_slice = {
-        'userland': {
-            'recipe_cipd_source': {
-                'package': 'foo/pkg',
-                'version': 'refs/heads/master',
-            },
-            'recipe_properties': {},
-        },
+    props = {
+        'gcs_bucket': api.fuchsia.DEFAULT_GCS_BUCKET,
+        'parent_id': build.id
     }
-    builder_data = {
-        'top_level': {
-            'name': 'led: bb-1-{}'.format(build.builder.builder),
-        },
-        'job_slices': [job_slice],
-    }
-    result = api.step_data(
-        'build.led get-builder', stdout=api.json.output(builder_data))
-
-    job_slice['userland']['recipe_properties'][
-        'gcs_bucket'] = api.fuchsia.DEFAULT_GCS_BUCKET
-    # The buildbucket test API returns the same ID for all the builds, so in fact the parent
-    # ID and the child ID are going to be the same for us.
-    job_slice['userland']['recipe_properties']['parent_id'] = build.id
-    result += api.step_data(
-        'build.led edit', stdout=api.json.output(builder_data))
-
-    # There's no TestLedApi so we can't access the actual hash value here :-(
-    job_slice['userland']['recipe_isolated_hash'] = 'new hash'
-    result += api.step_data(
-        'build.led edit (2)', stdout=api.json.output(builder_data))
-
-    launch_data = {
-        'swarming': {
-            'host_name': 'chromium-swarm.appspot.com',
-            'task_id': '77',
-        }
-    }
-    result += api.step_data(
-        'build.led launch', stdout=api.json.output(launch_data))
-    result += api.step_data(
+    led_data = (
+      api.led.get_builder(api, 'build.led get-builder')
+             .edit_properties('build.led edit', **props)
+             .edit_input_recipes('build.led edit (2)', isolated_hash='new hash')
+             .launch('build.led launch')
+    )  # yapf: disable
+    return led_data.step_data + api.step_data(
         'build.read build.proto.json',
         stdout=api.json.output(json_format.MessageToDict(build)))
-    return result
 
   yield api.fuchsia.test(
       'successful_build_and_test',

@@ -4,7 +4,7 @@
     "name": "build",
     "~followup_annotations": [
       "@@@STEP_LOG_END@build.proto.json@@@",
-      "@@@STEP_LINK@builder-subbuild@https://ci.chromium.org/swarming/task/77?server=chromium-swarm.appspot.com@@@",
+      "@@@STEP_LINK@builder-subbuild@https://ci.chromium.org/swarming/task/deadbeeeeef?server=chromium-swarm.appspot.com@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -45,20 +45,8 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"job_slices\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"userland\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"recipe_cipd_source\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@          \"package\": \"foo/pkg\", @@@",
-      "@@@STEP_LOG_LINE@json.output@          \"version\": \"refs/heads/master\"@@@",
-      "@@@STEP_LOG_LINE@json.output@        }, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"recipe_properties\": {}@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ], @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"top_level\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"led: bb-1-builder\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"builder_name\": \"some-builder\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"recipe_properties\": {}@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -73,26 +61,14 @@
       "gcs_bucket=\"###fuchsia-build###\""
     ],
     "name": "build.led edit",
-    "stdin": "{\"job_slices\": [{\"userland\": {\"recipe_cipd_source\": {\"package\": \"foo/pkg\", \"version\": \"refs/heads/master\"}, \"recipe_properties\": {}}}], \"top_level\": {\"name\": \"led: bb-1-builder\"}}",
+    "stdin": "{\"builder_name\": \"some-builder\", \"recipe_properties\": {}}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"job_slices\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"userland\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"recipe_cipd_source\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@          \"package\": \"foo/pkg\", @@@",
-      "@@@STEP_LOG_LINE@json.output@          \"version\": \"refs/heads/master\"@@@",
-      "@@@STEP_LOG_LINE@json.output@        }, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"recipe_properties\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@          \"gcs_bucket\": \"###fuchsia-build###\", @@@",
-      "@@@STEP_LOG_LINE@json.output@          \"parent_id\": 8945511751514863184@@@",
-      "@@@STEP_LOG_LINE@json.output@        }@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ], @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"top_level\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"led: bb-1-builder\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"builder_name\": \"some-builder\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"recipe_properties\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"gcs_bucket\": \"###fuchsia-build###\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"parent_id\": 8945511751514863184@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -106,27 +82,15 @@
       "abc123"
     ],
     "name": "build.led edit (2)",
-    "stdin": "{\"job_slices\": [{\"userland\": {\"recipe_cipd_source\": {\"package\": \"foo/pkg\", \"version\": \"refs/heads/master\"}, \"recipe_properties\": {\"gcs_bucket\": \"###fuchsia-build###\", \"parent_id\": 8945511751514863184}}}], \"top_level\": {\"name\": \"led: bb-1-builder\"}}",
+    "stdin": "{\"builder_name\": \"some-builder\", \"recipe_properties\": {\"gcs_bucket\": \"###fuchsia-build###\", \"parent_id\": 8945511751514863184}}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"job_slices\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"userland\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"recipe_cipd_source\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@          \"package\": \"foo/pkg\", @@@",
-      "@@@STEP_LOG_LINE@json.output@          \"version\": \"refs/heads/master\"@@@",
-      "@@@STEP_LOG_LINE@json.output@        }, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"recipe_isolated_hash\": \"new hash\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"recipe_properties\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@          \"gcs_bucket\": \"###fuchsia-build###\", @@@",
-      "@@@STEP_LOG_LINE@json.output@          \"parent_id\": 8945511751514863184@@@",
-      "@@@STEP_LOG_LINE@json.output@        }@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ], @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"top_level\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"led: bb-1-builder\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"builder_name\": \"some-builder\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"recipe_isolated_hash\": \"new hash\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"recipe_properties\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"gcs_bucket\": \"###fuchsia-build###\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"parent_id\": 8945511751514863184@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -138,17 +102,17 @@
       "launch"
     ],
     "name": "build.led launch",
-    "stdin": "{\"job_slices\": [{\"userland\": {\"recipe_cipd_source\": {\"package\": \"foo/pkg\", \"version\": \"refs/heads/master\"}, \"recipe_isolated_hash\": \"new hash\", \"recipe_properties\": {\"gcs_bucket\": \"###fuchsia-build###\", \"parent_id\": 8945511751514863184}}}], \"top_level\": {\"name\": \"led: bb-1-builder\"}}",
+    "stdin": "{\"builder_name\": \"some-builder\", \"recipe_isolated_hash\": \"new hash\", \"recipe_properties\": {\"gcs_bucket\": \"###fuchsia-build###\", \"parent_id\": 8945511751514863184}}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"swarming\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"host_name\": \"chromium-swarm.appspot.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"task_id\": \"77\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"task_id\": \"deadbeeeeef\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=77@@@"
+      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=deadbeeeeef@@@"
     ]
   },
   {
@@ -198,14 +162,14 @@
       "json",
       "-output-dir",
       "[CLEANUP]",
-      "77"
+      "deadbeeeeef"
     ],
     "infra_step": true,
     "name": "build.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"77\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"deadbeeeeef\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
@@ -218,7 +182,7 @@
       "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"77\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"deadbeeeeef\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -236,7 +200,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/77/build.proto.json",
+      "[CLEANUP]/deadbeeeeef/build.proto.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
