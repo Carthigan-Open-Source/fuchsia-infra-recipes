@@ -211,11 +211,10 @@ def gen_rustdoc(api, docs_dir, build_dir, platform):
       skipped.append(target)
       continue
 
-    with api.context(
-        env={
-            'FUCHSIA_DIR': api.path['start_dir'],
-            'FUCHSIA_BUILD_DIR': build_dir,
-        }):
+    with api.context(env={
+        'FUCHSIA_DIR': api.path['start_dir'],
+        'FUCHSIA_BUILD_DIR': build_dir,
+    }):
       api.step('rustdoc %s' % target, [
           api.path['start_dir'].join('tools', 'devshell', 'contrib', 'lib',
                                      'rust', 'rustdoc.py'),
@@ -413,27 +412,30 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
 
 def GenTests(api):
 
-  yield (api.test('firebase_docs') + api.buildbucket.ci_build(
-      git_repo='https://fuchsia.googlesource.com/topaz',) + api.step_data(
+  yield (
+      api.test('firebase_docs') +
+      api.buildbucket.ci_build(
+          git_repo='https://fuchsia.googlesource.com/topaz',) +
+      api.step_data(
           'dartdoc.load fuchsia pubspec.yaml',
+          stdout=api.json.output({'name': 'fuchsia'})) +
+      api.step_data(
+          'dartdoc.list fuchsia packages',
+          api.file.listdir(['fuchsia.dart'])) +
+      api.step_data(
+          'rustdoc.gn desc',
           stdout=api.json.output({
-              'name': 'fuchsia'
-          })) + api.step_data('dartdoc.list fuchsia packages',
-                              api.file.listdir(['fuchsia.dart'])) +
-         api.step_data(
-             'rustdoc.gn desc',
-             stdout=api.json.output({
-                 "//topaz/target:target_cargo": {
-                     "outputs": ["//out/default/target/Cargo.toml"]
-                 },
-                 "//topaz/not_target:not_target": {
-                     "outputs": [
-                         "//out/default/not_target.h", "//out/x64/not_target.cc"
-                     ]
-                 },
-                 "//topaz/target:missing_outputs": {
-                     "outputs": ["//out/default/missing/Cargo.toml"]
-                 },
-                 "//topaz/not_target:no_outputs": {}
-             })) + api.step_data('fidldoc.read all_fidl_json.txt',
-                                 api.raw_io.output('foo.fidl\nbar.fidl\n')))
+              "//topaz/target:target_cargo": {
+                  "outputs": ["//out/default/target/Cargo.toml"]
+              },
+              "//topaz/not_target:not_target": {
+                  "outputs":
+                      ["//out/default/not_target.h", "//out/x64/not_target.cc"]
+              },
+              "//topaz/target:missing_outputs": {
+                  "outputs": ["//out/default/missing/Cargo.toml"]
+              },
+              "//topaz/not_target:no_outputs": {}
+          })) +
+      api.step_data('fidldoc.read all_fidl_json.txt',
+                    api.raw_io.output('foo.fidl\nbar.fidl\n')))  # yapf: disable
