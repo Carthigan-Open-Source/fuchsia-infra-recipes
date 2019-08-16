@@ -1,13 +1,27 @@
 [
   {
     "cmd": [],
-    "name": "clang_toolchain"
+    "name": "build"
   },
   {
     "cmd": [],
-    "name": "clang_toolchain.ensure isolated",
+    "name": "build.build fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.build fuchsia.clang_toolchain",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.build fuchsia.clang_toolchain.ensure isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -22,9 +36,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "clang_toolchain.ensure isolated.ensure_installed",
+    "name": "build.build fuchsia.clang_toolchain.ensure isolated.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -51,20 +65,9 @@
       "[CLEANUP]/clang_tmp_1"
     ],
     "infra_step": true,
-    "name": "clang_toolchain.download",
+    "name": "build.build fuchsia.clang_toolchain.download",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build"
-  },
-  {
-    "cmd": [],
-    "name": "build.build fuchsia",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

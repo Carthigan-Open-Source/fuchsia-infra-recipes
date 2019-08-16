@@ -577,9 +577,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._run_tests = run_tests
     self._debug_symbol_bucket = debug_symbol_bucket
     self._environment_tags = environment_tags
+    self.__toolchain_context = None
 
-  def initialize(self):
-    self._toolchain_context = ToolchainContext(self.m)
+  @property
+  def _toolchain_context(self):
+    if not self.__toolchain_context:
+      self.__toolchain_context = ToolchainContext(self.m)
+    return self.__toolchain_context
 
   @property
   def variants(self):
