@@ -114,6 +114,7 @@
     ],
     "infra_step": true,
     "name": "build.collect.wait",
+    "timeout": 3600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
