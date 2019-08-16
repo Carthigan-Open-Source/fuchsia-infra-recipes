@@ -913,8 +913,8 @@
     "name": "launch/collect.0.collect.passed builds",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@fuchsia/try/fuchsia-arm64-debug (attempt 1)@https://chromium-swarm.appspot.com/task?id=defaced@@@",
-      "@@@STEP_LINK@fuchsia/try/fuchsia-x64-debug (attempt 1)@https://chromium-swarm.appspot.com/task?id=deadbeef@@@"
+      "@@@STEP_LINK@fuchsia/try/fuchsia-arm64-debug (attempt 0)@https://chromium-swarm.appspot.com/task?id=defaced@@@",
+      "@@@STEP_LINK@fuchsia/try/fuchsia-x64-debug (attempt 0)@https://chromium-swarm.appspot.com/task?id=deadbeef@@@"
     ]
   },
   {
@@ -929,7 +929,7 @@
     "name": "passes.fuchsia/try/fuchsia-arm64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@attempt 1 (pass)@https://chromium-swarm.appspot.com/task?id=defaced@@@"
+      "@@@STEP_LINK@attempt 0 (pass)@https://chromium-swarm.appspot.com/task?id=defaced@@@"
     ]
   },
   {
@@ -937,7 +937,7 @@
     "name": "passes.fuchsia/try/fuchsia-x64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@attempt 1 (pass)@https://chromium-swarm.appspot.com/task?id=deadbeef@@@"
+      "@@@STEP_LINK@attempt 0 (pass)@https://chromium-swarm.appspot.com/task?id=deadbeef@@@"
     ]
   },
   {

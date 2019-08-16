@@ -840,8 +840,8 @@
     "name": "launch/collect.2.collect.incomplete builds",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@fuchsia/try/fuchsia-arm64-debug (attempt 1)@https://chromium-swarm.appspot.com/task?id=a1@@@",
-      "@@@STEP_LINK@fuchsia/try/fuchsia-x64-debug (attempt 1)@https://chromium-swarm.appspot.com/task?id=x1@@@"
+      "@@@STEP_LINK@fuchsia/try/fuchsia-arm64-debug (attempt 0)@https://chromium-swarm.appspot.com/task?id=a1@@@",
+      "@@@STEP_LINK@fuchsia/try/fuchsia-x64-debug (attempt 0)@https://chromium-swarm.appspot.com/task?id=x1@@@"
     ]
   },
   {
@@ -958,7 +958,7 @@
     "name": "launch/collect.4.collect.failed builds",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@fuchsia/try/fuchsia-x64-debug (attempt 1)@https://chromium-swarm.appspot.com/task?id=x1@@@"
+      "@@@STEP_LINK@fuchsia/try/fuchsia-x64-debug (attempt 0)@https://chromium-swarm.appspot.com/task?id=x1@@@"
     ]
   },
   {
@@ -1102,7 +1102,7 @@
     "name": "launch/collect.6.collect.failed builds",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@fuchsia/try/fuchsia-x64-debug (attempt 2)@https://chromium-swarm.appspot.com/task?id=x2@@@"
+      "@@@STEP_LINK@fuchsia/try/fuchsia-x64-debug (attempt 1)@https://chromium-swarm.appspot.com/task?id=x2@@@"
     ]
   },
   {
@@ -1217,7 +1217,7 @@
     "name": "launch/collect.8.collect.failed builds",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@fuchsia/try/fuchsia-arm64-debug (attempt 1)@https://chromium-swarm.appspot.com/task?id=a1@@@"
+      "@@@STEP_LINK@fuchsia/try/fuchsia-arm64-debug (attempt 0)@https://chromium-swarm.appspot.com/task?id=a1@@@"
     ]
   },
   {
@@ -1315,7 +1315,7 @@
     "name": "launch/collect.9.collect.passed builds",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@fuchsia/try/fuchsia-arm64-debug (attempt 2)@https://chromium-swarm.appspot.com/task?id=a2@@@"
+      "@@@STEP_LINK@fuchsia/try/fuchsia-arm64-debug (attempt 1)@https://chromium-swarm.appspot.com/task?id=a2@@@"
     ]
   },
   {
@@ -1330,8 +1330,8 @@
     "name": "passes.fuchsia/try/fuchsia-arm64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@attempt 1 (fail)@https://chromium-swarm.appspot.com/task?id=a1@@@",
-      "@@@STEP_LINK@attempt 2 (pass)@https://chromium-swarm.appspot.com/task?id=a2@@@"
+      "@@@STEP_LINK@attempt 0 (fail)@https://chromium-swarm.appspot.com/task?id=a1@@@",
+      "@@@STEP_LINK@attempt 1 (pass)@https://chromium-swarm.appspot.com/task?id=a2@@@"
     ]
   },
   {
@@ -1347,8 +1347,8 @@
     "name": "failures.fuchsia/try/fuchsia-x64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@attempt 1 (fail)@https://chromium-swarm.appspot.com/task?id=x1@@@",
-      "@@@STEP_LINK@attempt 2 (fail)@https://chromium-swarm.appspot.com/task?id=x2@@@",
+      "@@@STEP_LINK@attempt 0 (fail)@https://chromium-swarm.appspot.com/task?id=x1@@@",
+      "@@@STEP_LINK@attempt 1 (fail)@https://chromium-swarm.appspot.com/task?id=x2@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },

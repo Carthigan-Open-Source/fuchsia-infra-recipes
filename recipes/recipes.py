@@ -161,8 +161,7 @@ class Build(object):
   def launch(self):
     res = self._data.then('launch')
     attempt = Attempt(
-        # TODO(mohrr) Remove "+ 1", only there to minimize diff in this CL.
-        index=len(self.attempts) + 1,
+        index=len(self.attempts),
         swarming_host=res.result['swarming']['host_name'],
         swarming_id=res.result['swarming']['task_id'],
     )

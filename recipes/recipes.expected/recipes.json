@@ -623,7 +623,7 @@
     "name": "launch/collect.0.collect.passed builds",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@fuchsia/try/recipes (attempt 1)@https://chromium-swarm.appspot.com/task?id=deadbeef@@@"
+      "@@@STEP_LINK@fuchsia/try/recipes (attempt 0)@https://chromium-swarm.appspot.com/task?id=deadbeef@@@"
     ]
   },
   {
@@ -638,7 +638,7 @@
     "name": "passes.fuchsia/try/recipes",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@attempt 1 (pass)@https://chromium-swarm.appspot.com/task?id=deadbeef@@@"
+      "@@@STEP_LINK@attempt 0 (pass)@https://chromium-swarm.appspot.com/task?id=deadbeef@@@"
     ]
   },
   {
