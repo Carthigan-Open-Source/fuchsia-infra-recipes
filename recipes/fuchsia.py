@@ -281,8 +281,8 @@ def RunSteps(api, spec_remote, tryjob):
     if 'profile' in build_artifacts.variants:
       api.testing.process_coverage(
           test_results=[
-            # TODO(TC-613): coverage is only supported for tests on Fuchsia.
-            result for result in all_results if result.from_fuchsia
+              # TODO(TC-613): coverage is only supported for tests on Fuchsia.
+              result for result in all_results if result.from_fuchsia
           ],
           ids_txt=build_artifacts.ids,
           llvm_profdata=build_artifacts.llvm_profdata,
@@ -448,7 +448,8 @@ def GenTests(api):
 
   yield test('with_uploading') + spec_data(gcs_bucket='fuchsia-build')
 
-  yield test('profile') + spec_data(variants=['profile'], gcs_bucket='fuchsia-build')
+  yield test('profile') + spec_data(
+      variants=['profile'], gcs_bucket='fuchsia-build')
 
   yield test('commit_snapshot') + spec_data(use_snapshot=True)
   yield test(
