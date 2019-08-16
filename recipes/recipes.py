@@ -119,15 +119,38 @@ def get_affected_recipes(api):
 
 
 @attr.s
+class Attempt(object):
+  index = attr.ib()
+  swarming_host = attr.ib()
+  swarming_id = attr.ib()
+  result = attr.ib(default=None)
+
+  @property
+  def name(self):
+    return 'attempt {}'.format(self.index)
+
+  @property
+  def in_progress(self):
+    return self.result is None
+
+  @property
+  def swarming_link(self):
+    # Grabbing link from substep to show in unexpanded main step.  The led
+    # module has very similar code, but getting to that link requires
+    # expanding this step in the UI.
+    # https://chromium.googlesource.com/infra/luci/recipes-py/+/c311cdcc/recipe_modules/led/api.py#83
+    return 'https://{}/task?id={}'.format(self.swarming_host, self.swarming_id)
+
+  @property
+  def success(self):
+    return self.result and self.result.success
+
+@attr.s
 class Build(object):
   name = attr.ib()
   _data = attr.ib()
   recipe = attr.ib()
-  swarming_host = attr.ib(default=None)
-  swarming_id = attr.ib(default=None)
-  attempts = attr.ib(default=0)
-  result = attr.ib(default=None)
-  in_progress = attr.ib(default=False)
+  attempts = attr.ib(default=attr.Factory(list))
 
   def include_cl(self, cl):
     self._data = self._data.then('edit-cr-cl', cl)
@@ -137,24 +160,22 @@ class Build(object):
 
   def launch(self):
     res = self._data.then('launch')
-    self.result = None
-    self.attempts += 1
-    self.in_progress = True
-
-    # Grabbing link from substep to show in unexpanded main step.  The led
-    # module has very similar code, but getting to that link requires
-    # expanding this step in the UI.
-    # https://chromium.googlesource.com/infra/luci/recipes-py/+/c311cdcc/recipe_modules/led/api.py#83
-    self.swarming_host = res.result['swarming']['host_name']
-    self.swarming_id = res.result['swarming']['task_id']
-
-  @property
-  def swarming_link(self):
-    return 'https://{}/task?id={}'.format(self.swarming_host, self.swarming_id)
+    attempt = Attempt(
+        # TODO(mohrr) Remove "+ 1", only there to minimize diff in this CL.
+        index=len(self.attempts) + 1,
+        swarming_host=res.result['swarming']['host_name'],
+        swarming_id=res.result['swarming']['task_id'],
+    )
+    self.attempts.append(attempt)
+    return attempt
 
   @property
   def success(self):
-    return self.result and self.result.success
+    return self.attempts and self.attempts[-1].success
+
+  @property
+  def in_progress(self):
+    return self.attempts and self.attempts[-1].in_progress
 
 
 def create_build(api, name):
@@ -254,27 +275,23 @@ def RunSteps(api, project, manifest, remote, unittest_only):
         api.swarming.TaskState.PENDING,
     }
 
-  def _name(build):
-    return '{} (attempt {})'.format(build.name, build.attempts)
-
   def add_result_link(step, result):
     """Add a swarming link with the build name to the given step."""
     build = builds_by_id[result.id]
-    name = _name(build)
-    swarming_link = build.swarming_link
-    step.presentation.links[name] = swarming_link
+    attempt = build.attempts[-1]
+    name = '{} ({})'.format(build.name, attempt.name)
+    step.presentation.links[name] = attempt.swarming_link
     if is_complete(result):
-      build.result = result
-      build.in_progress = False
+      attempt.result = result
 
-  def add_result_step(result):
+  def add_result_step(build):
     """Create a new step with the swarming link."""
-    build = builds_by_id[result.id]
-    swarming_link = build.swarming_link
-
-    step = api.step(_name(build), None)
-    step.presentation.links['Swarming task'] = swarming_link
-    if result.success:
+    step = api.step(build.name, None)
+    for attempt in build.attempts:
+      name = '{} ({})'.format(
+          attempt.name, 'pass' if attempt.success else 'fail')
+      step.presentation.links[name] = attempt.swarming_link
+    if build.success:
       step.presentation.status = api.step.SUCCESS
     else:
       step.presentation.status = api.step.FAILURE
@@ -312,16 +329,16 @@ def RunSteps(api, project, manifest, remote, unittest_only):
           if build.success:
             continue
 
-          if build.attempts >= MAX_ATTEMPTS:
+          if len(build.attempts) >= MAX_ATTEMPTS:
             continue
 
           with api.step.nest(build.name) as build_step:
-            build.launch()
-            builds_by_id[build.swarming_id] = build
+            attempt = build.launch()
+            builds_by_id[attempt.swarming_id] = build
             num_launches += 1
 
             build_step.presentation.links['Swarming task'] = (
-                build.swarming_link)
+                attempt.swarming_link)
 
         if num_launches:
           summary.append('{} launched'.format(num_launches))
@@ -333,7 +350,10 @@ def RunSteps(api, project, manifest, remote, unittest_only):
       # then launch swarming jobs.
       with api.step.nest('collect'):
         results = []
-        task_ids = [x.swarming_id for x in builds.itervalues() if x.in_progress]
+        task_ids = [
+            x.attempts[-1].swarming_id
+            for x in builds.itervalues()
+            if x.in_progress]
         if task_ids:
           results = api.swarming.collect(
               'collect', task_ids, timeout=COLLECT_TIMEOUT)
@@ -342,6 +362,22 @@ def RunSteps(api, project, manifest, remote, unittest_only):
         incomplete = [result for result in results if not is_complete(result)]
         failed = [result for result in completed if not result.success]
         passed = [result for result in completed if result.success]
+
+        """
+        with open('/dev/tty', 'w') as outs:
+          import pprint
+          outs.write('''
+          completed: {}
+          incomplete: {}
+          failed: {}
+          passed: {}
+          '''.format(
+              pprint.pformat(completed),
+              pprint.pformat(incomplete),
+              pprint.pformat(failed),
+              pprint.pformat(passed),
+          ))
+        """
 
         def process_build_list(name, build_list):
           """Create a step with swarming links to each build."""
@@ -359,7 +395,7 @@ def RunSteps(api, project, manifest, remote, unittest_only):
 
         to_be_relaunched = [
             x for x in builds.itervalues()
-            if not x.success and x.attempts < MAX_ATTEMPTS
+            if not x.success and len(x.attempts) < MAX_ATTEMPTS
         ]
         return len(to_be_relaunched) + len(incomplete)
 
@@ -374,12 +410,12 @@ def RunSteps(api, project, manifest, remote, unittest_only):
 
   with api.step.nest('passes') as step:
     for build in passed:
-      add_result_step(build.result)
+      add_result_step(build)
     step.presentation.step_summary_text = '{} passed'.format(len(passed))
 
   with api.step.nest('failures') as step:
     for build in failed:
-      add_result_step(build.result)
+      add_result_step(build)
     step.presentation.step_summary_text = '{} failed'.format(len(failed))
 
   if failed:
@@ -645,7 +681,7 @@ def GenTests(api):
       ], n=8) +
       led_data('fuchsia/try/fuchsia-arm64-debug', task_id='a2', n=9) +
       collect_step_data([
-          task_result('a2', 'fuchsia/try/fuchsia-arm64-debug', failed=True),
+          task_result('a2', 'fuchsia/try/fuchsia-arm64-debug'),
       ], n=9)
   )
 

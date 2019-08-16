@@ -1031,18 +1031,19 @@
   },
   {
     "cmd": [],
-    "name": "passes.fuchsia/try/fuchsia-arm64-debug (attempt 2)",
+    "name": "passes.fuchsia/try/fuchsia-arm64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=a2@@@"
+      "@@@STEP_LINK@attempt 1 (fail)@https://chromium-swarm.appspot.com/task?id=a1@@@",
+      "@@@STEP_LINK@attempt 2 (pass)@https://chromium-swarm.appspot.com/task?id=a2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "passes.fuchsia/try/fuchsia-x64-debug (attempt 1)",
+    "name": "passes.fuchsia/try/fuchsia-x64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=x1@@@"
+      "@@@STEP_LINK@attempt 1 (pass)@https://chromium-swarm.appspot.com/task?id=x1@@@"
     ]
   },
   {

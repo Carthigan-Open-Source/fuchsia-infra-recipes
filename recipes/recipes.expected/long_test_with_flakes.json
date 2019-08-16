@@ -1225,7 +1225,7 @@
     "name": "launch/collect.9",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@1 launched, 1 failed@@@"
+      "@@@STEP_SUMMARY_TEXT@1 launched, 1 passed@@@"
     ]
   },
   {
@@ -1292,7 +1292,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 1, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 0, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"name\": \"fuchsia/try/fuchsia-arm64-debug\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
@@ -1312,7 +1312,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.9.collect.failed builds",
+    "name": "launch/collect.9.collect.passed builds",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@fuchsia/try/fuchsia-arm64-debug (attempt 2)@https://chromium-swarm.appspot.com/task?id=a2@@@"
@@ -1322,39 +1322,40 @@
     "cmd": [],
     "name": "passes",
     "~followup_annotations": [
-      "@@@STEP_SUMMARY_TEXT@0 passed@@@"
+      "@@@STEP_SUMMARY_TEXT@1 passed@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "passes.fuchsia/try/fuchsia-arm64-debug",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@attempt 1 (fail)@https://chromium-swarm.appspot.com/task?id=a1@@@",
+      "@@@STEP_LINK@attempt 2 (pass)@https://chromium-swarm.appspot.com/task?id=a2@@@"
     ]
   },
   {
     "cmd": [],
     "name": "failures",
     "~followup_annotations": [
-      "@@@STEP_SUMMARY_TEXT@2 failed@@@",
+      "@@@STEP_SUMMARY_TEXT@1 failed@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "failures.fuchsia/try/fuchsia-arm64-debug (attempt 2)",
+    "name": "failures.fuchsia/try/fuchsia-x64-debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=a2@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "failures.fuchsia/try/fuchsia-x64-debug (attempt 2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=x2@@@",
+      "@@@STEP_LINK@attempt 1 (fail)@https://chromium-swarm.appspot.com/task?id=x1@@@",
+      "@@@STEP_LINK@attempt 2 (fail)@https://chromium-swarm.appspot.com/task?id=x2@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
   {
     "failure": {
       "failure": {},
-      "humanReason": "subbuild(s) failed: fuchsia/try/fuchsia-arm64-debug, fuchsia/try/fuchsia-x64-debug"
+      "humanReason": "subbuild(s) failed: fuchsia/try/fuchsia-x64-debug"
     },
     "name": "$result"
   }

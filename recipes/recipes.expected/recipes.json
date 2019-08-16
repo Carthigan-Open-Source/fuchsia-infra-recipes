@@ -635,10 +635,10 @@
   },
   {
     "cmd": [],
-    "name": "passes.fuchsia/try/recipes (attempt 1)",
+    "name": "passes.fuchsia/try/recipes",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=deadbeef@@@"
+      "@@@STEP_LINK@attempt 1 (pass)@https://chromium-swarm.appspot.com/task?id=deadbeef@@@"
     ]
   },
   {
