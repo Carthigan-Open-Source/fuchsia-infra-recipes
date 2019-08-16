@@ -534,10 +534,9 @@ class _ShardedTestRunner(object):
                 task_result, test_results_step, symbolizer_output)
             if test_results:
               fuchsia_test_results.append(test_results)
-          else:
-            # If the task was unsuccessful, we still wish to try to recover the
-            # syslog to aid in debugging.
-            self._present_task_logs(task_result, test_results_step)
+          # Whether the task was successful or not, we want to display the
+          # syslog and serial log to aid in debugging.
+          self._present_task_logs(task_result, test_results_step)
 
     return fuchsia_test_results
 
