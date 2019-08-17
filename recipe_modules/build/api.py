@@ -60,9 +60,6 @@ BUILD_RESULTS_JSON = 'build_results.json'
 CHECKOUT_AUTHORIZED_KEY = '.ssh/authorized_keys'
 CHECKOUT_PRIVATE_KEY = '.ssh/pkey'
 
-# Please use led to test fuchsia recipe runs when updating these pins.
-UPLOAD_DEBUG_SYMBOLS_CIPD_VERSION = 'git_revision:76afdab6dec30f87a8d08291922e7a572033d9bc'
-
 
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
@@ -1151,18 +1148,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       self._upload_debug_symbols(build_results)
 
   def _upload_debug_symbols(self, build_results):
-    with self.m.step.nest('ensure upload_debug_symbols'):
-      with self.m.context(infra_steps=True):
-        pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('fuchsia/infra/upload_debug_symbols/${platform}',
-                         UPLOAD_DEBUG_SYMBOLS_CIPD_VERSION)
-        cipd_dir = self.m.path['start_dir'].join('cipd', 'upload_debug_symbols')
-        self.m.cipd.ensure(cipd_dir, pkgs)
-        upload_debug_symbols_tool = cipd_dir.join('upload_debug_symbols')
-    cmd = [
-        upload_debug_symbols_tool,
-        '-bucket=' + self.debug_symbol_bucket,
-    ]
     dirs = [
         build_results.fuchsia_build_dir.join('.build-id'),
         build_results.zircon_build_dir.join('.build-id'),
@@ -1170,8 +1155,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                                     'clang').join('lib', 'debug', '.build-id'),
         build_results.checkout_root.join('prebuilt', 'build_ids'),
     ]
-    cmd.extend(dirs)
-    self.m.step('upload debug symbols', cmd)
+    self.m.upload_debug_symbols(
+        step_name='upload debug symbols',
+        bucket=self.debug_symbol_bucket,
+        build_id_dirs=dirs,
+    )
 
   def _upload_package_snapshot(self, build_results, gcs_bucket, build_id):
     assert gcs_bucket

@@ -1,0 +1,48 @@
+# Copyright 2019 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+from recipe_engine import recipe_api
+
+UPLOAD_DEBUG_SYMBOLS_VERSION = 'git_revision:76afdab6dec30f87a8d08291922e7a572033d9bc'
+
+
+class UploadDebugSymbolsApi(recipe_api.RecipeApi):
+  """APIs for uploading debug symbols."""
+
+  def __init__(self, *args, **kwargs):
+    super(UploadDebugSymbolsApi, self).__init__(*args, **kwargs)
+    self._upload_debug_symbols_tool = None
+
+  def __call__(self,
+               step_name,
+               bucket,
+               build_id_dirs):
+    """
+    Walk a list of .build-id dirs and upload all found debug symbols to GCS.
+
+    Args:
+      step_name (str): The name of the step produced.
+      bucket (str): GCS bucket to upload symbols to.
+      build_id_dirs (seq<Path>): Paths to .build-id dirs.
+    """
+    self._ensure()
+    step_args = [
+        self._upload_debug_symbols_tool,
+        '-bucket',
+        bucket,
+    ]
+    step_args.extend(build_id_dirs)
+    return self.m.step(step_name, step_args)
+
+  def _ensure(self):
+    """Ensures that the upload debug symbols tool is installed."""
+    if not self._upload_debug_symbols_tool:
+      with self.m.step.nest('ensure upload_debug_symbols'):
+        with self.m.context(infra_steps=True):
+          pkgs = self.m.cipd.EnsureFile()
+          pkgs.add_package('fuchsia/infra/upload_debug_symbols/${platform}',
+                           UPLOAD_DEBUG_SYMBOLS_VERSION)
+          cipd_dir = self.m.path['start_dir'].join('cipd', 'upload_debug_symbols')
+          self.m.cipd.ensure(cipd_dir, pkgs)
+          self._upload_debug_symbols_tool = cipd_dir.join('upload_debug_symbols')

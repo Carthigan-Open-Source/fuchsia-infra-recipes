@@ -1320,7 +1320,8 @@
   {
     "cmd": [
       "[START_DIR]/cipd/upload_debug_symbols/upload_debug_symbols",
-      "-bucket=fuchsia-infra-debug-symbols",
+      "-bucket",
+      "fuchsia-infra-debug-symbols",
       "[START_DIR]/out/default/.build-id",
       "[START_DIR]/out/default.zircon/.build-id",
       "[START_DIR]/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id",
