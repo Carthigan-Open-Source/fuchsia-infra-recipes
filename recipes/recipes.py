@@ -362,22 +362,6 @@ def RunSteps(api, project, manifest, remote, unittest_only):
         failed = [result for result in completed if not result.success]
         passed = [result for result in completed if result.success]
 
-        """
-        with open('/dev/tty', 'w') as outs:
-          import pprint
-          outs.write('''
-          completed: {}
-          incomplete: {}
-          failed: {}
-          passed: {}
-          '''.format(
-              pprint.pformat(completed),
-              pprint.pformat(incomplete),
-              pprint.pformat(failed),
-              pprint.pformat(passed),
-          ))
-        """
-
         def process_build_list(name, build_list):
           """Create a step with swarming links to each build."""
           if build_list:
