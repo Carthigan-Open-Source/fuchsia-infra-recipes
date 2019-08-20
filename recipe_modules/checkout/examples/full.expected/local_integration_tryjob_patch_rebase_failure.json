@@ -101,7 +101,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"garnet~123456\", \"params\": {\"o\": [\"CURRENT_REVISION\"]}}",
+      "{\"change_id\": \"garnet~123456\", \"params\": {\"o\": [\"ALL_REVISIONS\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -110,10 +110,18 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"branch\": \"master\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"a1b2c3\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"revisions\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"a1b2c3\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"ref\": \"refs/changes/00/100/5\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"_number\": 7, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"ref\": \"refs/changes/00/100/7\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"d4e5f6\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"_number\": 3, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"ref\": \"refs/changes/00/100/3\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"g7h8i9\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"_number\": 9, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"ref\": \"refs/changes/00/100/9\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -169,7 +177,7 @@
       "-project",
       "garnet",
       "-rebase=true",
-      "refs/changes/00/100/5"
+      "refs/changes/00/100/7"
     ],
     "name": "checkout.jiri patch",
     "~followup_annotations": [

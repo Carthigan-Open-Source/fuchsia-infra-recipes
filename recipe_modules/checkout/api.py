@@ -217,8 +217,8 @@ class CheckoutApi(recipe_api.RecipeApi):
         run_hooks=False, fetch_packages=False, timeout=timeout_secs)
 
     # Patch the current Gerrit change.
-    current_revision = details['current_revision']
-    patch_ref = details['revisions'][current_revision]['ref']
+    current_revision = self._get_current_revision(gerrit_change, details)
+    patch_ref = current_revision['ref']
     self.m.jiri.patch(
         patch_ref,
         host='https://%s' % gerrit_change.host,
@@ -439,12 +439,11 @@ class CheckoutApi(recipe_api.RecipeApi):
       # tryjob recipes are able to rebase onto the destination branch.
       self.m.gerrit.ensure()
       details = self._get_change_details(gerrit_change)
-
-      current_revision = details['current_revision']
+      current_revision = self._get_current_revision(gerrit_change, details)
 
       self.m.git.checkout(
           url='https://%s/%s' % (gerrit_change.host, gerrit_change.project),
-          ref=details['revisions'][current_revision]['ref'],
+          ref=current_revision['ref'],
           path=snapshot_repo_dir,
           cache=False,
       )
@@ -562,17 +561,33 @@ class CheckoutApi(recipe_api.RecipeApi):
             gerrit_change.change,
         ),
         gerrit_host='https://%s' % gerrit_change.host,
-        query_params=['CURRENT_REVISION'],
+        query_params=['ALL_REVISIONS'],
         test_data=self.m.json.test_api.output({
             'branch': 'master',
-            'current_revision': 'a1b2c3',
             'revisions': {
+                'd4e5f6': {
+                    '_number': 3,
+                    'ref': 'refs/changes/00/100/3'
+                },
                 'a1b2c3': {
-                    'ref': 'refs/changes/00/100/5'
-                }
-            }
+                    '_number': 7,
+                    'ref': 'refs/changes/00/100/7'
+                },
+                'g7h8i9': {
+                    '_number': 9,
+                    'ref': 'refs/changes/00/100/9'
+                },
+            },
         }),
     )
+
+  def _get_current_revision(self, gerrit_change, change_details):
+    current_patchsets = [
+        rev for rev in change_details['revisions'].itervalues()
+        if rev['_number'] == gerrit_change.patchset
+    ]
+    assert len(current_patchsets) == 1
+    return current_patchsets[0]
 
   def _parse_patchfile(self, patchfile_path):
     """Parses a PatchFile from the given path"""
