@@ -444,7 +444,8 @@ def GenTests(api):
   yield (test('spec_parse_error') +
          api.spec.spec_parse_error(step_name='load spec.build_init'))
   yield test('ci') + spec_data()
-  yield test('cq', tryjob=True) + spec_data()
+  yield (test('cq', tryjob=True) + spec_data() +
+         api.build_input_resolver.set_gerrit_branch())
 
   yield test('with_uploading') + spec_data(gcs_bucket='fuchsia-build')
 
@@ -452,9 +453,14 @@ def GenTests(api):
       variants=['profile'], gcs_bucket='fuchsia-build')
 
   yield test('commit_snapshot') + spec_data(use_snapshot=True)
-  yield test(
-      'patchset_snapshot', tryjob=True, project='garnet',
-      use_snapshot=True) + spec_data(use_snapshot=True)
+
+  yield (
+      test('patchset_snapshot',
+           tryjob=True,
+           project='garnet',
+           use_snapshot=True) +
+      spec_data(use_snapshot=True) +
+      api.build_input_resolver.set_gerrit_branch())  # yapf: disable
 
   yield (test('release-buid_only') +
          spec_data(build_type='release', run_tests=False))

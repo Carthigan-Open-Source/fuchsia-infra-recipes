@@ -485,6 +485,7 @@ def GenTests(api):
     return res
 
   yield (api.test('cq_try') +
+         api.build_input_resolver.set_gerrit_branch() +
          api.gitiles.refs('refs', ['refs/heads/master', 'c' * 40]) +
          api.commit_queue.test_data() +
          affected_recipes_data(['none']) +

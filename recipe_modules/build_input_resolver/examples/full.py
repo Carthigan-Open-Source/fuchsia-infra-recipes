@@ -12,6 +12,7 @@ DEPS = [
     'infra/build_input_resolver',
     'infra/gitiles',
     'recipe_engine/buildbucket',
+    'recipe_engine/json',
     'recipe_engine/properties',
 ]
 
@@ -31,7 +32,8 @@ class TestBed(object):
                name,
                buildbucket_build,
                expected_output,
-               gitiles_refs=None):
+               gitiles_refs=None,
+               branch=None):
     '''Registers a test case
 
     Args:
@@ -41,9 +43,12 @@ class TestBed(object):
       gitiles_refs (List(string)): A list with two elements: The first is a ref
         in gitiles, the second is that ref's resolved HEAD revision. Used as a
         mock when fetching from gitiles.
+      branch: The gerrit branch the CL should pretend to be part of.
     '''
     self._expected_output[name] = expected_output
     ret = api.test(name) + api.properties(test=name)
+    if branch:
+      ret += api.build_input_resolver.set_gerrit_branch(branch)
     ret += api.buildbucket.build(buildbucket_build)
     if gitiles_refs:
       ret += api.gitiles.refs('refs', gitiles_refs)
@@ -119,7 +124,42 @@ def GenTests(api):
                   ref='refs/heads/master',
                   id='deadbeef',
               ),
-          )
+          ),
+      branch='master',
+  )
+  yield testbed.register(
+      api,
+      name='non-master gerrit change',
+      gitiles_refs=['refs/heads/branch', 'deadbeef'],
+      buildbucket_build=build_pb2.Build(
+          input=build_pb2.Build.Input(
+              gerrit_changes=[
+                  common_pb2.GerritChange(
+                      host='fuchsia-review.googlesource.com',
+                      project='fuchsia',
+                      change=456789,
+                      patchset=1,
+                  ),
+              ],
+          ),
+      ),
+      expected_output=build_pb2.Build.Input(
+              gerrit_changes=[
+                  common_pb2.GerritChange(
+                      host='fuchsia-review.googlesource.com',
+                      project='fuchsia',
+                      change=456789,
+                      patchset=1,
+                  ),
+              ],
+              gitiles_commit=common_pb2.GitilesCommit(
+                  host='fuchsia.googlesource.com',
+                  project='fuchsia',
+                  ref='refs/heads/branch',
+                  id='deadbeef',
+              ),
+          ),
+      branch='branch',
   )
   yield testbed.register(
       api,
