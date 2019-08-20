@@ -113,8 +113,8 @@ message Fuchsia {
     // --variant arguments to GN in `select_variant`
     repeated string variants = 15;
 
-    // Additional args to pass to zircon build using standard FOO=bar syntax.
-    repeated string zircon_args = 16;
+    // Now unused.
+    reserved 16;
   }
 
   // Describes how to test Fuchsia.
