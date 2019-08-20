@@ -679,6 +679,25 @@
     ]
   },
   {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "hello world!",
+      "[CLEANUP]/swarming_tmp_3/0/kernel_log.txt"
+    ],
+    "infra_step": true,
+    "name": "upload Vim2 test results.write kernel_log.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@kernel_log.txt@hello world!@@@",
+      "@@@STEP_LOG_END@kernel_log.txt@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "upload Vim2 test results.ensure gsutil",
     "~followup_annotations": [
