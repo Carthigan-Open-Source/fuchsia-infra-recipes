@@ -1144,9 +1144,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._upload_fileystem_sizes(build_results)
     self._upload_blobstats_output(build_results, gcs_bucket, build_id)
     if upload_debug_symbols:
-      self._upload_debug_symbols(build_results)
+      self._upload_debug_symbols(build_results, gcs_bucket, build_id)
 
-  def _upload_debug_symbols(self, build_results):
+  def _upload_debug_symbols(self, build_results, gcs_bucket, build_id):
     dirs = [
         build_results.fuchsia_build_dir.join('.build-id'),
         build_results.zircon_build_dir.join('.build-id'),
@@ -1158,6 +1158,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         step_name='upload debug symbols',
         bucket=self.debug_symbol_bucket,
         build_id_dirs=dirs,
+        record='%s/builds/%s/debug-binaries.txt' % (
+          gcs_bucket, build_id or self.m.buildbucket.build.id),
     )
 
   def _upload_package_snapshot(self, build_results, gcs_bucket, build_id):
