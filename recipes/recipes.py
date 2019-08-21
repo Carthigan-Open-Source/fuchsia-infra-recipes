@@ -189,7 +189,7 @@ def create_build(api, name):
 
   data = api.led('get-build', builds[0].id)
 
-  data.result['top_level']['name'] = name
+  data.result['top_level']['name'] = 'recipes-cq:%s' % name
 
   recipes = set()
   for slice_ in data.result['job_slices']:
@@ -519,7 +519,7 @@ def GenTests(api):
   def task_result(task_id, name, failed=False):
     return api.swarming.task_result(
         id=task_id,
-        name=name,
+        name='recipes-cq:%s' % name,
         state=None if not name else api.swarming.TaskState.COMPLETED,
         failure=failed,
     )
