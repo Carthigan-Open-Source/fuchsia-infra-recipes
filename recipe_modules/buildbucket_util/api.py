@@ -7,11 +7,13 @@ from recipe_engine import recipe_api
 from PB.go.chromium.org.luci.buildbucket.proto import common as bb_common_pb2
 
 
-class BuildbucketPresentationApi(recipe_api.RecipeApi):
-  """Module for high-level buildbucket presentation utilities."""
+class BuildbucketUtilApi(recipe_api.RecipeApi):
+  """Module for high-level buildbucket utilities specific to Fuchsia infra."""
 
-  def __init__(self, *args, **kwargs):
-    super(BuildbucketPresentationApi, self).__init__(*args, **kwargs)
+  @property
+  def is_tryjob(self):
+    bucket_name = self.m.buildbucket.build.builder.bucket
+    return bucket_name.endswith('try')
 
   def display_builds(self, step_name, builds, raise_on_failure=False):
     """

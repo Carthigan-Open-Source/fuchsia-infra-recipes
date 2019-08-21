@@ -47,6 +47,7 @@ SPEC_DIR = 'infra/config/generated'
 DEPS = [
     'infra/build',
     'infra/build_input_resolver',
+    'infra/buildbucket_util',
     'infra/fuchsia',
     'infra/spec',
     'infra/testing',
@@ -174,7 +175,7 @@ def RunBuildSteps(api, presentation, spec):
 
 
 def RunTestSteps(api, build_artifacts, spec):
-  tryjob = len(api.buildbucket.build_input.gerrit_changes) > 0
+  tryjob = api.buildbucket_util.is_tryjob
 
   # Handle illegal settings around secrets.
   if spec.test.requires_secrets:

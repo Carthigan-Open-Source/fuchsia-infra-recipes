@@ -153,7 +153,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     build = self.m.buildbucket.build
     start_dir = self.m.path['start_dir']
     if checkout_spec.use_snapshot:
-      if self.m.properties.get('tryjob'):
+      if self.m.buildbucket_util.is_tryjob:
         assert len(build.input.gerrit_changes) == 1
         checkout = self.from_patchset_snapshot(
             path=start_dir, gerrit_change=build.input.gerrit_changes[0])

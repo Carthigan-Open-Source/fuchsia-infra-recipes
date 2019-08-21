@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'buildbucket_presentation',
+    'buildbucket_util',
     'recipe_engine/buildbucket',
     'recipe_engine/path',
     'recipe_engine/raw_io',
@@ -17,14 +17,18 @@ def RunSteps(api):
       112233445566778899,
       199887766554433221,
   ])
-  api.buildbucket_presentation.display_builds(
+  api.buildbucket_util.display_builds(
       step_name='display builds',
       builds=builds.values(),
       raise_on_failure=True,
   )
 
+  api.buildbucket_util.is_tryjob  # pylint: disable=pointless-statement
+
 
 def GenTests(api):
+  yield (api.test('basic_tryjob') +
+         api.buildbucket.build(api.buildbucket.ci_build_message(bucket='try')))
   yield (
       api.test('mixed_with_infra_failures') +
       # Exercise all status colors.

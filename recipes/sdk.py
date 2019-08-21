@@ -9,7 +9,7 @@ from recipe_engine.recipe_api import Property
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 DEPS = [
-    'infra/buildbucket_presentation',
+    'infra/buildbucket_util',
     'infra/checkout',
     'infra/fuchsia',
     'infra/gsutil',
@@ -212,7 +212,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
       step_name='collect sdk build results')
 
   # Display SDK builds status and show failures on UI, if any.
-  api.buildbucket_presentation.display_builds(
+  api.buildbucket_util.display_builds(
       step_name='display sdk builds',
       builds=sdk_builds.values(),
       raise_on_failure=True,
@@ -287,7 +287,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
         step_name='collect image build results')
 
     # Display SDK builds status and show failures on UI, if any.
-    api.buildbucket_presentation.display_builds(
+    api.buildbucket_util.display_builds(
         step_name='display image builds',
         builds=image_builds.values(),
         raise_on_failure=True,

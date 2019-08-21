@@ -13,6 +13,7 @@ BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
 
 DEPS = [
     'infra/build',
+    'infra/buildbucket_util',
     'infra/checkout',
     'infra/jiri',
     'infra/spec',
