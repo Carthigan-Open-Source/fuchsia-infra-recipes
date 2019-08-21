@@ -246,9 +246,16 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
           stdout=self.m.json.output()).stdout
 
       for result in results:
+        capitalized_msg = result['message'].capitalize() + '.'
+        capitalized_desc = ''
+        for suggestion in result.get('suggestions', ()):
+          if 'description' in suggestion:
+            capitalized_desc += suggestion['description'].capitalize() + '. '
+        if capitalized_desc:
+          capitalized_msg = capitalized_msg + ' ' + capitalized_desc[:-1]
         self.m.tricium.add_comment(
             'Lint/FidlLint',
-            result['message'],
+            capitalized_msg,
             # All file paths reported to tricium should be relative to the root of the git repo.
             # The caller ensures that cwd is the root of the git repo.
             os.path.relpath(result['path'], self.m.path.abspath(self.m.context.cwd)),
