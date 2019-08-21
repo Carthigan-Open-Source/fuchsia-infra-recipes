@@ -363,7 +363,9 @@ def GenTests(api):
           pool='fuchsia.tests',
           test_in_shards=test_in_shards,
           requires_secrets=requires_secrets,
-          swarming_expiration_timeout_secs=10 * 60,
+          # We should never expire a test task.  This is currently 5 hours, but
+          # should be treated as infinite.
+          swarming_expiration_timeout_secs=18000,
           swarming_io_timeout_secs=3 * 60,
       )
       if not test_in_shards:

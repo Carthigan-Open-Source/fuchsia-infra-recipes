@@ -33,7 +33,9 @@ TARGETS = ['x64', 'arm64']
 TEST_IO_TIMEOUT_SECS = 180
 
 # How long a pending test swarming task waits to be scheduled on a bot.
-TEST_EXPIRATION_TIMEOUT_SECS = 600
+# We should never expire a test task.  This is currently 5 hours, but
+# should be treated as infinite.
+TEST_EXPIRATION_TIMEOUT_SECS = 18000
 
 # How long the test is allowed to run before swarming kills it.
 TEST_EXECUTION_TIMEOUT_SECS = 600
