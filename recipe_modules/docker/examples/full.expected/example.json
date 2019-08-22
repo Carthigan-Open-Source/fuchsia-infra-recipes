@@ -1,0 +1,67 @@
+[
+  {
+    "cmd": [
+      "docker",
+      "version"
+    ],
+    "name": "docker version",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@1.2.3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "log version",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@1.2.3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "/foo"
+    ],
+    "infra_step": true,
+    "name": "host dir"
+  },
+  {
+    "cmd": [
+      "docker",
+      "run",
+      "--volume",
+      "/foo:/bar",
+      "--env",
+      "var1=1",
+      "--env",
+      "var2=2",
+      "--volume",
+      "<LUCI_CONTEXT>:/tmp/luci_context:ro",
+      "--env",
+      "LUCI_CONTEXT=/tmp/luci_context",
+      "--network",
+      "host",
+      "gcr.io/fuchsia-container-registry/testimage",
+      "test",
+      "cmd"
+    ],
+    "name": "docker run"
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "gcr.io/fuchsia-container-registry/image:2018-11-16-01-25"
+    ],
+    "name": "docker push"
+  },
+  {
+    "name": "$result"
+  }
+]
