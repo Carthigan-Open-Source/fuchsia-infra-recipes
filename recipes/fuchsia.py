@@ -14,10 +14,8 @@ TARGETS = ['arm64', 'x64']
 
 BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
-# TODO(IN-1102): Temporary measure to make migrating to specs easier.
 DEFAULT_SPEC_DIR = 'infra/config/generated'
 
-#TODO Make this constant importable for fuchsia.py and fuchsia_new.py
 BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
 
 TEST_MULTIPLIER_KEY = 'MULTIPLY'
@@ -55,11 +53,6 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    # --------------------------------------------------------------------------
-    # TODO(IN-1102): Defaults to infra/config/generated/$bucket/$buildername.
-    # There are over 200+ builders that run the fuchsia recipe, and this is just
-    # a temporary measure to ease migration to spec files before manually
-    # updating all of those builder configs.
     'spec_remote':
         Property(
             kind=str,
@@ -81,10 +74,6 @@ def RunSteps(api, spec_remote, tryjob):
       default_project_url='https://fuchsia.googlesource.com/fuchsia')
   bb_input = bb_build.input
 
-  # Attempt to load the proto API from the given spec_file. If the file was
-  # specified but not found, temporarily treat this as a warning to support a
-  # soft-transition away from properties, and synthesize it from the input
-  # properties. If the file fails to parse, treat this as a failure.
   with api.step.nest('load spec') as bootstrap_step:
     try:
       bootstrap_step.presentation.step_text = 'loading spec'
@@ -237,35 +226,8 @@ def RunSteps(api, spec_remote, tryjob):
 
   # Run all the tests
   all_results = []
-
   if spec.build.run_tests:
-    api.testing.swarming_expiration_timeout_secs = (
-        spec.test.swarming_expiration_timeout_secs)
-    api.testing.swarming_io_timeout_secs = spec.test.swarming_io_timeout_secs
-    if spec.test.test_in_shards:
-      all_results = api.testing.test_in_shards(
-          pool=str(spec.test.pool),
-          build_artifacts=build_artifacts,
-          shards=shards,
-          timeout_secs=spec.test.timeout_secs,
-      )
-    else:
-      all_results = [
-          api.testing.deprecated_test(
-              build_artifacts=build_artifacts,
-              pool=str(spec.test.pool),
-              timeout_secs=spec.test.timeout_secs,
-              pave=spec.test.pave,
-              test_cmds=[
-                  'runtests -o %s %s' % (
-                      api.testing.results_dir_on_target,
-                      str(spec.test.runtests_args),
-                  ),
-              ],
-              device_type=str(spec.test.device_type),
-              requires_secrets=spec.test.requires_secrets,
-          )
-      ]
+    all_results = api.testing.test_from_spec(spec.test, build_artifacts)
 
   if upload_results:
     for test_results in all_results:
@@ -357,12 +319,13 @@ def GenTests(api):
             name='source manifest'))
 
   def test_step_data(deprecated=False):
-    test_data = api.testing.tasks_step_data(
+    test_data = api.testing.tasks_step_data([
         api.swarming.task_result(
             id='610',
             name='QEMU',
             outputs=['out.tar'],
-        ),)
+        ),
+    ])
     if not deprecated:
       test_data += api.testing.shards_step_data(
           step_name='create test shards',

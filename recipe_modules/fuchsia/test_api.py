@@ -99,9 +99,10 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
       if run_tests and not expect_failure:
         outputs = ['out.tar'] if on_device else ['output.fs']
         extra_steps.append(
-            self.m.testing.tasks_step_data(
+            self.m.testing.tasks_step_data([
                 self.m.swarming.task_result(
-                    id='1', name='test', outputs=outputs)))
+                    id='1', name='test', outputs=outputs),
+            ]))
         extra_steps.append(self.m.testing.test_step_data())
 
     # Assemble the return value.

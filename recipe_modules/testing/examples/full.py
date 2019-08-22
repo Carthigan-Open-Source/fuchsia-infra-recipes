@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from PB.infra.fuchsia import Fuchsia
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
@@ -38,44 +39,72 @@ PROPERTIES = {
             kind=List(basestring),
             help='Command to run on host after paving',
             default=[]),
+    'device_type':
+        Property(
+            kind=str,
+            help='Passed through to spec field Fuchsia.Test.device_type',
+            default='QEMU'),
+    'pave':
+        Property(
+            kind=bool,
+            help='Passed through to spec field Fuchsia.Test.pave',
+            default=True),
+    'requires_secrets':
+        Property(
+            kind=bool,
+            help='Passed through to spec field Fuchsia.Test.requires_secrets',
+            default=True),
+    'test_in_shards':
+        Property(
+            kind=bool,
+            help='Passed through to spec field Fuchsia.Test.test_in_shards',
+            default=False),
+    'upload_to_catapult':
+        Property(
+            kind=bool,
+            help='Passed through to spec field Fuchsia.Test.upload_to_catapult',
+            default=False),
 }
 
 
-def RunSteps(api, build_artifact_hash, gcs_bucket, host_cmd):
-  upload_results = (gcs_bucket != '')
+def RunSteps(api, gcs_bucket, build_artifact_hash, host_cmd, device_type, pave,
+             requires_secrets, test_in_shards, upload_to_catapult):
+  upload_results = bool(gcs_bucket)
   build_artifacts = api.build.BuildArtifacts.download(api, build_artifact_hash)
   build_artifacts.isolate(api)
 
-  # Run all the tests
-  all_results = api.testing.test(build_artifacts, host_cmd)
+  test_spec = Fuchsia.Test(
+      device_type=device_type,
+      pave=pave,
+      pool='fuchsia.tests',
+      requires_secrets=requires_secrets,
+      test_in_shards=test_in_shards,
+      upload_to_catapult=upload_to_catapult)
+
+  all_results = api.testing.test_from_spec(test_spec, build_artifacts, host_cmd)
 
   # Upload test results
   if upload_results:
     for test_results in all_results:
-      test_results.upload_results(gcs_bucket=gcs_bucket)
+      test_results.upload_results(
+          gcs_bucket=gcs_bucket,
+          upload_to_catapult=upload_to_catapult,
+      )
 
     if 'profile' in build_artifacts.variants:
       api.testing.process_coverage(
           test_results=[
-            result for result in all_results if result.from_fuchsia
+              result for result in all_results if result.from_fuchsia
           ],
           ids_txt=build_artifacts.ids,
           llvm_profdata=build_artifacts.llvm_profdata,
           llvm_cov=build_artifacts.llvm_cov,
-          gcs_bucket=gcs_bucket
-      )
+          gcs_bucket=gcs_bucket)
 
   # Raise test failures
   with api.step.defer_results():
     for test_results in all_results:
       test_results.raise_failures()
-
-  # These statements are solely for test coverage purposes.
-  # pylint: disable=pointless-statement
-  api.testing.tests_in_shards
-  api.testing.requires_secrets
-  api.testing.device_type
-  # pylint: enable=pointless-statement
 
 
 def GenTests(api):
@@ -89,10 +118,9 @@ def GenTests(api):
   yield api.testing.test(
       'isolated_tests_x64_with_secrets',
       properties={
-          'test.requires_secrets': True,
+          'requires_secrets': True,
       },
-  ) + api.path.exists(api.path['cleanup'].join('build-artifacts_tmp_1',
-                                               'secret_specs'))
+  )
   yield api.testing.test(
       'isolated_tests_no_json',
       # Test a missing summary.json file. Clear the default steps and manage
@@ -100,35 +128,36 @@ def GenTests(api):
       # auto-included test_step_data step.
       clear_default_steps=True,
       steps=[
-          api.testing.tasks_step_data(
+          api.testing.tasks_step_data([
               api.swarming.task_result(
-                  id='1', name='test', outputs=['out.tar'])),
+                  id='1', name='test', outputs=['out.tar']),
+          ]),
           api.testing.args_test_data(),
       ])
   yield api.testing.test(
       'isolated_tests_device',
       properties={
-          'test.device_type': 'Intel NUC Kit NUC6i3SYK',
+          'device_type': 'Intel NUC Kit NUC6i3SYK',
       },
   )
   yield api.testing.test(
       'host_cmd_test_device',
       properties={
-          'test.device_type': 'Intel NUC Kit NUC6i3SYK',
+          'device_type': 'Intel NUC Kit NUC6i3SYK',
           'host_cmd': ['echo', 'hello'],
       },
   )
   yield api.testing.test(
       'isolated_test_device_no_pave',
       properties={
-          'test.device_type': 'Intel NUC Kit NUC6i3SYK',
-          'test.pave': False,
+          'device_type': 'Intel NUC Kit NUC6i3SYK',
+          'pave': False,
       },
   )
   yield api.testing.test(
       'isolated_tests_device_arm64',
       properties={
-          'test.device_type': 'Khadas Vim2 Max',
+          'device_type': 'Khadas Vim2 Max',
       },
       steps=[
           api.testing.args_test_data('arm64'),
@@ -138,9 +167,10 @@ def GenTests(api):
       'isolated_tests_test_failure',
       expect_failure=True,  # Failure steps injected below.
       steps=[
-          api.testing.tasks_step_data(
+          api.testing.tasks_step_data([
               api.swarming.task_result(
-                  id='1', name='test', outputs=['out.tar'])),
+                  id='1', name='test', outputs=['out.tar']),
+          ]),
           api.testing.test_step_data(failure=True),
           api.step_data('task results.symbolize logs',
                         api.raw_io.stream_output('bt1\nbt2\n'))
@@ -149,31 +179,32 @@ def GenTests(api):
       'isolated_tests_no_resource',
       expect_failure=True,  # Failure step injected below.
       steps=[
-          api.testing.tasks_step_data(
+          api.testing.tasks_step_data([
               api.swarming.task_result(
                   id='1',
                   name='test',
                   state=api.swarming.TaskState.NO_RESOURCE,
-              )),
+              ),
+          ]),
       ])
   yield api.testing.test(
       'isolated_tests_kernel_panic',
       expect_failure=True,  # Failure step injected below.
       steps=[
-          api.testing.tasks_step_data(
+          api.testing.tasks_step_data([
               api.swarming.task_result(
                   id='1',
                   name='test',
                   state=api.swarming.TaskState.TIMED_OUT,
                   output='KERNEL PANIC',
-              )),
+              ),
+          ]),
       ])
   # Test case for generating test coverage
   yield api.testing.test(
       'upload_test_coverage',
       properties={
           'gcs_bucket': 'fuchsia-build',
-          'test.build_type': 'release',
       },
       steps=[
           api.testing.args_test_data('x64', ['profile']),
@@ -201,20 +232,20 @@ def GenTests(api):
           api.swarming.task_result(
               id=str(idx), name=name, outputs=test_task_outputs))
       step_data += api.testing.test_step_data(shard_name=name)
-    step_data += api.testing.tasks_step_data(*results)
+    step_data += api.testing.tasks_step_data(results)
     return step_data
 
   yield (api.testing.test(
       'test_with_no_shards',
       clear_default_steps=True,
       properties={
-          'test.test_in_shards': True,
+          'test_in_shards': True,
       }))
   yield (api.testing.test(
       'test_with_shards_arm64',
       clear_default_steps=True,
       properties={
-          'test.test_in_shards': True,
+          'test_in_shards': True,
       },
       steps=[
           api.testing.shards_step_data(shards=[
@@ -237,7 +268,7 @@ def GenTests(api):
       'test_with_shards_arm64_serial_failure',
       clear_default_steps=True,
       properties={
-          'test.test_in_shards': True,
+          'test_in_shards': True,
       },
       steps=[
           api.testing.shards_step_data(shards=[
@@ -262,7 +293,7 @@ def GenTests(api):
       'test_with_Linux_shard',
       clear_default_steps=True,
       properties={
-          'test.test_in_shards': True,
+          'test_in_shards': True,
       },
       steps=[
           api.testing.shards_step_data(shards=[
@@ -286,7 +317,7 @@ def GenTests(api):
       'test_in_shards_mixed_failure',
       clear_default_steps=True,
       properties={
-          'test.test_in_shards': True,
+          'test_in_shards': True,
       },
       steps=[
           api.testing.shards_step_data(shards=[
@@ -324,7 +355,7 @@ def GenTests(api):
                   dimensions=dict(device_type='QEMU'),
               ),
           ]),
-          api.testing.tasks_step_data(
+          api.testing.tasks_step_data([
               api.swarming.task_result(
                   id='610',
                   name='fuchsia-0000',
@@ -341,7 +372,7 @@ def GenTests(api):
                   state=api.swarming.TaskState.TIMED_OUT,
                   outputs=['serial.txt', 'syslog.txt'],
               ),
-          ),
+          ]),
           api.testing.test_step_data(shard_name='fuchsia-0000'),
           api.testing.test_step_data(shard_name='fuchsia-0001', failure=True),
           api.testing.args_test_data(),
@@ -350,7 +381,7 @@ def GenTests(api):
       'with_experiment_ssh_into_qemu',
       clear_default_steps=True,
       properties={
-          'test.test_in_shards': True,
+          'test_in_shards': True,
           'experimental.ssh_into_qemu': True,
       },
       steps=[
@@ -375,8 +406,8 @@ def GenTests(api):
       'upload_to_catapult',
       clear_default_steps=True,
       properties={
-          'test.test_in_shards': True,
-          'test.upload_to_catapult': True,
+          'test_in_shards': True,
+          'upload_to_catapult': True,
       },
       steps=[
           api.testing.shards_step_data(shards=[
@@ -405,7 +436,7 @@ def GenTests(api):
           'build.target': 'arm64',
           # Set to empty to test filtering of empty env var values.
           'build.product': '',
-          'test.test_in_shards': True,
+          'test_in_shards': True,
       },
       steps=[
           api.testing.shards_step_data(shards=[

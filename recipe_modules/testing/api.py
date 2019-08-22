@@ -51,6 +51,7 @@ BOTANIST_DEVICE_CONFIG = '/etc/botanist/config.json'
 # System path at which authorized SSH keys are stored.
 AUTHORIZED_KEY_PATH = 'data/ssh/authorized_keys'
 
+
 class FuchsiaTestResults(object):
   """Represents the result of testing of a Fuchsia build."""
 
@@ -171,11 +172,9 @@ class FuchsiaTestResults(object):
 
     return matches
 
-  def upload_results(self, gcs_bucket, upload_to_catapult=None):
+  def upload_results(self, gcs_bucket, upload_to_catapult):
     """Upload select test results (e.g., coverage data) to a given GCS bucket."""
     assert gcs_bucket
-    if upload_to_catapult is None:
-      upload_to_catapult = self._api.testing.upload_to_catapult
     with self._api.step.nest('upload %s test results' % self._env_name):
       if self._api.experimental.upload_test_outputs:
         self._api.artifacts.store_test_outputs(
@@ -255,13 +254,16 @@ class _ShardedTestRunner(object):
   """
 
   def __init__(self, api, shards, build_artifacts, pool, swarming_output_dir,
-               timeout_secs):
+               timeout_secs, swarming_expiration_timeout_secs,
+               swarming_io_timeout_secs):
     self._api = api
     self._pool = pool
     self._original_build_artifacts = build_artifacts
     self._shards = shards
     self._swarming_output_dir = swarming_output_dir
     self._timeout_secs = timeout_secs
+    self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
+    self._swarming_io_timeout_secs = swarming_io_timeout_secs
     self._uses_legacy_qemu = {
         shard.name: (not self._api.experimental.ssh_into_qemu
                      and shard.device_type == 'QEMU')
@@ -354,6 +356,9 @@ class _ShardedTestRunner(object):
           pool=self._pool,
           build_artifacts=build_artifacts,
           timeout_secs=self._timeout_secs,
+          swarming_io_timeout_secs=self._swarming_io_timeout_secs,
+          swarming_expiration_timeout_secs=(
+              self._swarming_expiration_timeout_secs),
           # TODO(IN-654): Add support for secret_bytes.
           secret_bytes='',
       )
@@ -477,8 +482,8 @@ class _ShardedTestRunner(object):
       with_command(cmd).
       with_isolated(isolated_hash).
       with_dimensions(**dimensions).
-      with_expiration_secs(self._api.testing.swarming_expiration_timeout_secs).
-      with_io_timeout_secs(self._api.testing.swarming_io_timeout_secs).
+      with_expiration_secs(self._swarming_expiration_timeout_secs).
+      with_io_timeout_secs(self._swarming_io_timeout_secs).
       with_execution_timeout_secs(self._timeout_secs).
       with_outputs(outputs).
       with_cipd_ensure_file(ensure_file).
@@ -642,51 +647,46 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   FuchsiaTestResults = FuchsiaTestResults
 
-  def __init__(self, swarming_expiration_timeout_secs, swarming_io_timeout_secs,
-               test_in_shards, runtests_args, pool, device_type, pave,
-               timeout_secs, requires_secrets, upload_to_catapult, *args,
-               **kwargs):
-    super(FuchsiaTestApi, self).__init__(*args, **kwargs)
-    # Expose these attributes so that they can be populated with the
-    # corresponding spec values from within the fuchsia recipe.
-    # TODO(olivernewman): Figure out a better way of passing these values from
-    # the spec into swarming.
-    self.swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
-    self.swarming_io_timeout_secs = swarming_io_timeout_secs
+  def test_from_spec(self, test_spec, build_artifacts, host_cmd=None):
+    """Runs all tests against the build artifacts according to the input spec.
 
-    self._test_in_shards = test_in_shards
-    self._runtests_args = runtests_args
-    self._pool = pool
-    self._device_type = device_type
-    self._pave = pave
-    self._timeout_secs = timeout_secs
-    self._requires_secrets = requires_secrets
-    self._upload_to_catapult = upload_to_catapult
+    Args:
+      test_spec (fuchsia_pb2.Fuchsia.Test): The input spec test properties.
+      build_artifacts (api.build.BuildArtifacts): The build artifacts to test
+        against.
 
-  def test(self, build_artifacts, host_cmd=None):
-    self._timeout_secs = int(self._timeout_secs)
-    all_results = []
-    if self._test_in_shards:
+    Returns:
+      A list of FuchsiaTestResults objects representing the completed test
+      tasks that were not subject to an infra failure.
+    """
+    if test_spec.test_in_shards:
       all_results = self.test_in_shards(
-          pool=self._pool,
+          pool=test_spec.pool,
           build_artifacts=build_artifacts,
           shards=build_artifacts.shards,
-          timeout_secs=self._timeout_secs)
+          timeout_secs=test_spec.timeout_secs,
+          swarming_io_timeout_secs=test_spec.swarming_io_timeout_secs,
+          swarming_expiration_timeout_secs=(
+              test_spec.swarming_expiration_timeout_secs),
+      )
     else:
       all_results = [
           self.deprecated_test(
               build_artifacts=build_artifacts,
-              pool=self._pool,
-              timeout_secs=self._timeout_secs,
-              pave=self._pave,
+              pool=test_spec.pool,
+              timeout_secs=test_spec.timeout_secs,
+              swarming_io_timeout_secs=test_spec.swarming_io_timeout_secs,
+              swarming_expiration_timeout_secs=(
+                  test_spec.swarming_expiration_timeout_secs),
+              pave=test_spec.pave,
               test_cmds=[
                   'runtests -o %s %s' % (
                       self.results_dir_on_target,
-                      self._runtests_args,
+                      test_spec.runtests_args,
                   ),
               ],
-              device_type=self._device_type,
-              requires_secrets=self._requires_secrets,
+              device_type=test_spec.device_type,
+              requires_secrets=test_spec.requires_secrets,
               host_cmd=host_cmd if host_cmd else [],
           )
       ]
@@ -899,21 +899,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     return isolated.archive('isolate build artifacts')
 
   @property
-  def tests_in_shards(self):
-    """Whether to test in shards."""
-    return self._test_in_shards
-
-  @property
-  def requires_secrets(self):
-    """Whether it requires secrets."""
-    return self._requires_secrets
-
-  @property
-  def device_type(self):
-    """Whether it requires secrets."""
-    return self._device_type
-
-  @property
   def botanist_version(self):
     """The current version of botanist being used."""
     return BOTANIST_CIPD_VERSION
@@ -943,10 +928,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     """
     return self.m.path['cleanup'].join('test_results')
 
-  @property
-  def upload_to_catapult(self):
-    return self._upload_to_catapult
-
   def _create_runcmds_script(self, device_type, test_cmds, output_path):
     """Creates a script for running tests on boot."""
     # The device topological path is the toplogical path to the block device
@@ -971,10 +952,21 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       ])
     else:
       runcmds.extend(test_cmds)
-    self.m.file.write_text('write runcmds', output_path, '\n'.join(runcmds))
+    runcmds_bytes = []
+    for line in runcmds:
+      if isinstance(line, unicode):
+        runcmds_bytes.append(line.encode('utf-8'))
+      elif isinstance(line, str):
+        runcmds_bytes.append(line)
+      else: # pragma: no cover
+        assert False, 'line is not unicode or a str: %s, %s' % (line, type(line))
+    self.m.file.write_text('write runcmds', output_path, '\n'.join(runcmds_bytes))
 
   def _construct_legacy_qemu_task_request(self, task_name, build_artifacts,
-                                          pool, timeout_secs, secret_bytes):
+                                          pool, timeout_secs,
+                                          swarming_expiration_timeout_secs,
+                                          swarming_io_timeout_secs,
+                                          secret_bytes):
     """Constructs a Swarming task request which runs Fuchsia tests inside QEMU.
 
     Expects the build and artifacts to be at the same place they were at
@@ -1032,8 +1024,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     # of `system` (i.e., running after the system partition is mounted).
     storage_free_build = STORAGE_FULL not in build_artifacts.images
     arg_key = 'zircon.autorun.%s' % ('boot' if storage_free_build else 'system')
-    botanist_cmd.append(
-        '%s=/boot/bin/sh+/boot/%s' % (arg_key, RUNCMDS_BOOTFS_PATH))
+    botanist_cmd.append('%s=/boot/bin/sh+/boot/%s' %
+                        (arg_key, RUNCMDS_BOOTFS_PATH))
 
     isolated_hash = self._isolate_build_artifacts(isolate_tree, build_artifacts)
 
@@ -1055,9 +1047,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_command(botanist_cmd).
       with_isolated(isolated_hash).
       with_dimensions(pool=pool, os='Debian', cpu=build_artifacts.target, kvm='1').
-      with_io_timeout_secs(self.swarming_io_timeout_secs).
+      with_io_timeout_secs(swarming_io_timeout_secs).
       with_execution_timeout_secs(timeout_secs).
-      with_expiration_secs(self.swarming_expiration_timeout_secs).
+      with_expiration_secs(swarming_expiration_timeout_secs).
       with_secret_bytes(secret_bytes).
       with_outputs([TEST_RESULTS_MINFS_NAME]).
       with_cipd_ensure_file(ensure_file)
@@ -1070,6 +1062,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                                      pool,
                                      pave,
                                      timeout_secs,
+                                     swarming_expiration_timeout_secs,
+                                     swarming_io_timeout_secs,
                                      extra_dimensions=None,
                                      host_cmd=None):
     """Constructs a Swarming task request to run Fuchsia tests on a device.
@@ -1143,8 +1137,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_command(botanist_cmd).
       with_isolated(isolated_hash).
       with_dimensions(**dimensions).
-      with_expiration_secs(self.swarming_expiration_timeout_secs).
-      with_io_timeout_secs(self.swarming_io_timeout_secs).
+      with_expiration_secs(swarming_expiration_timeout_secs).
+      with_io_timeout_secs(swarming_io_timeout_secs).
       with_execution_timeout_secs(timeout_secs).
       with_outputs([TEST_RESULTS_ARCHIVE_NAME]).
       with_cipd_ensure_file(ensure_file)
@@ -1227,6 +1221,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                             test_cmds,
                             device_type,
                             timeout_secs=40 * 60,
+                            swarming_expiration_timeout_secs=10 * 60,
+                            swarming_io_timeout_secs=3 * 60,
                             pave=True,
                             requires_secrets=False,
                             extra_dimensions=None,
@@ -1246,7 +1242,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       timeout_secs (int): The amount of seconds to wait for the tests to execute
         before giving up.
       requires_secrets (bool): Whether tests require plaintext secrets; ignored
-        if device_type == 'QEMU'.
+        if device_type != 'QEMU'.
       pave (bool): Whether to pave the image to disk. Ignored if device_type ==
         'QEMU'.
       extra_dimensions (dict): Additional dimensions for swarming allocation
@@ -1305,6 +1301,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           build_artifacts=build_artifacts,
           pool=pool,
           timeout_secs=timeout_secs,
+          swarming_expiration_timeout_secs=swarming_expiration_timeout_secs,
+          swarming_io_timeout_secs=swarming_io_timeout_secs,
           secret_bytes=secret_bytes,
       )
     else:
@@ -1315,6 +1313,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           pool=pool,
           pave=pave,
           timeout_secs=timeout_secs,
+          swarming_expiration_timeout_secs=swarming_expiration_timeout_secs,
+          swarming_io_timeout_secs=swarming_io_timeout_secs,
           extra_dimensions=extra_dimensions,
           host_cmd=host_cmd,
       )
@@ -1382,7 +1382,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     return self.deprecated_test_async(*args, **kwargs)()
 
   # TODO(mknyszek): Rename to test and delete test when this is stable.
-  def test_in_shards(self, pool, build_artifacts, shards, timeout_secs=40 * 60):
+  def test_in_shards(self,
+                     pool,
+                     build_artifacts,
+                     shards,
+                     swarming_expiration_timeout_secs,
+                     swarming_io_timeout_secs,
+                     timeout_secs=40 * 60):
     """Tests a Fuchsia build by sharding.
 
     Expects the build and artifacts to be at the same place they were at
@@ -1406,9 +1412,15 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     self.m.minfs.minfs_path = build_artifacts.minfs
     self.m.zbi.zbi_path = build_artifacts.zbi
-    swarming_output_dir = self.m.path.mkdtemp('swarming')
-    test_runner = _ShardedTestRunner(self.m, shards, build_artifacts, pool,
-                                     swarming_output_dir, timeout_secs)
+    test_runner = _ShardedTestRunner(
+        self.m,
+        shards,
+        build_artifacts,
+        pool=pool,
+        swarming_output_dir=self.m.path.mkdtemp('swarming'),
+        timeout_secs=timeout_secs,
+        swarming_expiration_timeout_secs=swarming_expiration_timeout_secs,
+        swarming_io_timeout_secs=swarming_io_timeout_secs)
     return test_runner.run_tests()
 
   def analyze_task_result(self,

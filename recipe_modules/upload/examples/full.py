@@ -13,8 +13,19 @@ DEPS = [
     'recipe_engine/step',
 ]
 
+from recipe_engine.recipe_api import Property
 
-def RunSteps(api):
+PROPERTIES = {
+    'upload_to_catapult':
+        Property(
+            param_name='upload_to_catapult',
+            kind=bool,
+            help='Whether to upload perf data to catapult',
+            default=False),
+}
+
+
+def RunSteps(api, upload_to_catapult):
   gcs_bucket = 'bucket'
   file_path = api.path['cleanup'].join('file-to-upload.txt')
   api.upload.file_to_gcs(source=file_path, bucket=gcs_bucket, subpath='dest')
@@ -23,7 +34,7 @@ def RunSteps(api):
   api.upload.directory_to_gcs(
       source=dir_path, bucket=gcs_bucket, subpath='dest')
 
-  if api.testing.upload_to_catapult:
+  if upload_to_catapult:
     catapult_dir = api.path.mkdtemp('catapult')
     catapult_file = catapult_dir.join('output.catapult_json')
     api.file.write_json('write_json', catapult_file, {})
@@ -35,4 +46,4 @@ def RunSteps(api):
 def GenTests(api):
   yield api.test('basic')
   yield (api.test('upload_to_catapult') +
-         api.properties(**{'test.upload_to_catapult': True}))
+         api.properties(upload_to_catapult=True))

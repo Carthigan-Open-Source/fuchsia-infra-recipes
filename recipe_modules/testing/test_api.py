@@ -44,8 +44,8 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     if not clear_default_steps:
       # Don't add these if the test is expected to raise an exception;
       # the recipes engine will complain that these steps aren't consumed.
-      requires_secrets = final_properties.get('test.requires_secrets', False)
-      on_device = final_properties.get('test.device_type', 'QEMU') != 'QEMU'
+      requires_secrets = final_properties.get('requires_secrets', False)
+      on_device = final_properties.get('device_type', 'QEMU') != 'QEMU'
 
       if requires_secrets:
         extra_steps.extend(self.secrets_step_data())
@@ -55,8 +55,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
             id='1', name='test', outputs=outputs)
         # needed for checking serial log
         task_result['output_dir'] = 'output_dir'
-        extra_steps.append(
-            self.tasks_step_data(task_result))
+        extra_steps.append(self.tasks_step_data([task_result]))
         extra_steps.append(self.test_step_data())
       extra_steps.append(self.args_test_data())
 
@@ -86,7 +85,9 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     })
     return self.step_data('download build artifacts.read args.json', args)
 
-  def shards_step_data(self, shards, step_name=''):
+  def shards_step_data(self,
+                       shards,
+                       step_name='download build artifacts.load test shards'):
     """Returns mock step data for test shards.
 
     This should be used by any test which calls api.fuchsia.test*() and expects
@@ -99,11 +100,9 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     Returns:
       RecipeTestApi.step_data for the extract_results step.
     """
-    if not step_name:
-      step_name = 'download build artifacts.load test shards'
     return self.m.testsharder.execute(step_name=step_name, shards=shards)
 
-  def tasks_step_data(self, *task_results):
+  def tasks_step_data(self, task_results, step_name='collect'):
     """Returns mock step data for collecting Swarming test tasks.
 
     This should be used by any test which calls api.fuchsia.test*().
@@ -115,7 +114,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     Returns:
       RecipeTestApi.step_data for the collect step.
     """
-    return self.step_data('collect', self.m.swarming.collect(task_results))
+    return self.step_data(step_name, self.m.swarming.collect(task_results))
 
   def test_step_data(self, failure=False, shard_name=''):
     """Returns mock step data for test results.

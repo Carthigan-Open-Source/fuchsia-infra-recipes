@@ -1,53 +1,54 @@
 # Copyright 2019 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-""" fuchsia.py - Builds and optionally tests the Fuchsia system.
+""" fuchsia.py - Builds and optionally tests Fuchsia.
 
-#### Bootstrapping Execution:
+# Execution overview
 
-The fuchsia recipe uses a text protocol buffer message as a configuration file.
-It fetches the config for the current task from the project-under-test's Gitiles
-repository. It determines the correct Gitiles host, project, and ref to use from
-the task's Buildbucket build input to ensure it retrieves the correct config for
-a pending change vs a committed change. The spec file's path relative to the
-project root directory is given as a recipe property.
+## Configuration
 
-#### Execution phases:
+This recipe uses a protocol buffer message called a spec for most of its
+configuration. The only PROPERTIES are those required to acquire the spec.
+The recipe fetches the spec from the git repo |spec_remote|. It determines
+the correct revision to use from the BuildBucket build input to ensure it
+retrieves the correct config for a pending change vs a committed change.
 
-##### Checkout:
+## Checkout + Build
 
-Fuchsia checkouts are made with Jiri. First, a manifest is imported from an
-"integration" repository, whose sole purpose is to store the names, locations,
-revisions, etc of build inputs. The workspace is initialized from this manifest.
+This recipe triggers a child build which runs the fuchsia/build recipe.
+That recipe checks out the source code and builds it. This recipe
+retrieves only the build artifacts via Isolate.
 
-Next the patchset or commit to the project(s) being verified is applied to the
-workspace, overwriting any preexisting project(s) sources.
+## Test (optional)
 
-##### Build:
-
-TODO(kjharland, IN-1102)
-
-##### Test:
-
-TODO(kjharland, IN-1102)
+If configured to run tests, this recipe uses the build artifacts to run tests.
+That logic is in the testing recipe module. Under the hood, that module
+triggers Swarming tasks that do the actual testing, waits for them, and
+reports the results.
 """
 
 from google.protobuf import json_format
+from google.protobuf import text_format
 
 from recipe_engine.recipe_api import Property
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
+from PB.infra.fuchsia import Fuchsia
 from PB.recipe_modules.recipe_engine.led.properties import InputProperties as LedInputProperties
 
 # The name of the output property subbuilders must generate. It is an isolated
 # hash for the isolated containing build artifacts for testing.
 BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
 
+SPEC_DIR = 'infra/config/generated'
+
 DEPS = [
     'infra/build',
+    'infra/build_input_resolver',
     'infra/fuchsia',
+    'infra/spec',
     'infra/testing',
     'infra/testsharder',
     'recipe_engine/buildbucket',
@@ -62,36 +63,49 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    'run_tests':
-        Property(kind=bool, help='Whether to run tests', default=False),
-    'gcs_bucket':
+    'spec_remote':
         Property(
             kind=str,
-            help='GCS bucket to upload build and test results to',
-            default=''),
+            help='URL of the specs git repository',
+            default='http://fuchsia.googlesource.com/integration'),
 }
 
 
-def RunSteps(api, run_tests, gcs_bucket):
-  run_tests = run_tests or api.properties.get('build.run_tests', False)
-  if run_tests:
-    RunBuildAndTestSteps(api, gcs_bucket)
+def RunSteps(api, spec_remote):
+  # Resolve the build input to always contain a Gitiles commit.
+  bb_build = api.buildbucket.build
+  api.build_input_resolver.resolve(
+      bb_build.input,
+      default_project_url='https://fuchsia.googlesource.com/fuchsia')
+
+  with api.step.nest('load spec') as bootstrap_step:
+    try:
+      bootstrap_step.presentation.step_text = 'loading spec'
+      spec = api.spec.load_from_build(
+          build=bb_build,
+          spec_remote=spec_remote,
+          spec_dir=SPEC_DIR,
+          Type=Fuchsia,
+      )
+    except api.spec.ParseError as e:
+      raise api.step.StepFailure('failed to parse spec: %s' % str(e))
+
+    bootstrap_step.presentation.logs['textproto'] = text_format.MessageToString(
+        spec).split('\n')
+    # The artifacts tool relies on this output property.
+    # This design has been fragile. Please don't add more dependencies on any
+    # additional output properties.
+    bootstrap_step.presentation.properties['gcs_bucket'] = spec.gcs_bucket
+
+  if spec.build.run_tests:
+    with api.step.nest('build') as build_step:
+      build = RunBuildSteps(api, build_step.presentation, spec)
+      build_artifacts = CollectBuildArtifacts(api, build)
+    with api.step.nest('test'):
+      RunTestSteps(api, build_artifacts, spec)
   else:
-    RunBuildOnlySteps(api, gcs_bucket)
-
-
-def RunBuildOnlySteps(api, gcs_bucket):
-  with api.step.nest('build') as build_step:
-    RunBuildSteps(api, build_step.presentation, gcs_bucket)
-
-
-def RunBuildAndTestSteps(api, gcs_bucket):
-  with api.step.nest('build') as build_step:
-    build = RunBuildSteps(api, build_step.presentation, gcs_bucket)
-    build_artifacts = CollectBuildArtifacts(api, build)
-
-  with api.step.nest('test'):
-    RunTestSteps(api, build_artifacts, gcs_bucket)
+    with api.step.nest('build') as build_step:
+      RunBuildSteps(api, build_step.presentation, spec)
 
 
 def _BuildWithLed(api, builder_name, properties, presentation):
@@ -141,17 +155,12 @@ def _BuildWithBuildBucket(api, builder_name, properties):
   return builds_dict[build.id], 'https://ci.chromium.org/b/%s' % build.id
 
 
-def RunBuildSteps(api, presentation, gcs_bucket):
-  properties = {
-      'gcs_bucket': gcs_bucket,
+def RunBuildSteps(api, presentation, spec):
+  properties = MessageFieldsToProperties(spec, 'checkout')
+  properties.update(MessageFieldsToProperties(spec, 'build'))
+  properties.update({
       'parent_id': str(api.buildbucket.build.id),
-  }
-  properties.update(
-      ExtractKeysByPrefix(
-          api.properties.thaw(),
-          'checkout.',
-          'build.',
-      ))
+  })
   builder_name = '{}-subbuild'.format(api.buildbucket.build.builder.builder)
   # If this task was launched by led, we launch the child with led as well.
   # This lets us ensure that the parent and child use the same version of
@@ -168,30 +177,33 @@ def RunBuildSteps(api, presentation, gcs_bucket):
   return output_build
 
 
-def RunTestSteps(api, build_artifacts, gcs_bucket):
+def RunTestSteps(api, build_artifacts, spec):
   tryjob = len(api.buildbucket.build_input.gerrit_changes) > 0
 
   # Handle illegal settings around secrets.
-  if api.testing.requires_secrets:
-    if tryjob or api.testing.device_type != 'QEMU':
+  if spec.test.requires_secrets:
+    if tryjob or spec.test.device_type != 'QEMU':
       raise api.step.InfraFailure(
           'the secrets pipeline is only supported in CI and on QEMU')
 
-  # TODO(IN-899) Retry this step a number of times before completely failing.
-  all_results = api.testing.test(build_artifacts)
+  all_results = api.testing.test_from_spec(spec.test, build_artifacts)
 
   # Upload test results
-  if gcs_bucket and not tryjob:
+  if spec.gcs_bucket and not tryjob:
     for test_results in all_results:
-      test_results.upload_results(gcs_bucket=gcs_bucket)
+      test_results.upload_results(
+          gcs_bucket=spec.gcs_bucket,
+          upload_to_catapult=(not tryjob and spec.test.upload_to_catapult),
+      )
 
+    # TODO(garymm): Add test coverage
     if 'profile' in build_artifacts.variants:  # pragma: no cover
       api.testing.process_coverage(
           test_results=all_results,
           ids_txt=build_artifacts.ids,
           llvm_profdata=build_artifacts.llvm_profdata,
           llvm_cov=build_artifacts.llvm_cov,
-          gcs_bucket=gcs_bucket)
+          gcs_bucket=spec.gcs_bucket)
 
   # Raise test failures
   with api.step.defer_results():
@@ -221,13 +233,13 @@ def CollectBuildArtifacts(api, build):
   return api.build.BuildArtifacts.download(api, build_artifact_hash)
 
 
-def ExtractKeysByPrefix(input_dict, *prefixes):
-  """Extract all keys from inDict that start with any of the given prefixes"""
-  return {
-      k: v for k, v in input_dict.iteritems()
-      for prefix in prefixes
-      if k.startswith(prefix)
-  }
+def MessageFieldsToProperties(msg, sub_msg_name):
+  """Converts fields from the protocol buffer msg to a properties dict."""
+  sub_msg = getattr(msg, sub_msg_name)
+  props = {}
+  for field, val in sub_msg.ListFields():
+    props['%s.%s' % (sub_msg_name, field.name)] = val
+  return props
 
 
 def GenTests(api):
@@ -282,10 +294,80 @@ def GenTests(api):
         'build.read build.proto.json',
         stdout=api.json.output(json_format.MessageToDict(build)))
 
+  def test_step_data():
+    return api.testing.tasks_step_data(
+        [
+            api.swarming.task_result(
+                id='610',
+                name='QEMU',
+                outputs=['out.tar'],
+            ),
+        ],
+        step_name='test.collect') + api.testing.shards_step_data(
+            step_name='build.download build artifacts.load test shards',
+            shards=[
+                api.testsharder.shard(
+                    name='QEMU',
+                    tests=[
+                        api.testsharder.test(
+                            name='test0',
+                            path='/path/to/test0',
+                            os='fuchsia',
+                        )
+                    ],
+                    dimensions=dict(device_type='QEMU'),
+                ),
+            ]) + api.testing.test_step_data(shard_name='test.QEMU')
+
+  def spec_data(use_snapshot=False,
+                variants=(),
+                device_type='QEMU',
+                run_tests=True,
+                test_in_shards=True,
+                requires_secrets=False,
+                gcs_bucket=None):
+    test_spec = None
+    if run_tests:
+      test_spec = Fuchsia.Test(
+          device_type=device_type,
+          max_shard_size=0,
+          timeout_secs=30 * 60,
+          pool='fuchsia.tests',
+          test_in_shards=test_in_shards,
+          requires_secrets=requires_secrets,
+          swarming_expiration_timeout_secs=10 * 60,
+          swarming_io_timeout_secs=3 * 60,
+      )
+
+    return api.spec.spec_loaded_ok(
+        step_name='load spec.build_init',
+        message=Fuchsia(
+            checkout=Fuchsia.Checkout(
+                manifest='manifest',
+                remote='remote',
+                use_snapshot=use_snapshot,
+            ),
+            build=Fuchsia.Build(
+                variants=variants,
+                build_type='debug',
+                run_tests=run_tests,
+                board='boards/x64.gni',
+                product='products/core.gni',
+                target='x64',
+                include_symbol_archive=False,
+                include_breakpad_symbols=False,
+            ),
+            test=test_spec,
+            gcs_bucket=gcs_bucket,
+        ),
+    )
+
+  ci_build = api.buildbucket.ci_build(
+      project='fuchsia', git_repo='https://fuchsia.googlesource.com/fuchsia')
+
   yield api.fuchsia.test(
       'successful_build_and_test',
       clear_default_steps=True,
-      properties=dict(run_tests=True,),
       steps=[
           child_build_steps(
               api=api,
@@ -304,12 +386,11 @@ def GenTests(api):
                       outputs=['out.tar'],
                   ),
               ])),
-      ])
+      ]) + spec_data(gcs_bucket='gcs-bucket') + test_step_data()
 
   yield api.fuchsia.test(
-      'build_failed',
+      'build_only_failed',
       clear_default_steps=True,
-      properties=dict(),
       steps=[
           child_build_steps(
               api=api,
@@ -319,7 +400,7 @@ def GenTests(api):
                   status='FAILURE',
               ),
           ),
-      ])
+      ]) + spec_data(run_tests=False)
 
   yield api.fuchsia.test(
       'build_with_led',
@@ -342,12 +423,11 @@ def GenTests(api):
                   status='FAILURE',
               ),
           ),
-      ])
+      ]) + spec_data()
 
   yield api.fuchsia.test(
       'build_passed_but_hash_is_missing',
       clear_default_steps=True,
-      properties=dict(run_tests=True,),
       steps=[
           child_build_steps(
               api=api,
@@ -356,17 +436,12 @@ def GenTests(api):
                   status='SUCCESS',
               ),
           )
-      ])
+      ]) + spec_data()
 
   # Test cases for exercising the secrets pipeline.
   yield api.fuchsia.test(
       'requires_secrets_illegaly',
       clear_default_steps=True,
-      properties={
-          'build.run_tests': True,
-          'test.requires_secrets': True,
-          'test.device_type': 'NUC',
-      },
       steps=[
           child_build_steps(
               api=api,
@@ -376,4 +451,8 @@ def GenTests(api):
                   output_props={BUILD_ARTIFACT_HASH_PROPERTY: 'abc'},
               ),
           ),
-      ])
+      ]) + spec_data(
+          device_type='Not QEMU', requires_secrets=True)
+
+  yield (api.test('spec_parse_error') + ci_build +
+         api.spec.spec_parse_error(step_name='load spec.build_init'))
