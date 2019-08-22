@@ -250,7 +250,7 @@ def GenTests(api):
       'release_with_version',
       properties=dict(
           build_type='release',
-          release_version='19700101_00_RC077',
+          release_version='0.19700101.0.77',
           product='topaz/products/default.gni',
           board='topaz/boards/x64.gni',
       ),
@@ -371,7 +371,7 @@ def GenTests(api):
           target='x64',
           run_tests=True,
           gcs_bucket='###fuchsia-build###',
-          release_version='20190618_00_RC000',
+          release_version='0.20190618.0.1',
       ),
   )
 
