@@ -431,11 +431,6 @@ def GenTests(api):
       'set_test_task_env_vars',
       clear_default_steps=True,
       properties={
-          'build.board': 'board/x64.gni',
-          'build.build_type': 'release',
-          'build.target': 'arm64',
-          # Set to empty to test filtering of empty env var values.
-          'build.product': '',
           'test_in_shards': True,
       },
       steps=[

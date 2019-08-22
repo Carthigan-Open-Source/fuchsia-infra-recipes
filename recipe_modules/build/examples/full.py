@@ -11,6 +11,8 @@ from recipe_engine.recipe_api import Property
 from recipe_engine.recipe_api import Property
 from recipe_engine.config import Enum
 
+from PB.infra.fuchsia import Fuchsia
+
 TARGETS = ['arm64', 'x64']
 
 BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
@@ -93,21 +95,30 @@ PROPERTIES = {
         Property(
             kind=bool,
             help='Whether to extract the test input artifacts',
-            default=False)
+            default=False),
+    'include_breakpad_symbols':
+        Property(
+            kind=bool,
+            help='Whether to build and upload breakpad_symbols',
+            default=False),
+    'include_symbol_archive':
+        Property(
+            kind=bool,
+            help='Whether to build and upload a tar archive of all symbolized binaries',
+            default=False),
+    'exclude_images':
+        Property(
+            param_name='exclude_images',
+            kind=bool,
+            help='Whether to exclude the building of images',
+            default=False),
 }
 
 
 def RunSteps(api, target, build_type, packages, universe_packages, variants,
-             gn_args, ninja_targets, board, product, build_images, gcs_bucket,
-             checkout_snapshot, release_version, extract_artifacts):
-  upload_results = gcs_bucket
-
-  if upload_results:
-    archives_to_build = ('archive', 'package-archive', 'symbol-archive',
-                         'breakpad-symbol-archive')
-  else:
-    archives_to_build = ()
-
+             gn_args, ninja_targets, board, product, gcs_bucket,
+             checkout_snapshot, release_version, extract_artifacts,
+             include_breakpad_symbols, include_symbol_archive, exclude_images):
   checkout = api.checkout.CheckoutResults(
       api=api,
       root_dir=api.path['start_dir'],
@@ -117,26 +128,24 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
       source_manifest=api.jiri.test_api.example_source_manifest,
   )
 
-  if api.experimental.builder_tester:
-    build = api.build(checkout, collect_build_metrics=True)
-  else:
-    build = api.build.with_options(
-        build_dir=api.path['start_dir'].join('out'),
-        checkout=checkout,
-        target=target,
-        build_type=build_type,
-        packages=packages,
-        universe_packages=universe_packages,
-        variants=variants,
-        gn_args=gn_args,
-        ninja_targets=ninja_targets,
-        board=board,
-        product=product,
-        collect_build_metrics=upload_results,
-        build_images=build_images,
-        archives_to_build=archives_to_build,
-        gcs_bucket=gcs_bucket,
-    )
+  build_spec = Fuchsia.Build(
+      target=target,
+      build_type=build_type,
+      packages=packages,
+      universe_packages=universe_packages,
+      variants=variants,
+      gn_args=gn_args,
+      ninja_targets=ninja_targets,
+      board=board,
+      run_tests=False,
+      product=product,
+      debug_symbol_bucket=gcs_bucket,
+      include_breakpad_symbols=include_breakpad_symbols,
+      include_symbol_archive=include_symbol_archive,
+      exclude_images=exclude_images,
+  )
+  build = api.build.from_spec(
+      build_spec, checkout, gcs_bucket=gcs_bucket, collect_build_metrics=True)
 
   # One may more precisely parametrize a build by using the gen() and ninja()
   # methods.
@@ -189,17 +198,8 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
   except api.step.StepFailure:
     pass
 
-  if upload_results:
-    build.upload_results(gcs_bucket=gcs_bucket, upload_debug_symbols=True)
-
-  # These statements are just for test coverage, so don't lint them.
-  # pylint: disable=pointless-statement
-  api.build.variants
-  api.build.build_type
-  api.build.run_tests
-  api.build.environment_tags
-  api.build.debug_symbol_bucket
-  # pylint: enable=pointless-statement
+  if gcs_bucket:
+    build.upload_results(gcs_bucket=gcs_bucket, debug_symbol_bucket=gcs_bucket)
 
   # Run the testsharder to collect test specifications and shard them.
   # Always create shards regardless test_in_shards in true or not.
@@ -286,20 +286,19 @@ def GenTests(api):
       properties=dict(ninja_targets=['//target:one', '//target:two']),
   )
   yield api.build.test(
-      'board_with_packages_builder_tester_api',
-      properties=dict({
-          'experimental.builder_tester': True,
-          'build.include_breakpad_symbols': True,
-          'build.include_symbol_archive': True,
-      }),
+      'board_with_packages',
+      properties={
+          'packages': ['//src/examples:package'],
+          'include_breakpad_symbols': True,
+          'include_symbol_archive': True,
+      },
   )
 
   yield api.build.test(
       'exclude_images',
-      properties=dict({
-          'experimental.builder_tester': True,
-          'build.exclude_images': True,
-      }),
+      properties={
+          'exclude_images': True,
+      },
   )
 
   filesystem_sizes_too_large = [{
@@ -437,10 +436,7 @@ def GenTests(api):
   )
   yield api.build.test(
       'extract_build_artifacts_with_images',
-      properties={
-          'experimental.builder_tester': True,
-          'extract_artifacts': True
-      },
+      properties={'extract_artifacts': True},
   )
 
   yield api.build.test(

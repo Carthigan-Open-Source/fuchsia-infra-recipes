@@ -274,7 +274,7 @@ class FuchsiaBuildResults(object):
   def upload_results(self,
                      gcs_bucket,
                      build_id=None,
-                     upload_debug_symbols=False):
+                     debug_symbol_bucket=None):
     """Uploads artifacts from the build to Google Cloud Storage.
 
     Args:
@@ -286,7 +286,7 @@ class FuchsiaBuildResults(object):
     assert gcs_bucket
     with self._api.step.nest('upload build results'):
       self._api.build._upload_build_results(self, gcs_bucket, build_id,
-                                            upload_debug_symbols)
+                                            debug_symbol_bucket)
     self._api.build._upload_package_snapshot(self, gcs_bucket, build_id)
 
 
@@ -552,28 +552,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   BuildArtifacts = BuildArtifacts
   GNResults = GNResults
 
-  def __init__(self, clang_toolchain, target, build_type, packages,
-               universe_packages, variants, gn_args, ninja_targets, board,
-               product, exclude_images, run_tests, include_breakpad_symbols,
-               include_symbol_archive, debug_symbol_bucket, environment_tags,
-               *args, **kwargs):
+  def __init__(self, clang_toolchain, *args, **kwargs):
     super(FuchsiaBuildApi, self).__init__(*args, **kwargs)
+    # TODO(fxb/35063): Remove most of these properties, use a spec msg.
     self._clang_toolchain = clang_toolchain
-    self._target = target
-    self._build_type = build_type
-    self._packages = packages
-    self._universe_packages = universe_packages
-    self._variants = variants
-    self._gn_args = gn_args
-    self._ninja_targets = ninja_targets
-    self._board = board
-    self._product = product
-    self._exclude_images = exclude_images
-    self._include_breakpad_symbols = include_breakpad_symbols
-    self._include_symbol_archive = include_symbol_archive
-    self._run_tests = run_tests
-    self._debug_symbol_bucket = debug_symbol_bucket
-    self._environment_tags = environment_tags
     self.__toolchain_context = None
 
   @property
@@ -581,35 +563,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     if not self.__toolchain_context:
       self.__toolchain_context = ToolchainContext(self.m)
     return self.__toolchain_context
-
-  @property
-  def variants(self):
-    return self._variants
-
-  @property
-  def environment_tags(self):
-    return self._environment_tags
-
-  @property
-  def build_type(self):
-    return self._build_type
-
-  @property
-  def board(self):
-    return self._board
-
-  @property
-  def product(self):
-    return self._product
-
-  @property
-  def run_tests(self):
-    return self._run_tests
-
-  @property
-  def debug_symbol_bucket(self):
-    """The GCS bucket to upload debug symbols"""
-    return self._debug_symbol_bucket
 
   def _prebuilt_path(self, checkout_root, *path):
     """Returns the Path to the host-platform subdir under the given subdirs."""
@@ -620,13 +573,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     ))
     return checkout_root.join('prebuilt', *path)
 
-  def __call__(self, checkout, collect_build_metrics):
+  def from_spec(self, build_spec, checkout, collect_build_metrics, gcs_bucket=None):
     """Builds Fuchsia from a Jiri checkout
 
     Args:
+      build_spec (fuchsia_pb2.Fuchsia.Build): The input build spec.
       checkout (CheckoutApi.CheckoutResults): The Fuchsia checkout.
       collect_build_metrics (bool): Whether to upload build metrics to cloud
         storage.
+      gcs_bucket (str|None): The GCS bucket to upload results to, if set.
 
     Returns:
       A FuchsiaBuildResults, representing the build.
@@ -634,33 +589,32 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     archives_to_build = []
     # If we are not building images, then we need not build package-related
     # targets.
-    if not self._exclude_images:
+    if not build_spec.exclude_images:
       archives_to_build.extend(['archive', 'package-archive'])
-    if self._include_breakpad_symbols:
+    if build_spec.include_breakpad_symbols:
       archives_to_build.append('breakpad-symbol-archive')
-    if self._include_symbol_archive:
+    if build_spec.include_symbol_archive:
       archives_to_build.append('symbol-archive')
 
     build_dir = self.m.path['start_dir'].join('out')
 
-    build = self.with_options(
+    return self.with_options(
         build_dir=build_dir,
         checkout=checkout,
-        target=self._target,
-        build_type=self._build_type,
-        packages=self._packages,
-        universe_packages=self._universe_packages,
-        variants=self._variants,
-        gn_args=self._gn_args,
-        ninja_targets=list(self._ninja_targets),
-        board=self._board,
-        product=self._product,
+        target=build_spec.target,
+        build_type=build_spec.build_type,
+        packages=build_spec.packages,
+        universe_packages=build_spec.universe_packages,
+        variants=build_spec.variants,
+        gn_args=build_spec.gn_args,
+        ninja_targets=list(build_spec.ninja_targets),
+        board=build_spec.board,
+        product=build_spec.product,
         collect_build_metrics=collect_build_metrics,
-        build_images=not self._exclude_images,
+        build_images=not build_spec.exclude_images,
         archives_to_build=tuple(archives_to_build),
+        gcs_bucket=gcs_bucket,
     )
-
-    return build
 
   def with_options(self,
                    build_dir,
@@ -1128,8 +1082,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         results.storage_full.extend(2)
       return results
 
-  def _upload_build_results(self, build_results, gcs_bucket, build_id,
-                            upload_debug_symbols):
+  def _upload_build_results(self,
+                            build_results,
+                            gcs_bucket,
+                            build_id,
+                            debug_symbol_bucket=None):
     assert gcs_bucket
     # Upload archives.
     for path in build_results.archives.itervalues():
@@ -1143,10 +1100,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._upload_tracing_data(build_results, gcs_bucket, build_id)
     self._upload_fileystem_sizes(build_results)
     self._upload_blobstats_output(build_results, gcs_bucket, build_id)
-    if upload_debug_symbols:
-      self._upload_debug_symbols(build_results, gcs_bucket, build_id)
+    if debug_symbol_bucket:
+      self._upload_debug_symbols(debug_symbol_bucket, build_results, gcs_bucket,
+                                 build_id)
 
-  def _upload_debug_symbols(self, build_results, gcs_bucket, build_id):
+  def _upload_debug_symbols(self, debug_symbol_bucket, build_results,
+                            gcs_bucket, build_id):
     dirs = [
         build_results.fuchsia_build_dir.join('.build-id'),
         build_results.zircon_build_dir.join('.build-id'),
@@ -1157,7 +1116,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     path = self.m.path['cleanup'].join('debug-binaries.txt')
     self.m.upload_debug_symbols(
         step_name='upload debug symbols',
-        bucket=self.debug_symbol_bucket,
+        bucket=debug_symbol_bucket,
         build_id_dirs=dirs,
         record=path,
     )

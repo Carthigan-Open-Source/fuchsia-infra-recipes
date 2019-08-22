@@ -297,8 +297,10 @@
       "[START_DIR]/out/default.zircon",
       "-j",
       "20",
+      "boot.bin",
       "legacy-host_tests",
-      "manifest-$cpu"
+      "manifest-$cpu",
+      "multiboot.bin"
     ],
     "name": "build.build fuchsia.ninja.zircon",
     "~followup_annotations": [
@@ -321,10 +323,17 @@
       "-j",
       "20",
       "build-archive.tgz",
-      "build/gn:breakpad_symbols",
       "build/gn:package_archive",
+      "build/images:record_filesystem_sizes",
+      "build/images:system_snapshot",
+      "fuchsia.esp.blk",
+      "fuchsia.zbi",
+      "fvm.blk",
+      "fvm.sparse.blk",
+      "ids.txt",
+      "netboot.zbi",
       "path/on/disk/to/test",
-      "symbol-archive.tgz"
+      "zircon-r.zbi"
     ],
     "name": "build.build fuchsia.ninja.fuchsia",
     "~followup_annotations": [

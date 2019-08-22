@@ -3,6 +3,9 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia and isolating build artifacts."""
 
+from google.protobuf import json_format
+
+from PB.infra.fuchsia import Fuchsia
 from recipe_engine.recipe_api import Property
 
 #TODO Make this constant importable for fuchsia.py and fuchsia_new.py
@@ -12,6 +15,7 @@ DEPS = [
     'infra/build',
     'infra/checkout',
     'infra/jiri',
+    'infra/spec',
     'infra/testsharder',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
@@ -26,27 +30,30 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    'gcs_bucket':
-        Property(
-            kind=str,
-            help='GCS bucket for uploading checkout, build, and test results',
-            default=''),
     'parent_id':
         Property(kind=str, help='Parent build\'s buildbucket id', default=None),
-    'tryjob':
+    'spec_msg':
         Property(
-            kind=bool,
-            help='Whether or not this is part of a tryjob',
-            default=False),
+            kind=str,
+            help='JSON encoded Fuchsia protocol buffer message',
+            default=None),
 }
 
 
-def RunSteps(api, gcs_bucket, parent_id, tryjob):
-  upload_results = bool(gcs_bucket)
-  checkout = api.checkout()
+def RunSteps(api, parent_id, spec_msg):
+  with api.step.nest('parse spec') as step:
+    spec = Fuchsia()
+    json_format.Parse(spec_msg, spec)
+    # Convert the JSON back into a string to ensure it's nicely formatted for
+    # viewing.
+    step.presentation.logs['spec_msg'] = json_format.MessageToJson(
+        spec, preserving_proto_field_name=True).splitlines()
+
+  upload_results = bool(spec.gcs_bucket)
+  checkout = api.checkout.from_spec(spec.checkout)
 
   if upload_results:
-    checkout.upload_results(gcs_bucket, parent_id)
+    checkout.upload_results(spec.gcs_bucket, parent_id)
 
   # We can only derive repo from buildbucket when triggered in CI or CQ;
   # validate the checkout then.
@@ -65,22 +72,27 @@ def RunSteps(api, gcs_bucket, parent_id, tryjob):
           args=['--repo', repo_path],
       )
 
-  collect_build_metrics = upload_results
-  build = api.build(checkout, collect_build_metrics)
+  collect_build_metrics = bool(upload_results)
+  build = api.build.from_spec(
+      spec.build, checkout, collect_build_metrics, gcs_bucket=spec.gcs_bucket)
 
   if upload_results:
-    build.upload_results(gcs_bucket=gcs_bucket, build_id=parent_id)
+    build.upload_results(
+        gcs_bucket=spec.gcs_bucket,
+        build_id=parent_id,
+        debug_symbol_bucket=spec.build.debug_symbol_bucket,
+    )
 
   # Run the testsharder to collect test specifications and shard them.
   # Always create shards regardless test_in_shards in true or not.
   shards = api.testsharder.execute(
       'create test shards',
       build_dir=build.fuchsia_build_dir,
-      tags=api.build.environment_tags,
+      tags=spec.build.environment_tags,
   )
 
   build_artifacts = build.get_artifacts(shards)
-  if api.build.run_tests:
+  if spec.build.run_tests:
     build_artifact_hash = build_artifacts.isolate(api)
     step_result = api.step('logging build_artifact_hash', cmd=None)
     step_result.presentation.properties[
@@ -88,60 +100,72 @@ def RunSteps(api, gcs_bucket, parent_id, tryjob):
 
   # If run_tests is true, then tests are included in the image, and we only care
   # about the size of the production image without tests.
-  if build_artifacts.build_type == 'release' and not api.build.run_tests:
+  if build_artifacts.build_type == 'release' and not spec.build.run_tests:
     build.check_filesystem_sizes()
 
 
 def GenTests(api):
-  yield api.checkout.test(
-      'default',
-      tryjob=False,
-      properties=dict({
-          'gcs_bucket': 'fuchsia-infra',
-          'checkout.project': 'integration',
-          'checkout.manifest': 'minimal',
-          'checkout.remote': 'https://fuchsia.googlesource.com/manifest',
-          'experimental.builder_tester': True,
-      })) + api.build.test(
-          'default', properties=dict({
-              'build.run_tests': True,
-          }))
-  yield api.checkout.test(
-      'default_cq',
-      tryjob=True,
-      properties=dict({
-          'checkout.project': 'integration',
-          'checkout.manifest': 'minimal',
-          'checkout.remote': 'https://fuchsia.googlesource.com/manifest',
-          'experimental.builder_tester': True,
-      })) + api.build.test(
-          'default_cq',
-          tryjob=True,
-          properties=dict({
-              'build.run_tests': True,
-          }))
 
-  yield api.checkout.test(
-      'build_type_release_not_run_tests',
-      tryjob=False,
-      properties=dict({
-          'gcs_bucket': 'fuchsia-infra',
-          'checkout.project': 'integration',
-          'checkout.manifest': 'minimal',
-          'checkout.remote': 'https://fuchsia.googlesource.com/manifest',
-          'experimental.builder_tester': True,
-      })) + api.build.test(
-          'default', properties=dict({
-              'build.build_type': 'release',
-          }))
+  def spec_data(use_snapshot=False,
+                build_type='debug',
+                variants=(),
+                device_type='QEMU',
+                run_tests=True,
+                test_in_shards=True,
+                requires_secrets=False,
+                gcs_bucket=None):
+    test_spec = None
+    if run_tests:
+      test_spec = Fuchsia.Test(
+          device_type=device_type,
+          max_shard_size=0,
+          timeout_secs=30 * 60,
+          pool='fuchsia.tests',
+          test_in_shards=test_in_shards,
+          requires_secrets=requires_secrets,
+          swarming_expiration_timeout_secs=10 * 60,
+          swarming_io_timeout_secs=3 * 60,
+      )
 
-  yield api.checkout.test(
-      'repo_is_fuchsia',
-      tryjob=False,
-      properties=dict({
-          'gcs_bucket': 'fuchsia-infra',
-          'checkout.project': 'integration',
-          'checkout.manifest': 'minimal',
-          'checkout.remote': 'https://fuchsia.googlesource.com/manifest',
-          'experimental.builder_tester': True,
-      })) + api.build.test('default')
+    spec = Fuchsia(
+        checkout=Fuchsia.Checkout(
+            manifest='minimal',
+            project='integration',
+            remote='https://fuchsia.googlesource.com/manifest',
+            use_snapshot=use_snapshot,
+        ),
+        build=Fuchsia.Build(
+            variants=variants,
+            build_type=build_type,
+            run_tests=run_tests,
+            board='boards/x64.gni',
+            product='products/core.gni',
+            target='x64',
+            include_symbol_archive=False,
+            include_breakpad_symbols=False,
+        ),
+        test=test_spec,
+        gcs_bucket=gcs_bucket,
+    )
+
+    return api.properties(spec_msg=json_format.MessageToJson(spec))
+
+  #yapf: disable
+  yield (
+    api.checkout.test('default', tryjob=False) +
+    api.build.test('default') +
+    spec_data(gcs_bucket='fuchsia-infra', run_tests=True)
+  )
+
+  yield (
+    api.checkout.test('default_cq', tryjob=True) +
+    api.build.test('default_cq', tryjob=True) +
+    spec_data(run_tests=True)
+  )
+
+  yield (
+    api.checkout.test('build_type_release_not_run_tests', tryjob=False) +
+    api.build.test('default') +
+    spec_data(build_type='release', gcs_bucket='fuchsia-infra', run_tests=False)
+  )
+  # yapf: enable

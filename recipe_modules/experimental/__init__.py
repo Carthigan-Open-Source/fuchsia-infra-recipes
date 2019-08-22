@@ -5,13 +5,6 @@
 from recipe_engine.recipe_api import Property
 
 PROPERTIES = {
-    'experimental.builder_tester':
-        Property(
-            help='Enables the builder_tester feature',
-            param_name='builder_tester',
-            kind=bool,
-            default=False,
-        ),
     'experimental.resultstore':
         Property(
             help='Enables uploading test results to resultstore',

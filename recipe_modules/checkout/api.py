@@ -79,44 +79,6 @@ class CheckoutApi(recipe_api.RecipeApi):
 
   CheckoutResults = CheckoutResults
 
-  def __init__(self, project, manifest, attributes, remote, use_snapshot,
-               is_release_version, *args, **kwargs):
-    super(CheckoutApi, self).__init__(*args, **kwargs)
-    self._project = project
-    self._manifest = manifest
-    self._attributes = attributes
-    self._remote = remote
-    self._use_snapshot = use_snapshot
-    self._is_release_version = is_release_version
-    self._nested = False
-
-  def __call__(self):
-    build = self.m.buildbucket.build
-    if self._use_snapshot:
-      if self.m.properties.get('tryjob'):
-        assert len(build.input.gerrit_changes) == 1
-        checkout = self.from_patchset_snapshot(
-            path=self.m.path['start_dir'],
-            gerrit_change=build.input.gerrit_changes[0])
-      else:
-        checkout = self.from_commit_snapshot(
-            path=self.m.path['start_dir'],
-            gitiles_commit=build.input.gitiles_commit)
-    else:
-      assert self._manifest
-      assert self._remote
-      checkout = self.fuchsia_with_options(
-          path=self.m.path['start_dir'],
-          build=build,
-          manifest=self._manifest,
-          remote=self._remote,
-          project=self._project,
-          attributes=self._attributes,
-          is_release_version=self._is_release_version,
-      )
-
-    return checkout
-
   @_nest
   def with_options(self,
                    path,
@@ -180,6 +142,38 @@ class CheckoutApi(recipe_api.RecipeApi):
           timeout_secs=timeout_secs)
 
     return self.m.jiri.emit_source_manifest()
+
+  @_nest
+  def from_spec(self, checkout_spec):
+    """Initialize a Fuchsia checkout according to a checkout spec.
+
+    Args:
+      checkout_spec: infra.fuchsia.Fuchsia.Checkout protocol buffer message.
+    """
+    build = self.m.buildbucket.build
+    start_dir = self.m.path['start_dir']
+    if checkout_spec.use_snapshot:
+      if self.m.properties.get('tryjob'):
+        assert len(build.input.gerrit_changes) == 1
+        checkout = self.from_patchset_snapshot(
+            path=start_dir, gerrit_change=build.input.gerrit_changes[0])
+      else:
+        checkout = self.from_commit_snapshot(
+            path=start_dir, gitiles_commit=build.input.gitiles_commit)
+    else:
+      assert checkout_spec.manifest
+      assert checkout_spec.remote
+      checkout = self.fuchsia_with_options(
+          path=start_dir,
+          build=build,
+          manifest=checkout_spec.manifest,
+          remote=checkout_spec.remote,
+          project=checkout_spec.project,
+          attributes=checkout_spec.attributes,
+          is_release_version=checkout_spec.is_release_version,
+      )
+
+    return checkout
 
   @_nest
   def from_patchset(self,

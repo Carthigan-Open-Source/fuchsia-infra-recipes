@@ -25,9 +25,11 @@ TEST_IMAGES_JSON = {
 # Test output for the step that reads the args.json file produced and isolated by the
 # "builder" build.
 TEST_BUILD_ARGS_JSON = {
-    'target': 'x64',
-    'variants': 'variants',
+    'board': 'boards/x64.gni',
     'build_type': 'build_type',
+    'product': 'products/core.gni',
+    'target': 'x64',
+    'variants': [],
 }
 
 
@@ -145,9 +147,12 @@ class BuildArtifacts(object):
     """
     layout = BuildArtifacts.DEFAULT_ISOLATED_LAYOUT
     args = {
+        'board': self.board,
+        'build_type': self.build_type,
+        'product': self.product,
         'target': self.target,
-        'variants': self.variants,
-        'build_type': self.build_type
+        # Convert repeated proto field to list so it can be serialized to JSON.
+        'variants': list(self.variants),
     }
     with api.step.nest('isolate build artifacts'):
       self._args_file = api.path['start_dir'].join(layout.args)
@@ -339,8 +344,8 @@ class _Isolator(object):
         minfs=build_artifacts_dir.join(self._layout.minfs),
         zbi=build_artifacts_dir.join(self._layout.zbi),
         target=args['target'],
-        board=self._api.build.board,
-        product=self._api.build.product,
+        board=args['board'],
+        product=args['product'],
         variants=args['variants'],
         build_type=args['build_type'],
         images=images,

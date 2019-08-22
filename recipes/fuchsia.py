@@ -208,9 +208,11 @@ def RunSteps(api, spec_remote, tryjob):
   )
 
   if upload_results:
+    debug_symbol_bucket = (
+        spec.build.debug_symbol_bucket
+        if spec.checkout.is_release_version else None)
     build.upload_results(
-        gcs_bucket=spec.gcs_bucket,
-        upload_debug_symbols=spec.checkout.is_release_version)
+        gcs_bucket=spec.gcs_bucket, debug_symbol_bucket=debug_symbol_bucket)
 
   shards = []
   if spec.test.test_in_shards:

@@ -98,7 +98,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~123456\", \"params\": {\"o\": [\"ALL_REVISIONS\"]}}",
+      "{\"change_id\": \"garnet~123456\", \"params\": {\"o\": [\"ALL_REVISIONS\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -133,7 +133,7 @@
       "-time",
       "-j=50",
       "-name",
-      "integration",
+      "garnet",
       "-remote-branch",
       "master",
       "minimal",
@@ -172,7 +172,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-project",
-      "integration",
+      "garnet",
       "-rebase=true",
       "refs/changes/00/100/7"
     ],

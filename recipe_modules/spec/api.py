@@ -65,12 +65,19 @@ class SpecApi(recipe_api.RecipeApi):
     # build_init takes a text build.proto on stdin. base64 encode just in case
     # the input contains non utf-8 text which breaks logdog.
     build_msg = base64.b64encode(build.SerializeToString())
+    builder_name = build.builder.builder
+    # Have builder-tester-split (-bts) builders use the same specs as the
+    # non-bts builders. This will help us avoid extra configuration, and
+    # avoid drift between the two sets of configuration.
+    # TOOD(fxb/9621): Remove this after the transition is over.
+    if builder_name.endswith('-bts'):
+      builder_name = builder_name[:-len('-bts')]
     # This path is relative to the git remote, and doesn't contain any local
     # directory placeholder, so it's safe to use os.path.join() rather than
     # the standard recipe idiom of <Path object>.join().
     spec_path = os.path.join(spec_dir, build.builder.project, 'specs',
                              build.builder.bucket,
-                             build.builder.builder + '.textproto')
+                             builder_name + '.textproto')
     cmd = [
         self._build_init_path, '-spec_remote', spec_remote, '-spec_path',
         spec_path

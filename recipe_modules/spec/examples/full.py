@@ -146,4 +146,17 @@ def GenTests(api):
       api.properties(spec_path=spec_name)  +
       api.spec.spec_loaded_ok(TestProtoMessage)
   )
+  yield (
+      testbed.register(
+          api,
+          name='bts',
+          handler=ExpectSuccess,
+          build=build_pb2.Build(
+              builder=build_pb2.BuilderID(builder=example_build.builder.builder + '-bts'),
+              input=example_build.input,
+          )
+      )  +
+      api.properties(spec_path=spec_name)  +
+      api.spec.spec_loaded_ok(TestProtoMessage)
+  )
   #yapf:enable

@@ -68,9 +68,11 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"board\": \"boards/x64.gni\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"build_type\": \"build_type\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"product\": \"products/core.gni\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"target\": \"x64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"variants\": \"variants\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"variants\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -136,7 +138,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"variants\": \"variants\", \n  \"target\": \"x64\", \n  \"build_type\": \"build_type\"\n}",
+      "{\n  \"variants\": [], \n  \"product\": \"products/core.gni\", \n  \"target\": \"x64\", \n  \"board\": \"boards/x64.gni\", \n  \"build_type\": \"build_type\"\n}",
       "[START_DIR]/args.json"
     ],
     "infra_step": true,
@@ -144,8 +146,10 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@args.json@{@@@",
-      "@@@STEP_LOG_LINE@args.json@  \"variants\": \"variants\", @@@",
+      "@@@STEP_LOG_LINE@args.json@  \"variants\": [], @@@",
+      "@@@STEP_LOG_LINE@args.json@  \"product\": \"products/core.gni\", @@@",
       "@@@STEP_LOG_LINE@args.json@  \"target\": \"x64\", @@@",
+      "@@@STEP_LOG_LINE@args.json@  \"board\": \"boards/x64.gni\", @@@",
       "@@@STEP_LOG_LINE@args.json@  \"build_type\": \"build_type\"@@@",
       "@@@STEP_LOG_LINE@args.json@}@@@",
       "@@@STEP_LOG_END@args.json@@@"

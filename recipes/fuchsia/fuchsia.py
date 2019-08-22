@@ -147,20 +147,15 @@ def _BuildWithBuildBucket(api, builder_name, properties):
       bucket=parent.bucket,
       properties=properties,
   )
-  build = api.buildbucket.schedule([req], step_name='schedule')[0]
-  builds_dict = api.buildbucket.collect_builds(
-      [build.id],
-      step_name='collect',
-  )
-  return builds_dict[build.id], 'https://ci.chromium.org/b/%s' % build.id
+  build_id = api.buildbucket.schedule([req], step_name='schedule')[0].id
+  builds_dict = api.buildbucket.collect_builds([build_id], step_name='collect')
+  return builds_dict[build_id], 'https://ci.chromium.org/b/%s' % build_id
 
 
 def RunBuildSteps(api, presentation, spec):
-  properties = MessageFieldsToProperties(spec, 'checkout')
-  properties.update(MessageFieldsToProperties(spec, 'build'))
-  properties.update({
-      'parent_id': str(api.buildbucket.build.id),
-  })
+  properties = {
+      'spec_msg': json_format.MessageToJson(spec, indent=None),
+  }
   builder_name = '{}-subbuild'.format(api.buildbucket.build.builder.builder)
   # If this task was launched by led, we launch the child with led as well.
   # This lets us ensure that the parent and child use the same version of
@@ -169,6 +164,7 @@ def RunBuildSteps(api, presentation, spec):
     output_build, build_url = _BuildWithLed(api, builder_name, properties,
                                             presentation)
   else:
+    properties['parent_id'] = str(api.buildbucket.build.id)
     output_build, build_url = _BuildWithBuildBucket(api, builder_name,
                                                     properties)
   presentation.links[builder_name] = build_url
@@ -231,15 +227,6 @@ def CollectBuildArtifacts(api, build):
     raise api.step.StepFailure('no `%s` property found' %
                                BUILD_ARTIFACT_HASH_PROPERTY)
   return api.build.BuildArtifacts.download(api, build_artifact_hash)
-
-
-def MessageFieldsToProperties(msg, sub_msg_name):
-  """Converts fields from the protocol buffer msg to a properties dict."""
-  sub_msg = getattr(msg, sub_msg_name)
-  props = {}
-  for field, val in sub_msg.ListFields():
-    props['%s.%s' % (sub_msg_name, field.name)] = val
-  return props
 
 
 def GenTests(api):
@@ -440,7 +427,7 @@ def GenTests(api):
 
   # Test cases for exercising the secrets pipeline.
   yield api.fuchsia.test(
-      'requires_secrets_illegaly',
+      'requires_secrets_illegally',
       clear_default_steps=True,
       steps=[
           child_build_steps(

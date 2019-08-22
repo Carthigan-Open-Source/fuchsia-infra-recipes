@@ -297,8 +297,10 @@
       "[START_DIR]/out/default.zircon",
       "-j",
       "20",
+      "boot.bin",
       "legacy-host_tests",
-      "manifest-$cpu"
+      "manifest-$cpu",
+      "multiboot.bin"
     ],
     "name": "build.build fuchsia.ninja.zircon",
     "~followup_annotations": [

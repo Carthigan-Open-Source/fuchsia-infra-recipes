@@ -79,9 +79,11 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
 
   def args_test_data(self, target='x64', variants=None):
     args = self.m.json.output({
+        'board': 'boards/x64.gni',
+        'build_type': 'release',
+        'product': 'products/core.gni',
         'target': target,
         'variants': variants if variants else [],
-        'build_type': 'release'
     })
     return self.step_data('download build artifacts.read args.json', args)
 

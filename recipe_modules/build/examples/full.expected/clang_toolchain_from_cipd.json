@@ -235,8 +235,10 @@
       "[START_DIR]/out/default.zircon",
       "-j",
       "2",
+      "boot.bin",
       "legacy-host_tests",
-      "manifest-$cpu"
+      "manifest-$cpu",
+      "multiboot.bin"
     ],
     "name": "build.build fuchsia.ninja.zircon",
     "~followup_annotations": [
@@ -259,14 +261,69 @@
       "-j",
       "2",
       "build-archive.tgz",
-      "build/gn:breakpad_symbols",
       "build/gn:package_archive",
+      "build/images:record_filesystem_sizes",
+      "build/images:system_snapshot",
+      "fuchsia.esp.blk",
+      "fuchsia.zbi",
+      "fvm.blk",
+      "fvm.sparse.blk",
+      "ids.txt",
+      "netboot.zbi",
       "path/on/disk/to/test",
-      "symbol-archive.tgz"
+      "zircon-r.zbi"
     ],
     "name": "build.build fuchsia.ninja.fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/default.zircon/multiboot.bin",
+      "[START_DIR]/out/default/multiboot-created_by_recipe.bin"
+    ],
+    "infra_step": true,
+    "name": "build.build fuchsia.copy qemu-kernel to fuchsia build dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "filesizes",
+      "[START_DIR]/out/default/fvm.blk"
+    ],
+    "infra_step": true,
+    "name": "build.build fuchsia.fvm.blk size",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@filesizes@[START_DIR]/out/default/fvm.blk: \t111@@@",
+      "@@@STEP_LOG_END@filesizes@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default.zircon/tools/fvm",
+      "[START_DIR]/out/default/fvm.blk",
+      "extend",
+      "--length",
+      "222"
+    ],
+    "name": "build.build fuchsia.fvm.blk extend",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -500,7 +557,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"variants\": [], \n  \"target\": \"x64\", \n  \"build_type\": \"debug\"\n}",
+      "{\n  \"variants\": [], \n  \"product\": \"products/core.gni\", \n  \"target\": \"x64\", \n  \"board\": \"boards/x64.gni\", \n  \"build_type\": \"debug\"\n}",
       "[START_DIR]/args.json"
     ],
     "infra_step": true,
@@ -509,7 +566,9 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@args.json@{@@@",
       "@@@STEP_LOG_LINE@args.json@  \"variants\": [], @@@",
+      "@@@STEP_LOG_LINE@args.json@  \"product\": \"products/core.gni\", @@@",
       "@@@STEP_LOG_LINE@args.json@  \"target\": \"x64\", @@@",
+      "@@@STEP_LOG_LINE@args.json@  \"board\": \"boards/x64.gni\", @@@",
       "@@@STEP_LOG_LINE@args.json@  \"build_type\": \"debug\"@@@",
       "@@@STEP_LOG_LINE@args.json@}@@@",
       "@@@STEP_LOG_END@args.json@@@"
@@ -523,14 +582,66 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{}",
+      "{\n  \"qemu-kernel\": {\n    \"path\": \"multiboot-created_by_recipe.bin\", \n    \"type\": \"kernel\", \n    \"name\": \"qemu-kernel\"\n  }, \n  \"storage-sparse\": {\n    \"path\": \"fvm.sparse.blk\", \n    \"type\": \"blk\", \n    \"name\": \"storage-sparse\", \n    \"bootserver_pave\": [\n      \"--fvm\"\n    ]\n  }, \n  \"zircon-a\": {\n    \"path\": \"fuchsia.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-a\", \n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ]\n  }, \n  \"efi\": {\n    \"path\": \"fuchsia.esp.blk\", \n    \"type\": \"blk\", \n    \"name\": \"efi\", \n    \"bootserver_pave\": [\n      \"--efi\"\n    ]\n  }, \n  \"zircon-r\": {\n    \"path\": \"zircon-r.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-r\", \n    \"bootserver_pave\": [\n      \"--zircon-r\"\n    ]\n  }, \n  \"netboot\": {\n    \"path\": \"netboot.zbi\", \n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"type\": \"zbi\", \n    \"name\": \"netboot\"\n  }, \n  \"storage-full\": {\n    \"path\": \"fvm.blk\", \n    \"type\": \"blk\", \n    \"name\": \"storage-full\"\n  }\n}",
       "[START_DIR]/images.json"
     ],
     "infra_step": true,
     "name": "isolate build artifacts.write images.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@images.json@{}@@@",
+      "@@@STEP_LOG_LINE@images.json@{@@@",
+      "@@@STEP_LOG_LINE@images.json@  \"qemu-kernel\": {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"multiboot-created_by_recipe.bin\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"kernel\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"qemu-kernel\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  \"storage-sparse\": {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fvm.sparse.blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"storage-sparse\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--fvm\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ]@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  \"zircon-a\": {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fuchsia.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-a\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--boot\", @@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--zircona\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ]@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  \"efi\": {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fuchsia.esp.blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"efi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--efi\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ]@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  \"zircon-r\": {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"zircon-r.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-r\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--zircon-r\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ]@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  \"netboot\": {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"netboot.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"bootserver_netboot\": [@@@",
+      "@@@STEP_LOG_LINE@images.json@      \"--boot\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    ], @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"netboot\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }, @@@",
+      "@@@STEP_LOG_LINE@images.json@  \"storage-full\": {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fvm.blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"blk\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"storage-full\"@@@",
+      "@@@STEP_LOG_LINE@images.json@  }@@@",
+      "@@@STEP_LOG_LINE@images.json@}@@@",
       "@@@STEP_LOG_END@images.json@@@"
     ]
   },
@@ -559,7 +670,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/.ssh/authorized_keys\": [\"[CLEANUP]/build_artifacts_tmp_2/authorized_key\"], \"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/build_artifacts_tmp_2/private_key\"], \"[START_DIR]/args.json\": [\"[CLEANUP]/build_artifacts_tmp_2/args.json\"], \"[START_DIR]/images.json\": [\"[CLEANUP]/build_artifacts_tmp_2/images.json\"], \"[START_DIR]/out/default.zircon/tools/minfs\": [\"[CLEANUP]/build_artifacts_tmp_2/minfs\"], \"[START_DIR]/out/default.zircon/tools/zbi\": [\"[CLEANUP]/build_artifacts_tmp_2/zbi\"], \"[START_DIR]/out/default/amber-files\": [\"[CLEANUP]/build_artifacts_tmp_2/amber-files\"], \"[START_DIR]/out/default/ids.txt\": [\"[CLEANUP]/build_artifacts_tmp_2/ids.txt\"], \"[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-cov\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_cov\"], \"[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-profdata\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_profdata\"], \"[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_symbolizer\"], \"[START_DIR]/prebuilt/tools/symbolize/linux-x64/symbolize\": [\"[CLEANUP]/build_artifacts_tmp_2/symbolize_tool\"], \"[START_DIR]/shards.json\": [\"[CLEANUP]/build_artifacts_tmp_2/shards.json\"]}"
+      "{\"[START_DIR]/.ssh/authorized_keys\": [\"[CLEANUP]/build_artifacts_tmp_2/authorized_key\"], \"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/build_artifacts_tmp_2/private_key\"], \"[START_DIR]/args.json\": [\"[CLEANUP]/build_artifacts_tmp_2/args.json\"], \"[START_DIR]/images.json\": [\"[CLEANUP]/build_artifacts_tmp_2/images.json\"], \"[START_DIR]/out/default.zircon/tools/minfs\": [\"[CLEANUP]/build_artifacts_tmp_2/minfs\"], \"[START_DIR]/out/default.zircon/tools/zbi\": [\"[CLEANUP]/build_artifacts_tmp_2/zbi\"], \"[START_DIR]/out/default/amber-files\": [\"[CLEANUP]/build_artifacts_tmp_2/amber-files\"], \"[START_DIR]/out/default/fuchsia.esp.blk\": [\"[CLEANUP]/build_artifacts_tmp_2/fuchsia.esp.blk\"], \"[START_DIR]/out/default/fuchsia.zbi\": [\"[CLEANUP]/build_artifacts_tmp_2/fuchsia.zbi\"], \"[START_DIR]/out/default/fvm.blk\": [\"[CLEANUP]/build_artifacts_tmp_2/fvm.blk\"], \"[START_DIR]/out/default/fvm.sparse.blk\": [\"[CLEANUP]/build_artifacts_tmp_2/fvm.sparse.blk\"], \"[START_DIR]/out/default/ids.txt\": [\"[CLEANUP]/build_artifacts_tmp_2/ids.txt\"], \"[START_DIR]/out/default/multiboot-created_by_recipe.bin\": [\"[CLEANUP]/build_artifacts_tmp_2/multiboot-created_by_recipe.bin\"], \"[START_DIR]/out/default/netboot.zbi\": [\"[CLEANUP]/build_artifacts_tmp_2/netboot.zbi\"], \"[START_DIR]/out/default/zircon-r.zbi\": [\"[CLEANUP]/build_artifacts_tmp_2/zircon-r.zbi\"], \"[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-cov\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_cov\"], \"[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-profdata\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_profdata\"], \"[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-symbolizer\": [\"[CLEANUP]/build_artifacts_tmp_2/llvm_symbolizer\"], \"[START_DIR]/prebuilt/tools/symbolize/linux-x64/symbolize\": [\"[CLEANUP]/build_artifacts_tmp_2/symbolize_tool\"], \"[START_DIR]/shards.json\": [\"[CLEANUP]/build_artifacts_tmp_2/shards.json\"]}"
     ],
     "infra_step": true,
     "name": "isolate build artifacts.create_links",
@@ -676,26 +787,6 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/default/breakpad_symbols/breakpad_symbols.tar.gz",
-      "gs://###fuchsia-build###/builds/8945511751514863184/breakpad_symbols.tar.gz"
-    ],
-    "infra_step": true,
-    "name": "upload build results.upload breakpad_symbols.tar.gz to ###fuchsia-build###",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@breakpad_symbols.tar.gz@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/breakpad_symbols.tar.gz@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
       "[START_DIR]/out/default/packages.tar.gz",
       "gs://###fuchsia-build###/builds/8945511751514863184/packages.tar.gz"
     ],
@@ -724,26 +815,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@build-archive.tgz@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/build-archive.tgz@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[START_DIR]/out/default/symbol-archive.tgz",
-      "gs://###fuchsia-build###/builds/8945511751514863184/symbol-archive.tgz"
-    ],
-    "infra_step": true,
-    "name": "upload build results.upload symbol-archive.tgz to ###fuchsia-build###",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@symbol-archive.tgz@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/symbol-archive.tgz@@@"
     ]
   },
   {
@@ -1017,7 +1088,7 @@
     "cmd": [
       "[START_DIR]/cipd/upload_debug_symbols/upload_debug_symbols",
       "-bucket",
-      "fuchsia-infra-debug-symbols",
+      "###fuchsia-build###",
       "-upload-record",
       "[CLEANUP]/debug-binaries.txt",
       "[START_DIR]/out/default/.build-id",

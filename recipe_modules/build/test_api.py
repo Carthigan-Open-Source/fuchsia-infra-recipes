@@ -39,16 +39,10 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
 
     final_properties = {
         'target': target,
-        'build.target': target,
         'variants': variants,
-        'build.variants': variants,
         'build_type': build_type,
-        'build.build_type': build_type,
         'product': product,
-        'build.product': product,
         'board': board,
-        'build.board': board,
-        'build.packages': ['//src/examples:package'],
     }
     # Provided properties override the defaults.
     properties = properties or {}

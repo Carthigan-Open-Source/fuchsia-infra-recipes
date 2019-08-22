@@ -2,8 +2,12 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from google.protobuf import json_format
+
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
+
+from PB.infra.fuchsia import Fuchsia
 
 DEPS = [
     'infra/checkout',
@@ -27,6 +31,11 @@ PROPERTIES = {
             kind=str,
             help='The remote URL of the manifest repo',
             default='https://fuchsia.googlesource.com/manifest'),
+    'manifest':
+        Property(
+            kind=str,
+            help='The name of the manifest to import from the integration repo',
+            default='minimal'),
     'use_snapshot':
         Property(kind=bool, help='Checkout from snapshot', default=False),
     'is_release_version':
@@ -40,42 +49,20 @@ PROPERTIES = {
             help='Attributes corresponding to optional packages or projects '
             'to checkout',
             default=()),
-    'tryjob':
-        Property(
-            kind=bool,
-            help='Whether or not this is part of a tryjob',
-            default=False),
 }
 
 
-def RunSteps(api, project, remote, use_snapshot, is_release_version, attributes,
-             tryjob):
-  if api.experimental.builder_tester:
-    checkout = api.checkout()
-  else:
-    build = api.buildbucket.build
-    if use_snapshot:
-      if tryjob:
-        assert len(build.input.gerrit_changes) == 1
-        checkout = api.checkout.from_patchset_snapshot(
-            path=api.path['start_dir'],
-            gerrit_change=build.input.gerrit_changes[0],
-            attributes=attributes)
-      else:
-        checkout = api.checkout.from_commit_snapshot(
-            path=api.path['start_dir'],
-            gitiles_commit=build.input.gitiles_commit,
-            attributes=attributes)
-    else:
-      checkout = api.checkout.fuchsia_with_options(
-          path=api.path['start_dir'],
-          build=build,
-          manifest='minimal',
-          remote=remote,
-          project=project,
-          is_release_version=is_release_version,
-          attributes=attributes,
-      )
+def RunSteps(api, project, remote, manifest, use_snapshot, is_release_version,
+             attributes):
+  checkout_spec = Fuchsia.Checkout(
+      project=project,
+      remote=remote,
+      manifest=manifest,
+      use_snapshot=use_snapshot,
+      is_release_version=is_release_version,
+      attributes=attributes,
+  )
+  checkout = api.checkout.from_spec(checkout_spec)
   assert checkout.root_dir
   assert checkout.snapshot_file
   checkout.checkout_snapshot  # pylint: disable=pointless-statement
@@ -87,23 +74,12 @@ def GenTests(api):
   yield api.checkout.test('default')
 
   yield api.checkout.test(
-      'global_integration_tryjob_builder_tester',
-      properties=dict({
-          'checkout.project': 'integration',
-          'checkout.manifest': 'minimal',
-          'checkout.remote': 'https://fuchsia.googlesource.com/manifest',
-          'experimental.builder_tester': True,
-      }),
-  )
-
-  yield api.checkout.test(
       'global_integration_tryjob',
       properties=dict(project='integration',),
   )
 
   yield api.checkout.test(
       'global_integration_ci',
-      tryjob=False,
       properties=dict(
           project='integration',
           bucket='global',
@@ -259,40 +235,20 @@ def GenTests(api):
       nesting='checkout')
 
   yield api.checkout.test(
-      'from_snapshot_tryjob_builder_tester',
-      properties=dict({
-          'checkout.project': 'garnet',
-          'checkout.use_snapshot': True,
-          'experimental.builder_tester': True,
-      }),
-      paths=[api.path['cleanup'].join('snapshot_repo', 'cherrypick.json')],
-  ) + api.jiri.read_manifest_element(
-      api=api,
-      manifest=api.path['cleanup'].join('snapshot_repo', 'snapshot'),
-      element_type='project',
-      element_name='topaz',
-      test_output={'path': 'topaz'},
-      nesting='checkout')
-
-  yield api.checkout.test(
-      'from_snapshot_not_tryjob_builder_tester',
-      tryjob=False,
-      properties=dict({
-          'checkout.project': 'garnet',
-          'checkout.use_snapshot': True,
-          'experimental.builder_tester': True,
-      }),
-      paths=[api.path['cleanup'].join('snapshot_repo', 'cherrypick.json')],
-  ) + api.jiri.read_manifest_element(
-      api=api,
-      manifest=api.path['cleanup'].join('snapshot_repo', 'snapshot'),
-      element_type='project',
-      element_name='topaz',
-      test_output={'path': 'topaz'},
-      nesting='checkout')
-
-  yield api.checkout.test(
       'sso_manifest_remote',
       properties=dict(
           remote='sso://manifest-host/manifest')) + api.buildbucket.ci_build(
               git_repo='https://fuchsia.googlesource.com/not-garnet')
+
+  yield api.checkout.test(
+      'subbuild_from_spec',
+      properties={
+          'spec_msg':
+              json_format.MessageToJson(
+                  Fuchsia(
+                      checkout=Fuchsia.Checkout(
+                          project='integration',
+                          manifest='minimal',
+                          remote='https://fuchsia.googlesource.com/manifest',
+                      ))),
+      })

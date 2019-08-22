@@ -71,7 +71,12 @@ def RunSteps(api, platform, tryjob):
   }[api.platform.arch][api.platform.bits])
   target_platform = platform or host_platform
 
-  api.checkout()
+  api.checkout.with_options(
+      path=api.path['start_dir'],
+      manifest='third_party/go',
+      project='integration',
+      remote='https://fuchsia.googlesource.com/integration',
+  )
   with api.context(infra_steps=True):
     project = api.jiri.project(['third_party/go']).json.output[0]
   go_dir = api.path['start_dir'].join(project['path'])

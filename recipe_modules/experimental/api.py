@@ -22,18 +22,12 @@ class ExperimentalApi(recipe_api.RecipeApi):
   in production, it should be deleted from this module.
   """
 
-  def __init__(self, builder_tester, resultstore, ssh_into_qemu,
+  def __init__(self, resultstore, ssh_into_qemu,
                upload_test_outputs, *args, **kwargs):
     super(ExperimentalApi, self).__init__(*args, **kwargs)
-    self._builder_tester = builder_tester
     self._resultstore = resultstore
     self._ssh_into_qemu = ssh_into_qemu
     self._upload_test_outputs = upload_test_outputs
-
-  # IN-785
-  @property
-  def builder_tester(self):
-    return self._builder_tester
 
   # IN-888
   @property
