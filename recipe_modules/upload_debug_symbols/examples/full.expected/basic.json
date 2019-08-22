@@ -10,7 +10,7 @@
       "-root",
       "[START_DIR]/cipd/upload_debug_symbols",
       "-ensure-file",
-      "fuchsia/infra/upload_debug_symbols/${platform} git_revision:1f5fbd639ca726e72d57fc0512dea88d79c96770",
+      "fuchsia/infra/upload_debug_symbols/${platform} git_revision:f420344b5ec3f18785b1f7be97eda861a328396e",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -22,7 +22,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:1f5\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:f42\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/upload_debug_symbols/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -37,7 +37,7 @@
       "-bucket",
       "test-bucket",
       "-upload-record",
-      "test-bucket/record.txt",
+      "path/to/record.txt",
       "[START_DIR]/path/to/.build-id"
     ],
     "name": "upload debug symbols"

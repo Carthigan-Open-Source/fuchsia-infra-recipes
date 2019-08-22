@@ -4,7 +4,7 @@
 
 from recipe_engine import recipe_api
 
-UPLOAD_DEBUG_SYMBOLS_VERSION = 'git_revision:1f5fbd639ca726e72d57fc0512dea88d79c96770'
+UPLOAD_DEBUG_SYMBOLS_VERSION = 'git_revision:f420344b5ec3f18785b1f7be97eda861a328396e'
 
 
 class UploadDebugSymbolsApi(recipe_api.RecipeApi):
@@ -21,14 +21,14 @@ class UploadDebugSymbolsApi(recipe_api.RecipeApi):
                record=None):
     """
     Walk a list of .build-id dirs and upload all found debug symbols to GCS.
-    Optionally publish a record of uploaded symbols to GCS path.
+    Optionally write a record of uploaded symbols to local file.
 
     Args:
       step_name (str): The name of the step produced.
       bucket (str): GCS bucket to upload symbols to.
       build_id_dirs (seq<Path>): Paths to .build-id dirs.
-      record (str): GCS path to publish record of uploaded symbols. By
-        default, does not upload a record.
+      record (Path): Path to write record of uploaded symbols. By default,
+        does not write a record.
     """
     self._ensure()
     step_args = [

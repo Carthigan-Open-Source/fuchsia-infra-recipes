@@ -1154,12 +1154,18 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                                     'clang').join('lib', 'debug', '.build-id'),
         build_results.checkout_root.join('prebuilt', 'build_ids'),
     ]
+    path = self.m.path['cleanup'].join('debug-binaries.txt')
     self.m.upload_debug_symbols(
         step_name='upload debug symbols',
         bucket=self.debug_symbol_bucket,
         build_id_dirs=dirs,
-        record='%s/builds/%s/debug-binaries.txt' % (
-          gcs_bucket, build_id or self.m.buildbucket.build.id),
+        record=path,
+    )
+    self.m.upload.file_to_gcs(
+        source=path,
+        bucket=gcs_bucket,
+        subpath=self.m.path.basename(path),
+        build_id=build_id,
     )
 
   def _upload_package_snapshot(self, build_results, gcs_bucket, build_id):

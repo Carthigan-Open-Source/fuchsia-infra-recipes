@@ -992,7 +992,7 @@
       "-root",
       "[START_DIR]/cipd/upload_debug_symbols",
       "-ensure-file",
-      "fuchsia/infra/upload_debug_symbols/${platform} git_revision:1f5fbd639ca726e72d57fc0512dea88d79c96770",
+      "fuchsia/infra/upload_debug_symbols/${platform} git_revision:f420344b5ec3f18785b1f7be97eda861a328396e",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1004,7 +1004,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:1f5\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:f42\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/upload_debug_symbols/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -1019,7 +1019,7 @@
       "-bucket",
       "fuchsia-infra-debug-symbols",
       "-upload-record",
-      "###fuchsia-build###/builds/8945511751514863184/debug-binaries.txt",
+      "[CLEANUP]/debug-binaries.txt",
       "[START_DIR]/out/default/.build-id",
       "[START_DIR]/out/default.zircon/.build-id",
       "[START_DIR]/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id",
@@ -1028,6 +1028,26 @@
     "name": "upload build results.upload debug symbols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/debug-binaries.txt",
+      "gs://###fuchsia-build###/builds/8945511751514863184/debug-binaries.txt"
+    ],
+    "infra_step": true,
+    "name": "upload build results.upload debug-binaries.txt to ###fuchsia-build###",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@debug-binaries.txt@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/debug-binaries.txt@@@"
     ]
   },
   {
