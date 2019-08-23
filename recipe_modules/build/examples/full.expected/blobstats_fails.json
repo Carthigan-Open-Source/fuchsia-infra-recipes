@@ -1263,7 +1263,7 @@
       "-root",
       "[START_DIR]/cipd/upload_debug_symbols",
       "-ensure-file",
-      "fuchsia/infra/upload_debug_symbols/${platform} git_revision:f420344b5ec3f18785b1f7be97eda861a328396e",
+      "fuchsia/tools/upload_debug_symbols/${platform} git_revision:2363c470bcba7e32f44fabb1e3277258e3b970ba",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1275,8 +1275,8 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:f42\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/upload_debug_symbols/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:236\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/upload_debug_symbols/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1291,10 +1291,7 @@
       "###fuchsia-build###",
       "-upload-record",
       "[CLEANUP]/debug-binaries.txt",
-      "[START_DIR]/out/default/.build-id",
-      "[START_DIR]/out/default.zircon/.build-id",
-      "[START_DIR]/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id",
-      "[START_DIR]/prebuilt/build_ids"
+      "[START_DIR]"
     ],
     "name": "upload build results.upload debug symbols",
     "~followup_annotations": [

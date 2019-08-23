@@ -1106,18 +1106,14 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
   def _upload_debug_symbols(self, debug_symbol_bucket, build_results,
                             gcs_bucket, build_id):
-    dirs = [
-        build_results.fuchsia_build_dir.join('.build-id'),
-        build_results.zircon_build_dir.join('.build-id'),
-        build_results.prebuilt_path('third_party',
-                                    'clang').join('lib', 'debug', '.build-id'),
-        build_results.checkout_root.join('prebuilt', 'build_ids'),
-    ]
     path = self.m.path['cleanup'].join('debug-binaries.txt')
     self.m.upload_debug_symbols(
         step_name='upload debug symbols',
         bucket=debug_symbol_bucket,
-        build_id_dirs=dirs,
+        # Recursively walk checkout root to discover all debug symbols.
+        # NOTE: A subset of debug symbols are expected to be under the build
+        # directory, which is currently always under checkout root.
+        build_id_dirs=[build_results.checkout_root],
         record=path,
     )
     self.m.upload.file_to_gcs(

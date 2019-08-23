@@ -4,7 +4,7 @@
 
 from recipe_engine import recipe_api
 
-UPLOAD_DEBUG_SYMBOLS_VERSION = 'git_revision:f420344b5ec3f18785b1f7be97eda861a328396e'
+UPLOAD_DEBUG_SYMBOLS_VERSION = 'git_revision:2363c470bcba7e32f44fabb1e3277258e3b970ba'
 
 
 class UploadDebugSymbolsApi(recipe_api.RecipeApi):
@@ -47,7 +47,7 @@ class UploadDebugSymbolsApi(recipe_api.RecipeApi):
       with self.m.step.nest('ensure upload_debug_symbols'):
         with self.m.context(infra_steps=True):
           pkgs = self.m.cipd.EnsureFile()
-          pkgs.add_package('fuchsia/infra/upload_debug_symbols/${platform}',
+          pkgs.add_package('fuchsia/tools/upload_debug_symbols/${platform}',
                            UPLOAD_DEBUG_SYMBOLS_VERSION)
           cipd_dir = self.m.path['start_dir'].join('cipd', 'upload_debug_symbols')
           self.m.cipd.ensure(cipd_dir, pkgs)
