@@ -192,6 +192,7 @@ def Update3pDartPackages(api, jiri_manifest, local_manifest):
     # Make sure third_party/dart-pkg is at origin/master before running the
     # update script to catch any manual commits that extend past the revision at
     # integration's HEAD.
+    api.step('fetch', ['git', 'fetch', 'origin'])
     api.step('checkout', ['git', 'checkout', 'origin/master'])
 
     api.python(

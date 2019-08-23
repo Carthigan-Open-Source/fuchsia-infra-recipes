@@ -1399,6 +1399,19 @@
   {
     "cmd": [
       "git",
+      "fetch",
+      "origin"
+    ],
+    "cwd": "[START_DIR]/third_party/dart-pkg/pub",
+    "infra_step": true,
+    "name": "third-party dart packages.fetch",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
       "checkout",
       "origin/master"
     ],
@@ -1479,7 +1492,7 @@
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "infra_step": true,
-    "name": "third-party dart packages.fetch",
+    "name": "third-party dart packages.fetch (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
