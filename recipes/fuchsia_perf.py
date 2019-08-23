@@ -182,7 +182,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
 
   build_artifacts = build.get_artifacts()
   extra_dimensions = {}
-  # TODO(PT-119): Force perf tests to run on NUCs in 1842.  Newer NUCs have
+  # TODO(fxb/22980): Force perf tests to run on NUCs in 1842.  Newer NUCs have
   # a slightly slower drive which appears to be effecting the large writes
   # that some perf tests perform.
   if api.buildbucket.build.builder.builder == 'garnet-x64-perf-dawson_canyon': #pragma: no cover

@@ -647,7 +647,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   FuchsiaTestResults = FuchsiaTestResults
 
-  def test_from_spec(self, test_spec, build_artifacts, host_cmd=None):
+  def test_from_spec(self, test_spec, build_artifacts):
     """Runs all tests against the build artifacts according to the input spec.
 
     Args:
@@ -687,7 +687,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
               ],
               device_type=test_spec.device_type,
               requires_secrets=test_spec.requires_secrets,
-              host_cmd=host_cmd if host_cmd else [],
           )
       ]
 
@@ -1064,8 +1063,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                                      timeout_secs,
                                      swarming_expiration_timeout_secs,
                                      swarming_io_timeout_secs,
-                                     extra_dimensions=None,
-                                     host_cmd=None):
+                                     extra_dimensions=None):
     """Constructs a Swarming task request to run Fuchsia tests on a device.
 
     Expects the build and artifacts to be at the same place they were at
@@ -1078,16 +1076,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       timeout_secs (int): The amount of seconds to wait for the tests to execute
         before giving up.
       extra_dimensions (dict): Additional dimensions for swarming allocation
-      host_cmd (List(string)): Command to run on host after paving
 
     Returns:
       An api.swarming.TaskRequest representing the swarming task request.
     """
     # TODO(BLD-253): images in doc string should point to the schema once there is one.
-    # TODO(IN-831): Remove "extra_dimensions" and "host_cmd" once ACTS is migrated to
-    #               use standard host-target-interation test infra
+    # TODO(fxb/22980): Remove "extra_dimensions" once garnet-perf doesn't need
+    #                  it anymore.
     extra_dimensions = extra_dimensions or {}
-    host_cmd = host_cmd or []
 
     # Construct the botanist command.
     botanist_cmd = [
@@ -1106,8 +1102,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     if not pave:
       botanist_cmd.append('-netboot')
-    if host_cmd:
-      botanist_cmd.extend(['-hacky-host-cmd'] + host_cmd)
 
     # storage-full not being present signifies the exclusion of the system
     # partition, which means `boot` (i.e. running on boot) must be used instead
@@ -1225,8 +1219,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                             swarming_io_timeout_secs=3 * 60,
                             pave=True,
                             requires_secrets=False,
-                            extra_dimensions=None,
-                            host_cmd=None):
+                            extra_dimensions=None):
     """Tests a Fuchsia build on the specified device.
 
     This can be done in two parts: It kicks off a swarming task and returns
@@ -1246,21 +1239,18 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       pave (bool): Whether to pave the image to disk. Ignored if device_type ==
         'QEMU'.
       extra_dimensions (dict): Additional dimensions for swarming allocation
-      host_cmd (List(string)): Command to run on host after paving
 
     Returns:
       A function that, when invoked, waits for the tests to complete and
       returns a FuchsiaTestResults object representing the completed test.
 
     """
-    # TODO(IN-831): Remove "extra_dimensions" and "host_cmd" once ACTS is migrated to
-    #               use standard host-target-interation test infra
-
     assert test_cmds
     assert device_type
 
+    # TODO(fxb/22980): Remove "extra_dimensions" once garnet-perf doesn't need
+    #                  it anymore.
     extra_dimensions = extra_dimensions or {}
-    host_cmd = host_cmd or []
 
     self.m.minfs.minfs_path = build_artifacts.minfs
     self.m.zbi.zbi_path = build_artifacts.zbi
@@ -1316,7 +1306,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           swarming_expiration_timeout_secs=swarming_expiration_timeout_secs,
           swarming_io_timeout_secs=swarming_io_timeout_secs,
           extra_dimensions=extra_dimensions,
-          host_cmd=host_cmd,
       )
 
     with self.m.context(infra_steps=True):

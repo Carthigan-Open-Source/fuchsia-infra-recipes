@@ -34,11 +34,6 @@ PROPERTIES = {
             kind=str,
             help='Hash for which build artifact may be downloaded',
             default='abc'),
-    'host_cmd':
-        Property(
-            kind=List(basestring),
-            help='Command to run on host after paving',
-            default=[]),
     'device_type':
         Property(
             kind=str,
@@ -67,7 +62,7 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, gcs_bucket, build_artifact_hash, host_cmd, device_type, pave,
+def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
              requires_secrets, test_in_shards, upload_to_catapult):
   upload_results = bool(gcs_bucket)
   build_artifacts = api.build.BuildArtifacts.download(api, build_artifact_hash)
@@ -81,7 +76,7 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, host_cmd, device_type, pave,
       test_in_shards=test_in_shards,
       upload_to_catapult=upload_to_catapult)
 
-  all_results = api.testing.test_from_spec(test_spec, build_artifacts, host_cmd)
+  all_results = api.testing.test_from_spec(test_spec, build_artifacts)
 
   # Upload test results
   if upload_results:
@@ -138,13 +133,6 @@ def GenTests(api):
       'isolated_tests_device',
       properties={
           'device_type': 'Intel NUC Kit NUC6i3SYK',
-      },
-  )
-  yield api.testing.test(
-      'host_cmd_test_device',
-      properties={
-          'device_type': 'Intel NUC Kit NUC6i3SYK',
-          'host_cmd': ['echo', 'hello'],
       },
   )
   yield api.testing.test(
