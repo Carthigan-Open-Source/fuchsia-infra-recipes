@@ -95,7 +95,6 @@ class FuchsiaBuildResults(object):
     """Extracts BuildArtifacts from these FuchsiaBuildResults."""
     return BuildArtifacts(
         fuchsia_build_dir=self._fuchsia_build_dir,
-        amber_files=self._fuchsia_build_dir.join('amber-files'),
         symbolize_tool=self.symbolize_tool,
         llvm_symbolizer=self.llvm_symbolizer,
         llvm_profdata=self.llvm_profdata,
@@ -271,10 +270,7 @@ class FuchsiaBuildResults(object):
       if error_messages:
         raise self._api.step.StepFailure('. '.join(error_messages))
 
-  def upload_results(self,
-                     gcs_bucket,
-                     build_id=None,
-                     debug_symbol_bucket=None):
+  def upload_results(self, gcs_bucket, build_id=None, debug_symbol_bucket=None):
     """Uploads artifacts from the build to Google Cloud Storage.
 
     Args:
@@ -573,7 +569,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     ))
     return checkout_root.join('prebuilt', *path)
 
-  def from_spec(self, build_spec, checkout, collect_build_metrics, gcs_bucket=None):
+  def from_spec(self,
+                build_spec,
+                checkout,
+                collect_build_metrics,
+                gcs_bucket=None):
     """Builds Fuchsia from a Jiri checkout
 
     Args:
