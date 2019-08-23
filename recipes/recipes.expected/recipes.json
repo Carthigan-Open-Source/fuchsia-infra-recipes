@@ -521,6 +521,7 @@
       "[CACHE]/led/led",
       "launch"
     ],
+    "infra_step": true,
     "name": "launch/collect.0.launch.fuchsia/try/recipes.led launch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",

@@ -627,6 +627,7 @@
       "[CACHE]/led/led",
       "launch"
     ],
+    "infra_step": true,
     "name": "launch/collect.0.launch.fuchsia/try/fuchsia-arm64-debug.led launch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
@@ -653,6 +654,7 @@
       "[CACHE]/led/led",
       "launch"
     ],
+    "infra_step": true,
     "name": "launch/collect.0.launch.fuchsia/try/fuchsia-x64-debug.led launch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
@@ -989,6 +991,7 @@
       "[CACHE]/led/led",
       "launch"
     ],
+    "infra_step": true,
     "name": "launch/collect.5.launch.fuchsia/try/fuchsia-x64-debug.led launch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
@@ -1248,6 +1251,7 @@
       "[CACHE]/led/led",
       "launch"
     ],
+    "infra_step": true,
     "name": "launch/collect.9.launch.fuchsia/try/fuchsia-arm64-debug.led launch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",

@@ -316,7 +316,7 @@ def RunSteps(api, project, manifest, remote, unittest_only):
       is positive the caller should continue calling launch_collect().
     """
 
-    with api.step.nest(str(n)) as n_step:
+    with api.step.nest(str(n)) as n_step, api.context(infra_steps=True):
       summary = []
       # Launch builds
       with api.step.nest('launch'):
