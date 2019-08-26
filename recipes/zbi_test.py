@@ -187,7 +187,10 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants):
       requests.append(CreateQEMURequest(api, task_name, zbi_test, gn_results))
       zbi_tests_by_task[task_name] = zbi_test
 
-  request_metadata = api.swarming.trigger('trigger zbi tests', requests)
+  request_metadata = api.swarming.trigger(
+      'trigger zbi tests',
+      requests,
+      cancel_extra_tasks=True)
 
   output_dir = api.path.mkdtemp('swarming')
   results = api.swarming.collect(

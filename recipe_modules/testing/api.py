@@ -283,7 +283,10 @@ class _ShardedTestRunner(object):
           len(task_requests),
           'task' if len(task_requests) == 1 else 'tasks',
       )
-      request_metadata = self._api.swarming.trigger(step_name, task_requests)
+      request_metadata = self._api.swarming.trigger(
+          step_name,
+          task_requests,
+          cancel_extra_tasks=True)
       task_results = self._api.swarming.collect(
           'collect',
           tasks=request_metadata,
@@ -1309,7 +1312,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       )
 
     with self.m.context(infra_steps=True):
-      request_metadata = self.m.swarming.trigger('trigger 1 task', [task])
+      request_metadata = self.m.swarming.trigger(
+          'trigger 1 task',
+          [task],
+          cancel_extra_tasks=True)
 
     def collect_and_process_func():
       with self.m.context(infra_steps=True):
