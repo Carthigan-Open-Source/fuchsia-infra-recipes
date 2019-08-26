@@ -944,6 +944,13 @@
   },
   {
     "cmd": [],
+    "name": "flakes",
+    "~followup_annotations": [
+      "@@@STEP_SUMMARY_TEXT@0 flaked@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "failures",
     "~followup_annotations": [
       "@@@STEP_SUMMARY_TEXT@0 failed@@@"

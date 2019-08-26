@@ -391,10 +391,18 @@ def RunSteps(api, project, manifest, remote, unittest_only):
   passed = [x for x in builds.itervalues() if x.success]
   failed = [x for x in builds.itervalues() if not x.success]
 
+  flaked = []
   with api.step.nest('passes') as step:
     for build in passed:
       add_result_step(build)
+      if len(build.attempts) > 1:
+        flaked.append(build)
     step.presentation.step_summary_text = '{} passed'.format(len(passed))
+
+  with api.step.nest('flakes') as step:
+    for build in flaked:
+      add_result_step(build)
+    step.presentation.step_summary_text = '{} flaked'.format(len(flaked))
 
   with api.step.nest('failures') as step:
     for build in failed:

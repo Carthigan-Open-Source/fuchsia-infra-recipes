@@ -1051,6 +1051,22 @@
   },
   {
     "cmd": [],
+    "name": "flakes",
+    "~followup_annotations": [
+      "@@@STEP_SUMMARY_TEXT@1 flaked@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "flakes.fuchsia/try/fuchsia-arm64-debug",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@attempt 0 (fail)@https://chromium-swarm.appspot.com/task?id=a1@@@",
+      "@@@STEP_LINK@attempt 1 (pass)@https://chromium-swarm.appspot.com/task?id=a2@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "failures",
     "~followup_annotations": [
       "@@@STEP_SUMMARY_TEXT@0 failed@@@"
