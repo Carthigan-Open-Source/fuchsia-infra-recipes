@@ -177,25 +177,26 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
 
       commit_lines = []
 
-      for commit in log:
-        commit_label = commit['id'][:7]
+      with api.step.nest('get gerrit change numbers'):
+        for commit in log:
+          commit_label = commit['id'][:7]
 
-        if origin_host:
-          change = api.gerrit.change_details(
-              'get gerrit change number',
-              commit['id'],
-              test_data=api.json.test_api.output({'_number': 12345}),
-              ok_ret='any')
-          if change:
-            commit_label = '{label}:{gerrit_host}/c/{project_dir}/+/{change_number}'.format(
-                label=commit_label,
-                gerrit_host=origin_host.rstrip('/'),
-                project_dir=import_from,
-                change_number=str(change['_number']))
-        commit_lines.append('{commit} {subject}'.format(
-            commit=commit_label,
-            subject=commit['message'].splitlines()[0],
-        ))
+          if origin_host:
+            change = api.gerrit.change_details(
+                'change details for %s' % commit_label,
+                commit['id'],
+                test_data=api.json.test_api.output({'_number': 12345}),
+                ok_ret='any')
+            if change:
+              commit_label = '{label}:{gerrit_host}/c/{project_dir}/+/{change_number}'.format(
+                  label=commit_label,
+                  gerrit_host=origin_host.rstrip('/'),
+                  project_dir=import_from,
+                  change_number=str(change['_number']))
+          commit_lines.append('{commit} {subject}'.format(
+              commit=commit_label,
+              subject=commit['message'].splitlines()[0],
+          ))
 
       # reset host
       api.gerrit.host = current_host
@@ -235,7 +236,7 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
 def GenTests(api):
   # Mock step data intended to be substituted as the result of the first check
   # during polling. It indicates a success, and should end polling.
-  success_step_data = api.step_data('check if done (0)', api.auto_roller.success())
+  success_step_data = api.auto_roller.success_step_data()
 
   # Test when the incoming revision is missing.
   yield (api.test('missing_revision') +
@@ -396,7 +397,7 @@ def GenTests(api):
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
                      dry_run=True) +
       api.gitiles.log('log', 'A', add_change_id=True) +
-      api.step_data('check if done (0)', api.auto_roller.dry_run()) +
+      api.auto_roller.dry_run_step_data() +
       api.jiri.read_manifest_element(api,
           manifest='manifest/garnet',
           element_name='zircon',

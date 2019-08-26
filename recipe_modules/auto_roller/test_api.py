@@ -49,3 +49,28 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
             }
         }
     })
+
+  def check_done_step_data(self, name, result):
+    if not name:
+      name = 'check for completion.check if done (0)'
+    results_to_outputs = {'success':self.success(),
+                          'failure':self.failure(),
+                          'dry_run':self.dry_run(),
+                          'timeout':self.timeout(),
+                          'abandoned':self.abandoned()}
+    return self.step_data(name, results_to_outputs[result])
+
+  def success_step_data(self, name=None):
+    return self.check_done_step_data(name, 'success')
+
+  def failure_step_data(self, name=None):
+    return self.check_done_step_data(name, 'failure')
+
+  def dry_run_step_data(self, name=None):
+    return self.check_done_step_data(name, 'dry_run')
+
+  def timeout_step_data(self, name=None):
+    return self.check_done_step_data(name, 'timeout')
+
+  def abandoned_step_data(self, name=None):
+    return self.check_done_step_data(name, 'abandoned')

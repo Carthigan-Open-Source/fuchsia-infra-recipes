@@ -324,6 +324,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "check for completion"
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd/gerrit/gerrit",
       "change-detail",
@@ -336,8 +340,9 @@
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "check if done (0)",
+    "name": "check for completion.check if done (0)",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"labels\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"Commit-Queue\": {}@@@",

@@ -90,7 +90,7 @@ def GenTests(api):
       remote='https://fuchsia.googlesource.com/garnet',
       poll_interval_secs=0.001,
       poll_timeout_secs=0.1) +
-         api.step_data('check if done (0)', api.auto_roller.success()) +
+         api.auto_roller.success_step_data() +
          mock_manifest_data + mock_log_data)
 
   # Test a successful roll of zircon into garnet w/ no-op manifest update.
@@ -99,14 +99,14 @@ def GenTests(api):
       remote='https://fuchsia.googlesource.com/garnet',
       poll_interval_secs=0.001,
       poll_timeout_secs=0.1) +
-         api.step_data('check if done (0)', api.auto_roller.success()) +
+         api.auto_roller.success_step_data() +
          mock_manifest_data + noop_edit)
 
   # Test a successful roll of zircon into garnet with the default poll
   # configuration.
   yield (api.test('zircon_default') + api.properties(
       project='garnet', remote='https://fuchsia.googlesource.com/garnet') +
-         api.step_data('check if done (0)', api.auto_roller.success()) +
+         api.auto_roller.success_step_data() +
          mock_manifest_data + mock_log_data)
 
   # Test a successful roll of zircon into garnet without sending a comment
@@ -115,7 +115,7 @@ def GenTests(api):
       project='garnet',
       remote='https://fuchsia.googlesource.com/garnet',
       send_comment=False) +
-         api.step_data('check if done (0)', api.auto_roller.success()) +
+         api.auto_roller.success_step_data() +
          mock_manifest_data + mock_log_data)
 
   # Test a successful roll of zircon into garnet with the default poll
@@ -124,7 +124,7 @@ def GenTests(api):
       project='garnet',
       remote='https://fuchsia.googlesource.com/garnet',
       commit_untracked_files=True) +
-         api.step_data('check if done (0)', api.auto_roller.success()) +
+         api.auto_roller.success_step_data() +
          mock_manifest_data + mock_log_data)
 
   # Test a no-op roll of zircon into garnet with the default poll
@@ -141,14 +141,14 @@ def GenTests(api):
       remote='https://fuchsia.googlesource.com/garnet',
       poll_interval_secs=0.001,
       poll_timeout_secs=0.1) +
-         api.step_data('check if done (0)', api.auto_roller.failure()))
+         api.auto_roller.failure_step_data())
 
   yield (api.test('zircon_abandoned') + api.properties(
       project='garnet',
       remote='https://fuchsia.googlesource.com/garnet',
       poll_interval_secs=0.001,
       poll_timeout_secs=0.1) +
-         api.step_data('check if done (0)', api.auto_roller.abandoned()))
+         api.auto_roller.abandoned_step_data())
 
   # Test a dry-run of the auto-roller for rolling zircon into garnet. We
   # substitute in mock data for the first check that the CQ dry-run completed by
@@ -159,7 +159,7 @@ def GenTests(api):
       dry_run=True,
       poll_interval_secs=0.001,
       poll_timeout_secs=0.1) +
-         api.step_data('check if done (0)', api.auto_roller.dry_run()) +
+         api.auto_roller.dry_run_step_data() +
          mock_manifest_data + mock_log_data)
 
   # Test a failure to roll zircon because the auto-roller timed out. Sets the
@@ -171,7 +171,7 @@ def GenTests(api):
       remote='https://fuchsia.googlesource.com/garnet',
       poll_interval_secs=0.001,
       poll_timeout_secs=0.0015) +
-         api.step_data('check if done (0)', api.auto_roller.timeout()))
+         api.auto_roller.timeout_step_data())
 
   # Test a successful roll of zircon with integral arguments to poll_*_secs.
   # This tests for any regression in supporting integral values for
@@ -181,7 +181,7 @@ def GenTests(api):
       remote='https://fuchsia.googlesource.com/garnet',
       poll_interval_secs=1,
       poll_timeout_secs=1) +
-         api.step_data('check if done (0)', api.auto_roller.success()) +
+         api.auto_roller.success_step_data() +
          mock_manifest_data + mock_log_data)
 
   # Test a successful roll of zircon with integral arguments to poll_*_secs.
@@ -190,5 +190,5 @@ def GenTests(api):
   yield (api.test('zircon_existing_roll') + api.properties(
       project='garnet', remote='https://fuchsia.googlesource.com/garnet') +
          api.step_data('git push', retcode=1) +
-         api.step_data('check if done (0)', api.auto_roller.success()) +
+         api.auto_roller.success_step_data() +
          mock_manifest_data + mock_log_data)

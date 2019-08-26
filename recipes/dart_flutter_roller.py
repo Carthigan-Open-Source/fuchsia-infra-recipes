@@ -479,7 +479,7 @@ def GenTests(api):
          third_party_dart_pkg_check_data + noop_edit('flutter/engine') +
          noop_edit('skia') + noop_edit('dart sdk') +
          noop_edit('third-party dart packages') +
-         api.step_data('check if done (0)', api.auto_roller.success()))
+         api.auto_roller.success_step_data())
 
   yield (api.test('flutter/flutter and flutter/engine') +
          api.properties(revision='abc123') + flutter_check_data +
@@ -487,7 +487,7 @@ def GenTests(api):
          dart_sdk_check_data + third_party_dart_pkg_check_data +
          noop_edit('dart sdk') + skia_check_data + noop_edit('skia') +
          noop_edit('third-party dart packages') +
-         api.step_data('check if done (0)', api.auto_roller.success()))
+         api.auto_roller.success_step_data())
 
   yield (api.test('flutter/flutter, flutter/engine and skia') +
          api.properties(revision='abc123') + flutter_check_data +
@@ -495,7 +495,7 @@ def GenTests(api):
          dart_sdk_check_data + noop_edit('dart sdk') + skia_check_data +
          skia_log_data + third_party_dart_pkg_check_data +
          noop_edit('third-party dart packages') +
-         api.step_data('check if done (0)', api.auto_roller.success()))
+         api.auto_roller.success_step_data())
 
   yield (api.test('cannot find dart version') +
          api.properties(revision='abc123') + flutter_check_data +
@@ -510,7 +510,7 @@ def GenTests(api):
          dart_sdk_check_data + dart_sdk_log_data + skia_check_data +
          noop_edit('skia') + third_party_dart_pkg_check_data +
          third_party_dart_pkg_log_data +
-         api.step_data('check if done (0)', api.auto_roller.success()))
+         api.auto_roller.success_step_data())
 
   yield (api.test('flutter/flutter, flutter/engine, skia and dart') +
          api.properties(revision='abc123') + flutter_check_data +
@@ -518,11 +518,11 @@ def GenTests(api):
          dart_sdk_check_data + dart_sdk_log_data + skia_check_data +
          skia_log_data + third_party_dart_pkg_check_data +
          third_party_dart_pkg_log_data +
-         api.step_data('check if done (0)', api.auto_roller.success()))
+         api.auto_roller.success_step_data())
 
   yield (api.test('no revision') + flutter_check_data + flutter_log_data +
          engine_check_data + engine_log_data + dart_sdk_check_data +
          dart_sdk_log_data + skia_check_data + skia_log_data +
          third_party_dart_pkg_check_data + third_party_dart_pkg_log_data +
-         api.step_data('check if done (0)', api.auto_roller.success()) +
+         api.auto_roller.success_step_data() +
          api.buildbucket.ci_build(revision='321abc'))

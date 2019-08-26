@@ -237,7 +237,7 @@ def GenTests(api):
                  test_data_tags=[
                      'version:70.0.3538.30',
                  ])) +
-         api.step_data('check if done (0)', api.auto_roller.dry_run()) +
+         api.auto_roller.dry_run_step_data() +
          api.buildbucket.build(
              api.buildbucket.ci_build_message(builder='chromium-roller')))
 
@@ -308,7 +308,7 @@ def GenTests(api):
                  test_data_tags=[
                      'git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616',
                  ])) +
-         api.step_data('check if done (0)', api.auto_roller.dry_run()) +
+         api.auto_roller.dry_run_step_data() +
          api.buildbucket.build(
              api.buildbucket.ci_build_message(builder='tools-roller')))
 
@@ -330,6 +330,6 @@ def GenTests(api):
                      'git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616',
                  ])) +
          api.step_data('jiri resolve', api.raw_io.stream_output('')) +
-         api.step_data('check if done (0)', api.auto_roller.dry_run()) +
+         api.auto_roller.dry_run_step_data() +
          api.buildbucket.build(
              api.buildbucket.ci_build_message(builder='tools-roller')))

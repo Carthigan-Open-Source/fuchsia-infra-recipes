@@ -347,6 +347,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "get gerrit change numbers"
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd/gerrit/gerrit",
       "change-detail",
@@ -359,8 +363,9 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "infra_step": true,
-    "name": "get gerrit change number",
+    "name": "get gerrit change numbers.change details for 3e30158",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"_number\": 12345@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -380,8 +385,9 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "infra_step": true,
-    "name": "get gerrit change number (2)",
+    "name": "get gerrit change numbers.change details for 3380b83",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"_number\": 12345@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -401,8 +407,9 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "infra_step": true,
-    "name": "get gerrit change number (3)",
+    "name": "get gerrit change numbers.change details for 363caa9",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"_number\": 12345@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -522,6 +529,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "check for completion"
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd/gerrit/gerrit",
       "change-detail",
@@ -533,8 +544,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "check if done (0)",
+    "name": "check for completion.check if done (0)",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"labels\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"Commit-Queue\": {@@@",

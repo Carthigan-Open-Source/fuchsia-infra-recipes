@@ -263,7 +263,7 @@ def GenTests(api):
          noop_edit('mini_chromium') +
          lss_check_data+
          noop_edit('lss')+
-         api.step_data('check if done (0)', api.auto_roller.success()))
+         api.auto_roller.success_step_data())
 
   yield (api.test('crashpad roll with lockfile') +
          api.properties(revision='abc123',
@@ -277,7 +277,7 @@ def GenTests(api):
          noop_edit('mini_chromium') +
          lss_check_data+
          noop_edit('lss')+
-         api.step_data('check if done (0)', api.auto_roller.success()))
+         api.auto_roller.success_step_data())
 
   yield (api.test('crashpad') +
          api.properties(revision='abc123',
@@ -290,7 +290,7 @@ def GenTests(api):
          noop_edit('mini_chromium') +
          lss_check_data+
          noop_edit('lss')+
-         api.step_data('check if done (0)', api.auto_roller.success()))
+         api.auto_roller.success_step_data())
 
   yield (api.test('crashpad and mini_chromium') +
          api.properties(revision='abc123',
@@ -303,7 +303,7 @@ def GenTests(api):
          mini_chromium_log_data+
          lss_check_data+
          noop_edit('lss')+
-         api.step_data('check if done (0)', api.auto_roller.success()))
+         api.auto_roller.success_step_data())
 
 
   yield (api.test('crashpad, mini_chromium and lss') +
@@ -317,6 +317,6 @@ def GenTests(api):
          mini_chromium_log_data +
          lss_check_data+
          lss_log_data+
-         api.step_data('check if done (0)', api.auto_roller.success()))
+         api.auto_roller.success_step_data())
 
   # yapf: enable
