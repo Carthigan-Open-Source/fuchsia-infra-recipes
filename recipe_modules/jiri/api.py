@@ -8,7 +8,7 @@ from recipe_engine import recipe_api
 COMMON_FLAGS = ['-vv', '-time', '-j=50']
 
 # Pinned jiri version.
-JIRI_VERSION = 'git_revision:229410ba898debd47b796135c1d1d198bd957bbf'
+JIRI_VERSION = 'git_revision:f8eeec817df858e148165f92648acaa1da29a052'
 
 
 class JiriApi(recipe_api.RecipeApi):
