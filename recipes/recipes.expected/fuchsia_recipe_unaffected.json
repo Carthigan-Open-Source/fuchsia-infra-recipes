@@ -737,7 +737,7 @@
   },
   {
     "cmd": [],
-    "name": "all builds passed"
+    "name": "all tasks passed"
   },
   {
     "name": "$result"

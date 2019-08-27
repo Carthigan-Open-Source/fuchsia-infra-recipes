@@ -912,7 +912,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.collect.passed builds",
+    "name": "launch/collect.0.collect.passed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@fuchsia/try/fuchsia-arm64-debug (attempt 0)@https://chromium-swarm.appspot.com/task?id=defaced@@@",
@@ -958,7 +958,7 @@
   },
   {
     "cmd": [],
-    "name": "all builds passed"
+    "name": "all tasks passed"
   },
   {
     "name": "$result"

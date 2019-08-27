@@ -621,7 +621,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.collect.passed builds",
+    "name": "launch/collect.0.collect.passed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@fuchsia/try/recipes (attempt 0)@https://chromium-swarm.appspot.com/task?id=deadbeef@@@"
@@ -658,7 +658,7 @@
   },
   {
     "cmd": [],
-    "name": "all builds passed"
+    "name": "all tasks passed"
   },
   {
     "name": "$result"
