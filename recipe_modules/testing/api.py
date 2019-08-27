@@ -17,7 +17,7 @@ RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 
 # Please use led to test zircon and fuchsia recipe runs when updating these pins.
 
-BOTANIST_CIPD_VERSION = 'git_revision:824474aef03ad7c27e18c40fe8a5187a742bda1d'
+BOTANIST_CIPD_VERSION = 'git_revision:417ce32e6d40b830abf6275e09d084da363766b8'
 TESTRUNNER_CIPD_VERSION = 'git_revision:c1f37496a9c1b88ba8353764747ee40ca56a9211'
 QEMU_CIPD_VERSION = 'git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f'
 
