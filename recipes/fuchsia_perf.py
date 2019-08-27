@@ -18,6 +18,7 @@ BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
 DEPS = [
     'infra/build',
+    'infra/buildbucket_util',
     'infra/catapult',
     'infra/checkout',
     'infra/fuchsia',
@@ -119,18 +120,13 @@ PROPERTIES = {
             kind=Single((int, float)),
             help='How long to wait until timing out on tests',
             default=40 * 60),
-    'tryjob':
-        Property(
-            kind=bool,
-            help='Whether or not this is part of a tryjob',
-            default=False),
 }
 
 
 def RunSteps(api, project, manifest, remote, target, build_type, packages,
              variants, gn_args, ninja_targets, test_pool, upload_to_dashboard,
              device_type, pave, dashboard_masters_name, dashboard_bots_name,
-             benchmarks_package, board, product, test_timeout_secs, tryjob):
+             benchmarks_package, board, product, test_timeout_secs):
   test_timeout_secs = int(test_timeout_secs)
   api.catapult.ensure()
 
@@ -185,7 +181,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
   # TODO(fxb/22980): Force perf tests to run on NUCs in 1842.  Newer NUCs have
   # a slightly slower drive which appears to be effecting the large writes
   # that some perf tests perform.
-  if api.buildbucket.build.builder.builder == 'garnet-x64-perf-dawson_canyon': #pragma: no cover
+  if api.buildbucket.build.builder.builder == 'garnet-x64-perf-dawson_canyon':  #pragma: no cover
     extra_dimensions = {
         'zone': 'cloud',
     }
@@ -200,7 +196,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
   )
 
   # Upload results for all of the benchmarks that ran successfully.
-  if not tryjob and upload_to_dashboard:
+  if not api.buildbucket_util.is_tryjob and upload_to_dashboard:
     catapult_dir = api.path.mkdtemp('catapult')
     for test_name, file_data in test_results.passed_test_outputs.iteritems():
       if api.catapult.is_catapult_file(test_name):

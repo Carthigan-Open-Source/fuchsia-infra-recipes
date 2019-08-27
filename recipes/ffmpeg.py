@@ -7,6 +7,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     'infra/build',
+    'infra/buildbucket_util',
     'infra/checkout',
     'infra/fuchsia',
     'infra/gsutil',
@@ -34,15 +35,10 @@ VARIANTS = ['lto', 'thinlto', 'profile', 'asan', 'ubsan']
 PROPERTIES = {
     'project':
         Property(kind=str, help='Jiri remote manifest project', default=None),
-    'tryjob':
-        Property(
-            kind=bool,
-            help='Whether or not this is part of a tryjob',
-            default=False),
 }
 
 
-def RunSteps(api, project, tryjob):
+def RunSteps(api, project):
   checkout = api.checkout.fuchsia_with_options(
       path=api.path['start_dir'],
       build=api.buildbucket.build,
@@ -125,7 +121,7 @@ def RunSteps(api, project, tryjob):
       output_package=cipd_pkg_file,
   )
 
-  if tryjob:
+  if api.buildbucket_util.is_tryjob:
     return
 
   with api.context(infra_steps=True):

@@ -23,6 +23,7 @@ TEST_MULTIPLIER_KEY = 'MULTIPLY'
 DEPS = [
     'infra/build',
     'infra/build_input_resolver',
+    'infra/buildbucket_util',
     'infra/checkout',
     'infra/experimental',
     'infra/fuchsia',
@@ -58,15 +59,12 @@ PROPERTIES = {
             kind=str,
             help='URL of the specs git repository',
             default='http://fuchsia.googlesource.com/integration'),
-    'tryjob':
-        Property(
-            kind=bool,
-            help='Whether or not this is part of a tryjob',
-            default=False),
 }
 
 
-def RunSteps(api, spec_remote, tryjob):
+def RunSteps(api, spec_remote):
+  tryjob = api.buildbucket_util.is_tryjob
+
   # Resolve the build input to always contain a Gitiles commit.
   bb_build = api.buildbucket.build
   api.build_input_resolver.resolve(
@@ -401,7 +399,7 @@ def GenTests(api):
 
   def test(name, tryjob=False, project='fuchsia', use_snapshot=False):
     if tryjob:
-      return api.test(name) + api.properties(tryjob=True) + try_build(
+      return api.test(name) + try_build(
           project) + default_gitiles_refs_steps + source_manifest_for_cq(
               use_snapshot)
     else:

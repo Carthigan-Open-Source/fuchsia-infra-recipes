@@ -207,5 +207,4 @@ def GenTests(api):
           manifest='tools',
           remote='https://fuchsia.googlesource.com/tools',
           packages=packages,
-          tryjob=True,
       ) + list_step_data)

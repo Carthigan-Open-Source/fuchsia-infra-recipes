@@ -6,6 +6,7 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    'infra/buildbucket_util',
     'infra/checkout',
     'infra/jiri',
     'infra/git',
@@ -30,11 +31,6 @@ PROPERTIES = {
         Property(kind=str, help='Jiri manifest to use'),
     'remote':
         Property(kind=str, help='Remote manifest repository'),
-    'tryjob':
-        Property(
-            kind=bool,
-            help='Whether or not this is part of a tryjob',
-            default=False),
 }
 
 # The current list of platforms that we build for.
@@ -76,7 +72,7 @@ def upload_package(api, name, platform, staging_dir, revision, remote):
   )
 
 
-def RunSteps(api, project, manifest, remote, tryjob):
+def RunSteps(api, project, manifest, remote):
   api.go.ensure()
 
   build_input = api.buildbucket.build.input
@@ -113,7 +109,7 @@ def RunSteps(api, project, manifest, remote, tryjob):
               staging_dir.join('jiri'),
           ]
 
-          if not tryjob:
+          if not api.buildbucket_util.is_tryjob:
             build_time = api.time.utcnow().isoformat()
             ldflags = ' '.join([
                 '-X "fuchsia.googlesource.com/jiri/version.GitCommit=%s"' %
@@ -128,7 +124,7 @@ def RunSteps(api, project, manifest, remote, tryjob):
           # Build the package.
           api.go(*args)
 
-          if not tryjob:
+          if not api.buildbucket_util.is_tryjob:
             upload_package(api, 'jiri', platform, staging_dir, revision, remote)
 
             api.gsutil.upload(
@@ -171,5 +167,4 @@ def GenTests(api):
           project='jiri',
           manifest='jiri',
           remote='https://fuchsia.googlesource.com/manifest',
-          target='linux-amd64',
-          tryjob=True))
+          target='linux-amd64'))

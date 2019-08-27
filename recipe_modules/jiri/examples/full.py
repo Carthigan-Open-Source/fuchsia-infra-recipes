@@ -224,7 +224,6 @@ def GenTests(api):
 
   # This should result in a non-infra failure.
   yield (api.test('patch_rebase_error') +
-      api.properties(tryjob=True) +
       api.step_data('jiri patch', retcode=api.jiri.RebaseError.EXIT_CODE) +
       api.jiri.read_manifest_element(api,
           manifest='minimal',

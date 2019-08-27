@@ -86,11 +86,6 @@ PROPERTIES = {
             default=False),
     'sdk_id':
         Property(kind=str, help='SDK version id', default=None),
-    'tryjob':
-        Property(
-            kind=bool,
-            help='Whether or not this is part of a tryjob',
-            default=False),
 }
 
 
@@ -147,7 +142,7 @@ def RelocateArtifacts(api, builds, companion_images, sdk_id):
 
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
-             sdk_name, cipd_root, companion_images, publish, sdk_id, tryjob):
+             sdk_name, cipd_root, companion_images, publish, sdk_id):
   build = api.buildbucket.build
 
   revision = build.input.gitiles_commit.id
@@ -188,7 +183,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
           step_name='schedule sdk builds'))
 
   if checkout_snapshot:
-    if tryjob:
+    if api.buildbucket_util.is_tryjob:
       assert len(build.input.gerrit_changes) == 1
       checkout = api.checkout.from_patchset_snapshot(
           path=api.path['start_dir'],
@@ -449,8 +444,7 @@ def GenTests(api):
       bucket='###global-integration-bucket###') + api.properties(
           revision=revision)
 
-  topaz_local_cq = topaz_properties + api.buildbucket.try_build(
-  ) + api.properties(tryjob=True)
+  topaz_local_cq = topaz_properties + api.buildbucket.try_build()
 
   ci_subbuilds = api.buildbucket.simulated_collect_output(
       builds=[

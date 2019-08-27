@@ -34,18 +34,14 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       TestData object.
     """
     properties = properties or {}
-    final_properties = {'tryjob': tryjob}
-
-    # Provided properties override the defaults.
-    final_properties.update(properties)
 
     # Add implicit steps.
     extra_steps = []
     if not clear_default_steps:
       # Don't add these if the test is expected to raise an exception;
       # the recipes engine will complain that these steps aren't consumed.
-      requires_secrets = final_properties.get('requires_secrets', False)
-      on_device = final_properties.get('device_type', 'QEMU') != 'QEMU'
+      requires_secrets = properties.get('requires_secrets', False)
+      on_device = properties.get('device_type', 'QEMU') != 'QEMU'
 
       if requires_secrets:
         extra_steps.extend(self.secrets_step_data())
@@ -64,10 +60,10 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
 
     git_repo = "https://fuchsia.googlesource.com/fuchsia"
     if tryjob:
-      ret += self.m.properties.tryserver(**final_properties)
+      ret += self.m.properties.tryserver(**properties)
       ret += self.m.buildbucket.try_build(project='fuchsia', git_repo=git_repo)
     else:
-      ret += self.m.properties(**final_properties)
+      ret += self.m.properties(**properties)
       ret += self.m.buildbucket.ci_build(project='fuchsia', git_repo=git_repo)
 
     for s in extra_steps:

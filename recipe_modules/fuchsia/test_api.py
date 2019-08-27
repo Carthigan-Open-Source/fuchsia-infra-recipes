@@ -67,14 +67,9 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
                        name)  # pragma: no cover
 
     if tryjob:
-      final_properties.update(
-          dict(
-              # TODO(joshuaseaton): Figure out why removing this results in
-              # `project` not being supplied to the recipe in certain test
-              # cases.
-              gerrit_project=project,
-              tryjob=True,
-          ))
+      # TODO(joshuaseaton): Figure out why removing this results in `project`
+      # not being supplied to the recipe in certain test cases.
+      final_properties['gerrit_project'] = project
     else:
       final_properties['gcs_bucket'] = FuchsiaTestApi.DEFAULT_GCS_BUCKET
 

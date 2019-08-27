@@ -28,8 +28,8 @@ class BuildInputResolverApi(recipe_api.RecipeApi):
 
   If the original build input is a Gerrit change, the Gitiles commit is the
   resolved HEAD that the Gerrit change should be tested against and submitted on
-  top of. The BuildInput's tryjob property is also set to true. If there are
-  multiple Gerrit changes (rare), only the first change is considered.
+  top of. If there are multiple Gerrit changes (rare), only the first change
+  is considered.
 
   If the original build input is a Gitiles commit, and its revision is HEAD, its
   revision is resolved to the HEAD commit. Otherwise it is unchanged.

@@ -6,6 +6,7 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    'infra/buildbucket_util',
     'infra/checkout',
     'infra/go',
     'infra/gsutil',
@@ -24,11 +25,6 @@ DEPS = [
 PROPERTIES = {
     'platform':
         Property(kind=str, help='CIPD platform for the target', default=None),
-    'tryjob':
-        Property(
-            kind=bool,
-            help='Whether or not this is part of a tryjob',
-            default=False),
 }
 
 # Files and directories to clean up before and after a build, mirroring what go
@@ -55,7 +51,7 @@ POSTBUILD_CLEAN_DIRS = [
 ]
 
 
-def RunSteps(api, platform, tryjob):
+def RunSteps(api, platform):
   api.go.ensure()
 
   # TODO: factor this out into a host_build recipe module.
@@ -109,7 +105,7 @@ def RunSteps(api, platform, tryjob):
     for dirname in POSTBUILD_CLEAN_DIRS:
       api.file.rmtree(dirname, go_dir.join(dirname))
 
-  if tryjob:
+  if api.buildbucket_util.is_tryjob:
     return
 
   go_version = api.file.read_text(

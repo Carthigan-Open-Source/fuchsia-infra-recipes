@@ -7,6 +7,7 @@ from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    'infra/buildbucket_util',
     'infra/checkout',
     'infra/fuchsia',
     'infra/gsutil',
@@ -37,16 +38,10 @@ PROPERTIES = {
             kind=List(basestring),
             help='List of SDK builders to trigger.',
             default=[]),
-    'tryjob':
-        Property(
-            kind=bool,
-            help='Whether or not this is part of a tryjob',
-            default=False),
 }
 
 
-def RunSteps(api, project, manifest, remote, checkout_snapshot, sdk_builders,
-             tryjob):
+def RunSteps(api, project, manifest, remote, checkout_snapshot, sdk_builders):
   build = api.buildbucket.build
 
   sdk_id = str(build.id)
@@ -61,7 +56,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, sdk_builders,
             builder=sdk_builder, properties=properties))
 
   if checkout_snapshot:
-    if tryjob:
+    if api.buildbucket_util.is_tryjob:
       assert len(build.input.gerrit_changes) == 1
       api.checkout.from_patchset_snapshot(
           path=api.path['start_dir'],
@@ -103,8 +98,7 @@ def GenTests(api):
   topaz_local_ci = topaz_properties + api.buildbucket.ci_build(
       git_repo='https://fuchsia.googlesource.com/topaz',)
 
-  topaz_local_cq = topaz_properties + api.buildbucket.try_build(
-  ) + api.properties(tryjob=True)
+  topaz_local_cq = topaz_properties + api.buildbucket.try_build()
 
   yield (api.test('local_ci') + topaz_local_ci)
   yield (api.test('local_cq') + topaz_local_cq)

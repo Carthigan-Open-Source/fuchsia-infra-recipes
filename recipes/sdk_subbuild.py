@@ -8,6 +8,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     'infra/build',
+    'infra/buildbucket_util',
     'infra/checkout',
     'infra/fuchsia',
     'infra/gsutil',
@@ -55,20 +56,15 @@ PROPERTIES = {
         Property(kind=str, help='SDK version id'),
     'target':
         Property(kind=str, help='target CPU architecture'),
-    'tryjob':
-        Property(
-            kind=bool,
-            help='Whether or not this is part of a tryjob',
-            default=False),
 }
 
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, ninja_targets,
-             packages, sdk_id, target, tryjob):
+             packages, sdk_id, target):
   build = api.buildbucket.build
 
   if checkout_snapshot:
-    if tryjob:
+    if api.buildbucket_util.is_tryjob:
       assert len(build.input.gerrit_changes) == 1
       checkout = api.checkout.from_patchset_snapshot(
           path=api.path['start_dir'],
@@ -127,5 +123,4 @@ def GenTests(api):
   yield (api.test('snapshot') + topaz_properties +
          api.properties(checkout_snapshot=True) + api.buildbucket.ci_build())
   yield (api.test('snapshot_cq') + topaz_properties +
-         api.properties(checkout_snapshot=True, tryjob=True) +
-         api.buildbucket.try_build())
+         api.properties(checkout_snapshot=True) + api.buildbucket.try_build())

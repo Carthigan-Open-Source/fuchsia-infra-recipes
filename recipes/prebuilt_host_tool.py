@@ -8,6 +8,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     'infra/build',
+    'infra/buildbucket_util',
     'infra/checkout',
     'infra/fuchsia',
     'infra/jiri',
@@ -52,11 +53,6 @@ PROPERTIES = {
         Property(kind=str, help='Jiri remote manifest project', default=None),
     'remote':
         Property(kind=str, help='Remote manifest repository'),
-    'tryjob':
-        Property(
-            kind=bool,
-            help='Whether or not this is part of a tryjob',
-            default=False),
 }
 
 
@@ -129,7 +125,7 @@ def GetBinPathComponents(api, build_dir, ninja_target):
 
 
 def RunSteps(api, cipd_pkg_prefix, cipd_pkg_name, manifest, target,
-             ninja_targets, packages, product, board, project, remote, tryjob):
+             ninja_targets, packages, product, board, project, remote):
 
   with api.context(infra_steps=True):
     assert manifest
@@ -157,7 +153,7 @@ def RunSteps(api, cipd_pkg_prefix, cipd_pkg_name, manifest, target,
       build_images=False,
   )
 
-  if not tryjob:
+  if not api.buildbucket_util.is_tryjob:
     platform = '${platform}'
     for ninja_target in ninja_targets:
       bin_dir, bin_name = GetBinPathComponents(api, build.fuchsia_build_dir,
