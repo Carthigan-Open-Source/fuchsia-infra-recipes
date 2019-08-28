@@ -492,25 +492,29 @@ class ToolchainContext(object):
   toolchain."""
 
   def __init__(self, api):
+    def cipd(package, instance, root_dir):
+      pkgs = api.cipd.EnsureFile()
+      pkgs.add_package('fuchsia/%s/${platform}' % package, instance)
+      api.cipd.ensure(root_dir, pkgs)
+
+    def isolated(instance, root_dir):
+      api.isolated.download(
+          'download', isolated_hash=instance, output_dir=root_dir)
+
+    self._gn_args = []
+
     if api.build._clang_toolchain:
-      # TODO: in thise case, we should pass use_ccache=true as a GN arg, and
-      # update the context to contribute a definition of CCACHE_DIR in its
-      # environment.
       with api.step.nest('clang_toolchain'), api.context(infra_steps=True):
         clang_instance = api.build._clang_toolchain['instance']
         clang_type = api.build._clang_toolchain['type']
         clang_dir = api.path.mkdtemp('clang')
 
-        def cipd():
-          pkgs = api.cipd.EnsureFile()
-          pkgs.add_package('fuchsia/clang/${platform}', clang_instance)
-          api.cipd.ensure(clang_dir, pkgs)
-
-        def isolated():
-          api.isolated.download(
-              'download', isolated_hash=clang_instance, output_dir=clang_dir)
-
-        {'cipd': cipd, 'isolated': isolated}[clang_type]()
+        if clang_type == 'cipd':
+          cipd('clang', clang_instance, clang_dir)
+        elif clang_type == 'isolated':
+          isolated(clang_instance, clang_dir)
+        else:  # pragma: no cover
+          raise KeyError('clang_toolchain type "%s" not recognized' % clang_type)
 
         @contextmanager
         def null_context():
@@ -518,13 +522,27 @@ class ToolchainContext(object):
 
         self._context = null_context
         self._ninja_jobs = api.platform.cpu_count
-        self._gn_args = ['clang_prefix="%s"' % clang_dir.join('bin')]
-
+        self._gn_args += ['clang_prefix="%s"' % clang_dir.join('bin')]
     else:
       api.goma.ensure()
       self._context = api.goma.build_with_goma
       self._ninja_jobs = api.goma.jobs
-      self._gn_args = ['use_goma=true', 'goma_dir="%s"' % api.goma.goma_dir]
+      self._gn_args += ['use_goma=true', 'goma_dir="%s"' % api.goma.goma_dir]
+
+    if api.build._rust_toolchain:
+      with api.step.nest('rust_toolchain'), api.context(infra_steps=True):
+        rust_instance = api.build._rust_toolchain['instance']
+        rust_type = api.build._rust_toolchain['type']
+        rust_dir = api.path.mkdtemp('rust')
+
+        if rust_type == 'cipd':
+          cipd('rust', rust_instance, rust_dir)
+        elif rust_type == 'isolated':
+          isolated(rust_instance, rust_dir)
+        else:  # pragma: no cover
+          raise KeyError('rust_toolchain type "%s" not recognized' % rust_type)
+
+        self._gn_args += ['rustc_prefix="%s"' % rust_dir.join('bin')]
 
   def __call__(self):
     """Returns a context for building with the associated toolchain."""
@@ -548,10 +566,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   BuildArtifacts = BuildArtifacts
   GNResults = GNResults
 
-  def __init__(self, clang_toolchain, *args, **kwargs):
+  def __init__(self, clang_toolchain, rust_toolchain, *args, **kwargs):
     super(FuchsiaBuildApi, self).__init__(*args, **kwargs)
     # TODO(fxb/35063): Remove most of these properties, use a spec msg.
     self._clang_toolchain = clang_toolchain
+    self._rust_toolchain = rust_toolchain
     self.__toolchain_context = None
 
   @property

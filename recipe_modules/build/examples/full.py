@@ -402,6 +402,26 @@ def GenTests(api):
       },
   )
 
+  # Test case for custom Rust toolchain.
+  yield api.build.test(
+      'rust_toolchain_from_cipd',
+      properties={
+          'build.rust_toolchain': {
+              'type': 'cipd',
+              'instance': api.cipd.make_resolved_version(None),
+          },
+      },
+  )
+  yield api.build.test(
+      'rust_toolchain_from_isolate',
+      properties={
+          'build.rust_toolchain': {
+              'type': 'isolated',
+              'instance': 'abc123',
+          },
+      },
+  )
+
   # Test case for crash in Clang.
   yield api.build.test(
       'clang_crash_in_zircon',

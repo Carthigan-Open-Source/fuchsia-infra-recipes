@@ -41,4 +41,12 @@ PROPERTIES = {
                 type=Enum('cipd', 'isolated'), instance=Single(str)),
             default={},
         ),
+    'build.rust_toolchain':
+        Property(
+            help='rustc toolchain used to build fuchsia',
+            param_name='rust_toolchain',
+            kind=ConfigGroup(
+                type=Enum('cipd', 'isolated'), instance=Single(str)),
+            default={},
+        ),
 }
