@@ -251,11 +251,11 @@ class FuchsiaBuildResults(object):
     Raises:
       StepFailure if the size exceeds the maximum.
     """
-    with self._api.step.nest('check filesystem sizes') as size_step:
+    with self._api.step.nest('check filesystem sizes'):
       error_messages = []
       for fs_dict in self.filesystem_sizes:
         fs_name = fs_dict['name']
-        with self._api.step.nest(fs_name):
+        with self._api.step.nest(fs_name) as size_step:
           size = fs_dict['value']
           limit = fs_dict['limit']
           size_step.presentation.step_text = 'size, limit = %d, %d' % (

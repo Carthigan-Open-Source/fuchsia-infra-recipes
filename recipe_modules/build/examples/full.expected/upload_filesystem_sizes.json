@@ -958,10 +958,7 @@
   },
   {
     "cmd": [],
-    "name": "check filesystem sizes",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@size, limit = 1, 0@@@"
-    ]
+    "name": "check filesystem sizes"
   },
   {
     "cmd": [
@@ -984,14 +981,16 @@
     "cmd": [],
     "name": "check filesystem sizes.img-name",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@size, limit = 1, 1@@@"
     ]
   },
   {
     "cmd": [],
     "name": "check filesystem sizes.other-img-name",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@size, limit = 1, 0@@@"
     ]
   },
   {
