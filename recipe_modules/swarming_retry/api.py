@@ -206,6 +206,16 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         x for x in tasks if not x.success and len(x.attempts) < max_attempts
     ]
 
+    failed_after_max_attempts = [
+        x for x in tasks
+        if (not x.success and
+            not x.in_progress and
+            len(x.attempts) >= max_attempts)
+    ]
+    if failed_after_max_attempts:
+      summary.append('%d failed after max attempts' %
+                     len(failed_after_max_attempts))
+
     self.m.step.active_result.presentation.step_summary_text = ', '.join(
         summary)
 

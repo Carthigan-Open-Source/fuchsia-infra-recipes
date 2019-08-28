@@ -256,7 +256,7 @@
     "name": "launch/collect.1",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@2 launched, 1 passed, 1 failed@@@"
+      "@@@STEP_SUMMARY_TEXT@2 launched, 1 passed, 1 failed, 1 failed after max attempts@@@"
     ]
   },
   {
@@ -384,7 +384,7 @@
     "name": "launch/collect.2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@3 incomplete@@@"
+      "@@@STEP_SUMMARY_TEXT@3 incomplete, 1 failed after max attempts@@@"
     ]
   },
   {
@@ -483,6 +483,7 @@
     "name": "launch/collect.3.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_SUMMARY_TEXT@1 failed after max attempts@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -492,7 +493,7 @@
     "name": "launch/collect.4",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@1 passed@@@"
+      "@@@STEP_SUMMARY_TEXT@1 passed, 1 failed after max attempts@@@"
     ]
   },
   {
@@ -559,7 +560,7 @@
     "name": "launch/collect.5",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@1 failed@@@"
+      "@@@STEP_SUMMARY_TEXT@1 failed, 1 failed after max attempts@@@"
     ]
   },
   {
@@ -625,7 +626,7 @@
     "name": "launch/collect.6",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@1 launched, 1 failed@@@"
+      "@@@STEP_SUMMARY_TEXT@1 launched, 1 failed, 1 failed after max attempts@@@"
     ]
   },
   {
@@ -751,7 +752,7 @@
     "name": "launch/collect.7.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_SUMMARY_TEXT@1 launched@@@",
+      "@@@STEP_SUMMARY_TEXT@1 launched, 1 failed after max attempts@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -789,6 +790,7 @@
     "name": "launch/collect.8.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_SUMMARY_TEXT@1 failed after max attempts@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -798,7 +800,7 @@
     "name": "launch/collect.9",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@1 passed@@@"
+      "@@@STEP_SUMMARY_TEXT@1 passed, 1 failed after max attempts@@@"
     ]
   },
   {
@@ -864,7 +866,7 @@
     "name": "launch/collect.10",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@1 failed@@@"
+      "@@@STEP_SUMMARY_TEXT@1 failed, 2 failed after max attempts@@@"
     ]
   },
   {
