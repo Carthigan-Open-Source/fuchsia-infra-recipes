@@ -1438,8 +1438,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         build-ids, to file paths.
       symbolizer_json_output (Path|None): A path to a file to write symbolized
         output.
-      symbolizer_output (Path|None): A path to a file to write the symbolizer
-        stdout.
 
     Raises:
       A StepFailure if a kernel panic is detected or an InfraFailure if the

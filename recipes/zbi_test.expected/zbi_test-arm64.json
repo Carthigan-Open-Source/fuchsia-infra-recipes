@@ -780,35 +780,8 @@
     "cmd": [],
     "name": "zbi-test-arm64 - QEMU",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_END@symbolized logs@@@",
       "@@@STEP_LOG_LINE@kernel log@purple monkey dishwasher@@@",
       "@@@STEP_LOG_END@kernel log@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/prebuilt/tools/symbolize/linux-x64/symbolize",
-      "-level",
-      "debug",
-      "-build-id-dir",
-      "[START_DIR]/out/default.zircon/.build-id",
-      "-build-id-dir",
-      "[START_DIR]/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/clang/linux-x64/bin/llvm-symbolizer",
-      "-json-output",
-      "[CLEANUP]/zbi-test-arm64 - QEMU/symbolizer-output.json"
-    ],
-    "infra_step": true,
-    "name": "zbi-test-arm64 - QEMU.symbolize logs",
-    "stdin": "purple monkey dishwasher",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@json.output[symbolizer-output.json] (invalid)@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (exception)@No JSON object could be decoded@@@",
-      "@@@STEP_LOG_END@json.output[symbolizer-output.json] (exception)@@@"
     ]
   },
   {
