@@ -197,7 +197,6 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants):
       'collect', tasks=request_metadata, output_dir=output_dir)
 
   # Analyze tests results.
-  symbolizer_output = api.path['cleanup'].join('symbolizer-output.json')
   symbolize_tool = PrebuiltPath(api, api.path['start_dir'], 'tools',
                                 'symbolize').join('symbolize')
   clang_dir = PrebuiltPath(api, api.path['start_dir'], 'third_party', 'clang')
@@ -211,13 +210,15 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants):
   with api.step.defer_results():
     for result in results:
       zbi_test = zbi_tests_by_task[result.name]
+      symbolizer_json_output = api.path['cleanup'].join(
+          result.name, 'symbolizer-output.json')
       with api.step.nest(result.name) as result_step:
         api.testing.analyze_task_result(
             result=result,
             build_id_dirs=build_id_dirs,
             symbolize_tool=symbolize_tool,
             llvm_symbolizer=llvm_symbolizer,
-            symbolizer_output=symbolizer_output,
+            symbolizer_json_output=symbolizer_json_output,
         )
 
         # Because of the way these tests run (they are the only user-mode process in
