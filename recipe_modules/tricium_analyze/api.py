@@ -330,6 +330,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
       self.m.build.ninja(
           checkout_root=self.checkout.root_dir,
           gn_results=self._gn_results,
+          zircon_targets=['tools'],
           build_canonical_zircon_targets=False,
           build_generated_sources=True,
       )
