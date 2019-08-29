@@ -385,7 +385,7 @@
       "list",
       "-f",
       "{{ .ImportPath  }},{{ .Name }}",
-      "./cmd/..."
+      "./..."
     ],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
@@ -395,11 +395,11 @@
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/gndoc"
+    "name": "go.fuchsia.dev/tools/cmd/gndoc"
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/gndoc.linux-amd64",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -411,7 +411,7 @@
       "-o",
       "[CLEANUP]/staging_tmp_1/gndoc",
       "-gcflags=-trimpath=path/to/tools",
-      "go.fuchsia.dev/tools/gndoc"
+      "go.fuchsia.dev/tools/cmd/gndoc"
     ],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
@@ -419,14 +419,14 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go.fuchsia.dev/tools/gndoc.linux-amd64.go build",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/gndoc.linux-amd64.ensure isolated",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.ensure isolated",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -448,7 +448,7 @@
       "GOOS": "linux"
     },
     "infra_step": true,
-    "name": "go.fuchsia.dev/tools/gndoc.linux-amd64.ensure isolated.ensure_installed",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.ensure isolated.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -484,7 +484,7 @@
       "GOOS": "linux"
     },
     "infra_step": true,
-    "name": "go.fuchsia.dev/tools/gndoc.linux-amd64.isolate",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-amd64.isolate",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
@@ -492,7 +492,7 @@
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/gndoc.linux-arm64",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -504,7 +504,7 @@
       "-o",
       "[CLEANUP]/staging_tmp_1/gndoc",
       "-gcflags=-trimpath=path/to/tools",
-      "go.fuchsia.dev/tools/gndoc"
+      "go.fuchsia.dev/tools/cmd/gndoc"
     ],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
@@ -512,7 +512,7 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go.fuchsia.dev/tools/gndoc.linux-arm64.go build",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-arm64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -537,7 +537,7 @@
       "GOOS": "linux"
     },
     "infra_step": true,
-    "name": "go.fuchsia.dev/tools/gndoc.linux-arm64.isolate",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.linux-arm64.isolate",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
@@ -545,7 +545,7 @@
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/gndoc.mac-amd64",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -557,7 +557,7 @@
       "-o",
       "[CLEANUP]/staging_tmp_1/gndoc",
       "-gcflags=-trimpath=path/to/tools",
-      "go.fuchsia.dev/tools/gndoc"
+      "go.fuchsia.dev/tools/cmd/gndoc"
     ],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
@@ -565,7 +565,7 @@
       "GOOS": "darwin",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go.fuchsia.dev/tools/gndoc.mac-amd64.go build",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-amd64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -590,7 +590,7 @@
       "GOOS": "darwin"
     },
     "infra_step": true,
-    "name": "go.fuchsia.dev/tools/gndoc.mac-amd64.isolate",
+    "name": "go.fuchsia.dev/tools/cmd/gndoc.mac-amd64.isolate",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
@@ -598,11 +598,11 @@
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/symbolizer"
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd"
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/symbolizer.linux-amd64",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -614,7 +614,7 @@
       "-o",
       "[CLEANUP]/staging_tmp_1/symbolizer",
       "-gcflags=-trimpath=path/to/tools",
-      "go.fuchsia.dev/tools/symbolizer"
+      "go.fuchsia.dev/tools/symbolizer/cmd"
     ],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
@@ -622,7 +622,7 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go.fuchsia.dev/tools/symbolizer.linux-amd64.go build",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-amd64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -647,7 +647,7 @@
       "GOOS": "linux"
     },
     "infra_step": true,
-    "name": "go.fuchsia.dev/tools/symbolizer.linux-amd64.isolate",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-amd64.isolate",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
@@ -655,7 +655,7 @@
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/symbolizer.linux-arm64",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-arm64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -667,7 +667,7 @@
       "-o",
       "[CLEANUP]/staging_tmp_1/symbolizer",
       "-gcflags=-trimpath=path/to/tools",
-      "go.fuchsia.dev/tools/symbolizer"
+      "go.fuchsia.dev/tools/symbolizer/cmd"
     ],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
@@ -675,7 +675,7 @@
       "GOOS": "linux",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go.fuchsia.dev/tools/symbolizer.linux-arm64.go build",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-arm64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -700,7 +700,7 @@
       "GOOS": "linux"
     },
     "infra_step": true,
-    "name": "go.fuchsia.dev/tools/symbolizer.linux-arm64.isolate",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.linux-arm64.isolate",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
@@ -708,7 +708,7 @@
   },
   {
     "cmd": [],
-    "name": "go.fuchsia.dev/tools/symbolizer.mac-amd64",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -720,7 +720,7 @@
       "-o",
       "[CLEANUP]/staging_tmp_1/symbolizer",
       "-gcflags=-trimpath=path/to/tools",
-      "go.fuchsia.dev/tools/symbolizer"
+      "go.fuchsia.dev/tools/symbolizer/cmd"
     ],
     "cwd": "[START_DIR]/path/to/tools",
     "env": {
@@ -728,7 +728,7 @@
       "GOOS": "darwin",
       "GOROOT": "[START_DIR]/cipd/go"
     },
-    "name": "go.fuchsia.dev/tools/symbolizer.mac-amd64.go build",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-amd64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -753,7 +753,7 @@
       "GOOS": "darwin"
     },
     "infra_step": true,
-    "name": "go.fuchsia.dev/tools/symbolizer.mac-amd64.isolate",
+    "name": "go.fuchsia.dev/tools/symbolizer/cmd.mac-amd64.isolate",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"

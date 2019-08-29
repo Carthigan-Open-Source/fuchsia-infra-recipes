@@ -105,6 +105,16 @@ def list_main_packages(api, path):
   return tuple(main_packages)
 
 
+def tool_name(pkg_path):
+  """Parses a package's source path to determine the associated tool's name."""
+  tokens = pkg_path.split('/')
+  assert 'cmd' in tokens, 'See https://github.com/golang-standards/project-layout#cmd'
+  tokens.remove('cmd')
+  # This assumes the main package is defined within a subdirectory structure of
+  # $name/cmd/ or cmd/$name.
+  return tokens[-1]
+
+
 def RunSteps(api, project, manifest, remote, publish):
   api.go.ensure()
 
@@ -130,17 +140,16 @@ def RunSteps(api, project, manifest, remote, publish):
     api.go('build', '-v', './...')
     api.go('test', '-v', './...')
 
-    for pkg in list_main_packages(api, './cmd/...'):
+    for pkg in list_main_packages(api, './...'):
       with api.step.nest(pkg):
         for goos, goarch in GO_OS_ARCH:
           env = {'GOOS': goos, 'GOARCH': goarch}
           platform = '%s-%s' % (goos.replace('darwin', 'mac'), goarch)
           with api.context(env=env), api.step.nest(platform):
-            output = pkg.split('/')[-1]
-
+            name = tool_name(pkg)
             args = [
                 'build', '-o',
-                staging_dir.join(output),
+                staging_dir.join(name),
                 '-gcflags=-trimpath=%s' % path
             ] + (['-ldflags=-s -w'] if publish else []) + [pkg]
 
@@ -149,14 +158,16 @@ def RunSteps(api, project, manifest, remote, publish):
 
             # Upload the outputs.
             if publish:
-              upload_package(api, project, output, platform, staging_dir,
+              upload_package(api, project, name, platform, staging_dir,
                              revision, remote)
             else:
               upload_isolated(api, staging_dir)
 
 
 def GenTests(api):
-  packages = ['go.fuchsia.dev/tools/gndoc', 'go.fuchsia.dev/tools/symbolizer']
+  packages = [
+      'go.fuchsia.dev/tools/cmd/gndoc', 'go.fuchsia.dev/tools/symbolizer/cmd'
+  ]
   list_entries = ['%s,main' % pkg for pkg in packages]
   list_step_data = api.step_data(
       'go list', stdout=api.raw_io.output('\n'.join(list_entries)))
@@ -167,8 +178,7 @@ def GenTests(api):
       cipd_search_step_data.append(
           api.step_data(
               '{0}.{1}.cipd search fuchsia/tools/{2}/{1} git_revision:{3}'
-              .format(pkg, platform,
-                      pkg.split('/')[-1], api.jiri.example_revision),
+              .format(pkg, platform, tool_name(pkg), api.jiri.example_revision),
               api.json.output({'result': []})))
 
   yield (api.test('publish_new_pkg') + api.buildbucket.ci_build(
