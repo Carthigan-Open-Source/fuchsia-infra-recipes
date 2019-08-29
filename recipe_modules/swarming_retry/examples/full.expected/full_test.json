@@ -168,11 +168,11 @@
       "json",
       "-timeout",
       "5m",
+      "fail-0",
       "fail_long-0",
       "flake-0",
       "flake_long-0",
       "pass-0",
-      "fail-0",
       "pass_long-0"
     ],
     "infra_step": true,
@@ -324,10 +324,10 @@
       "json",
       "-timeout",
       "5m",
+      "fail-1",
       "fail_long-0",
       "flake-1",
       "flake_long-0",
-      "fail-1",
       "pass_long-0"
     ],
     "infra_step": true,
@@ -1077,16 +1077,6 @@
   },
   {
     "cmd": [],
-    "name": "failures.fail_long",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@attempt 0 (fail)@https://testhost/task?id=fail_long-0@@@",
-      "@@@STEP_LINK@attempt 1 (fail)@https://testhost/task?id=fail_long-1@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "failures.fail",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -1096,9 +1086,19 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "failures.fail_long",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@attempt 0 (fail)@https://testhost/task?id=fail_long-0@@@",
+      "@@@STEP_LINK@attempt 1 (fail)@https://testhost/task?id=fail_long-1@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
     "failure": {
       "failure": {},
-      "humanReason": "task(s) failed: fail_long, fail"
+      "humanReason": "task(s) failed: fail, fail_long"
     },
     "name": "$result"
   }

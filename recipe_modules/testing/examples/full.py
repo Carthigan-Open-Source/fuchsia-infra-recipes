@@ -212,7 +212,9 @@ def GenTests(api):
       'benchmark.catapult_json',
   ]
 
-  def test_task_data(*shard_names):
+  def test_task_data(*shard_names, **kwargs):
+    iteration = kwargs.pop('iteration', 0)
+    assert not kwargs
     results = []
     step_data = api.step_data(None)
     for idx, name in enumerate(shard_names):
@@ -220,7 +222,7 @@ def GenTests(api):
           api.swarming.task_result(
               id=str(idx), name=name, outputs=test_task_outputs))
       step_data += api.testing.test_step_data(shard_name=name)
-    step_data += api.testing.tasks_step_data(results)
+    step_data += api.testing.task_retry_step_data(results, iteration=iteration)
     return step_data
 
   yield (api.testing.test(
@@ -343,7 +345,7 @@ def GenTests(api):
                   dimensions=dict(device_type='QEMU'),
               ),
           ]),
-          api.testing.tasks_step_data([
+          api.testing.task_retry_step_data([
               api.swarming.task_result(
                   id='610',
                   name='fuchsia-0000',
@@ -360,7 +362,15 @@ def GenTests(api):
                   state=api.swarming.TaskState.TIMED_OUT,
                   outputs=['serial.txt', 'syslog.txt'],
               ),
-          ]),
+          ], iteration=0),
+          api.testing.task_retry_step_data([
+              api.swarming.task_result(
+                  id='811',
+                  name='fuchsia-0002',
+                  state=api.swarming.TaskState.TIMED_OUT,
+                  outputs=['serial.txt', 'syslog.txt'],
+              ),
+          ], iteration=1),
           api.testing.test_step_data(shard_name='fuchsia-0000'),
           api.testing.test_step_data(shard_name='fuchsia-0001', failure=True),
           api.testing.args_test_data(),

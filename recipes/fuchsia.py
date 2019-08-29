@@ -319,30 +319,42 @@ def GenTests(api):
             name='source manifest'))
 
   def test_step_data(deprecated=False):
-    test_data = api.testing.tasks_step_data([
-        api.swarming.task_result(
-            id='610',
-            name='QEMU',
-            outputs=['out.tar'],
-        ),
-    ])
-    if not deprecated:
-      test_data += api.testing.shards_step_data(
-          step_name='create test shards',
-          shards=[
-              api.testsharder.shard(
+    if deprecated:
+      return api.testing.tasks_step_data(
+          [
+              api.swarming.task_result(
+                  id='610',
                   name='QEMU',
-                  tests=[
-                      api.testsharder.test(
-                          name='test0',
-                          path='/path/to/test0',
-                          os='fuchsia',
-                      )
-                  ],
-                  dimensions=dict(device_type='QEMU'),
+                  outputs=['out.tar'],
               ),
-          ]) + api.testing.test_step_data(shard_name='QEMU')
-    return test_data
+          ])
+
+    return (
+        api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id='610',
+                    name='QEMU',
+                    outputs=['out.tar'],
+                ),
+            ],
+            iteration=0) +
+        api.testing.shards_step_data(
+            step_name='create test shards',
+            shards=[
+                api.testsharder.shard(
+                    name='QEMU',
+                    tests=[
+                        api.testsharder.test(
+                            name='test0',
+                            path='/path/to/test0',
+                            os='fuchsia',
+                        )
+                    ],
+                    dimensions=dict(device_type='QEMU'),
+                ),
+            ]) +
+        api.testing.test_step_data(shard_name='QEMU'))  # yapf: disable
 
   def spec_data(use_snapshot=False,
                 variants=(),

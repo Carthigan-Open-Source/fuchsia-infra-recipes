@@ -160,7 +160,7 @@ def create_build(api, name):
     recipes.add(slice_['userland']['recipe_properties']['recipe'])
   assert len(recipes) == 1
 
-  build = Build(name=name, led_data=led_data, recipe=recipes.pop())
+  build = Build(api=api, name=name, led_data=led_data, recipe=recipes.pop())
 
   # If this build is being triggered from a change to this recipe, we need
   # to explicitly pass a CL. The most recent passing run of
@@ -204,7 +204,7 @@ def RunSteps(api, project, manifest, remote, unittest_only):
 
   affected_recipes = get_affected_recipes(api)
 
-  builds = {}
+  builds = []
   with api.step.nest('get builders') as nest:
     with api.context(cwd=recipes_path):
       for b in builders:
@@ -214,14 +214,14 @@ def RunSteps(api, project, manifest, remote, unittest_only):
 
           if build.recipe in affected_recipes:
             parent_step.step_summary_text = 'SELECTED'
-            builds[build.name] = build
+            builds.append(build)
           else:
             parent_step.step_summary_text = 'skipped'
     nest.step_summary_text = 'selected {} builds'.format(len(builds))
 
   # Configure child builds.
   with api.step.nest('configure builds') as nest:
-    for _, build in sorted(builds.iteritems()):
+    for build in builds:
       with api.step.nest(build.name) as parent_step:
         with api.context(cwd=recipes_path):
           build.include_recipe_bundle()

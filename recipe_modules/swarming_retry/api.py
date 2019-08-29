@@ -17,10 +17,19 @@ class Attempt(object):
   """References a specific attempt of a task."""
 
   index = attr.ib(type=int)  # Number of prior attempts.
-  host = attr.ib(type=str)
   task_id = attr.ib(type=str)
+  host = attr.ib(type=str, default=None)
+  task_ui_link = attr.ib(type=str, default=None)
   # api.swarming.TaskResult from api.swarming.collect() call.
   result = attr.ib(default=None)
+
+  def __attrs_post_init__(self):
+    # The led module gives the host and the id, but the swarming module
+    # gives the link and the id. Require the id (since it has no default
+    # above) and require either the host or task_ui_link attributes.
+    assert self.host or self.task_ui_link
+    if not self.task_ui_link:
+      self.task_ui_link = 'https://%s/task?id=%s' % (self.host, self.task_id)
 
   @property
   def name(self):
@@ -30,15 +39,18 @@ class Attempt(object):
   def in_progress(self):
     return self.result is None
 
-  @property
-  def task_ui_link(self):
-    return 'https://%s/task?id=%s' % (self.host, self.task_id)
-
   # TODO(mohrr) add hook for pass/fail beyond swarming task level.
   # In some cases may need to examine isolated output to determine pass/fail.
   @property
   def success(self):
-    return self.result and self.result.success
+    if not self.result:
+      return False
+
+    try:
+      self.result.analyze()
+      return True
+    except recipe_api.StepFailure:
+      return False
 
 
 class Task(object):
@@ -51,7 +63,8 @@ class Task(object):
   self.results.
   """
 
-  def __init__(self, name):
+  def __init__(self, api, name):
+    self._api = api
     self.name = name
     self.attempts = []
 
@@ -65,6 +78,11 @@ class Task(object):
 
   def launch(self):
     assert False, 'Subclasses must define launch() method.'  # pragma: no cover
+
+  @property
+  def result(self):
+    assert self.attempts
+    return self.attempts[-1].result
 
 
 class RetrySwarmingApi(recipe_api.RecipeApi):
@@ -89,7 +107,11 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         self.m.swarming.TaskState.PENDING,
     }
 
-  def _launch_and_collect(self, tasks, max_attempts, collect_timeout):
+  def _launch_and_collect(self,
+                          tasks,
+                          max_attempts,
+                          collect_timeout,
+                          collect_output_dir):
     """Launch necessary tasks and process those that complete.
 
     Launch any tasks that are not currently running, have not passed,
@@ -110,6 +132,8 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
       max_attempts (int): maximum number of attempts per task
       collect_timeout (str): duration to wait for tasks to complete
         (format: https://golang.org/pkg/time/#ParseDuration)
+      collect_output_dir (Path|None): output directory to pass to
+        api.swarming.collect()
 
     Returns:
       Number of jobs still running or to be relaunched. As long as this
@@ -120,8 +144,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     # Launch tasks.
     with self.m.step.nest('launch'):
       num_launches = 0
-      # Sorting only so tasks are launched in order.
-      for _, task in sorted(tasks.iteritems()):
+      for task in tasks:
         if task.in_progress or task.success:
           continue
 
@@ -140,16 +163,19 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
 
     with self.m.step.nest('collect'):
       results = []
-      task_ids = [
-          x.attempts[-1].task_id for x in tasks.itervalues() if x.in_progress
-      ]
+      task_ids = [x.attempts[-1].task_id for x in tasks if x.in_progress]
       if task_ids:
         results = self.m.swarming.collect(
-            'collect', task_ids, timeout=collect_timeout)
+            'collect',
+            task_ids,
+            timeout=collect_timeout,
+            output_dir=collect_output_dir,
+        )
 
       # Sometimes collect doesn't respond with all the requested task ids.
       # We ignore those tasks for this step, but make sure to run this method
       # again, hoping collect will give us data on them the next time around.
+      # (This also makes testing this module much easier.)
       num_missed_by_collect = len(task_ids) - len(results)
 
       completed = [result for result in results if self._is_complete(result)]
@@ -178,8 +204,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
       present_task_list('incomplete', incomplete)
 
       to_be_relaunched = [
-          x for x in tasks.itervalues()
-          if not x.success and len(x.attempts) < max_attempts
+          x for x in tasks if not x.success and len(x.attempts) < max_attempts
       ]
 
     self.m.step.active_result.presentation.step_summary_text = ', '.join(
@@ -190,14 +215,17 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
   def run_tasks(self,
                 tasks,
                 max_attempts=DEFAULT_MAX_ATTEMPTS,
-                collect_timeout=DEFAULT_COLLECT_TIMEOUT):
+                collect_timeout=DEFAULT_COLLECT_TIMEOUT,
+                collect_output_dir=None):
     """Launch all tasks, retry until max_attempts reached, return results.
 
     Args:
-      tasks (Dict[str]Task): tasks to execute
+      tasks (seq[Task]): tasks to execute
       max_attempts (int): maximum number of attempts per task
       collect_timeout (str): duration to wait for tasks to complete
         (format: https://golang.org/pkg/time/#ParseDuration)
+      collect_output_dir (Path|None): output directory to pass to
+        api.swarming.collect()
 
     Returns:
       Number of tasks that did not pass.
@@ -209,10 +237,11 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
           if not self._launch_and_collect(
               tasks=tasks,
               max_attempts=max_attempts,
-              collect_timeout=collect_timeout):
+              collect_timeout=collect_timeout,
+              collect_output_dir=collect_output_dir):
             break
 
-    failed = [x for x in tasks.itervalues() if not x.success]
+    failed = [x for x in tasks if not x.success]
     return len(failed)
 
   def _add_result_step(self, task):
@@ -235,12 +264,12 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     flakes.
 
     Args:
-      tasks (Dict[str]Task): tasks to examine
+      tasks (seq[Task]): tasks to examine
     """
 
     # TODO(mohrr) add hooks to include task-specific data beyond pass/fail.
-    passed = [x for x in tasks.itervalues() if x.success]
-    failed = [x for x in tasks.itervalues() if not x.success]
+    passed = [x for x in tasks if x.success]
+    failed = [x for x in tasks if not x.success]
 
     flaked = []
     with self.m.step.nest('passes') as step:
@@ -269,9 +298,9 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     Examine tasks for pass/fail status. If any failed, raise a StepFailure.
 
     Args:
-      tasks (Dict[str]Task): tasks to examine
+      tasks (seq[Task]): tasks to examine
     """
-    failed = [x for x in tasks.itervalues() if not x.success]
+    failed = [x for x in tasks if not x.success]
     if failed:
       raise self.m.step.StepFailure('task(s) failed: %s' %
                                     ', '.join(x.name for x in failed))

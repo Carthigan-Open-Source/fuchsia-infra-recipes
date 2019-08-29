@@ -103,7 +103,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
   def tasks_step_data(self, task_results, step_name='collect'):
     """Returns mock step data for collecting Swarming test tasks.
 
-    This should be used by any test which calls api.fuchsia.test*().
+    This should be only be used when not using sharding.
 
     Args:
       task_results (seq[StepTestData]): step test data to be used for the
@@ -113,6 +113,35 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       RecipeTestApi.step_data for the collect step.
     """
     return self.step_data(step_name, self.m.swarming.collect(task_results))
+
+  def task_retry_step_data(self, task_results, iteration=0):
+    """Returns mock step data for collecting Swarming test tasks.
+
+    This should be used by any test which calls api.fuchsia.test*().
+
+    Args:
+      task_results (seq[StepTestData]): step test data to be used for the
+        collect step.
+      iteration (int): iteration of swarming_retry
+
+    Returns:
+      RecipeTestApi.step_data for the collect step.
+    """
+    prefix = 'launch/collect.%d' % iteration
+
+    launch_step_data = []
+    for task in task_results:
+      results = task['results']
+      launch_step_data.append(
+          self.step_data(
+              '%s.launch.%s.trigger' % (prefix, results['name']),
+              self.m.swarming.trigger(
+                  [results['name']], initial_id=int(results['task_id']))))
+
+    collect_step_data = self.step_data(
+        prefix + '.collect.collect', self.m.swarming.collect(task_results))
+
+    return sum(launch_step_data, collect_step_data)
 
   def test_step_data(self, failure=False, shard_name=''):
     """Returns mock step data for test results.

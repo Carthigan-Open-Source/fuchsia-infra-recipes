@@ -283,15 +283,16 @@ def GenTests(api):
         stdout=api.json.output(json_format.MessageToDict(build)))
 
   def test_step_data():
-    return api.testing.tasks_step_data(
-        [
-            api.swarming.task_result(
-                id='610',
-                name='QEMU',
-                outputs=['out.tar'],
-            ),
-        ],
-        step_name='collect') + api.testing.shards_step_data(
+    return (
+        api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id='610',
+                    name='QEMU',
+                    outputs=['out.tar'],
+                ),
+            ]) +
+        api.testing.shards_step_data(
             step_name='build.download build artifacts.load test shards',
             shards=[
                 api.testsharder.shard(
@@ -305,7 +306,8 @@ def GenTests(api):
                     ],
                     dimensions=dict(device_type='QEMU'),
                 ),
-            ]) + api.testing.test_step_data(shard_name='QEMU')
+            ]) +
+        api.testing.test_step_data(shard_name='QEMU'))  # yapf: disable
 
   def spec_data(use_snapshot=False,
                 variants=(),
@@ -366,7 +368,7 @@ def GenTests(api):
               ),
           ),
           api.override_step_data(
-              'collect',
+              'launch/collect.0.collect.collect',
               api.swarming.collect([
                   api.swarming.task_result(
                       id='610',

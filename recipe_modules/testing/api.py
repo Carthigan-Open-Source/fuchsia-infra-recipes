@@ -52,6 +52,30 @@ BOTANIST_DEVICE_CONFIG = '/etc/botanist/config.json'
 AUTHORIZED_KEY_PATH = 'data/ssh/authorized_keys'
 
 
+def create_task(api, request, *args, **kwargs):
+  # The base class of this class is inside api, so it can't be top-level.
+  class Task(api.swarming_retry.Task):
+    def __init__(self, api, request, *args, **kwargs):
+      super(Task, self).__init__(*args, api=api, **kwargs)
+      self.request = request
+
+    def launch(self):
+      metadata = self._api.swarming.trigger(
+          'trigger', [self.request], cancel_extra_tasks=True)
+      assert len(metadata) == 1
+      metadata = metadata[0]
+
+      attempt = self._api.swarming_retry.Attempt(
+          index=len(self.attempts),
+          task_ui_link=metadata.task_ui_link,
+          task_id=metadata.id,
+      )
+      self.attempts.append(attempt)
+      return attempt
+
+  return Task(*args, api=api, request=request, **kwargs)
+
+
 class FuchsiaTestResults(object):
   """Represents the result of testing of a Fuchsia build."""
 
@@ -277,34 +301,35 @@ class _ShardedTestRunner(object):
     """Runs all the test shards and outputs a FuchsiaTestResults object for
     each shard.
     """
-    task_requests = self._generate_swarming_task_requests()
-    with self._api.context(infra_steps=True):
-      step_name = 'trigger %s %s' % (
-          len(task_requests),
-          'task' if len(task_requests) == 1 else 'tasks',
-      )
-      request_metadata = self._api.swarming.trigger(
-          step_name,
-          task_requests,
-          cancel_extra_tasks=True)
-      task_results = self._api.swarming.collect(
-          'collect',
-          tasks=request_metadata,
-          output_dir=self._swarming_output_dir)
+    tasks = self._generate_swarming_tasks()
 
+    # TODO(fxb/35021) get max_attempts and collect_timeout from properties
+    # or specs.
+    self._api.swarming_retry.run_tasks(
+        tasks=tasks,
+        collect_output_dir=self._swarming_output_dir,
+    )
+
+    # TODO(fxb/35021) add callbacks to swarming_retry to handle presentation
+    # of tests within tasks instead of just tasks
+    task_results = [x.result for x in tasks]
     return self._present_results(task_results)
 
-  def _generate_swarming_task_requests(self):
-    task_requests = []
+  def _generate_swarming_tasks(self):
+    tasks = []
     for shard in self._shards:
       with self._api.step.nest('shard %s' % shard.name):
         # Copy the build_artifacts object to be modified for each shard.
         build_artifacts = copy.deepcopy(self._original_build_artifacts)
         self._install_test_files(shard, build_artifacts)
-        task_requests.append(
-            self._construct_task_request(shard, build_artifacts))
+        tasks.append(
+            create_task(
+                api=self._api,
+                name=shard.name,
+                request=self._construct_task_request(shard, build_artifacts),
+            ))
 
-    return task_requests
+    return tasks
 
   def _install_test_files(self, shard, build_artifacts):
     test_list_path = self._create_test_list(shard)

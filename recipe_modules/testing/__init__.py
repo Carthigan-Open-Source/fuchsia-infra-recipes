@@ -5,6 +5,7 @@ DEPS = [
     'infra/experimental',
     'infra/gsutil',
     'infra/minfs',
+    'infra/swarming_retry',
     'infra/tar',
     'infra/testsharder',
     'infra/upload',
@@ -22,4 +23,3 @@ DEPS = [
     'recipe_engine/step',
     'recipe_engine/swarming',
 ]
-

@@ -18,15 +18,25 @@ def create_task(api, name):
   class Task(api.swarming_retry.Task):
 
     def __init__(self, *args, **kwargs):
+      kwargs.setdefault('api', api)
       super(Task, self).__init__(*args, **kwargs)
       self._index = 0
 
     def launch(self):
-      attempt = api.swarming_retry.Attempt(
-          index=len(self.attempts),
-          host='testhost',
-          task_id='%s-%s' % (self.name, self._index),
-      )
+      kwargs = {
+          'index': len(self.attempts),
+          'task_id': '%s-%s' % (self.name, self._index),
+      }
+
+      # This looks funny but it's needed to ensure coverage of
+      # Attempt.task_ui_link.
+      if self._index % 2 == 0:
+        kwargs['host'] = 'testhost'
+      else:
+        kwargs['task_ui_link'] = (
+            'https://testhost/task?id=%s' % kwargs['task_id'])
+
+      attempt = api.swarming_retry.Attempt(**kwargs)
       step = api.step('launch %s' % self.name, None)
       step.presentation.step_summary_text = attempt.task_id
 
@@ -39,17 +49,26 @@ def create_task(api, name):
 
 def RunSteps(api):
 
-  tasks = {
-      'pass': create_task(api=api, name='pass'),
-      'flake': create_task(api=api, name='flake'),
-      'fail': create_task(api=api, name='fail'),
-      'pass_long': create_task(api=api, name='pass_long'),
-      'flake_long': create_task(api=api, name='flake_long'),
-      'fail_long': create_task(api=api, name='fail_long'),
-  }
+  tasks = [
+      create_task(api=api, name='pass'),
+      create_task(api=api, name='flake'),
+      create_task(api=api, name='fail'),
+      create_task(api=api, name='pass_long'),
+      create_task(api=api, name='flake_long'),
+      create_task(api=api, name='fail_long'),
+  ]
+
+  # This is only here to minimize the diff of an expected json file. Happy
+  # to remove it in a future CL with less other stuff going on.
+  # TODO(mohrr) remove this line.
+  tasks.sort(key=lambda x: x.name)
 
   api.swarming_retry.run_tasks(tasks)
   api.swarming_retry.present_tasks(tasks)
+
+  # Needed for coverage of Task.result.
+  _ = tasks[0].result
+
   api.swarming_retry.raise_failures(tasks)
 
 
