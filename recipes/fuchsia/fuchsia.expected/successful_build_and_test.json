@@ -371,14 +371,7 @@
   },
   {
     "cmd": [],
-    "name": "test"
-  },
-  {
-    "cmd": [],
-    "name": "test.shard QEMU",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "shard QEMU"
   },
   {
     "cmd": [
@@ -392,9 +385,9 @@
       "[CLEANUP]/tests-QEMU"
     ],
     "infra_step": true,
-    "name": "test.shard QEMU.write test list",
+    "name": "shard QEMU.write test list",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tests-QEMU@/path/to/test0@@@",
       "@@@STEP_LOG_END@tests-QEMU@@@"
     ]
@@ -411,9 +404,9 @@
       "[CLEANUP]/runcmds-QEMU"
     ],
     "infra_step": true,
-    "name": "test.shard QEMU.write runcmds",
+    "name": "shard QEMU.write runcmds",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@runcmds-QEMU@mkdir /tmp/infra-test-output@@@",
       "@@@STEP_LOG_LINE@runcmds-QEMU@waitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000@@@",
       "@@@STEP_LOG_LINE@runcmds-QEMU@mount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output@@@",
@@ -434,9 +427,9 @@
       "-e",
       "infra/shard.run=[CLEANUP]/tests-QEMU"
     ],
-    "name": "test.shard QEMU.create zbi",
+    "name": "shard QEMU.create zbi",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -445,9 +438,9 @@
       "[CLEANUP]/isolate_tmp_4/output.fs@2G",
       "create"
     ],
-    "name": "test.shard QEMU.create test image",
+    "name": "shard QEMU.create test image",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -462,9 +455,9 @@
       "[CLEANUP]/isolate_tmp_4/images.json"
     ],
     "infra_step": true,
-    "name": "test.shard QEMU.write image manifest",
+    "name": "shard QEMU.write image manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@images.json@[@@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",
       "@@@STEP_LOG_LINE@images.json@    \"path\": \"netboot.zbi\", @@@",
@@ -496,9 +489,9 @@
       "{\"[CLEANUP]/build-artifacts_tmp_2/fuchsia-QEMU.zbi\": [\"[CLEANUP]/isolate_tmp_4/fuchsia-QEMU.zbi\"], \"[CLEANUP]/build-artifacts_tmp_2/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_4/netboot.zbi\"]}"
     ],
     "infra_step": true,
-    "name": "test.shard QEMU.create tree of build artifacts",
+    "name": "shard QEMU.create tree of build artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -516,18 +509,15 @@
       "[CLEANUP]/isolate_tmp_4:."
     ],
     "infra_step": true,
-    "name": "test.shard QEMU.isolate build artifacts",
+    "name": "shard QEMU.isolate build artifacts",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "test.ensure swarming",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "ensure swarming"
   },
   {
     "cmd": [
@@ -541,9 +531,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "test.ensure swarming.ensure_installed",
+    "name": "ensure swarming.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -570,9 +560,8 @@
       "-cancel-extra-tasks"
     ],
     "infra_step": true,
-    "name": "test.trigger 1 task",
+    "name": "trigger 1 task",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"tasks\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -602,9 +591,8 @@
       "0"
     ],
     "infra_step": true,
-    "name": "test.collect",
+    "name": "collect",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"610\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
@@ -633,9 +621,8 @@
   },
   {
     "cmd": [],
-    "name": "test.QEMU test results",
+    "name": "QEMU test results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_END@symbolized logs@@@",
@@ -661,10 +648,10 @@
       "[CLEANUP]/QEMU-symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "test.QEMU test results.symbolize logs",
+    "name": "QEMU test results.symbolize logs",
     "stdin": "hello world!",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@json.output[symbolizer-output.json] (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output[symbolizer-output.json] (exception)@@@"
@@ -678,32 +665,32 @@
       "::",
       "[CLEANUP]/test_results/610"
     ],
-    "name": "test.QEMU test results.extract",
+    "name": "QEMU test results.extract",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "test.QEMU test results.all passed tests",
+    "name": "QEMU test results.all passed tests",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "test.QEMU test results.all passed tests.hello",
+    "name": "QEMU test results.all passed tests.hello",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@stdio@hello@@@",
       "@@@STEP_LOG_END@stdio@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "test.QEMU test results.all passed tests.benchmark.catapult_json",
+    "name": "QEMU test results.all passed tests.benchmark.catapult_json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@stdio@[\"dummy_catapult_data\"]@@@",
       "@@@STEP_LOG_END@stdio@@@"
     ]
@@ -719,17 +706,14 @@
       "[CLEANUP]/swarming_tmp_3/610/out.tar"
     ],
     "infra_step": true,
-    "name": "test.QEMU test results.remove out.tar",
+    "name": "QEMU test results.remove out.tar",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "test.upload QEMU test results",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "upload QEMU test results"
   },
   {
     "cmd": [
@@ -743,9 +727,9 @@
       "[CLEANUP]/swarming_tmp_3/610/summary.json"
     ],
     "infra_step": true,
-    "name": "test.upload QEMU test results.write summary.json",
+    "name": "upload QEMU test results.write summary.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
@@ -762,18 +746,18 @@
       "[CLEANUP]/swarming_tmp_3/610/kernel_log.txt"
     ],
     "infra_step": true,
-    "name": "test.upload QEMU test results.write kernel_log.txt",
+    "name": "upload QEMU test results.write kernel_log.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@kernel_log.txt@hello world!@@@",
       "@@@STEP_LOG_END@kernel_log.txt@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "test.upload QEMU test results.ensure gsutil",
+    "name": "upload QEMU test results.ensure gsutil",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -788,9 +772,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "test.upload QEMU test results.ensure gsutil.ensure_installed",
+    "name": "upload QEMU test results.ensure gsutil.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -820,18 +804,15 @@
       "gs://gcs-bucket/builds/8945511751514863184/QEMU"
     ],
     "infra_step": true,
-    "name": "test.upload QEMU test results.upload QEMU to gcs-bucket",
+    "name": "upload QEMU test results.upload QEMU to gcs-bucket",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@QEMU@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/QEMU@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "test.check log serial.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "check log serial.txt"
   },
   {
     "cmd": [
@@ -845,9 +826,9 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "test.check log serial.txt.read serial.txt",
+    "name": "check log serial.txt.read serial.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

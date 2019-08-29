@@ -102,8 +102,8 @@ def RunSteps(api, spec_remote):
     with api.step.nest('build') as build_step:
       build = RunBuildSteps(api, build_step.presentation, spec)
       build_artifacts = CollectBuildArtifacts(api, build)
-    with api.step.nest('test'):
-      RunTestSteps(api, build_artifacts, spec)
+
+    RunTestSteps(api, build_artifacts, spec)
   else:
     with api.step.nest('build') as build_step:
       RunBuildSteps(api, build_step.presentation, spec)
@@ -291,7 +291,7 @@ def GenTests(api):
                 outputs=['out.tar'],
             ),
         ],
-        step_name='test.collect') + api.testing.shards_step_data(
+        step_name='collect') + api.testing.shards_step_data(
             step_name='build.download build artifacts.load test shards',
             shards=[
                 api.testsharder.shard(
@@ -305,7 +305,7 @@ def GenTests(api):
                     ],
                     dimensions=dict(device_type='QEMU'),
                 ),
-            ]) + api.testing.test_step_data(shard_name='test.QEMU')
+            ]) + api.testing.test_step_data(shard_name='QEMU')
 
   def spec_data(use_snapshot=False,
                 variants=(),
@@ -366,7 +366,7 @@ def GenTests(api):
               ),
           ),
           api.override_step_data(
-              'test.collect',
+              'collect',
               api.swarming.collect([
                   api.swarming.task_result(
                       id='610',
