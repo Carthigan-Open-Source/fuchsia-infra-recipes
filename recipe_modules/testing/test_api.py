@@ -51,7 +51,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
             id='1', name='test', outputs=outputs)
         # needed for checking serial log
         task_result['output_dir'] = 'output_dir'
-        extra_steps.append(self.tasks_step_data([task_result]))
+        extra_steps.append(self.task_step_data([task_result]))
         extra_steps.append(self.test_step_data())
       extra_steps.append(self.args_test_data())
 
@@ -100,7 +100,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     """
     return self.m.testsharder.execute(step_name=step_name, shards=shards)
 
-  def tasks_step_data(self, task_results, step_name='collect'):
+  def task_step_data(self, task_results, step_name='collect'):
     """Returns mock step data for collecting Swarming test tasks.
 
     This should be only be used when not using sharding.

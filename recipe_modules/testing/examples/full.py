@@ -123,7 +123,7 @@ def GenTests(api):
       # auto-included test_step_data step.
       clear_default_steps=True,
       steps=[
-          api.testing.tasks_step_data([
+          api.testing.task_step_data([
               api.swarming.task_result(
                   id='1', name='test', outputs=['out.tar']),
           ]),
@@ -155,7 +155,7 @@ def GenTests(api):
       'isolated_tests_test_failure',
       expect_failure=True,  # Failure steps injected below.
       steps=[
-          api.testing.tasks_step_data([
+          api.testing.task_step_data([
               api.swarming.task_result(
                   id='1', name='test', outputs=['out.tar']),
           ]),
@@ -167,7 +167,7 @@ def GenTests(api):
       'isolated_tests_no_resource',
       expect_failure=True,  # Failure step injected below.
       steps=[
-          api.testing.tasks_step_data([
+          api.testing.task_step_data([
               api.swarming.task_result(
                   id='1',
                   name='test',
@@ -179,7 +179,7 @@ def GenTests(api):
       'isolated_tests_kernel_panic',
       expect_failure=True,  # Failure step injected below.
       steps=[
-          api.testing.tasks_step_data([
+          api.testing.task_step_data([
               api.swarming.task_result(
                   id='1',
                   name='test',

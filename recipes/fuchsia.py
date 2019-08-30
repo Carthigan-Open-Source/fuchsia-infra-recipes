@@ -320,7 +320,7 @@ def GenTests(api):
 
   def test_step_data(deprecated=False):
     if deprecated:
-      return api.testing.tasks_step_data(
+      return api.testing.task_step_data(
           [
               api.swarming.task_result(
                   id='610',
