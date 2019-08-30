@@ -58,11 +58,6 @@ def RunSteps(api):
       create_task(api=api, name='fail_long'),
   ]
 
-  # This is only here to minimize the diff of an expected json file. Happy
-  # to remove it in a future CL with less other stuff going on.
-  # TODO(mohrr) remove this line.
-  tasks.sort(key=lambda x: x.name)
-
   api.swarming_retry.run_tasks(tasks)
   api.swarming_retry.present_tasks(tasks)
 

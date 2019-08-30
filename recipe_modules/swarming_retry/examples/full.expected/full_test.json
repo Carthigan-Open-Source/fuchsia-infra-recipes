@@ -20,34 +20,18 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.launch.fail",
+    "name": "launch/collect.0.launch.pass",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@Swarming task@https://testhost/task?id=fail-0@@@"
+      "@@@STEP_LINK@Swarming task@https://testhost/task?id=pass-0@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.launch.fail.launch fail",
+    "name": "launch/collect.0.launch.pass.launch pass",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@fail-0@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.launch.fail_long",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@Swarming task@https://testhost/task?id=fail_long-0@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.launch.fail_long.launch fail_long",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@fail_long-0@@@"
+      "@@@STEP_SUMMARY_TEXT@pass-0@@@"
     ]
   },
   {
@@ -68,34 +52,18 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.launch.flake_long",
+    "name": "launch/collect.0.launch.fail",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@Swarming task@https://testhost/task?id=flake_long-0@@@"
+      "@@@STEP_LINK@Swarming task@https://testhost/task?id=fail-0@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.launch.flake_long.launch flake_long",
+    "name": "launch/collect.0.launch.fail.launch fail",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@flake_long-0@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.launch.pass",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@Swarming task@https://testhost/task?id=pass-0@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.launch.pass.launch pass",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@pass-0@@@"
+      "@@@STEP_SUMMARY_TEXT@fail-0@@@"
     ]
   },
   {
@@ -112,6 +80,38 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_SUMMARY_TEXT@pass_long-0@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.launch.flake_long",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LINK@Swarming task@https://testhost/task?id=flake_long-0@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.launch.flake_long.launch flake_long",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_SUMMARY_TEXT@flake_long-0@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.launch.fail_long",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LINK@Swarming task@https://testhost/task?id=fail_long-0@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.launch.fail_long.launch fail_long",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_SUMMARY_TEXT@fail_long-0@@@"
     ]
   },
   {
@@ -161,12 +161,12 @@
       "json",
       "-timeout",
       "5m",
-      "fail-0",
-      "fail_long-0",
-      "flake-0",
-      "flake_long-0",
       "pass-0",
-      "pass_long-0"
+      "flake-0",
+      "fail-0",
+      "pass_long-0",
+      "flake_long-0",
+      "fail_long-0"
     ],
     "infra_step": true,
     "name": "launch/collect.0.collect",
@@ -268,22 +268,6 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.1.launch.fail",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@Swarming task@https://testhost/task?id=fail-1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.1.launch.fail.launch fail",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@fail-1@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "launch/collect.1.launch.flake",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -299,6 +283,22 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "launch/collect.1.launch.fail",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LINK@Swarming task@https://testhost/task?id=fail-1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.1.launch.fail.launch fail",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_SUMMARY_TEXT@fail-1@@@"
+    ]
+  },
+  {
     "cmd": [
       "[CACHE]/swarming_client/swarming",
       "collect",
@@ -310,11 +310,11 @@
       "json",
       "-timeout",
       "5m",
-      "fail-1",
-      "fail_long-0",
       "flake-1",
+      "fail-1",
+      "pass_long-0",
       "flake_long-0",
-      "pass_long-0"
+      "fail_long-0"
     ],
     "infra_step": true,
     "name": "launch/collect.1.collect",
@@ -406,9 +406,9 @@
       "json",
       "-timeout",
       "5m",
-      "fail_long-0",
+      "pass_long-0",
       "flake_long-0",
-      "pass_long-0"
+      "fail_long-0"
     ],
     "infra_step": true,
     "name": "launch/collect.2.collect",
@@ -475,9 +475,9 @@
       "json",
       "-timeout",
       "5m",
-      "fail_long-0",
+      "pass_long-0",
       "flake_long-0",
-      "pass_long-0"
+      "fail_long-0"
     ],
     "infra_step": true,
     "name": "launch/collect.3.collect",
@@ -514,9 +514,9 @@
       "json",
       "-timeout",
       "5m",
-      "fail_long-0",
+      "pass_long-0",
       "flake_long-0",
-      "pass_long-0"
+      "fail_long-0"
     ],
     "infra_step": true,
     "name": "launch/collect.4.collect",
@@ -581,8 +581,8 @@
       "json",
       "-timeout",
       "5m",
-      "fail_long-0",
-      "flake_long-0"
+      "flake_long-0",
+      "fail_long-0"
     ],
     "infra_step": true,
     "name": "launch/collect.5.collect",
@@ -663,8 +663,8 @@
       "json",
       "-timeout",
       "5m",
-      "fail_long-0",
-      "flake_long-1"
+      "flake_long-1",
+      "fail_long-0"
     ],
     "infra_step": true,
     "name": "launch/collect.6.collect",
@@ -744,8 +744,8 @@
       "json",
       "-timeout",
       "5m",
-      "fail_long-1",
-      "flake_long-1"
+      "flake_long-1",
+      "fail_long-1"
     ],
     "infra_step": true,
     "name": "launch/collect.7.collect",
@@ -782,8 +782,8 @@
       "json",
       "-timeout",
       "5m",
-      "fail_long-1",
-      "flake_long-1"
+      "flake_long-1",
+      "fail_long-1"
     ],
     "infra_step": true,
     "name": "launch/collect.8.collect",
@@ -820,8 +820,8 @@
       "json",
       "-timeout",
       "5m",
-      "fail_long-1",
-      "flake_long-1"
+      "flake_long-1",
+      "fail_long-1"
     ],
     "infra_step": true,
     "name": "launch/collect.9.collect",
@@ -933,6 +933,14 @@
   },
   {
     "cmd": [],
+    "name": "passes.pass",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@attempt 0 (pass)@https://testhost/task?id=pass-0@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "passes.flake",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -942,27 +950,19 @@
   },
   {
     "cmd": [],
+    "name": "passes.pass_long",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@attempt 0 (pass)@https://testhost/task?id=pass_long-0@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "passes.flake_long",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@attempt 0 (fail)@https://testhost/task?id=flake_long-0@@@",
       "@@@STEP_LINK@attempt 1 (pass)@https://testhost/task?id=flake_long-1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "passes.pass",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@attempt 0 (pass)@https://testhost/task?id=pass-0@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "passes.pass_long",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@attempt 0 (pass)@https://testhost/task?id=pass_long-0@@@"
     ]
   },
   {
