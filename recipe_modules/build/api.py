@@ -99,11 +99,11 @@ class FuchsiaBuildResults(object):
     return BuildArtifacts(
         fuchsia_build_dir=self._fuchsia_build_dir,
         symbolize_tool=self.symbolize_tool,
-        llvm_symbolizer=self.llvm_symbolizer,
-        llvm_profdata=self.llvm_profdata,
-        llvm_cov=self.llvm_cov,
-        minfs=self.minfs,
-        zbi=self.zbi,
+        llvm_symbolizer=self.tool('llvm-symbolizer'),
+        llvm_profdata=self.tool('llvm-profdata'),
+        llvm_cov=self.tool('llvm-cov'),
+        minfs=self.tool('minfs'),
+        zbi=self.tool('zbi'),
         target=self.target,
         board=self.board,
         product=self.product,
@@ -195,36 +195,6 @@ class FuchsiaBuildResults(object):
     return self.prebuilt_path('tools', 'symbolize').join('symbolize')
 
   @property
-  def llvm_symbolizer(self):
-    """The path to the llvm_symbolizer tool."""
-    return self._gn_results.tool('llvm-symbolizer')
-
-  @property
-  def llvm_profdata(self):
-    """The path to the llvm_profdata tool."""
-    return self._gn_results.tool('llvm-profdata')
-
-  @property
-  def llvm_cov(self):
-    """The path to the llvm_cov tool."""
-    return self._gn_results.tool('llvm-cov')
-
-  @property
-  def zbi(self):
-    """The path to the zbi tool."""
-    return self._gn_results.tool('zbi')
-
-  @property
-  def minfs(self):
-    """The path to the minfs tool."""
-    return self._gn_results.tool('minfs')
-
-  @property
-  def fvm_tool(self):
-    """The path to the fvm tool."""
-    return self._gn_results.tool('fvm')
-
-  @property
   def storage_full(self):
     """The storage-full image (fvm.blk) produced by the build."""
     if self._storage_full:
@@ -232,7 +202,7 @@ class FuchsiaBuildResults(object):
     elif STORAGE_FULL not in self.images:
       return None
     path = self.fuchsia_build_dir.join(self.images[STORAGE_FULL]['path'])
-    self._storage_full = FvmImage(self._api, path, self.fvm_tool)
+    self._storage_full = FvmImage(self._api, path, self.tool('fvm'))
     return self._storage_full
 
   @property
@@ -248,6 +218,10 @@ class FuchsiaBuildResults(object):
       else:
         self._filesystem_sizes = []
     return self._filesystem_sizes
+
+  def tool(self, name):
+    """The path to a tool of the given name."""
+    return self._gn_results.tool(name)
 
   def check_filesystem_sizes(self):
     """Checks that filesystem sizes are less than the maximum allowed

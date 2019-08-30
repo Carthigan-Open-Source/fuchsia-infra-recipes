@@ -185,9 +185,6 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
   # These statements are just for test coverage, so don't lint them.
   # pylint: disable=pointless-statement
   build.symbolize_tool
-  build.llvm_symbolizer
-  build.llvm_profdata
-  build.llvm_cov
   build.variants
   build.build_type
   # pylint: enable=pointless-statement
