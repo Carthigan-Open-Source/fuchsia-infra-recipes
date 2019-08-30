@@ -498,13 +498,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "launch/collect.0.collect",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
     "cmd": [
       "[CACHE]/swarming_client/swarming",
       "collect",
@@ -521,9 +514,9 @@
       "0"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.collect.collect",
+    "name": "launch/collect.0.collect",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"0\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
@@ -555,9 +548,9 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.collect.passed tasks",
+    "name": "launch/collect.0.passed tasks",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@Linux (attempt 0)@https://example.swarmingserver.appspot.com/task?id=0@@@"
     ]
   },

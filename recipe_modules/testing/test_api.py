@@ -139,7 +139,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
                   [results['name']], initial_id=int(results['task_id']))))
 
     collect_step_data = self.step_data(
-        prefix + '.collect.collect', self.m.swarming.collect(task_results))
+        prefix + '.collect', self.m.swarming.collect(task_results))
 
     return sum(launch_step_data, collect_step_data)
 

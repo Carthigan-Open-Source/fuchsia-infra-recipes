@@ -345,7 +345,7 @@ def GenTests(api):
 
   def collect_step_data(results, n=0):
     return api.override_step_data(
-        'launch/collect.{}.collect.collect'.format(n),
+        'launch/collect.{}.collect'.format(n),
         api.swarming.collect(results))
 
   yield (

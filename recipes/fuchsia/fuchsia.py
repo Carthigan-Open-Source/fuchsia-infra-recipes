@@ -368,7 +368,7 @@ def GenTests(api):
               ),
           ),
           api.override_step_data(
-              'launch/collect.0.collect.collect',
+              'launch/collect.0.collect',
               api.swarming.collect([
                   api.swarming.task_result(
                       id='610',

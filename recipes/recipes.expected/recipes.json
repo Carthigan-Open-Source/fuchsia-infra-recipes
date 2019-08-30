@@ -537,16 +537,9 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.collect",
+    "name": "launch/collect.0.ensure swarming",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.collect.ensure swarming",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -561,9 +554,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.collect.ensure swarming.ensure_installed",
+    "name": "launch/collect.0.ensure swarming.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -592,9 +585,9 @@
       "deadbeef"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.collect.collect",
+    "name": "launch/collect.0.collect",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"deadbeef\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
@@ -621,9 +614,9 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.collect.passed tasks",
+    "name": "launch/collect.0.passed tasks",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@fuchsia/try/recipes (attempt 0)@https://chromium-swarm.appspot.com/task?id=deadbeef@@@"
     ]
   },

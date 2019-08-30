@@ -161,51 +161,50 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
       if num_launches:
         summary.append('%d launched' % num_launches)
 
-    with self.m.step.nest('collect'):
-      results = []
-      task_ids = [x.attempts[-1].task_id for x in tasks if x.in_progress]
-      if task_ids:
-        results = self.m.swarming.collect(
-            'collect',
-            task_ids,
-            timeout=collect_timeout,
-            output_dir=collect_output_dir,
-        )
+    results = []
+    task_ids = [x.attempts[-1].task_id for x in tasks if x.in_progress]
+    if task_ids:
+      results = self.m.swarming.collect(
+          'collect',
+          task_ids,
+          timeout=collect_timeout,
+          output_dir=collect_output_dir,
+      )
 
-      # Sometimes collect doesn't respond with all the requested task ids.
-      # We ignore those tasks for this step, but make sure to run this method
-      # again, hoping collect will give us data on them the next time around.
-      # (This also makes testing this module much easier.)
-      num_missed_by_collect = len(task_ids) - len(results)
+    # Sometimes collect doesn't respond with all the requested task ids.
+    # We ignore those tasks for this step, but make sure to run this method
+    # again, hoping collect will give us data on them the next time around.
+    # (This also makes testing this module much easier.)
+    num_missed_by_collect = len(task_ids) - len(results)
 
-      completed = [result for result in results if self._is_complete(result)]
-      incomplete = [
-          result for result in results if not self._is_complete(result)
-      ]
-      # TODO(fxb/35021) Need a more flexible way of determining pass/fail.
-      failed = [result for result in completed if not result.success]
-      passed = [result for result in completed if result.success]
+    completed = [result for result in results if self._is_complete(result)]
+    incomplete = [
+        result for result in results if not self._is_complete(result)
+    ]
+    # TODO(fxb/35021) Need a more flexible way of determining pass/fail.
+    failed = [result for result in completed if not result.success]
+    passed = [result for result in completed if result.success]
 
-      def present_task_list(list_name, task_list):
-        """Create a step with swarming links to each task."""
-        if task_list:
-          with self.m.step.nest('%s tasks' % list_name) as list_step:
-            for result in task_list:
-              task = self._tasks_by_id[result.id]
-              attempt = task.attempts[-1]
-              name = '%s (%s)' % (task.name, attempt.name)
-              list_step.presentation.links[name] = attempt.task_ui_link
-              if self._is_complete(result):
-                attempt.result = result
-          summary.append('%d %s' % (len(task_list), list_name))
+    def present_task_list(list_name, task_list):
+      """Create a step with swarming links to each task."""
+      if task_list:
+        with self.m.step.nest('%s tasks' % list_name) as list_step:
+          for result in task_list:
+            task = self._tasks_by_id[result.id]
+            attempt = task.attempts[-1]
+            name = '%s (%s)' % (task.name, attempt.name)
+            list_step.presentation.links[name] = attempt.task_ui_link
+            if self._is_complete(result):
+              attempt.result = result
+        summary.append('%d %s' % (len(task_list), list_name))
 
-      present_task_list('passed', passed)
-      present_task_list('failed', failed)
-      present_task_list('incomplete', incomplete)
+    present_task_list('passed', passed)
+    present_task_list('failed', failed)
+    present_task_list('incomplete', incomplete)
 
-      to_be_relaunched = [
-          x for x in tasks if not x.success and len(x.attempts) < max_attempts
-      ]
+    to_be_relaunched = [
+        x for x in tasks if not x.success and len(x.attempts) < max_attempts
+    ]
 
     self.m.step.active_result.presentation.step_summary_text = ', '.join(
         summary)

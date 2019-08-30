@@ -74,6 +74,7 @@ def RunSteps(api):
 
 def GenTests(api):
 
+  # TODO(fxb/35021) Move these helpers to test_api.py.
   def task_result(name, index, failed=False, incomplete=False):
     task_id = '%s-%s' % (name, index)
     return api.swarming.task_result(
@@ -93,25 +94,25 @@ def GenTests(api):
   def passed(name, index):
     return task_result(name, index)
 
-  def collect_data(results, n=0):
-    return api.override_step_data('launch/collect.%s.collect.collect' % n,
+  def collect_data(results, iteration=0):
+    return api.override_step_data('launch/collect.%d.collect' % iteration,
                                   api.swarming.collect(results))
 
   yield (
       api.swarming_retry.test('full_test') +
       collect_data([passed('pass', 0),
                     failed('flake', 0),
-                    failed('fail', 0)], n=0) +
+                    failed('fail', 0)], iteration=0) +
       collect_data([passed('flake', 1),
-                    failed('fail', 0)], n=1) +
+                    failed('fail', 0)], iteration=1) +
       collect_data([incomplete('pass_long', 0),
                     incomplete('flake_long', 0),
-                    incomplete('fail_long', 0)], n=2) +
-      collect_data([], n=3) +
-      collect_data([passed('pass_long', 0)], n=4) +
-      collect_data([failed('flake_long', 0)], n=5) +
-      collect_data([failed('fail_long', 0)], n=6) +
-      collect_data([], n=7) +
-      collect_data([], n=8) +
-      collect_data([passed('flake_long', 1)], n=9) +
-      collect_data([failed('fail_long', 1)], n=10))  # yapf: disable
+                    incomplete('fail_long', 0)], iteration=2) +
+      collect_data([], iteration=3) +
+      collect_data([passed('pass_long', 0)], iteration=4) +
+      collect_data([failed('flake_long', 0)], iteration=5) +
+      collect_data([failed('fail_long', 0)], iteration=6) +
+      collect_data([], iteration=7) +
+      collect_data([], iteration=8) +
+      collect_data([passed('flake_long', 1)], iteration=9) +
+      collect_data([failed('fail_long', 1)], iteration=10))  # yapf: disable
