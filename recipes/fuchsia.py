@@ -158,7 +158,7 @@ def RunSteps(api, spec_remote):
       repo_url = 'https://%s/%s' % (gerrit_change.host.replace(
           '-review', ''), gerrit_change.project)
       dirs = checkout.source_manifest['directories']
-      for d in dirs.keys():
+      for d in dirs:
         if dirs[d]['git_checkout']['repo_url'] == repo_url:
           if d != '.':
             project_dir = checkout.root_dir.join(d)

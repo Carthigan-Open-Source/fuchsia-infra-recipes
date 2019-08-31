@@ -28,7 +28,7 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
     ret += self.m.properties(**properties)
 
     # Set buildbucket properties.
-    git_repo = "https://fuchsia.googlesource.com/" + project
+    git_repo = 'https://fuchsia.googlesource.com/' + project
     if tryjob:
       ret += self.m.buildbucket.try_build(
           project=project,
