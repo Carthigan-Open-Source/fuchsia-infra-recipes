@@ -69,45 +69,50 @@ def RunSteps(api):
 
 def GenTests(api):
 
-  # TODO(fxb/35021) Move these helpers to test_api.py.
-  def task_result(name, index, failed=False, incomplete=False):
-    task_id = '%s-%s' % (name, index)
-    return api.swarming.task_result(
-        id=task_id,
-        name=None if incomplete else name,
-        state=None if incomplete else api.swarming.TaskState.COMPLETED,
-        failure=failed,
-    )
-
-  # These are just convenience functions to make tests more readable.
-  def incomplete(name, index):
-    return task_result(name, index, incomplete=True)
-
-  def failed(name, index):
-    return task_result(name, index, failed=True)
-
-  def passed(name, index):
-    return task_result(name, index)
-
-  def collect_data(results, iteration=0):
-    return api.override_step_data('launch/collect.%d.collect' % iteration,
-                                  api.swarming.collect(results))
+  test_api = api.swarming_retry
 
   yield (
-      api.swarming_retry.test('full_test') +
-      collect_data([passed('pass', 0),
-                    failed('flake', 0),
-                    failed('fail', 0)], iteration=0) +
-      collect_data([passed('flake', 1),
-                    failed('fail', 0)], iteration=1) +
-      collect_data([incomplete('pass_long', 0),
-                    incomplete('flake_long', 0),
-                    incomplete('fail_long', 0)], iteration=2) +
-      collect_data([], iteration=3) +
-      collect_data([passed('pass_long', 0)], iteration=4) +
-      collect_data([failed('flake_long', 0)], iteration=5) +
-      collect_data([failed('fail_long', 0)], iteration=6) +
-      collect_data([], iteration=7) +
-      collect_data([], iteration=8) +
-      collect_data([passed('flake_long', 1)], iteration=9) +
-      collect_data([failed('fail_long', 1)], iteration=10))  # yapf: disable
+      test_api.test('full_test') +
+
+      test_api.collect_data([
+          test_api.passed_task('pass', 0),
+          test_api.failed_task('flake', 0),
+          test_api.failed_task('fail', 0),
+      ], iteration=0) +
+
+      test_api.collect_data([
+          test_api.passed_task('flake', 1),
+          test_api.failed_task('fail', 0),
+      ], iteration=1) +
+
+      test_api.collect_data([
+          test_api.incomplete_task('pass_long', 0),
+          test_api.incomplete_task('flake_long', 0),
+          test_api.incomplete_task('fail_long', 0),
+      ], iteration=2) +
+
+      test_api.collect_data([], iteration=3) +
+
+      test_api.collect_data([
+          test_api.passed_task('pass_long', 0),
+      ], iteration=4) +
+
+      test_api.collect_data([
+          test_api.failed_task('flake_long', 0),
+      ], iteration=5) +
+
+      test_api.collect_data([
+          test_api.failed_task('fail_long', 0),
+      ], iteration=6) +
+
+      test_api.collect_data([], iteration=7) +
+      test_api.collect_data([], iteration=8) +
+
+      test_api.collect_data([
+          test_api.passed_task('flake_long', 1),
+      ], iteration=9) +
+
+      test_api.collect_data([
+          test_api.failed_task('fail_long', 1),
+      ], iteration=10)
+  )  # yapf: disable

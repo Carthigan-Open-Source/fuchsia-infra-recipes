@@ -343,11 +343,6 @@ def GenTests(api):
         failure=failed,
     )
 
-  def collect_step_data(results, n=0):
-    return api.override_step_data(
-        'launch/collect.{}.collect'.format(n),
-        api.swarming.collect(results))
-
   yield (
       api.test('recursive_ls') +
       props() +
@@ -380,7 +375,7 @@ def GenTests(api):
       led_data('fuchsia/try/fuchsia-x64-debug', task_id='deadbeef') +
       build_data('fuchsia/try/fuchsia-arm64-debug', 'fuchsia') +
       led_data('fuchsia/try/fuchsia-arm64-debug', task_id='defaced') +
-      collect_step_data([
+      api.swarming_retry.collect_data([
           task_result('deadbeef', 'fuchsia/try/fuchsia-x64-debug'),
           task_result('defaced', 'fuchsia/try/fuchsia-arm64-debug'),
       ])
@@ -405,7 +400,8 @@ def GenTests(api):
       affected_recipes_data(['recipes']) +
       build_data('fuchsia/try/recipes', 'recipes') +
       led_data('fuchsia/try/recipes', task_id='deadbeef') +
-      collect_step_data([task_result('deadbeef', 'fuchsia/try/recipes')])
+      api.swarming_retry.collect_data(
+          [task_result('deadbeef', 'fuchsia/try/recipes')])
   )
 
   yield (
