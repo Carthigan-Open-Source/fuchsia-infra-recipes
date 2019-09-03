@@ -2,14 +2,22 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from recipe_engine.recipe_api import Property
+
 DEPS = [
     'infra/swarming_retry',
     'recipe_engine/json',
+    'recipe_engine/properties',
     'recipe_engine/step',
     'recipe_engine/swarming',
 ]
 
 PROPERTIES = {
+  'full': Property(
+      kind=bool,
+      default=False,
+      help="Whether to run six tasks or just one.",
+  ),
 }
 
 
@@ -47,16 +55,19 @@ def create_task(api, name):
   return Task(name=name)
 
 
-def RunSteps(api):
+def RunSteps(api, full):
 
-  tasks = [
-      create_task(api=api, name='pass'),
-      create_task(api=api, name='flake'),
-      create_task(api=api, name='fail'),
-      create_task(api=api, name='pass_long'),
-      create_task(api=api, name='flake_long'),
-      create_task(api=api, name='fail_long'),
-  ]
+  if full:
+    tasks = [
+        create_task(api=api, name='pass'),
+        create_task(api=api, name='flake'),
+        create_task(api=api, name='fail'),
+        create_task(api=api, name='pass_long'),
+        create_task(api=api, name='flake_long'),
+        create_task(api=api, name='fail_long'),
+    ]
+  else:
+    tasks = [create_task(api=api, name='task')]
 
   api.swarming_retry.run_tasks(tasks)
   api.swarming_retry.present_tasks(tasks)
@@ -73,6 +84,7 @@ def GenTests(api):
 
   yield (
       test_api.test('full_test') +
+      api.properties(full=True) +
 
       test_api.collect_data([
           test_api.passed_task('pass', 0),
@@ -115,4 +127,11 @@ def GenTests(api):
       test_api.collect_data([
           test_api.failed_task('fail_long', 1),
       ], iteration=10)
+  )  # yapf: disable
+
+  yield (
+      test_api.test('timeout_then_pass') +
+      api.properties(full=False) +
+      test_api.collect_data([test_api.timed_out_task('task', 0)], iteration=0) +
+      test_api.collect_data([test_api.passed_task('task', 1)], iteration=1)
   )  # yapf: disable

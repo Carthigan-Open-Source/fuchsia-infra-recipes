@@ -7,12 +7,23 @@ from recipe_engine import recipe_test_api
 
 class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
 
-  def task_result(self, name, index, failed=False, incomplete=False):
+  def task_result(self, name, index, failed=False, incomplete=False,
+                  timed_out=False):
     task_id = '%s-%s' % (name, index)
+
+    failed = failed or timed_out
+
+    state = self.m.swarming.TaskState.COMPLETED
+    if incomplete:
+      state = None
+      name = None
+    elif timed_out:
+      state = self.m.swarming.TaskState.TIMED_OUT
+
     return self.m.swarming.task_result(
         id=task_id,
-        name=None if incomplete else name,
-        state=None if incomplete else self.m.swarming.TaskState.COMPLETED,
+        name=name,
+        state=state,
         failure=failed,
     )
 
@@ -22,6 +33,9 @@ class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
 
   def failed_task(self, name, index):
     return self.task_result(name, index, failed=True)
+
+  def timed_out_task(self, name, index):
+    return self.task_result(name, index, timed_out=True)
 
   def passed_task(self, name, index):
     return self.task_result(name, index)
