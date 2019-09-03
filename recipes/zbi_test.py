@@ -112,7 +112,7 @@ def CreateQEMURequest(api, task_name, zbi_test, gn_results):
       'fuchsia/third_party/qemu/${platform}',
       api.testing.qemu_version,
       subdir='qemu')
-  ensure_file.add_package('fuchsia/infra/botanist/${platform}',
+  ensure_file.add_package('fuchsia/tools/botanist/${platform}',
                           api.testing.botanist_version)
 
   dimensions = {
