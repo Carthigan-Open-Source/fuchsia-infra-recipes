@@ -638,7 +638,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                    target,
                    build_type,
                    packages,
-                   universe_packages=None,
+                   universe_packages=(),
                    variants=(),
                    gn_args=(),
                    ninja_targets=(),
@@ -676,11 +676,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     assert target in TARGETS
     assert build_type in BUILD_TYPES
     assert all(archive in ARCHIVES for archive in archives_to_build)
-
-    if universe_packages is None:
-      # TODO(olivernewman): Determine if we can remove the default value for
-      # this parameter. Otherwise, add test coverage for this block.
-      universe_packages = []  # pragma: no cover
 
     # We need to modify the arguments when setting up toolchain so make a copy.
     gn_args = copy.copy(gn_args) if gn_args else []

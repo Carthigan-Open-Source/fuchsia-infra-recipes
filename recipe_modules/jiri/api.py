@@ -67,7 +67,7 @@ class JiriApi(recipe_api.RecipeApi):
 
     return self(*cmd, **kwargs)
 
-  def project(self, projects=None, list_remote=False, out=None, test_data=None):
+  def project(self, projects=(), list_remote=False, out=None, test_data=None):
     """
     Args:
       projects (List): A heterogeneous list of strings representing the name of
@@ -95,10 +95,6 @@ class JiriApi(recipe_api.RecipeApi):
     Returns:
       A step to provide structured info on existing projects and branches.
     """
-    # TODO(olivernewman): Determine if this parameter needs a default value. If
-    # not, add test coverage for the case where a value isn't passed.
-    projects = projects or []
-
     cmd = [
         'project',
         '-json-output',
@@ -127,11 +123,11 @@ class JiriApi(recipe_api.RecipeApi):
 
     return self(*cmd, step_test_data=lambda: self.test_api.project(test_data))
 
-  def package(self, packages=None, out=None, test_data=None):
+  def package(self, packages, out=None, test_data=None):
     """
     Args:
       packages (List): A heterogeneous list of strings representing the name of
-        packages to list info about (defaults to all).
+        packages to list info about (empty seq means all).
       out (str): Path to write json results to, with the following schema:
         [
           {
@@ -147,10 +143,6 @@ class JiriApi(recipe_api.RecipeApi):
     Returns:
       A step to provide structured info on existing packages.
     """
-    # TODO(olivernewman): Determine if this parameter needs a default value. If
-    # not, add test coverage for the case where a value isn't passed.
-    packages = packages or []
-
     cmd = [
         'package',
         '-json-output',
@@ -410,27 +402,23 @@ class JiriApi(recipe_api.RecipeApi):
     return self(*cmd)
 
   def resolve(self,
+              manifests,
               local_manifest=False,
               enable_project_lock=False,
               enable_package_lock=True,
               output=None,
-              manifests=None,
               step_test_data=None):
     """Generate jiri lockfile in json format for <manifest ...>. If no manifest
     provided, jiri will use .jiri_manifest by default.
 
     Args:
+      manifests (seq of str): manifests to generate a lock file for.
       local_manifest (bool): whether to use local manifest.
       enable_project_lock (bool): whether to generate locks for projects.
       enable_package_lock (bool): whether to generate locks for packages.
       output (Path): path to the generated lockfile.
-      manifests (List): list of manifests to generate a lock file for.
       step_test_data (str): test data for the stdout of this command.
     """
-    # TODO(olivernewman): Determine if this parameter needs a default value. If
-    # not, add test coverage for the case where a value isn't passed.
-    manifests = manifests or []
-
     cmd = [
         'resolve',
         '-local-manifest=%r' % local_manifest,
