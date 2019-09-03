@@ -120,6 +120,7 @@ def RunSteps(api, parent_id, spec_msg):
       'create test shards',
       build_dir=build.fuchsia_build_dir,
       max_shard_size=spec.test.max_shard_size,
+      multipliers=multipliers_path,
       tags=spec.build.environment_tags,
   )
 

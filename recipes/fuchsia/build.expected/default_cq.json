@@ -987,7 +987,9 @@
       "-build-dir",
       "[START_DIR]/out/default",
       "-output-file",
-      "/path/to/tmp/json"
+      "/path/to/tmp/json",
+      "-multipliers",
+      "[CLEANUP]/tmp_tmp_2"
     ],
     "name": "create test shards",
     "~followup_annotations": [
