@@ -11,11 +11,15 @@ from recipe_engine.recipe_api import Property
 #TODO Make this constant importable for fuchsia.py and fuchsia_new.py
 BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
 
+TEST_MULTIPLIER_KEY = 'MULTIPLY'
+
 DEPS = [
     'infra/build',
     'infra/buildbucket_util',
     'infra/checkout',
+    'infra/git',
     'infra/jiri',
+    'infra/jsonutil',
     'infra/spec',
     'infra/testsharder',
     'recipe_engine/buildbucket',
@@ -84,11 +88,38 @@ def RunSteps(api, parent_id, spec_msg):
         debug_symbol_bucket=spec.build.debug_symbol_bucket,
     )
 
+  # Check for properly formatted JSON in commit message before build
+  multipliers_path = None
+  if bb_input.gerrit_changes and spec.test.test_in_shards:
+    with api.step.nest('test multipliers'):
+      # Get project dir for gerrit change from source manifest
+      gerrit_change = bb_input.gerrit_changes[0]
+      project_dir = checkout.root_dir
+      repo_url = 'https://%s/%s' % (gerrit_change.host.replace(
+          '-review', ''), gerrit_change.project)
+      dirs = checkout.source_manifest['directories']
+      for d in dirs:
+        if dirs[d]['git_checkout']['repo_url'] == repo_url:
+          if d != '.':
+            project_dir = checkout.root_dir.join(d)
+          break
+
+      with api.context(cwd=project_dir):
+        commit_msg = api.git.get_commit_message(name='get commit msg')
+      multipliers = api.jsonutil.extract_from_text(
+          'extract',
+          text=commit_msg,
+          key=TEST_MULTIPLIER_KEY,
+          default_contents=[])
+      multipliers_path = api.path.mkstemp()
+      api.file.write_json('write', multipliers_path, multipliers, indent=2)
+
   # Run the testsharder to collect test specifications and shard them.
   # Always create shards regardless test_in_shards in true or not.
   shards = api.testsharder.execute(
       'create test shards',
       build_dir=build.fuchsia_build_dir,
+      max_shard_size=spec.test.max_shard_size,
       tags=spec.build.environment_tags,
   )
 
@@ -161,7 +192,13 @@ def GenTests(api):
   yield (
     api.checkout.test('default_cq', tryjob=True) +
     api.build.test('default_cq', tryjob=True) +
-    spec_data(run_tests=True)
+    spec_data(run_tests=True) +
+    api.buildbucket.try_build(
+      # Values chosen to match the test data in jiri/test_api.py
+      # example_source_manifest() so that we trigger the test multipliers
+      # code path.
+      project='manifest',
+      git_repo='https://fuchsia.googlesource.com/manifest')
   )
 
   yield (
