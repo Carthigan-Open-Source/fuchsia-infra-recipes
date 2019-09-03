@@ -55,6 +55,7 @@ AUTHORIZED_KEY_PATH = 'data/ssh/authorized_keys'
 def create_task(api, request, *args, **kwargs):
   # The base class of this class is inside api, so it can't be top-level.
   class Task(api.swarming_retry.Task):
+
     def __init__(self, api, request, *args, **kwargs):
       super(Task, self).__init__(*args, api=api, **kwargs)
       self.request = request
@@ -219,8 +220,8 @@ class FuchsiaTestResults(object):
         # Also upload symbolized logs and kernel output.
         if self._zircon_kernel_log:
           kernel_log_path = self.output_dir.join(KERNEL_LOG)
-          self._api.file.write_text('write %s' % KERNEL_LOG,
-                                    kernel_log_path, self._zircon_kernel_log)
+          self._api.file.write_text('write %s' % KERNEL_LOG, kernel_log_path,
+                                    self._zircon_kernel_log)
 
         self._upload_outputs(gcs_bucket)
         if upload_to_catapult:
@@ -572,11 +573,12 @@ class _ShardedTestRunner(object):
               symbolizer_json_output=symbolizer_json_output,
               symbolize_tool=self._original_build_artifacts.symbolize_tool,
               llvm_symbolizer=self._original_build_artifacts.llvm_symbolizer,
-              symbolizer_output=symbolizer_output
-          )
+              symbolizer_output=symbolizer_output)
           if task_result.success:
-            test_results = self._process_task_outputs(
-                task_result, test_results_step, symbolizer_json_output, symbolizer_output)
+            test_results = self._process_task_outputs(task_result,
+                                                      test_results_step,
+                                                      symbolizer_json_output,
+                                                      symbolizer_output)
             if test_results:
               fuchsia_test_results.append(test_results)
           # Whether the task was successful or not, we want to display the
@@ -605,9 +607,10 @@ class _ShardedTestRunner(object):
 
     assert test_results_archive, (
         'test archive not found amongst outputs of task %s' % task_result.name)
-    test_results = self._parse_test_results(
-        task_result, test_results_archive, test_results_step, symbolizer_json_output,
-        symbolizer_output)
+    test_results = self._parse_test_results(task_result, test_results_archive,
+                                            test_results_step,
+                                            symbolizer_json_output,
+                                            symbolizer_output)
     # Delete the archive so it doesn't get uploaded with the other files in
     # the swarming task's output directory.
     self._api.file.remove(
@@ -688,7 +691,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       tasks that were not subject to an infra failure.
     """
     if test_spec.test_in_shards:
-      all_results = self.test_in_shards(
+      all_results = self._test_in_shards(
           pool=test_spec.pool,
           build_artifacts=build_artifacts,
           shards=build_artifacts.shards,
@@ -786,8 +789,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     for result in test_results:
       cmd.extend([
-        '-summary', result.results_dir.join(TEST_SUMMARY_JSON),
-        '-symbolize-dump', result.symbolizer_json_output,
+          '-summary',
+          result.results_dir.join(TEST_SUMMARY_JSON),
+          '-symbolize-dump',
+          result.symbolizer_json_output,
       ])
 
     self.m.step('covargs', cmd)
@@ -859,8 +864,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         stdin=self.m.raw_io.input(data=data),
         stdout=self.m.raw_io.output(
             leak_to=symbolizer_output, name=SYMBOLIZED_LOG),
-        step_test_data=
-        lambda: self.m.raw_io.test_api.stream_output('blah\nblah\n'),
+        step_test_data=lambda: self.m.raw_io.test_api.stream_output(
+            'blah\nblah\n'),
         infra_step=True)
     symbolized_lines = symbolize_result.stdout.splitlines()
     if symbolized_lines:
@@ -985,9 +990,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         runcmds_bytes.append(line.encode('utf-8'))
       elif isinstance(line, str):
         runcmds_bytes.append(line)
-      else: # pragma: no cover
-        assert False, 'line is not unicode or a str: %s, %s' % (line, type(line))
-    self.m.file.write_text('write runcmds', output_path, '\n'.join(runcmds_bytes))
+      else:  # pragma: no cover
+        assert False, 'line is not unicode or a str: %s, %s' % (line,
+                                                                type(line))
+    self.m.file.write_text('write runcmds', output_path,
+                           '\n'.join(runcmds_bytes))
 
   def _construct_legacy_qemu_task_request(self, task_name, build_artifacts,
                                           pool, timeout_secs,
@@ -1136,8 +1143,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     # of `system` (i.e., running after the system partition is mounted).
     storage_free_build = STORAGE_FULL not in build_artifacts.images
     arg_key = 'zircon.autorun.%s' % ('boot' if storage_free_build else 'system')
-    botanist_cmd.append(
-        '%s=/boot/bin/sh+/boot/%s' % (arg_key, RUNCMDS_BOOTFS_PATH))
+    botanist_cmd.append('%s=/boot/bin/sh+/boot/%s' %
+                        (arg_key, RUNCMDS_BOOTFS_PATH))
 
     # To freely archive files from the build directory, the source, and those we
     # dynamically create, we create a tree of symlinks in a fresh directory and
@@ -1338,9 +1345,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     with self.m.context(infra_steps=True):
       request_metadata = self.m.swarming.trigger(
-          'trigger 1 task',
-          [task],
-          cancel_extra_tasks=True)
+          'trigger 1 task', [task], cancel_extra_tasks=True)
 
     def collect_and_process_func():
       with self.m.context(infra_steps=True):
@@ -1350,7 +1355,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         assert len(results) == 1, 'len(%s) != 1' % repr(results)
         result = results[0]
 
-      symbolizer_json_output = self.m.path['cleanup'].join(SYMBOLIZER_OUTPUT_JSON)
+      symbolizer_json_output = self.m.path['cleanup'].join(
+          SYMBOLIZER_OUTPUT_JSON)
       symbolizer_output = output_dir.join(SYMBOLIZED_LOG)
       with self.m.step.nest('task results'):
         self.analyze_task_result(
@@ -1391,8 +1397,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             outputs=test_results_map,
             api=self.m,
             symbolizer_json_output=symbolizer_json_output,
-            symbolizer_output=symbolizer_output
-        )
+            symbolizer_output=symbolizer_output)
         self.analyze_test_results(test_results)
         return test_results
 
@@ -1401,14 +1406,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   def deprecated_test(self, *args, **kwargs):
     return self.deprecated_test_async(*args, **kwargs)()
 
-  # TODO(mknyszek): Rename to test and delete test when this is stable.
-  def test_in_shards(self,
-                     pool,
-                     build_artifacts,
-                     shards,
-                     swarming_expiration_timeout_secs,
-                     swarming_io_timeout_secs,
-                     timeout_secs=40 * 60):
+  def _test_in_shards(self,
+                      pool,
+                      build_artifacts,
+                      shards,
+                      swarming_expiration_timeout_secs,
+                      swarming_io_timeout_secs,
+                      timeout_secs=40 * 60):
     """Tests a Fuchsia build by sharding.
 
     Expects the build and artifacts to be at the same place they were at
