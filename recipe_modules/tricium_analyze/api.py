@@ -312,10 +312,10 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 # All file paths reported to tricium should be relative to the root of the git repo.
                 # The caller ensures that cwd is the root of the git repo.
                 os.path.relpath(pos[0], self.m.path.abspath(cwd)),
-                start_line=pos[1],
-                start_char=pos[2],
-                end_line=pos[1],
-                end_char=pos[2])
+                start_line=int(pos[1]),
+                start_char=int(pos[2]),
+                end_line=int(pos[1]),
+                end_char=int(pos[2]))
     self._analyses_run.append('GoVet')
 
   def _ClangTidy(self, filename):
