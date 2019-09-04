@@ -576,6 +576,7 @@ class JiriApi(recipe_api.RecipeApi):
         "version": "{{.Version}}",
         "path": "{{.Path}}",
         "internal": "{{.Internal}}",
+        "attributes": "{{.Attributes}}"
       }
       '''
     # Parse the result as JSON

@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for rolling CIPD prebuilts into Fuchsia."""
 
+import os
 import re
 
 from recipe_engine.config import List
@@ -11,6 +12,8 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     'infra/auto_roller',
     'infra/jiri',
+    'infra/upload_debug_symbols',
+    'recipe_engine/archive',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -36,6 +39,16 @@ PROPERTIES = {
         Property(
             kind=List(str),
             help='The list of CIPD packages to update in $import_in'),
+    'debug_symbol_attribute':
+        Property(
+            kind=str,
+            default='debug-symbols',
+            help='Jiri attribute to match debug symbol packages'),
+    'debug_symbol_bucket':
+        Property(
+            kind=str,
+            default=None,
+            help='GCS bucket to upload debug symbols upon successful roll'),
     'lockfiles':
         Property(
             kind=List(str),
@@ -75,6 +88,75 @@ def GetTagsFromCIPD(api, cipd_pkg, tag):
       [cipd_tag.tag for cipd_tag in cipd_tags if cipd_tag.tag.startswith(tag)])
 
 
+def FetchAndUploadDebugSymbols(api, project, import_in, remote, project_dir,
+                               packages, debug_symbol_attribute,
+                               debug_symbol_bucket):
+  """
+  Fetch debug symbol archives, unpack them, and upload debug symbols.
+
+  Args:
+    project (str): Jiri remote manifest project.
+    import_in (str): Path to the edited manifest relative to $project
+      containing debug symbol packages.
+    remote (str): Remote manifest repository.
+    project_dir (Path): Project root path of $import_in.
+    packages (seq(str)): The list of CIPD packages updated in $import_in.
+    debug_symbol_attribute (str): Jiri attribute to match debug symbol packages.
+    debug_symbol_bucket (str): GCS bucket to upload debug symbols to.
+  """
+  with api.context(infra_steps=True):
+    api.jiri.init(
+        use_lock_file=True,
+        attributes=(debug_symbol_attribute,),
+    )
+    # Fetch debug symbol packages using locally edited manifest.
+    api.jiri.import_manifest(
+        manifest=import_in,
+        remote=remote,
+        name=project,
+    )
+    api.jiri.fetch_packages(local_manifest=True)
+
+  build_id_dirs = []
+  for package in packages:
+    # Find archives for each debug symbol package.
+    with api.context(cwd=project_dir):
+      package_def = api.jiri.read_manifest_element(
+          manifest=import_in,
+          element_type='package',
+          element_name=package,
+      )
+    # Skip non debug symbol packages.
+    if debug_symbol_attribute not in package_def.get('attributes', ''):
+      continue
+
+    package_path = api.path['start_dir'].join(package_def['path'])
+    archives = api.file.glob_paths(
+        name='find archives for %s' % package,
+        source=package_path,
+        pattern='*.tar.bz2',
+        test_data=(package_path.join('symbols.tar.bz2'),),
+    )
+
+    # Unpack archives into .build-id dirs.
+    for archive in archives:
+      # Extract API requires a unique, non-existent directory.
+      archive_basename = os.path.basename(api.path.abspath(archive))
+      output_dir = api.path['start_dir'].join(package, archive_basename)
+      api.archive.extract(
+          step_name='extract %s' % archive,
+          archive_file=archive,
+          output=output_dir,
+      )
+      build_id_dirs.append(output_dir)
+
+  api.upload_debug_symbols(
+      step_name='upload debug symbols',
+      bucket=debug_symbol_bucket,
+      build_id_dirs=build_id_dirs,
+  )
+
+
 def _get_platform_specific_packages(package, output):
   platform_regex = '(?<=' + package.replace('${platform}',
                                             r'\${platform=).*(?=})')
@@ -101,8 +183,9 @@ def _append_urls(packages, old_version, new_version):
   return packages_with_urls
 
 
-def RunSteps(api, project, manifest, remote, import_in, packages, lockfiles,
-             dry_run, tag):
+def RunSteps(api, project, manifest, remote, import_in, packages,
+             debug_symbol_attribute, debug_symbol_bucket, lockfiles, dry_run,
+             tag):
   with api.context(infra_steps=True):
     api.jiri.init(use_lock_file=True)
     api.jiri.import_manifest(manifest, remote, project)
@@ -176,18 +259,36 @@ def RunSteps(api, project, manifest, remote, import_in, packages, lockfiles,
         version=version)
 
     # Land the changes.
-    api.auto_roller.attempt_roll(
+    rolled = api.auto_roller.attempt_roll(
         gerrit_project=project,
         repo_dir=project_dir,
         commit_message=message,
         dry_run=dry_run,
     )
 
+  # If roll succeeded, upload any debug symbols that were rolled.
+  if rolled and debug_symbol_bucket:
+    with api.step.nest('fetch and upload debug symbols'):
+      FetchAndUploadDebugSymbols(
+          api=api,
+          project=project,
+          import_in=import_in,
+          remote=remote,
+          project_dir=project_dir,
+          packages=packages,
+          debug_symbol_attribute=debug_symbol_attribute,
+          debug_symbol_bucket=debug_symbol_bucket,
+      )
+
 
 def GenTests(api):
   default_packages = [
       'chromium/fuchsia/webrunner-arm64', 'chromium/fuchsia/webrunner-amd64',
       'chromium/fuchsia/fidl'
+  ]
+  debug_symbol_packages = [
+      'chromium/fuchsia/webrunner-debug-symbols-arm64',
+      'chromium/fuchsia/webrunner-debug-symbols-amd64'
   ]
   platform_packages = [
       'infra/tools/bb/${platform}', 'infra/tools/luci/gsutil/${platform}'
@@ -203,6 +304,16 @@ def GenTests(api):
       import_in='chromium/chromium',
       packages=default_packages,
       lockfiles=default_lockfiles)
+
+  debug_symbols_properties = api.properties(
+      project='integration',
+      manifest='minimal',
+      remote='https://fuchsia.googlesource.com',
+      import_in='chromium/chromium',
+      packages=default_packages + debug_symbol_packages,
+      debug_symbol_bucket='debug-symbols-archive',
+      lockfiles=default_lockfiles,
+  )
 
   platform_pkg_properties = api.properties(
       project='integration',
@@ -236,8 +347,7 @@ def GenTests(api):
                  version='mKI1nni0SW4F1cQAuYnkYU_RtDv47noSKO9vGHJVjzYC',
                  test_data_tags=[
                      'version:70.0.3538.30',
-                 ])) +
-         api.auto_roller.dry_run_step_data() +
+                 ])) + api.auto_roller.dry_run_step_data() +
          api.buildbucket.build(
              api.buildbucket.ci_build_message(builder='chromium-roller')))
 
@@ -307,8 +417,7 @@ def GenTests(api):
                  version='IX9BXIY7ZejVNabi6zF5lyq2KIW_ABFvBf1u3Cjr2dIC',
                  test_data_tags=[
                      'git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616',
-                 ])) +
-         api.auto_roller.dry_run_step_data() +
+                 ])) + api.auto_roller.dry_run_step_data() +
          api.buildbucket.build(
              api.buildbucket.ci_build_message(builder='tools-roller')))
 
@@ -330,6 +439,95 @@ def GenTests(api):
                      'git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616',
                  ])) +
          api.step_data('jiri resolve', api.raw_io.stream_output('')) +
-         api.auto_roller.dry_run_step_data() +
-         api.buildbucket.build(
+         api.auto_roller.dry_run_step_data() + api.buildbucket.build(
              api.buildbucket.ci_build_message(builder='tools-roller')))
+
+  yield (api.test('with_debug_symbols') + debug_symbols_properties +
+         api.step_data(
+             'cipd describe chromium/fuchsia/fidl',
+             api.cipd.example_describe(
+                 package_name='chromium/fuchsia/fidl',
+                 version='GDGGW7Xs89z2apGaYf1mDvbQuHfYIoPexfedNzvKodUC',
+                 test_data_tags=[
+                     'version:70.0.3538.30',
+                     'version:70.0.3538.29',
+                 ])) + api.step_data(
+                     'cipd describe chromium/fuchsia/webrunner-amd64',
+                     api.cipd.example_describe(
+                         package_name='chromium/fuchsia/webrunner-amd64',
+                         version='r2S5xldLzzfJa2VzOYgoC6TsIWePSDLBI5FRywd_gHAC',
+                         test_data_tags=[
+                             'version:70.0.3538.30',
+                         ])) +
+         api.step_data(
+             'cipd describe chromium/fuchsia/webrunner-arm64',
+             api.cipd.example_describe(
+                 package_name='chromium/fuchsia/webrunner-arm64',
+                 version='mKI1nni0SW4F1cQAuYnkYU_RtDv47noSKO9vGHJVjzYC',
+                 test_data_tags=[
+                     'version:70.0.3538.30',
+                 ])) +
+         api.step_data(
+             'cipd describe chromium/fuchsia/webrunner-debug-symbols-amd64',
+             api.cipd.example_describe(
+                 package_name='chromium/fuchsia/webrunner-debug-symbols-amd64',
+                 version='sI1KHrov4_lmsDNnkSJ0MHnKgEtWSl8XRCNRhpAhkacC',
+                 test_data_tags=[
+                     'version:70.0.3538.30',
+                 ])) +
+         api.step_data(
+             'cipd describe chromium/fuchsia/webrunner-debug-symbols-arm64',
+             api.cipd.example_describe(
+                 package_name='chromium/fuchsia/webrunner-debug-symbols-arm64',
+                 version='0soOR1_LGKIyPtlcA2mtD9dHQoKd0K1kkusVwcXLNLAC',
+                 test_data_tags=[
+                     'version:70.0.3538.30',
+                 ])) + api.jiri.read_manifest_element(
+                     api,
+                     'chromium/chromium',
+                     'package',
+                     'chromium/fuchsia/webrunner-debug-symbols-amd64',
+                     test_output={
+                         'path': 'prebuilt/build_ids/amd64/webrunner',
+                         'attributes': 'debug-symbols,debug-symbols-amd64',
+                     },
+                     nesting='fetch and upload debug symbols') +
+         api.jiri.read_manifest_element(
+             api,
+             'chromium/chromium',
+             'package',
+             'chromium/fuchsia/webrunner-debug-symbols-arm64',
+             test_output={
+                 'path': 'prebuilt/build_ids/arm64/webrunner',
+                 'attributes': 'debug-symbols,debug-symbols-amd64',
+             },
+             nesting='fetch and upload debug symbols') +
+         api.jiri.read_manifest_element(
+             api,
+             'chromium/chromium',
+             'package',
+             'chromium/fuchsia/webrunner-arm64',
+             test_output={
+                 'path': 'chromium/fuchsia/arm64/webrunner',
+             },
+             nesting='fetch and upload debug symbols') +
+         api.jiri.read_manifest_element(
+             api,
+             'chromium/chromium',
+             'package',
+             'chromium/fuchsia/webrunner-amd64',
+             test_output={
+                 'path': 'chromium/fuchsia/amd64/webrunner',
+             },
+             nesting='fetch and upload debug symbols') +
+         api.jiri.read_manifest_element(
+             api,
+             'chromium/chromium',
+             'package',
+             'chromium/fuchsia/fidl',
+             test_output={
+                 'path': 'chromium/fuchsia/fidl',
+             },
+             nesting='fetch and upload debug symbols') +
+         api.auto_roller.success_step_data() + api.buildbucket.build(
+             api.buildbucket.ci_build_message(builder='chromium-roller')))

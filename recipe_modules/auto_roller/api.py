@@ -312,6 +312,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
       send_comment (bool): Whether to comment on the rolled commits once roll
         is complete.
       upstream_ref (str): The git ref to roll changes onto.
+
+    Returns:
+      bool: If there was a change to roll and CQ succeeded.
     """
     self.m.gerrit.ensure()
 
@@ -319,7 +322,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
     # continuing.
     if not self._repo_has_uncommitted_files(repo_dir, commit_untracked):
       self.m.step('no changes to roll', None)
-      return
+      return False
 
     # Create the change both locally and remotely and push.
     change_id = self._create_and_push_change(
@@ -345,6 +348,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         if origin_host:
           self.m.gerrit.host = origin_host
         self._comment_successful_roll(commit_ids)
+      return True
     elif result == CQResult.FAILURE:
       self._abandon_change_and_fail(reason='CQ failed', change_id=change_id)
     elif result == CQResult.TIMEOUT:
