@@ -1,10 +1,12 @@
 # Copyright 2019 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-from recipe_engine import recipe_api
 
 import collections
 import copy
+import traceback
+
+from recipe_engine import recipe_api
 
 # List of available targets.
 TARGETS = ['x64', 'arm64']
@@ -14,8 +16,6 @@ TEST_FS_PCI_ADDR = '06.0'
 
 # The path in the BootFS manifest that we want runcmds to show up at.
 RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
-
-# Please use led to test zircon and fuchsia recipe runs when updating these pins.
 
 BOTANIST_CIPD_VERSION = 'git_revision:00b2baf53ffffe0e61165bc33cf6814011a92814'
 TESTRUNNER_CIPD_VERSION = 'git_revision:c1f37496a9c1b88ba8353764747ee40ca56a9211'
@@ -326,7 +326,6 @@ def create_task(api, *args, **kwargs):
         except recipe_api.StepFailure as e:  # pragma: no cover
           error_step = self._api.step('exception', None)
           error_step.presentation.step_summary_text = str(e)
-          import traceback
           error_step.presentation.logs['exception'] = (
               traceback.format_exc().splitlines())
           attempt.failure_reason = 'exception during result processing'
@@ -372,12 +371,14 @@ def create_task(api, *args, **kwargs):
       result = attempt.result
 
       results_dir = self._api.testing.results_dir_on_host.join(result.id)
+      # pylint: disable=protected-access
       test_results_map = self._api.testing._extract_test_results_archive(
           step_name='extract',
           archive_path=attempt.test_results_archive,
           leak_to=results_dir,
           is_minfs=self._uses_legacy_qemu,
       )
+      # pylint: enable=protected-access
 
       attempt.test_results = FuchsiaTestResults(
           env_name=result.name,
@@ -509,9 +510,7 @@ def create_task(api, *args, **kwargs):
 
 
 class _ShardedTestRunner(object):
-  """Handles the running and analyzing of tests that have been split into
-  shards.
-  """
+  """Handles running and analyzing tests that have been split into shards."""
 
   def __init__(self, api, shards, build_artifacts, pool, swarming_output_dir,
                timeout_secs, swarming_expiration_timeout_secs,
@@ -528,16 +527,14 @@ class _ShardedTestRunner(object):
         shard.name: (not self._api.experimental.ssh_into_qemu
                      and shard.device_type == 'QEMU')
         for shard in self._shards
-    } # yapf: disable
+    }  # yapf: disable
     self._targets_fuchsia = {
         shard.name: shard.targets_fuchsia for shard in self._shards
     }
     self.tasks = []
 
   def run_tests(self):
-    """Runs all the test shards and outputs a FuchsiaTestResults object for
-    each shard.
-    """
+    """Runs all test shards and outputs FuchsiaTestResults object for each."""
     self._generate_swarming_tasks()
 
     # TODO(fxb/35021) get max_attempts and collect_timeout from properties

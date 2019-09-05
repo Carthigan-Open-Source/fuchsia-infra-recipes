@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 
 from PB.infra.fuchsia import Fuchsia
-from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -205,7 +204,7 @@ def GenTests(api):
       ])
 
   # Test cases for testing in shards.
-  # TODO(IN-984): during mass clean-up, move this into into api.testing.test_api.
+  # TODO(fxb/9784): during mass clean-up, move into into api.testing.test_api.
   test_task_outputs = [
       'syslog.txt',
       'serial.txt',
@@ -213,7 +212,7 @@ def GenTests(api):
       'benchmark.catapult_json',
   ]
 
-  def test_task_data(*shard_names, **kwargs):
+  def test_task_data(*shard_names, **kwargs):  # pylint: disable=invalid-name
     iteration = kwargs.pop('iteration', 0)
     assert not kwargs
     results = []
@@ -414,7 +413,7 @@ def GenTests(api):
           api.testing.test_step_data(
               shard_name='fuchsia-0003', iteration=1),
           api.testing.args_test_data(),
-      ])
+      ])  # yapf: disable
 
   yield api.testing.test(
       'fail_then_timeout',
@@ -454,7 +453,7 @@ def GenTests(api):
           api.testing.test_step_data(
               shard_name='fuchsia-0000', iteration=0, failure=True),
           api.testing.args_test_data(),
-      ])
+      ])  # yapf: disable
 
   yield (api.testing.test(
       'with_experiment_ssh_into_qemu',

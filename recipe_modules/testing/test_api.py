@@ -20,15 +20,15 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
 
     Args:
       name: Test name.
-      clear_default_properties: If true, does not provide default values.
+      clear_default_steps: If true, does not provide default values.
           However, setting tryjob=True does still add the tryjob-related
           properties. Buildbucket properties are always added.
       tryjob: If true, adds tryjob-related properties.
       expect_failure: If true, the test is expected to fail before
           completion, so certain common steps shouldn't be expected to happen.
       properties: A required dict of properties to override for this test.
-      steps: An optional sequence of RecipeTestApi.step_data objects to append to
-          the output of this function.
+      steps: An optional sequence of RecipeTestApi.step_data objects to append
+          to the output of this function.
 
     Returns:
       TestData object.
@@ -58,7 +58,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     # Assemble the return value.
     ret = super(FuchsiaTestTestApi, self).test(name)
 
-    git_repo = "https://fuchsia.googlesource.com/fuchsia"
+    git_repo = 'https://fuchsia.googlesource.com/fuchsia'
     if tryjob:
       ret += self.m.properties.tryserver(**properties)
       ret += self.m.buildbucket.try_build(project='fuchsia', git_repo=git_repo)
@@ -94,6 +94,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     Args:
       shards (seq[api.testsharder.Shard]): A set of example shards which should
         be used as step data for the result of invoking the testsharder.
+      step_name (str): name to use for step data
 
     Returns:
       RecipeTestApi.step_data for the extract_results step.
@@ -108,6 +109,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     Args:
       task_results (seq[StepTestData]): step test data to be used for the
         collect step.
+      step_name (str): name to use for step data
 
     Returns:
       RecipeTestApi.step_data for the collect step.
@@ -135,8 +137,8 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       launch_step_data.append(
           self.step_data(
               '%s.launch.%s.trigger' % (prefix, results['name']),
-              self.m.swarming.trigger(
-                  [results['name']], initial_id=int(results['task_id']))))
+              self.m.swarming.trigger([results['name']],
+                                      initial_id=int(results['task_id']))))
 
     collect_step_data = self.m.swarming_retry.collect_data(
         task_results, iteration=iteration)
@@ -151,7 +153,8 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
 
     Args:
       failure (bool): Whether a test failed or not.
-      host_results (bool): Whether mock step data is being return for host tests
+      shard_name (str): name of the shard for step name
+      iteration (int): iteration of launch/collect step for step name
 
     Returns:
       RecipeTestApi.step_data for the extract_results step.
