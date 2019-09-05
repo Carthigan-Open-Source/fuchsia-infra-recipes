@@ -52,31 +52,6 @@ BOTANIST_DEVICE_CONFIG = '/etc/botanist/config.json'
 AUTHORIZED_KEY_PATH = 'data/ssh/authorized_keys'
 
 
-def create_task(api, request, *args, **kwargs):
-  # The base class of this class is inside api, so it can't be top-level.
-  class Task(api.swarming_retry.Task):
-
-    def __init__(self, api, request, *args, **kwargs):
-      super(Task, self).__init__(*args, api=api, **kwargs)
-      self.request = request
-
-    def launch(self):
-      metadata = self._api.swarming.trigger(
-          'trigger', [self.request], cancel_extra_tasks=True)
-      assert len(metadata) == 1
-      metadata = metadata[0]
-
-      attempt = self._api.swarming_retry.Attempt(
-          index=len(self.attempts),
-          task_ui_link=metadata.task_ui_link,
-          task_id=metadata.id,
-      )
-      self.attempts.append(attempt)
-      return attempt
-
-  return Task(*args, api=api, request=request, **kwargs)
-
-
 class FuchsiaTestResults(object):
   """Represents the result of testing of a Fuchsia build."""
 
@@ -271,6 +246,31 @@ class FuchsiaTestResults(object):
         if fail_str in contents:
           raise self._api.step.StepFailure(
               'Found failure string in log %s: %s' % (log_name, fail_str))
+
+
+def create_task(api, request, *args, **kwargs):
+  # The base class of this class is inside api, so it can't be top-level.
+  class Task(api.swarming_retry.Task):
+
+    def __init__(self, api, request, *args, **kwargs):
+      super(Task, self).__init__(*args, api=api, **kwargs)
+      self.request = request
+
+    def launch(self):
+      metadata = self._api.swarming.trigger(
+          'trigger', [self.request], cancel_extra_tasks=True)
+      assert len(metadata) == 1
+      metadata = metadata[0]
+
+      attempt = self._api.swarming_retry.Attempt(
+          index=len(self.attempts),
+          task_ui_link=metadata.task_ui_link,
+          task_id=metadata.id,
+      )
+      self.attempts.append(attempt)
+      return attempt
+
+  return Task(*args, api=api, request=request, **kwargs)
 
 
 class _ShardedTestRunner(object):
