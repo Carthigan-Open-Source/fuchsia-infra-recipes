@@ -243,6 +243,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
               '--format=json',
               filename,
           ],
+          ok_ret=(0, 1),
           stdout=self.m.json.output()).stdout
 
       for result in results:
