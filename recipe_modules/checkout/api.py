@@ -198,6 +198,8 @@ class CheckoutApi(recipe_api.RecipeApi):
     """
     self.m.gerrit.ensure()
 
+    is_integration_patch = (project == gerrit_change.project)
+
     # Fetch the project and update.
     details = self._get_change_details(gerrit_change)
     self.m.jiri.import_manifest(
@@ -224,13 +226,14 @@ class CheckoutApi(recipe_api.RecipeApi):
     # Handle patches.json, if present.
     self._apply_patchfile(path, gerrit_change)
 
-    self.m.jiri.update(
-        gc=True,
-        rebase_tracked=True,
-        local_manifest=True,
-        run_hooks=False,
-        fetch_packages=False,
-        timeout=timeout_secs)
+    if is_integration_patch:
+      self.m.jiri.update(
+          gc=True,
+          rebase_tracked=True,
+          local_manifest=True,
+          run_hooks=False,
+          fetch_packages=False,
+          timeout=timeout_secs)
 
     if run_hooks:
       self.m.jiri.run_hooks(local_manifest=True)
