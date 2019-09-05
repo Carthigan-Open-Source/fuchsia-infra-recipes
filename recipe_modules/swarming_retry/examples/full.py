@@ -13,16 +13,18 @@ DEPS = [
 ]
 
 PROPERTIES = {
-  'full': Property(
-      kind=bool,
-      default=False,
-      help="Whether to run six tasks or just one.",
-  ),
-  'internal_failure': Property(
-      kind=bool,
-      default=False,
-      help="Whether tasks report internal failures.",
-  ),
+    'full':
+        Property(
+            kind=bool,
+            default=False,
+            help='Whether to run six tasks or just one.',
+        ),
+    'internal_failure':
+        Property(
+            kind=bool,
+            default=False,
+            help='Whether tasks report internal failures.',
+        ),
 }
 
 
@@ -50,8 +52,8 @@ def create_task_class(api):
       if self._index % 2 == 0:
         kwargs['host'] = 'testhost'
       else:
-        kwargs['task_ui_link'] = (
-            'https://testhost/task?id=%s' % kwargs['task_id'])
+        kwargs['task_ui_link'] = ('https://testhost/task?id=%s' %
+                                  kwargs['task_id'])
 
       attempt = api.swarming_retry.Attempt(**kwargs)
       step = api.step('launch %s' % self.name, None)
@@ -60,6 +62,7 @@ def create_task_class(api):
       self._index += 1
       self.attempts.append(attempt)
       return attempt
+
   return Task
 
 
@@ -79,12 +82,12 @@ def create_internal_failure_task(api, name):
   return InternalFailureTask(name=name)
 
 
-def RunSteps(api, full, internal_failure):
+def RunSteps(api, full, internal_failure):  # pylint: disable=invalid-name
 
   if internal_failure:
-    _create_task = create_internal_failure_task
+    _create_task = create_internal_failure_task  # pylint: disable=invalid-name
   else:
-    _create_task = create_task
+    _create_task = create_task  # pylint: disable=invalid-name
 
   if full:
     tasks = [
@@ -108,7 +111,7 @@ def RunSteps(api, full, internal_failure):
   api.swarming_retry.raise_failures(tasks)
 
 
-def GenTests(api):
+def GenTests(api):  # pylint: disable=invalid-name
 
   test_api = api.swarming_retry
 

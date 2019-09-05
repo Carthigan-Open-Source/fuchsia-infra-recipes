@@ -99,7 +99,7 @@ class Task(object):
     Args:
       parent_step (Step): will always be 'passed tasks' or 'failed tasks'
       attempt (Attempt): the Attempt to present
-      kwargs (Dict): pass-through arguments for subclasses
+      **kwargs (Dict): pass-through arguments for subclasses
 
     This method will be invoked to show details of an Attempt. This base
     class method just creates a link to the swarming results from the task,
@@ -124,7 +124,7 @@ class Task(object):
       task_step (Step): assuming present() was not overridden, this will
         always be a step titled after the current task
       attempt (Attempt): the Attempt to present
-      kwargs (Dict): pass-through arguments for subclasses
+      **kwargs (Dict): pass-through arguments for subclasses
 
     This method will be invoked to show details of an Attempt. This base
     class method just creates a link to the swarming results from the task,
@@ -142,7 +142,7 @@ class Task(object):
     """Present this Task when summarizing results at the end of the run.
 
     Args:
-      kwargs (Dict): pass-through arguments for subclasses
+      **kwargs (Dict): pass-through arguments for subclasses
 
     This method will be invoked to show details of this Task. This base
     class method nests with the name of the task and loops over
@@ -180,8 +180,8 @@ class Task(object):
 class RetrySwarmingApi(recipe_api.RecipeApi):
   """Launch and retry swarming jobs until they pass or we hit max attempts."""
 
-  Task = Task
-  Attempt = Attempt
+  Task = Task  # pylint: disable=invalid-name
+  Attempt = Attempt  # pylint: disable=invalid-name
 
   def __init__(self, *args, **kwargs):
     super(RetrySwarmingApi, self).__init__(*args, **kwargs)
@@ -199,10 +199,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         self.m.swarming.TaskState.PENDING,
     }
 
-  def _launch_and_collect(self,
-                          tasks,
-                          max_attempts,
-                          collect_timeout,
+  def _launch_and_collect(self, tasks, max_attempts, collect_timeout,
                           collect_output_dir):
     """Launch necessary tasks and process those that complete.
 
@@ -245,6 +242,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
 
         with self.m.step.nest(task.name) as task_step:
           attempt = task.launch()
+          assert attempt.task_id not in self._tasks_by_id
           self._tasks_by_id[attempt.task_id] = task
           num_launches += 1
 
@@ -270,37 +268,40 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     num_missed_by_collect = len(task_ids) - len(results)
 
     with self.m.step.nest('process results'):
-      passed = []
-      failed = []
-      incomplete = []
+      passed_tasks = []
+      failed_tasks = []
+      incomplete_tasks = []
       for result in results:
         task = self._tasks_by_id[result.id]
         if not self._is_complete(result):
-          incomplete.append(task)
+          incomplete_tasks.append(task)
           continue
 
         task.attempts[-1].result = result
         task.process_result()
 
         if task.success:
-          passed.append(task)
+          passed_tasks.append(task)
         else:
-          failed.append(task)
+          failed_tasks.append(task)
 
-    for list_name, task_list in [('passed', passed), ('failed', failed)]:
+    for list_name, task_list in [
+        ('passed', passed_tasks),
+        ('failed', failed_tasks),
+    ]:
       if task_list:
         with self.m.step.nest('%s tasks' % list_name) as list_step:
           for task in task_list:
             task.present_status(list_step, task.attempts[-1])
         summary.append('%d %s' % (len(task_list), list_name))
 
-    if incomplete:
+    if incomplete_tasks:
       with self.m.step.nest('incomplete tasks') as list_step:
-        for task in incomplete:
+        for task in incomplete_tasks:
           # Always do minimal presentation of in-progress Attempts.
           name = '%s (%s)' % (task.name, task.attempts[-1].name)
           list_step.presentation.links[name] = task.attempts[-1].task_ui_link
-      summary.append('%d incomplete' % len(incomplete))
+      summary.append('%d incomplete' % len(incomplete_tasks))
 
     to_be_relaunched = [
         x for x in tasks if not x.success and len(x.attempts) < max_attempts
@@ -311,7 +312,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         if (not x.success and
             not x.in_progress and
             len(x.attempts) >= max_attempts)
-    ]
+    ]  # yapf: disable
     if failed_after_max_attempts:
       summary.append('%d failed after max attempts' %
                      len(failed_after_max_attempts))
@@ -319,7 +320,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     self.m.step.active_result.presentation.step_summary_text = ', '.join(
         summary)
 
-    return len(to_be_relaunched) + len(incomplete) + num_missed_by_collect
+    return len(to_be_relaunched) + len(incomplete_tasks) + num_missed_by_collect
 
   def run_tasks(self,
                 tasks,
@@ -363,32 +364,32 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
 
     Args:
       tasks (seq[Task]): tasks to examine
-      kwargs: extra args handled by subclasses of Task
+      **kwargs: extra args handled by subclasses of Task
     """
 
     # TODO(mohrr) add hooks to include task-specific data beyond pass/fail.
-    passed = [x for x in tasks if x.success]
-    failed = [x for x in tasks if not x.success]
+    passed_tasks = [x for x in tasks if x.success]
+    failed_tasks = [x for x in tasks if not x.success]
 
-    flaked = []
+    flaked_tasks = []
     with self.m.step.nest('passes') as step:
-      for task in passed:
+      for task in passed_tasks:
         task.present(category='passes', **kwargs)
         if len(task.attempts) > 1:
-          flaked.append(task)
-      step.presentation.step_summary_text = '%d passed' % len(passed)
+          flaked_tasks.append(task)
+      step.presentation.step_summary_text = '%d passed' % len(passed_tasks)
 
     with self.m.step.nest('flakes') as step:
-      for task in flaked:
+      for task in flaked_tasks:
         task.present(category='flakes', **kwargs)
-      step.presentation.step_summary_text = '%d flaked' % len(flaked)
+      step.presentation.step_summary_text = '%d flaked' % len(flaked_tasks)
 
     with self.m.step.nest('failures') as step:
-      for task in failed:
+      for task in failed_tasks:
         task.present(category='failures', **kwargs)
-      step.presentation.step_summary_text = '%d failed' % len(failed)
+      step.presentation.step_summary_text = '%d failed' % len(failed_tasks)
 
-    if not failed:
+    if not failed_tasks:
       self.m.step('all tasks passed', None)  # pragma: no cover
 
   def raise_failures(self, tasks):
