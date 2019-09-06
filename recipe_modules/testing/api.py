@@ -248,13 +248,25 @@ class FuchsiaTestResults(object):
               'Found failure string in log %s: %s' % (log_name, fail_str))
 
 
-def create_task(api, request, *args, **kwargs):
-  # The base class of this class is inside api, so it can't be top-level.
+def create_task(api, *args, **kwargs):
+  """Create a Task object.
+
+  The base class of the class is inside the api object, so it can't be
+  top-level or otherwise defined at module load time. Defining it in this
+  function as an alternative.
+
+  For full args list see Task.__init__ a few lines down.
+  """
+
   class Task(api.swarming_retry.Task):
 
-    def __init__(self, api, request, *args, **kwargs):
+    def __init__(self, api, request, uses_legacy_qemu, targets_fuchsia,
+                 original_build_artifacts, *args, **kwargs):
       super(Task, self).__init__(*args, api=api, **kwargs)
       self.request = request
+      self._uses_legacy_qemu = uses_legacy_qemu
+      self._targets_fuchsia = targets_fuchsia
+      self._original_build_artifacts = original_build_artifacts
 
     def launch(self):
       metadata = self._api.swarming.trigger(
@@ -262,7 +274,7 @@ def create_task(api, request, *args, **kwargs):
       assert len(metadata) == 1
       metadata = metadata[0]
 
-      attempt = self._api.swarming_retry.Attempt(
+      attempt = api.swarming_retry.Attempt(
           index=len(self.attempts),
           task_ui_link=metadata.task_ui_link,
           task_id=metadata.id,
@@ -270,7 +282,214 @@ def create_task(api, request, *args, **kwargs):
       self.attempts.append(attempt)
       return attempt
 
-  return Task(*args, api=api, request=request, **kwargs)
+    def process_result(self):
+      """Unpacks the results archive produced by a test shard."""
+
+      attempt = self.attempts[-1]
+      assert attempt.result
+      result = attempt.result
+
+      if result.state == self._api.swarming.TaskState.TIMED_OUT:
+        attempt.failure_reason = 'timed out'
+
+      attempt.logs = {}
+      attempt.test_results = None
+
+      with self._api.step.nest(result.name, status='last'):
+        try:
+          attempt.symbolizer_json_output = self._api.path['cleanup'].join(
+              '%s-%d-%s' % (self.name, attempt.index, SYMBOLIZER_OUTPUT_JSON))
+          attempt.symbolizer_output = result.output_dir.join(SYMBOLIZED_LOG)
+
+          # Figure out what happened to the swarming task.
+          if result.output and attempt.symbolizer_json_output:
+            # Always symbolize the result output if present in this case.
+            with self._api.context(
+                cwd=self._original_build_artifacts.fuchsia_build_dir):
+              attempt.logs['symbolized log'] = self._api.testing.symbolize(
+                  symbolize_tool=self._original_build_artifacts.symbolize_tool,
+                  ids_txt=self._original_build_artifacts.ids,
+                  llvm_symbolizer=self._original_build_artifacts.llvm_symbolizer,
+                  data=result.output,
+                  json_output=attempt.symbolizer_json_output,
+                  symbolizer_output=attempt.symbolizer_output)
+
+          attempt.logs['kernel log'] = result.output.split('\n')
+
+          if 'KERNEL PANIC' in result.output:
+            attempt.failure_reason = 'KERNEL PANIC'  # pragma: no cover
+
+          if result.success:
+            self._process_outputs(attempt)
+
+        except recipe_api.StepFailure as e:  # pragma: no cover
+          error_step = self._api.step('exception', None)
+          error_step.presentation.step_summary_text = str(e)
+          import traceback
+          error_step.presentation.logs['exception'] = (
+              traceback.format_exc().splitlines())
+          attempt.failure_reason = 'exception during result processing'
+
+        # Add passing step at end so parent step always passes (since
+        # parent step has status='last'). Any errors will be shown when
+        # presenting results.
+        self._api.step('always pass', None)
+
+    def _process_outputs(self, attempt):
+      """Reads the test results and output files of a swarming TaskResult.
+
+      Sets attempt.test_results if successful.
+      """
+
+      assert attempt.result
+      result = attempt.result
+
+      attempt.test_outputs = result.isolated_outputs.url
+
+      # Extract results if the task was not subject to an infra failure;
+      # otherwise, a step failure will be raised on exiting the
+      # defer_results() scope.
+      attempt.test_results_archive = None
+      for relative_path, absolute_path in sorted(result.outputs.iteritems()):
+        if relative_path in [
+            TEST_RESULTS_ARCHIVE_NAME, TEST_RESULTS_MINFS_NAME
+        ]:
+          attempt.test_results_archive = absolute_path
+
+      assert attempt.test_results_archive, (
+          'test archive not found amongst outputs of task %s' % result.name)
+      self._parse_test_results(attempt)
+
+      # Delete the archive so it doesn't get uploaded with the other files in
+      # the swarming task's output directory.
+      self._api.file.remove(
+          'remove %s' % self._api.path.basename(attempt.test_results_archive),
+          attempt.test_results_archive)
+
+    def _parse_test_results(self, attempt):
+      assert attempt.result
+      result = attempt.result
+
+      results_dir = self._api.testing.results_dir_on_host.join(result.id)
+      test_results_map = self._api.testing._extract_test_results_archive(
+          step_name='extract',
+          archive_path=attempt.test_results_archive,
+          leak_to=results_dir,
+          is_minfs=self._uses_legacy_qemu,
+      )
+
+      attempt.test_results = FuchsiaTestResults(
+          env_name=result.name,
+          from_fuchsia=self._targets_fuchsia,
+          results_dir=results_dir,
+          zircon_kernel_log=result.output,
+          outputs=test_results_map,
+          api=api,
+          symbolizer_json_output=attempt.symbolizer_json_output,
+          symbolizer_output=attempt.symbolizer_output,
+          output_dir=result.output_dir,
+      )
+
+      failed_tests = attempt.test_results.failed_test_outputs
+      if failed_tests:
+        attempt.failure_reason = '%d test(s) failed' % len(failed_tests)
+
+    def present_status(self, parent_step, attempt, **kwargs):
+      """Present an Attempt while showing progress in launch/collect step.
+
+      Args:
+        parent_step (Step): will always be 'passed tasks' or 'failed tasks'
+        attempt (Attempt): the Attempt to present
+      """
+      del kwargs, parent_step  # Unused.
+      with api.step.nest('%s (%s)' % (self.name, attempt.name)) as step:
+        self._present(
+            step, attempt, show_failures_in_red=False, show_passed=False)
+
+    def present_attempt(self, task_step, attempt, category=None):
+      """Present an Attempt when summarizing results at the end of the run.
+
+      Args:
+        task_step (Step): assuming present() was not overridden, this will
+          always be a step titled after the current task
+        attempt (Attempt): the Attempt to present
+      """
+      del task_step  # Unused.
+      show_failures_in_red = True
+      if category == 'passes':
+        show_failures_in_red = False
+
+      with api.step.nest(
+          '%s (%s)' %
+          (attempt.name, 'pass' if attempt.success else 'fail')) as step:
+        self._present(
+            step,
+            attempt,
+            show_failures_in_red=show_failures_in_red,
+            show_passed=True)
+
+    def _present(self, step, attempt, show_failures_in_red, show_passed):
+      """Present an Attempt.
+
+      Choosing to do largely the same thing for both kinds of presentations.
+      """
+
+      if attempt.failure_reason:
+        step.presentation.step_summary_text = attempt.failure_reason
+
+      for log, data in attempt.logs.iteritems():
+        step.presentation.logs[log] = data
+
+      if attempt.test_results:
+        test_results = attempt.test_results
+
+        # Log the contents of each output file mentioned in the summary.
+        # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
+        for name, path in test_results.summary.get('outputs', {}).iteritems():
+          step.presentation.logs[name] = test_results.outputs[path].split('\n')
+
+        for test, output in test_results.failed_test_outputs.iteritems():
+          self._report_test_result(
+              test,
+              output,
+              passed=False,
+              show_failures_in_red=show_failures_in_red)
+
+        with self._api.step.nest('all passed tests') as passed_tests_step:
+          passed_tests = test_results.passed_test_outputs
+          passed_tests_step.presentation.step_summary_text = (
+              '%d passed tests' % len(passed_tests))
+          if show_passed:
+            for test, output in passed_tests.iteritems():
+              self._report_test_result(test, output, passed=True)
+
+      for log_name in [SYSLOG_NAME, SERIAL_LOG_NAME]:
+        if log_name in attempt.result.outputs:
+          self._present_output_file(
+              name=log_name, path=attempt.result.outputs[log_name], step=step)
+
+    def _report_test_result(self,
+                            test,
+                            output,
+                            passed,
+                            show_failures_in_red=True):
+      if not passed:
+        test = 'failed: %s' % test
+      step_result = self._api.step(test, None)
+      step_result.presentation.logs['stdio'] = output.split('\n')
+      if not passed and show_failures_in_red:
+        step_result.presentation.status = self._api.step.FAILURE
+
+    def _present_output_file(self, name, path, step):
+      """Records file contents to the test results step's presentation."""
+      contents = self._api.file.read_text(
+          'read %s' % name,
+          path,
+          test_data='extra log contents',
+      )
+      step.presentation.logs[name] = contents.splitlines()
+
+  return Task(*args, api=api, **kwargs)
 
 
 class _ShardedTestRunner(object):
@@ -297,40 +516,46 @@ class _ShardedTestRunner(object):
     self._targets_fuchsia = {
         shard.name: shard.targets_fuchsia for shard in self._shards
     }
+    self.tasks = []
 
   def run_tests(self):
     """Runs all the test shards and outputs a FuchsiaTestResults object for
     each shard.
     """
-    tasks = self._generate_swarming_tasks()
+    self._generate_swarming_tasks()
 
     # TODO(fxb/35021) get max_attempts and collect_timeout from properties
     # or specs.
     self._api.swarming_retry.run_tasks(
-        tasks=tasks,
+        tasks=self.tasks,
         collect_output_dir=self._swarming_output_dir,
     )
 
-    # TODO(fxb/35021) add callbacks to swarming_retry to handle presentation
-    # of tests within tasks instead of just tasks
-    task_results = [x.result for x in tasks]
-    return self._present_results(task_results)
+    self._api.swarming_retry.present_tasks(tasks=self.tasks)
+
+    test_results = [
+        x.attempts[-1].test_results
+        for x in self.tasks
+        if x.attempts[-1].test_results
+    ]
+    return test_results
 
   def _generate_swarming_tasks(self):
-    tasks = []
+    self.tasks = []
     for shard in self._shards:
       with self._api.step.nest('shard %s' % shard.name):
         # Copy the build_artifacts object to be modified for each shard.
         build_artifacts = copy.deepcopy(self._original_build_artifacts)
         self._install_test_files(shard, build_artifacts)
-        tasks.append(
+        self.tasks.append(
             create_task(
                 api=self._api,
                 name=shard.name,
                 request=self._construct_task_request(shard, build_artifacts),
+                original_build_artifacts=self._original_build_artifacts,
+                uses_legacy_qemu=self._uses_legacy_qemu[shard.name],
+                targets_fuchsia=self._targets_fuchsia[shard.name],
             ))
-
-    return tasks
 
   def _install_test_files(self, shard, build_artifacts):
     test_list_path = self._create_test_list(shard)
@@ -555,124 +780,6 @@ class _ShardedTestRunner(object):
     # behavior).
     return {k: v for k, v in env_vars.iteritems() if v}
 
-  def _present_results(self, task_results):
-    """Parses the swarming task results and produces and logs the test results.
-    """
-    fuchsia_test_results = []
-    with self._api.step.defer_results():
-      for task_result in task_results:
-        with self._api.step.nest('%s test results' % task_result.name):
-          test_results_step = self._api.step.active_result
-          symbolizer_json_output = self._api.path['cleanup'].join(
-              task_result.name + '-' + SYMBOLIZER_OUTPUT_JSON)
-          symbolizer_output = task_result.output_dir.join(SYMBOLIZED_LOG)
-          # Figure out what happened to the swarming task.
-          self._api.testing.analyze_task_result(
-              result=task_result,
-              ids_txt=self._original_build_artifacts.ids,
-              fuchsia_build_dir=self._original_build_artifacts.fuchsia_build_dir,
-              symbolizer_json_output=symbolizer_json_output,
-              symbolize_tool=self._original_build_artifacts.symbolize_tool,
-              llvm_symbolizer=self._original_build_artifacts.llvm_symbolizer,
-              symbolizer_output=symbolizer_output)
-          if task_result.success:
-            test_results = self._process_task_outputs(task_result,
-                                                      test_results_step,
-                                                      symbolizer_json_output,
-                                                      symbolizer_output)
-            if test_results:
-              fuchsia_test_results.append(test_results)
-          # Whether the task was successful or not, we want to display the
-          # syslog and serial log to aid in debugging.
-          self._present_task_logs(task_result, test_results_step)
-
-    return fuchsia_test_results
-
-  def _process_task_outputs(self, task_result, test_results_step,
-                            symbolizer_json_output, symbolizer_output):
-    """Reads the test results and output files of a swarming TaskResult and
-    returns a corresponding FuchsiaTestResults object.
-
-    If the parsing fails, the returned FuchsiaTestResults will be None.
-    """
-    test_results_step.presentation.links['test outputs'] = (
-        task_result.isolated_outputs.url)
-
-    # Extract results if the task was not subject to an infra failure;
-    # otherwise, a step failure will be raised on exiting the defer_results()
-    # scope.
-    test_results_archive = None
-    for relative_path, absolute_path in sorted(task_result.outputs.iteritems()):
-      if relative_path in [TEST_RESULTS_ARCHIVE_NAME, TEST_RESULTS_MINFS_NAME]:
-        test_results_archive = absolute_path
-
-    assert test_results_archive, (
-        'test archive not found amongst outputs of task %s' % task_result.name)
-    test_results = self._parse_test_results(task_result, test_results_archive,
-                                            test_results_step,
-                                            symbolizer_json_output,
-                                            symbolizer_output)
-    # Delete the archive so it doesn't get uploaded with the other files in
-    # the swarming task's output directory.
-    self._api.file.remove(
-        'remove %s' % self._api.path.basename(test_results_archive),
-        test_results_archive)
-    return test_results
-
-  def _parse_test_results(self, task_result, results_archive_path,
-                          test_results_step, symbolizer_json_output,
-                          symbolizer_output):
-    """Unpacks the results archive produced by a test shard.
-
-    Returns a FuchsiaTestResults object whose outputs correspond to the
-    contents of the archive.
-    """
-    results_dir = self._api.testing.results_dir_on_host.join(task_result.id)
-    deferred_test_results_map = self._api.testing._extract_test_results_archive(
-        step_name='extract',
-        archive_path=results_archive_path,
-        # Write test results to the a subdirectory of |results_dir_on_host|
-        # so as not to collide with host test results.
-        leak_to=results_dir,
-        is_minfs=self._uses_legacy_qemu[task_result.name],
-    )
-
-    # If extraction failed, a step failure will raised on exiting the
-    # defer_results() scope. Otherwise, analyze and return the results.
-    if not deferred_test_results_map.is_ok:  # pragma: no cover
-      return None
-    test_results = self._api.testing.FuchsiaTestResults(
-        env_name=task_result.name,
-        from_fuchsia=self._targets_fuchsia[task_result.name],
-        results_dir=results_dir,
-        zircon_kernel_log=task_result.output,
-        outputs=deferred_test_results_map.get_result(),
-        api=self._api,
-        symbolizer_json_output=symbolizer_json_output,
-        symbolizer_output=symbolizer_output,
-        output_dir=task_result.output_dir,
-    )
-    self._api.testing.analyze_test_results(
-        test_results, presentation=test_results_step.presentation)
-    return test_results
-
-  def _present_task_logs(self, task_result, test_results_step):
-    for log_name in [SYSLOG_NAME, SERIAL_LOG_NAME]:
-      if log_name in task_result.outputs:
-        self._present_output_file(
-            name=log_name,
-            path=task_result.outputs[log_name],
-            step=test_results_step)
-
-  def _present_output_file(self, name, path, step):
-    """Records file contents to the test results step's presentation."""
-    contents = self._api.file.read_text(
-        'read %s' % name,
-        path,
-        test_data='extra log contents',
-    ).get_result()
-    step.presentation.logs[name] = contents.splitlines()
-
 
 class FuchsiaTestApi(recipe_api.RecipeApi):
   """An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds."""
@@ -815,15 +922,15 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     step_result.presentation.links['index.html'] = self.m.gsutil._http_url(
         gcs_bucket, self.m.gsutil.join(dst, 'index.html'), True)
 
-  def _symbolize(self,
-                 symbolize_tool,
-                 llvm_symbolizer,
-                 data,
-                 level='debug',
-                 build_id_dirs=(),
-                 ids_txt=None,
-                 json_output=None,
-                 symbolizer_output=None):
+  def symbolize(self,
+                symbolize_tool,
+                llvm_symbolizer,
+                data,
+                level='debug',
+                build_id_dirs=(),
+                ids_txt=None,
+                json_output=None,
+                symbolizer_output=None):
     """Invokes zircon's symbolization script to symbolize the given data.
 
     Args:
@@ -837,6 +944,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       ids_txt: Ids of the build artifacts.
       json_output: A string with the path to save the symbolizer json output to.
       symbolizer_output: A string with the path to save the symbolizer output to.
+
+    Returns:
+      Symbolizer output, split into lines.
     """
     assert build_id_dirs or ids_txt,\
         'one of ids.txt or a build-id directory must be supplied'
@@ -871,6 +981,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     symbolized_lines = symbolize_result.stdout.splitlines()
     if symbolized_lines:
       prev_step.presentation.logs['symbolized logs'] = symbolized_lines
+    return symbolized_lines
 
   def _isolate_build_artifacts(self, isolate_tree, build_artifacts, shard=None):
     """Populates a tree with build artifacts and isolates it.
@@ -1481,7 +1592,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if result.output and symbolizer_json_output:
       # Always symbolize the result output if present in this case.
       with self.m.context(cwd=fuchsia_build_dir):
-        self._symbolize(
+        self.symbolize(
             symbolize_tool=symbolize_tool,
             ids_txt=ids_txt,
             build_id_dirs=build_id_dirs,
@@ -1519,7 +1630,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     # Report timeouts as red, not purple, as it is likelier that the task is
     # timing out due to a bug in the system under test.
     if task_result.state == self.m.swarming.TaskState.TIMED_OUT:
-      status = self.m.step.FAILURE
+      status = self.m.step.FAILURE  # pragma: no cover
     else:
       status = self.m.step.EXCEPTION
     step.presentation.status = status

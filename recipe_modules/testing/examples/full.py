@@ -303,6 +303,11 @@ def GenTests(api):
           test_task_data('Linux'),
           api.testing.args_test_data(),
       ])
+
+  # fuchsia-0000 passes the first time.
+  # fuchsia-0001 has tests that always fail.
+  # fuchsia-0002 always times out.
+  # fuchsia-0003 has tests that fail the first time but pass the second time.
   yield api.testing.test(
       'test_in_shards_mixed_failure',
       clear_default_steps=True,
@@ -344,6 +349,17 @@ def GenTests(api):
                   ],
                   dimensions=dict(device_type='QEMU'),
               ),
+              api.testsharder.shard(
+                  name='fuchsia-0003',
+                  tests=[
+                      api.testsharder.test(
+                          name='test3',
+                          path='/path/to/test3',
+                          os='fuchsia',
+                      )
+                  ],
+                  dimensions=dict(device_type='NUC'),
+              ),
           ]),
           api.testing.task_retry_step_data([
               api.swarming.task_result(
@@ -362,17 +378,40 @@ def GenTests(api):
                   state=api.swarming.TaskState.TIMED_OUT,
                   outputs=['serial.txt', 'syslog.txt'],
               ),
+              api.swarming.task_result(
+                  id='910',
+                  name='fuchsia-0003',
+                  outputs=test_task_outputs,
+              ),
           ], iteration=0),
           api.testing.task_retry_step_data([
+              api.swarming.task_result(
+                  id='711',
+                  name='fuchsia-0001',
+                  outputs=test_task_outputs,
+              ),
               api.swarming.task_result(
                   id='811',
                   name='fuchsia-0002',
                   state=api.swarming.TaskState.TIMED_OUT,
                   outputs=['serial.txt', 'syslog.txt'],
               ),
+              api.swarming.task_result(
+                  id='911',
+                  name='fuchsia-0003',
+                  outputs=test_task_outputs,
+              ),
           ], iteration=1),
-          api.testing.test_step_data(shard_name='fuchsia-0000'),
-          api.testing.test_step_data(shard_name='fuchsia-0001', failure=True),
+          api.testing.test_step_data(
+              shard_name='fuchsia-0000', iteration=0),
+          api.testing.test_step_data(
+              shard_name='fuchsia-0001', failure=True, iteration=0),
+          api.testing.test_step_data(
+              shard_name='fuchsia-0001', failure=True, iteration=1),
+          api.testing.test_step_data(
+              shard_name='fuchsia-0003', failure=True, iteration=0),
+          api.testing.test_step_data(
+              shard_name='fuchsia-0003', iteration=1),
           api.testing.args_test_data(),
       ])
   yield (api.testing.test(
