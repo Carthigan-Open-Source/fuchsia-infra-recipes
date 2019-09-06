@@ -2211,6 +2211,7 @@
       "-json-output",
       "[CLEANUP]/symbolizer-output.json"
     ],
+    "cwd": "[START_DIR]/out/default",
     "infra_step": true,
     "name": "collect results for \"before\" revision.boot 1 of 2.task results.symbolize logs",
     "stdin": "hello world!",
@@ -2329,6 +2330,7 @@
       "-json-output",
       "[CLEANUP]/symbolizer-output.json"
     ],
+    "cwd": "[START_DIR]/out/default",
     "infra_step": true,
     "name": "collect results for \"before\" revision.boot 2 of 2.task results.symbolize logs",
     "stdin": "hello world!",
@@ -2462,6 +2464,7 @@
       "-json-output",
       "[CLEANUP]/symbolizer-output.json"
     ],
+    "cwd": "[START_DIR]/out/default",
     "infra_step": true,
     "name": "collect results for \"after\" revision.boot 1 of 2.task results.symbolize logs",
     "stdin": "hello world!",
@@ -2580,6 +2583,7 @@
       "-json-output",
       "[CLEANUP]/symbolizer-output.json"
     ],
+    "cwd": "[START_DIR]/out/default",
     "infra_step": true,
     "name": "collect results for \"after\" revision.boot 2 of 2.task results.symbolize logs",
     "stdin": "hello world!",

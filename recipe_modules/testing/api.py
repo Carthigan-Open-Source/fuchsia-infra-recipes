@@ -570,6 +570,7 @@ class _ShardedTestRunner(object):
           self._api.testing.analyze_task_result(
               result=task_result,
               ids_txt=self._original_build_artifacts.ids,
+              fuchsia_build_dir=self._original_build_artifacts.fuchsia_build_dir,
               symbolizer_json_output=symbolizer_json_output,
               symbolize_tool=self._original_build_artifacts.symbolize_tool,
               llvm_symbolizer=self._original_build_artifacts.llvm_symbolizer,
@@ -1362,6 +1363,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         self.analyze_task_result(
             result=result,
             ids_txt=build_artifacts.ids,
+            fuchsia_build_dir=build_artifacts.fuchsia_build_dir,
             symbolizer_json_output=symbolizer_json_output,
             symbolize_tool=build_artifacts.symbolize_tool,
             llvm_symbolizer=build_artifacts.llvm_symbolizer,
@@ -1453,6 +1455,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                           llvm_symbolizer,
                           build_id_dirs=(),
                           ids_txt=None,
+                          fuchsia_build_dir=None,
                           symbolizer_json_output=None,
                           symbolizer_output=None):
     """Analyzes a swarming.TaskResult and reports results as a step.
@@ -1465,6 +1468,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       build_id_dirs (seq(Path)): A list of build-id directories.
       ids_txt (Path|None): The path to the ids.txt file, which maps ELF
         build-ids, to file paths.
+      fuchsia_build_dir (Path|None): The path to run symbolizer in, which
+        matches relative pathing in ids.txt.
       symbolizer_json_output (Path|None): A path to a file to write symbolized
         output.
 
@@ -1475,14 +1480,15 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     prev_step = self.m.step.active_result
     if result.output and symbolizer_json_output:
       # Always symbolize the result output if present in this case.
-      self._symbolize(
-          symbolize_tool=symbolize_tool,
-          ids_txt=ids_txt,
-          build_id_dirs=build_id_dirs,
-          llvm_symbolizer=llvm_symbolizer,
-          data=result.output,
-          json_output=symbolizer_json_output,
-          symbolizer_output=symbolizer_output)
+      with self.m.context(cwd=fuchsia_build_dir):
+        self._symbolize(
+            symbolize_tool=symbolize_tool,
+            ids_txt=ids_txt,
+            build_id_dirs=build_id_dirs,
+            llvm_symbolizer=llvm_symbolizer,
+            data=result.output,
+            json_output=symbolizer_json_output,
+            symbolizer_output=symbolizer_output)
     kernel_output_lines = result.output.split('\n')
     prev_step.presentation.logs['kernel log'] = kernel_output_lines
 

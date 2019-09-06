@@ -586,6 +586,7 @@
       "-json-output",
       "[CLEANUP]/Linux-symbolizer-output.json"
     ],
+    "cwd": "[CLEANUP]/build-artifacts_tmp_1",
     "infra_step": true,
     "name": "Linux test results.symbolize logs",
     "stdin": "hello world!",

@@ -689,6 +689,7 @@
       "-json-output",
       "[CLEANUP]/QEMU-symbolizer-output.json"
     ],
+    "cwd": "[CLEANUP]/build-artifacts_tmp_2",
     "infra_step": true,
     "name": "QEMU test results.symbolize logs",
     "stdin": "hello world!",

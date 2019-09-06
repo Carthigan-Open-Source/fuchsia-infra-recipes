@@ -1158,6 +1158,7 @@
       "-json-output",
       "[CLEANUP]/symbolizer-output.json"
     ],
+    "cwd": "[START_DIR]/out/default",
     "infra_step": true,
     "name": "task results.symbolize logs",
     "stdin": "hello world!",

@@ -1205,6 +1205,7 @@
       "-json-output",
       "[CLEANUP]/fuchsia-0000-symbolizer-output.json"
     ],
+    "cwd": "[CLEANUP]/build-artifacts_tmp_1",
     "infra_step": true,
     "name": "fuchsia-0000 test results.symbolize logs",
     "stdin": "hello world!",
@@ -1336,6 +1337,7 @@
       "-json-output",
       "[CLEANUP]/fuchsia-0001-symbolizer-output.json"
     ],
+    "cwd": "[CLEANUP]/build-artifacts_tmp_1",
     "infra_step": true,
     "name": "fuchsia-0001 test results.symbolize logs",
     "stdin": "hello world!",
@@ -1502,6 +1504,7 @@
       "-json-output",
       "[CLEANUP]/fuchsia-0002-symbolizer-output.json"
     ],
+    "cwd": "[CLEANUP]/build-artifacts_tmp_1",
     "infra_step": true,
     "name": "fuchsia-0002 test results.symbolize logs",
     "stdin": "hello world!",

@@ -1318,6 +1318,7 @@
       "-json-output",
       "[CLEANUP]/QEMU-symbolizer-output.json"
     ],
+    "cwd": "[START_DIR]/out/default",
     "infra_step": true,
     "name": "QEMU test results.symbolize logs",
     "stdin": "hello world!",

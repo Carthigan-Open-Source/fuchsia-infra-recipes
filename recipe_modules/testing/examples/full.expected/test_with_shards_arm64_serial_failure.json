@@ -614,6 +614,7 @@
       "-json-output",
       "[CLEANUP]/Vim2-symbolizer-output.json"
     ],
+    "cwd": "[CLEANUP]/build-artifacts_tmp_1",
     "infra_step": true,
     "name": "Vim2 test results.symbolize logs",
     "stdin": "hello world!",
