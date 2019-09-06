@@ -79,8 +79,7 @@ COMMIT_MESSAGE = """[roll] Roll {project} {old}..{new} ({count} commits)
 {commits}
 
 Test: CQ
-CQ-Do-Not-Cancel-Tryjobs: true
-"""
+CQ-Do-Not-Cancel-Tryjobs: true"""
 
 
 def SsoToHttps(remote):

@@ -77,8 +77,7 @@ From: {old_version}
 To: {version}
 
 Test: CQ
-CQ-Do-Not-Cancel-Tryjobs: true
-"""
+CQ-Do-Not-Cancel-Tryjobs: true"""
 
 CIPD_URL = 'https://chrome-infra-packages.appspot.com/p/{package}/+/{version}'
 

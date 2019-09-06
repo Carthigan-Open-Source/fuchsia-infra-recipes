@@ -85,8 +85,7 @@ COMMIT_SUBJECT = '''\
 {logs}
 
 Test: CQ
-CQ-Do-Not-Cancel-Tryjobs: true
-'''
+CQ-Do-Not-Cancel-Tryjobs: true'''
 
 LOCAL_IMPORT_FORMAT = '''\
 <manifest>
