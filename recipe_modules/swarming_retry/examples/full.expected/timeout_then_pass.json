@@ -112,6 +112,13 @@
   },
   {
     "cmd": [],
+    "name": "launch/collect.0.process results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "launch/collect.0.failed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -189,6 +196,13 @@
       "@@@STEP_LOG_LINE@task stdout+stderr: task@hello world!@@@",
       "@@@STEP_LOG_END@task stdout+stderr: task@@@",
       "@@@STEP_LINK@task isolated outputs: task@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.1.process results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

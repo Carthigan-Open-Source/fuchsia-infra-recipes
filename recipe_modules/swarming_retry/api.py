@@ -22,6 +22,10 @@ class Attempt(object):
   task_ui_link = attr.ib(type=str, default=None)
   # api.swarming.TaskResult from api.swarming.collect() call.
   result = attr.ib(default=None)
+  # This attribute should be set by overrides of Task.process_result(). It
+  # indicates that even though at the swarming level the task may have
+  # passed something failed inside that larger task.
+  failure_reason = attr.ib(type=str, default='')
 
   def __attrs_post_init__(self):
     # The led module gives the host and the id, but the swarming module
@@ -43,6 +47,9 @@ class Attempt(object):
   # In some cases may need to examine isolated output to determine pass/fail.
   @property
   def success(self):
+    if self.failure_reason:
+      return False
+
     if not self.result:
       return False
 
@@ -67,6 +74,91 @@ class Task(object):
     self._api = api
     self.name = name
     self.attempts = []
+
+  def process_result(self):
+    """Examine the result in the last attempt for failures.
+
+    Subclasses can set self.attempts[-1].failure_reason if they find a
+    failure inside self.attempts[-1].result. failure_reason should be a
+    short summary of the failure (< 50 chars).
+
+    This is invoked shortly after api.swarming.collect() returns that a
+    task completed. It cannot assume the swarming task completed
+    successfully.
+
+    This is a no-op here but can be overridden by subclasses.
+
+    Returns:
+      None
+    """
+    pass
+
+  def present_status(self, parent_step, attempt, **kwargs):
+    """Present an Attempt while showing progress in launch/collect step.
+
+    Args:
+      parent_step (Step): will always be 'passed tasks' or 'failed tasks'
+      attempt (Attempt): the Attempt to present
+      kwargs (Dict): pass-through arguments for subclasses
+
+    This method will be invoked to show details of an Attempt. This base
+    class method just creates a link to the swarming results from the task,
+    but subclasses are free to create a step with much more elaborate
+    details of results.
+
+    This is only invoked for completed tasks. Identical code is used for
+    incomplete tasks, except it's not in Task so it can't be overridden, so
+    subclasses don't need to handle incomplete tasks.
+
+    Returns:
+      None
+    """
+    del kwargs  # Unused.
+    name = '%s (%s)' % (self.name, attempt.name)
+    parent_step.presentation.links[name] = attempt.task_ui_link
+
+  def present_attempt(self, task_step, attempt, **kwargs):
+    """Present an Attempt when summarizing results at the end of the run.
+
+    Args:
+      task_step (Step): assuming present() was not overridden, this will
+        always be a step titled after the current task
+      attempt (Attempt): the Attempt to present
+      kwargs (Dict): pass-through arguments for subclasses
+
+    This method will be invoked to show details of an Attempt. This base
+    class method just creates a link to the swarming results from the task,
+    but subclasses are free to create a step with much more elaborate
+    details of results.
+
+    Returns:
+      None
+    """
+    del kwargs  # Unused.
+    name = '%s (%s)' % (attempt.name, 'pass' if attempt.success else 'fail')
+    task_step.presentation.links[name] = attempt.task_ui_link
+
+  def present(self, **kwargs):
+    """Present this Task when summarizing results at the end of the run.
+
+    Args:
+      kwargs (Dict): pass-through arguments for subclasses
+
+    This method will be invoked to show details of this Task. This base
+    class method nests with the name of the task and loops over
+    Attempts, but subclasses are free to do something more elaborate.
+
+    Returns:
+      None
+    """
+    with self._api.step.nest(self.name) as task_step:
+      for attempt in self.attempts:
+        self.present_attempt(task_step, attempt, **kwargs)
+
+      if self.success:
+        task_step.presentation.status = self._api.step.SUCCESS
+      else:
+        task_step.presentation.status = self._api.step.FAILURE
 
   @property
   def success(self):
@@ -177,30 +269,38 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     # (This also makes testing this module much easier.)
     num_missed_by_collect = len(task_ids) - len(results)
 
-    completed = [result for result in results if self._is_complete(result)]
-    incomplete = [
-        result for result in results if not self._is_complete(result)
-    ]
-    # TODO(fxb/35021) Need a more flexible way of determining pass/fail.
-    failed = [result for result in completed if not result.success]
-    passed = [result for result in completed if result.success]
+    with self.m.step.nest('process results'):
+      passed = []
+      failed = []
+      incomplete = []
+      for result in results:
+        task = self._tasks_by_id[result.id]
+        if not self._is_complete(result):
+          incomplete.append(task)
+          continue
 
-    def present_task_list(list_name, task_list):
-      """Create a step with swarming links to each task."""
+        task.attempts[-1].result = result
+        task.process_result()
+
+        if task.success:
+          passed.append(task)
+        else:
+          failed.append(task)
+
+    for list_name, task_list in [('passed', passed), ('failed', failed)]:
       if task_list:
         with self.m.step.nest('%s tasks' % list_name) as list_step:
-          for result in task_list:
-            task = self._tasks_by_id[result.id]
-            attempt = task.attempts[-1]
-            name = '%s (%s)' % (task.name, attempt.name)
-            list_step.presentation.links[name] = attempt.task_ui_link
-            if self._is_complete(result):
-              attempt.result = result
+          for task in task_list:
+            task.present_status(list_step, task.attempts[-1])
         summary.append('%d %s' % (len(task_list), list_name))
 
-    present_task_list('passed', passed)
-    present_task_list('failed', failed)
-    present_task_list('incomplete', incomplete)
+    if incomplete:
+      with self.m.step.nest('incomplete tasks') as list_step:
+        for task in incomplete:
+          # Always do minimal presentation of in-progress Attempts.
+          name = '%s (%s)' % (task.name, task.attempts[-1].name)
+          list_step.presentation.links[name] = task.attempts[-1].task_ui_link
+      summary.append('%d incomplete' % len(incomplete))
 
     to_be_relaunched = [
         x for x in tasks if not x.success and len(x.attempts) < max_attempts
@@ -253,18 +353,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     failed = [x for x in tasks if not x.success]
     return len(failed)
 
-  def _add_result_step(self, task):
-    """Create a new step with the swarming links."""
-    step = self.m.step(task.name, None)
-    for attempt in task.attempts:
-      name = '%s (%s)' % (attempt.name, 'pass' if attempt.success else 'fail')
-      step.presentation.links[name] = attempt.task_ui_link
-    if task.success:
-      step.presentation.status = self.m.step.SUCCESS
-    else:
-      step.presentation.status = self.m.step.FAILURE
-
-  def present_tasks(self, tasks):
+  def present_tasks(self, tasks, **kwargs):
     """Present results as steps.
 
     Examine tasks for pass/fail status and create step data for displaying
@@ -274,6 +363,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
 
     Args:
       tasks (seq[Task]): tasks to examine
+      kwargs: extra args handled by subclasses of Task
     """
 
     # TODO(mohrr) add hooks to include task-specific data beyond pass/fail.
@@ -283,19 +373,19 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     flaked = []
     with self.m.step.nest('passes') as step:
       for task in passed:
-        self._add_result_step(task)
+        task.present(category='passes', **kwargs)
         if len(task.attempts) > 1:
           flaked.append(task)
       step.presentation.step_summary_text = '%d passed' % len(passed)
 
     with self.m.step.nest('flakes') as step:
       for task in flaked:
-        self._add_result_step(task)
+        task.present(category='flakes', **kwargs)
       step.presentation.step_summary_text = '%d flaked' % len(flaked)
 
     with self.m.step.nest('failures') as step:
       for task in failed:
-        self._add_result_step(task)
+        task.present(category='failures', **kwargs)
       step.presentation.step_summary_text = '%d failed' % len(failed)
 
     if not failed:

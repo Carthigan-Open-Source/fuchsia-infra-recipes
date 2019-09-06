@@ -236,6 +236,13 @@
   },
   {
     "cmd": [],
+    "name": "launch/collect.0.process results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "launch/collect.0.passed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -365,6 +372,13 @@
   },
   {
     "cmd": [],
+    "name": "launch/collect.1.process results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "launch/collect.1.passed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -441,6 +455,13 @@
   },
   {
     "cmd": [],
+    "name": "launch/collect.2.process results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "launch/collect.2.incomplete tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -453,7 +474,8 @@
     "cmd": [],
     "name": "launch/collect.3",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_SUMMARY_TEXT@1 failed after max attempts@@@"
     ]
   },
   {
@@ -483,9 +505,15 @@
     "name": "launch/collect.3.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_SUMMARY_TEXT@1 failed after max attempts@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.3.process results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -545,6 +573,13 @@
       "@@@STEP_LOG_LINE@task stdout+stderr: pass_long@hello world!@@@",
       "@@@STEP_LOG_END@task stdout+stderr: pass_long@@@",
       "@@@STEP_LINK@task isolated outputs: pass_long@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.4.process results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -611,6 +646,13 @@
       "@@@STEP_LOG_LINE@task stdout+stderr: flake_long@hello world!@@@",
       "@@@STEP_LOG_END@task stdout+stderr: flake_long@@@",
       "@@@STEP_LINK@task isolated outputs: flake_long@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.5.process results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -697,6 +739,13 @@
   },
   {
     "cmd": [],
+    "name": "launch/collect.6.process results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "launch/collect.6.failed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -707,7 +756,8 @@
     "cmd": [],
     "name": "launch/collect.7",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_SUMMARY_TEXT@1 launched, 1 failed after max attempts@@@"
     ]
   },
   {
@@ -752,16 +802,23 @@
     "name": "launch/collect.7.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_SUMMARY_TEXT@1 launched, 1 failed after max attempts@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
     "cmd": [],
+    "name": "launch/collect.7.process results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "launch/collect.8",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_SUMMARY_TEXT@1 failed after max attempts@@@"
     ]
   },
   {
@@ -790,9 +847,15 @@
     "name": "launch/collect.8.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_SUMMARY_TEXT@1 failed after max attempts@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.8.process results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -851,6 +914,13 @@
       "@@@STEP_LOG_LINE@task stdout+stderr: flake_long@hello world!@@@",
       "@@@STEP_LOG_END@task stdout+stderr: flake_long@@@",
       "@@@STEP_LINK@task isolated outputs: flake_long@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.9.process results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -916,6 +986,13 @@
       "@@@STEP_LOG_LINE@task stdout+stderr: fail_long@hello world!@@@",
       "@@@STEP_LOG_END@task stdout+stderr: fail_long@@@",
       "@@@STEP_LINK@task isolated outputs: fail_long@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.10.process results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

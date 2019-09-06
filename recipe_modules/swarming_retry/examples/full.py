@@ -18,12 +18,21 @@ PROPERTIES = {
       default=False,
       help="Whether to run six tasks or just one.",
   ),
+  'internal_failure': Property(
+      kind=bool,
+      default=False,
+      help="Whether tasks report internal failures.",
+  ),
 }
 
 
-def create_task(api, name):
+def create_task_class(api):
 
   class Task(api.swarming_retry.Task):
+    """Required subclass for testing swarming_retry.
+
+    Defined inside a function because base class is inside api object.
+    """
 
     def __init__(self, *args, **kwargs):
       kwargs.setdefault('api', api)
@@ -51,23 +60,44 @@ def create_task(api, name):
       self._index += 1
       self.attempts.append(attempt)
       return attempt
+  return Task
 
+
+def create_task(api, name):
+  Task = create_task_class(api)  # pylint: disable=invalid-name
   return Task(name=name)
 
 
-def RunSteps(api, full):
+def create_internal_failure_task(api, name):
+  Task = create_task_class(api)  # pylint: disable=invalid-name
+
+  class InternalFailureTask(Task):
+
+    def process_result(self):
+      self.attempts[-1].failure_reason = 'internal failure'
+
+  return InternalFailureTask(name=name)
+
+
+def RunSteps(api, full, internal_failure):
+
+  if internal_failure:
+    _create_task = create_internal_failure_task
+  else:
+    _create_task = create_task
 
   if full:
     tasks = [
-        create_task(api=api, name='pass'),
-        create_task(api=api, name='flake'),
-        create_task(api=api, name='fail'),
-        create_task(api=api, name='pass_long'),
-        create_task(api=api, name='flake_long'),
-        create_task(api=api, name='fail_long'),
+        _create_task(api=api, name='pass'),
+        _create_task(api=api, name='flake'),
+        _create_task(api=api, name='fail'),
+        _create_task(api=api, name='pass_long'),
+        _create_task(api=api, name='flake_long'),
+        _create_task(api=api, name='fail_long'),
     ]
+
   else:
-    tasks = [create_task(api=api, name='task')]
+    tasks = [_create_task(api=api, name='task')]
 
   api.swarming_retry.run_tasks(tasks)
   api.swarming_retry.present_tasks(tasks)
@@ -84,7 +114,7 @@ def GenTests(api):
 
   yield (
       test_api.test('full_test') +
-      api.properties(full=True) +
+      api.properties(full=True, internal_failure=False) +
 
       test_api.collect_data([
           test_api.passed_task('pass', 0),
@@ -131,7 +161,14 @@ def GenTests(api):
 
   yield (
       test_api.test('timeout_then_pass') +
-      api.properties(full=False) +
+      api.properties(full=False, internal_failure=False) +
       test_api.collect_data([test_api.timed_out_task('task', 0)], iteration=0) +
+      test_api.collect_data([test_api.passed_task('task', 1)], iteration=1)
+  )  # yapf: disable
+
+  yield (
+      test_api.test('internal_failure') +
+      api.properties(full=False, internal_failure=True) +
+      test_api.collect_data([test_api.passed_task('task', 0)], iteration=0) +
       test_api.collect_data([test_api.passed_task('task', 1)], iteration=1)
   )  # yapf: disable

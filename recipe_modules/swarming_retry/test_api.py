@@ -7,7 +7,11 @@ from recipe_engine import recipe_test_api
 
 class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
 
-  def task_result(self, name, index, failed=False, incomplete=False,
+  def task_result(self,
+                  name,
+                  index,
+                  failed=False,
+                  incomplete=False,
                   timed_out=False):
     task_id = '%s-%s' % (name, index)
 
