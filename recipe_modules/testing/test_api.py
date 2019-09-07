@@ -143,7 +143,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
 
     return sum(launch_step_data, collect_step_data)
 
-  def test_step_data(self, failure=False, shard_name='', iteration=0):
+  def test_step_data(self, failure=False, shard_name=''):
     """Returns mock step data for test results.
 
     This should be used by any test which calls api.fuchsia.test*() and expects
@@ -159,8 +159,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     result = 'FAIL' if failure else 'PASS'
 
     if shard_name:
-      step_name = 'launch/collect.%d.process results.%s.extract' % (iteration,
-                                                                    shard_name)
+      step_name = '%s test results.extract' % shard_name
     else:
       step_name = 'extract results'
 
