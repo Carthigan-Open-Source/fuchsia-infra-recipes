@@ -19,6 +19,7 @@ RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 
 BOTANIST_CIPD_VERSION = 'git_revision:00b2baf53ffffe0e61165bc33cf6814011a92814'
 TESTRUNNER_CIPD_VERSION = 'git_revision:c1f37496a9c1b88ba8353764747ee40ca56a9211'
+SECRETSHIM_CIPD_VERSION = 'git_revision:63ab3ac613fceb52ac49b63b43fce841a2585645'
 QEMU_CIPD_VERSION = 'git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f'
 
 # Name of BigQuery project and table for uploading artifacts.
@@ -1034,6 +1035,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     minfs_image_path = isolate_tree.root.join(TEST_RESULTS_MINFS_NAME)
     self.m.minfs.create(minfs_image_path, '2G', name='create test image')
 
+    ensure_file = self.m.cipd.EnsureFile()
+
     botanist_cmd = [
       './botanist',
       '-level', BOTANIST_LOG_LEVEL,
@@ -1045,6 +1048,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       '-pci-addr', TEST_FS_PCI_ADDR,
       '-use-kvm'
     ] # yapf: disable
+
+    if secret_bytes:
+      # Wrap botanist command with secretshim which starts the secrets server
+      # before running the following command.
+      botanist_cmd = ['./secretshim'] + botanist_cmd
+      ensure_file.add_package('fuchsia/infra/secretshim/${platform}',
+                              SECRETSHIM_CIPD_VERSION)
 
     if [v for v in ['asan', 'profile'] if v in build_artifacts.variants]:
       botanist_cmd.extend([
@@ -1064,17 +1074,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     isolated_hash = self._isolate_build_artifacts(isolate_tree, build_artifacts)
 
-    cipd_arch = {
-        'arm64': 'arm64',
-        'x64': 'amd64',
-    }[build_artifacts.target]
-
-    ensure_file = self.m.cipd.EnsureFile()
     ensure_file.add_package(
-        'fuchsia/third_party/qemu/linux-%s' % cipd_arch,
+        'fuchsia/third_party/qemu/${platform}',
         self.qemu_version,
         subdir='qemu')
-    ensure_file.add_package('fuchsia/tools/botanist/linux-%s' % cipd_arch,
+    ensure_file.add_package('fuchsia/tools/botanist/${platform}',
                             self.botanist_version)
 
     request = self.m.swarming.task_request().with_name(task_name)
