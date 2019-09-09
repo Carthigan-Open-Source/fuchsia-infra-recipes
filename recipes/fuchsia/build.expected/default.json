@@ -5,7 +5,7 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@spec_msg@{@@@",
       "@@@STEP_LOG_LINE@spec_msg@  \"test\": {@@@",
-      "@@@STEP_LOG_LINE@spec_msg@    \"swarming_io_timeout_secs\": 180, @@@",
+      "@@@STEP_LOG_LINE@spec_msg@    \"swarming_io_timeout_secs\": 300, @@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"device_type\": \"QEMU\", @@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"test_in_shards\": true, @@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"swarming_expiration_timeout_secs\": 600, @@@",

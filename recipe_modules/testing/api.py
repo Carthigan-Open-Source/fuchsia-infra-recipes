@@ -1256,7 +1256,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                             device_type,
                             timeout_secs=40 * 60,
                             swarming_expiration_timeout_secs=18000,
-                            swarming_io_timeout_secs=3 * 60,
+                            swarming_io_timeout_secs=5 * 60,
                             pave=True,
                             requires_secrets=False,
                             extra_dimensions=None):

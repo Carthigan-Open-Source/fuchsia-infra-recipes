@@ -326,7 +326,7 @@ def GenTests(api):
           test_in_shards=test_in_shards,
           requires_secrets=requires_secrets,
           swarming_expiration_timeout_secs=10 * 60,
-          swarming_io_timeout_secs=3 * 60,
+          swarming_io_timeout_secs=5 * 60,
       )
 
     return api.spec.spec_loaded_ok(

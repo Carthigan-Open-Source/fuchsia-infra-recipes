@@ -19,7 +19,7 @@
       "@@@STEP_LOG_LINE@textproto@  device_type: \"QEMU\"@@@",
       "@@@STEP_LOG_LINE@textproto@  pool: \"fuchsia.tests\"@@@",
       "@@@STEP_LOG_LINE@textproto@  swarming_expiration_timeout_secs: 600@@@",
-      "@@@STEP_LOG_LINE@textproto@  swarming_io_timeout_secs: 180@@@",
+      "@@@STEP_LOG_LINE@textproto@  swarming_io_timeout_secs: 300@@@",
       "@@@STEP_LOG_LINE@textproto@  test_in_shards: true@@@",
       "@@@STEP_LOG_LINE@textproto@  timeout_secs: 1800@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
@@ -135,7 +135,7 @@
       "[CACHE]/led/led",
       "edit",
       "-p",
-      "spec_msg=\"{\\\"test\\\": {\\\"swarmingExpirationTimeoutSecs\\\": 600, \\\"swarmingIoTimeoutSecs\\\": 180, \\\"deviceType\\\": \\\"QEMU\\\", \\\"testInShards\\\": true, \\\"timeoutSecs\\\": 1800, \\\"pool\\\": \\\"fuchsia.tests\\\"}, \\\"checkout\\\": {\\\"remote\\\": \\\"remote\\\", \\\"manifest\\\": \\\"manifest\\\"}, \\\"build\\\": {\\\"buildType\\\": \\\"debug\\\", \\\"product\\\": \\\"products/core.gni\\\", \\\"board\\\": \\\"boards/x64.gni\\\", \\\"runTests\\\": true, \\\"target\\\": \\\"x64\\\"}}\""
+      "spec_msg=\"{\\\"test\\\": {\\\"swarmingExpirationTimeoutSecs\\\": 600, \\\"swarmingIoTimeoutSecs\\\": 300, \\\"deviceType\\\": \\\"QEMU\\\", \\\"testInShards\\\": true, \\\"timeoutSecs\\\": 1800, \\\"pool\\\": \\\"fuchsia.tests\\\"}, \\\"checkout\\\": {\\\"remote\\\": \\\"remote\\\", \\\"manifest\\\": \\\"manifest\\\"}, \\\"build\\\": {\\\"buildType\\\": \\\"debug\\\", \\\"product\\\": \\\"products/core.gni\\\", \\\"board\\\": \\\"boards/x64.gni\\\", \\\"runTests\\\": true, \\\"target\\\": \\\"x64\\\"}}\""
     ],
     "name": "build.led edit",
     "stdin": "{\"builder_name\": \"some-builder\", \"recipe_properties\": {}}",
