@@ -449,6 +449,8 @@ def create_task(api, *args, **kwargs):
       first attempt can fail but the retry passed.
       """
 
+      step.presentation.links['swarming task'] = attempt.task_ui_link
+
       if attempt.failure_reason:
         step.presentation.step_summary_text = attempt.failure_reason
 
