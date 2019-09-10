@@ -207,9 +207,12 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             'path': '../../prebuilt/third_party/clang/linux-x64/bin/clang-doc',
         },
         {
-            "label": "//tools/clang-format",
-            "name": "clang-format",
-            "path": "../../prebuilt/third_party/clang/linux-x64/bin/clang-format"
+            "label":
+                "//tools/clang-format",
+            "name":
+                "clang-format",
+            "path":
+                "../../prebuilt/third_party/clang/linux-x64/bin/clang-format"
         },
         {
             "label": "//tools/clang-tidy",
@@ -238,6 +241,26 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             'label': '//tools/zbi',
             'name': 'zbi',
             'path': '../default.zircon/tools/zbi',
+        },
+        {
+            "label": "//tools/symbolize",
+            "name": "symbolize",
+            "path": "host_x64/symbolize"
+        },
+        {
+            "label": "//tools/ninjatrace",
+            "name": "ninjatrace",
+            "path": "host_x64/ninjatrace"
+        },
+        {
+            "label": "//tools/covargs",
+            "name": "covargs",
+            "path": "host_x64/covargs"
+        },
+        {
+            "label": "//tools/testsharder",
+            "name": "testsharder",
+            "path": "host_x64/testsharder"
         },
     ])
 

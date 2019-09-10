@@ -310,7 +310,8 @@ def create_task(api, *args, **kwargs):
               attempt.logs['symbolized log'] = self._api.testing.symbolize(
                   symbolize_tool=self._original_build_artifacts.symbolize_tool,
                   ids_txt=self._original_build_artifacts.ids,
-                  llvm_symbolizer=self._original_build_artifacts.llvm_symbolizer,
+                  llvm_symbolizer=self._original_build_artifacts
+                  .llvm_symbolizer,
                   data=result.output,
                   json_output=attempt.symbolizer_json_output,
                   symbolizer_output=attempt.symbolizer_output)
@@ -496,7 +497,7 @@ def create_task(api, *args, **kwargs):
       step_result = self._api.step(test, None)
       if not passed:
         step_result.presentation.logs['stdio'] = output.split('\n')
-        if  show_failures_in_red:
+        if show_failures_in_red:
           step_result.presentation.status = self._api.step.FAILURE
 
     def _present_output_file(self, name, path, step):
@@ -887,18 +888,12 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if not passed:
       step_result.presentation.status = self.m.step.FAILURE
 
-  def process_coverage(self, test_results, ids_txt, llvm_profdata, llvm_cov,
-                       gcs_bucket):
-    with self.m.context(infra_steps=True):
-      cipd_dir = self.m.path['cleanup'].join('cipd')
-      pkgs = self.m.cipd.EnsureFile()
-      pkgs.add_package('fuchsia/tools/covargs/${platform}', 'latest')
-      self.m.cipd.ensure(cipd_dir, pkgs)
-
+  def process_coverage(self, covargs_path, test_results, ids_txt, llvm_profdata,
+                       llvm_cov, gcs_bucket):
     output_dir = self.m.path['cleanup'].join('coverage')
 
     cmd = [
-        cipd_dir.join('covargs'),
+        covargs_path,
         '-level',
         COVARGS_LOG_LEVEL,
         '-json-output',

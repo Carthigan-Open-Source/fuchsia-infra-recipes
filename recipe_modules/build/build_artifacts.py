@@ -47,8 +47,8 @@ class BuildArtifacts(object):
   IsolatedLayout = namedtuple(
       'IsolatedLayout',
       ('fuchsia_build_dir', 'symbolize_tool', 'llvm_symbolizer',
-       'llvm_profdata', 'llvm_cov', 'minfs', 'zbi', 'args', 'images', 'shards',
-       'ids', 'authorized_key', 'private_key', 'secret_specs'),
+       'llvm_profdata', 'llvm_cov', 'minfs', 'zbi', 'covargs', 'args', 'images',
+       'shards', 'ids', 'authorized_key', 'private_key', 'secret_specs'),
   )
 
   # The default layout to use when isolating BuildArtifacts. This results in the following
@@ -61,6 +61,7 @@ class BuildArtifacts(object):
   #     llvm_cov
   #     minfs
   #     zbi
+  #     covargs
   #     args.json
   #     images.json
   #     shards.json
@@ -76,6 +77,7 @@ class BuildArtifacts(object):
       llvm_cov='llvm_cov',
       minfs='minfs',
       zbi='zbi',
+      covargs='covargs',
       args='args.json',
       images='images.json',
       shards='shards.json',
@@ -86,9 +88,9 @@ class BuildArtifacts(object):
   )
 
   def __init__(self, fuchsia_build_dir, symbolize_tool, llvm_symbolizer,
-               llvm_profdata, llvm_cov, minfs, zbi, target, board, product,
-               variants, build_type, images, shards, ids, authorized_key,
-               private_key, secret_specs):
+               llvm_profdata, llvm_cov, minfs, zbi, covargs, target, board,
+               product, variants, build_type, images, shards, ids,
+               authorized_key, private_key, secret_specs):
     self._fuchsia_build_dir = fuchsia_build_dir
     self._symbolize_tool = symbolize_tool
     self._llvm_symbolizer = llvm_symbolizer
@@ -96,6 +98,7 @@ class BuildArtifacts(object):
     self._llvm_cov = llvm_cov
     self._minfs = minfs
     self._zbi = zbi
+    self._covargs = covargs
     self._target = target
     self._board = board
     self._product = product
@@ -230,6 +233,11 @@ class BuildArtifacts(object):
     return self._zbi
 
   @property
+  def covargs(self):
+    """The path to the covargs tool."""
+    return self._covargs
+
+  @property
   def target(self):
     """The target of this build."""
     return self._target
@@ -334,6 +342,7 @@ class _Isolator(object):
         llvm_cov=build_artifacts_dir.join(self._layout.llvm_cov),
         minfs=build_artifacts_dir.join(self._layout.minfs),
         zbi=build_artifacts_dir.join(self._layout.zbi),
+        covargs=build_artifacts_dir.join(self._layout.covargs),
         target=args['target'],
         board=args['board'],
         product=args['product'],
@@ -380,6 +389,10 @@ class _Isolator(object):
     symlink_tree.register_link(
         linkname=root.join(layout.zbi),
         target=inputs.zbi,
+    )
+    symlink_tree.register_link(
+        linkname=root.join(layout.covargs),
+        target=inputs.covargs,
     )
     symlink_tree.register_link(
         linkname=root.join(layout.args),

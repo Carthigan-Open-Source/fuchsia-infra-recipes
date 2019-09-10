@@ -187,6 +187,9 @@ def RunSteps(api, spec_remote):
 
   build_dir = api.path['start_dir'].join('out')
 
+  # Add infratools to ninja_targets to ensure they are built.
+  spec.build.ninja_targets.append('tools:infratools')
+
   build = api.build.with_options(
       build_dir=build_dir,
       checkout=checkout,
@@ -216,6 +219,7 @@ def RunSteps(api, spec_remote):
   if spec.test.test_in_shards:
     shards = api.testsharder.execute(
         'create test shards',
+        testsharder_path=build.tool('testsharder'),
         build_dir=build.fuchsia_build_dir,
         max_shard_size=spec.test.max_shard_size,
         multipliers=multipliers_path,
@@ -242,6 +246,7 @@ def RunSteps(api, spec_remote):
 
     if 'profile' in build_artifacts.variants:
       api.testing.process_coverage(
+          covargs_path=build_artifacts.covargs,
           test_results=[
               # TODO(TC-613): coverage is only supported for tests on Fuchsia.
               result for result in all_results if result.from_fuchsia

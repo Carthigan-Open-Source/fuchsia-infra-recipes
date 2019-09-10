@@ -87,6 +87,7 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
 
     if 'profile' in build_artifacts.variants:
       api.testing.process_coverage(
+          covargs_path=build_artifacts.covargs,
           test_results=[
               result for result in all_results if result.from_fuchsia
           ],
