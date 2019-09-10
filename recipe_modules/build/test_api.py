@@ -207,9 +207,12 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             'path': '../../prebuilt/third_party/clang/linux-x64/bin/clang-doc',
         },
         {
-            "label": "//tools/clang-format",
-            "name": "clang-format",
-            "path": "../../prebuilt/third_party/clang/linux-x64/bin/clang-format"
+            "label":
+                "//tools/clang-format",
+            "name":
+                "clang-format",
+            "path":
+                "../../prebuilt/third_party/clang/linux-x64/bin/clang-format"
         },
         {
             "label": "//tools/clang-tidy",

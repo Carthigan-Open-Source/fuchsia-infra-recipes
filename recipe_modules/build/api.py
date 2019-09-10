@@ -219,9 +219,9 @@ class FuchsiaBuildResults(object):
         self._filesystem_sizes = []
     return self._filesystem_sizes
 
-  def tool(self, name):
-    """The path to a tool of the given name."""
-    return self._gn_results.tool(name)
+  def tool(self, name, cpu='x64'):
+    """The path to a tool of the given name and cpu."""
+    return self._gn_results.tool(name, cpu)
 
   def check_filesystem_sizes(self):
     """Checks that filesystem sizes are less than the maximum allowed
@@ -402,7 +402,7 @@ class GNResults(object):
       ).json.output
     return self._zircon_generated_sources
 
-  def tool(self, name):
+  def tool(self, name, cpu='x64'):
     """Returns the path to the specified tool provided from the tool_paths
     manifest.
     """
@@ -414,13 +414,18 @@ class GNResults(object):
           step_test_data=self._api.build.test_api.mock_tool_paths_manifest
       ).json.output
       for tool in tool_paths_manifest:
-        assert tool[
-            'name'] not in self._tools, 'only one tool with name %s is allowed' % tool[
-                'name']
+        # TODO(ihuh): Remove this check once cpu is specified in the manifest
+        # for all tools.
+        if 'cpu' not in tool:
+          tool['cpu'] = 'x64'
+        assert (
+            tool['name'], tool['cpu']
+        ) not in self._tools, 'only one tool with name %s and cpu %s is allowed' % (
+            tool['name'], tool['cpu'])
         tool_path = self._api.path.abs_to_path(
             self._api.path.realpath(self._fuchsia_build_dir.join(tool['path'])))
-        self._tools[tool['name']] = tool_path
-    return self._tools[name]
+        self._tools[(tool['name'], tool['cpu'])] = tool_path
+    return self._tools[(name, cpu)]
 
   def filtered_compdb(self, filters):
     """The path to a merged compilation database, filtered via the passed filters."""
