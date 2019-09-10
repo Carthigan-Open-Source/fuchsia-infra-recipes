@@ -98,6 +98,7 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
 
   # Raise test failures
   with api.step.defer_results():
+    api.testing.raise_failures()
     for test_results in all_results:
       test_results.raise_failures()
 
@@ -303,6 +304,11 @@ def GenTests(api):
           test_task_data('Linux'),
           api.testing.args_test_data(),
       ])
+
+  # fuchsia-0000 passes the first time.
+  # fuchsia-0001 has tests that always fail.
+  # fuchsia-0002 always times out.
+  # fuchsia-0003 has tests that fail the first time but pass the second time.
   yield api.testing.test(
       'test_in_shards_mixed_failure',
       clear_default_steps=True,
@@ -344,6 +350,17 @@ def GenTests(api):
                   ],
                   dimensions=dict(device_type='QEMU'),
               ),
+              api.testsharder.shard(
+                  name='fuchsia-0003',
+                  tests=[
+                      api.testsharder.test(
+                          name='test3',
+                          path='/path/to/test3',
+                          os='fuchsia',
+                      )
+                  ],
+                  dimensions=dict(device_type='NUC'),
+              ),
           ]),
           api.testing.task_retry_step_data([
               api.swarming.task_result(
@@ -362,19 +379,83 @@ def GenTests(api):
                   state=api.swarming.TaskState.TIMED_OUT,
                   outputs=['serial.txt', 'syslog.txt'],
               ),
+              api.swarming.task_result(
+                  id='910',
+                  name='fuchsia-0003',
+                  outputs=test_task_outputs,
+              ),
           ], iteration=0),
           api.testing.task_retry_step_data([
+              api.swarming.task_result(
+                  id='711',
+                  name='fuchsia-0001',
+                  outputs=test_task_outputs,
+              ),
               api.swarming.task_result(
                   id='811',
                   name='fuchsia-0002',
                   state=api.swarming.TaskState.TIMED_OUT,
                   outputs=['serial.txt', 'syslog.txt'],
               ),
+              api.swarming.task_result(
+                  id='911',
+                  name='fuchsia-0003',
+                  outputs=test_task_outputs,
+              ),
           ], iteration=1),
-          api.testing.test_step_data(shard_name='fuchsia-0000'),
-          api.testing.test_step_data(shard_name='fuchsia-0001', failure=True),
+          api.testing.test_step_data(
+              shard_name='fuchsia-0000', iteration=0),
+          api.testing.test_step_data(
+              shard_name='fuchsia-0001', failure=True, iteration=0),
+          api.testing.test_step_data(
+              shard_name='fuchsia-0001', failure=True, iteration=1),
+          api.testing.test_step_data(
+              shard_name='fuchsia-0003', failure=True, iteration=0),
+          api.testing.test_step_data(
+              shard_name='fuchsia-0003', iteration=1),
           api.testing.args_test_data(),
       ])
+
+  yield api.testing.test(
+      'fail_then_timeout',
+      clear_default_steps=True,
+      properties={
+          'test_in_shards': True,
+      },
+      steps=[
+          api.testing.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='fuchsia-0000',
+                  tests=[
+                      api.testsharder.test(
+                          name='test0',
+                          path='/path/to/test0',
+                          os='fuchsia',
+                      )
+                  ],
+                  dimensions=dict(device_type='QEMU'),
+              ),
+          ]),
+          api.testing.task_retry_step_data([
+              api.swarming.task_result(
+                  id='610',
+                  name='fuchsia-0000',
+                  outputs=test_task_outputs,
+              ),
+          ], iteration=0),
+          api.testing.task_retry_step_data([
+              api.swarming.task_result(
+                  id='611',
+                  name='fuchsia-0000',
+                  state=api.swarming.TaskState.TIMED_OUT,
+                  outputs=['serial.txt', 'syslog.txt'],
+              ),
+          ], iteration=1),
+          api.testing.test_step_data(
+              shard_name='fuchsia-0000', iteration=0, failure=True),
+          api.testing.args_test_data(),
+      ])
+
   yield (api.testing.test(
       'with_experiment_ssh_into_qemu',
       clear_default_steps=True,

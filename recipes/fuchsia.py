@@ -254,6 +254,7 @@ def RunSteps(api, spec_remote):
 
   # Raise test failures
   with api.step.defer_results():
+    api.testing.raise_failures()
     for test_results in all_results:
       test_results.raise_failures()
 
