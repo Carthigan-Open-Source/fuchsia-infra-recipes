@@ -168,8 +168,7 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants):
         variants=variants,
         # This forces GN to enter //garnet/tests/zircon/BUILD.gn, which
         # is necessary in order to generate the zbi test build API.
-        # //tools:infratools is necessary to build botanist.
-        packages=["//garnet/tests/zircon:zbi_tests", "//tools:infratools"],
+        packages=["//garnet/tests/zircon:zbi_tests"],
     )
 
     api.build.ninja(
@@ -189,7 +188,9 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants):
       zbi_tests_by_task[task_name] = zbi_test
 
   request_metadata = api.swarming.trigger(
-      'trigger zbi tests', requests, cancel_extra_tasks=True)
+      'trigger zbi tests',
+      requests,
+      cancel_extra_tasks=True)
 
   output_dir = api.path.mkdtemp('swarming')
   results = api.swarming.collect(
@@ -198,7 +199,9 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants):
   # Analyze tests results.
   symbolizer_output = api.path['cleanup'].join('symbolizer-output.json')
 
-  symbolize_tool = gn_results.tool('symbolize')
+  # TODO(35609): Add to tool_paths.json.
+  symbolize_tool = PrebuiltPath(api, api.path['start_dir'], 'tools',
+                                'symbolize').join('symbolize')
   clang_dir = PrebuiltPath(api, api.path['start_dir'], 'third_party', 'clang')
   llvm_symbolizer = gn_results.tool('llvm-symbolizer')
   build_id_dirs = (

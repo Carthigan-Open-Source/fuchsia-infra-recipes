@@ -184,6 +184,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
 
   # These statements are just for test coverage, so don't lint them.
   # pylint: disable=pointless-statement
+  build.symbolize_tool
   build.variants
   build.build_type
   # pylint: enable=pointless-statement
@@ -201,7 +202,6 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
   # Always create shards regardless test_in_shards in true or not.
   shards = api.testsharder.execute(
       'create test shards',
-      testsharder_path=build.tool('testsharder'),
       build_dir=build.fuchsia_build_dir,
       tags=[],
   )

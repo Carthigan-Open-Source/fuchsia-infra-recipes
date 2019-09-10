@@ -98,13 +98,12 @@ class FuchsiaBuildResults(object):
     """Extracts BuildArtifacts from these FuchsiaBuildResults."""
     return BuildArtifacts(
         fuchsia_build_dir=self._fuchsia_build_dir,
-        symbolize_tool=self.tool('symbolize'),
+        symbolize_tool=self.symbolize_tool,
         llvm_symbolizer=self.tool('llvm-symbolizer'),
         llvm_profdata=self.tool('llvm-profdata'),
         llvm_cov=self.tool('llvm-cov'),
         minfs=self.tool('minfs'),
         zbi=self.tool('zbi'),
-        covargs=self.tool('covargs'),
         target=self.target,
         board=self.board,
         product=self.product,
@@ -117,6 +116,15 @@ class FuchsiaBuildResults(object):
         private_key=self.checkout_root.join(CHECKOUT_PRIVATE_KEY),
         secret_specs=self.secret_specs,
     )
+
+  def prebuilt_path(self, *path):
+    """Returns the Path to the host-platform subdir under the given subdirs."""
+    path = list(path)
+    path.append('{os}-{arch}'.format(
+        os=self._api.platform.name,
+        arch={'intel': 'x64'}[self._api.platform.arch],
+    ))
+    return self._checkout_root.join('prebuilt', *path)
 
   @property
   def target(self):
@@ -177,6 +185,14 @@ class FuchsiaBuildResults(object):
   def product(self):
     """The product for this build."""
     return self._product
+
+  @property
+  def symbolize_tool(self):
+    """The path to the symbolize tool.
+
+    TODO(35609): Add to tool_paths.json manifest.
+    """
+    return self.prebuilt_path('tools', 'symbolize').join('symbolize')
 
   @property
   def storage_full(self):
@@ -1269,18 +1285,24 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
   def _upload_tracing_data(self, build_results, gcs_bucket, build_id):
     """Uploads GN and ninja tracing results for this build to GCS"""
+    with self.m.step.nest('ensure ninjatrace'):
+      with self.m.context(infra_steps=True):
+        cipd_dir = self.m.path['cleanup'].join('cipd')
+        pkgs = self.m.cipd.EnsureFile()
+        pkgs.add_package('fuchsia/tools/ninjatrace/${platform}', 'latest')
+        self.m.cipd.ensure(cipd_dir, pkgs)
+
     # Only upload if the bucket is specified.
     gn_data = self._extract_gn_tracing_data(build_results.checkout_root,
                                             'gn_trace')
     zircon_gn_data = self._extract_gn_tracing_data(build_results.checkout_root,
                                                    'zircon_gn_trace')
-    ninjatrace_tool = build_results.tool('ninjatrace')
     ninja_data = self._extract_ninja_tracing_data(
-        ninjatrace_tool, build_results.fuchsia_build_dir,
-        build_results.checkout_root, 'ninja_trace')
+        cipd_dir, build_results.fuchsia_build_dir, build_results.checkout_root,
+        'ninja_trace')
     zircon_ninja_data = self._extract_ninja_tracing_data(
-        ninjatrace_tool, build_results.zircon_build_dir,
-        build_results.checkout_root, 'zircon_ninja_trace')
+        cipd_dir, build_results.zircon_build_dir, build_results.checkout_root,
+        'zircon_ninja_trace')
 
     for data in [gn_data, zircon_gn_data, ninja_data, zircon_ninja_data]:
       self.m.upload.file_to_gcs(
@@ -1290,8 +1312,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           build_id=build_id,
       )
 
-  def _extract_ninja_tracing_data(self, ninjatrace_tool, build_dir,
-                                  checkout_root, filename):
+  def _extract_ninja_tracing_data(self, cipd_dir, build_dir, checkout_root,
+                                  filename):
     """Extracts the tracing data from the .ninja_log.
 
     Args:
@@ -1308,7 +1330,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     html = self.m.path['cleanup'].join('%s.html' % filename)
     self.m.step(
         'ninja tracing', [
-            ninjatrace_tool,
+            cipd_dir.join('ninjatrace'),
             '-filename',
             build_dir.join('.ninja_log'),
             '-trace-json',

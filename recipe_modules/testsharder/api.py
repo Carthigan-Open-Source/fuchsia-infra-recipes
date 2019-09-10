@@ -8,10 +8,13 @@ build for test specifications and groups them into shards.
 The tool assigns a unique name to each produced shard.
 
 Testsharder tool:
-https://fuchsia.googlesource.com/fuchsia/+/refs/heads/master/tools/integration/testsharder/cmd/
+https://fuchsia.googlesource.com/tools/+/master/cmd/testsharder/
 """
 
 from recipe_engine import recipe_api
+
+# Test the fuchsia recipe locally or with led when updating this pin.
+TESTSHARDER_CIPD_VERSION = 'git_revision:69282376d4bbdd24f2d88e24165ba6aca7a0d47e'
 
 
 class Test(object):
@@ -202,9 +205,19 @@ class TestsharderApi(recipe_api.RecipeApi):
     super(TestsharderApi, self).__init__(*args, **kwargs)
     self._testsharder_path = None
 
+  def _ensure_testsharder(self):
+    if not self._testsharder_path:
+      with self.m.step.nest('ensure_testsharder'):
+        with self.m.context(infra_steps=True):
+          pkgs = self.m.cipd.EnsureFile()
+          pkgs.add_package('fuchsia/tools/testsharder/${platform}',
+                           TESTSHARDER_CIPD_VERSION)
+          cipd_dir = self.m.path['start_dir'].join('cipd', 'testsharder')
+          self.m.cipd.ensure(cipd_dir, pkgs)
+          self._testsharder_path = cipd_dir.join('testsharder')
+
   def execute(self,
               step_name,
-              testsharder_path,
               build_dir,
               max_shard_size=None,
               mode=None,
@@ -215,7 +228,6 @@ class TestsharderApi(recipe_api.RecipeApi):
 
     Args:
       step_name (str): name of the step.
-      testsharder_path (Path): path to the testsharder tool.
       build_dir (Path): path to a Fuchsia build directory root, in
         which GN has been run (ninja need not have been executed).
       max_shard_size (long|None):  Additional shards will be created if needed
@@ -233,8 +245,9 @@ class TestsharderApi(recipe_api.RecipeApi):
     Returns:
       A list of Shards, each representing one test shard.
     """
+    self._ensure_testsharder()
     cmd = [
-        testsharder_path,
+        self._testsharder_path,
         '-build-dir',
         build_dir,
         '-output-file',

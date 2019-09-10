@@ -564,26 +564,6 @@
       "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/zbi\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"zbi\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/tools/zbi\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/symbolize\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"symbolize\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"host_x64/symbolize\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/ninjatrace\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"ninjatrace\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"host_x64/ninjatrace\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/covargs\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"covargs\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"host_x64/covargs\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/testsharder\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"testsharder\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"host_x64/testsharder\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -734,7 +714,6 @@
       "ids.txt",
       "netboot.zbi",
       "path/on/disk/to/test",
-      "tools:infratools",
       "zircon-r.zbi"
     ],
     "name": "build.build fuchsia.ninja.fuchsia",
@@ -861,8 +840,40 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "ensure_testsharder"
+  },
+  {
     "cmd": [
-      "[START_DIR]/out/default/host_x64/testsharder",
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/testsharder",
+      "-ensure-file",
+      "fuchsia/tools/testsharder/${platform} git_revision:69282376d4bbdd24f2d88e24165ba6aca7a0d47e",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure_testsharder.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:692\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/testsharder/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/testsharder/testsharder",
       "-build-dir",
       "[START_DIR]/out/default",
       "-output-file",
@@ -1264,7 +1275,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/host_x64/symbolize",
+      "[START_DIR]/prebuilt/tools/symbolize/linux-x64/symbolize",
       "-level",
       "debug",
       "-ids",
