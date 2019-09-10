@@ -60,6 +60,8 @@ PROPERTIES = {
             help='Git repository URL',
             default='https://fuchsia.googlesource.com/third_party/llvm-project'
         ),
+    'revision':
+        Property(kind=str, help='Git revision', default=None),
     'platform':
         Property(kind=str, help='CIPD platform for the target', default=None),
 }
@@ -151,18 +153,17 @@ def upload_package(api, name, platform, staging_dir, version, revision, remote):
   return cipd_pin.instance_id
 
 
-def RunSteps(api, repository, platform):
+def RunSteps(api, repository, revision, platform):
   api.gitiles.ensure()
   api.goma.ensure()
 
   prod = api.buildbucket.builder_id.bucket == 'prod'
   ci = api.buildbucket.builder_id.bucket == 'ci'
 
-  build_input = api.buildbucket.build_input
-  revision = build_input.gitiles_commit.id
-  if build_input.gitiles_commit.host and build_input.gitiles_commit.project:
-    repository = 'https://%s/%s' % (build_input.gitiles_commit.host,
-                                    build_input.gitiles_commit.project)
+  gitiles_commit = api.buildbucket.build_input.gitiles_commit
+  if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
+    repository = 'https://%s/%s' % (gitiles_commit.host, gitiles_commit.project)
+    revision = gitiles_commit.id
 
   # TODO: factor this out into a host_build recipe module.
   host_platform = '%s-%s' % (api.platform.name.replace('win', 'windows'), {
