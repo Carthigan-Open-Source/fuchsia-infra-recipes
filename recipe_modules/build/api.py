@@ -411,7 +411,9 @@ class GNResults(object):
           step_test_data=self._api.build.test_api.mock_tool_paths_manifest
       ).json.output
       for tool in tool_paths_manifest:
-        assert tool['name'] not in self._tools, 'only one tool with name %s is allowed' % tool['name']
+        assert tool[
+            'name'] not in self._tools, 'only one tool with name %s is allowed' % tool[
+                'name']
         tool_path = self._api.path.abs_to_path(
             self._api.path.realpath(self._fuchsia_build_dir.join(tool['path'])))
         self._tools[tool['name']] = tool_path
@@ -489,6 +491,7 @@ class ToolchainContext(object):
   toolchain."""
 
   def __init__(self, api):
+
     def cipd(package, instance, root_dir):
       pkgs = api.cipd.EnsureFile()
       pkgs.add_package('fuchsia/%s/${platform}' % package, instance)
@@ -511,7 +514,8 @@ class ToolchainContext(object):
         elif clang_type == 'isolated':
           isolated(clang_instance, clang_dir)
         else:  # pragma: no cover
-          raise KeyError('clang_toolchain type "%s" not recognized' % clang_type)
+          raise KeyError('clang_toolchain type "%s" not recognized' %
+                         clang_type)
 
         @contextmanager
         def null_context():
@@ -949,7 +953,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     if build_host_tests:
       for test_spec in gn_results.test_manifest:
         test = self.m.testsharder.Test.from_jsonish(test_spec['test'])
-        if test.os != 'fuchsia':
+        # Filter out zircon tests as well; we can assume those are built by
+        # other means, in the same way that we can expect target tests at
+        # that level to be built implicitly.
+        if test.os != 'fuchsia' and not test.path.startswith('..'):
           targets.append(test.path)
 
     if build_generated_sources:
