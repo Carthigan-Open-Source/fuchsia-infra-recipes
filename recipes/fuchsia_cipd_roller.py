@@ -66,7 +66,12 @@ PROPERTIES = {
             kind=str,
             default='version',
             help='A CIPD tag common to all $packages where a common version can be extracted'
-        )
+        ),
+    'ref':
+        Property(
+            kind=str,
+            default='latest',
+            help='A common CIPD ref to resolve when rolling a set of packages'),
 }
 
 COMMIT_MESSAGE = """[roll] Roll {roller} CIPD packages:
@@ -82,8 +87,8 @@ CQ-Do-Not-Cancel-Tryjobs: true"""
 CIPD_URL = 'https://chrome-infra-packages.appspot.com/p/{package}/+/{version}'
 
 
-def GetTagsFromCIPD(api, cipd_pkg, tag):
-  cipd_tags = api.cipd.describe(cipd_pkg, 'latest').tags
+def GetTagsFromCIPD(api, cipd_pkg, tag, ref):
+  cipd_tags = api.cipd.describe(cipd_pkg, ref).tags
   return set(
       [cipd_tag.tag for cipd_tag in cipd_tags if cipd_tag.tag.startswith(tag)])
 
@@ -185,7 +190,7 @@ def _append_urls(packages, old_version, new_version):
 
 def RunSteps(api, project, manifest, remote, import_in, packages,
              debug_symbol_attribute, debug_symbol_bucket, lockfiles, dry_run,
-             tag):
+             tag, ref):
   with api.context(infra_steps=True):
     api.jiri.init(use_lock_file=True)
     api.jiri.import_manifest(manifest, remote, project)
@@ -194,12 +199,12 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
   project_dir = api.path['start_dir'].join(*project.split('/'))
 
   # Populate the set of tags.
-  tags = GetTagsFromCIPD(api, packages[0], tag)
+  tags = GetTagsFromCIPD(api, packages[0], tag, ref)
 
   # Get the intersection of tags.
   if (len(packages) > 1):
     for cipd_pkg in packages[1:]:
-      tags = tags.intersection(GetTagsFromCIPD(api, cipd_pkg, tag))
+      tags = tags.intersection(GetTagsFromCIPD(api, cipd_pkg, tag, ref))
 
   # Check if the intersection of tag exists.
   if not tags:
