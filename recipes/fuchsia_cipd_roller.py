@@ -134,7 +134,7 @@ def FetchAndUploadDebugSymbols(api, project, import_in, remote, project_dir,
     archives = api.file.glob_paths(
         name='find archives for %s' % package,
         source=package_path,
-        pattern='*.tar.bz2',
+        pattern='**/*.tar.bz2',
         test_data=(package_path.join('symbols.tar.bz2'),),
     )
 

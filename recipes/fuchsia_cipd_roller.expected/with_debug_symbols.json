@@ -689,7 +689,7 @@
       "/path/to/tmp/json",
       "glob",
       "[START_DIR]/prebuilt/build_ids/arm64/webrunner",
-      "*.tar.bz2"
+      "**/*.tar.bz2"
     ],
     "infra_step": true,
     "name": "fetch and upload debug symbols.find archives for chromium/fuchsia/webrunner-debug-symbols-arm64",
@@ -762,7 +762,7 @@
       "/path/to/tmp/json",
       "glob",
       "[START_DIR]/prebuilt/build_ids/amd64/webrunner",
-      "*.tar.bz2"
+      "**/*.tar.bz2"
     ],
     "infra_step": true,
     "name": "fetch and upload debug symbols.find archives for chromium/fuchsia/webrunner-debug-symbols-amd64",
