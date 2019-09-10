@@ -223,7 +223,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
   sdk_archives_dir = api.path['start_dir'].join('archives')
   sdk_archives_paths = api.file.glob_paths(
       'get_sdk_paths', sdk_archives_dir, '*/*.tar.gz',
-      ['%s/core.tar.gz' % builder_name for builder_name in builder_names])
+      test_data=['%s/core.tar.gz' % builder_name for builder_name in builder_names])
   api.file.move('create merged_sdk_archive.tar.gz', sdk_archives_paths[0],
                 full_archive_path)
 

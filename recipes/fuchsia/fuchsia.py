@@ -398,7 +398,7 @@ def GenTests(api):
       properties={
           '$recipe_engine/led':
               LedInputProperties(
-                  launched_by_led=True,
+                  led_run_id='ledid',
                   isolated_input=LedInputProperties.IsolatedInput(
                       hash='abc123',
                       namespace='default-gzip',
