@@ -242,9 +242,12 @@ class FuchsiaBuildResults(object):
           )
           if size > limit > 0:
             size_step.presentation.status = self._api.step.FAILURE
-            error_messages.append(
-                '%s too large; was %d, but must be less than %d' %
-                (fs_name, size, limit))
+            error_message = '%s too large; was %d, but must be < %d' % (
+                fs_name, size, limit)
+            if 'debug_instructions' in fs_dict:
+              error_message = '%s. %s' % (error_message,
+                                          fs_dict['debug_instructions'])
+            error_messages.append(error_message)
       if error_messages:
         raise self._api.step.StepFailure('. '.join(error_messages))
 

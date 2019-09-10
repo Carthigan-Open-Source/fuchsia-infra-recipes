@@ -302,6 +302,7 @@ def GenTests(api):
       'name': 'img-name',
       'value': 101,
       'limit': 100,
+      'debug_instructions': 'debug instructions',
   }]
   yield (api.build.test(
       'storage_sparse_too_large',
