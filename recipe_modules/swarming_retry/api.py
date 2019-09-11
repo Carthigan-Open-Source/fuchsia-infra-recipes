@@ -4,6 +4,7 @@
 """Launch and retry swarming jobs until they pass or we hit max attempts."""
 
 import itertools
+import traceback
 
 import attr
 from recipe_engine import recipe_api
@@ -267,7 +268,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     # (This also makes testing this module much easier.)
     num_missed_by_collect = len(task_ids) - len(results)
 
-    with self.m.step.nest('process results'):
+    with self.m.step.nest('process results', status='last'):
       passed_tasks = []
       failed_tasks = []
       incomplete_tasks = []
@@ -278,12 +279,26 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
           continue
 
         task.attempts[-1].result = result
-        task.process_result()
+
+        try:
+          task.process_result()
+        except recipe_api.StepFailure as e:
+          error_step = self.m.step('exception', None)
+          error_step.presentation.step_summary_text = str(e)
+          error_step.presentation.logs['exception'] = (
+              traceback.format_exc().splitlines())
+          task.attempts[-1].failure_reason = (
+              'exception during result processing')
 
         if task.success:
           passed_tasks.append(task)
         else:
           failed_tasks.append(task)
+
+      # Add passing step at end so parent step always passes (since
+      # parent step has status='last'). Any errors will be shown when
+      # presenting results.
+      self.m.step('always pass', None)
 
     for list_name, task_list in [
         ('passed', passed_tasks),

@@ -4,7 +4,6 @@
 
 import collections
 import copy
-import traceback
 
 from recipe_engine import recipe_api
 
@@ -296,44 +295,31 @@ def create_task(api, *args, **kwargs):
       attempt.logs = {}
       attempt.test_results = None
 
-      with self._api.step.nest(result.name, status='last'):
-        try:
-          attempt.symbolizer_json_output = self._api.path['cleanup'].join(
-              '%s-%d-%s' % (self.name, attempt.index, SYMBOLIZER_OUTPUT_JSON))
-          attempt.symbolizer_output = result.output_dir.join(SYMBOLIZED_LOG)
+      with self._api.step.nest(result.name):
+        attempt.symbolizer_json_output = self._api.path['cleanup'].join(
+            '%s-%d-%s' % (self.name, attempt.index, SYMBOLIZER_OUTPUT_JSON))
+        attempt.symbolizer_output = result.output_dir.join(SYMBOLIZED_LOG)
 
-          # Figure out what happened to the swarming task.
-          if result.output and attempt.symbolizer_json_output:
-            # Always symbolize the result output if present in this case.
-            with self._api.context(
-                cwd=self._original_build_artifacts.fuchsia_build_dir):
-              attempt.logs['symbolized log'] = self._api.testing.symbolize(
-                  symbolize_tool=self._original_build_artifacts.symbolize_tool,
-                  ids_txt=self._original_build_artifacts.ids,
-                  llvm_symbolizer=self._original_build_artifacts.llvm_symbolizer,
-                  data=result.output,
-                  json_output=attempt.symbolizer_json_output,
-                  symbolizer_output=attempt.symbolizer_output)
+        # Figure out what happened to the swarming task.
+        if result.output and attempt.symbolizer_json_output:
+          # Always symbolize the result output if present in this case.
+          with self._api.context(
+              cwd=self._original_build_artifacts.fuchsia_build_dir):
+            attempt.logs['symbolized log'] = self._api.testing.symbolize(
+                symbolize_tool=self._original_build_artifacts.symbolize_tool,
+                ids_txt=self._original_build_artifacts.ids,
+                llvm_symbolizer=self._original_build_artifacts.llvm_symbolizer,
+                data=result.output,
+                json_output=attempt.symbolizer_json_output,
+                symbolizer_output=attempt.symbolizer_output)
 
-          attempt.logs['kernel log'] = result.output.split('\n')
+        attempt.logs['kernel log'] = result.output.split('\n')
 
-          if 'KERNEL PANIC' in result.output:
-            attempt.failure_reason = 'KERNEL PANIC'  # pragma: no cover
+        if 'KERNEL PANIC' in result.output:
+          attempt.failure_reason = 'KERNEL PANIC'  # pragma: no cover
 
-          if result.success:
-            self._process_outputs(attempt)
-
-        except recipe_api.StepFailure as e:  # pragma: no cover
-          error_step = self._api.step('exception', None)
-          error_step.presentation.step_summary_text = str(e)
-          error_step.presentation.logs['exception'] = (
-              traceback.format_exc().splitlines())
-          attempt.failure_reason = 'exception during result processing'
-
-        # Add passing step at end so parent step always passes (since
-        # parent step has status='last'). Any errors will be shown when
-        # presenting results.
-        self._api.step('always pass', None)
+        if result.success:
+          self._process_outputs(attempt)
 
     def _process_outputs(self, attempt):
       """Reads the test results and output files of a swarming TaskResult.

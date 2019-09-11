@@ -683,9 +683,9 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.Vim2.always pass",
+    "name": "launch/collect.0.process results.always pass",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

@@ -1370,13 +1370,6 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0000.always pass",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "launch/collect.0.process results.fuchsia-0001",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1477,13 +1470,6 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0001.always pass",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "launch/collect.0.process results.fuchsia-0002",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -1513,13 +1499,6 @@
       "@@@STEP_LOG_END@json.output[symbolizer-output.json] (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output[symbolizer-output.json] (exception)@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0002.always pass",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1589,9 +1568,9 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0003.always pass",
+    "name": "launch/collect.0.process results.always pass",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2180,13 +2159,6 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.1.process results.fuchsia-0001.always pass",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "launch/collect.1.process results.fuchsia-0002",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -2216,13 +2188,6 @@
       "@@@STEP_LOG_END@json.output[symbolizer-output.json] (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output[symbolizer-output.json] (exception)@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.1.process results.fuchsia-0002.always pass",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2292,9 +2257,9 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.1.process results.fuchsia-0003.always pass",
+    "name": "launch/collect.1.process results.always pass",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

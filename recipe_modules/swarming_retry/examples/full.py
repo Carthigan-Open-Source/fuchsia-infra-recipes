@@ -19,11 +19,19 @@ PROPERTIES = {
             default=False,
             help='Whether to run six tasks or just one.',
         ),
+
     'internal_failure':
         Property(
             kind=bool,
             default=False,
             help='Whether tasks report internal failures.',
+        ),
+
+    'raising':
+        Property(
+            kind=bool,
+            default=False,
+            help='Whether tasks raise exceptions in Task.process_results().',
         ),
 }
 
@@ -82,10 +90,23 @@ def create_internal_failure_task(api, name):
   return InternalFailureTask(name=name)
 
 
-def RunSteps(api, full, internal_failure):  # pylint: disable=invalid-name
+def create_raising_task(api, name):
+  Task = create_task_class(api)  # pylint: disable=invalid-name
+
+  class RaisingTask(Task):
+
+    def process_result(self):
+      raise self._api.step.StepFailure('something failed')
+
+  return RaisingTask(name=name)
+
+
+def RunSteps(api, full, internal_failure, raising):  # pylint: disable=invalid-name
 
   if internal_failure:
     _create_task = create_internal_failure_task  # pylint: disable=invalid-name
+  elif raising:
+    _create_task = create_raising_task  # pylint: disable=invalid-name
   else:
     _create_task = create_task  # pylint: disable=invalid-name
 
@@ -172,6 +193,13 @@ def GenTests(api):  # pylint: disable=invalid-name
   yield (
       test_api.test('internal_failure') +
       api.properties(full=False, internal_failure=True) +
+      test_api.collect_data([test_api.passed_task('task', 0)], iteration=0) +
+      test_api.collect_data([test_api.passed_task('task', 1)], iteration=1)
+  )  # yapf: disable
+
+  yield (
+      test_api.test('raising_process_results') +
+      api.properties(full=False, internal_failure=False, raising=True) +
       test_api.collect_data([test_api.passed_task('task', 0)], iteration=0) +
       test_api.collect_data([test_api.passed_task('task', 1)], iteration=1)
   )  # yapf: disable
