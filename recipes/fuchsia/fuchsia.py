@@ -196,6 +196,7 @@ def RunTestSteps(api, build_artifacts, spec):
     # TODO(garymm): Add test coverage
     if 'profile' in build_artifacts.variants:  # pragma: no cover
       api.testing.process_coverage(
+          covargs_path=build_artifacts.covargs,
           test_results=all_results,
           ids_txt=build_artifacts.ids,
           llvm_profdata=build_artifacts.llvm_profdata,

@@ -23,6 +23,7 @@ def RunSteps(api, multipliers):
   # Run the test sharder.
   shards = api.testsharder.execute(
       'shard test specs',
+      testsharder_path='path/to/testsharder',
       build_dir=api.path['start_dir'].join('out'),
       max_shard_size=200,
       mode='restricted',

@@ -78,6 +78,8 @@ def RunSteps(api, parent_id, spec_msg):
       )
 
   collect_build_metrics = bool(upload_results)
+  # Build infratools.
+  spec.build.ninja_targets.append('bundles:infratools')
   build = api.build.from_spec(
       spec.build, checkout, collect_build_metrics, gcs_bucket=spec.gcs_bucket)
 
@@ -118,6 +120,7 @@ def RunSteps(api, parent_id, spec_msg):
   # Always create shards regardless test_in_shards in true or not.
   shards = api.testsharder.execute(
       'create test shards',
+      testsharder_path=build.tool('testsharder'),
       build_dir=build.fuchsia_build_dir,
       max_shard_size=spec.test.max_shard_size,
       multipliers=multipliers_path,

@@ -242,6 +242,26 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             'name': 'zbi',
             'path': '../default.zircon/tools/zbi',
         },
+        {
+            "label": "//tools/symbolize",
+            "name": "symbolize",
+            "path": "host_x64/symbolize"
+        },
+        {
+            "label": "//tools/ninjatrace",
+            "name": "ninjatrace",
+            "path": "host_x64/ninjatrace"
+        },
+        {
+            "label": "//tools/covargs",
+            "name": "covargs",
+            "path": "host_x64/covargs"
+        },
+        {
+            "label": "//tools/testsharder",
+            "name": "testsharder",
+            "path": "host_x64/testsharder"
+        },
     ])
 
   def mock_zircon_instructions(self):
