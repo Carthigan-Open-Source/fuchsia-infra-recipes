@@ -58,7 +58,7 @@ def platform_sysroot(api, cipd_dir, platform):
   return None  # pragma: no cover
 
 
-def cmake(api, cipd_dir, src_dir, platform, options=(), step_name='cmake'):
+def cmake(api, cipd_dir, src_dir, platform, step_name='cmake'):
   platform_sysroot(api, cipd_dir, platform)
   if platform.startswith('linux'):
     options = (
@@ -70,6 +70,8 @@ def cmake(api, cipd_dir, src_dir, platform, options=(), step_name='cmake'):
         '-DCMAKE_STRIP=%s' % cipd_dir.join('bin', 'llvm-strip'),
         '-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread',
     )
+  else:
+    options = ()
 
   target = PLATFORM_TO_TRIPLE[platform]
   return api.step(step_name, [
