@@ -343,7 +343,7 @@
   {
     "cmd": [
       "[CLEANUP]/build-artifacts_tmp_1/minfs",
-      "[CLEANUP]/isolate_tmp_4/output.fs@2G",
+      "[CLEANUP]/isolate_tmp_4/output.fs@4G",
       "create"
     ],
     "name": "shard Vim2.create test image",

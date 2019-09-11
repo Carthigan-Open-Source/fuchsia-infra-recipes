@@ -1156,12 +1156,12 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     # As part of running tests, we'll send a MinFS image over to another machine
     # which will be declared as a block device in QEMU, at which point
-    # Fuchsia will mount it and write test output to. We choose 1G for the
+    # Fuchsia will mount it and write test output to. We choose 4G for the
     # MinFS image arbitrarily, as it appears it can hold our test output
     # comfortably without going overboard on size.
     #
     minfs_image_path = isolate_tree.root.join(TEST_RESULTS_MINFS_NAME)
-    self.m.minfs.create(minfs_image_path, '2G', name='create test image')
+    self.m.minfs.create(minfs_image_path, '4G', name='create test image')
 
     ensure_file = self.m.cipd.EnsureFile()
 

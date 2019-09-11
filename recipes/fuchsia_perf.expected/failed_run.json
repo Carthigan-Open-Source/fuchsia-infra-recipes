@@ -805,7 +805,7 @@
   {
     "cmd": [
       "[START_DIR]/out/default.zircon/tools/minfs",
-      "[CLEANUP]/isolate_tmp_2/output.fs@2G",
+      "[CLEANUP]/isolate_tmp_2/output.fs@4G",
       "create"
     ],
     "name": "create test image"
