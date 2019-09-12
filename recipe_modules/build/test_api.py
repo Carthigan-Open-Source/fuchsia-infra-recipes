@@ -262,6 +262,11 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             "name": "testsharder",
             "path": "host_x64/testsharder"
         },
+        {
+            'label': '//tools/size_checker',
+            'name': 'size_checker',
+            'path': 'host_x64/size_checker',
+        },
     ])
 
   def mock_zircon_instructions(self):

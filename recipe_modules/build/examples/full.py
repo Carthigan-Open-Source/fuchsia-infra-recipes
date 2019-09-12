@@ -150,17 +150,17 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
   # One may more precisely parametrize a build by using the gen() and ninja()
   # methods.
   gn_results = api.build.gen(
-    checkout_root=api.path['start_dir'],
-    fuchsia_build_dir=api.path['start_dir'].join('another', 'out'),
-    target=target,
-    build_type=build_type,
-    board=board,
-    product=product,
-    packages=packages,
-    universe_packages=universe_packages,
-    variants=variants,
-    args=gn_args,
-    export_compdb=True,
+      checkout_root=api.path['start_dir'],
+      fuchsia_build_dir=api.path['start_dir'].join('another', 'out'),
+      target=target,
+      build_type=build_type,
+      board=board,
+      product=product,
+      packages=packages,
+      universe_packages=universe_packages,
+      variants=variants,
+      args=gn_args,
+      export_compdb=True,
   )
 
   gn_results.filtered_compdb(['third_party'])
@@ -172,7 +172,6 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
       build_generated_sources=True,
       build_zbi_tests=True,
   )
-
 
   # Example of extracing BuildArtifacts from build results.
   tester_inputs = build.get_artifacts()

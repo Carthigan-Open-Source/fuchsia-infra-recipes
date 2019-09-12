@@ -99,3 +99,6 @@ README.recipes.md
 # Recipe testing utilities
 test.json
 task.json
+
+# IntelliJ
+.idea/

@@ -304,6 +304,11 @@
       "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/testsharder\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"testsharder\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"host_x64/testsharder\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/size_checker\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"size_checker\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"host_x64/size_checker\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -672,6 +677,11 @@
       "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/testsharder\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"testsharder\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"host_x64/testsharder\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/size_checker\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"size_checker\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"host_x64/size_checker\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"

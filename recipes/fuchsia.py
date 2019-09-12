@@ -208,6 +208,9 @@ def RunSteps(api, spec_remote):
       gcs_bucket=spec.gcs_bucket,
   )
 
+  api.step('check sizes',
+           [build.tool('size_checker'), "--build-dir", build.fuchsia_build_dir])
+
   if upload_results:
     debug_symbol_bucket = (
         spec.build.debug_symbol_bucket
@@ -326,14 +329,13 @@ def GenTests(api):
 
   def test_step_data(deprecated=False):
     if deprecated:
-      return api.testing.task_step_data(
-          [
-              api.swarming.task_result(
-                  id='610',
-                  name='QEMU',
-                  outputs=['out.tar'],
-              ),
-          ])
+      return api.testing.task_step_data([
+          api.swarming.task_result(
+              id='610',
+              name='QEMU',
+              outputs=['out.tar'],
+          ),
+      ])
 
     return (
         api.testing.task_retry_step_data(

@@ -402,10 +402,8 @@ class GNResults(object):
         # for all tools.
         if 'cpu' not in tool:
           tool['cpu'] = 'x64'
-        assert (
-            tool['name'], tool['cpu']
-        ) not in self._tools, 'only one tool with name %s and cpu %s is allowed' % (
-            tool['name'], tool['cpu'])
+        assert (tool['name'], tool['cpu']) not in self._tools, \
+            'only one tool with name %s and cpu %s is allowed' % (tool['name'], tool['cpu'])
         tool_path = self._api.path.abs_to_path(
             self._api.path.realpath(self._fuchsia_build_dir.join(tool['path'])))
         self._tools[(tool['name'], tool['cpu'])] = tool_path
