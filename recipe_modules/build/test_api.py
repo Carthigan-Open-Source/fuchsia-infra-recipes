@@ -93,7 +93,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         'name': 'zircon-a',
         'type': 'zbi',
         'path': 'fuchsia.zbi',
-        'bootserver_pave': ['--boot', '--zircona'],
+        "bootserver_pave": ["--boot", "--zircona"],
     }, {
         'name': 'storage-full',
         'type': 'blk',
@@ -102,7 +102,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         'name': 'storage-sparse',
         'type': 'blk',
         'path': 'fvm.sparse.blk',
-        'bootserver_pave': ['--fvm'],
+        "bootserver_pave": ["--fvm"],
     }, {
         'name': 'qemu-kernel',
         'type': 'bin',
@@ -118,21 +118,21 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         'path': 'netboot.zbi',
         'bootserver_netboot': ['--boot'],
     }, {
-        'name': 'archive',
-        'path': 'build-archive.tgz',
-        'type': 'tgz',
+        "name": "archive",
+        "path": "build-archive.tgz",
+        "type": "tgz",
     }, {
-        'name': 'archive',
-        'path': 'build-archive.zip',
-        'type': 'zip',
+        "name": "archive",
+        "path": "build-archive.zip",
+        "type": "zip",
     }, {
-        'name': 'qemu-kernel',
-        'path': '../default.zircon/multiboot.bin',
-        'type': 'kernel'
+        "name": "qemu-kernel",
+        "path": "../default.zircon/multiboot.bin",
+        "type": "kernel"
     }, {
-        'name': 'symbol-archive',
-        'path': 'symbol-archive.tgz',
-        'type': 'tgz',
+        "name": "symbol-archive",
+        "path": "symbol-archive.tgz",
+        "type": "tgz",
     }])
 
   def mock_zedboot_image_manifest(self):
@@ -166,20 +166,16 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
   def mock_tool_paths_manifest(self):
     return self.m.json.output([
         {
-            'cpu': 'x64',
             'label': '//tools/foo:foo_tool',
             'name': 'foo',
             'path': 'path/to/foo_tool',
         },
         {
-            'cpu': 'x64',
             'label': '//tools/bar:bar_tool',
             'name': 'bar',
             'path': 'path/to/bar_tool',
         },
         {
-            'cpu':
-                'x64',
             'label':
                 '//tools/llvm-symbolizer',
             'name':
@@ -188,8 +184,6 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
                 '../../prebuilt/third_party/clang/linux-x64/bin/llvm-symbolizer',
         },
         {
-            'cpu':
-                'x64',
             'label':
                 '//tools/llvm-profdata',
             'name':
@@ -198,117 +192,77 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
                 '../../prebuilt/third_party/clang/linux-x64/bin/llvm-profdata',
         },
         {
-            'cpu': 'x64',
             'label': '//tools/llvm-cov',
             'name': 'llvm-cov',
             'path': '../../prebuilt/third_party/clang/linux-x64/bin/llvm-cov',
         },
         {
-            'cpu': 'x64',
             'label': '//tools/ninja',
             'name': 'ninja',
             'path': '../../prebuilt/third_party/ninja/linux-x64/ninja',
         },
         {
-            'cpu': 'x64',
             'label': '//tools/clang-doc',
             'name': 'clang-doc',
             'path': '../../prebuilt/third_party/clang/linux-x64/bin/clang-doc',
         },
         {
-            'cpu':
-                'x64',
-            'label':
-                '//tools/clang-format',
-            'name':
-                'clang-format',
-            'path':
-                '../../prebuilt/third_party/clang/linux-x64/bin/clang-format'
+            "label":
+                "//tools/clang-format",
+            "name":
+                "clang-format",
+            "path":
+                "../../prebuilt/third_party/clang/linux-x64/bin/clang-format"
         },
         {
-            'cpu': 'x64',
-            'label': '//tools/clang-tidy',
-            'name': 'clang-tidy',
-            'path': '../../prebuilt/third_party/clang/linux-x64/bin/clang-tidy'
+            "label": "//tools/clang-tidy",
+            "name": "clang-tidy",
+            "path": "../../prebuilt/third_party/clang/linux-x64/bin/clang-tidy"
         },
         {
-            'cpu':
-                'x64',
-            'label':
-                '//tools/fidl:fidl-lint',
-            'name':
-                'fidl-lint',
-            'path':
-                '../default.zircon/host-x64-linux-clang/obj/tools/fidl/fidl-lint.debug'
+            "label":
+                "//tools/fidl:fidl-lint",
+            "name":
+                "fidl-lint",
+            "path":
+                "../default.zircon/host-x64-linux-clang/obj/tools/fidl/fidl-lint.debug"
         },
         {
-            'cpu': 'x64',
             'label': '//tools/minfs',
             'name': 'minfs',
             'path': '../default.zircon/tools/minfs',
         },
         {
-            'cpu': 'x64',
             'label': '//tools/fvm',
             'name': 'fvm',
             'path': '../default.zircon/tools/fvm',
         },
         {
-            'cpu': 'x64',
             'label': '//tools/zbi',
             'name': 'zbi',
             'path': '../default.zircon/tools/zbi',
         },
         {
-            'cpu': 'x64',
-            'label': '//tools/symbolize',
-            'name': 'symbolize',
-            'path': 'host_x64/symbolize'
+            "label": "//tools/symbolize",
+            "name": "symbolize",
+            "path": "host_x64/symbolize"
         },
         {
-            'cpu': 'x64',
-            'label': '//tools/ninjatrace',
-            'name': 'ninjatrace',
-            'path': 'host_x64/ninjatrace'
+            "label": "//tools/ninjatrace",
+            "name": "ninjatrace",
+            "path": "host_x64/ninjatrace"
         },
         {
-            'cpu': 'x64',
-            'label': '//tools/covargs',
-            'name': 'covargs',
-            'path': 'host_x64/covargs'
+            "label": "//tools/covargs",
+            "name": "covargs",
+            "path": "host_x64/covargs"
         },
         {
-            'cpu': 'x64',
-            'label': '//tools/testsharder',
-            'name': 'testsharder',
-            'path': 'host_x64/testsharder'
+            "label": "//tools/testsharder",
+            "name": "testsharder",
+            "path": "host_x64/testsharder"
         },
         {
-            'cpu': 'x64',
-            'label': '//tools/botanist',
-            'name': 'botanist',
-            'path': 'host_x64/botanist'
-        },
-        {
-            'cpu': 'x64',
-            'label': '//tools/testrunner',
-            'name': 'testrunner',
-            'path': 'host_x64/testrunner'
-        },
-        {
-            'cpu': 'arm64',
-            'label': '//tools/botanist(arm64)',
-            'name': 'botanist',
-            'path': 'host_arm64/botanist'
-        },
-        {
-            'cpu': 'arm64',
-            'label': '//tools/testrunner(arm64)',
-            'name': 'testrunner',
-            'path': 'host_arm64/testrunner'
-        },
-        {
-            'cpu': 'x64',
             'label': '//tools/size_checker',
             'name': 'size_checker',
             'path': 'host_x64/size_checker',
