@@ -71,7 +71,7 @@ def PrebuiltPath(api, checkout_root, *path):
   return checkout_root.join('prebuilt', *path)
 
 
-def CreateQEMURequest(api, task_name, zbi_test, gn_results):
+def CreateQEMURequest(api, task_name, zbi_test, gn_results, target_cpu):
   isolate_tree = api.file.symlink_tree(root=api.path.mkdtemp('isolate'))
   isolate_tree.register_link(
       target=gn_results.fuchsia_build_dir.join(zbi_test['path']),
@@ -84,6 +84,10 @@ def CreateQEMURequest(api, task_name, zbi_test, gn_results):
   isolate_tree.register_link(
       target=gn_results.fuchsia_build_dir.join(qemu_kernel['path']),
       linkname=isolate_tree.root.join(qemu_kernel['name']))
+  isolate_tree.register_link(
+      target=gn_results.tool('botanist', target_cpu),
+      linkname=isolate_tree.root.join('botanist'),
+  )
   isolate_tree.create_links('create tree of images')
 
   # Necessary because kernel paths start with ".." to get from
@@ -112,8 +116,6 @@ def CreateQEMURequest(api, task_name, zbi_test, gn_results):
       'fuchsia/third_party/qemu/${platform}',
       api.testing.qemu_version,
       subdir='qemu')
-  ensure_file.add_package('fuchsia/tools/botanist/${platform}',
-                          api.testing.botanist_version)
 
   dimensions = {
       'pool': 'fuchsia.tests',
@@ -185,7 +187,8 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants):
   for name, zbi_test in gn_results.zbi_tests.iteritems():
     task_name = '%s - QEMU' % name
     with api.step.nest('prepare test: %s' % task_name):
-      requests.append(CreateQEMURequest(api, task_name, zbi_test, gn_results))
+      requests.append(
+          CreateQEMURequest(api, task_name, zbi_test, gn_results, target_cpu))
       zbi_tests_by_task[task_name] = zbi_test
 
   request_metadata = api.swarming.trigger(

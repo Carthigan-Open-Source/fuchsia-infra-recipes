@@ -16,8 +16,6 @@ TEST_FS_PCI_ADDR = '06.0'
 # The path in the BootFS manifest that we want runcmds to show up at.
 RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 
-BOTANIST_CIPD_VERSION = 'git_revision:00b2baf53ffffe0e61165bc33cf6814011a92814'
-TESTRUNNER_CIPD_VERSION = 'git_revision:c1f37496a9c1b88ba8353764747ee40ca56a9211'
 SECRETSHIM_CIPD_VERSION = 'git_revision:63ab3ac613fceb52ac49b63b43fce841a2585645'
 QEMU_CIPD_VERSION = 'git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f'
 
@@ -712,11 +710,6 @@ class _ShardedTestRunner(object):
 
       botanist_cmd.extend(['-config', config])
 
-      ensure_file.add_package(
-          'fuchsia/tools/botanist/${platform}',
-          self._api.testing.botanist_version,
-      )
-
       cmd.extend(botanist_cmd)
 
     cmd.extend([
@@ -728,10 +721,6 @@ class _ShardedTestRunner(object):
 
     isolated_hash = self._api.testing._isolate_build_artifacts(
         isolate_tree, build_artifacts, shard)
-    ensure_file.add_package(
-        'fuchsia/tools/testrunner/${platform}',
-        self._api.testing.testrunner_version,
-    )
 
     request = (self._api.swarming.task_request().
         with_name(shard.name).
@@ -1027,6 +1016,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             if dep != test.path:
               register_link(dep)
 
+    for tool in [build_artifacts.botanist, build_artifacts.testrunner]:
+      tool_name = self.m.path.basename(tool)
+      isolate_tree.register_link(
+          target=tool, linkname=isolate_tree.root.join(tool_name))
+
     # If targeting QEMU we include a private key corresponding to an authorized
     # key already in the boot image; this is needed as we do not pave QEMU.
     if shard and shard.device_type == 'QEMU':
@@ -1040,16 +1034,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     isolated = self.m.isolated.isolated(isolate_tree.root)
     isolated.add_dir(isolate_tree.root)
     return isolated.archive('isolate build artifacts')
-
-  @property
-  def botanist_version(self):
-    """The current version of botanist being used."""
-    return BOTANIST_CIPD_VERSION
-
-  @property
-  def testrunner_version(self):
-    """The current version of testrunner being used."""
-    return TESTRUNNER_CIPD_VERSION
 
   @property
   def qemu_version(self):
@@ -1187,8 +1171,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         'fuchsia/third_party/qemu/${platform}',
         self.qemu_version,
         subdir='qemu')
-    ensure_file.add_package('fuchsia/tools/botanist/${platform}',
-                            self.botanist_version)
 
     request = self.m.swarming.task_request().with_name(task_name)
     return (request.with_slice(0, request[0].
@@ -1245,10 +1227,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       '-out', TEST_RESULTS_ARCHIVE_NAME,
     ] # yapf: disable
 
-    ensure_file = self.m.cipd.EnsureFile()
-    ensure_file.add_package('fuchsia/tools/botanist/linux-amd64',
-                            self.botanist_version)
-
     if not pave:
       botanist_cmd.append('-netboot')
 
@@ -1283,8 +1261,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_expiration_secs(swarming_expiration_timeout_secs).
       with_io_timeout_secs(swarming_io_timeout_secs).
       with_execution_timeout_secs(timeout_secs).
-      with_outputs([TEST_RESULTS_ARCHIVE_NAME]).
-      with_cipd_ensure_file(ensure_file)
+      with_outputs([TEST_RESULTS_ARCHIVE_NAME])
     )) #yapf: disable
 
   def _extract_test_results_archive(self,

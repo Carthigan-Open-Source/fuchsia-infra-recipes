@@ -47,7 +47,7 @@ class BuildArtifacts(object):
   IsolatedLayout = namedtuple(
       'IsolatedLayout',
       ('fuchsia_build_dir', 'symbolize_tool', 'llvm_symbolizer',
-       'llvm_profdata', 'llvm_cov', 'minfs', 'zbi', 'covargs', 'args', 'images',
+       'llvm_profdata', 'llvm_cov', 'minfs', 'zbi', 'covargs', 'botanist', 'testrunner', 'args', 'images',
        'shards', 'ids', 'authorized_key', 'private_key', 'secret_specs'),
   )
 
@@ -62,6 +62,8 @@ class BuildArtifacts(object):
   #     minfs
   #     zbi
   #     covargs
+  #     botanist
+  #     testrunner
   #     args.json
   #     images.json
   #     shards.json
@@ -78,6 +80,8 @@ class BuildArtifacts(object):
       minfs='minfs',
       zbi='zbi',
       covargs='covargs',
+      botanist='botanist',
+      testrunner='testrunner',
       args='args.json',
       images='images.json',
       shards='shards.json',
@@ -88,7 +92,7 @@ class BuildArtifacts(object):
   )
 
   def __init__(self, fuchsia_build_dir, symbolize_tool, llvm_symbolizer,
-               llvm_profdata, llvm_cov, minfs, zbi, covargs, target, board,
+               llvm_profdata, llvm_cov, minfs, zbi, covargs, botanist, testrunner, target, board,
                product, variants, build_type, images, shards, ids,
                authorized_key, private_key, secret_specs):
     self._fuchsia_build_dir = fuchsia_build_dir
@@ -99,6 +103,8 @@ class BuildArtifacts(object):
     self._minfs = minfs
     self._zbi = zbi
     self._covargs = covargs
+    self._botanist = botanist
+    self._testrunner = testrunner
     self._target = target
     self._board = board
     self._product = product
@@ -238,6 +244,16 @@ class BuildArtifacts(object):
     return self._covargs
 
   @property
+  def botanist(self):
+    """The path to the botanist tool."""
+    return self._botanist
+
+  @property
+  def testrunner(self):
+    """The path to the testrunner tool."""
+    return self._testrunner
+
+  @property
   def target(self):
     """The target of this build."""
     return self._target
@@ -343,6 +359,8 @@ class _Isolator(object):
         minfs=build_artifacts_dir.join(self._layout.minfs),
         zbi=build_artifacts_dir.join(self._layout.zbi),
         covargs=build_artifacts_dir.join(self._layout.covargs),
+        botanist=build_artifacts_dir.join(self._layout.botanist),
+        testrunner=build_artifacts_dir.join(self._layout.testrunner),
         target=args['target'],
         board=args['board'],
         product=args['product'],
@@ -393,6 +411,14 @@ class _Isolator(object):
     symlink_tree.register_link(
         linkname=root.join(layout.covargs),
         target=inputs.covargs,
+    )
+    symlink_tree.register_link(
+        linkname=root.join(layout.botanist),
+        target=inputs.botanist,
+    )
+    symlink_tree.register_link(
+        linkname=root.join(layout.testrunner),
+        target=inputs.testrunner,
     )
     symlink_tree.register_link(
         linkname=root.join(layout.args),
