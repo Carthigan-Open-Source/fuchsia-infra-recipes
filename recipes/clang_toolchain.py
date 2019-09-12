@@ -27,7 +27,6 @@ DEPS = [
     'recipe_engine/raw_io',
     'recipe_engine/scheduler',
     'recipe_engine/step',
-    'recipe_engine/tempfile',
 ]
 
 TARGET_TO_ARCH = {

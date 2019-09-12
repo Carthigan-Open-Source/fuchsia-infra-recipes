@@ -25,7 +25,6 @@ DEPS = [
     'recipe_engine/python',
     'recipe_engine/raw_io',
     'recipe_engine/step',
-    'recipe_engine/tempfile',
 ]
 
 PROPERTIES = {
@@ -250,108 +249,108 @@ def UpdateDeps(api, updated_deps, manifest_path, flutter_revision,
     """
   # Set up a temporary sandbox directory to do the required manipulations to
   # roll flutter, flutter engine, and dart.
-  with api.tempfile.temp_dir('sandbox-flutter-dart') as sandbox_dir:
-    # Attempt to update the manifest with a new flutter revision.
-    with api.step.nest('flutter/flutter'):
-      flutter_remote = api.auto_roller.update_manifest_project(
-          manifest=flutter_manifest_path,
-          project_name=FLUTTER_NAME,
-          revision=flutter_revision,
-          updated_deps=updated_deps,
-      )
-      if not updated_deps:
-        return
+  sandbox_dir = api.path.mkdtemp('sandbox-flutter-dart')
+  # Attempt to update the manifest with a new flutter revision.
+  with api.step.nest('flutter/flutter'):
+    flutter_remote = api.auto_roller.update_manifest_project(
+        manifest=flutter_manifest_path,
+        project_name=FLUTTER_NAME,
+        revision=flutter_revision,
+        updated_deps=updated_deps,
+    )
+    if not updated_deps:
+      return
 
-      # Get the flutter/flutter dependency on flutter/engine.
-      flutter_path = sandbox_dir.join('flutter')
-      api.git.checkout(
-          url=flutter_remote,
-          path=flutter_path,
-          ref=flutter_revision,
-      )
-      engine_revision = api.file.read_text(
-          name='read flutter engine version',
-          source=flutter_path.join('bin', 'internal', 'engine.version'),
-          test_data='xyz000',
-      ).strip()
+    # Get the flutter/flutter dependency on flutter/engine.
+    flutter_path = sandbox_dir.join('flutter')
+    api.git.checkout(
+        url=flutter_remote,
+        path=flutter_path,
+        ref=flutter_revision,
+    )
+    engine_revision = api.file.read_text(
+        name='read flutter engine version',
+        source=flutter_path.join('bin', 'internal', 'engine.version'),
+        test_data='xyz000',
+    ).strip()
 
-    # Attempt to update the manifest with a new engine revision.
-    with api.step.nest('flutter/engine'):
-      engine_remote = api.auto_roller.update_manifest_project(
-          manifest=flutter_manifest_path,
-          project_name=ENGINE_NAME,
-          revision=engine_revision,
-          updated_deps=updated_deps,
-      )
+  # Attempt to update the manifest with a new engine revision.
+  with api.step.nest('flutter/engine'):
+    engine_remote = api.auto_roller.update_manifest_project(
+        manifest=flutter_manifest_path,
+        project_name=ENGINE_NAME,
+        revision=engine_revision,
+        updated_deps=updated_deps,
+    )
 
-      # Get the flutter/engine dependency on Dart & Skia.
-      engine_path = sandbox_dir.join('engine')
-      api.git.checkout(
-          url=engine_remote,
-          path=engine_path,
-          ref=engine_revision,
-      )
+    # Get the flutter/engine dependency on Dart & Skia.
+    engine_path = sandbox_dir.join('engine')
+    api.git.checkout(
+        url=engine_remote,
+        path=engine_path,
+        ref=engine_revision,
+    )
 
-    with api.step.nest('skia'):
-      skia_revision = ExtractDependencyVersionFromDEPS(api,
-                                                       engine_path.join('DEPS'),
-                                                       'skia')
-      api.auto_roller.update_manifest_project(
-          manifest=skia_manifest_path,
-          project_name=SKIA_NAME,
-          revision=skia_revision,
-          updated_deps=updated_deps,
-      )
+  with api.step.nest('skia'):
+    skia_revision = ExtractDependencyVersionFromDEPS(api,
+                                                      engine_path.join('DEPS'),
+                                                      'skia')
+    api.auto_roller.update_manifest_project(
+        manifest=skia_manifest_path,
+        project_name=SKIA_NAME,
+        revision=skia_revision,
+        updated_deps=updated_deps,
+    )
 
-    with api.step.nest('dart sdk'):
-      dart_revision = ExtractDependencyVersionFromDEPS(api,
-                                                       engine_path.join('DEPS'),
-                                                       'dart')
-      dart_remote = api.auto_roller.update_manifest_project(
-          manifest=dart_manifest_path,
-          project_name=DART_SDK_NAME,
-          revision=dart_revision,
-          updated_deps=updated_deps,
-      )
+  with api.step.nest('dart sdk'):
+    dart_revision = ExtractDependencyVersionFromDEPS(api,
+                                                      engine_path.join('DEPS'),
+                                                      'dart')
+    dart_remote = api.auto_roller.update_manifest_project(
+        manifest=dart_manifest_path,
+        project_name=DART_SDK_NAME,
+        revision=dart_revision,
+        updated_deps=updated_deps,
+    )
 
-      # Update prebuilt for dart/sdk
-      api.jiri.edit_manifest(
-          manifest=prebuilt_manifest_path,
-          packages=[(DART_SDK_PKG_NAME, 'git_revision:' + dart_revision)])
+    # Update prebuilt for dart/sdk
+    api.jiri.edit_manifest(
+        manifest=prebuilt_manifest_path,
+        packages=[(DART_SDK_PKG_NAME, 'git_revision:' + dart_revision)])
 
-      # Get dart/sdk.
-      dart_path = sandbox_dir.join('dart')
-      api.git.checkout(
-          url=dart_remote,
-          path=dart_path,
-          ref=dart_revision,
-      )
+    # Get dart/sdk.
+    dart_path = sandbox_dir.join('dart')
+    api.git.checkout(
+        url=dart_remote,
+        path=dart_path,
+        ref=dart_revision,
+    )
 
-    # Update the package manifests.
-    with api.step.nest('dart third-party packages'):
-      UpdatePkgManifest(
-          api,
-          dart_path=dart_path,
-          manifest_path=dart_third_party_pkg_manifest_path,
-      )
+  # Update the package manifests.
+  with api.step.nest('dart third-party packages'):
+    UpdatePkgManifest(
+        api,
+        dart_path=dart_path,
+        manifest_path=dart_third_party_pkg_manifest_path,
+    )
 
-    # Update fuchsia's third-party dart packages, not to be confused with
-    # the previous updating of dart's own third-party packages.
-    with api.step.nest('third-party dart packages'):
-      third_party_dart_pkg_revision = Update3pDartPackages(
-          api=api,
-          jiri_manifest=api.path['start_dir'].join('.jiri_manifest'),
-          local_manifest=os.path.relpath(
-              str(manifest_path),
-              str(api.path['start_dir']),
-          ),
-      )
-      api.auto_roller.update_manifest_project(
-          manifest=dart_manifest_path,
-          project_name=THIRD_PARTY_DART_PKG_NAME,
-          revision=third_party_dart_pkg_revision,
-          updated_deps=updated_deps,
-      )
+  # Update fuchsia's third-party dart packages, not to be confused with
+  # the previous updating of dart's own third-party packages.
+  with api.step.nest('third-party dart packages'):
+    third_party_dart_pkg_revision = Update3pDartPackages(
+        api=api,
+        jiri_manifest=api.path['start_dir'].join('.jiri_manifest'),
+        local_manifest=os.path.relpath(
+            str(manifest_path),
+            str(api.path['start_dir']),
+        ),
+    )
+    api.auto_roller.update_manifest_project(
+        manifest=dart_manifest_path,
+        project_name=THIRD_PARTY_DART_PKG_NAME,
+        revision=third_party_dart_pkg_revision,
+        updated_deps=updated_deps,
+    )
 
 
 def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,

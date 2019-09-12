@@ -24,7 +24,6 @@ DEPS = [
     'recipe_engine/python',
     'recipe_engine/raw_io',
     'recipe_engine/step',
-    'recipe_engine/tempfile',
 ]
 
 PROPERTIES = {
@@ -116,33 +115,33 @@ def UpdateCrashpadDeps(api, crashpad_revision, manifest):
 
   # Only check for sub-dependency changes if Crashpad's revision has been updated
   if updated_deps:
-    with api.tempfile.temp_dir('git_checkout') as tmp_dir:
-      crashpad_dir = tmp_dir.join('crashpad')
-      crashpad_deps_path = crashpad_dir.join('DEPS')
-      # Checkout the Crashpad revision that we are rolling to in order to view
-      # its sub-depedencies which are defined in the Crashpad repo's DEPS file
-      api.git.checkout(
-          url=CRASHPAD_REMOTE,
-          path=crashpad_dir,
-          ref=crashpad_revision,
-      )
-      mini_chromium_revision = ExtractRevisionFromDEPS(api, crashpad_deps_path,
-                                                       'mini_chromium')
-      lss_revision = ExtractRevisionFromDEPS(api, crashpad_deps_path, 'lss')
+    tmp_dir = api.path.mkdtemp('git_checkout')
+    crashpad_dir = tmp_dir.join('crashpad')
+    crashpad_deps_path = crashpad_dir.join('DEPS')
+    # Checkout the Crashpad revision that we are rolling to in order to view
+    # its sub-depedencies which are defined in the Crashpad repo's DEPS file
+    api.git.checkout(
+        url=CRASHPAD_REMOTE,
+        path=crashpad_dir,
+        ref=crashpad_revision,
+    )
+    mini_chromium_revision = ExtractRevisionFromDEPS(api, crashpad_deps_path,
+                                                      'mini_chromium')
+    lss_revision = ExtractRevisionFromDEPS(api, crashpad_deps_path, 'lss')
 
-      with api.step.nest('mini_chromium'):
-        api.auto_roller.update_manifest_project(
-            manifest=manifest,
-            project_name=MINI_CHROMIUM_PROJECT_NAME,
-            revision=mini_chromium_revision,
-            updated_deps=updated_deps)
+    with api.step.nest('mini_chromium'):
+      api.auto_roller.update_manifest_project(
+          manifest=manifest,
+          project_name=MINI_CHROMIUM_PROJECT_NAME,
+          revision=mini_chromium_revision,
+          updated_deps=updated_deps)
 
-      with api.step.nest('lss'):
-        api.auto_roller.update_manifest_project(
-            manifest=manifest,
-            project_name=LSS_PROJECT_NAME,
-            revision=lss_revision,
-            updated_deps=updated_deps)
+    with api.step.nest('lss'):
+      api.auto_roller.update_manifest_project(
+          manifest=manifest,
+          project_name=LSS_PROJECT_NAME,
+          revision=lss_revision,
+          updated_deps=updated_deps)
   return updated_deps
 
 

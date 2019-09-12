@@ -505,19 +505,6 @@
     "name": "read DEPS file for mini_chromium"
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "rmtree",
-      "[CLEANUP]/git_checkout_tmp_1"
-    ],
-    "infra_step": true,
-    "name": "rmtree [CLEANUP]/git_checkout_tmp_1"
-  },
-  {
     "failure": {
       "humanReason": "failed to find crashpad/third_party/mini_chromium/mini_chromium in DEPS"
     },

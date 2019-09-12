@@ -167,19 +167,6 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "rmtree",
-      "[CLEANUP]/sandbox-flutter-dart_tmp_1"
-    ],
-    "infra_step": true,
-    "name": "rmtree [CLEANUP]/sandbox-flutter-dart_tmp_1"
-  },
-  {
     "name": "$result"
   }
 ]
