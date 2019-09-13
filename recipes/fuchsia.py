@@ -209,7 +209,7 @@ def RunSteps(api, spec_remote):
   )
 
   api.step('check sizes',
-           [build.tool('size_checker'), "--build-dir", build.fuchsia_build_dir])
+           [build.tool('size_checker'), '--build-dir', build.fuchsia_build_dir])
 
   if upload_results:
     debug_symbol_bucket = (
@@ -251,7 +251,7 @@ def RunSteps(api, spec_remote):
       api.testing.process_coverage(
           covargs_path=build_artifacts.covargs,
           test_results=[
-              # TODO(TC-613): coverage is only supported for tests on Fuchsia.
+              # TODO(fxb/27336): coverage is only supported for tests on Fuchsia.
               result for result in all_results if result.from_fuchsia
           ],
           ids_txt=build_artifacts.ids,
