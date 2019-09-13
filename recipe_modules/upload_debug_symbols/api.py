@@ -4,8 +4,6 @@
 
 from recipe_engine import recipe_api
 
-UPLOAD_DEBUG_SYMBOLS_VERSION = 'git_revision:2363c470bcba7e32f44fabb1e3277258e3b970ba'
-
 
 class UploadDebugSymbolsApi(recipe_api.RecipeApi):
   """APIs for uploading debug symbols."""
@@ -16,6 +14,7 @@ class UploadDebugSymbolsApi(recipe_api.RecipeApi):
 
   def __call__(self,
                step_name,
+               upload_debug_symbols_path,
                bucket,
                build_id_dirs,
                record=None):
@@ -25,12 +24,13 @@ class UploadDebugSymbolsApi(recipe_api.RecipeApi):
 
     Args:
       step_name (str): The name of the step produced.
+      upload_debug_symbols_path (Path): Path to the upload_debug_symbols tool.
       bucket (str): GCS bucket to upload symbols to.
       build_id_dirs (seq<Path>): Paths to .build-id dirs.
       record (Path): Path to write record of uploaded symbols. By default,
         does not write a record.
     """
-    self._ensure()
+    self._upload_debug_symbols_tool = upload_debug_symbols_path
     step_args = [
         self._upload_debug_symbols_tool,
         '-bucket',
@@ -40,15 +40,3 @@ class UploadDebugSymbolsApi(recipe_api.RecipeApi):
       step_args.extend(['-upload-record', record])
     step_args.extend(build_id_dirs)
     return self.m.step(step_name, step_args)
-
-  def _ensure(self):
-    """Ensures that the upload debug symbols tool is installed."""
-    if not self._upload_debug_symbols_tool:
-      with self.m.step.nest('ensure upload_debug_symbols'):
-        with self.m.context(infra_steps=True):
-          pkgs = self.m.cipd.EnsureFile()
-          pkgs.add_package('fuchsia/tools/upload_debug_symbols/${platform}',
-                           UPLOAD_DEBUG_SYMBOLS_VERSION)
-          cipd_dir = self.m.path['start_dir'].join('cipd', 'upload_debug_symbols')
-          self.m.cipd.ensure(cipd_dir, pkgs)
-          self._upload_debug_symbols_tool = cipd_dir.join('upload_debug_symbols')

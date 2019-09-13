@@ -11,6 +11,8 @@ DEPS = [
 def RunSteps(api):
   api.upload_debug_symbols(
       step_name='upload debug symbols',
+      upload_debug_symbols_path=api.path['start_dir'].join(
+          'path/to/upload_debug_symbols'),
       bucket='test-bucket',
       build_id_dirs=[
           api.path['start_dir'].join('path/to/.build-id'),

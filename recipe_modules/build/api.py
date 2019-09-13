@@ -1120,6 +1120,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     path = self.m.path['cleanup'].join('debug-binaries.txt')
     self.m.upload_debug_symbols(
         step_name='upload debug symbols',
+        upload_debug_symbols_path=build_results.tool('upload_debug_symbols'),
         bucket=debug_symbol_bucket,
         # Recursively walk checkout root to discover all debug symbols.
         # NOTE: A subset of debug symbols are expected to be under the build

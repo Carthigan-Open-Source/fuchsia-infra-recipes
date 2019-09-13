@@ -340,6 +340,13 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             'os': os,
             'path': '%s_%s/size_checker' % (os, cpu),
         },
+        {
+            'cpu': cpu,
+            'label': '//tools/upload_debug_symbols',
+            'name': 'upload_debug_symbols',
+            'os': os,
+            'path': '%s_%s/upload_debug_symbols' % (os, cpu),
+        },
     ]
 
   def mock_zircon_instructions(self):

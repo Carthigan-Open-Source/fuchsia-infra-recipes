@@ -11,6 +11,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     'infra/auto_roller',
+    'infra/build',
     'infra/jiri',
     'infra/upload_debug_symbols',
     'recipe_engine/archive',
@@ -128,6 +129,28 @@ def FetchAndUploadDebugSymbols(api, project, import_in, remote, project_dir,
     )
     api.jiri.fetch_packages(local_manifest=True)
 
+  with api.step.nest('build'):
+    gn_results = api.build.gen(
+        checkout_root=api.path['start_dir'],
+        fuchsia_build_dir=api.path['start_dir'].join('out', 'default'),
+        target='x64',
+        build_type='debug',
+        product='products/bringup.gni',
+        # //bundles:infratools is necessary to build upload_debug_symbols.
+        packages=["//bundles:infratools"],
+    )
+
+    upload_debug_symbols_target = os.path.relpath(
+        str(gn_results.tool('upload_debug_symbols')),
+        str(gn_results.fuchsia_build_dir),
+    )
+    api.build.ninja(
+        checkout_root=api.path['start_dir'],
+        gn_results=gn_results,
+        build_zircon=False,
+        targets=[upload_debug_symbols_target],
+    )
+
   build_id_dirs = []
   for package in packages:
     # Find archives for each debug symbol package.
@@ -163,6 +186,7 @@ def FetchAndUploadDebugSymbols(api, project, import_in, remote, project_dir,
 
   api.upload_debug_symbols(
       step_name='upload debug symbols',
+      upload_debug_symbols_path=gn_results.tool('upload_debug_symbols'),
       bucket=debug_symbol_bucket,
       build_id_dirs=build_id_dirs,
   )
@@ -205,6 +229,7 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
     api.jiri.init(use_lock_file=True)
     api.jiri.import_manifest(manifest, remote, project)
     api.jiri.update(run_hooks=False)
+    api.jiri.run_hooks()
 
   project_dir = api.path['start_dir'].join(*project.split('/'))
 
