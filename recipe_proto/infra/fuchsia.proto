@@ -155,5 +155,11 @@ message Fuchsia {
 
     // Maximum number of tests in a given testing swarming task
     int32 max_shard_size = 11;
+
+    // Maximum number of attempts to make for each individual test or shard.
+    int32 max_attempts = 12;
+
+    // Timeout for collect() calls when using swarming_retry.
+    int32 collect_timeout_secs = 13;
   }
 }

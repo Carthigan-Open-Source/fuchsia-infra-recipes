@@ -339,15 +339,16 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
 
   def run_tasks(self,
                 tasks,
-                max_attempts=DEFAULT_MAX_ATTEMPTS,
-                collect_timeout=DEFAULT_COLLECT_TIMEOUT,
+                max_attempts=0,
+                collect_timeout=None,
                 collect_output_dir=None):
     """Launch all tasks, retry until max_attempts reached, return results.
 
     Args:
       tasks (seq[Task]): tasks to execute
-      max_attempts (int): maximum number of attempts per task
-      collect_timeout (str): duration to wait for tasks to complete
+      max_attempts (int): maximum number of attempts per task (0 means
+        DEFAULT_MAX_ATTEMPTS)
+      collect_timeout (str|None): duration to wait for tasks to complete
         (format: https://golang.org/pkg/time/#ParseDuration)
       collect_output_dir (Path|None): output directory to pass to
         api.swarming.collect()
@@ -355,6 +356,9 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     Returns:
       Number of tasks that did not pass.
     """
+
+    max_attempts = max_attempts or DEFAULT_MAX_ATTEMPTS
+    collect_timeout = collect_timeout or DEFAULT_COLLECT_TIMEOUT
 
     with self.m.step.nest('launch/collect'), self.m.context(infra_steps=True):
       for i in itertools.count(0):

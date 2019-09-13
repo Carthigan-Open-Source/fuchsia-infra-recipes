@@ -58,11 +58,18 @@ PROPERTIES = {
             kind=bool,
             help='Passed through to spec field Fuchsia.Test.upload_to_catapult',
             default=False),
+    'collect_timeout_secs':
+        Property(
+            kind=int,
+            help=('Passed through to spec field '
+                  'Fuchsia.Test.collect_timeout_secs'),
+            default=0),
 }
 
 
 def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
-             requires_secrets, test_in_shards, upload_to_catapult):
+             requires_secrets, test_in_shards, upload_to_catapult,
+             collect_timeout_secs):
   upload_results = bool(gcs_bucket)
   build_artifacts = api.build.BuildArtifacts.download(api, build_artifact_hash)
   build_artifacts.isolate(api)
@@ -73,7 +80,8 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
       pool='fuchsia.tests',
       requires_secrets=requires_secrets,
       test_in_shards=test_in_shards,
-      upload_to_catapult=upload_to_catapult)
+      upload_to_catapult=upload_to_catapult,
+      collect_timeout_secs=collect_timeout_secs)
 
   all_results = api.testing.test_from_spec(test_spec, build_artifacts)
 
@@ -421,6 +429,7 @@ def GenTests(api):
       clear_default_steps=True,
       properties={
           'test_in_shards': True,
+          'collect_timeout_secs': 2,
       },
       steps=[
           api.testing.shards_step_data(shards=[

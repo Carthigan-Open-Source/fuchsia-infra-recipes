@@ -503,7 +503,7 @@ class _ShardedTestRunner(object):
 
   def __init__(self, api, shards, build_artifacts, pool, swarming_output_dir,
                timeout_secs, swarming_expiration_timeout_secs,
-               swarming_io_timeout_secs):
+               swarming_io_timeout_secs, max_attempts, collect_timeout):
     self._api = api
     self._pool = pool
     self._original_build_artifacts = build_artifacts
@@ -512,6 +512,8 @@ class _ShardedTestRunner(object):
     self._timeout_secs = timeout_secs
     self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
     self._swarming_io_timeout_secs = swarming_io_timeout_secs
+    self._max_attempts = max_attempts
+    self._collect_timeout = collect_timeout
     self._uses_legacy_qemu = {
         shard.name: (not self._api.experimental.ssh_into_qemu
                      and shard.device_type == 'QEMU')
@@ -526,11 +528,11 @@ class _ShardedTestRunner(object):
     """Runs all test shards and outputs FuchsiaTestResults object for each."""
     self._generate_swarming_tasks()
 
-    # TODO(fxb/35021) get max_attempts and collect_timeout from properties
-    # or specs.
     self._api.swarming_retry.run_tasks(
         tasks=self.tasks,
         collect_output_dir=self._swarming_output_dir,
+        max_attempts=self._max_attempts,
+        collect_timeout=self._collect_timeout,
     )
 
     self._api.swarming_retry.present_tasks(tasks=self.tasks)
@@ -812,6 +814,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           swarming_io_timeout_secs=test_spec.swarming_io_timeout_secs,
           swarming_expiration_timeout_secs=(
               test_spec.swarming_expiration_timeout_secs),
+          max_attempts=test_spec.max_attempts,
+          collect_timeout_secs=test_spec.collect_timeout_secs,
       )
     else:
       all_results = [
@@ -1527,7 +1531,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                       shards,
                       swarming_expiration_timeout_secs,
                       swarming_io_timeout_secs,
-                      timeout_secs=40 * 60):
+                      max_attempts,
+                      collect_timeout_secs,
+                      timeout_secs=40 * 60,
+  ):
     """Tests a Fuchsia build by sharding.
 
     Expects the build and artifacts to be at the same place they were at
@@ -1537,6 +1544,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       pool (str): The Swarming pool to schedule test tasks in.
       build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
       shards (List): A list of Shards, each representing one test shard.
+      max_attempts (int): Maximum number of attempts before marking a shard
+        as failed.
+      collect_timeout_secs (int): Amount of time to wait for tasks to complete.
       timeout_secs (int): The amount of seconds to wait for the tests to execute
         before giving up.
 
@@ -1549,6 +1559,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if not shards:
       return []
 
+    collect_timeout = None
+    if collect_timeout_secs:
+      collect_timeout = '%ds' % collect_timeout_secs
+
     self.m.minfs.minfs_path = build_artifacts.minfs
     self.m.zbi.zbi_path = build_artifacts.zbi
     self._test_runner = _ShardedTestRunner(
@@ -1559,7 +1573,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         swarming_output_dir=self.m.path.mkdtemp('swarming'),
         timeout_secs=timeout_secs,
         swarming_expiration_timeout_secs=swarming_expiration_timeout_secs,
-        swarming_io_timeout_secs=swarming_io_timeout_secs)
+        swarming_io_timeout_secs=swarming_io_timeout_secs,
+        max_attempts=max_attempts,
+        collect_timeout=collect_timeout,
+    )
     return self._test_runner.run_tests()
 
   def raise_failures(self):
