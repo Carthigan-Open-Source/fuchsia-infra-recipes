@@ -12,6 +12,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     'infra/build',
     'infra/checkout',
+    'infra/swarming_retry',
     'infra/testing',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
@@ -71,77 +72,159 @@ def PrebuiltPath(api, checkout_root, *path):
   return checkout_root.join('prebuilt', *path)
 
 
-def CreateQEMURequest(api, task_name, zbi_test, gn_results):
-  isolate_tree = api.file.symlink_tree(root=api.path.mkdtemp('isolate'))
-  isolate_tree.register_link(
-      target=gn_results.fuchsia_build_dir.join(zbi_test['path']),
-      linkname=isolate_tree.root.join(os.path.basename(zbi_test['path'])))
+def CreateQEMUTask(api, **kwargs):
+  """Create a Task object.
 
-  qemu_kernel = [
-      image for image in gn_results.image_manifest
-      if image['name'] == QEMU_KERNEL_NAME
-  ][0]
-  isolate_tree.register_link(
-      target=gn_results.fuchsia_build_dir.join(qemu_kernel['path']),
-      linkname=isolate_tree.root.join(qemu_kernel['name']))
-  isolate_tree.create_links('create tree of images')
+  The base class of the class is inside the api object, so it can't be
+  top-level or otherwise defined at module load time. Defining it in this
+  function as an alternative.
 
-  # Necessary because kernel paths start with ".." to get from
-  # fuchsia_build_dir to zircon_build_dir. This ".." will cause problems
-  # inside jobs.
-  qemu_kernel = copy.deepcopy(qemu_kernel)
-  qemu_kernel['path'] = qemu_kernel['name']
+  For full args list see Task.__init__ a few lines down.
+  """
 
-  zbi_test = copy.deepcopy(zbi_test)
-  # TODO(IN-1420) botanist expects test to be named 'zircon-a'
-  zbi_test['name'] = 'zircon-a'
-  zbi_test['path'] = os.path.basename(zbi_test['path'])
+  class Task(api.swarming_retry.Task):
 
-  image_manifest_name = 'images.json'
-  image_manifest_path = isolate_tree.root.join(image_manifest_name)
-  image_manifest = [zbi_test, qemu_kernel]
-  api.file.write_json(
-      'write image manifest', image_manifest_path, image_manifest, indent=2)
+    def __init__(self, zbi_test, gn_results, **kwargs):
+      super(Task, self).__init__(**kwargs)
+      self._gn_results = gn_results
+      self._zbi_test = copy.deepcopy(zbi_test)
 
-  isolated = api.isolated.isolated(isolate_tree.root)
-  isolated.add_dir(isolate_tree.root)
-  isolated_hash = isolated.archive('isolate images')
+      self._create_request()
 
-  ensure_file = api.cipd.EnsureFile()
-  ensure_file.add_package(
-      'fuchsia/third_party/qemu/${platform}',
-      api.testing.qemu_version,
-      subdir='qemu')
-  ensure_file.add_package('fuchsia/tools/botanist/${platform}',
-                          api.testing.botanist_version)
+    def _create_request(self):
+      isolate_tree = api.file.symlink_tree(
+          root=self._api.path.mkdtemp('isolate'))
+      isolate_tree.register_link(
+          target=self._gn_results.fuchsia_build_dir.join(
+              self._zbi_test['path']),
+          linkname=isolate_tree.root.join(
+              os.path.basename(self._zbi_test['path'])))
 
-  dimensions = {
-      'pool': 'fuchsia.tests',
-      'os': 'Debian',
-      'cpu': zbi_test['cpu'],
-      'kvm': '1',
-  }
+      qemu_kernel = [
+          image for image in self._gn_results.image_manifest
+          if image['name'] == QEMU_KERNEL_NAME
+      ][0]
+      isolate_tree.register_link(
+          target=self._gn_results.fuchsia_build_dir.join(qemu_kernel['path']),
+          linkname=isolate_tree.root.join(qemu_kernel['name']))
+      isolate_tree.create_links('create tree of images')
 
-  cmd = [
-      './botanist',
-      '-level', BOTANIST_LOG_LEVEL,
-      'qemu',
-      '-qemu-dir', './qemu/bin',
-      '-images', image_manifest_name,
-      '-arch', zbi_test['cpu'],
-      '-use-kvm',
-  ]  # yapf: disable
+      # Necessary because kernel paths start with ".." to get from
+      # fuchsia_build_dir to zircon_build_dir. This ".." will cause problems
+      # inside jobs.
+      qemu_kernel = copy.deepcopy(qemu_kernel)
+      qemu_kernel['path'] = qemu_kernel['name']
 
-  request = api.swarming.task_request().with_name(task_name)
-  return request.with_slice(0, request[0]
-      .with_command(cmd)
-      .with_isolated(isolated_hash)
-      .with_dimensions(**dimensions)
-      .with_execution_timeout_secs(TEST_EXECUTION_TIMEOUT_SECS)
-      .with_expiration_secs(TEST_EXPIRATION_TIMEOUT_SECS)
-      .with_io_timeout_secs(TEST_IO_TIMEOUT_SECS)
-      .with_cipd_ensure_file(ensure_file)
-  )  # yapf: disable
+      # TODO(IN-1420) botanist expects test to be named 'zircon-a'
+      self._zbi_test['name'] = 'zircon-a'
+      self._zbi_test['path'] = os.path.basename(self._zbi_test['path'])
+
+      image_manifest_name = 'images.json'
+      image_manifest_path = isolate_tree.root.join(image_manifest_name)
+      image_manifest = [self._zbi_test, qemu_kernel]
+      self._api.file.write_json(
+          'write image manifest', image_manifest_path, image_manifest, indent=2)
+
+      isolated = self._api.isolated.isolated(isolate_tree.root)
+      isolated.add_dir(isolate_tree.root)
+      isolated_hash = isolated.archive('isolate images')
+
+      ensure_file = self._api.cipd.EnsureFile()
+      ensure_file.add_package(
+          'fuchsia/third_party/qemu/${platform}',
+          self._api.testing.qemu_version,
+          subdir='qemu')
+      ensure_file.add_package('fuchsia/tools/botanist/${platform}',
+                              self._api.testing.botanist_version)
+
+      dimensions = {
+          'pool': 'fuchsia.tests',
+          'os': 'Debian',
+          'cpu': self._zbi_test['cpu'],
+          'kvm': '1',
+      }
+
+      cmd = [
+          './botanist',
+          '-level', BOTANIST_LOG_LEVEL,
+          'qemu',
+          '-qemu-dir', './qemu/bin',
+          '-images', image_manifest_name,
+          '-arch', self._zbi_test['cpu'],
+          '-use-kvm',
+      ]  # yapf: disable
+
+      request = self._api.swarming.task_request().with_name(self.name)
+      self._request = request.with_slice(0, request[0]
+          .with_command(cmd)
+          .with_isolated(isolated_hash)
+          .with_dimensions(**dimensions)
+          .with_execution_timeout_secs(TEST_EXECUTION_TIMEOUT_SECS)
+          .with_expiration_secs(TEST_EXPIRATION_TIMEOUT_SECS)
+          .with_io_timeout_secs(TEST_IO_TIMEOUT_SECS)
+          .with_cipd_ensure_file(ensure_file)
+      )  # yapf: disable
+
+    def launch(self):
+      metadata = self._api.swarming.trigger(
+          'trigger', [self._request], cancel_extra_tasks=True)
+      assert len(metadata) == 1
+      metadata = metadata[0]
+
+      attempt = api.swarming_retry.Attempt(
+          index=len(self.attempts),
+          task_ui_link=metadata.task_ui_link,
+          task_id=metadata.id,
+      )
+      self.attempts.append(attempt)
+      return attempt
+
+    def process_result(self):
+      attempt = self.attempts[-1]
+      assert attempt.result
+      result = attempt.result
+
+      # Analyze tests results.
+      symbolizer_output = self._api.path['cleanup'].join(
+          'symbolizer-output.json')
+
+      # TODO(35609): Add to tool_paths.json.
+      symbolize_tool = self._gn_results.tool('symbolize')
+      clang_dir = PrebuiltPath(self._api, self._api.path['start_dir'],
+                               'third_party', 'clang')
+      llvm_symbolizer = self._gn_results.tool('llvm-symbolizer')
+      build_id_dirs = (
+          self._gn_results.zircon_build_dir.join('.build-id'),
+          clang_dir.join('lib', 'debug', '.build-id'),
+      )
+
+      with self._api.step.nest(result.name):
+        self._api.testing.analyze_task_result(
+            result=result,
+            build_id_dirs=build_id_dirs,
+            symbolize_tool=symbolize_tool,
+            llvm_symbolizer=llvm_symbolizer,
+            symbolizer_output=symbolizer_output,
+        )
+
+        # Because of the way these tests run (they are the only user-mode
+        # process in the system, and then the system shuts down) we can't
+        # collect an exit code or nicely structured output, so we have to
+        # search the output for a hard-coded string to detect success.
+
+        # TODO(mohrr) abstract this out because qemu and devices will
+        # differ.
+        if self._zbi_test['success_string'] not in result.output:
+          attempt.failure_reason = 'failed to find success string'
+
+    def present_attempt(self, task_step, attempt, **kwargs):
+      del task_step, kwargs  # Unused.
+      name = '%s (%s)' % (attempt.name, 'pass' if attempt.success else 'fail')
+      step = api.step(name, None)
+      step.presentation.step_summary_text = attempt.failure_reason
+      step.presentation.links['task UI'] = attempt.task_ui_link
+
+  return Task(api=api, **kwargs)
 
 
 def RunSteps(api, project, manifest, remote, target_cpu, variants):
@@ -180,62 +263,25 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants):
         image_filter=lambda image: image['name'] == QEMU_KERNEL_NAME,
     )
 
-  zbi_tests_by_task = {}
-  requests = []
+  tasks = []
   for name, zbi_test in gn_results.zbi_tests.iteritems():
     task_name = '%s - QEMU' % name
     with api.step.nest('prepare test: %s' % task_name):
-      requests.append(CreateQEMURequest(api, task_name, zbi_test, gn_results))
-      zbi_tests_by_task[task_name] = zbi_test
+      tasks.append(
+          CreateQEMUTask(
+              api, name=task_name, zbi_test=zbi_test, gn_results=gn_results))
 
-  request_metadata = api.swarming.trigger(
-      'trigger zbi tests', requests, cancel_extra_tasks=True)
-
-  output_dir = api.path.mkdtemp('swarming')
-  results = api.swarming.collect(
-      'collect', tasks=request_metadata, output_dir=output_dir)
-
-  # Analyze tests results.
-  symbolizer_output = api.path['cleanup'].join('symbolizer-output.json')
-
-  symbolize_tool = gn_results.tool('symbolize')
-  clang_dir = PrebuiltPath(api, api.path['start_dir'], 'third_party', 'clang')
-  llvm_symbolizer = gn_results.tool('llvm-symbolizer')
-  build_id_dirs = (
-      gn_results.zircon_build_dir.join('.build-id'),
-      clang_dir.join('lib', 'debug', '.build-id'),
-  )
-
-  failures = []
-  with api.step.defer_results():
-    for result in results:
-      zbi_test = zbi_tests_by_task[result.name]
-      with api.step.nest(result.name) as result_step:
-        api.testing.analyze_task_result(
-            result=result,
-            build_id_dirs=build_id_dirs,
-            symbolize_tool=symbolize_tool,
-            llvm_symbolizer=llvm_symbolizer,
-            symbolizer_output=symbolizer_output,
-        )
-
-        # Because of the way these tests run (they are the only user-mode process in
-        # the system, and then the system shuts down) we can't collect an exit code or
-        # nicely structured output, so we have to search the output for a hard-coded
-        # string to detect success.
-
-        # TODO(mohrr) abstract this out because qemu and devices will differ.
-        if zbi_test['success_string'] in result.output:
-          result_step.presentation.status = api.step.SUCCESS
-        else:
-          failures.append(result.name)
-          result_step.presentation.status = api.step.FAILURE
-
-  if failures:
-    raise api.step.StepFailure('ZBI test failures: ' + ','.join(failures))
+  api.swarming_retry.run_tasks(tasks)
+  api.swarming_retry.present_tasks(tasks)
+  api.swarming_retry.raise_failures(tasks)
 
 
 def GenTests(api):
+
+  def launch_task(task_name, iteration=0):
+    return api.step_data(
+        'launch/collect.%d.launch.%s.trigger' % (iteration, task_name),
+        api.swarming.trigger(task_names=[task_name]))
 
   def create_test(name, target, success=True):
     full_name = '%s-%s' % (name, target)
@@ -257,20 +303,23 @@ def GenTests(api):
     task_name = '%s - QEMU' % zbi_test['name']
 
     # Step test data for triggering the booted tests task.
-    test += api.step_data('trigger zbi tests',
-                          api.swarming.trigger(task_names=[task_name]))
+    test += launch_task(task_name, iteration=0)
 
     if success:
-      task_result = api.swarming.task_result(
-          id='0', name=task_name, output=zbi_test['success_string'])
+      result = api.swarming.task_result(
+          id='1', name=task_name, output=zbi_test['success_string'])
+      test += api.testing.task_retry_step_data([result], iteration=0)
     else:
       # This task should trigger a failure because its output does not contain
-      # the success string.
-      task_result = api.swarming.task_result(
-          id='0', name=task_name, output='not success')
+      # the success string. Since we're using swarming_retry, it will fail
+      # twice.
+      result = api.swarming.task_result(
+          id='1', name=task_name, output='not success')
+      test += api.testing.task_retry_step_data([result], iteration=0)
+      result = api.swarming.task_result(
+          id='2', name=task_name, output='not success')
+      test += api.testing.task_retry_step_data([result], iteration=1)
 
-    test += api.step_data('collect',
-                          api.swarming.collect(task_results=[task_result]))
 
     return test
 
