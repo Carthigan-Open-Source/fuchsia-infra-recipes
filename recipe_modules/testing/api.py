@@ -1427,12 +1427,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if device_type == 'QEMU':
       zbi_name = 'zircon-a'
     else:
-      [zbi_name] = [
-          image['name']
-          for image in build_artifacts.images.values()
-          if '--boot' in image.get(
-              'bootserver_%s' % ('netboot' if not pave else 'pave'), [])
-      ]
+      zbi_name = next(
+          (image['name']
+           for image in build_artifacts.images.values()
+           if '--boot' in image.get(
+               'bootserver_%s' % ('netboot' if not pave else 'pave'), [])),
+          None)
+      assert zbi_name, 'Could not find kernel image to boot.'
     new_zbi_filename = 'test-infra.zbi'
     new_zbi_path = build_artifacts.fuchsia_build_dir.join(new_zbi_filename)
     self.m.zbi.copy_and_extend(
@@ -1534,15 +1535,16 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   def deprecated_test(self, *args, **kwargs):
     return self.deprecated_test_async(*args, **kwargs)()
 
-  def _test_in_shards(self,
-                      pool,
-                      build_artifacts,
-                      shards,
-                      swarming_expiration_timeout_secs,
-                      swarming_io_timeout_secs,
-                      max_attempts,
-                      collect_timeout_secs,
-                      timeout_secs=40 * 60,
+  def _test_in_shards(
+      self,
+      pool,
+      build_artifacts,
+      shards,
+      swarming_expiration_timeout_secs,
+      swarming_io_timeout_secs,
+      max_attempts,
+      collect_timeout_secs,
+      timeout_secs=40 * 60,
   ):
     """Tests a Fuchsia build by sharding.
 
@@ -1652,9 +1654,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   def _present_task_errors(self, task_result, step):
     """Updates the current step to reflect test task errors"""
-    # If the task completed, but the executed command returned a non-zero exit
-    # code, this points to a tooling failure.
-    if task_result.state == self.m.swarming.TaskState.COMPLETED:
+    # If the task is in an unknown state or completed, but the executed command returned
+    # a non-zero exit code, this points to a tooling failure.
+    if task_result.state is None or task_result.state == self.m.swarming.TaskState.COMPLETED:
       text = 'tooling failure'  # pragma: no cover
     else:
       text = (task_result.state.name).replace('_', ' ').lower()
