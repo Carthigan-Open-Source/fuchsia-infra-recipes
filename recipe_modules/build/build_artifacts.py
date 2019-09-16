@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 import copy
+import os
 from collections import namedtuple
 
 # Test output for the step that reads the images.json file produced and isolated by the
@@ -47,7 +48,8 @@ class BuildArtifacts(object):
   IsolatedLayout = namedtuple(
       'IsolatedLayout',
       ('fuchsia_build_dir', 'symbolize_tool', 'llvm_symbolizer',
-       'llvm_profdata', 'llvm_cov', 'minfs', 'zbi', 'covargs', 'args', 'images',
+       'llvm_profdata', 'llvm_cov', 'minfs', 'zbi', 'covargs', 'botanist_x64',
+       'testrunner_x64', 'botanist_arm64', 'testrunner_arm64', 'args', 'images',
        'shards', 'ids', 'authorized_key', 'private_key', 'secret_specs'),
   )
 
@@ -62,6 +64,12 @@ class BuildArtifacts(object):
   #     minfs
   #     zbi
   #     covargs
+  #     x64/
+  #       botanist
+  #       testrunner
+  #     arm64/
+  #       botanist
+  #       testrunner
   #     args.json
   #     images.json
   #     shards.json
@@ -78,6 +86,10 @@ class BuildArtifacts(object):
       minfs='minfs',
       zbi='zbi',
       covargs='covargs',
+      botanist_x64=os.path.join('x64', 'botanist'),
+      testrunner_x64=os.path.join('x64', 'testrunner'),
+      botanist_arm64=os.path.join('arm64', 'botanist'),
+      testrunner_arm64=os.path.join('arm64', 'testrunner'),
       args='args.json',
       images='images.json',
       shards='shards.json',
@@ -88,7 +100,8 @@ class BuildArtifacts(object):
   )
 
   def __init__(self, fuchsia_build_dir, symbolize_tool, llvm_symbolizer,
-               llvm_profdata, llvm_cov, minfs, zbi, covargs, target, board,
+               llvm_profdata, llvm_cov, minfs, zbi, covargs, botanist_x64,
+               testrunner_x64, botanist_arm64, testrunner_arm64, target, board,
                product, variants, build_type, images, shards, ids,
                authorized_key, private_key, secret_specs):
     self._fuchsia_build_dir = fuchsia_build_dir
@@ -99,6 +112,10 @@ class BuildArtifacts(object):
     self._minfs = minfs
     self._zbi = zbi
     self._covargs = covargs
+    self._botanist_x64 = botanist_x64
+    self._testrunner_x64 = testrunner_x64
+    self._botanist_arm64 = botanist_arm64
+    self._testrunner_arm64 = testrunner_arm64
     self._target = target
     self._board = board
     self._product = product
@@ -237,6 +254,22 @@ class BuildArtifacts(object):
     """The path to the covargs tool."""
     return self._covargs
 
+  def botanist(self, cpu):
+    """The path to the botanist tool.
+
+    Args:
+      cpu (str): The cpu for which the tool was built.
+    """
+    return self._botanist_x64 if cpu == 'x64' else self._botanist_arm64
+
+  def testrunner(self, cpu):
+    """The path to the testrunner tool.
+
+    Args:
+      cpu (str): The cpu for which the tool was built.
+    """
+    return self._testrunner_x64 if cpu == 'x64' else self._testrunner_arm64
+
   @property
   def target(self):
     """The target of this build."""
@@ -334,6 +367,19 @@ class _Isolator(object):
         self._api.testsharder.Shard.from_jsonish(s) for s in shards_in_json
     ]
 
+    # mac builders don't have arm64 versions
+    botanist_arm64 = None
+    testrunner_arm64 = None
+    botanist_arm64_path = build_artifacts_dir.join(self._layout.botanist_arm64)
+    testrunner_arm64_path = build_artifacts_dir.join(
+        self._layout.testrunner_arm64)
+    self._api.path.mock_add_paths(botanist_arm64_path)
+    self._api.path.mock_add_paths(testrunner_arm64_path)
+    if self._api.path.exists(botanist_arm64_path):
+      botanist_arm64 = botanist_arm64_path
+    if self._api.path.exists(testrunner_arm64_path):
+      testrunner_arm64 = testrunner_arm64_path
+
     return BuildArtifacts(
         fuchsia_build_dir=build_artifacts_dir,
         symbolize_tool=build_artifacts_dir.join(self._layout.symbolize_tool),
@@ -343,6 +389,10 @@ class _Isolator(object):
         minfs=build_artifacts_dir.join(self._layout.minfs),
         zbi=build_artifacts_dir.join(self._layout.zbi),
         covargs=build_artifacts_dir.join(self._layout.covargs),
+        botanist_x64=build_artifacts_dir.join(self._layout.botanist_x64),
+        testrunner_x64=build_artifacts_dir.join(self._layout.testrunner_x64),
+        botanist_arm64=botanist_arm64,
+        testrunner_arm64=testrunner_arm64,
         target=args['target'],
         board=args['board'],
         product=args['product'],
@@ -394,6 +444,24 @@ class _Isolator(object):
         linkname=root.join(layout.covargs),
         target=inputs.covargs,
     )
+    symlink_tree.register_link(
+        linkname=root.join(layout.botanist_x64),
+        target=inputs.botanist('x64'),
+    )
+    symlink_tree.register_link(
+        linkname=root.join(layout.testrunner_x64),
+        target=inputs.testrunner('x64'),
+    )
+    if inputs.botanist('arm64'):
+      symlink_tree.register_link(
+          linkname=root.join(layout.botanist_arm64),
+          target=inputs.botanist('arm64'),
+      )
+    if inputs.testrunner('arm64'):
+      symlink_tree.register_link(
+          linkname=root.join(layout.testrunner_arm64),
+          target=inputs.testrunner('arm64'),
+      )
     symlink_tree.register_link(
         linkname=root.join(layout.args),
         target=inputs._args_file,

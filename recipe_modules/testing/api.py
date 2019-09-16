@@ -16,8 +16,6 @@ TEST_FS_PCI_ADDR = '06.0'
 # The path in the BootFS manifest that we want runcmds to show up at.
 RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 
-BOTANIST_CIPD_VERSION = 'git_revision:00b2baf53ffffe0e61165bc33cf6814011a92814'
-TESTRUNNER_CIPD_VERSION = 'git_revision:c1f37496a9c1b88ba8353764747ee40ca56a9211'
 SECRETSHIM_CIPD_VERSION = 'git_revision:63ab3ac613fceb52ac49b63b43fce841a2585645'
 QEMU_CIPD_VERSION = 'git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f'
 
@@ -669,9 +667,12 @@ class _ShardedTestRunner(object):
     outputs = []
     ensure_file = self._api.cipd.EnsureFile()
     dimensions = {'pool': 'fuchsia.tests'}
+    test_bot_cpu = 'x64'
 
     if shard.device_type == 'QEMU':
       dimensions.update(os='Debian', cpu=build_artifacts.target, kvm='1')
+      # To take advantage of KVM, we execute QEMU-arm tasks on arm hardware.
+      test_bot_cpu = build_artifacts.target
     else:
       dimensions.update(shard.dimensions)
 
@@ -724,11 +725,6 @@ class _ShardedTestRunner(object):
 
       botanist_cmd.extend(['-config', config])
 
-      ensure_file.add_package(
-          'fuchsia/tools/botanist/${platform}',
-          self._api.testing.botanist_version,
-      )
-
       cmd.extend(botanist_cmd)
 
     cmd.extend([
@@ -739,11 +735,7 @@ class _ShardedTestRunner(object):
     outputs.append(TEST_RESULTS_ARCHIVE_NAME)
 
     isolated_hash = self._api.testing._isolate_build_artifacts(
-        isolate_tree, build_artifacts, shard)
-    ensure_file.add_package(
-        'fuchsia/tools/testrunner/${platform}',
-        self._api.testing.testrunner_version,
-    )
+        isolate_tree, build_artifacts, shard=shard, test_bot_cpu=test_bot_cpu)
 
     request = (self._api.swarming.task_request().
         with_name(shard.name).
@@ -996,7 +988,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       prev_step.presentation.logs['symbolized logs'] = symbolized_lines
     return symbolized_lines
 
-  def _isolate_build_artifacts(self, isolate_tree, build_artifacts, shard=None):
+  def _isolate_build_artifacts(self,
+                               isolate_tree,
+                               build_artifacts,
+                               shard=None,
+                               test_bot_cpu='x64'):
     """Populates a tree with build artifacts and isolates it.
 
     Specifically, the following is linked into or created within the tree:
@@ -1009,6 +1005,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         linked.
       build (FuchsiaBuildResults): The result of a fuchsia build.
       shard (api.testsharder.Shard|None): A test shard.
+      test_bot_cpu (str|None): The host cpu of the bot running the test task.
 
     Returns:
       The isolated hash that may be used to reference and download the
@@ -1050,20 +1047,18 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
               build_artifacts.DEFAULT_ISOLATED_LAYOUT.private_key,),
       )
 
+    for tool in [
+        build_artifacts.botanist(test_bot_cpu),
+        build_artifacts.testrunner(test_bot_cpu)
+    ]:
+      tool_name = self.m.path.basename(tool)
+      isolate_tree.register_link(
+          target=tool, linkname=isolate_tree.root.join(tool_name))
+
     isolate_tree.create_links('create tree of build artifacts')
     isolated = self.m.isolated.isolated(isolate_tree.root)
     isolated.add_dir(isolate_tree.root)
     return isolated.archive('isolate build artifacts')
-
-  @property
-  def botanist_version(self):
-    """The current version of botanist being used."""
-    return BOTANIST_CIPD_VERSION
-
-  @property
-  def testrunner_version(self):
-    """The current version of testrunner being used."""
-    return TESTRUNNER_CIPD_VERSION
 
   @property
   def qemu_version(self):
@@ -1195,14 +1190,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     botanist_cmd.append('%s=/boot/bin/sh+/boot/%s' %
                         (arg_key, RUNCMDS_BOOTFS_PATH))
 
-    isolated_hash = self._isolate_build_artifacts(isolate_tree, build_artifacts)
+    # To take advantage of KVM, we execute QEMU-arm tasks on arm hardware.
+    isolated_hash = self._isolate_build_artifacts(
+        isolate_tree, build_artifacts, test_bot_cpu=build_artifacts.target)
 
     ensure_file.add_package(
         'fuchsia/third_party/qemu/${platform}',
         self.qemu_version,
         subdir='qemu')
-    ensure_file.add_package('fuchsia/tools/botanist/${platform}',
-                            self.botanist_version)
 
     request = self.m.swarming.task_request().with_name(task_name)
     return (request.with_slice(0, request[0].
@@ -1259,10 +1254,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       '-out', TEST_RESULTS_ARCHIVE_NAME,
     ] # yapf: disable
 
-    ensure_file = self.m.cipd.EnsureFile()
-    ensure_file.add_package('fuchsia/tools/botanist/linux-amd64',
-                            self.botanist_version)
-
     if not pave:
       botanist_cmd.append('-netboot')
 
@@ -1297,8 +1288,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_expiration_secs(swarming_expiration_timeout_secs).
       with_io_timeout_secs(swarming_io_timeout_secs).
       with_execution_timeout_secs(timeout_secs).
-      with_outputs([TEST_RESULTS_ARCHIVE_NAME]).
-      with_cipd_ensure_file(ensure_file)
+      with_outputs([TEST_RESULTS_ARCHIVE_NAME])
     )) #yapf: disable
 
   def _extract_test_results_archive(self,

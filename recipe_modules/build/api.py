@@ -105,6 +105,10 @@ class FuchsiaBuildResults(object):
         minfs=self.tool('minfs'),
         zbi=self.tool('zbi'),
         covargs=self.tool('covargs'),
+        botanist_x64=self.tool('botanist'),
+        testrunner_x64=self.tool('testrunner'),
+        botanist_arm64=self.tool('botanist', 'arm64'),
+        testrunner_arm64=self.tool('testrunner', 'arm64'),
         target=self.target,
         board=self.board,
         product=self.product,
@@ -398,16 +402,12 @@ class GNResults(object):
           step_test_data=self._api.build.test_api.mock_tool_paths_manifest
       ).json.output
       for tool in tool_paths_manifest:
-        # TODO(ihuh): Remove this check once cpu is specified in the manifest
-        # for all tools.
-        if 'cpu' not in tool:
-          tool['cpu'] = 'x64'
         assert (tool['name'], tool['cpu']) not in self._tools, \
             'only one tool with name %s and cpu %s is allowed' % (tool['name'], tool['cpu'])
         tool_path = self._api.path.abs_to_path(
             self._api.path.realpath(self._fuchsia_build_dir.join(tool['path'])))
         self._tools[(tool['name'], tool['cpu'])] = tool_path
-    return self._tools[(name, cpu)]
+    return self._tools.get((name, cpu), None)
 
   def filtered_compdb(self, filters):
     """The path to a merged compilation database, filtered via the passed filters."""

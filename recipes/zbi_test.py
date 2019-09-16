@@ -84,9 +84,10 @@ def CreateQEMUTask(api, **kwargs):
 
   class Task(api.swarming_retry.Task):
 
-    def __init__(self, zbi_test, gn_results, **kwargs):
+    def __init__(self, zbi_test, gn_results, target_cpu, **kwargs):
       super(Task, self).__init__(**kwargs)
       self._gn_results = gn_results
+      self._target_cpu = target_cpu
       self._zbi_test = copy.deepcopy(zbi_test)
 
       self._create_request()
@@ -107,6 +108,10 @@ def CreateQEMUTask(api, **kwargs):
       isolate_tree.register_link(
           target=self._gn_results.fuchsia_build_dir.join(qemu_kernel['path']),
           linkname=isolate_tree.root.join(qemu_kernel['name']))
+      isolate_tree.register_link(
+          target=self._gn_results.tool('botanist', self._target_cpu),
+          linkname=isolate_tree.root.join('botanist'),
+      )
       isolate_tree.create_links('create tree of images')
 
       # Necessary because kernel paths start with ".." to get from
@@ -134,8 +139,6 @@ def CreateQEMUTask(api, **kwargs):
           'fuchsia/third_party/qemu/${platform}',
           self._api.testing.qemu_version,
           subdir='qemu')
-      ensure_file.add_package('fuchsia/tools/botanist/${platform}',
-                              self._api.testing.botanist_version)
 
       dimensions = {
           'pool': 'fuchsia.tests',
@@ -269,7 +272,11 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants):
     with api.step.nest('prepare test: %s' % task_name):
       tasks.append(
           CreateQEMUTask(
-              api, name=task_name, zbi_test=zbi_test, gn_results=gn_results))
+              api,
+              name=task_name,
+              zbi_test=zbi_test,
+              gn_results=gn_results,
+              target_cpu=target_cpu))
 
   with api.swarming_retry.retry(tasks) as retry:
     retry.run_tasks()
