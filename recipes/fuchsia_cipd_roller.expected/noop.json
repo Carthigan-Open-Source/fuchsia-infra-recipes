@@ -1,6 +1,13 @@
 [
   {
     "cmd": [],
+    "name": "owners",
+    "~followup_annotations": [
+      "@@@STEP_SUMMARY_TEXT@nobody@google.com, noreply@google.com@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "ensure jiri"
   },
   {

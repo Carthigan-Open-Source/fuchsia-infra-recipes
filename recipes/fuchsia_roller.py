@@ -108,11 +108,11 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
              revision, lockfiles, enforce_locks, dry_run, send_comment, owners):
   api.gitiles.ensure()
 
-  if owners:
-    owners_step = api.step('owners', None)
-    owners_step.presentation.step_summary_text = ', '.join(owners)
-
   with api.context(infra_steps=True):
+    if owners:
+      owners_step = api.step('owners', None)
+      owners_step.presentation.step_summary_text = ', '.join(owners)
+
     api.jiri.init(use_lock_file=enforce_locks)
     api.jiri.import_manifest(manifest, remote, name=project)
     api.jiri.update(run_hooks=False)

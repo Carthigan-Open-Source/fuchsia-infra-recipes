@@ -52,7 +52,7 @@ PROPERTIES = {
     'lockfiles':
         Property(
             kind=List(str),
-            default=[],
+            default=(),
             help='The list of lockfiles to update in "${manifest}=${lockfile}" format'
         ),
     'dry_run':
@@ -72,6 +72,12 @@ PROPERTIES = {
             kind=str,
             default='latest',
             help='A common CIPD ref to resolve when rolling a set of packages'),
+    'owners':
+        Property(
+            kind=List(str),
+            default=(),
+            help=('The owners responsible for watching this roller '
+                  '(example: "username@google.com").')),
 }
 
 COMMIT_MESSAGE = """[roll] Roll {roller} CIPD packages:
@@ -190,8 +196,12 @@ def _append_urls(packages, old_version, new_version):
 
 def RunSteps(api, project, manifest, remote, import_in, packages,
              debug_symbol_attribute, debug_symbol_bucket, lockfiles, dry_run,
-             tag, ref):
+             tag, ref, owners):
   with api.context(infra_steps=True):
+    if owners:
+      owners_step = api.step('owners', None)
+      owners_step.presentation.step_summary_text = ', '.join(owners)
+
     api.jiri.init(use_lock_file=True)
     api.jiri.import_manifest(manifest, remote, project)
     api.jiri.update(run_hooks=False)
@@ -308,7 +318,8 @@ def GenTests(api):
       remote='https://fuchsia.googlesource.com',
       import_in='chromium/chromium',
       packages=default_packages,
-      lockfiles=default_lockfiles)
+      lockfiles=default_lockfiles,
+      owners=['nobody@google.com', 'noreply@google.com'])
 
   debug_symbols_properties = api.properties(
       project='integration',
