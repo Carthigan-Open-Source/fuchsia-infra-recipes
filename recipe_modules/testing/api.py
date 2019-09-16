@@ -537,6 +537,7 @@ class _ShardedTestRunner(object):
     """Runs all test shards and outputs FuchsiaTestResults object for each."""
     self._generate_swarming_tasks()
 
+    # TODO(fxb/35021) use context manager.
     self._api.swarming_retry.run_tasks(
         tasks=self.tasks,
         collect_output_dir=self._swarming_output_dir,

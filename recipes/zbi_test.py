@@ -271,9 +271,10 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants):
           CreateQEMUTask(
               api, name=task_name, zbi_test=zbi_test, gn_results=gn_results))
 
-  api.swarming_retry.run_tasks(tasks)
-  api.swarming_retry.present_tasks(tasks)
-  api.swarming_retry.raise_failures(tasks)
+  with api.swarming_retry.retry(tasks) as retry:
+    retry.run_tasks()
+    retry.present_tasks()
+    retry.raise_failures()
 
 
 def GenTests(api):

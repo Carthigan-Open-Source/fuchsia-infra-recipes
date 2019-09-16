@@ -33,7 +33,7 @@ PROPERTIES = {
             default=False,
             help='Whether tasks raise exceptions in Task.process_results().',
         ),
-}
+}  # yapf: disable
 
 
 def create_task_class(api):
@@ -123,13 +123,15 @@ def RunSteps(api, full, internal_failure, raising):  # pylint: disable=invalid-n
   else:
     tasks = [_create_task(api=api, name='task')]
 
-  api.swarming_retry.run_tasks(tasks)
-  api.swarming_retry.present_tasks(tasks)
+  with api.swarming_retry.retry(tasks) as retry:
+    retry.run_tasks()
+    retry.present_tasks()
 
-  # Needed for coverage of Task.result.
-  _ = tasks[0].result
+    # Needed for coverage of Task.result.
+    _ = tasks[0].result
 
-  api.swarming_retry.raise_failures(tasks)
+    # Deliberately not calling retry.raise_failures() here. The __exit__
+    # portion of the context will call it for us.
 
 
 def GenTests(api):  # pylint: disable=invalid-name

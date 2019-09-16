@@ -188,6 +188,64 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     super(RetrySwarmingApi, self).__init__(*args, **kwargs)
     self._tasks_by_id = {}
 
+  def retry(self, tasks=None):
+    """Create an object that will enforce order of calls.
+
+    Create an object that will enforce run_tasks is called before
+    present_tasks and raise_failures and that raise_failures is always
+    called if run_tasks was called. The two examples below both invoke
+    raise_failures, but only one does so explicitly.
+
+    with api.swarming_retry.retry(tasks) as retry:
+      retry.run_tasks()
+      retry.present_tasks()
+      retry.raise_failures()
+
+    with api.swarming_retry.retry(tasks) as retry:
+      retry.run_tasks()
+      retry.present_tasks()
+      # Not needed because this is handled by the context object.
+      # retry.raise_failures()
+
+    Args:
+      tasks (seq[Task]): tasks to run, present, and check status of
+
+    If tasks is None, retry.tasks must be set before calling
+    retry.run_tasks().
+    """
+
+    class Context(object):
+
+      def __init__(self, api, tasks=None):
+        self._api = api
+        self.tasks = tasks
+        self._has_run = self._has_raised = False
+
+      def __enter__(self):
+        return self
+
+      def __exit__(self, exc_type, exc_value, exc_traceback):
+        del exc_type, exc_value, exc_traceback  # Unused.
+        if self._has_run and not self._has_raised:
+          self.raise_failures()
+
+      def run_tasks(self):
+        assert not self._has_run
+        assert self.tasks
+        self._api.swarming_retry.run_tasks(self.tasks)
+        self._has_run = True
+
+      def present_tasks(self):
+        assert self._has_run
+        self._api.swarming_retry.present_tasks(self.tasks)
+
+      def raise_failures(self):
+        assert self._has_run
+        self._has_raised = True
+        self._api.swarming_retry.raise_failures(self.tasks)
+
+    return Context(api=self.m, tasks=tasks)
+
   def _is_complete(self, result):
     # At the moment results have a bunch of fields set to None if incomplete.
     # On the assumption this will be changed at some point I'm also checking
