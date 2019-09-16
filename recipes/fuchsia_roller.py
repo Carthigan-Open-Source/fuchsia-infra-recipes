@@ -50,7 +50,7 @@ PROPERTIES = {
     'lockfiles':
         Property(
             kind=List(str),
-            default=[],
+            default=(),
             help=('The list of lockfiles to update in '
                   '"${manifest}=${lockfile}" format')),
     # TODO: delete this property after we have full lockfile support in
@@ -72,6 +72,12 @@ PROPERTIES = {
             default=True,
             help='Whether to comment on the rolled commits once roll is complete'
         ),
+    'owners':
+        Property(
+            kind=List(str),
+            default=(),
+            help=('The owners responsible for watching this roller '
+                  '(example: "username@google.com").')),
 }
 
 COMMIT_MESSAGE = """[roll] Roll {project} {old}..{new} ({count} commits)
@@ -99,8 +105,12 @@ def SsoToHttps(remote):
 # updates behind 'dry_run' as a sort of feature gate. It is passed to
 # api.auto_roller.attempt_roll() which handles committing changes.
 def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
-             revision, lockfiles, enforce_locks, dry_run, send_comment):
+             revision, lockfiles, enforce_locks, dry_run, send_comment, owners):
   api.gitiles.ensure()
+
+  if owners:
+    owners_step = api.step('owners', None)
+    owners_step.presentation.step_summary_text = ', '.join(owners)
 
   with api.context(infra_steps=True):
     api.jiri.init(use_lock_file=enforce_locks)
@@ -245,7 +255,8 @@ def GenTests(api):
                      manifest='manifest/garnet',
                      remote='https://fuchsia.googlesource.com/garnet',
                      import_in='manifest/third_party',
-                     import_from='zircon') +
+                     import_from='zircon',
+                     owners=['nobody@google.com', 'noreply@google.com']) +
       api.jiri.read_manifest_element(api,
           manifest='manifest/garnet',
           element_name='zircon',
