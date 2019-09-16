@@ -408,9 +408,10 @@ def create_task(api, *args, **kwargs):
       show_failures_in_red = True
       # The 'passes' category includes all attempts of all tasks that
       # eventually passed, so it includes some failures. Show those in
-      # green so people don't get confused and think it passed.
-      # TODO(crbug.com/939368) after this bug is fixed show these steps
-      # in red, but show parent steps of those in green.
+      # green so people don't get confused and think the overall task
+      # failed.
+      # TODO(fxb/36647) after this bug is fixed show these steps in
+      # red, but show parent steps of those in green.
       if category == 'passes':
         show_failures_in_red = False
 
