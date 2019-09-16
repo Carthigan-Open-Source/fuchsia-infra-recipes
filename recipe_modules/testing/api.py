@@ -404,13 +404,21 @@ def create_task(api, *args, **kwargs):
         attempt (Attempt): the Attempt to present
       """
       del task_step  # Unused.
+
       show_failures_in_red = True
+      # The 'passes' category includes all attempts of all tasks that
+      # eventually passed, so it includes some failures. Show those in
+      # green so people don't get confused and think it passed.
+      # TODO(crbug.com/939368) after this bug is fixed show these steps
+      # in red, but show parent steps of those in green.
       if category == 'passes':
         show_failures_in_red = False
 
       with api.step.nest(
           '%s (%s)' %
           (attempt.name, 'pass' if attempt.success else 'fail')) as step:
+        if show_failures_in_red and not attempt.success:
+          step.status = self._api.step.FAILURE
         self._present(
             step,
             attempt,

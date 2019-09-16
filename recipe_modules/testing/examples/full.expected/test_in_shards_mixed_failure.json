@@ -3058,7 +3058,8 @@
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=810@@@"
+      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=810@@@",
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
@@ -3110,7 +3111,8 @@
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=811@@@"
+      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=811@@@",
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
