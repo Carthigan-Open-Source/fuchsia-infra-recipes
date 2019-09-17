@@ -954,8 +954,10 @@
   },
   {
     "cmd": [],
-    "name": "check log serial.txt",
+    "name": "check log Vim2:serial.txt",
     "~followup_annotations": [
+      "@@@STEP_LOG_LINE@serial.txt@...DEVICE SUSPEND TIMED OUT@@@",
+      "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -971,7 +973,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "check log serial.txt.read serial.txt",
+    "name": "check log Vim2:serial.txt.read serial.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

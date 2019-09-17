@@ -3388,7 +3388,7 @@
   },
   {
     "cmd": [],
-    "name": "check log serial.txt"
+    "name": "check log fuchsia-0000:serial.txt"
   },
   {
     "cmd": [
@@ -3402,7 +3402,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "check log serial.txt.read serial.txt",
+    "name": "check log fuchsia-0000:serial.txt.read serial.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

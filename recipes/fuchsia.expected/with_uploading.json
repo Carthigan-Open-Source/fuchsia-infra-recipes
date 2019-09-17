@@ -2201,7 +2201,7 @@
   },
   {
     "cmd": [],
-    "name": "check log serial.txt"
+    "name": "check log QEMU:serial.txt"
   },
   {
     "cmd": [
@@ -2215,7 +2215,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "check log serial.txt.read serial.txt",
+    "name": "check log QEMU:serial.txt.read serial.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

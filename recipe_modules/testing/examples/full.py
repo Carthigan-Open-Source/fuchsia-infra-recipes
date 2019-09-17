@@ -285,7 +285,7 @@ def GenTests(api):
           ]),
           test_task_data('Vim2'),
           api.testing.args_test_data('arm64'),
-          api.step_data('check log serial.txt.read serial.txt',
+          api.step_data('check log Vim2:serial.txt.read serial.txt',
                         api.raw_io.output_text('...DEVICE SUSPEND TIMED OUT\n'))
       ]))
   yield api.testing.test(
