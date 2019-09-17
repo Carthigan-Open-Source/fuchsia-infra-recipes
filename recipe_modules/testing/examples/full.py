@@ -253,7 +253,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test',
-                          install_path='/path/to/test',
+                          path='/path/to/test',
                           os='linux',
                       )
                   ],
@@ -276,7 +276,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test',
-                          install_path='/path/to/test',
+                          path='/path/to/test',
                           os='linux',
                       )
                   ],
@@ -301,7 +301,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test',
-                          install_path='/path/to/test',
+                          path='/path/to/test',
                           os='linux',
                           deps=['/path/to/dep'],
                       )
@@ -330,7 +330,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test0',
-                          install_path='/path/to/test0',
+                          path='/path/to/test0',
                           os='fuchsia',
                       )
                   ],
@@ -341,7 +341,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test1',
-                          install_path='/path/to/test1',
+                          path='/path/to/test1',
                           os='fuchsia',
                       )
                   ],
@@ -352,7 +352,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test2',
-                          install_path='/path/to/test2',
+                          path='/path/to/test2',
                           os='fuchsia',
                       )
                   ],
@@ -363,7 +363,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test3',
-                          install_path='/path/to/test3',
+                          path='/path/to/test3',
                           os='fuchsia',
                       )
                   ],
@@ -438,7 +438,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test0',
-                          install_path='/path/to/test0',
+                          path='/path/to/test0',
                           os='fuchsia',
                       )
                   ],
@@ -479,7 +479,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='testa',
-                          install_path='/path/to/testa',
+                          path='/path/to/testa',
                           os='fuchsia',
                       )
                   ],
@@ -504,7 +504,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test',
-                          install_path='/path/to/test',
+                          path='/path/to/test',
                           os='linux',
                       )
                   ],
@@ -528,7 +528,7 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test',
-                          install_path='/path/to/test',
+                          path='/path/to/test',
                           os='linux',
                       )
                   ],

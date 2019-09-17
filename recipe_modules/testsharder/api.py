@@ -21,22 +21,23 @@ class Test(object):
   def from_jsonish(jsond):
     """Creates a new Test from a JSON-compatible dict."""
     return Test(
-        name=jsond['name'],
+        # TODO(IN-819): entries in pseudo_tests don't contribute a `name` field;
+        # fallback to location for as long as pseud_tests.json exists.
+        name=jsond.get('name', jsond.get('location')),
         # TODO(joshuaseaton): Delete location lookup once the build has stopped
         # emitting that key.
-        install_path=jsond.get('install_path',
-                               jsond.get('path', jsond.get('location', ''))),
+        path=jsond.get('path', jsond.get('location')),
         os=jsond['os'],
         command=jsond.get('command', []),
         deps=jsond.get('deps', []),
     )
 
-  def __init__(self, name, install_path, os, command=None, deps=None):
+  def __init__(self, name, path, os, command=None, deps=None):
     """Initializes a Test.
 
     Args:
       name (str): The name of the test.
-      install_path (str): The path to the test.
+      path (str): The path to the test.
       os (str): The OS on which the test is intended to run.
       command (list(str)): The command used to invoke the test.
       deps (list(str)): The runtime dependencies of the test given as
@@ -45,8 +46,8 @@ class Test(object):
     """
     assert isinstance(name, str)
     self._name = name
-    assert isinstance(install_path, str)
-    self._install_path = install_path
+    assert isinstance(path, str)
+    self._path = path
     assert os in ['fuchsia', 'linux', 'mac'], 'OS "%s" is not supported' % os
     self._os = os
     command = command or []
@@ -62,12 +63,12 @@ class Test(object):
     return self._name
 
   @property
-  def install_path(self):
-    """The path (str) to the test on the target OS.
+  def path(self):
+    """The path (str) to the test.
 
     In the case of Fuchsia, this a path on target; in the case of Linux and
     Mac, the path is on disk, relative to the build directory."""
-    return self._install_path
+    return self._path
 
   @property
   def os(self):
@@ -98,7 +99,7 @@ class Test(object):
     """
     ret = {
         'name': self.name,
-        'install_path': self.install_path,
+        'path': self.path,
         'os': self.os,
     }
     if self.command:

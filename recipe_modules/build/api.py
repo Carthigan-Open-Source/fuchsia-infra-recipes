@@ -946,8 +946,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # Filter out zircon tests as well; we can assume those are built by
         # other means, in the same way that we can expect target tests at
         # that level to be built implicitly.
-        if test.os != 'fuchsia' and not test.install_path.startswith('..'):
-          targets.append(test.install_path)
+        if test.os != 'fuchsia' and not test.path.startswith('..'):
+          targets.append(test.path)
 
     if build_generated_sources:
       zircon_targets.extend(gn_results.zircon_generated_sources)
