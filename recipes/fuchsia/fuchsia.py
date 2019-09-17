@@ -302,7 +302,7 @@ def GenTests(api):
                     tests=[
                         api.testsharder.test(
                             name='test0',
-                            path='/path/to/test0',
+                            install_path='/path/to/test0',
                             os='fuchsia',
                         )
                     ],

@@ -73,7 +73,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
               tests=[
                   self.m.testsharder.test(
                       name='test',
-                      path='/path/to/test',
+                      install_path='/path/to/test',
                       os='linux',
                       deps=test_deps,
                   )
@@ -150,14 +150,14 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         {
             'test': {
                 'name': '//public/lib/foo:foo_tests',
-                'path': 'path/on/disk/to/test',
+                'install_path': 'path/on/disk/to/test',
                 'os': 'linux',
             }
         },
         {
             'test': {
                 'name': '//lib/bar:bar_unittests',
-                'path': 'path/on/fuchsia/to/test',
+                'install_path': 'path/on/fuchsia/to/test',
                 'os': 'fuchsia',
             }
         },
