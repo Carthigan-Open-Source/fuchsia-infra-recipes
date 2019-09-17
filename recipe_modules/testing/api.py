@@ -609,7 +609,7 @@ class _ShardedTestRunner(object):
   def _create_test_list(self, shard):
     test_locations = []
     for test in shard.tests:
-      test_locations.append(test.path)
+      test_locations.append(test.install_path)
     test_list_path = self._api.path['cleanup'].join('tests-%s' % shard.name)
     self._api.file.write_text(
         name='write test list',
@@ -1032,11 +1032,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if shard:
       for test in shard.tests:
         if test.os in ['linux', 'mac']:
-          register_link(test.path)
+          register_link(test.install_path)
           for dep in test.deps:
-            # GN might record a test as its own runtime dependency.
-            if dep != test.path:
-              register_link(dep)
+            register_link(dep)
 
     # If targeting QEMU we include a private key corresponding to an authorized
     # key already in the boot image; this is needed as we do not pave QEMU.
