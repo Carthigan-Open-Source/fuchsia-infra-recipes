@@ -95,7 +95,7 @@ class SpecApi(recipe_api.RecipeApi):
       )
 
     if step_result.retcode == 2:
-      raise SpecApi.NotFoundError()
+      raise SpecApi.NotFoundError('could not find spec at "%s"' % spec_path)
 
     spec = step_result.stdout.strip()
     if not spec:
