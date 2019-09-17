@@ -163,7 +163,7 @@ def GenTests(api):
          mock_manifest_data + mock_log_data)
 
   # Test a failure to roll zircon because the auto-roller timed out. Sets the
-  # poll_timeout to be very close to the poll_interval so only one check is
+  # poll_timeout to be very close to the poll_interval so only one loop is
   # made. Here, we substitute in mock data that indicates CQ is still running,
   # but since we only try once, we will time out.
   yield (api.test('zircon_timeout') + api.properties(
@@ -171,7 +171,21 @@ def GenTests(api):
       remote='https://fuchsia.googlesource.com/garnet',
       poll_interval_secs=0.001,
       poll_timeout_secs=0.0015) +
-         api.auto_roller.timeout_step_data())
+         api.auto_roller.timeout_step_data(iteration=0) +
+         api.auto_roller.timeout_step_data(iteration=1))
+
+  # Test a successful roll of zircon that passes after the final loop
+  # executes. We now check status after the last sleep in case the roll
+  # passed at the last second. Otherwise this test is setup as
+  # zircon_timeout above.
+  yield (api.test('zircon_pass_last_second') + api.properties(
+      project='garnet',
+      remote='https://fuchsia.googlesource.com/garnet',
+      poll_interval_secs=0.001,
+      poll_timeout_secs=0.0015) +
+         api.auto_roller.timeout_step_data(iteration=0) +
+         api.auto_roller.success_step_data(iteration=1) +
+         mock_manifest_data + mock_log_data)
 
   # Test a successful roll of zircon with integral arguments to poll_*_secs.
   # This tests for any regression in supporting integral values for

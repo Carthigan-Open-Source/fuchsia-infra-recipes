@@ -180,6 +180,60 @@ class AutoRollerApi(recipe_api.RecipeApi):
         labels=labels,
     )
 
+  def _is_cq_complete(self, iteration, change_id, dry_run):
+    with self.m.context(infra_steps=True):
+      change = self.m.gerrit.change_details('check if done (%d)' % iteration,
+                                            change_id)
+
+    # If the CQ label is un-set, then that means either:
+    # * CQ failed (production mode), or
+    # * CQ finished (dry-run mode).
+    #
+    # 'recommended' and 'approved' are objects that appear for a label if
+    # somebody gave the label a positive vote (maximum vote (+2) for approved,
+    # non-maximum (+1) for 'recommended') and contains the information of one
+    # reviewer who gave this vote. There are 4 different states for a label in
+    # this sense: 'rejected', 'approved', 'disliked', and 'recommended'. For a
+    # given label, only one of these will be shown if the label has any votes
+    # in priority order 'rejected' > 'approved' > 'disliked' > 'recommended'.
+    # Unfortunately, this is the absolute simplest way to check this. Gerrit
+    # provides an 'all' field that contains every vote, but iterating over
+    # every vote, or operating under the assumption that there's at least one
+    # causes more error cases.
+    #
+    # Read more at:
+    # https://gerrit-review.googlesource.com/Documentation/rest-self.m-changes.html#get-change-detail
+
+    if change['status'] == 'ABANDONED':
+      return CQResult.FAILURE
+
+    # In dry-run mode...
+    if dry_run:
+      # If CQ drops the CQ+1 label (i.e. 'recommended' state), then that means
+      # CQ finished trying. CQ will always remove the CQ+1 label when it's
+      # finished, regardless of success or failure.
+      if 'recommended' not in change['labels']['Commit-Queue']:
+        return CQResult.SUCCESS
+
+    # In production mode...
+    else:
+      # If it merged, we're done!
+      if change['status'] == 'MERGED':
+        return CQResult.SUCCESS
+
+      # If CQ drops the CQ+2 label at any point (i.e. 'approved' state), then
+      # that always means CQ has failed. CQ will always remove the CQ+2 label
+      # when it fails, and it will never remove it on success.
+      #
+      # Note: Because CQ won't unset the the CQ+2 label when it merges, there's
+      # no chance that we might see that the CL hasn't merged with the CQ+2
+      # label unset on a successful CQ.
+      if 'approved' not in change['labels']['Commit-Queue']:
+        return CQResult.FAILURE
+
+    # CQ is still running.
+    return None
+
   def _wait_for_cq(self, change_id, dry_run):
     """Polls gerrit to see if CQ was successful.
 
@@ -191,63 +245,20 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
     with self.m.step.nest('check for completion'):
       # TODO(mknyszek): Figure out a cleaner solution than polling.
-      for i in range(int(self.poll_timeout_secs / self.poll_interval_secs)):
+      num_iterations = int(self.poll_timeout_secs / self.poll_interval_secs)
+      for i in range(num_iterations + 1):
         # Check the status of the CL.
-        with self.m.context(infra_steps=True):
-          change = self.m.gerrit.change_details('check if done (%d)' % i,
-                                                change_id)
-
-        # If the CQ label is un-set, then that means either:
-        # * CQ failed (production mode), or
-        # * CQ finished (dry-run mode).
-        #
-        # 'recommended' and 'approved' are objects that appear for a label if
-        # somebody gave the label a positive vote (maximum vote (+2) for approved,
-        # non-maximum (+1) for 'recommended') and contains the information of one
-        # reviewer who gave this vote. There are 4 different states for a label in
-        # this sense: 'rejected', 'approved', 'disliked', and 'recommended'. For a
-        # given label, only one of these will be shown if the label has any votes
-        # in priority order 'rejected' > 'approved' > 'disliked' > 'recommended'.
-        # Unfortunately, this is the absolute simplest way to check this. Gerrit
-        # provides an 'all' field that contains every vote, but iterating over
-        # every vote, or operating under the assumption that there's at least one
-        # causes more error cases.
-        #
-        # Read more at:
-        # https://gerrit-review.googlesource.com/Documentation/rest-self.m-changes.html#get-change-detail
-
-        if change['status'] == 'ABANDONED':
-          return CQResult.FAILURE
-
-        # In dry-run mode...
-        if dry_run:
-          # If CQ drops the CQ+1 label (i.e. 'recommended' state), then that means
-          # CQ finished trying. CQ will always remove the CQ+1 label when it's
-          # finished, regardless of success or failure.
-          if 'recommended' not in change['labels']['Commit-Queue']:
-            return CQResult.SUCCESS
-
-        # In production mode...
-        else:
-          # If it merged, we're done!
-          if change['status'] == 'MERGED':
-            return CQResult.SUCCESS
-
-          # If CQ drops the CQ+2 label at any point (i.e. 'approved' state), then
-          # that always means CQ has failed. CQ will always remove the CQ+2 label
-          # when it fails, and it will never remove it on success.
-          #
-          # Note: Because CQ won't unset the the CQ+2 label when it merges, there's
-          # no chance that we might see that the CL hasn't merged with the CQ+2
-          # label unset on a successful CQ.
-          if 'approved' not in change['labels']['Commit-Queue']:
-            return CQResult.FAILURE
+        status = self._is_cq_complete(i, change_id, dry_run)
+        if status:
+          return status
 
         # If none of the terminal conditions above were reached (that is, there were
         # no label changes from what we initially set, and the change has not
         # merged or abandoned), then we should wait for |poll_interval_secs| before
-        # trying again.
-        self.m.time.sleep(self.poll_interval_secs)
+        # trying again. Don't sleep after the final check.
+
+        if i < num_iterations:
+          self.m.time.sleep(self.poll_interval_secs)
 
     return CQResult.TIMEOUT
 

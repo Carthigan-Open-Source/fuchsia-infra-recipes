@@ -50,9 +50,11 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
         }
     })
 
-  def check_done_step_data(self, name, result):
+  def check_done_step_data(self, name, result, iteration=0):
     if not name:
-      name = 'check for completion.check if done (0)'
+      name = 'check for completion.check if done ({})'
+    name = name.format(iteration)
+
     results_to_outputs = {'success':self.success(),
                           'failure':self.failure(),
                           'dry_run':self.dry_run(),
@@ -60,17 +62,17 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
                           'abandoned':self.abandoned()}
     return self.step_data(name, results_to_outputs[result])
 
-  def success_step_data(self, name=None):
-    return self.check_done_step_data(name, 'success')
+  def success_step_data(self, name=None, iteration=0):
+    return self.check_done_step_data(name, 'success', iteration=iteration)
 
-  def failure_step_data(self, name=None):
-    return self.check_done_step_data(name, 'failure')
+  def failure_step_data(self, name=None, iteration=0):
+    return self.check_done_step_data(name, 'failure', iteration=iteration)
 
-  def dry_run_step_data(self, name=None):
-    return self.check_done_step_data(name, 'dry_run')
+  def dry_run_step_data(self, name=None, iteration=0):
+    return self.check_done_step_data(name, 'dry_run', iteration=iteration)
 
-  def timeout_step_data(self, name=None):
-    return self.check_done_step_data(name, 'timeout')
+  def timeout_step_data(self, name=None, iteration=0):
+    return self.check_done_step_data(name, 'timeout', iteration=iteration)
 
-  def abandoned_step_data(self, name=None):
-    return self.check_done_step_data(name, 'abandoned')
+  def abandoned_step_data(self, name=None, iteration=0):
+    return self.check_done_step_data(name, 'abandoned', iteration=iteration)
