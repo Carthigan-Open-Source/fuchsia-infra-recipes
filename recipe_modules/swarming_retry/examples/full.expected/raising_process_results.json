@@ -79,8 +79,6 @@
       "/path/to/tmp/json",
       "-task-output-stdout",
       "json",
-      "-timeout",
-      "5m",
       "task-0"
     ],
     "infra_step": true,
@@ -189,8 +187,6 @@
       "/path/to/tmp/json",
       "-task-output-stdout",
       "json",
-      "-timeout",
-      "5m",
       "task-1"
     ],
     "infra_step": true,

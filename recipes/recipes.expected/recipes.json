@@ -580,8 +580,6 @@
       "/path/to/tmp/json",
       "-task-output-stdout",
       "json",
-      "-timeout",
-      "5m",
       "deadbeef"
     ],
     "infra_step": true,

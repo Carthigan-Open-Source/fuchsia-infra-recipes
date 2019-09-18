@@ -420,6 +420,12 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     max_attempts = max_attempts or DEFAULT_MAX_ATTEMPTS
     collect_timeout = collect_timeout or DEFAULT_COLLECT_TIMEOUT
 
+    # If there's only one task there's no need to have a timeout. The
+    # timeout allows us to check on the status of one task while another
+    # is still running, and that's not relevant in this case.
+    if len(tasks) == 1:
+      collect_timeout = None
+
     with self.m.step.nest('launch/collect'), self.m.context(infra_steps=True):
       for i in itertools.count(0):
         with self.m.step.nest(str(i)):

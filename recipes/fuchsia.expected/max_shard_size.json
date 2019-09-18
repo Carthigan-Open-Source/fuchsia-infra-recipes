@@ -1639,8 +1639,6 @@
       "json",
       "-output-dir",
       "[CLEANUP]/swarming_tmp_3",
-      "-timeout",
-      "5m",
       "610"
     ],
     "infra_step": true,
