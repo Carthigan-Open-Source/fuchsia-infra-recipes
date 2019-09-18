@@ -94,11 +94,12 @@ class Task(object):
     """
     pass
 
-  def present_status(self, parent_step, attempt, **kwargs):
+  def present_status(self, parent_step_presentation, attempt, **kwargs):
     """Present an Attempt while showing progress in launch/collect step.
 
     Args:
-      parent_step (Step): will always be 'passed tasks' or 'failed tasks'
+      parent_step_presentation (StepPresentation): will always be for
+        'passed tasks' or 'failed tasks'
       attempt (Attempt): the Attempt to present
       **kwargs (Dict): pass-through arguments for subclasses
 
@@ -116,14 +117,15 @@ class Task(object):
     """
     del kwargs  # Unused.
     name = '%s (%s)' % (self.name, attempt.name)
-    parent_step.presentation.links[name] = attempt.task_ui_link
+    parent_step_presentation.links[name] = attempt.task_ui_link
 
-  def present_attempt(self, task_step, attempt, **kwargs):
+  def present_attempt(self, task_step_presentation, attempt, **kwargs):
     """Present an Attempt when summarizing results at the end of the run.
 
     Args:
-      task_step (Step): assuming present() was not overridden, this will
-        always be a step titled after the current task
+      task_step_presentation (StepPresentation): assuming present() was not
+        overridden, this will always be for a step titled after the current
+        task
       attempt (Attempt): the Attempt to present
       **kwargs (Dict): pass-through arguments for subclasses
 
@@ -137,7 +139,7 @@ class Task(object):
     """
     del kwargs  # Unused.
     name = '%s (%s)' % (attempt.name, 'pass' if attempt.success else 'fail')
-    task_step.presentation.links[name] = attempt.task_ui_link
+    task_step_presentation.links[name] = attempt.task_ui_link
 
   def present(self, **kwargs):
     """Present this Task when summarizing results at the end of the run.
@@ -152,14 +154,14 @@ class Task(object):
     Returns:
       None
     """
-    with self._api.step.nest(self.name) as task_step:
+    with self._api.step.nest(self.name) as task_step_presentation:
       for attempt in self.attempts:
-        self.present_attempt(task_step, attempt, **kwargs)
+        self.present_attempt(task_step_presentation, attempt, **kwargs)
 
       if self.success:
-        task_step.presentation.status = self._api.step.SUCCESS
+        task_step_presentation.status = self._api.step.SUCCESS
       else:
-        task_step.presentation.status = self._api.step.FAILURE
+        task_step_presentation.status = self._api.step.FAILURE
 
   @property
   def success(self):
@@ -299,13 +301,13 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         if len(task.attempts) >= max_attempts:
           continue
 
-        with self.m.step.nest(task.name) as task_step:
+        with self.m.step.nest(task.name) as task_step_presentation:
           attempt = task.launch()
           assert attempt.task_id not in self._tasks_by_id
           self._tasks_by_id[attempt.task_id] = task
           num_launches += 1
 
-          task_step.presentation.links['Swarming task'] = attempt.task_ui_link
+          task_step_presentation.links['Swarming task'] = attempt.task_ui_link
 
       if num_launches:
         summary.append('%d launched' % num_launches)
@@ -369,11 +371,11 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         summary.append('%d %s' % (len(task_list), list_name))
 
     if incomplete_tasks:
-      with self.m.step.nest('incomplete tasks') as list_step:
+      with self.m.step.nest('incomplete tasks') as list_step_presentation:
         for task in incomplete_tasks:
           # Always do minimal presentation of in-progress Attempts.
           name = '%s (%s)' % (task.name, task.attempts[-1].name)
-          list_step.presentation.links[name] = task.attempts[-1].task_ui_link
+          list_step_presentation.links[name] = task.attempts[-1].task_ui_link
       summary.append('%d incomplete' % len(incomplete_tasks))
 
     to_be_relaunched = [
@@ -449,22 +451,22 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     failed_tasks = [x for x in tasks if not x.success]
 
     flaked_tasks = []
-    with self.m.step.nest('passes') as step:
+    with self.m.step.nest('passes') as step_presentation:
       for task in passed_tasks:
         task.present(category='passes', **kwargs)
         if len(task.attempts) > 1:
           flaked_tasks.append(task)
-      step.presentation.step_summary_text = '%d passed' % len(passed_tasks)
+      step_presentation.step_summary_text = '%d passed' % len(passed_tasks)
 
-    with self.m.step.nest('flakes') as step:
+    with self.m.step.nest('flakes') as step_presentation:
       for task in flaked_tasks:
         task.present(category='flakes', **kwargs)
-      step.presentation.step_summary_text = '%d flaked' % len(flaked_tasks)
+      step_presentation.step_summary_text = '%d flaked' % len(flaked_tasks)
 
-    with self.m.step.nest('failures') as step:
+    with self.m.step.nest('failures') as step_presentation:
       for task in failed_tasks:
         task.present(category='failures', **kwargs)
-      step.presentation.step_summary_text = '%d failed' % len(failed_tasks)
+      step_presentation.step_summary_text = '%d failed' % len(failed_tasks)
 
     if not failed_tasks:
       self.m.step('all tasks passed', None)  # pragma: no cover
