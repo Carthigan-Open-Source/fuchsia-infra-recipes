@@ -164,156 +164,183 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
     ])
 
   def mock_tool_paths_manifest(self):
-    return self.m.json.output([
-        {
-            'cpu': 'x64',
-            'label': '//tools/foo:foo_tool',
-            'name': 'foo',
-            'path': 'path/to/foo_tool',
-        },
-        {
-            'cpu': 'x64',
-            'label': '//tools/bar:bar_tool',
-            'name': 'bar',
-            'path': 'path/to/bar_tool',
-        },
+    manifest = []
+    for os in ['linux', 'mac']:
+      for cpu in ['x64', 'arm64']:
+        manifest.extend(self._mock_tool_paths_manifest(cpu, os))
+    return self.m.json.output(manifest)
+
+  def _mock_tool_paths_manifest(self, cpu, os):
+    return [
         {
             'cpu':
-                'x64',
+                cpu,
             'label':
                 '//tools/llvm-symbolizer',
             'name':
                 'llvm-symbolizer',
+            'os':
+                os,
             'path':
-                '../../prebuilt/third_party/clang/linux-x64/bin/llvm-symbolizer',
+                '../../prebuilt/third_party/clang/%s_%s/bin/llvm-symbolizer' %
+                (os, cpu),
         },
         {
             'cpu':
-                'x64',
+                cpu,
             'label':
                 '//tools/llvm-profdata',
             'name':
                 'llvm-profdata',
+            'os':
+                os,
             'path':
-                '../../prebuilt/third_party/clang/linux-x64/bin/llvm-profdata',
-        },
-        {
-            'cpu': 'x64',
-            'label': '//tools/llvm-cov',
-            'name': 'llvm-cov',
-            'path': '../../prebuilt/third_party/clang/linux-x64/bin/llvm-cov',
-        },
-        {
-            'cpu': 'x64',
-            'label': '//tools/ninja',
-            'name': 'ninja',
-            'path': '../../prebuilt/third_party/ninja/linux-x64/ninja',
-        },
-        {
-            'cpu': 'x64',
-            'label': '//tools/clang-doc',
-            'name': 'clang-doc',
-            'path': '../../prebuilt/third_party/clang/linux-x64/bin/clang-doc',
+                '../../prebuilt/third_party/clang/%s_%s/bin/llvm-profdata' %
+                (os, cpu),
         },
         {
             'cpu':
-                'x64',
+                cpu,
+            'label':
+                '//tools/llvm-cov',
+            'name':
+                'llvm-cov',
+            'os':
+                os,
+            'path':
+                '../../prebuilt/third_party/clang/%s_%s/bin/llvm-cov' %
+                (os, cpu),
+        },
+        {
+            'cpu': cpu,
+            'label': '//tools/ninja',
+            'name': 'ninja',
+            'os': os,
+            'path': '../../prebuilt/third_party/ninja/%s_%s/ninja' % (os, cpu),
+        },
+        {
+            'cpu':
+                cpu,
+            'label':
+                '//tools/clang-doc',
+            'name':
+                'clang-doc',
+            'os':
+                os,
+            'path':
+                '../../prebuilt/third_party/clang/%s_%s/bin/clang-doc' %
+                (os, cpu),
+        },
+        {
+            'cpu':
+                cpu,
             'label':
                 '//tools/clang-format',
             'name':
                 'clang-format',
+            'os':
+                os,
             'path':
-                '../../prebuilt/third_party/clang/linux-x64/bin/clang-format'
-        },
-        {
-            'cpu': 'x64',
-            'label': '//tools/clang-tidy',
-            'name': 'clang-tidy',
-            'path': '../../prebuilt/third_party/clang/linux-x64/bin/clang-tidy'
+                '../../prebuilt/third_party/clang/%s_%s/bin/clang-format' %
+                (os, cpu)
         },
         {
             'cpu':
-                'x64',
+                cpu,
+            'label':
+                '//tools/clang-tidy',
+            'name':
+                'clang-tidy',
+            'os':
+                os,
+            'path':
+                '../../prebuilt/third_party/clang/%s_%s/bin/clang-tidy' %
+                (os, cpu)
+        },
+        {
+            'cpu':
+                cpu,
             'label':
                 '//tools/fidl:fidl-lint',
             'name':
                 'fidl-lint',
+            'os':
+                os,
             'path':
-                '../default.zircon/host-x64-linux-clang/obj/tools/fidl/fidl-lint.debug'
+                '../default.zircon/host-%s-%s-clang/obj/tools/fidl/fidl-lint.debug'
+                % (cpu, os)
         },
         {
-            'cpu': 'x64',
+            'cpu': cpu,
             'label': '//tools/minfs',
             'name': 'minfs',
+            'os': os,
             'path': '../default.zircon/tools/minfs',
         },
         {
-            'cpu': 'x64',
+            'cpu': cpu,
             'label': '//tools/fvm',
             'name': 'fvm',
+            'os': os,
             'path': '../default.zircon/tools/fvm',
         },
         {
-            'cpu': 'x64',
+            'cpu': cpu,
             'label': '//tools/zbi',
             'name': 'zbi',
+            'os': os,
             'path': '../default.zircon/tools/zbi',
         },
         {
-            'cpu': 'x64',
+            'cpu': cpu,
             'label': '//tools/symbolize',
             'name': 'symbolize',
-            'path': 'host_x64/symbolize'
+            'os': os,
+            'path': '%s_%s/symbolize' % (os, cpu)
         },
         {
-            'cpu': 'x64',
+            'cpu': cpu,
             'label': '//tools/ninjatrace',
             'name': 'ninjatrace',
-            'path': 'host_x64/ninjatrace'
+            'os': os,
+            'path': '%s_%s/ninjatrace' % (os, cpu)
         },
         {
-            'cpu': 'x64',
+            'cpu': cpu,
             'label': '//tools/covargs',
             'name': 'covargs',
-            'path': 'host_x64/covargs'
+            'os': os,
+            'path': '%s_%s/covargs' % (os, cpu)
         },
         {
-            'cpu': 'x64',
+            'cpu': cpu,
             'label': '//tools/testsharder',
             'name': 'testsharder',
-            'path': 'host_x64/testsharder'
+            'os': os,
+            'path': '%s_%s/testsharder' % (os, cpu)
         },
         {
-            'cpu': 'x64',
+            'cpu': cpu,
             'label': '//tools/botanist',
             'name': 'botanist',
-            'path': 'host_x64/botanist'
+            'os': os,
+            'path': '%s_%s/botanist' % (os, cpu)
         },
         {
-            'cpu': 'x64',
+            'cpu': cpu,
             'label': '//tools/testrunner',
             'name': 'testrunner',
-            'path': 'host_x64/testrunner'
+            'os': os,
+            'path': '%s_%s/testrunner' % (os, cpu)
         },
         {
-            'cpu': 'arm64',
-            'label': '//tools/botanist(arm64)',
-            'name': 'botanist',
-            'path': 'host_arm64/botanist'
-        },
-        {
-            'cpu': 'arm64',
-            'label': '//tools/testrunner(arm64)',
-            'name': 'testrunner',
-            'path': 'host_arm64/testrunner'
-        },
-        {
-            'cpu': 'x64',
+            'cpu': cpu,
             'label': '//tools/size_checker',
             'name': 'size_checker',
-            'path': 'host_x64/size_checker',
+            'os': os,
+            'path': '%s_%s/size_checker' % (os, cpu),
         },
-    ])
+    ]
 
   def mock_zircon_instructions(self):
     """Returns a mock zircon.json file."""

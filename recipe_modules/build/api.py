@@ -105,8 +105,8 @@ class FuchsiaBuildResults(object):
         minfs=self.tool('minfs'),
         zbi=self.tool('zbi'),
         covargs=self.tool('covargs'),
-        botanist_x64=self.tool('botanist'),
-        testrunner_x64=self.tool('testrunner'),
+        botanist_x64=self.tool('botanist', 'x64'),
+        testrunner_x64=self.tool('testrunner', 'x64'),
         botanist_arm64=self.tool('botanist', 'arm64'),
         testrunner_arm64=self.tool('testrunner', 'arm64'),
         target=self.target,
@@ -207,9 +207,9 @@ class FuchsiaBuildResults(object):
         self._filesystem_sizes = []
     return self._filesystem_sizes
 
-  def tool(self, name, cpu='x64'):
+  def tool(self, name, cpu='x64', os=None):
     """The path to a tool of the given name and cpu."""
-    return self._gn_results.tool(name, cpu)
+    return self._gn_results.tool(name, cpu, os)
 
   def check_filesystem_sizes(self):
     """Checks that filesystem sizes are less than the maximum allowed
@@ -390,10 +390,11 @@ class GNResults(object):
       ).json.output
     return self._zircon_generated_sources
 
-  def tool(self, name, cpu='x64'):
+  def tool(self, name, cpu='x64', os=None):
     """Returns the path to the specified tool provided from the tool_paths
     manifest.
     """
+    os = os or self._api.platform.name
     if not self._tools:
       self._tools = {}
       tool_paths_manifest = self._api.json.read(
@@ -402,12 +403,15 @@ class GNResults(object):
           step_test_data=self._api.build.test_api.mock_tool_paths_manifest
       ).json.output
       for tool in tool_paths_manifest:
-        assert (tool['name'], tool['cpu']) not in self._tools, \
-            'only one tool with name %s and cpu %s is allowed' % (tool['name'], tool['cpu'])
+        tool_os = tool.get('os', os)
+        key = (tool['name'], tool['cpu'], tool_os)
+        assert key not in self._tools, (
+            'only one tool with (name, cpu, os) == (%s, %s, %s) is allowed' %
+            key)
         tool_path = self._api.path.abs_to_path(
             self._api.path.realpath(self._fuchsia_build_dir.join(tool['path'])))
-        self._tools[(tool['name'], tool['cpu'])] = tool_path
-    return self._tools.get((name, cpu), None)
+        self._tools[key] = tool_path
+    return self._tools.get((name, cpu, os), None)
 
   def filtered_compdb(self, filters):
     """The path to a merged compilation database, filtered via the passed filters."""
