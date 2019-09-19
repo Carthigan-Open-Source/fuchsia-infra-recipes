@@ -43,7 +43,7 @@ class CheckoutResults(object):
     """Release version of checkout if applicable, otherwise None."""
     return self._release_version
 
-  def upload_results(self, gcs_bucket, build_id=None):
+  def upload_results(self, gcs_bucket, namespace=None):
     """Upload snapshot to a given GCS bucket."""
     assert gcs_bucket
     with self._api.m.step.nest('upload checkout results'):
@@ -51,7 +51,7 @@ class CheckoutResults(object):
           source=self.snapshot_file,
           bucket=gcs_bucket,
           subpath=self._api.m.path.basename(self.snapshot_file),
-          build_id=build_id,
+          namespace=namespace,
       )
 
 
@@ -61,6 +61,7 @@ def _nest(func):
   Check whether already inside a "checkout" step since some public methods
   in CheckoutApi call other public methods.
   """
+
   @functools.wraps(func)
   def wrapper(self, *args, **kwargs):
     if not getattr(self, '_nested', False):
@@ -71,6 +72,7 @@ def _nest(func):
         return ret
     else:
       return func(self, *args, **kwargs)
+
   return wrapper
 
 

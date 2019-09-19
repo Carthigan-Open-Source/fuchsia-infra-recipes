@@ -36,7 +36,10 @@ DEPS = [
 
 PROPERTIES = {
     'parent_id':
-        Property(kind=str, help='Parent build\'s buildbucket id', default=None),
+        Property(
+            kind=str,
+            help='Parent build\'s buildbucket or led id',
+            default=None),
     'spec_msg':
         Property(
             kind=str,
@@ -58,7 +61,7 @@ def RunSteps(api, parent_id, spec_msg):
   checkout = api.checkout.from_spec(spec.checkout)
 
   if upload_results:
-    checkout.upload_results(spec.gcs_bucket, parent_id)
+    checkout.upload_results(spec.gcs_bucket, namespace=parent_id)
 
   # We can only derive repo from buildbucket when triggered in CI or CQ;
   # validate the checkout then.
@@ -86,8 +89,8 @@ def RunSteps(api, parent_id, spec_msg):
   if upload_results:
     build.upload_results(
         gcs_bucket=spec.gcs_bucket,
-        build_id=parent_id,
         debug_symbol_bucket=spec.build.debug_symbol_bucket,
+        namespace=parent_id,
     )
 
   # Check for properly formatted JSON in commit message before build

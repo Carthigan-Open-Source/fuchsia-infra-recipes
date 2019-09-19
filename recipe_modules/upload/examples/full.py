@@ -22,17 +22,32 @@ PROPERTIES = {
             kind=bool,
             help='Whether to upload perf data to catapult',
             default=False),
+    'parent_build_id':
+        Property(
+            param_name='parent_build_id',
+            kind=int,
+            help='Buildbucket ID of this build\'s parent build',
+            default=None),
 }
 
 
-def RunSteps(api, upload_to_catapult):
+def RunSteps(api, upload_to_catapult, parent_build_id):
   gcs_bucket = 'bucket'
   file_path = api.path['cleanup'].join('file-to-upload.txt')
-  api.upload.file_to_gcs(source=file_path, bucket=gcs_bucket, subpath='dest')
+  api.upload.file_to_gcs(
+      source=file_path,
+      bucket=gcs_bucket,
+      subpath='dest',
+      namespace=parent_build_id,
+  )
 
   dir_path = api.path['cleanup'].join('dir-to-upload')
   api.upload.directory_to_gcs(
-      source=dir_path, bucket=gcs_bucket, subpath='dest')
+      source=dir_path,
+      bucket=gcs_bucket,
+      subpath='dest',
+      namespace=parent_build_id,
+  )
 
   if upload_to_catapult:
     catapult_dir = api.path.mkdtemp('catapult')
@@ -47,3 +62,9 @@ def GenTests(api):
   yield api.test('basic')
   yield (api.test('upload_to_catapult') +
          api.properties(upload_to_catapult=True))
+  yield (api.test('led_job') + api.properties(**{
+      '$recipe_engine/led': {
+          'led_run_id': 'led/user_example.com/abc123'
+      },
+  }))
+  yield (api.test('child_build') + api.properties(parent_build_id=1234))

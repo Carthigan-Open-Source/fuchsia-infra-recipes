@@ -8,7 +8,7 @@ from recipe_engine import recipe_api
 class UploadApi(recipe_api.RecipeApi):
   """API for uploading build and test results."""
 
-  def file_to_gcs(self, source, bucket, subpath, build_id=None):
+  def file_to_gcs(self, source, bucket, subpath, namespace=None):
     """Uploads a file to GCS under a subpath specific to the given build.
 
     Will upload the file to:
@@ -19,19 +19,19 @@ class UploadApi(recipe_api.RecipeApi):
       bucket (str): The name of the GCS bucket to upload to.
       subpath (str): The end of the destination path within the
         build-specific subdirectory.
-      build_id (int|None): The build id that corresponds to this file.
-        Defaults to the current buildbucket build id.
+      namespace (str|None): A unique ID for this build. Defaults to the current
+        build ID or led run ID.
     Returns:
       The upload step.
     """
     return self.m.gsutil.upload(
         bucket=bucket,
         src=source,
-        dst=self._absolute_gcs_path(subpath, build_id),
+        dst=self._absolute_gcs_path(subpath, namespace),
         link_name=subpath,
         name='upload %s to %s' % (subpath, bucket))
 
-  def directory_to_gcs(self, source, bucket, subpath, build_id=None):
+  def directory_to_gcs(self, source, bucket, subpath, namespace=None):
     """Uploads a directory to GCS under a subpath specific to the given build.
 
     Will upload the directory to:
@@ -45,25 +45,23 @@ class UploadApi(recipe_api.RecipeApi):
       bucket (str): The name of the GCS bucket to upload to.
       subpath (str): The end of the destination path within the
         build-specific subdirectory.
-      build_id (int|None): The build id that corresponds to this directory.
-        Defaults to the current buildbucket build id.
+      namespace (str|None): A unique ID for this build. Defaults to the current
+        build ID or led run ID.
     Returns:
       The upload step.
     """
     return self.m.gsutil.rsync(
         bucket=bucket,
         src=source,
-        dst=self._absolute_gcs_path(subpath, build_id),
+        dst=self._absolute_gcs_path(subpath, namespace),
         link_name=subpath,
         recursive=True,
         multithreaded=True,
         name='upload %s to %s' % (subpath, bucket))
 
-  def _absolute_gcs_path(self, relative_path, build_id=None):
-    build_id = build_id or self.m.buildbucket.build.id
-    if build_id is None:  # pragma: no cover
-      raise self.m.step.StepFailure('build id must be set')
-    return 'builds/%s/%s' % (build_id, relative_path)
+  def _absolute_gcs_path(self, relative_path, namespace=None):
+    namespace = namespace or self.m.buildbucket_util.id
+    return 'builds/%s/%s' % (namespace, relative_path)
 
   def test_outputs_to_catapult(self, output_dir):
     """Uploads test outputs to Catapult from a specified directory.

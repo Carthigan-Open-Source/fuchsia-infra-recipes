@@ -162,6 +162,7 @@ def RunBuildSteps(api, presentation, spec):
   # This lets us ensure that the parent and child use the same version of
   # the recipes code, which is needed for testing.
   if api.led.launched_by_led:
+    properties['parent_id'] = api.led.run_id
     output_build, build_url = _BuildWithLed(api, builder_name, properties,
                                             presentation)
   else:
@@ -400,7 +401,7 @@ def GenTests(api):
       properties={
           '$recipe_engine/led':
               LedInputProperties(
-                  led_run_id='ledid',
+                  led_run_id='led/user_example.com/abc123',
                   isolated_input=LedInputProperties.IsolatedInput(
                       hash='abc123',
                       namespace='default-gzip',

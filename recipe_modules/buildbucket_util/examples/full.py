@@ -7,6 +7,7 @@ DEPS = [
     'recipe_engine/buildbucket',
     'recipe_engine/path',
     'recipe_engine/raw_io',
+    'recipe_engine/properties',
 ]
 
 
@@ -23,12 +24,20 @@ def RunSteps(api):
       raise_on_failure=True,
   )
 
-  api.buildbucket_util.is_tryjob  # pylint: disable=pointless-statement
+  # pylint: disable=pointless-statement
+  api.buildbucket_util.is_tryjob
+  api.buildbucket_util.id
+  # pylint: enable=pointless-statement
 
 
 def GenTests(api):
   yield (api.test('basic_tryjob') +
          api.buildbucket.build(api.buildbucket.ci_build_message(bucket='try')))
+  yield (api.test('led_job') + api.properties(**{
+      '$recipe_engine/led': {
+          'led_run_id': 'led/user_example.com/abc123'
+      },
+  }))
   yield (
       api.test('mixed_with_infra_failures') +
       # Exercise all status colors.

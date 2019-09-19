@@ -239,20 +239,21 @@ class FuchsiaBuildResults(object):
       if error_messages:
         raise self._api.step.StepFailure('. '.join(error_messages))
 
-  def upload_results(self, gcs_bucket, build_id=None, debug_symbol_bucket=None):
+  def upload_results(self, gcs_bucket, namespace=None,
+                     debug_symbol_bucket=None):
     """Uploads artifacts from the build to Google Cloud Storage.
 
     Args:
       gcs_bucket (str): GCS bucket name to upload build results to.
-      build_id (str|None): A buildbucket ID used to namespace the GCS
-          upload location; if None, the current build's ID is used.
+      namespace (str|None): A unique namespace for the GCS upload location;
+        if None, the current build's ID is used.
       upload_debug_symbols (bool): Whether to upload debug symbols.
     """
     assert gcs_bucket
     with self._api.step.nest('upload build results'):
-      self._api.build._upload_build_results(self, gcs_bucket, build_id,
+      self._api.build._upload_build_results(self, gcs_bucket, namespace,
                                             debug_symbol_bucket)
-    self._api.build._upload_package_snapshot(self, gcs_bucket, build_id)
+    self._api.build._upload_package_snapshot(self, gcs_bucket, namespace)
 
 
 class GNResults(object):
@@ -752,7 +753,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                   source=tgz_path,
                   bucket=gcs_bucket,
                   subpath=tgz_basename,
-                  build_id=build_id,
+                  namespace=build_id,
               )
       raise
 
@@ -1105,7 +1106,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           source=path,
           bucket=gcs_bucket,
           subpath=self.m.path.basename(path),
-          build_id=build_id,
+          namespace=build_id,
       )
     # Upload build metrics.
     self._upload_tracing_data(build_results, gcs_bucket, build_id)
@@ -1132,7 +1133,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         source=path,
         bucket=gcs_bucket,
         subpath=self.m.path.basename(path),
-        build_id=build_id,
+        namespace=build_id,
     )
 
   def _upload_package_snapshot(self, build_results, gcs_bucket, build_id):
@@ -1161,7 +1162,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         source=build_packages_entry_file,
         bucket=gcs_bucket,
         subpath=basename,
-        build_id=build_id,
+        namespace=build_id,
     )
 
     # Upload a new table row describing this particular build. Other tables' rows
@@ -1243,7 +1244,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           source=blobstats_output_dir,
           bucket=gcs_bucket,
           subpath=dir_name,
-          build_id=build_id,
+          namespace=build_id,
       )
 
   def _run_blobstats(self, build_results, output_dir):
@@ -1295,7 +1296,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           source=data,
           bucket=gcs_bucket,
           subpath=self.m.path.basename(data),
-          build_id=build_id,
+          namespace=build_id,
       )
 
   def _extract_ninja_tracing_data(self, ninjatrace_tool, build_dir,

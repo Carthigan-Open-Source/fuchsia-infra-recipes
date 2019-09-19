@@ -11,7 +11,16 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
   """Module for high-level buildbucket utilities specific to Fuchsia infra."""
 
   @property
+  def id(self):
+    """A unique string identifier for the current build."""
+    if self.m.led.launched_by_led:
+      return self.m.led.run_id
+    else:
+      return str(self.m.buildbucket.build.id)
+
+  @property
   def is_tryjob(self):
+    """Whether the current build is running as a tryjob."""
     bucket_name = self.m.buildbucket.build.builder.bucket
     return bucket_name.endswith('try')
 

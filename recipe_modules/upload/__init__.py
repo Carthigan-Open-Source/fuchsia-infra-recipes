@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
+    'infra/buildbucket_util',
     'infra/catapult',
     'infra/gsutil',
     'recipe_engine/buildbucket',
