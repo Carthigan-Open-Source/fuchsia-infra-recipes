@@ -17,7 +17,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
   def __init__(self, analyses, compdb_filtered_paths, *args, **kwargs):
     super(TriciumAnalyzeApi, self).__init__(*args, **kwargs)
-    self._enabled = analyses
+    self._enabled = [a.lower() for a in analyses]
     self._compdb_filtered_paths = compdb_filtered_paths
 
     self._ext_to_analysis = {
@@ -107,7 +107,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         return
 
       for analysis in self._ext_to_analysis[ext]:
-        if analysis.__name__.lstrip('_') in self._enabled:
+        if analysis.__name__.lstrip('_').lower() in self._enabled:
           analysis(filename)
 
   def _diff_format(self, category, filename):
@@ -259,7 +259,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             capitalized_msg,
             # All file paths reported to tricium should be relative to the root of the git repo.
             # The caller ensures that cwd is the root of the git repo.
-            os.path.relpath(result['path'], self.m.path.abspath(self.m.context.cwd)),
+            os.path.relpath(result['path'],
+                            self.m.path.abspath(self.m.context.cwd)),
             start_line=result['start_line'],
             start_char=result['start_char'],
             end_line=result['end_line'],
@@ -398,8 +399,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             # Add the comment to Tricium.
             self.m.tricium.add_comment(
                 'Lint/ClangTidy',
-                '%s: %s' % (err['DiagnosticName'],
-                            err['DiagnosticMessage']['Message']),
+                '%s: %s' %
+                (err['DiagnosticName'], err['DiagnosticMessage']['Message']),
                 # All file paths reported to tricium should be relative to the root of the git repo.
                 # The caller ensures that cwd is the root of the git repo.
                 os.path.relpath(

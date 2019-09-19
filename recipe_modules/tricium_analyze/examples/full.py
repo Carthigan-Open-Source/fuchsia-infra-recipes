@@ -125,7 +125,7 @@ go: extracting golang.org/x/text v0.3.2
   yield (api.test('no_analysis') + try_build)
 
   yield (api.test('clang_tidy') + try_build + api.properties(
-      **{'analyses': ['ClangTidy']}
+      **{'analyses': ['CLANGTIdY']} # check case-insensitivity
   ) + api.step_data(
       'analyze [START_DIR]/path/to/file.cpp.clang-tidy.load yaml',
       stdout=api.json.output(clang_tidy_errors_json)))
