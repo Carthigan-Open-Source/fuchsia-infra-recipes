@@ -115,6 +115,9 @@ message Fuchsia {
 
     // Now unused.
     reserved 16;
+
+    // Whether to enforce build size limits.
+    bool enforce_size_limits = 17;
   }
 
   // Describes how to test Fuchsia.
