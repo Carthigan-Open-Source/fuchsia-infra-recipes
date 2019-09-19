@@ -173,10 +173,6 @@ def CreateQEMUTask(api, **kwargs):
       assert attempt.result
       result = attempt.result
 
-      # Analyze tests results.
-      symbolizer_output = self._api.path['cleanup'].join(
-          'symbolizer-output.json')
-
       # TODO(35609): Add to tool_paths.json.
       symbolize_tool = self._gn_results.tool('symbolize')
       clang_dir = PrebuiltPath(self._api, self._api.path['start_dir'],
@@ -187,14 +183,13 @@ def CreateQEMUTask(api, **kwargs):
           clang_dir.join('lib', 'debug', '.build-id'),
       )
 
-      with self._api.step.nest(result.name):
-        self._api.testing.analyze_task_result(
+      with self._api.step.nest(result.name) as result_step:
+        api.testing.analyze_task_result(
             result=result,
             build_id_dirs=build_id_dirs,
             symbolize_tool=symbolize_tool,
             llvm_symbolizer=llvm_symbolizer,
-            symbolizer_output=symbolizer_output,
-        )
+            parent_step=result_step)
 
         # Because of the way these tests run (they are the only user-mode
         # process in the system, and then the system shuts down) we can't
@@ -313,7 +308,6 @@ def GenTests(api):
       result = api.swarming.task_result(
           id='2', name=task_name, output='not success')
       test += api.testing.task_retry_step_data([result], iteration=1)
-
 
     return test
 

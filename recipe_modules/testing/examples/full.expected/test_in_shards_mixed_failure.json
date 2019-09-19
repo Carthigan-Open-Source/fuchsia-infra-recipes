@@ -1335,7 +1335,7 @@
       "-llvm-symbolizer",
       "[CLEANUP]/build-artifacts_tmp_1/llvm_symbolizer",
       "-json-output",
-      "[CLEANUP]/fuchsia-0000-0-symbolizer-output.json"
+      "/path/to/tmp/json"
     ],
     "cwd": "[CLEANUP]/build-artifacts_tmp_1",
     "infra_step": true,
@@ -1343,9 +1343,8 @@
     "stdin": "hello world!",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (read error)@JSON file was missing or unreadable:@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (read error)@  [CLEANUP]/fuchsia-0000-0-symbolizer-output.json@@@",
-      "@@@STEP_LOG_END@json.output[symbolizer-output.json] (read error)@@@"
+      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json]@{}@@@",
+      "@@@STEP_LOG_END@json.output[symbolizer-output.json]@@@"
     ]
   },
   {
@@ -1398,7 +1397,7 @@
       "-llvm-symbolizer",
       "[CLEANUP]/build-artifacts_tmp_1/llvm_symbolizer",
       "-json-output",
-      "[CLEANUP]/fuchsia-0001-0-symbolizer-output.json"
+      "/path/to/tmp/json"
     ],
     "cwd": "[CLEANUP]/build-artifacts_tmp_1",
     "infra_step": true,
@@ -1406,9 +1405,8 @@
     "stdin": "hello world!",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (read error)@JSON file was missing or unreadable:@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (read error)@  [CLEANUP]/fuchsia-0001-0-symbolizer-output.json@@@",
-      "@@@STEP_LOG_END@json.output[symbolizer-output.json] (read error)@@@"
+      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json]@{}@@@",
+      "@@@STEP_LOG_END@json.output[symbolizer-output.json]@@@"
     ]
   },
   {
@@ -1498,7 +1496,7 @@
       "-llvm-symbolizer",
       "[CLEANUP]/build-artifacts_tmp_1/llvm_symbolizer",
       "-json-output",
-      "[CLEANUP]/fuchsia-0002-0-symbolizer-output.json"
+      "/path/to/tmp/json"
     ],
     "cwd": "[CLEANUP]/build-artifacts_tmp_1",
     "infra_step": true,
@@ -1506,9 +1504,8 @@
     "stdin": "hello world!",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (read error)@JSON file was missing or unreadable:@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (read error)@  [CLEANUP]/fuchsia-0002-0-symbolizer-output.json@@@",
-      "@@@STEP_LOG_END@json.output[symbolizer-output.json] (read error)@@@"
+      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json]@{}@@@",
+      "@@@STEP_LOG_END@json.output[symbolizer-output.json]@@@"
     ]
   },
   {
@@ -1531,7 +1528,7 @@
       "-llvm-symbolizer",
       "[CLEANUP]/build-artifacts_tmp_1/llvm_symbolizer",
       "-json-output",
-      "[CLEANUP]/fuchsia-0003-0-symbolizer-output.json"
+      "/path/to/tmp/json"
     ],
     "cwd": "[CLEANUP]/build-artifacts_tmp_1",
     "infra_step": true,
@@ -1539,9 +1536,8 @@
     "stdin": "hello world!",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (read error)@JSON file was missing or unreadable:@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (read error)@  [CLEANUP]/fuchsia-0003-0-symbolizer-output.json@@@",
-      "@@@STEP_LOG_END@json.output[symbolizer-output.json] (read error)@@@"
+      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json]@{}@@@",
+      "@@@STEP_LOG_END@json.output[symbolizer-output.json]@@@"
     ]
   },
   {
@@ -2122,7 +2118,7 @@
       "-llvm-symbolizer",
       "[CLEANUP]/build-artifacts_tmp_1/llvm_symbolizer",
       "-json-output",
-      "[CLEANUP]/fuchsia-0001-1-symbolizer-output.json"
+      "/path/to/tmp/json"
     ],
     "cwd": "[CLEANUP]/build-artifacts_tmp_1",
     "infra_step": true,
@@ -2130,9 +2126,8 @@
     "stdin": "hello world!",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (read error)@JSON file was missing or unreadable:@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (read error)@  [CLEANUP]/fuchsia-0001-1-symbolizer-output.json@@@",
-      "@@@STEP_LOG_END@json.output[symbolizer-output.json] (read error)@@@"
+      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json]@{}@@@",
+      "@@@STEP_LOG_END@json.output[symbolizer-output.json]@@@"
     ]
   },
   {
@@ -2187,7 +2182,7 @@
       "-llvm-symbolizer",
       "[CLEANUP]/build-artifacts_tmp_1/llvm_symbolizer",
       "-json-output",
-      "[CLEANUP]/fuchsia-0002-1-symbolizer-output.json"
+      "/path/to/tmp/json"
     ],
     "cwd": "[CLEANUP]/build-artifacts_tmp_1",
     "infra_step": true,
@@ -2195,9 +2190,8 @@
     "stdin": "hello world!",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (read error)@JSON file was missing or unreadable:@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (read error)@  [CLEANUP]/fuchsia-0002-1-symbolizer-output.json@@@",
-      "@@@STEP_LOG_END@json.output[symbolizer-output.json] (read error)@@@"
+      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json]@{}@@@",
+      "@@@STEP_LOG_END@json.output[symbolizer-output.json]@@@"
     ]
   },
   {
@@ -2220,7 +2214,7 @@
       "-llvm-symbolizer",
       "[CLEANUP]/build-artifacts_tmp_1/llvm_symbolizer",
       "-json-output",
-      "[CLEANUP]/fuchsia-0003-1-symbolizer-output.json"
+      "/path/to/tmp/json"
     ],
     "cwd": "[CLEANUP]/build-artifacts_tmp_1",
     "infra_step": true,
@@ -2228,9 +2222,8 @@
     "stdin": "hello world!",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (read error)@JSON file was missing or unreadable:@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (read error)@  [CLEANUP]/fuchsia-0003-1-symbolizer-output.json@@@",
-      "@@@STEP_LOG_END@json.output[symbolizer-output.json] (read error)@@@"
+      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json]@{}@@@",
+      "@@@STEP_LOG_END@json.output[symbolizer-output.json]@@@"
     ]
   },
   {

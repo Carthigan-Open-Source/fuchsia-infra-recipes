@@ -1366,8 +1366,34 @@
     "name": "launch/collect.0.process results.zbi-test-arm64 - QEMU",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_END@symbolized logs@@@",
       "@@@STEP_LOG_LINE@kernel log@purple monkey dishwasher@@@",
       "@@@STEP_LOG_END@kernel log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default/linux_x64/symbolize",
+      "-level",
+      "debug",
+      "-build-id-dir",
+      "[START_DIR]/out/default.zircon/.build-id",
+      "-build-id-dir",
+      "[START_DIR]/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id",
+      "-llvm-symbolizer",
+      "[START_DIR]/prebuilt/third_party/clang/linux_x64/bin/llvm-symbolizer",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.zbi-test-arm64 - QEMU.symbolize logs",
+    "stdin": "purple monkey dishwasher",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json]@{}@@@",
+      "@@@STEP_LOG_END@json.output[symbolizer-output.json]@@@"
     ]
   },
   {

@@ -2042,7 +2042,7 @@
       "-llvm-symbolizer",
       "[START_DIR]/prebuilt/third_party/clang/linux_x64/bin/llvm-symbolizer",
       "-json-output",
-      "[CLEANUP]/QEMU-0-symbolizer-output.json"
+      "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/out/default",
     "infra_step": true,
@@ -2050,9 +2050,8 @@
     "stdin": "hello world!",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (read error)@JSON file was missing or unreadable:@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json] (read error)@  [CLEANUP]/QEMU-0-symbolizer-output.json@@@",
-      "@@@STEP_LOG_END@json.output[symbolizer-output.json] (read error)@@@"
+      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json]@{}@@@",
+      "@@@STEP_LOG_END@json.output[symbolizer-output.json]@@@"
     ]
   },
   {
@@ -2258,9 +2257,7 @@
       "-ids",
       "[START_DIR]/out/default/ids.txt",
       "-summary",
-      "[CLEANUP]/test_results/610/summary.json",
-      "-symbolize-dump",
-      "[CLEANUP]/QEMU-0-symbolizer-output.json"
+      "[CLEANUP]/test_results/610/summary.json"
     ],
     "name": "covargs",
     "~followup_annotations": [

@@ -66,7 +66,6 @@ class FuchsiaTestResults(object):
                zircon_kernel_log,
                outputs,
                api,
-               symbolizer_json_output=None,
                output_dir=None,
                symbolizer_output=None):
     self._env_name = env_name
@@ -75,7 +74,6 @@ class FuchsiaTestResults(object):
     self._zircon_kernel_log = zircon_kernel_log
     self._outputs = outputs
     self._api = api
-    self._symbolizer_json_output = symbolizer_json_output
     self._output_dir = output_dir
     self._symbolizer_output = symbolizer_output
 
@@ -103,11 +101,6 @@ class FuchsiaTestResults(object):
     upload_results() is called.
     """
     return self._output_dir
-
-  @property
-  def symbolizer_json_output(self):
-    """A path to symbolizer json output."""
-    return self._symbolizer_json_output
 
   @property
   def outputs(self):
@@ -281,12 +274,9 @@ def create_task(api, *args, **kwargs):
       attempt.test_results = None
 
       with self._api.step.nest(result.name):
-        attempt.symbolizer_json_output = self._api.path['cleanup'].join(
-            '%s-%d-%s' % (self.name, attempt.index, SYMBOLIZER_OUTPUT_JSON))
         attempt.symbolizer_output = result.output_dir.join(SYMBOLIZED_LOG)
-
         # Figure out what happened to the swarming task.
-        if result.output and attempt.symbolizer_json_output:
+        if result.output:
           # Always symbolize the result output if present in this case.
           with self._api.context(
               cwd=self._original_build_artifacts.fuchsia_build_dir):
@@ -295,7 +285,6 @@ def create_task(api, *args, **kwargs):
                 ids_txt=self._original_build_artifacts.ids,
                 llvm_symbolizer=self._original_build_artifacts.llvm_symbolizer,
                 data=result.output,
-                json_output=attempt.symbolizer_json_output,
                 symbolizer_output=attempt.symbolizer_output,
             )  # yapf:disable
 
@@ -359,7 +348,6 @@ def create_task(api, *args, **kwargs):
           zircon_kernel_log=result.output,
           outputs=test_results_map,
           api=api,
-          symbolizer_json_output=attempt.symbolizer_json_output,
           symbolizer_output=attempt.symbolizer_output,
           output_dir=result.output_dir,
       )
@@ -888,12 +876,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     ]
 
     for result in test_results:
-      cmd.extend([
-          '-summary',
-          result.results_dir.join(TEST_SUMMARY_JSON),
-          '-symbolize-dump',
-          result.symbolizer_json_output,
-      ])
+      cmd.extend(['-summary', result.results_dir.join(TEST_SUMMARY_JSON)])
 
     self.m.step('covargs', cmd)
 
@@ -921,8 +904,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                 level='debug',
                 build_id_dirs=(),
                 ids_txt=None,
-                json_output=None,
-                symbolizer_output=None):
+                symbolizer_output=None,
+                parent_step=None):
     """Invokes zircon's symbolization script to symbolize the given data.
 
     Args:
@@ -934,15 +917,15 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       ids_txt (Path|None): The path to the ids.txt file, which maps ELF
         build-ids, to file paths.
       ids_txt: Ids of the build artifacts.
-      json_output: A string with the path to save the symbolizer json output to.
       symbolizer_output: A string with the path to save the symbolizer output to.
+      parent_step (StepData|None): The step to add the symbolized logs to.
 
     Returns:
       Symbolizer output, split into lines.
     """
     assert build_id_dirs or ids_txt,\
         'one of ids.txt or a build-id directory must be supplied'
-    prev_step = self.m.step.active_result
+    parent_step = parent_step or self.m.step.active_result
     symbolize_cmd = [
         symbolize_tool,
     ]
@@ -956,23 +939,23 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       symbolize_cmd.extend(['-build-id-dir', build_id_dir])
 
     symbolize_cmd.extend(['-llvm-symbolizer', llvm_symbolizer])
-    if json_output:
-      symbolize_cmd.extend([
-          '-json-output',
-          self.m.json.output(leak_to=json_output, name=SYMBOLIZER_OUTPUT_JSON)
-      ])
+    symbolize_cmd.extend(
+        ['-json-output',
+         self.m.json.output(name=SYMBOLIZER_OUTPUT_JSON)])
     symbolize_result = self.m.step(
         'symbolize logs',
         symbolize_cmd,
         stdin=self.m.raw_io.input(data=data),
         stdout=self.m.raw_io.output(
             leak_to=symbolizer_output, name=SYMBOLIZED_LOG),
-        step_test_data=lambda: self.m.raw_io.test_api.stream_output(
-            'blah\nblah\n'),
-        infra_step=True)
+        step_test_data=lambda: (
+          self.m.raw_io.test_api.stream_output('blah\nblah\n')
+          + self.m.json.test_api.output({}, name=SYMBOLIZER_OUTPUT_JSON)
+        ),
+        infra_step=True)  # yapf: disable
     symbolized_lines = symbolize_result.stdout.splitlines()
     if symbolized_lines:
-      prev_step.presentation.logs['symbolized logs'] = symbolized_lines
+      parent_step.presentation.logs['symbolized logs'] = symbolized_lines
     return symbolized_lines
 
   def _isolate_build_artifacts(self,
@@ -1459,18 +1442,16 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         assert len(results) == 1, 'len(%s) != 1' % repr(results)
         result = results[0]
 
-      symbolizer_json_output = self.m.path['cleanup'].join(
-          SYMBOLIZER_OUTPUT_JSON)
       symbolizer_output = output_dir.join(SYMBOLIZED_LOG)
-      with self.m.step.nest('task results'):
+      with self.m.step.nest('task results') as task_result_step:
         self.analyze_task_result(
             result=result,
             ids_txt=build_artifacts.ids,
             fuchsia_build_dir=build_artifacts.fuchsia_build_dir,
-            symbolizer_json_output=symbolizer_json_output,
             symbolize_tool=build_artifacts.symbolize_tool,
             llvm_symbolizer=build_artifacts.llvm_symbolizer,
             symbolizer_output=symbolizer_output,
+            parent_step=task_result_step,
         )
 
       with self.m.context(infra_steps=True):
@@ -1501,7 +1482,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             zircon_kernel_log=result.output,
             outputs=test_results_map,
             api=self.m,
-            symbolizer_json_output=symbolizer_json_output,
             symbolizer_output=symbolizer_output)
         self.analyze_test_results(test_results)
         return test_results
@@ -1578,8 +1558,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                           build_id_dirs=(),
                           ids_txt=None,
                           fuchsia_build_dir=None,
-                          symbolizer_json_output=None,
-                          symbolizer_output=None):
+                          symbolizer_output=None,
+                          parent_step=None):
     """Analyzes a swarming.TaskResult and reports results as a step.
 
     Args:
@@ -1592,15 +1572,17 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         build-ids, to file paths.
       fuchsia_build_dir (Path|None): The path to run symbolizer in, which
         matches relative pathing in ids.txt.
-      symbolizer_json_output (Path|None): A path to a file to write symbolized
-        output.
+      symbolizer_output (Path|None): A path to a file to write the symbolizer's
+        stdout.
+      parent_step (StepData|None): The step to attach logs to. Defaults to
+        `active_result`.
 
     Raises:
       A StepFailure if a kernel panic is detected or an InfraFailure if the
       swarming task failed for a different reason.
     """
-    prev_step = self.m.step.active_result
-    if result.output and symbolizer_json_output:
+    parent_step = parent_step or self.m.step.active_result
+    if result.output:
       # Always symbolize the result output if present in this case.
       with self.m.context(cwd=fuchsia_build_dir):
         self.symbolize(
@@ -1609,23 +1591,23 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             build_id_dirs=build_id_dirs,
             llvm_symbolizer=llvm_symbolizer,
             data=result.output,
-            json_output=symbolizer_json_output,
-            symbolizer_output=symbolizer_output)
+            symbolizer_output=symbolizer_output,
+            parent_step=parent_step)
     kernel_output_lines = result.output.split('\n')
-    prev_step.presentation.logs['kernel log'] = kernel_output_lines
+    parent_step.presentation.logs['kernel log'] = kernel_output_lines
 
     # A kernel panic may be present in the logs even if the task timed out, so
     # check for that first.
     if 'KERNEL PANIC' in result.output:
-      prev_step.presentation.step_text = 'kernel panic'
-      prev_step.presentation.status = self.m.step.FAILURE
+      parent_step.presentation.step_text = 'kernel panic'
+      parent_step.presentation.status = self.m.step.FAILURE
       raise self.m.step.StepFailure(
           'Found kernel panic. See symbolized output for details.')
 
     try:
       result.analyze()
     except:
-      self._present_task_errors(result, prev_step)
+      self._present_task_errors(result, parent_step)
       raise
 
   def _present_task_errors(self, task_result, step):
