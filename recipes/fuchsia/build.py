@@ -57,7 +57,7 @@ def RunSteps(api, parent_id, spec_msg):
     step.presentation.logs['spec_msg'] = json_format.MessageToJson(
         spec, preserving_proto_field_name=True).splitlines()
 
-  upload_results = bool(spec.gcs_bucket)
+  upload_results = bool(spec.gcs_bucket) and not api.buildbucket_util.is_tryjob
   checkout = api.checkout.from_spec(spec.checkout)
 
   if upload_results:
