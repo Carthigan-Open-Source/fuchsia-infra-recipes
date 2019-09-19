@@ -257,29 +257,15 @@ def create_task(api, *args, **kwargs):
   For full args list see Task.__init__ a few lines down.
   """
 
-  class Task(api.swarming_retry.Task):
+  class Task(api.swarming_retry.TriggeredTask):
 
-    def __init__(self, api, request, uses_legacy_qemu, targets_fuchsia,
+    def __init__(self, api, name, request, uses_legacy_qemu, targets_fuchsia,
                  original_build_artifacts, *args, **kwargs):
-      super(Task, self).__init__(*args, api=api, **kwargs)
-      self.request = request
+      super(Task, self).__init__(
+          api=api, name=name, request=request, *args, **kwargs)
       self._uses_legacy_qemu = uses_legacy_qemu
       self._targets_fuchsia = targets_fuchsia
       self._original_build_artifacts = original_build_artifacts
-
-    def launch(self):
-      metadata = self._api.swarming.trigger(
-          'trigger', [self.request], cancel_extra_tasks=True)
-      assert len(metadata) == 1
-      metadata = metadata[0]
-
-      attempt = api.swarming_retry.Attempt(
-          index=len(self.attempts),
-          task_ui_link=metadata.task_ui_link,
-          task_id=metadata.id,
-      )
-      self.attempts.append(attempt)
-      return attempt
 
     def process_result(self):
       """Unpacks the results archive produced by a test shard."""

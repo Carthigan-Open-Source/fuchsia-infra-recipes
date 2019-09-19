@@ -180,10 +180,52 @@ class Task(object):
     return self.attempts[-1].result
 
 
+class TriggeredTask(Task):
+  def __init__(self, request, *args, **kwargs):
+    super(TriggeredTask, self).__init__(*args, **kwargs)
+    self._request = request
+
+  def launch(self):
+    assert self._request
+    metadata = self._api.swarming.trigger(
+        'trigger', [self._request], cancel_extra_tasks=True)
+    assert len(metadata) == 1
+    metadata = metadata[0]
+
+    attempt = self._api.swarming_retry.Attempt(
+        index=len(self.attempts),
+        task_ui_link=metadata.task_ui_link,
+        task_id=metadata.id,
+    )
+    self.attempts.append(attempt)
+    return attempt
+
+
+class LedTask(Task):
+  def __init__(self, led_data, *args, **kwargs):
+    super(LedTask, self).__init__(*args, **kwargs)
+    self._led_data = led_data
+
+  def launch(self):
+    assert self._led_data
+    res = self._led_data.then('launch')
+    attempt = self._api.swarming_retry.Attempt(
+        index=len(self.attempts),
+        host=res.result['swarming']['host_name'],
+        task_id=res.result['swarming']['task_id'],
+    )
+    self.attempts.append(attempt)
+    return attempt
+
+
+
 class RetrySwarmingApi(recipe_api.RecipeApi):
   """Launch and retry swarming jobs until they pass or we hit max attempts."""
 
   Task = Task  # pylint: disable=invalid-name
+  LedTask = LedTask  # pylint: disable=invalid-name
+  TriggeredTask = TriggeredTask  # pylint: disable=invalid-name
+
   Attempt = Attempt  # pylint: disable=invalid-name
 
   def __init__(self, *args, **kwargs):

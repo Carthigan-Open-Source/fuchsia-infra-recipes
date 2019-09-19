@@ -7,6 +7,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     'infra/swarming_retry',
     'recipe_engine/json',
+    'recipe_engine/led',
     'recipe_engine/properties',
     'recipe_engine/step',
     'recipe_engine/swarming',
@@ -20,18 +21,12 @@ PROPERTIES = {
             help='Whether to run six tasks or just one.',
         ),
 
-    'internal_failure':
+    'task_type':
         Property(
-            kind=bool,
-            default=False,
-            help='Whether tasks report internal failures.',
-        ),
-
-    'raising':
-        Property(
-            kind=bool,
-            default=False,
-            help='Whether tasks raise exceptions in Task.process_results().',
+            kind=str,
+            default='test',
+            help='Type of tasks to create. Options: '
+            '"test", "internal_failure", "raising", "led", "triggered".',
         ),
 }  # yapf: disable
 
@@ -101,14 +96,34 @@ def create_raising_task(api, name):
   return RaisingTask(name=name)
 
 
-def RunSteps(api, full, internal_failure, raising):  # pylint: disable=invalid-name
+def create_led_task(api, name):
+  return api.swarming_retry.LedTask(
+      api=api, name=name, led_data=api.led('get-build', 'builder'))
 
-  if internal_failure:
-    _create_task = create_internal_failure_task  # pylint: disable=invalid-name
-  elif raising:
-    _create_task = create_raising_task  # pylint: disable=invalid-name
-  else:
-    _create_task = create_task  # pylint: disable=invalid-name
+
+def create_triggered_task(api, name):
+  dimensions = {
+      'pool': 'pool',
+      'device_type': 'device_type',
+  }
+
+  request = api.swarming.task_request().with_name(name)
+  request = request.with_slice(0, request[0].with_dimensions(**dimensions))
+
+  return api.swarming_retry.TriggeredTask(api=api, name=name, request=request)
+
+
+def RunSteps(api, full, task_type):  # pylint: disable=invalid-name
+
+  task_types = {
+      'test': create_task,
+      'internal_failure': create_internal_failure_task,
+      'raising': create_raising_task,
+      'led': create_led_task,
+      'triggered': create_triggered_task,
+  }
+
+  _create_task = task_types[task_type]  # pylint: disable=invalid-name
 
   if full:
     tasks = [
@@ -140,7 +155,7 @@ def GenTests(api):  # pylint: disable=invalid-name
 
   yield (
       test_api.test('full_test') +
-      api.properties(full=True, internal_failure=False) +
+      api.properties(full=True) +
 
       test_api.collect_data([
           test_api.passed_task('pass', 0),
@@ -187,21 +202,40 @@ def GenTests(api):  # pylint: disable=invalid-name
 
   yield (
       test_api.test('timeout_then_pass') +
-      api.properties(full=False, internal_failure=False) +
+      api.properties(full=False) +
       test_api.collect_data([test_api.timed_out_task('task', 0)], iteration=0) +
       test_api.collect_data([test_api.passed_task('task', 1)], iteration=1)
   )  # yapf: disable
 
   yield (
       test_api.test('internal_failure') +
-      api.properties(full=False, internal_failure=True) +
+      api.properties(full=False, task_type='internal_failure') +
       test_api.collect_data([test_api.passed_task('task', 0)], iteration=0) +
       test_api.collect_data([test_api.passed_task('task', 1)], iteration=1)
   )  # yapf: disable
 
   yield (
       test_api.test('raising_process_results') +
-      api.properties(full=False, internal_failure=False, raising=True) +
+      api.properties(full=False, task_type='raising') +
       test_api.collect_data([test_api.passed_task('task', 0)], iteration=0) +
       test_api.collect_data([test_api.passed_task('task', 1)], iteration=1)
+  )  # yapf: disable
+
+  yield (
+      test_api.test('led_task') +
+      api.properties(full=False, task_type='led') +
+      api.step_data(
+          'launch/collect.0.launch.task.led launch',
+          stdout=api.json.output({
+              'swarming': {
+                  'host_name': 'chromium-swarm.appspot.com',
+                  'task_id': '1',
+              }}))
+  )  # yapf: disable
+
+  yield (
+      test_api.test('triggered_task') +
+      api.properties(full=False, task_type='triggered')
+      #test_api.collect_data([test_api.passed_task('task', 0)], iteration=0) +
+      #test_api.collect_data([test_api.passed_task('task', 1)], iteration=1)
   )  # yapf: disable

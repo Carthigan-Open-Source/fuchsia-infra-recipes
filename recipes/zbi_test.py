@@ -82,10 +82,10 @@ def CreateQEMUTask(api, **kwargs):
   For full args list see Task.__init__ a few lines down.
   """
 
-  class Task(api.swarming_retry.Task):
+  class Task(api.swarming_retry.TriggeredTask):
 
-    def __init__(self, zbi_test, gn_results, target_cpu, **kwargs):
-      super(Task, self).__init__(**kwargs)
+    def __init__(self, api, name, zbi_test, gn_results, target_cpu, **kwargs):
+      super(Task, self).__init__(api=api, name=name, request=None, **kwargs)
       self._gn_results = gn_results
       self._target_cpu = target_cpu
       self._zbi_test = copy.deepcopy(zbi_test)
@@ -167,20 +167,6 @@ def CreateQEMUTask(api, **kwargs):
           .with_io_timeout_secs(TEST_IO_TIMEOUT_SECS)
           .with_cipd_ensure_file(ensure_file)
       )  # yapf: disable
-
-    def launch(self):
-      metadata = self._api.swarming.trigger(
-          'trigger', [self._request], cancel_extra_tasks=True)
-      assert len(metadata) == 1
-      metadata = metadata[0]
-
-      attempt = api.swarming_retry.Attempt(
-          index=len(self.attempts),
-          task_ui_link=metadata.task_ui_link,
-          task_id=metadata.id,
-      )
-      self.attempts.append(attempt)
-      return attempt
 
     def process_result(self):
       attempt = self.attempts[-1]

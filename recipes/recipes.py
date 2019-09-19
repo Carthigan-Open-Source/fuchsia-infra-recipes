@@ -120,10 +120,10 @@ def get_affected_recipes(api):
 
 def create_build(api, name):
 
-  class Build(api.swarming_retry.Task):
-    def __init__(self, name, recipe, led_data, *args, **kwargs):
-      super(Build, self).__init__(name=name, *args, **kwargs)
-      self._led_data = led_data
+  class Build(api.swarming_retry.LedTask):
+    def __init__(self, api, name, recipe, led_data, *args, **kwargs):
+      super(Build, self).__init__(
+          api=api, name=name, led_data=led_data, *args, **kwargs)
       self.recipe = recipe
 
     def include_cl(self, cl):
@@ -131,16 +131,6 @@ def create_build(api, name):
 
     def include_recipe_bundle(self):
       self._led_data = self._led_data.then('edit-recipe-bundle')
-
-    def launch(self):
-      res = self._led_data.then('launch')
-      attempt = api.swarming_retry.Attempt(
-          index=len(self.attempts),
-          host=res.result['swarming']['host_name'],
-          task_id=res.result['swarming']['task_id'],
-      )
-      self.attempts.append(attempt)
-      return attempt
 
   predicate = rpc_pb2.BuildPredicate()
   (predicate.builder.project,
