@@ -1,6 +1,13 @@
 [
   {
     "cmd": [],
+    "name": "got_revision",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@got_revision@\"2d72510e447ab60a9728aeea2362d8be2cbd7789\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "load spec",
     "~followup_annotations": [
       "@@@STEP_TEXT@loading spec@@@",
@@ -1339,9 +1346,18 @@
     "cmd": [
       "[START_DIR]/out/default/linux_x64/size_checker",
       "--build-dir",
-      "[START_DIR]/out/default"
+      "[START_DIR]/out/default",
+      "--sizes-json-out",
+      "/path/to/tmp/json"
     ],
-    "name": "check sizes"
+    "name": "check sizes",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"some-file\": 123@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@SET_BUILD_PROPERTY@binary_sizes@{\"some-file\": 123}@@@"
+    ]
   },
   {
     "cmd": [

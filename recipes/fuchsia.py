@@ -71,6 +71,9 @@ def RunSteps(api, spec_remote):
       bb_build.input,
       default_project_url='https://fuchsia.googlesource.com/fuchsia')
   bb_input = bb_build.input
+  with api.step.nest('got_revision') as presentation:
+    # Read by the binary-size Gerrit plugin
+    presentation.properties['got_revision'] = bb_input.gitiles_commit.id
 
   with api.step.nest('load spec') as bootstrap_step:
     try:
@@ -208,8 +211,18 @@ def RunSteps(api, spec_remote):
       gcs_bucket=spec.gcs_bucket,
   )
 
-  api.step('check sizes',
-           [build.tool('size_checker'), '--build-dir', build.fuchsia_build_dir])
+  check_sizes_result = api.step(
+      'check sizes', [
+          build.tool('size_checker'), '--build-dir', build.fuchsia_build_dir,
+          '--sizes-json-out',
+          api.json.output()
+      ],
+      step_test_data=lambda: api.json.test_api.output({'some-file': 123}))
+
+  # This property is read by the binary-size Gerrit plugin.
+  if check_sizes_result.json.output:
+    check_sizes_result.presentation.properties[
+        'binary_sizes'] = check_sizes_result.json.output
 
   if upload_results:
     debug_symbol_bucket = (
