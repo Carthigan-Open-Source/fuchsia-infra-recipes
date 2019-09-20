@@ -121,6 +121,7 @@ def get_affected_recipes(api):
 def create_build(api, name):
 
   class Build(api.swarming_retry.LedTask):
+
     def __init__(self, api, name, recipe, led_data, *args, **kwargs):
       super(Build, self).__init__(
           api=api, name=name, led_data=led_data, *args, **kwargs)
