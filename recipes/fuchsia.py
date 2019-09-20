@@ -279,9 +279,9 @@ def RunSteps(api, spec_remote):
     for test_results in all_results:
       test_results.raise_failures()
 
-  # If run_tests is true, then tests are included in the image, and we only care
-  # about the size of the production image without tests.
-  if build_artifacts.build_type == 'release' and not spec.build.run_tests:
+  # By convention, we only care about enforcing size limits for production
+  # images without tests included.
+  if spec.build.enforce_size_limits:
     build.check_filesystem_sizes()
 
 
@@ -383,6 +383,7 @@ def GenTests(api):
                 build_type='debug',
                 include_symbol_archive=False,
                 include_breakpad_symbols=False,
+                enforce_size_limits=False,
                 max_shard_size=0,
                 run_tests=True,
                 test_in_shards=True,
@@ -421,6 +422,7 @@ def GenTests(api):
                 target=build_target,
                 include_symbol_archive=include_symbol_archive,
                 include_breakpad_symbols=include_breakpad_symbols,
+                enforce_size_limits=enforce_size_limits,
             ),
             test=test_spec,
             gcs_bucket=gcs_bucket,
@@ -460,8 +462,8 @@ def GenTests(api):
       spec_data(use_snapshot=True) +
       api.build_input_resolver.set_gerrit_branch())  # yapf: disable
 
-  yield (test('release-buid_only') +
-         spec_data(build_type='release', run_tests=False))
+  yield (test('release-buid_only') + spec_data(
+      build_type='release', run_tests=False, enforce_size_limits=True))
 
   yield (test('with_archives') +
          spec_data(include_symbol_archive=True, include_breakpad_symbols=True))
