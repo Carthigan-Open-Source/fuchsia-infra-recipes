@@ -48,7 +48,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         with self.m.step.nest(build.builder.builder) as display_step:
           step_links = display_step.presentation.links
           step_links[str(build.id)] = self.m.buildbucket.build_url(
-              build_id=build.id)
+              build_id=build.id)  # yapf: disable
           if build.status == bb_common_pb2.SUCCESS:
             display_step.presentation.status = self.m.step.SUCCESS
           elif build.status == bb_common_pb2.INFRA_FAILURE:
