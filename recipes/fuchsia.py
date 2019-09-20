@@ -93,7 +93,7 @@ def RunSteps(api, spec_remote):
         spec).split('\n')
     SetOutputPropertiesFromSpec(bootstrap_step, spec)
 
-  upload_results = bool(spec.gcs_bucket) and not tryjob
+  upload_results = bool(spec.gcs_bucket)
 
   # Handle illegal settings around secrets.
   if spec.test.requires_secrets:
