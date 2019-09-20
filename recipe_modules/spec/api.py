@@ -76,8 +76,7 @@ class SpecApi(recipe_api.RecipeApi):
     # directory placeholder, so it's safe to use os.path.join() rather than
     # the standard recipe idiom of <Path object>.join().
     spec_path = os.path.join(spec_dir, build.builder.project, 'specs',
-                             build.builder.bucket,
-                             builder_name + '.textproto')
+                             build.builder.bucket, builder_name + '.textproto')
     cmd = [
         self._build_init_path, '-spec_remote', spec_remote, '-spec_path',
         spec_path
