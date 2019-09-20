@@ -84,8 +84,10 @@ def CreateQEMUTask(api, **kwargs):
 
   class Task(api.swarming_retry.TriggeredTask):
 
-    def __init__(self, api, name, zbi_test, gn_results, target_cpu, **kwargs):
+    def __init__(self, api, name, zbi_test, checkout_root, gn_results,
+                 target_cpu, **kwargs):
       super(Task, self).__init__(api=api, name=name, request=None, **kwargs)
+      self._checkout_root = checkout_root
       self._gn_results = gn_results
       self._target_cpu = target_cpu
       self._zbi_test = copy.deepcopy(zbi_test)
@@ -175,7 +177,7 @@ def CreateQEMUTask(api, **kwargs):
 
       # TODO(35609): Add to tool_paths.json.
       symbolize_tool = self._gn_results.tool('symbolize')
-      clang_dir = PrebuiltPath(self._api, self._api.path['start_dir'],
+      clang_dir = PrebuiltPath(self._api, self._checkout_root,
                                'third_party', 'clang')
       llvm_symbolizer = self._gn_results.tool('llvm-symbolizer')
       build_id_dirs = (
@@ -217,8 +219,8 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants):
   with api.context(infra_steps=True):
     assert manifest
     assert remote
-    api.checkout.fuchsia_with_options(
-        path=api.path['start_dir'],
+    checkout = api.checkout.fuchsia_with_options(
+        path=api.path['start_dir'].join('fuchsia'),
         build=api.buildbucket.build,
         manifest=manifest,
         remote=remote,
@@ -227,8 +229,8 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants):
 
   with api.step.nest('build'):
     gn_results = api.build.gen(
-        checkout_root=api.path['start_dir'],
-        fuchsia_build_dir=api.path['start_dir'].join('out', 'default'),
+        checkout_root=checkout.root_dir,
+        fuchsia_build_dir=checkout.root_dir.join('out', 'default'),
         target=target_cpu,
         build_type='debug',
         product='products/bringup.gni',
@@ -240,7 +242,7 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants):
     )
 
     api.build.ninja(
-        checkout_root=api.path['start_dir'],
+        checkout_root=checkout.root_dir,
         gn_results=gn_results,
         build_zbi_tests=True,
         build_images=True,
@@ -256,6 +258,7 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants):
               api,
               name=task_name,
               zbi_test=zbi_test,
+              checkout_root=checkout.root_dir,
               gn_results=gn_results,
               target_cpu=target_cpu))
 

@@ -384,7 +384,7 @@
     "cmd": [
       "git",
       "-C",
-      "[START_DIR]",
+      "[START_DIR]/fuchsia",
       "cherry-pick",
       "test",
       "--keep-redundant-commits"

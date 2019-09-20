@@ -101,16 +101,17 @@ def RunSteps(api, spec_remote):
       raise api.step.InfraFailure(
           'the secrets pipeline is only supported in CI and on QEMU')
 
+  checkout_root = api.path['start_dir'].join('fuchsia')
   if spec.checkout.use_snapshot:
     if bb_input.gerrit_changes:
       assert len(bb_input.gerrit_changes) == 1
       checkout = api.checkout.from_patchset_snapshot(
-          path=api.path['start_dir'],
+          path=checkout_root,
           gerrit_change=bb_input.gerrit_changes[0],
           attributes=spec.checkout.attributes)
     else:
       checkout = api.checkout.from_commit_snapshot(
-          path=api.path['start_dir'],
+          path=checkout_root,
           gitiles_commit=bb_input.gitiles_commit,
           attributes=spec.checkout.attributes)
 
@@ -118,7 +119,7 @@ def RunSteps(api, spec_remote):
     assert spec.checkout.manifest
     assert spec.checkout.remote
     checkout = api.checkout.fuchsia_with_options(
-        path=api.path['start_dir'],
+        path=checkout_root,
         build=bb_build,
         manifest=spec.checkout.manifest,
         remote=spec.checkout.remote,
@@ -146,8 +147,8 @@ def RunSteps(api, spec_remote):
       repo_path = api.jiri.project(projects=[project]).json.output[0]['path']
       api.python(
           'validate FIDL namespaces',
-          api.path['start_dir'].join('scripts', 'style',
-                                     'verify-fidl-libraries.py'),
+          checkout.root_dir.join('scripts', 'style',
+                                 'verify-fidl-libraries.py'),
           args=['--repo', repo_path],
       )
 
@@ -188,7 +189,7 @@ def RunSteps(api, spec_remote):
   if spec.build.include_symbol_archive:
     archives_to_build.append('symbol-archive')
 
-  build_dir = api.path['start_dir'].join('out')
+  build_dir = checkout.root_dir.join('out')
 
   # Add infratools to ninja_targets to ensure they are built.
   spec.build.ninja_targets.append('bundles:infratools')

@@ -63,20 +63,21 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, ninja_targets,
              packages, sdk_id, target):
   build = api.buildbucket.build
 
+  checkout_root = api.path['start_dir'].join('fuchsia')
   if checkout_snapshot:
     if api.buildbucket_util.is_tryjob:
       assert len(build.input.gerrit_changes) == 1
       checkout = api.checkout.from_patchset_snapshot(
-          path=api.path['start_dir'],
+          path=checkout_root,
           gerrit_change=build.input.gerrit_changes[0])
     else:
       checkout = api.checkout.from_commit_snapshot(
-          path=api.path['start_dir'], gitiles_commit=build.input.gitiles_commit)
+          path=checkout_root, gitiles_commit=build.input.gitiles_commit)
   else:
     assert manifest
     assert remote
     checkout = api.checkout.fuchsia_with_options(
-        path=api.path['start_dir'],
+        path=checkout_root,
         build=build,
         manifest=manifest,
         remote=remote,
@@ -84,7 +85,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, ninja_targets,
     )
 
   build_output = api.build.with_options(
-      build_dir=api.path['start_dir'].join('out'),
+      build_dir=checkout.root_dir.join('out'),
       build_images=False,
       checkout=checkout,
       target=target,
