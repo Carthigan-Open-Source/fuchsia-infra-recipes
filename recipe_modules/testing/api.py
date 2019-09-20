@@ -294,6 +294,8 @@ def create_task(api, *args, **kwargs):
         if 'KERNEL PANIC' in result.output:
           attempt.failure_reason = 'KERNEL PANIC'  # pragma: no cover
 
+        self._check_logs_for_failures(attempt)
+
         if result.success:
           self._process_outputs(attempt)
 
@@ -301,6 +303,9 @@ def create_task(api, *args, **kwargs):
       """Reads the test results and output files of a swarming TaskResult.
 
       Sets attempt.test_results if successful.
+
+      Args:
+        attempt (swarming_retry.Attempt): the attempt to process
       """
 
       assert attempt.result
@@ -329,6 +334,11 @@ def create_task(api, *args, **kwargs):
           attempt.test_results_archive)
 
     def _parse_test_results(self, attempt):
+      """Parse test results from attempt into a FuchsiaTestResults object.
+
+      Args:
+        attempt (swarming_retry.Attempt): the attempt to parse
+      """
       assert attempt.result
       result = attempt.result
 
@@ -356,6 +366,30 @@ def create_task(api, *args, **kwargs):
       failed_tests = attempt.test_results.failed_test_outputs
       if failed_tests:
         attempt.failure_reason = '%d test(s) failed' % len(failed_tests)
+
+    def _check_logs_for_failures(self, attempt):
+      """Check for failure strings in logs.
+
+      Args:
+        attempt (swarming_retry.Attempt): the attempt to check for logs in
+      """
+      # TODO(9936): Replace with running binary tool once created.
+      if attempt.result.output_dir:
+        # Check serial log for failure messages
+        fail_strings = ['DEVICE SUSPEND TIMED OUT', 'ASSERT FAILED']
+        log_path = attempt.result.output_dir.join(SERIAL_LOG_NAME)
+        self._api.path.mock_add_paths(log_path)
+        if self._api.path.exists(log_path):
+          log_name = self._api.path.basename(log_path)
+          with self._api.step.nest('check log %s' % log_name) as presentation:
+            contents = self._api.file.read_text('read', log_path)
+            for fail_str in fail_strings:
+              if fail_str in contents:
+                presentation.logs[log_name] = contents.splitlines()
+                presentation.status = self._api.step.FAILURE
+                presentation.step_summary_text = 'found "%s"' % fail_str
+                attempt.failure_reason = (
+                    'found "%s" in %s' % (fail_str, log_name))
 
     def present_status(self, parent_step, attempt, **kwargs):
       """Present an Attempt while showing progress in launch/collect step.

@@ -234,6 +234,94 @@ def GenTests(api):
     step_data += api.testing.task_retry_step_data(results, iteration=iteration)
     return step_data
 
+  yield api.testing.test(
+      'sharded_kernel_panic',
+      expect_failure=True,  # Failure step injected below.
+      properties={'test_in_shards': True},
+      steps=[
+          api.testing.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='Vim2',
+                  tests=[
+                      api.testsharder.test(
+                          name='test',
+                          install_path='/path/to/test',
+                          os='linux',
+                      )
+                  ],
+                  dimensions=dict(device_type='Khadas Vim2 Max'),
+              ),
+          ]),
+          test_task_data('Vim2'),
+          api.testing.task_retry_step_data([
+              api.swarming.task_result(
+                  id='1',
+                  name='Vim2',
+                  outputs=test_task_outputs,
+                  output='KERNEL PANIC',
+              ),
+          ], iteration=0),
+          api.testing.task_retry_step_data([
+              api.swarming.task_result(
+                  id='2',
+                  name='Vim2',
+                  outputs=test_task_outputs,
+                  output='KERNEL PANIC',
+              ),
+          ], iteration=1),
+      ],
+  )
+
+  yield api.testing.test(
+      'sharded_failure_string',
+      expect_failure=True,  # Failure step injected below.
+      properties={'test_in_shards': True},
+      steps=[
+          api.testing.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='Vim2',
+                  tests=[
+                      api.testsharder.test(
+                          name='test',
+                          install_path='/path/to/test',
+                          os='linux',
+                      )
+                  ],
+                  dimensions=dict(device_type='Khadas Vim2 Max'),
+              ),
+          ]),
+          test_task_data('Vim2'),
+
+          api.testing.task_retry_step_data(
+              task_results=[
+                  api.swarming.task_result(
+                      id='1',
+                      name='Vim2',
+                      outputs=test_task_outputs,
+                  ),
+              ],
+              iteration=0,
+          ),
+          api.testing.task_retry_log_data(
+              iteration=0, task_name='Vim2', log_name='serial.txt',
+              log_contents='ASSERT FAILED'),
+
+          api.testing.task_retry_step_data(
+              task_results=[
+                  api.swarming.task_result(
+                      id='2',
+                      name='Vim2',
+                      outputs=test_task_outputs,
+                  ),
+              ],
+              iteration=1,
+          ),
+          api.testing.task_retry_log_data(
+              iteration=1, task_name='Vim2', log_name='serial.txt',
+              log_contents='DEVICE SUSPEND TIMED OUT'),
+      ],
+  )
+
   yield (api.testing.test(
       'test_with_no_shards',
       clear_default_steps=True,

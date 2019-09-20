@@ -2036,6 +2036,30 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "launch/collect.0.process results.QEMU.check log serial.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_4/610/serial.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.QEMU.check log serial.txt.read",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/out/default.zircon/tools/minfs",
       "[CLEANUP]/swarming_tmp_4/610/out.tar",
