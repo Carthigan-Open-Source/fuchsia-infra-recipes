@@ -126,7 +126,7 @@ def UpdateCrashpadDeps(api, crashpad_revision, manifest):
         ref=crashpad_revision,
     )
     mini_chromium_revision = ExtractRevisionFromDEPS(api, crashpad_deps_path,
-                                                      'mini_chromium')
+                                                     'mini_chromium')
     lss_revision = ExtractRevisionFromDEPS(api, crashpad_deps_path, 'lss')
 
     with api.step.nest('mini_chromium'):
