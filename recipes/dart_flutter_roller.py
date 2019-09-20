@@ -293,8 +293,8 @@ def UpdateDeps(api, updated_deps, manifest_path, flutter_revision,
 
   with api.step.nest('skia'):
     skia_revision = ExtractDependencyVersionFromDEPS(api,
-                                                      engine_path.join('DEPS'),
-                                                      'skia')
+                                                     engine_path.join('DEPS'),
+                                                     'skia')
     api.auto_roller.update_manifest_project(
         manifest=skia_manifest_path,
         project_name=SKIA_NAME,
@@ -304,8 +304,8 @@ def UpdateDeps(api, updated_deps, manifest_path, flutter_revision,
 
   with api.step.nest('dart sdk'):
     dart_revision = ExtractDependencyVersionFromDEPS(api,
-                                                      engine_path.join('DEPS'),
-                                                      'dart')
+                                                     engine_path.join('DEPS'),
+                                                     'dart')
     dart_remote = api.auto_roller.update_manifest_project(
         manifest=dart_manifest_path,
         project_name=DART_SDK_NAME,
@@ -508,16 +508,14 @@ def GenTests(api):
          flutter_log_data + engine_check_data + engine_log_data +
          dart_sdk_check_data + dart_sdk_log_data + skia_check_data +
          noop_edit('skia') + third_party_dart_pkg_check_data +
-         third_party_dart_pkg_log_data +
-         api.auto_roller.success_step_data())
+         third_party_dart_pkg_log_data + api.auto_roller.success_step_data())
 
   yield (api.test('flutter/flutter, flutter/engine, skia and dart') +
          api.properties(revision='abc123') + flutter_check_data +
          flutter_log_data + engine_check_data + engine_log_data +
          dart_sdk_check_data + dart_sdk_log_data + skia_check_data +
          skia_log_data + third_party_dart_pkg_check_data +
-         third_party_dart_pkg_log_data +
-         api.auto_roller.success_step_data())
+         third_party_dart_pkg_log_data + api.auto_roller.success_step_data())
 
   yield (api.test('no revision') + flutter_check_data + flutter_log_data +
          engine_check_data + engine_log_data + dart_sdk_check_data +
