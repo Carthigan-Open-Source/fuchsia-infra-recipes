@@ -181,6 +181,7 @@ class Task(object):
 
 
 class TriggeredTask(Task):
+
   def __init__(self, request, *args, **kwargs):
     super(TriggeredTask, self).__init__(*args, **kwargs)
     self._request = request
@@ -202,6 +203,7 @@ class TriggeredTask(Task):
 
 
 class LedTask(Task):
+
   def __init__(self, led_data, *args, **kwargs):
     super(LedTask, self).__init__(*args, **kwargs)
     self._led_data = led_data
@@ -216,7 +218,6 @@ class LedTask(Task):
     )
     self.attempts.append(attempt)
     return attempt
-
 
 
 class RetrySwarmingApi(recipe_api.RecipeApi):
