@@ -227,7 +227,8 @@ class FuchsiaTestResults(object):
   def _check_log_for_failures(self, log_path, fail_strings):
     """Checks for fail strings in log and fails accordingly."""
     log_name = self._api.path.basename(log_path)
-    with self._api.step.nest('check log %s:%s' % (self._env_name, log_name)) as check_log_step:
+    with self._api.step.nest('check log %s:%s' %
+                             (self._env_name, log_name)) as check_log_step:
       contents = self._api.file.read_text(
           'read %s' % log_name,
           log_path,
