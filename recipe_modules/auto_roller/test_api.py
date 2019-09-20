@@ -55,11 +55,13 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
       name = 'check for completion.check if done ({})'
     name = name.format(iteration)
 
-    results_to_outputs = {'success':self.success(),
-                          'failure':self.failure(),
-                          'dry_run':self.dry_run(),
-                          'timeout':self.timeout(),
-                          'abandoned':self.abandoned()}
+    results_to_outputs = {
+        'success': self.success(),
+        'failure': self.failure(),
+        'dry_run': self.dry_run(),
+        'timeout': self.timeout(),
+        'abandoned': self.abandoned()
+    }
     return self.step_data(name, results_to_outputs[result])
 
   def success_step_data(self, name=None, iteration=0):
