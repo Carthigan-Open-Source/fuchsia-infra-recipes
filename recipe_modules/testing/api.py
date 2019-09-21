@@ -679,6 +679,19 @@ class _ShardedTestRunner(object):
     dimensions = {'pool': 'fuchsia.tests'}
     test_bot_cpu = 'x64'
 
+    # This command spins up a metadata server that allows its subcommands to
+    # automagically authenticate with LUCI auth, provided the sub-exec'ed tool
+    # was written in go or dart and respectively makes use of the standard
+    # cloud.google.com/go/compute/metadata or
+    # github.com/dart-lang/googleapis_auth authentication libraries. Such
+    # libraries look for a metadata server under environment variables
+    # like $GCE_METADATA_HOST, which LUCI emulates.
+    if shard.service_account:
+      # TODO(fxbug.dev/37142): Find a way to use the version that LUCI is
+      # currently using, instead of 'latest'.
+      ensure_file.add_package('infra/tools/luci-auth/${platform}', 'latest')
+      cmd.extend(['./luci-auth', 'context', '--'])
+
     if shard.device_type == 'QEMU':
       dimensions.update(os='Debian', cpu=build_artifacts.target, kvm='1')
       # To take advantage of KVM, we execute QEMU-arm tasks on arm hardware.

@@ -185,7 +185,7 @@ class Shard(object):
         },
     }
     if self.service_account:
-      ret['service_account'] = self.service_account
+      ret['environment']['service_account'] = self.service_account
     return ret
 
 

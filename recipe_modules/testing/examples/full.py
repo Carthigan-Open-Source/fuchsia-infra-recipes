@@ -346,6 +346,7 @@ def GenTests(api):
                       )
                   ],
                   dimensions=dict(device_type='Khadas Vim2 Max'),
+                  service_account='my-service-account@example.com',
               ),
           ]),
           test_task_data('Vim2'),
