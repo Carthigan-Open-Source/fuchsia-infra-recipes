@@ -125,6 +125,7 @@
     "env": {
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
+      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
     "infra_step": true,
@@ -145,6 +146,7 @@
     "env": {
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
+      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
     "name": "pre_goma.goma_jsonstatus",
@@ -173,6 +175,7 @@
     "env": {
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
+      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
     "name": "pre_goma.stop_goma (start failure)",

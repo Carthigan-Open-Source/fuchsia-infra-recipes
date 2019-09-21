@@ -982,6 +982,7 @@
     "env": {
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
+      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
     "infra_step": true,
@@ -1055,6 +1056,7 @@
     "env": {
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
+      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
     "name": "build.build fuchsia.ninja.post_goma.goma_jsonstatus",
@@ -1083,9 +1085,10 @@
     "env": {
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
+      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
-    "name": "build.build fuchsia.ninja.post_goma.goma_stat",
+    "name": "build.build fuchsia.ninja.post_goma.goma_stats",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1100,9 +1103,27 @@
     "env": {
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
+      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
     "name": "build.build fuchsia.ninja.post_goma.stop_goma",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/goma/client/goma_stats.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.build fuchsia.ninja.post_goma.read goma_stats.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]

@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import json
+
 from contextlib import contextmanager
 
 from recipe_engine import recipe_api
@@ -32,6 +34,11 @@ class GomaApi(recipe_api.RecipeApi):
   def json_path(self):
     assert self._goma_dir
     return self.m.path.join(self._goma_dir, 'jsonstatus')
+
+  @property
+  def stats_path(self):
+    assert self._goma_dir
+    return self.m.path.join(self._goma_dir, 'goma_stats.json')
 
   @property
   def jsonstatus(self):  # pragma: no cover
@@ -116,6 +123,34 @@ class GomaApi(recipe_api.RecipeApi):
     if self._jsonstatus is None:
       jsonstatus_result.presentation.status = self.m.step.WARNING
 
+  def _upload_goma_stats(self):
+    test_data = {}
+    json_obj = self.m.file.read_json(
+        'read goma_stats.json', self.stats_path, test_data=test_data)
+    if not (self.m.buildbucket.builder_name and
+            self.m.buildbucket.build.id):
+      # Skip the upload if it does not have build input information.
+      return
+    build_dict = {
+        'build_id': self.m.buildbucket.build.id,
+        'builder': self.m.buildbucket.builder_name,
+        'time_stamp': str(self.m.time.utcnow()),
+        'time_stamp_int': self.m.time.ms_since_epoch()
+    }
+    json_obj['build_info'] = build_dict
+    self.m.file.write_json('write goma_stats.json', self.stats_path, json_obj)
+    self.m.step.active_result.presentation.logs['json.output'] = \
+        json.dumps(json_obj, indent=4).splitlines()
+
+    self.m.bqupload.insert(
+        step_name=
+        'upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma',
+        project='fuchsia-infra',
+        dataset='artifacts',
+        table='builds_beta_goma',
+        data_file=self.stats_path,
+    )
+
   def start(self, env=None, **kwargs):
     """Start goma compiler_proxy.
 
@@ -166,6 +201,8 @@ class GomaApi(recipe_api.RecipeApi):
       assert 'GLOG_log_dir' not in self.m.context.env, (
           'GLOG_log_dir must not be set in env during goma.start()')
 
+      self._goma_ctl_env['GOMA_DUMP_STATS_FILE'] = self.stats_path
+
       goma_ctl_env = self._goma_ctl_env.copy()
       goma_ctl_env.update(env)
 
@@ -210,11 +247,18 @@ class GomaApi(recipe_api.RecipeApi):
 
           with self.m.context(env=self._goma_ctl_env):
             self.m.python(
-                name='goma_stat', script=self.goma_ctl, args=['stat'], **kwargs)
+                name='goma_stats',
+                script=self.goma_ctl,
+                args=['stat'],
+                **kwargs)
             self.m.python(
                 name='stop_goma', script=self.goma_ctl, args=['stop'], **kwargs)
 
         self._goma_started = False
+
+        # Upload stats to BigQuery
+        self._upload_goma_stats()
+
       except self.m.step.StepFailure:
         nested_result.presentation.status = self.m.step.EXCEPTION
         raise
