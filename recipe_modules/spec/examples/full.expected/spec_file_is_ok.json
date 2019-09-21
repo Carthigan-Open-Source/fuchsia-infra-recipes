@@ -10,7 +10,7 @@
       "-root",
       "[START_DIR]/cipd/build_init",
       "-ensure-file",
-      "fuchsia/infra/build_init/${platform} git_revision:a1149116962cf648718df0bcc8b4e85f47ce3763",
+      "fuchsia/infra/build_init/${platform} git_revision:302fad846bd017a12e59709a40cc1da3429d973d",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -22,7 +22,102 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:a11\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:302\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/build_init/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure_gitiles"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/gitiles",
+      "-ensure-file",
+      "infra/tools/luci/gitiles/${platform} latest",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure_gitiles.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gitiles/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/gitiles/gitiles",
+      "refs",
+      "-json-output",
+      "/path/to/tmp/json",
+      "https://fuchsia.googlesource.com/fuchsia",
+      "refs/heads"
+    ],
+    "name": "refs",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"refs/heads/master\": \"deadbeef\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/build_init/build_init",
+      "-spec_remote",
+      "https://fuchsia.googlesource.com/fuchsia",
+      "-spec_path",
+      "specs/specs/.textproto",
+      "-spec_ref",
+      "deadbeef"
+    ],
+    "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
+    "name": "build_init",
+    "stdin": "ekMSQQoYZnVjaHNpYS5nb29nbGVzb3VyY2UuY29tEgdwcm9qZWN0GglkZWFkYmVlZjEiEXJlZnMvaGVhZHMvbWFzdGVy"
+  },
+  {
+    "cmd": [],
+    "name": "ensure_build_init (2)"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/build_init",
+      "-ensure-file",
+      "fuchsia/infra/build_init/${platform} git_revision:302fad846bd017a12e59709a40cc1da3429d973d",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure_build_init (2).ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:302\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/build_init/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -37,11 +132,13 @@
       "-spec_remote",
       "https://fuchsia.googlesource.com/fuchsia",
       "-spec_path",
-      "specs/specs/.textproto"
+      "specs/specs/.textproto",
+      "-spec_ref",
+      "deadbeef"
     ],
-    "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
-    "name": "build_init",
-    "stdin": "ekISQAoYZnVjaHNpYS5nb29nbGVzb3VyY2UuY29tEgdwcm9qZWN0GghkZWFkYmVlZiIRcmVmcy9oZWFkcy9tYXN0ZXI="
+    "cwd": "[CLEANUP]/build_init_workspace_tmp_2",
+    "name": "build_init (2)",
+    "stdin": "ekMSQQoYZnVjaHNpYS5nb29nbGVzb3VyY2UuY29tEgdwcm9qZWN0GglkZWFkYmVlZjEiEXJlZnMvaGVhZHMvbWFzdGVy"
   },
   {
     "name": "$result"

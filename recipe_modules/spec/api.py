@@ -8,7 +8,9 @@ from recipe_engine import recipe_api
 import base64
 import os
 
-BUILD_INIT_VERSION = 'git_revision:a1149116962cf648718df0bcc8b4e85f47ce3763'
+BUILD_INIT_VERSION = 'git_revision:302fad846bd017a12e59709a40cc1da3429d973d'
+
+DEFAULT_SPEC_DIR = 'infra/config/generated'
 
 
 class SpecApi(recipe_api.RecipeApi):
@@ -35,7 +37,22 @@ class SpecApi(recipe_api.RecipeApi):
         self._build_init_path = build_init_dir.join('build_init')
         return self._build_init_path
 
-  def load_from_build(self, build, spec_remote, spec_dir, Type):
+  def load_from_build(self,
+                      build,
+                      spec_remote,
+                      Type,
+                      spec_dir=DEFAULT_SPEC_DIR,
+                      spec_revision=None):
+    spec, _ = self.get_spec_revision_from_build(build, spec_remote, Type,
+                                                spec_dir, spec_revision)
+    return spec
+
+  def get_spec_revision_from_build(self,
+                                   build,
+                                   spec_remote,
+                                   Type,
+                                   spec_dir=DEFAULT_SPEC_DIR,
+                                   spec_revision=None):
     """Loads a spec message from the given Buildbucket build input.
 
     If the build input is for a gitiles commit, the Gitiles host, project,
@@ -51,9 +68,10 @@ class SpecApi(recipe_api.RecipeApi):
       spec_dir (string): The directory within spec_remote containing specs.
         Specifically we'll look for the spec in
         "<spec_dir>/<project>/specs/<bucket>/<builder>.textproto".
+      spec_revision (string|None): The git revision to fetch the spec from.
 
     Returns:
-      spec (Type): The parsed proto API spec.
+      spec (Type), rev (string): The parsed proto API spec and its revision.
 
     Raises:
       NotFoundError if the spec file could not be located.
@@ -70,16 +88,35 @@ class SpecApi(recipe_api.RecipeApi):
     # non-bts builders. This will help us avoid extra configuration, and
     # avoid drift between the two sets of configuration.
     # TOOD(fxb/9621): Remove this after the transition is over.
-    if builder_name.endswith('-bts'):
-      builder_name = builder_name[:-len('-bts')]
+    if builder_name.endswith('-bts') or builder_name.endswith('-bts-subbuild'):
+      builder_name = builder_name[:builder_name.index('-bts')]
     # This path is relative to the git remote, and doesn't contain any local
     # directory placeholder, so it's safe to use os.path.join() rather than
     # the standard recipe idiom of <Path object>.join().
     spec_path = os.path.join(spec_dir, build.builder.project, 'specs',
                              build.builder.bucket, builder_name + '.textproto')
+    if not spec_revision:
+      assert build.input.gitiles_commit
+      commit_remote = 'https://%s/%s' % (build.input.gitiles_commit.host,
+                                         build.input.gitiles_commit.project)
+      if commit_remote == spec_remote:
+        # build_init will ignore the spec_revision in this case and use the
+        # revision of the gitiles_commit associated with the build. This is just
+        # for consistency to return the correct spec revision being used.
+        spec_revision = build.input.gitiles_commit.id
+      else:
+        # Get revision at HEAD and send to build_init.
+        self.m.gitiles.ensure()
+        ref = 'refs/heads/master'
+        spec_revision = self.m.gitiles.refs(
+            spec_remote,
+            refspath='refs/heads',
+            test_data=lambda: self.m.json.test_api.output(
+                {'refs/heads/master': 'deadbeef'})).get(ref, None)
+        assert spec_revision, 'Failed to retrieve spec revision'
     cmd = [
         self._build_init_path, '-spec_remote', spec_remote, '-spec_path',
-        spec_path
+        spec_path, '-spec_ref', spec_revision
     ]
 
     # build_init creates a git checkout. Do this in separate directory to avoid
@@ -103,6 +140,6 @@ class SpecApi(recipe_api.RecipeApi):
       raise SpecApi.ParseError('file is empty')
 
     try:
-      return textpb.Merge(spec, Type())
+      return textpb.Merge(spec, Type()), spec_revision
     except Exception as e:
       raise SpecApi.ParseError(e)

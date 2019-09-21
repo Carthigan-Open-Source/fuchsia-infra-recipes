@@ -42,8 +42,6 @@ from PB.recipe_modules.recipe_engine.led.properties import InputProperties as Le
 # hash for the isolated containing build artifacts for testing.
 BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
 
-SPEC_DIR = 'infra/config/generated'
-
 DEPS = [
     'infra/build',
     'infra/build_input_resolver',
@@ -79,34 +77,33 @@ def RunSteps(api, spec_remote):
       bb_build.input,
       default_project_url='https://fuchsia.googlesource.com/fuchsia')
 
-  with api.step.nest('load spec') as bootstrap_step:
+  with api.step.nest('load spec') as presentation:
+    presentation.step_text = 'loading spec'
     try:
-      bootstrap_step.presentation.step_text = 'loading spec'
-      spec = api.spec.load_from_build(
+      spec, spec_revision = api.spec.get_spec_revision_from_build(
           build=bb_build,
           spec_remote=spec_remote,
-          spec_dir=SPEC_DIR,
           Type=Fuchsia,
       )
     except api.spec.ParseError as e:
       raise api.step.StepFailure('failed to parse spec: %s' % str(e))
 
-    bootstrap_step.presentation.logs['textproto'] = text_format.MessageToString(
-        spec).split('\n')
+    presentation.logs['textproto'] = text_format.MessageToString(spec).split(
+        '\n')
     # The artifacts tool relies on this output property.
     # This design has been fragile. Please don't add more dependencies on any
     # additional output properties.
-    bootstrap_step.presentation.properties['gcs_bucket'] = spec.gcs_bucket
+    presentation.properties['gcs_bucket'] = spec.gcs_bucket
 
   if spec.build.run_tests:
-    with api.step.nest('build') as build_step:
-      build = RunBuildSteps(api, build_step.presentation, spec)
+    with api.step.nest('build') as presentation:
+      build = RunBuildSteps(api, presentation, spec_remote, spec_revision)
       build_artifacts = CollectBuildArtifacts(api, build)
 
     RunTestSteps(api, build_artifacts, spec)
   else:
-    with api.step.nest('build') as build_step:
-      RunBuildSteps(api, build_step.presentation, spec)
+    with api.step.nest('build') as presentation:
+      RunBuildSteps(api, presentation, spec_remote, spec_revision)
 
 
 def _BuildWithLed(api, builder_name, properties, presentation):
@@ -153,9 +150,10 @@ def _BuildWithBuildBucket(api, builder_name, properties):
   return builds_dict[build_id], 'https://ci.chromium.org/b/%s' % build_id
 
 
-def RunBuildSteps(api, presentation, spec):
+def RunBuildSteps(api, presentation, spec_remote, spec_revision):
   properties = {
-      'spec_msg': json_format.MessageToJson(spec, indent=None),
+      'spec_remote': spec_remote,
+      'spec_revision': spec_revision,
   }
   builder_name = '{}-subbuild'.format(api.buildbucket.build.builder.builder)
   # If this task was launched by led, we launch the child with led as well.

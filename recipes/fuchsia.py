@@ -14,8 +14,6 @@ TARGETS = ['arm64', 'x64']
 
 BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
-DEFAULT_SPEC_DIR = 'infra/config/generated'
-
 BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
 
 TEST_MULTIPLIER_KEY = 'MULTIPLY'
@@ -82,7 +80,6 @@ def RunSteps(api, spec_remote):
       spec = api.spec.load_from_build(
           build=bb_build,
           spec_remote=spec_remote,
-          spec_dir=DEFAULT_SPEC_DIR,
           Type=Fuchsia,
       )
     except api.spec.ParseError as e:

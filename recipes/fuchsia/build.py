@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia and isolating build artifacts."""
 
-from google.protobuf import json_format
+from google.protobuf import text_format
 
 from PB.infra.fuchsia import Fuchsia
 from recipe_engine.recipe_api import Property
@@ -22,8 +22,10 @@ DEPS = [
     'infra/assembly',
     'infra/build',
     'infra/buildbucket_util',
+    'infra/build_input_resolver',
     'infra/checkout',
     'infra/git',
+    'infra/gitiles',
     'infra/jiri',
     'infra/jsonutil',
     'infra/spec',
@@ -47,22 +49,54 @@ PROPERTIES = {
             kind=str,
             help='Parent build\'s buildbucket or led id',
             default=None),
-    'spec_msg':
+    'spec_remote':
         Property(
             kind=str,
-            help='JSON encoded Fuchsia protocol buffer message',
-            default=None),
+            help='URL of the specs git repository',
+            default='https://fuchsia.googlesource.com/integration'),
+    'spec_revision':
+        Property(
+            kind=str,
+            help='The revision of spec_remote to fetch',
+            default='HEAD'),
 }
 
 
-def RunSteps(api, parent_id, spec_msg):
-  with api.step.nest('parse spec') as step:
-    spec = Fuchsia()
-    json_format.Parse(spec_msg, spec)
-    # Convert the JSON back into a string to ensure it's nicely formatted for
-    # viewing.
-    step.presentation.logs['spec_msg'] = json_format.MessageToJson(
-        spec, preserving_proto_field_name=True).splitlines()
+def RunSteps(api, parent_id, spec_remote, spec_revision):
+  # Resolve the build input to always contain a Gitiles commit.
+  bb_build = api.buildbucket.build
+  api.build_input_resolver.resolve(
+      bb_build.input,
+      default_project_url='https://fuchsia.googlesource.com/fuchsia')
+  commit_remote = 'https://%s/%s' % (bb_build.input.gitiles_commit.host,
+                                     bb_build.input.gitiles_commit.project)
+  if commit_remote == spec_remote:
+    # If there was no parent build, then spec_revision may not have been
+    # resolved, so use the revision that we resolved immediately above.
+    if spec_revision == 'HEAD':
+      spec_revision = bb_build.input.gitiles_commit.id
+    # Otherwise the spec_revision was specified by the parent, and we want all
+    # accesses to that remote to use that revision. In this case,
+    # build_input_resolver.resolve() is unnecessary since we overwrite the
+    # revision, but we only use it to pre-populate the gitiles_commit of the
+    # build input and to keep the conditional logic simpler.
+    else:
+      bb_build.input.gitiles_commit.id = spec_revision
+
+  with api.step.nest('load spec') as presentation:
+    presentation.step_text = 'loading spec'
+    try:
+      spec = api.spec.load_from_build(
+          build=bb_build,
+          spec_remote=spec_remote,
+          Type=Fuchsia,
+          spec_revision=spec_revision,
+      )
+    except api.spec.ParseError as e:
+      raise api.step.StepFailure('failed to parse spec: %s' % str(e))
+
+    presentation.logs['textproto'] = text_format.MessageToString(spec).split(
+        '\n')
 
   upload_results = bool(spec.gcs_bucket)
   checkout = api.checkout.from_spec(spec.checkout)
@@ -234,8 +268,13 @@ def GenTests(api):
         gcs_bucket=gcs_bucket,
         artifact_gcs_bucket='fuchsia-infra-artifacts',
     )
+    return api.spec.spec_loaded_ok(
+        step_name='load spec.build_init', message=spec)
 
-    return api.properties(spec_msg=json_format.MessageToJson(spec))
+  default_gitiles_refs_steps = api.gitiles.refs('refs', [
+      'refs/heads/master',
+      'deadbeef',
+  ])
 
   #yapf: disable
   yield (
@@ -253,7 +292,34 @@ def GenTests(api):
       # example_source_manifest() so that we trigger the test multipliers
       # code path.
       project='manifest',
-      git_repo='https://fuchsia.googlesource.com/manifest')
+      git_repo='https://fuchsia.googlesource.com/manifest') +
+    api.build_input_resolver.set_gerrit_branch('master') +
+    default_gitiles_refs_steps
+  )
+
+  yield (
+    api.checkout.test('spec_remote_cq', tryjob=True) +
+    api.build.test('spec_remote_cq', tryjob=True) +
+    spec_data(run_tests=True) +
+    api.buildbucket.try_build(
+      # Values chosen to test when git_repo == spec_remote
+      git_repo='https://fuchsia.googlesource.com/integration') +
+    api.build_input_resolver.set_gerrit_branch('master') +
+    default_gitiles_refs_steps +
+    api.properties(spec_remote='https://fuchsia.googlesource.com/integration')
+  )
+
+  yield (
+    api.checkout.test('spec_remote_cq_with_spec_revision', tryjob=True) +
+    api.build.test('spec_remote_cq', tryjob=True) +
+    spec_data(run_tests=True) +
+    api.buildbucket.try_build(
+      # Values chosen to test when git_repo == spec_remote
+      git_repo='https://fuchsia.googlesource.com/integration') +
+    api.build_input_resolver.set_gerrit_branch('master') +
+    default_gitiles_refs_steps +
+    api.properties(spec_remote='https://fuchsia.googlesource.com/integration',
+                   spec_revision='deadbeef2')
   )
 
   yield (
@@ -262,6 +328,9 @@ def GenTests(api):
     spec_data(build_type='release', gcs_bucket='fuchsia-infra',
               run_tests=False, enforce_size_limits=True)
   )
+
+  yield (api.checkout.test('spec_parse_error', tryjob=False) +
+         api.spec.spec_parse_error(step_name='load spec.build_init'))
   # yapf: enable
 
   yield (api.checkout.test('sdk', tryjob=False) +

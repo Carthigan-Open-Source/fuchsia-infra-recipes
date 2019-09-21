@@ -2,8 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from google.protobuf import text_format as textpb
-
 from PB.recipe_modules.infra.spec.examples.specs import ExampleSpec
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
@@ -34,16 +32,20 @@ class TestBed(object):
   def __init__(self):
     self._tests = {}
 
-  def register(self, api, name, handler, build):
+  def register(self, api, name, handler, build, revision=None):
     self._tests[name] = {
         'handler': handler,
         'build': build,
+        'revision': revision,
     }
     return api.test(name) + api.properties(test=name)
 
   def run(self, api, name):
     test = self._tests[name]
-    test['handler'](api, test['build'])
+    if test['revision']:
+      test['handler'](api, test['build'], test['revision'])
+    else:
+      test['handler'](api, test['build'])
 
 
 # Global Test bed for all cases in this example.
@@ -54,14 +56,25 @@ def RunSteps(api, test):
   testbed.run(api, test)
 
 
-def ExpectSuccess(api, build):
-  message = api.spec.load_from_build(
+def ExpectSuccess(api, build, expected_revision=None):
+  message, revision = api.spec.get_spec_revision_from_build(
       build=build,
       spec_remote='https://fuchsia.googlesource.com/fuchsia',
       spec_dir='specs',
       Type=ExampleSpec,
   )
   assert message == TestProtoMessage, message
+  expected_revision = expected_revision or 'deadbeef'
+  assert revision == expected_revision, 'actual rev:%s, expected:%s' % (
+      revision, expected_revision)
+  message2 = api.spec.load_from_build(
+      build=build,
+      spec_remote='https://fuchsia.googlesource.com/fuchsia',
+      spec_dir='specs',
+      Type=ExampleSpec,
+      spec_revision=revision,
+  )
+  assert message2 == message
 
 
 def ExpectNotFoundError(api, build):
@@ -95,12 +108,13 @@ def GenTests(api):
               host='fuchsia.googlesource.com',
               project='project',
               ref='refs/heads/master',
-              id='deadbeef',
+              id='deadbeef1',
           )))
 
   spec_name = 'spec.cfg'
 
   #yapf:disable
+  # Use HEAD (deadbeef) for projects different from spec_remote
   yield (
       testbed.register(
           api,
@@ -144,7 +158,8 @@ def GenTests(api):
           handler=ExpectSuccess,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
-      api.spec.spec_loaded_ok(TestProtoMessage)
+      api.spec.spec_loaded_ok(TestProtoMessage) +
+      api.spec.spec_loaded_ok(TestProtoMessage, step_name='build_init (2)')
   )
   yield (
       testbed.register(
@@ -157,6 +172,29 @@ def GenTests(api):
           )
       )  +
       api.properties(spec_path=spec_name)  +
-      api.spec.spec_loaded_ok(TestProtoMessage)
+      api.spec.spec_loaded_ok(TestProtoMessage) +
+      api.spec.spec_loaded_ok(TestProtoMessage, step_name='build_init (2)')
+  )
+  # use gitiles_commit.id if project is same as spec_remote
+  yield (
+      testbed.register(
+          api,
+          name='spec_remote_change',
+          handler=ExpectSuccess,
+          build=build_pb2.Build(
+              input=build_pb2.Build.Input(
+                  gitiles_commit=common_pb2.GitilesCommit(
+                      host='fuchsia.googlesource.com',
+                      project='fuchsia',
+                      ref='refs/heads/master',
+                      id='deadbeef2',
+                  )
+              )
+          ),
+          revision='deadbeef2'
+      )  +
+      api.properties(spec_path=spec_name)  +
+      api.spec.spec_loaded_ok(TestProtoMessage) +
+      api.spec.spec_loaded_ok(TestProtoMessage, step_name='build_init (2)')
   )
   #yapf:enable
