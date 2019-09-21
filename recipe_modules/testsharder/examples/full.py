@@ -37,6 +37,7 @@ def RunSteps(api, multipliers):
   # pylint: disable=pointless-statement
   for shard in shards:
     shard.name
+    shard.deps
     # One may access all of the underlying swarming dimensions...
     shard.dimensions
     # ...or any of them individually.
@@ -49,7 +50,6 @@ def RunSteps(api, multipliers):
       test.install_path
       test.os
       test.command
-      test.deps
   # pylint: enable=pointless-statement
 
 

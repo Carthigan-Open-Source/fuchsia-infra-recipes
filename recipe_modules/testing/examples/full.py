@@ -260,7 +260,8 @@ def GenTests(api):
                   outputs=test_task_outputs,
                   output='KERNEL PANIC',
               ),
-          ], iteration=0),
+          ],
+                                           iteration=0),
           api.testing.task_retry_step_data([
               api.swarming.task_result(
                   id='2',
@@ -268,7 +269,8 @@ def GenTests(api):
                   outputs=test_task_outputs,
                   output='KERNEL PANIC',
               ),
-          ], iteration=1),
+          ],
+                                           iteration=1),
       ],
   )
 
@@ -291,7 +293,6 @@ def GenTests(api):
               ),
           ]),
           test_task_data('Vim2'),
-
           api.testing.task_retry_step_data(
               task_results=[
                   api.swarming.task_result(
@@ -303,9 +304,10 @@ def GenTests(api):
               iteration=0,
           ),
           api.testing.task_retry_log_data(
-              iteration=0, task_name='Vim2', log_name='serial.txt',
+              iteration=0,
+              task_name='Vim2',
+              log_name='serial.txt',
               log_contents='ASSERT FAILED'),
-
           api.testing.task_retry_step_data(
               task_results=[
                   api.swarming.task_result(
@@ -317,7 +319,9 @@ def GenTests(api):
               iteration=1,
           ),
           api.testing.task_retry_log_data(
-              iteration=1, task_name='Vim2', log_name='serial.txt',
+              iteration=1,
+              task_name='Vim2',
+              log_name='serial.txt',
               log_contents='DEVICE SUSPEND TIMED OUT'),
       ],
   )

@@ -351,6 +351,7 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"deps\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"environment\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"dimensions\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"device_type\": \"QEMU\"@@@",

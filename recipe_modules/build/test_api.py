@@ -17,7 +17,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
            tryjob=False,
            properties=None,
            create_shards=True,
-           test_deps=None):
+           test_deps=()):
     """Returns a test case appropriate for yielding from GenTests().
 
     Provides default property values for the common cases.

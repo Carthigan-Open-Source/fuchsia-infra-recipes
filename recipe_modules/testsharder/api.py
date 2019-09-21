@@ -31,7 +31,7 @@ class Test(object):
         deps=jsond.get('deps', []),
     )
 
-  def __init__(self, name, install_path, os, command=None, deps=None):
+  def __init__(self, name, install_path, os, command=None, deps=()):
     """Initializes a Test.
 
     Args:
@@ -52,7 +52,6 @@ class Test(object):
     command = command or []
     assert all(isinstance(e, str) for e in command)
     self._command = command
-    deps = deps or []
     assert all(isinstance(dep, str) for dep in deps)
     self._deps = deps
 
@@ -82,14 +81,6 @@ class Test(object):
     """The command (list(str)) used to invoke the test."""
     return self._command
 
-  @property
-  def deps(self):
-    """The runtime dependencies (list(str)) of the test.
-
-    The dependencies are given as relative paths within the build directory and
-    are only specified when test's OS is Linux or Mac."""
-    return self._deps
-
   def render_to_jsonish(self):
     """Returns a JSON-compatible dict representing the Test.
 
@@ -104,8 +95,6 @@ class Test(object):
     }
     if self.command:
       ret['command'] = self.command
-    if self.deps:
-      ret['deps'] = self.deps
     return ret
 
 
@@ -119,9 +108,11 @@ class Shard(object):
         name=jsond['name'],
         tests=[Test.from_jsonish(test) for test in jsond['tests']],
         dimensions=jsond['environment']['dimensions'],
-        service_account=jsond['environment'].get('service_account', ''))
+        service_account=jsond['environment'].get('service_account', ''),
+        deps=jsond.get('deps', ()),
+    )
 
-  def __init__(self, name, tests, dimensions, service_account=''):
+  def __init__(self, name, tests, dimensions, service_account='', deps=()):
     """Initializes a Shard.
 
     Args:
@@ -131,6 +122,9 @@ class Shard(object):
         name to value.
       service_account (str): A service account to be attached to a swarming
         task when this shard is run.
+      deps (seq(str)): The runtime dependencies of the tests in the shard
+        given as relative paths within the build directory. This field
+        only makes sense for Linux and Mac tests.
     """
     assert isinstance(name, str)
     self._name = name
@@ -140,6 +134,16 @@ class Shard(object):
       assert isinstance(k, str)
       self._dimensions[k] = str(v)
     self._service_account = service_account
+
+    # TODO(fxbug.dev/10411): over the course of this bug, the testsharder will
+    # be refactored to have deps as a top-level field in the shard json.
+    # This synthesizes that for a soft transition; after it is completed, just
+    # set self._deps as deps.
+    aggregated_deps = set(deps)
+    if not deps:
+      for test in tests:
+        aggregated_deps.update(test._deps)
+    self._deps = tuple(aggregated_deps)
 
   @property
   def name(self):
@@ -171,6 +175,14 @@ class Shard(object):
       task when this shard is run. Empty if unset."""
     return self._service_account
 
+  @property
+  def deps(self):
+    """The runtime dependencies (tuple(str)) of the test.
+
+    The dependencies are given as relative paths within the build directory and
+    are only specified when test's OS is Linux or Mac."""
+    return self._deps
+
   def render_to_jsonish(self):
     """Returns a JSON-compatible dict representing the Shard.
 
@@ -183,6 +195,7 @@ class Shard(object):
         'environment': {
             'dimensions': self.dimensions
         },
+        'deps': self.deps,
     }
     if self.service_account:
       ret['environment']['service_account'] = self.service_account

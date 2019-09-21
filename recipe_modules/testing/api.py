@@ -388,8 +388,8 @@ def create_task(api, *args, **kwargs):
                 presentation.logs[log_name] = contents.splitlines()
                 presentation.status = self._api.step.FAILURE
                 presentation.step_summary_text = 'found "%s"' % fail_str
-                attempt.failure_reason = (
-                    'found "%s" in %s' % (fail_str, log_name))
+                attempt.failure_reason = ('found "%s" in %s' %
+                                          (fail_str, log_name))
 
     def present_status(self, parent_step, attempt, **kwargs):
       """Present an Attempt while showing progress in launch/collect step.
@@ -1051,8 +1051,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       for test in shard.tests:
         if test.os in ['linux', 'mac']:
           register_link(test.install_path)
-          for dep in test.deps:
-            register_link(dep)
+      for dep in shard.deps:
+        register_link(dep)
 
     # If targeting QEMU we include a private key corresponding to an authorized
     # key already in the boot image; this is needed as we do not pave QEMU.

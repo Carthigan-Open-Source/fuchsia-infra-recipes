@@ -123,6 +123,7 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"deps\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"environment\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"dimensions\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"device_type\": \"QEMU\"@@@",
@@ -216,7 +217,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"environment\": {\n      \"dimensions\": {\n        \"device_type\": \"QEMU\"\n      }\n    }, \n    \"tests\": [\n      {\n        \"path\": \"/path/to/test\", \n        \"os\": \"linux\", \n        \"name\": \"test\", \n        \"install_path\": \"/path/to/test\"\n      }\n    ], \n    \"name\": \"Vim2\"\n  }\n]",
+      "[\n  {\n    \"environment\": {\n      \"dimensions\": {\n        \"device_type\": \"QEMU\"\n      }\n    }, \n    \"tests\": [\n      {\n        \"path\": \"/path/to/test\", \n        \"os\": \"linux\", \n        \"name\": \"test\", \n        \"install_path\": \"/path/to/test\"\n      }\n    ], \n    \"name\": \"Vim2\", \n    \"deps\": []\n  }\n]",
       "[START_DIR]/shards.json"
     ],
     "infra_step": true,
@@ -238,7 +239,8 @@
       "@@@STEP_LOG_LINE@shards.json@        \"install_path\": \"/path/to/test\"@@@",
       "@@@STEP_LOG_LINE@shards.json@      }@@@",
       "@@@STEP_LOG_LINE@shards.json@    ], @@@",
-      "@@@STEP_LOG_LINE@shards.json@    \"name\": \"Vim2\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"name\": \"Vim2\", @@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"deps\": []@@@",
       "@@@STEP_LOG_LINE@shards.json@  }@@@",
       "@@@STEP_LOG_LINE@shards.json@]@@@",
       "@@@STEP_LOG_END@shards.json@@@"

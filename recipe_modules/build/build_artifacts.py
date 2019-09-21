@@ -486,11 +486,11 @@ class _Isolator(object):
               linkname=root.join(test.install_path),
               target=inputs._fuchsia_build_dir.join(test.install_path),
           )
-          for dep in test.deps:
-            symlink_tree.register_link(
-                linkname=root.join(dep),
-                target=inputs._fuchsia_build_dir.join(dep),
-            )
+      for dep in shard.deps:
+        symlink_tree.register_link(
+            linkname=root.join(dep),
+            target=inputs._fuchsia_build_dir.join(dep),
+        )
 
     symlink_tree.register_link(
         linkname=root.join(layout.ids),
