@@ -50,7 +50,7 @@
       "-cache",
       "[CACHE]/git",
       "-shared",
-      "[START_DIR]/fuchsia"
+      "[START_DIR]"
     ],
     "name": "checkout.jiri init",
     "~followup_annotations": [
@@ -140,7 +140,6 @@
       "minimal",
       "https://fuchsia.googlesource.com/manifest"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -158,7 +157,6 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri update",
     "timeout": 2400,
     "~followup_annotations": [
@@ -179,7 +177,6 @@
       "-rebase=true",
       "refs/changes/00/100/7"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri patch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -190,10 +187,9 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/garnet/patches.json",
+      "[START_DIR]/garnet/patches.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.read patches-json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -218,7 +214,6 @@
       "/path/to/tmp/json",
       "not_garnet"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri project",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -251,7 +246,6 @@
       "-rebase=true",
       "refs/changes/cc/aabbcc/1"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri patch (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -272,7 +266,6 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri update (2)",
     "timeout": 2400,
     "~followup_annotations": [
@@ -289,7 +282,6 @@
       "-attempts=3",
       "-local-manifest=true"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -305,7 +297,6 @@
       "-attempts=3",
       "-local-manifest=true"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri fetch-packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -320,7 +311,6 @@
       "-j=50",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri source-manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -346,7 +336,6 @@
       "-j=50",
       "[CLEANUP]/jiri.snapshot"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri snapshot",
     "~followup_annotations": [
@@ -364,7 +353,6 @@
       "[CLEANUP]/jiri.snapshot",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.read snapshot",
     "~followup_annotations": [

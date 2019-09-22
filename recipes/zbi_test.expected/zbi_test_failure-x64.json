@@ -50,7 +50,7 @@
       "-cache",
       "[CACHE]/git",
       "-shared",
-      "[START_DIR]/fuchsia"
+      "[START_DIR]"
     ],
     "infra_step": true,
     "name": "checkout.jiri init",
@@ -72,7 +72,6 @@
       "manifest",
       "https://fuchsia.googlesource.com/fuchsia"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
@@ -91,7 +90,6 @@
       "fuchsia",
       "https://fuchsia.googlesource.com/fuchsia"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri override",
     "~followup_annotations": [
@@ -109,7 +107,6 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri update",
     "timeout": 2400,
@@ -126,7 +123,6 @@
       "-j=50",
       "-attempts=3"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
@@ -142,7 +138,6 @@
       "-j=50",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri source-manifest",
     "~followup_annotations": [
@@ -169,7 +164,6 @@
       "-j=50",
       "[CLEANUP]/jiri.snapshot"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri snapshot",
     "~followup_annotations": [
@@ -187,7 +181,6 @@
       "[CLEANUP]/jiri.snapshot",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.read snapshot",
     "~followup_annotations": [
@@ -237,13 +230,12 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
+      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
-      "[START_DIR]/fuchsia/out/default",
+      "[START_DIR]/out/default",
       "--check",
       "--args=import(\"//products/bringup.gni\")  base_package_labels+=[\"//garnet/tests/zircon:zbi_tests\",\"//bundles:infratools\"] goma_dir=\"[CACHE]/goma/client\" is_debug=true select_variant=[\"clang\"] target_cpu=\"x64\" use_goma=true"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "name": "build.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -254,10 +246,9 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/default/zircon.json",
+      "[START_DIR]/out/default/zircon.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "name": "build.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -276,7 +267,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/default/tool_paths.json",
+      "[START_DIR]/out/default/tool_paths.json",
       "/path/to/tmp/json"
     ],
     "name": "build.read tool_paths manifest",
@@ -824,7 +815,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/default/images.json",
+      "[START_DIR]/out/default/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.read image manifest",
@@ -903,7 +894,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/default/zedboot_images.json",
+      "[START_DIR]/out/default/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.read zedboot image manifest",
@@ -927,7 +918,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/default/zbi_tests.json",
+      "[START_DIR]/out/default/zbi_tests.json",
       "/path/to/tmp/json"
     ],
     "name": "build.read zbi test manifest",
@@ -1020,9 +1011,9 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
+      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
       "-C",
-      "[START_DIR]/fuchsia/out/default.zircon",
+      "[START_DIR]/out/default.zircon",
       "-j",
       "20",
       "boot.bin",
@@ -1046,9 +1037,9 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
+      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
       "-C",
-      "[START_DIR]/fuchsia/out/default",
+      "[START_DIR]/out/default",
       "-j",
       "20"
     ],
@@ -1231,7 +1222,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/fuchsia/out/default/../default.zircon/boot.bin\": [\"[CLEANUP]/isolate_tmp_2/qemu-kernel\"], \"[START_DIR]/fuchsia/out/default/../default.zircon/zbi-test-x64.zbi\": [\"[CLEANUP]/isolate_tmp_2/zbi-test-x64.zbi\"], \"[START_DIR]/fuchsia/out/default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_2/botanist\"]}"
+      "{\"[START_DIR]/out/default/../default.zircon/boot.bin\": [\"[CLEANUP]/isolate_tmp_2/qemu-kernel\"], \"[START_DIR]/out/default/../default.zircon/zbi-test-x64.zbi\": [\"[CLEANUP]/isolate_tmp_2/zbi-test-x64.zbi\"], \"[START_DIR]/out/default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_2/botanist\"]}"
     ],
     "infra_step": true,
     "name": "prepare test: zbi-test-x64 - QEMU.create tree of images",
@@ -1480,15 +1471,15 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/default/linux_x64/symbolize",
       "-level",
       "debug",
       "-build-id-dir",
-      "[START_DIR]/fuchsia/out/default.zircon/.build-id",
+      "[START_DIR]/out/default.zircon/.build-id",
       "-build-id-dir",
-      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id",
+      "[START_DIR]/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id",
       "-llvm-symbolizer",
-      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux_x64/bin/llvm-symbolizer",
+      "[START_DIR]/prebuilt/third_party/clang/linux_x64/bin/llvm-symbolizer",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1630,15 +1621,15 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/default/linux_x64/symbolize",
+      "[START_DIR]/out/default/linux_x64/symbolize",
       "-level",
       "debug",
       "-build-id-dir",
-      "[START_DIR]/fuchsia/out/default.zircon/.build-id",
+      "[START_DIR]/out/default.zircon/.build-id",
       "-build-id-dir",
-      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id",
+      "[START_DIR]/prebuilt/third_party/clang/linux-x64/lib/debug/.build-id",
       "-llvm-symbolizer",
-      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux_x64/bin/llvm-symbolizer",
+      "[START_DIR]/prebuilt/third_party/clang/linux_x64/bin/llvm-symbolizer",
       "-json-output",
       "/path/to/tmp/json"
     ],

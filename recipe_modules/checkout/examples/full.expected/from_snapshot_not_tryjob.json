@@ -286,7 +286,7 @@
     "cmd": [
       "git",
       "-C",
-      "[START_DIR]/fuchsia/topaz",
+      "[START_DIR]/topaz",
       "cherry-pick",
       "test",
       "--keep-redundant-commits"

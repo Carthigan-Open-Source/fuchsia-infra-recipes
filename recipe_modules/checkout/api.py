@@ -155,20 +155,20 @@ class CheckoutApi(recipe_api.RecipeApi):
       checkout_spec: infra.fuchsia.Fuchsia.Checkout protocol buffer message.
     """
     build = self.m.buildbucket.build
-    checkout_root = self.m.path['start_dir'].join('fuchsia')
+    start_dir = self.m.path['start_dir']
     if checkout_spec.use_snapshot:
       if self.m.buildbucket_util.is_tryjob:
         assert len(build.input.gerrit_changes) == 1
         checkout = self.from_patchset_snapshot(
-            path=checkout_root, gerrit_change=build.input.gerrit_changes[0])
+            path=start_dir, gerrit_change=build.input.gerrit_changes[0])
       else:
         checkout = self.from_commit_snapshot(
-            path=checkout_root, gitiles_commit=build.input.gitiles_commit)
+            path=start_dir, gitiles_commit=build.input.gitiles_commit)
     else:
       assert checkout_spec.manifest
       assert checkout_spec.remote
       checkout = self.fuchsia_with_options(
-          path=checkout_root,
+          path=start_dir,
           build=build,
           manifest=checkout_spec.manifest,
           remote=checkout_spec.remote,

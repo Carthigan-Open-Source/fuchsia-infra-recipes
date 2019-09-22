@@ -64,7 +64,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
       # we should add these build config parameters to properties.
       self.__gn_results = self.m.build.gen(
           checkout_root=self.checkout.root_dir,
-          fuchsia_build_dir=self.checkout.root_dir.join('out', 'default'),
+          fuchsia_build_dir=self.m.path['start_dir'].join('out', 'default'),
           target='x64',
           build_type='release',
           board='boards/x64.gni',
