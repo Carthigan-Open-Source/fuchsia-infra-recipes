@@ -371,7 +371,8 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "-shared"
+      "-shared",
+      "[START_DIR]"
     ],
     "name": "checkout fuchsia.checkout.jiri init",
     "~followup_annotations": [

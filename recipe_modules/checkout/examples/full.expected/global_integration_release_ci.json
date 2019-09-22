@@ -50,7 +50,8 @@
       "-cache",
       "[CACHE]/git",
       "-shared",
-      "-fetch-optional=attr1,attr2"
+      "-fetch-optional=attr1,attr2",
+      "[START_DIR]"
     ],
     "name": "checkout.jiri init",
     "~followup_annotations": [

@@ -149,7 +149,8 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "-shared"
+      "-shared",
+      "[START_DIR]"
     ],
     "infra_step": true,
     "name": "checkout.jiri init",

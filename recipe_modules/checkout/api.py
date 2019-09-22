@@ -115,7 +115,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     Returns:
         A Python dictionary representing the source manifest.
     """
-    self.m.jiri.init(attributes=attributes)
+    self.m.jiri.init(directory=path, attributes=attributes)
 
     if build_input and build_input.gerrit_changes:
       gerrit_change = build_input.gerrit_changes[0]
@@ -136,6 +136,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         commit = build_input.gitiles_commit
 
       self.from_commit(
+          path=path,
           manifest=manifest,
           remote=remote,
           commit=commit,
@@ -143,7 +144,8 @@ class CheckoutApi(recipe_api.RecipeApi):
           run_hooks=run_hooks,
           timeout_secs=timeout_secs)
 
-    return self.m.jiri.emit_source_manifest()
+    with self.m.context(cwd=path):
+      return self.m.jiri.emit_source_manifest()
 
   @_nest
   def from_spec(self, checkout_spec):
@@ -204,49 +206,51 @@ class CheckoutApi(recipe_api.RecipeApi):
 
     # Fetch the project and update.
     details = self._get_change_details(gerrit_change)
-    self.m.jiri.import_manifest(
-        manifest,
-        remote,
-        name=project,
-        revision='HEAD',
-        remote_branch=details['branch'])
+    with self.m.context(cwd=path):
+      self.m.jiri.import_manifest(
+          manifest,
+          remote,
+          name=project,
+          revision='HEAD',
+          remote_branch=details['branch'])
 
-    self.m.jiri.update(
-        run_hooks=False, fetch_packages=False, timeout=timeout_secs)
-
-    # Patch the current Gerrit change.
-    current_revision = self._get_current_revision(gerrit_change, details)
-    patch_ref = current_revision['ref']
-    self.m.jiri.patch(
-        patch_ref,
-        host='https://%s' % gerrit_change.host,
-        project=gerrit_change.project,
-        rebase=True,
-        rebase_revision=rebase_revision,
-    )
-
-    # Handle patches.json, if present.
-    self._apply_patchfile(path, gerrit_change)
-
-    if is_integration_patch:
       self.m.jiri.update(
-          gc=True,
-          rebase_tracked=True,
-          local_manifest=True,
-          run_hooks=False,
-          fetch_packages=False,
-          timeout=timeout_secs)
+          run_hooks=False, fetch_packages=False, timeout=timeout_secs)
 
-    if run_hooks:
-      self.m.jiri.run_hooks(local_manifest=True)
-      self.m.jiri.fetch_packages(local_manifest=True)
+      # Patch the current Gerrit change.
+      current_revision = self._get_current_revision(gerrit_change, details)
+      patch_ref = current_revision['ref']
+      self.m.jiri.patch(
+          patch_ref,
+          host='https://%s' % gerrit_change.host,
+          project=gerrit_change.project,
+          rebase=True,
+          rebase_revision=rebase_revision,
+      )
+
+      # Handle patches.json, if present.
+      self._apply_patchfile(path, gerrit_change)
+
+      if is_integration_patch:
+        self.m.jiri.update(
+            gc=True,
+            rebase_tracked=True,
+            local_manifest=True,
+            run_hooks=False,
+            fetch_packages=False,
+            timeout=timeout_secs)
+
+      if run_hooks:
+        self.m.jiri.run_hooks(local_manifest=True)
+        self.m.jiri.fetch_packages(local_manifest=True)
 
   @_nest
-  def from_commit(self, manifest, remote, commit, project, run_hooks,
+  def from_commit(self, path, manifest, remote, commit, project, run_hooks,
                   timeout_secs):
     """Populates a Jiri checkout from a remote manifest and Gitiles commmit.
 
     Args:
+        path (Path): The Fuchsia checkout root.
         manifest (str): Relative path to the manifest in the remote repository.
         remote (str): URL to the remote repository.
         project (str): The name that jiri should assign to the project.
@@ -267,42 +271,43 @@ class CheckoutApi(recipe_api.RecipeApi):
       # HEAD and override only the commit's project.
       override = commit.project != project
 
-    if override:
-      self.m.jiri.import_manifest(
-          manifest, remote, name=project, revision='HEAD')
+    with self.m.context(cwd=path):
+      if override:
+        self.m.jiri.import_manifest(
+            manifest, remote, name=project, revision='HEAD')
 
-      # In order to identify a project to override, jiri keys on
-      # both the project name and the remote source repository (not to be
-      # confused with `remote`, the manifest repository).
-      # Doing this correctly would require finding the commit's remote in the
-      # transitive imports of the jiri manifest. But those transitive imports
-      # aren't available until we run "jiri update", and doing that twice is
-      # slow, so we rely on:
-      # 1. The convention that the name of the jiri project
-      #    is the same as commit.project.
-      # 2. The hope that the URL scheme of the commit remote is the same as that
-      #    of the manifest remote.
-      manifest_remote_url = urlparse(remote)
-      host = commit.host
-      # When using sso we only specify the lowest subdomain, by convention.
-      if manifest_remote_url.scheme == 'sso':
-        host = host.split('.')[0]
-      commit_remote = '%s://%s/%s' % (
-          manifest_remote_url.scheme,
-          host,
-          commit.project,
-      )
-      self.m.jiri.override(
-          project=commit.project,  # See 1. above
-          remote=commit_remote,
-          new_revision=revision)
-    else:
-      self.m.jiri.import_manifest(
-          manifest, remote, name=project, revision=revision)
+        # In order to identify a project to override, jiri keys on
+        # both the project name and the remote source repository (not to be
+        # confused with `remote`, the manifest repository).
+        # Doing this correctly would require finding the commit's remote in the
+        # transitive imports of the jiri manifest. But those transitive imports
+        # aren't available until we run "jiri update", and doing that twice is
+        # slow, so we rely on:
+        # 1. The convention that the name of the jiri project
+        #    is the same as commit.project.
+        # 2. The hope that the URL scheme of the commit remote is the same as that
+        #    of the manifest remote.
+        manifest_remote_url = urlparse(remote)
+        host = commit.host
+        # When using sso we only specify the lowest subdomain, by convention.
+        if manifest_remote_url.scheme == 'sso':
+          host = host.split('.')[0]
+        commit_remote = '%s://%s/%s' % (
+            manifest_remote_url.scheme,
+            host,
+            commit.project,
+        )
+        self.m.jiri.override(
+            project=commit.project,  # See 1. above
+            remote=commit_remote,
+            new_revision=revision)
+      else:
+        self.m.jiri.import_manifest(
+            manifest, remote, name=project, revision=revision)
 
-    self.m.jiri.update(run_hooks=False, timeout=timeout_secs)
-    if run_hooks:
-      self.m.jiri.run_hooks()
+      self.m.jiri.update(run_hooks=False, timeout=timeout_secs)
+      if run_hooks:
+        self.m.jiri.run_hooks()
 
   @_nest
   def fuchsia_with_options(self,
@@ -358,7 +363,7 @@ class CheckoutApi(recipe_api.RecipeApi):
       # All other failures are the infra's fault.
       raise recipe_api.InfraFailure(e.name or e.reason, result=e.result)
 
-    with self.m.context(infra_steps=True):
+    with self.m.context(infra_steps=True, cwd=path):
       snapshot_file = self.m.path['cleanup'].join('jiri.snapshot')
       self.m.jiri.snapshot(snapshot_file)
       return self.finalize_checkout(

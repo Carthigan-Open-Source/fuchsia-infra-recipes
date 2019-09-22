@@ -869,7 +869,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       gen_options.append('--tracelog=%s' %
                          str(self.m.path['cleanup'].join('gn_trace.json')))
 
-    with self.m.macos_sdk():
+    with self.m.macos_sdk(), self.m.context(cwd=checkout_root):
       self.m.gn('gen', *gen_options)
       return self.GNResults(self.m, fuchsia_build_dir, export_compdb)
 

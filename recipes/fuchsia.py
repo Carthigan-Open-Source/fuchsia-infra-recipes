@@ -142,7 +142,7 @@ def RunSteps(api, spec_remote):
       project = bb_input.gerrit_changes[0].project
     else:
       project = bb_input.gitiles_commit.project
-    with api.step.nest('validate checkout'):
+    with api.step.nest('validate checkout'), api.context(cwd=checkout.root_dir):
       repo_path = api.jiri.project(projects=[project]).json.output[0]['path']
       api.python(
           'validate FIDL namespaces',
