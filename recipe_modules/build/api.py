@@ -611,7 +611,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     if build_spec.include_symbol_archive:
       archives_to_build.append('symbol-archive')
 
-    build_dir = self.m.path['start_dir'].join('out')
+    build_dir = checkout.root_dir.join('out')
 
     return self.with_options(
         build_dir=build_dir,

@@ -42,7 +42,8 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
 
     # Add test patchfile if specified.
     if patchfile is not None:
-      patchfile_path = self.m.path['start_dir'].join(project, 'patches.json')
+      patchfile_path = self.m.path['start_dir'].join('fuchsia', project,
+                                                     'patches.json')
       ret += self.m.path.exists(patchfile_path)
       # TODO(tonglisayhi): Figure out a way to inject this step_data with
       # whatever nesting this step is

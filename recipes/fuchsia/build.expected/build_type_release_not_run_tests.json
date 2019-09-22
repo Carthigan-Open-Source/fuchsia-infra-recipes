@@ -71,7 +71,7 @@
       "-cache",
       "[CACHE]/git",
       "-shared",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia"
     ],
     "name": "checkout.jiri init",
     "~followup_annotations": [
@@ -92,6 +92,7 @@
       "minimal",
       "https://fuchsia.googlesource.com/manifest"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -109,6 +110,7 @@
       "fuchsia",
       "https://fuchsia.googlesource.com/fuchsia"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri override",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -125,6 +127,7 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri update",
     "timeout": 2400,
     "~followup_annotations": [
@@ -140,6 +143,7 @@
       "-j=50",
       "-attempts=3"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -154,6 +158,7 @@
       "-j=50",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri source-manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -179,6 +184,7 @@
       "-j=50",
       "[CLEANUP]/jiri.snapshot"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri snapshot",
     "~followup_annotations": [
@@ -196,6 +202,7 @@
       "[CLEANUP]/jiri.snapshot",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.read snapshot",
     "~followup_annotations": [
@@ -278,6 +285,7 @@
       "/path/to/tmp/json",
       "fuchsia"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "validate checkout.jiri project",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -300,10 +308,11 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/scripts/style/verify-fidl-libraries.py",
+      "[START_DIR]/fuchsia/scripts/style/verify-fidl-libraries.py",
       "--repo",
       "path/to/fuchsia"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "validate checkout.validate FIDL namespaces",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -357,13 +366,14 @@
   },
   {
     "cmd": [
-      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
+      "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
-      "[START_DIR]/out/default",
+      "[START_DIR]/fuchsia/out/default",
       "--check",
       "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  goma_dir=\"[CACHE]/goma/client\" is_debug=false target_cpu=\"x64\" use_goma=true zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
       "--tracelog=[CLEANUP]/gn_trace.json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "build.build fuchsia.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -374,9 +384,10 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/zircon.json",
+      "[START_DIR]/fuchsia/out/default/zircon.json",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "build.build fuchsia.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -395,7 +406,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/images.json",
+      "[START_DIR]/fuchsia/out/default/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read image manifest",
@@ -474,7 +485,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/zedboot_images.json",
+      "[START_DIR]/fuchsia/out/default/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read zedboot image manifest",
@@ -498,7 +509,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/tool_paths.json",
+      "[START_DIR]/fuchsia/out/default/tool_paths.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read tool_paths manifest",
@@ -1046,7 +1057,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/tests.json",
+      "[START_DIR]/fuchsia/out/default/tests.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read test spec manifest",
@@ -1146,9 +1157,9 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
+      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
       "-C",
-      "[START_DIR]/out/default.zircon",
+      "[START_DIR]/fuchsia/out/default.zircon",
       "-j",
       "20",
       "boot.bin",
@@ -1171,9 +1182,9 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
+      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
       "-C",
-      "[START_DIR]/out/default",
+      "[START_DIR]/fuchsia/out/default",
       "-j",
       "20",
       "build-archive.tgz",
@@ -1367,8 +1378,8 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/default.zircon/multiboot.bin",
-      "[START_DIR]/out/default/multiboot-created_by_recipe.bin"
+      "[START_DIR]/fuchsia/out/default.zircon/multiboot.bin",
+      "[START_DIR]/fuchsia/out/default/multiboot-created_by_recipe.bin"
     ],
     "infra_step": true,
     "name": "build.build fuchsia.copy qemu-kernel to fuchsia build dir",
@@ -1384,20 +1395,20 @@
       "--json-output",
       "/path/to/tmp/json",
       "filesizes",
-      "[START_DIR]/out/default/fvm.blk"
+      "[START_DIR]/fuchsia/out/default/fvm.blk"
     ],
     "infra_step": true,
     "name": "build.build fuchsia.fvm.blk size",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@filesizes@[START_DIR]/out/default/fvm.blk: \t111@@@",
+      "@@@STEP_LOG_LINE@filesizes@[START_DIR]/fuchsia/out/default/fvm.blk: \t111@@@",
       "@@@STEP_LOG_END@filesizes@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/out/default.zircon/tools/fvm",
-      "[START_DIR]/out/default/fvm.blk",
+      "[START_DIR]/fuchsia/out/default.zircon/tools/fvm",
+      "[START_DIR]/fuchsia/out/default/fvm.blk",
       "extend",
       "--length",
       "222"
@@ -1421,7 +1432,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/default/packages.tar.gz",
+      "[START_DIR]/fuchsia/out/default/packages.tar.gz",
       "gs://fuchsia-infra/builds/8945511751514863184/packages.tar.gz"
     ],
     "infra_step": true,
@@ -1441,7 +1452,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "[START_DIR]/out/default/build-archive.tgz",
+      "[START_DIR]/fuchsia/out/default/build-archive.tgz",
       "gs://fuchsia-infra/builds/8945511751514863184/build-archive.tgz"
     ],
     "infra_step": true,
@@ -1455,7 +1466,7 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/third_party/catapult/tracing/bin/trace2html",
+      "[START_DIR]/fuchsia/third_party/catapult/tracing/bin/trace2html",
       "--output",
       "[CLEANUP]/gn_trace.html",
       "[CLEANUP]/gn_trace.json"
@@ -1469,7 +1480,7 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/third_party/catapult/tracing/bin/trace2html",
+      "[START_DIR]/fuchsia/third_party/catapult/tracing/bin/trace2html",
       "--output",
       "[CLEANUP]/zircon_gn_trace.html",
       "[CLEANUP]/zircon_gn_trace.json"
@@ -1481,9 +1492,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/ninjatrace",
+      "[START_DIR]/fuchsia/out/default/linux_x64/ninjatrace",
       "-filename",
-      "[START_DIR]/out/default/.ninja_log",
+      "[START_DIR]/fuchsia/out/default/.ninja_log",
       "-trace-json",
       "[CLEANUP]/ninja_trace.json"
     ],
@@ -1496,7 +1507,7 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/third_party/catapult/tracing/bin/trace2html",
+      "[START_DIR]/fuchsia/third_party/catapult/tracing/bin/trace2html",
       "--output",
       "[CLEANUP]/ninja_trace.html",
       "[CLEANUP]/ninja_trace.json"
@@ -1508,9 +1519,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/ninjatrace",
+      "[START_DIR]/fuchsia/out/default/linux_x64/ninjatrace",
       "-filename",
-      "[START_DIR]/out/default.zircon/.ninja_log",
+      "[START_DIR]/fuchsia/out/default.zircon/.ninja_log",
       "-trace-json",
       "[CLEANUP]/zircon_ninja_trace.json"
     ],
@@ -1523,7 +1534,7 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/third_party/catapult/tracing/bin/trace2html",
+      "[START_DIR]/fuchsia/third_party/catapult/tracing/bin/trace2html",
       "--output",
       "[CLEANUP]/zircon_ninja_trace.html",
       "[CLEANUP]/zircon_ninja_trace.json"
@@ -1615,12 +1626,12 @@
   },
   {
     "cmd": [
-      "[START_DIR]/topaz/tools/prebuilt-dart-sdk/linux-x64/bin/dart",
-      "--packages=[START_DIR]/scripts/blobstats/blobstats.packages",
-      "[START_DIR]/scripts/blobstats/blobstats.dart",
+      "[START_DIR]/fuchsia/topaz/tools/prebuilt-dart-sdk/linux-x64/bin/dart",
+      "--packages=[START_DIR]/fuchsia/scripts/blobstats/blobstats.packages",
+      "[START_DIR]/fuchsia/scripts/blobstats/blobstats.dart",
       "--output=[CLEANUP]/blobstats"
     ],
-    "cwd": "[START_DIR]/out/default",
+    "cwd": "[START_DIR]/fuchsia/out/default",
     "name": "upload build results.blobstats",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -1650,9 +1661,9 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/testsharder",
+      "[START_DIR]/fuchsia/out/default/linux_x64/testsharder",
       "-build-dir",
-      "[START_DIR]/out/default",
+      "[START_DIR]/fuchsia/out/default",
       "-output-file",
       "/path/to/tmp/json"
     ],

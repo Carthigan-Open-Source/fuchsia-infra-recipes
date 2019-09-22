@@ -302,12 +302,13 @@
   },
   {
     "cmd": [
-      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
+      "[START_DIR]/fuchsia/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
-      "[START_DIR]/out/default",
+      "[START_DIR]/fuchsia/out/default",
       "--check",
       "--args=import(\"//products/terminal.gni\")  base_package_labels+=[\"//topaz/packages/sdk:topaz\",\"//sdk/bundles:tools\"] build_info_product=\"terminal\" build_sdk_archives=true goma_dir=\"[CACHE]/goma/client\" is_debug=false sdk_id=\"###SDK_ID###\" target_cpu=\"x64\" use_goma=true"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "build.build fuchsia.gn gen",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -318,9 +319,10 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/zircon.json",
+      "[START_DIR]/fuchsia/out/default/zircon.json",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "build.build fuchsia.read zircon ninja instructions",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -339,7 +341,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/images.json",
+      "[START_DIR]/fuchsia/out/default/images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read image manifest",
@@ -418,7 +420,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/zedboot_images.json",
+      "[START_DIR]/fuchsia/out/default/zedboot_images.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read zedboot image manifest",
@@ -442,7 +444,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/tool_paths.json",
+      "[START_DIR]/fuchsia/out/default/tool_paths.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read tool_paths manifest",
@@ -990,7 +992,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/out/default/tests.json",
+      "[START_DIR]/fuchsia/out/default/tests.json",
       "/path/to/tmp/json"
     ],
     "name": "build.build fuchsia.read test spec manifest",
@@ -1090,9 +1092,9 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
+      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
       "-C",
-      "[START_DIR]/out/default.zircon",
+      "[START_DIR]/fuchsia/out/default.zircon",
       "-j",
       "20",
       "legacy-host_tests",
@@ -1113,9 +1115,9 @@
       "--failure_output",
       "/path/to/tmp/",
       "--",
-      "[START_DIR]/prebuilt/third_party/ninja/linux_x64/ninja",
+      "[START_DIR]/fuchsia/prebuilt/third_party/ninja/linux_x64/ninja",
       "-C",
-      "[START_DIR]/out/default",
+      "[START_DIR]/fuchsia/out/default",
       "-j",
       "20",
       "path/on/disk/to/test",
@@ -1335,9 +1337,9 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-files",
-      "[START_DIR]/out/default/sdk/archive:core.tar.gz",
+      "[START_DIR]/fuchsia/out/default/sdk/archive:core.tar.gz",
       "-files",
-      "[START_DIR]/out/default/sdk/archive:fuchsia_dart.tar.gz"
+      "[START_DIR]/fuchsia/out/default/sdk/archive:fuchsia_dart.tar.gz"
     ],
     "infra_step": true,
     "name": "isolate artifacts",

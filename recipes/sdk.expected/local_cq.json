@@ -159,7 +159,7 @@
       "-cache",
       "[CACHE]/git",
       "-shared",
-      "[START_DIR]"
+      "[START_DIR]/fuchsia"
     ],
     "name": "checkout.jiri init",
     "~followup_annotations": [
@@ -249,6 +249,7 @@
       "fuchsia/topaz/topaz",
       "https://fuchsia.googlesource.com/integration"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -266,6 +267,7 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri update",
     "timeout": 2400,
     "~followup_annotations": [
@@ -286,6 +288,7 @@
       "-rebase=true",
       "refs/changes/00/100/7"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri patch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -301,6 +304,7 @@
       "-attempts=3",
       "-local-manifest=true"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -316,6 +320,7 @@
       "-attempts=3",
       "-local-manifest=true"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri fetch-packages",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -330,6 +335,7 @@
       "-j=50",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri source-manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -355,6 +361,7 @@
       "-j=50",
       "[CLEANUP]/jiri.snapshot"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.jiri snapshot",
     "~followup_annotations": [
@@ -372,6 +379,7 @@
       "[CLEANUP]/jiri.snapshot",
       "/path/to/tmp/"
     ],
+    "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
     "name": "checkout.read snapshot",
     "~followup_annotations": [
@@ -540,7 +548,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/archives/builder"
+      "[START_DIR]/fuchsia/archives/builder"
     ],
     "infra_step": true,
     "name": "fetch sdk artifacts.builder.makedirs",
@@ -593,7 +601,7 @@
       "-isolated",
       "###HASH###",
       "-output-dir",
-      "[START_DIR]/archives/builder"
+      "[START_DIR]/fuchsia/archives/builder"
     ],
     "infra_step": true,
     "name": "fetch sdk artifacts.builder.download builder archive",
@@ -609,14 +617,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "glob",
-      "[START_DIR]/archives",
+      "[START_DIR]/fuchsia/archives",
       "*/*.tar.gz"
     ],
     "infra_step": true,
     "name": "get_sdk_paths",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/archives/sdk-core-subbuild-arm64-linux/core.tar.gz@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/archives/sdk-core-subbuild-x64-linux/core.tar.gz@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia/archives/sdk-core-subbuild-arm64-linux/core.tar.gz@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia/archives/sdk-core-subbuild-x64-linux/core.tar.gz@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -628,7 +636,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[START_DIR]/archives/sdk-core-subbuild-arm64-linux/core.tar.gz",
+      "[START_DIR]/fuchsia/archives/sdk-core-subbuild-arm64-linux/core.tar.gz",
       "[CLEANUP]/merged_sdk_archive.tar.gz"
     ],
     "infra_step": true,
@@ -638,21 +646,21 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/scripts/sdk/merger/merge.py",
+      "[START_DIR]/fuchsia/scripts/sdk/merger/merge.py",
       "--first-archive",
-      "[START_DIR]/archives/sdk-core-subbuild-x64-linux/core.tar.gz",
+      "[START_DIR]/fuchsia/archives/sdk-core-subbuild-x64-linux/core.tar.gz",
       "--second-archive",
       "[CLEANUP]/merged_sdk_archive.tar.gz",
       "--output-archive",
       "[CLEANUP]/merged_sdk_archive.tar.gz"
     ],
-    "name": "merge [START_DIR]/archives/sdk-core-subbuild-x64-linux/core.tar.gz"
+    "name": "merge [START_DIR]/fuchsia/archives/sdk-core-subbuild-x64-linux/core.tar.gz"
   },
   {
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/scripts/sdk/bazel/generate.py",
+      "[START_DIR]/fuchsia/scripts/sdk/bazel/generate.py",
       "--archive",
       "[CLEANUP]/merged_sdk_archive.tar.gz",
       "--output",
@@ -672,7 +680,7 @@
       "-u",
       "[CLEANUP]/tests/run.py",
       "--bazel",
-      "[START_DIR]/prebuilt/sdk/bazel/bazel"
+      "[START_DIR]/fuchsia/prebuilt/sdk/bazel/bazel"
     ],
     "name": "test sdk.run tests",
     "~followup_annotations": [

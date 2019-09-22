@@ -621,7 +621,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[START_DIR]/archives/builder"
+      "[START_DIR]/fuchsia/archives/builder"
     ],
     "infra_step": true,
     "name": "fetch sdk artifacts.builder.makedirs",
@@ -674,7 +674,7 @@
       "-isolated",
       "###HASH###",
       "-output-dir",
-      "[START_DIR]/archives/builder"
+      "[START_DIR]/fuchsia/archives/builder"
     ],
     "infra_step": true,
     "name": "fetch sdk artifacts.builder.download builder archive",
@@ -690,14 +690,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "glob",
-      "[START_DIR]/archives",
+      "[START_DIR]/fuchsia/archives",
       "*/*.tar.gz"
     ],
     "infra_step": true,
     "name": "get_sdk_paths",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/archives/sdk-core-subbuild-arm64-linux/core.tar.gz@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/archives/sdk-core-subbuild-x64-linux/core.tar.gz@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia/archives/sdk-core-subbuild-arm64-linux/core.tar.gz@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/fuchsia/archives/sdk-core-subbuild-x64-linux/core.tar.gz@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -709,7 +709,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[START_DIR]/archives/sdk-core-subbuild-arm64-linux/core.tar.gz",
+      "[START_DIR]/fuchsia/archives/sdk-core-subbuild-arm64-linux/core.tar.gz",
       "[CLEANUP]/merged_sdk_archive.tar.gz"
     ],
     "infra_step": true,
@@ -719,21 +719,21 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/scripts/sdk/merger/merge.py",
+      "[START_DIR]/fuchsia/scripts/sdk/merger/merge.py",
       "--first-archive",
-      "[START_DIR]/archives/sdk-core-subbuild-x64-linux/core.tar.gz",
+      "[START_DIR]/fuchsia/archives/sdk-core-subbuild-x64-linux/core.tar.gz",
       "--second-archive",
       "[CLEANUP]/merged_sdk_archive.tar.gz",
       "--output-archive",
       "[CLEANUP]/merged_sdk_archive.tar.gz"
     ],
-    "name": "merge [START_DIR]/archives/sdk-core-subbuild-x64-linux/core.tar.gz"
+    "name": "merge [START_DIR]/fuchsia/archives/sdk-core-subbuild-x64-linux/core.tar.gz"
   },
   {
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/scripts/sdk/bazel/generate.py",
+      "[START_DIR]/fuchsia/scripts/sdk/bazel/generate.py",
       "--archive",
       "[CLEANUP]/merged_sdk_archive.tar.gz",
       "--output",
@@ -753,7 +753,7 @@
       "-u",
       "[CLEANUP]/tests/run.py",
       "--bazel",
-      "[START_DIR]/prebuilt/sdk/bazel/bazel"
+      "[START_DIR]/fuchsia/prebuilt/sdk/bazel/bazel"
     ],
     "name": "test sdk.run tests",
     "~followup_annotations": [

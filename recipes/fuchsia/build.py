@@ -75,8 +75,8 @@ def RunSteps(api, parent_id, spec_msg):
       repo_path = api.jiri.project(projects=[project]).json.output[0]['path']
       api.python(
           'validate FIDL namespaces',
-          api.path['start_dir'].join('scripts', 'style',
-                                     'verify-fidl-libraries.py'),
+          checkout.root_dir.join('scripts', 'style',
+                                 'verify-fidl-libraries.py'),
           args=['--repo', repo_path],
       )
 

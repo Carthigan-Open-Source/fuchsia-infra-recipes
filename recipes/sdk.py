@@ -89,9 +89,9 @@ PROPERTIES = {
 }
 
 
-def FetchSdkArtifacts(api, builds):
+def FetchSdkArtifacts(api, checkout_root, builds):
   with api.step.nest('fetch sdk artifacts'):
-    isolated_output_path = api.path['start_dir'].join('archives')
+    isolated_output_path = checkout_root.join('archives')
     for build in builds.values():
       with api.step.nest(build.builder.builder):
         isolated_output = build.output.properties[ISOLATED_OUTPUT_KEY].strip(
@@ -182,20 +182,21 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
           schedule_build_requests=sdk_schedule_reqs,
           step_name='schedule sdk builds'))
 
+  checkout_root = api.path['start_dir'].join('fuchsia')
   if checkout_snapshot:
     if api.buildbucket_util.is_tryjob:
       assert len(build.input.gerrit_changes) == 1
       checkout = api.checkout.from_patchset_snapshot(
-          path=api.path['start_dir'],
+          path=checkout_root,
           gerrit_change=build.input.gerrit_changes[0])
     else:
       checkout = api.checkout.from_commit_snapshot(
-          path=api.path['start_dir'], gitiles_commit=build.input.gitiles_commit)
+          path=checkout_root, gitiles_commit=build.input.gitiles_commit)
   else:
     assert manifest
     assert remote
     checkout = api.checkout.fuchsia_with_options(
-        path=api.path['start_dir'],
+        path=checkout_root,
         build=build,
         manifest=manifest,
         remote=remote,
@@ -214,13 +215,13 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
   )
 
   # Download the individual SDK archives
-  FetchSdkArtifacts(api, sdk_builds)
+  FetchSdkArtifacts(api, checkout.root_dir, sdk_builds)
 
   # Merge the SDK archives for each target into a single archive.
   merge_path = checkout.root_dir.join('scripts', 'sdk', 'merger', 'merge.py')
   full_archive_path = api.path['cleanup'].join('merged_sdk_archive.tar.gz')
 
-  sdk_archives_dir = api.path['start_dir'].join('archives')
+  sdk_archives_dir = checkout.root_dir.join('archives')
   sdk_archives_paths = api.file.glob_paths(
       'get_sdk_paths',
       sdk_archives_dir,
@@ -246,7 +247,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
 
   # Generate a Bazel workspace along with its tests.
   # These tests are being run for every SDK type.
-  generate_bazel_path = api.path['start_dir'].join('scripts', 'sdk', 'bazel',
+  generate_bazel_path = checkout.root_dir.join('scripts', 'sdk', 'bazel',
                                                    'generate.py')
   sdk_dir = api.path['cleanup'].join('sdk-bazel')
   test_workspace_dir = api.path['cleanup'].join('tests')
@@ -266,7 +267,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
 
   with api.step.nest('test sdk'):
     # TODO(35609): Add to tool_paths.json.
-    bazel_path = api.path['start_dir'].join('prebuilt', 'sdk', 'bazel', 'bazel')
+    bazel_path = checkout.root_dir.join('prebuilt', 'sdk', 'bazel', 'bazel')
 
     api.python(
         'run tests',
@@ -313,12 +314,13 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
       revision=revision,
       update_latest=True,
       sdk_id=sdk_id,
-      build_id=str(build.id))
+      build_id=str(build.id),
+      checkout_root=checkout.root_dir)
 
 
 def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
                  new_gcs_archive_path, cipd_pkg_name, archive_path, revision,
-                 update_latest, sdk_id, build_id):
+                 update_latest, sdk_id, build_id, checkout_root):
   sdk_dir = api.path['cleanup'].join(sdk_name)
 
   # Extract the archive to a directory for CIPD processing.
@@ -347,12 +349,13 @@ def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
           update_latest=update_latest,
           sdk_id=sdk_id,
           build_id=build_id,
+          checkout_root=checkout_root,
       )
 
 
 def UploadArchive(api, gcs_archive_bucket, gcs_archive_path,
                   new_gcs_archive_path, cipd_pkg_name, sdk, out_dir, revision,
-                  update_latest, sdk_id, build_id):
+                  update_latest, sdk_id, build_id, checkout_root):
   api.gsutil.upload(
       bucket=gcs_archive_bucket,
       src=sdk,
@@ -380,7 +383,8 @@ def UploadArchive(api, gcs_archive_bucket, gcs_archive_path,
     # the SDK artifact, not based on the hash of the snapshot itself. Clients can
     # use this to find the snapshot used to build a specific SDK artifact.
     snapshot_file = api.path['cleanup'].join('jiri.snapshot')
-    api.jiri.snapshot(snapshot_file)
+    with api.context(cwd=checkout_root):
+      api.jiri.snapshot(snapshot_file)
     api.gsutil.upload(
         bucket='fuchsia-snapshots',
         src=snapshot_file,
