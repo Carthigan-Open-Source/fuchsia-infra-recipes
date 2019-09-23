@@ -13,6 +13,11 @@ BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
 
 TEST_MULTIPLIER_KEY = 'MULTIPLY'
 
+# These represent the location of the isolated hash in the output of this
+# recipe when building SDK archives. Must be kept in sync with sdk.py.
+ISOLATE_STEP_NAME = 'isolate artifacts'
+ISOLATED_OUTPUT_KEY = 'isolated_output_hash'
+
 DEPS = [
     'infra/build',
     'infra/buildbucket_util',
@@ -83,8 +88,27 @@ def RunSteps(api, parent_id, spec_msg):
   collect_build_metrics = bool(upload_results)
   # Build infratools.
   spec.build.ninja_targets.append('bundles:infratools')
+  # If SDK subbuild, set SDK ID to parent ID.
+  sdk_id = parent_id if spec.build.sdk_subbuild else None
   build = api.build.from_spec(
-      spec.build, checkout, collect_build_metrics, gcs_bucket=spec.gcs_bucket)
+      spec.build,
+      checkout,
+      collect_build_metrics,
+      sdk_id=sdk_id,
+      gcs_bucket=spec.gcs_bucket)
+
+  # In SDK subbuild mode, isolate SDK archive and ninja targets.
+  if spec.build.sdk_subbuild:
+    sdk_archive_path = build.fuchsia_build_dir.join('sdk', 'archive')
+    isolated = api.isolated.isolated(sdk_archive_path)
+    sdk_ninja_targets = [target for target in spec.build.ninja_targets
+                         if target.startswith('sdk/archive')]
+    for ninja_target in sdk_ninja_targets:
+      isolated.add_file(
+          path=build.fuchsia_build_dir.join(*ninja_target.split('/')))
+    sdk_archive_isolated_hash = isolated.archive(ISOLATE_STEP_NAME)
+    api.step.active_result.presentation.properties[
+        ISOLATED_OUTPUT_KEY] = sdk_archive_isolated_hash
 
   if upload_results:
     build.upload_results(
@@ -147,6 +171,8 @@ def GenTests(api):
 
   def spec_data(use_snapshot=False,
                 build_type='debug',
+                ninja_targets=(),
+                sdk_subbuild=False,
                 variants=(),
                 device_type='QEMU',
                 run_tests=True,
@@ -177,6 +203,8 @@ def GenTests(api):
             variants=variants,
             build_type=build_type,
             run_tests=run_tests,
+            ninja_targets=ninja_targets,
+            sdk_subbuild=sdk_subbuild,
             board='boards/x64.gni',
             product='products/core.gni',
             target='x64',
@@ -214,3 +242,13 @@ def GenTests(api):
     spec_data(build_type='release', gcs_bucket='fuchsia-infra', run_tests=False)
   )
   # yapf: enable
+
+  yield (
+    api.checkout.test('sdk', tryjob=False) +
+    api.build.test('sdk', tryjob=False) +
+    spec_data(run_tests=False,
+              ninja_targets=['sdk/archive/core.tar.gz',
+                             'sdk/archive/fuchsia_dart.tar.gz'],
+              sdk_subbuild=True) +
+    api.properties(parent_id='sdk-id')
+  )

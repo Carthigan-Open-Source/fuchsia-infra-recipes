@@ -118,6 +118,9 @@ message Fuchsia {
 
     // Whether to enforce build size limits.
     bool enforce_size_limits = 17;
+
+    // Whether build is an SDK subbuild.
+    bool sdk_subbuild = 18;
   }
 
   // Describes how to test Fuchsia.

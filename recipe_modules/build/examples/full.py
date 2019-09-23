@@ -112,13 +112,19 @@ PROPERTIES = {
             kind=bool,
             help='Whether to exclude the building of images',
             default=False),
+    'sdk_id':
+        Property(
+            kind=str,
+            help='sdk_id to set in GN',
+            default='sdk-id'),
 }
 
 
 def RunSteps(api, target, build_type, packages, universe_packages, variants,
              gn_args, ninja_targets, board, product, gcs_bucket,
              checkout_snapshot, release_version, extract_artifacts,
-             include_breakpad_symbols, include_symbol_archive, exclude_images):
+             include_breakpad_symbols, include_symbol_archive, exclude_images,
+             sdk_id):
   checkout = api.checkout.CheckoutResults(
       api=api,
       root_dir=api.path['start_dir'],
@@ -145,7 +151,11 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
       exclude_images=exclude_images,
   )
   build = api.build.from_spec(
-      build_spec, checkout, gcs_bucket=gcs_bucket, collect_build_metrics=True)
+      build_spec,
+      checkout,
+      sdk_id=sdk_id,
+      gcs_bucket=gcs_bucket,
+      collect_build_metrics=True)
 
   # One may more precisely parametrize a build by using the gen() and ninja()
   # methods.

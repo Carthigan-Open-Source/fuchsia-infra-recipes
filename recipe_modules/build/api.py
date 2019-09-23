@@ -588,6 +588,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 build_spec,
                 checkout,
                 collect_build_metrics,
+                sdk_id=None,
                 gcs_bucket=None):
     """Builds Fuchsia from a Jiri checkout
 
@@ -596,6 +597,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       checkout (CheckoutApi.CheckoutResults): The Fuchsia checkout.
       collect_build_metrics (bool): Whether to upload build metrics to cloud
         storage.
+      sdk_id (str): If specified, set sdk_id in GN.
       gcs_bucket (str|None): The GCS bucket to upload results to, if set.
 
     Returns:
@@ -622,6 +624,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         universe_packages=build_spec.universe_packages,
         variants=build_spec.variants,
         gn_args=build_spec.gn_args,
+        sdk_id=sdk_id,
         ninja_targets=list(build_spec.ninja_targets),
         board=build_spec.board,
         product=build_spec.product,
@@ -640,6 +643,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                    universe_packages=(),
                    variants=(),
                    gn_args=(),
+                   sdk_id=None,
                    ninja_targets=(),
                    board=None,
                    product=None,
@@ -660,6 +664,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         to GN in `select_variant`
       gn_args (sequence[str]): Additional arguments to pass to GN
       ninja_targets (sequence[str]): Additional target args to pass to ninja
+      sdk_id (str): If specified, set sdk_id in GN.
       board (str): A board to pass to GN to build
       product (str): A product to pass to GN to build
       collect_build_metrics (bool): Whether to collect build metrics.
@@ -693,6 +698,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       if board:
         board_base = os.path.splitext(os.path.basename(board))[0]
         gn_args.append('build_info_board="%s"' % board_base)
+
+    if sdk_id:
+      gn_args.append('sdk_id="%s"' % sdk_id)
 
     with self.m.step.nest('build'):
       return self._with_options(
