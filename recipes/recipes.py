@@ -45,13 +45,6 @@ PROPERTIES = {
 
 }
 
-BROKEN_BUILDERS = {
-    # TODO(SCN-1286) Re-enable when working.
-    'fuchsia/try/topaz-x64-perf-dawson_canyon',
-    # TODO(LE-740) Re-enable when working.
-    'fuchsia/try/peridot-x64-perf-dawson_canyon',
-}
-
 ONE_DAY = 24 * 60 * 60
 MAX_BUILD_AGE_SECONDS = 4 * 7 * ONE_DAY
 
@@ -197,8 +190,7 @@ def RunSteps(api, project, manifest, remote, unittest_only):
   if unittest_only:
     return
 
-  builders = sorted(
-      x for x in api.commit_queue.all_tryjobs() if x not in BROKEN_BUILDERS)
+  builders = sorted(x for x in api.commit_queue.all_tryjobs())
   step = api.step('normalized_tryjobs', None)
   step.presentation.logs['tryjobs'] = builders
 
