@@ -30,6 +30,7 @@ DEPS = [
     'recipe_engine/raw_io',
     'recipe_engine/step',
     'recipe_engine/swarming',
+    'recipe_engine/time',
 ]
 
 PROPERTIES = {
@@ -41,6 +42,7 @@ PROPERTIES = {
         Property(kind=str, help='Remote manifest repository'),
     'unittest_only':
         Property(kind=bool, help='Finish after unit tests', default=False),
+
 }
 
 BROKEN_BUILDERS = {
@@ -50,8 +52,8 @@ BROKEN_BUILDERS = {
     'fuchsia/try/peridot-x64-perf-dawson_canyon',
 }
 
-MAX_ATTEMPTS = 2
-COLLECT_TIMEOUT = '5m'
+ONE_DAY = 24 * 60 * 60
+MAX_BUILD_AGE_SECONDS = 4 * 7 * ONE_DAY
 
 
 def get_affected_recipes(api):
@@ -118,7 +120,7 @@ def get_affected_recipes(api):
     return affected_recipes
 
 
-def create_build(api, name):
+def create_build(api, name, parent_step):
 
   class Build(api.swarming_retry.LedTask):
 
@@ -140,7 +142,14 @@ def create_build(api, name):
   predicate.status = common_pb2.SUCCESS
 
   builds = api.buildbucket.search(predicate, limit=1)
+  if not builds:
+    parent_step.step_summary_text = 'no builds found'
+    return None
+
   assert len(builds) == 1
+  if builds[0].end_time.seconds + MAX_BUILD_AGE_SECONDS < api.time.time():
+    parent_step.step_summary_text = 'no recent builds found'
+    return None
 
   led_data = api.led('get-build', builds[0].id)
 
@@ -200,7 +209,10 @@ def RunSteps(api, project, manifest, remote, unittest_only):
     with api.context(cwd=recipes_path):
       for b in builders:
         with api.step.nest(b) as parent_step:
-          build = create_build(api, b)
+          build = create_build(api, b, parent_step)
+          if not build:
+            continue
+
           parent_step.presentation.logs['recipe_used'] = [build.recipe]
 
           if build.recipe in affected_recipes:
@@ -224,9 +236,16 @@ def RunSteps(api, project, manifest, remote, unittest_only):
 
 def GenTests(api):
   # yapf:disable
-  def build_data(name, recipe):
+  def build_data(name, recipe, age_seconds=ONE_DAY):
+    # This time is taken from the time recipe_engine module. I see no way
+    # of getting it programmatically.
+    curr_time = 1337000000
+    end_time = curr_time - age_seconds
+
+    build = build_pb2.Build(id=37, status=common_pb2.SUCCESS)
+    build.end_time.seconds = end_time
     result = api.buildbucket.simulated_search_results(
-        [build_pb2.Build(id=37, status=common_pb2.SUCCESS)],
+        [build],
         'get builders.{}.buildbucket.search'.format(name))
 
     builder_data = {
@@ -244,11 +263,17 @@ def GenTests(api):
         ],
     }
 
-    result += api.step_data(
-        'get builders.{}.led get-build'.format(name),
-        stdout=api.json.output(builder_data))
+    if age_seconds <= MAX_BUILD_AGE_SECONDS:
+      result += api.step_data(
+          'get builders.{}.led get-build'.format(name),
+          stdout=api.json.output(builder_data))
 
     return result
+
+  def no_build(name):
+    return api.buildbucket.simulated_search_results(
+        [],
+        'get builders.{}.buildbucket.search'.format(name))
 
   def led_data(name, task_id=0, n=0):
     launch_data = {
@@ -354,6 +379,19 @@ def GenTests(api):
           recipe_files=['a.py', 'b.py', 'c.py', 'd.py', 'e.py'],
           changed_files=['infra/config/recipes.cfg'],
       ))
+
+  yield (
+      api.test('no_build_old_build_ignored_build') +
+      props() +
+      ci_build +
+      api.commit_queue.test_data() +
+      affected_recipes_data(['fuchsia']) +
+      build_data('fuchsia/try/cobalt-x64-linux', 'cobalt',
+                 age_seconds=MAX_BUILD_AGE_SECONDS - ONE_DAY) +
+      build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia',
+                 age_seconds=MAX_BUILD_AGE_SECONDS + ONE_DAY) +
+      no_build('fuchsia/try/fuchsia-arm64-debug')
+  )
 
   yield (
       api.test('two_pass_one_skip') +
