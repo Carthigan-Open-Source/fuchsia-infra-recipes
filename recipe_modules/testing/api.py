@@ -327,6 +327,9 @@ def create_task(api, *args, **kwargs):
           'test archive not found amongst outputs of task %s' % result.name)
       self._parse_test_results(attempt)
 
+      attempt.logs[TEST_SUMMARY_JSON] = (
+          attempt.test_results.raw_summary.split('\n'))
+
       # Delete the archive so it doesn't get uploaded with the other files in
       # the swarming task's output directory.
       self._api.file.remove(
