@@ -35,6 +35,8 @@ message Fuchsia {
   Test test = 3;
 
   // The GCS bucket to upload results to.
+  // TODO(fxbug.dev/37264): consider eventually deprecating in favour of
+  // Build.gcs_artifact_bucket.
   string gcs_bucket = 4;
 
   // Describes how to fetch the Fuchsia build inputs.
@@ -75,6 +77,8 @@ message Fuchsia {
     string board = 2;
 
     // GCS bucket for uploading debug symbols.
+    // TODO(fxbug.dev/37264): eventually deprecate in favour of
+    // gcs_artifact_bucket.
     string debug_symbol_bucket = 3;
 
     // Tags of environments on which the testsharder will key
@@ -121,6 +125,9 @@ message Fuchsia {
 
     // Whether build is an SDK subbuild.
     bool sdk_subbuild = 18;
+
+    // The GCS bucket to upload build artifacts to.
+    string gcs_artifact_bucket = 19;
   }
 
   // Describes how to test Fuchsia.
