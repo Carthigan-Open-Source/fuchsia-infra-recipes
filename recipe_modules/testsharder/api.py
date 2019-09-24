@@ -110,9 +110,16 @@ class Shard(object):
         dimensions=jsond['environment']['dimensions'],
         service_account=jsond['environment'].get('service_account', ''),
         deps=jsond.get('deps', ()),
+        netboot=jsond['environment'].get('netboot', False),
     )
 
-  def __init__(self, name, tests, dimensions, service_account='', deps=()):
+  def __init__(self,
+               name,
+               tests,
+               dimensions,
+               service_account='',
+               deps=(),
+               netboot=False):
     """Initializes a Shard.
 
     Args:
@@ -125,6 +132,8 @@ class Shard(object):
       deps (seq(str)): The runtime dependencies of the tests in the shard
         given as relative paths within the build directory. This field
         only makes sense for Linux and Mac tests.
+      netboot (bool): Whether to netboot instead of paving before running the
+        tests.
     """
     assert isinstance(name, str)
     self._name = name
@@ -134,6 +143,7 @@ class Shard(object):
       assert isinstance(k, str)
       self._dimensions[k] = str(v)
     self._service_account = service_account
+    self._netboot = netboot
 
     # TODO(fxbug.dev/10411): over the course of this bug, the testsharder will
     # be refactored to have deps as a top-level field in the shard json.
@@ -183,6 +193,11 @@ class Shard(object):
     are only specified when test's OS is Linux or Mac."""
     return self._deps
 
+  @property
+  def netboot(self):
+    """Return whether to netboot instead of paving before running the tests."""
+    return self._netboot
+
   def render_to_jsonish(self):
     """Returns a JSON-compatible dict representing the Shard.
 
@@ -199,6 +214,8 @@ class Shard(object):
     }
     if self.service_account:
       ret['environment']['service_account'] = self.service_account
+    if self.netboot:
+      ret['environment']['netboot'] = self.netboot
     return ret
 
 

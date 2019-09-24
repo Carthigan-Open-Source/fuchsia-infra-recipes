@@ -601,7 +601,14 @@ class _ShardedTestRunner(object):
     )
 
     # Create new zbi image for shard and update the associated image path.
-    if 'zircon-a' in build_artifacts.images:
+    zbi_name = 'zircon-a'
+    if shard.device_type != 'QEMU' and shard.netboot:
+      zbi_name = next((image['name']
+                       for image in build_artifacts.images.values()
+                       if '--boot' in image.get('bootserver_netboot', [])),
+                      None)
+      assert zbi_name, 'Could not find kernel image to boot.'
+    if zbi_name in build_artifacts.images:
       shard_zbi_filename = 'fuchsia-%s.zbi' % shard.name
       shard_zbi_path = build_artifacts.fuchsia_build_dir.join(
           shard_zbi_filename)
@@ -610,14 +617,14 @@ class _ShardedTestRunner(object):
           # TODO(IN-655): Add support for using the netboot image in non-paving
           # cases.
           input_image=build_artifacts.fuchsia_build_dir.join(
-              build_artifacts.images['zircon-a']['path']),
+              build_artifacts.images[zbi_name]['path']),
           output_image=shard_zbi_path,
           manifest={
               RUNCMDS_BOOTFS_PATH: runcmds_path,
               runtests_file_bootfs_path: test_list_path,
           },
       )
-      build_artifacts.images['zircon-a']['path'] = shard_zbi_filename
+      build_artifacts.images[zbi_name]['path'] = shard_zbi_filename
 
   def _create_test_list(self, shard):
     test_locations = []
@@ -748,6 +755,8 @@ class _ShardedTestRunner(object):
             'fuchsia/third_party/qemu/${platform}',
             self._api.testing.qemu_version,
             subdir='qemu')
+      elif shard.netboot:
+        botanist_cmd.append('-netboot')
 
       botanist_cmd.extend(['-config', config])
 

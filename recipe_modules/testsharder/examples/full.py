@@ -81,6 +81,19 @@ def GenTests(api):
             ],
             dimensions=dict(os='Linux'),
         ),
+        api.testsharder.shard(
+            name='NUC-netboot',
+            tests=[
+                api.testsharder.test(
+                    name='test2',
+                    install_path='/path/to/test2',
+                    os='linux',
+                    deps=['/path/to/a/runtime/dep'],
+                )
+            ],
+            dimensions=dict(device_type='NUC'),
+            netboot=True,
+        ),
     ]
     if multiply:
       shards += [
