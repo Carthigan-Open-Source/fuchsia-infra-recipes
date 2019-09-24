@@ -72,6 +72,11 @@ PROPERTIES = {
             kind=bool,
             help='Whether to build images needed to boot and test fuchsia.',
             default=False),
+    'debug_symbol_bucket':
+        Property(
+            kind=str,
+            help='GCS bucket for uploading debug symbols',
+            default='debug-symbols'),
     'gcs_bucket':
         Property(
             kind=str,
@@ -122,9 +127,9 @@ PROPERTIES = {
 
 def RunSteps(api, target, build_type, packages, universe_packages, variants,
              gn_args, ninja_targets, board, product, gcs_bucket,
-             checkout_snapshot, release_version, extract_artifacts,
-             include_breakpad_symbols, include_symbol_archive, exclude_images,
-             sdk_id):
+             debug_symbol_bucket, checkout_snapshot, release_version,
+             extract_artifacts, include_breakpad_symbols,
+             include_symbol_archive, exclude_images, sdk_id):
   checkout = api.checkout.CheckoutResults(
       api=api,
       root_dir=api.path['start_dir'],
@@ -145,7 +150,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
       board=board,
       run_tests=False,
       product=product,
-      debug_symbol_bucket=gcs_bucket,
+      debug_symbol_bucket=debug_symbol_bucket,
       include_breakpad_symbols=include_breakpad_symbols,
       include_symbol_archive=include_symbol_archive,
       exclude_images=exclude_images,
@@ -203,8 +208,11 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
   except api.step.StepFailure:
     pass
 
+  if debug_symbol_bucket:
+    build.upload_debug_symbols(debug_symbol_bucket=debug_symbol_bucket,
+                               gcs_bucket=gcs_bucket)
   if gcs_bucket:
-    build.upload_results(gcs_bucket=gcs_bucket, debug_symbol_bucket=gcs_bucket)
+    build.upload_results(gcs_bucket=gcs_bucket)
 
   # Run the testsharder to collect test specifications and shard them.
   # Always create shards regardless test_in_shards in true or not.
@@ -367,6 +375,7 @@ def GenTests(api):
           run_tests=True,
           gcs_bucket='###fuchsia-build###',
           checkout_snapshot=True,
+          debug_symbol_bucket='debug-symbols',
       ),
   )
 
@@ -379,6 +388,7 @@ def GenTests(api):
           run_tests=True,
           gcs_bucket='###fuchsia-build###',
           release_version='0.20190618.0.1',
+          debug_symbol_bucket='debug-symbols',
       ),
   )
 

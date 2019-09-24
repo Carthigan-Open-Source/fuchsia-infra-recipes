@@ -2246,15 +2246,19 @@
     "name": "check filesystem sizes"
   },
   {
-    "cmd": [],
-    "name": "upload build results"
+    "cmd": [
+      "[START_DIR]/out/default/linux_x64/upload_debug_symbols",
+      "-bucket",
+      "debug-symbols",
+      "-upload-record",
+      "[CLEANUP]/debug-binaries.txt",
+      "[START_DIR]"
+    ],
+    "name": "upload debug symbols"
   },
   {
     "cmd": [],
-    "name": "upload build results.ensure gsutil",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "ensure gsutil"
   },
   {
     "cmd": [
@@ -2268,9 +2272,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "upload build results.ensure gsutil.ensure_installed",
+    "name": "ensure gsutil.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -2283,6 +2287,29 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/debug-binaries.txt",
+      "gs://###fuchsia-build###/builds/8945511751514863184/debug-binaries.txt"
+    ],
+    "infra_step": true,
+    "name": "upload debug-binaries.txt to ###fuchsia-build###",
+    "~followup_annotations": [
+      "@@@STEP_LINK@debug-binaries.txt@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/debug-binaries.txt@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload build results"
   },
   {
     "cmd": [
@@ -2519,40 +2546,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@blobstats@https://console.cloud.google.com/storage/browser/###fuchsia-build###/builds/8945511751514863184/blobstats@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/upload_debug_symbols",
-      "-bucket",
-      "###fuchsia-build###",
-      "-upload-record",
-      "[CLEANUP]/debug-binaries.txt",
-      "[START_DIR]"
-    ],
-    "name": "upload build results.upload debug symbols",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[CLEANUP]/debug-binaries.txt",
-      "gs://###fuchsia-build###/builds/8945511751514863184/debug-binaries.txt"
-    ],
-    "infra_step": true,
-    "name": "upload build results.upload debug-binaries.txt to ###fuchsia-build###",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@debug-binaries.txt@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/debug-binaries.txt@@@"
     ]
   },
   {

@@ -27,6 +27,7 @@ DEPS = [
     'infra/jsonutil',
     'infra/spec',
     'infra/testsharder',
+    'infra/upload_debug_symbols',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -110,10 +111,16 @@ def RunSteps(api, parent_id, spec_msg):
     api.step.active_result.presentation.properties[
         ISOLATED_OUTPUT_KEY] = sdk_archive_isolated_hash
 
+  if spec.build.debug_symbol_bucket:
+    build.upload_debug_symbols(
+        debug_symbol_bucket=spec.build.debug_symbol_bucket,
+        gcs_bucket=spec.gcs_bucket if upload_results else None,
+        namespace=parent_id,
+    )
+
   if upload_results:
     build.upload_results(
         gcs_bucket=spec.gcs_bucket,
-        debug_symbol_bucket=spec.build.debug_symbol_bucket,
         namespace=parent_id,
     )
 
@@ -178,7 +185,8 @@ def GenTests(api):
                 run_tests=True,
                 test_in_shards=True,
                 requires_secrets=False,
-                gcs_bucket=None):
+                gcs_bucket=None,
+                debug_symbol_bucket='debug-symbols'):
     test_spec = None
     if run_tests:
       test_spec = Fuchsia.Test(
@@ -210,6 +218,7 @@ def GenTests(api):
             target='x64',
             include_symbol_archive=False,
             include_breakpad_symbols=False,
+            debug_symbol_bucket=debug_symbol_bucket,
         ),
         test=test_spec,
         gcs_bucket=gcs_bucket,

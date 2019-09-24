@@ -12,6 +12,7 @@
       "@@@STEP_LOG_LINE@spec_msg@  }, @@@",
       "@@@STEP_LOG_LINE@spec_msg@  \"build\": {@@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"product\": \"products/core.gni\", @@@",
+      "@@@STEP_LOG_LINE@spec_msg@    \"debug_symbol_bucket\": \"debug-symbols\", @@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"target\": \"x64\", @@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"build_type\": \"release\", @@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"board\": \"boards/x64.gni\"@@@",
@@ -1416,6 +1417,36 @@
     "name": "build.build fuchsia.fvm.blk extend",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/default/linux_x64/upload_debug_symbols",
+      "-bucket",
+      "debug-symbols",
+      "-upload-record",
+      "[CLEANUP]/debug-binaries.txt",
+      "[START_DIR]/fuchsia"
+    ],
+    "name": "upload debug symbols"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/debug-binaries.txt",
+      "gs://fuchsia-infra/builds/8945511751514863184/debug-binaries.txt"
+    ],
+    "infra_step": true,
+    "name": "upload debug-binaries.txt to fuchsia-infra",
+    "~followup_annotations": [
+      "@@@STEP_LINK@debug-binaries.txt@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/debug-binaries.txt@@@"
     ]
   },
   {

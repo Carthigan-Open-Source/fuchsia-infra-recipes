@@ -18,11 +18,12 @@
       "@@@STEP_LOG_LINE@spec_msg@    \"manifest\": \"minimal\"@@@",
       "@@@STEP_LOG_LINE@spec_msg@  }, @@@",
       "@@@STEP_LOG_LINE@spec_msg@  \"build\": {@@@",
-      "@@@STEP_LOG_LINE@spec_msg@    \"target\": \"x64\", @@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"product\": \"products/core.gni\", @@@",
+      "@@@STEP_LOG_LINE@spec_msg@    \"target\": \"x64\", @@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"run_tests\": true, @@@",
-      "@@@STEP_LOG_LINE@spec_msg@    \"build_type\": \"debug\", @@@",
-      "@@@STEP_LOG_LINE@spec_msg@    \"board\": \"boards/x64.gni\"@@@",
+      "@@@STEP_LOG_LINE@spec_msg@    \"debug_symbol_bucket\": \"debug-symbols\", @@@",
+      "@@@STEP_LOG_LINE@spec_msg@    \"board\": \"boards/x64.gni\", @@@",
+      "@@@STEP_LOG_LINE@spec_msg@    \"build_type\": \"debug\"@@@",
       "@@@STEP_LOG_LINE@spec_msg@  }@@@",
       "@@@STEP_LOG_LINE@spec_msg@}@@@",
       "@@@STEP_LOG_END@spec_msg@@@"
@@ -1454,6 +1455,15 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/default/linux_x64/upload_debug_symbols",
+      "-bucket",
+      "debug-symbols",
+      "[START_DIR]/fuchsia"
+    ],
+    "name": "upload debug symbols"
   },
   {
     "cmd": [],

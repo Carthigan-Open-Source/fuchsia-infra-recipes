@@ -16,6 +16,7 @@
       "@@@STEP_LOG_LINE@spec_msg@      \"sdk/archive/core.tar.gz\", @@@",
       "@@@STEP_LOG_LINE@spec_msg@      \"sdk/archive/fuchsia_dart.tar.gz\"@@@",
       "@@@STEP_LOG_LINE@spec_msg@    ], @@@",
+      "@@@STEP_LOG_LINE@spec_msg@    \"debug_symbol_bucket\": \"debug-symbols\", @@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"board\": \"boards/x64.gni\", @@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"sdk_subbuild\": true, @@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"build_type\": \"debug\"@@@",
@@ -1418,6 +1419,15 @@
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@",
       "@@@SET_BUILD_PROPERTY@isolated_output_hash@\"[dummy hash]\"@@@"
     ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/default/linux_x64/upload_debug_symbols",
+      "-bucket",
+      "debug-symbols",
+      "[START_DIR]/fuchsia"
+    ],
+    "name": "upload debug symbols"
   },
   {
     "cmd": [

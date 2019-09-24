@@ -18,6 +18,7 @@
       "@@@STEP_LOG_LINE@textproto@build {@@@",
       "@@@STEP_LOG_LINE@textproto@  build_type: \"release\"@@@",
       "@@@STEP_LOG_LINE@textproto@  board: \"boards/x64.gni\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  debug_symbol_bucket: \"debug-symbols\"@@@",
       "@@@STEP_LOG_LINE@textproto@  product: \"products/core.gni\"@@@",
       "@@@STEP_LOG_LINE@textproto@  target: \"x64\"@@@",
       "@@@STEP_LOG_LINE@textproto@  enforce_size_limits: true@@@",
@@ -1429,6 +1430,15 @@
       "@@@STEP_LOG_END@json.output@@@",
       "@@@SET_BUILD_PROPERTY@binary_sizes@{\"some-file\": 123}@@@"
     ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/default/linux_x64/upload_debug_symbols",
+      "-bucket",
+      "debug-symbols",
+      "[START_DIR]/fuchsia"
+    ],
+    "name": "upload debug symbols"
   },
   {
     "cmd": [],

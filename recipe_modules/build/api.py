@@ -239,6 +239,40 @@ class FuchsiaBuildResults(object):
       if error_messages:
         raise self._api.step.StepFailure('. '.join(error_messages))
 
+  def upload_debug_symbols(self,
+                           debug_symbol_bucket,
+                           gcs_bucket=None,
+                           namespace=None):
+    """Uploads debug symbols to Google Cloud Storage.
+
+    Args:
+      debug_symbol_bucket (str): GCS bucket name to upload debug symbols to.
+      gcs_bucket (str|None): GCS bucket to upload debug-binaries.txt record.
+        If None, do not create or upload the record.
+      namespace (str|None): A unique namespace for the GCS debug-binaries
+        record upload location. If None, the current build's ID is used.
+    """
+    assert debug_symbol_bucket
+    path = self._api.path['cleanup'].join(
+        'debug-binaries.txt') if gcs_bucket else None
+    self._api.upload_debug_symbols(
+        step_name='upload debug symbols',
+        upload_debug_symbols_path=self.tool('upload_debug_symbols'),
+        bucket=debug_symbol_bucket,
+        # Recursively walk checkout root to discover all debug symbols.
+        # NOTE: A subset of debug symbols are expected to be under the build
+        # directory, which is currently always under checkout root.
+        build_id_dirs=[self.checkout_root],
+        record=path,
+    )
+    if path:
+      self._api.upload.file_to_gcs(
+          source=path,
+          bucket=gcs_bucket,
+          subpath=self._api.path.basename(path),
+          namespace=namespace,
+      )
+
   def upload_results(self, gcs_bucket, namespace=None,
                      debug_symbol_bucket=None):
     """Uploads artifacts from the build to Google Cloud Storage.
@@ -247,7 +281,8 @@ class FuchsiaBuildResults(object):
       gcs_bucket (str): GCS bucket name to upload build results to.
       namespace (str|None): A unique namespace for the GCS upload location;
         if None, the current build's ID is used.
-      upload_debug_symbols (bool): Whether to upload debug symbols.
+      debug_symbol_bucket (str|None): GCS bucket name to upload debug symbols
+        to. If None, do not upload.
     """
     assert gcs_bucket
     with self._api.step.nest('upload build results'):
@@ -1120,29 +1155,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     self._upload_tracing_data(build_results, gcs_bucket, build_id)
     self._upload_fileystem_sizes(build_results)
     self._upload_blobstats_output(build_results, gcs_bucket, build_id)
-    if debug_symbol_bucket:
-      self._upload_debug_symbols(debug_symbol_bucket, build_results, gcs_bucket,
-                                 build_id)
-
-  def _upload_debug_symbols(self, debug_symbol_bucket, build_results,
-                            gcs_bucket, build_id):
-    path = self.m.path['cleanup'].join('debug-binaries.txt')
-    self.m.upload_debug_symbols(
-        step_name='upload debug symbols',
-        upload_debug_symbols_path=build_results.tool('upload_debug_symbols'),
-        bucket=debug_symbol_bucket,
-        # Recursively walk checkout root to discover all debug symbols.
-        # NOTE: A subset of debug symbols are expected to be under the build
-        # directory, which is currently always under checkout root.
-        build_id_dirs=[build_results.checkout_root],
-        record=path,
-    )
-    self.m.upload.file_to_gcs(
-        source=path,
-        bucket=gcs_bucket,
-        subpath=self.m.path.basename(path),
-        namespace=build_id,
-    )
 
   def _upload_package_snapshot(self, build_results, gcs_bucket, build_id):
     assert gcs_bucket
