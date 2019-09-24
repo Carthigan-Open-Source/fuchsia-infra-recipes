@@ -98,7 +98,7 @@ def RunSteps(api, project, manifest, remote, cipd_packages):
     for path in paths:
       api.tricium_analyze(path)
 
-  api.tricium.write_comments(dump=True)
+  api.tricium.write_comments()
 
 
 def GenTests(api):
