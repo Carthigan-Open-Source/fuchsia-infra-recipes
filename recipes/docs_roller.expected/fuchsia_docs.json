@@ -137,7 +137,7 @@
       "-run-hooks=false"
     ],
     "name": "checkout.jiri update",
-    "timeout": 2400,
+    "timeout": 1200,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
