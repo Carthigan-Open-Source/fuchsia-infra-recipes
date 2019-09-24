@@ -268,35 +268,6 @@
   {
     "cmd": [
       "cipd",
-      "search",
-      "fuchsia/tools/jiri/linux-amd64",
-      "-tag",
-      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/go/bin"
-      ]
-    },
-    "name": "linux-amd64.cipd search fuchsia/tools/jiri/linux-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
       "pkg-build",
       "-pkg-def",
       "{\"data\": [{\"file\": \"jiri\"}, {\"version_file\": \".versions/jiri.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/jiri/linux-amd64\", \"root\": \"[CLEANUP]/jiri_tmp_1\"}",
@@ -325,6 +296,35 @@
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/jiri/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "search",
+      "fuchsia/tools/jiri/linux-amd64",
+      "-tag",
+      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "linux",
+      "GOPATH": "[START_DIR]/go"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/go/bin"
+      ]
+    },
+    "name": "linux-amd64.cipd search fuchsia/tools/jiri/linux-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -367,81 +367,6 @@
   },
   {
     "cmd": [],
-    "name": "linux-amd64.ensure gsutil",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd/gsutil",
-      "-ensure-file",
-      "infra/gsutil version:4.41",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/go/bin"
-      ]
-    },
-    "infra_step": true,
-    "name": "linux-amd64.ensure gsutil.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.41----\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/gsutil\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[CLEANUP]/jiri_tmp_1/jiri",
-      "gs://fuchsia-build/jiri/linux-amd64/c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
-    ],
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/go/bin"
-      ]
-    },
-    "infra_step": true,
-    "name": "linux-amd64.gsutil cp",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia-build/jiri/linux-amd64/c22471f4e3f842ae18dd9adec82ed9eb78ed1127@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "linux-arm64"
   },
   {
@@ -468,35 +393,6 @@
     "name": "linux-arm64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "search",
-      "fuchsia/tools/jiri/linux-arm64",
-      "-tag",
-      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "env": {
-      "GOARCH": "arm64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/go/bin"
-      ]
-    },
-    "name": "linux-arm64.cipd search fuchsia/tools/jiri/linux-arm64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -530,6 +426,35 @@
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/jiri/linux-arm64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "search",
+      "fuchsia/tools/jiri/linux-arm64",
+      "-tag",
+      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "GOARCH": "arm64",
+      "GOOS": "linux",
+      "GOPATH": "[START_DIR]/go"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/go/bin"
+      ]
+    },
+    "name": "linux-arm64.cipd search fuchsia/tools/jiri/linux-arm64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -571,36 +496,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[CLEANUP]/jiri_tmp_1/jiri",
-      "gs://fuchsia-build/jiri/linux-arm64/c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
-    ],
-    "env": {
-      "GOARCH": "arm64",
-      "GOOS": "linux",
-      "GOPATH": "[START_DIR]/go"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/go/bin"
-      ]
-    },
-    "infra_step": true,
-    "name": "linux-arm64.gsutil cp",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia-build/jiri/linux-arm64/c22471f4e3f842ae18dd9adec82ed9eb78ed1127@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "mac-amd64"
   },
@@ -628,35 +523,6 @@
     "name": "mac-amd64.go build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "search",
-      "fuchsia/tools/jiri/mac-amd64",
-      "-tag",
-      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin",
-      "GOPATH": "[START_DIR]/go"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/go/bin"
-      ]
-    },
-    "name": "mac-amd64.cipd search fuchsia/tools/jiri/mac-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -697,6 +563,35 @@
   {
     "cmd": [
       "cipd",
+      "search",
+      "fuchsia/tools/jiri/mac-amd64",
+      "-tag",
+      "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "GOARCH": "amd64",
+      "GOOS": "darwin",
+      "GOPATH": "[START_DIR]/go"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/go/bin"
+      ]
+    },
+    "name": "mac-amd64.cipd search fuchsia/tools/jiri/mac-amd64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "pkg-register",
       "[CLEANUP]/jiri.cipd",
       "-ref",
@@ -728,36 +623,6 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[CLEANUP]/jiri_tmp_1/jiri",
-      "gs://fuchsia-build/jiri/darwin-amd64/c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
-    ],
-    "env": {
-      "GOARCH": "amd64",
-      "GOOS": "darwin",
-      "GOPATH": "[START_DIR]/go"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/go/bin"
-      ]
-    },
-    "infra_step": true,
-    "name": "mac-amd64.gsutil cp",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia-build/jiri/darwin-amd64/c22471f4e3f842ae18dd9adec82ed9eb78ed1127@@@"
     ]
   },
   {

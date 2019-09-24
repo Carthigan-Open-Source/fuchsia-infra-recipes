@@ -221,6 +221,48 @@
   },
   {
     "cmd": [
+      "make",
+      "-C",
+      "BaseTools"
+    ],
+    "cwd": "[START_DIR]/edk2",
+    "name": "build BaseTools"
+  },
+  {
+    "cmd": [
+      "./OvmfPkg/build.sh",
+      "--arch=X64",
+      "--buildtarget=RELEASE"
+    ],
+    "cwd": "[START_DIR]/edk2",
+    "name": "build OVMF binaries"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/ovmf.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/firmware/ovmf/amd64\", \"root\": \"[START_DIR]/edk2/Build/OvmfX64/RELEASE_GCC5/FV\"}",
+      "-out",
+      "[CLEANUP]/ovmf.cipd",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "build fuchsia/firmware/ovmf/amd64",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/firmware/ovmf/amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
       "cipd",
       "search",
       "fuchsia/firmware/ovmf/amd64",
@@ -229,7 +271,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/edk2",
     "name": "cipd search fuchsia/firmware/ovmf/amd64 git_revision:abc123",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -242,6 +283,10 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "Package is up-to-date"
   },
   {
     "name": "$result"

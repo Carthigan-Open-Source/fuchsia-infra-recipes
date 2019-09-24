@@ -12,6 +12,7 @@ DEPS = [
     'infra/checkout',
     'infra/fuchsia',
     'infra/jiri',
+    'infra/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -54,46 +55,6 @@ PROPERTIES = {
     'remote':
         Property(kind=str, help='Remote manifest repository'),
 }
-
-
-# TODO(IN-581): Extract common UploadPackage functionality to api.cipd
-def UploadPackage(api, bin_dir, bin_name, cipd_pkg_prefix, cipd_pkg_name,
-                  revision, remote, platform):
-  """Creates and uploads a CIPD package containing the tool at '$bin_dir/$bin_name'.
-
-  The tool is published to CIPD under the path '$cipd_pkg_prefix/$bin_name/$platform'
-
-  Args:
-    api: The RecipeApi object
-    bin_dir: The absolute path to the parent directory of bin_name.
-    bin_name: The name of the tool binary
-    cipd_pkg_prefix: The CIPD package prefix where the tool binary should be uploaded
-    cipd_pkg_name: The CIPD package path where the tool binary should be uploaded
-    revision: The revision at which the tool binary was built
-    remote: The git remote where code for the tool binary lives
-  """
-
-  cipd_pkg_name = cipd_pkg_name or '%s/%s/%s' % (cipd_pkg_prefix, bin_name,
-                                                 platform)
-  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if pins:
-    api.step('Package is up-to-date', cmd=None)
-    return
-
-  pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name,
-      package_root=bin_dir,
-  )
-  pkg_def.add_file(bin_dir.join(bin_name))
-
-  api.cipd.create_from_pkg(
-      pkg_def,
-      refs=['latest'],
-      tags={
-          'git_repository': remote,
-          'git_revision': revision,
-      },
-  )
 
 
 def GetBinPathComponents(api, build_dir, ninja_target):
@@ -158,8 +119,13 @@ def RunSteps(api, cipd_pkg_prefix, cipd_pkg_name, manifest, target,
     for ninja_target in ninja_targets:
       bin_dir, bin_name = GetBinPathComponents(api, build.fuchsia_build_dir,
                                                ninja_target)
-      UploadPackage(api, bin_dir, bin_name, cipd_pkg_prefix, cipd_pkg_name,
-                    revision, remote, platform)
+      api.upload.upload_cipd_package(
+          bin_name,
+          cipd_pkg_name or '%s/%s/%s' % (cipd_pkg_prefix, bin_name, platform),
+          bin_dir, [api.upload.FilePath(bin_dir.join(bin_name))],
+          {'git_revision': revision},
+          repository=remote,
+          install_mode=None)
 
 
 def GenTests(api):

@@ -6,6 +6,7 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    'infra/upload',
     'recipe_engine/archive',
     'recipe_engine/cipd',
     'recipe_engine/url',
@@ -42,34 +43,14 @@ def RunSteps(api, version):
       sdk_path = api.path['start_dir'].join('vulkansdk-%s' % platform)
       api.archive.extract('extract sdk', sdk_tarball, sdk_path)
 
-      cipd_pkg_name = 'fuchsia/third_party/vulkansdk/%s' % platform
       pkg_dir = sdk_path.join({
           'linux-amd64': version,
           'mac-amd64': 'vulkansdk-macos-' + version,
       }[platform])
-      pkg_def = api.cipd.PackageDefinition(
-          package_name=cipd_pkg_name, package_root=pkg_dir, install_mode='copy')
-      pkg_def.add_dir(pkg_dir)
-      pkg_def.add_version_file('.versions/vulkansdk.cipd_version')
-
-      cipd_pkg_file = api.path['cleanup'].join(platform + '.cipd')
-      api.cipd.build_from_pkg(
-          pkg_def=pkg_def,
-          output_package=cipd_pkg_file,
-      )
-
-      cipd_pins = api.cipd.search(cipd_pkg_name, 'version:' + version)
-      if cipd_pins:
-        api.step('Package is up-to-date', cmd=None)
-      else:
-        api.cipd.register(
-            package_name=cipd_pkg_name,
-            package_path=cipd_pkg_file,
-            refs=['latest'],
-            tags={
-                'version': version,
-            },
-        )
+      api.upload.upload_cipd_package(
+          'vulkansdk-%s' % platform,
+          'fuchsia/third_party/vulkansdk/%s' % platform, pkg_dir,
+          [api.upload.DirectoryPath(pkg_dir)], {'version': version})
 
 
 def GenTests(api):

@@ -7,6 +7,7 @@ from collections import namedtuple
 
 DEPS = [
     'infra/git',
+    'infra/upload',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',
@@ -149,38 +150,15 @@ def RunSteps(api):
             api.file.copy(filename, src_dir.join(*path), pkg_dir)
           api.file.copy(font.license[-1], src_dir.join(*font.license), pkg_dir)
 
-  cipd_pkg_name = 'fuchsia/third_party/fonts'
-  pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name,
-      package_root=cipd_pkg_dir,
-      install_mode='copy')
-  pkg_def.add_dir(cipd_pkg_dir)
-  pkg_def.add_version_file('.versions/fonts.cipd_version')
-
-  cipd_pkg_file = api.path['cleanup'].join('fonts.cipd')
-  api.cipd.build_from_pkg(
-      pkg_def=pkg_def,
-      output_package=cipd_pkg_file,
-  )
-
   git_repositories.sort()
   git_repository = ','.join(r for r, _ in git_repositories)
   git_revision = ','.join(r for _, r in git_repositories)
-
-  cipd_pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + git_revision)
-  if cipd_pins:
-    api.step('Package is up-to-date', cmd=None)
-    return
-
-  api.cipd.register(
-      package_name=cipd_pkg_name,
-      package_path=cipd_pkg_file,
-      refs=['latest'],
-      tags={
-          'git_repository': git_repository,
-          'git_revision': git_revision,
-      },
-  )
+  api.upload.upload_cipd_package(
+      'fonts',
+      'fuchsia/third_party/fonts',
+      cipd_pkg_dir, [api.upload.DirectoryPath(cipd_pkg_dir)],
+      {'git_revision': git_revision},
+      repository=git_repository)
 
 
 def GenTests(api):

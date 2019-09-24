@@ -11,6 +11,7 @@ DEPS = [
     'infra/go',
     'infra/gsutil',
     'infra/jiri',
+    'infra/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -112,40 +113,12 @@ def RunSteps(api, platform):
       'read go version', go_dir.join('VERSION'), test_data='go1.8').strip()
   assert go_version, 'Cannot determine Go version'
 
-  cipd_pkg_name = 'fuchsia/go/' + target_platform
-  pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name, package_root=go_dir, install_mode='copy')
-  pkg_def.add_dir(go_dir)
-  pkg_def.add_version_file('.versions/go.cipd_version')
-
-  cipd_pkg_file = api.path['cleanup'].join('go.cipd')
-
-  api.cipd.build_from_pkg(
-      pkg_def=pkg_def,
-      output_package=cipd_pkg_file,
-  )
-
-  cipd_pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if cipd_pins:
-    api.step('Package is up-to-date', cmd=None)
-    return
-
-  cipd_pin = api.cipd.register(
-      package_name=cipd_pkg_name,
-      package_path=cipd_pkg_file,
-      refs=['latest'],
-      tags={
-          'version': go_version,
-          'git_repository': repository,
-          'git_revision': revision,
-      },
-  )
-
-  api.gsutil.upload(
-      'fuchsia',
-      cipd_pkg_file,
-      api.gsutil.join('go', target_platform, cipd_pin.instance_id),
-      unauthenticated_url=True)
+  api.upload.upload_cipd_package(
+      'go',
+      'fuchsia/go/' + target_platform,
+      go_dir, [api.upload.DirectoryPath(go_dir)], {'git_revision': revision},
+      repository=repository,
+      extra_tags={'version': go_version})
 
 
 def GenTests(api):

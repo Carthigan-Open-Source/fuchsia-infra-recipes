@@ -1210,6 +1210,30 @@
   {
     "cmd": [
       "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"file\": \"json_validator\"}, {\"version_file\": \".versions/json_validator.cipd_version\"}], \"install_mode\": \"\", \"package\": \"fuchsia/tools/json_validator/${platform}\", \"root\": \"[START_DIR]/out/default/tools\"}",
+      "-out",
+      "[CLEANUP]/json_validator.cipd",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "build fuchsia/tools/json_validator/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/json_validator/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
       "search",
       "fuchsia/tools/json_validator/${platform}",
       "-tag",
@@ -1228,11 +1252,8 @@
   {
     "cmd": [
       "cipd",
-      "create",
-      "-pkg-def",
-      "{\"data\": [{\"file\": \"json_validator\"}], \"install_mode\": \"\", \"package\": \"fuchsia/tools/json_validator/${platform}\", \"root\": \"[START_DIR]/out/default/tools\"}",
-      "-hash-algo",
-      "sha256",
+      "pkg-register",
+      "[CLEANUP]/json_validator.cipd",
       "-ref",
       "latest",
       "-tag",
@@ -1242,9 +1263,8 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "create fuchsia/tools/json_validator/${platform}",
+    "name": "register fuchsia/tools/json_validator/${platform}",
     "~followup_annotations": [
-      "@@@STEP_TEXT@</br>pkg: fuchsia/tools/json_validator/resolved-platform</br>id: 40-chars-fake-of-the-package-instance_id@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",

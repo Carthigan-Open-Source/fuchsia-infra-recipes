@@ -13,6 +13,7 @@ DEPS = [
     'infra/goma',
     'infra/gsutil',
     'infra/macos_sdk',
+    'infra/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -105,51 +106,6 @@ def build_libxml2(api, host, target, destdir, env=None):
     ] + ['%s=%s' % (k, v) for k, v in env.iteritems()])
     api.step('build', ['make', '-j%d' % api.goma.jobs])
     api.step('install', ['make', 'install', 'DESTDIR=%s' % destdir])
-
-
-def upload_isolated(api, staging_dir):
-  isolated = api.isolated.isolated(staging_dir)
-  isolated.add_dir(staging_dir)
-  return isolated.archive('isolate')
-
-
-def upload_package(api, name, platform, staging_dir, version, revision, remote):
-  cipd_pkg_name = 'fuchsia/%s/%s' % (name, platform)
-  pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name, package_root=staging_dir, install_mode='copy')
-  pkg_def.add_dir(staging_dir)
-  pkg_def.add_version_file('.versions/clang.cipd_version')
-
-  cipd_pkg_file = api.path['cleanup'].join('clang.cipd')
-
-  api.cipd.build_from_pkg(
-      pkg_def=pkg_def,
-      output_package=cipd_pkg_file,
-  )
-
-  cipd_pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if cipd_pins:
-    api.step('Package is up-to-date', cmd=None)
-    return None
-
-  cipd_pin = api.cipd.register(
-      package_name=cipd_pkg_name,
-      package_path=cipd_pkg_file,
-      refs=['latest'],
-      tags={
-          'version': version,
-          'git_repository': remote,
-          'git_revision': revision,
-      },
-  )
-
-  api.gsutil.upload(
-      'fuchsia',
-      cipd_pkg_file,
-      api.gsutil.join(name, platform, cipd_pin.instance_id),
-      unauthenticated_url=True)
-
-  return cipd_pin.instance_id
 
 
 def RunSteps(api, repository, revision, platform):
@@ -470,17 +426,23 @@ def RunSteps(api, repository, revision, platform):
     properties.update({
         'build.clang_toolchain': {
             'type': 'isolated',
-            'instance': upload_isolated(api, pkg_dir),
+            'instance': api.upload.upload_isolated(pkg_dir),
         },
     })
   elif prod:
+    pkg_name = 'clang'
     properties.update({
         'build.clang_toolchain': {
             'type':
                 'cipd',
             'instance':
-                upload_package(api, 'clang', target_platform, pkg_dir,
-                               clang_version, revision, repository),
+                api.upload.upload_cipd_package(
+                    pkg_name,
+                    'fuchsia/%s/%s' % (pkg_name, target_platform),
+                    pkg_dir, [api.upload.DirectoryPath(pkg_dir)],
+                    {'git_revision': revision},
+                    repository=repository,
+                    extra_tags={'version': clang_version})
         },
     })
 

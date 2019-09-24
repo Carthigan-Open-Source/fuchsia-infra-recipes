@@ -507,27 +507,12 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CLEANUP]/fuchsia/third_party/bloaty"
-    ],
-    "infra_step": true,
-    "name": "ensure cipd dir"
-  },
-  {
-    "cmd": [
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"bloaty\"}, {\"version_file\": \".versions/fuchsia/third_party/bloaty/mac-amd64.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/bloaty/mac-amd64\", \"root\": \"[START_DIR]/bloaty_build\"}",
+      "{\"data\": [{\"file\": \"bloaty\"}, {\"version_file\": \".versions/bloaty.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/bloaty/mac-amd64\", \"root\": \"[START_DIR]/bloaty_build\"}",
       "-out",
-      "[CLEANUP]/fuchsia/third_party/bloaty/mac-amd64",
+      "[CLEANUP]/bloaty.cipd",
       "-hash-algo",
       "sha256",
       "-json-output",

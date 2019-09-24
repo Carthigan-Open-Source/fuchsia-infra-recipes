@@ -16,8 +16,8 @@ DEPS = [
     'infra/hash',
     'infra/jiri',
     'infra/tar',
+    'infra/upload',
     'recipe_engine/buildbucket',
-    'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',
     'recipe_engine/isolated',
@@ -410,22 +410,13 @@ def UploadArchive(api, gcs_archive_bucket, gcs_archive_path,
         name='upload new latest sdk_id')
 
   # Upload the SDK to CIPD as well.
-  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if pins:
-    api.step('Package is up-to-date', cmd=None)
-    return
-
-  pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name, package_root=out_dir, install_mode='copy')
-  pkg_def.add_dir(out_dir)
-
-  api.cipd.create_from_pkg(
-      pkg_def=pkg_def,
-      refs=['latest'],
-      tags={
-          'git_revision': revision,
-          'jiri_snapshot': sdk_id,
-      })
+  # The cipd_pkg_name should be of the form `some/path/pkg_name/platform`.
+  api.upload.upload_cipd_package(
+      cipd_pkg_name.split('/')[-2],
+      cipd_pkg_name,
+      out_dir, [api.upload.DirectoryPath(out_dir)], {'git_revision': revision},
+      repository=None,
+      extra_tags={'jiri_snapshot': sdk_id})
 
 
 def GenTests(api):

@@ -10,6 +10,7 @@ DEPS = [
     'infra/gitiles',
     'infra/goma',
     'infra/gsutil',
+    'infra/upload',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/isolated',
@@ -138,47 +139,6 @@ def cmake(api, cipd_dir, src_dir, platform, options=None, step_name='cmake'):
       '-DCMAKE_CXX_COMPILER_TARGET=%s' % target,
       '-DCMAKE_SYSROOT=%s' % platform_sysroot(api, cipd_dir, platform),
   ] + options + [src_dir])
-
-
-def upload_package(api, pkg_name, pkg_dir, repository, revision):
-  cipd_pkg_name = 'fuchsia/' + pkg_name
-  pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name, package_root=pkg_dir, install_mode='copy')
-  pkg_def.add_dir(pkg_dir)
-  pkg_def.add_version_file('.versions/%s.cipd_version' % cipd_pkg_name)
-
-  cipd_pkg_file = api.path['cleanup'].join(pkg_name.replace('/', '_') + '.cipd')
-  api.cipd.build_from_pkg(
-      pkg_def=pkg_def,
-      output_package=cipd_pkg_file,
-  )
-
-  cipd_pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if cipd_pins:
-    api.step('Package is up-to-date', cmd=None)
-    return
-
-  cipd_pin = api.cipd.register(
-      package_name=cipd_pkg_name,
-      package_path=cipd_pkg_file,
-      refs=['latest'],
-      tags={
-          'git_repository': repository,
-          'git_revision': revision,
-      },
-  )
-
-  api.gsutil.upload(
-      'fuchsia',
-      cipd_pkg_file,
-      api.gsutil.join(pkg_name, cipd_pin.instance_id),
-      unauthenticated_url=True)
-
-
-def upload_isolated(api, staging_dir):
-  isolated = api.isolated.isolated(staging_dir)
-  isolated.add_dir(staging_dir)
-  return isolated.archive('isolate')
 
 
 def automake(api, name, cipd_dir, pkg_dir, platform, host):
@@ -518,13 +478,17 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
   assert qemu_version, 'Cannot determine QEMU version'
 
   # Upload the installation to isolate.
-  isolated_hash = upload_isolated(api, install_dir)
+  isolated_hash = api.upload.upload_isolated(install_dir)
   api.step.active_result.presentation.step_text = isolated_hash
 
   if prod:
     # Upload the installation to CIPD for production builds.
-    upload_package(api, 'third_party/qemu/' + platform, install_dir, repository,
-                   revision)
+    api.upload.upload_cipd_package(
+        'qemu',
+        'fuchsia/third_party/qemu/' + platform,
+        install_dir, [api.upload.DirectoryPath(install_dir)],
+        {'git_revision': revision},
+        repository=repository)
 
 
 def RunSteps(api, repository, branch, revision, platform, prod):

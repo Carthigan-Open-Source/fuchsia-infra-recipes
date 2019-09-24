@@ -49,6 +49,25 @@ def RunSteps(api, upload_to_catapult, parent_build_id):
       namespace=parent_build_id,
   )
 
+  pkg_name = 'package'
+  upload_paths = [
+      api.upload.DirectoryPath(dir_path),
+      api.upload.FilePath(dir_path.join(pkg_name))
+  ]
+  api.upload.upload_isolated(dir_path, upload_paths)
+
+  cipd_pkg_name = 'cipd_dir/package/platform'
+  api.upload.upload_cipd_package(
+      pkg_name,
+      cipd_pkg_name,
+      dir_path,
+      upload_paths, {'git_revision': 'abc1234'},
+      'tools',
+      extra_tags={
+          'version': 'abc1234',
+          'extra_tag': 'value'
+      })
+
   if upload_to_catapult:
     catapult_dir = api.path.mkdtemp('catapult')
     catapult_file = catapult_dir.join('output.catapult_json')
@@ -59,7 +78,9 @@ def RunSteps(api, upload_to_catapult, parent_build_id):
 
 
 def GenTests(api):
-  yield api.test('basic')
+  yield (api.test('basic') + api.step_data(
+      'cipd search cipd_dir/package/platform git_revision:abc1234',
+      api.json.output({'result': []})))
   yield (api.test('upload_to_catapult') +
          api.properties(upload_to_catapult=True))
   yield (api.test('led_job') + api.properties(**{

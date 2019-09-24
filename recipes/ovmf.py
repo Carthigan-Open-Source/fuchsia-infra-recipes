@@ -11,6 +11,7 @@ this is only supported for x64.
 
 DEPS = [
     'infra/git',
+    'infra/upload',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/json',
@@ -18,8 +19,6 @@ DEPS = [
     'recipe_engine/raw_io',
     'recipe_engine/step',
 ]
-
-CIPD_PKG_NAME = 'fuchsia/firmware/ovmf/amd64'
 
 # Note that this recipe accepts no properties because the recipe itself is quite
 # specific, and its required configuration is encoded entirely in the logic.
@@ -31,33 +30,19 @@ def RunSteps(api):
   checkout_dir = api.path['start_dir'].join('edk2')
   revision = api.git.checkout(edk2_repo, checkout_dir)
   with api.context(cwd=checkout_dir):
-    # Check if a CIPD upload already exists at this revision.
-    pins = api.cipd.search(CIPD_PKG_NAME, tag='git_revision:%s' % revision)
-    if pins:
-      return
-
     # BaseTools binary is needed to build OVMF
     api.step('build BaseTools', ['make', '-C', 'BaseTools'])
     api.step('build OVMF binaries',
              ['./OvmfPkg/build.sh', '--arch=X64', '--buildtarget=RELEASE'])
 
   ovmf_bin_dir = checkout_dir.join('Build', 'OvmfX64', 'RELEASE_GCC5', 'FV')
-  cipd_pkg_file = api.path['cleanup'].join('ovmf.cipd')
-  api.cipd.build(
-      input_dir=ovmf_bin_dir,
-      package_name=CIPD_PKG_NAME,
-      output_package=cipd_pkg_file,
-      install_mode='copy',
-  )
-  api.cipd.register(
-      package_name=CIPD_PKG_NAME,
-      package_path=cipd_pkg_file,
-      refs=['latest'],
-      tags={
-          'git_repository': edk2_repo,
-          'git_revision': revision,
-      },
-  )
+
+  api.upload.upload_cipd_package(
+      'ovmf',
+      'fuchsia/firmware/ovmf/amd64',
+      ovmf_bin_dir, [api.upload.DirectoryPath(ovmf_bin_dir)],
+      {'git_revision': revision},
+      repository=edk2_repo)
 
 
 def GenTests(api):
@@ -67,9 +52,9 @@ def GenTests(api):
 
   yield (api.test('not yet built for current revision') + revision_data +
          api.override_step_data(
-             'cipd search %s git_revision:%s' %
-             (CIPD_PKG_NAME, revision), api.json.output({'result': []})))
+             'cipd search fuchsia/firmware/ovmf/amd64 git_revision:%s' %
+             revision, api.json.output({'result': []})))
   yield (api.test('already built for current revision') + revision_data +
          api.override_step_data(
-             'cipd search %s git_revision:%s' %
-             (CIPD_PKG_NAME, revision), api.cipd.example_search(CIPD_PKG_NAME)))
+             'cipd search fuchsia/firmware/ovmf/amd64 git_revision:%s' %
+             revision, api.cipd.example_search('fuchsia/firmware/ovmf/amd64')))

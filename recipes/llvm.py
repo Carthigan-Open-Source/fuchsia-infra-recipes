@@ -12,6 +12,7 @@ DEPS = [
     'infra/goma',
     'infra/gsutil',
     'infra/hash',
+    'infra/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -238,34 +239,12 @@ def RunSteps(api, repository, revision, platform, clang_toolchain):
   isolated.add_dir(pkg_dir)
   isolated.archive('isolate')
 
-  cipd_pkg_name = 'fuchsia/lib/llvm/%s' % platform
-  pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name, package_root=pkg_dir, install_mode='copy')
-  pkg_def.add_dir(pkg_dir)
-  pkg_def.add_version_file('.versions/llvm.cipd_version')
-
-  cipd_pkg_file = api.path['cleanup'].join('llvm.cipd')
-
-  api.cipd.build_from_pkg(
-      pkg_def=pkg_def,
-      output_package=cipd_pkg_file,
-  )
-
-  cipd_pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if cipd_pins:
-    api.step('Package is up-to-date', cmd=None)
-    return
-
-  api.cipd.register(
-      package_name=cipd_pkg_name,
-      package_path=cipd_pkg_file,
-      refs=['latest'],
-      tags={
-          'version': llvm_version,
-          'git_repository': repository,
-          'git_revision': revision,
-      },
-  )
+  api.upload.upload_cipd_package(
+      'llvm',
+      'fuchsia/lib/llvm/%s' % platform,
+      pkg_dir, [api.upload.DirectoryPath(pkg_dir)], {'git_revision': revision},
+      repository=repository,
+      extra_tags={'version': llvm_version})
 
 
 def GenTests(api):

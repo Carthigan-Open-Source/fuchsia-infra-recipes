@@ -12,6 +12,7 @@ DEPS = [
     'infra/git',
     'infra/go',
     'infra/gsutil',
+    'infra/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -39,37 +40,6 @@ GO_OS_ARCH = (
     ('linux', 'arm64'),
     ('darwin', 'amd64'),
 )
-
-
-def upload_package(api, name, platform, staging_dir, revision, remote):
-  cipd_pkg_name = 'fuchsia/tools/%s/%s' % (name, platform)
-  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if pins:
-    api.step('Package is up-to-date', cmd=None)
-    return
-
-  pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name,
-      package_root=staging_dir,
-      install_mode='copy',
-  )
-  pkg_def.add_file(staging_dir.join(name))
-  pkg_def.add_version_file('.versions/%s.cipd_version' % name)
-
-  cipd_pkg_file = api.path['cleanup'].join('%s.cipd' % name)
-  api.cipd.build_from_pkg(
-      pkg_def=pkg_def,
-      output_package=cipd_pkg_file,
-  )
-  api.cipd.register(
-      package_name=cipd_pkg_name,
-      package_path=cipd_pkg_file,
-      refs=['latest'],
-      tags={
-          'git_repository': remote,
-          'git_revision': revision,
-      },
-  )
 
 
 def RunSteps(api, project, manifest, remote):
@@ -125,14 +95,13 @@ def RunSteps(api, project, manifest, remote):
           api.go(*args)
 
           if not api.buildbucket_util.is_tryjob:
-            upload_package(api, 'jiri', platform, staging_dir, revision, remote)
-
-            api.gsutil.upload(
-                'fuchsia-build',
-                staging_dir.join('jiri'),
-                api.gsutil.join('jiri', '%s-%s' % (goos, goarch), revision),
-                unauthenticated_url=True,
-                ok_ret=(0, 1),
+            api.upload.upload_cipd_package(
+                'jiri',
+                'fuchsia/tools/jiri/%s' % platform,
+                staging_dir,
+                [api.upload.FilePath(staging_dir.join('jiri'))],
+                {'git_revision': revision},
+                repository=remote,
             )
 
 

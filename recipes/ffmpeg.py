@@ -12,6 +12,7 @@ DEPS = [
     'infra/fuchsia',
     'infra/gsutil',
     'infra/jiri',
+    'infra/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -109,18 +110,6 @@ def RunSteps(api, project):
   api.file.copy('copy license', ffmpeg_dir.join('LICENSE.md'),
                 docs_dir.join('LICENSE.md'))
 
-  cipd_pkg_name = 'fuchsia/lib/ffmpeg/fuchsia'
-  pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name, package_root=pkg_dir, install_mode='copy')
-  pkg_def.add_dir(pkg_dir)
-  pkg_def.add_version_file('.versions/ffmpeg.cipd_version')
-
-  cipd_pkg_file = api.path['cleanup'].join('ffmpeg.cipd')
-  api.cipd.build_from_pkg(
-      pkg_def=pkg_def,
-      output_package=cipd_pkg_file,
-  )
-
   if api.buildbucket_util.is_tryjob:
     return
 
@@ -129,19 +118,11 @@ def RunSteps(api, project):
     revision = api.jiri.project(['third_party/ffmpeg'
                                 ]).json.output[0]['revision']
 
-  cipd_pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if cipd_pins:
-    api.step('Package is up-to-date', cmd=None)
-  else:
-    api.cipd.register(
-        package_name=cipd_pkg_name,
-        package_path=cipd_pkg_file,
-        refs=['latest'],
-        tags={
-            'git_repository': REPOSITORY,
-            'git_revision': revision,
-        },
-    )
+  api.upload.upload_cipd_package(
+      'ffmpeg',
+      'fuchsia/lib/ffmpeg/fuchsia',
+      pkg_dir, [api.upload.DirectoryPath(pkg_dir)], {'git_revision': revision},
+      repository=REPOSITORY)
 
 
 def GenTests(api):

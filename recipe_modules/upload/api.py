@@ -5,8 +5,36 @@
 from recipe_engine import recipe_api
 
 
+class UploadPath(object):
+  """Represents a path to upload."""
+
+  def __init__(self, path):
+    self._path = path
+
+  @property
+  def path(self):
+    """The Path associated with this object."""
+    return self._path
+
+
+class DirectoryPath(UploadPath):
+  """Represents a Path to a directory."""
+
+  def add_to_package(self, pkg):
+    pkg.add_dir(self.path)
+
+
+class FilePath(UploadPath):
+  """Represents a Path to a file."""
+
+  def add_to_package(self, pkg):
+    pkg.add_file(self.path)
+
+
 class UploadApi(recipe_api.RecipeApi):
   """API for uploading build and test results."""
+  FilePath = FilePath
+  DirectoryPath = DirectoryPath
 
   def file_to_gcs(self, source, bucket, subpath, namespace=None):
     """Uploads a file to GCS under a subpath specific to the given build.
@@ -86,3 +114,84 @@ class UploadApi(recipe_api.RecipeApi):
     basename = self.m.path.basename(filepath)
     with self.m.step.nest('upload %s' % basename):
       self.m.catapult.upload(input_file=filepath, timeout='60s')
+
+  def upload_cipd_package(self,
+                          name,
+                          cipd_pkg_name,
+                          pkg_root,
+                          pkg_paths,
+                          search_tag,
+                          repository=None,
+                          install_mode='copy',
+                          extra_tags=None):
+    """Creates and uploads a CIPD package containing the tool at pkg_dir.
+
+    The tool is published to CIPD under the path cipd_pkg_name.
+
+    Args:
+      name (str): The name of the package.
+      cipd_pkg_name (str): The CIPD path to publish the package to.
+      pkg_root (Path): The absolute path to the parent directory of the package.
+      pkg_paths (list(UploadPath)): A list of UploadPath objects which specify
+        the paths to directories or files to upload.
+      search_tag (dict): The tag to search for the CIPD pin with. This should
+        contain one element and be either `git_revision` or `version`.
+      repository (str|None): The git repository where code for the package
+        lives.
+      install_mode (str|None): The install mode for the package.
+      extra_tags (dict|None): Extra tags to add to the package.
+    Returns:
+      The CIPDApi.Pin instance_id.
+    """
+    pkg_def = self.m.cipd.PackageDefinition(
+        package_name=str(cipd_pkg_name),
+        package_root=pkg_root,
+        install_mode=install_mode)
+    for path in pkg_paths:
+      path.add_to_package(pkg_def)
+    pkg_def.add_version_file('.versions/%s.cipd_version' % name)
+
+    cipd_pkg_file = self.m.path['cleanup'].join('%s.cipd' %
+                                                name.replace('/', '_'))
+
+    self.m.cipd.build_from_pkg(
+        pkg_def=pkg_def,
+        output_package=cipd_pkg_file,
+    )
+
+    assert len(search_tag) == 1, (
+        'search_tag must contain one (key: value) pair to search for.')
+    search_tag_key = search_tag.keys()[0]
+    search_tag_value = search_tag[search_tag_key]
+    cipd_pins = self.m.cipd.search(cipd_pkg_name,
+                                   '%s:%s' % (search_tag_key, search_tag_value))
+    if cipd_pins:
+      self.m.step('Package is up-to-date', cmd=None)
+      assert len(cipd_pins) == 1, '%s has too many pins' % cipd_pkg_name
+      return cipd_pins[0].instance_id
+
+    tags = {}
+    tags.update(search_tag)
+    if repository:
+      tags['git_repository'] = repository
+    if extra_tags:
+      tags.update(extra_tags)
+
+    cipd_pin = self.m.cipd.register(
+        package_name=cipd_pkg_name,
+        package_path=cipd_pkg_file,
+        refs=['latest'],
+        tags=tags,
+    )
+
+    return cipd_pin.instance_id
+
+  def upload_isolated(self, staging_dir, upload_paths=None):
+    """Returns the hash of the isolated tree created from the provided
+    staging_dir.
+    """
+    isolated = self.m.isolated.isolated(staging_dir)
+    upload_paths = upload_paths or [DirectoryPath(staging_dir)]
+    for path in upload_paths:
+      path.add_to_package(isolated)
+    return isolated.archive('isolate')

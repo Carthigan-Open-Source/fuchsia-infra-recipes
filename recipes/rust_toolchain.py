@@ -13,6 +13,7 @@ DEPS = [
     'infra/goma',
     'infra/jiri',
     'infra/macos_sdk',
+    'infra/upload',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/json',
@@ -268,34 +269,12 @@ def RunSteps(api, repository, branch, revision):
   assert m, 'Cannot determine Rust version'
   version = m.group(1)
 
-  cipd_pkg_name = 'fuchsia/rust/${platform}'
-  pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name, package_root=pkg_dir, install_mode='copy')
-  pkg_def.add_dir(pkg_dir)
-  pkg_def.add_version_file('.versions/rust.cipd_version')
-
-  cipd_pkg_file = api.path['cleanup'].join('rust.cipd')
-
-  api.cipd.build_from_pkg(
-      pkg_def=pkg_def,
-      output_package=cipd_pkg_file,
-  )
-
-  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if pins:
-    api.step('Package is up-to-date', cmd=None)
-    return
-
-  step_result = api.cipd.register(
-      package_name=cipd_pkg_name,
-      package_path=cipd_pkg_file,
-      refs=['latest'],
-      tags={
-          'version': version,
-          'git_repository': repository,
-          'git_revision': revision,
-      },
-  )
+  api.upload.upload_cipd_package(
+      'rust',
+      'fuchsia/rust/${platform}',
+      pkg_dir, [api.upload.DirectoryPath(pkg_dir)], {'git_revision': revision},
+      repository=repository,
+      extra_tags={'version': version})
 
 
 def GenTests(api):

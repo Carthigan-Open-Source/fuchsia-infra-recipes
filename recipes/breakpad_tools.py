@@ -8,6 +8,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     'infra/git',
     'infra/gitiles',
+    'infra/upload',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',
@@ -34,11 +35,6 @@ def RunSteps(api, url, ref):
   api.gitiles.ensure()
 
   revision = api.gitiles.refs(url).get(ref, None)
-  cipd_pkg_name = 'fuchsia/tools/breakpad/${platform}'
-  pins = api.cipd.search(cipd_pkg_name, 'git_revision:%s' % revision)
-  if pins:
-    api.step('Package is up-to-date', cmd=None)
-    return
 
   depot_tools_path = api.path['start_dir'].join('depot_tools')
   with api.context(infra_steps=True):
@@ -98,27 +94,14 @@ def RunSteps(api, url, ref):
   api.step('build', ['make', dump_syms_file, sym_upload_file])
 
   # Create a cipd package definition and then register the package.
-  pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name, package_root=build_dir, install_mode='copy')
-  pkg_def.add_file(dump_syms_file)
-  pkg_def.add_file(sym_upload_file)
-  pkg_def.add_version_file('.versions/breakpad-tools.cipd_version')
-
-  cipd_pkg_file = api.path['cleanup'].join('breakpad-tools.cipd')
-
-  api.cipd.build_from_pkg(
-      pkg_def=pkg_def,
-      output_package=cipd_pkg_file,
-  )
-  api.cipd.register(
-      package_name=cipd_pkg_name,
-      package_path=cipd_pkg_file,
-      refs=['latest'],
-      tags={
-          'git_repository': url,
-          'git_revision': revision,
-      },
-  )
+  api.upload.upload_cipd_package(
+      'breakpad-tools',
+      'fuchsia/tools/breakpad/${platform}',
+      build_dir, [
+          api.upload.FilePath(dump_syms_file),
+          api.upload.FilePath(sym_upload_file)
+      ], {'git_revision': revision},
+      repository=url)
 
 
 def GenTests(api):

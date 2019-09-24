@@ -11,6 +11,7 @@ DEPS = [
     'infra/go',
     'infra/goma',
     'infra/gsutil',
+    'infra/upload',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',
@@ -88,41 +89,6 @@ def cmake(api, cipd_dir, src_dir, platform, step_name='cmake'):
   ] + list(options) + [src_dir])
 
 
-def upload_package(api, pkg_name, pkg_file, pkg_dir, repository, revision):
-  pkg_def = api.cipd.PackageDefinition(
-      package_name=pkg_name, package_root=pkg_dir, install_mode='copy')
-  pkg_def.add_file(pkg_file)
-  pkg_def.add_version_file('.versions/%s.cipd_version' % pkg_name)
-
-  cipd_pkg_file = api.path['cleanup'].join(pkg_name)
-  api.file.ensure_directory('ensure cipd dir', api.path.dirname(cipd_pkg_file))
-  api.cipd.build_from_pkg(
-      pkg_def=pkg_def,
-      output_package=cipd_pkg_file,
-  )
-
-  cipd_pins = api.cipd.search(pkg_name, 'git_revision:' + revision)
-  if cipd_pins:
-    api.step('Package is up-to-date', cmd=None)
-    return
-
-  cipd_pin = api.cipd.register(
-      package_name=pkg_name,
-      package_path=cipd_pkg_file,
-      refs=['latest'],
-      tags={
-          'git_repository': repository,
-          'git_revision': revision,
-      },
-  )
-
-  api.gsutil.upload(
-      'fuchsia',
-      cipd_pkg_file,
-      api.gsutil.join(pkg_name, cipd_pin.instance_id),
-      unauthenticated_url=True)
-
-
 def RunSteps(api, repository, revision, platform):
   api.goma.ensure()
 
@@ -165,8 +131,13 @@ def RunSteps(api, repository, revision, platform):
       api.step('build', [cipd_dir.join('ninja'), '-j%d' % api.goma.jobs])
       api.step('test', [cipd_dir.join('ninja'), 'test'])
 
-  upload_package(api, "fuchsia/third_party/bloaty/" + target_platform,
-                 build_dir.join('bloaty'), build_dir, repository, revision)
+  api.upload.upload_cipd_package(
+      name='bloaty',
+      cipd_pkg_name='fuchsia/third_party/bloaty/' + target_platform,
+      pkg_root=build_dir,
+      pkg_paths=[api.upload.FilePath(build_dir.join('bloaty'))],
+      search_tag={'git_revision': revision},
+      repository=repository)
 
 
 def GenTests(api):

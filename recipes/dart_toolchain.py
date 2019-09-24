@@ -10,6 +10,7 @@ DEPS = [
     'infra/macos_sdk',
     'infra/git',
     'infra/goma',
+    'infra/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -213,34 +214,12 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
       test_data='2.0.0-edge.' + revision + '\n',
   ).strip()
 
-  cipd_pkg_name = 'fuchsia/dart-sdk/' + cipd_platform
-  pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name, package_root=pkg_dir, install_mode='copy')
-  pkg_def.add_dir(pkg_dir)
-  pkg_def.add_version_file('.versions/dart-sdk.cipd_version')
-
-  cipd_pkg_file = api.path['cleanup'].join('dart-sdk.cipd')
-
-  api.cipd.build_from_pkg(
-      pkg_def=pkg_def,
-      output_package=cipd_pkg_file,
-  )
-
-  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if pins:
-    api.step('Package is up-to-date', cmd=None)
-    return
-
-  step_result = api.cipd.register(
-      package_name=cipd_pkg_name,
-      package_path=cipd_pkg_file,
-      refs=['latest'],
-      tags={
-          'git_repository': repository,
-          'git_revision': revision,
-          'dart_sdk_version': dart_sdk_version,
-      },
-  )
+  api.upload.upload_cipd_package(
+      'dart-sdk',
+      'fuchsia/dart-sdk/' + cipd_platform,
+      pkg_dir, [api.upload.DirectoryPath(pkg_dir)], {'git_revision': revision},
+      repository,
+      extra_tags={'dart_sdk_version': dart_sdk_version})
 
 
 def GenTests(api):

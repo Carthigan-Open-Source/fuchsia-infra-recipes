@@ -13,6 +13,7 @@ DEPS = [
     'infra/hash',
     'infra/jiri',
     'infra/macos_sdk',
+    'infra/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -272,7 +273,6 @@ exec %s %s --sysroot=%s "$@"
   gcc_version = api.file.read_text('gcc version',
                                    gcc_dir.join('gcc', 'BASE-VER')).rstrip()
 
-  cipd_pkg_name = 'fuchsia/gcc/${platform}'
   cipd_git_repository = ','.join([GCC_GIT, BINUTILS_GIT])
   cipd_git_revision = ','.join([gcc_revision, binutils_revision])
 
@@ -286,33 +286,14 @@ exec %s %s --sysroot=%s "$@"
     cipd_git_repository += ',<salt>'
     cipd_git_revision += ',%s' % RECIPE_SALT
 
-  pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name, package_root=pkg_dir, install_mode='copy')
-  pkg_def.add_dir(pkg_dir)
-  pkg_def.add_version_file('.versions/gcc.cipd_version')
-
-  cipd_pkg_file = api.path['cleanup'].join('gcc.cipd')
-
-  api.cipd.build_from_pkg(
-      pkg_def=pkg_def,
-      output_package=cipd_pkg_file,
-  )
-
-  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + cipd_git_revision)
-  if pins:
-    api.step('Package is up-to-date', cmd=None)
-    return
-
-  step_result = api.cipd.register(
-      package_name=cipd_pkg_name,
-      package_path=cipd_pkg_file,
-      refs=['latest'],
-      tags={
-          'version': ','.join([gcc_version, binutils_version]),
-          'git_repository': cipd_git_repository,
-          'git_revision': cipd_git_revision,
-      },
-  )
+  version = ','.join([gcc_version, binutils_version])
+  api.upload.upload_cipd_package(
+      'gcc',
+      'fuchsia/gcc/${platform}',
+      pkg_dir, [api.upload.DirectoryPath(pkg_dir)],
+      {'git_revision': cipd_git_revision},
+      repository=cipd_git_repository,
+      extra_tags={'version': version})
 
 
 def GenTests(api):

@@ -6,6 +6,7 @@
 DEPS = [
     'infra/git',
     'infra/macos_sdk',
+    'infra/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -20,41 +21,6 @@ DEPS = [
 ]
 
 REPO_CIPD_PKG = ('fuchsia/third_party/repo', 'version:1.13.2', 'repo')
-
-
-def upload_isolated(api, pkg_dir):
-  isolated = api.isolated.isolated(pkg_dir)
-  isolated.add_dir(pkg_dir)
-  return isolated.archive('isolate')
-
-
-def upload_package(api, pkg_name, pkg_dir, repository, revision):
-  cipd_pkg_name = 'fuchsia/' + pkg_name
-  pkg_def = api.cipd.PackageDefinition(
-      package_name=cipd_pkg_name, package_root=pkg_dir, install_mode='copy')
-  pkg_def.add_dir(pkg_dir)
-  pkg_def.add_version_file('.versions/%s.cipd_version' % cipd_pkg_name)
-
-  cipd_pkg_file = api.path['cleanup'].join(pkg_name.replace('/', '_') + '.cipd')
-  api.cipd.build_from_pkg(
-      pkg_def=pkg_def,
-      output_package=cipd_pkg_file,
-  )
-
-  cipd_pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if cipd_pins:
-    api.step('Package is up-to-date', cmd=None)
-    return
-
-  api.cipd.register(
-      package_name=cipd_pkg_name,
-      package_path=cipd_pkg_file,
-      refs=['latest'],
-      tags={
-          'git_repository': repository,
-          'git_revision': revision,
-      },
-  )
 
 
 def RunSteps(api):
@@ -95,7 +61,7 @@ def RunSteps(api):
 
   pkg_dir = qemu_dir.join('objs', 'distribution', 'emulator')
 
-  upload_isolated(api, pkg_dir)
+  api.upload.upload_isolated(pkg_dir)
 
   if api.buildbucket.builder_id.bucket == 'prod':
     host_platform = '%s-%s' % (api.platform.name.replace('win', 'windows'), {
@@ -109,8 +75,12 @@ def RunSteps(api):
         },
     }[api.platform.arch][api.platform.bits])
 
-    upload_package(api, 'third_party/aemu/' + host_platform, pkg_dir,
-                   repository, revision)
+    api.upload.upload_cipd_package(
+        'aemu',
+        'fuchsia/third_party/aemu/' + host_platform,
+        pkg_dir, [api.upload.DirectoryPath(pkg_dir)],
+        {'git_revision': revision},
+        repository=repository)
 
 
 def GenTests(api):

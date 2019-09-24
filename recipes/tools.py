@@ -12,6 +12,7 @@ DEPS = [
     'infra/jiri',
     'infra/git',
     'infra/go',
+    'infra/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -42,49 +43,6 @@ GO_OS_ARCH = (
     ('linux', 'arm64'),
     ('darwin', 'amd64'),
 )
-
-
-def upload_isolated(api, staging_dir):
-  isolated = api.isolated.isolated(staging_dir)
-  isolated.add_dir(staging_dir)
-  return isolated.archive('isolate')
-
-
-def upload_package(api, project, name, platform, staging_dir, revision, remote):
-  gitiles_commit = api.buildbucket.build.input.gitiles_commit
-  assert gitiles_commit.host, 'we should only be uploading to CIPD in CI'
-
-  cipd_dir = gitiles_commit.host.split('.')[0].replace('-', '_')
-  cipd_pkg_name = '%s/%s/%s/%s' % (cipd_dir, os.path.basename(project), name,
-                                   platform)
-  pkg_def = api.cipd.PackageDefinition(
-      package_name=str(cipd_pkg_name),
-      package_root=staging_dir,
-      install_mode='copy',
-  )
-  pkg_def.add_file(staging_dir.join(name))
-  pkg_def.add_version_file('.versions/%s.cipd_version' % name)
-
-  cipd_pkg_file = api.path['cleanup'].join('%s.cipd' % name)
-  api.cipd.build_from_pkg(
-      pkg_def=pkg_def,
-      output_package=cipd_pkg_file,
-  )
-
-  pins = api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
-  if pins:
-    api.step('Package is up-to-date', cmd=None)
-    return
-
-  api.cipd.register(
-      package_name=cipd_pkg_name,
-      package_path=cipd_pkg_file,
-      refs=['latest'],
-      tags={
-          'git_repository': remote,
-          'git_revision': revision,
-      },
-  )
 
 
 def list_main_packages(api, path):
@@ -158,10 +116,19 @@ def RunSteps(api, project, manifest, remote, publish):
 
             # Upload the outputs.
             if publish:
-              upload_package(api, project, name, platform, staging_dir,
-                             revision, remote)
+              gitiles_commit = api.buildbucket.build.input.gitiles_commit
+              assert gitiles_commit.host, 'we should only be uploading to CIPD in CI'
+
+              cipd_dir = gitiles_commit.host.split('.')[0].replace('-', '_')
+              api.upload.upload_cipd_package(
+                  name,
+                  '%s/%s/%s/%s' %
+                  (cipd_dir, os.path.basename(project), name, platform),
+                  staging_dir, [api.upload.FilePath(staging_dir.join(name))],
+                  {'git_revision': revision},
+                  repository=remote)
             else:
-              upload_isolated(api, staging_dir)
+              api.upload.upload_isolated(staging_dir)
 
 
 def GenTests(api):

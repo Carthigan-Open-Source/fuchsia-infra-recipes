@@ -3238,30 +3238,6 @@
     "name": "copy license"
   },
   {
-    "cmd": [
-      "cipd",
-      "pkg-build",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/ffmpeg.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/lib/ffmpeg/fuchsia\", \"root\": \"[CLEANUP]/ffmpeg_tmp_1/root\"}",
-      "-out",
-      "[CLEANUP]/ffmpeg.cipd",
-      "-hash-algo",
-      "sha256",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "name": "build fuchsia/lib/ffmpeg/fuchsia",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/lib/ffmpeg/fuchsia\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
     "name": "$result"
   }
 ]
