@@ -347,6 +347,13 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             'os': os,
             'path': '%s_%s/upload_debug_symbols' % (os, cpu),
         },
+        {
+            'cpu': cpu,
+            'label': '//tools/artifactory',
+            'name': 'artifactory',
+            'os': os,
+            'path': '%s_%s/artifactory' % (os, cpu),
+        },
     ]
 
   def mock_zircon_instructions(self):
