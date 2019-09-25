@@ -21,6 +21,7 @@ BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
 TEST_MULTIPLIER_KEY = 'MULTIPLY'
 
 DEPS = [
+    'infra/assembly',
     'infra/build',
     'infra/build_input_resolver',
     'infra/buildbucket_util',
@@ -231,6 +232,13 @@ def RunSteps(api, spec_remote):
         gcs_bucket=spec.gcs_bucket if upload_results else None,
     )
 
+  if spec.build.artifact_gcs_bucket:
+    api.assembly.upload(
+        'upload artifacts',
+        build=build,
+        gcs_bucket=spec.build.artifact_gcs_bucket,
+    )
+
   if upload_results:
     build.upload_results(gcs_bucket=spec.gcs_bucket)
 
@@ -428,6 +436,7 @@ def GenTests(api):
                 include_breakpad_symbols=include_breakpad_symbols,
                 debug_symbol_bucket=debug_symbol_bucket,
                 enforce_size_limits=enforce_size_limits,
+                artifact_gcs_bucket='fuchsia-infra-artifacts',
             ),
             test=test_spec,
             gcs_bucket=gcs_bucket,

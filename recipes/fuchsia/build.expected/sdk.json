@@ -10,6 +10,7 @@
       "@@@STEP_LOG_LINE@spec_msg@    \"manifest\": \"minimal\"@@@",
       "@@@STEP_LOG_LINE@spec_msg@  }, @@@",
       "@@@STEP_LOG_LINE@spec_msg@  \"build\": {@@@",
+      "@@@STEP_LOG_LINE@spec_msg@    \"artifact_gcs_bucket\": \"fuchsia-infra-artifacts\", @@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"product\": \"products/core.gni\", @@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"target\": \"x64\", @@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"ninja_targets\": [@@@",
@@ -1456,6 +1457,17 @@
       "[START_DIR]/fuchsia"
     ],
     "name": "upload debug symbols"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/default/linux_x64/artifactory",
+      "-root",
+      "gs://fuchsia-infra-artifacts",
+      "-uuid",
+      "8945511751514863184",
+      "[START_DIR]/fuchsia/out/default"
+    ],
+    "name": "upload artifacts"
   },
   {
     "cmd": [

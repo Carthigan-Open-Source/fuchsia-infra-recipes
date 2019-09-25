@@ -19,6 +19,7 @@ ISOLATE_STEP_NAME = 'isolate artifacts'
 ISOLATED_OUTPUT_KEY = 'isolated_output_hash'
 
 DEPS = [
+    'infra/assembly',
     'infra/build',
     'infra/buildbucket_util',
     'infra/checkout',
@@ -102,8 +103,10 @@ def RunSteps(api, parent_id, spec_msg):
   if spec.build.sdk_subbuild:
     sdk_archive_path = build.fuchsia_build_dir.join('sdk', 'archive')
     isolated = api.isolated.isolated(sdk_archive_path)
-    sdk_ninja_targets = [target for target in spec.build.ninja_targets
-                         if target.startswith('sdk/archive')]
+    sdk_ninja_targets = [
+        target for target in spec.build.ninja_targets
+        if target.startswith('sdk/archive')
+    ]
     for ninja_target in sdk_ninja_targets:
       isolated.add_file(
           path=build.fuchsia_build_dir.join(*ninja_target.split('/')))
@@ -116,6 +119,13 @@ def RunSteps(api, parent_id, spec_msg):
         debug_symbol_bucket=spec.build.debug_symbol_bucket,
         gcs_bucket=spec.gcs_bucket if upload_results else None,
         namespace=parent_id,
+    )
+
+  if spec.build.artifact_gcs_bucket:
+    api.assembly.upload(
+        'upload artifacts',
+        build,
+        gcs_bucket=spec.build.artifact_gcs_bucket,
     )
 
   if upload_results:
@@ -219,6 +229,7 @@ def GenTests(api):
             include_symbol_archive=False,
             include_breakpad_symbols=False,
             debug_symbol_bucket=debug_symbol_bucket,
+            artifact_gcs_bucket='fuchsia-infra-artifacts',
         ),
         test=test_spec,
         gcs_bucket=gcs_bucket,
@@ -252,12 +263,10 @@ def GenTests(api):
   )
   # yapf: enable
 
-  yield (
-    api.checkout.test('sdk', tryjob=False) +
-    api.build.test('sdk', tryjob=False) +
-    spec_data(run_tests=False,
-              ninja_targets=['sdk/archive/core.tar.gz',
-                             'sdk/archive/fuchsia_dart.tar.gz'],
-              sdk_subbuild=True) +
-    api.properties(parent_id='sdk-id')
-  )
+  yield (api.checkout.test('sdk', tryjob=False) +
+         api.build.test('sdk', tryjob=False) + spec_data(
+             run_tests=False,
+             ninja_targets=[
+                 'sdk/archive/core.tar.gz', 'sdk/archive/fuchsia_dart.tar.gz'
+             ],
+             sdk_subbuild=True) + api.properties(parent_id='sdk-id'))

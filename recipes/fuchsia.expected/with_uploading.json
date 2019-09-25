@@ -22,6 +22,7 @@
       "@@@STEP_LOG_LINE@textproto@  product: \"products/core.gni\"@@@",
       "@@@STEP_LOG_LINE@textproto@  run_tests: true@@@",
       "@@@STEP_LOG_LINE@textproto@  target: \"x64\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  artifact_gcs_bucket: \"fuchsia-infra-artifacts\"@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
       "@@@STEP_LOG_LINE@textproto@test {@@@",
       "@@@STEP_LOG_LINE@textproto@  pool: \"fuchsia.tests\"@@@",
@@ -1556,6 +1557,17 @@
     "~followup_annotations": [
       "@@@STEP_LINK@debug-binaries.txt@https://storage.cloud.google.com/fuchsia-build/builds/8945511751514863184/debug-binaries.txt@@@"
     ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/default/linux_x64/artifactory",
+      "-root",
+      "gs://fuchsia-infra-artifacts",
+      "-uuid",
+      "8945511751514863184",
+      "[START_DIR]/fuchsia/out/default"
+    ],
+    "name": "upload artifacts"
   },
   {
     "cmd": [],

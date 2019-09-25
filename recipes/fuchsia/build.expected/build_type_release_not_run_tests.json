@@ -11,11 +11,12 @@
       "@@@STEP_LOG_LINE@spec_msg@    \"manifest\": \"minimal\"@@@",
       "@@@STEP_LOG_LINE@spec_msg@  }, @@@",
       "@@@STEP_LOG_LINE@spec_msg@  \"build\": {@@@",
+      "@@@STEP_LOG_LINE@spec_msg@    \"artifact_gcs_bucket\": \"fuchsia-infra-artifacts\", @@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"product\": \"products/core.gni\", @@@",
-      "@@@STEP_LOG_LINE@spec_msg@    \"debug_symbol_bucket\": \"debug-symbols\", @@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"target\": \"x64\", @@@",
-      "@@@STEP_LOG_LINE@spec_msg@    \"build_type\": \"release\", @@@",
-      "@@@STEP_LOG_LINE@spec_msg@    \"board\": \"boards/x64.gni\"@@@",
+      "@@@STEP_LOG_LINE@spec_msg@    \"debug_symbol_bucket\": \"debug-symbols\", @@@",
+      "@@@STEP_LOG_LINE@spec_msg@    \"board\": \"boards/x64.gni\", @@@",
+      "@@@STEP_LOG_LINE@spec_msg@    \"build_type\": \"release\"@@@",
       "@@@STEP_LOG_LINE@spec_msg@  }@@@",
       "@@@STEP_LOG_LINE@spec_msg@}@@@",
       "@@@STEP_LOG_END@spec_msg@@@"
@@ -1476,6 +1477,17 @@
     "~followup_annotations": [
       "@@@STEP_LINK@debug-binaries.txt@https://storage.cloud.google.com/fuchsia-infra/builds/8945511751514863184/debug-binaries.txt@@@"
     ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/default/linux_x64/artifactory",
+      "-root",
+      "gs://fuchsia-infra-artifacts",
+      "-uuid",
+      "8945511751514863184",
+      "[START_DIR]/fuchsia/out/default"
+    ],
+    "name": "upload artifacts"
   },
   {
     "cmd": [],
