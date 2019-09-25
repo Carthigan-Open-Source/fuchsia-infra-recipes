@@ -319,7 +319,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                            rebase_revision=None,
                            attributes=(),
                            is_release_version=False,
-                           timeout_secs=40 * 60):
+                           timeout_secs=30 * 60):
     """Uses Jiri to check out a Fuchsia project.
 
     The root of the checkout is returned via CheckoutResults.root_dir.

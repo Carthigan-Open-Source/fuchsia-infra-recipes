@@ -158,7 +158,7 @@
       "-fetch-packages=false"
     ],
     "name": "checkout.jiri update",
-    "timeout": 2400,
+    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
