@@ -740,7 +740,8 @@
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=1@@@"
+      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=1@@@",
+      "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
   },
   {
@@ -1011,7 +1012,8 @@
       "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
-      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=2@@@"
+      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=2@@@",
+      "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
   },
   {
@@ -1106,6 +1108,7 @@
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=1@@@",
+      "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -1170,6 +1173,7 @@
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=2@@@",
+      "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },

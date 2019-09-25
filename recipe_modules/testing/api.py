@@ -266,6 +266,9 @@ def create_task(api, *args, **kwargs):
       assert attempt.result
       result = attempt.result
 
+      if result.isolated_outputs:
+        attempt.task_outputs_link = result.isolated_outputs.url
+
       if result.state == self._api.swarming.TaskState.TIMED_OUT:
         attempt.failure_reason = 'timed out'
 
@@ -309,8 +312,6 @@ def create_task(api, *args, **kwargs):
 
       assert attempt.result
       result = attempt.result
-
-      attempt.test_outputs = result.isolated_outputs.url
 
       # Extract results if the task was not subject to an infra failure;
       # otherwise, a step failure will be raised on exiting the
@@ -456,6 +457,8 @@ def create_task(api, *args, **kwargs):
       """
 
       step.presentation.links['swarming task'] = attempt.task_ui_link
+      if attempt.task_outputs_link:
+        step.presentation.links['task outputs'] = attempt.task_outputs_link
 
       if attempt.failure_reason:
         step.presentation.step_summary_text = attempt.failure_reason
@@ -1601,6 +1604,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       parent_step.presentation.status = self.m.step.FAILURE
       raise self.m.step.StepFailure(
           'Found kernel panic. See symbolized output for details.')
+
+    if result.isolated_outputs:
+      parent_step.presentation.links[
+          'test_outputs'] = result.isolated_outputs.url
 
     try:
       result.analyze()
