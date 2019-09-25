@@ -160,7 +160,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri update",
-    "timeout": 1200,
+    "timeout": 2400,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -202,7 +202,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "checkout.jiri update (2)",
-    "timeout": 1200,
+    "timeout": 2400,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -427,7 +427,7 @@
       "-run-hooks=false"
     ],
     "name": "checkout fuchsia.checkout.jiri update",
-    "timeout": 1200,
+    "timeout": 2400,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
