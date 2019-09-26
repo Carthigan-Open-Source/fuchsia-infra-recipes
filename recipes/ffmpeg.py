@@ -31,7 +31,7 @@ SOURCE_PATTERNS = ['fuchsia/config/**/*', 'lib*/*.h']
 
 TARGETS = ['arm64', 'x64']
 
-VARIANTS = ['lto', 'thinlto', 'profile', 'asan', 'ubsan']
+VARIANTS = ['lto', 'thinlto', 'profile', 'asan', 'ubsan', 'asan-ubsan']
 
 PROPERTIES = {
     'project':
