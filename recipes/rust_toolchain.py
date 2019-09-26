@@ -159,15 +159,6 @@ def RunSteps(api, repository, branch, revision):
     rust_dir = api.path['start_dir'].join('rust')
     api.git.checkout(repository, rust_dir, ref=revision, recursive=True)
 
-  # get clang resource dir path (for libunwind)
-  step_result = api.step(
-      'clang resource dir',
-      [cipd_dir.join('bin', 'clang'), '-print-resource-dir'],
-      stdout=api.raw_io.output(name='resource-dir', add_output_log=True),
-      step_test_data=lambda: api.raw_io.test_api.stream_output(
-          str(cipd_dir.join('lib', 'clang', '8.0.0'))))
-  clang_resource_dir = step_result.stdout.strip()
-
   # build rust
   staging_dir = api.path.mkdtemp('rust')
   build_dir = staging_dir.join('build')
@@ -184,8 +175,8 @@ def RunSteps(api, repository, branch, revision):
       step_result = api.step(
           'xcrun', ['xcrun', '--show-sdk-path'],
           stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
-          step_test_data=lambda: api.raw_io.test_api.stream_output(
-              '/some/xcode/path'))
+          step_test_data=
+          lambda: api.raw_io.test_api.stream_output('/some/xcode/path'))
       host_sysroot = step_result.stdout.strip()
     else:  # pragma: no cover
       assert False, "unsupported platform"
@@ -210,48 +201,39 @@ def RunSteps(api, repository, branch, revision):
              if api.platform.is_mac else ' -static-libstdc++ -ldl -lpthread'),
         ))
 
-    cargo_dir = staging_dir.join('.cargo')
-    api.file.ensure_directory('.cargo', cargo_dir)
-    api.file.write_text(
-        'write config',
-        cargo_dir.join('config'),
-        CARGO_CONFIG.format(
-            ar=cipd_dir.join('bin', 'llvm-ar'),
-            x86_64_sysroot=sdk_dir.join('arch', 'x64', 'sysroot'),
-            aarch64_sysroot=sdk_dir.join('arch', 'arm64', 'sysroot'),
-            x86_64_lib=sdk_dir.join('arch', 'x64', 'lib'),
-            aarch64_lib=sdk_dir.join('arch', 'arm64', 'lib'),
-            clang_resource_dir=clang_resource_dir,
-        ),
-    )
-
     env = {
-        'CARGO_HOME': cargo_dir,
         'CFG_VERSION': revision,
         'RUST_BACKTRACE': 1,
     }
 
     for gn_arch, tc_arch in TARGET_TO_ARCH.iteritems():
-      env['CC_%s-fuchsia' % tc_arch] = cipd_dir.join('bin', 'clang')
-      env['CXX_%s-fuchsia' % tc_arch] = cipd_dir.join('bin', 'clang++')
-      env['CFLAGS_%s-fuchsia' %
-          tc_arch] = ('--target=%s-fuchsia --sysroot=%s -I%s' % (
-              tc_arch,
-              sdk_dir.join('arch', gn_arch, 'sysroot'),
-              sdk_dir.join('pkg', 'fdio', 'include'),
-          ))
-      env['CXXFLAGS_%s-fuchsia' %
-          tc_arch] = ('--target=%s-fuchsia --sysroot=%s -I%s' % (
-              tc_arch,
-              sdk_dir.join('arch', gn_arch, 'sysroot'),
-              sdk_dir.join('pkg', 'fdio', 'include'),
-          ))
-      env['LDFLAGS_%s-fuchsia' %
-          tc_arch] = ('--target=%s-fuchsia --sysroot=%s -L%s' % (
-              tc_arch,
-              sdk_dir.join('arch', gn_arch, 'sysroot'),
-              sdk_dir.join('arch', gn_arch, 'lib'),
-          ))
+      triple = '%s-fuchsia' % tc_arch
+      triple_lower = triple.replace('-', '_').lower()
+      triple_upper = triple_lower.upper()
+      env['CC_%s' % triple_lower] = cipd_dir.join('bin', 'clang')
+      env['CXX_%s' % triple_lower] = cipd_dir.join('bin', 'clang++')
+      env['CFLAGS_%s' % triple_lower] = ('--target=%s --sysroot=%s -I%s' % (
+          triple,
+          sdk_dir.join('arch', gn_arch, 'sysroot'),
+          sdk_dir.join('pkg', 'fdio', 'include'),
+      ))
+      env['CXXFLAGS_%s' % triple_lower] = ('--target=%s --sysroot=%s -I%s' % (
+          triple,
+          sdk_dir.join('arch', gn_arch, 'sysroot'),
+          sdk_dir.join('pkg', 'fdio', 'include'),
+      ))
+      env['LDFLAGS_%s' % triple_lower] = ('--target=%s --sysroot=%s -L%s' % (
+          triple,
+          sdk_dir.join('arch', gn_arch, 'sysroot'),
+          sdk_dir.join('arch', gn_arch, 'lib'),
+      ))
+      env['CARGO_TARGET_%s_AR' % triple_upper] = cipd_dir.join('bin', 'llvm-ar')
+      env['CARGO_TARGET_%s_RUSTFLAGS' % triple_upper] = ' '.join([
+          '-C link-arg=--sysroot=%s' % sdk_dir.join('arch', gn_arch, 'sysroot'),
+          '-C link-arg=-L%s/lib' % sdk_dir.join('arch', gn_arch, 'sysroot'),
+          '-C link-arg=-L%s' % sdk_dir.join('arch', gn_arch, 'lib'),
+      ])
+
     env_prefixes = {'PATH': [cipd_dir, cipd_dir.join('bin')]}
     with api.context(cwd=build_dir, env=env, env_prefixes=env_prefixes):
       api.python(
@@ -263,8 +245,9 @@ def RunSteps(api, repository, branch, revision):
   step_result = api.step(
       'rust version', [pkg_dir.join('bin', 'rustc'), '--version'],
       stdout=api.raw_io.output(),
-      step_test_data=lambda: api.raw_io.test_api.stream_output(
-          'rustc 1.19.0-nightly (75b056812 2017-05-15)'))
+      step_test_data=
+      lambda: api.raw_io.test_api.stream_output('rustc 1.19.0-nightly (75b056812 2017-05-15)')
+  )
   m = re.search(r'rustc ([0-9a-z.-]+)', step_result.stdout)
   assert m, 'Cannot determine Rust version'
   version = m.group(1)
@@ -280,10 +263,12 @@ def RunSteps(api, repository, branch, revision):
 def GenTests(api):
   revision = '75b05681239cb309a23fcb4f8864f177e5aa62da'
   for platform in ('linux', 'mac'):
-    yield (api.test(platform) + api.platform.name(platform) +
-           api.gitiles.refs('refs', ('refs/heads/master', revision)))
-    yield (api.test(platform + '_new') + api.platform.name(platform) +
-           api.gitiles.refs('refs', ('refs/heads/master', revision)) +
-           api.step_data(
-               'cipd search fuchsia/rust/${platform} ' + 'git_revision:' +
-               revision, api.json.output({'result': []})))
+    yield (api.test(platform) + api.platform.name(platform) + api.gitiles.refs(
+        'refs', ('refs/heads/master', revision)))
+    yield (api.test(platform + '_new') +
+           api.platform.name(platform) + api.gitiles.refs(
+               'refs', ('refs/heads/master', revision)) + api.step_data(
+                   'cipd search fuchsia/rust/${platform} ' + 'git_revision:' +
+                   revision, api.json.output({
+                       'result': []
+                   })))

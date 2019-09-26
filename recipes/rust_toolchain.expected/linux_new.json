@@ -371,17 +371,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/bin/clang",
-      "-print-resource-dir"
-    ],
-    "name": "clang resource dir",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@raw_io.output[resource-dir]@[START_DIR]/cipd/lib/clang/8.0.0@@@",
-      "@@@STEP_LOG_END@raw_io.output[resource-dir]@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -532,54 +521,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[CLEANUP]/rust_tmp_1/.cargo"
-    ],
-    "infra_step": true,
-    "name": ".cargo"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "\n[target.x86_64-fuchsia]\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nrustflags = [\n  \"-C\", \"link-arg=--sysroot=[START_DIR]/cipd/sdk/arch/x64/sysroot\",\n  \"-C\", \"link-arg=-L[START_DIR]/cipd/sdk/arch/x64/sysroot/lib\",\n  \"-C\", \"link-arg=-L[START_DIR]/cipd/sdk/arch/x64/lib\",\n]\n\n[target.aarch64-fuchsia]\nar = \"[START_DIR]/cipd/bin/llvm-ar\"\nrustflags = [\n  \"-C\", \"link-arg=--sysroot=[START_DIR]/cipd/sdk/arch/arm64/sysroot\",\n  \"-C\", \"link-arg=-L[START_DIR]/cipd/sdk/arch/arm64/sysroot/lib\",\n  \"-C\", \"link-arg=-L[START_DIR]/cipd/sdk/arch/arm64/lib\",\n]\n",
-      "[CLEANUP]/rust_tmp_1/.cargo/config"
-    ],
-    "infra_step": true,
-    "name": "write config",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@config@@@@",
-      "@@@STEP_LOG_LINE@config@[target.x86_64-fuchsia]@@@",
-      "@@@STEP_LOG_LINE@config@ar = \"[START_DIR]/cipd/bin/llvm-ar\"@@@",
-      "@@@STEP_LOG_LINE@config@rustflags = [@@@",
-      "@@@STEP_LOG_LINE@config@  \"-C\", \"link-arg=--sysroot=[START_DIR]/cipd/sdk/arch/x64/sysroot\",@@@",
-      "@@@STEP_LOG_LINE@config@  \"-C\", \"link-arg=-L[START_DIR]/cipd/sdk/arch/x64/sysroot/lib\",@@@",
-      "@@@STEP_LOG_LINE@config@  \"-C\", \"link-arg=-L[START_DIR]/cipd/sdk/arch/x64/lib\",@@@",
-      "@@@STEP_LOG_LINE@config@]@@@",
-      "@@@STEP_LOG_LINE@config@@@@",
-      "@@@STEP_LOG_LINE@config@[target.aarch64-fuchsia]@@@",
-      "@@@STEP_LOG_LINE@config@ar = \"[START_DIR]/cipd/bin/llvm-ar\"@@@",
-      "@@@STEP_LOG_LINE@config@rustflags = [@@@",
-      "@@@STEP_LOG_LINE@config@  \"-C\", \"link-arg=--sysroot=[START_DIR]/cipd/sdk/arch/arm64/sysroot\",@@@",
-      "@@@STEP_LOG_LINE@config@  \"-C\", \"link-arg=-L[START_DIR]/cipd/sdk/arch/arm64/sysroot/lib\",@@@",
-      "@@@STEP_LOG_LINE@config@  \"-C\", \"link-arg=-L[START_DIR]/cipd/sdk/arch/arm64/lib\",@@@",
-      "@@@STEP_LOG_LINE@config@]@@@",
-      "@@@STEP_LOG_END@config@@@"
-    ]
-  },
-  {
-    "cmd": [
       "python",
       "-u",
       "[START_DIR]/rust/x.py",
@@ -589,18 +530,21 @@
     ],
     "cwd": "[CLEANUP]/rust_tmp_1/build",
     "env": {
-      "CARGO_HOME": "[CLEANUP]/rust_tmp_1/.cargo",
-      "CC_aarch64-fuchsia": "[START_DIR]/cipd/bin/clang",
-      "CC_x86_64-fuchsia": "[START_DIR]/cipd/bin/clang",
+      "CARGO_TARGET_AARCH64_FUCHSIA_AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_AARCH64_FUCHSIA_RUSTFLAGS": "-C link-arg=--sysroot=[START_DIR]/cipd/sdk/arch/arm64/sysroot -C link-arg=-L[START_DIR]/cipd/sdk/arch/arm64/sysroot/lib -C link-arg=-L[START_DIR]/cipd/sdk/arch/arm64/lib",
+      "CARGO_TARGET_X86_64_FUCHSIA_AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_FUCHSIA_RUSTFLAGS": "-C link-arg=--sysroot=[START_DIR]/cipd/sdk/arch/x64/sysroot -C link-arg=-L[START_DIR]/cipd/sdk/arch/x64/sysroot/lib -C link-arg=-L[START_DIR]/cipd/sdk/arch/x64/lib",
+      "CC_aarch64_fuchsia": "[START_DIR]/cipd/bin/clang",
+      "CC_x86_64_fuchsia": "[START_DIR]/cipd/bin/clang",
       "CFG_VERSION": "75b05681239cb309a23fcb4f8864f177e5aa62da",
-      "CFLAGS_aarch64-fuchsia": "--target=aarch64-fuchsia --sysroot=[START_DIR]/cipd/sdk/arch/arm64/sysroot -I[START_DIR]/cipd/sdk/pkg/fdio/include",
-      "CFLAGS_x86_64-fuchsia": "--target=x86_64-fuchsia --sysroot=[START_DIR]/cipd/sdk/arch/x64/sysroot -I[START_DIR]/cipd/sdk/pkg/fdio/include",
-      "CXXFLAGS_aarch64-fuchsia": "--target=aarch64-fuchsia --sysroot=[START_DIR]/cipd/sdk/arch/arm64/sysroot -I[START_DIR]/cipd/sdk/pkg/fdio/include",
-      "CXXFLAGS_x86_64-fuchsia": "--target=x86_64-fuchsia --sysroot=[START_DIR]/cipd/sdk/arch/x64/sysroot -I[START_DIR]/cipd/sdk/pkg/fdio/include",
-      "CXX_aarch64-fuchsia": "[START_DIR]/cipd/bin/clang++",
-      "CXX_x86_64-fuchsia": "[START_DIR]/cipd/bin/clang++",
-      "LDFLAGS_aarch64-fuchsia": "--target=aarch64-fuchsia --sysroot=[START_DIR]/cipd/sdk/arch/arm64/sysroot -L[START_DIR]/cipd/sdk/arch/arm64/lib",
-      "LDFLAGS_x86_64-fuchsia": "--target=x86_64-fuchsia --sysroot=[START_DIR]/cipd/sdk/arch/x64/sysroot -L[START_DIR]/cipd/sdk/arch/x64/lib",
+      "CFLAGS_aarch64_fuchsia": "--target=aarch64-fuchsia --sysroot=[START_DIR]/cipd/sdk/arch/arm64/sysroot -I[START_DIR]/cipd/sdk/pkg/fdio/include",
+      "CFLAGS_x86_64_fuchsia": "--target=x86_64-fuchsia --sysroot=[START_DIR]/cipd/sdk/arch/x64/sysroot -I[START_DIR]/cipd/sdk/pkg/fdio/include",
+      "CXXFLAGS_aarch64_fuchsia": "--target=aarch64-fuchsia --sysroot=[START_DIR]/cipd/sdk/arch/arm64/sysroot -I[START_DIR]/cipd/sdk/pkg/fdio/include",
+      "CXXFLAGS_x86_64_fuchsia": "--target=x86_64-fuchsia --sysroot=[START_DIR]/cipd/sdk/arch/x64/sysroot -I[START_DIR]/cipd/sdk/pkg/fdio/include",
+      "CXX_aarch64_fuchsia": "[START_DIR]/cipd/bin/clang++",
+      "CXX_x86_64_fuchsia": "[START_DIR]/cipd/bin/clang++",
+      "LDFLAGS_aarch64_fuchsia": "--target=aarch64-fuchsia --sysroot=[START_DIR]/cipd/sdk/arch/arm64/sysroot -L[START_DIR]/cipd/sdk/arch/arm64/lib",
+      "LDFLAGS_x86_64_fuchsia": "--target=x86_64-fuchsia --sysroot=[START_DIR]/cipd/sdk/arch/x64/sysroot -L[START_DIR]/cipd/sdk/arch/x64/lib",
       "RUST_BACKTRACE": "1"
     },
     "env_prefixes": {
