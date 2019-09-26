@@ -1376,15 +1376,15 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.launch.zbi-test-x64 - QEMU",
+    "name": "launch/collect.0.launch.zbi-test-x64 - QEMU (attempt 0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@Swarming task@https://example.swarmingserver.appspot.com/task?id=1@@@"
+      "@@@STEP_LINK@Swarming task@https://example.swarmingserver.appspot.com/task?id=123@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.launch.zbi-test-x64 - QEMU.ensure swarming",
+    "name": "launch/collect.0.launch.zbi-test-x64 - QEMU (attempt 0).ensure swarming",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1401,7 +1401,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.launch.zbi-test-x64 - QEMU.ensure swarming.ensure_installed",
+    "name": "launch/collect.0.launch.zbi-test-x64 - QEMU (attempt 0).ensure swarming.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1430,7 +1430,7 @@
       "-cancel-extra-tasks"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.launch.zbi-test-x64 - QEMU.trigger",
+    "name": "launch/collect.0.launch.zbi-test-x64 - QEMU (attempt 0).trigger",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1439,12 +1439,12 @@
       "@@@STEP_LOG_LINE@json.output@      \"request\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"name\": \"zbi-test-x64 - QEMU\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"1\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"123\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@task UI: zbi-test-x64 - QEMU@https://example.swarmingserver.appspot.com/task?id=1@@@"
+      "@@@STEP_LINK@task UI: zbi-test-x64 - QEMU@https://example.swarmingserver.appspot.com/task?id=123@@@"
     ]
   },
   {
@@ -1457,14 +1457,14 @@
       "/path/to/tmp/json",
       "-task-output-stdout",
       "json",
-      "1"
+      "123"
     ],
     "infra_step": true,
     "name": "launch/collect.0.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"1\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"123\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"not success\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
@@ -1477,7 +1477,7 @@
       "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"1\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"123\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -1541,7 +1541,7 @@
     "name": "launch/collect.0.failed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@zbi-test-x64 - QEMU (attempt 0)@https://example.swarmingserver.appspot.com/task?id=1@@@"
+      "@@@STEP_LINK@zbi-test-x64 - QEMU (attempt 0)@https://example.swarmingserver.appspot.com/task?id=123@@@"
     ]
   },
   {
@@ -1561,10 +1561,10 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.1.launch.zbi-test-x64 - QEMU",
+    "name": "launch/collect.1.launch.zbi-test-x64 - QEMU (attempt 1)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@Swarming task@https://example.swarmingserver.appspot.com/task?id=2@@@"
+      "@@@STEP_LINK@Swarming task@https://example.swarmingserver.appspot.com/task?id=456@@@"
     ]
   },
   {
@@ -1580,7 +1580,7 @@
       "-cancel-extra-tasks"
     ],
     "infra_step": true,
-    "name": "launch/collect.1.launch.zbi-test-x64 - QEMU.trigger",
+    "name": "launch/collect.1.launch.zbi-test-x64 - QEMU (attempt 1).trigger",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1589,12 +1589,12 @@
       "@@@STEP_LOG_LINE@json.output@      \"request\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"name\": \"zbi-test-x64 - QEMU\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"2\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"456\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@task UI: zbi-test-x64 - QEMU@https://example.swarmingserver.appspot.com/task?id=2@@@"
+      "@@@STEP_LINK@task UI: zbi-test-x64 - QEMU@https://example.swarmingserver.appspot.com/task?id=456@@@"
     ]
   },
   {
@@ -1607,14 +1607,14 @@
       "/path/to/tmp/json",
       "-task-output-stdout",
       "json",
-      "2"
+      "456"
     ],
     "infra_step": true,
     "name": "launch/collect.1.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"2\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"456\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"not success\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
@@ -1627,7 +1627,7 @@
       "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"2\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"456\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -1691,7 +1691,7 @@
     "name": "launch/collect.1.failed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@zbi-test-x64 - QEMU (attempt 1)@https://example.swarmingserver.appspot.com/task?id=2@@@"
+      "@@@STEP_LINK@zbi-test-x64 - QEMU (attempt 1)@https://example.swarmingserver.appspot.com/task?id=456@@@"
     ]
   },
   {
@@ -1730,7 +1730,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_SUMMARY_TEXT@failed to find success string@@@",
-      "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=1@@@"
+      "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=123@@@"
     ]
   },
   {
@@ -1739,7 +1739,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_SUMMARY_TEXT@failed to find success string@@@",
-      "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=2@@@"
+      "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=456@@@"
     ]
   },
   {

@@ -2080,7 +2080,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.launch.QEMU",
+    "name": "launch/collect.0.launch.QEMU (attempt 0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@Swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@"
@@ -2088,7 +2088,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.launch.QEMU.ensure swarming",
+    "name": "launch/collect.0.launch.QEMU (attempt 0).ensure swarming",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2105,7 +2105,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.launch.QEMU.ensure swarming.ensure_installed",
+    "name": "launch/collect.0.launch.QEMU (attempt 0).ensure swarming.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2134,7 +2134,7 @@
       "-cancel-extra-tasks"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.launch.QEMU.trigger",
+    "name": "launch/collect.0.launch.QEMU (attempt 0).trigger",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

@@ -20,18 +20,18 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.launch.task",
+    "name": "launch/collect.0.launch.task (attempt 0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@Swarming task@https://testhost/task?id=task-0@@@"
+      "@@@STEP_LINK@Swarming task@https://testhost/task?id=100@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.launch.task.launch task",
+    "name": "launch/collect.0.launch.task (attempt 0).launch task",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@task-0@@@"
+      "@@@STEP_SUMMARY_TEXT@100@@@"
     ]
   },
   {
@@ -79,14 +79,14 @@
       "/path/to/tmp/json",
       "-task-output-stdout",
       "json",
-      "task-0"
+      "100"
     ],
     "infra_step": true,
     "name": "launch/collect.0.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"task-0\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"100\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
@@ -98,7 +98,7 @@
       "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"state\": \"TIMED_OUT\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"task-0\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"100\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -127,7 +127,7 @@
     "name": "launch/collect.0.failed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@task (attempt 0)@https://testhost/task?id=task-0@@@"
+      "@@@STEP_LINK@task (attempt 0)@https://testhost/task?id=100@@@"
     ]
   },
   {
@@ -147,18 +147,18 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.1.launch.task",
+    "name": "launch/collect.1.launch.task (attempt 1)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@Swarming task@https://testhost/task?id=task-1@@@"
+      "@@@STEP_LINK@Swarming task@https://testhost/task?id=101@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "launch/collect.1.launch.task.launch task",
+    "name": "launch/collect.1.launch.task (attempt 1).launch task",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@task-1@@@"
+      "@@@STEP_SUMMARY_TEXT@101@@@"
     ]
   },
   {
@@ -171,14 +171,14 @@
       "/path/to/tmp/json",
       "-task-output-stdout",
       "json",
-      "task-1"
+      "101"
     ],
     "infra_step": true,
     "name": "launch/collect.1.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"task-1\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"101\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
@@ -191,7 +191,7 @@
       "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"task-1\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"101\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -220,7 +220,7 @@
     "name": "launch/collect.1.passed tasks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@task (attempt 1)@https://testhost/task?id=task-1@@@"
+      "@@@STEP_LINK@task (attempt 1)@https://testhost/task?id=101@@@"
     ]
   },
   {
@@ -235,8 +235,8 @@
     "name": "passes.task",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@attempt 0 (fail)@https://testhost/task?id=task-0@@@",
-      "@@@STEP_LINK@attempt 1 (pass)@https://testhost/task?id=task-1@@@"
+      "@@@STEP_LINK@attempt 0 (fail)@https://testhost/task?id=100@@@",
+      "@@@STEP_LINK@attempt 1 (pass)@https://testhost/task?id=101@@@"
     ]
   },
   {
@@ -251,8 +251,8 @@
     "name": "flakes.task",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@attempt 0 (fail)@https://testhost/task?id=task-0@@@",
-      "@@@STEP_LINK@attempt 1 (pass)@https://testhost/task?id=task-1@@@"
+      "@@@STEP_LINK@attempt 0 (fail)@https://testhost/task?id=100@@@",
+      "@@@STEP_LINK@attempt 1 (pass)@https://testhost/task?id=101@@@"
     ]
   },
   {

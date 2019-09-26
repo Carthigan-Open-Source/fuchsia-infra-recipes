@@ -42,7 +42,6 @@ PROPERTIES = {
         Property(kind=str, help='Remote manifest repository'),
     'unittest_only':
         Property(kind=bool, help='Finish after unit tests', default=False),
-
 }
 
 ONE_DAY = 24 * 60 * 60
@@ -267,18 +266,6 @@ def GenTests(api):
         [],
         'get builders.{}.buildbucket.search'.format(name))
 
-  def led_data(name, task_id=0, n=0):
-    launch_data = {
-        'swarming': {
-            'host_name': 'chromium-swarm.appspot.com',
-            'task_id': task_id or 0,
-        }
-    }
-
-    return api.step_data(
-        'launch/collect.{}.launch.{}.led launch'.format(n, name),
-        stdout=api.json.output(launch_data))
-
   def affected_recipes_data(affected_recipes,
                             recipe_files=None,
                             changed_files=None,
@@ -393,12 +380,14 @@ def GenTests(api):
       affected_recipes_data(['fuchsia']) +
       build_data('fuchsia/try/cobalt-x64-linux', 'cobalt') +
       build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia') +
-      led_data('fuchsia/try/fuchsia-x64-debug', task_id='deadbeef') +
+      api.swarming_retry.led_data('fuchsia/try/fuchsia-x64-debug',
+                                  task_id=100) +
       build_data('fuchsia/try/fuchsia-arm64-debug', 'fuchsia') +
-      led_data('fuchsia/try/fuchsia-arm64-debug', task_id='defaced') +
+      api.swarming_retry.led_data('fuchsia/try/fuchsia-arm64-debug',
+                                  task_id=200) +
       api.swarming_retry.collect_data([
-          task_result('deadbeef', 'fuchsia/try/fuchsia-x64-debug'),
-          task_result('defaced', 'fuchsia/try/fuchsia-arm64-debug'),
+          task_result(100, 'fuchsia/try/fuchsia-x64-debug'),
+          task_result(200, 'fuchsia/try/fuchsia-arm64-debug'),
       ])
   )
 
@@ -420,9 +409,9 @@ def GenTests(api):
       api.commit_queue.test_data('recipes-only') +
       affected_recipes_data(['recipes']) +
       build_data('fuchsia/try/recipes', 'recipes') +
-      led_data('fuchsia/try/recipes', task_id='deadbeef') +
+      api.swarming_retry.led_data('fuchsia/try/recipes', task_id=100) +
       api.swarming_retry.collect_data(
-          [task_result('deadbeef', 'fuchsia/try/recipes')])
+          [task_result(100, 'fuchsia/try/recipes')])
   )
 
   yield (

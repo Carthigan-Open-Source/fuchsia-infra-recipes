@@ -344,7 +344,8 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         if len(task.attempts) >= max_attempts:
           continue
 
-        with self.m.step.nest(task.name) as task_step_presentation:
+        task_name = '%s (attempt %d)' % (task.name, len(task.attempts))
+        with self.m.step.nest(task_name) as task_step_presentation:
           attempt = task.launch()
           assert attempt.task_id not in self._tasks_by_id
           self._tasks_by_id[attempt.task_id] = task

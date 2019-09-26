@@ -177,8 +177,8 @@ def CreateQEMUTask(api, **kwargs):
 
       # TODO(35609): Add to tool_paths.json.
       symbolize_tool = self._gn_results.tool('symbolize')
-      clang_dir = PrebuiltPath(self._api, self._checkout_root,
-                               'third_party', 'clang')
+      clang_dir = PrebuiltPath(self._api, self._checkout_root, 'third_party',
+                               'clang')
       llvm_symbolizer = self._gn_results.tool('llvm-symbolizer')
       build_id_dirs = (
           self._gn_results.zircon_build_dir.join('.build-id'),
@@ -270,11 +270,6 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants):
 
 def GenTests(api):
 
-  def launch_task(task_name, iteration=0):
-    return api.step_data(
-        'launch/collect.%d.launch.%s.trigger' % (iteration, task_name),
-        api.swarming.trigger(task_names=[task_name]))
-
   def create_test(name, target, success=True):
     full_name = '%s-%s' % (name, target)
     test = api.test(full_name)
@@ -295,21 +290,23 @@ def GenTests(api):
     task_name = '%s - QEMU' % zbi_test['name']
 
     # Step test data for triggering the booted tests task.
-    test += launch_task(task_name, iteration=0)
+    test += api.swarming_retry.trigger_data(task_name, 123, iteration=0)
 
     if success:
       result = api.swarming.task_result(
-          id='1', name=task_name, output=zbi_test['success_string'])
+          id='123', name=task_name, output=zbi_test['success_string'])
       test += api.testing.task_retry_step_data([result], iteration=0)
     else:
       # This task should trigger a failure because its output does not contain
       # the success string. Since we're using swarming_retry, it will fail
       # twice.
       result = api.swarming.task_result(
-          id='1', name=task_name, output='not success')
+          id='123', name=task_name, output='not success')
       test += api.testing.task_retry_step_data([result], iteration=0)
+
+      test += api.swarming_retry.trigger_data(task_name, 456, iteration=1)
       result = api.swarming.task_result(
-          id='2', name=task_name, output='not success')
+          id='456', name=task_name, output='not success')
       test += api.testing.task_retry_step_data([result], iteration=1)
 
     return test

@@ -116,7 +116,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     """
     return self.step_data(step_name, self.m.swarming.collect(task_results))
 
-  def task_retry_step_data(self, task_results, iteration=0):
+  def task_retry_step_data(self, task_results, iteration=0, attempt=None):
     """Returns mock step data for collecting Swarming test tasks.
 
     This should be used by any test which calls api.fuchsia.test*().
@@ -125,6 +125,8 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       task_results (seq[StepTestData]): step test data to be used for the
         collect step.
       iteration (int): iteration of swarming_retry
+      attempt (int|None): index of attempt (if None, swarming_retry will
+        make an educated guess)
 
     Returns:
       RecipeTestApi.step_data for the collect step.
@@ -135,10 +137,11 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     for task in task_results:
       results = task['results']
       launch_step_data.append(
-          self.step_data(
-              '%s.launch.%s.trigger' % (prefix, results['name']),
-              self.m.swarming.trigger([results['name']],
-                                      initial_id=int(results['task_id']))))
+          self.m.swarming_retry.trigger_data(
+              name=results['name'],
+              task_id=results['task_id'],
+              attempt=attempt,
+              iteration=iteration))
 
     collect_step_data = self.m.swarming_retry.collect_data(
         task_results, iteration=iteration)
@@ -151,6 +154,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         'launch/collect.{iteration}.process results.{task_name}.'
         'check log {log_name}.read'.format(**locals()),
         self.m.file.read_text(log_contents))
+
   # pylint: enable=unused-argument
 
   def test_step_data(self, failure=False, shard_name='', iteration=0):
