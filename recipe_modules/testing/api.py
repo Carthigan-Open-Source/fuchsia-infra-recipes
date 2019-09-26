@@ -32,9 +32,7 @@ TEST_RESULTS_MINFS_NAME = 'output.fs'
 SERIAL_LOG_NAME = 'serial.txt'
 SYSLOG_NAME = 'syslog.txt'
 TEST_SUMMARY_JSON = 'summary.json'
-SYMBOLIZER_OUTPUT_JSON = 'symbolizer-output.json'
 KERNEL_LOG = 'kernel_log.txt'
-SYMBOLIZED_LOG = 'symbolized_log.txt'
 COVARGS_LOG_LEVEL = 'debug'
 COVARGS_OUTPUT_JSON = 'covargs-output.json'
 
@@ -275,13 +273,14 @@ def create_task(api, *args, **kwargs):
       attempt.test_results = None
 
       with self._api.step.nest(result.name):
-        attempt.symbolizer_output = result.output_dir.join(SYMBOLIZED_LOG)
+        attempt.symbolizer_output = result.output_dir.join(
+            self._api.symbolize.LOG)
         # Figure out what happened to the swarming task.
         if result.output:
           # Always symbolize the result output if present in this case.
           with self._api.context(
               cwd=self._original_build_artifacts.fuchsia_build_dir):
-            attempt.logs['symbolized log'] = self._api.testing.symbolize(
+            attempt.logs['symbolized log'] = self._api.symbolize(
                 symbolize_tool=self._original_build_artifacts.symbolize_tool,
                 ids_txt=self._original_build_artifacts.ids,
                 llvm_symbolizer=self._original_build_artifacts.llvm_symbolizer,
@@ -957,67 +956,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     step_result.presentation.links['index.html'] = self.m.gsutil._http_url(
         gcs_bucket, self.m.gsutil.join(dst, 'index.html'), True)
 
-  def symbolize(self,
-                symbolize_tool,
-                llvm_symbolizer,
-                data,
-                level='debug',
-                build_id_dirs=(),
-                ids_txt=None,
-                symbolizer_output=None,
-                parent_step=None):
-    """Invokes zircon's symbolization script to symbolize the given data.
-
-    Args:
-      symbolize_tool (Path): The path to the symbolize tool.
-      llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
-      data (String): Step output.
-      level (String): Debug level passed to the symbolize tool.
-      build_id_dirs (seq(Path)): A list of build-id directories.
-      ids_txt (Path|None): The path to the ids.txt file, which maps ELF
-        build-ids, to file paths.
-      ids_txt: Ids of the build artifacts.
-      symbolizer_output: A string with the path to save the symbolizer output to.
-      parent_step (StepData|None): The step to add the symbolized logs to.
-
-    Returns:
-      Symbolizer output, split into lines.
-    """
-    assert build_id_dirs or ids_txt,\
-        'one of ids.txt or a build-id directory must be supplied'
-    parent_step = parent_step or self.m.step.active_result
-    symbolize_cmd = [
-        symbolize_tool,
-    ]
-    if level:
-      symbolize_cmd.extend(['-level', level])
-    if ids_txt:
-      symbolize_cmd.extend(['-ids', ids_txt])
-    # Disable coverage for the following block. Once the ids.txt-to-build-id
-    # migration is complete, we will get coverage for free.
-    for build_id_dir in build_id_dirs:  # pragma: no cover
-      symbolize_cmd.extend(['-build-id-dir', build_id_dir])
-
-    symbolize_cmd.extend(['-llvm-symbolizer', llvm_symbolizer])
-    symbolize_cmd.extend(
-        ['-json-output',
-         self.m.json.output(name=SYMBOLIZER_OUTPUT_JSON)])
-    symbolize_result = self.m.step(
-        'symbolize logs',
-        symbolize_cmd,
-        stdin=self.m.raw_io.input(data=data),
-        stdout=self.m.raw_io.output(
-            leak_to=symbolizer_output, name=SYMBOLIZED_LOG),
-        step_test_data=lambda: (
-          self.m.raw_io.test_api.stream_output('blah\nblah\n')
-          + self.m.json.test_api.output({}, name=SYMBOLIZER_OUTPUT_JSON)
-        ),
-        infra_step=True)  # yapf: disable
-    symbolized_lines = symbolize_result.stdout.splitlines()
-    if symbolized_lines:
-      parent_step.presentation.logs['symbolized logs'] = symbolized_lines
-    return symbolized_lines
-
   def _isolate_build_artifacts(self,
                                isolate_tree,
                                build_artifacts,
@@ -1502,7 +1440,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         assert len(results) == 1, 'len(%s) != 1' % repr(results)
         result = results[0]
 
-      symbolizer_output = output_dir.join(SYMBOLIZED_LOG)
+      symbolizer_output = output_dir.join(self.m.symbolize.LOG)
       with self.m.step.nest('task results') as task_result_step:
         self.analyze_task_result(
             result=result,
@@ -1645,7 +1583,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if result.output:
       # Always symbolize the result output if present in this case.
       with self.m.context(cwd=fuchsia_build_dir):
-        self.symbolize(
+        self.m.symbolize(
             symbolize_tool=symbolize_tool,
             ids_txt=ids_txt,
             build_id_dirs=build_id_dirs,

@@ -6,6 +6,7 @@ DEPS = [
     'infra/gsutil',
     'infra/minfs',
     'infra/swarming_retry',
+    'infra/symbolize',
     'infra/tar',
     'infra/testsharder',
     'infra/upload',

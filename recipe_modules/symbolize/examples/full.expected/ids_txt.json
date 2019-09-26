@@ -1,0 +1,35 @@
+[
+  {
+    "cmd": [],
+    "name": "nest",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
+      "@@@STEP_LOG_END@symbolized logs@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "symbolize-tool",
+      "-level",
+      "up",
+      "-ids",
+      "ids.txt",
+      "-llvm-symbolizer",
+      "llvm-symbolizer",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "nest.symbolize logs",
+    "stdin": "path/to/data",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json]@{}@@@",
+      "@@@STEP_LOG_END@json.output[symbolizer-output.json]@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]
