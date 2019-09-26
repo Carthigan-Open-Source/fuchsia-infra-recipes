@@ -27,6 +27,7 @@ class AssemblyApi(recipe_api.RecipeApi):
     """
     self.m.step(step_name, [
         build.tool('artifactory'),
+        'up',
         '-root', 'gs://%s' % gcs_bucket,
         '-uuid', self.m.buildbucket_util.id,
         build.fuchsia_build_dir,

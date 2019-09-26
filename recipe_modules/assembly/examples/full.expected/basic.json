@@ -1396,6 +1396,7 @@
   {
     "cmd": [
       "[START_DIR]/out/default/default/linux_x64/artifactory",
+      "up",
       "-root",
       "gs://fuchsia-infra-artifacts",
       "-uuid",
