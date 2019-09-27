@@ -1817,10 +1817,6 @@
     "name": "all test results"
   },
   {
-    "failure": {
-      "failure": {},
-      "humanReason": "Test summary JSON not found, see kernel log for details"
-    },
     "name": "$result"
   }
 ]

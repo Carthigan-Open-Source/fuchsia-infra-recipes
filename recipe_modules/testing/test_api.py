@@ -193,6 +193,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
             'goodbye-txt': 'goodbye.txt'
         }
     })
+
     return self.step_data(
         step_name,
         self.m.raw_io.output_dir({

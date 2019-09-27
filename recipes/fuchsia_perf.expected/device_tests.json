@@ -1828,6 +1828,27 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "check log test:serial.txt"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_3/serial.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "check log test:serial.txt.read serial.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

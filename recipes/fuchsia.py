@@ -256,39 +256,35 @@ def RunSteps(api, spec_remote):
   build_artifacts = build.get_artifacts(shards)
 
   # Run all the tests
-  all_results = []
-  if spec.build.run_tests:
-    all_results = api.testing.test_from_spec(spec.test, build_artifacts)
+  with api.testing.scoped_testing() as testing:
+    all_results = []
+    if spec.build.run_tests:
+      all_results = testing.test_from_spec(spec.test, build_artifacts)
 
-  if upload_results:
-    for test_results in all_results:
-      test_results.upload_results(
-          gcs_bucket=spec.gcs_bucket,
-          # Mixing data from and pre-submit and post-submit in catapult results
-          # in a confusing UI, so always exclude pre-submit (tryjob). We set
-          # upload_to_catapult to True for some tryjobs because it makes
-          # generating our configs easier.
-          upload_to_catapult=(not tryjob and spec.test.upload_to_catapult),
-      )
+    if upload_results:
+      for test_results in all_results:
+        test_results.upload_results(
+            gcs_bucket=spec.gcs_bucket,
+            # Mixing data from and pre-submit and post-submit in catapult
+            # results in a confusing UI, so always exclude pre-submit
+            # (tryjob). We set upload_to_catapult to True for some tryjobs
+            # because it makes generating our configs easier.
+            upload_to_catapult=(not tryjob and spec.test.upload_to_catapult),
+        )
 
-    if 'profile' in build_artifacts.variants:
-      api.testing.process_coverage(
-          covargs_path=build_artifacts.covargs,
-          test_results=[
-              # TODO(fxb/27336): coverage is only supported for tests on Fuchsia.
-              result for result in all_results if result.from_fuchsia
-          ],
-          ids_txt=build_artifacts.ids,
-          llvm_profdata=build_artifacts.llvm_profdata,
-          llvm_cov=build_artifacts.llvm_cov,
-          gcs_bucket=spec.gcs_bucket,
-      )
-
-  # Raise test failures
-  with api.step.defer_results():
-    api.testing.raise_failures()
-    for test_results in all_results:
-      test_results.raise_failures()
+      if 'profile' in build_artifacts.variants:
+        testing.process_coverage(
+            covargs_path=build_artifacts.covargs,
+            test_results=[
+                # TODO(fxb/27336): coverage is only supported for tests on
+                # Fuchsia.
+                result for result in all_results if result.from_fuchsia
+            ],
+            ids_txt=build_artifacts.ids,
+            llvm_profdata=build_artifacts.llvm_profdata,
+            llvm_cov=build_artifacts.llvm_cov,
+            gcs_bucket=spec.gcs_bucket,
+        )
 
   if spec.build.enforce_size_limits:
     build.check_filesystem_sizes()
