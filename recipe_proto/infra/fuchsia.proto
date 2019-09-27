@@ -36,8 +36,16 @@ message Fuchsia {
 
   // The GCS bucket to upload results to.
   // TODO(fxbug.dev/37264): consider eventually deprecating in favour of
-  // Build.artifact_gcs_bucket.
+  // artifact_gcs_bucket.
   string gcs_bucket = 4;
+
+  // The GCS bucket to upload build artifacts to.
+  string artifact_gcs_bucket = 5;
+
+  // The GCS bucket to upload and consume debug symbols.
+  // TODO(fxbug.dev/37264): eventually deprecate in favour of
+  // artifact_gcs_bucket.
+  string debug_symbol_gcs_bucket = 6;
 
   // Describes how to fetch the Fuchsia build inputs.
   message Checkout {
@@ -77,8 +85,7 @@ message Fuchsia {
     string board = 2;
 
     // GCS bucket for uploading debug symbols.
-    // TODO(fxbug.dev/37264): eventually deprecate in favour of
-    // artifact_gcs_bucket.
+    // TODO: Delete in favor of debug_symbol_gcs_bucket.
     string debug_symbol_bucket = 3;
 
     // Tags of environments on which the testsharder will key
@@ -129,6 +136,7 @@ message Fuchsia {
     bool sdk_subbuild = 18;
 
     // The GCS bucket to upload build artifacts to.
+    // TODO: Delete in favor of artifact_gcs_bucket.
     string artifact_gcs_bucket = 19;
   }
 
