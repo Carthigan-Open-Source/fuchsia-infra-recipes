@@ -231,7 +231,7 @@ class FuchsiaTestResults(object):
           'read %s' % log_name,
           log_path,
           test_data='extra log contents',
-      )
+      ).get_result()
       for fail_str in fail_strings:
         if fail_str in contents:
           check_log_step.presentation.logs[log_name] = contents.splitlines()
@@ -831,53 +831,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   """An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds."""
 
   FuchsiaTestResults = FuchsiaTestResults
-
-  def scoped_testing(self):
-    """Create an object that will enforce requirement to call raise_failures().
-
-    Create an object that will enforce raise_failures() is called if
-    test_from_spec() was called. The two examples below both invoke
-    raise_failures(), but only one does so explicitly.
-
-    with api.testing.test() as test:
-      test.test_from_spec(spec, artifacts)
-      # Other stuff.
-      test.raise_failures()
-
-    with api.testing.test() as test:
-      test.test_from_spec(spec, artifacts)
-      # Other stuff.
-      # Not needed because this is handled by the context object.
-      # test.raise_failures()
-
-    """
-
-    class Context(object):
-
-      def __init__(self, api):
-        self._api = api
-        self._has_tested = self._has_raised = False
-
-      def __enter__(self):
-        return self
-
-      def __exit__(self, exc_type, exc_value, exc_traceback):
-        del exc_type, exc_value, exc_traceback  # Unused.
-        if self._has_tested and not self._has_raised:
-          self.raise_failures()
-
-      def test_from_spec(self, test_spec, build_artifacts):
-        self._has_tested = True
-        return self._api.testing.test_from_spec(test_spec, build_artifacts)
-
-      def raise_failures(self):
-        self._has_raised = True
-        return self._api.testing.raise_failures()
-
-      def __getattr__(self, name):
-        return getattr(self._api.testing, name)
-
-    return Context(api=self.m)
 
   def test_from_spec(self, test_spec, build_artifacts):
     """Runs all tests against the build artifacts according to the input spec.
@@ -1529,7 +1482,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             results_dir=test_results_dir,
             zircon_kernel_log=result.output,
             outputs=test_results_map,
-            output_dir=output_dir,
             api=self.m,
             symbolizer_output=symbolizer_output)
         self.analyze_test_results(test_results)

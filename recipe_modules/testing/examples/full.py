@@ -83,31 +83,32 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
       upload_to_catapult=upload_to_catapult,
       collect_timeout_secs=collect_timeout_secs)
 
-  with api.testing.scoped_testing() as testing:
-    all_results = testing.test_from_spec(test_spec, build_artifacts)
+  all_results = api.testing.test_from_spec(test_spec, build_artifacts)
 
-    # Upload test results
-    if upload_results:
-      for test_results in all_results:
-        test_results.upload_results(
-            gcs_bucket=gcs_bucket,
-            upload_to_catapult=upload_to_catapult,
-        )
+  # Upload test results
+  if upload_results:
+    for test_results in all_results:
+      test_results.upload_results(
+          gcs_bucket=gcs_bucket,
+          upload_to_catapult=upload_to_catapult,
+      )
 
-      if 'profile' in build_artifacts.variants:
-        testing.process_coverage(
-            covargs_path=build_artifacts.covargs,
-            test_results=[
-                result for result in all_results if result.from_fuchsia
-            ],
-            ids_txt=build_artifacts.ids,
-            llvm_profdata=build_artifacts.llvm_profdata,
-            llvm_cov=build_artifacts.llvm_cov,
-            gcs_bucket=gcs_bucket)
+    if 'profile' in build_artifacts.variants:
+      api.testing.process_coverage(
+          covargs_path=build_artifacts.covargs,
+          test_results=[
+              result for result in all_results if result.from_fuchsia
+          ],
+          ids_txt=build_artifacts.ids,
+          llvm_profdata=build_artifacts.llvm_profdata,
+          llvm_cov=build_artifacts.llvm_cov,
+          gcs_bucket=gcs_bucket)
 
-    if not test_in_shards:
-      for test_results in all_results:
-        test_results.raise_failures()
+  # Raise test failures
+  with api.step.defer_results():
+    api.testing.raise_failures()
+    for test_results in all_results:
+      test_results.raise_failures()
 
 
 def GenTests(api):
@@ -183,7 +184,6 @@ def GenTests(api):
               ),
           ]),
       ])
-
   yield api.testing.test(
       'isolated_tests_kernel_panic',
       expect_failure=True,  # Failure step injected below.
@@ -197,21 +197,6 @@ def GenTests(api):
               ),
           ]),
       ])
-
-  yield api.testing.test(
-      'isolated_tests_serial_failure',
-      clear_default_steps=True,
-      steps=[
-          api.testing.args_test_data(),
-          api.testing.task_step_data([
-              api.swarming.task_result(
-                  id='1', name='test', outputs=['out.tar']),
-          ]),
-          api.testing.test_step_data(),
-          api.step_data('check log test:serial.txt.read serial.txt',
-                        api.file.read_text('ASSERT FAILED')),
-      ])
-
   # Test case for generating test coverage
   yield api.testing.test(
       'upload_test_coverage',
@@ -372,7 +357,6 @@ def GenTests(api):
           test_task_data('Vim2'),
           api.testing.args_test_data('arm64'),
       ]))
-
   yield (api.testing.test(
       'test_with_shards_arm64_serial_failure',
       clear_default_steps=True,
@@ -395,9 +379,8 @@ def GenTests(api):
           ]),
           test_task_data('Vim2'),
           api.testing.args_test_data('arm64'),
-          api.step_data(
-              'launch/collect.0.process results.Vim2.check log serial.txt.read',
-              api.raw_io.output_text('...DEVICE SUSPEND TIMED OUT\n'))
+          api.step_data('check log Vim2:serial.txt.read serial.txt',
+                        api.raw_io.output_text('...DEVICE SUSPEND TIMED OUT\n'))
       ]))
   yield api.testing.test(
       'test_with_Linux_shard',
