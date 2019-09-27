@@ -23,8 +23,6 @@ DEPS = [
     'recipe_engine/step',
 ]
 
-REPOSITORY = 'https://fuchsia.googlesource.com/third_party/ffmpeg'
-
 # Patterns of source code to include in the archive that this recipe produces.
 # All relative to third_party/ffmpeg.
 SOURCE_PATTERNS = ['fuchsia/config/**/*', 'lib*/*.h']
@@ -33,19 +31,14 @@ TARGETS = ['arm64', 'x64']
 
 VARIANTS = ['lto', 'thinlto', 'profile', 'asan', 'ubsan', 'asan-ubsan']
 
-PROPERTIES = {
-    'project':
-        Property(kind=str, help='Jiri remote manifest project', default=None),
-}
 
-
-def RunSteps(api, project):
+def RunSteps(api):
   checkout = api.checkout.fuchsia_with_options(
       path=api.path['start_dir'],
       build=api.buildbucket.build,
-      manifest='manifest/ffmpeg',
-      remote=REPOSITORY,
-      project=project,
+      manifest='third_party/ffmpeg',
+      remote='http://fuchsia.googlesource.com/integration',
+      project='third_party/ffmpeg',
   )
 
   staging_dir = api.path.mkdtemp('ffmpeg')
@@ -63,14 +56,15 @@ def RunSteps(api, project):
           checkout=checkout,
           target=target,
           build_type='release',
-          packages=['//third_party/ffmpeg/packages:ffmpeg'],
+          product='products/core.gni',
+          packages=['//third_party/ffmpeg:ffmpeg_variants'],
           ninja_targets=ninja_targets,
           variants=VARIANTS,
           build_images=False,
       )
       with api.context(infra_steps=True):
-        shared_build_dir = build_results.fuchsia_build_dir.join('%s-shared' %
-                                                                target)
+        shared_build_dir = build_results.fuchsia_build_dir.join(
+            '%s-shared' % target)
         lib_dir = pkg_dir.join('arch', target, 'lib')
         api.file.ensure_directory('create lib dir', lib_dir)
         api.file.copy('copy libffmpeg.so',
@@ -115,14 +109,14 @@ def RunSteps(api, project):
 
   with api.context(infra_steps=True):
     # api.checkout.fuchsia_with_options() will have ensured that jiri exists.
-    revision = api.jiri.project(['third_party/ffmpeg'
-                                ]).json.output[0]['revision']
+    project = api.jiri.project(['third_party/ffmpeg']).json.output[0]
 
   api.upload.upload_cipd_package(
       'ffmpeg',
       'fuchsia/lib/ffmpeg/fuchsia',
-      pkg_dir, [api.upload.DirectoryPath(pkg_dir)], {'git_revision': revision},
-      repository=REPOSITORY)
+      pkg_dir, [api.upload.DirectoryPath(pkg_dir)],
+      {'git_revision': project['revision']},
+      repository=project['remote'])
 
 
 def GenTests(api):

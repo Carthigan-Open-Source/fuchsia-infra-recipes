@@ -68,8 +68,8 @@
       "third_party/ffmpeg",
       "-revision",
       "2d72510e447ab60a9728aeea2362d8be2cbd7789",
-      "manifest/ffmpeg",
-      "https://fuchsia.googlesource.com/third_party/ffmpeg"
+      "third_party/ffmpeg",
+      "http://fuchsia.googlesource.com/integration"
     ],
     "name": "checkout.jiri import",
     "~followup_annotations": [
@@ -225,7 +225,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=base_package_labels=[\"//third_party/ffmpeg/packages:ffmpeg\"] goma_dir=\"[CACHE]/goma/client\" is_debug=false select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\",\"asan-ubsan\"] target_cpu=\"arm64\" thinlto_cache_dir=\"[CACHE]/thinlto\" use_goma=true"
+      "--args=import(\"//products/core.gni\")  base_package_labels+=[\"//third_party/ffmpeg:ffmpeg_variants\"] goma_dir=\"[CACHE]/goma/client\" is_debug=false select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\",\"asan-ubsan\"] target_cpu=\"arm64\" thinlto_cache_dir=\"[CACHE]/thinlto\" use_goma=true"
     ],
     "name": "arm64.build.build fuchsia.gn gen",
     "~followup_annotations": [
@@ -1799,7 +1799,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=base_package_labels=[\"//third_party/ffmpeg/packages:ffmpeg\"] goma_dir=\"[CACHE]/goma/client\" is_debug=false select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\",\"asan-ubsan\"] target_cpu=\"x64\" thinlto_cache_dir=\"[CACHE]/thinlto\" use_goma=true"
+      "--args=import(\"//products/core.gni\")  base_package_labels+=[\"//third_party/ffmpeg:ffmpeg_variants\"] goma_dir=\"[CACHE]/goma/client\" is_debug=false select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\",\"asan-ubsan\"] target_cpu=\"x64\" thinlto_cache_dir=\"[CACHE]/thinlto\" use_goma=true"
     ],
     "name": "x64.build.build fuchsia.gn gen",
     "~followup_annotations": [
