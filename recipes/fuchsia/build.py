@@ -178,9 +178,7 @@ def RunSteps(api, parent_id, spec_msg):
     step_result.presentation.properties[
         BUILD_ARTIFACT_HASH_PROPERTY] = build_artifact_hash
 
-  # If run_tests is true, then tests are included in the image, and we only care
-  # about the size of the production image without tests.
-  if build_artifacts.build_type == 'release' and not spec.build.run_tests:
+  if spec.build.enforce_size_limits:
     build.check_filesystem_sizes()
 
 
@@ -192,6 +190,7 @@ def GenTests(api):
                 sdk_subbuild=False,
                 variants=(),
                 device_type='QEMU',
+                enforce_size_limits=False,
                 run_tests=True,
                 test_in_shards=True,
                 requires_secrets=False,
@@ -230,6 +229,7 @@ def GenTests(api):
             include_breakpad_symbols=False,
             debug_symbol_bucket=debug_symbol_bucket,
             artifact_gcs_bucket='fuchsia-infra-artifacts',
+            enforce_size_limits=enforce_size_limits,
         ),
         test=test_spec,
         gcs_bucket=gcs_bucket,
@@ -259,7 +259,8 @@ def GenTests(api):
   yield (
     api.checkout.test('build_type_release_not_run_tests', tryjob=False) +
     api.build.test('default') +
-    spec_data(build_type='release', gcs_bucket='fuchsia-infra', run_tests=False)
+    spec_data(build_type='release', gcs_bucket='fuchsia-infra',
+              run_tests=False, enforce_size_limits=True)
   )
   # yapf: enable
 

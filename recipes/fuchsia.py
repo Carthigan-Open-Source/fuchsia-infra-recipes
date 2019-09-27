@@ -290,8 +290,6 @@ def RunSteps(api, spec_remote):
     for test_results in all_results:
       test_results.raise_failures()
 
-  # By convention, we only care about enforcing size limits for production
-  # images without tests included.
   if spec.build.enforce_size_limits:
     build.check_filesystem_sizes()
 
