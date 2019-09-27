@@ -121,11 +121,11 @@ def RunSteps(api, parent_id, spec_msg):
         namespace=parent_id,
     )
 
-  if spec.build.artifact_gcs_bucket:
+  if spec.artifact_gcs_bucket:
     api.assembly.upload(
         'upload artifacts',
         build,
-        gcs_bucket=spec.build.artifact_gcs_bucket,
+        gcs_bucket=spec.artifact_gcs_bucket,
     )
 
   if upload_results:
@@ -228,11 +228,11 @@ def GenTests(api):
             include_symbol_archive=False,
             include_breakpad_symbols=False,
             debug_symbol_bucket=debug_symbol_bucket,
-            artifact_gcs_bucket='fuchsia-infra-artifacts',
             enforce_size_limits=enforce_size_limits,
         ),
         test=test_spec,
         gcs_bucket=gcs_bucket,
+        artifact_gcs_bucket='fuchsia-infra-artifacts',
     )
 
     return api.properties(spec_msg=json_format.MessageToJson(spec))

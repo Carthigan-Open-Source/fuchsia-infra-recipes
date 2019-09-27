@@ -232,11 +232,11 @@ def RunSteps(api, spec_remote):
         gcs_bucket=spec.gcs_bucket if upload_results else None,
     )
 
-  if spec.build.artifact_gcs_bucket:
+  if spec.artifact_gcs_bucket:
     api.assembly.upload(
         'upload artifacts',
         build=build,
-        gcs_bucket=spec.build.artifact_gcs_bucket,
+        gcs_bucket=spec.artifact_gcs_bucket,
     )
 
   if upload_results:
@@ -434,10 +434,10 @@ def GenTests(api):
                 include_breakpad_symbols=include_breakpad_symbols,
                 debug_symbol_bucket=debug_symbol_bucket,
                 enforce_size_limits=enforce_size_limits,
-                artifact_gcs_bucket='fuchsia-infra-artifacts',
             ),
             test=test_spec,
             gcs_bucket=gcs_bucket,
+            artifact_gcs_bucket='fuchsia-infra-artifacts',
         ),
     )
     if run_tests:
