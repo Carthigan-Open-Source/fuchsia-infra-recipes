@@ -114,9 +114,9 @@ def RunSteps(api, parent_id, spec_msg):
     api.step.active_result.presentation.properties[
         ISOLATED_OUTPUT_KEY] = sdk_archive_isolated_hash
 
-  if spec.build.debug_symbol_bucket:
+  if spec.debug_symbol_gcs_bucket:
     build.upload_debug_symbols(
-        debug_symbol_bucket=spec.build.debug_symbol_bucket,
+        debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
         gcs_bucket=spec.gcs_bucket if upload_results else None,
         namespace=parent_id,
     )
@@ -195,7 +195,7 @@ def GenTests(api):
                 test_in_shards=True,
                 requires_secrets=False,
                 gcs_bucket=None,
-                debug_symbol_bucket='debug-symbols'):
+                debug_symbol_gcs_bucket='debug-symbols'):
     test_spec = None
     if run_tests:
       test_spec = Fuchsia.Test(
@@ -227,10 +227,10 @@ def GenTests(api):
             target='x64',
             include_symbol_archive=False,
             include_breakpad_symbols=False,
-            debug_symbol_bucket=debug_symbol_bucket,
             enforce_size_limits=enforce_size_limits,
         ),
         test=test_spec,
+        debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
         gcs_bucket=gcs_bucket,
         artifact_gcs_bucket='fuchsia-infra-artifacts',
     )

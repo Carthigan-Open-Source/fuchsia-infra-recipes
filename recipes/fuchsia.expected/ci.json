@@ -18,7 +18,6 @@
       "@@@STEP_LOG_LINE@textproto@build {@@@",
       "@@@STEP_LOG_LINE@textproto@  build_type: \"debug\"@@@",
       "@@@STEP_LOG_LINE@textproto@  board: \"boards/x64.gni\"@@@",
-      "@@@STEP_LOG_LINE@textproto@  debug_symbol_bucket: \"debug-symbols\"@@@",
       "@@@STEP_LOG_LINE@textproto@  product: \"products/core.gni\"@@@",
       "@@@STEP_LOG_LINE@textproto@  run_tests: true@@@",
       "@@@STEP_LOG_LINE@textproto@  target: \"x64\"@@@",
@@ -31,6 +30,7 @@
       "@@@STEP_LOG_LINE@textproto@  timeout_secs: 1800@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
       "@@@STEP_LOG_LINE@textproto@artifact_gcs_bucket: \"fuchsia-infra-artifacts\"@@@",
+      "@@@STEP_LOG_LINE@textproto@debug_symbol_gcs_bucket: \"debug-symbols\"@@@",
       "@@@STEP_LOG_LINE@textproto@@@@",
       "@@@STEP_LOG_END@textproto@@@",
       "@@@SET_BUILD_PROPERTY@gcs_bucket@\"\"@@@"

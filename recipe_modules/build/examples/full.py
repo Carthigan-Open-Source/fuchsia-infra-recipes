@@ -72,7 +72,7 @@ PROPERTIES = {
             kind=bool,
             help='Whether to build images needed to boot and test fuchsia.',
             default=False),
-    'debug_symbol_bucket':
+    'debug_symbol_gcs_bucket':
         Property(
             kind=str,
             help='GCS bucket for uploading debug symbols',
@@ -127,7 +127,7 @@ PROPERTIES = {
 
 def RunSteps(api, target, build_type, packages, universe_packages, variants,
              gn_args, ninja_targets, board, product, gcs_bucket,
-             debug_symbol_bucket, checkout_snapshot, release_version,
+             debug_symbol_gcs_bucket, checkout_snapshot, release_version,
              extract_artifacts, include_breakpad_symbols,
              include_symbol_archive, exclude_images, sdk_id):
   checkout = api.checkout.CheckoutResults(
@@ -150,7 +150,6 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
       board=board,
       run_tests=False,
       product=product,
-      debug_symbol_bucket=debug_symbol_bucket,
       include_breakpad_symbols=include_breakpad_symbols,
       include_symbol_archive=include_symbol_archive,
       exclude_images=exclude_images,
@@ -208,8 +207,8 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
   except api.step.StepFailure:
     pass
 
-  if debug_symbol_bucket:
-    build.upload_debug_symbols(debug_symbol_bucket=debug_symbol_bucket,
+  if debug_symbol_gcs_bucket:
+    build.upload_debug_symbols(debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
                                gcs_bucket=gcs_bucket)
   if gcs_bucket:
     build.upload_results(gcs_bucket=gcs_bucket)

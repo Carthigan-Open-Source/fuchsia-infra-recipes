@@ -226,9 +226,9 @@ def RunSteps(api, spec_remote):
     check_sizes_result.presentation.properties[
         'binary_sizes'] = check_sizes_result.json.output
 
-  if spec.build.debug_symbol_bucket:
+  if spec.debug_symbol_gcs_bucket:
     build.upload_debug_symbols(
-        debug_symbol_bucket=spec.build.debug_symbol_bucket,
+        debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
         gcs_bucket=spec.gcs_bucket if upload_results else None,
     )
 
@@ -398,7 +398,7 @@ def GenTests(api):
                 test_in_shards=True,
                 requires_secrets=False,
                 gcs_bucket=None,
-                debug_symbol_bucket='debug-symbols'):
+                debug_symbol_gcs_bucket='debug-symbols'):
     test_spec = None
     if run_tests:
       test_spec = Fuchsia.Test(
@@ -432,10 +432,10 @@ def GenTests(api):
                 target=build_target,
                 include_symbol_archive=include_symbol_archive,
                 include_breakpad_symbols=include_breakpad_symbols,
-                debug_symbol_bucket=debug_symbol_bucket,
                 enforce_size_limits=enforce_size_limits,
             ),
             test=test_spec,
+            debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
             gcs_bucket=gcs_bucket,
             artifact_gcs_bucket='fuchsia-infra-artifacts',
         ),

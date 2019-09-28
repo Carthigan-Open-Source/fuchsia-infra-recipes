@@ -5,6 +5,7 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@spec_msg@{@@@",
       "@@@STEP_LOG_LINE@spec_msg@  \"artifact_gcs_bucket\": \"fuchsia-infra-artifacts\", @@@",
+      "@@@STEP_LOG_LINE@spec_msg@  \"debug_symbol_gcs_bucket\": \"debug-symbols\", @@@",
       "@@@STEP_LOG_LINE@spec_msg@  \"checkout\": {@@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"project\": \"integration\", @@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"remote\": \"https://fuchsia.googlesource.com/manifest\", @@@",
@@ -17,7 +18,6 @@
       "@@@STEP_LOG_LINE@spec_msg@      \"sdk/archive/core.tar.gz\", @@@",
       "@@@STEP_LOG_LINE@spec_msg@      \"sdk/archive/fuchsia_dart.tar.gz\"@@@",
       "@@@STEP_LOG_LINE@spec_msg@    ], @@@",
-      "@@@STEP_LOG_LINE@spec_msg@    \"debug_symbol_bucket\": \"debug-symbols\", @@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"board\": \"boards/x64.gni\", @@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"sdk_subbuild\": true, @@@",
       "@@@STEP_LOG_LINE@spec_msg@    \"build_type\": \"debug\"@@@",
