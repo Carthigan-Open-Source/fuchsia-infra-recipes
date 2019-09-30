@@ -17,7 +17,8 @@ class UploadDebugSymbolsApi(recipe_api.RecipeApi):
                upload_debug_symbols_path,
                bucket,
                build_id_dirs,
-               record=None):
+               record=None,
+               concurrency_factor=1000):
     """
     Walk a list of .build-id dirs and upload all found debug symbols to GCS.
     Optionally write a record of uploaded symbols to local file.
@@ -29,12 +30,15 @@ class UploadDebugSymbolsApi(recipe_api.RecipeApi):
       build_id_dirs (seq<Path>): Paths to .build-id dirs.
       record (Path): Path to write record of uploaded symbols. By default,
         does not write a record.
+      concurrency_factor (int): Maximum number of upload routines to spawn.
     """
     self._upload_debug_symbols_tool = upload_debug_symbols_path
     step_args = [
         self._upload_debug_symbols_tool,
         '-bucket',
         bucket,
+        '-j',
+        concurrency_factor,
     ]
     if record is not None:
       step_args.extend(['-upload-record', record])

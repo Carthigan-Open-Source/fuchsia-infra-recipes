@@ -2300,6 +2300,8 @@
       "[START_DIR]/out/default/linux_x64/upload_debug_symbols",
       "-bucket",
       "debug-symbols",
+      "-j",
+      "1000",
       "-upload-record",
       "[CLEANUP]/debug-binaries.txt",
       "[START_DIR]"

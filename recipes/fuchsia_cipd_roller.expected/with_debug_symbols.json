@@ -1715,6 +1715,8 @@
       "[START_DIR]/out/default/linux_x64/upload_debug_symbols",
       "-bucket",
       "debug-symbols-archive",
+      "-j",
+      "1000",
       "[START_DIR]/chromium/fuchsia/webrunner-debug-symbols-arm64/symbols.tar.bz2",
       "[START_DIR]/chromium/fuchsia/webrunner-debug-symbols-amd64/symbols.tar.bz2"
     ],

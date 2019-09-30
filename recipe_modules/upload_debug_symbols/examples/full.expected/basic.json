@@ -4,6 +4,8 @@
       "[START_DIR]/path/to/upload_debug_symbols",
       "-bucket",
       "test-bucket",
+      "-j",
+      "1000",
       "-upload-record",
       "path/to/record.txt",
       "[START_DIR]/path/to/.build-id"
