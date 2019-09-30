@@ -4,6 +4,9 @@
 """Recipe for building Clang toolchain."""
 
 from recipe_engine.recipe_api import Property
+from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
+
+from google.protobuf import json_format
 
 import re
 
@@ -27,6 +30,7 @@ DEPS = [
     'recipe_engine/runtime',
     'recipe_engine/raw_io',
     'recipe_engine/scheduler',
+    'recipe_engine/source_manifest',
     'recipe_engine/step',
 ]
 
@@ -53,6 +57,8 @@ TRIPLE_TO_NORMALIZED_TRIPLE = {
 LIBXML2_GIT = 'https://fuchsia.googlesource.com/third_party/libxml2'
 ZLIB_GIT = 'https://fuchsia.googlesource.com/third_party/zlib'
 
+CIPD_SERVER_HOST = 'chrome-infra-packages.appspot.com'
+
 PROPERTIES = {
     'repository':
         Property(
@@ -67,10 +73,14 @@ PROPERTIES = {
 }
 
 
-def build_zlib(api, destdir, env=None):
+def build_zlib(api, destdir, manifest, env=None):
   zlib_dir = api.path['start_dir'].join('zlib')
   src_dir = zlib_dir.join('src')
-  api.git.checkout(ZLIB_GIT, src_dir, ref='refs/tags/v1.2.9')
+  revision = api.git.checkout(ZLIB_GIT, src_dir, ref='refs/tags/v1.2.9')
+  git_checkout = manifest.directories[str(src_dir)].git_checkout
+  git_checkout.repo_url = ZLIB_GIT
+  git_checkout.revision = revision
+  git_checkout.fetch_ref = 'refs/tags/v1.2.9'
   obj_dir = zlib_dir.join('obj')
   api.file.ensure_directory('make objdir', obj_dir)
   with api.context(cwd=obj_dir, env=env):
@@ -83,10 +93,14 @@ def build_zlib(api, destdir, env=None):
     api.step('install', ['make', 'install', 'DESTDIR=%s' % destdir])
 
 
-def build_libxml2(api, host, target, destdir, env=None):
+def build_libxml2(api, host, target, destdir, manifest, env=None):
   libxml2_dir = api.path['start_dir'].join('libxml2')
   src_dir = libxml2_dir.join('src')
-  api.git.checkout(LIBXML2_GIT, src_dir, ref='refs/tags/v2.9.8')
+  revision = api.git.checkout(LIBXML2_GIT, src_dir, ref='refs/tags/v2.9.8')
+  git_checkout = manifest.directories[str(src_dir)].git_checkout
+  git_checkout.repo_url = LIBXML2_GIT
+  git_checkout.revision = revision
+  git_checkout.fetch_ref = 'refs/tags/v2.9.8'
   with api.context(cwd=src_dir):
     api.step('autoconf', ['autoreconf', '-i', '-f'])
   obj_dir = libxml2_dir.join('obj')
@@ -133,6 +147,8 @@ def RunSteps(api, repository, revision, platform):
   }[api.platform.arch][api.platform.bits])
   target_platform = platform or host_platform
 
+  manifest = Manifest()
+
   with api.step.nest('ensure_packages'):
     with api.context(infra_steps=True):
       cipd_dir = api.path['start_dir'].join('cipd')
@@ -145,7 +161,12 @@ def RunSteps(api, repository, revision, platform):
       pkgs.add_package('fuchsia/sysroot/linux-arm64', 'latest', 'linux-arm64')
       pkgs.add_package('fuchsia/sysroot/linux-armv6l', 'latest', 'linux-armhf')
       pkgs.add_package('fuchsia/sdk/core/${platform}', 'latest', 'sdk')
-      api.cipd.ensure(cipd_dir, pkgs)
+      ensured = api.cipd.ensure(cipd_dir, pkgs)
+      for subdir, pins in ensured.iteritems():
+        directory = manifest.directories[str(cipd_dir.join(subdir))]
+        directory.cipd_server_host = CIPD_SERVER_HOST
+        for pin in pins:
+          directory.cipd_package[pin.package].instance_id = pin.instance_id
 
   staging_dir = api.path.mkdtemp('clang')
   pkg_name = 'clang-%s' % api.platform.name.replace('mac', 'darwin')
@@ -159,6 +180,9 @@ def RunSteps(api, repository, revision, platform):
         path=llvm_dir,
         ref=revision,
         step_test_data=lambda: api.raw_io.test_api.stream_output(revision))
+    git_checkout = manifest.directories[str(llvm_dir)].git_checkout
+    git_checkout.repo_url = repository
+    git_checkout.revision = revision
 
   lib_install_dir = staging_dir.join('lib_install')
   api.file.ensure_directory('create lib_install_dir', lib_install_dir)
@@ -175,19 +199,19 @@ def RunSteps(api, repository, revision, platform):
       step_result = api.step(
           'xcrun', ['xcrun', '--show-sdk-path'],
           stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
-          step_test_data=lambda: api.raw_io.test_api.stream_output(
-              '/some/xcode/path'))
+          step_test_data=
+          lambda: api.raw_io.test_api.stream_output('/some/xcode/path'))
       target_sysroot = host_sysroot = step_result.stdout.strip()
     else:  # pragma: no cover
       assert False, "unsupported platform"
 
     env = {
         'CC':
-            '%s %s' %
-            (api.goma.goma_dir.join('gomacc'), cipd_dir.join('bin', 'clang')),
+            '%s %s' % (api.goma.goma_dir.join('gomacc'),
+                       cipd_dir.join('bin', 'clang')),
         'CFLAGS':
-            '-O3 -fPIC --target=%s --sysroot=%s' %
-            (target_triple, target_sysroot),
+            '-O3 -fPIC --target=%s --sysroot=%s' % (target_triple,
+                                                    target_sysroot),
         'AR':
             cipd_dir.join('bin', 'llvm-ar'),
         'NM':
@@ -197,9 +221,16 @@ def RunSteps(api, repository, revision, platform):
     }
 
     with api.step.nest('zlib'):
-      build_zlib(api, lib_install_dir, env)
+      build_zlib(api, lib_install_dir, manifest, env)
     with api.step.nest('libxml2'):
-      build_libxml2(api, host_triple, target_triple, lib_install_dir, env)
+      build_libxml2(api, host_triple, target_triple, lib_install_dir, manifest,
+                    env)
+
+    json_manifest = json_format.MessageToJson(
+        manifest, preserving_proto_field_name=True)
+    api.file.write_text('source manifest', pkg_dir.join('source_manifest.json'),
+                        json_manifest)
+    api.source_manifest.set_json_manifest('checkout', json_manifest)
 
     # build clang+llvm
     build_dir = staging_dir.join('llvm_build_dir')
@@ -338,8 +369,8 @@ def RunSteps(api, repository, revision, platform):
           'configure', [cipd_dir.join('bin', 'cmake')] +
           [option.format(**arguments) for option in options] + [
               '-C',
-              llvm_dir.join('clang', 'cmake', 'caches', 'Fuchsia%s.cmake' %
-                            ('' if prod else '-stage2')),
+              llvm_dir.join('clang', 'cmake', 'caches',
+                            'Fuchsia%s.cmake' % ('' if prod else '-stage2')),
               llvm_dir.join('llvm')
           ])
       # Build and run tests.
@@ -501,18 +532,16 @@ def GenTests(api):
   ) + api.runtime(is_luci=True, is_experimental=False) +
          api.platform.name('mac') + api.properties(platform='mac-amd64'))
 
-  yield (
-      api.test('cipd') + api.buildbucket.ci_build(
-          project='fuchsia',
-          bucket='prod',
-          git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
-          revision='a' * 40,
-      ) + api.runtime(is_luci=True, is_experimental=False) +
-      api.platform.name('linux') + api.properties(platform='linux-amd64') +
-      api.step_data(
+  yield (api.test('cipd') + api.buildbucket.ci_build(
+      project='fuchsia',
+      bucket='prod',
+      git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
+      revision='a' * 40,
+  ) + api.runtime(is_luci=True, is_experimental=False) + api.platform.name(
+      'linux') + api.properties(platform='linux-amd64') + api.step_data(
           'cipd search fuchsia/clang/linux-amd64 ' + 'git_revision:' + 'a' * 40,
           api.cipd.example_search('fuchsia/clang/linux-amd64', [])) +
-      api.gitiles.refs('refs', ('refs/heads/master', 'b' * 40)))
+         api.gitiles.refs('refs', ('refs/heads/master', 'b' * 40)))
 
   yield (api.test('arm64') + api.buildbucket.ci_build(
       project='fuchsia',
