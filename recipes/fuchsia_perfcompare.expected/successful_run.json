@@ -3383,6 +3383,22 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CLEANUP]/swarming_tmp_6/1/output.fs"
+    ],
+    "infra_step": true,
+    "name": "collect results for \"before\" revision.boot 1 of 2.remove output.fs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "collect results for \"before\" revision.boot 1 of 2.all test results",
     "~followup_annotations": [
@@ -3497,6 +3513,22 @@
     ],
     "infra_step": true,
     "name": "collect results for \"before\" revision.boot 2 of 2.extract results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CLEANUP]/swarming_tmp_7/1/output.fs"
+    ],
+    "infra_step": true,
+    "name": "collect results for \"before\" revision.boot 2 of 2.remove output.fs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3636,6 +3668,22 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CLEANUP]/swarming_tmp_8/1/output.fs"
+    ],
+    "infra_step": true,
+    "name": "collect results for \"after\" revision.boot 1 of 2.remove output.fs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "collect results for \"after\" revision.boot 1 of 2.all test results",
     "~followup_annotations": [
@@ -3750,6 +3798,22 @@
     ],
     "infra_step": true,
     "name": "collect results for \"after\" revision.boot 2 of 2.extract results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CLEANUP]/swarming_tmp_9/1/output.fs"
+    ],
+    "infra_step": true,
+    "name": "collect results for \"after\" revision.boot 2 of 2.remove output.fs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

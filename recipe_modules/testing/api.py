@@ -1463,27 +1463,32 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         # local disk. For each of the above tasks, there should be exactly
         # one output.
         assert len(result.outputs) == 1, 'len(%s) != 1' % repr(result.outputs)
-        archive_name = result.outputs.keys()[0]
+        archive_name, archive_path = result.outputs.items()[0]
 
         test_results_dir = self.results_dir_on_host.join('target', result.id)
         test_results_map = self._extract_test_results_archive(
             step_name='extract results',
             is_minfs=device_type == 'QEMU',
-            archive_path=result.outputs[archive_name],
+            archive_path=archive_path,
             # Write test results to a subdirectory of |results_dir_on_host|
             # so as not to collide with host test results.
             leak_to=test_results_dir,
         )
 
+        # Remove the archive file so it doesn't get uploaded to GCS.
+        self.m.file.remove('remove %s' % archive_name, archive_path)
+
       with self.m.step.nest('all test results'):
-        test_results = self.m.testing.FuchsiaTestResults(
+        test_results = self.FuchsiaTestResults(
             env_name=result.name,
             from_fuchsia=True,
             results_dir=test_results_dir,
             zircon_kernel_log=result.output,
             outputs=test_results_map,
             api=self.m,
-            symbolizer_output=symbolizer_output)
+            symbolizer_output=symbolizer_output,
+            output_dir=output_dir,
+        )
         self.analyze_test_results(test_results)
         return test_results
 
