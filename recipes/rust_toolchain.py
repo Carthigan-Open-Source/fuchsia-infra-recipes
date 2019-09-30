@@ -16,6 +16,7 @@ DEPS = [
     'infra/upload',
     'recipe_engine/cipd',
     'recipe_engine/context',
+    'recipe_engine/isolated',
     'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/platform',
@@ -65,7 +66,7 @@ ldflags = "{ldflags}"
 use-libcxx = true
 
 [build]
-target = ["x86_64-fuchsia", "aarch64-fuchsia"]
+target = [{target}]
 docs = false
 extended = true
 cargo-native-static = true
@@ -80,44 +81,15 @@ channel = "nightly"
 lld = true
 llvm-libunwind = true
 
-[target.{host_triple}]
-cc = "{cc}"
-cxx = "{cxx}"
-linker = "{linker}"
-ar = "{ar}"
-ranlib = "{ranlib}"
-
-[target.x86_64-fuchsia]
-cc = "{cc}"
-cxx = "{cxx}"
-ar = "{ar}"
-ranlib = "{ranlib}"
-
-[target.aarch64-fuchsia]
-cc = "{cc}"
-cxx = "{cxx}"
-ar = "{ar}"
-ranlib = "{ranlib}"
-
 [dist]
 '''
 
-CARGO_CONFIG = '''
-[target.x86_64-fuchsia]
+TARGET_CONFIG = '''
+[target.{triple}]
+cc = "{cc}"
+cxx = "{cxx}"
 ar = "{ar}"
-rustflags = [
-  "-C", "link-arg=--sysroot={x86_64_sysroot}",
-  "-C", "link-arg=-L{x86_64_sysroot}/lib",
-  "-C", "link-arg=-L{x86_64_lib}",
-]
-
-[target.aarch64-fuchsia]
-ar = "{ar}"
-rustflags = [
-  "-C", "link-arg=--sysroot={aarch64_sysroot}",
-  "-C", "link-arg=-L{aarch64_sysroot}/lib",
-  "-C", "link-arg=-L{aarch64_lib}",
-]
+ranlib = "{ranlib}"
 '''
 
 
@@ -147,9 +119,8 @@ def RunSteps(api, repository, branch, revision):
       pkgs.add_package('infra/ninja/${platform}', 'version:1.8.2')
       pkgs.add_package('infra/swig/${platform}', 'version:3.0.12')
       pkgs.add_package('fuchsia/clang/${platform}', 'goma')
-      if api.platform.is_linux:
-        pkgs.add_package('fuchsia/sysroot/%s' % host_platform, 'latest',
-                         'sysroot')
+      pkgs.add_package('fuchsia/sysroot/linux-amd64', 'latest', 'linux-amd64')
+      pkgs.add_package('fuchsia/sysroot/linux-arm64', 'latest', 'linux-arm64')
       pkgs.add_package('fuchsia/sdk/core/${platform}', 'latest', 'sdk')
       cipd_dir = api.path['start_dir'].join('cipd')
       api.cipd.ensure(cipd_dir, pkgs)
@@ -169,7 +140,7 @@ def RunSteps(api, repository, branch, revision):
   with api.macos_sdk(), api.goma.build_with_goma():
     host_triple = PLATFORM_TO_TRIPLE[host_platform]
     if api.platform.name == 'linux':
-      host_sysroot = cipd_dir.join('sysroot')
+      host_sysroot = cipd_dir.join(host_platform)
     elif api.platform.name == 'mac':
       # TODO(IN-148): Eventually use our own hermetic sysroot as for Linux.
       step_result = api.step(
@@ -181,49 +152,95 @@ def RunSteps(api, repository, branch, revision):
     else:  # pragma: no cover
       assert False, "unsupported platform"
 
+    targets = [
+        'x86_64-fuchsia',
+        'aarch64-fuchsia',
+        'x86_64-unknown-linux-gnu',
+        'aarch64-unknown-linux-gnu',
+    ]
+    if api.platform.is_mac:
+      targets.append('x86_64-apple-darwin')
+
+    config_toml = BUILD_CONFIG.format(
+        prefix=pkg_dir,
+        gomacc=api.goma.goma_dir.join('gomacc'),
+        thinlto=str(not api.platform.is_mac).lower(),
+        cflags='--sysroot=%s' % host_sysroot,
+        cxxflags='--sysroot=%s' % host_sysroot,
+        ldflags='--sysroot=%s' % host_sysroot + (' -L%s' % cipd_dir.join('lib')
+                                                 if api.platform.is_mac else
+                                                 ' -static-libstdc++'),
+        target=', '.join('"%s"' % t for t in targets),
+    )
+    for target in targets:
+      config_toml += TARGET_CONFIG.format(
+          triple=target,
+          cc=cipd_dir.join('bin', 'clang'),
+          cxx=cipd_dir.join('bin', 'clang++'),
+          ar=cipd_dir.join('bin', 'llvm-ar'),
+          ranlib=cipd_dir.join('bin', 'llvm-ranlib'),
+      )
+      if 'fuchsia' not in target:
+        config_toml += 'linker = "%s"\n' % cipd_dir.join('bin', 'clang++')
+
     config_file = build_dir.join('config.toml')
-    api.file.write_text(
-        'write config.toml', config_file,
-        BUILD_CONFIG.format(
-            prefix=pkg_dir,
-            linker=cipd_dir.join('bin', 'clang++'),
-            cc=cipd_dir.join('bin', 'clang'),
-            cxx=cipd_dir.join('bin', 'clang++'),
-            ar=cipd_dir.join('bin', 'llvm-ar'),
-            ranlib=cipd_dir.join('bin', 'llvm-ranlib'),
-            gomacc=api.goma.goma_dir.join('gomacc'),
-            host_triple=PLATFORM_TO_TRIPLE[host_platform],
-            thinlto=str(not api.platform.is_mac).lower(),
-            cflags='--sysroot=%s' % host_sysroot,
-            cxxflags='--sysroot=%s' % host_sysroot,
-            ldflags='--sysroot=%s' % host_sysroot +
-            (' -L%s' % cipd_dir.join('lib')
-             if api.platform.is_mac else ' -static-libstdc++ -ldl -lpthread'),
-        ))
+    api.file.write_text('write config.toml', config_file, config_toml)
+
+    target_sysroots = {
+        'aarch64-unknown-linux-gnu': cipd_dir.join('linux-arm64'),
+        'x86_64-unknown-linux-gnu': cipd_dir.join('linux-amd64'),
+    }
+    if api.platform.is_mac:
+      target_sysroots.update({
+          'x86_64-apple-darwin': host_sysroot,
+      })
 
     env = {
         'CFG_VERSION': revision,
         'RUST_BACKTRACE': 1,
     }
 
+    for target, sysroot in target_sysroots.iteritems():
+      triple_lower = target.replace('-', '_').lower()
+      triple_upper = triple_lower.upper()
+      env['CC_%s' % triple_lower] = cipd_dir.join('bin', 'clang')
+      env['CXX_%s' % triple_lower] = cipd_dir.join('bin', 'clang++')
+      env['CFLAGS_%s' % triple_lower] = ('--target=%s --sysroot=%s' % (
+          target,
+          sysroot,
+      ))
+      env['CXXFLAGS_%s' % triple_lower] = ('--target=%s --sysroot=%s' % (
+          target,
+          sysroot,
+      ))
+      env['LDFLAGS_%s' % triple_lower] = ('--target=%s --sysroot=%s' % (
+          target,
+          sysroot,
+      ))
+      env['CARGO_TARGET_%s_AR' % triple_upper] = cipd_dir.join('bin', 'llvm-ar')
+      env['CARGO_TARGET_%s_RUSTFLAGS' % triple_upper] = ' '.join([
+          '-C link-arg=--target=%s' % target,
+          '-C link-arg=--sysroot=%s' % sysroot,
+      ])
+
     for gn_arch, tc_arch in TARGET_TO_ARCH.iteritems():
-      triple = '%s-fuchsia' % tc_arch
-      triple_lower = triple.replace('-', '_').lower()
+      target = '%s-fuchsia' % tc_arch
+      triple_lower = target.replace('-', '_').lower()
       triple_upper = triple_lower.upper()
       env['CC_%s' % triple_lower] = cipd_dir.join('bin', 'clang')
       env['CXX_%s' % triple_lower] = cipd_dir.join('bin', 'clang++')
       env['CFLAGS_%s' % triple_lower] = ('--target=%s --sysroot=%s -I%s' % (
-          triple,
+          target,
           sdk_dir.join('arch', gn_arch, 'sysroot'),
           sdk_dir.join('pkg', 'fdio', 'include'),
       ))
       env['CXXFLAGS_%s' % triple_lower] = ('--target=%s --sysroot=%s -I%s' % (
-          triple,
+          target,
           sdk_dir.join('arch', gn_arch, 'sysroot'),
           sdk_dir.join('pkg', 'fdio', 'include'),
       ))
       env['LDFLAGS_%s' % triple_lower] = ('--target=%s --sysroot=%s -L%s' % (
-          triple,
+          target,
           sdk_dir.join('arch', gn_arch, 'sysroot'),
           sdk_dir.join('arch', gn_arch, 'lib'),
       ))
@@ -240,6 +257,8 @@ def RunSteps(api, repository, branch, revision):
           'rust install',
           rust_dir.join('x.py'),
           args=['install', '--config', config_file])
+
+  api.upload.upload_isolated(pkg_dir)
 
   # package rust
   step_result = api.step(
