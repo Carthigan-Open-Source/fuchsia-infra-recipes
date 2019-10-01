@@ -627,63 +627,6 @@
     "name": "configure builds"
   },
   {
-    "cmd": [],
-    "name": "launch/collect"
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.launch",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.process results",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.process results.always pass",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "passes",
-    "~followup_annotations": [
-      "@@@STEP_SUMMARY_TEXT@0 passed@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "flakes",
-    "~followup_annotations": [
-      "@@@STEP_SUMMARY_TEXT@0 flaked@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "failures",
-    "~followup_annotations": [
-      "@@@STEP_SUMMARY_TEXT@0 failed@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "all tasks passed"
-  },
-  {
     "name": "$result"
   }
 ]

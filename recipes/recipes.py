@@ -220,9 +220,10 @@ def RunSteps(api, project, manifest, remote, unittest_only):
         with api.context(cwd=recipes_path):
           build.include_recipe_bundle()
 
-  api.swarming_retry.run_tasks(tasks=builds, max_attempts=2)
-  api.swarming_retry.present_tasks(builds)
-  api.swarming_retry.raise_failures(builds)
+  if builds:
+    with api.swarming_retry.retry(tasks=builds) as retry:
+      retry.run_tasks()
+      retry.present_tasks()
 
 
 def GenTests(api):
