@@ -68,7 +68,8 @@ class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
                   task_id,
                   failed=False,
                   incomplete=False,
-                  timed_out=False):
+                  timed_out=False,
+                  **kwargs):
     """Mock data for call to api.swarming.collect().
 
     Args:
@@ -77,6 +78,7 @@ class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
       failed (bool): if the task failed
       incomplete (bool): if the task is incomplete
       timed_out (bool): if the task timed out (implies failed)
+      **kwargs (dict): additional args to pass to swarming.task_result()
     """
     assert not (failed and incomplete)
     assert not (timed_out and incomplete)
@@ -91,24 +93,20 @@ class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
       state = self.m.swarming.TaskState.TIMED_OUT
 
     return self.m.swarming.task_result(
-        id=str(task_id),
-        name=name,
-        state=state,
-        failure=failed,
-    )
+        id=str(task_id), name=name, state=state, failure=failed, **kwargs)
 
   # These three methods are just for convenience to make tests more readable.
-  def incomplete_task(self, name, task_id):
-    return self.task_result(name, task_id, incomplete=True)
+  def incomplete_task(self, name, task_id, **kwargs):
+    return self.task_result(name, task_id, incomplete=True, **kwargs)
 
-  def failed_task(self, name, task_id):
-    return self.task_result(name, task_id, failed=True)
+  def failed_task(self, name, task_id, **kwargs):
+    return self.task_result(name, task_id, failed=True, **kwargs)
 
-  def timed_out_task(self, name, task_id):
-    return self.task_result(name, task_id, timed_out=True)
+  def timed_out_task(self, name, task_id, **kwargs):
+    return self.task_result(name, task_id, timed_out=True, **kwargs)
 
-  def passed_task(self, name, task_id):
-    return self.task_result(name, task_id)
+  def passed_task(self, name, task_id, **kwargs):
+    return self.task_result(name, task_id, **kwargs)
 
   def collect_data(self, results, iteration=0):
     return self.override_step_data('launch/collect.%d.collect' % iteration,

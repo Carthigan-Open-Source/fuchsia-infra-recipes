@@ -13,6 +13,7 @@ DEPS = [
     'infra/build',
     'infra/checkout',
     'infra/swarming_retry',
+    'infra/symbolize',
     'infra/testing',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
@@ -186,12 +187,20 @@ def CreateQEMUTask(api, **kwargs):
       )
 
       with self._api.step.nest(result.name) as result_step:
-        api.testing.analyze_task_result(
-            result=result,
-            build_id_dirs=build_id_dirs,
-            symbolize_tool=symbolize_tool,
-            llvm_symbolizer=llvm_symbolizer,
-            parent_step=result_step)
+        with self._api.context(cwd=self._gn_results.fuchsia_build_dir):
+          attempt.logs['symbolized log'] = self._api.symbolize(
+              symbolize_tool=symbolize_tool,
+              build_id_dirs=build_id_dirs,
+              llvm_symbolizer=llvm_symbolizer,
+              data=result.output,
+              parent_step=result_step)
+
+        attempt.logs['kernel log'] = result.output.split('\n')
+
+        # A kernel panic may be present in the logs even if the task timed
+        # out, so check for that first.
+        if 'KERNEL PANIC' in result.output:
+          attempt.failure_reason = 'kernel panic'
 
         # Because of the way these tests run (they are the only user-mode
         # process in the system, and then the system shuts down) we can't
@@ -209,6 +218,9 @@ def CreateQEMUTask(api, **kwargs):
       step = api.step(name, None)
       step.presentation.step_summary_text = attempt.failure_reason
       step.presentation.links['task UI'] = attempt.task_ui_link
+
+      for log, data in attempt.logs.iteritems():
+        step.presentation.logs[log] = data
 
   return Task(api=api, **kwargs)
 
@@ -270,8 +282,13 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants):
 
 def GenTests(api):
 
-  def create_test(name, target, success=True):
-    full_name = '%s-%s' % (name, target)
+  def test(name, zbi_test):
+    full_name = '%s-%s' % (name, zbi_test['cpu'])
+
+    # This entry isn't used by RunSteps but makes writing tests a little
+    # cleaner.
+    zbi_test['task_name'] = '%s - QEMU' % zbi_test['name']
+
     test = api.test(full_name)
     test += api.buildbucket.ci_build(
         git_repo='https://fuchsia.googlesource.com/fuchsia')
@@ -280,36 +297,82 @@ def GenTests(api):
         project='zircon',
         manifest='manifest',
         remote='https://fuchsia.googlesource.com/fuchsia',
-        target_cpu=target,
+        target_cpu=zbi_test['cpu'],
         variants=['clang'])
 
-    zbi_test = api.build.mock_zbi_test(target)
     test += api.step_data('build.read zbi test manifest',
                           api.json.output([zbi_test]))
-
-    task_name = '%s - QEMU' % zbi_test['name']
-
-    # Step test data for triggering the booted tests task.
-    test += api.swarming_retry.trigger_data(task_name, 123, iteration=0)
-
-    if success:
-      result = api.swarming.task_result(
-          id='123', name=task_name, output=zbi_test['success_string'])
-      test += api.testing.task_retry_step_data([result], iteration=0)
-    else:
-      # This task should trigger a failure because its output does not contain
-      # the success string. Since we're using swarming_retry, it will fail
-      # twice.
-      result = api.swarming.task_result(
-          id='123', name=task_name, output='not success')
-      test += api.testing.task_retry_step_data([result], iteration=0)
-
-      test += api.swarming_retry.trigger_data(task_name, 456, iteration=1)
-      result = api.swarming.task_result(
-          id='456', name=task_name, output='not success')
-      test += api.testing.task_retry_step_data([result], iteration=1)
-
     return test
 
-  yield create_test('zbi_test', target='arm64', success=True)
-  yield create_test('zbi_test_failure', target='x64', success=False)
+  zbi_test = api.build.mock_zbi_test('arm64')
+  yield (
+      test('pass', zbi_test) +
+      api.swarming_retry.trigger_data(
+          name=zbi_test['task_name'], task_id=123, iteration=0) +
+      api.swarming_retry.collect_data([
+          api.swarming_retry.passed_task(zbi_test['task_name'],
+                                         task_id=123,
+                                         output=zbi_test['success_string']),
+      ], iteration=0)
+  )  # yapf: disable
+
+  zbi_test = api.build.mock_zbi_test('x64')
+  yield (
+      test('fail', zbi_test) +
+      api.swarming_retry.trigger_data(
+          name=zbi_test['task_name'], task_id=123, iteration=0) +
+      api.swarming_retry.collect_data([
+          api.swarming_retry.passed_task(zbi_test['task_name'],
+                                         task_id=123,
+                                         output='not success'),
+      ], iteration=0) +
+      api.swarming_retry.trigger_data(
+          name=zbi_test['task_name'], task_id=456, iteration=1) +
+      api.swarming_retry.collect_data([
+          api.swarming_retry.passed_task(zbi_test['task_name'],
+                                         task_id=456,
+                                         output='not success'),
+      ], iteration=1)
+  )  # yapf: disable
+
+  zbi_test = api.build.mock_zbi_test('x64')
+  yield (
+      test('flake', zbi_test) +
+      api.swarming_retry.trigger_data(
+          name=zbi_test['task_name'], task_id=123, iteration=0) +
+      api.swarming_retry.collect_data([
+          api.swarming_retry.passed_task(zbi_test['task_name'],
+                                         task_id=123,
+                                         output='not success'),
+      ], iteration=0) +
+      api.swarming_retry.trigger_data(
+          name=zbi_test['task_name'], task_id=456, iteration=1) +
+      api.swarming_retry.collect_data([
+          api.swarming_retry.passed_task(zbi_test['task_name'],
+                                         task_id=456,
+                                         output=zbi_test['success_string']),
+      ], iteration=1)
+  )  # yapf: disable
+
+  # Including success string and "KERNEL PANIC" in output to clarify
+  # that this fails because of the kernel panic and not because the
+  # success string is not present.
+  output = zbi_test['success_string'] + 'KERNEL PANIC'
+  zbi_test = api.build.mock_zbi_test('x64')
+  yield (
+      test('kernel_panic', zbi_test) +
+      api.swarming_retry.trigger_data(
+          name=zbi_test['task_name'], task_id=123, iteration=0) +
+      api.swarming_retry.collect_data([
+          api.swarming_retry.passed_task(zbi_test['task_name'],
+                                         task_id=123,
+                                         output=output),
+      ], iteration=0) +
+      api.swarming_retry.trigger_data(
+          name=zbi_test['task_name'], task_id=456, iteration=1) +
+      api.swarming_retry.collect_data([
+          api.swarming_retry.passed_task(zbi_test['task_name'],
+                                         task_id=456,
+                                         output=output),
+      ], iteration=1)
+  )  # yapf: disable

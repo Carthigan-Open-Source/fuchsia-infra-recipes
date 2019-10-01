@@ -967,6 +967,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"zbi-test-x64\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/zbi-test-x64.zbi\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"success_string\": \"purple monkey dishwasher\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"task_name\": \"zbi-test-x64 - QEMU\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"zbi\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
@@ -1275,7 +1276,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"success_string\": \"purple monkey dishwasher\", \n    \"path\": \"zbi-test-x64.zbi\", \n    \"type\": \"zbi\", \n    \"cpu\": \"x64\", \n    \"name\": \"zircon-a\"\n  }, \n  {\n    \"path\": \"qemu-kernel\", \n    \"type\": \"bin\", \n    \"name\": \"qemu-kernel\"\n  }\n]",
+      "[\n  {\n    \"name\": \"zircon-a\", \n    \"success_string\": \"purple monkey dishwasher\", \n    \"task_name\": \"zbi-test-x64 - QEMU\", \n    \"path\": \"zbi-test-x64.zbi\", \n    \"type\": \"zbi\", \n    \"cpu\": \"x64\"\n  }, \n  {\n    \"path\": \"qemu-kernel\", \n    \"type\": \"bin\", \n    \"name\": \"qemu-kernel\"\n  }\n]",
       "[CLEANUP]/isolate_tmp_2/images.json"
     ],
     "infra_step": true,
@@ -1284,11 +1285,12 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@images.json@[@@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-a\", @@@",
       "@@@STEP_LOG_LINE@images.json@    \"success_string\": \"purple monkey dishwasher\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"task_name\": \"zbi-test-x64 - QEMU\", @@@",
       "@@@STEP_LOG_LINE@images.json@    \"path\": \"zbi-test-x64.zbi\", @@@",
       "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\", @@@",
-      "@@@STEP_LOG_LINE@images.json@    \"cpu\": \"x64\", @@@",
-      "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-a\"@@@",
+      "@@@STEP_LOG_LINE@images.json@    \"cpu\": \"x64\"@@@",
       "@@@STEP_LOG_LINE@images.json@  }, @@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",
       "@@@STEP_LOG_LINE@images.json@    \"path\": \"qemu-kernel\", @@@",
@@ -1465,7 +1467,7 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"123\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"output\": \"not success\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"purple monkey dishwasherKERNEL PANIC\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
@@ -1482,7 +1484,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@task stdout+stderr: zbi-test-x64 - QEMU@not success@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: zbi-test-x64 - QEMU@purple monkey dishwasherKERNEL PANIC@@@",
       "@@@STEP_LOG_END@task stdout+stderr: zbi-test-x64 - QEMU@@@",
       "@@@STEP_LINK@task isolated outputs: zbi-test-x64 - QEMU@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -1501,10 +1503,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_END@symbolized logs@@@",
-      "@@@STEP_LOG_LINE@kernel log@not success@@@",
-      "@@@STEP_LOG_END@kernel log@@@",
-      "@@@STEP_LINK@test_outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+      "@@@STEP_LOG_END@symbolized logs@@@"
     ]
   },
   {
@@ -1521,9 +1520,10 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia/out/default",
     "infra_step": true,
     "name": "launch/collect.0.process results.zbi-test-x64 - QEMU.symbolize logs",
-    "stdin": "not success",
+    "stdin": "purple monkey dishwasherKERNEL PANIC",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output[symbolizer-output.json]@{}@@@",
@@ -1616,7 +1616,7 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"456\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"output\": \"not success\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"purple monkey dishwasherKERNEL PANIC\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
@@ -1633,7 +1633,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@task stdout+stderr: zbi-test-x64 - QEMU@not success@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: zbi-test-x64 - QEMU@purple monkey dishwasherKERNEL PANIC@@@",
       "@@@STEP_LOG_END@task stdout+stderr: zbi-test-x64 - QEMU@@@",
       "@@@STEP_LINK@task isolated outputs: zbi-test-x64 - QEMU@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -1652,10 +1652,7 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
       "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_END@symbolized logs@@@",
-      "@@@STEP_LOG_LINE@kernel log@not success@@@",
-      "@@@STEP_LOG_END@kernel log@@@",
-      "@@@STEP_LINK@test_outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+      "@@@STEP_LOG_END@symbolized logs@@@"
     ]
   },
   {
@@ -1672,9 +1669,10 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/fuchsia/out/default",
     "infra_step": true,
     "name": "launch/collect.1.process results.zbi-test-x64 - QEMU.symbolize logs",
-    "stdin": "not success",
+    "stdin": "purple monkey dishwasherKERNEL PANIC",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output[symbolizer-output.json]@{}@@@",
@@ -1731,7 +1729,12 @@
     "name": "failures.zbi-test-x64 - QEMU.attempt 0 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_SUMMARY_TEXT@failed to find success string@@@",
+      "@@@STEP_SUMMARY_TEXT@kernel panic@@@",
+      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@kernel log@purple monkey dishwasherKERNEL PANIC@@@",
+      "@@@STEP_LOG_END@kernel log@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=123@@@"
     ]
   },
@@ -1740,7 +1743,12 @@
     "name": "failures.zbi-test-x64 - QEMU.attempt 1 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_SUMMARY_TEXT@failed to find success string@@@",
+      "@@@STEP_SUMMARY_TEXT@kernel panic@@@",
+      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@kernel log@purple monkey dishwasherKERNEL PANIC@@@",
+      "@@@STEP_LOG_END@kernel log@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=456@@@"
     ]
   },

@@ -272,7 +272,6 @@ def create_task(api, *args, **kwargs):
       if result.state == self._api.swarming.TaskState.TIMED_OUT:
         attempt.failure_reason = 'timed out'
 
-      attempt.logs = {}
       attempt.test_results = None
 
       with self._api.step.nest(result.name):

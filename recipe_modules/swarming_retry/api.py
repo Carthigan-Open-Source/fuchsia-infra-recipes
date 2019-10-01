@@ -28,6 +28,7 @@ class Attempt(object):
   # passed something failed inside that larger task.
   failure_reason = attr.ib(type=str, default='')
   task_outputs_link = attr.ib(type=str, default=None)
+  logs = attr.ib(type=dict, default=attr.Factory(dict))
 
   def __attrs_post_init__(self):
     # The led module gives the host and the id, but the swarming module
