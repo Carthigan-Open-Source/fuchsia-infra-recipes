@@ -120,13 +120,16 @@ PROPERTIES = {
             kind=Single((int, float)),
             help='How long to wait until timing out on tests',
             default=40 * 60),
+    'gcs_bucket':
+        Property(
+            kind=str, help='GCS bucket for uploading test results', default=''),
 }
 
 
 def RunSteps(api, project, manifest, remote, target, build_type, packages,
              variants, gn_args, ninja_targets, test_pool, upload_to_dashboard,
              device_type, pave, dashboard_masters_name, dashboard_bots_name,
-             benchmarks_package, board, product, test_timeout_secs):
+             benchmarks_package, board, product, test_timeout_secs, gcs_bucket):
   test_timeout_secs = int(test_timeout_secs)
   api.catapult.ensure()
 
@@ -196,17 +199,21 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
   )
 
   # Upload results for all of the benchmarks that ran successfully.
-  if not api.buildbucket_util.is_tryjob and upload_to_dashboard:
-    catapult_dir = api.path.mkdtemp('catapult')
+  if not api.buildbucket_util.is_tryjob:
     for test_name, file_data in test_results.passed_test_outputs.iteritems():
       if api.catapult.is_catapult_file(test_name):
+        # Save Catapult files to the test results output dir so they get
+        # uploaded by upload_results().
         api.file.write_text(
             'save catapult output for %s' % test_name,
-            catapult_dir.join(test_name),
+            test_results.output_dir.join(test_name),
             file_data,
         )
-    api.upload.test_outputs_to_catapult(catapult_dir)
-  test_results.raise_failures()
+    test_results.upload_results(
+        gcs_bucket, upload_to_catapult=upload_to_dashboard)
+
+  with api.step.defer_results():
+    test_results.raise_failures()
 
 
 def GenTests(api):
