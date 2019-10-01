@@ -125,8 +125,7 @@ def RunSteps(api):
 
   if api.buildbucket.builder_id.bucket == 'prod':
     # Upload the installation to CIPD for production builds.
-    api.upload.upload_cipd_package(
-        'ninja',
+    api.upload.cipd_package(
         'fuchsia/third_party/ninja/${platform}',
         src_dir, [api.upload.FilePath(ninja)], {'git_revision': revision},
         repository=repository,

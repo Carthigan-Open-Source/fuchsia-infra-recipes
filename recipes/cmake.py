@@ -117,8 +117,7 @@ def RunSteps(api):
 
   if api.buildbucket.builder_id.bucket == 'prod':
     # Upload the installation to CIPD for production builds.
-    api.upload.upload_cipd_package(
-        'cmake',
+    api.upload.cipd_package(
         'fuchsia/third_party/cmake/${platform}',
         pkg_dir, [api.upload.DirectoryPath(pkg_dir)], {'git_revision': revision},
         repository=repository,
