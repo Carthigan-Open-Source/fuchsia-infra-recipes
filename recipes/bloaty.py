@@ -131,9 +131,8 @@ def RunSteps(api, repository, revision, platform):
       api.step('build', [cipd_dir.join('ninja'), '-j%d' % api.goma.jobs])
       api.step('test', [cipd_dir.join('ninja'), 'test'])
 
-  api.upload.upload_cipd_package(
-      name='bloaty',
-      cipd_pkg_name='fuchsia/third_party/bloaty/' + target_platform,
+  api.upload.cipd_package(
+      pkg_name='fuchsia/third_party/bloaty/' + target_platform,
       pkg_root=build_dir,
       pkg_paths=[api.upload.FilePath(build_dir.join('bloaty'))],
       search_tag={'git_revision': revision},

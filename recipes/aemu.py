@@ -75,8 +75,7 @@ def RunSteps(api):
         },
     }[api.platform.arch][api.platform.bits])
 
-    api.upload.upload_cipd_package(
-        'aemu',
+    api.upload.cipd_package(
         'fuchsia/third_party/aemu/' + host_platform,
         pkg_dir, [api.upload.DirectoryPath(pkg_dir)],
         {'git_revision': revision},

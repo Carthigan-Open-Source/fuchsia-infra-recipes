@@ -239,8 +239,7 @@ def RunSteps(api, repository, revision, platform, clang_toolchain):
   isolated.add_dir(pkg_dir)
   isolated.archive('isolate')
 
-  api.upload.upload_cipd_package(
-      'llvm',
+  api.upload.cipd_package(
       'fuchsia/lib/llvm/%s' % platform,
       pkg_dir, [api.upload.DirectoryPath(pkg_dir)], {'git_revision': revision},
       repository=repository,

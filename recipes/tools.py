@@ -120,8 +120,7 @@ def RunSteps(api, project, manifest, remote, publish):
               assert gitiles_commit.host, 'we should only be uploading to CIPD in CI'
 
               cipd_dir = gitiles_commit.host.split('.')[0].replace('-', '_')
-              api.upload.upload_cipd_package(
-                  name,
+              api.upload.cipd_package(
                   '%s/%s/%s/%s' %
                   (cipd_dir, os.path.basename(project), name, platform),
                   staging_dir, [api.upload.FilePath(staging_dir.join(name))],

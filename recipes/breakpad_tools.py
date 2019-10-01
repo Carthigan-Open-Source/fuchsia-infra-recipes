@@ -94,8 +94,7 @@ def RunSteps(api, url, ref):
   api.step('build', ['make', dump_syms_file, sym_upload_file])
 
   # Create a cipd package definition and then register the package.
-  api.upload.upload_cipd_package(
-      'breakpad-tools',
+  api.upload.cipd_package(
       'fuchsia/tools/breakpad/${platform}',
       build_dir, [
           api.upload.FilePath(dump_syms_file),

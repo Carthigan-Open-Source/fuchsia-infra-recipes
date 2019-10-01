@@ -47,10 +47,9 @@ def RunSteps(api, version):
           'linux-amd64': version,
           'mac-amd64': 'vulkansdk-macos-' + version,
       }[platform])
-      api.upload.upload_cipd_package(
-          'vulkansdk-%s' % platform,
-          'fuchsia/third_party/vulkansdk/%s' % platform, pkg_dir,
-          [api.upload.DirectoryPath(pkg_dir)], {'version': version})
+      api.upload.cipd_package('fuchsia/third_party/vulkansdk/%s' % platform,
+                              pkg_dir, [api.upload.DirectoryPath(pkg_dir)],
+                              {'version': version})
 
 
 def GenTests(api):

@@ -95,8 +95,7 @@ def RunSteps(api, project, manifest, remote):
           api.go(*args)
 
           if not api.buildbucket_util.is_tryjob:
-            api.upload.upload_cipd_package(
-                'jiri',
+            api.upload.cipd_package(
                 'fuchsia/tools/jiri/%s' % platform,
                 staging_dir,
                 [api.upload.FilePath(staging_dir.join('jiri'))],

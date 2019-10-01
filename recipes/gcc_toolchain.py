@@ -287,8 +287,7 @@ exec %s %s --sysroot=%s "$@"
     cipd_git_revision += ',%s' % RECIPE_SALT
 
   version = ','.join([gcc_version, binutils_version])
-  api.upload.upload_cipd_package(
-      'gcc',
+  api.upload.cipd_package(
       'fuchsia/gcc/${platform}',
       pkg_dir, [api.upload.DirectoryPath(pkg_dir)],
       {'git_revision': cipd_git_revision},

@@ -115,22 +115,20 @@ class UploadApi(recipe_api.RecipeApi):
     with self.m.step.nest('upload %s' % basename):
       self.m.catapult.upload(input_file=filepath, timeout='60s')
 
-  def upload_cipd_package(self,
-                          name,
-                          cipd_pkg_name,
-                          pkg_root,
-                          pkg_paths,
-                          search_tag,
-                          repository=None,
-                          install_mode='copy',
-                          extra_tags=None):
+  def cipd_package(self,
+                   pkg_name,
+                   pkg_root,
+                   pkg_paths,
+                   search_tag,
+                   repository=None,
+                   install_mode='copy',
+                   extra_tags=None):
     """Creates and uploads a CIPD package containing the tool at pkg_dir.
 
-    The tool is published to CIPD under the path cipd_pkg_name.
+    The tool is published to CIPD under the path pkg_name.
 
     Args:
-      name (str): The name of the package.
-      cipd_pkg_name (str): The CIPD path to publish the package to.
+      pkg_name (basestr): The CIPD package to publish to.
       pkg_root (Path): The absolute path to the parent directory of the package.
       pkg_paths (list(UploadPath)): A list of UploadPath objects which specify
         the paths to directories or files to upload.
@@ -144,15 +142,16 @@ class UploadApi(recipe_api.RecipeApi):
       The CIPDApi.Pin instance_id.
     """
     pkg_def = self.m.cipd.PackageDefinition(
-        package_name=str(cipd_pkg_name),
+        package_name=str(pkg_name),
         package_root=pkg_root,
         install_mode=install_mode)
     for path in pkg_paths:
       path.add_to_package(pkg_def)
-    pkg_def.add_version_file('.versions/%s.cipd_version' % name)
 
-    cipd_pkg_file = self.m.path['cleanup'].join('%s.cipd' %
-                                                name.replace('/', '_'))
+    # E.g., "fuchsia/go/linux-amd64" -> "go".
+    name = str(pkg_name.split('/')[-2])
+    pkg_def.add_version_file('.versions/%s.cipd_version' % name)
+    cipd_pkg_file = self.m.path['cleanup'].join('%s.cipd' % name)
 
     self.m.cipd.build_from_pkg(
         pkg_def=pkg_def,
@@ -163,11 +162,11 @@ class UploadApi(recipe_api.RecipeApi):
         'search_tag must contain one (key: value) pair to search for.')
     search_tag_key = search_tag.keys()[0]
     search_tag_value = search_tag[search_tag_key]
-    cipd_pins = self.m.cipd.search(cipd_pkg_name,
+    cipd_pins = self.m.cipd.search(pkg_name,
                                    '%s:%s' % (search_tag_key, search_tag_value))
     if cipd_pins:
       self.m.step('Package is up-to-date', cmd=None)
-      assert len(cipd_pins) == 1, '%s has too many pins' % cipd_pkg_name
+      assert len(cipd_pins) == 1, '%s has too many pins' % pkg_name
       return cipd_pins[0].instance_id
 
     tags = {}
@@ -178,7 +177,7 @@ class UploadApi(recipe_api.RecipeApi):
       tags.update(extra_tags)
 
     cipd_pin = self.m.cipd.register(
-        package_name=cipd_pkg_name,
+        package_name=pkg_name,
         package_path=cipd_pkg_file,
         refs=['latest'],
         tags=tags,

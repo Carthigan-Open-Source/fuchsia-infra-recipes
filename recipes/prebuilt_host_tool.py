@@ -119,8 +119,7 @@ def RunSteps(api, cipd_pkg_prefix, cipd_pkg_name, manifest, target,
     for ninja_target in ninja_targets:
       bin_dir, bin_name = GetBinPathComponents(api, build.fuchsia_build_dir,
                                                ninja_target)
-      api.upload.upload_cipd_package(
-          bin_name,
+      api.upload.cipd_package(
           cipd_pkg_name or '%s/%s/%s' % (cipd_pkg_prefix, bin_name, platform),
           bin_dir, [api.upload.FilePath(bin_dir.join(bin_name))],
           {'git_revision': revision},

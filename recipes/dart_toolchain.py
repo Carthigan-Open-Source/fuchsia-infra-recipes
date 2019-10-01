@@ -214,8 +214,7 @@ def RunSteps(api, repository, revision, host_cpu, host_os):
       test_data='2.0.0-edge.' + revision + '\n',
   ).strip()
 
-  api.upload.upload_cipd_package(
-      'dart-sdk',
+  api.upload.cipd_package(
       'fuchsia/dart-sdk/' + cipd_platform,
       pkg_dir, [api.upload.DirectoryPath(pkg_dir)], {'git_revision': revision},
       repository,

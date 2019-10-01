@@ -483,8 +483,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
 
   if prod:
     # Upload the installation to CIPD for production builds.
-    api.upload.upload_cipd_package(
-        'qemu',
+    api.upload.cipd_package(
         'fuchsia/third_party/qemu/' + platform,
         install_dir, [api.upload.DirectoryPath(install_dir)],
         {'git_revision': revision},

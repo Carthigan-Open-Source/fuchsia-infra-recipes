@@ -63,8 +63,8 @@ def RunSteps(api):
           build_images=False,
       )
       with api.context(infra_steps=True):
-        shared_build_dir = build_results.fuchsia_build_dir.join(
-            '%s-shared' % target)
+        shared_build_dir = build_results.fuchsia_build_dir.join('%s-shared' %
+                                                                target)
         lib_dir = pkg_dir.join('arch', target, 'lib')
         api.file.ensure_directory('create lib dir', lib_dir)
         api.file.copy('copy libffmpeg.so',
@@ -111,8 +111,7 @@ def RunSteps(api):
     # api.checkout.fuchsia_with_options() will have ensured that jiri exists.
     project = api.jiri.project(['third_party/ffmpeg']).json.output[0]
 
-  api.upload.upload_cipd_package(
-      'ffmpeg',
+  api.upload.cipd_package(
       'fuchsia/lib/ffmpeg/fuchsia',
       pkg_dir, [api.upload.DirectoryPath(pkg_dir)],
       {'git_revision': project['revision']},

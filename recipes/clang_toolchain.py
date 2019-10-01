@@ -467,8 +467,7 @@ def RunSteps(api, repository, revision, platform):
             'type':
                 'cipd',
             'instance':
-                api.upload.upload_cipd_package(
-                    pkg_name,
+                api.upload.cipd_package(
                     'fuchsia/%s/%s' % (pkg_name, target_platform),
                     pkg_dir, [api.upload.DirectoryPath(pkg_dir)],
                     {'git_revision': revision},

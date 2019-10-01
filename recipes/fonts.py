@@ -153,8 +153,7 @@ def RunSteps(api):
   git_repositories.sort()
   git_repository = ','.join(r for r, _ in git_repositories)
   git_revision = ','.join(r for _, r in git_repositories)
-  api.upload.upload_cipd_package(
-      'fonts',
+  api.upload.cipd_package(
       'fuchsia/third_party/fonts',
       cipd_pkg_dir, [api.upload.DirectoryPath(cipd_pkg_dir)],
       {'git_revision': git_revision},

@@ -187,8 +187,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
     if api.buildbucket_util.is_tryjob:
       assert len(build.input.gerrit_changes) == 1
       checkout = api.checkout.from_patchset_snapshot(
-          path=checkout_root,
-          gerrit_change=build.input.gerrit_changes[0])
+          path=checkout_root, gerrit_change=build.input.gerrit_changes[0])
     else:
       checkout = api.checkout.from_commit_snapshot(
           path=checkout_root, gitiles_commit=build.input.gitiles_commit)
@@ -248,7 +247,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
   # Generate a Bazel workspace along with its tests.
   # These tests are being run for every SDK type.
   generate_bazel_path = checkout.root_dir.join('scripts', 'sdk', 'bazel',
-                                                   'generate.py')
+                                               'generate.py')
   sdk_dir = api.path['cleanup'].join('sdk-bazel')
   test_workspace_dir = api.path['cleanup'].join('tests')
 
@@ -410,9 +409,7 @@ def UploadArchive(api, gcs_archive_bucket, gcs_archive_path,
         name='upload new latest sdk_id')
 
   # Upload the SDK to CIPD as well.
-  # The cipd_pkg_name should be of the form `some/path/pkg_name/platform`.
-  api.upload.upload_cipd_package(
-      cipd_pkg_name.split('/')[-2],
+  api.upload.cipd_package(
       cipd_pkg_name,
       out_dir, [api.upload.DirectoryPath(out_dir)], {'git_revision': revision},
       repository=None,

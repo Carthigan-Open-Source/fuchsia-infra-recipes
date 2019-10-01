@@ -37,8 +37,7 @@ def RunSteps(api):
 
   ovmf_bin_dir = checkout_dir.join('Build', 'OvmfX64', 'RELEASE_GCC5', 'FV')
 
-  api.upload.upload_cipd_package(
-      'ovmf',
+  api.upload.cipd_package(
       'fuchsia/firmware/ovmf/amd64',
       ovmf_bin_dir, [api.upload.DirectoryPath(ovmf_bin_dir)],
       {'git_revision': revision},

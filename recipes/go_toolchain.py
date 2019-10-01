@@ -113,8 +113,7 @@ def RunSteps(api, platform):
       'read go version', go_dir.join('VERSION'), test_data='go1.8').strip()
   assert go_version, 'Cannot determine Go version'
 
-  api.upload.upload_cipd_package(
-      'go',
+  api.upload.cipd_package(
       'fuchsia/go/' + target_platform,
       go_dir, [api.upload.DirectoryPath(go_dir)], {'git_revision': revision},
       repository=repository,
