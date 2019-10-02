@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building and testing Cobalt."""
 
+from recipe_engine.post_process import StatusSuccess
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -42,11 +43,21 @@ def RunSteps(api, manifest, remote):
 
 
 def GenTests(api):
-  yield api.test('ci') + api.properties(
-      manifest='cobalt', remote='https://fuchsia.googlesource.com/manifest')
-  yield (api.test('cq_try') + api.buildbucket.try_build(
-      git_repo='https://fuchsia.googlesource.com/cobalt') +
-         api.properties.tryserver(
-             manifest='cobalt',
+  yield (
+      api.test('ci') +
+      api.properties(
+          manifest='cobalt',
+          remote='https://fuchsia.googlesource.com/manifest') +
+      api.post_process(StatusSuccess)
+  )  # yapf: disable
+
+  yield (
+      api.test('cq_try') +
+      api.buildbucket.try_build(
+          git_repo='https://fuchsia.googlesource.com/cobalt') +
+      api.properties.tryserver(
+          manifest='cobalt',
              remote='https://fuchsia.googlesource.com/manifest',
-         ))
+      ) +
+      api.post_process(StatusSuccess)
+  )  # yapf: disable
