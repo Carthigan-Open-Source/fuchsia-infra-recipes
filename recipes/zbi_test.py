@@ -7,6 +7,7 @@ import copy
 import os
 
 from recipe_engine.config import Enum, List
+from recipe_engine.post_process import StatusSuccess, StatusFailure
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -313,7 +314,8 @@ def GenTests(api):
           api.swarming_retry.passed_task(zbi_test['task_name'],
                                          task_id=123,
                                          output=zbi_test['success_string']),
-      ], iteration=0)
+      ], iteration=0) +
+      api.post_process(StatusSuccess)
   )  # yapf: disable
 
   zbi_test = api.build.mock_zbi_test('x64')
@@ -332,7 +334,8 @@ def GenTests(api):
           api.swarming_retry.passed_task(zbi_test['task_name'],
                                          task_id=456,
                                          output='not success'),
-      ], iteration=1)
+      ], iteration=1) +
+      api.post_process(StatusFailure)
   )  # yapf: disable
 
   zbi_test = api.build.mock_zbi_test('x64')
@@ -351,7 +354,8 @@ def GenTests(api):
           api.swarming_retry.passed_task(zbi_test['task_name'],
                                          task_id=456,
                                          output=zbi_test['success_string']),
-      ], iteration=1)
+      ], iteration=1) +
+      api.post_process(StatusSuccess)
   )  # yapf: disable
 
   # Including success string and "KERNEL PANIC" in output to clarify
@@ -374,5 +378,6 @@ def GenTests(api):
           api.swarming_retry.passed_task(zbi_test['task_name'],
                                          task_id=456,
                                          output=output),
-      ], iteration=1)
+      ], iteration=1) +
+      api.post_process(StatusFailure)
   )  # yapf: disable
