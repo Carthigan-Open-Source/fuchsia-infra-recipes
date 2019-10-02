@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building QEMU."""
 
+from recipe_engine.post_process import StatusSuccess
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -630,7 +631,8 @@ def GenTests(api):
                manifest='qemu',
                remote='https://fuchsia.googlesource.com/manifest',
                platform=platform + '-amd64') +
-           api.step_data('qemu.version', api.raw_io.stream_output(version)))
+           api.step_data('qemu.version', api.raw_io.stream_output(version)) +
+           api.post_process(StatusSuccess))
     yield (api.test(platform + '_new') + api.platform.name(platform) +
            api.gitiles.refs('refs', ('refs/heads/master', revision)) +
            api.properties(
@@ -642,11 +644,12 @@ def GenTests(api):
                'qemu.cipd search fuchsia/third_party/qemu/' + platform +
                '-amd64 ' + 'git_revision:deadbeef',
                api.cipd.example_search('fuchsia/qemu/' + platform + '-amd64 ',
-                                       [])))
+                                       [])) + api.post_process(StatusSuccess))
   yield (api.test('linux_arm64') + api.platform.name('linux') +
          api.gitiles.refs('refs', ('refs/heads/master', revision)) +
          api.properties(
              manifest='qemu',
              remote='https://fuchsia.googlesource.com/manifest',
              platform='linux-arm64') +
-         api.step_data('qemu.version', api.raw_io.stream_output(version)))
+         api.step_data('qemu.version', api.raw_io.stream_output(version)) +
+         api.post_process(StatusSuccess))
