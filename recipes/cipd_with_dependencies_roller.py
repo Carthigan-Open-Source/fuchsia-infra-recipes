@@ -12,6 +12,7 @@ a message notifying is waiting for a given version.
 import copy
 
 from recipe_engine.config import List
+from recipe_engine.post_process import StatusSuccess
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -104,9 +105,11 @@ def GenTests(api):
       'tag': 'git_revision'
   }
   default_properties = api.properties(**properties)
-  yield api.test('default') + default_properties
+  yield (api.test('default') + default_properties +
+         api.post_process(StatusSuccess))
 
   properties_with_owners = copy.deepcopy(properties)
   properties_with_owners['owners'] = ['abc@google.com']
   owner_properties = api.properties(**properties_with_owners)
-  yield api.test('owners') + owner_properties
+  yield (api.test('owners') + owner_properties +
+         api.post_process(StatusSuccess))
