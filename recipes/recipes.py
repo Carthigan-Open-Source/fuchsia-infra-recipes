@@ -8,6 +8,7 @@ import os
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
+from recipe_engine.post_process import StatusSuccess
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -315,7 +316,8 @@ def GenTests(api):
          api.properties.tryserver(
              manifest='manifest/minimal',
              remote='https://fuchsia.googlesource.com/infra/recipes',
-         ))
+         ) +
+         api.post_process(StatusSuccess))
 
   def props(unittest_only=False):
     return api.properties(
@@ -347,7 +349,9 @@ def GenTests(api):
       affected_recipes_data(
           affected_recipes=[],
           recipe_files=['fuchsia/fuchsia.py', 'abc.resources/bar.py', 'abc.py'],
-      ))
+      ) +
+      api.post_process(StatusSuccess)
+  )
 
   yield (
       api.test('recipes_cfg') +
@@ -358,7 +362,9 @@ def GenTests(api):
           affected_recipes=[],
           recipe_files=['a.py', 'b.py', 'c.py', 'd.py', 'e.py'],
           changed_files=['infra/config/recipes.cfg'],
-      ))
+      ) +
+      api.post_process(StatusSuccess)
+  )
 
   yield (
       api.test('no_build_old_build_ignored_build') +
@@ -370,7 +376,8 @@ def GenTests(api):
                  age_seconds=MAX_BUILD_AGE_SECONDS - ONE_DAY) +
       build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia',
                  age_seconds=MAX_BUILD_AGE_SECONDS + ONE_DAY) +
-      no_build('fuchsia/try/fuchsia-arm64-debug')
+      no_build('fuchsia/try/fuchsia-arm64-debug') +
+      api.post_process(StatusSuccess)
   )
 
   yield (
@@ -389,7 +396,8 @@ def GenTests(api):
       api.swarming_retry.collect_data([
           task_result(100, 'fuchsia/try/fuchsia-x64-debug'),
           task_result(200, 'fuchsia/try/fuchsia-arm64-debug'),
-      ])
+      ]) +
+      api.post_process(StatusSuccess)
   )
 
   yield (
@@ -400,7 +408,8 @@ def GenTests(api):
       affected_recipes_data(['qemu']) +
       build_data('fuchsia/try/cobalt-x64-linux', 'cobalt') +
       build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia') +
-      build_data('fuchsia/try/fuchsia-arm64-debug', 'fuchsia')
+      build_data('fuchsia/try/fuchsia-arm64-debug', 'fuchsia') +
+      api.post_process(StatusSuccess)
   )
 
   yield (
@@ -412,13 +421,15 @@ def GenTests(api):
       build_data('fuchsia/try/recipes', 'recipes') +
       api.swarming_retry.led_data('fuchsia/try/recipes', task_id=100) +
       api.swarming_retry.collect_data(
-          [task_result(100, 'fuchsia/try/recipes')])
+          [task_result(100, 'fuchsia/try/recipes')]) +
+      api.post_process(StatusSuccess)
   )
 
   yield (
       api.test('unittest_only') +
       props(unittest_only=True) +
-      ci_build
+      ci_build +
+      api.post_process(StatusSuccess)
   )
 
 
