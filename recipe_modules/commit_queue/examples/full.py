@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from recipe_engine.post_process import StatusSuccess
+
 DEPS = [
     'commit_queue',
 ]
@@ -15,4 +17,7 @@ def RunSteps(api):
 
 
 def GenTests(api):
-  yield api.test('basic') + api.commit_queue.test_data()
+  yield (
+      api.test('basic') +
+      api.commit_queue.test_data() +
+      api.post_process(StatusSuccess))  # yapf: disable
