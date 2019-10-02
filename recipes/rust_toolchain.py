@@ -146,8 +146,8 @@ def RunSteps(api, repository, branch, revision):
       step_result = api.step(
           'xcrun', ['xcrun', '--show-sdk-path'],
           stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
-          step_test_data=lambda: api.raw_io.test_api.stream_output(
-              '/some/xcode/path'))
+          step_test_data=
+          lambda: api.raw_io.test_api.stream_output('/some/xcode/path'))
       host_sysroot = step_result.stdout.strip()
     else:  # pragma: no cover
       assert False, "unsupported platform"
@@ -167,9 +167,9 @@ def RunSteps(api, repository, branch, revision):
         thinlto=str(not api.platform.is_mac).lower(),
         cflags='--sysroot=%s' % host_sysroot,
         cxxflags='--sysroot=%s' % host_sysroot,
-        ldflags='--sysroot=%s' % host_sysroot + (' -L%s' % cipd_dir.join('lib')
-                                                 if api.platform.is_mac else
-                                                 ' -static-libstdc++'),
+        ldflags='--sysroot=%s' % host_sysroot +
+        (' -L%s' % cipd_dir.join('lib')
+         if api.platform.is_mac else ' -static-libstdc++'),
         target=', '.join('"%s"' % t for t in targets),
     )
     for target in targets:
@@ -213,10 +213,11 @@ def RunSteps(api, repository, branch, revision):
           target,
           sysroot,
       ))
-      env['LDFLAGS_%s' % triple_lower] = ('--target=%s --sysroot=%s' % (
-          target,
-          sysroot,
-      ))
+      env['LDFLAGS_%s' % triple_lower] = (
+          '--target=%s --sysroot=%s -fuse-ld=lld' % (
+              target,
+              sysroot,
+          ))
       env['CARGO_TARGET_%s_AR' % triple_upper] = cipd_dir.join('bin', 'llvm-ar')
       env['CARGO_TARGET_%s_RUSTFLAGS' % triple_upper] = ' '.join([
           '-C link-arg=--target=%s' % target,
@@ -264,8 +265,9 @@ def RunSteps(api, repository, branch, revision):
   step_result = api.step(
       'rust version', [pkg_dir.join('bin', 'rustc'), '--version'],
       stdout=api.raw_io.output(),
-      step_test_data=lambda: api.raw_io.test_api.stream_output(
-          'rustc 1.19.0-nightly (75b056812 2017-05-15)'))
+      step_test_data=
+      lambda: api.raw_io.test_api.stream_output('rustc 1.19.0-nightly (75b056812 2017-05-15)')
+  )
   m = re.search(r'rustc ([0-9a-z.-]+)', step_result.stdout)
   assert m, 'Cannot determine Rust version'
   version = m.group(1)
@@ -280,10 +282,12 @@ def RunSteps(api, repository, branch, revision):
 def GenTests(api):
   revision = '75b05681239cb309a23fcb4f8864f177e5aa62da'
   for platform in ('linux', 'mac'):
-    yield (api.test(platform) + api.platform.name(platform) +
-           api.gitiles.refs('refs', ('refs/heads/master', revision)))
-    yield (api.test(platform + '_new') + api.platform.name(platform) +
-           api.gitiles.refs('refs', ('refs/heads/master', revision)) +
-           api.step_data(
-               'cipd search fuchsia/rust/${platform} ' + 'git_revision:' +
-               revision, api.json.output({'result': []})))
+    yield (api.test(platform) + api.platform.name(platform) + api.gitiles.refs(
+        'refs', ('refs/heads/master', revision)))
+    yield (api.test(platform + '_new') +
+           api.platform.name(platform) + api.gitiles.refs(
+               'refs', ('refs/heads/master', revision)) + api.step_data(
+                   'cipd search fuchsia/rust/${platform} ' + 'git_revision:' +
+                   revision, api.json.output({
+                       'result': []
+                   })))

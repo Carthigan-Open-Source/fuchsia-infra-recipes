@@ -644,10 +644,10 @@
       "CXX_x86_64_fuchsia": "[START_DIR]/cipd/bin/clang++",
       "CXX_x86_64_unknown_linux_gnu": "[START_DIR]/cipd/bin/clang++",
       "LDFLAGS_aarch64_fuchsia": "--target=aarch64-fuchsia --sysroot=[START_DIR]/cipd/sdk/arch/arm64/sysroot -L[START_DIR]/cipd/sdk/arch/arm64/lib",
-      "LDFLAGS_aarch64_unknown_linux_gnu": "--target=aarch64-unknown-linux-gnu --sysroot=[START_DIR]/cipd/linux-arm64",
-      "LDFLAGS_x86_64_apple_darwin": "--target=x86_64-apple-darwin --sysroot=/some/xcode/path",
+      "LDFLAGS_aarch64_unknown_linux_gnu": "--target=aarch64-unknown-linux-gnu --sysroot=[START_DIR]/cipd/linux-arm64 -fuse-ld=lld",
+      "LDFLAGS_x86_64_apple_darwin": "--target=x86_64-apple-darwin --sysroot=/some/xcode/path -fuse-ld=lld",
       "LDFLAGS_x86_64_fuchsia": "--target=x86_64-fuchsia --sysroot=[START_DIR]/cipd/sdk/arch/x64/sysroot -L[START_DIR]/cipd/sdk/arch/x64/lib",
-      "LDFLAGS_x86_64_unknown_linux_gnu": "--target=x86_64-unknown-linux-gnu --sysroot=[START_DIR]/cipd/linux-amd64",
+      "LDFLAGS_x86_64_unknown_linux_gnu": "--target=x86_64-unknown-linux-gnu --sysroot=[START_DIR]/cipd/linux-amd64 -fuse-ld=lld",
       "RUST_BACKTRACE": "1"
     },
     "env_prefixes": {
