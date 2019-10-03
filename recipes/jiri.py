@@ -103,6 +103,14 @@ def RunSteps(api, project, manifest, remote):
                 repository=remote,
             )
 
+            api.gsutil.upload(
+                'fuchsia-build',
+                staging_dir.join('jiri'),
+                api.gsutil.join('jiri', '%s-%s' % (goos, goarch), revision),
+                unauthenticated_url=True,
+                ok_ret=(0, 1),
+            )
+
 
 def GenTests(api):
   cipd_search_step_data = []
