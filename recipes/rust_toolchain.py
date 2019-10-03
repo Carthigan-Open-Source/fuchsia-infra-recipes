@@ -213,16 +213,15 @@ def RunSteps(api, repository, branch, revision):
           target,
           sysroot,
       ))
-      env['LDFLAGS_%s' % triple_lower] = (
-          '--target=%s --sysroot=%s -fuse-ld=lld' % (
-              target,
-              sysroot,
-          ))
+      env['LDFLAGS_%s' % triple_lower] = ('--target=%s --sysroot=%s' % (
+          target,
+          sysroot,
+      ) + (' -fuse-ld=lld' if 'apple' not in target else ''))
       env['CARGO_TARGET_%s_AR' % triple_upper] = cipd_dir.join('bin', 'llvm-ar')
       env['CARGO_TARGET_%s_RUSTFLAGS' % triple_upper] = ' '.join([
           '-C link-arg=--target=%s' % target,
           '-C link-arg=--sysroot=%s' % sysroot,
-      ])
+      ] + (['-C link-arg=-fuse-ld=lld'] if 'apple' not in target else []))
 
     for gn_arch, tc_arch in TARGET_TO_ARCH.iteritems():
       target = '%s-fuchsia' % tc_arch
