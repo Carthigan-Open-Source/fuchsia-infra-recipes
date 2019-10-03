@@ -330,22 +330,6 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/build-artifacts_tmp_1/zbi",
-      "-o",
-      "[CLEANUP]/build-artifacts_tmp_1/fuchsia-Vim2.zbi",
-      "[CLEANUP]/build-artifacts_tmp_1/netboot.zbi",
-      "-e",
-      "infra/runcmds=[CLEANUP]/runcmds-Vim2",
-      "-e",
-      "infra/shard.run=[CLEANUP]/tests-Vim2"
-    ],
-    "name": "shard Vim2.create zbi",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -378,7 +362,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"path\": \"fuchsia-Vim2.zbi\", \n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"type\": \"zbi\", \n    \"name\": \"netboot\"\n  }, \n  {\n    \"path\": \"fuchsia.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-a\", \n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ]\n  }\n]",
+      "[\n  {\n    \"path\": \"netboot.zbi\", \n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"type\": \"zbi\", \n    \"name\": \"netboot\"\n  }, \n  {\n    \"path\": \"fuchsia.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-a\", \n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ]\n  }\n]",
       "[CLEANUP]/isolate_tmp_4/images.json"
     ],
     "infra_step": true,
@@ -387,7 +371,7 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@images.json@[@@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fuchsia-Vim2.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"netboot.zbi\", @@@",
       "@@@STEP_LOG_LINE@images.json@    \"bootserver_netboot\": [@@@",
       "@@@STEP_LOG_LINE@images.json@      \"--boot\"@@@",
       "@@@STEP_LOG_LINE@images.json@    ], @@@",
@@ -413,7 +397,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"/path/to/test\": [\"/path/to/test\"], \"[CLEANUP]/build-artifacts_tmp_1/fuchsia-Vim2.zbi\": [\"[CLEANUP]/isolate_tmp_4/fuchsia-Vim2.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi\": [\"[CLEANUP]/isolate_tmp_4/fuchsia.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/botanist\": [\"[CLEANUP]/isolate_tmp_4/botanist\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/testrunner\": [\"[CLEANUP]/isolate_tmp_4/testrunner\"]}"
+      "{\"/path/to/test\": [\"/path/to/test\"], \"[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi\": [\"[CLEANUP]/isolate_tmp_4/fuchsia.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_4/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/botanist\": [\"[CLEANUP]/isolate_tmp_4/botanist\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/testrunner\": [\"[CLEANUP]/isolate_tmp_4/testrunner\"]}"
     ],
     "infra_step": true,
     "name": "shard Vim2.create tree of build artifacts",

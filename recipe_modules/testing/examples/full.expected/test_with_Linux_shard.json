@@ -330,22 +330,6 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/build-artifacts_tmp_1/zbi",
-      "-o",
-      "[CLEANUP]/build-artifacts_tmp_1/fuchsia-Linux.zbi",
-      "[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi",
-      "-e",
-      "infra/runcmds=[CLEANUP]/runcmds-Linux",
-      "-e",
-      "infra/shard.run=[CLEANUP]/tests-Linux"
-    ],
-    "name": "shard Linux.create zbi",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",

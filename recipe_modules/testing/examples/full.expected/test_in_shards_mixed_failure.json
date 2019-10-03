@@ -574,22 +574,6 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/build-artifacts_tmp_1/zbi",
-      "-o",
-      "[CLEANUP]/build-artifacts_tmp_1/fuchsia-fuchsia-0001.zbi",
-      "[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi",
-      "-e",
-      "infra/runcmds=[CLEANUP]/runcmds-fuchsia-0001",
-      "-e",
-      "infra/shard.run=[CLEANUP]/tests-fuchsia-0001"
-    ],
-    "name": "shard fuchsia-0001.create zbi",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -622,7 +606,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"path\": \"netboot.zbi\", \n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"type\": \"zbi\", \n    \"name\": \"netboot\"\n  }, \n  {\n    \"path\": \"fuchsia-fuchsia-0001.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-a\", \n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ]\n  }\n]",
+      "[\n  {\n    \"path\": \"netboot.zbi\", \n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"type\": \"zbi\", \n    \"name\": \"netboot\"\n  }, \n  {\n    \"path\": \"fuchsia.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-a\", \n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ]\n  }\n]",
       "[CLEANUP]/isolate_tmp_5/images.json"
     ],
     "infra_step": true,
@@ -639,7 +623,7 @@
       "@@@STEP_LOG_LINE@images.json@    \"name\": \"netboot\"@@@",
       "@@@STEP_LOG_LINE@images.json@  }, @@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fuchsia-fuchsia-0001.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fuchsia.zbi\", @@@",
       "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\", @@@",
       "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-a\", @@@",
       "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
@@ -657,7 +641,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[CLEANUP]/build-artifacts_tmp_1/fuchsia-fuchsia-0001.zbi\": [\"[CLEANUP]/isolate_tmp_5/fuchsia-fuchsia-0001.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_5/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/botanist\": [\"[CLEANUP]/isolate_tmp_5/botanist\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/testrunner\": [\"[CLEANUP]/isolate_tmp_5/testrunner\"]}"
+      "{\"[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi\": [\"[CLEANUP]/isolate_tmp_5/fuchsia.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_5/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/botanist\": [\"[CLEANUP]/isolate_tmp_5/botanist\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/testrunner\": [\"[CLEANUP]/isolate_tmp_5/testrunner\"]}"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0001.create tree of build artifacts",
@@ -877,22 +861,6 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/build-artifacts_tmp_1/zbi",
-      "-o",
-      "[CLEANUP]/build-artifacts_tmp_1/fuchsia-fuchsia-0003.zbi",
-      "[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi",
-      "-e",
-      "infra/runcmds=[CLEANUP]/runcmds-fuchsia-0003",
-      "-e",
-      "infra/shard.run=[CLEANUP]/tests-fuchsia-0003"
-    ],
-    "name": "shard fuchsia-0003.create zbi",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -925,7 +893,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"path\": \"netboot.zbi\", \n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"type\": \"zbi\", \n    \"name\": \"netboot\"\n  }, \n  {\n    \"path\": \"fuchsia-fuchsia-0003.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-a\", \n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ]\n  }\n]",
+      "[\n  {\n    \"path\": \"netboot.zbi\", \n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"type\": \"zbi\", \n    \"name\": \"netboot\"\n  }, \n  {\n    \"path\": \"fuchsia.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-a\", \n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ]\n  }\n]",
       "[CLEANUP]/isolate_tmp_7/images.json"
     ],
     "infra_step": true,
@@ -942,7 +910,7 @@
       "@@@STEP_LOG_LINE@images.json@    \"name\": \"netboot\"@@@",
       "@@@STEP_LOG_LINE@images.json@  }, @@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fuchsia-fuchsia-0003.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fuchsia.zbi\", @@@",
       "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\", @@@",
       "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-a\", @@@",
       "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
@@ -960,7 +928,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[CLEANUP]/build-artifacts_tmp_1/fuchsia-fuchsia-0003.zbi\": [\"[CLEANUP]/isolate_tmp_7/fuchsia-fuchsia-0003.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_7/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/botanist\": [\"[CLEANUP]/isolate_tmp_7/botanist\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/testrunner\": [\"[CLEANUP]/isolate_tmp_7/testrunner\"]}"
+      "{\"[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi\": [\"[CLEANUP]/isolate_tmp_7/fuchsia.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_7/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/botanist\": [\"[CLEANUP]/isolate_tmp_7/botanist\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/testrunner\": [\"[CLEANUP]/isolate_tmp_7/testrunner\"]}"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0003.create tree of build artifacts",
