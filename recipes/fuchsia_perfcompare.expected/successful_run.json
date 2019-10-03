@@ -1797,7 +1797,7 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs",
-      "[CLEANUP]/isolate_tmp_2/output.fs@4G",
+      "[CLEANUP]/isolate_tmp_2/output.fs@3584M",
       "create"
     ],
     "name": "build and launch tests for \"before\" revision.boot 1 of 2.create test image",
@@ -2059,7 +2059,7 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs",
-      "[CLEANUP]/isolate_tmp_4/output.fs@4G",
+      "[CLEANUP]/isolate_tmp_4/output.fs@3584M",
       "create"
     ],
     "name": "build and launch tests for \"before\" revision.boot 2 of 2.create test image",
@@ -3681,7 +3681,7 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs",
-      "[CLEANUP]/isolate_tmp_6/output.fs@4G",
+      "[CLEANUP]/isolate_tmp_6/output.fs@3584M",
       "create"
     ],
     "name": "build and launch tests for \"after\" revision.boot 1 of 2.create test image",
@@ -3873,7 +3873,7 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs",
-      "[CLEANUP]/isolate_tmp_8/output.fs@4G",
+      "[CLEANUP]/isolate_tmp_8/output.fs@3584M",
       "create"
     ],
     "name": "build and launch tests for \"after\" revision.boot 2 of 2.create test image",

@@ -2244,7 +2244,7 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs",
-      "[CLEANUP]/isolate_tmp_5/output.fs@4G",
+      "[CLEANUP]/isolate_tmp_5/output.fs@3584M",
       "create"
     ],
     "name": "shard QEMU.create test image",

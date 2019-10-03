@@ -500,7 +500,7 @@
   {
     "cmd": [
       "[CLEANUP]/build-artifacts_tmp_2/minfs",
-      "[CLEANUP]/isolate_tmp_4/output.fs@4G",
+      "[CLEANUP]/isolate_tmp_4/output.fs@3584M",
       "create"
     ],
     "name": "shard QEMU.create test image",
