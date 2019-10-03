@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 
 from PB.infra.fuchsia import Fuchsia
+from recipe_engine.post_process import (StatusSuccess, StatusFailure,
+                                        StatusAnyFailure)
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -83,32 +85,32 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
       upload_to_catapult=upload_to_catapult,
       collect_timeout_secs=collect_timeout_secs)
 
-  all_results = api.testing.test_from_spec(test_spec, build_artifacts)
+  with api.testing.scoped_testing() as testing:
+    all_results = testing.test_from_spec(test_spec, build_artifacts)
 
-  # Upload test results
-  if upload_results:
-    for test_results in all_results:
-      test_results.upload_results(
-          gcs_bucket=gcs_bucket,
-          upload_to_catapult=upload_to_catapult,
-      )
+    # Upload test results
+    if upload_results:
+      for test_results in all_results:
+        test_results.upload_results(
+            gcs_bucket=gcs_bucket,
+            upload_to_catapult=upload_to_catapult,
+        )
 
-    if 'profile' in build_artifacts.variants:
-      api.testing.process_coverage(
-          covargs_path=build_artifacts.covargs,
-          test_results=[
-              result for result in all_results if result.from_fuchsia
-          ],
-          ids_txt=build_artifacts.ids,
-          llvm_profdata=build_artifacts.llvm_profdata,
-          llvm_cov=build_artifacts.llvm_cov,
-          gcs_bucket=gcs_bucket)
+      if 'profile' in build_artifacts.variants:
+        testing.process_coverage(
+            covargs_path=build_artifacts.covargs,
+            test_results=[
+                result for result in all_results if result.from_fuchsia
+            ],
+            ids_txt=build_artifacts.ids,
+            llvm_profdata=build_artifacts.llvm_profdata,
+            llvm_cov=build_artifacts.llvm_cov,
+            gcs_bucket=gcs_bucket)
 
-  # Raise test failures
-  with api.step.defer_results():
-    api.testing.raise_failures()
-    for test_results in all_results:
-      test_results.raise_failures()
+    if not test_in_shards:
+      with api.step.defer_results():
+        for test_results in all_results:
+          test_results.raise_failures()
 
 
 def GenTests(api):
@@ -117,14 +119,22 @@ def GenTests(api):
       properties={
           'experimental.upload_test_outputs': True,
       },
+      steps=[
+          api.post_process(StatusSuccess),
+      ],
   )
+
   # Test cases for running Fuchsia tests as a swarming task.
   yield api.testing.test(
       'isolated_tests_x64_with_secrets',
       properties={
           'requires_secrets': True,
       },
+      steps=[
+          api.post_process(StatusSuccess),
+      ],
   )
+
   yield api.testing.test(
       'isolated_tests_no_json',
       # Test a missing summary.json file. Clear the default steps and manage
@@ -137,20 +147,30 @@ def GenTests(api):
                   id='1', name='test', outputs=['out.tar']),
           ]),
           api.testing.args_test_data(),
+          api.post_process(StatusFailure),
       ])
+
   yield api.testing.test(
       'isolated_tests_device',
       properties={
           'device_type': 'Intel NUC Kit NUC6i3SYK',
       },
+      steps=[
+          api.post_process(StatusSuccess),
+      ],
   )
+
   yield api.testing.test(
       'isolated_test_device_no_pave',
       properties={
           'device_type': 'Intel NUC Kit NUC6i3SYK',
           'pave': False,
       },
+      steps=[
+          api.post_process(StatusSuccess),
+      ],
   )
+
   yield api.testing.test(
       'isolated_tests_device_arm64',
       properties={
@@ -158,8 +178,10 @@ def GenTests(api):
       },
       steps=[
           api.testing.args_test_data('arm64'),
+          api.post_process(StatusSuccess),
       ],
   )
+
   yield api.testing.test(
       'isolated_tests_test_failure',
       expect_failure=True,  # Failure steps injected below.
@@ -170,8 +192,10 @@ def GenTests(api):
           ]),
           api.testing.test_step_data(failure=True),
           api.step_data('task results.symbolize logs',
-                        api.raw_io.stream_output('bt1\nbt2\n'))
+                        api.raw_io.stream_output('bt1\nbt2\n')),
+          api.post_process(StatusFailure),
       ])
+
   yield api.testing.test(
       'isolated_tests_no_resource',
       expect_failure=True,  # Failure step injected below.
@@ -183,7 +207,10 @@ def GenTests(api):
                   state=api.swarming.TaskState.NO_RESOURCE,
               ),
           ]),
+          # Infra failures aren't covered by StatusFailure.
+          api.post_process(StatusAnyFailure),
       ])
+
   yield api.testing.test(
       'isolated_tests_kernel_panic',
       expect_failure=True,  # Failure step injected below.
@@ -196,7 +223,24 @@ def GenTests(api):
                   output='KERNEL PANIC',
               ),
           ]),
+          api.post_process(StatusFailure),
       ])
+
+  yield api.testing.test(
+      'isolated_tests_serial_failure',
+      clear_default_steps=True,
+      steps=[
+          api.testing.args_test_data(),
+          api.testing.task_step_data([
+              api.swarming.task_result(
+                  id='1', name='test', outputs=['out.tar']),
+          ]),
+          api.testing.test_step_data(),
+          api.step_data('check log test:serial.txt.read serial.txt',
+                        api.file.read_text('ASSERT FAILED')),
+          api.post_process(StatusFailure),
+      ])
+
   # Test case for generating test coverage
   yield api.testing.test(
       'upload_test_coverage',
@@ -205,11 +249,15 @@ def GenTests(api):
       },
       steps=[
           api.testing.args_test_data('x64', ['profile']),
+          api.post_process(StatusSuccess),
       ])
+
   # Test case for ASan.
   yield api.testing.test(
-      'asan_tests', steps=[
+      'asan_tests',
+      steps=[
           api.testing.args_test_data('x64', ['asan']),
+          api.post_process(StatusSuccess),
       ])
 
   # Test cases for testing in shards.
@@ -271,6 +319,7 @@ def GenTests(api):
               ),
           ],
                                            iteration=1),
+          api.post_process(StatusFailure),
       ],
   )
 
@@ -323,6 +372,7 @@ def GenTests(api):
               task_name='Vim2',
               log_name='serial.txt',
               log_contents='DEVICE SUSPEND TIMED OUT'),
+          api.post_process(StatusFailure),
       ],
   )
 
@@ -331,7 +381,11 @@ def GenTests(api):
       clear_default_steps=True,
       properties={
           'test_in_shards': True,
-      }))
+      },
+      steps=[
+          api.post_process(StatusSuccess),
+      ]))
+
   yield (api.testing.test(
       'test_with_shards_arm64',
       clear_default_steps=True,
@@ -356,7 +410,9 @@ def GenTests(api):
           ]),
           test_task_data('Vim2'),
           api.testing.args_test_data('arm64'),
+          api.post_process(StatusSuccess),
       ]))
+
   yield (api.testing.test(
       'test_with_shards_arm64_serial_failure',
       clear_default_steps=True,
@@ -379,9 +435,12 @@ def GenTests(api):
           ]),
           test_task_data('Vim2'),
           api.testing.args_test_data('arm64'),
-          api.step_data('check log Vim2:serial.txt.read serial.txt',
-                        api.raw_io.output_text('...DEVICE SUSPEND TIMED OUT\n'))
+          api.step_data(
+              'launch/collect.0.process results.Vim2.check log serial.txt.read',
+              api.raw_io.output_text('...DEVICE SUSPEND TIMED OUT\n')),
+          api.post_process(StatusFailure),
       ]))
+
   yield api.testing.test(
       'test_with_Linux_shard',
       clear_default_steps=True,
@@ -405,6 +464,7 @@ def GenTests(api):
           ]),
           test_task_data('Linux'),
           api.testing.args_test_data(),
+          api.post_process(StatusSuccess),
       ])
 
   # fuchsia-0000 passes the first time.
@@ -516,6 +576,7 @@ def GenTests(api):
           api.testing.test_step_data(
               shard_name='fuchsia-0003', iteration=1),
           api.testing.args_test_data(),
+          api.post_process(StatusFailure),
       ])  # yapf: disable
 
   yield api.testing.test(
@@ -557,6 +618,7 @@ def GenTests(api):
           api.testing.test_step_data(
               shard_name='fuchsia-0000', iteration=0, failure=True),
           api.testing.args_test_data(),
+          api.post_process(StatusFailure),
       ])  # yapf: disable
 
   yield (api.testing.test(
@@ -582,6 +644,7 @@ def GenTests(api):
           ]),
           test_task_data('QEMU'),
           api.testing.args_test_data('x64'),
+          api.post_process(StatusSuccess),
       ]))
 
   yield (api.testing.test(
@@ -607,6 +670,7 @@ def GenTests(api):
           ]),
           test_task_data('Vim2'),
           api.testing.args_test_data('arm64'),
+          api.post_process(StatusSuccess),
       ]))
 
   yield api.testing.test(
@@ -631,4 +695,5 @@ def GenTests(api):
           ]),
           test_task_data('Vim2'),
           api.testing.args_test_data('arm64'),
+          api.post_process(StatusSuccess),
       ])

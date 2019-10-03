@@ -1296,7 +1296,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Test summary JSON not found, see kernel log for details"
+      "humanReason": "task(s) failed: Vim2"
     },
     "name": "$result"
   }

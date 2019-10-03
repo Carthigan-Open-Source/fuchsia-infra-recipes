@@ -3564,30 +3564,9 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "check log fuchsia-0000:serial.txt"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_3/610/serial.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "check log fuchsia-0000:serial.txt.read serial.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "failure": {
       "failure": {},
-      "humanReason": "Test failure(s): hello, benchmark.catapult_json"
+      "humanReason": "task(s) failed: fuchsia-0001, fuchsia-0002"
     },
     "name": "$result"
   }
