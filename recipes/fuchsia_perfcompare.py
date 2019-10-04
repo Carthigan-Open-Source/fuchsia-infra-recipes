@@ -124,14 +124,9 @@ def GitLog(api, git_dir):
 def RunSteps(api, project, manifest, remote, target, build_type, packages,
              variants, gn_args, ninja_targets, test_pool, device_type, pave,
              board, product, test_timeout_secs, boots_per_revision):
-  # For now this recipe assumes that the change whose performance we are
-  # evaluating is in the following directory, source_dir, which is the
-  # checkout of fuchsia.git, which is checked out as the top-level
-  # directory in the Jiri checkout.
-  source_dir = api.path['start_dir']
-
+  checkout_root = api.path['start_dir'].join('fuchsia')
   checkout = api.checkout.fuchsia_with_options(
-      path=source_dir,
+      path=checkout_root,
       build=api.buildbucket.build,
       manifest=manifest,
       remote=remote,
@@ -168,9 +163,10 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
   def TestVersion(before_or_after, git_rev):
     with api.step.nest('build and launch tests for "%s" revision' %
                        before_or_after):
-      GitCheckout(api, source_dir, git_rev)
+      GitCheckout(api, checkout.root_dir, git_rev)
+      build_dir = checkout.root_dir.join('out')
       build = api.build.with_options(
-          build_dir=api.path['start_dir'].join('out'),
+          build_dir=build_dir,
           checkout=checkout,
           target=target,
           build_type=build_type,
@@ -183,7 +179,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       )
       # Make a copy of the binary size data.
       snapshot_file = build.fuchsia_build_dir.join(snapshot_target)
-      copied_file = api.path['start_dir'].join('snapshot_%s' % before_or_after)
+      copied_file = checkout.root_dir.join('snapshot_%s' % before_or_after)
       api.step('copy binary size data', ['cp', snapshot_file, copied_file])
       # Copy the results data into the logs.
       api.step('binary size data', ['cat', snapshot_file])
@@ -204,8 +200,8 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
 
     def finish_func():
       with api.step.nest('collect results for "%s" revision' % before_or_after):
-        results_dir = api.path['start_dir'].join('perf_results_%s' %
-                                                 before_or_after)
+        results_dir = checkout.root_dir.join('perf_results_%s' %
+                                             before_or_after)
         by_boot_dir = results_dir.join('by_boot')
         api.step('make results directory', ['mkdir', '-p', by_boot_dir])
         for boot_idx, collect_func in enumerate(collect_funcs):
@@ -225,9 +221,11 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
 
     return finish_func
 
-  rev_before = GitRevParse(api, 'get "before" revision', source_dir, 'HEAD^')
-  rev_after = GitRevParse(api, 'get "after" revision', source_dir, 'HEAD')
-  GitLog(api, source_dir)
+  rev_before = GitRevParse(api, 'get "before" revision', checkout.root_dir,
+                           'HEAD^')
+  rev_after = GitRevParse(api, 'get "after" revision', checkout.root_dir,
+                          'HEAD')
+  GitLog(api, checkout.root_dir)
   # Build the "before" and "after" revisions and launch swarming tasks to
   # test them.  Building will happen sequentially, but the swarming tasks
   # will run concurrently.
@@ -236,7 +234,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
   results_before = finish_before()
   results_after = finish_after()
   # Runs with the checkout in the "after" state.
-  perfcompare_tool = api.path['start_dir'].join(
+  perfcompare_tool = checkout.root_dir.join(
       'garnet/bin/perfcompare/perfcompare.py')
   api.python('compare binary sizes before and after', perfcompare_tool, [
       'compare_sizes', results_before['binary_size_data_file'],
