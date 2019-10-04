@@ -74,6 +74,7 @@ FLUTTER_NAME = 'external/github.com/flutter/flutter'
 ENGINE_NAME = 'external/github.com/flutter/engine'
 DART_SDK_NAME = 'dart/sdk'
 DART_SDK_PKG_NAME = 'fuchsia/dart-sdk/${platform}'
+FLUTTER_PREBUILT = 'flutter/fuchsia'
 SKIA_NAME = 'external/skia.googlesource.com/skia'
 THIRD_PARTY_DART_PKG_NAME = 'third_party/dart-pkg'
 THIRD_PARTY_DART_PKG_PATH = ['third_party', 'dart-pkg', 'pub']
@@ -290,6 +291,11 @@ def UpdateDeps(api, updated_deps, manifest_path, flutter_revision,
         path=engine_path,
         ref=engine_revision,
     )
+
+    # Update prebuilt for flutter/fuchsia
+    api.jiri.edit_manifest(
+        manifest=prebuilt_manifest_path,
+        packages=[(FLUTTER_PREBUILT, 'git_revision:' + engine_revision)])
 
   with api.step.nest('skia'):
     skia_revision = ExtractDependencyVersionFromDEPS(api,
