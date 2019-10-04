@@ -105,24 +105,22 @@ def CreateQEMUTask(api, **kwargs):
           linkname=isolate_tree.root.join(
               os.path.basename(self._zbi_test['path'])))
 
-      qemu_kernel = [
+      qemu_kernel = copy.deepcopy([
           image for image in self._gn_results.image_manifest
           if image['name'] == QEMU_KERNEL_NAME
-      ][0]
+      ][0])
+
+      qemu_kernel_basename = api.path.basename(qemu_kernel['path'])
       isolate_tree.register_link(
           target=self._gn_results.fuchsia_build_dir.join(qemu_kernel['path']),
-          linkname=isolate_tree.root.join(qemu_kernel['name']))
+          linkname=isolate_tree.root.join(qemu_kernel_basename))
+      qemu_kernel['path'] = qemu_kernel_basename
+
       isolate_tree.register_link(
           target=self._gn_results.tool('botanist', self._target_cpu),
           linkname=isolate_tree.root.join('botanist'),
       )
       isolate_tree.create_links('create tree of images')
-
-      # Necessary because kernel paths start with ".." to get from
-      # fuchsia_build_dir to zircon_build_dir. This ".." will cause problems
-      # inside jobs.
-      qemu_kernel = copy.deepcopy(qemu_kernel)
-      qemu_kernel['path'] = qemu_kernel['name']
 
       # TODO(IN-1420) botanist expects test to be named 'zircon-a'
       self._zbi_test['name'] = 'zircon-a'
@@ -251,12 +249,13 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants):
         # This forces GN to enter //garnet/tests/zircon/BUILD.gn, which
         # is necessary in order to generate the zbi test build API.
         # //bundles:infratools is necessary to build botanist.
-        packages=["//garnet/tests/zircon:zbi_tests", "//bundles:infratools"],
+        packages=['//garnet/tests/zircon:zbi_tests', '//bundles:infratools'],
     )
 
     api.build.ninja(
         checkout_root=checkout.root_dir,
         gn_results=gn_results,
+        targets=['bundles:infratools'],
         build_zbi_tests=True,
         build_images=True,
         image_filter=lambda image: image['name'] == QEMU_KERNEL_NAME,

@@ -1079,7 +1079,8 @@
       "-C",
       "[START_DIR]/fuchsia/out/default",
       "-j",
-      "20"
+      "20",
+      "bundles:infratools"
     ],
     "name": "build.ninja.fuchsia",
     "~followup_annotations": [
@@ -1260,7 +1261,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/fuchsia/out/default/../default.zircon/boot.bin\": [\"[CLEANUP]/isolate_tmp_2/qemu-kernel\"], \"[START_DIR]/fuchsia/out/default/../default.zircon/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_2/zbi-test-arm64.zbi\"], \"[START_DIR]/fuchsia/out/default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_2/botanist\"]}"
+      "{\"[START_DIR]/fuchsia/out/default/../default.zircon/boot.bin\": [\"[CLEANUP]/isolate_tmp_2/boot.bin\"], \"[START_DIR]/fuchsia/out/default/../default.zircon/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_2/zbi-test-arm64.zbi\"], \"[START_DIR]/fuchsia/out/default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_2/botanist\"]}"
     ],
     "infra_step": true,
     "name": "prepare test: zbi-test-arm64 - QEMU.create tree of images",
@@ -1276,7 +1277,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"name\": \"zircon-a\", \n    \"success_string\": \"purple monkey dishwasher\", \n    \"task_name\": \"zbi-test-arm64 - QEMU\", \n    \"path\": \"zbi-test-arm64.zbi\", \n    \"type\": \"zbi\", \n    \"cpu\": \"arm64\"\n  }, \n  {\n    \"path\": \"qemu-kernel\", \n    \"type\": \"bin\", \n    \"name\": \"qemu-kernel\"\n  }\n]",
+      "[\n  {\n    \"name\": \"zircon-a\", \n    \"success_string\": \"purple monkey dishwasher\", \n    \"task_name\": \"zbi-test-arm64 - QEMU\", \n    \"path\": \"zbi-test-arm64.zbi\", \n    \"type\": \"zbi\", \n    \"cpu\": \"arm64\"\n  }, \n  {\n    \"path\": \"boot.bin\", \n    \"type\": \"bin\", \n    \"name\": \"qemu-kernel\"\n  }\n]",
       "[CLEANUP]/isolate_tmp_2/images.json"
     ],
     "infra_step": true,
@@ -1293,7 +1294,7 @@
       "@@@STEP_LOG_LINE@images.json@    \"cpu\": \"arm64\"@@@",
       "@@@STEP_LOG_LINE@images.json@  }, @@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"qemu-kernel\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"boot.bin\", @@@",
       "@@@STEP_LOG_LINE@images.json@    \"type\": \"bin\", @@@",
       "@@@STEP_LOG_LINE@images.json@    \"name\": \"qemu-kernel\"@@@",
       "@@@STEP_LOG_LINE@images.json@  }@@@",
