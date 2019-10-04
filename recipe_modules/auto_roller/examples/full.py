@@ -84,6 +84,7 @@ def GenTests(api):
       api.json.output({'projects': []}),
   )
 
+  # yapf: disable
   # Test a successful roll of zircon into garnet w/ manifest update.
   yield (api.test('zircon-manifest-update') + api.properties(
       project='garnet',
@@ -201,8 +202,12 @@ def GenTests(api):
   # Test a successful roll of zircon with integral arguments to poll_*_secs.
   # This tests for any regression in supporting integral values for
   # polling-related properties.
-  yield (api.test('zircon_existing_roll') + api.properties(
-      project='garnet', remote='https://fuchsia.googlesource.com/garnet') +
-         api.step_data('git push', retcode=1) +
-         api.auto_roller.success_step_data() +
-         mock_manifest_data + mock_log_data)
+  yield (
+    api.test('zircon_existing_roll') +
+    api.properties(
+        project='garnet', remote='https://fuchsia.googlesource.com/garnet') +
+    api.step_data('git push', retcode=1) +
+    api.auto_roller.success_step_data() +
+    mock_manifest_data +
+    mock_log_data)
+  # yapf: enable

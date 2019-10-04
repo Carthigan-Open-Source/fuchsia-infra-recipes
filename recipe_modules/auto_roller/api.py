@@ -129,7 +129,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
       # change ID based on additional info and rollers do not have conflicting diffs
       # (and do not conflict with themselves).
 
-      # Hash the diff and commit information.
+      # Use the hash of the diff and commit information as the change ID so
+      # that this CL will collide with any older identical CLs.
       hash_step = self.m.git(
           'hash-object',
           self.m.raw_io.input(diff_step.stdout),
@@ -139,14 +140,20 @@ class AutoRollerApi(recipe_api.RecipeApi):
       change_id = 'I%s' % hash_step.stdout.strip()
 
       # Update message with a Change-Id line and push the roll.
-      updated_message = commit_message + ("\nChange-Id: %s\n" % change_id)
+      updated_message = commit_message + ('\nChange-Id: %s\n' % change_id)
 
       self.m.git.commit(message=updated_message, all_tracked=True)
 
-      try:
-        self.m.git.push('HEAD:refs/for/%s' % upstream_ref)
-      except self.m.step.StepFailure:
-        # Revive the existing roll attempt.
+      push_step = self.m.git.push(
+          'HEAD:refs/for/%s' % upstream_ref, ok_ret='any')
+      if push_step.retcode != 0:
+        # This is probably a change ID collision - there's already an identical
+        # older CL that failed CQ and got abandoned by the roller, so revive it
+        # and try CQ again rather than creating a new CL.
+        push_step.presentation.step_summary_text = 'rejected by gerrit'
+        push_step.presentation.step_text = (
+            '\nChange is identical to a previous roll that the roller '
+            'abandoned because it failed in CQ.')
         self.m.gerrit.restore_change('restoring previous roll attempt',
                                      change_id)
 

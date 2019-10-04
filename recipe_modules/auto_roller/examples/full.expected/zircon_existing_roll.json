@@ -336,7 +336,8 @@
     "cwd": "[START_DIR]/garnet",
     "name": "git push",
     "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_TEXT@<br/>Change is identical to a previous roll that the roller abandoned because it failed in CQ.@@@",
+      "@@@STEP_SUMMARY_TEXT@rejected by gerrit@@@"
     ]
   },
   {
