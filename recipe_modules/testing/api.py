@@ -492,8 +492,10 @@ def create_task(api, *args, **kwargs):
           passed_tests_step.presentation.step_summary_text = (
               '%d passed tests' % len(passed_tests))
           if show_passed:
-            passed_tests_step.presentation.step_text = '<br/>'.join(
-                passed_tests)
+            # Start with a newline to prevent the first test from showing up on
+            # the same line as the step name.
+            passed_tests_step.presentation.step_text = ''.join(
+                '\n' + test_name for test_name in passed_tests)
 
       for log_name in [SYSLOG_NAME, SERIAL_LOG_NAME]:
         if log_name in attempt.result.outputs:

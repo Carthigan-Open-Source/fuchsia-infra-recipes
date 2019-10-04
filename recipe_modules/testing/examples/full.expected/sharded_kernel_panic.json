@@ -1101,7 +1101,7 @@
     "name": "failures.Vim2.attempt 0 (fail).all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@hello<br/>benchmark.catapult_json@@@",
+      "@@@STEP_TEXT@<br/>hello<br/>benchmark.catapult_json@@@",
       "@@@STEP_SUMMARY_TEXT@2 passed tests@@@"
     ]
   },

@@ -2102,7 +2102,7 @@
     "name": "passes.QEMU.attempt 0 (pass).all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@hello<br/>benchmark.catapult_json@@@",
+      "@@@STEP_TEXT@<br/>hello<br/>benchmark.catapult_json@@@",
       "@@@STEP_SUMMARY_TEXT@2 passed tests@@@"
     ]
   },
