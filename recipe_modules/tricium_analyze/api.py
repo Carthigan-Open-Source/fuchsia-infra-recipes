@@ -9,7 +9,7 @@ import os
 FORMATTING_MESSAGE = '''File not formatted properly.
 Run the following to format:
 
-fx format-code --files=%s'''
+'''
 
 
 class TriciumAnalyzeApi(recipe_api.RecipeApi):
@@ -55,6 +55,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     # ...
     self.cipd_dir = None
     self.checkout = None
+    # Whether to suggest the use of the fx tool.
+    # The tool only works properly when run in fuchsia.git or one of its sub-directories.
+    self.suggest_fx = True
 
   @property
   def _gn_results(self):
@@ -110,17 +113,26 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         if analysis.__name__.lstrip('_').lower() in self._enabled:
           analysis(filename)
 
-  def _diff_format(self, category, filename):
+  def _diff_format(self,
+                   category,
+                   filename,
+                   cmd_format='fx format-code --files=%s'):
     diff_result = self.m.git(
         'diff',
         '--name-only',
         name='check file formatting',
         stdout=self.m.raw_io.output()).stdout.strip().split('\n')
 
+    # Ideally we'd have a generic way to support self.suggest_fx == False in this
+    # function. However today there's only one analyzer that actually needs this,
+    # and restructuring the code around this use case would add complexity on net.
+    # If we start supporting this for many analyzers we should reconsider, perhaps
+    # by having a class per analyzer rather than just a function.
     for filename in diff_result:
       if filename:  # ignore whitespace-only lines
-        self.m.tricium.add_comment('Format/%s' % category,
-                                   FORMATTING_MESSAGE % filename, filename)
+        self.m.tricium.add_comment(
+            'Format/%s' % category,
+            '%s%s' % (FORMATTING_MESSAGE, cmd_format % filename), filename)
     self.m.git('reset', '--hard', 'HEAD', name='reset')
 
   def _FidlFormat(self, filename):
@@ -180,7 +192,11 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     with self.m.step.nest('yapf'):
       self.m.step('run', [self.cipd_dir.join('yapf'), '--in-place', filename])
     self._analyses_run.append('YAPF')
-    self._diff_format('YAPF', filename)
+
+    if self.suggest_fx:
+      self._diff_format('YAPF', filename)
+    else:
+      self._diff_format('YAPF', filename, cmd_format='yapf --in-place %s')
 
   def _DartFmt(self, filename):
     with self.m.step.nest('dartfmt'):

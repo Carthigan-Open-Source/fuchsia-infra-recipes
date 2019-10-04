@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for uploading build and test outputs."""
 
+from recipe_engine.recipe_api import Property
+
 DEPS = [
     'infra/checkout',
     'infra/tricium_analyze',
@@ -15,8 +17,16 @@ DEPS = [
     'recipe_engine/step',
 ]
 
+PROPERTIES = {
+    'suggest_fx':
+        Property(
+            kind=bool,
+            help='Value for api.tricium_analyze.suggest_fx',
+            default=True),
+}
 
-def RunSteps(api):
+
+def RunSteps(api, suggest_fx):
   checkout = api.checkout.fuchsia_with_options(
       path=api.path['start_dir'],
       build=api.buildbucket.build,
@@ -29,14 +39,15 @@ def RunSteps(api):
   exts = ['cpp', 'go', 'gn', 'dart', 'rs', 'py', 'o', 'fidl', 'test.fidl']
   with api.context(cwd=checkout.root_dir):
     for ext in exts:
-        api.path.mock_add_paths(api.path['start_dir'].join('path', 'to',
-                                                        'file.%s' % ext))
-        api.tricium_analyze(api.path['start_dir'].join('path', 'to',
-                                                    'file.%s' % ext))
+      p = api.path['start_dir'].join('path', 'to', 'file.%s' % ext)
+      api.path.mock_add_paths(p)
+      api.tricium_analyze.suggest_fx = suggest_fx
+      api.tricium_analyze(p)
 
     # Re-analyzing another C++ file won't re-run the analysis.
     api.tricium_analyze(api.path['start_dir'].join('path', 'to', 'another',
-                                                    'file.cpp'))
+                                                   'file.cpp'))
+
 
 def GenTests(api):
   clang_tidy_errors_json = {
@@ -94,28 +105,32 @@ go: extracting golang.org/x/text v0.3.2
           "suggestions": []
       },
       {
-          "category": "fidl-lint/invalid-case-for-decl-name",
-          "end_char": 29,
-          "end_line": 23,
-          "message": "structs must be named in UpperCamelCase",
-          "path": "zircon/tools/fidl/examples/types.test.fidl",
-          "start_char": 7,
-          "start_line": 23,
-          "suggestions": [
-             {
-               "description": "change 'this_is_another_struct' to 'ThisIsAnotherStruct'",
-               "replacements": [
-                 {
-                   "end_char": 29,
-                   "end_line": 23,
-                   "path": "zircon/tools/fidl/examples/types.test.fidl",
-                   "replacement": "ThisIsAnotherStruct",
-                   "start_char": 7,
-                   "start_line": 23
-                 }
-               ]
-             }
-          ]
+          "category":
+              "fidl-lint/invalid-case-for-decl-name",
+          "end_char":
+              29,
+          "end_line":
+              23,
+          "message":
+              "structs must be named in UpperCamelCase",
+          "path":
+              "zircon/tools/fidl/examples/types.test.fidl",
+          "start_char":
+              7,
+          "start_line":
+              23,
+          "suggestions": [{
+              "description":
+                  "change 'this_is_another_struct' to 'ThisIsAnotherStruct'",
+              "replacements": [{
+                  "end_char": 29,
+                  "end_line": 23,
+                  "path": "zircon/tools/fidl/examples/types.test.fidl",
+                  "replacement": "ThisIsAnotherStruct",
+                  "start_char": 7,
+                  "start_line": 23
+              }]
+          }]
       },
   ]
 
@@ -124,22 +139,24 @@ go: extracting golang.org/x/text v0.3.2
 
   yield (api.test('no_analysis') + try_build)
 
-  yield (api.test('clang_tidy') + try_build + api.properties(
-      **{'analyses': ['CLANGTIdY']} # check case-insensitivity
-  ) + api.step_data(
-      'analyze [START_DIR]/path/to/file.cpp.clang-tidy.load yaml',
-      stdout=api.json.output(clang_tidy_errors_json)))
+  yield (
+      api.test('clang_tidy') + try_build +
+      api.properties(**{'analyses': ['CLANGTIdY']}  # check case-insensitivity
+                    ) +
+      api.step_data(
+          'analyze [START_DIR]/path/to/file.cpp.clang-tidy.load yaml',
+          stdout=api.json.output(clang_tidy_errors_json)))
 
-  yield (api.test('clang_tidy_error') + try_build + api.properties(
-      **{'analyses': ['ClangTidy']}
-        ) +
-        api.step_data('analyze [START_DIR]/path/to/file.cpp.clang-tidy.clang-tidy-diff.py', retcode=1))
+  yield (
+      api.test('clang_tidy_error') + try_build +
+      api.properties(**{'analyses': ['ClangTidy']}) + api.step_data(
+          'analyze [START_DIR]/path/to/file.cpp.clang-tidy.clang-tidy-diff.py',
+          retcode=1))
 
-  yield (api.test('clang_tidy_bad_offset') + try_build + api.properties(
-      **{'analyses': ['ClangTidy']}
-  ) + api.step_data(
-      'analyze [START_DIR]/path/to/file.cpp.clang-tidy.load yaml',
-      stdout=api.json.output(clang_tidy_errors_json_bad_offset)))
+  yield (api.test('clang_tidy_bad_offset') + try_build +
+         api.properties(**{'analyses': ['ClangTidy']}) + api.step_data(
+             'analyze [START_DIR]/path/to/file.cpp.clang-tidy.load yaml',
+             stdout=api.json.output(clang_tidy_errors_json_bad_offset)))
 
   yield (api.test('go_vet') + try_build +
          api.properties(**{'analyses': ['GoVet']}) + api.step_data(
@@ -180,6 +197,13 @@ go: extracting golang.org/x/text v0.3.2
          api.properties(**{'analyses': ['Yapf']}) + api.step_data(
              'analyze [START_DIR]/path/to/file.py.check file formatting',
              stdout=api.raw_io.output('path/to/file.py')))
+
+  yield (api.test('yapf-no-fx') + try_build + api.properties(**{
+      'analyses': ['Yapf'],
+      'suggest_fx': False
+  }) + api.step_data(
+      'analyze [START_DIR]/path/to/file.py.check file formatting',
+      stdout=api.raw_io.output('path/to/file.py')))
 
   yield (api.test('dartfmt') + try_build +
          api.properties(**{'analyses': ['DartFmt']}) + api.step_data(

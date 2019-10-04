@@ -93,6 +93,8 @@ def RunSteps(api, project, manifest, remote, cipd_packages):
         name='get changed files',
         stdout=api.raw_io.output()).stdout.splitlines()
 
+    api.tricium_analyze.suggest_fx = api.path.exists(
+        checkout_root.join('scripts', 'fx'))
     api.tricium_analyze.cipd_dir = cipd_dir
     api.tricium_analyze.checkout = checkout
     for path in paths:
