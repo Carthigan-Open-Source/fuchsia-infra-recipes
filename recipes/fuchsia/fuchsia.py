@@ -182,26 +182,31 @@ def RunTestSteps(api, build_artifacts, spec):
       raise api.step.InfraFailure(
           'the secrets pipeline is only supported in CI and on QEMU')
 
-  with api.testing.scoped_testing() as testing:
-    all_results = testing.test_from_spec(spec.test, build_artifacts)
+  all_results = api.testing.test_from_spec(spec.test, build_artifacts)
 
-    # Upload test results
-    if spec.gcs_bucket and not tryjob:
-      for test_results in all_results:
-        test_results.upload_results(
-            gcs_bucket=spec.gcs_bucket,
-            upload_to_catapult=(not tryjob and spec.test.upload_to_catapult),
-        )
+  # Upload test results
+  if spec.gcs_bucket and not tryjob:
+    for test_results in all_results:
+      test_results.upload_results(
+          gcs_bucket=spec.gcs_bucket,
+          upload_to_catapult=(not tryjob and spec.test.upload_to_catapult),
+      )
 
-      # TODO(garymm): Add test coverage
-      if 'profile' in build_artifacts.variants:  # pragma: no cover
-        testing.process_coverage(
-            covargs_path=build_artifacts.covargs,
-            test_results=all_results,
-            ids_txt=build_artifacts.ids,
-            llvm_profdata=build_artifacts.llvm_profdata,
-            llvm_cov=build_artifacts.llvm_cov,
-            gcs_bucket=spec.gcs_bucket)
+    # TODO(garymm): Add test coverage
+    if 'profile' in build_artifacts.variants:  # pragma: no cover
+      api.testing.process_coverage(
+          covargs_path=build_artifacts.covargs,
+          test_results=all_results,
+          ids_txt=build_artifacts.ids,
+          llvm_profdata=build_artifacts.llvm_profdata,
+          llvm_cov=build_artifacts.llvm_cov,
+          gcs_bucket=spec.gcs_bucket)
+
+  # Raise test failures
+  with api.step.defer_results():
+    api.testing.raise_failures()
+    for test_results in all_results:
+      test_results.raise_failures()
 
 
 def CollectBuildArtifacts(api, build):

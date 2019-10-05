@@ -6,7 +6,6 @@
 from google.protobuf import text_format as textpb
 
 from recipe_engine.config import Enum, List, Set, Single
-from recipe_engine.post_process import StatusFailure
 from recipe_engine.recipe_api import Property
 
 from PB.infra.fuchsia import Fuchsia
@@ -254,44 +253,39 @@ def RunSteps(api, spec_remote):
   build_artifacts = build.get_artifacts(shards)
 
   # Run all the tests
-  with api.testing.scoped_testing() as testing:
-    all_results = []
-    if spec.build.run_tests:
-      all_results = testing.test_from_spec(spec.test, build_artifacts)
+  all_results = []
+  if spec.build.run_tests:
+    all_results = api.testing.test_from_spec(spec.test, build_artifacts)
 
-    if upload_results:
-      for test_results in all_results:
-        test_results.upload_results(
-            gcs_bucket=spec.gcs_bucket,
-            # Mixing data from and pre-submit and post-submit in catapult
-            # results in a confusing UI, so always exclude pre-submit
-            # (tryjob). We set upload_to_catapult to True for some tryjobs
-            # because it makes generating our configs easier.
-            upload_to_catapult=(not tryjob and spec.test.upload_to_catapult),
-        )
+  if upload_results:
+    for test_results in all_results:
+      test_results.upload_results(
+          gcs_bucket=spec.gcs_bucket,
+          # Mixing data from and pre-submit and post-submit in catapult results
+          # in a confusing UI, so always exclude pre-submit (tryjob). We set
+          # upload_to_catapult to True for some tryjobs because it makes
+          # generating our configs easier.
+          upload_to_catapult=(not tryjob and spec.test.upload_to_catapult),
+      )
 
-      if 'profile' in build_artifacts.variants:
-        testing.process_coverage(
-            covargs_path=build_artifacts.covargs,
-            test_results=[
-                # TODO(fxb/27336): coverage is only supported for tests on
-                # Fuchsia.
-                result for result in all_results if result.from_fuchsia
-            ],
-            ids_txt=build_artifacts.ids,
-            llvm_profdata=build_artifacts.llvm_profdata,
-            llvm_cov=build_artifacts.llvm_cov,
-            gcs_bucket=spec.gcs_bucket,
-        )
+    if 'profile' in build_artifacts.variants:
+      api.testing.process_coverage(
+          covargs_path=build_artifacts.covargs,
+          test_results=[
+              # TODO(fxb/27336): coverage is only supported for tests on Fuchsia.
+              result for result in all_results if result.from_fuchsia
+          ],
+          ids_txt=build_artifacts.ids,
+          llvm_profdata=build_artifacts.llvm_profdata,
+          llvm_cov=build_artifacts.llvm_cov,
+          gcs_bucket=spec.gcs_bucket,
+      )
 
-  # If testing in shards, test status will be evaluated on the fly inside
-  # the testing module. If not testing in shards, task-level checking will
-  # be done inside the testing module but test-level checking will not, so
-  # test-level checking must be done here.
-  if not spec.test.test_in_shards:
-    with api.step.defer_results():
-      for test_results in all_results:
-        test_results.raise_failures()
+  # Raise test failures
+  with api.step.defer_results():
+    api.testing.raise_failures()
+    for test_results in all_results:
+      test_results.raise_failures()
 
   if spec.build.enforce_size_limits:
     build.check_filesystem_sizes()
@@ -457,8 +451,7 @@ def GenTests(api):
 
   # ParseError. Should result in a failure.
   yield (test('spec_parse_error') +
-         api.spec.spec_parse_error(step_name='load spec.build_init') +
-         api.post_process(StatusFailure))
+         api.spec.spec_parse_error(step_name='load spec.build_init'))
   yield test('ci') + spec_data()
   yield (test('cq', tryjob=True) + spec_data() +
          api.build_input_resolver.set_gerrit_branch())
@@ -484,12 +477,9 @@ def GenTests(api):
   yield (test('with_archives') +
          spec_data(include_symbol_archive=True, include_breakpad_symbols=True))
 
-  yield (test('deprecated_test') +
-         spec_data(test_in_shards=False) +
-         api.post_process(StatusFailure))  # yapf: disable
+  yield test('deprecated_test') + spec_data(test_in_shards=False)
 
   yield (test('requires_secrets') +
-         spec_data(requires_secrets=True, test_in_shards=False) +
-         api.post_process(StatusFailure))
+         spec_data(requires_secrets=True, test_in_shards=False))
 
   yield test('max_shard_size') + spec_data(max_shard_size=200)

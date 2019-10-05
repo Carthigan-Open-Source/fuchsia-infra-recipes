@@ -1156,7 +1156,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "task(s) failed: fuchsia-0000"
+      "humanReason": "1 out of 1 aggregated steps failed: task(s) failed: fuchsia-0000"
     },
     "name": "$result"
   }
