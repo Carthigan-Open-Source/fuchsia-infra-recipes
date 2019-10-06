@@ -1363,6 +1363,20 @@
   },
   {
     "cmd": [
+      "[START_DIR]/fuchsia/out/default/linux_x64/upload_debug_symbols",
+      "-bucket",
+      "debug-symbols",
+      "-j",
+      "1000",
+      "[START_DIR]/fuchsia"
+    ],
+    "name": "build and launch tests for \"before\" revision.upload debug symbols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "cp",
       "[START_DIR]/fuchsia/out/default/obj/build/images/system.snapshot",
       "[START_DIR]/fuchsia/snapshot_before"
@@ -2876,6 +2890,20 @@
     "name": "build and launch tests for \"after\" revision.build.build fuchsia.fvm.blk extend",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/default/linux_x64/upload_debug_symbols",
+      "-bucket",
+      "debug-symbols",
+      "-j",
+      "1000",
+      "[START_DIR]/fuchsia"
+    ],
+    "name": "build and launch tests for \"after\" revision.upload debug symbols",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

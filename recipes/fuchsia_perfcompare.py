@@ -97,6 +97,11 @@ PROPERTIES = {
             help='Number of boots of Fuchsia to run performance tests on,'
             ' in order to deal with cross-boot variation of performance',
             default=5),
+    'debug_symbol_gcs_bucket':
+        Property(
+            kind=str,
+            help='GCS bucket to upload to and read debug symbols from',
+            default=''),
 }
 
 
@@ -123,7 +128,8 @@ def GitLog(api, git_dir):
 
 def RunSteps(api, project, manifest, remote, target, build_type, packages,
              variants, gn_args, ninja_targets, test_pool, device_type, pave,
-             board, product, test_timeout_secs, boots_per_revision):
+             board, product, test_timeout_secs, boots_per_revision,
+             debug_symbol_gcs_bucket):
   checkout_root = api.path['start_dir'].join('fuchsia')
   checkout = api.checkout.fuchsia_with_options(
       path=checkout_root,
@@ -177,6 +183,9 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
           board=board,
           product=product,
       )
+      if debug_symbol_gcs_bucket:
+        build.upload_debug_symbols(
+            debug_symbol_gcs_bucket=debug_symbol_gcs_bucket)
       # Make a copy of the binary size data.
       snapshot_file = build.fuchsia_build_dir.join(snapshot_target)
       copied_file = checkout.root_dir.join('snapshot_%s' % before_or_after)
@@ -268,7 +277,11 @@ def GenTests(api):
       # Pass a smaller value than the default for boots_per_revision to
       # reduce the size of the test expectations output, but use a number
       # >1 in order to test multiple boots.
-      properties=dict(run_tests=True, boots_per_revision=2),
+      properties=dict(
+          run_tests=True,
+          boots_per_revision=2,
+          debug_symbol_gcs_bucket='debug-symbols',
+      ),
       clear_default_steps=True,
       steps=[step],
   )

@@ -123,13 +123,19 @@ PROPERTIES = {
     'gcs_bucket':
         Property(
             kind=str, help='GCS bucket for uploading test results', default=''),
+    'debug_symbol_gcs_bucket':
+        Property(
+            kind=str,
+            help='GCS bucket to upload to and read debug symbols from',
+            default=''),
 }
 
 
 def RunSteps(api, project, manifest, remote, target, build_type, packages,
              variants, gn_args, ninja_targets, test_pool, upload_to_dashboard,
              device_type, pave, dashboard_masters_name, dashboard_bots_name,
-             benchmarks_package, board, product, test_timeout_secs, gcs_bucket):
+             benchmarks_package, board, product, test_timeout_secs, gcs_bucket,
+             debug_symbol_gcs_bucket):
   test_timeout_secs = int(test_timeout_secs)
   api.catapult.ensure()
 
@@ -190,6 +196,10 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
     extra_dimensions = {
         'zone': 'cloud',
     }
+
+  if debug_symbol_gcs_bucket:
+    build.upload_debug_symbols(debug_symbol_gcs_bucket=debug_symbol_gcs_bucket)
+
   test_results = api.testing.deprecated_test(
       build_artifacts=build_artifacts,
       pool=test_pool,
@@ -241,6 +251,7 @@ def GenTests(api):
       properties=dict(
           dashboard_masters_name='fuchsia.ci',
           dashboard_bots_name='topaz-builder',
+          debug_symbol_gcs_bucket='debug-symbols',
           benchmarks_package='topaz_benchmarks',
           run_tests=True,
       ),
@@ -254,6 +265,7 @@ def GenTests(api):
       properties=dict(
           dashboard_masters_name='fuchsia.ci',
           dashboard_bots_name='topaz-builder',
+          debug_symbol_gcs_bucket='debug-symbols',
           benchmarks_package='topaz_benchmarks',
           run_tests=True,
       ),
@@ -274,6 +286,7 @@ def GenTests(api):
           upload_to_dashboard=False,
           dashboard_masters_name='fuchsia.try',
           dashboard_bots_name='topaz-builder',
+          debug_symbol_gcs_bucket='debug-symbols',
           benchmarks_package='topaz_benchmarks',
       ),
       steps=[
@@ -286,6 +299,7 @@ def GenTests(api):
       properties=dict(
           dashboard_masters_name='fuchsia.ci',
           dashboard_bots_name='topaz-builder',
+          debug_symbol_gcs_bucket='debug-symbols',
           benchmarks_package='topaz_benchmarks',
           run_tests=True,
           device_type='Intel NUC Kit NUC7i5DNHE',
@@ -300,6 +314,7 @@ def GenTests(api):
       properties=dict(
           dashboard_masters_name='fuchsia.ci',
           dashboard_bots_name='topaz-builder',
+          debug_symbol_gcs_bucket='debug-symbols',
           benchmarks_package='topaz_benchmarks',
           run_tests=True,
       ),
