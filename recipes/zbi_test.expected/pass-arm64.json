@@ -882,11 +882,6 @@
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"blk\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"qemu-kernel\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/boot.bin\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"type\": \"bin\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"bootserver_pave\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"--efi\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
@@ -914,30 +909,14 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"qemu-kernel\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/multiboot.bin\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"multiboot.bin\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"kernel\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"symbol-archive\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"symbol-archive.tgz\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"tgz\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/default/zedboot_images.json",
-      "/path/to/tmp/json"
-    ],
-    "name": "build.read zedboot image manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"bootserver_pave\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"--zircon-r\"@@@",
@@ -1054,10 +1033,8 @@
       "[START_DIR]/fuchsia/out/default.zircon",
       "-j",
       "20",
-      "boot.bin",
       "legacy-host_tests",
       "manifest-$cpu",
-      "multiboot.bin",
       "zbi-test-arm64.zbi"
     ],
     "name": "build.ninja.zircon",
@@ -1080,7 +1057,8 @@
       "[START_DIR]/fuchsia/out/default",
       "-j",
       "20",
-      "bundles:infratools"
+      "bundles:infratools",
+      "multiboot.bin"
     ],
     "name": "build.ninja.fuchsia",
     "~followup_annotations": [
@@ -1261,7 +1239,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/fuchsia/out/default/../default.zircon/boot.bin\": [\"[CLEANUP]/isolate_tmp_2/boot.bin\"], \"[START_DIR]/fuchsia/out/default/../default.zircon/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_2/zbi-test-arm64.zbi\"], \"[START_DIR]/fuchsia/out/default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_2/botanist\"]}"
+      "{\"[START_DIR]/fuchsia/out/default/../default.zircon/zbi-test-arm64.zbi\": [\"[CLEANUP]/isolate_tmp_2/zbi-test-arm64.zbi\"], \"[START_DIR]/fuchsia/out/default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_2/botanist\"], \"[START_DIR]/fuchsia/out/default/multiboot.bin\": [\"[CLEANUP]/isolate_tmp_2/multiboot.bin\"]}"
     ],
     "infra_step": true,
     "name": "prepare test: zbi-test-arm64 - QEMU.create tree of images",
@@ -1277,7 +1255,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"name\": \"zircon-a\", \n    \"success_string\": \"purple monkey dishwasher\", \n    \"task_name\": \"zbi-test-arm64 - QEMU\", \n    \"path\": \"zbi-test-arm64.zbi\", \n    \"type\": \"zbi\", \n    \"cpu\": \"arm64\"\n  }, \n  {\n    \"path\": \"boot.bin\", \n    \"type\": \"bin\", \n    \"name\": \"qemu-kernel\"\n  }\n]",
+      "[\n  {\n    \"name\": \"zircon-a\", \n    \"success_string\": \"purple monkey dishwasher\", \n    \"task_name\": \"zbi-test-arm64 - QEMU\", \n    \"path\": \"zbi-test-arm64.zbi\", \n    \"type\": \"zbi\", \n    \"cpu\": \"arm64\"\n  }, \n  {\n    \"path\": \"multiboot.bin\", \n    \"type\": \"kernel\", \n    \"name\": \"qemu-kernel\"\n  }\n]",
       "[CLEANUP]/isolate_tmp_2/images.json"
     ],
     "infra_step": true,
@@ -1294,8 +1272,8 @@
       "@@@STEP_LOG_LINE@images.json@    \"cpu\": \"arm64\"@@@",
       "@@@STEP_LOG_LINE@images.json@  }, @@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"boot.bin\", @@@",
-      "@@@STEP_LOG_LINE@images.json@    \"type\": \"bin\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"multiboot.bin\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"type\": \"kernel\", @@@",
       "@@@STEP_LOG_LINE@images.json@    \"name\": \"qemu-kernel\"@@@",
       "@@@STEP_LOG_LINE@images.json@  }@@@",
       "@@@STEP_LOG_LINE@images.json@]@@@",

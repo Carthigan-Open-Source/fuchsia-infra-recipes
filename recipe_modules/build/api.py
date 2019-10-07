@@ -44,7 +44,6 @@ FILESYSTEM_SIZES_FILENAME = 'filesystem_sizes.json'
 
 # Manifests produced by the build.
 IMAGES_JSON = 'images.json'
-ZEDBOOT_IMAGES_JSON = 'zedboot_images.json'
 TESTS_JSON = 'tests.json'
 ZIRCON_JSON = 'zircon.json'
 TOOL_PATHS_JSON = 'tool_paths.json'
@@ -355,13 +354,6 @@ class GNResults(object):
           step_test_data=self._api.build.test_api.mock_image_manifest,
       ).json.output
 
-      zedboot_image_manifest = self._api.json.read(
-          'read zedboot image manifest',
-          self.fuchsia_build_dir.join(ZEDBOOT_IMAGES_JSON),
-          step_test_data=self._api.build.test_api.mock_zedboot_image_manifest,
-      ).json.output
-
-      self._image_manifest.extend(zedboot_image_manifest)
     return self._image_manifest
 
   @property
@@ -1088,25 +1080,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           build_host_tests=True,
       )
 
-      # NOTE: Until zircon is built with GN and we have a unified build
-      # directory, we simulate this by symlinking* zircon images into the
-      # fuchsia build directory. The upstream isolated recipe module
-      # requires isolating files at a fixed root, and this is most conveniently
-      # taken to be the fuchsia build directory.
-      # TODO(crbug.com/917604): *Actually we copy instead of symlink until the
-      # attached isolated symlinking bug is fixed, which prevents symlinked
-      # files from registering as downloadable from the isolate server.
-      for name, image in images.iteritems():
-        current_path = self.m.path.abs_to_path(
-            self.m.path.abspath(fuchsia_build_dir.join(image['path'])))
-        if gn_results.zircon_build_dir.is_parent_of(current_path):
-          filename = self.m.path.basename(current_path)
-          new_filename = '%s-created_by_recipe%s' % (os.path.splitext(filename))
-          new_path = fuchsia_build_dir.join(new_filename)
-          self.m.file.copy('copy %s to fuchsia build dir' % name, current_path,
-                           new_path)
-          images[name]['path'] = new_filename
-
       results = self.FuchsiaBuildResults(
           api=self.m,
           target=target,
@@ -1133,10 +1106,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         results.storage_full.extend(2)
       return results
 
-  def _upload_build_results(self,
-                            build_results,
-                            gcs_bucket,
-                            build_id):
+  def _upload_build_results(self, build_results, gcs_bucket, build_id):
     assert gcs_bucket
     # Upload archives.
     for path in build_results.archives.itervalues():

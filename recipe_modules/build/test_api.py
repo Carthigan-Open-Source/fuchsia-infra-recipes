@@ -104,10 +104,6 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         'path': 'fvm.sparse.blk',
         'bootserver_pave': ['--fvm'],
     }, {
-        'name': 'qemu-kernel',
-        'type': 'bin',
-        'path': '../default.zircon/boot.bin',
-    }, {
         'name': 'efi',
         'type': 'blk',
         'path': 'fuchsia.esp.blk',
@@ -127,17 +123,13 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         'type': 'zip',
     }, {
         'name': 'qemu-kernel',
-        'path': '../default.zircon/multiboot.bin',
+        'path': 'multiboot.bin',
         'type': 'kernel'
     }, {
         'name': 'symbol-archive',
         'path': 'symbol-archive.tgz',
         'type': 'tgz',
-    }])
-
-  def mock_zedboot_image_manifest(self):
-    """Returns a mock zedboot image manifest."""
-    return self.m.json.output([{
+    }, {
         'name': 'zircon-r',
         'type': 'zbi',
         'path': 'zircon-r.zbi',
