@@ -28,6 +28,21 @@ PROPERTIES = {
             help='Type of tasks to create. Options: '
             '"test", "internal_failure", "raising", "led", "triggered".',
         ),
+
+    'max_attempts':
+        Property(
+            kind=int,
+            default=2,
+            help='Overall max attempts.',
+        ),
+
+    'last_task_max_attempts':
+        Property(
+            kind=int,
+            default=None,
+            help='Override the overall max attempts by setting on '
+            'Task.max_attempts. Only set on last task.',
+        ),
 }  # yapf: disable
 
 
@@ -127,7 +142,8 @@ def create_triggered_task(api, name, initial_task_id):
   return api.swarming_retry.TriggeredTask(api=api, name=name, request=request)
 
 
-def RunSteps(api, full, task_type):  # pylint: disable=invalid-name
+def RunSteps(api, full, task_type, max_attempts,
+             last_task_max_attempts):  # pylint: disable=invalid-name
 
   task_types = {
       'test': create_task,
@@ -152,8 +168,11 @@ def RunSteps(api, full, task_type):  # pylint: disable=invalid-name
   else:
     tasks = [_create_task(api=api, name='task', initial_task_id=100)]
 
+  if last_task_max_attempts:
+    tasks[-1].max_attempts = last_task_max_attempts
+
   with api.swarming_retry.retry(tasks) as retry:
-    retry.run_tasks()
+    retry.run_tasks(max_attempts=max_attempts)
     retry.present_tasks()
 
     # Needed for coverage of Task.result.
@@ -255,4 +274,54 @@ def GenTests(api):  # pylint: disable=invalid-name
       api.properties(full=False, task_type='triggered') +
       api.swarming_retry.trigger_data('task', 1) +
       test_api.collect_data([test_api.passed_task('task', 1)], iteration=0)
+  )  # yapf: disable
+
+  yield (
+      test_api.test('max_attempts_three') +
+      api.properties(full=False, task_type='raising', max_attempts=3) +
+      test_api.collect_data([test_api.passed_task('task', 100)], iteration=0) +
+      test_api.collect_data([test_api.passed_task('task', 101)], iteration=1) +
+      test_api.collect_data([test_api.passed_task('task', 102)], iteration=2)
+  )  # yapf: disable
+
+  yield (
+      test_api.test('last_task_max_attempts_low') +
+      api.properties(full=False, task_type='raising', max_attempts=3,
+                     last_task_max_attempts=1) +
+      test_api.collect_data([test_api.passed_task('task', 100)], iteration=0)
+  )  # yapf: disable
+
+  yield (
+      test_api.test('last_task_max_attempts_high') +
+      api.properties(full=False, task_type='raising', max_attempts=3,
+                     last_task_max_attempts=5) +
+      test_api.collect_data([test_api.passed_task('task', 100)], iteration=0) +
+      test_api.collect_data([test_api.passed_task('task', 101)], iteration=1) +
+      test_api.collect_data([test_api.passed_task('task', 102)], iteration=2) +
+      test_api.collect_data([test_api.passed_task('task', 103)], iteration=3) +
+      test_api.collect_data([test_api.passed_task('task', 104)], iteration=4)
+  )  # yapf: disable
+
+  yield (
+      test_api.test('last_task_max_attempts_high_mixed') +
+      api.properties(full=True, task_type='raising', max_attempts=1,
+                     last_task_max_attempts=5) +
+
+      # Names are misleading for this test. Sorry.
+      test_api.collect_data([
+          test_api.failed_task('pass', 100),
+          test_api.failed_task('flake', 200),
+          test_api.failed_task('fail', 300),
+          test_api.failed_task('pass_long', 400),
+          test_api.failed_task('flake_long', 500),
+          test_api.failed_task('fail_long', 600),
+      ], iteration=0) +
+      test_api.collect_data(
+          [test_api.failed_task('fail_long', 601)], iteration=1) +
+      test_api.collect_data(
+          [test_api.failed_task('fail_long', 602)], iteration=2) +
+      test_api.collect_data(
+          [test_api.failed_task('fail_long', 603)], iteration=3) +
+      test_api.collect_data(
+          [test_api.failed_task('fail_long', 604)], iteration=4)
   )  # yapf: disable

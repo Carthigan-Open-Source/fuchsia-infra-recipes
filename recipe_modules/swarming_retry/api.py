@@ -71,12 +71,17 @@ class Task(object):
   it to self.attempts. The attempt object requires task_id and host from
   the swarming or led result and an index equal to the prior length of
   self.results.
+
+  In most cases Task.max_attempts should be left alone. If the caller wants
+  to ensure a task has a larger or smaller number of max attempts than the
+  default for other tasks, set max_attempts to that number.
   """
 
   def __init__(self, api, name):
     self._api = api
     self.name = name
     self.attempts = []
+    self.max_attempts = None
 
   def process_result(self):
     """Examine the result in the last attempt for failures.
@@ -276,20 +281,20 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         if self._has_run and not self._has_raised:
           self.raise_failures()
 
-      def run_tasks(self):
+      def run_tasks(self, **kwargs):
         assert not self._has_run
         assert self.tasks
-        self._api.swarming_retry.run_tasks(self.tasks)
+        self._api.swarming_retry.run_tasks(self.tasks, **kwargs)
         self._has_run = True
 
-      def present_tasks(self):
+      def present_tasks(self, **kwargs):
         assert self._has_run
-        self._api.swarming_retry.present_tasks(self.tasks)
+        self._api.swarming_retry.present_tasks(self.tasks, **kwargs)
 
-      def raise_failures(self):
+      def raise_failures(self, **kwargs):
         assert self._has_run
         self._has_raised = True
-        self._api.swarming_retry.raise_failures(self.tasks)
+        self._api.swarming_retry.raise_failures(self.tasks, **kwargs)
 
     return Context(api=self.m, tasks=tasks)
 
@@ -340,10 +345,13 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     with self.m.step.nest('launch'):
       num_launches = 0
       for task in tasks:
+        if not task.max_attempts:
+          task.max_attempts = max_attempts
+
         if task.in_progress or task.success:
           continue
 
-        if len(task.attempts) >= max_attempts:
+        if len(task.attempts) >= task.max_attempts:
           continue
 
         task_name = '%s (attempt %d)' % (task.name, len(task.attempts))
@@ -425,14 +433,14 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
       summary.append('%d incomplete' % len(incomplete_tasks))
 
     to_be_relaunched = [
-        x for x in tasks if not x.success and len(x.attempts) < max_attempts
+        x for x in tasks if not x.success and len(x.attempts) < x.max_attempts
     ]
 
     failed_after_max_attempts = [
         x for x in tasks
         if (not x.success and
             not x.in_progress and
-            len(x.attempts) >= max_attempts)
+            len(x.attempts) >= x.max_attempts)
     ]  # yapf: disable
     if failed_after_max_attempts:
       summary.append('%d failed after max attempts' %
