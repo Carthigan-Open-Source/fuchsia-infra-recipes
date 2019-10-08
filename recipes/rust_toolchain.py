@@ -28,12 +28,6 @@ DEPS = [
     'recipe_engine/url',
 ]
 
-TARGET_TO_ARCH = {
-    'x64': 'x86_64',
-    'arm64': 'aarch64',
-}
-TARGETS = TARGET_TO_ARCH.keys()
-
 PLATFORM_TO_TRIPLE = {
     'linux-amd64': 'x86_64-unknown-linux-gnu',
     'linux-arm64': 'aarch64-unknown-linux-gnu',
@@ -52,45 +46,6 @@ PROPERTIES = {
     'revision':
         Property(kind=str, help='Revision', default=None),
 }
-
-BUILD_CONFIG = '''
-[llvm]
-optimize = true
-thin-lto = {thinlto}
-ccache = "{gomacc}"
-ninja = true
-targets = "X86;AArch64"
-cflags = "{cflags}"
-cxxflags = "{cxxflags}"
-ldflags = "{ldflags}"
-use-libcxx = true
-
-[build]
-target = [{target}]
-docs = false
-extended = true
-cargo-native-static = true
-
-[install]
-prefix = "{prefix}"
-sysconfdir = "etc"
-
-[rust]
-optimize = true
-channel = "nightly"
-lld = true
-llvm-libunwind = true
-
-[dist]
-'''
-
-TARGET_CONFIG = '''
-[target.{triple}]
-cc = "{cc}"
-cxx = "{cxx}"
-ar = "{ar}"
-ranlib = "{ranlib}"
-'''
 
 
 def RunSteps(api, repository, branch, revision):
@@ -146,110 +101,64 @@ def RunSteps(api, repository, branch, revision):
       step_result = api.step(
           'xcrun', ['xcrun', '--show-sdk-path'],
           stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
-          step_test_data=
-          lambda: api.raw_io.test_api.stream_output('/some/xcode/path'))
+          step_test_data=lambda: api.raw_io.test_api.stream_output(
+              '/some/xcode/path'))
       host_sysroot = step_result.stdout.strip()
     else:  # pragma: no cover
       assert False, "unsupported platform"
 
     targets = [
-        'x86_64-fuchsia',
-        'aarch64-fuchsia',
         'x86_64-unknown-linux-gnu',
         'aarch64-unknown-linux-gnu',
     ]
     if api.platform.is_mac:
       targets.append('x86_64-apple-darwin')
 
-    config_toml = BUILD_CONFIG.format(
-        prefix=pkg_dir,
-        gomacc=api.goma.goma_dir.join('gomacc'),
-        thinlto=str(not api.platform.is_mac).lower(),
-        cflags='--sysroot=%s' % host_sysroot,
-        cxxflags='--sysroot=%s' % host_sysroot,
-        ldflags='--sysroot=%s' % host_sysroot +
-        (' -L%s' % cipd_dir.join('lib')
-         if api.platform.is_mac else ' -static-libstdc++'),
-        target=', '.join('"%s"' % t for t in targets),
-    )
-    for target in targets:
-      config_toml += TARGET_CONFIG.format(
-          triple=target,
-          cc=cipd_dir.join('bin', 'clang'),
-          cxx=cipd_dir.join('bin', 'clang++'),
-          ar=cipd_dir.join('bin', 'llvm-ar'),
-          ranlib=cipd_dir.join('bin', 'llvm-ranlib'),
-      )
-      if 'fuchsia' not in target:
-        config_toml += 'linker = "%s"\n' % cipd_dir.join('bin', 'clang++')
+    config_file = 'config.toml'
+    api.python(
+        'generate config.toml',
+        api.resource('generate_config.py'),
+        args=[
+            '--targets',
+            ','.join(targets),
+            '--clang-prefix',
+            cipd_dir,
+            'config_toml',
+            '--prefix',
+            pkg_dir,
+            '--host-sysroot',
+            host_sysroot,
+            '--goma-dir',
+            api.goma.goma_dir,
+        ],
+        stdout=api.raw_io.output(leak_to=build_dir.join(config_file)))
 
-    config_file = build_dir.join('config.toml')
-    api.file.write_text('write config.toml', config_file, config_toml)
-
-    target_sysroots = {
-        'aarch64-unknown-linux-gnu': cipd_dir.join('linux-arm64'),
-        'x86_64-unknown-linux-gnu': cipd_dir.join('linux-amd64'),
-    }
-    if api.platform.is_mac:
-      target_sysroots.update({
-          'x86_64-apple-darwin': host_sysroot,
-      })
-
-    env = {
-        'CFG_VERSION': revision,
-        'RUST_BACKTRACE': 1,
-    }
-
-    for target, sysroot in target_sysroots.iteritems():
-      triple_lower = target.replace('-', '_').lower()
-      triple_upper = triple_lower.upper()
-      env['CC_%s' % triple_lower] = cipd_dir.join('bin', 'clang')
-      env['CXX_%s' % triple_lower] = cipd_dir.join('bin', 'clang++')
-      env['CFLAGS_%s' % triple_lower] = ('--target=%s --sysroot=%s' % (
-          target,
-          sysroot,
-      ))
-      env['CXXFLAGS_%s' % triple_lower] = ('--target=%s --sysroot=%s' % (
-          target,
-          sysroot,
-      ))
-      env['LDFLAGS_%s' % triple_lower] = ('--target=%s --sysroot=%s' % (
-          target,
-          sysroot,
-      ) + (' -fuse-ld=lld' if 'apple' not in target else ''))
-      env['CARGO_TARGET_%s_AR' % triple_upper] = cipd_dir.join('bin', 'llvm-ar')
-      env['CARGO_TARGET_%s_RUSTFLAGS' % triple_upper] = ' '.join([
-          '-C link-arg=--target=%s' % target,
-          '-C link-arg=--sysroot=%s' % sysroot,
-      ] + (['-C link-arg=-fuse-ld=lld'] if 'apple' not in target else []))
-
-    for gn_arch, tc_arch in TARGET_TO_ARCH.iteritems():
-      target = '%s-fuchsia' % tc_arch
-      triple_lower = target.replace('-', '_').lower()
-      triple_upper = triple_lower.upper()
-      env['CC_%s' % triple_lower] = cipd_dir.join('bin', 'clang')
-      env['CXX_%s' % triple_lower] = cipd_dir.join('bin', 'clang++')
-      env['CFLAGS_%s' % triple_lower] = ('--target=%s --sysroot=%s -I%s' % (
-          target,
-          sdk_dir.join('arch', gn_arch, 'sysroot'),
-          sdk_dir.join('pkg', 'fdio', 'include'),
-      ))
-      env['CXXFLAGS_%s' % triple_lower] = ('--target=%s --sysroot=%s -I%s' % (
-          target,
-          sdk_dir.join('arch', gn_arch, 'sysroot'),
-          sdk_dir.join('pkg', 'fdio', 'include'),
-      ))
-      env['LDFLAGS_%s' % triple_lower] = ('--target=%s --sysroot=%s -L%s' % (
-          target,
-          sdk_dir.join('arch', gn_arch, 'sysroot'),
-          sdk_dir.join('arch', gn_arch, 'lib'),
-      ))
-      env['CARGO_TARGET_%s_AR' % triple_upper] = cipd_dir.join('bin', 'llvm-ar')
-      env['CARGO_TARGET_%s_RUSTFLAGS' % triple_upper] = ' '.join([
-          '-C link-arg=--sysroot=%s' % sdk_dir.join('arch', gn_arch, 'sysroot'),
-          '-C link-arg=-L%s/lib' % sdk_dir.join('arch', gn_arch, 'sysroot'),
-          '-C link-arg=-L%s' % sdk_dir.join('arch', gn_arch, 'lib'),
-      ])
+    env_data = api.python(
+        'generate environment',
+        api.resource('generate_config.py'),
+        args=[
+            '--targets',
+            ','.join(targets),
+            '--clang-prefix',
+            cipd_dir,
+            'environment',
+            '--sdk-dir',
+            sdk_dir,
+            '--revision',
+            revision,
+            # TODO(tmandry): Switch to multiarch so these don't need to be separate
+            '--linux-amd64-sysroot',
+            cipd_dir.join('linux-amd64'),
+            '--linux-arm64-sysroot',
+            cipd_dir.join('linux-arm64'),
+        ] + (['--darwin-sysroot', host_sysroot] if api.platform.is_mac else []),
+        stdout=api.raw_io.output(name='environment', add_output_log=True),
+        step_test_data=lambda: api.raw_io.test_api.stream_output(
+            'RUST_BACKTRACE=1'))
+    env = {}
+    for line in env_data.stdout.splitlines():
+      key, value = line.split('=', 1)
+      env[key] = value
 
     env_prefixes = {'PATH': [cipd_dir, cipd_dir.join('bin')]}
     with api.context(cwd=build_dir, env=env, env_prefixes=env_prefixes):
@@ -264,9 +173,8 @@ def RunSteps(api, repository, branch, revision):
   step_result = api.step(
       'rust version', [pkg_dir.join('bin', 'rustc'), '--version'],
       stdout=api.raw_io.output(),
-      step_test_data=
-      lambda: api.raw_io.test_api.stream_output('rustc 1.19.0-nightly (75b056812 2017-05-15)')
-  )
+      step_test_data=lambda: api.raw_io.test_api.stream_output(
+          'rustc 1.19.0-nightly (75b056812 2017-05-15)'))
   m = re.search(r'rustc ([0-9a-z.-]+)', step_result.stdout)
   assert m, 'Cannot determine Rust version'
   version = m.group(1)
@@ -281,12 +189,10 @@ def RunSteps(api, repository, branch, revision):
 def GenTests(api):
   revision = '75b05681239cb309a23fcb4f8864f177e5aa62da'
   for platform in ('linux', 'mac'):
-    yield (api.test(platform) + api.platform.name(platform) + api.gitiles.refs(
-        'refs', ('refs/heads/master', revision)))
-    yield (api.test(platform + '_new') +
-           api.platform.name(platform) + api.gitiles.refs(
-               'refs', ('refs/heads/master', revision)) + api.step_data(
-                   'cipd search fuchsia/rust/${platform} ' + 'git_revision:' +
-                   revision, api.json.output({
-                       'result': []
-                   })))
+    yield (api.test(platform) + api.platform.name(platform) +
+           api.gitiles.refs('refs', ('refs/heads/master', revision)))
+    yield (api.test(platform + '_new') + api.platform.name(platform) +
+           api.gitiles.refs('refs', ('refs/heads/master', revision)) +
+           api.step_data(
+               'cipd search fuchsia/rust/${platform} ' + 'git_revision:' +
+               revision, api.json.output({'result': []})))
