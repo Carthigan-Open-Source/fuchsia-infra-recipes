@@ -83,6 +83,10 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
     else:
       bb_build.input.gitiles_commit.id = spec_revision
 
+  with api.step.nest('got_revision') as presentation:
+    # Read by the binary-size Gerrit plugin
+    presentation.properties['got_revision'] = bb_build.input.gitiles_commit.id
+
   with api.step.nest('load spec') as presentation:
     presentation.step_text = 'loading spec'
     try:
@@ -132,6 +136,19 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
       collect_build_metrics,
       sdk_id=sdk_id,
       gcs_bucket=spec.gcs_bucket)
+
+  check_sizes_result = api.step(
+      'check sizes', [
+          build.tool('size_checker'), '--build-dir', build.fuchsia_build_dir,
+          '--sizes-json-out',
+          api.json.output()
+      ],
+      step_test_data=lambda: api.json.test_api.output({'some-file': 123}))
+
+  # This property is read by the binary-size Gerrit plugin.
+  if check_sizes_result.json.output:
+    check_sizes_result.presentation.properties[
+        'binary_sizes'] = check_sizes_result.json.output
 
   # In SDK subbuild mode, isolate SDK archive and ninja targets.
   if spec.build.sdk_subbuild:

@@ -101,6 +101,13 @@
   },
   {
     "cmd": [],
+    "name": "got_revision",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@got_revision@\"deadbeef\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "load spec",
     "~followup_annotations": [
       "@@@STEP_TEXT@loading spec@@@",
@@ -1618,6 +1625,23 @@
     "name": "build.build fuchsia.fvm.blk extend",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/default/linux_x64/size_checker",
+      "--build-dir",
+      "[START_DIR]/fuchsia/out/default",
+      "--sizes-json-out",
+      "/path/to/tmp/json"
+    ],
+    "name": "check sizes",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"some-file\": 123@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@SET_BUILD_PROPERTY@binary_sizes@{\"some-file\": 123}@@@"
     ]
   },
   {
