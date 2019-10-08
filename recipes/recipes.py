@@ -86,8 +86,29 @@ def get_affected_recipes(api):
       return (os.path.splitext(path)[1] == '.json' and
               os.path.dirname(path).endswith('.expected'))
 
+    def is_python_test_file(path):
+      # We want to ignore test_api.py files--they won't affect how recipes
+      # run in led, they only affect how recipes run in
+      # './recipes test run', and we test that every time any recipe is
+      # changed.
+      if (os.path.basename(path) == 'test_api.py' and
+          os.path.dirname(os.path.dirname(path)) == 'recipe_modules'):
+        return True
+
+      # Also ignore test definitions themselves. By convention these are
+      # given the filename 'full.py' in Fuchsia, but there is no
+      # guarantee this will remain the case.
+      if (os.path.splitext(path)[1] == '.py' and
+          os.path.basename(os.path.dirname(path)) in ('tests', 'examples')):
+        return True
+
+      return False
+
+    def is_ignored_file(path):
+      return is_expected_json(path) or is_python_test_file(path)
+
     filtered_changed_files = [
-        x for x in changed_files if not is_expected_json(x)
+        x for x in changed_files if not is_ignored_file(x)
     ]
     parent_step.presentation.logs['changed files (filtered)'] = (
         filtered_changed_files or ['no changed files'])
@@ -286,7 +307,9 @@ def GenTests(api):
           'recipes/fuchsia.py',
           'recipes/foo',
           'recipes/non_expected_json_file.json',
-          'recipe_modules/foo/full.expected/bar.json',
+          'recipe_modules/foo/examples/full.expected/bar.json',
+          'recipe_modules/foo/examples/full.py',
+          'recipe_modules/foo/test_api.py',
       ]
     res += api.step_data(
         'get_affected_recipes.git diff-tree',
