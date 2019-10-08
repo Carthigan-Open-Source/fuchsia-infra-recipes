@@ -1032,7 +1032,7 @@
       "-C",
       "[START_DIR]/fuchsia/out/default.zircon",
       "-j",
-      "20",
+      "80",
       "legacy-host_tests",
       "manifest-$cpu",
       "zbi-test-arm64.zbi"
@@ -1056,7 +1056,7 @@
       "-C",
       "[START_DIR]/fuchsia/out/default",
       "-j",
-      "20",
+      "80",
       "bundles:infratools",
       "multiboot.bin"
     ],

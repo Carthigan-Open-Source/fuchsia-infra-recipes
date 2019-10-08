@@ -56,7 +56,7 @@
     "cmd": [
       "[START_DIR]/cipd/repo/repo",
       "sync",
-      "-j2"
+      "-j8"
     ],
     "cwd": "[START_DIR]/aemu/src",
     "name": "repo sync"

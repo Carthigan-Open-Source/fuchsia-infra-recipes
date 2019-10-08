@@ -814,7 +814,7 @@
       "-C",
       "[START_DIR]/out/default.zircon",
       "-j",
-      "2",
+      "8",
       "legacy-host_tests",
       "manifest-$cpu"
     ],
@@ -837,7 +837,7 @@
       "-C",
       "[START_DIR]/out/default",
       "-j",
-      "2",
+      "8",
       "build-archive.tgz",
       "build/gn:package_archive",
       "build/images:record_filesystem_sizes",
@@ -1650,7 +1650,7 @@
       "-C",
       "[START_DIR]/another/default.zircon",
       "-j",
-      "2",
+      "8",
       "//generated_header.h",
       "legacy-host_tests",
       "manifest-$cpu"
@@ -1674,7 +1674,7 @@
       "-C",
       "[START_DIR]/another/out",
       "-j",
-      "2",
+      "8",
       "//generated_fidl.json"
     ],
     "name": "ninja.fuchsia",

@@ -438,7 +438,7 @@
     "cmd": [
       "[START_DIR]/cipd/ninja",
       "distribution",
-      "-j20"
+      "-j80"
     ],
     "cwd": "[CLEANUP]/llvm_tmp_1/llvm_x86_64_linux_gnu_build_dir",
     "name": "build x86_64-linux-gnu llvm"

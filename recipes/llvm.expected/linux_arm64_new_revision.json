@@ -439,7 +439,7 @@
     "cmd": [
       "[START_DIR]/cipd/ninja",
       "distribution",
-      "-j20"
+      "-j80"
     ],
     "cwd": "[CLEANUP]/llvm_tmp_1/llvm_aarch64_linux_gnu_build_dir",
     "name": "build aarch64-linux-gnu llvm"

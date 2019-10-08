@@ -1473,7 +1473,7 @@
       "-C",
       "[START_DIR]/fuchsia/out/default.zircon",
       "-j",
-      "20",
+      "80",
       "legacy-host_tests",
       "manifest-$cpu"
     ],
@@ -1496,7 +1496,7 @@
       "-C",
       "[START_DIR]/fuchsia/out/default",
       "-j",
-      "20",
+      "80",
       "build-archive.tgz",
       "build/gn:package_archive",
       "build/images:record_filesystem_sizes",

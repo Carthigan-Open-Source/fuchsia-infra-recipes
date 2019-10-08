@@ -855,7 +855,7 @@
   {
     "cmd": [
       "make",
-      "-j20",
+      "-j80",
       "MAKEOVERRIDES=editcc=-eb",
       "all-binutils",
       "all-gas",
@@ -868,7 +868,7 @@
   {
     "cmd": [
       "make",
-      "-j2",
+      "-j8",
       "-k",
       "MAKEOVERRIDES=editcc=-eb",
       "check-binutils",
@@ -940,7 +940,7 @@
   {
     "cmd": [
       "make",
-      "-j20",
+      "-j80",
       "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
       "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
       "all-gcc",
@@ -957,7 +957,7 @@
   {
     "cmd": [
       "make",
-      "-j2",
+      "-j8",
       "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
       "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
       "check-gcc"
@@ -1076,7 +1076,7 @@
   {
     "cmd": [
       "make",
-      "-j20",
+      "-j80",
       "MAKEOVERRIDES=editcc=-eb",
       "all-binutils",
       "all-gas",
@@ -1089,7 +1089,7 @@
   {
     "cmd": [
       "make",
-      "-j2",
+      "-j8",
       "-k",
       "MAKEOVERRIDES=editcc=-eb",
       "check-binutils",
@@ -1161,7 +1161,7 @@
   {
     "cmd": [
       "make",
-      "-j20",
+      "-j80",
       "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
       "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
       "all-gcc",
@@ -1178,7 +1178,7 @@
   {
     "cmd": [
       "make",
-      "-j2",
+      "-j8",
       "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
       "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
       "check-gcc"

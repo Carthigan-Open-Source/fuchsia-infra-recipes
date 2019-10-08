@@ -1033,7 +1033,7 @@
       "-C",
       "[START_DIR]/out/default.zircon",
       "-j",
-      "20",
+      "80",
       "tools"
     ],
     "name": "analyze [START_DIR]/path/to/file.fidl.fidl-format.ninja.zircon",

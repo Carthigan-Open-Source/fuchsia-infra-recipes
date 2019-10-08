@@ -1219,7 +1219,7 @@
       "-C",
       "[START_DIR]/out/default.zircon",
       "-j",
-      "20",
+      "80",
       "legacy-host_tests",
       "manifest-$cpu"
     ],
@@ -1242,7 +1242,7 @@
       "-C",
       "[START_DIR]/out/default",
       "-j",
-      "20"
+      "80"
     ],
     "name": "ninja.fuchsia",
     "~followup_annotations": [

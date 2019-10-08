@@ -744,7 +744,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "-o",
-      "GSUtil:parallel_process_count=2",
+      "GSUtil:parallel_process_count=8",
       "-o",
       "GSUtil:parallel_thread_count=1",
       "-m",

@@ -740,7 +740,7 @@
   {
     "cmd": [
       "make",
-      "-j20"
+      "-j80"
     ],
     "cwd": "[START_DIR]/zlib/obj",
     "env": {
@@ -1082,7 +1082,7 @@
   {
     "cmd": [
       "make",
-      "-j20"
+      "-j80"
     ],
     "cwd": "[START_DIR]/libxml2/obj",
     "name": "libxml2.build",
@@ -1263,7 +1263,7 @@
   {
     "cmd": [
       "[START_DIR]/cipd/ninja",
-      "-j20"
+      "-j80"
     ],
     "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
     "name": "clang.build",
@@ -1274,7 +1274,7 @@
   {
     "cmd": [
       "[START_DIR]/cipd/ninja",
-      "-j20",
+      "-j80",
       "check-llvm",
       "check-clang",
       "check-lld"
@@ -1288,7 +1288,7 @@
   {
     "cmd": [
       "[START_DIR]/cipd/ninja",
-      "-j20",
+      "-j80",
       "distribution"
     ],
     "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",

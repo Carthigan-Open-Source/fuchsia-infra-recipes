@@ -1302,7 +1302,7 @@
       "-C",
       "[START_DIR]/out/default",
       "-j",
-      "20",
+      "80",
       "linux_x64/upload_debug_symbols"
     ],
     "name": "fetch and upload debug symbols.build.ninja.fuchsia",

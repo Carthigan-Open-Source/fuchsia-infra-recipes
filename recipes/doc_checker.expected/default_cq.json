@@ -997,7 +997,7 @@
       "-C",
       "[START_DIR]/out/default",
       "-j",
-      "20",
+      "80",
       "host_x64/dart-tools/doc_checker"
     ],
     "name": "build.ninja.fuchsia",

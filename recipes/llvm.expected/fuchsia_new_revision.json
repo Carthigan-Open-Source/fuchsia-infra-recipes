@@ -452,7 +452,7 @@
     "cmd": [
       "[START_DIR]/cipd/ninja",
       "distribution",
-      "-j20"
+      "-j80"
     ],
     "cwd": "[CLEANUP]/llvm_tmp_1/llvm_x86_64_fuchsia_build_dir",
     "name": "build x86_64-fuchsia llvm"
@@ -556,7 +556,7 @@
     "cmd": [
       "[START_DIR]/cipd/ninja",
       "distribution",
-      "-j20"
+      "-j80"
     ],
     "cwd": "[CLEANUP]/llvm_tmp_1/llvm_aarch64_fuchsia_build_dir",
     "name": "build aarch64-fuchsia llvm"

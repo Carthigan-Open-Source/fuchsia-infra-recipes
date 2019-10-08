@@ -847,7 +847,7 @@
       "-C",
       "[START_DIR]/out/default.zircon",
       "-j",
-      "20",
+      "80",
       "legacy-host_tests",
       "manifest-$cpu"
     ],
@@ -870,7 +870,7 @@
       "-C",
       "[START_DIR]/out/default",
       "-j",
-      "20",
+      "80",
       "build-archive.tgz",
       "build/gn:breakpad_symbols",
       "build/gn:package_archive",
@@ -1875,7 +1875,7 @@
       "-C",
       "[START_DIR]/another/default.zircon",
       "-j",
-      "20",
+      "80",
       "//generated_header.h",
       "legacy-host_tests",
       "manifest-$cpu"
@@ -1899,7 +1899,7 @@
       "-C",
       "[START_DIR]/another/out",
       "-j",
-      "20",
+      "80",
       "//generated_fidl.json"
     ],
     "name": "ninja.fuchsia",

@@ -1043,7 +1043,7 @@
       "-C",
       "[START_DIR]/out/default.zircon",
       "-j",
-      "20",
+      "80",
       "//generated_header.h",
       "tools"
     ],
@@ -1066,7 +1066,7 @@
       "-C",
       "[START_DIR]/out/default",
       "-j",
-      "20",
+      "80",
       "//generated_fidl.json"
     ],
     "name": "analyze [START_DIR]/path/to/file.cpp.clang-tidy.ninja.fuchsia",

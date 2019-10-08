@@ -303,7 +303,7 @@
   {
     "cmd": [
       "make",
-      "-j20"
+      "-j80"
     ],
     "cwd": "[START_DIR]/make",
     "env": {
@@ -434,7 +434,7 @@
   {
     "cmd": [
       "make",
-      "-j20"
+      "-j80"
     ],
     "cwd": "[START_DIR]/m4",
     "env": {
@@ -565,7 +565,7 @@
   {
     "cmd": [
       "make",
-      "-j20"
+      "-j80"
     ],
     "cwd": "[START_DIR]/autoconf",
     "env": {
@@ -696,7 +696,7 @@
   {
     "cmd": [
       "make",
-      "-j20"
+      "-j80"
     ],
     "cwd": "[START_DIR]/automake",
     "env": {
@@ -827,7 +827,7 @@
   {
     "cmd": [
       "make",
-      "-j20"
+      "-j80"
     ],
     "cwd": "[START_DIR]/libtool",
     "env": {
@@ -961,7 +961,7 @@
   {
     "cmd": [
       "make",
-      "-j20"
+      "-j80"
     ],
     "cwd": "[START_DIR]/pkg-config",
     "env": {
@@ -1092,7 +1092,7 @@
   {
     "cmd": [
       "make",
-      "-j20"
+      "-j80"
     ],
     "cwd": "[START_DIR]/zlib",
     "env": {
@@ -1242,7 +1242,7 @@
   {
     "cmd": [
       "make",
-      "-j20"
+      "-j80"
     ],
     "cwd": "[START_DIR]/pixman",
     "env": {
@@ -1380,7 +1380,7 @@
   {
     "cmd": [
       "make",
-      "-j20"
+      "-j80"
     ],
     "cwd": "[START_DIR]/libffi",
     "env": {
@@ -1520,7 +1520,7 @@
   {
     "cmd": [
       "make",
-      "-j20"
+      "-j80"
     ],
     "cwd": "[START_DIR]/ncurses",
     "env": {
@@ -1669,7 +1669,7 @@
   {
     "cmd": [
       "make",
-      "-j20"
+      "-j80"
     ],
     "cwd": "[START_DIR]/gettext",
     "env": {
@@ -1832,7 +1832,7 @@
   {
     "cmd": [
       "make",
-      "-j20"
+      "-j80"
     ],
     "cwd": "[START_DIR]/glib",
     "env": {
@@ -2459,7 +2459,7 @@
   {
     "cmd": [
       "make",
-      "-j2"
+      "-j8"
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {
