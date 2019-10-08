@@ -278,7 +278,6 @@
       "-rebase=true",
       "refs/changes/00/100/7"
     ],
-    "infra_step": true,
     "name": "checkout.jiri patch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

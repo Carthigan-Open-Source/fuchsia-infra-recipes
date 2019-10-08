@@ -212,7 +212,6 @@
       "-rebase=true",
       "refs/changes/00/100/7"
     ],
-    "infra_step": true,
     "name": "checkout.jiri patch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -233,7 +232,6 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
-    "infra_step": true,
     "name": "checkout.jiri update (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

@@ -190,7 +190,6 @@
       "refs/changes/00/100/7"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
-    "infra_step": true,
     "name": "checkout.checkout.jiri patch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"

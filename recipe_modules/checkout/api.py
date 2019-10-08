@@ -220,25 +220,30 @@ class CheckoutApi(recipe_api.RecipeApi):
       # Patch the current Gerrit change.
       current_revision = self._get_current_revision(gerrit_change, details)
       patch_ref = current_revision['ref']
-      self.m.jiri.patch(
-          patch_ref,
-          host='https://%s' % gerrit_change.host,
-          project=gerrit_change.project,
-          rebase=True,
-          rebase_revision=rebase_revision,
-      )
 
-      # Handle patches.json, if present.
-      self._apply_patchfile(path, gerrit_change)
+      # Failures in pulling down patches and rebasing are likely not
+      # infra-related. If we got here, we're already able to talk to Gerrit
+      # successfully, so any errors are likely merge conflicts.
+      with self.m.context(infra_steps=False):
+        self.m.jiri.patch(
+            patch_ref,
+            host='https://%s' % gerrit_change.host,
+            project=gerrit_change.project,
+            rebase=True,
+            rebase_revision=rebase_revision,
+        )
 
-      if is_integration_patch:
-        self.m.jiri.update(
-            gc=True,
-            rebase_tracked=True,
-            local_manifest=True,
-            run_hooks=False,
-            fetch_packages=False,
-            timeout=timeout_secs)
+        # Handle patches.json, if present.
+        self._apply_patchfile(path, gerrit_change)
+
+        if is_integration_patch:
+          self.m.jiri.update(
+              gc=True,
+              rebase_tracked=True,
+              local_manifest=True,
+              run_hooks=False,
+              fetch_packages=False,
+              timeout=timeout_secs)
 
       if run_hooks:
         self.m.jiri.run_hooks(local_manifest=True)
