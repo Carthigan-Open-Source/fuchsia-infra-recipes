@@ -156,197 +156,41 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
     ])
 
   def mock_tool_paths_manifest(self):
-    manifest = []
+    prebuilt_tools = [
+        'llvm-symbolizer', 'llvm-profdata', 'llvm-cov', 'ninja', 'clang-doc',
+        'clang-format', 'clang-tidy', 'dart'
+    ]
+    built_zircon_tools = ['fidl-lint', 'minfs', 'fvm', 'zbi']
+    built_tools = [
+        'symbolize', 'ninjatrace', 'covargs', 'testsharder', 'botanist',
+        'testrunner', 'size_checker', 'upload_debug_symbols', 'artifactory'
+    ]
+
+    def tool_entry(tool_name, os, cpu, path):
+      return {
+          'cpu': cpu,
+          'label': '//tools/%s' % tool_name,
+          'name': tool_name,
+          'os': os,
+          'path': path
+      }
+
+    entries = []
     for os in ['linux', 'mac']:
       for cpu in ['x64', 'arm64']:
-        manifest.extend(self._mock_tool_paths_manifest(cpu, os))
-    return self.m.json.output(manifest)
-
-  def _mock_tool_paths_manifest(self, cpu, os):
-    return [
-        {
-            'cpu':
-                cpu,
-            'label':
-                '//tools/llvm-symbolizer',
-            'name':
-                'llvm-symbolizer',
-            'os':
-                os,
-            'path':
-                '../../prebuilt/third_party/clang/%s_%s/bin/llvm-symbolizer' %
-                (os, cpu),
-        },
-        {
-            'cpu':
-                cpu,
-            'label':
-                '//tools/llvm-profdata',
-            'name':
-                'llvm-profdata',
-            'os':
-                os,
-            'path':
-                '../../prebuilt/third_party/clang/%s_%s/bin/llvm-profdata' %
-                (os, cpu),
-        },
-        {
-            'cpu':
-                cpu,
-            'label':
-                '//tools/llvm-cov',
-            'name':
-                'llvm-cov',
-            'os':
-                os,
-            'path':
-                '../../prebuilt/third_party/clang/%s_%s/bin/llvm-cov' %
-                (os, cpu),
-        },
-        {
-            'cpu': cpu,
-            'label': '//tools/ninja',
-            'name': 'ninja',
-            'os': os,
-            'path': '../../prebuilt/third_party/ninja/%s_%s/ninja' % (os, cpu),
-        },
-        {
-            'cpu':
-                cpu,
-            'label':
-                '//tools/clang-doc',
-            'name':
-                'clang-doc',
-            'os':
-                os,
-            'path':
-                '../../prebuilt/third_party/clang/%s_%s/bin/clang-doc' %
-                (os, cpu),
-        },
-        {
-            'cpu':
-                cpu,
-            'label':
-                '//tools/clang-format',
-            'name':
-                'clang-format',
-            'os':
-                os,
-            'path':
-                '../../prebuilt/third_party/clang/%s_%s/bin/clang-format' %
-                (os, cpu)
-        },
-        {
-            'cpu':
-                cpu,
-            'label':
-                '//tools/clang-tidy',
-            'name':
-                'clang-tidy',
-            'os':
-                os,
-            'path':
-                '../../prebuilt/third_party/clang/%s_%s/bin/clang-tidy' %
-                (os, cpu)
-        },
-        {
-            'cpu':
-                cpu,
-            'label':
-                '//tools/fidl:fidl-lint',
-            'name':
-                'fidl-lint',
-            'os':
-                os,
-            'path':
-                '../default.zircon/host-%s-%s-clang/obj/tools/fidl/fidl-lint.debug'
-                % (cpu, os)
-        },
-        {
-            'cpu': cpu,
-            'label': '//tools/minfs',
-            'name': 'minfs',
-            'os': os,
-            'path': '../default.zircon/tools/minfs',
-        },
-        {
-            'cpu': cpu,
-            'label': '//tools/fvm',
-            'name': 'fvm',
-            'os': os,
-            'path': '../default.zircon/tools/fvm',
-        },
-        {
-            'cpu': cpu,
-            'label': '//tools/zbi',
-            'name': 'zbi',
-            'os': os,
-            'path': '../default.zircon/tools/zbi',
-        },
-        {
-            'cpu': cpu,
-            'label': '//tools/symbolize',
-            'name': 'symbolize',
-            'os': os,
-            'path': '%s_%s/symbolize' % (os, cpu)
-        },
-        {
-            'cpu': cpu,
-            'label': '//tools/ninjatrace',
-            'name': 'ninjatrace',
-            'os': os,
-            'path': '%s_%s/ninjatrace' % (os, cpu)
-        },
-        {
-            'cpu': cpu,
-            'label': '//tools/covargs',
-            'name': 'covargs',
-            'os': os,
-            'path': '%s_%s/covargs' % (os, cpu)
-        },
-        {
-            'cpu': cpu,
-            'label': '//tools/testsharder',
-            'name': 'testsharder',
-            'os': os,
-            'path': '%s_%s/testsharder' % (os, cpu)
-        },
-        {
-            'cpu': cpu,
-            'label': '//tools/botanist',
-            'name': 'botanist',
-            'os': os,
-            'path': '%s_%s/botanist' % (os, cpu)
-        },
-        {
-            'cpu': cpu,
-            'label': '//tools/testrunner',
-            'name': 'testrunner',
-            'os': os,
-            'path': '%s_%s/testrunner' % (os, cpu)
-        },
-        {
-            'cpu': cpu,
-            'label': '//tools/size_checker',
-            'name': 'size_checker',
-            'os': os,
-            'path': '%s_%s/size_checker' % (os, cpu),
-        },
-        {
-            'cpu': cpu,
-            'label': '//tools/upload_debug_symbols',
-            'name': 'upload_debug_symbols',
-            'os': os,
-            'path': '%s_%s/upload_debug_symbols' % (os, cpu),
-        },
-        {
-            'cpu': cpu,
-            'label': '//tools/artifactory',
-            'name': 'artifactory',
-            'os': os,
-            'path': '%s_%s/artifactory' % (os, cpu),
-        },
-    ]
+        for tool in prebuilt_tools:
+          entries.append(
+              tool_entry(
+                  tool, os, cpu, '../../prebuilt/third_party/%s/%s_%s/%s' %
+                  (tool, os, cpu, tool)))
+        for tool in built_zircon_tools:
+          entries.append(
+              tool_entry(tool, os, cpu,
+                         '../default.zircon/host-%s-%s/%s' % (os, cpu, tool)))
+        for tool in built_tools:
+          entries.append(
+              tool_entry(tool, os, cpu, '%s_%s/%s' % (os, cpu, tool)))
+    return self.m.json.output(entries)
 
   def mock_zircon_instructions(self):
     """Returns a mock zircon.json file."""
