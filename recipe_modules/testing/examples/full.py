@@ -519,6 +519,38 @@ def GenTests(api):
       ])  # yapf: disable
 
   yield api.testing.test(
+      'test_in_shards_single_attempt',
+      clear_default_steps=True,
+      properties={
+          'test_in_shards': True,
+      },
+      steps=[
+          api.testing.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='multiplied:fuchsia-0000',
+                  tests=[
+                      api.testsharder.test(
+                          name='test0',
+                          install_path='/path/to/test0',
+                          os='fuchsia',
+                      )
+                  ],
+                  dimensions=dict(device_type='QEMU'),
+              ),
+          ]),
+          api.testing.task_retry_step_data([
+              api.swarming.task_result(
+                  id='610',
+                  name='multiplied:fuchsia-0000',
+                  outputs=test_task_outputs,
+              ),
+          ], iteration=0),
+          api.testing.test_step_data(
+              shard_name='multiplied:fuchsia-0000', failure=True, iteration=0),
+          api.testing.args_test_data(),
+      ])  # yapf: disable
+
+  yield api.testing.test(
       'fail_then_timeout',
       clear_default_steps=True,
       properties={

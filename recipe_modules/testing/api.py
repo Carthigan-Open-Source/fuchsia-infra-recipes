@@ -259,6 +259,14 @@ def create_task(api, *args, **kwargs):
       self._targets_fuchsia = targets_fuchsia
       self._original_build_artifacts = original_build_artifacts
 
+      # Test shards with the 'multiplied:' prefix come from
+      # tools/integration/testsharder/shard.go in fuchsia.git. They were
+      # specifically created to run a test or set of tests many times to look
+      # for flakes. It doesn't make sense to retry these when they fail--the
+      # goal is to see if they fail not to get them to pass.
+      if name.startswith('multiplied:'):
+        self.max_attempts = 1
+
     def process_result(self):
       """Unpacks the results archive produced by a test shard."""
 
