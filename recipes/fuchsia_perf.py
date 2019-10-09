@@ -262,6 +262,7 @@ def GenTests(api):
 
   yield api.fuchsia.test(
       'failed_run',
+      status='failure',
       properties=dict(
           dashboard_masters_name='fuchsia.ci',
           dashboard_bots_name='topaz-builder',
@@ -311,6 +312,7 @@ def GenTests(api):
 
   yield api.fuchsia.test(
       'missing_test_results',
+      status='failure',
       properties=dict(
           dashboard_masters_name='fuchsia.ci',
           dashboard_bots_name='topaz-builder',

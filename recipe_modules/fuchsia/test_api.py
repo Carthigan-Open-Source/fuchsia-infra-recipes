@@ -17,6 +17,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
            expect_failure=False,
            properties=None,
            bb_build=None,
+           status='success',
            steps=()):  # pragma: no cover
     """Returns a test case appropriate for yielding from GenTests().
 
@@ -35,6 +36,8 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
       properties: A required dict of properties to override for this test.
       steps: An optional sequence of RecipeTestApi.step_data objects to append to
           the output of this function.
+      status: One of 'success' (default), 'failure', or 'infra_failure'. The
+          result of the test case will be required to match this.
 
     Returns:
       TestData object.
@@ -101,7 +104,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
         extra_steps.append(self.m.testing.test_step_data())
 
     # Assemble the return value.
-    ret = super(FuchsiaTestApi, self).test(name)
+    ret = self.m.status_check.test(name, status=status)
 
     if tryjob:
       ret += self.m.properties.tryserver(**final_properties)

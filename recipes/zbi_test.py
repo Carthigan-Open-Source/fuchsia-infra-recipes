@@ -13,6 +13,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     'infra/build',
     'infra/checkout',
+    'infra/status_check',
     'infra/swarming_retry',
     'infra/symbolize',
     'infra/testing',
@@ -282,14 +283,14 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants):
 
 def GenTests(api):
 
-  def test(name, zbi_test):
+  def test(name, zbi_test, status):
     full_name = '%s-%s' % (name, zbi_test['cpu'])
 
     # This entry isn't used by RunSteps but makes writing tests a little
     # cleaner.
     zbi_test['task_name'] = '%s - QEMU' % zbi_test['name']
 
-    test = api.test(full_name)
+    test = api.status_check.test(full_name, status=status)
     test += api.buildbucket.ci_build(
         git_repo='https://fuchsia.googlesource.com/fuchsia')
 
@@ -306,7 +307,7 @@ def GenTests(api):
 
   zbi_test = api.build.mock_zbi_test('arm64')
   yield (
-      test('pass', zbi_test) +
+      test('pass', zbi_test, status='success') +
       api.swarming_retry.trigger_data(
           name=zbi_test['task_name'], task_id=123, iteration=0) +
       api.swarming_retry.collect_data([
@@ -319,7 +320,7 @@ def GenTests(api):
 
   zbi_test = api.build.mock_zbi_test('x64')
   yield (
-      test('fail', zbi_test) +
+      test('fail', zbi_test, status='failure') +
       api.swarming_retry.trigger_data(
           name=zbi_test['task_name'], task_id=123, iteration=0) +
       api.swarming_retry.collect_data([
@@ -339,7 +340,7 @@ def GenTests(api):
 
   zbi_test = api.build.mock_zbi_test('x64')
   yield (
-      test('flake', zbi_test) +
+      test('flake', zbi_test, status='success') +
       api.swarming_retry.trigger_data(
           name=zbi_test['task_name'], task_id=123, iteration=0) +
       api.swarming_retry.collect_data([
@@ -363,7 +364,7 @@ def GenTests(api):
   output = zbi_test['success_string'] + 'KERNEL PANIC'
   zbi_test = api.build.mock_zbi_test('x64')
   yield (
-      test('kernel_panic', zbi_test) +
+      test('kernel_panic', zbi_test, status='failure') +
       api.swarming_retry.trigger_data(
           name=zbi_test['task_name'], task_id=123, iteration=0) +
       api.swarming_retry.collect_data([

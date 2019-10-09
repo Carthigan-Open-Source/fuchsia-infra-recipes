@@ -5,6 +5,7 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    'infra/status_check',
     'infra/swarming_retry',
     'recipe_engine/json',
     'recipe_engine/led',
@@ -142,8 +143,8 @@ def create_triggered_task(api, name, initial_task_id):
   return api.swarming_retry.TriggeredTask(api=api, name=name, request=request)
 
 
-def RunSteps(api, full, task_type, max_attempts,
-             last_task_max_attempts):  # pylint: disable=invalid-name
+# pylint: disable=invalid-name
+def RunSteps(api, full, task_type, max_attempts, last_task_max_attempts):
 
   task_types = {
       'test': create_task,
@@ -187,7 +188,7 @@ def GenTests(api):  # pylint: disable=invalid-name
   test_api = api.swarming_retry
 
   yield (
-      test_api.test('full_test') +
+      api.status_check.test('full_test', status='failure') +
       api.properties(full=True) +
 
       test_api.collect_data([
@@ -234,28 +235,28 @@ def GenTests(api):  # pylint: disable=invalid-name
   )  # yapf: disable
 
   yield (
-      test_api.test('timeout_then_pass') +
+      api.status_check.test('timeout_then_pass') +
       api.properties(full=False) +
       test_api.collect_data([test_api.timed_out_task('task', 100)]) +
       test_api.collect_data([test_api.passed_task('task', 101)], iteration=1)
   )  # yapf: disable
 
   yield (
-      test_api.test('internal_failure') +
+      api.status_check.test('internal_failure', status='failure') +
       api.properties(full=False, task_type='internal_failure') +
       test_api.collect_data([test_api.passed_task('task', 100)], iteration=0) +
       test_api.collect_data([test_api.passed_task('task', 101)], iteration=1)
   )  # yapf: disable
 
   yield (
-      test_api.test('raising_process_results') +
+      api.status_check.test('raising_process_results', status='failure') +
       api.properties(full=False, task_type='raising') +
       test_api.collect_data([test_api.passed_task('task', 100)], iteration=0) +
       test_api.collect_data([test_api.passed_task('task', 101)], iteration=1)
   )  # yapf: disable
 
   yield (
-      test_api.test('led_task') +
+      api.status_check.test('led_task') +
       api.properties(full=False, task_type='led') +
       api.swarming_retry.led_data('task', 1, iteration=0) +
       test_api.collect_data([test_api.failed_task('task', 1)], iteration=0) +
@@ -264,20 +265,20 @@ def GenTests(api):  # pylint: disable=invalid-name
   )  # yapf: disable
 
   yield (
-      test_api.test('led_task_hardcoded_attempt') +
+      api.status_check.test('led_task_hardcoded_attempt') +
       api.properties(full=False, task_type='led') +
       api.swarming_retry.led_data('task', 1, attempt=0)
   )  # yapf: disable
 
   yield (
-      test_api.test('triggered_task') +
+      api.status_check.test('triggered_task') +
       api.properties(full=False, task_type='triggered') +
       api.swarming_retry.trigger_data('task', 1) +
       test_api.collect_data([test_api.passed_task('task', 1)], iteration=0)
   )  # yapf: disable
 
   yield (
-      test_api.test('max_attempts_three') +
+      api.status_check.test('max_attempts_three', status='failure') +
       api.properties(full=False, task_type='raising', max_attempts=3) +
       test_api.collect_data([test_api.passed_task('task', 100)], iteration=0) +
       test_api.collect_data([test_api.passed_task('task', 101)], iteration=1) +
@@ -285,14 +286,14 @@ def GenTests(api):  # pylint: disable=invalid-name
   )  # yapf: disable
 
   yield (
-      test_api.test('last_task_max_attempts_low') +
+      api.status_check.test('last_task_max_attempts_low', status='failure') +
       api.properties(full=False, task_type='raising', max_attempts=3,
                      last_task_max_attempts=1) +
       test_api.collect_data([test_api.passed_task('task', 100)], iteration=0)
   )  # yapf: disable
 
   yield (
-      test_api.test('last_task_max_attempts_high') +
+      api.status_check.test('last_task_max_attempts_high', status='failure') +
       api.properties(full=False, task_type='raising', max_attempts=3,
                      last_task_max_attempts=5) +
       test_api.collect_data([test_api.passed_task('task', 100)], iteration=0) +
@@ -303,7 +304,8 @@ def GenTests(api):  # pylint: disable=invalid-name
   )  # yapf: disable
 
   yield (
-      test_api.test('last_task_max_attempts_high_mixed') +
+      api.status_check.test(
+          'last_task_max_attempts_high_mixed', status='failure') +
       api.properties(full=True, task_type='raising', max_attempts=1,
                      last_task_max_attempts=5) +
 

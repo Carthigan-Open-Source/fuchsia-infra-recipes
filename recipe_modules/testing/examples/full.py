@@ -127,6 +127,7 @@ def GenTests(api):
   )
   yield api.testing.test(
       'isolated_tests_no_json',
+      status='failure',
       # Test a missing summary.json file. Clear the default steps and manage
       # them manually to avoid providing the file, which is usually done by the
       # auto-included test_step_data step.
@@ -174,6 +175,7 @@ def GenTests(api):
       ])
   yield api.testing.test(
       'isolated_tests_no_resource',
+      status='infra_failure',
       expect_failure=True,  # Failure step injected below.
       steps=[
           api.testing.task_step_data([
@@ -357,8 +359,10 @@ def GenTests(api):
           test_task_data('Vim2'),
           api.testing.args_test_data('arm64'),
       ]))
+
   yield (api.testing.test(
       'test_with_shards_arm64_serial_failure',
+      status='failure',
       clear_default_steps=True,
       properties={
           'test_in_shards': True,
@@ -413,6 +417,7 @@ def GenTests(api):
   # fuchsia-0003 has tests that fail the first time but pass the second time.
   yield api.testing.test(
       'test_in_shards_mixed_failure',
+      status='failure',
       clear_default_steps=True,
       properties={
           'test_in_shards': True,
@@ -520,6 +525,7 @@ def GenTests(api):
 
   yield api.testing.test(
       'test_in_shards_single_attempt',
+      status='failure',
       clear_default_steps=True,
       properties={
           'test_in_shards': True,
@@ -552,6 +558,7 @@ def GenTests(api):
 
   yield api.testing.test(
       'fail_then_timeout',
+      status='failure',
       clear_default_steps=True,
       properties={
           'test_in_shards': True,

@@ -13,6 +13,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
            tryjob=False,
            expect_failure=False,
            properties=None,
+           status=None,
            steps=()):  # pragma: no cover
     """Returns a test case appropriate for yielding from GenTests().
 
@@ -27,6 +28,9 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       expect_failure: If true, the test is expected to fail before
           completion, so certain common steps shouldn't be expected to happen.
       properties: A required dict of properties to override for this test.
+      status: One of 'success', 'failure', or 'infra_failure'. The result of
+          the test case will be required to match this. If None, will use
+          expect_failure to assume either 'success' or 'failure'
       steps: An optional sequence of RecipeTestApi.step_data objects to append
           to the output of this function.
 
@@ -56,7 +60,11 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       extra_steps.append(self.args_test_data())
 
     # Assemble the return value.
-    ret = super(FuchsiaTestTestApi, self).test(name)
+    if status is None:
+      status = 'success'
+      if expect_failure:
+        status = 'failure'
+    ret = self.m.status_check.test(name, status=status)
 
     git_repo = 'https://fuchsia.googlesource.com/fuchsia'
     if tryjob:

@@ -5,6 +5,7 @@ DEPS = [
     'infra/experimental',
     'infra/gn',
     'infra/minfs',
+    'infra/status_check',
     'infra/tar',
     'infra/testing',
     'infra/testsharder',

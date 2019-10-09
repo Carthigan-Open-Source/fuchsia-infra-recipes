@@ -381,6 +381,7 @@ def GenTests(api):
 
   yield api.fuchsia.test(
       'build_only_failed',
+      status='failure',
       clear_default_steps=True,
       steps=[
           child_build_steps(
@@ -395,6 +396,7 @@ def GenTests(api):
 
   yield api.fuchsia.test(
       'build_with_led',
+      status='failure',
       clear_default_steps=True,
       properties={
           '$recipe_engine/led':
@@ -418,6 +420,7 @@ def GenTests(api):
 
   yield api.fuchsia.test(
       'build_passed_but_hash_is_missing',
+      status='failure',
       clear_default_steps=True,
       steps=[
           child_build_steps(
@@ -432,6 +435,7 @@ def GenTests(api):
   # Test cases for exercising the secrets pipeline.
   yield api.fuchsia.test(
       'requires_secrets_illegally',
+      status='infra_failure',
       clear_default_steps=True,
       steps=[
           child_build_steps(
