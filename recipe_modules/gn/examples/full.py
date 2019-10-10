@@ -5,6 +5,7 @@
 DEPS = [
     'infra/gn',
     'infra/goma',
+    'infra/status_check',
     'recipe_engine/path',
 ]
 
@@ -15,4 +16,4 @@ def RunSteps(api):
 
 
 def GenTests(api):
-  yield api.test('basic')
+  yield api.status_check.test('basic')

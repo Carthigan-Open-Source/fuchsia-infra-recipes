@@ -5,7 +5,8 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'jiri',
+    'infra/jiri',
+    'infra/status_check',
     'recipe_engine/buildbucket',
     'recipe_engine/json',
     'recipe_engine/path',
@@ -168,7 +169,7 @@ def RunSteps(api, override):
 
 # yapf: disable
 def GenTests(api):
-  yield (api.test('basic_ci') +
+  yield (api.status_check.test('basic_ci') +
       api.jiri.read_manifest_element(api,
           manifest='minimal',
           element_type='import',
@@ -185,7 +186,7 @@ def GenTests(api):
           element_name='test/package',
           test_output=api.jiri.read_manifest_project_output))
 
-  yield (api.test('ci_with_override') +
+  yield (api.status_check.test('ci_with_override') +
       api.properties(override=True) +
       api.jiri.read_manifest_element(api,
           manifest='minimal',
@@ -204,7 +205,7 @@ def GenTests(api):
           test_output=api.jiri.read_manifest_project_output))
 
   # This should result in an infra failure.
-  yield (api.test('patch_error') +
+  yield (api.status_check.test('patch_error', status='failure') +
       api.step_data('jiri patch', retcode=1) +
       api.jiri.read_manifest_element(api,
           manifest='minimal',
@@ -223,7 +224,7 @@ def GenTests(api):
           test_output=api.jiri.read_manifest_project_output))
 
   # This should result in a non-infra failure.
-  yield (api.test('patch_rebase_error') +
+  yield (api.status_check.test('patch_rebase_error', status='failure') +
       api.step_data('jiri patch', retcode=api.jiri.RebaseError.EXIT_CODE) +
       api.jiri.read_manifest_element(api,
           manifest='minimal',
@@ -241,7 +242,7 @@ def GenTests(api):
           element_name='test/package',
           test_output=api.jiri.read_manifest_project_output))
 
-  yield (api.test('missing_manifest_project_data') +
+  yield (api.status_check.test('missing_manifest_project_data') +
       api.jiri.read_manifest_element(api,
           manifest='minimal',
           element_type='import',
