@@ -237,7 +237,7 @@
     ],
     "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
     "name": "load spec.build_init",
-    "stdin": "CNDsgNmu8bWSfBIWCgZnYXJuZXQSA3RyeRoHYnVpbGRlciIcdXNlcjpjb21taXQtYm90QGNocm9taXVtLm9yZzIGCLnCotgFenISPwoYZnVjaHNpYS5nb29nbGVzb3VyY2UuY29tEgZnYXJuZXQaCGRlYWRiZWVmIhFyZWZzL2hlYWRzL21hc3RlchovCh9mdWNoc2lhLXJldmlldy5nb29nbGVzb3VyY2UuY29tEgZnYXJuZXQYwMQHIAeaARgKD2NxX2V4cGVyaW1lbnRhbBIFZmFsc2U=",
+    "stdin": "CNDsgNmu8bWSfBIWCgZnYXJuZXQSA3RyeRoHYnVpbGRlciIcdXNlcjpjb21taXQtYm90QGNocm9taXVtLm9yZzIGCLnCotgFenISPwoYZnVjaHNpYS5nb29nbGVzb3VyY2UuY29tEgZnYXJuZXQaCGRlYWRiZWVmIhFyZWZzL2hlYWRzL21hc3RlchovCh9mdWNoc2lhLXJldmlldy5nb29nbGVzb3VyY2UuY29tEgZnYXJuZXQYwMQHIAeSAQQSAiAemgEYCg9jcV9leHBlcmltZW50YWwSBWZhbHNl",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
