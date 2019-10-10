@@ -28,7 +28,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts",
     "infra_step": true,
     "name": "checkout.checkout.ensure jiri.ensure_installed",
     "~followup_annotations": [
@@ -60,7 +59,6 @@
       "-shared",
       "[START_DIR]/3p_prebuilts"
     ],
-    "cwd": "[START_DIR]/3p_prebuilts",
     "infra_step": true,
     "name": "checkout.checkout.jiri init",
     "~followup_annotations": [

@@ -74,7 +74,7 @@ def RunSteps(api, project, manifest, remote, content_manifest, packing_script,
              cipd_pkg_name):
   checkout_root = api.path['start_dir'].join('3p_prebuilts')
   with api.step.nest('checkout'):
-    with api.context(infra_steps=True, cwd=checkout_root):
+    with api.context(infra_steps=True):
       api.checkout.with_options(
           path=checkout_root,
           manifest=manifest,
@@ -82,6 +82,7 @@ def RunSteps(api, project, manifest, remote, content_manifest, packing_script,
           project=project,
           build_input=api.buildbucket.build_input,
       )
+    with api.context(infra_steps=True, cwd=checkout_root):
       revision = api.jiri.project([project]).json.output[0]['revision']
 
   staging_dir = api.path.mkdtemp('3p_prebuilts.staging')
