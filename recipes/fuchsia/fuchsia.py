@@ -144,6 +144,7 @@ def _BuildWithBuildBucket(api, builder_name, properties):
       project=parent.project,
       bucket=parent.bucket,
       properties=properties,
+      priority=None,  # Leave unset to avoid overriding priority from configs.
   )
   build_id = api.buildbucket.schedule([req], step_name='schedule')[0].id
   builds_dict = api.buildbucket.collect_builds([build_id], step_name='collect')

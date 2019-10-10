@@ -160,7 +160,11 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
     for image_builder in [i['builder'] for i in companion_images]:
       image_schedule_reqs.append(
           api.buildbucket.schedule_request(
-              builder=image_builder, properties=properties))
+              builder=image_builder,
+              properties=properties,
+              # Leave unset to avoid overriding priority from configs.
+              priority=None,
+          ))
 
     image_builds.extend(
         api.buildbucket.schedule(
@@ -175,7 +179,11 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
   for builder_name in builder_names:
     sdk_schedule_reqs.append(
         api.buildbucket.schedule_request(
-            builder=builder_name, properties=properties))
+            builder=builder_name,
+            properties=properties,
+            # Leave unset to avoid overriding priority from configs.
+            priority=None,
+        ))
 
   sdk_builds.extend(
       api.buildbucket.schedule(
