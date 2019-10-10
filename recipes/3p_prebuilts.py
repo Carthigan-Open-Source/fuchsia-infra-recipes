@@ -99,7 +99,7 @@ def RunSteps(api, project, manifest, remote, content_manifest, packing_script,
       with api.step.nest(rel_dest):
         api.file.ensure_directory('ensure %s' % rel_dest, dest)
         for rel_src in entry['files']:
-          src = staging_dir.join(rel_src)
+          src = checkout_root.join(rel_src)
           api.file.copy('copy %s' % rel_src, src, dest)
 
   output_dir = api.path.mkdtemp('3p_prebuilts.output')

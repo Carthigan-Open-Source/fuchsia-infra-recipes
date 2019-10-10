@@ -341,7 +341,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/3p_prebuilts.staging_tmp_1/data/bar.txt",
+      "[START_DIR]/3p_prebuilts/data/bar.txt",
       "[CLEANUP]/3p_prebuilts.staging_tmp_1/baz"
     ],
     "infra_step": true,
@@ -358,7 +358,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/3p_prebuilts.staging_tmp_1/data/foo.json",
+      "[START_DIR]/3p_prebuilts/data/foo.json",
       "[CLEANUP]/3p_prebuilts.staging_tmp_1/baz"
     ],
     "infra_step": true,
