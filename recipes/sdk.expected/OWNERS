@@ -1,2 +1,2 @@
 # Critical code is owned by critical owners.
-include /critical.OWNERS
+file://critical.OWNERS
