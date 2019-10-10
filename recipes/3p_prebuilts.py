@@ -74,7 +74,7 @@ def RunSteps(api, project, manifest, remote, content_manifest, packing_script,
              cipd_pkg_name):
   checkout_root = api.path['start_dir'].join('3p_prebuilts')
   with api.step.nest('checkout'):
-    with api.context(infra_steps=True):
+    with api.context(infra_steps=True, cwd=checkout_root):
       api.checkout.with_options(
           path=checkout_root,
           manifest=manifest,

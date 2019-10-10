@@ -28,6 +28,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/3p_prebuilts",
     "infra_step": true,
     "name": "checkout.checkout.ensure jiri.ensure_installed",
     "~followup_annotations": [
@@ -59,6 +60,7 @@
       "-shared",
       "[START_DIR]/3p_prebuilts"
     ],
+    "cwd": "[START_DIR]/3p_prebuilts",
     "infra_step": true,
     "name": "checkout.checkout.jiri init",
     "~followup_annotations": [
@@ -83,6 +85,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/3p_prebuilts",
     "infra_step": true,
     "name": "checkout.checkout.ensure_gerrit.ensure_installed",
     "~followup_annotations": [
@@ -111,6 +114,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[START_DIR]/3p_prebuilts",
     "infra_step": true,
     "name": "checkout.checkout.get change details",
     "~followup_annotations": [
@@ -267,6 +271,7 @@
       "/path/to/tmp/json",
       "third_party/prebuilts"
     ],
+    "cwd": "[START_DIR]/3p_prebuilts",
     "infra_step": true,
     "name": "checkout.jiri project",
     "~followup_annotations": [
