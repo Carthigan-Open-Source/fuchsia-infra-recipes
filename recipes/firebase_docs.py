@@ -266,8 +266,10 @@ def gen_fidldoc(api, build_dir, host_cpu, output_name, dry_run):
                                      all_fidl_json_txt).splitlines()
 
   with api.context(cwd=build_dir):
-    # TODO(35609): Add to tool_paths.json.
-    fidldoc_path = build_dir.join('host_%s/fidldoc' % host_cpu)
+    # Cannot use tool_paths.json here, since it maps to host_x64, which
+    # doesn't work for fidldoc because of the accompanying fidldoc.config.json
+    # that is only in host-tools.
+    fidldoc_path = build_dir.join('host-tools/fidldoc')
     api.step('run fidldoc', [
         fidldoc_path, '--verbose', '--path', '/reference/fidl/', '--out',
         out_dir

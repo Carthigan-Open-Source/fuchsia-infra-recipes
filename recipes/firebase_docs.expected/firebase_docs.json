@@ -1694,7 +1694,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/host_x64/fidldoc",
+      "[START_DIR]/out/default/host-tools/fidldoc",
       "--verbose",
       "--path",
       "/reference/fidl/",
