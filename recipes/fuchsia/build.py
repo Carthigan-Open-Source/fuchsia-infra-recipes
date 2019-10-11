@@ -101,6 +101,10 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
 
     presentation.logs['textproto'] = text_format.MessageToString(spec).split(
         '\n')
+    # The artifacts tool relies on this output property.
+    # This design has been fragile. Please don't add more dependencies on any
+    # additional output properties.
+    presentation.properties['gcs_bucket'] = spec.gcs_bucket
 
   upload_results = bool(spec.gcs_bucket)
   checkout = api.checkout.from_spec(spec.checkout)
