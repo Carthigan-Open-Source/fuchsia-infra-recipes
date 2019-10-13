@@ -95,7 +95,7 @@ class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
     return self.m.swarming.task_result(
         id=str(task_id), name=name, state=state, failure=failed, **kwargs)
 
-  # These three methods are just for convenience to make tests more readable.
+  # These methods are just for convenience to make tests more readable.
   def incomplete_task(self, name, task_id, **kwargs):
     return self.task_result(name, task_id, incomplete=True, **kwargs)
 

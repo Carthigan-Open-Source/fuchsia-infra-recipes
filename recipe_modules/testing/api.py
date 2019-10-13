@@ -558,7 +558,7 @@ class _ShardedTestRunner(object):
     self._collect_timeout = collect_timeout
     self._uses_legacy_qemu = {
         shard.name: (not self._api.experimental.ssh_into_qemu
-                     and shard.device_type == 'QEMU')
+                     and self._api.emu.is_emulator_type(shard.device_type))
         for shard in self._shards
     }  # yapf: disable
     self._targets_fuchsia = {
@@ -624,7 +624,8 @@ class _ShardedTestRunner(object):
     )
 
     # Create new zbi image for shard and update the associated image path.
-    if 'zircon-a' in build_artifacts.images and shard.device_type == 'QEMU':
+    if 'zircon-a' in build_artifacts.images and self._api.emu.is_emulator_type(
+        shard.device_type):
       shard_zbi_filename = 'fuchsia-%s.zbi' % shard.name
       shard_zbi_path = build_artifacts.fuchsia_build_dir.join(
           shard_zbi_filename)
@@ -666,6 +667,7 @@ class _ShardedTestRunner(object):
               self._swarming_expiration_timeout_secs),
           # TODO(IN-654): Add support for secret_bytes.
           secret_bytes='',
+          qemu_type=shard.device_type,
       )
     else:
       return self._construct_test_task_request(
@@ -718,7 +720,7 @@ class _ShardedTestRunner(object):
       ensure_file.add_package('infra/tools/luci-auth/${platform}', 'latest')
       cmd.extend(['./luci-auth', 'context', '--'])
 
-    if shard.device_type == 'QEMU':
+    if self._api.emu.is_emulator_type(shard.device_type):
       dimensions.update(os='Debian', cpu=build_artifacts.target, kvm='1')
       # To take advantage of KVM, we execute QEMU-arm tasks on arm hardware.
       test_bot_cpu = build_artifacts.target
@@ -739,7 +741,7 @@ class _ShardedTestRunner(object):
       outputs.append(SERIAL_LOG_NAME)
 
       config = BOTANIST_DEVICE_CONFIG
-      if shard.device_type == 'QEMU':
+      if self._api.emu.is_emulator_type(shard.device_type):
         config = './qemu.json'
         self._api.zbi.zbi_path = build_artifacts.zbi
         self._api.zbi.copy_and_extend(
@@ -755,22 +757,24 @@ class _ShardedTestRunner(object):
         botanist_cmd.extend(
             ['-ssh', build_artifacts.DEFAULT_ISOLATED_LAYOUT.private_key])
         qemu_config = [{
-            'type': 'qemu',
-            'path': './qemu/bin',
+            'type': shard.device_type.lower(),
+            'path': './%s/bin' % shard.device_type.lower(),
             'target': build_artifacts.target,
             'cpu': 8,
             'memory': 8192,
             'kvm': True,
         }]
+
+        if shard.device_type == "AEMU":
+          self._api.emu.add_aemu_to_ensure_file(ensure_file, subdir='aemu/bin')
+        elif shard.device_type == "QEMU":
+          self._api.emu.add_qemu_to_ensure_file(ensure_file, subdir='qemu')
+
         self._api.file.write_json(
             'write qemu config',
             isolate_tree.root.join('qemu.json'),
             qemu_config,
             indent=2)
-        ensure_file.add_package(
-            'fuchsia/third_party/qemu/${platform}',
-            self._api.qemu.version,
-            subdir='qemu')
       elif shard.netboot:
         botanist_cmd.append('-netboot')
 
@@ -1030,7 +1034,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     # If targeting QEMU we include a private key corresponding to an authorized
     # key already in the boot image; this is needed as we do not pave QEMU.
-    if shard and shard.device_type == 'QEMU':
+    if shard and self.m.emu.is_emulator_type(shard.device_type):
       isolate_tree.register_link(
           target=build_artifacts.private_key,
           linkname=isolate_tree.root.join(
@@ -1078,7 +1082,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     runcmds = [
         'mkdir %s' % results_dir,
     ]
-    if device_type == 'QEMU':
+    if self.m.emu.is_emulator_type(device_type):
       runcmds.extend([
           # Wait until the MinFS test image shows up (max <timeout> ms).
           'waitfor class=block topo=%s timeout=60000' % device_topological_path,
@@ -1105,7 +1109,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                                           pool, timeout_secs,
                                           swarming_expiration_timeout_secs,
                                           swarming_io_timeout_secs,
-                                          secret_bytes):
+                                          secret_bytes, qemu_type):
     """Constructs a Swarming task request which runs Fuchsia tests inside QEMU.
 
     Expects the build and artifacts to be at the same place they were at
@@ -1117,6 +1121,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       timeout_secs (int): The amount of seconds to wait for the tests to execute
         before giving up.
       secret_bytes (str): secret bytes to pass to the QEMU task.
+      qemu_type (str): type of qemu, either QEMU or AEMU.
 
     Returns:
       An api.swarming.TaskRequest representing the swarming task request.
@@ -1144,7 +1149,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       './botanist',
       '-level', BOTANIST_LOG_LEVEL,
       'qemu',
-      '-qemu-dir', './qemu/bin',
+      '-type', '%s' % qemu_type.lower(),
+      '-qemu-dir', './%s/bin' % qemu_type.lower(),
       '-images', IMAGES_JSON,
       '-arch', build_artifacts.target,
       '-minfs', TEST_RESULTS_MINFS_NAME,
@@ -1179,10 +1185,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     isolated_hash = self._isolate_build_artifacts(
         isolate_tree, build_artifacts, test_bot_cpu=build_artifacts.target)
 
-    ensure_file.add_package(
-        'fuchsia/third_party/qemu/${platform}',
-        self.m.qemu.version,
-        subdir='qemu')
+    if qemu_type == "AEMU":
+      self.m.emu.add_aemu_to_ensure_file(ensure_file, subdir='aemu/bin')
+    elif qemu_type == "QEMU":
+      self.m.emu.add_qemu_to_ensure_file(ensure_file, subdir='qemu')
 
     request = self.m.swarming.task_request().with_name(task_name)
     return (request.with_slice(0, request[0].
@@ -1473,7 +1479,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     build_artifacts = copy.deepcopy(build_artifacts)
 
     # Inject the runcmds script into the bootfs image.
-    if device_type == 'QEMU':
+    if self.m.emu.is_emulator_type(device_type):
       zbi_name = 'zircon-a'
     else:
       zbi_name = next(
@@ -1494,7 +1500,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     )
     build_artifacts.images[zbi_name]['path'] = new_zbi_filename
 
-    if device_type == 'QEMU':
+    if self.m.emu.is_emulator_type(device_type):
       secret_bytes = ''
       if requires_secrets:
         secret_bytes = self.m.json.dumps(self._decrypt_secrets(build_artifacts))
@@ -1506,6 +1512,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           swarming_expiration_timeout_secs=swarming_expiration_timeout_secs,
           swarming_io_timeout_secs=swarming_io_timeout_secs,
           secret_bytes=secret_bytes,
+          qemu_type=device_type,
       )
     else:
       task = self._construct_device_task_request(
@@ -1567,7 +1574,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             'target', task_result.id)
         test_results_map = self._extract_test_results_archive(
             step_name='extract results',
-            is_minfs=device_type == 'QEMU',
+            is_minfs=self.m.emu.is_emulator_type(device_type),
             archive_path=archive_path,
             # Write test results to a subdirectory of |results_dir_on_host|
             # so as not to collide with host test results.

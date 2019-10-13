@@ -733,6 +733,55 @@ def GenTests(api):
       ]))
 
   yield (api.testing.test(
+      'with_experiment_ssh_into_aemu',
+      clear_default_steps=True,
+      properties={
+          'test_in_shards': True,
+          'experimental.ssh_into_qemu': True,
+      },
+      steps=[
+          api.testing.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='AEMU',
+                  tests=[
+                      api.testsharder.test(
+                          name='test0',
+                          install_path='/path/to/test0',
+                          os='fuchsia',
+                      )
+                  ],
+                  dimensions=dict(device_type='AEMU'),
+              ),
+          ]),
+          test_task_data('AEMU'),
+          api.testing.args_test_data('x64'),
+      ]))
+
+  yield (api.testing.test(
+      'aemu',
+      clear_default_steps=True,
+      properties={
+          'test_in_shards': True,
+      },
+      steps=[
+          api.testing.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='AEMU',
+                  tests=[
+                      api.testsharder.test(
+                          name='test0',
+                          install_path='/path/to/test0',
+                          os='fuchsia',
+                      )
+                  ],
+                  dimensions=dict(device_type='AEMU'),
+              ),
+          ]),
+          test_task_data('AEMU'),
+          api.testing.args_test_data('x64'),
+      ]))
+
+  yield (api.testing.test(
       'upload_to_catapult',
       clear_default_steps=True,
       properties={
