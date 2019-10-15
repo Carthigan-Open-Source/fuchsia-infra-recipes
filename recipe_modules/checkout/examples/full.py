@@ -257,3 +257,6 @@ def GenTests(api):
                           remote='https://fuchsia.googlesource.com/manifest',
                       ))),
       })
+
+  yield api.checkout.test(
+      'with_cipd_parallelism', properties={'experimental.cipd_max_threads': 0})

@@ -67,7 +67,16 @@ def _nest(func):
     if not getattr(self, '_nested', False):
       with self.m.step.nest('checkout'):
         self._nested = True
-        ret = func(self, *args, **kwargs)
+        env = {}
+        # TODO(olivernewman): Enable this for all builders by having jiri use
+        # the -max-threads flag instead of setting the env var here. Then
+        # remove the property from the experimental recipe module.
+        if self.m.experimental.cipd_max_threads != 1:
+          # 1 is the default, so don't bother setting the env var unless it's a
+          # non-default value to keep expectation diffs small.
+          env['CIPD_MAX_THREADS'] = str(self.m.experimental.cipd_max_threads)
+        with self.m.context(env=env):
+          ret = func(self, *args, **kwargs)
         self._nested = False
         return ret
     else:

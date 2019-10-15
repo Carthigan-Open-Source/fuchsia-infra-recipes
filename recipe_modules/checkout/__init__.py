@@ -1,5 +1,6 @@
 DEPS = [
     'infra/buildbucket_util',
+    'infra/experimental',
     'infra/jiri',
     'infra/git',
     'infra/gerrit',
