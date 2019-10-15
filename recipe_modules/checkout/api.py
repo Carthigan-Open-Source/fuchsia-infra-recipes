@@ -64,7 +64,7 @@ def _nest(func):
 
   @functools.wraps(func)
   def wrapper(self, *args, **kwargs):
-    if not getattr(self, '_nested', False):
+    if not self._nested:
       with self.m.step.nest('checkout'):
         self._nested = True
         env = {}
@@ -89,6 +89,10 @@ class CheckoutApi(recipe_api.RecipeApi):
   """An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds."""
 
   CheckoutResults = CheckoutResults
+
+  def __init__(self, *args, **kwargs):
+    super(CheckoutApi, self).__init__(*args, **kwargs)
+    self._nested = False
 
   @_nest
   def with_options(self,
