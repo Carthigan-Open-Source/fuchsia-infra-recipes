@@ -68,8 +68,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, ninja_targets,
     if api.buildbucket_util.is_tryjob:
       assert len(build.input.gerrit_changes) == 1
       checkout = api.checkout.from_patchset_snapshot(
-          path=checkout_root,
-          gerrit_change=build.input.gerrit_changes[0])
+          path=checkout_root, gerrit_change=build.input.gerrit_changes[0])
     else:
       checkout = api.checkout.from_commit_snapshot(
           path=checkout_root, gitiles_commit=build.input.gitiles_commit)
@@ -90,7 +89,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, ninja_targets,
       checkout=checkout,
       target=target,
       build_type='release',
-      product='products/terminal.gni',
+      product='products/core.gni',
       # TODO(DX-1415): move SDK tools back to universe_packages.
       packages=packages + ['//sdk/bundles:tools'],
       gn_args=['build_sdk_archives=true',
