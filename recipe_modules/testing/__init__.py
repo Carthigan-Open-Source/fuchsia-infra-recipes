@@ -5,6 +5,7 @@ DEPS = [
     'infra/experimental',
     'infra/gsutil',
     'infra/minfs',
+    'infra/qemu',
     'infra/status_check',
     'infra/swarming_retry',
     'infra/symbolize',

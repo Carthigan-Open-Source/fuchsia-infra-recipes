@@ -17,7 +17,6 @@ TEST_FS_PCI_ADDR = '06.0'
 RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 
 SECRETSHIM_CIPD_VERSION = 'git_revision:63ab3ac613fceb52ac49b63b43fce841a2585645'
-QEMU_CIPD_VERSION = 'git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f'
 
 # Name of BigQuery project and table for uploading artifacts.
 BIGQUERY_PROJECT = 'fuchsia-infra'
@@ -757,7 +756,7 @@ class _ShardedTestRunner(object):
             indent=2)
         ensure_file.add_package(
             'fuchsia/third_party/qemu/${platform}',
-            self._api.testing.qemu_version,
+            self._api.qemu.version,
             subdir='qemu')
       elif shard.netboot:
         botanist_cmd.append('-netboot')
@@ -1032,11 +1031,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     return isolated.archive('isolate build artifacts')
 
   @property
-  def qemu_version(self):
-    """The version of the QEMU CIPD package to use."""
-    return QEMU_CIPD_VERSION
-
-  @property
   def results_dir_on_target(self):
     """The directory on target to which target test results will be written."""
     return '/tmp/infra-test-output'
@@ -1167,7 +1161,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     ensure_file.add_package(
         'fuchsia/third_party/qemu/${platform}',
-        self.qemu_version,
+        self.m.qemu.version,
         subdir='qemu')
 
     request = self.m.swarming.task_request().with_name(task_name)

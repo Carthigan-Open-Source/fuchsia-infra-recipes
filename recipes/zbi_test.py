@@ -13,10 +13,10 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     'infra/build',
     'infra/checkout',
+    'infra/qemu',
     'infra/status_check',
     'infra/swarming_retry',
     'infra/symbolize',
-    'infra/testing',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -140,7 +140,7 @@ def CreateQEMUTask(api, **kwargs):
       ensure_file = self._api.cipd.EnsureFile()
       ensure_file.add_package(
           'fuchsia/third_party/qemu/${platform}',
-          self._api.testing.qemu_version,
+          self._api.qemu.version,
           subdir='qemu')
 
       dimensions = {
