@@ -17,6 +17,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
            tryjob=False,
            properties=None,
            create_shards=True,
+           status='success',
            test_deps=()):
     """Returns a test case appropriate for yielding from GenTests().
 
@@ -31,6 +32,9 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
       product (str): A product to pass to GN to build.
       board (str): A board to pass to GN to build.
       properties (dict): A dict of properties to override for this test.
+      status (str): One of 'success' (default), 'failure', or
+        'infra_failure'. The result of the test case will be required to
+        match this.
       test_deps (sequence[str]|None): Test dependency paths.
 
     Returns:
@@ -49,7 +53,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
     final_properties.update(properties)
 
     # Assemble the return value.
-    ret = super(FuchsiaBuildTestApi, self).test(name)
+    ret = self.m.status_check.test(name, status=status)
 
     # Add buildbucket properties
     if tryjob:

@@ -103,6 +103,7 @@ def GenTests(api):
 
   yield api.checkout.test(
       'global_integration_release_ci_invalid_tag',
+      status='failure',
       tryjob=False,
       properties=dict(
           project='integration',
@@ -120,11 +121,13 @@ def GenTests(api):
 
   yield api.checkout.test(
       'local_integration_tryjob_patch_failure',
+      status='infra_failure',
       properties=dict(project='garnet',)) + api.step_data(
           'checkout.jiri patch', retcode=1)
 
   yield api.checkout.test(
       'local_integration_tryjob_patch_rebase_failure',
+      status='failure',
       properties=dict(project='garnet',),
   ) + api.step_data(
       'checkout.jiri patch', retcode=api.jiri.RebaseError.EXIT_CODE)
@@ -146,6 +149,7 @@ def GenTests(api):
 
   yield api.checkout.test(
       'fail_to_patch_over_gerrit_change',
+      status='infra_failure',
       properties=dict(project='garnet',),
       patchfile=[{
           'ref': 'refs/changes/cc/aabbcc/1',
@@ -155,6 +159,7 @@ def GenTests(api):
 
   yield api.checkout.test(
       'fail_to_patch_same_project_many_times',
+      status='infra_failure',
       properties=dict(project='garnet',),
       patchfile=[{
           'ref': 'refs/changes/cc/aabbcc/1',

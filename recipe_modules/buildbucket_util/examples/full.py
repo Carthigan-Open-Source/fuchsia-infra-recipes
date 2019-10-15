@@ -3,7 +3,8 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'buildbucket_util',
+    'infra/buildbucket_util',
+    'infra/status_check',
     'recipe_engine/buildbucket',
     'recipe_engine/path',
     'recipe_engine/raw_io',
@@ -31,15 +32,18 @@ def RunSteps(api):
 
 
 def GenTests(api):
-  yield (api.test('basic_tryjob') +
+  yield (api.status_check.test('basic_tryjob') +
          api.buildbucket.build(api.buildbucket.ci_build_message(bucket='try')))
-  yield (api.test('led_job') + api.properties(**{
+
+  yield (api.status_check.test('led_job') + api.properties(**{
       '$recipe_engine/led': {
           'led_run_id': 'led/user_example.com/abc123'
       },
   }))
+
   yield (
-      api.test('mixed_with_infra_failures') +
+      api.status_check.test('mixed_with_infra_failures',
+                            status='infra_failure') +
       # Exercise all status colors.
       # Purple failures prioritized over red failures.
       api.buildbucket.simulated_collect_output([
@@ -60,7 +64,9 @@ def GenTests(api):
               status='SCHEDULED',
           ),
       ]))
-  yield (api.test('mixed_without_infra_failures') +
+
+  yield (api.status_check.test('mixed_without_infra_failures',
+                               status='failure') +
          # With just red failures, raise red.
          api.buildbucket.simulated_collect_output([
              api.buildbucket.ci_build_message(

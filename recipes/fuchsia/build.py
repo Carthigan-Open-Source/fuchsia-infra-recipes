@@ -350,7 +350,7 @@ def GenTests(api):
               run_tests=False, enforce_size_limits=True)
   )
 
-  yield (api.checkout.test('spec_parse_error', tryjob=False) +
+  yield (api.checkout.test('spec_parse_error', tryjob=False, status='failure') +
          api.spec.spec_parse_error(step_name='load spec.build_init'))
   # yapf: enable
 

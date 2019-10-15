@@ -3,6 +3,7 @@ DEPS = [
     'infra/jiri',
     'infra/git',
     'infra/gerrit',
+    'infra/status_check',
     'infra/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/context',

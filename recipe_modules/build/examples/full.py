@@ -441,6 +441,7 @@ def GenTests(api):
   # Test case for crash in Clang.
   yield api.build.test(
       'clang_crash_in_zircon',
+      status='failure',
       properties=dict(gcs_bucket='###fuchsia-build###',),
       create_shards=False,
   ) + api.step_data(
@@ -448,6 +449,7 @@ def GenTests(api):
 
   yield api.build.test(
       'clang_crash_in_fuchsia',
+      status='failure',
       properties=dict(gcs_bucket='###fuchsia-build###',),
       create_shards=False,
   ) + api.step_data(

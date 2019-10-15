@@ -5,7 +5,8 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'testsharder',
+    'infra/status_check',
+    'infra/testsharder',
     'recipe_engine/path',
     'recipe_engine/properties',
 ]
@@ -136,8 +137,8 @@ def GenTests(api):
       ]
     return api.testsharder.execute(step_name=name, shards=shards)
 
-  yield (api.test('basic') + step_data('shard test specs'))
+  yield (api.status_check.test('basic') + step_data('shard test specs'))
 
-  yield (api.test('shard_with_multiplied_tests') +
+  yield (api.status_check.test('shard_with_multiplied_tests') +
          api.properties(multipliers='test_multipliers.json') +
          step_data('shard test specs', multiply=True))

@@ -7,14 +7,18 @@ from recipe_engine import recipe_test_api
 
 class CheckoutTestApi(recipe_test_api.RecipeTestApi):
 
-  def test(self, name, tryjob=True, properties=None, patchfile=None, paths=()):
+  def test(self, name, tryjob=True, properties=None, patchfile=None, paths=(),
+           status='success'):
     """Creates a CheckoutApi test case
 
     Args:
         name (str): The name of this test case.
         properties: Recipe properties. These will overwrite any defaults.
-        patchfile (Dict): JSON object representing the contents of a patchfile.  If unset,
-          no patchfile will be present in this test.
+        patchfile (Dict): JSON object representing the contents of a patchfile.
+          If unset, no patchfile will be present in this test.
+        status (str): One of 'success' (default), 'failure', or
+          'infra_failure'. The result of the test case will be required to
+          match this.
     """
     if not properties:
       properties = dict()
@@ -22,7 +26,7 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
     project = properties.get('checkout.project', 'garnet')
 
     # Create return value.
-    ret = super(CheckoutTestApi, self).test(name)
+    ret = self.m.status_check.test(name, status=status)
 
     # Overwrite default properties with input properties.
     ret += self.m.properties(**properties)

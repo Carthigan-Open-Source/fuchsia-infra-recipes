@@ -11,6 +11,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     'infra/build_input_resolver',
     'infra/gitiles',
+    'infra/status_check',
     'recipe_engine/buildbucket',
     'recipe_engine/json',
     'recipe_engine/properties',
@@ -33,6 +34,7 @@ class TestBed(object):
                buildbucket_build,
                expected_output,
                gitiles_refs=None,
+               status='success',
                branch=None):
     '''Registers a test case
 
@@ -46,7 +48,7 @@ class TestBed(object):
       branch: The gerrit branch the CL should pretend to be part of.
     '''
     self._expected_output[name] = expected_output
-    ret = api.test(name) + api.properties(test=name)
+    ret = api.status_check.test(name, status=status) + api.properties(test=name)
     if branch:
       ret += api.build_input_resolver.set_gerrit_branch(branch)
     ret += api.buildbucket.build(buildbucket_build)

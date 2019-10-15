@@ -8,6 +8,7 @@ DEPS = [
     'infra/macos_sdk',
     'infra/minfs',
     'infra/ninja',
+    'infra/status_check',
     # TODO(IN-825): Delete this dependency once host-side tests are run only
     # in shards.
     'infra/tar',
