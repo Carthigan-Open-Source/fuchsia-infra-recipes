@@ -17,6 +17,7 @@ DEPS = [
     'recipe_engine/json',
     'recipe_engine/file',
     'recipe_engine/path',
+    'recipe_engine/platform',
     'recipe_engine/properties',
     'recipe_engine/python',
     'recipe_engine/raw_io',
@@ -70,11 +71,26 @@ def RunSteps(api, project, manifest, remote, cipd_packages):
           pkgs.add_package(
               package['name'], package['version'], subdir=package['subdir'])
         api.cipd.ensure(cipd_dir, pkgs)
-  # Otherwise, rely on the ones downloaded as part of the checkout.
-  else:
-    # TODO(35609): Replace with getting tool paths from gn_results.tool
-    # once all tools are in tool_paths.json.
-    cipd_dir = checkout.root_dir.join('prebuilt', 'third_party')
+        platform = '%s-%s' % (
+            api.platform.name.replace('win', 'windows'),
+            {
+                'intel': {
+                    32: '386',
+                    # Note that this is different from the CIPD norm (this is how
+                    # //prebuilt/third_party is laid out).
+                    64: 'x64',
+                },
+                'arm': {
+                    32: 'armv6',
+                    64: 'arm64',
+                },
+            }[api.platform.arch][api.platform.bits])
+        # Only these tools are being downloaded from CIPD, so directly set the
+        # paths if cipd_packages is defined.
+        api.tricium_analyze.go = cipd_dir.join('go', platform, 'bin', 'go')
+        api.tricium_analyze.gofmt = cipd_dir.join('go', platform, 'bin',
+                                                  'gofmt')
+        api.tricium_analyze.yapf = cipd_dir.join('yapf')
 
   jiri_projects = api.jiri.project(projects=[project_name]).json.output
   assert len(jiri_projects) == 1, str(jiri_projects)
@@ -95,7 +111,6 @@ def RunSteps(api, project, manifest, remote, cipd_packages):
 
     api.tricium_analyze.suggest_fx = api.path.exists(
         checkout_root.join('scripts', 'fx'))
-    api.tricium_analyze.cipd_dir = cipd_dir
     api.tricium_analyze.checkout = checkout
     for path in paths:
       api.tricium_analyze(path)
@@ -135,16 +150,16 @@ def GenTests(api):
          try_build +
          basic_properties +
          api.properties(
-            analyses=['ClangFormat', 'GNFormat'],
+            analyses=['GoFmt'],
             cipd_packages=[{
-            'name': 'fuchsia/clang/${platform}',
+            'name': 'fuchsia/go/${platform}',
             'version': 'goma',
-            'subdir': 'clang',
+            'subdir': 'go',
           }]
          ) +
          changed_files_data(['BUILD.gn', 'hello.go']) +
          api.step_data(
-        'analyze BUILD.gn.check file formatting',
-        api.raw_io.stream_output('BUILD.gn'),
+        'analyze hello.go.check file formatting',
+        api.raw_io.stream_output('hello.go'),
     )
   ) # yapf: disable

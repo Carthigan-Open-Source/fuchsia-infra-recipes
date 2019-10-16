@@ -1599,7 +1599,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default.zircon/tools/fidl-format",
+      "[START_DIR]/out/default.zircon/host-linux-x64/fidl-format",
       "-i",
       "[START_DIR]/path/to/file.fidl"
     ],

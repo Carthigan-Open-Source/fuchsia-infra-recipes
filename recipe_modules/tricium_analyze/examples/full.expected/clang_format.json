@@ -1335,7 +1335,7 @@
     "cmd": [
       "python",
       "-u",
-      "[START_DIR]/cipd/clang/linux-x64/share/clang/clang-format-diff.py",
+      "[START_DIR]/prebuilt/third_party/clang-format-diff/linux_x64/clang-format-diff",
       "-p1",
       "-i",
       "-style=file",

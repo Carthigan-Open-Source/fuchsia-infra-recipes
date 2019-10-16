@@ -40,20 +40,13 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
     # Track which analyses have been run, so that it can skip building/preprocessing.
     self._analyses_run = []
-    self.__platform = None
     self.__gn_results = None
 
-    # CIPD directory assumes a layout like //prebuilt/third_party:
-    # cipd_dir
-    #   clang
-    #     linux-x64
-    #       clang-format
-    #       clang-tidy
-    #   go
-    #     linux-x64
-    #       gofmt
-    # ...
-    self.cipd_dir = None
+    # The paths to these tools may be set directly by the recipe.
+    self.go = None
+    self.gofmt = None
+    self.yapf = None
+
     self.checkout = None
     # Whether to suggest the use of the fx tool.
     # The tool only works properly when run in fuchsia.git or one of its sub-directories.
@@ -77,25 +70,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
       )
     return self.__gn_results
 
-  @property
-  def _platform(self):
-    if not self.__platform:
-      self.__platform = '%s-%s' % (
-          self.m.platform.name.replace('win', 'windows'),
-          {
-              'intel': {
-                  32: '386',
-                  # Note that this is different from the CIPD norm (this is how
-                  # //prebuilt/third_party is laid out).
-                  64: 'x64',
-              },
-              'arm': {
-                  32: 'armv6',
-                  64: 'arm64',
-              },
-          }[self.m.platform.arch][self.m.platform.bits])
-    return self.__platform
-
   def __call__(self, filename):
     """Run the relevant language's analyses over a file and post Tricium comments
     if errors are found.
@@ -103,7 +77,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     Args:
       filename (Path): Path to file.
     """
-    assert self.cipd_dir
     with self.m.step.nest('analyze %s' % filename):
       _, ext = self.m.path.splitext(filename)
       if ext not in self._ext_to_analysis:
@@ -155,7 +128,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         )
 
       self.m.step('run', [
-          self._gn_results.zircon_build_dir.join('tools', 'fidl-format'),
+          self._gn_results.tool('fidl-format'),
           '-i',
           filename,
       ])
@@ -164,25 +137,22 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
   def _GoFmt(self, filename):
     with self.m.step.nest('gofmt'):
-      self.m.step('run', [
-          self.cipd_dir.join('go', self._platform, 'bin', 'gofmt'), '-w', '-s',
-          filename
-      ])
+      if not self.gofmt:
+        self.gofmt = self._gn_results.tool('gofmt')
+      self.m.step('run', [self.gofmt, '-w', '-s', filename])
     self._analyses_run.append('GoFmt')
     self._diff_format('GoFmt', filename)
 
   def _GNFormat(self, filename):
     with self.m.step.nest('gn format'):
-      self.m.step(
-          'run',
-          [self.cipd_dir.join('gn', self._platform, 'gn'), 'format', filename])
+      self.m.step('run', [self._gn_results.tool('gn'), 'format', filename])
     self._analyses_run.append('GNFormat')
     self._diff_format('GNFormat', filename)
 
   def _RustFmt(self, filename):
     with self.m.step.nest('rustfmt'):
       self.m.step('run', [
-          self.cipd_dir.join('rust', self._platform, 'bin', 'rustfmt'),
+          self._gn_results.tool('rustfmt'),
           filename,
       ])
     self._analyses_run.append('RustFmt')
@@ -190,7 +160,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
   def _Yapf(self, filename):
     with self.m.step.nest('yapf'):
-      self.m.step('run', [self.cipd_dir.join('yapf'), '--in-place', filename])
+      if not self.yapf:
+        self.yapf = self._gn_results.tool('yapf')
+      self.m.step('run', [self.yapf, '--in-place', filename])
     self._analyses_run.append('YAPF')
 
     if self.suggest_fx:
@@ -200,10 +172,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
   def _DartFmt(self, filename):
     with self.m.step.nest('dartfmt'):
-      self.m.step('run', [
-          self.cipd_dir.join('dart', self._platform, 'bin', 'dartfmt'), '-w',
-          filename
-      ])
+      self.m.step('run', [self._gn_results.tool('dartfmt'), '-w', filename])
     self._analyses_run.append('DartFmt')
     self._diff_format('DartFmt', filename)
 
@@ -223,8 +192,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
       self.m.python(
           name='clang-format-diff.py',
-          script=self.cipd_dir.join('clang', self._platform, 'share', 'clang',
-                                    'clang-format-diff.py'),
+          script=self._gn_results.tool('clang-format-diff'),
           args=[
               '-p1', '-i', '-style=file', '-sort-includes', '-binary',
               self._gn_results.tool('clang-format')
@@ -288,11 +256,10 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     with self.m.step.nest('go vet') as step:
       cwd = self.m.context.cwd
       with self.m.context(cwd=cwd.join(self.m.path.dirname(filename))):
+        if not self.go:
+          self.go = self._gn_results.tool('go')
         stderr = self.m.step(
-            'run', [
-                self.cipd_dir.join('go', self._platform, 'bin', 'go'), 'vet',
-                '-json'
-            ],
+            'run', [self.go, 'vet', '-json'],
             stderr=self.m.raw_io.output()).stderr
 
       stderr_lines = stderr.splitlines()
@@ -357,8 +324,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
           self._compdb_filtered_paths)
 
       clang_tidy = self._gn_results.tool('clang-tidy')
-      clang_tidy_diff = self.cipd_dir.join('clang', self._platform, 'share',
-                                           'clang', 'clang-tidy-diff.py')
+      clang_tidy_diff = self._gn_results.tool('clang-tidy-diff')
       warnings_file = self.m.path['cleanup'].join('clang_tidy_fixes.yaml')
 
       with self.m.context(cwd=self.checkout.root_dir):

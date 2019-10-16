@@ -34,7 +34,6 @@ def RunSteps(api, suggest_fx):
       remote="https://fuchsia.googlesource.com/fuchsia")
 
   api.tricium_analyze.checkout = checkout
-  api.tricium_analyze.cipd_dir = api.path['start_dir'].join('cipd')
 
   exts = ['cpp', 'go', 'gn', 'dart', 'rs', 'py', 'o', 'fidl', 'test.fidl']
   with api.context(cwd=checkout.root_dir):

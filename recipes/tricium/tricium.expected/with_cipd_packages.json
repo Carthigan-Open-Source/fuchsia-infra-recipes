@@ -289,7 +289,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "@Subdir clang\nfuchsia/clang/${platform} goma",
+      "@Subdir go\nfuchsia/go/${platform} goma",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -299,10 +299,10 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"clang\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"go\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-goma------------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/clang/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/go/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -357,19 +357,24 @@
   },
   {
     "cmd": [],
-    "name": "analyze BUILD.gn.gn format",
+    "name": "analyze hello.go"
+  },
+  {
+    "cmd": [],
+    "name": "analyze hello.go.gofmt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/gn/linux-x64/gn",
-      "format",
-      "BUILD.gn"
+      "[START_DIR]/cipd/go/linux-x64/bin/gofmt",
+      "-w",
+      "-s",
+      "hello.go"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
-    "name": "analyze BUILD.gn.gn format.run",
+    "name": "analyze hello.go.gofmt.run",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -381,7 +386,7 @@
       "--name-only"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
-    "name": "analyze BUILD.gn.check file formatting",
+    "name": "analyze hello.go.check file formatting",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -394,20 +399,16 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/path/to/topaz",
-    "name": "analyze BUILD.gn.reset",
+    "name": "analyze hello.go.reset",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "analyze hello.go"
-  },
-  {
-    "cmd": [],
     "name": "write results",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n  \\\"comments\\\": [\\n    {\\n      \\\"category\\\": \\\"Format/GNFormat\\\", \\n      \\\"path\\\": \\\"BUILD.gn\\\", \\n      \\\"message\\\": \\\"File not formatted properly.\\\\nRun the following to format:\\\\n\\\\nfx format-code --files=BUILD.gn\\\"\\n    }\\n  ]\\n}\"@@@"
+      "@@@SET_BUILD_PROPERTY@tricium@\"{\\n  \\\"comments\\\": [\\n    {\\n      \\\"category\\\": \\\"Format/GoFmt\\\", \\n      \\\"path\\\": \\\"hello.go\\\", \\n      \\\"message\\\": \\\"File not formatted properly.\\\\nRun the following to format:\\\\n\\\\nfx format-code --files=hello.go\\\"\\n    }\\n  ]\\n}\"@@@"
     ]
   },
   {

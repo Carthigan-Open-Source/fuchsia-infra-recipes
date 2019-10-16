@@ -1729,7 +1729,7 @@
       "-vpython-spec",
       "RECIPE_MODULE[infra::tricium_analyze]/resources/clang-tidy-diff.vpython",
       "-u",
-      "[START_DIR]/cipd/clang/linux-x64/share/clang/clang-tidy-diff.py",
+      "[START_DIR]/prebuilt/third_party/clang-tidy-diff/linux_x64/clang-tidy-diff",
       "-p1",
       "-path",
       "[CLEANUP]/compile_commands.json",
