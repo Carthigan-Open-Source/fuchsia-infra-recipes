@@ -209,7 +209,7 @@
       "fetch",
       "--tags",
       "origin",
-      "refs/tags/binutils-2_32"
+      "refs/tags/binutils-2_33_1"
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,

@@ -28,7 +28,7 @@ DEPS = [
 ]
 
 BINUTILS_GIT = 'https://gnu.googlesource.com/binutils-gdb'
-BINUTILS_REF = 'refs/tags/binutils-2_32'
+BINUTILS_REF = 'refs/tags/binutils-2_33_1'
 
 GCC_GIT = 'https://gnu.googlesource.com/gcc'
 GCC_REF = 'refs/tags/gcc-9_1_0-release'
