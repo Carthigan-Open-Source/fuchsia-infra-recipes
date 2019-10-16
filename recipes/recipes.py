@@ -42,6 +42,18 @@ PROPERTIES = {
         Property(kind=str, help='Jiri manifest to use'),
     'remote':
         Property(kind=str, help='Remote manifest repository'),
+    # If this build is being triggered from a change to this recipe, we need
+    # to explicitly pass a CL. The most recent passing run of
+    # fuchsia.try/recipes could take anywhere from about three to 200 minutes,
+    # and the three minute version does not test much of what this recipe
+    # actually does. In that case alter the recipes build to run on a specific
+    # CL that modifies the cobalt recipe alone. (The cobalt build usually
+    # takes less than 10 minutes.)
+    'selftest_cl':
+        Property(
+            kind=str,
+            help='CL to test with when this file changes',
+            default='https://fuchsia-review.googlesource.com/c/303171'),
     'unittest_only':
         Property(kind=bool, help='Finish after unit tests', default=False),
 }
@@ -135,7 +147,7 @@ def get_affected_recipes(api):
     return affected_recipes
 
 
-def create_build(api, name, parent_step):
+def create_build(api, name, parent_step, selftest_cl):
 
   class Build(api.swarming_retry.LedTask):
 
@@ -177,20 +189,13 @@ def create_build(api, name, parent_step):
 
   build = Build(api=api, name=name, led_data=led_data, recipe=recipes.pop())
 
-  # If this build is being triggered from a change to this recipe, we need
-  # to explicitly pass a CL. The most recent passing run of
-  # fuchsia.try/recipes could take anywhere from about three to 75 minutes,
-  # and the three minute version does not test much of what this recipe
-  # actually does. In that case alter the build to run on a specific CL
-  # that modifies the cobalt recipe alone. (The cobalt build usually takes
-  # less than 10 minutes.)
   if build.recipe == 'recipes':
-    build.include_cl('https://fuchsia-review.googlesource.com/c/303171')
+    build.include_cl(selftest_cl)
 
   return build
 
 
-def RunSteps(api, project, manifest, remote, unittest_only):
+def RunSteps(api, project, manifest, remote, selftest_cl, unittest_only):
   # Resolve the build input to always contain a Gitiles commit.
   bb_build = api.buildbucket.build
   api.build_input_resolver.resolve(bb_build.input)
@@ -223,7 +228,7 @@ def RunSteps(api, project, manifest, remote, unittest_only):
     with api.context(cwd=recipes_path):
       for b in builders:
         with api.step.nest(b) as parent_step:
-          build = create_build(api, b, parent_step)
+          build = create_build(api, b, parent_step, selftest_cl)
           if not build:
             continue
 
