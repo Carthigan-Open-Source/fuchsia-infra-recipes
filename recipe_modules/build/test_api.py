@@ -162,9 +162,11 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
   def mock_tool_paths_manifest(self):
     prebuilt_tools = [
         'llvm-symbolizer', 'llvm-profdata', 'llvm-cov', 'ninja', 'clang-doc',
-        'clang-format', 'clang-tidy', 'dart'
+        'clang-format', 'clang-format-diff', 'clang-tidy', 'clang-tidy-diff',
+        'dart', 'dartfmt', 'gn', 'go', 'gofmt', 'cargo', 'rustc', 'rustdoc',
+        'rustfmt', 'yapf', 'bazel'
     ]
-    built_zircon_tools = ['fidl-lint', 'minfs', 'fvm', 'zbi']
+    built_zircon_tools = ['fidl-lint', 'minfs', 'fvm', 'zbi', 'fidl-format']
     built_tools = [
         'symbolize', 'ninjatrace', 'covargs', 'testsharder', 'botanist',
         'testrunner', 'size_checker', 'upload_debug_symbols', 'artifactory'
