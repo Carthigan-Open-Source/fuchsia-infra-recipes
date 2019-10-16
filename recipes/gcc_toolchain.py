@@ -31,7 +31,7 @@ BINUTILS_GIT = 'https://gnu.googlesource.com/binutils-gdb'
 BINUTILS_REF = 'refs/tags/binutils-2_33_1'
 
 GCC_GIT = 'https://gnu.googlesource.com/gcc'
-GCC_REF = 'refs/tags/gcc-9_2_0-release'
+GCC_REF = 'refs/tags/gcc-9_1_0-release'
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.

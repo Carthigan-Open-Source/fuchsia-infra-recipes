@@ -472,7 +472,7 @@
       "fetch",
       "--tags",
       "origin",
-      "refs/tags/gcc-9_2_0-release"
+      "refs/tags/gcc-9_1_0-release"
     ],
     "cwd": "[START_DIR]/gcc",
     "infra_step": true,
