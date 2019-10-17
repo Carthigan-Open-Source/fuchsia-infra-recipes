@@ -255,7 +255,7 @@ def RunSteps(api, spec_remote):
   # Run all the tests
   all_results = []
   if spec.build.run_tests:
-    all_results = api.testing.test_from_spec(spec.test, build_artifacts)
+    all_results = api.testing.test_from_spec(spec, build_artifacts)
 
   if upload_results:
     for test_results in all_results:

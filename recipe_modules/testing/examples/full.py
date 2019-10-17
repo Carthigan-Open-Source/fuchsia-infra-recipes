@@ -64,12 +64,17 @@ PROPERTIES = {
             help=('Passed through to spec field '
                   'Fuchsia.Test.collect_timeout_secs'),
             default=0),
+    'debug_symbol_gcs_bucket':
+        Property(
+            kind=str,
+            help='Passed through to spec field Fuchsia.debug_symbol_gcs_bucket',
+            default='debug-symbols'),
 }
 
 
 def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
              requires_secrets, test_in_shards, upload_to_catapult,
-             collect_timeout_secs):
+             collect_timeout_secs, debug_symbol_gcs_bucket):
   upload_results = bool(gcs_bucket)
   build_artifacts = api.build.BuildArtifacts.download(api, build_artifact_hash)
   build_artifacts.isolate(api)
@@ -82,8 +87,12 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
       test_in_shards=test_in_shards,
       upload_to_catapult=upload_to_catapult,
       collect_timeout_secs=collect_timeout_secs)
+  spec = Fuchsia(
+      test=test_spec,
+      debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
+  )
 
-  all_results = api.testing.test_from_spec(test_spec, build_artifacts)
+  all_results = api.testing.test_from_spec(spec, build_artifacts)
 
   # Upload test results
   if upload_results:

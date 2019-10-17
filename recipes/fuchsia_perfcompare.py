@@ -100,8 +100,7 @@ PROPERTIES = {
     'debug_symbol_gcs_bucket':
         Property(
             kind=str,
-            help='GCS bucket to upload to and read debug symbols from',
-            default=''),
+            help='GCS bucket to upload to and read debug symbols from'),
 }
 
 
@@ -201,6 +200,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
           collect_funcs.append(
               api.testing.deprecated_test_async(
                   build_artifacts=build_artifacts,
+                  debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
                   pool=test_pool,
                   pave=pave,
                   test_cmds=test_cmds,

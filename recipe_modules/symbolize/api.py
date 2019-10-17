@@ -17,7 +17,7 @@ class SymbolizeApi(recipe_api.RecipeApi):
                data,
                level='debug',
                build_id_dirs=(),
-               ids_txt=None,
+               debug_symbol_gcs_bucket=None,
                symbolizer_output=None,
                parent_step=None):
     """Invokes zircon's symbolization script to symbolize the given data.
@@ -28,17 +28,15 @@ class SymbolizeApi(recipe_api.RecipeApi):
       data (String): Step output.
       level (String): Debug level passed to the symbolize tool.
       build_id_dirs (seq(Path)): A list of build-id directories.
-      ids_txt (Path|None): The path to the ids.txt file, which maps ELF
-        build-ids, to file paths.
-      ids_txt: Ids of the build artifacts.
+      debug_symbol_gcs_bucket (str): A GCS bucket hosting debug symbols.
       symbolizer_output: A string with the path to save the symbolizer output to.
       parent_step (StepData|None): The step to add the symbolized logs to.
 
     Returns:
       Symbolizer output, split into lines.
     """
-    assert build_id_dirs or ids_txt,\
-        'one of ids.txt or a build-id directory must be supplied'
+    assert build_id_dirs or debug_symbol_gcs_bucket,\
+        'one of a build-id directory or debug_symbol_gcs_bucket must be supplied'
 
     parent_step = parent_step or self.m.step.active_result
     symbolize_cmd = [
@@ -47,13 +45,15 @@ class SymbolizeApi(recipe_api.RecipeApi):
 
     if level:
       symbolize_cmd.extend(['-level', level])
-    if ids_txt:
-      symbolize_cmd.extend(['-ids', ids_txt])
 
-    # Disable coverage for the following block. Once the ids.txt-to-build-id
-    # migration is complete, we will get coverage for free.
-    for build_id_dir in build_id_dirs:  # pragma: no cover
+    for build_id_dir in build_id_dirs:
       symbolize_cmd.extend(['-build-id-dir', build_id_dir])
+    if debug_symbol_gcs_bucket:
+      # The symbolize tool accepts a "symbol-server" argument which
+      # in reality is a GCS bucket hosting debug symbols indexed by build ID.
+      symbolize_cmd.extend(['-symbol-server', debug_symbol_gcs_bucket])
+      symbolize_cmd.extend(
+          ['-symbol-cache', self.m.path['cache'].join('symbol')])
 
     symbolize_cmd.extend(['-llvm-symbolizer', llvm_symbolizer])
     symbolize_cmd.extend(

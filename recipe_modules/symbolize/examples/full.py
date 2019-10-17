@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -36,7 +37,7 @@ PROPERTIES = {
             kind=list,
             help='Passed through symbolizer.__call__().',
             default=()),
-    'ids_txt':
+    'debug_symbol_gcs_bucket':
         Property(
             kind=str,
             help='Passed through symbolizer.__call__().',
@@ -50,7 +51,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, symbolize_tool, llvm_symbolizer, data, level, build_id_dirs,
-             ids_txt, symbolizer_output):
+             debug_symbol_gcs_bucket, symbolizer_output):
   # Need to nest because symbolize requires a parent step. (The parent
   # step does not need to be read in but is required nonetheless.)
   with api.step.nest('nest') as presentation:
@@ -60,14 +61,16 @@ def RunSteps(api, symbolize_tool, llvm_symbolizer, data, level, build_id_dirs,
         data=data,
         level=level,
         build_id_dirs=build_id_dirs,
-        ids_txt=ids_txt,
+        debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
         symbolizer_output=symbolizer_output,
         parent_step=presentation)
 
 
 def GenTests(api):
-  yield api.test('ids_txt') + api.properties(ids_txt='ids.txt')
+  yield api.test('debug_symbol_gcs_bucket') + api.properties(
+      debug_symbol_gcs_bucket='debug-symbols')
 
   yield api.test('build_id_dirs') + api.properties(build_id_dirs=list('abcde'))
 
-  yield api.test('no_level') + api.properties(ids_txt='ids.txt', level='')
+  yield api.test('no_level') + api.properties(
+      debug_symbol_gcs_bucket='debug-symbols', level='')

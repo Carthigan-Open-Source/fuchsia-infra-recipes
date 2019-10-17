@@ -11,8 +11,10 @@
   {
     "cmd": [
       "symbolize-tool",
-      "-ids",
-      "ids.txt",
+      "-symbol-server",
+      "debug-symbols",
+      "-symbol-cache",
+      "[CACHE]/symbol",
       "-llvm-symbolizer",
       "llvm-symbolizer",
       "-json-output",

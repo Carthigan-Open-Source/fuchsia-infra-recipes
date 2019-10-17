@@ -251,12 +251,14 @@ def create_task(api, *args, **kwargs):
   class Task(api.swarming_retry.TriggeredTask):
 
     def __init__(self, api, name, request, uses_legacy_qemu, targets_fuchsia,
-                 original_build_artifacts, *args, **kwargs):
+                 original_build_artifacts, debug_symbol_gcs_bucket, *args,
+                 **kwargs):
       super(Task, self).__init__(
           api=api, name=name, request=request, *args, **kwargs)
       self._uses_legacy_qemu = uses_legacy_qemu
       self._targets_fuchsia = targets_fuchsia
       self._original_build_artifacts = original_build_artifacts
+      self._debug_symbol_gcs_bucket = debug_symbol_gcs_bucket
 
       # Test shards with the 'multiplied:' prefix come from
       # tools/integration/testsharder/shard.go in fuchsia.git. They were
@@ -291,7 +293,7 @@ def create_task(api, *args, **kwargs):
               cwd=self._original_build_artifacts.fuchsia_build_dir):
             attempt.logs['symbolized log'] = self._api.symbolize(
                 symbolize_tool=self._original_build_artifacts.symbolize_tool,
-                ids_txt=self._original_build_artifacts.ids,
+                debug_symbol_gcs_bucket=self._debug_symbol_gcs_bucket,
                 llvm_symbolizer=self._original_build_artifacts.llvm_symbolizer,
                 data=result.output,
                 symbolizer_output=attempt.symbolizer_output,
@@ -531,12 +533,14 @@ def create_task(api, *args, **kwargs):
 class _ShardedTestRunner(object):
   """Handles running and analyzing tests that have been split into shards."""
 
-  def __init__(self, api, shards, build_artifacts, pool, swarming_output_dir,
-               timeout_secs, swarming_expiration_timeout_secs,
-               swarming_io_timeout_secs, max_attempts, collect_timeout):
+  def __init__(self, api, shards, build_artifacts, debug_symbol_gcs_bucket,
+               pool, swarming_output_dir, timeout_secs,
+               swarming_expiration_timeout_secs, swarming_io_timeout_secs,
+               max_attempts, collect_timeout):
     self._api = api
     self._pool = pool
     self._original_build_artifacts = build_artifacts
+    self._debug_symbol_gcs_bucket = debug_symbol_gcs_bucket
     self._shards = shards
     self._swarming_output_dir = swarming_output_dir
     self._timeout_secs = timeout_secs
@@ -591,6 +595,7 @@ class _ShardedTestRunner(object):
                 name=shard.name,
                 request=self._construct_task_request(shard, build_artifacts),
                 original_build_artifacts=self._original_build_artifacts,
+                debug_symbol_gcs_bucket=self._debug_symbol_gcs_bucket,
                 uses_legacy_qemu=self._uses_legacy_qemu[shard.name],
                 targets_fuchsia=self._targets_fuchsia[shard.name],
             ))
@@ -833,11 +838,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   FuchsiaTestResults = FuchsiaTestResults
 
-  def test_from_spec(self, test_spec, build_artifacts):
+  def test_from_spec(self, spec, build_artifacts):
     """Runs all tests against the build artifacts according to the input spec.
 
     Args:
-      test_spec (fuchsia_pb2.Fuchsia.Test): The input spec test properties.
+      spec (fuchsia_pb2.Fuchsia): The input spec test properties.
       build_artifacts (api.build.BuildArtifacts): The build artifacts to test
         against.
 
@@ -845,36 +850,38 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       A list of FuchsiaTestResults objects representing the completed test
       tasks that were not subject to an infra failure.
     """
-    if test_spec.test_in_shards:
+    if spec.test.test_in_shards:
       all_results = self._test_in_shards(
-          pool=test_spec.pool,
+          pool=spec.test.pool,
           build_artifacts=build_artifacts,
+          debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
           shards=build_artifacts.shards,
-          timeout_secs=test_spec.timeout_secs,
-          swarming_io_timeout_secs=test_spec.swarming_io_timeout_secs,
+          timeout_secs=spec.test.timeout_secs,
+          swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
           swarming_expiration_timeout_secs=(
-              test_spec.swarming_expiration_timeout_secs),
-          max_attempts=test_spec.max_attempts,
-          collect_timeout_secs=test_spec.collect_timeout_secs,
+              spec.test.swarming_expiration_timeout_secs),
+          max_attempts=spec.test.max_attempts,
+          collect_timeout_secs=spec.test.collect_timeout_secs,
       )
     else:
       all_results = [
           self.deprecated_test(
               build_artifacts=build_artifacts,
-              pool=test_spec.pool,
-              timeout_secs=test_spec.timeout_secs,
-              swarming_io_timeout_secs=test_spec.swarming_io_timeout_secs,
+              debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
+              pool=spec.test.pool,
+              timeout_secs=spec.test.timeout_secs,
+              swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
               swarming_expiration_timeout_secs=(
-                  test_spec.swarming_expiration_timeout_secs),
-              pave=test_spec.pave,
+                  spec.test.swarming_expiration_timeout_secs),
+              pave=spec.test.pave,
               test_cmds=[
                   'runtests -o %s %s' % (
                       self.results_dir_on_target,
-                      test_spec.runtests_args,
+                      spec.test.runtests_args,
                   ),
               ],
-              device_type=test_spec.device_type,
-              requires_secrets=test_spec.requires_secrets,
+              device_type=spec.test.device_type,
+              requires_secrets=spec.test.requires_secrets,
           )
       ]
 
@@ -1329,6 +1336,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   def deprecated_test_async(self,
                             build_artifacts,
+                            debug_symbol_gcs_bucket,
                             pool,
                             test_cmds,
                             device_type,
@@ -1349,6 +1357,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     Args:
       build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
+      debug_symbol_gcs_bucket (str): A GCS bucket hosting debug symbols.
       pool (str): Swarming pool from which the test task will be drawn.
       timeout_secs (int): The amount of seconds to wait for the tests to execute
         before giving up.
@@ -1443,8 +1452,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with self.m.step.nest('task results') as task_result_step:
         self.analyze_task_result(
             result=result,
-            ids_txt=build_artifacts.ids,
-            fuchsia_build_dir=build_artifacts.fuchsia_build_dir,
+            debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
             symbolize_tool=build_artifacts.symbolize_tool,
             llvm_symbolizer=build_artifacts.llvm_symbolizer,
             symbolizer_output=symbolizer_output,
@@ -1497,6 +1505,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       self,
       pool,
       build_artifacts,
+      debug_symbol_gcs_bucket,
       shards,
       swarming_expiration_timeout_secs,
       swarming_io_timeout_secs,
@@ -1512,6 +1521,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     Args:
       pool (str): The Swarming pool to schedule test tasks in.
       build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
+      debug_symbol_gcs_bucket (str): A GCS bucket hosting debug symbols.
       shards (List): A list of Shards, each representing one test shard.
       max_attempts (int): Maximum number of attempts before marking a shard
         as failed.
@@ -1538,6 +1548,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         self.m,
         shards,
         build_artifacts,
+        debug_symbol_gcs_bucket,
         pool=pool,
         swarming_output_dir=self.m.path.mkdtemp('swarming'),
         timeout_secs=timeout_secs,
@@ -1557,9 +1568,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                           result,
                           symbolize_tool,
                           llvm_symbolizer,
-                          build_id_dirs=(),
-                          ids_txt=None,
-                          fuchsia_build_dir=None,
+                          debug_symbol_gcs_bucket,
                           symbolizer_output=None,
                           parent_step=None):
     """Analyzes a swarming.TaskResult and reports results as a step.
@@ -1569,11 +1578,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         analyze.
       symbolize_tool (Path): The path to the symbolize tool.
       llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
-      build_id_dirs (seq(Path)): A list of build-id directories.
-      ids_txt (Path|None): The path to the ids.txt file, which maps ELF
-        build-ids, to file paths.
-      fuchsia_build_dir (Path|None): The path to run symbolizer in, which
-        matches relative pathing in ids.txt.
+      debug_symbol_gcs_bucket (str): A GCS bucket hosting debug symbols.
       symbolizer_output (Path|None): A path to a file to write the symbolizer's
         stdout.
       parent_step (StepData|None): The step to attach logs to. Defaults to
@@ -1586,15 +1591,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     parent_step = parent_step or self.m.step.active_result
     if result.output:
       # Always symbolize the result output if present in this case.
-      with self.m.context(cwd=fuchsia_build_dir):
-        self.m.symbolize(
-            symbolize_tool=symbolize_tool,
-            ids_txt=ids_txt,
-            build_id_dirs=build_id_dirs,
-            llvm_symbolizer=llvm_symbolizer,
-            data=result.output,
-            symbolizer_output=symbolizer_output,
-            parent_step=parent_step)
+      self.m.symbolize(
+          symbolize_tool=symbolize_tool,
+          debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
+          llvm_symbolizer=llvm_symbolizer,
+          data=result.output,
+          symbolizer_output=symbolizer_output,
+          parent_step=parent_step)
     kernel_output_lines = result.output.split('\n')
     parent_step.presentation.logs['kernel log'] = kernel_output_lines
 

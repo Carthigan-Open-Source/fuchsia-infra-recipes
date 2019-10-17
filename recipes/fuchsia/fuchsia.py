@@ -183,7 +183,7 @@ def RunTestSteps(api, build_artifacts, spec):
       raise api.step.InfraFailure(
           'the secrets pipeline is only supported in CI and on QEMU')
 
-  all_results = api.testing.test_from_spec(spec.test, build_artifacts)
+  all_results = api.testing.test_from_spec(spec, build_artifacts)
 
   # Upload test results
   if spec.gcs_bucket and not tryjob:
@@ -317,7 +317,8 @@ def GenTests(api):
                 run_tests=True,
                 test_in_shards=True,
                 requires_secrets=False,
-                gcs_bucket=None):
+                gcs_bucket=None,
+                debug_symbol_gcs_bucket='debug-symbols'):
     test_spec = None
     if run_tests:
       test_spec = Fuchsia.Test(
@@ -350,6 +351,7 @@ def GenTests(api):
                 include_breakpad_symbols=False,
             ),
             test=test_spec,
+            debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
             gcs_bucket=gcs_bucket,
         ),
     )
