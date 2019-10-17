@@ -122,12 +122,14 @@ exec %s %s --sysroot=%s "$@"
       'CXXFLAGS': host_cflags,
   }
 
-  if api.platform.name != 'mac':
-    # TODO(mcgrathr): Our host toolchain is currently broken on non-Mac
-    # where we provide only static libc++.a that depends on other libraries
-    # but we require linking to them explicitly on the command line to
-    # satisfy libc++.a's implicit dependencies.
-    host_compiler_args['CXXFLAGS'] += ' -lpthread -ldl'
+  if api.platform.name == 'mac':
+    # Our host toolchain for Mac provides static libc++ but doesn't
+    # know how to link it in by itself.
+    host_compiler_args['CXXFLAGS'] += ' -nostdlib++'
+    host_compiler_args['LIBS'] = cipd_dir.join('lib', 'libc++.a')
+  else:
+    # Always link libc++ statically in case a shared library is available.
+    host_compiler_args['CXXFLAGS'] += ' -static-libstdc++'
 
   host_compiler_args = sorted(
       '%s=%s' % item for item in host_compiler_args.iteritems())
