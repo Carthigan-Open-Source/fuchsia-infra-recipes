@@ -55,9 +55,9 @@ def GenTests(api):
       api.test('cq_try') +
       api.buildbucket.try_build(
           git_repo='https://fuchsia.googlesource.com/cobalt') +
-      api.properties.tryserver(
+      api.properties(
           manifest='cobalt',
-             remote='https://fuchsia.googlesource.com/manifest',
+          remote='https://fuchsia.googlesource.com/manifest',
       ) +
       api.post_process(StatusSuccess)
   )  # yapf: disable

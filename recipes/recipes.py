@@ -342,7 +342,7 @@ def GenTests(api):
          build_data('fuchsia/try/cobalt-x64-linux', 'cobalt') +
          api.buildbucket.try_build(
              git_repo='https://fuchsia.googlesource.com/infra/recipes') +
-         api.properties.tryserver(
+         api.properties(
              manifest='manifest/minimal',
              remote='https://fuchsia.googlesource.com/infra/recipes',
          ))
