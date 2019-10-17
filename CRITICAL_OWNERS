@@ -1,8 +1,8 @@
 # Owners of the critical parts of this repository.
 # This file is meant to be included as needed using the syntax:
-# include /critical.OWNERS (this form is preferred)
-# or
-# file://critical.OWNERS (this form must be used with per-file)
+# file://CRITICAL_OWNERS (this form must be used with per-file)
+# TODO(fxb/38171): Use `include` imports instead of `file:`, once the recipe
+# roller supports it.
 # Keep sorted.
 atyfto@google.com
 garymm@google.com
