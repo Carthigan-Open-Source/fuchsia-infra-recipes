@@ -116,7 +116,7 @@
       "-root",
       "[START_DIR]/cipd/jiri",
       "-ensure-file",
-      "fuchsia/tools/jiri/${platform} git_revision:a14bbbc5a7fc482e3da045210b38f768fd7116b4",
+      "fuchsia/tools/jiri/${platform} git_revision:cb6782ce28e3b5dbdb3dbe872a666a8f922506f4",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -128,7 +128,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:a14\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:cb6\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/jiri/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
