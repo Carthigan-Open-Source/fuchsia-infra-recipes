@@ -1242,9 +1242,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     platform_dirname = '%s-x%d' % (self.m.platform.name, self.m.platform.bits)
     root_dir = build_results.checkout_root
 
-    # TODO(35609): Add to tool_paths.json manifest.
-    dart_binary_path = root_dir.join('topaz', 'tools', 'prebuilt-dart-sdk',
-                                     platform_dirname, 'bin', 'dart')
+    dart_binary_path = build_results.tool('dart')
     blobstats_src_dir = root_dir.join('scripts', 'blobstats')
     command = [
         dart_binary_path,

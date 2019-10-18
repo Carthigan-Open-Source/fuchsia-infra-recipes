@@ -2189,7 +2189,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/topaz/tools/prebuilt-dart-sdk/linux-x64/bin/dart",
+      "[START_DIR]/fuchsia/prebuilt/third_party/dart/linux_x64/dart",
       "--packages=[START_DIR]/fuchsia/scripts/blobstats/blobstats.packages",
       "[START_DIR]/fuchsia/scripts/blobstats/blobstats.dart",
       "--output=[CLEANUP]/blobstats"

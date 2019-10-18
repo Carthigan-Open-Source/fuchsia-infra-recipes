@@ -9,6 +9,7 @@ from recipe_engine.recipe_api import Property
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 DEPS = [
+    'infra/build',
     'infra/buildbucket_util',
     'infra/checkout',
     'infra/fuchsia',
@@ -273,8 +274,15 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
   )
 
   with api.step.nest('test sdk'):
-    # TODO(35609): Add to tool_paths.json.
-    bazel_path = checkout.root_dir.join('prebuilt', 'sdk', 'bazel', 'bazel')
+    # Generate tool_path.json to access bazel tool.
+    gn_results = api.build.gen(
+        checkout_root=checkout.root_dir,
+        fuchsia_build_dir=checkout.root_dir.join('out', 'default'),
+        target='x64',
+        build_type='debug',
+        product='products/bringup.gni',
+    )
+    bazel_path = gn_results.tool('bazel')
 
     api.python(
         'run tests',

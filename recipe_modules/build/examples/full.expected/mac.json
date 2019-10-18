@@ -3416,7 +3416,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/topaz/tools/prebuilt-dart-sdk/mac-x64/bin/dart",
+      "[START_DIR]/prebuilt/third_party/dart/mac_x64/dart",
       "--packages=[START_DIR]/scripts/blobstats/blobstats.packages",
       "[START_DIR]/scripts/blobstats/blobstats.dart",
       "--output=[CLEANUP]/blobstats"

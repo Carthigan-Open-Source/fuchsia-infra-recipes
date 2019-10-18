@@ -2906,7 +2906,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/topaz/tools/prebuilt-dart-sdk/linux-x64/bin/dart",
+      "[START_DIR]/prebuilt/third_party/dart/linux_x64/dart",
       "--packages=[START_DIR]/scripts/blobstats/blobstats.packages",
       "[START_DIR]/scripts/blobstats/blobstats.dart",
       "--output=[CLEANUP]/blobstats"

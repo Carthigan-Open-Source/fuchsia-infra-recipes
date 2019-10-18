@@ -176,7 +176,6 @@ def CreateQEMUTask(api, **kwargs):
       assert attempt.result
       result = attempt.result
 
-      # TODO(35609): Add to tool_paths.json.
       symbolize_tool = self._gn_results.tool('symbolize')
       clang_dir = PrebuiltPath(self._api, self._checkout_root, 'third_party',
                                'clang')

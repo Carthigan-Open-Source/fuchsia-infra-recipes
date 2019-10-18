@@ -19,7 +19,6 @@ DEPS = [
     'recipe_engine/json',
     'recipe_engine/file',
     'recipe_engine/path',
-    'recipe_engine/platform',
     'recipe_engine/properties',
     'recipe_engine/python',
     'recipe_engine/raw_io',
@@ -171,7 +170,7 @@ def gen_dartdoc(api, out_dir, docs_dir, cipd_dir):
     ])
 
 
-def gen_rustdoc(api, docs_dir, build_dir, platform):
+def gen_rustdoc(api, docs_dir, build_dir, gn_results):
   '''Generate rust output.
 
   The rustdoc script runs on GN targets. We find the Rust GN targets by finding
@@ -180,12 +179,11 @@ def gen_rustdoc(api, docs_dir, build_dir, platform):
   Args:
     docs_dir (Path) - The output directory for documentation.
     build_dir (Path) - The build directory.
-    platform (str) - Host platform.
+    gn_results (Object) - Result of a `gn gen` invocation in the fuchsia build.
   '''
   step_result = api.step(
       'gn desc', [
-          api.path['start_dir'].join('prebuilt', 'third_party', 'gn', platform,
-                                     'gn'),
+          gn_results.tool('gn'),
           'desc',
           build_dir,
           '//*',
@@ -224,17 +222,14 @@ def gen_rustdoc(api, docs_dir, build_dir, platform):
           build_dir,
       ])
 
-  # TODO(35609): Add tools to tool_paths.json.
-  rust_bin_dir = api.path['start_dir'].join('prebuilt', 'third_party', 'rust',
-                                            platform, 'bin')
   with api.context(
       env={
-          'RUSTC': rust_bin_dir.join('rustc'),
-          'RUSTDOC': rust_bin_dir.join('rustdoc')
+          'RUSTC': gn_results.tool('rustc'),
+          'RUSTDOC': gn_results.tool('rustdoc')
       },
       cwd=api.path['start_dir'].join('third_party', 'rust_crates')):
     api.step('cargo doc third_party/rust_crates',
-             [rust_bin_dir.join('cargo'), 'doc', '--target=x86_64-fuchsia'])
+             [gn_results.tool('cargo'), 'doc', '--target=x86_64-fuchsia'])
 
   # Move the output to the docs directory.
   step_result = api.step('move output to docs', [
@@ -247,7 +242,7 @@ def gen_rustdoc(api, docs_dir, build_dir, platform):
   step_result.presentation.logs['skipped'] = skipped
 
 
-def gen_fidldoc(api, build_dir, host_cpu, output_name, dry_run):
+def gen_fidldoc(api, build_dir, output_name, dry_run):
   '''Generate fidl output.
 
   The fidldoc tool runs on the all_fidl_json.txt file. Pushes the resulting
@@ -256,7 +251,6 @@ def gen_fidldoc(api, build_dir, host_cpu, output_name, dry_run):
   Args:
     docs_dir (Path) - The output directory for documentation (repository).
     build_dir (Path) - The build directory.
-    host_cpu (str) - Host CPU.
     output_name (str) - Output name of the directory.
     dry_run (str) - Run but don't push.
   '''
@@ -297,7 +291,7 @@ def gen_fidldoc(api, build_dir, host_cpu, output_name, dry_run):
       api.git.push(ref='HEAD:master')
 
 
-def gen_clang_doc(api, docs_dir, build_dir, gn_results, platform):
+def gen_clang_doc(api, docs_dir, build_dir, gn_results):
   '''Generate clang-doc output.
 
   clang-doc runs on the translation units specified in the compilation database
@@ -309,7 +303,6 @@ def gen_clang_doc(api, docs_dir, build_dir, gn_results, platform):
     docs_dir (Path) - The output directory for documentation.
     build_dir (Path) - The build directory.
     gn_results (Object) - Result of a `gn gen` invocation in the fuchsia build.
-    platform (str) - Host platform.
   '''
   with api.step.nest('filter compile commands'):
     white_list_dirs = ["third_party"]
@@ -376,30 +369,18 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
   api.file.rmtree('remove old docs', docs_dir)
   api.file.copytree('copy resources', resources_dir, docs_dir)
 
-  cpu = {
-      'intel': {
-          32: '386',
-          64: 'x64',
-      },
-      'arm': {
-          32: 'armv6',
-          64: 'arm64',
-      },
-  }[api.platform.arch][api.platform.bits]
-  platform = '%s-%s' % (api.platform.name.replace('win', 'windows'), cpu)
-
   if 'dartdoc' in generators:
     with api.step.nest('dartdoc'):
       gen_dartdoc(api, out_dir, docs_dir, cipd_dir)
   if 'rustdoc' in generators:
     with api.step.nest('rustdoc'):
-      gen_rustdoc(api, docs_dir, gn_results.fuchsia_build_dir, platform)
+      gen_rustdoc(api, docs_dir, gn_results.fuchsia_build_dir, gn_results)
   if 'fidldoc' in generators:
     with api.step.nest('fidldoc'):
-      gen_fidldoc(api, gn_results.fuchsia_build_dir, cpu, output_name, dry_run)
+      gen_fidldoc(api, gn_results.fuchsia_build_dir, output_name, dry_run)
   if 'clangdoc' in generators:
     with api.step.nest('clangdoc'):
-      gen_clang_doc(api, docs_dir, api.path['start_dir'], gn_results, platform)
+      gen_clang_doc(api, docs_dir, api.path['start_dir'], gn_results)
 
   # Only deploy if running the default 'all' one, to avoid deploying partial docs to firebase.
   if not dry_run and output_name == "all":
@@ -414,7 +395,6 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
 
 
 def GenTests(api):
-
   yield (
       api.test('firebase_docs') +
       api.buildbucket.ci_build(
