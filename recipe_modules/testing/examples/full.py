@@ -69,12 +69,17 @@ PROPERTIES = {
             kind=str,
             help='Passed through to spec field Fuchsia.debug_symbol_gcs_bucket',
             default='debug-symbols'),
+    'test_async':
+        Property(
+            kind=bool,
+            help='Whether to call the deprecated_test_async method',
+            default=False),
 }
 
 
 def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
              requires_secrets, test_in_shards, upload_to_catapult,
-             collect_timeout_secs, debug_symbol_gcs_bucket):
+             collect_timeout_secs, debug_symbol_gcs_bucket, test_async):
   upload_results = bool(gcs_bucket)
   build_artifacts = api.build.BuildArtifacts.download(api, build_artifact_hash)
   build_artifacts.isolate(api)
@@ -92,7 +97,17 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
       debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
   )
 
-  all_results = api.testing.test_from_spec(spec, build_artifacts)
+  if test_async:
+    result = api.testing.deprecated_test_async(
+        build_artifacts,
+        pool=test_spec.pool,
+        debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
+        test_cmds=['runtests'],
+        device_type=device_type,
+    )()
+    all_results = [result]
+  else:
+    all_results = api.testing.test_from_spec(spec, build_artifacts)
 
   # Upload test results
   if upload_results:
@@ -174,13 +189,26 @@ def GenTests(api):
       'isolated_tests_test_failure',
       expect_failure=True,  # Failure steps injected below.
       steps=[
-          api.testing.task_step_data([
-              api.swarming.task_result(
-                  id='1', name='test', outputs=['out.tar']),
-          ]),
-          api.testing.test_step_data(failure=True),
-          api.step_data('task results.symbolize logs',
-                        api.raw_io.stream_output('bt1\nbt2\n'))
+          api.testing.task_step_data(
+              [
+                  api.swarming.task_result(
+                      id='1', name='test', outputs=['out.tar']),
+              ],
+              iteration=0,
+          ),
+          api.testing.task_step_data(
+              [
+                  api.swarming.task_result(
+                      id='2', name='test', outputs=['out.tar']),
+              ],
+              iteration=1,
+          ),
+          api.testing.test_step_data(failure=True, iteration=0),
+          api.testing.test_step_data(failure=True, iteration=1),
+          api.step_data('run tests.attempt 0.task results.symbolize logs',
+                        api.raw_io.stream_output('bt1\nbt2\n')),
+          api.step_data('run tests.attempt 1.task results.symbolize logs',
+                        api.raw_io.stream_output('bt1\nbt2\n')),
       ])
   yield api.testing.test(
       'isolated_tests_no_resource',
@@ -207,6 +235,19 @@ def GenTests(api):
                   output='KERNEL PANIC',
               ),
           ]),
+      ])
+  yield api.testing.test(
+      'retry_after_failure',
+      steps=[
+          api.testing.task_step_data(
+              [
+                  api.swarming.task_result(
+                      id='2', name='test', outputs=['out.tar']),
+              ],
+              iteration=1,
+          ),
+          api.testing.test_step_data(failure=True, iteration=0),
+          api.testing.test_step_data(failure=False, iteration=1),
       ])
   # Test case for generating test coverage
   yield api.testing.test(
@@ -680,3 +721,9 @@ def GenTests(api):
           test_task_data('Vim2'),
           api.testing.args_test_data('arm64'),
       ])
+
+  yield api.testing.test(
+      'async',
+      properties={'test_async': True},
+      enable_retries=False,
+  )

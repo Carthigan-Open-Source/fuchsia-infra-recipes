@@ -258,10 +258,13 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
 def GenTests(api):
   # Since the recipe above runs Fuchsia twice (for the "before" and "after"
   # builds), adjust the dummy output to contain two sets of results.
-  step = api.testing.task_step_data([
-      api.fuchsia.m.swarming.task_result(
-          id='1', name='test', outputs=['output.fs']),
-  ])
+  step = api.testing.task_step_data(
+      [
+          api.fuchsia.m.swarming.task_result(
+              id='1', name='test', outputs=['output.fs']),
+      ],
+      enable_retries=False,
+  )
   collect_step_names = [
       'collect results for "before" revision.boot 1 of 2.collect',
       'collect results for "before" revision.boot 2 of 2.collect',

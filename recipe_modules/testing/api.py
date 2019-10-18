@@ -119,6 +119,14 @@ class FuchsiaTestResults(object):
     return self._summary
 
   @property
+  def passed(self):
+    """Whether all the tests passed."""
+    for test in self.summary.get('tests', ()):
+      if test['result'] != self._TEST_RESULT_PASS:
+        return False
+    return True
+
+  @property
   def passed_test_outputs(self):
     """All entries in |self.outputs| for tests that passed."""
     return self._filter_outputs_by_test_result(self._TEST_RESULT_PASS)
@@ -869,6 +877,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
               build_artifacts=build_artifacts,
               debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
               pool=spec.test.pool,
+              max_attempts=spec.test.max_attempts,
               timeout_secs=spec.test.timeout_secs,
               swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
               swarming_expiration_timeout_secs=(
@@ -920,7 +929,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         self._report_test_result(test, output, passed=True)
 
   def _report_test_result(self, test, output, passed):
-    step_result = self.m.step(test, None)
+    name = test
+    if not passed:
+      # FlakeFetcher searches for the prefix "failed: " to find failed tests.
+      name = 'failed: ' + name
+    step_result = self.m.step(name, None)
     step_result.presentation.logs['stdio'] = output.split('\n')
     if not passed:
       step_result.presentation.status = self.m.step.FAILURE
@@ -1334,26 +1347,74 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             self.m.raw_io.output()).raw_io.output
     return secrets_map
 
-  def deprecated_test_async(self,
-                            build_artifacts,
-                            debug_symbol_gcs_bucket,
-                            pool,
-                            test_cmds,
-                            device_type,
-                            timeout_secs=40 * 60,
-                            swarming_expiration_timeout_secs=18000,
-                            swarming_io_timeout_secs=5 * 60,
-                            pave=True,
-                            requires_secrets=False,
-                            extra_dimensions=None):
-    """Tests a Fuchsia build on the specified device.
-
-    This can be done in two parts: It kicks off a swarming task and returns
-    a function that, when called, waits for the swarming task to complete
-    and returns the results from the task.
+  def deprecated_test(self, *args, **kwargs):
+    """Tests a Fuchsia build on the specified device with retries.
 
     Expects the build and artifacts to be at the same place they were at
     the end of the build.
+
+    Args (see _launch_and_collect_funcs for other args):
+      max_attempts (int): The tests will be run repeatedly until either
+        max_attempts is hit or all tests pass.
+
+    Returns:
+      A `FuchsiaTestResults` object corresponding to the last test attempt.
+    """
+    # Ideally this method's arguments would look like
+    # (self, *args, max_attempts=0, **kwargs)
+    # but Python 2 doesn't allow default keyword args after variable-length
+    # positional *args :(
+    max_attempts = kwargs.pop('max_attempts', 0)
+    if not max_attempts:
+      max_attempts = self.m.swarming_retry.DEFAULT_MAX_ATTEMPTS
+
+    launch, collect = self._launch_and_collect_funcs(*args, **kwargs)
+
+    test_results = None
+
+    # TODO(olivernewman): status='last' should cause this step to turn green as
+    # long as the *last* test attempt is green, but this isn't working (if the
+    # first attempt fails at the second passes, the build is marked as a
+    # failure). Figure out whether this will be resolved by using luci_runner.
+    with self.m.step.nest('run tests', status='last'):
+      for i in range(max_attempts):
+        with self.m.step.nest('attempt %d' % i) as attempt_presentation:
+          test_results = collect(launch())
+          if test_results.passed:
+            attempt_presentation.step_text = 'passed'
+            break
+          else:
+            attempt_presentation.step_text = 'failed'
+
+      return test_results
+
+  def deprecated_test_async(self, *args, **kwargs):
+    """Launches a swarming task to run Fuchsia tests.
+
+    Returns:
+      A function that, when invoked, waits for the tests to complete and
+      returns a `FuchsiaTestResults` object representing the completed test.
+    """
+    launch, collect = self._launch_and_collect_funcs(*args, **kwargs)
+    request_metadata = launch()
+    return lambda: collect(request_metadata)
+
+  def _launch_and_collect_funcs(
+      self,
+      build_artifacts,
+      debug_symbol_gcs_bucket,
+      pool,
+      test_cmds,
+      device_type,
+      timeout_secs=40 * 60,
+      swarming_expiration_timeout_secs=18000,
+      swarming_io_timeout_secs=5 * 60,
+      pave=True,
+      requires_secrets=False,
+      extra_dimensions=None,
+  ):
+    """Returns a function to launch Fuchsia tests and another to wait for
+    them to complete.
 
     Args:
       build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
@@ -1368,9 +1429,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       extra_dimensions (dict): Additional dimensions for swarming allocation
 
     Returns:
-      A function that, when invoked, waits for the tests to complete and
-      returns a FuchsiaTestResults object representing the completed test.
-
+      A two-tuple of functions:
+      - `launch`, which takes no arguments and launches a swarming task to
+        run tests against the given build artifacts. Returns a
+        `TaskRequestMetadata` object.
+      - `collect`, which takes the `TaskRequestMetadata` object returned by
+        launch` and blocks until the task is complete. It then processes the
+        results and returns a `FuchsiaTestResults` object representing the
+        completed tests.
     """
     assert test_cmds
     assert device_type
@@ -1436,11 +1502,12 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           extra_dimensions=extra_dimensions,
       )
 
-    with self.m.context(infra_steps=True):
-      request_metadata = self.m.swarming.trigger(
-          'trigger 1 task', [task], cancel_extra_tasks=True)
+    def launch():
+      with self.m.context(infra_steps=True):
+        return self.m.swarming.trigger(
+            'trigger 1 task', [task], cancel_extra_tasks=True)
 
-    def collect_and_process_func():
+    def collect_and_process(request_metadata):
       with self.m.context(infra_steps=True):
         output_dir = self.m.path.mkdtemp('swarming')
         results = self.m.swarming.collect(
@@ -1496,10 +1563,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         self.analyze_test_results(test_results)
         return test_results
 
-    return collect_and_process_func
-
-  def deprecated_test(self, *args, **kwargs):
-    return self.deprecated_test_async(*args, **kwargs)()
+    return launch, collect_and_process
 
   def _test_in_shards(
       self,
@@ -1615,7 +1679,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     try:
       result.analyze()
-    except:
+    except self.m.step.StepFailure:
       self._present_task_errors(result, parent_step)
       raise
 

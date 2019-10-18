@@ -207,6 +207,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       test_cmds=test_cmds,
       device_type=device_type,
       extra_dimensions=extra_dimensions,
+      max_attempts=1,  # Don't retry tests in case of failures.
   )
 
   # Upload results for all of the benchmarks that ran successfully.
@@ -321,6 +322,7 @@ def GenTests(api):
       ),
       steps=[
           buildbucket_get_response,
-          api.step_data('extract results', api.raw_io.output_dir({})),
+          api.step_data('run tests.attempt 0.extract results',
+                        api.raw_io.output_dir({})),
       ],
   )

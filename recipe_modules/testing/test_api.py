@@ -14,6 +14,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
            expect_failure=False,
            properties=None,
            status=None,
+           enable_retries=True,
            steps=()):  # pragma: no cover
     """Returns a test case appropriate for yielding from GenTests().
 
@@ -55,8 +56,9 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
             id='1', name='test', outputs=outputs)
         # needed for checking serial log
         task_result['output_dir'] = 'output_dir'
-        extra_steps.append(self.task_step_data([task_result]))
-        extra_steps.append(self.test_step_data())
+        extra_steps.append(
+            self.task_step_data([task_result], enable_retries=enable_retries))
+        extra_steps.append(self.test_step_data(enable_retries=enable_retries))
       extra_steps.append(self.args_test_data())
 
     # Assemble the return value.
@@ -109,7 +111,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     """
     return self.m.testsharder.execute(step_name=step_name, shards=shards)
 
-  def task_step_data(self, task_results, step_name='collect'):
+  def task_step_data(self, task_results, iteration=0, enable_retries=True):
     """Returns mock step data for collecting Swarming test tasks.
 
     This should be only be used when not using sharding.
@@ -117,11 +119,16 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     Args:
       task_results (seq[StepTestData]): step test data to be used for the
         collect step.
-      step_name (str): name to use for step data
+      iteration (int): The retry index of this task.
+      enable_retries (bool): Whether this is one of potentially several test
+        task attempts.
 
     Returns:
       RecipeTestApi.step_data for the collect step.
     """
+    step_name = 'collect'
+    if enable_retries:
+      step_name = 'run tests.attempt %d.%s' % (iteration, step_name)
     return self.step_data(step_name, self.m.swarming.collect(task_results))
 
   def task_retry_step_data(self, task_results, iteration=0, attempt=None):
@@ -139,8 +146,6 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     Returns:
       RecipeTestApi.step_data for the collect step.
     """
-    prefix = 'launch/collect.%d' % iteration
-
     launch_step_data = []
     for task in task_results:
       results = task['results']
@@ -165,7 +170,11 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
 
   # pylint: enable=unused-argument
 
-  def test_step_data(self, failure=False, shard_name='', iteration=0):
+  def test_step_data(self,
+                     failure=False,
+                     shard_name='',
+                     iteration=0,
+                     enable_retries=True):
     """Returns mock step data for test results.
 
     This should be used by any test which calls api.fuchsia.test*() and expects
@@ -186,6 +195,8 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
                                                                     shard_name)
     else:
       step_name = 'extract results'
+      if enable_retries:
+        step_name = 'run tests.attempt %d.%s' % (iteration, step_name)
 
     summary_json = self.m.json.dumps({
         'tests': [{
