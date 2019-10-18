@@ -710,17 +710,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       gn_args.append('build_info_version="{version}"'.format(
           version=checkout.release_version))
 
-    # Parse product & board out of their paths
-    # TODO(PKG-854): OTA tests fail due to a downgrade to a 0 byte blob because
-    # these were previously unset.  Only set for release builds until PKG-854
-    # is fixed.
-    if checkout.checkout_snapshot or checkout.release_version:
-      if product:
-        product_base = os.path.splitext(os.path.basename(product))[0]
-        gn_args.append('build_info_product="%s"' % product_base)
-      if board:
-        board_base = os.path.splitext(os.path.basename(board))[0]
-        gn_args.append('build_info_board="%s"' % board_base)
+    if product:
+      product_base = os.path.splitext(os.path.basename(product))[0]
+      gn_args.append('build_info_product="%s"' % product_base)
+    if board:
+      board_base = os.path.splitext(os.path.basename(board))[0]
+      gn_args.append('build_info_board="%s"' % board_base)
 
     if sdk_id:
       gn_args.append('sdk_id="%s"' % sdk_id)
