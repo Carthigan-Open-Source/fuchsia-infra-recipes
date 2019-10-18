@@ -54,8 +54,8 @@ def RunSteps(api, project, manifest, remote, lockfile_script):
     diff_after_script = api.git.diff()
     if diff_before_script != diff_after_script:  # pragma: no cover
       raise api.step.StepFailure(
-          'lockfiles are not properly updated, please run %s and resubmit your change'
-          % lockfile_script)
+          'lockfiles are not properly updated, please run {} and resubmit your change\nBefore:{}\nAfter:{}'
+          .format(lockfile_script, diff_before_script, diff_after_script))
 
 
 def GenTests(api):
