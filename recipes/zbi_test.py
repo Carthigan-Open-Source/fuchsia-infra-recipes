@@ -185,14 +185,14 @@ def CreateQEMUTask(api, **kwargs):
           clang_dir.join('lib', 'debug', '.build-id'),
       )
 
-      with self._api.step.nest(result.name) as result_step:
+      with self._api.step.nest(result.name) as presentation:
         with self._api.context(cwd=self._gn_results.fuchsia_build_dir):
           attempt.logs['symbolized log'] = self._api.symbolize(
               symbolize_tool=symbolize_tool,
               build_id_dirs=build_id_dirs,
               llvm_symbolizer=llvm_symbolizer,
               data=result.output,
-              parent_step=result_step)
+              presentation=presentation)
 
         attempt.logs['kernel log'] = result.output.split('\n')
 

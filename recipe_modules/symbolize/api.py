@@ -19,7 +19,7 @@ class SymbolizeApi(recipe_api.RecipeApi):
                build_id_dirs=(),
                debug_symbol_gcs_bucket=None,
                symbolizer_output=None,
-               parent_step=None):
+               presentation=None):
     """Invokes zircon's symbolization script to symbolize the given data.
 
     Args:
@@ -30,7 +30,8 @@ class SymbolizeApi(recipe_api.RecipeApi):
       build_id_dirs (seq(Path)): A list of build-id directories.
       debug_symbol_gcs_bucket (str): A GCS bucket hosting debug symbols.
       symbolizer_output: A string with the path to save the symbolizer output to.
-      parent_step (StepData|None): The step to add the symbolized logs to.
+      presentation (StepPresentation|None): The step presentation to add the
+        symbolized logs to.
 
     Returns:
       Symbolizer output, split into lines.
@@ -38,7 +39,7 @@ class SymbolizeApi(recipe_api.RecipeApi):
     assert build_id_dirs or debug_symbol_gcs_bucket,\
         'one of a build-id directory or debug_symbol_gcs_bucket must be supplied'
 
-    parent_step = parent_step or self.m.step.active_result
+    presentation = presentation or self.m.step.active_result.presentation
     symbolize_cmd = [
         symbolize_tool,
     ]
@@ -74,6 +75,6 @@ class SymbolizeApi(recipe_api.RecipeApi):
 
     symbolized_lines = symbolize_result.stdout.splitlines()
     if symbolized_lines:
-      parent_step.presentation.logs['symbolized logs'] = symbolized_lines
+      presentation.logs['symbolized logs'] = symbolized_lines
 
     return symbolized_lines

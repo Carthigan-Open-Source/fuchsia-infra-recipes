@@ -896,7 +896,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     return all_results
 
-  def analyze_test_results(self, test_results, presentation=None):
+  def _analyze_test_results(self, test_results, presentation=None):
     """Analyzes test results represented by FuchsiaTestResults objects
 
     Logs individual test results in separate steps.
@@ -916,7 +916,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     presentation.logs[TEST_SUMMARY_JSON] = raw_summary_log
 
     # Log the contents of each output file mentioned in the summary.
-    # Note this assumes the outputs are all valid unicode (See IN-656).
+    # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
     for output_name, output_path in test_results.summary.get('outputs',
                                                              {}).iteritems():
       output_str = test_results.outputs[output_path]
@@ -1373,18 +1373,21 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     test_results = None
 
     # TODO(olivernewman): status='last' should cause this step to turn green as
-    # long as the *last* test attempt is green, but this isn't working (if the
-    # first attempt fails at the second passes, the build is marked as a
-    # failure). Figure out whether this will be resolved by using luci_runner.
+    # long as the *last* test attempt is green, but this isn't working, at
+    # least not for led jobs (if the first attempt fails at the second passes,
+    # the build is marked as a failure). Figure out whether this will be
+    # resolved by using luci_runner.
     with self.m.step.nest('run tests', status='last'):
       for i in range(max_attempts):
         with self.m.step.nest('attempt %d' % i) as attempt_presentation:
-          test_results = collect(launch())
+          task = launch()
+          test_results = collect(task, presentation=attempt_presentation)
           if test_results.passed:
             attempt_presentation.step_text = 'passed'
             break
           else:
-            attempt_presentation.step_text = 'failed'
+            failed_count = len(test_results.failed_test_outputs)
+            attempt_presentation.step_text = '%d test(s) failed' % failed_count
 
       return test_results
 
@@ -1434,7 +1437,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         run tests against the given build artifacts. Returns a
         `TaskRequestMetadata` object.
       - `collect`, which takes the `TaskRequestMetadata` object returned by
-        launch` and blocks until the task is complete. It then processes the
+        launch` (and, optionally, a `StepPresentation` object to add logs
+        to). It blocks until the task is complete and then processes the
         results and returns a `FuchsiaTestResults` object representing the
         completed tests.
     """
@@ -1507,7 +1511,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         return self.m.swarming.trigger(
             'trigger 1 task', [task], cancel_extra_tasks=True)
 
-    def collect_and_process(request_metadata):
+    def collect_and_process(request_metadata, presentation=None):
       with self.m.context(infra_steps=True):
         output_dir = self.m.path.mkdtemp('swarming')
         results = self.m.swarming.collect(
@@ -1516,14 +1520,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         result = results[0]
 
       symbolizer_output = output_dir.join(self.m.symbolize.LOG)
-      with self.m.step.nest('task results') as task_result_step:
-        self.analyze_task_result(
+      with self.m.step.nest('task results'):
+        self._analyze_task_result(
             result=result,
             debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
             symbolize_tool=build_artifacts.symbolize_tool,
             llvm_symbolizer=build_artifacts.llvm_symbolizer,
             symbolizer_output=symbolizer_output,
-            parent_step=task_result_step,
+            presentation=presentation,
         )
 
       with self.m.context(infra_steps=True):
@@ -1560,7 +1564,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             symbolizer_output=symbolizer_output,
             output_dir=output_dir,
         )
-        self.analyze_test_results(test_results)
+        self._analyze_test_results(test_results, presentation=presentation)
         return test_results
 
     return launch, collect_and_process
@@ -1628,13 +1632,15 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if test_runner:
       test_runner.raise_failures()
 
-  def analyze_task_result(self,
-                          result,
-                          symbolize_tool,
-                          llvm_symbolizer,
-                          debug_symbol_gcs_bucket,
-                          symbolizer_output=None,
-                          parent_step=None):
+  def _analyze_task_result(
+      self,
+      result,
+      symbolize_tool,
+      llvm_symbolizer,
+      debug_symbol_gcs_bucket,
+      symbolizer_output=None,
+      presentation=None,
+  ):
     """Analyzes a swarming.TaskResult and reports results as a step.
 
     Args:
@@ -1645,14 +1651,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       debug_symbol_gcs_bucket (str): A GCS bucket hosting debug symbols.
       symbolizer_output (Path|None): A path to a file to write the symbolizer's
         stdout.
-      parent_step (StepData|None): The step to attach logs to. Defaults to
-        `active_result`.
+      presentation (StepPresentation|None): The step presentation to attach
+        logs to. Defaults to `active_result.presentation`.
 
     Raises:
       A StepFailure if a kernel panic is detected or an InfraFailure if the
       swarming task failed for a different reason.
     """
-    parent_step = parent_step or self.m.step.active_result
+    presentation = presentation or self.m.step.active_result.presentation
     if result.output:
       # Always symbolize the result output if present in this case.
       self.m.symbolize(
@@ -1661,37 +1667,36 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           llvm_symbolizer=llvm_symbolizer,
           data=result.output,
           symbolizer_output=symbolizer_output,
-          parent_step=parent_step)
+          presentation=presentation)
     kernel_output_lines = result.output.split('\n')
-    parent_step.presentation.logs['kernel log'] = kernel_output_lines
+    presentation.logs['kernel log'] = kernel_output_lines
 
     # A kernel panic may be present in the logs even if the task timed out, so
     # check for that first.
     if 'KERNEL PANIC' in result.output:
-      parent_step.presentation.step_text = 'kernel panic'
-      parent_step.presentation.status = self.m.step.FAILURE
+      presentation.step_text = 'kernel panic'
+      presentation.status = self.m.step.FAILURE
       raise self.m.step.StepFailure(
           'Found kernel panic. See symbolized output for details.')
 
     if result.isolated_outputs:
-      parent_step.presentation.links[
-          'test_outputs'] = result.isolated_outputs.url
+      presentation.links['test outputs'] = result.isolated_outputs.url
 
     try:
       result.analyze()
     except self.m.step.StepFailure:
-      self._present_task_errors(result, parent_step)
+      self._present_task_errors(result, presentation)
       raise
 
-  def _present_task_errors(self, task_result, step):
-    """Updates the current step to reflect test task errors"""
+  def _present_task_errors(self, task_result, presentation):
+    """Updates text and status of the given step to reflect test task errors."""
     # If the task is in an unknown state or completed, but the executed command returned
     # a non-zero exit code, this points to a tooling failure.
     if task_result.state is None or task_result.state == self.m.swarming.TaskState.COMPLETED:
       text = 'tooling failure'  # pragma: no cover
     else:
       text = (task_result.state.name).replace('_', ' ').lower()
-    step.presentation.step_text = text
+    presentation.step_text = text
 
     # Report timeouts as red, not purple, as it is likelier that the task is
     # timing out due to a bug in the system under test.
@@ -1699,4 +1704,4 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       status = self.m.step.FAILURE  # pragma: no cover
     else:
       status = self.m.step.EXCEPTION
-    step.presentation.status = status
+    presentation.status = status

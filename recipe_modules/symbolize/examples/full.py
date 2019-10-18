@@ -2,7 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -63,7 +62,7 @@ def RunSteps(api, symbolize_tool, llvm_symbolizer, data, level, build_id_dirs,
         build_id_dirs=build_id_dirs,
         debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
         symbolizer_output=symbolizer_output,
-        parent_step=presentation)
+        presentation=presentation)
 
 
 def GenTests(api):
