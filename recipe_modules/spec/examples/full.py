@@ -164,10 +164,10 @@ def GenTests(api):
   yield (
       testbed.register(
           api,
-          name='bts',
+          name='subbuild',
           handler=ExpectSuccess,
           build=build_pb2.Build(
-              builder=build_pb2.BuilderID(builder=example_build.builder.builder + '-bts'),
+              builder=build_pb2.BuilderID(builder=example_build.builder.builder + '-subbuild'),
               input=example_build.input,
           )
       )  +

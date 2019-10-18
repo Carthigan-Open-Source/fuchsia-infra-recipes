@@ -84,12 +84,9 @@ class SpecApi(recipe_api.RecipeApi):
     # the input contains non utf-8 text which breaks logdog.
     build_msg = base64.b64encode(build.SerializeToString())
     builder_name = build.builder.builder
-    # Have builder-tester-split (-bts) builders use the same specs as the
-    # non-bts builders. This will help us avoid extra configuration, and
-    # avoid drift between the two sets of configuration.
-    # TOOD(fxb/9621): Remove this after the transition is over.
-    if builder_name.endswith('-bts') or builder_name.endswith('-bts-subbuild'):
-      builder_name = builder_name[:builder_name.index('-bts')]
+    # Have subbuilders use the same specs as the parent builders.
+    if builder_name.endswith('-subbuild'):
+      builder_name = builder_name[:builder_name.index('-subbuild')]
     # This path is relative to the git remote, and doesn't contain any local
     # directory placeholder, so it's safe to use os.path.join() rather than
     # the standard recipe idiom of <Path object>.join().

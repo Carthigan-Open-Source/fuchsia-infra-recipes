@@ -92,7 +92,7 @@
     ],
     "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
     "name": "build_init",
-    "stdin": "EgYaBC1idHN6QxJBChhmdWNoc2lhLmdvb2dsZXNvdXJjZS5jb20SB3Byb2plY3QaCWRlYWRiZWVmMSIRcmVmcy9oZWFkcy9tYXN0ZXI="
+    "stdin": "EgsaCS1zdWJidWlsZHpDEkEKGGZ1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbRIHcHJvamVjdBoJZGVhZGJlZWYxIhFyZWZzL2hlYWRzL21hc3Rlcg=="
   },
   {
     "cmd": [],
@@ -138,7 +138,7 @@
     ],
     "cwd": "[CLEANUP]/build_init_workspace_tmp_2",
     "name": "build_init (2)",
-    "stdin": "EgYaBC1idHN6QxJBChhmdWNoc2lhLmdvb2dsZXNvdXJjZS5jb20SB3Byb2plY3QaCWRlYWRiZWVmMSIRcmVmcy9oZWFkcy9tYXN0ZXI="
+    "stdin": "EgsaCS1zdWJidWlsZHpDEkEKGGZ1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbRIHcHJvamVjdBoJZGVhZGJlZWYxIhFyZWZzL2hlYWRzL21hc3Rlcg=="
   },
   {
     "name": "$result"
