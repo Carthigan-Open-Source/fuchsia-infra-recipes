@@ -294,7 +294,8 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
     )
 
   # Publish the core SDK.
-  if not publish:
+  # Include temporary workaround to only publish on refs/heads/master.
+  if not publish or build.input.gitiles_commit.ref != 'refs/heads/master':
     return
 
   if companion_images:
@@ -457,6 +458,13 @@ def GenTests(api):
       bucket='###global-integration-bucket###') + api.properties(
           revision=revision)
 
+  topaz_release_ci = topaz_properties + api.buildbucket.ci_build(
+      git_repo='https://fuchsia.googlesource.com/topaz',
+      git_ref='refs/heads/release',
+      revision=revision,
+      bucket='###global-integration-bucket###') + api.properties(
+          revision=revision)
+
   topaz_local_cq = topaz_properties + api.buildbucket.try_build()
 
   ci_subbuilds = api.buildbucket.simulated_collect_output(
@@ -538,6 +546,7 @@ def GenTests(api):
          ci_subbuilds)
   yield (api.test('global_ci') + topaz_global_ci + ci_subbuilds +
          ci_image_builds + companion_images_properties)
+  yield (api.test('release_ci') + topaz_release_ci + ci_subbuilds)
   yield (api.test('local_ci_build_failure') + topaz_global_ci +
          ci_subbuilds_failure)
   yield (api.test('local_ci_infra_failure') + topaz_global_ci +
