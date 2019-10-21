@@ -1353,7 +1353,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     Expects the build and artifacts to be at the same place they were at
     the end of the build.
 
-    Args (see _launch_and_collect_funcs for other args):
+    Args (see _launch_collect_process_funcs for other args):
       max_attempts (int): The tests will be run repeatedly until either
         max_attempts is hit or all tests pass.
 
@@ -1368,9 +1368,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if not max_attempts:
       max_attempts = self.m.swarming_retry.DEFAULT_MAX_ATTEMPTS
 
-    launch, collect = self._launch_and_collect_funcs(*args, **kwargs)
+    launch, collect, process = self._launch_collect_process_funcs(
+        *args, **kwargs)
 
     test_results = None
+    final_exception = None
 
     # TODO(olivernewman): status='last' should cause this step to turn green as
     # long as the *last* test attempt is green, but this isn't working, at
@@ -1380,14 +1382,24 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     with self.m.step.nest('run tests', status='last'):
       for i in range(max_attempts):
         with self.m.step.nest('attempt %d' % i) as attempt_presentation:
-          task = launch()
-          test_results = collect(task, presentation=attempt_presentation)
-          if test_results.passed:
-            attempt_presentation.step_text = 'passed'
-            break
+          task_result = collect(launch())
+          try:
+            test_results = process(
+                task_result, presentation=attempt_presentation)
+          except self.m.step.StepFailure as e:
+            final_exception = e
           else:
-            failed_count = len(test_results.failed_test_outputs)
-            attempt_presentation.step_text = '%d test(s) failed' % failed_count
+            final_exception = None
+            if test_results.passed:
+              attempt_presentation.step_text = 'passed'
+              break
+            else:
+              failed_count = len(test_results.failed_test_outputs)
+              attempt_presentation.step_text = ('%d test(s) failed' %
+                                                failed_count)
+
+      if final_exception:
+        raise final_exception  # pylint: disable=raising-bad-type
 
       return test_results
 
@@ -1398,11 +1410,12 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       A function that, when invoked, waits for the tests to complete and
       returns a `FuchsiaTestResults` object representing the completed test.
     """
-    launch, collect = self._launch_and_collect_funcs(*args, **kwargs)
+    launch, collect, process = self._launch_collect_process_funcs(
+        *args, **kwargs)
     request_metadata = launch()
-    return lambda: collect(request_metadata)
+    return lambda: process(collect(request_metadata))
 
-  def _launch_and_collect_funcs(
+  def _launch_collect_process_funcs(
       self,
       build_artifacts,
       debug_symbol_gcs_bucket,
@@ -1416,8 +1429,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       requires_secrets=False,
       extra_dimensions=None,
   ):
-    """Returns a function to launch Fuchsia tests and another to wait for
-    them to complete.
+    """Returns 3-tuple of functions to launch Fuchsia tests, wait for them to
+    complete, and process the results.
 
     Args:
       build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
@@ -1438,9 +1451,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         `TaskRequestMetadata` object.
       - `collect`, which takes the `TaskRequestMetadata` object returned by
         launch` (and, optionally, a `StepPresentation` object to add logs
-        to). It blocks until the task is complete and then processes the
-        results and returns a `FuchsiaTestResults` object representing the
-        completed tests.
+        to). It blocks until the task is complete and returns a swarming
+        `TaskResult`.
+      - `process`, which processes the results and returns a
+        `FuchsiaTestResults` object representing the completed tests.
     """
     assert test_cmds
     assert device_type
@@ -1506,23 +1520,31 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           extra_dimensions=extra_dimensions,
       )
 
+    # This directory gets passed into `collect()`, but unfortunately the
+    # `output_dir` attribute of the `TaskResult` returned by `collect()` is
+    # a subdirectory of this output dir (to ensure that different tasks'
+    # outputs do not collide when calling `api.swarming.collect()` with many
+    # tasks). So we make this variable in-scope for all three functions so that
+    # `process()` can use it as the output dir for the test results object.
+    output_dir = self.m.path.mkdtemp('swarming')
+
     def launch():
       with self.m.context(infra_steps=True):
         return self.m.swarming.trigger(
             'trigger 1 task', [task], cancel_extra_tasks=True)
 
-    def collect_and_process(request_metadata, presentation=None):
+    def collect(request_metadata):
       with self.m.context(infra_steps=True):
-        output_dir = self.m.path.mkdtemp('swarming')
         results = self.m.swarming.collect(
             'collect', tasks=request_metadata, output_dir=output_dir)
         assert len(results) == 1, 'len(%s) != 1' % repr(results)
-        result = results[0]
+        return results[0]
 
+    def process(task_result, presentation=None):
       symbolizer_output = output_dir.join(self.m.symbolize.LOG)
       with self.m.step.nest('task results'):
         self._analyze_task_result(
-            result=result,
+            result=task_result,
             debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
             symbolize_tool=build_artifacts.symbolize_tool,
             llvm_symbolizer=build_artifacts.llvm_symbolizer,
@@ -1537,10 +1559,12 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         # was returned in, to a Path object pointing to its location on the
         # local disk. For each of the above tasks, there should be exactly
         # one output.
-        assert len(result.outputs) == 1, 'len(%s) != 1' % repr(result.outputs)
-        archive_name, archive_path = result.outputs.items()[0]
+        assert len(task_result.outputs) == 1, 'len(%s) != 1' % repr(
+            task_result.outputs)
+        archive_name, archive_path = task_result.outputs.items()[0]
 
-        test_results_dir = self.results_dir_on_host.join('target', result.id)
+        test_results_dir = self.results_dir_on_host.join(
+            'target', task_result.id)
         test_results_map = self._extract_test_results_archive(
             step_name='extract results',
             is_minfs=device_type == 'QEMU',
@@ -1555,10 +1579,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
       with self.m.step.nest('all test results'):
         test_results = self.FuchsiaTestResults(
-            env_name=result.name,
+            env_name=task_result.name,
             from_fuchsia=True,
             results_dir=test_results_dir,
-            zircon_kernel_log=result.output,
+            zircon_kernel_log=task_result.output,
             outputs=test_results_map,
             api=self.m,
             symbolizer_output=symbolizer_output,
@@ -1567,7 +1591,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         self._analyze_test_results(test_results, presentation=presentation)
         return test_results
 
-    return launch, collect_and_process
+    return launch, collect, process
 
   def _test_in_shards(
       self,

@@ -215,40 +215,99 @@ def GenTests(api):
       status='infra_failure',
       expect_failure=True,  # Failure step injected below.
       steps=[
-          api.testing.task_step_data([
-              api.swarming.task_result(
-                  id='1',
-                  name='test',
-                  state=api.swarming.TaskState.NO_RESOURCE,
-              ),
-          ]),
+          api.testing.task_step_data(
+              [
+                  api.swarming.task_result(
+                      id='1',
+                      name='test',
+                      state=api.swarming.TaskState.NO_RESOURCE,
+                  ),
+              ],
+              iteration=0,
+          ),
+          api.testing.task_step_data(
+              [
+                  api.swarming.task_result(
+                      id='2',
+                      name='test',
+                      state=api.swarming.TaskState.NO_RESOURCE,
+                  ),
+              ],
+              iteration=1,
+          ),
       ])
   yield api.testing.test(
       'isolated_tests_kernel_panic',
       expect_failure=True,  # Failure step injected below.
       steps=[
-          api.testing.task_step_data([
-              api.swarming.task_result(
-                  id='1',
-                  name='test',
-                  state=api.swarming.TaskState.TIMED_OUT,
-                  output='KERNEL PANIC',
-              ),
-          ]),
-      ])
+          api.testing.task_step_data(
+              [
+                  api.swarming.task_result(
+                      id='1',
+                      name='test',
+                      state=api.swarming.TaskState.TIMED_OUT,
+                      output='KERNEL PANIC',
+                  ),
+              ],
+              iteration=0,
+          ),
+          api.testing.task_step_data(
+              [
+                  api.swarming.task_result(
+                      id='2',
+                      name='test',
+                      state=api.swarming.TaskState.TIMED_OUT,
+                      output='KERNEL PANIC',
+                  ),
+              ],
+              iteration=1,
+          ),
+      ],
+  )
   yield api.testing.test(
       'retry_after_failure',
       steps=[
           api.testing.task_step_data(
               [
                   api.swarming.task_result(
-                      id='2', name='test', outputs=['out.tar']),
+                      id='2',
+                      name='test',
+                      outputs=['out.tar'],
+                  ),
               ],
               iteration=1,
           ),
           api.testing.test_step_data(failure=True, iteration=0),
           api.testing.test_step_data(failure=False, iteration=1),
       ])
+  yield api.testing.test(
+      'retry_after_timeout',
+      steps=[
+          api.testing.task_step_data(
+              [
+                  api.swarming.task_result(
+                      id='1',
+                      name='test',
+                      state=api.swarming.TaskState.TIMED_OUT,
+                      outputs=[],
+                  ),
+              ],
+              iteration=0,
+          ),
+          api.testing.task_step_data(
+              [
+                  api.swarming.task_result(
+                      id='2',
+                      name='test',
+                      outputs=['out.tar'],
+                  ),
+              ],
+              iteration=1,
+          ),
+          api.testing.test_step_data(failure=False, iteration=1),
+      ],
+      clear_default_steps=True,
+  )
   # Test case for generating test coverage
   yield api.testing.test(
       'upload_test_coverage',
