@@ -3,9 +3,9 @@
     "cmd": [],
     "name": "nest",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_END@symbolized logs@@@"
+      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_END@symbolized log@@@"
     ]
   },
   {

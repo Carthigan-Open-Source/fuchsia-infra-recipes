@@ -578,9 +578,9 @@
     "name": "launch/collect.0.process results.fuchsia-0000",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_END@symbolized logs@@@"
+      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_END@symbolized log@@@"
     ]
   },
   {
@@ -867,9 +867,9 @@
     "name": "launch/collect.1.process results.fuchsia-0000",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized logs@blah@@@",
-      "@@@STEP_LOG_END@symbolized logs@@@"
+      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_END@symbolized log@@@"
     ]
   },
   {

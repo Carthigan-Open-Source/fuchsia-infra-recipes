@@ -75,6 +75,6 @@ class SymbolizeApi(recipe_api.RecipeApi):
 
     symbolized_lines = symbolize_result.stdout.splitlines()
     if symbolized_lines:
-      presentation.logs['symbolized logs'] = symbolized_lines
+      presentation.logs['symbolized log'] = symbolized_lines
 
     return symbolized_lines
