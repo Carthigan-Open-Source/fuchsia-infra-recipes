@@ -5,13 +5,6 @@
 from recipe_engine.recipe_api import Property
 
 PROPERTIES = {
-    'experimental.cipd_max_threads':
-        Property(
-            help='Number of threads to use for extracting CIPD packages during checkouts',
-            param_name='cipd_max_threads',
-            kind=int,
-            default=1,
-        ),
     'experimental.resultstore':
         Property(
             help='Enables uploading test results to resultstore',

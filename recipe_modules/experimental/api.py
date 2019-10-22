@@ -22,10 +22,9 @@ class ExperimentalApi(recipe_api.RecipeApi):
   in production, it should be deleted from this module.
   """
 
-  def __init__(self, cipd_max_threads, resultstore, ssh_into_qemu,
-               upload_test_outputs, *args, **kwargs):
+  def __init__(self, resultstore, ssh_into_qemu, upload_test_outputs, *args,
+               **kwargs):
     super(ExperimentalApi, self).__init__(*args, **kwargs)
-    self._cipd_max_threads = cipd_max_threads
     self._resultstore = resultstore
     self._ssh_into_qemu = ssh_into_qemu
     self._upload_test_outputs = upload_test_outputs
@@ -44,8 +43,3 @@ class ExperimentalApi(recipe_api.RecipeApi):
   @property
   def upload_test_outputs(self):
     return self._upload_test_outputs
-
-  # fxb/38612
-  @property
-  def cipd_max_threads(self):
-    return self._cipd_max_threads
