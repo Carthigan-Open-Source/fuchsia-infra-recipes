@@ -45,11 +45,11 @@ PROPERTIES = {
             kind=str,
             default='debug-symbols',
             help='Jiri attribute to match debug symbol packages'),
-    'debug_symbol_gcs_bucket':
+    'debug_symbol_gcs_buckets':
         Property(
-            kind=str,
-            default=None,
-            help='GCS bucket to upload debug symbols upon successful roll'),
+            kind=List(str),
+            default=(),
+            help='GCS buckets to upload debug symbols upon successful roll'),
     'lockfiles':
         Property(
             kind=List(str),
@@ -102,7 +102,7 @@ def GetTagsFromCIPD(api, cipd_pkg, tag, ref):
 
 def FetchAndUploadDebugSymbols(api, project, import_in, remote, project_dir,
                                packages, debug_symbol_attribute,
-                               debug_symbol_gcs_bucket):
+                               debug_symbol_gcs_buckets):
   """
   Fetch debug symbol archives, unpack them, and upload debug symbols.
 
@@ -114,7 +114,7 @@ def FetchAndUploadDebugSymbols(api, project, import_in, remote, project_dir,
     project_dir (Path): Project root path of $import_in.
     packages (seq(str)): The list of CIPD packages updated in $import_in.
     debug_symbol_attribute (str): Jiri attribute to match debug symbol packages.
-    debug_symbol_gcs_bucket (str): GCS bucket to upload debug symbols to.
+    debug_symbol_gcs_buckets (seq(str)): GCS buckets to upload debug symbols to.
   """
   with api.context(infra_steps=True):
     api.jiri.init(
@@ -184,12 +184,13 @@ def FetchAndUploadDebugSymbols(api, project, import_in, remote, project_dir,
       )
       build_id_dirs.append(output_dir)
 
-  api.upload_debug_symbols(
-      step_name='upload debug symbols',
-      upload_debug_symbols_path=gn_results.tool('upload_debug_symbols'),
-      bucket=debug_symbol_gcs_bucket,
-      build_id_dirs=build_id_dirs,
-  )
+  for debug_symbol_gcs_bucket in debug_symbol_gcs_buckets:
+    api.upload_debug_symbols(
+        step_name='upload debug symbols',
+        upload_debug_symbols_path=gn_results.tool('upload_debug_symbols'),
+        bucket=debug_symbol_gcs_bucket,
+        build_id_dirs=build_id_dirs,
+    )
 
 
 def _get_platform_specific_packages(package, output):
@@ -219,8 +220,8 @@ def _append_urls(packages, old_version, new_version):
 
 
 def RunSteps(api, project, manifest, remote, import_in, packages,
-             debug_symbol_attribute, debug_symbol_gcs_bucket, lockfiles, dry_run,
-             tag, ref, owners):
+             debug_symbol_attribute, debug_symbol_gcs_buckets, lockfiles,
+             dry_run, tag, ref, owners):
   with api.context(infra_steps=True):
     if owners:
       owners_step = api.step('owners', None)
@@ -307,7 +308,7 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
     )
 
   # If roll succeeded, upload any debug symbols that were rolled.
-  if rolled and debug_symbol_gcs_bucket:
+  if rolled and debug_symbol_gcs_buckets:
     with api.step.nest('fetch and upload debug symbols'):
       FetchAndUploadDebugSymbols(
           api=api,
@@ -317,7 +318,7 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
           project_dir=project_dir,
           packages=packages,
           debug_symbol_attribute=debug_symbol_attribute,
-          debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
+          debug_symbol_gcs_buckets=debug_symbol_gcs_buckets,
       )
 
 
@@ -352,7 +353,7 @@ def GenTests(api):
       remote='https://fuchsia.googlesource.com',
       import_in='chromium/chromium',
       packages=default_packages + debug_symbol_packages,
-      debug_symbol_gcs_bucket='debug-symbols-archive',
+      debug_symbol_gcs_buckets=('foo-bucket', 'bar-bucket'),
       lockfiles=default_lockfiles,
   )
 
