@@ -1723,6 +1723,7 @@
       "1000",
       "[START_DIR]/fuchsia"
     ],
+    "infra_step": true,
     "name": "build and launch tests for \"before\" revision.upload debug symbols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -3607,6 +3608,7 @@
       "1000",
       "[START_DIR]/fuchsia"
     ],
+    "infra_step": true,
     "name": "build and launch tests for \"after\" revision.upload debug symbols",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

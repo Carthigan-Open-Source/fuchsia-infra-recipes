@@ -276,6 +276,7 @@
       "60s",
       "[CLEANUP]/catapult_tmp_1/benchmark.catapult_json"
     ],
+    "infra_step": true,
     "name": "upload benchmark.catapult_json.catapult upload",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

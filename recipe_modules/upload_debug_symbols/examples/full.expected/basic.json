@@ -10,6 +10,7 @@
       "path/to/record.txt",
       "[START_DIR]/path/to/.build-id"
     ],
+    "infra_step": true,
     "name": "upload debug symbols"
   },
   {

@@ -1006,6 +1006,7 @@
       "60s",
       "[CLEANUP]/swarming_tmp_3/0/benchmark.catapult_json"
     ],
+    "infra_step": true,
     "name": "upload Vim2 test results.upload benchmark.catapult_json.catapult upload",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"

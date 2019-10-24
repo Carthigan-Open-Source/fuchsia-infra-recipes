@@ -43,4 +43,5 @@ class UploadDebugSymbolsApi(recipe_api.RecipeApi):
     if record is not None:
       step_args.extend(['-upload-record', record])
     step_args.extend(build_id_dirs)
-    return self.m.step(step_name, step_args)
+    with self.m.context(infra_steps=True):
+      return self.m.step(step_name, step_args)

@@ -3017,6 +3017,7 @@
       "[CLEANUP]/debug-binaries.txt",
       "[START_DIR]"
     ],
+    "infra_step": true,
     "name": "upload debug symbols"
   },
   {

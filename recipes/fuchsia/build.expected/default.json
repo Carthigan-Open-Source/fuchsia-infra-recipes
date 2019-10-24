@@ -1898,6 +1898,7 @@
       "[CLEANUP]/debug-binaries.txt",
       "[START_DIR]/fuchsia"
     ],
+    "infra_step": true,
     "name": "upload debug symbols"
   },
   {

@@ -27,7 +27,8 @@ class CatapultApi(recipe_api.RecipeApi):
     full_cmd = [self._catapult, subcommand] + flags
 
     name = kwargs.pop('name', 'catapult ' + subcommand)
-    return self.m.step(name, full_cmd, **kwargs)
+    with self.m.context(infra_steps=True):
+      return self.m.step(name, full_cmd, **kwargs)
 
   def ensure(self, version=None):
     with self.m.step.nest('ensure_catapult'):
