@@ -1,0 +1,20 @@
+[
+  {
+    "cmd": [
+      "git",
+      "describe",
+      "--tags",
+      "--exact-match",
+      "foo"
+    ],
+    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "name": "git describe"
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "Tag not_a_release_version is not a release version"
+    },
+    "name": "$result"
+  }
+]

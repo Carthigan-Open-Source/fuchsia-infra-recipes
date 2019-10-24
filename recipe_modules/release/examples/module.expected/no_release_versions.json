@@ -1,0 +1,56 @@
+[
+  {
+    "cmd": [
+      "git",
+      "describe",
+      "--tags",
+      "--exact-match",
+      "foo"
+    ],
+    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "name": "git describe"
+  },
+  {
+    "cmd": [],
+    "name": "get release versions on foo"
+  },
+  {
+    "cmd": [
+      "git",
+      "--no-pager",
+      "tag",
+      "--merged",
+      "foo"
+    ],
+    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "name": "get release versions on foo.git --no-pager",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "get release versions on foo (2)"
+  },
+  {
+    "cmd": [
+      "git",
+      "--no-pager",
+      "tag",
+      "--merged",
+      "foo"
+    ],
+    "cwd": "[CLEANUP]/tmp_tmp_1",
+    "name": "get release versions on foo (2).git --no-pager",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "No release versions found"
+    },
+    "name": "$result"
+  }
+]

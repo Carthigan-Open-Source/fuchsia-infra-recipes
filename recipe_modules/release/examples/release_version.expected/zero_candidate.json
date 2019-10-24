@@ -1,0 +1,33 @@
+[
+  {
+    "cmd": [],
+    "name": "RECIPE CRASH (Uncaught exception)",
+    "~followup_annotations": [
+      "@@@STEP_EXCEPTION@@@",
+      "The recipe has crashed at point 'Uncaught exception'!",
+      "",
+      "Traceback (most recent call last):",
+      "  File \"RECIPE_REPO[recipe_engine]/recipe_engine/internal/engine.py\", in run_steps",
+      "    raw_result = recipe_obj.run_steps(api, engine)",
+      "  File \"RECIPE_REPO[recipe_engine]/recipe_engine/internal/recipe_deps.py\", in run_steps",
+      "    properties_def, api=api)",
+      "  File \"RECIPE_REPO[recipe_engine]/recipe_engine/internal/property_invoker.py\", in invoke_with_properties",
+      "    arg_names, **additional_args)",
+      "  File \"RECIPE_REPO[recipe_engine]/recipe_engine/internal/property_invoker.py\", in _invoke_with_properties",
+      "    return callable_obj(*props, **additional_args)",
+      "  File \"RECIPE_REPO[infra]/recipe_modules/release/examples/release_version.py\", line 22, in RunSteps",
+      "    major=major, date=date, release=release, candidate=candidate)",
+      "  File \"RECIPE_REPO[infra]/recipe_modules/release/api.py\", line 36, in __init__",
+      "    self.candidate = candidate",
+      "  File \"RECIPE_REPO[infra]/recipe_modules/release/api.py\", line 95, in candidate",
+      "    '%s does not match regexp %s' % (value, self._CANDIDATE_REGEXP.pattern)",
+      "AssertionError: 0 does not match regexp ^[1-9][0-9]{0,9}$"
+    ]
+  },
+  {
+    "failure": {
+      "humanReason": "Uncaught Exception: AssertionError('0 does not match regexp ^[1-9][0-9]{0,9}$',)"
+    },
+    "name": "$result"
+  }
+]
