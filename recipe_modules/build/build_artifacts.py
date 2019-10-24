@@ -483,8 +483,8 @@ class _Isolator(object):
       for test in shard.tests:
         if test.os in ['linux', 'mac']:
           symlink_tree.register_link(
-              linkname=root.join(test.install_path),
-              target=inputs._fuchsia_build_dir.join(test.install_path),
+              linkname=root.join(test.path),
+              target=inputs._fuchsia_build_dir.join(test.path),
           )
       for dep in shard.deps:
         symlink_tree.register_link(

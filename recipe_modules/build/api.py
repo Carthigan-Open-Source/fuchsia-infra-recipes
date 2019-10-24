@@ -974,11 +974,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     if build_host_tests:
       for test_spec in gn_results.test_manifest:
         test = self.m.testsharder.Test.from_jsonish(test_spec['test'])
-        # Filter out zircon tests as well; we can assume those are built by
-        # other means, in the same way that we can expect target tests at
-        # that level to be built implicitly.
-        if test.os != 'fuchsia' and not test.install_path.startswith('..'):
-          targets.append(test.install_path)
+        if test.os != 'fuchsia':
+          targets.append(test.path)
 
     if build_generated_sources:
       zircon_targets.extend(gn_results.zircon_generated_sources)

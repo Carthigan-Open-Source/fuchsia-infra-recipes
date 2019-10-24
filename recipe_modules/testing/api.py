@@ -646,7 +646,7 @@ class _ShardedTestRunner(object):
   def _create_test_list(self, shard):
     test_locations = []
     for test in shard.tests:
-      test_locations.append(test.install_path)
+      test_locations.append(test.path)
     test_list_path = self._api.path['cleanup'].join('tests-%s' % shard.name)
     self._api.file.write_text(
         name='write test list',
@@ -1028,7 +1028,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if shard:
       for test in shard.tests:
         if test.os in ['linux', 'mac']:
-          register_link(test.install_path)
+          register_link(test.path)
       for dep in shard.deps:
         register_link(dep)
 

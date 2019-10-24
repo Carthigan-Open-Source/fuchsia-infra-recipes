@@ -48,7 +48,7 @@ def RunSteps(api, multipliers):
     shard.targets_fuchsia
     for test in shard.tests:
       test.name
-      test.install_path
+      test.path
       test.os
       test.command
   # pylint: enable=pointless-statement
@@ -63,7 +63,7 @@ def GenTests(api):
             tests=[
                 api.testsharder.test(
                     name='test1',
-                    install_path='/path/to/test1',
+                    path='/path/to/test1',
                     os='fuchsia',
                     command=['run', 'fuchsia-pkg://my-uri'],
                 )
@@ -75,7 +75,7 @@ def GenTests(api):
             tests=[
                 api.testsharder.test(
                     name='test2',
-                    install_path='/path/to/test2',
+                    path='/path/to/test2',
                     os='linux',
                     deps=['/path/to/a/runtime/dep'],
                 )
@@ -87,7 +87,7 @@ def GenTests(api):
             tests=[
                 api.testsharder.test(
                     name='test2',
-                    install_path='/path/to/test2',
+                    path='/path/to/test2',
                     os='linux',
                     deps=['/path/to/a/runtime/dep'],
                 )
@@ -103,13 +103,13 @@ def GenTests(api):
               tests=[
                   api.testsharder.test(
                       name='test1',
-                      install_path='/path/to/test1',
+                      path='/path/to/test1',
                       os='fuchsia',
                       command=['run', 'fuchsia-pkg://my-uri'],
                   ),
                   api.testsharder.test(
                       name='test1',
-                      install_path='/path/to/test1',
+                      path='/path/to/test1',
                       os='fuchsia',
                       command=['run', 'fuchsia-pkg://my-uri'],
                   ),
@@ -121,13 +121,13 @@ def GenTests(api):
               tests=[
                   api.testsharder.test(
                       name='test2',
-                      install_path='/path/to/test2',
+                      path='/path/to/test2',
                       os='linux',
                       deps=['/path/to/a/runtime/dep'],
                   ),
                   api.testsharder.test(
                       name='test2',
-                      install_path='/path/to/test2',
+                      path='/path/to/test2',
                       os='linux',
                       deps=['/path/to/a/runtime/dep'],
                   ),
