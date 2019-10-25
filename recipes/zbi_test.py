@@ -168,7 +168,10 @@ def CreateQEMUTask(api, **kwargs):
           '-use-kvm',
       ]  # yapf: disable
 
-      request = self._api.swarming.task_request().with_name(self.name)
+      env_name = '%s-%s' % (self._device_type, self._zbi_test['cpu'])
+      tags = {'test_environment_name': [env_name]}
+      request = self._api.swarming.task_request().with_name(
+          self.name).with_tags(tags)
       self._request = request.with_slice(0, request[0]
           .with_command(cmd)
           .with_isolated(isolated_hash)

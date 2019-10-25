@@ -800,9 +800,13 @@ class _ShardedTestRunner(object):
     isolated_hash = self._api.testing._isolate_build_artifacts(
         isolate_tree, build_artifacts, shard=shard, test_bot_cpu=test_bot_cpu)
 
+    env_name = '%s-%s' % (shard.device_type or shard.os, build_artifacts.target)
+    tags = {'test_environment_name': [env_name]}
+
     request = (self._api.swarming.task_request().
         with_name(shard.name).
-        with_service_account(shard.service_account)
+        with_service_account(shard.service_account).
+        with_tags(tags)
     ) #yapf: disable
     return request.with_slice(0, request[0].
       with_command(cmd).
@@ -1208,7 +1212,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     elif qemu_type == "QEMU":
       self.m.emu.add_qemu_to_ensure_file(ensure_file, subdir='qemu')
 
-    request = self.m.swarming.task_request().with_name(task_name)
+    env_name = '%s-%s' % (qemu_type, build_artifacts.target)
+    tags = {'test_environment_name': [env_name]}
+    request = self.m.swarming.task_request().with_name(task_name).with_tags(
+        tags)
     return (request.with_slice(0, request[0].
       with_command(botanist_cmd).
       with_isolated(isolated_hash).
@@ -1289,7 +1296,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     }
     dimensions.update(extra_dimensions)
 
-    request = self.m.swarming.task_request().with_name(task_name)
+    env_name = '%s-%s' % (device_type, build_artifacts.target)
+    tags = {'test_environment_name': [env_name]}
+    request = self.m.swarming.task_request().with_name(task_name).with_tags(
+        tags)
     return (request.with_slice(0, request[0].
       with_command(botanist_cmd).
       with_isolated(isolated_hash).
