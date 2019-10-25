@@ -16,13 +16,6 @@ def RunSteps(api):
   # Show help.
   api.catapult('help')
 
-  histogram_set_data = api.file.read_text(
-      name='read_histogam',
-      source=api.json.input({}),
-      test_data='{HISTOGRAM_SET}',
-  )
-  assert histogram_set_data == '{HISTOGRAM_SET}'
-
   # Upload a histogram set to the Catapult dashboard.
   result = api.catapult.upload(
       input_file=api.json.input({}),
