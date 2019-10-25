@@ -551,7 +551,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[CLEANUP]/build-artifacts_tmp_2/bootserver\": [\"[CLEANUP]/isolate_tmp_4/bootserver\"], \"[CLEANUP]/build-artifacts_tmp_2/fuchsia-QEMU.zbi\": [\"[CLEANUP]/isolate_tmp_4/fuchsia-QEMU.zbi\"], \"[CLEANUP]/build-artifacts_tmp_2/llvm_symbolizer\": [\"[CLEANUP]/isolate_tmp_4/llvm_symbolizer\"], \"[CLEANUP]/build-artifacts_tmp_2/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_4/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_2/x64/botanist\": [\"[CLEANUP]/isolate_tmp_4/botanist\"], \"[CLEANUP]/build-artifacts_tmp_2/x64/testrunner\": [\"[CLEANUP]/isolate_tmp_4/testrunner\"]}"
+      "{\"[CLEANUP]/build-artifacts_tmp_2/bootserver\": [\"[CLEANUP]/isolate_tmp_4/bootserver\"], \"[CLEANUP]/build-artifacts_tmp_2/fuchsia-QEMU.zbi\": [\"[CLEANUP]/isolate_tmp_4/fuchsia-QEMU.zbi\"], \"[CLEANUP]/build-artifacts_tmp_2/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_4/llvm-symbolizer\"], \"[CLEANUP]/build-artifacts_tmp_2/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_4/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_2/x64/botanist\": [\"[CLEANUP]/isolate_tmp_4/botanist\"], \"[CLEANUP]/build-artifacts_tmp_2/x64/testrunner\": [\"[CLEANUP]/isolate_tmp_4/testrunner\"]}"
     ],
     "infra_step": true,
     "name": "shard QEMU.create tree of build artifacts",
@@ -743,7 +743,7 @@
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",
-      "[CLEANUP]/build-artifacts_tmp_2/llvm_symbolizer",
+      "[CLEANUP]/build-artifacts_tmp_2/llvm-symbolizer",
       "-json-output",
       "/path/to/tmp/json"
     ],

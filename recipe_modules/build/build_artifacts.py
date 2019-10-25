@@ -82,7 +82,7 @@ class BuildArtifacts(object):
   DEFAULT_ISOLATED_LAYOUT = IsolatedLayout(
       fuchsia_build_dir='fuchsia',
       symbolize_tool='symbolize_tool',
-      llvm_symbolizer='llvm_symbolizer',
+      llvm_symbolizer='llvm-symbolizer',
       llvm_profdata='llvm_profdata',
       llvm_cov='llvm_cov',
       minfs='minfs',
