@@ -49,8 +49,9 @@ class BuildArtifacts(object):
       'IsolatedLayout',
       ('fuchsia_build_dir', 'symbolize_tool', 'llvm_symbolizer',
        'llvm_profdata', 'llvm_cov', 'minfs', 'zbi', 'covargs', 'botanist_x64',
-       'testrunner_x64', 'botanist_arm64', 'testrunner_arm64', 'args', 'images',
-       'shards', 'ids', 'authorized_key', 'private_key', 'secret_specs'),
+       'testrunner_x64', 'bootserver', 'botanist_arm64', 'testrunner_arm64',
+       'args', 'images', 'shards', 'ids', 'authorized_key', 'private_key',
+       'secret_specs'),
   )
 
   # The default layout to use when isolating BuildArtifacts. This results in the following
@@ -62,6 +63,7 @@ class BuildArtifacts(object):
   #     llvm_profdata
   #     llvm_cov
   #     minfs
+  #     bootserver
   #     zbi
   #     covargs
   #     x64/
@@ -84,6 +86,7 @@ class BuildArtifacts(object):
       llvm_profdata='llvm_profdata',
       llvm_cov='llvm_cov',
       minfs='minfs',
+      bootserver='bootserver',
       zbi='zbi',
       covargs='covargs',
       botanist_x64=os.path.join('x64', 'botanist'),
@@ -100,16 +103,17 @@ class BuildArtifacts(object):
   )
 
   def __init__(self, fuchsia_build_dir, symbolize_tool, llvm_symbolizer,
-               llvm_profdata, llvm_cov, minfs, zbi, covargs, botanist_x64,
-               testrunner_x64, botanist_arm64, testrunner_arm64, target, board,
-               product, variants, build_type, images, shards, ids,
-               authorized_key, private_key, secret_specs):
+               llvm_profdata, llvm_cov, minfs, bootserver, zbi, covargs,
+               botanist_x64, testrunner_x64, botanist_arm64, testrunner_arm64,
+               target, board, product, variants, build_type, images, shards,
+               ids, authorized_key, private_key, secret_specs):
     self._fuchsia_build_dir = fuchsia_build_dir
     self._symbolize_tool = symbolize_tool
     self._llvm_symbolizer = llvm_symbolizer
     self._llvm_profdata = llvm_profdata
     self._llvm_cov = llvm_cov
     self._minfs = minfs
+    self._bootserver = bootserver
     self._zbi = zbi
     self._covargs = covargs
     self._botanist_x64 = botanist_x64
@@ -243,6 +247,11 @@ class BuildArtifacts(object):
   def minfs(self):
     """The path to the minfs tool."""
     return self._minfs
+
+  @property
+  def bootserver(self):
+    """The path to the bootserver tool."""
+    return self._bootserver
 
   @property
   def zbi(self):
@@ -387,6 +396,7 @@ class _Isolator(object):
         llvm_profdata=build_artifacts_dir.join(self._layout.llvm_profdata),
         llvm_cov=build_artifacts_dir.join(self._layout.llvm_cov),
         minfs=build_artifacts_dir.join(self._layout.minfs),
+        bootserver=build_artifacts_dir.join(self._layout.bootserver),
         zbi=build_artifacts_dir.join(self._layout.zbi),
         covargs=build_artifacts_dir.join(self._layout.covargs),
         botanist_x64=build_artifacts_dir.join(self._layout.botanist_x64),
@@ -435,6 +445,10 @@ class _Isolator(object):
     symlink_tree.register_link(
         linkname=root.join(layout.minfs),
         target=inputs.minfs,
+    )
+    symlink_tree.register_link(
+        linkname=root.join(layout.bootserver),
+        target=inputs.bootserver,
     )
     symlink_tree.register_link(
         linkname=root.join(layout.zbi),

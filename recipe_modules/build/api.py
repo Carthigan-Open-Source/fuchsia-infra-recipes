@@ -104,6 +104,7 @@ class FuchsiaBuildResults(object):
         minfs=self.tool('minfs'),
         zbi=self.tool('zbi'),
         covargs=self.tool('covargs'),
+        bootserver=self.tool('bootserver'),
         botanist_x64=self.tool('botanist', 'x64'),
         testrunner_x64=self.tool('testrunner', 'x64'),
         botanist_arm64=self.tool('botanist', 'arm64'),

@@ -166,7 +166,9 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         'dart', 'dartfmt', 'gn', 'go', 'gofmt', 'cargo', 'rustc', 'rustdoc',
         'rustfmt', 'yapf', 'bazel'
     ]
-    built_zircon_tools = ['fidl-lint', 'minfs', 'fvm', 'zbi', 'fidl-format']
+    built_zircon_tools = [
+        'fidl-lint', 'minfs', 'bootserver', 'fvm', 'zbi', 'fidl-format'
+    ]
     built_tools = [
         'symbolize', 'ninjatrace', 'covargs', 'testsharder', 'botanist',
         'testrunner', 'size_checker', 'upload_debug_symbols', 'artifactory'

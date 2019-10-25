@@ -1051,6 +1051,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         build_artifacts.botanist(test_bot_cpu),
         build_artifacts.testrunner(test_bot_cpu),
         build_artifacts.llvm_symbolizer,
+        build_artifacts.bootserver,
     ]:
       tool_name = self.m.path.basename(tool)
       isolate_tree.register_link(
