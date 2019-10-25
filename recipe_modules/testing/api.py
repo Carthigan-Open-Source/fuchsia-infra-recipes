@@ -816,6 +816,7 @@ class _ShardedTestRunner(object):
     """
     build = self._api.buildbucket.build
     commit = build.input.gitiles_commit
+    llvm_symbolizer = self._api.path.basename(build_artifacts.llvm_symbolizer)
     env_vars = dict(
         # `${ISOLATED_OUTDIR}` is a magic string that Swarming will replace
         # with a temporary directory into which files will be automatically
@@ -827,6 +828,11 @@ class _ShardedTestRunner(object):
         BUILD_PRODUCT=build_artifacts.product,
         BUILD_TARGET=build_artifacts.target,
         BUILDBUCKET_BUCKET=build.builder.bucket,
+
+        # Used for symbolization:
+        ASAN_SYMBOLIZER_PATH=llvm_symbolizer,
+        UBSAN_SYMBOLIZER_PATH=llvm_symbolizer,
+        LSAN_SYMBOLIZER_PATH=llvm_symbolizer,
 
         # Used by the catapult converter
         BUILD_CREATE_TIME=str(build.create_time.seconds),
@@ -1043,7 +1049,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     for tool in [
         build_artifacts.botanist(test_bot_cpu),
-        build_artifacts.testrunner(test_bot_cpu)
+        build_artifacts.testrunner(test_bot_cpu),
+        build_artifacts.llvm_symbolizer,
     ]:
       tool_name = self.m.path.basename(tool)
       isolate_tree.register_link(

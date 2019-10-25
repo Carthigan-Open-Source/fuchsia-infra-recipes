@@ -398,7 +398,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[CLEANUP]/build-artifacts_tmp_1/arm64/botanist\": [\"[CLEANUP]/isolate_tmp_4/botanist\"], \"[CLEANUP]/build-artifacts_tmp_1/arm64/testrunner\": [\"[CLEANUP]/isolate_tmp_4/testrunner\"], \"[CLEANUP]/build-artifacts_tmp_1/fuchsia-Vim2.zbi\": [\"[CLEANUP]/isolate_tmp_4/fuchsia-Vim2.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_4/netboot.zbi\"]}"
+      "{\"[CLEANUP]/build-artifacts_tmp_1/arm64/botanist\": [\"[CLEANUP]/isolate_tmp_4/botanist\"], \"[CLEANUP]/build-artifacts_tmp_1/arm64/testrunner\": [\"[CLEANUP]/isolate_tmp_4/testrunner\"], \"[CLEANUP]/build-artifacts_tmp_1/fuchsia-Vim2.zbi\": [\"[CLEANUP]/isolate_tmp_4/fuchsia-Vim2.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/llvm_symbolizer\": [\"[CLEANUP]/isolate_tmp_4/llvm_symbolizer\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_4/netboot.zbi\"]}"
     ],
     "infra_step": true,
     "name": "shard Vim2.create tree of build artifacts",
