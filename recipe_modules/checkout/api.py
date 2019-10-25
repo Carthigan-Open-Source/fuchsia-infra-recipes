@@ -621,25 +621,13 @@ class CheckoutApi(recipe_api.RecipeApi):
 
   def _get_release_version(self, path):
     """Get release version of checkout."""
-    with self.m.context(path.join('integration')):
-      head_tag = self.m.git.describe(
-          tags=True,
-          contains=False,
-          exact_match=True,
-          expected_num=1,
-      )[0]
-    match = re.match(
-        r'releases/(?P<version>\d+\.\d{8}\.\d+\.\d+)',
-        head_tag,
-    )
-    release_version_step_logs = self.m.step.active_result.presentation.logs
-    if not match:
-      raise self.m.step.StepFailure(
-          'Tag {head_tag} does not match release version format.'.format(
-              head_tag=head_tag))
-    version = match.group('version')
-    release_version_step_logs['release_version'] = [version]
-    return version
+    release_version = self.m.release.ref_to_release_version(
+        ref='HEAD', repo_path=path.join('integration'))
+    release_version_str = str(release_version).replace('releases/', '')
+    self.m.step.active_result.presentation.logs['release_version'] = [
+        release_version_str
+    ]
+    return release_version_str
 
   def finalize_checkout(self, path, snapshot_file, is_from_snapshot,
                         is_release_version, source_manifest):
@@ -662,7 +650,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     snapshot_step_logs = self.m.step.active_result.presentation.logs
     snapshot_step_logs['snapshot_contents'] = snapshot_contents.split('\n')
 
-    # If using a release version, get the release version.
+    # If using a release version, get release version string.
     release_version = (
         self._get_release_version(path) if is_release_version else None)
 

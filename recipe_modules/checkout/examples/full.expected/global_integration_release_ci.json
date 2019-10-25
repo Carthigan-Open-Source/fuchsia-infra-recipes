@@ -186,7 +186,7 @@
     "name": "checkout.git describe",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@release_version@0.20190603.0.0@@@",
+      "@@@STEP_LOG_LINE@release_version@0.20190603.0.1@@@",
       "@@@STEP_LOG_END@release_version@@@"
     ]
   },

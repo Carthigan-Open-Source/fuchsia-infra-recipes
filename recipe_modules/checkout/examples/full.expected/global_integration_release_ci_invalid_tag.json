@@ -193,7 +193,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Tag invalidtag does not match release version format."
+      "humanReason": "Tag invalidtag is not a release version"
     },
     "name": "$result"
   }

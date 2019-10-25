@@ -99,7 +99,7 @@ def GenTests(api):
   ) + api.buildbucket.ci_build(
       git_repo='https://fuchsia.googlesource.com/integration') + api.step_data(
           'checkout.git describe',
-          api.raw_io.stream_output('releases/0.20190603.0.0'))
+          api.raw_io.stream_output('releases/0.20190603.0.1'))
 
   yield api.checkout.test(
       'global_integration_release_ci_invalid_tag',
@@ -109,7 +109,7 @@ def GenTests(api):
           project='integration',
           bucket='global',
           is_release_version=True,
-      ),
+      )
   ) + api.buildbucket.ci_build(
       git_repo='https://fuchsia.googlesource.com/integration') + api.step_data(
           'checkout.git describe', api.raw_io.stream_output('invalidtag'))
