@@ -367,16 +367,29 @@
   },
   {
     "cmd": [
-      "[START_DIR]/breakpad/src/configure"
+      "./configure"
     ],
+    "cwd": "[START_DIR]/breakpad/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/depot_tools"
+      ]
+    },
+    "infra_step": true,
     "name": "configure"
   },
   {
     "cmd": [
       "make",
-      "[START_DIR]/breakpad/src/src/tools/linux/dump_syms/dump_syms",
-      "[START_DIR]/breakpad/src/src/tools/linux/symupload/sym_upload"
+      "src/tools/linux/dump_syms/dump_syms"
     ],
+    "cwd": "[START_DIR]/breakpad/src",
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/depot_tools"
+      ]
+    },
+    "infra_step": true,
     "name": "build"
   },
   {
@@ -384,7 +397,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"dump_syms/dump_syms\"}, {\"file\": \"symupload/sym_upload\"}, {\"version_file\": \".versions/breakpad.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/breakpad/${platform}\", \"root\": \"[START_DIR]/breakpad/src/src/tools/linux\"}",
+      "{\"data\": [{\"file\": \"dump_syms/dump_syms\"}, {\"version_file\": \".versions/breakpad.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/tools/breakpad/${platform}\", \"root\": \"[START_DIR]/breakpad/src/src/tools/linux\"}",
       "-out",
       "[CLEANUP]/breakpad.cipd",
       "-hash-algo",

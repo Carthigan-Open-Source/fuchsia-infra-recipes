@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building some Breakpad tools."""
 
+import os
+
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -85,20 +87,25 @@ def RunSteps(api, url, ref):
       ])
       api.step.active_result.presentation.properties['got_revision'] = revision
 
-  # Build the two required tools, dump_syms and sym_upload using configure and
-  # make.
-  build_dir = src_dir.join('src', 'tools', api.platform.name)
-  dump_syms_file = build_dir.join('dump_syms', 'dump_syms')
-  sym_upload_file = build_dir.join('symupload', 'sym_upload')
-  api.step('configure', [src_dir.join('configure')])
-  api.step('build', ['make', dump_syms_file, sym_upload_file])
+    # Build the two required tools, dump_syms and sym_upload using configure and
+    # make.
+    build_dir_relpath = ['src', 'tools', api.platform.name]
+    dump_syms_relpath = build_dir_relpath + ['dump_syms', 'dump_syms']
+    build_dir = src_dir.join(*build_dir_relpath)
+    dump_syms_file = src_dir.join(*dump_syms_relpath)
+    with api.context(cwd=src_dir):
+      api.step('configure', ['./configure'])
+      # make targets must be relative paths.
+      api.step('build', [
+            'make',
+            os.path.join(*dump_syms_relpath),
+      ])
 
   # Create a cipd package definition and then register the package.
   api.upload.cipd_package(
       'fuchsia/tools/breakpad/${platform}',
       build_dir, [
           api.upload.FilePath(dump_syms_file),
-          api.upload.FilePath(sym_upload_file)
       ], {'git_revision': revision},
       repository=url)
 
