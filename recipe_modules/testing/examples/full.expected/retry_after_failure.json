@@ -937,7 +937,9 @@
     "infra_step": true,
     "name": "check log test:serial.txt.read serial.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial.txt@@@"
     ]
   },
   {

@@ -539,7 +539,9 @@
     "infra_step": true,
     "name": "post_goma.read goma_stats.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@goma_stats.json@{}@@@",
+      "@@@STEP_LOG_END@goma_stats.json@@@"
     ]
   },
   {
@@ -628,7 +630,11 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "llvm-config.h"
+    "name": "llvm-config.h",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@llvm-config.h@#define LLVM_VERSION_STRING \"7.0.0svn\"@@@",
+      "@@@STEP_LOG_END@llvm-config.h@@@"
+    ]
   },
   {
     "cmd": [],

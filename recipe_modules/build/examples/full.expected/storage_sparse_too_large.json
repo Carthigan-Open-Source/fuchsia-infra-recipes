@@ -1397,7 +1397,9 @@
     "infra_step": true,
     "name": "build.build fuchsia.ninja.post_goma.read goma_stats.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@goma_stats.json@{}@@@",
+      "@@@STEP_LOG_END@goma_stats.json@@@"
     ]
   },
   {
@@ -2832,7 +2834,9 @@
     "infra_step": true,
     "name": "ninja.post_goma.read goma_stats.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@goma_stats.json@{}@@@",
+      "@@@STEP_LOG_END@goma_stats.json@@@"
     ]
   },
   {
@@ -3084,7 +3088,9 @@
     "infra_step": true,
     "name": "check filesystem sizes.read filesystem sizes",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@filesystem_sizes.json@[{\"debug_instructions\": \"debug instructions\", \"limit\": 100, \"name\": \"img-name\", \"value\": 101}]@@@",
+      "@@@STEP_LOG_END@filesystem_sizes.json@@@"
     ]
   },
   {

@@ -1448,7 +1448,9 @@
     "infra_step": true,
     "name": "post_goma.read goma_stats.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@goma_stats.json@{}@@@",
+      "@@@STEP_LOG_END@goma_stats.json@@@"
     ]
   },
   {
@@ -1546,7 +1548,11 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "Version.inc"
+    "name": "Version.inc",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@Version.inc@#define CLANG_VERSION_STRING \"8.0.0\"@@@",
+      "@@@STEP_LOG_END@Version.inc@@@"
+    ]
   },
   {
     "cmd": [

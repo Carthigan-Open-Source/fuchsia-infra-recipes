@@ -502,7 +502,11 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "read DEPS file for mini_chromium"
+    "name": "read DEPS file for mini_chromium",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@DEPS@invalid content@@@",
+      "@@@STEP_LOG_END@DEPS@@@"
+    ]
   },
   {
     "failure": {

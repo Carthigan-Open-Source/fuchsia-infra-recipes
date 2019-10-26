@@ -628,7 +628,8 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0000.check log serial.txt.read",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@"
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_END@serial.txt@@@"
     ]
   },
   {
@@ -738,7 +739,9 @@
     "infra_step": true,
     "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).read syslog.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@syslog.txt@@@"
     ]
   },
   {
@@ -755,7 +758,9 @@
     "infra_step": true,
     "name": "launch/collect.0.failed tasks.fuchsia-0000 (attempt 0).read serial.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial.txt@@@"
     ]
   },
   {
@@ -917,7 +922,8 @@
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0000.check log serial.txt.read",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@"
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_END@serial.txt@@@"
     ]
   },
   {
@@ -967,7 +973,9 @@
     "infra_step": true,
     "name": "launch/collect.1.failed tasks.fuchsia-0000 (attempt 1).read syslog.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@syslog.txt@@@"
     ]
   },
   {
@@ -984,7 +992,9 @@
     "infra_step": true,
     "name": "launch/collect.1.failed tasks.fuchsia-0000 (attempt 1).read serial.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial.txt@@@"
     ]
   },
   {
@@ -1083,7 +1093,9 @@
     "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).read syslog.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@syslog.txt@@@"
     ]
   },
   {
@@ -1100,7 +1112,9 @@
     "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 0 (fail).read serial.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial.txt@@@"
     ]
   },
   {
@@ -1137,7 +1151,9 @@
     "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 1 (fail).read syslog.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@syslog.txt@@@"
     ]
   },
   {
@@ -1154,7 +1170,9 @@
     "infra_step": true,
     "name": "failures.fuchsia-0000.attempt 1 (fail).read serial.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial.txt@@@"
     ]
   },
   {

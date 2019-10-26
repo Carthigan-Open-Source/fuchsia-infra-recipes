@@ -393,6 +393,7 @@
     "name": "checkout.read snapshot",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@snapshot@@@",
       "@@@STEP_LOG_LINE@snapshot_contents@@@@",
       "@@@STEP_LOG_END@snapshot_contents@@@"
     ]
@@ -1797,7 +1798,9 @@
     "infra_step": true,
     "name": "build.build fuchsia.ninja.post_goma.read goma_stats.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@goma_stats.json@{}@@@",
+      "@@@STEP_LOG_END@goma_stats.json@@@"
     ]
   },
   {
@@ -2391,7 +2394,8 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.check log serial.txt.read",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@"
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_END@serial.txt@@@"
     ]
   },
   {
@@ -2541,7 +2545,9 @@
     "infra_step": true,
     "name": "check log QEMU:serial.txt.read serial.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial.txt@@@"
     ]
   },
   {

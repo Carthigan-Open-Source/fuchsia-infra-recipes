@@ -778,7 +778,8 @@
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.check log serial.txt.read",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@"
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_END@serial.txt@@@"
     ]
   },
   {
@@ -1027,7 +1028,9 @@
     "infra_step": true,
     "name": "check log QEMU:serial.txt.read serial.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial.txt@@@"
     ]
   },
   {

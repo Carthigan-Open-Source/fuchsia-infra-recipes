@@ -502,7 +502,13 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "read DEPS file for mini_chromium"
+    "name": "read DEPS file for mini_chromium",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@DEPS@  'crashpad/third_party/mini_chromium/mini_chromium':@@@",
+      "@@@STEP_LOG_LINE@DEPS@      Var('chromium_git') + '/linux-syscall-support.git@' +@@@",
+      "@@@STEP_LOG_LINE@DEPS@      '8048ece6c16c91acfe0d36d1d3cc0890ab6e945c',@@@",
+      "@@@STEP_LOG_END@DEPS@@@"
+    ]
   },
   {
     "cmd": [
@@ -516,7 +522,13 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "read DEPS file for lss"
+    "name": "read DEPS file for lss",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@DEPS@  'crashpad/third_party/lss/lss':@@@",
+      "@@@STEP_LOG_LINE@DEPS@      Var('chromium_git') + '/linux-syscall-support.git@' +@@@",
+      "@@@STEP_LOG_LINE@DEPS@      '8048ece6c16c91acfe0d36d1d3cc0890ab6e945c',@@@",
+      "@@@STEP_LOG_END@DEPS@@@"
+    ]
   },
   {
     "cmd": [],

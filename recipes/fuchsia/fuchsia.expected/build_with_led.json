@@ -343,7 +343,8 @@
     "infra_step": true,
     "name": "build.read build.proto.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@build.proto.json@@@"
     ]
   },
   {

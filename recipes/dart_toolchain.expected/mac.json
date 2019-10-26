@@ -863,7 +863,9 @@
     "infra_step": true,
     "name": "post_goma.read goma_stats.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@goma_stats.json@{}@@@",
+      "@@@STEP_LOG_END@goma_stats.json@@@"
     ]
   },
   {
@@ -1085,7 +1087,11 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "read dart-sdk version"
+    "name": "read dart-sdk version",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@version@2.0.0-edge.301b5a1f16414bc031091eb214ddd6c589e6ed9a@@@",
+      "@@@STEP_LOG_END@version@@@"
+    ]
   },
   {
     "cmd": [

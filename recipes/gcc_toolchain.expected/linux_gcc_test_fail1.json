@@ -932,7 +932,10 @@
       ]
     },
     "infra_step": true,
-    "name": "gcc aarch64 gcc/testsuite/gcc/gcc.log"
+    "name": "gcc aarch64 gcc/testsuite/gcc/gcc.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@gcc.log@@@"
+    ]
   },
   {
     "cmd": [
@@ -952,7 +955,10 @@
       ]
     },
     "infra_step": true,
-    "name": "gcc aarch64 gcc/testsuite/g++/g++.log"
+    "name": "gcc aarch64 gcc/testsuite/g++/g++.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@g++.log@@@"
+    ]
   },
   {
     "cmd": [],
@@ -1046,7 +1052,9 @@
     "infra_step": true,
     "name": "post_goma.read goma_stats.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@goma_stats.json@{}@@@",
+      "@@@STEP_LOG_END@goma_stats.json@@@"
     ]
   },
   {

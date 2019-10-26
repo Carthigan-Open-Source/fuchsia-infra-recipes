@@ -545,7 +545,9 @@
     "infra_step": true,
     "name": "flutter/flutter.read flutter engine version",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@engine.version@xyz000@@@",
+      "@@@STEP_LOG_END@engine.version@@@"
     ]
   },
   {
@@ -1020,7 +1022,9 @@
     "infra_step": true,
     "name": "skia.read DEPS file for skia",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@DEPS@'skia_revision': 'abcdeabcdeabcdeabcdeabcdeabcdeabcdeabcde'@@@",
+      "@@@STEP_LOG_END@DEPS@@@"
     ]
   },
   {
@@ -1095,7 +1099,9 @@
     "infra_step": true,
     "name": "dart sdk.read DEPS file for dart",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@DEPS@'dart_revision': 'abcdeabcdeabcdeabcdeabcdeabcdeabcdeabcde'@@@",
+      "@@@STEP_LOG_END@DEPS@@@"
     ]
   },
   {

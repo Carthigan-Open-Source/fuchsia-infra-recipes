@@ -989,7 +989,10 @@
       ]
     },
     "infra_step": true,
-    "name": "gcc aarch64 gcc/testsuite/gcc/gcc.log"
+    "name": "gcc aarch64 gcc/testsuite/gcc/gcc.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@gcc.log@@@"
+    ]
   },
   {
     "cmd": [
@@ -1009,7 +1012,10 @@
       ]
     },
     "infra_step": true,
-    "name": "gcc aarch64 gcc/testsuite/g++/g++.log"
+    "name": "gcc aarch64 gcc/testsuite/g++/g++.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@g++.log@@@"
+    ]
   },
   {
     "cmd": [],
@@ -1118,7 +1124,10 @@
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
     "infra_step": true,
-    "name": "binutils x86_64 gas/testsuite/gas.log"
+    "name": "binutils x86_64 gas/testsuite/gas.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@gas.log@@@"
+    ]
   },
   {
     "cmd": [
@@ -1133,7 +1142,10 @@
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
     "infra_step": true,
-    "name": "binutils x86_64 binutils/binutils.log"
+    "name": "binutils x86_64 binutils/binutils.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@binutils.log@@@"
+    ]
   },
   {
     "cmd": [
@@ -1148,7 +1160,10 @@
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
     "infra_step": true,
-    "name": "binutils x86_64 ld/ld.log"
+    "name": "binutils x86_64 ld/ld.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@ld.log@@@"
+    ]
   },
   {
     "cmd": [
@@ -1163,7 +1178,10 @@
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
     "infra_step": true,
-    "name": "binutils x86_64 gold/testsuite/test-suite.log"
+    "name": "binutils x86_64 gold/testsuite/test-suite.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@test-suite.log@@@"
+    ]
   },
   {
     "cmd": [],
@@ -1259,7 +1277,9 @@
     "infra_step": true,
     "name": "post_goma.read goma_stats.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@goma_stats.json@{}@@@",
+      "@@@STEP_LOG_END@goma_stats.json@@@"
     ]
   },
   {
