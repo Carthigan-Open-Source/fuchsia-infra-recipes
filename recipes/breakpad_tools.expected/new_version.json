@@ -456,7 +456,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/breakpad/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/tools/breakpad/resolved-platform@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/breakpad/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

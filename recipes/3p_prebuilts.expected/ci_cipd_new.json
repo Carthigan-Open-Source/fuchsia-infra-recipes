@@ -356,7 +356,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/foo\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/foo@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/foo/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

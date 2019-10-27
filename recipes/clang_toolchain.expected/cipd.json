@@ -1633,7 +1633,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/clang/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/clang/linux-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/clang/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

@@ -1402,7 +1402,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/gcc/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/gcc/resolved-platform@https://chrome-infra-packages.appspot.com/p/fuchsia/gcc/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

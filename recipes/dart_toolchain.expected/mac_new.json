@@ -1160,7 +1160,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/dart-sdk/mac-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/dart-sdk/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/dart-sdk/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

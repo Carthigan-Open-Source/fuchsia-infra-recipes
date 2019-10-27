@@ -1701,7 +1701,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/json_validator/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/tools/json_validator/resolved-platform@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/json_validator/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

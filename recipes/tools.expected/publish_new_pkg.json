@@ -379,7 +379,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/tools/gndoc/linux-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/gndoc/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -492,7 +493,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/linux-arm64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/tools/gndoc/linux-arm64@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/gndoc/linux-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -605,7 +607,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/gndoc/mac-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/tools/gndoc/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/gndoc/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -722,7 +725,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/symbolizer/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/tools/symbolizer/linux-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/symbolizer/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -835,7 +839,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/symbolizer/linux-arm64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/tools/symbolizer/linux-arm64@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/symbolizer/linux-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -948,7 +953,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/symbolizer/mac-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/tools/symbolizer/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/symbolizer/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

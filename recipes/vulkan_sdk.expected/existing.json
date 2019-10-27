@@ -108,7 +108,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/vulkansdk/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/vulkansdk/linux-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/vulkansdk/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -220,7 +221,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/vulkansdk/mac-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/vulkansdk/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/vulkansdk/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

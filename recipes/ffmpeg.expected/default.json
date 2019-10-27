@@ -4219,7 +4219,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/lib/ffmpeg/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/lib/ffmpeg/fuchsia@https://chrome-infra-packages.appspot.com/p/fuchsia/lib/ffmpeg/fuchsia/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

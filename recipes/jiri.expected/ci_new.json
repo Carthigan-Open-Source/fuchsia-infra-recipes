@@ -362,7 +362,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/jiri/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/tools/jiri/linux-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/jiri/linux-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -567,7 +568,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/jiri/linux-arm64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/tools/jiri/linux-arm64@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/jiri/linux-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -727,7 +729,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/tools/jiri/mac-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/tools/jiri/mac-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/tools/jiri/mac-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

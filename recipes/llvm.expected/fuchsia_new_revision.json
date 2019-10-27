@@ -901,7 +901,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/lib/llvm/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/lib/llvm/fuchsia@https://chrome-infra-packages.appspot.com/p/fuchsia/lib/llvm/fuchsia/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {

@@ -504,7 +504,8 @@
       "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/go/linux-arm64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/go/linux-arm64@https://chrome-infra-packages.appspot.com/p/fuchsia/go/linux-arm64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
