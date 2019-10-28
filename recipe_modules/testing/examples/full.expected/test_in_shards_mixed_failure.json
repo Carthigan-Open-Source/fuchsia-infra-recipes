@@ -541,45 +541,6 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "/path/to/test1\n",
-      "[CLEANUP]/tests-fuchsia-0001"
-    ],
-    "infra_step": true,
-    "name": "shard fuchsia-0001.write test list",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tests-fuchsia-0001@/path/to/test1@@@",
-      "@@@STEP_LOG_END@tests-fuchsia-0001@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "mkdir /tmp/infra-test-output\nruntests -o /tmp/infra-test-output -f /boot/infra/shard.run",
-      "[CLEANUP]/runcmds-fuchsia-0001"
-    ],
-    "infra_step": true,
-    "name": "shard fuchsia-0001.write runcmds",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@runcmds-fuchsia-0001@mkdir /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds-fuchsia-0001@runtests -o /tmp/infra-test-output -f /boot/infra/shard.run@@@",
-      "@@@STEP_LOG_END@runcmds-fuchsia-0001@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
       "[\n  {\n    \"path\": \"/path/to/test1\", \n    \"os\": \"fuchsia\", \n    \"name\": \"test1\", \n    \"install_path\": \"/path/to/test1\"\n  }\n]",
       "[CLEANUP]/isolate_tmp_5/tests.json"
     ],
@@ -819,45 +780,6 @@
   {
     "cmd": [],
     "name": "shard fuchsia-0003"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "/path/to/test3\n",
-      "[CLEANUP]/tests-fuchsia-0003"
-    ],
-    "infra_step": true,
-    "name": "shard fuchsia-0003.write test list",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tests-fuchsia-0003@/path/to/test3@@@",
-      "@@@STEP_LOG_END@tests-fuchsia-0003@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "mkdir /tmp/infra-test-output\nruntests -o /tmp/infra-test-output -f /boot/infra/shard.run",
-      "[CLEANUP]/runcmds-fuchsia-0003"
-    ],
-    "infra_step": true,
-    "name": "shard fuchsia-0003.write runcmds",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@runcmds-fuchsia-0003@mkdir /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds-fuchsia-0003@runtests -o /tmp/infra-test-output -f /boot/infra/shard.run@@@",
-      "@@@STEP_LOG_END@runcmds-fuchsia-0003@@@"
-    ]
   },
   {
     "cmd": [

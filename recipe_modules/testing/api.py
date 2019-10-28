@@ -596,7 +596,8 @@ class _ShardedTestRunner(object):
       with self._api.step.nest('shard %s' % shard.name):
         # Copy the build_artifacts object to be modified for each shard.
         build_artifacts = copy.deepcopy(self._original_build_artifacts)
-        self._install_test_files(shard, build_artifacts)
+        if self._uses_legacy_qemu[shard.name]:
+          self._install_runtests_files(shard, build_artifacts)
         self.tasks.append(
             create_task(
                 api=self._api,
@@ -608,7 +609,12 @@ class _ShardedTestRunner(object):
                 targets_fuchsia=self._targets_fuchsia[shard.name],
             ))
 
-  def _install_test_files(self, shard, build_artifacts):
+  def _install_runtests_files(self, shard, build_artifacts):
+    """Creates the files used by runtests.
+
+    This is only necessary for legacy QEMU shards, which are the only shards
+    that use runtests.
+    """
     test_list_path = self._create_test_list(shard)
     runtests_file_bootfs_path = 'infra/shard.run'
     runcmds_path = self._api.path['cleanup'].join('runcmds-%s' % shard.name)
@@ -624,8 +630,7 @@ class _ShardedTestRunner(object):
     )
 
     # Create new zbi image for shard and update the associated image path.
-    if 'zircon-a' in build_artifacts.images and self._api.emu.is_emulator_type(
-        shard.device_type):
+    if 'zircon-a' in build_artifacts.images:
       shard_zbi_filename = 'fuchsia-%s.zbi' % shard.name
       shard_zbi_path = build_artifacts.fuchsia_build_dir.join(
           shard_zbi_filename)

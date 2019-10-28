@@ -297,45 +297,6 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "/path/to/test\n",
-      "[CLEANUP]/tests-Linux"
-    ],
-    "infra_step": true,
-    "name": "shard Linux.write test list",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tests-Linux@/path/to/test@@@",
-      "@@@STEP_LOG_END@tests-Linux@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "mkdir /tmp/infra-test-output\nruntests -o /tmp/infra-test-output -f /boot/infra/shard.run",
-      "[CLEANUP]/runcmds-Linux"
-    ],
-    "infra_step": true,
-    "name": "shard Linux.write runcmds",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@runcmds-Linux@mkdir /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds-Linux@runtests -o /tmp/infra-test-output -f /boot/infra/shard.run@@@",
-      "@@@STEP_LOG_END@runcmds-Linux@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
       "[\n  {\n    \"path\": \"/path/to/test\", \n    \"os\": \"linux\", \n    \"name\": \"test\", \n    \"install_path\": \"/path/to/test\"\n  }\n]",
       "[CLEANUP]/isolate_tmp_4/tests.json"
     ],
