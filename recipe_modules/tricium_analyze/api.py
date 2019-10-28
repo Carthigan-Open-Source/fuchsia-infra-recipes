@@ -202,6 +202,11 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     self._analyses_run.append('ClangFormat')
     self._diff_format('ClangFormat', filename)
 
+  def _capitalize_msg(self, message):
+    if not message or message[0].isupper():
+      return message
+    return message[0].upper() + message[1:]
+
   def _FidlLint(self, filename):
     assert self.checkout
     # Fidl test files are often purposefully use syntax that does not follow
@@ -231,11 +236,12 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
           stdout=self.m.json.output()).stdout
 
       for result in results:
-        capitalized_msg = result['message'].capitalize() + '.'
+        capitalized_msg = self._capitalize_msg(result['message']) + '.'
         capitalized_desc = ''
         for suggestion in result.get('suggestions', ()):
           if 'description' in suggestion:
-            capitalized_desc += suggestion['description'].capitalize() + '. '
+            capitalized_desc += self._capitalize_msg(
+                suggestion['description']) + '. '
         if capitalized_desc:
           capitalized_msg = capitalized_msg + ' ' + capitalized_desc[:-1]
         self.m.tricium.add_comment(
@@ -381,8 +387,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             # Add the comment to Tricium.
             self.m.tricium.add_comment(
                 'Lint/ClangTidy',
-                '%s: %s' %
-                (err['DiagnosticName'], err['DiagnosticMessage']['Message']),
+                '%s: %s' % (err['DiagnosticName'],
+                            err['DiagnosticMessage']['Message']),
                 # All file paths reported to tricium should be relative to the root of the git repo.
                 # The caller ensures that cwd is the root of the git repo.
                 os.path.relpath(
