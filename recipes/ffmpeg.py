@@ -60,6 +60,7 @@ def RunSteps(api):
           packages=['//third_party/ffmpeg:ffmpeg_variants'],
           ninja_targets=ninja_targets,
           variants=VARIANTS,
+          gn_args=['use_prebuilt_ffmpeg=false'],
           build_images=False,
       )
       with api.context(infra_steps=True):
