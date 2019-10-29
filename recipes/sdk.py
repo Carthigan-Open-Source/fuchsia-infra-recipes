@@ -163,6 +163,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
           api.buildbucket.schedule_request(
               builder=image_builder,
               properties=properties,
+              swarming_parent_run_id=api.swarming.task_id,
               # Leave unset to avoid overriding priority from configs.
               priority=None,
           ))
@@ -182,6 +183,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
         api.buildbucket.schedule_request(
             builder=builder_name,
             properties=properties,
+            swarming_parent_run_id=api.swarming.task_id,
             # Leave unset to avoid overriding priority from configs.
             priority=None,
         ))
