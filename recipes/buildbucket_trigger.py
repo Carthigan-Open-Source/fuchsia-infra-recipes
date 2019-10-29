@@ -30,14 +30,9 @@ PROPERTIES = {
 
 def RunSteps(api, builders, interval, timeout):
   api.buildbucket.run(
-      [
-          api.buildbucket.schedule_request(
-              builder, swarming_parent_run_id=api.swarming.task_id)
-          for builder in builders
-      ],
+      [api.buildbucket.schedule_request(builder) for builder in builders],
       collect_interval=interval,
-      timeout=timeout,
-  )
+      timeout=timeout)
 
 
 def GenTests(api):
