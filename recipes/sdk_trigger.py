@@ -1,7 +1,12 @@
 # Copyright 2019 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""Recipe for coordinating Fuchsia SDK build triggers."""
+"""Recipe for coordinating Fuchsia SDK build triggers.
+
+TODO(atyfto): This recipe is unused as of Oct. 2019 but may be useful in the
+future. Consider deleting the recipe if it becomes a maintenance burden
+before we have a concrete plan to use it.
+"""
 
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
