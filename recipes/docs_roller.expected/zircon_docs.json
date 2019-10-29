@@ -440,7 +440,7 @@
       "git",
       "commit",
       "-m",
-      "[gndoc] Update GN build arguments documentation\n\nTest: CQ\n\nChange-Id: Iabc123\n",
+      "[gndoc] Update GN build arguments documentation\n\n\nChange-Id: Iabc123\n",
       "-a"
     ],
     "name": "git commit"

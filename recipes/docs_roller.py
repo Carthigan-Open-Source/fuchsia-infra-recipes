@@ -11,7 +11,6 @@ TARGET_CPU = ['arm64', 'x64']
 COMMIT_MESSAGE = '''\
 [gndoc] Update GN build arguments documentation
 
-Test: CQ
 '''
 
 DEPS = [

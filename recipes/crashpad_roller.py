@@ -58,7 +58,6 @@ COMMIT_SUBJECT_TEMPLATE = """\
 
 {logs}
 
-Test: CQ
 """
 
 TEST_DEPS_DATA_TEMPLATE = """\
