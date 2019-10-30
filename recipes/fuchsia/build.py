@@ -131,7 +131,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
 
   collect_build_metrics = bool(upload_results)
   # Build infratools.
-  spec.build.universe_packages.append('//bundles:infratools')
+  spec.build.ninja_targets.append('bundles:infratools')
   # If SDK subbuild, set SDK ID to parent ID.
   sdk_id = parent_id if spec.build.sdk_subbuild else None
   build = api.build.from_spec(
