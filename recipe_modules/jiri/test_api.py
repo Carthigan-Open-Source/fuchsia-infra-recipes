@@ -118,6 +118,28 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
         }
     }
 
+  def example_resolve_data(self, package):
+    """Creates example data for jiri resolve subcommand.
+
+    Args:
+      package: A string with the package name to generate data for.
+
+    Returns:
+      A StepTestData with a multiline string in stdout. The multiline string
+      has the subdirectory package in one line and the package, platforms and
+      version in a second line.
+    """
+    test_data = ['@Subdir %s' % package]
+    if package.endswith('${platform}'):
+      prefix = package[0:package.index('/${platform}')]
+      platform_str = ('%s/${platform=linux-amd64,mac-amd64} '
+                      'version:2.5.0' % (prefix))
+      test_data.append(platform_str)
+    else:
+      test_data.append('%s version:2.5.0' % package)
+    data = '\n'.join(test_data)
+    return self.m.raw_io.output(data)
+
   def example_edit(self, imports, projects, packages):
     """Creates example JSON output for the Jiri edit subcommand.
 

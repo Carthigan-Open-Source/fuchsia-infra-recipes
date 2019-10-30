@@ -258,3 +258,42 @@ def GenTests(api):
           element_type='package',
           element_name='test/package',
           test_output={}))
+
+  yield (api.status_check.test('example_resolve_with_platform') +
+      api.jiri.read_manifest_element(api,
+          manifest='minimal',
+          element_type='import',
+          element_name='test/import',
+          test_output=api.jiri.read_manifest_project_output) +
+      api.jiri.read_manifest_element(api,
+          manifest='minimal',
+          element_type='project',
+          element_name='test/project',
+          test_output=api.jiri.read_manifest_project_output) +
+      api.jiri.read_manifest_element(api,
+          manifest='minimal',
+          element_type='package',
+          element_name='test/package',
+          test_output=api.jiri.read_manifest_project_output) +
+      api.step_data(
+          'jiri resolve', stdout=api.jiri.example_resolve_data(
+              'public/package/${platform}')))
+  yield (api.status_check.test('example_resolve_no_platform') +
+      api.jiri.read_manifest_element(api,
+          manifest='minimal',
+          element_type='import',
+          element_name='test/import',
+          test_output=api.jiri.read_manifest_project_output) +
+      api.jiri.read_manifest_element(api,
+          manifest='minimal',
+          element_type='project',
+          element_name='test/project',
+          test_output=api.jiri.read_manifest_project_output) +
+      api.jiri.read_manifest_element(api,
+          manifest='minimal',
+          element_type='package',
+          element_name='test/package',
+          test_output=api.jiri.read_manifest_project_output) +
+      api.step_data(
+          'jiri resolve', stdout=api.jiri.example_resolve_data(
+              'public/package')))
