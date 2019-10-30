@@ -491,7 +491,7 @@
       "gen",
       "[START_DIR]/fuchsia/out/default",
       "--check",
-      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[CACHE]/goma/client\" is_debug=true target_cpu=\"x64\" use_goma=true zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
+      "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  build_info_board=\"x64\" build_info_product=\"core\" goma_dir=\"[CACHE]/goma/client\" is_debug=true target_cpu=\"x64\" universe_package_labels+=[\"//bundles:infratools\"] use_goma=true zircon_tracelog=\"[CLEANUP]/zircon_gn_trace.json\"",
       "--tracelog=[CLEANUP]/gn_trace.json"
     ],
     "cwd": "[START_DIR]/fuchsia",

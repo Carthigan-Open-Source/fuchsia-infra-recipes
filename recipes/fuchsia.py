@@ -189,7 +189,8 @@ def RunSteps(api, spec_remote):
 
   build_dir = checkout.root_dir.join('out')
 
-  # Add infratools to ninja_targets to ensure they are built.
+  # Add infratools to universe packages and ninja_targets to ensure they are built.
+  spec.build.universe_packages.append('//bundles:infratools')
   spec.build.ninja_targets.append('bundles:infratools')
 
   build = api.build.with_options(
