@@ -138,12 +138,10 @@ def _BuildWithLed(api, builder_name, properties, presentation):
 
 
 def _BuildWithBuildBucket(api, builder_name, properties):
-  parent = api.buildbucket.build.builder
   req = api.buildbucket.schedule_request(
       builder=builder_name,
-      project=parent.project,
-      bucket=parent.bucket,
       properties=properties,
+      swarming_parent_run_id=api.swarming.task_id,
       priority=None,  # Leave unset to avoid overriding priority from configs.
   )
   build_id = api.buildbucket.schedule([req], step_name='schedule')[0].id

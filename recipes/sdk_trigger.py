@@ -22,6 +22,7 @@ DEPS = [
     'recipe_engine/path',
     'recipe_engine/properties',
     'recipe_engine/step',
+    'recipe_engine/swarming',
 ]
 
 PROPERTIES = {
@@ -58,7 +59,9 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, sdk_builders):
   for sdk_builder in sdk_builders:
     sdk_schedule_reqs.append(
         api.buildbucket.schedule_request(
-            builder=sdk_builder, properties=properties))
+            builder=sdk_builder,
+            properties=properties,
+            swarming_parent_run_id=api.swarming.task_id))
 
   if checkout_snapshot:
     if api.buildbucket_util.is_tryjob:

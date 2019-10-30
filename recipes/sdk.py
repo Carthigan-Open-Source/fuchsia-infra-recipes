@@ -165,6 +165,10 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
               properties=properties,
               # Leave unset to avoid overriding priority from configs.
               priority=None,
+              # TODO(olivernewman): Swarming currently breaks if many builds
+              # are launched simultaneously with the same
+              # swarming_parent_run_id. Set the swarming_parent_run_id param
+              # here after that bug is fixed.
           ))
 
     image_builds.extend(
@@ -184,6 +188,9 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
             properties=properties,
             # Leave unset to avoid overriding priority from configs.
             priority=None,
+            # TODO(olivernewman): Swarming currently breaks if many builds are
+            # launched simultaneously with the same swarming_parent_run_id. Set
+            # the swarming_parent_run_id param here after that bug is fixed.
         ))
 
   sdk_builds.extend(
