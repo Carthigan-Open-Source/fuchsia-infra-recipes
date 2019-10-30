@@ -5,7 +5,7 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/symbolize',
+    'fuchsia/symbolize',
     'recipe_engine/properties',
     'recipe_engine/step',
 ]

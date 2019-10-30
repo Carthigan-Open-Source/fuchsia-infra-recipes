@@ -3,8 +3,8 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'infra/ninja',
-    'infra/status_check',
+    'fuchsia/ninja',
+    'fuchsia/status_check',
     'recipe_engine/path',
 ]
 

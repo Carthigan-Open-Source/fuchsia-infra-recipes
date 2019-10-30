@@ -9,9 +9,9 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/build_input_resolver',
-    'infra/gitiles',
-    'infra/status_check',
+    'fuchsia/build_input_resolver',
+    'fuchsia/gitiles',
+    'fuchsia/status_check',
     'recipe_engine/buildbucket',
     'recipe_engine/json',
     'recipe_engine/properties',

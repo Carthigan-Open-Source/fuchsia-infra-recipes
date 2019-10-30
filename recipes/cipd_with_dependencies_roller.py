@@ -17,10 +17,17 @@ from recipe_engine.post_process import StatusSuccess
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/jiri', 'infra/auto_roller', 'recipe_engine/archive',
-    'recipe_engine/buildbucket', 'recipe_engine/cipd', 'recipe_engine/context',
-    'recipe_engine/file', 'recipe_engine/json', 'recipe_engine/properties',
-    'recipe_engine/path', 'recipe_engine/step'
+    'fuchsia/jiri',
+    'fuchsia/auto_roller',
+    'recipe_engine/archive',
+    'recipe_engine/buildbucket',
+    'recipe_engine/cipd',
+    'recipe_engine/context',
+    'recipe_engine/file',
+    'recipe_engine/json',
+    'recipe_engine/properties',
+    'recipe_engine/path',
+    'recipe_engine/step',
 ]
 
 PROPERTIES = {

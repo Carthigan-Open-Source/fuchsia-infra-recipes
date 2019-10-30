@@ -12,10 +12,10 @@ from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/auto_roller',
-    'infra/git',
-    'infra/gitiles',
-    'infra/jiri',
+    'fuchsia/auto_roller',
+    'fuchsia/git',
+    'fuchsia/gitiles',
+    'fuchsia/jiri',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
     'recipe_engine/file',

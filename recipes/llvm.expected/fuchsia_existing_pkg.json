@@ -590,7 +590,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE[infra::llvm].resources/merge_headers.py",
+      "RECIPE[fuchsia::llvm].resources/merge_headers.py",
       "--out",
       "[CLEANUP]/llvm_tmp_1/root/pkg/llvm/include",
       "--def1",

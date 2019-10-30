@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'infra/emu',
+    'fuchsia/emu',
     'recipe_engine/cipd',
 ]
 

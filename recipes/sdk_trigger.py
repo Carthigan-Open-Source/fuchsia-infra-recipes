@@ -12,11 +12,11 @@ from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/buildbucket_util',
-    'infra/checkout',
-    'infra/fuchsia',
-    'infra/gsutil',
-    'infra/jiri',
+    'fuchsia/buildbucket_util',
+    'fuchsia/checkout',
+    'fuchsia/fuchsia',
+    'fuchsia/gsutil',
+    'fuchsia/jiri',
     'recipe_engine/buildbucket',
     'recipe_engine/file',
     'recipe_engine/path',

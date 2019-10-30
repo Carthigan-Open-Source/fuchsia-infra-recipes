@@ -15,10 +15,10 @@ from urlparse import urlparse
 ROLL_TYPES = ['import', 'project']
 
 DEPS = [
-    'infra/auto_roller',
-    'infra/gerrit',
-    'infra/gitiles',
-    'infra/jiri',
+    'fuchsia/auto_roller',
+    'fuchsia/gerrit',
+    'fuchsia/gitiles',
+    'fuchsia/jiri',
     'recipe_engine/context',
     'recipe_engine/json',
     'recipe_engine/path',

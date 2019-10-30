@@ -1450,7 +1450,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
       "--ninja_info_output",
       "/path/to/tmp/json",
       "--failure_output",
@@ -1473,7 +1473,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
       "--ninja_info_output",
       "/path/to/tmp/json",
       "--failure_output",
@@ -1758,7 +1758,7 @@
     "cmd": [
       "vpython",
       "-vpython-spec",
-      "RECIPE_MODULE[infra::tricium_analyze]/resources/clang-tidy-diff.vpython",
+      "RECIPE_MODULE[fuchsia::tricium_analyze]/resources/clang-tidy-diff.vpython",
       "-u",
       "[START_DIR]/prebuilt/third_party/clang-tidy-diff/linux_x64/clang-tidy-diff",
       "-p1",
@@ -1778,7 +1778,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[infra::tricium_analyze]/resources/parse_yaml.py",
+      "RECIPE_MODULE[fuchsia::tricium_analyze]/resources/parse_yaml.py",
       "[CLEANUP]/clang_tidy_fixes.yaml"
     ],
     "name": "analyze [START_DIR]/path/to/file.cpp.clang-tidy.load yaml",

@@ -4,7 +4,7 @@
 """Recipe for checking licenses in the repo hosting third-party Rust crates."""
 
 DEPS = [
-    'infra/jiri',
+    'fuchsia/jiri',
     'recipe_engine/context',
     'recipe_engine/path',
     'recipe_engine/python',

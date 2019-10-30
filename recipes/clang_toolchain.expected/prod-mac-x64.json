@@ -1558,7 +1558,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE[infra::clang_toolchain].resources/runtimes.py",
+      "RECIPE[fuchsia::clang_toolchain].resources/runtimes.py",
       "--resource-dir=clang/8.0.0",
       "--target",
       "x86_64-unknown-fuchsia",
@@ -1580,7 +1580,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE[infra::clang_toolchain].resources/runtimes.py",
+      "RECIPE[fuchsia::clang_toolchain].resources/runtimes.py",
       "--resource-dir=clang/8.0.0",
       "--manifest",
       "--target",
@@ -1594,7 +1594,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE[infra::clang_toolchain].resources/runtimes.py",
+      "RECIPE[fuchsia::clang_toolchain].resources/runtimes.py",
       "--resource-dir=clang/8.0.0",
       "--manifest",
       "--target",
@@ -1608,7 +1608,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE[infra::clang_toolchain].resources/generate_license.py",
+      "RECIPE[fuchsia::clang_toolchain].resources/generate_license.py",
       "--include",
       "[START_DIR]/llvm-project/clang/LICENSE.TXT",
       "[START_DIR]/llvm-project/clang-tools-extra/LICENSE.TXT",

@@ -415,7 +415,7 @@
     "cmd": [
       "vpython",
       "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
       "[START_DIR]/cipd/gsutil/gsutil",
       "-o",
@@ -576,7 +576,7 @@
     "cmd": [
       "vpython",
       "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
       "[START_DIR]/cipd/gsutil/gsutil",
       "-o",
@@ -737,7 +737,7 @@
     "cmd": [
       "vpython",
       "-vpython-spec",
-      "RECIPE_MODULE[infra::gsutil]/resources/gsutil.vpython",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
       "[START_DIR]/cipd/gsutil/gsutil",
       "-o",

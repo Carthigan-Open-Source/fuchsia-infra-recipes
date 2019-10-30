@@ -8,9 +8,9 @@ import os
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/git',
-    'infra/gitiles',
-    'infra/upload',
+    'fuchsia/git',
+    'fuchsia/gitiles',
+    'fuchsia/upload',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',

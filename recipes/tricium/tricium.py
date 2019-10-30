@@ -7,10 +7,10 @@ from recipe_engine.config import ConfigList, ConfigGroup, Single
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/checkout',
-    'infra/jiri',
-    'infra/git',
-    'infra/tricium_analyze',
+    'fuchsia/checkout',
+    'fuchsia/jiri',
+    'fuchsia/git',
+    'fuchsia/tricium_analyze',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',

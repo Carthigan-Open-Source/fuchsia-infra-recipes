@@ -14,9 +14,9 @@ COMMIT_MESSAGE = '''\
 '''
 
 DEPS = [
-    'infra/auto_roller',
-    'infra/checkout',
-    'infra/jiri',
+    'fuchsia/auto_roller',
+    'fuchsia/checkout',
+    'fuchsia/jiri',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',

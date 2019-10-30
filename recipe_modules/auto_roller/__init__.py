@@ -1,8 +1,8 @@
 DEPS = [
-    'infra/jiri',
-    'infra/gerrit',
-    'infra/git',
-    'infra/gitiles',
+    'fuchsia/jiri',
+    'fuchsia/gerrit',
+    'fuchsia/git',
+    'fuchsia/gitiles',
     'recipe_engine/context',
     'recipe_engine/json',
     'recipe_engine/path',

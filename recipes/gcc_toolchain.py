@@ -8,12 +8,12 @@ from recipe_engine.recipe_api import StepFailure
 import re
 
 DEPS = [
-    'infra/git',
-    'infra/goma',
-    'infra/hash',
-    'infra/jiri',
-    'infra/macos_sdk',
-    'infra/upload',
+    'fuchsia/git',
+    'fuchsia/goma',
+    'fuchsia/hash',
+    'fuchsia/jiri',
+    'fuchsia/macos_sdk',
+    'fuchsia/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',

@@ -19,11 +19,11 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/buildbucket_util',
-    'infra/checkout',
-    'infra/git',
-    'infra/jiri',
-    'infra/upload',
+    'fuchsia/buildbucket_util',
+    'fuchsia/checkout',
+    'fuchsia/git',
+    'fuchsia/jiri',
+    'fuchsia/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',

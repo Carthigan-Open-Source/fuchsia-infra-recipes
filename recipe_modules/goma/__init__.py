@@ -1,5 +1,5 @@
 DEPS = [
-    'infra/bqupload',
+    'fuchsia/bqupload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -20,7 +20,7 @@ from recipe_engine.config import ConfigGroup, Single
 PROPERTIES = {
     'luci_context':
         Property(from_environ='LUCI_CONTEXT', default=None),
-    '$infra/goma':
+    '$fuchsia/goma':
         Property(
             help='Properties specifically for the goma module',
             param_name='goma_properties',

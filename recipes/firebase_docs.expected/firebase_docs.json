@@ -1630,7 +1630,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
       "--ninja_info_output",
       "/path/to/tmp/json",
       "--failure_output",
@@ -1653,7 +1653,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
       "--ninja_info_output",
       "/path/to/tmp/json",
       "--failure_output",
@@ -1909,7 +1909,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE[infra::firebase_docs].resources/parse_yaml.py",
+      "RECIPE[fuchsia::firebase_docs].resources/parse_yaml.py",
       "[START_DIR]/topaz/public/dart/fuchsia/pubspec.yaml"
     ],
     "name": "dartdoc.load fuchsia pubspec.yaml",

@@ -5,8 +5,8 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/status_check',
-    'infra/swarming_retry',
+    'fuchsia/status_check',
+    'fuchsia/swarming_retry',
     'recipe_engine/json',
     'recipe_engine/led',
     'recipe_engine/properties',

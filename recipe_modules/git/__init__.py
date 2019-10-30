@@ -13,7 +13,7 @@ from recipe_engine.recipe_api import Property
 from recipe_engine.config import ConfigGroup, Single
 
 PROPERTIES = {
-    '$infra/git':
+    '$fuchsia/git':
         Property(
             help='Properties specifically for the git module',
             param_name='git_properties',

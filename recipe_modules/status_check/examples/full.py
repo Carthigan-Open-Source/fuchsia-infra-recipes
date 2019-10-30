@@ -6,7 +6,7 @@
 # test coverage.
 
 DEPS = [
-    'infra/status_check',
+    'fuchsia/status_check',
     'recipe_engine/step',
 ]
 

@@ -6,10 +6,10 @@
 import os
 
 DEPS = [
-    'infra/buildbucket_util',
-    'infra/git',
-    'infra/macos_sdk',
-    'infra/upload',
+    'fuchsia/buildbucket_util',
+    'fuchsia/git',
+    'fuchsia/macos_sdk',
+    'fuchsia/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',

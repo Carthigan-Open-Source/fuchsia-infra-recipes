@@ -10,7 +10,7 @@ import json
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/jiri',
+    'fuchsia/jiri',
     'recipe_engine/context',
     'recipe_engine/path',
     'recipe_engine/properties',

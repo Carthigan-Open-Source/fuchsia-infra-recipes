@@ -6,9 +6,9 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/checkout',
-    'infra/git',
-    'infra/jiri',
+    'fuchsia/checkout',
+    'fuchsia/git',
+    'fuchsia/jiri',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
     'recipe_engine/file',

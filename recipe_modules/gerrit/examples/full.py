@@ -17,7 +17,7 @@ def RunSteps(api):
   # Create a change.
   change = api.gerrit.create_change(
       'create change',
-      'infra/config',
+      'fuchsia/config',
       'hello',
       'master',
       topic='some-topic',

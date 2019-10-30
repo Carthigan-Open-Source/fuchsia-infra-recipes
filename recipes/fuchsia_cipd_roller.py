@@ -10,10 +10,10 @@ from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/auto_roller',
-    'infra/build',
-    'infra/jiri',
-    'infra/upload_debug_symbols',
+    'fuchsia/auto_roller',
+    'fuchsia/build',
+    'fuchsia/jiri',
+    'fuchsia/upload_debug_symbols',
     'recipe_engine/archive',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
@@ -331,7 +331,7 @@ def GenTests(api):
       'chromium/fuchsia/webrunner-debug-symbols-amd64'
   ]
   platform_packages = [
-      'infra/tools/bb/${platform}', 'infra/tools/luci/gsutil/${platform}'
+      'fuchsia/tools/bb/${platform}', 'fuchsia/tools/luci/gsutil/${platform}'
   ]
   default_lockfiles = [
       'integration/flower=integration/jiri.lock',
@@ -444,17 +444,17 @@ def GenTests(api):
 
   yield (api.test('default_with_platform') + platform_pkg_properties +
          api.step_data(
-             'cipd describe infra/tools/bb/${platform}',
+             'cipd describe fuchsia/tools/bb/${platform}',
              api.cipd.example_describe(
-                 package_name='infra/tools/bb/${platform}',
+                 package_name='fuchsia/tools/bb/${platform}',
                  version='IX9BXIY7ZejVNabi6zF5lyq2KIW_ABFvBf1u3Cjr2dIC',
                  test_data_tags=[
                      'git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616',
                  ])) +
          api.step_data(
-             'cipd describe infra/tools/luci/gsutil/${platform}',
+             'cipd describe fuchsia/tools/luci/gsutil/${platform}',
              api.cipd.example_describe(
-                 package_name='infra/tools/luci/gsutil/${platform}',
+                 package_name='fuchsia/tools/luci/gsutil/${platform}',
                  version='IX9BXIY7ZejVNabi6zF5lyq2KIW_ABFvBf1u3Cjr2dIC',
                  test_data_tags=[
                      'git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616',
@@ -464,17 +464,17 @@ def GenTests(api):
 
   yield (api.test('default_platform_not_resolved') + platform_pkg_properties +
          api.step_data(
-             'cipd describe infra/tools/bb/${platform}',
+             'cipd describe fuchsia/tools/bb/${platform}',
              api.cipd.example_describe(
-                 package_name='infra/tools/bb/${platform}',
+                 package_name='fuchsia/tools/bb/${platform}',
                  version='IX9BXIY7ZejVNabi6zF5lyq2KIW_ABFvBf1u3Cjr2dIC',
                  test_data_tags=[
                      'git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616',
                  ])) +
          api.step_data(
-             'cipd describe infra/tools/luci/gsutil/${platform}',
+             'cipd describe fuchsia/tools/luci/gsutil/${platform}',
              api.cipd.example_describe(
-                 package_name='infra/tools/luci/gsutil/${platform}',
+                 package_name='fuchsia/tools/luci/gsutil/${platform}',
                  version='IX9BXIY7ZejVNabi6zF5lyq2KIW_ABFvBf1u3Cjr2dIC',
                  test_data_tags=[
                      'git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616',

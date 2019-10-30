@@ -7,10 +7,10 @@ from recipe_engine.config import Enum
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/macos_sdk',
-    'infra/git',
-    'infra/goma',
-    'infra/upload',
+    'fuchsia/macos_sdk',
+    'fuchsia/git',
+    'fuchsia/goma',
+    'fuchsia/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',

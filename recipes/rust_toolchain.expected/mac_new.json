@@ -526,7 +526,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE[infra::rust_toolchain].resources/generate_config.py",
+      "RECIPE[fuchsia::rust_toolchain].resources/generate_config.py",
       "--targets",
       "x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin",
       "--clang-prefix",
@@ -545,7 +545,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE[infra::rust_toolchain].resources/generate_config.py",
+      "RECIPE[fuchsia::rust_toolchain].resources/generate_config.py",
       "--targets",
       "x86_64-unknown-linux-gnu,aarch64-unknown-linux-gnu,x86_64-apple-darwin",
       "--clang-prefix",

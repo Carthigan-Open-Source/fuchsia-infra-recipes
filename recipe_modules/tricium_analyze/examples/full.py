@@ -6,8 +6,8 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/checkout',
-    'infra/tricium_analyze',
+    'fuchsia/checkout',
+    'fuchsia/tricium_analyze',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
     'recipe_engine/json',

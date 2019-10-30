@@ -83,7 +83,7 @@
     "cmd": [
       "vpython",
       "-vpython-spec",
-      "RECIPE[infra::aemu].resources/cmake.vpython",
+      "RECIPE[fuchsia::aemu].resources/cmake.vpython",
       "-u",
       "[START_DIR]/aemu/src/external/qemu/android/build/python/cmake.py",
       "--cmake_option",

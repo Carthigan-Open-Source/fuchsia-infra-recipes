@@ -8,8 +8,8 @@ Requires topaz source to be present in the manifest.
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/build',
-    'infra/checkout',
+    'fuchsia/build',
+    'fuchsia/checkout',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
     'recipe_engine/file',

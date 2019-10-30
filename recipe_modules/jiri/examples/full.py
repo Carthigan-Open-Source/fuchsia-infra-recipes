@@ -5,8 +5,8 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/jiri',
-    'infra/status_check',
+    'fuchsia/jiri',
+    'fuchsia/status_check',
     'recipe_engine/buildbucket',
     'recipe_engine/json',
     'recipe_engine/path',

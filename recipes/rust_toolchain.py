@@ -8,12 +8,12 @@ from recipe_engine.recipe_api import Property
 import re
 
 DEPS = [
-    'infra/git',
-    'infra/gitiles',
-    'infra/goma',
-    'infra/jiri',
-    'infra/macos_sdk',
-    'infra/upload',
+    'fuchsia/git',
+    'fuchsia/gitiles',
+    'fuchsia/goma',
+    'fuchsia/jiri',
+    'fuchsia/macos_sdk',
+    'fuchsia/upload',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/isolated',

@@ -43,14 +43,14 @@ from PB.recipe_modules.recipe_engine.led.properties import InputProperties as Le
 BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
 
 DEPS = [
-    'infra/artifacts',
-    'infra/build',
-    'infra/build_input_resolver',
-    'infra/buildbucket_util',
-    'infra/fuchsia',
-    'infra/spec',
-    'infra/testing',
-    'infra/testsharder',
+    'fuchsia/artifacts',
+    'fuchsia/build',
+    'fuchsia/build_input_resolver',
+    'fuchsia/buildbucket_util',
+    'fuchsia/fuchsia',
+    'fuchsia/spec',
+    'fuchsia/testing',
+    'fuchsia/testsharder',
     'recipe_engine/buildbucket',
     'recipe_engine/file',
     'recipe_engine/isolated',

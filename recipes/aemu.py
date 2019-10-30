@@ -4,9 +4,9 @@
 """Recipe for building AEMU."""
 
 DEPS = [
-    'infra/git',
-    'infra/macos_sdk',
-    'infra/upload',
+    'fuchsia/git',
+    'fuchsia/macos_sdk',
+    'fuchsia/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',

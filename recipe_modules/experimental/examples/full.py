@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'infra/experimental',
+    'fuchsia/experimental',
     'recipe_engine/properties',
 ]
 

@@ -3,8 +3,8 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'infra/build',
-    'infra/git',
+    'fuchsia/build',
+    'fuchsia/git',
     'recipe_engine/context',
     'recipe_engine/file',
     'recipe_engine/json',

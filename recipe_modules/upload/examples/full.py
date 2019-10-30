@@ -4,8 +4,8 @@
 """Recipe for uploading build and test outputs."""
 
 DEPS = [
-    'infra/testing',
-    'infra/upload',
+    'fuchsia/testing',
+    'fuchsia/upload',
     'recipe_engine/file',
     'recipe_engine/json',
     'recipe_engine/path',

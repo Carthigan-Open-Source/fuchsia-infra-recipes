@@ -17,21 +17,21 @@ class GomaTestApi(recipe_test_api.RecipeTestApi):
     assert not deps_cache or isinstance(deps_cache, bool)
     assert not local_output_cache or isinstance(local_output_cache, bool)
     ret = self.test(None)
-    ret.properties = {'$infra/goma': {}}
+    ret.properties = {'$fuchsia/goma': {}}
     if goma_dir:
-      ret.properties['$infra/goma'].update({
+      ret.properties['$fuchsia/goma'].update({
           'goma_dir': goma_dir,
       })
     if jobs:
-      ret.properties['$infra/goma'].update({
+      ret.properties['$fuchsia/goma'].update({
           'jobs': jobs,
       })
     if deps_cache:
-      ret.properties['$infra/goma'].update({
+      ret.properties['$fuchsia/goma'].update({
           'deps_cache': deps_cache,
       })
     if local_output_cache:
-      ret.properties['$infra/goma'].update({
+      ret.properties['$fuchsia/goma'].update({
           'local_output_cache': local_output_cache,
       })
     return ret

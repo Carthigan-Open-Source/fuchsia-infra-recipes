@@ -7,12 +7,12 @@ from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/build',
-    'infra/buildbucket_util',
-    'infra/checkout',
-    'infra/fuchsia',
-    'infra/jiri',
-    'infra/upload',
+    'fuchsia/build',
+    'fuchsia/buildbucket_util',
+    'fuchsia/checkout',
+    'fuchsia/fuchsia',
+    'fuchsia/jiri',
+    'fuchsia/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',

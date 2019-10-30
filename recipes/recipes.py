@@ -12,14 +12,14 @@ from recipe_engine.post_process import StatusSuccess
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/build_input_resolver',
-    'infra/checkout',
-    'infra/commit_queue',
-    'infra/git',
-    'infra/gitiles',
-    'infra/status_check',
-    'infra/swarming_retry',
-    'infra/spec',
+    'fuchsia/build_input_resolver',
+    'fuchsia/checkout',
+    'fuchsia/commit_queue',
+    'fuchsia/git',
+    'fuchsia/gitiles',
+    'fuchsia/status_check',
+    'fuchsia/swarming_retry',
+    'fuchsia/spec',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',

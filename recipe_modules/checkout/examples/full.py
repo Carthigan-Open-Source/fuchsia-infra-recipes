@@ -10,9 +10,9 @@ from recipe_engine.recipe_api import Property
 from PB.infra.fuchsia import Fuchsia
 
 DEPS = [
-    'infra/checkout',
-    'infra/experimental',
-    'infra/jiri',
+    'fuchsia/checkout',
+    'fuchsia/experimental',
+    'fuchsia/jiri',
     'recipe_engine/buildbucket',
     'recipe_engine/json',
     'recipe_engine/properties',

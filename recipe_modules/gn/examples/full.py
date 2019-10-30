@@ -3,9 +3,9 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'infra/gn',
-    'infra/goma',
-    'infra/status_check',
+    'fuchsia/gn',
+    'fuchsia/goma',
+    'fuchsia/status_check',
     'recipe_engine/path',
 ]
 

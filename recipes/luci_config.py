@@ -7,8 +7,8 @@ import difflib
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/checkout',
-    'infra/jiri',
+    'fuchsia/checkout',
+    'fuchsia/jiri',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
     'recipe_engine/file',

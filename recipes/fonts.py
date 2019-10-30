@@ -6,8 +6,8 @@
 from collections import namedtuple
 
 DEPS = [
-    'infra/git',
-    'infra/upload',
+    'fuchsia/git',
+    'fuchsia/upload',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',

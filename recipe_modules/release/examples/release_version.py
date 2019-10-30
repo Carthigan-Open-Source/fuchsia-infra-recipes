@@ -2,7 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from RECIPE_MODULES.infra.release.api import ReleaseVersion
+from RECIPE_MODULES.fuchsia.release.api import ReleaseVersion
 from recipe_engine.recipe_api import Property
 
 DEPS = [

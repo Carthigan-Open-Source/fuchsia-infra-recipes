@@ -17,14 +17,14 @@ TARGETS = ['arm64', 'x64']
 BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
 DEPS = [
-    'infra/build',
-    'infra/buildbucket_util',
-    'infra/catapult',
-    'infra/checkout',
-    'infra/fuchsia',
-    'infra/minfs',
-    'infra/testing',
-    'infra/upload',
+    'fuchsia/build',
+    'fuchsia/buildbucket_util',
+    'fuchsia/catapult',
+    'fuchsia/checkout',
+    'fuchsia/fuchsia',
+    'fuchsia/minfs',
+    'fuchsia/testing',
+    'fuchsia/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
     'recipe_engine/file',

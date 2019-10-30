@@ -7,7 +7,7 @@ from recipe_engine.post_process import StatusSuccess
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/checkout',
+    'fuchsia/checkout',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
     'recipe_engine/path',

@@ -18,13 +18,13 @@ TARGETS = ['arm64', 'x64']
 BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
 DEPS = [
-    'infra/build',
-    'infra/checkout',
-    'infra/experimental',
-    'infra/fuchsia',
-    'infra/jiri',
-    'infra/testing',
-    'infra/testsharder',
+    'fuchsia/build',
+    'fuchsia/checkout',
+    'fuchsia/experimental',
+    'fuchsia/fuchsia',
+    'fuchsia/jiri',
+    'fuchsia/testing',
+    'fuchsia/testsharder',
     'recipe_engine/cipd',
     'recipe_engine/file',
     'recipe_engine/isolated',

@@ -1633,7 +1633,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
       "--ninja_info_output",
       "/path/to/tmp/json",
       "--failure_output",
@@ -1656,7 +1656,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[infra::ninja]/resources/ninja_wrapper.py",
+      "RECIPE_MODULE[fuchsia::ninja]/resources/ninja_wrapper.py",
       "--ninja_info_output",
       "/path/to/tmp/json",
       "--failure_output",

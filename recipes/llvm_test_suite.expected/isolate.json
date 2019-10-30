@@ -418,7 +418,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE[infra::llvm_test_suite].resources/llvm-lit.py",
+      "RECIPE[fuchsia::llvm_test_suite].resources/llvm-lit.py",
       "-o",
       "[START_DIR]/test-suite-build/results.json",
       "[START_DIR]/test-suite-build"

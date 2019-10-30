@@ -11,12 +11,12 @@ from recipe_engine.post_process import StatusSuccess, StatusFailure
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/build',
-    'infra/checkout',
-    'infra/emu',
-    'infra/status_check',
-    'infra/swarming_retry',
-    'infra/symbolize',
+    'fuchsia/build',
+    'fuchsia/checkout',
+    'fuchsia/emu',
+    'fuchsia/status_check',
+    'fuchsia/swarming_retry',
+    'fuchsia/symbolize',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',

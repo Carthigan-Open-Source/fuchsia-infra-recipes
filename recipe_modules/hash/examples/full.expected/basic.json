@@ -3,7 +3,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[infra::hash]/resources/hashutil.py",
+      "RECIPE_MODULE[fuchsia::hash]/resources/hashutil.py",
       "-a",
       "md5",
       "[START_DIR]/file"
@@ -15,7 +15,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[infra::hash]/resources/hashutil.py",
+      "RECIPE_MODULE[fuchsia::hash]/resources/hashutil.py",
       "-a",
       "sha1",
       "[START_DIR]/file"
@@ -27,7 +27,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[infra::hash]/resources/hashutil.py",
+      "RECIPE_MODULE[fuchsia::hash]/resources/hashutil.py",
       "-a",
       "sha224",
       "[START_DIR]/file"
@@ -39,7 +39,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[infra::hash]/resources/hashutil.py",
+      "RECIPE_MODULE[fuchsia::hash]/resources/hashutil.py",
       "-a",
       "sha256",
       "[START_DIR]/file"
@@ -51,7 +51,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[infra::hash]/resources/hashutil.py",
+      "RECIPE_MODULE[fuchsia::hash]/resources/hashutil.py",
       "-a",
       "sha384",
       "[START_DIR]/file"
@@ -63,7 +63,7 @@
     "cmd": [
       "python",
       "-u",
-      "RECIPE_MODULE[infra::hash]/resources/hashutil.py",
+      "RECIPE_MODULE[fuchsia::hash]/resources/hashutil.py",
       "-a",
       "sha512",
       "[START_DIR]/file"

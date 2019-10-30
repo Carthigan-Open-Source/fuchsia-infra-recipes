@@ -3,10 +3,10 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'infra/artifacts',
-    'infra/buildbucket_util',
-    'infra/checkout',
-    'infra/build',
+    'fuchsia/artifacts',
+    'fuchsia/buildbucket_util',
+    'fuchsia/checkout',
+    'fuchsia/build',
     'recipe_engine/buildbucket',
     'recipe_engine/path',
 ]

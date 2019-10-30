@@ -11,12 +11,12 @@ from google.protobuf import json_format
 import re
 
 DEPS = [
-    'infra/git',
-    'infra/gitiles',
-    'infra/goma',
-    'infra/gsutil',
-    'infra/macos_sdk',
-    'infra/upload',
+    'fuchsia/git',
+    'fuchsia/gitiles',
+    'fuchsia/goma',
+    'fuchsia/gsutil',
+    'fuchsia/macos_sdk',
+    'fuchsia/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',

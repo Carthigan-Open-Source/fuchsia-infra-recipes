@@ -2,15 +2,15 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-from PB.recipe_modules.infra.spec.examples.specs import ExampleSpec
+from PB.recipe_modules.fuchsia.spec.examples.specs import ExampleSpec
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/spec',
-    'infra/gitiles',
+    'fuchsia/spec',
+    'fuchsia/gitiles',
     'recipe_engine/buildbucket',
     'recipe_engine/file',
     'recipe_engine/path',

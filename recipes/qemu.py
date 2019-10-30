@@ -7,11 +7,11 @@ from recipe_engine.post_process import StatusSuccess
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/git',
-    'infra/gitiles',
-    'infra/goma',
-    'infra/gsutil',
-    'infra/upload',
+    'fuchsia/git',
+    'fuchsia/gitiles',
+    'fuchsia/goma',
+    'fuchsia/gsutil',
+    'fuchsia/upload',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/isolated',

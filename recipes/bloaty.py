@@ -6,12 +6,12 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/git',
-    'infra/gitiles',
-    'infra/go',
-    'infra/goma',
-    'infra/gsutil',
-    'infra/upload',
+    'fuchsia/git',
+    'fuchsia/gitiles',
+    'fuchsia/go',
+    'fuchsia/goma',
+    'fuchsia/gsutil',
+    'fuchsia/upload',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',

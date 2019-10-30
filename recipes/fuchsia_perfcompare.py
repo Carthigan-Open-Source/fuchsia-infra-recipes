@@ -18,10 +18,10 @@ DEVICES = [
 ]
 
 DEPS = [
-    'infra/build',
-    'infra/checkout',
-    'infra/fuchsia',
-    'infra/testing',
+    'fuchsia/build',
+    'fuchsia/checkout',
+    'fuchsia/fuchsia',
+    'fuchsia/testing',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
     'recipe_engine/file',

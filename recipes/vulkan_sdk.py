@@ -6,7 +6,7 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/upload',
+    'fuchsia/upload',
     'recipe_engine/archive',
     'recipe_engine/cipd',
     'recipe_engine/url',

@@ -6,10 +6,10 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/auto_roller',
-    'infra/jiri',
-    'infra/git',
-    'infra/gitiles',
+    'fuchsia/auto_roller',
+    'fuchsia/jiri',
+    'fuchsia/git',
+    'fuchsia/gitiles',
     'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/properties',

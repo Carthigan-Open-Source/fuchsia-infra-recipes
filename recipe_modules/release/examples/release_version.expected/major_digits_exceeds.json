@@ -15,11 +15,11 @@
       "    arg_names, **additional_args)",
       "  File \"RECIPE_REPO[recipe_engine]/recipe_engine/internal/property_invoker.py\", in _invoke_with_properties",
       "    return callable_obj(*props, **additional_args)",
-      "  File \"RECIPE_REPO[infra]/recipe_modules/release/examples/release_version.py\", line 22, in RunSteps",
+      "  File \"RECIPE_REPO[fuchsia]/recipe_modules/release/examples/release_version.py\", line 22, in RunSteps",
       "    major=major, date=date, release=release, candidate=candidate)",
-      "  File \"RECIPE_REPO[infra]/recipe_modules/release/api.py\", line 33, in __init__",
+      "  File \"RECIPE_REPO[fuchsia]/recipe_modules/release/api.py\", line 33, in __init__",
       "    self.major = major",
-      "  File \"RECIPE_REPO[infra]/recipe_modules/release/api.py\", line 50, in major",
+      "  File \"RECIPE_REPO[fuchsia]/recipe_modules/release/api.py\", line 50, in major",
       "    '%s does not match regexp %s' % (value, self._MAJOR_REGEXP.pattern)",
       "AssertionError: 10 does not match regexp ^[0-9]$"
     ]

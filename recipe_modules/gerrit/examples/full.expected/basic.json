@@ -38,7 +38,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"input\": {\"branch\": \"master\", \"project\": \"infra/config\", \"subject\": \"hello\", \"topic\": \"some-topic\"}}",
+      "{\"input\": {\"branch\": \"master\", \"project\": \"fuchsia/config\", \"subject\": \"hello\", \"topic\": \"some-topic\"}}",
       "-output",
       "/path/to/tmp/json"
     ],

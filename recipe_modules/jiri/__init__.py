@@ -1,5 +1,5 @@
 DEPS = [
-    'infra/gerrit',
+    'fuchsia/gerrit',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/json',

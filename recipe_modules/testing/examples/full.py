@@ -6,14 +6,14 @@ from PB.infra.fuchsia import Fuchsia
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/artifacts',
-    'infra/build',
-    'infra/buildbucket_util',
-    'infra/checkout',
-    'infra/experimental',
-    'infra/fuchsia',
-    'infra/testing',
-    'infra/testsharder',
+    'fuchsia/artifacts',
+    'fuchsia/build',
+    'fuchsia/buildbucket_util',
+    'fuchsia/checkout',
+    'fuchsia/experimental',
+    'fuchsia/fuchsia',
+    'fuchsia/testing',
+    'fuchsia/testsharder',
     'recipe_engine/isolated',
     'recipe_engine/file',
     'recipe_engine/json',

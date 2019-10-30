@@ -8,11 +8,11 @@ from recipe_engine.recipe_api import Property
 import os
 
 DEPS = [
-    'infra/checkout',
-    'infra/jiri',
-    'infra/git',
-    'infra/go',
-    'infra/upload',
+    'fuchsia/checkout',
+    'fuchsia/jiri',
+    'fuchsia/git',
+    'fuchsia/go',
+    'fuchsia/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',

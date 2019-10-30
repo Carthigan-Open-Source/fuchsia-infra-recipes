@@ -6,12 +6,12 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'infra/buildbucket_util',
-    'infra/checkout',
-    'infra/go',
-    'infra/gsutil',
-    'infra/jiri',
-    'infra/upload',
+    'fuchsia/buildbucket_util',
+    'fuchsia/checkout',
+    'fuchsia/go',
+    'fuchsia/gsutil',
+    'fuchsia/jiri',
+    'fuchsia/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',

@@ -5,8 +5,8 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'release',
-    'status_check',
+    'fuchsia/release',
+    'fuchsia/status_check',
     'recipe_engine/path',
     'recipe_engine/properties',
     'recipe_engine/raw_io',

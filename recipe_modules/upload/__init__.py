@@ -3,9 +3,9 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'infra/buildbucket_util',
-    'infra/catapult',
-    'infra/gsutil',
+    'fuchsia/buildbucket_util',
+    'fuchsia/catapult',
+    'fuchsia/gsutil',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/file',
