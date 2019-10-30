@@ -544,7 +544,7 @@ class _ShardedTestRunner(object):
   def __init__(self, api, shards, build_artifacts, debug_symbol_gcs_bucket,
                pool, swarming_output_dir, timeout_secs,
                swarming_expiration_timeout_secs, swarming_io_timeout_secs,
-               max_attempts, collect_timeout):
+               max_attempts, collect_timeout, per_test_timeout_secs):
     self._api = api
     self._pool = pool
     self._original_build_artifacts = build_artifacts
@@ -556,6 +556,7 @@ class _ShardedTestRunner(object):
     self._swarming_io_timeout_secs = swarming_io_timeout_secs
     self._max_attempts = max_attempts
     self._collect_timeout = collect_timeout
+    self._per_test_timeout_secs = per_test_timeout_secs
     self._uses_legacy_qemu = {
         shard.name: (not self._api.experimental.ssh_into_qemu
                      and self._api.emu.is_emulator_type(shard.device_type))
@@ -618,14 +619,15 @@ class _ShardedTestRunner(object):
     test_list_path = self._create_test_list(shard)
     runtests_file_bootfs_path = 'infra/shard.run'
     runcmds_path = self._api.path['cleanup'].join('runcmds-%s' % shard.name)
+    runtests_cmd_parts = [
+        'runtests', '-o', self._api.testing.results_dir_on_target, '-f',
+        '/boot/%s' % runtests_file_bootfs_path
+    ]
+    if self._per_test_timeout_secs:
+      runtests_cmd_parts.extend(['-i', '%d' % self._per_test_timeout_secs])
     self._api.testing._create_runcmds_script(
         device_type=shard.device_type,
-        test_cmds=[
-            'runtests -o %s -f /boot/%s' % (
-                self._api.testing.results_dir_on_target,
-                runtests_file_bootfs_path,
-            )
-        ],
+        test_cmds=[' '.join(runtests_cmd_parts)],
         output_path=runcmds_path,
     )
 
@@ -732,6 +734,7 @@ class _ShardedTestRunner(object):
     else:
       dimensions.update(shard.dimensions)
 
+    # TODO(fxb/39351): Respect per_test_timeout_secs
     if shard.targets_fuchsia:
       botanist_cmd = [
           './botanist',
@@ -885,8 +888,15 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
               spec.test.swarming_expiration_timeout_secs),
           max_attempts=spec.test.max_attempts,
           collect_timeout_secs=spec.test.collect_timeout_secs,
+          per_test_timeout_secs=spec.test.per_test_timeout_secs,
       )
     else:
+      runtests_cmd_parts = [
+          'runtests', '-o', self.results_dir_on_target, spec.test.runtests_args
+      ]
+      if spec.test.per_test_timeout_secs:
+        runtests_cmd_parts.extend(
+            ['-i', '%d' % spec.test.per_test_timeout_secs])
       all_results = [
           self.deprecated_test(
               build_artifacts=build_artifacts,
@@ -898,12 +908,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
               swarming_expiration_timeout_secs=(
                   spec.test.swarming_expiration_timeout_secs),
               pave=spec.test.pave,
-              test_cmds=[
-                  'runtests -o %s %s' % (
-                      self.results_dir_on_target,
-                      spec.test.runtests_args,
-                  ),
-              ],
+              test_cmds=[' '.join(runtests_cmd_parts)],
               device_type=spec.test.device_type,
               requires_secrets=spec.test.requires_secrets,
           )
@@ -1623,6 +1628,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       swarming_io_timeout_secs,
       max_attempts,
       collect_timeout_secs,
+      per_test_timeout_secs,
       timeout_secs=40 * 60,
   ):
     """Tests a Fuchsia build by sharding.
@@ -1638,6 +1644,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       max_attempts (int): Maximum number of attempts before marking a shard
         as failed.
       collect_timeout_secs (int): Amount of time to wait for tasks to complete.
+      per_test_timeout_secs (int): Any test that executes for longer than this
+        will be considered failed.
       timeout_secs (int): The amount of seconds to wait for the tests to execute
         before giving up.
 
@@ -1668,6 +1676,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         swarming_io_timeout_secs=swarming_io_timeout_secs,
         max_attempts=max_attempts,
         collect_timeout=collect_timeout,
+        per_test_timeout_secs=per_test_timeout_secs,
     )
     return self._test_runner.run_tests()
 
