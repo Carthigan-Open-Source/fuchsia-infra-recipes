@@ -597,8 +597,8 @@ class _ShardedTestRunner(object):
       with self._api.step.nest('shard %s' % shard.name):
         # Copy the build_artifacts object to be modified for each shard.
         build_artifacts = copy.deepcopy(self._original_build_artifacts)
-        if self._uses_legacy_qemu[shard.name]:
-          self._install_runtests_files(shard, build_artifacts)
+        if self._api.emu.is_emulator_type(shard.device_type):
+          self._install_runcmds_files(shard, build_artifacts)
         self.tasks.append(
             create_task(
                 api=self._api,
@@ -610,11 +610,11 @@ class _ShardedTestRunner(object):
                 targets_fuchsia=self._targets_fuchsia[shard.name],
             ))
 
-  def _install_runtests_files(self, shard, build_artifacts):
-    """Creates the files used by runtests.
+  def _install_runcmds_files(self, shard, build_artifacts):
+    """Creates the files used by runcmds.
 
-    This is only necessary for legacy QEMU shards, which are the only shards
-    that use runtests.
+    This is only necessary for QEMU shards, which are the only shards that
+    use runcmds.
     """
     test_list_path = self._create_test_list(shard)
     runtests_file_bootfs_path = 'infra/shard.run'
