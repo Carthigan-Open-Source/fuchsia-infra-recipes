@@ -428,8 +428,7 @@ class GNResults(object):
           step_test_data=self._api.build.test_api.mock_tool_paths_manifest
       ).json.output
       for tool in tool_paths_manifest:
-        tool_os = tool.get('os', os)
-        key = (tool['name'], tool['cpu'], tool_os)
+        key = (tool['name'], tool['cpu'], tool['os'])
         assert key not in self._tools, (
             'only one tool with (name, cpu, os) == (%s, %s, %s) is allowed' %
             key)
