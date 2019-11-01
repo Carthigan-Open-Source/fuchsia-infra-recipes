@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'infra/assembly',
+    'infra/artifacts',
     'infra/checkout',
     'infra/build',
     'recipe_engine/buildbucket',
@@ -28,10 +28,12 @@ def RunSteps(api):
       board='boards/x64.gni',
       packages=['//bundles/buildbot:core'],
   )
-  api.assembly.upload(
+
+  gcs_bucket = 'fuchsia-infra-artifacts'
+  api.artifacts.upload(
       'upload artifacts',
       build=build,
-      gcs_bucket='fuchsia-infra-artifacts',
+      gcs_bucket=gcs_bucket,
   )
 
 

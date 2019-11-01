@@ -19,7 +19,7 @@ ISOLATE_STEP_NAME = 'isolate artifacts'
 ISOLATED_OUTPUT_KEY = 'isolated_output_hash'
 
 DEPS = [
-    'infra/assembly',
+    'infra/artifacts',
     'infra/build',
     'infra/buildbucket_util',
     'infra/build_input_resolver',
@@ -178,7 +178,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
     )
 
   if spec.artifact_gcs_bucket:
-    api.assembly.upload(
+    api.artifacts.upload(
         'upload artifacts',
         build,
         gcs_bucket=spec.artifact_gcs_bucket,

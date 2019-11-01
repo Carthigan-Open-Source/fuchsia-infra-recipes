@@ -5,13 +5,8 @@
 from recipe_engine import recipe_api
 
 
-class AssemblyApi(recipe_api.RecipeApi):
-  """API for post-build assembly steps
-
-  TODO(fxbug.dev/10429): Add methods and functionality to this module
-  sparingly so that we can properly formalize just what "assembly" is
-  and what interface it exposes.
-  """
+class ArtifactsApi(recipe_api.RecipeApi):
+  """API for interacting with build and test artifacts"""
 
   def upload(self, step_name, build, gcs_bucket):
     """Uploads built and assembled artifacts.

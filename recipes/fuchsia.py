@@ -19,7 +19,7 @@ BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
 TEST_MULTIPLIER_KEY = 'MULTIPLY'
 
 DEPS = [
-    'infra/assembly',
+    'infra/artifacts',
     'infra/build',
     'infra/build_input_resolver',
     'infra/buildbucket_util',
@@ -231,7 +231,7 @@ def RunSteps(api, spec_remote):
     )
 
   if spec.artifact_gcs_bucket:
-    api.assembly.upload(
+    api.artifacts.upload(
         'upload artifacts',
         build=build,
         gcs_bucket=spec.artifact_gcs_bucket,
