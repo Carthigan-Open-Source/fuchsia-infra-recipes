@@ -2117,8 +2117,6 @@
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
-      "@@@STEP_LOG_LINE@kernel log@not success@@@",
-      "@@@STEP_LOG_END@kernel log@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=123@@@"
     ]
   },
@@ -2130,8 +2128,6 @@
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
-      "@@@STEP_LOG_LINE@kernel log@purple monkey dishwasher@@@",
-      "@@@STEP_LOG_END@kernel log@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=456@@@"
     ]
   },
@@ -2158,8 +2154,6 @@
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
-      "@@@STEP_LOG_LINE@kernel log@not success@@@",
-      "@@@STEP_LOG_END@kernel log@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=123@@@"
     ]
   },
@@ -2171,8 +2165,6 @@
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
-      "@@@STEP_LOG_LINE@kernel log@purple monkey dishwasher@@@",
-      "@@@STEP_LOG_END@kernel log@@@",
       "@@@STEP_LINK@task UI@https://example.swarmingserver.appspot.com/task?id=456@@@"
     ]
   },

@@ -204,8 +204,6 @@ def CreateQEMUTask(api, **kwargs):
             data=result.output,
             presentation=presentation)
 
-        attempt.logs['kernel log'] = result.output.split('\n')
-
         # A kernel panic may be present in the logs even if the task timed
         # out, so check for that first.
         if 'KERNEL PANIC' in result.output:

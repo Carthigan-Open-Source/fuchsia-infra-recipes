@@ -424,8 +424,6 @@
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
-      "@@@STEP_LOG_LINE@kernel log@KERNEL PANIC@@@",
-      "@@@STEP_LOG_END@kernel log@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -575,8 +573,6 @@
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
-      "@@@STEP_LOG_LINE@kernel log@KERNEL PANIC@@@",
-      "@@@STEP_LOG_END@kernel log@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },

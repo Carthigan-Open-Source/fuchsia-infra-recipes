@@ -293,8 +293,6 @@ def create_task(api, *args, **kwargs):
               symbolizer_output=attempt.symbolizer_output,
           )  # yapf:disable
 
-        attempt.logs['kernel log'] = result.output.split('\n')
-
         if 'KERNEL PANIC' in result.output:
           attempt.failure_reason = 'KERNEL PANIC'  # pragma: no cover
 
@@ -1710,15 +1708,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     presentation = presentation or self.m.step.active_result.presentation
     if result.output:
       # Always symbolize the result output if present in this case.
-      self.m.symbolize(
+      presentation.logs['symbolized log'] = self.m.symbolize(
           symbolize_tool=symbolize_tool,
           debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
           llvm_symbolizer=llvm_symbolizer,
           data=result.output,
           symbolizer_output=symbolizer_output,
           presentation=presentation)
-    kernel_output_lines = result.output.split('\n')
-    presentation.logs['kernel log'] = kernel_output_lines
 
     # A kernel panic may be present in the logs even if the task timed out, so
     # check for that first.
