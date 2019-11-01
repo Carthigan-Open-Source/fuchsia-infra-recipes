@@ -468,7 +468,7 @@ def RunSteps(api, repository, revision, platform):
                 'cipd',
             'instance':
                 api.upload.cipd_package(
-                    'fuchsia/%s/%s' % (pkg_name, target_platform),
+                    'fuchsia/third_party/%s/%s' % (pkg_name, target_platform),
                     pkg_dir, [api.upload.DirectoryPath(pkg_dir)],
                     {'git_revision': revision},
                     repository=repository,
@@ -538,9 +538,10 @@ def GenTests(api):
       revision='a' * 40,
   ) + api.runtime(is_luci=True, is_experimental=False) + api.platform.name(
       'linux') + api.properties(platform='linux-amd64') + api.step_data(
-          'cipd search fuchsia/clang/linux-amd64 ' + 'git_revision:' + 'a' * 40,
-          api.cipd.example_search('fuchsia/clang/linux-amd64', [])) +
-         api.gitiles.refs('refs', ('refs/heads/master', 'b' * 40)))
+          'cipd search fuchsia/third_party/clang/linux-amd64 ' + 'git_revision:'
+          + 'a' * 40,
+          api.cipd.example_search('fuchsia/third_party/clang/linux-amd64', []))
+         + api.gitiles.refs('refs', ('refs/heads/master', 'b' * 40)))
 
   yield (api.test('arm64') + api.buildbucket.ci_build(
       project='fuchsia',
