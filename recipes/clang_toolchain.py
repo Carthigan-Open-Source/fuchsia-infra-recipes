@@ -451,7 +451,6 @@ def RunSteps(api, repository, revision, platform):
           'git_repository': repository,
           'git_revision': revision,
       },
-      'gn_args': ['zircon_extra_args = { variants = [ "clang" ] }'],
   }
   if ci:
     properties.update({
@@ -476,7 +475,7 @@ def RunSteps(api, repository, revision, platform):
         },
     })
 
-  if target_platform == 'linux-amd64':
+  if prod:
     host = 'fuchsia.googlesource.com'
     project = 'fuchsia'
     refs = api.gitiles.refs('https://%s/%s' % (host, project))
@@ -495,66 +494,42 @@ def RunSteps(api, repository, revision, platform):
                     ref,
             }),
         project='fuchsia',
-        jobs=(name % ('ci' if ci else 'prod') for name in (
-            'fuchsia-arm64-debug-clang_%s',
-            'fuchsia-arm64-release-clang_%s',
-            'fuchsia-x64-debug-clang_%s',
-            'fuchsia-x64-release-clang_%s',
-        )),
-    )
+        jobs={
+          'linux-amd64': (
+            'fuchsia-arm64-debug-clang',
+            'fuchsia-arm64-release-clang',
+            'fuchsia-x64-debug-clang',
+            'fuchsia-x64-release-clang',
+          ),
+          'mac-amd64': (
+            'fuchsia-host-mac-clang',
+          ),
+        })
 
 
 def GenTests(api):
-  yield (api.test('ci') + api.buildbucket.ci_build(
-      project='fuchsia',
-      bucket='ci',
-      git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
-      revision='a' * 40,
-  ) + api.runtime(is_luci=True, is_experimental=False) +
-         api.platform.name('linux') + api.properties(platform='linux-amd64') +
-         api.gitiles.refs('refs', ('refs/heads/master', 'b' * 40)))
+  for os in ('linux', 'mac'):
+    yield (api.test('ci-%s-x64' % os) + api.buildbucket.ci_build(
+        project='fuchsia',
+        bucket='ci',
+        git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
+        revision='a' * 40,
+    ) + api.runtime(is_luci=True, is_experimental=False) +
+           api.platform.name(os) + api.properties(platform=os+'-amd64'))
 
-  yield (api.test('prod') + api.buildbucket.ci_build(
-      project='fuchsia',
-      bucket='prod',
-      git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
-      revision='a' * 40,
-  ) + api.runtime(is_luci=True, is_experimental=False) +
-         api.platform.name('linux') + api.properties(platform='linux-amd64') +
-         api.gitiles.refs('refs', ('refs/heads/master', 'b' * 40)))
+    yield (api.test('prod-%s-x64' % os) + api.buildbucket.ci_build(
+        project='fuchsia',
+        bucket='prod',
+        git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
+        revision='a' * 40,
+    ) + api.runtime(is_luci=True, is_experimental=False) +
+           api.platform.name(os) + api.properties(platform=os+'-amd64') +
+           api.gitiles.refs('refs', ('refs/heads/master', 'b' * 40)))
 
-  yield (api.test('mac_prod') + api.buildbucket.ci_build(
-      project='fuchsia',
-      bucket='prod',
-      git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
-      revision='a' * 40,
-  ) + api.runtime(is_luci=True, is_experimental=False) +
-         api.platform.name('mac') + api.properties(platform='mac-amd64'))
-
-  yield (api.test('cipd') + api.buildbucket.ci_build(
-      project='fuchsia',
-      bucket='prod',
-      git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
-      revision='a' * 40,
-  ) + api.runtime(is_luci=True, is_experimental=False) + api.platform.name(
-      'linux') + api.properties(platform='linux-amd64') + api.step_data(
-          'cipd search fuchsia/third_party/clang/linux-amd64 ' + 'git_revision:'
-          + 'a' * 40,
-          api.cipd.example_search('fuchsia/third_party/clang/linux-amd64', []))
-         + api.gitiles.refs('refs', ('refs/heads/master', 'b' * 40)))
-
-  yield (api.test('arm64') + api.buildbucket.ci_build(
+  yield (api.test('linux-arm64') + api.buildbucket.ci_build(
       project='fuchsia',
       bucket='ci',
       git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
       revision='a' * 40,
   ) + api.runtime(is_luci=True, is_experimental=False) +
          api.platform.name('linux') + api.properties(platform='linux-arm64'))
-
-  yield (api.test('mac') + api.buildbucket.ci_build(
-      project='fuchsia',
-      bucket='ci',
-      git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
-      revision='a' * 40,
-  ) + api.runtime(is_luci=True, is_experimental=False) +
-         api.platform.name('mac') + api.properties(platform='mac-amd64'))
