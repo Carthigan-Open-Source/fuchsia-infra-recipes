@@ -297,15 +297,13 @@ def create_task(api, *args, **kwargs):
         # Figure out what happened to the swarming task.
         if result.output:
           # Always symbolize the result output if present in this case.
-          with self._api.context(
-              cwd=self._original_build_artifacts.fuchsia_build_dir):
-            attempt.logs['symbolized log'] = self._api.symbolize(
-                symbolize_tool=self._original_build_artifacts.symbolize_tool,
-                debug_symbol_gcs_bucket=self._debug_symbol_gcs_bucket,
-                llvm_symbolizer=self._original_build_artifacts.llvm_symbolizer,
-                data=result.output,
-                symbolizer_output=attempt.symbolizer_output,
-            )  # yapf:disable
+          attempt.logs['symbolized log'] = self._api.symbolize(
+              symbolize_tool=self._original_build_artifacts.symbolize_tool,
+              debug_symbol_gcs_bucket=self._debug_symbol_gcs_bucket,
+              llvm_symbolizer=self._original_build_artifacts.llvm_symbolizer,
+              data=result.output,
+              symbolizer_output=attempt.symbolizer_output,
+          )  # yapf:disable
 
         attempt.logs['kernel log'] = result.output.split('\n')
 

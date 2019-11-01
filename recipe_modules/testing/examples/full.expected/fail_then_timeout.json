@@ -597,7 +597,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[CLEANUP]/build-artifacts_tmp_1",
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0000.symbolize logs",
     "stdin": "hello world!",
@@ -891,7 +890,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[CLEANUP]/build-artifacts_tmp_1",
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0000.symbolize logs",
     "stdin": "hello world!",

@@ -2347,7 +2347,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia/out/default",
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.symbolize logs",
     "stdin": "hello world!",

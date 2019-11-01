@@ -553,7 +553,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[CLEANUP]/build-artifacts_tmp_1",
     "infra_step": true,
     "name": "launch/collect.0.process results.Vim2.symbolize logs",
     "stdin": "KERNEL PANIC",
@@ -869,7 +868,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[CLEANUP]/build-artifacts_tmp_1",
     "infra_step": true,
     "name": "launch/collect.1.process results.Vim2.symbolize logs",
     "stdin": "KERNEL PANIC",
