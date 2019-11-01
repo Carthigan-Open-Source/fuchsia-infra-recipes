@@ -13,12 +13,10 @@ def RunSteps(api):
   # for every experimental property, to prove the setter works.
   assert api.experimental.resultstore
   assert api.experimental.ssh_into_qemu
-  assert api.experimental.upload_test_outputs
 
 
 def GenTests(api):
   yield api.test('basic') + api.properties(**dict({
       'experimental.resultstore': True,
       'experimental.ssh_into_qemu': True,
-      'experimental.upload_test_outputs': True,
   }))

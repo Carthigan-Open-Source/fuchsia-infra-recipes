@@ -27,7 +27,6 @@ class ExperimentalApi(recipe_api.RecipeApi):
     super(ExperimentalApi, self).__init__(*args, **kwargs)
     self._resultstore = resultstore
     self._ssh_into_qemu = ssh_into_qemu
-    self._upload_test_outputs = upload_test_outputs
 
   # IN-888
   @property
@@ -38,8 +37,3 @@ class ExperimentalApi(recipe_api.RecipeApi):
   @property
   def ssh_into_qemu(self):
     return self._ssh_into_qemu
-
-  # IN-1077
-  @property
-  def upload_test_outputs(self):
-    return self._upload_test_outputs

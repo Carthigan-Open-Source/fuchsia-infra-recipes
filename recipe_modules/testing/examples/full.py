@@ -143,12 +143,6 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
 
 
 def GenTests(api):
-  yield api.testing.test(
-      'with_experiment_upload_test_outputs',
-      properties={
-          'experimental.upload_test_outputs': True,
-      },
-  )
   # Test cases for running Fuchsia tests as a swarming task.
   yield api.testing.test(
       'isolated_tests_x64_with_secrets',

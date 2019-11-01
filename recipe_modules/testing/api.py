@@ -137,11 +137,6 @@ class FuchsiaTestResults(object):
     return self._filter_outputs_by_test_result(self._TEST_RESULT_FAIL)
 
   @property
-  def env_name(self):
-    """The display name of the environment for these tests"""
-    return self._env_name
-
-  @property
   def from_fuchsia(self):
     """Whether the results came from Fuchsia target."""
     return self._from_fuchsia
@@ -172,13 +167,6 @@ class FuchsiaTestResults(object):
     """Upload select test results (e.g., coverage data) to a given GCS bucket."""
     assert gcs_bucket
     with self._api.step.nest('upload %s test results' % self._env_name):
-      if self._api.experimental.upload_test_outputs:
-        self._api.artifacts.store_test_outputs(
-            gcs_bucket=gcs_bucket,
-            test_env=self.env_name,
-            test_outputs=self.summary.get('tests', ()),
-        )
-
       if self.output_dir:
         if self._raw_summary:
           # Save the summary JSON to the test shard output dir so it gets
