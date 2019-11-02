@@ -375,8 +375,9 @@ def GenTests(api):
                     tests=[
                         api.testsharder.test(
                             name='test0',
-                            path='/path/to/test0',
+                            label='//path/to/test0:test0(//toolchain)',
                             os='fuchsia',
+                            path='/path/to/test0',
                         )
                     ],
                     dimensions=dict(device_type='QEMU'),

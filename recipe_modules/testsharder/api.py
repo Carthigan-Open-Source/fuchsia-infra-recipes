@@ -17,25 +17,24 @@ from recipe_engine import recipe_api
 class Test(object):
   """Represents a test defined within the Fuchsia project."""
 
-  @staticmethod
-  def from_jsonish(jsond):
+  @classmethod
+  def from_jsonish(cls, jsond):
     """Creates a new Test from a JSON-compatible dict."""
-    return Test(
+    return cls(
         name=jsond['name'],
-        # TODO(joshuaseaton,olivernewman): Delete location and install_path
-        # lookups once the build has stopped emitting those keys.
-        path=jsond.get('path',
-                       jsond.get('install_path', jsond.get('location', ''))),
         os=jsond['os'],
+        label=jsond['label'],
+        path=jsond.get('path', ''),  # Either path or command will be set.
         command=jsond.get('command', []),
         deps=jsond.get('deps', []),
     )
 
-  def __init__(self, name, path, os, command=None, deps=()):
+  def __init__(self, name, label, os, path='', command=None, deps=()):
     """Initializes a Test.
 
     Args:
       name (str): The name of the test.
+      label (str): The GN label for the test target.
       path (str): The path to the test.
       os (str): The OS on which the test is intended to run.
       command (list(str)): The command used to invoke the test.
@@ -45,6 +44,8 @@ class Test(object):
     """
     assert isinstance(name, str)
     self._name = name
+    assert isinstance(label, str)
+    self._label = label
     assert isinstance(path, str)
     self._path = path
     assert os in ['fuchsia', 'linux', 'mac'], 'OS "%s" is not supported' % os
@@ -61,12 +62,9 @@ class Test(object):
     return self._name
 
   @property
-  def path(self):
-    """The path (str) to the test on the target OS.
-
-    In the case of Fuchsia, this a path on target; in the case of Linux and
-    Mac, the path is on disk, relative to the build directory."""
-    return self._path
+  def label(self):
+    """The label (str) of the test target."""
+    return self._label
 
   @property
   def os(self):
@@ -75,6 +73,14 @@ class Test(object):
     Returns one of "fuchsia", "linux", or "mac".
     """
     return self._os
+
+  @property
+  def path(self):
+    """The path (str) to the test on the target OS.
+
+    In the case of Fuchsia, this a path on target; in the case of Linux and
+    Mac, the path is on disk, relative to the build directory."""
+    return self._path
 
   @property
   def command(self):
@@ -89,11 +95,9 @@ class Test(object):
     """
     ret = {
         'name': self.name,
-        # TODO(olivernewman): Delete install_path after nothing consumes it
-        # anymore.
-        'install_path': self.path,
-        'path': self.path,
+        'label': self.label,
         'os': self.os,
+        'path': self.path,
     }
     if self.command:
       ret['command'] = self.command

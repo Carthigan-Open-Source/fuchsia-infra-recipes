@@ -63,7 +63,7 @@ def GenTests(api):
             tests=[
                 api.testsharder.test(
                     name='test1',
-                    path='/path/to/test1',
+                    label='//path/to/test:test(//toolchain)',
                     os='fuchsia',
                     command=['run', 'fuchsia-pkg://my-uri'],
                 )
@@ -75,8 +75,9 @@ def GenTests(api):
             tests=[
                 api.testsharder.test(
                     name='test2',
-                    path='/path/to/test2',
+                    label='//path/to/test:test(//toolchain)',
                     os='linux',
+                    path='/path/to/test2',
                     deps=['/path/to/a/runtime/dep'],
                 )
             ],
@@ -87,8 +88,9 @@ def GenTests(api):
             tests=[
                 api.testsharder.test(
                     name='test2',
-                    path='/path/to/test2',
+                    label='//path/to/test:test(//toolchain)',
                     os='linux',
+                    path='/path/to/test2',
                     deps=['/path/to/a/runtime/dep'],
                 )
             ],
@@ -103,13 +105,13 @@ def GenTests(api):
               tests=[
                   api.testsharder.test(
                       name='test1',
-                      path='/path/to/test1',
+                      label='//path/to/test:test(//toolchain)',
                       os='fuchsia',
                       command=['run', 'fuchsia-pkg://my-uri'],
                   ),
                   api.testsharder.test(
                       name='test1',
-                      path='/path/to/test1',
+                      label='//path/to/test:test(//toolchain)',
                       os='fuchsia',
                       command=['run', 'fuchsia-pkg://my-uri'],
                   ),
@@ -121,14 +123,16 @@ def GenTests(api):
               tests=[
                   api.testsharder.test(
                       name='test2',
-                      path='/path/to/test2',
+                      label='//path/to/test:test(//toolchain)',
                       os='linux',
+                      path='/path/to/test2',
                       deps=['/path/to/a/runtime/dep'],
                   ),
                   api.testsharder.test(
                       name='test2',
-                      path='/path/to/test2',
+                      label='//path/to/test:test(//toolchain)',
                       os='linux',
+                      path='/path/to/test2',
                       deps=['/path/to/a/runtime/dep'],
                   ),
               ],

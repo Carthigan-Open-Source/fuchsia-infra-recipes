@@ -358,8 +358,9 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test',
-                          path='/path/to/test',
+                          label='//path/to/test:test(//toolchain)',
                           os='linux',
+                          path='/path/to/test',
                       )
                   ],
                   dimensions=dict(device_type='Khadas Vim2 Max'),
@@ -398,8 +399,9 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test',
-                          path='/path/to/test',
+                          label='//path/to/test:test(//toolchain)',
                           os='linux',
+                          path='/path/to/test',
                       )
                   ],
                   dimensions=dict(device_type='Khadas Vim2 Max'),
@@ -458,8 +460,9 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test',
-                          path='/path/to/test',
+                          label='//path/to/test:test(//toolchain)',
                           os='linux',
+                          path='/path/to/test',
                       )
                   ],
                   dimensions=dict(device_type='Khadas Vim2 Max'),
@@ -485,8 +488,9 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test',
-                          path='/path/to/test',
+                          label='//path/to/test:test(//toolchain)',
                           os='linux',
+                          path='/path/to/test',
                       )
                   ],
                   dimensions=dict(device_type='Khadas Vim2 Max'),
@@ -510,8 +514,9 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test',
-                          path='/path/to/test',
+                          label='//path/to/test:test(//toolchain)',
                           os='linux',
+                          path='/path/to/test',
                           deps=['/path/to/dep'],
                       )
                   ],
@@ -540,8 +545,9 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test0',
-                          path='/path/to/test0',
+                          label='//path/to/test0:test0(//toolchain)',
                           os='fuchsia',
+                          path='/path/to/test0',
                       )
                   ],
                   dimensions=dict(device_type='QEMU'),
@@ -551,8 +557,9 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test1',
-                          path='/path/to/test1',
+                          label='//path/to/test1:test1(//toolchain)',
                           os='fuchsia',
+                          path='/path/to/test1',
                       )
                   ],
                   dimensions=dict(device_type='NUC'),
@@ -562,8 +569,9 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test2',
-                          path='/path/to/test2',
+                          label='//path/to/test2:test2(//toolchain)',
                           os='fuchsia',
+                          path='/path/to/test2',
                       )
                   ],
                   dimensions=dict(device_type='QEMU'),
@@ -573,8 +581,9 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test3',
-                          path='/path/to/test3',
+                          label='//path/to/test3:test3(//toolchain)',
                           os='fuchsia',
+                          path='/path/to/test3',
                       )
                   ],
                   dimensions=dict(device_type='NUC'),
@@ -649,8 +658,9 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test0',
-                          path='/path/to/test0',
+                          label='//path/to/test0:test0(//toolchain)',
                           os='fuchsia',
+                          path='/path/to/test0',
                       )
                   ],
                   dimensions=dict(device_type='QEMU'),
@@ -683,8 +693,9 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test0',
-                          path='/path/to/test0',
+                          label='//path/to/test0:test0(//toolchain)',
                           os='fuchsia',
+                          path='/path/to/test0',
                       )
                   ],
                   dimensions=dict(device_type='QEMU'),
@@ -724,8 +735,9 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='testa',
-                          path='/path/to/testa',
+                          label='//path/to/testa:testa(//toolchain)',
                           os='fuchsia',
+                          path='/path/to/testa',
                       )
                   ],
                   dimensions=dict(device_type='QEMU'),
@@ -749,8 +761,9 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test0',
-                          path='/path/to/test0',
+                          label='//path/to/test0:test0(//toolchain)',
                           os='fuchsia',
+                          path='/path/to/test0',
                       )
                   ],
                   dimensions=dict(device_type='AEMU'),
@@ -773,8 +786,9 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test0',
-                          path='/path/to/test0',
+                          label='//path/to/test0:test0(//toolchain)',
                           os='fuchsia',
+                          path='/path/to/test0',
                       )
                   ],
                   dimensions=dict(device_type='AEMU'),
@@ -798,8 +812,9 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test',
-                          path='/path/to/test',
+                          label='//path/to/test0:test0(//toolchain)',
                           os='linux',
+                          path='/path/to/test',
                       )
                   ],
                   dimensions=dict(device_type='QEMU'),
@@ -822,8 +837,9 @@ def GenTests(api):
                   tests=[
                       api.testsharder.test(
                           name='test',
-                          path='/path/to/test',
+                          label='//path/to/test0:test0(//toolchain)',
                           os='linux',
+                          path='/path/to/test',
                       )
                   ],
                   dimensions=dict(device_type='Khadas Vim2 Max'),

@@ -77,8 +77,9 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
               tests=[
                   self.m.testsharder.test(
                       name='test',
-                      path='/path/to/test',
+                      label='//path/to/test:test(//toolchain)',
                       os='linux',
+                      path='/path/to/test',
                       deps=test_deps,
                   )
               ],
@@ -145,16 +146,18 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
     return self.m.json.output([
         {
             'test': {
-                'name': '//public/lib/foo:foo_tests',
-                'path': 'path/on/disk/to/test',
+                'name': 'foo_tests',
+                'label': '//public/lib/foo:foo_tests(//some/toolchain)',
                 'os': 'linux',
+                'path': 'path/on/disk/to/test',
             }
         },
         {
             'test': {
-                'name': '//lib/bar:bar_unittests',
-                'path': 'path/on/fuchsia/to/test',
+                'name': 'bar_unittests',
+                'label': '//lib/bar:bar_unittests(//some/toolchain)',
                 'os': 'fuchsia',
+                'path': 'path/on/fuchsia/to/test',
             }
         },
     ])
