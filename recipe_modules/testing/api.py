@@ -718,7 +718,6 @@ class _ShardedTestRunner(object):
     else:
       dimensions.update(shard.dimensions)
 
-    # TODO(fxb/39351): Respect per_test_timeout_secs
     if shard.targets_fuchsia:
       botanist_cmd = [
           './botanist',
@@ -783,6 +782,8 @@ class _ShardedTestRunner(object):
         '-archive', TEST_RESULTS_ARCHIVE_NAME,
         test_manifest,
     ]) #yapf: disable
+    if self._per_test_timeout_secs:
+      cmd.extend(['-per-test-timeout', '%ds' % self._per_test_timeout_secs])
     outputs.append(TEST_RESULTS_ARCHIVE_NAME)
 
     isolated_hash = self._api.testing._isolate_build_artifacts(

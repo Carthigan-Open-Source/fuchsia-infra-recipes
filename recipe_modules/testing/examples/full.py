@@ -543,6 +543,8 @@ def GenTests(api):
       clear_default_steps=True,
       properties={
           'test_in_shards': True,
+          # Here to get coverage for this path without adding another test.
+          'per_test_timeout_secs': 1,
       },
       steps=[
           api.testing.shards_step_data(shards=[
