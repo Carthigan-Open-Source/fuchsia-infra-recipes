@@ -504,7 +504,7 @@ def RunSteps(api, repository, revision, platform):
           'mac-amd64': (
             'fuchsia-host-mac-clang',
           ),
-        })
+        }[target_platform])
 
 
 def GenTests(api):
