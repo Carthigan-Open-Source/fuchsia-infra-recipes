@@ -8,7 +8,39 @@ from recipe_engine import recipe_api
 class ArtifactsApi(recipe_api.RecipeApi):
   """API for interacting with build and test artifacts"""
 
-  def upload(self, step_name, build, gcs_bucket):
+  def __init__(self, *args, **kwargs):
+    super(ArtifactsApi, self).__init__(*args, **kwargs)
+    # A GCS bucket (str) to which a package repository may be uploaded.
+    self.gcs_bucket = None
+    # A unique identifier (str) giving a namespace in the GCS bucket under
+    # which a package repository may be uploaded.
+    self.uuid = None
+
+  def package_repo_url(self, host=None):
+    """Returns the URL (str) of an uploaded package repository.
+
+    This assumes that we have already upload()ed to this bucket.
+
+    Args:
+      host (str|None): The hosting address of the package repository; if
+       unprovided, the default GCS URL will be constructed.
+    """
+    assert self.gcs_bucket and self.uuid
+    host = host or 'gs://%s' % self.gcs_bucket
+    return '%s/%s/repsository' % (host, self.uuid)
+
+  def package_blob_url(self, host=None):
+    """Returns the URL (str) of the blobs of an uploaded package repository.
+
+    Args:
+      host (str|None): The hosting address of the package repository; if
+       unprovided, the default GCS URL will be constructed.
+    """
+    assert self.gcs_bucket
+    host = host or 'gs://%s' % self.gcs_bucket
+    return '%s/blobs' % host
+
+  def upload(self, step_name, build):
     """Uploads built and assembled artifacts.
 
     This includes package metadata, blobs and keys.
@@ -18,12 +50,12 @@ class ArtifactsApi(recipe_api.RecipeApi):
     Args:
       step_name (str): The name of the step.
       build (api.build.FuchsiaBuildResults): the results of a build.
-      gcs_bucket (str): a GCS bucket to upload to.
     """
+    assert self.gcs_bucket and self.uuid
     self.m.step(step_name, [
         build.tool('artifactory'),
         'up',
-        '-bucket', gcs_bucket,
-        '-uuid', self.m.buildbucket_util.id,
+        '-bucket', self.gcs_bucket,
+        '-uuid', self.uuid,
         build.fuchsia_build_dir,
     ]) # yapf: disable

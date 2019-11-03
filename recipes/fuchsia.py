@@ -230,12 +230,9 @@ def RunSteps(api, spec_remote):
         gcs_bucket=spec.gcs_bucket if upload_results else None,
     )
 
-  if spec.artifact_gcs_bucket:
-    api.artifacts.upload(
-        'upload artifacts',
-        build=build,
-        gcs_bucket=spec.artifact_gcs_bucket,
-    )
+  api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
+  api.artifacts.uuid = api.buildbucket_util.id
+  api.artifacts.upload('upload artifacts', build=build)
 
   if upload_results:
     build.upload_results(gcs_bucket=spec.gcs_bucket)

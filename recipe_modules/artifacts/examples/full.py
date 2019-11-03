@@ -4,6 +4,7 @@
 
 DEPS = [
     'infra/artifacts',
+    'infra/buildbucket_util',
     'infra/checkout',
     'infra/build',
     'recipe_engine/buildbucket',
@@ -29,12 +30,11 @@ def RunSteps(api):
       packages=['//bundles/buildbot:core'],
   )
 
-  gcs_bucket = 'fuchsia-infra-artifacts'
-  api.artifacts.upload(
-      'upload artifacts',
-      build=build,
-      gcs_bucket=gcs_bucket,
-  )
+  api.artifacts.gcs_bucket = 'fuchsia-artifacts'
+  api.artifacts.uuid = api.buildbucket_util.id
+  api.artifacts.upload('upload artifacts', build=build)
+  api.artifacts.package_repo_url()
+  api.artifacts.package_blob_url()
 
 
 def GenTests(api):

@@ -728,6 +728,10 @@ class _ShardedTestRunner(object):
           '-timeout', '%ds' % self._timeout_secs,
           '-syslog', SYSLOG_NAME,
           '-serial-log', SERIAL_LOG_NAME,
+          # For container networking and authentication reasons, we access GCS
+          # via a proxy server running on the controller.
+          '-repo', self._api.artifacts.package_repo_url(host='${GCS_PROXY_HOST}'),
+          '-blobs', self._api.artifacts.package_blob_url(host='${GCS_PROXY_HOST}'),
       ] #yapf: disable
       outputs.append(SYSLOG_NAME)
       outputs.append(SERIAL_LOG_NAME)

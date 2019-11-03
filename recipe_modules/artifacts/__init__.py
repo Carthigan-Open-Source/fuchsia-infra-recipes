@@ -4,6 +4,5 @@
 # found in the LICENSE file.
 
 DEPS = [
-    'infra/buildbucket_util',
     'recipe_engine/step',
 ]

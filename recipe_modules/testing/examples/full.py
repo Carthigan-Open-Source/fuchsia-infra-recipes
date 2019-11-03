@@ -6,7 +6,9 @@ from PB.infra.fuchsia import Fuchsia
 from recipe_engine.recipe_api import Property
 
 DEPS = [
+    'infra/artifacts',
     'infra/build',
+    'infra/buildbucket_util',
     'infra/checkout',
     'infra/experimental',
     'infra/fuchsia',
@@ -89,6 +91,10 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
   upload_results = bool(gcs_bucket)
   build_artifacts = api.build.BuildArtifacts.download(api, build_artifact_hash)
   build_artifacts.isolate(api)
+
+  # Configure context of uploaded artifacts for test task construction.
+  api.artifacts.gcs_bucket = 'fuchsia-artifacts'
+  api.artifacts.uuid = api.buildbucket_util.id
 
   test_spec = Fuchsia.Test(
       device_type=device_type,

@@ -177,12 +177,9 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
         namespace=parent_id,
     )
 
-  if spec.artifact_gcs_bucket:
-    api.artifacts.upload(
-        'upload artifacts',
-        build,
-        gcs_bucket=spec.artifact_gcs_bucket,
-    )
+  api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
+  api.artifacts.uuid = parent_id or api.buildbucket_util.id
+  api.artifacts.upload('upload artifacts', build)
 
   if upload_results:
     build.upload_results(

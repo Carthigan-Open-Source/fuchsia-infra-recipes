@@ -43,6 +43,7 @@ from PB.recipe_modules.recipe_engine.led.properties import InputProperties as Le
 BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
 
 DEPS = [
+    'infra/artifacts',
     'infra/build',
     'infra/build_input_resolver',
     'infra/buildbucket_util',
@@ -95,15 +96,22 @@ def RunSteps(api, spec_remote):
     # additional output properties.
     presentation.properties['gcs_bucket'] = spec.gcs_bucket
 
+  orchestrator_id = api.buildbucket_util.id
   if spec.build.run_tests:
     with api.step.nest('build') as presentation:
-      build = RunBuildSteps(api, presentation, spec_remote, spec_revision)
+      build = RunBuildSteps(api, presentation, spec_remote, spec_revision,
+                            orchestrator_id)
       build_artifacts = CollectBuildArtifacts(api, build)
+
+    # Configure context of uploaded artifacts for test task construction.
+    api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
+    api.artifacts.uuid = orchestrator_id
 
     RunTestSteps(api, build_artifacts, spec)
   else:
     with api.step.nest('build') as presentation:
-      RunBuildSteps(api, presentation, spec_remote, spec_revision)
+      RunBuildSteps(api, presentation, spec_remote, spec_revision,
+                    orchestrator_id)
 
 
 def _BuildWithLed(api, builder_name, properties, presentation):
@@ -149,21 +157,21 @@ def _BuildWithBuildBucket(api, builder_name, properties):
   return builds_dict[build_id], 'https://ci.chromium.org/b/%s' % build_id
 
 
-def RunBuildSteps(api, presentation, spec_remote, spec_revision):
+def RunBuildSteps(api, presentation, spec_remote, spec_revision,
+                  orchestrator_id):
   properties = {
       'spec_remote': spec_remote,
       'spec_revision': spec_revision,
+      'parent_id': orchestrator_id,
   }
   builder_name = '{}-subbuild'.format(api.buildbucket.build.builder.builder)
   # If this task was launched by led, we launch the child with led as well.
   # This lets us ensure that the parent and child use the same version of
   # the recipes code, which is needed for testing.
   if api.led.launched_by_led:
-    properties['parent_id'] = api.led.run_id
     output_build, build_url = _BuildWithLed(api, builder_name, properties,
                                             presentation)
   else:
-    properties['parent_id'] = str(api.buildbucket.build.id)
     output_build, build_url = _BuildWithBuildBucket(api, builder_name,
                                                     properties)
   presentation.links[builder_name] = build_url
