@@ -24,7 +24,7 @@
       "-root",
       "[CLEANUP]/clang_tmp_1",
       "-ensure-file",
-      "fuchsia/clang/${platform} 40-chars-fake-of-the-package-instance_id",
+      "fuchsia/third_party/clang/${platform} 40-chars-fake-of-the-package-instance_id",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -37,7 +37,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/clang/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",

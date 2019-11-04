@@ -528,7 +528,7 @@ class ToolchainContext(object):
         clang_dir = api.path.mkdtemp('clang')
 
         if clang_type == 'cipd':
-          cipd('clang', clang_instance, clang_dir)
+          cipd('third_party/clang', clang_instance, clang_dir)
         elif clang_type == 'isolated':
           isolated(clang_instance, clang_dir)
         else:  # pragma: no cover
