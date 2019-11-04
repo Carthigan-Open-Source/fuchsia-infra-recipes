@@ -60,7 +60,6 @@ class FuchsiaTestResults(object):
                env_name,
                from_fuchsia,
                results_dir,
-               zircon_kernel_log,
                outputs,
                api,
                output_dir=None,
@@ -68,7 +67,6 @@ class FuchsiaTestResults(object):
     self._env_name = env_name
     self._from_fuchsia = from_fuchsia
     self._results_dir = results_dir
-    self._zircon_kernel_log = zircon_kernel_log
     self._outputs = outputs
     self._api = api
     self._output_dir = output_dir
@@ -176,11 +174,6 @@ class FuchsiaTestResults(object):
               'test output files should not be named %s' % TEST_SUMMARY_JSON)
           self._api.file.write_text('write %s' % TEST_SUMMARY_JSON,
                                     summary_path, self._raw_summary)
-        # Also upload symbolized logs and kernel output.
-        if self._zircon_kernel_log:
-          kernel_log_path = self.output_dir.join(KERNEL_LOG)
-          self._api.file.write_text('write %s' % KERNEL_LOG, kernel_log_path,
-                                    self._zircon_kernel_log)
 
         self._upload_outputs(gcs_bucket)
         if upload_to_catapult:
@@ -359,7 +352,6 @@ def create_task(api, *args, **kwargs):
           env_name=result.name,
           from_fuchsia=self._targets_fuchsia,
           results_dir=results_dir,
-          zircon_kernel_log=result.output,
           outputs=test_results_map,
           api=api,
           symbolizer_output=attempt.symbolizer_output,
@@ -1606,7 +1598,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             env_name=task_result.name,
             from_fuchsia=True,
             results_dir=test_results_dir,
-            zircon_kernel_log=task_result.output,
             outputs=test_results_map,
             api=self.m,
             symbolizer_output=symbolizer_output,

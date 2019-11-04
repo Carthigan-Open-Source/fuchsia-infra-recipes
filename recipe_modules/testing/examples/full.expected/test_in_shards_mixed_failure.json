@@ -3328,25 +3328,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "hello world!",
-      "[CLEANUP]/swarming_tmp_3/610/kernel_log.txt"
-    ],
-    "infra_step": true,
-    "name": "upload fuchsia-0000 test results.write kernel_log.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@kernel_log.txt@hello world!@@@",
-      "@@@STEP_LOG_END@kernel_log.txt@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "upload fuchsia-0000 test results.ensure gsutil",
     "~followup_annotations": [
@@ -3429,25 +3410,6 @@
   {
     "cmd": [
       "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "hello world!",
-      "[CLEANUP]/swarming_tmp_3/711/kernel_log.txt"
-    ],
-    "infra_step": true,
-    "name": "upload fuchsia-0001 test results.write kernel_log.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@kernel_log.txt@hello world!@@@",
-      "@@@STEP_LOG_END@kernel_log.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
       "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
@@ -3488,25 +3450,6 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "hello world!",
-      "[CLEANUP]/swarming_tmp_3/911/kernel_log.txt"
-    ],
-    "infra_step": true,
-    "name": "upload fuchsia-0003 test results.write kernel_log.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@kernel_log.txt@hello world!@@@",
-      "@@@STEP_LOG_END@kernel_log.txt@@@"
     ]
   },
   {
