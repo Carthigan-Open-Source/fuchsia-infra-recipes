@@ -771,11 +771,13 @@ class _ShardedTestRunner(object):
 
     cmd.extend([
         './testrunner',
-        '-archive', TEST_RESULTS_ARCHIVE_NAME,
-        test_manifest,
-    ]) #yapf: disable
+        '-archive',
+        TEST_RESULTS_ARCHIVE_NAME,
+    ])
     if self._per_test_timeout_secs:
       cmd.extend(['-per-test-timeout', '%ds' % self._per_test_timeout_secs])
+    cmd.append(test_manifest)
+
     outputs.append(TEST_RESULTS_ARCHIVE_NAME)
 
     isolated_hash = self._api.testing._isolate_build_artifacts(
