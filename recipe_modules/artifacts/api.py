@@ -26,8 +26,8 @@ class ArtifactsApi(recipe_api.RecipeApi):
        unprovided, the default GCS URL will be constructed.
     """
     assert self.gcs_bucket and self.uuid
-    host = host or 'gs://%s' % self.gcs_bucket
-    return '%s/%s/repsository' % (host, self.uuid)
+    host = host or 'gs:/'
+    return '%s/%s/%s/repsository' % (host, self.gcs_bucket, self.uuid)
 
   def package_blob_url(self, host=None):
     """Returns the URL (str) of the blobs of an uploaded package repository.
@@ -37,8 +37,8 @@ class ArtifactsApi(recipe_api.RecipeApi):
        unprovided, the default GCS URL will be constructed.
     """
     assert self.gcs_bucket
-    host = host or 'gs://%s' % self.gcs_bucket
-    return '%s/blobs' % host
+    host = host or 'gs:/'
+    return '%s/%s/blobs' % (host, self.gcs_bucket)
 
   def upload(self, step_name, build):
     """Uploads built and assembled artifacts.
