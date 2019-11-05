@@ -122,17 +122,19 @@ def GenTests(api):
               name='Linux - test2',
               tests=[
                   api.testsharder.test(
-                      name='test2',
+                      name='test3',
                       label='//path/to/test:test(//toolchain)',
                       os='linux',
-                      path='/path/to/test2',
+                      path='/path/to/test3',
+                      package_url='fuchsia-pkg://fuchsia.com/test3',
                       deps=['/path/to/a/runtime/dep'],
                   ),
                   api.testsharder.test(
-                      name='test2',
+                      name='test4',
                       label='//path/to/test:test(//toolchain)',
                       os='linux',
-                      path='/path/to/test2',
+                      path='/path/to/test4',
+                      package_url='fuchsia-pkg://fuchsia.com/test4',
                       deps=['/path/to/a/runtime/dep'],
                   ),
               ],

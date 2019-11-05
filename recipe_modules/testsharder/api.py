@@ -11,81 +11,46 @@ Testsharder tool:
 https://fuchsia.googlesource.com/fuchsia/+/refs/heads/master/tools/integration/testsharder/cmd/
 """
 
+import attr
+
 from recipe_engine import recipe_api
 
 
+def assert_list_of_strings(_, __, lst):
+  assert all(isinstance(item, basestring) for item in lst)
+
+
+@attr.s(frozen=True)
 class Test(object):
-  """Represents a test defined within the Fuchsia project."""
-
-  @classmethod
-  def from_jsonish(cls, jsond):
-    """Creates a new Test from a JSON-compatible dict."""
-    return cls(
-        name=jsond['name'],
-        os=jsond['os'],
-        label=jsond['label'],
-        path=jsond.get('path', ''),  # Either path or command will be set.
-        command=jsond.get('command', []),
-        deps=jsond.get('deps', []),
-    )
-
-  def __init__(self, name, label, os, path='', command=None, deps=()):
-    """Initializes a Test.
+  """Represents a test defined within the Fuchsia project.
 
     Args:
       name (str): The name of the test.
       label (str): The GN label for the test target.
-      path (str): The path to the test.
       os (str): The OS on which the test is intended to run.
+      package_url (str): The package URL for the test. This field only makes
+        sense for Fuchsia tests.
+      path (str): The path to the test. If unset, `command` must be set.
       command (list(str)): The command used to invoke the test.
       deps (list(str)): The runtime dependencies of the test given as
         relative paths within the build directory. This field only makes sense
         for Linux and Mac tests.
-    """
-    assert isinstance(name, str)
-    self._name = name
-    assert isinstance(label, str)
-    self._label = label
-    assert isinstance(path, str)
-    self._path = path
-    assert os in ['fuchsia', 'linux', 'mac'], 'OS "%s" is not supported' % os
-    self._os = os
-    command = command or []
-    assert all(isinstance(e, str) for e in command)
-    self._command = command
-    assert all(isinstance(dep, str) for dep in deps)
-    self._deps = deps
+  """
 
-  @property
-  def name(self):
-    """The name (str) of the test."""
-    return self._name
+  name = attr.ib(validator=attr.validators.instance_of(basestring))
+  label = attr.ib(validator=attr.validators.instance_of(basestring))
+  os = attr.ib(validator=attr.validators.in_(('fuchsia', 'linux', 'mac')))
+  package_url = attr.ib('', validator=attr.validators.instance_of(basestring))
+  path = attr.ib('', validator=attr.validators.instance_of(basestring))
+  command = attr.ib(factory=list, validator=assert_list_of_strings)
+  deps = attr.ib(factory=list, validator=assert_list_of_strings)
 
-  @property
-  def label(self):
-    """The label (str) of the test target."""
-    return self._label
-
-  @property
-  def os(self):
-    """The OS (str) on which the test is intended to run.
-
-    Returns one of "fuchsia", "linux", or "mac".
-    """
-    return self._os
-
-  @property
-  def path(self):
-    """The path (str) to the test on the target OS.
-
-    In the case of Fuchsia, this a path on target; in the case of Linux and
-    Mac, the path is on disk, relative to the build directory."""
-    return self._path
-
-  @property
-  def command(self):
-    """The command (list(str)) used to invoke the test."""
-    return self._command
+  @classmethod
+  def from_jsonish(cls, jsond):
+    """Creates a new Test from a JSON-compatible dict."""
+    valid_kwargs = attr.fields_dict(cls)
+    kwargs = {k: v for k, v in jsond.items() if k in valid_kwargs}
+    return cls(**kwargs)
 
   def render_to_jsonish(self):
     """Returns a JSON-compatible dict representing the Test.
@@ -101,16 +66,18 @@ class Test(object):
     }
     if self.command:
       ret['command'] = self.command
+    if self.package_url:
+      ret['package_url'] = self.package_url
     return ret
 
 
 class Shard(object):
   """Represents a shard of several tests with one common environment."""
 
-  @staticmethod
-  def from_jsonish(jsond):
+  @classmethod
+  def from_jsonish(cls, jsond):
     """Creates a new Shard from a JSON-compatible Python dict."""
-    return Shard(
+    return cls(
         name=jsond['name'],
         tests=[Test.from_jsonish(test) for test in jsond['tests']],
         dimensions=jsond['environment']['dimensions'],
@@ -158,7 +125,7 @@ class Shard(object):
     aggregated_deps = set(deps)
     if not deps:
       for test in tests:
-        aggregated_deps.update(test._deps)
+        aggregated_deps.update(test.deps)
     self._deps = tuple(aggregated_deps)
 
   @property
