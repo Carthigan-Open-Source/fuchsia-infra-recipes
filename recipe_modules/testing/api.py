@@ -652,9 +652,9 @@ class _ShardedTestRunner(object):
           secret_bytes='',
           qemu_type=shard.device_type,
       )
-    else:
-      return self._construct_test_task_request(
-          build_artifacts=build_artifacts, shard=shard)
+
+    return self._construct_test_task_request(
+        build_artifacts=build_artifacts, shard=shard)
 
   def _construct_test_task_request(self, build_artifacts, shard):
     """Constructs a Swarming task request to run a shard of Fuchsia tests.
@@ -850,6 +850,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   """An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds."""
 
   FuchsiaTestResults = FuchsiaTestResults
+
+  def __init__(self, *args, **kwargs):
+    super(FuchsiaTestApi, self).__init__(*args, **kwargs)
+    self._test_runner = None
 
   def test_from_spec(self, spec, build_artifacts):
     """Runs all tests against the build artifacts according to the input spec.
@@ -1673,9 +1677,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     return self._test_runner.run_tests()
 
   def raise_failures(self):
-    test_runner = getattr(self, '_test_runner', None)
-    if test_runner:
-      test_runner.raise_failures()
+    if self._test_runner:
+      self._test_runner.raise_failures()
 
   def _analyze_task_result(
       self,
