@@ -18,7 +18,8 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
            properties=None,
            bb_build=None,
            status='success',
-           steps=()):  # pragma: no cover
+           steps=(),
+           tests_json=None):  # pragma: no cover
     """Returns a test case appropriate for yielding from GenTests().
 
     Provides default property values for the common cases.
@@ -38,6 +39,8 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
           the output of this function.
       status: One of 'success' (default), 'failure', or 'infra_failure'. The
           result of the test case will be required to match this.
+      tests_json: A list of dictionaries of the form that would be found in
+        tests.json (passed to api.testing.test_step_data)
 
     Returns:
       TestData object.
@@ -101,7 +104,9 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
                 self.m.swarming.task_result(
                     id='1', name='test', outputs=outputs),
             ]))
-        extra_steps.append(self.m.testing.test_step_data())
+        extra_steps.append(
+            self.m.testing.test_step_data(
+                tests_json=tests_json, qemu=not on_device))
 
     # Assemble the return value.
     ret = self.m.status_check.test(name, status=status)

@@ -1942,7 +1942,19 @@
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{@@@",
+      "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
+      "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@  }, @@@",
+      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/benchmark.catapult_json:benchmark.catapult_json(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"benchmark.catapult_json\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"benchmark.catapult_json\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }@@@",
+      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
+      "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
@@ -2156,6 +2168,25 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/default/tests.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "run tests.attempt 0.read tests.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@tests.json@[]@@@",
+      "@@@STEP_LOG_END@tests.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "run tests.attempt 0.all test results",
     "~followup_annotations": [
@@ -2171,19 +2202,10 @@
   },
   {
     "cmd": [],
-    "name": "run tests.attempt 0.all test results.all passed tests.hello",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@hello@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "run tests.attempt 0.all test results.all passed tests.benchmark.catapult_json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@[\"dummy_catapult_data\"]@@@",
+      "@@@STEP_LOG_LINE@stdio@benchmark.catapult_json@@@",
       "@@@STEP_LOG_END@stdio@@@"
     ]
   },
@@ -2195,13 +2217,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\"dummy_catapult_data\"]",
+      "benchmark.catapult_json",
       "[CLEANUP]/swarming_tmp_3/benchmark.catapult_json"
     ],
     "infra_step": true,
     "name": "save catapult output for benchmark.catapult_json",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@benchmark.catapult_json@[\"dummy_catapult_data\"]@@@",
+      "@@@STEP_LOG_LINE@benchmark.catapult_json@benchmark.catapult_json@@@",
       "@@@STEP_LOG_END@benchmark.catapult_json@@@"
     ]
   },
@@ -2217,14 +2239,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/benchmark.catapult_json:benchmark.catapult_json(//toolchain)\", \"output_file\": \"benchmark.catapult_json\", \"name\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}",
       "[CLEANUP]/swarming_tmp_3/summary.json"
     ],
     "infra_step": true,
     "name": "upload test test results.write summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/benchmark.catapult_json:benchmark.catapult_json(//toolchain)\", \"output_file\": \"benchmark.catapult_json\", \"name\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },

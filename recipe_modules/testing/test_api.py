@@ -58,6 +58,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         task_result['output_dir'] = 'output_dir'
         extra_steps.append(
             self.task_step_data([task_result], enable_retries=enable_retries))
+        extra_steps.append(self.tests_json_data(enable_retries=enable_retries))
         extra_steps.append(self.test_step_data(enable_retries=enable_retries))
       extra_steps.append(self.args_test_data())
 
@@ -170,11 +171,48 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
 
   # pylint: enable=unused-argument
 
-  def test_step_data(self,
-                     failure=False,
-                     shard_name='',
-                     iteration=0,
-                     enable_retries=True):
+  def _example_tests_json(self):
+    return [
+        {
+            'test': {
+                'name': 'hello',
+                'label': '//a/b/c:hello_test(//toolchain)',
+                'os': 'fuchsia',
+                'path': '/path/to/hello',
+                'package_url': 'fuchsia-pkg://fuchsia.com/hello',
+            }
+        },
+        {
+            'test': {
+                'name': 'goodbye',
+                'label': '//a/b/c:goodbye_test(//toolchain)',
+                'os': 'fuchsia',
+                'path': '/path/to/goodbye',
+                'package_url': 'fuchsia-pkg://fuchsia.com/goodbye',
+            }
+        },
+    ]
+
+  def default_tests(self):
+    """Returns mock step data for the output of testsharder.
+
+    Returns:
+      list(testsharder.Test)
+    """
+    return [
+        self.m.testsharder.test(**t['test'])
+        for t in self._example_tests_json()
+    ]
+
+  def test_step_data(
+      self,
+      failure=False,
+      shard_name='',
+      iteration=0,
+      enable_retries=True,
+      tests_json=None,
+      qemu=True,
+  ):
     """Returns mock step data for test results.
 
     This should be used by any test which calls api.fuchsia.test*() and expects
@@ -184,6 +222,9 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       failure (bool): Whether a test failed or not.
       shard_name (str): name of the shard for step name
       iteration (int): iteration of launch/collect step for step name
+      tests_json (seq(dict)): The tests.json to mock. Defaults to
+        `self._example_tests_json()`.
+      qemu (bool): Whether the tests are being run on QEMU.
 
     Returns:
       RecipeTestApi.step_data for the extract_results step.
@@ -198,28 +239,51 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       if enable_retries:
         step_name = 'run tests.attempt %d.%s' % (iteration, step_name)
 
-    summary_json = self.m.json.dumps({
-        'tests': [{
-            'name': 'hello',
-            'output_file': 'hello.out',
-            'result': result
-        }, {
-            'name': 'benchmark.catapult_json',
-            'output_file': 'benchmark.catapult_json',
-            'result': result
-        }],
+    output_dir_contents = {
+        'goodbye.txt': 'goodbye',
+        'benchmark.catapult_json': '["dummy_catapult_data"]',
+    }
+    summary_tests = []
+    if tests_json is None:
+      tests_json = self._example_tests_json()
+    for item in tests_json:
+      test = item['test']
+      name = test['name']
+      output_file = name if '.' in name else '%s.out' % name
+      summary_test = {
+          # QEMU outputs path as the name field.
+          'name': test['path'] if qemu else name,
+          'result': result,
+          'output_file': output_file
+      }
+      if not qemu:
+        summary_test['gn_label'] = '//path/to/%s:%s(//toolchain)' % (name, name)
+      summary_tests.append(summary_test)
+      # Use the test name as the mocked contents of the test's output file, for
+      # lack of a better option.
+      output_dir_contents[output_file] = name
+
+    output_dir_contents['summary.json'] = self.m.json.dumps({
+        'tests': summary_tests,
         'outputs': {
             'goodbye-txt': 'goodbye.txt'
         }
     })
-    return self.step_data(
-        step_name,
-        self.m.raw_io.output_dir({
-            'summary.json': summary_json,
-            'hello.out': 'hello',
-            'goodbye.txt': 'goodbye',
-            'benchmark.catapult_json': '["dummy_catapult_data"]',
-        }))
+    return self.step_data(step_name,
+                          self.m.raw_io.output_dir(output_dir_contents))
+
+  def tests_json_data(self, enable_retries=True, iteration=0, tests=None):
+    """Mock the contents of the tests.json file.
+
+    This is only valid for non-sharded tests, since sharded tests don't read
+    the tests.json file directly.
+    """
+    step_name = 'read tests.json'
+    if enable_retries:
+      step_name = 'run tests.attempt %d.%s' % (iteration, step_name)
+    if tests is None:
+      tests = self._example_tests_json()
+    return self.step_data(step_name, self.m.file.read_json(tests))
 
   def secrets_step_data(self):
     """Returns mock step data for the secrets pipeline.

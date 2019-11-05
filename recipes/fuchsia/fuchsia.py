@@ -305,14 +305,7 @@ def GenTests(api):
             shards=[
                 api.testsharder.shard(
                     name='QEMU',
-                    tests=[
-                        api.testsharder.test(
-                            name='test0',
-                            label='//path/to/test0:test0(//toolchain)',
-                            os='fuchsia',
-                            path='/path/to/test0',
-                        )
-                    ],
+                    tests=api.testing.default_tests(),
                     dimensions=dict(device_type='QEMU'),
                 ),
             ]) +

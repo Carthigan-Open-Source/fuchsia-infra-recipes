@@ -2293,6 +2293,25 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/default/tests.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "run tests.attempt 0.read tests.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@tests.json@[]@@@",
+      "@@@STEP_LOG_END@tests.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "run tests.attempt 0.all test results",
     "~followup_annotations": [

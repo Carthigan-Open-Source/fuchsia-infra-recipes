@@ -211,6 +211,8 @@ def GenTests(api):
               ],
               iteration=1,
           ),
+          api.testing.tests_json_data(iteration=0),
+          api.testing.tests_json_data(iteration=1),
           api.testing.test_step_data(failure=True, iteration=0),
           api.testing.test_step_data(failure=True, iteration=1),
           api.step_data('run tests.attempt 0.task results.symbolize logs',
@@ -285,6 +287,7 @@ def GenTests(api):
               ],
               iteration=1,
           ),
+          api.testing.tests_json_data(iteration=1),
           api.testing.test_step_data(failure=True, iteration=0),
           api.testing.test_step_data(failure=False, iteration=1),
       ])
@@ -312,6 +315,7 @@ def GenTests(api):
               ],
               iteration=1,
           ),
+          api.testing.tests_json_data(iteration=1),
           api.testing.test_step_data(failure=False, iteration=1),
       ],
       clear_default_steps=True,
@@ -349,7 +353,8 @@ def GenTests(api):
       results.append(
           api.swarming.task_result(
               id=str(idx), name=name, outputs=test_task_outputs))
-      step_data += api.testing.test_step_data(shard_name=name)
+      step_data += api.testing.test_step_data(
+          shard_name=name, qemu='EMU' in name)
     step_data += api.testing.task_retry_step_data(results, iteration=iteration)
     return step_data
 
@@ -550,14 +555,7 @@ def GenTests(api):
           api.testing.shards_step_data(shards=[
               api.testsharder.shard(
                   name='fuchsia-0000',
-                  tests=[
-                      api.testsharder.test(
-                          name='test0',
-                          label='//path/to/test0:test0(//toolchain)',
-                          os='fuchsia',
-                          path='/path/to/test0',
-                      )
-                  ],
+                  tests=api.testing.default_tests(),
                   dimensions=dict(device_type='QEMU'),
               ),
               api.testsharder.shard(
@@ -574,14 +572,7 @@ def GenTests(api):
               ),
               api.testsharder.shard(
                   name='fuchsia-0002',
-                  tests=[
-                      api.testsharder.test(
-                          name='test2',
-                          label='//path/to/test2:test2(//toolchain)',
-                          os='fuchsia',
-                          path='/path/to/test2',
-                      )
-                  ],
+                  tests=api.testing.default_tests(),
                   dimensions=dict(device_type='QEMU'),
               ),
               api.testsharder.shard(
@@ -641,13 +632,13 @@ def GenTests(api):
           api.testing.test_step_data(
               shard_name='fuchsia-0000', iteration=0),
           api.testing.test_step_data(
-              shard_name='fuchsia-0001', failure=True, iteration=0),
+              shard_name='fuchsia-0001', qemu=False, failure=True, iteration=0),
           api.testing.test_step_data(
               shard_name='fuchsia-0001', failure=True, iteration=1),
           api.testing.test_step_data(
-              shard_name='fuchsia-0003', failure=True, iteration=0),
+              shard_name='fuchsia-0003', qemu=False, failure=True, iteration=0),
           api.testing.test_step_data(
-              shard_name='fuchsia-0003', iteration=1),
+              shard_name='fuchsia-0003', qemu=False, iteration=1),
           api.testing.args_test_data(),
       ])  # yapf: disable
 
@@ -663,14 +654,7 @@ def GenTests(api):
           api.testing.shards_step_data(shards=[
               api.testsharder.shard(
                   name='multiplied:fuchsia-0000',
-                  tests=[
-                      api.testsharder.test(
-                          name='test0',
-                          label='//path/to/test0:test0(//toolchain)',
-                          os='fuchsia',
-                          path='/path/to/test0',
-                      )
-                  ],
+                  tests=api.testing.default_tests(),
                   dimensions=dict(device_type='QEMU'),
               ),
           ]),
@@ -698,14 +682,7 @@ def GenTests(api):
           api.testing.shards_step_data(shards=[
               api.testsharder.shard(
                   name='fuchsia-0000',
-                  tests=[
-                      api.testsharder.test(
-                          name='test0',
-                          label='//path/to/test0:test0(//toolchain)',
-                          os='fuchsia',
-                          path='/path/to/test0',
-                      )
-                  ],
+                  tests=api.testing.default_tests(),
                   dimensions=dict(device_type='QEMU'),
               ),
           ]),
@@ -740,14 +717,7 @@ def GenTests(api):
           api.testing.shards_step_data(shards=[
               api.testsharder.shard(
                   name='QEMU',
-                  tests=[
-                      api.testsharder.test(
-                          name='testa',
-                          label='//path/to/testa:testa(//toolchain)',
-                          os='fuchsia',
-                          path='/path/to/testa',
-                      )
-                  ],
+                  tests=api.testing.default_tests(),
                   dimensions=dict(device_type='QEMU'),
               ),
           ]),
@@ -766,14 +736,7 @@ def GenTests(api):
           api.testing.shards_step_data(shards=[
               api.testsharder.shard(
                   name='AEMU',
-                  tests=[
-                      api.testsharder.test(
-                          name='test0',
-                          label='//path/to/test0:test0(//toolchain)',
-                          os='fuchsia',
-                          path='/path/to/test0',
-                      )
-                  ],
+                  tests=api.testing.default_tests(),
                   dimensions=dict(device_type='AEMU'),
               ),
           ]),
@@ -791,14 +754,7 @@ def GenTests(api):
           api.testing.shards_step_data(shards=[
               api.testsharder.shard(
                   name='AEMU',
-                  tests=[
-                      api.testsharder.test(
-                          name='test0',
-                          label='//path/to/test0:test0(//toolchain)',
-                          os='fuchsia',
-                          path='/path/to/test0',
-                      )
-                  ],
+                  tests=api.testing.default_tests(),
                   dimensions=dict(device_type='AEMU'),
               ),
           ]),
@@ -816,19 +772,12 @@ def GenTests(api):
       steps=[
           api.testing.shards_step_data(shards=[
               api.testsharder.shard(
-                  name='Vim2',
-                  tests=[
-                      api.testsharder.test(
-                          name='test',
-                          label='//path/to/test0:test0(//toolchain)',
-                          os='linux',
-                          path='/path/to/test',
-                      )
-                  ],
+                  name='QEMU',
+                  tests=api.testing.default_tests(),
                   dimensions=dict(device_type='QEMU'),
               ),
           ]),
-          test_task_data('Vim2'),
+          test_task_data('QEMU'),
           api.testing.args_test_data('arm64'),
       ]))
 
@@ -842,14 +791,7 @@ def GenTests(api):
           api.testing.shards_step_data(shards=[
               api.testsharder.shard(
                   name='Vim2',
-                  tests=[
-                      api.testsharder.test(
-                          name='test',
-                          label='//path/to/test0:test0(//toolchain)',
-                          os='linux',
-                          path='/path/to/test',
-                      )
-                  ],
+                  tests=api.testing.default_tests(),
                   dimensions=dict(device_type='Khadas Vim2 Max'),
               ),
           ]),

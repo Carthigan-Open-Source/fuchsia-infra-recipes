@@ -56,32 +56,39 @@ class FuchsiaTestResults(object):
   _TEST_RESULT_PASS = 'PASS'
   _TEST_RESULT_FAIL = 'FAIL'
 
-  def __init__(self,
-               env_name,
-               from_fuchsia,
-               results_dir,
-               outputs,
-               api,
-               output_dir=None,
-               symbolizer_output=None):
+  def __init__(
+      self,
+      env_name,
+      from_fuchsia,
+      results_dir,
+      outputs,
+      tests,
+      legacy_qemu,
+      api,
+      output_dir=None,
+      symbolizer_output=None,
+      overwrite_summary=True,
+  ):
     self._env_name = env_name
     self._from_fuchsia = from_fuchsia
     self._results_dir = results_dir
     self._outputs = outputs
+    self._tests = tests
+    self._legacy_qemu = legacy_qemu
     self._api = api
     self._output_dir = output_dir
     self._symbolizer_output = symbolizer_output
 
-    # Default to empty values if the summary file is missing.
     if TEST_SUMMARY_JSON in outputs:
-      # Cache the summary file if present.
       self._raw_summary = outputs[TEST_SUMMARY_JSON]
-      # TODO(kjharland): Raise explicit step failure when parsing fails so
-      # that it's clear that the summary file is malformed.
-      self._summary = api.json.loads(outputs[TEST_SUMMARY_JSON])
+      self._summary = None  # To be loaded lazily by the `summary` property.
     else:
+      # Default to empty values if the summary file is missing.
       self._raw_summary = ''
       self._summary = {}
+
+    # TODO(fxb/10410): Get rid of this after fuchsia_perf is dead.
+    self._overwrite_summary = overwrite_summary
 
   @property
   def results_dir(self):
@@ -107,14 +114,16 @@ class FuchsiaTestResults(object):
     return self._outputs
 
   @property
-  def raw_summary(self):
-    """The raw contents of the JSON summary file or "" if missing."""
-    return self._raw_summary
-
-  @property
   def summary(self):
     """The parsed summary file as a Dict or {} if missing."""
+    if self._summary is None:
+      self._summary = self._parse_summary()
     return self._summary
+
+  @property
+  def summary_lines(self):
+    """Returns a list of the lines of the summary.json file."""
+    return self._api.json.dumps(self.summary, indent=2).splitlines()
 
   @property
   def passed(self):
@@ -161,19 +170,51 @@ class FuchsiaTestResults(object):
 
     return matches
 
+  def _parse_summary(self):
+    try:
+      summary = self._api.json.loads(self._raw_summary)
+    except ValueError as e:  # pragma: no cover
+      # TODO(olivernewman): JSONDecodeError in python >=3.5
+      raise self._api.step.StepFailure('Invalid %s: %s' %
+                                       (TEST_SUMMARY_JSON, e.args[0]))
+
+    if not self._overwrite_summary or not self._legacy_qemu:
+      return summary
+    # We want all Fuchsia tests to have the package URL in the name field. But
+    # QEMU tests set "name" to be the test install path (since the test list
+    # sent to QEMU is a list of paths). So overwrite the "name" field to be the
+    # package URL instead.
+    # Also set "gn_label", which doesn't automatically get passed through from
+    # tests.json.
+    tests_by_path = {test.path: test for test in self._tests}
+    for summary_test in summary['tests']:
+      path = summary_test['name']
+      # Some zircon tests get run even though they don't show up in tests.json.
+      # TODO(olivernewman): After build unification is complete we can assume
+      # that every test in summary.json will have a corresponding entry in
+      # tests.json, so get rid of this check and update every summary test.
+      if path in tests_by_path:
+        test = tests_by_path[path]
+        assert test.package_url
+        summary_test.update(
+            name=test.package_url,
+            gn_label=test.label,
+        )
+    return summary
+
   def upload_results(self, gcs_bucket, upload_to_catapult):
     """Upload select test results (e.g., coverage data) to a given GCS bucket."""
     assert gcs_bucket
     with self._api.step.nest('upload %s test results' % self._env_name):
       if self.output_dir:
-        if self._raw_summary:
+        if self.summary:
           # Save the summary JSON to the test shard output dir so it gets
           # uploaded to GCS for easy access by e.g. Dachsiaboard.
           summary_path = self.output_dir.join(TEST_SUMMARY_JSON)
           assert not self._api.path.exists(summary_path), (
               'test output files should not be named %s' % TEST_SUMMARY_JSON)
-          self._api.file.write_text('write %s' % TEST_SUMMARY_JSON,
-                                    summary_path, self._raw_summary)
+          self._api.file.write_json('write %s' % TEST_SUMMARY_JSON,
+                                    summary_path, self.summary)
 
         self._upload_outputs(gcs_bucket)
         if upload_to_catapult:
@@ -190,7 +231,7 @@ class FuchsiaTestResults(object):
 
   def raise_failures(self):
     """Raises a step failure if there were test failures."""
-    if not self._summary:
+    if not self.summary:
       # Halt with step failure if summary file is missing.
       raise self._api.step.StepFailure(
           'Test summary JSON not found, see kernel log for details')
@@ -240,14 +281,15 @@ def create_task(api, *args, **kwargs):
   class Task(api.swarming_retry.TriggeredTask):
 
     def __init__(self, api, name, request, uses_legacy_qemu, targets_fuchsia,
-                 symbolize_tool, llvm_symbolizer, debug_symbol_gcs_bucket,
-                 *args, **kwargs):
+                 symbolize_tool, llvm_symbolizer, tests,
+                 debug_symbol_gcs_bucket, *args, **kwargs):
       super(Task, self).__init__(
           api=api, name=name, request=request, *args, **kwargs)
       self._uses_legacy_qemu = uses_legacy_qemu
       self._targets_fuchsia = targets_fuchsia
       self._symbolize_tool = symbolize_tool
       self._llvm_symbolizer = llvm_symbolizer
+      self._tests = tests
       self._debug_symbol_gcs_bucket = debug_symbol_gcs_bucket
 
       # Test shards with the 'multiplied:' prefix come from
@@ -321,8 +363,7 @@ def create_task(api, *args, **kwargs):
           'test archive not found amongst outputs of task %s' % result.name)
       self._parse_test_results(attempt)
 
-      attempt.logs[TEST_SUMMARY_JSON] = (
-          attempt.test_results.raw_summary.split('\n'))
+      attempt.logs[TEST_SUMMARY_JSON] = attempt.test_results.summary_lines
 
       # Delete the archive so it doesn't get uploaded with the other files in
       # the swarming task's output directory.
@@ -354,6 +395,8 @@ def create_task(api, *args, **kwargs):
           from_fuchsia=self._targets_fuchsia,
           results_dir=results_dir,
           outputs=test_results_map,
+          tests=self._tests,
+          legacy_qemu=self._uses_legacy_qemu,
           api=api,
           symbolizer_output=attempt.symbolizer_output,
           output_dir=result.output_dir,
@@ -515,6 +558,21 @@ def create_task(api, *args, **kwargs):
   return Task(*args, api=api, **kwargs)
 
 
+# A simple container for associating a shard with a swarming task request. We
+# need this to be able to match up the summary.json produced by the task with
+# the tests.json manifest for the shard, so that the "name" and "gn_label"
+# fields in summary.json can be correctly populated using tests.json for QEMU
+# shards.
+#
+# Attributes:
+#   shard (api.testsharder.Shard): The input shard containing a list of tests
+#     to run.
+#   task_request (api.swarming.TaskRequest): The swarming request
+#     corresponding to the shard.
+_ShardTaskRequest = collections.namedtuple(
+    '_ShardTaskRequest', field_names=('shard', 'task_request'))
+
+
 class _TaskRequester(object):
   """Creates requests for swarming tasks that run tests."""
 
@@ -535,7 +593,7 @@ class _TaskRequester(object):
       self._install_runcmds_files(shard, build_artifacts)
 
     if self._uses_legacy_qemu(shard):
-      return self._api.testing._construct_legacy_qemu_task_request(
+      task_request = self._api.testing._construct_legacy_qemu_task_request(
           task_name=shard.name,
           pool=self._pool,
           build_artifacts=build_artifacts,
@@ -547,9 +605,11 @@ class _TaskRequester(object):
           secret_bytes='',
           qemu_type=shard.device_type,
       )
+    else:
+      task_request = self._construct_test_task_request(
+          build_artifacts=build_artifacts, shard=shard)
 
-    return self._construct_test_task_request(
-        build_artifacts=build_artifacts, shard=shard)
+    return _ShardTaskRequest(shard, task_request)
 
   def _uses_legacy_qemu(self, shard):
     return (not self._api.experimental.ssh_into_qemu and
@@ -803,24 +863,25 @@ class _ShardedTestRunner(object):
 
   def __init__(self, api, collect_timeout, debug_symbol_gcs_bucket,
                llvm_symbolizer, max_attempts, swarming_output_dir,
-               symbolize_tool, task_requests):
+               symbolize_tool, shard_requests):
     self._api = api
     self._swarming_output_dir = swarming_output_dir
     self._max_attempts = max_attempts
     self._collect_timeout = collect_timeout
     self.tasks = []
-    for task_request in task_requests:
-      uses_legacy_qemu = any(
-          tag.lower() == 'uses_legacy_qemu:true' for tag in task_request.tags)
-      targets_fuchsia = task_request[0].dimensions.get(
+    for shard_request in shard_requests:
+      uses_legacy_qemu = any(tag.lower() == 'uses_legacy_qemu:true'
+                             for tag in shard_request.task_request.tags)
+      targets_fuchsia = shard_request.task_request[0].dimensions.get(
           'os', '').lower() not in ('linux', 'mac')
       self.tasks.append(
           create_task(
               api=self._api,
-              name=task_request.name,
-              request=task_request,
+              name=shard_request.task_request.name,
+              request=shard_request.task_request,
               symbolize_tool=symbolize_tool,
               llvm_symbolizer=llvm_symbolizer,
+              tests=shard_request.shard.tests,
               debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
               uses_legacy_qemu=uses_legacy_qemu,
               targets_fuchsia=targets_fuchsia,
@@ -925,8 +986,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     presentation = presentation or self.m.step.active_result.presentation
 
     # Log the summary file's contents.
-    raw_summary_log = test_results.raw_summary.split('\n')
-    presentation.logs[TEST_SUMMARY_JSON] = raw_summary_log
+    presentation.logs[TEST_SUMMARY_JSON] = test_results.summary_lines
 
     # Log the contents of each output file mentioned in the summary.
     # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
@@ -1456,6 +1516,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       pave=True,
       requires_secrets=False,
       extra_dimensions=None,
+      overwrite_summary=True,
   ):
     """Returns 3-tuple of functions to launch Fuchsia tests, wait for them to
     complete, and process the results.
@@ -1471,6 +1532,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       pave (bool): Whether to pave the image to disk. Ignored if device_type ==
         'QEMU'.
       extra_dimensions (dict): Additional dimensions for swarming allocation
+      overwrite_summary (bool): Whether to overwrite the name and label
+        fields in summary.json based on tests.json. This should *only* be
+        used by fuchsia_perf; do NOT add any new dependencies on this.
+        TODO(fxb/10410): remove this entirely after fuchsia_perf is dead.
 
     Returns:
       A two-tuple of functions:
@@ -1606,15 +1671,24 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         # Remove the archive file so it doesn't get uploaded to GCS.
         self.m.file.remove('remove %s' % archive_name, archive_path)
 
+        test_list = self.m.file.read_json(
+            'read tests.json', build_artifacts.tests_file, test_data=[])
+        tests = [
+            self.m.testsharder.Test.from_jsonish(t['test']) for t in test_list
+        ]
+
       with self.m.step.nest('all test results'):
         test_results = self.FuchsiaTestResults(
             env_name=task_result.name,
             from_fuchsia=True,
             results_dir=test_results_dir,
             outputs=test_results_map,
+            tests=tests,
+            legacy_qemu=self.m.emu.is_emulator_type(device_type),
             api=self.m,
             symbolizer_output=symbolizer_output,
             output_dir=output_dir,
+            overwrite_summary=overwrite_summary,
         )
         self._analyze_test_results(test_results, presentation=presentation)
         return test_results
@@ -1675,10 +1749,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         swarming_io_timeout_secs=swarming_io_timeout_secs,
         timeout_secs=timeout_secs,
     )
-    task_requests = []
+    shard_requests = []
     for s in shards:
       with self.m.step.nest('shard %s' % s.name):
-        task_requests.append(task_requester.request(s, build_artifacts))
+        shard_requests.append(task_requester.request(s, build_artifacts))
     self._test_runner = _ShardedTestRunner(
         self.m,
         collect_timeout=collect_timeout,
@@ -1687,7 +1761,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         max_attempts=max_attempts,
         swarming_output_dir=self.m.path.mkdtemp('swarming'),
         symbolize_tool=build_artifacts.symbolize_tool,
-        task_requests=task_requests,
+        shard_requests=shard_requests,
     )
     return self._test_runner.run_tests()
 

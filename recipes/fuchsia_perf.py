@@ -24,6 +24,7 @@ DEPS = [
     'fuchsia/fuchsia',
     'fuchsia/minfs',
     'fuchsia/testing',
+    'fuchsia/testsharder',
     'fuchsia/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
@@ -199,6 +200,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       test_cmds=test_cmds,
       device_type=device_type,
       max_attempts=1,  # Don't retry tests in case of failures.
+      overwrite_summary=False,
   )
 
   # Upload results for all of the benchmarks that ran successfully.
@@ -221,7 +223,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
 
 def GenTests(api):
   # Test API response for a call to the BuildBucket API's `get` method, which
-  # Returns JSON information for a single build.
+  # returns JSON information for a single build.
   #
   # TODO(kjharland): This should be amended upstream in BuildbucketTestApi.
   buildbucket_get_response = api.step_data(
@@ -236,6 +238,17 @@ def GenTests(api):
               }
           })))
 
+  tests_json = [
+      {
+          'test': {
+              'name': 'benchmark.catapult_json',
+              'os': 'fuchsia',
+              'label': 'asdf',
+              'path': 'benchmark.catapult_json',
+          },
+      },
+  ]
+
   # Test cases for running Fuchsia performance tests as a swarming task.
   yield api.fuchsia.test(
       'successful_run',
@@ -246,6 +259,7 @@ def GenTests(api):
           benchmarks_package='topaz_benchmarks',
           run_tests=True,
       ),
+      tests_json=tests_json,
       steps=[
           buildbucket_get_response,
       ],
@@ -261,9 +275,10 @@ def GenTests(api):
           benchmarks_package='topaz_benchmarks',
           run_tests=True,
       ),
+      tests_json=tests_json,
       steps=[
           buildbucket_get_response,
-          api.testing.test_step_data(failure=True),
+          api.testing.test_step_data(failure=True, tests_json=tests_json),
       ],
   )
 
@@ -281,6 +296,7 @@ def GenTests(api):
           debug_symbol_gcs_bucket='debug-symbols',
           benchmarks_package='topaz_benchmarks',
       ),
+      tests_json=tests_json,
       steps=[
           buildbucket_get_response,
       ],
@@ -296,6 +312,7 @@ def GenTests(api):
           run_tests=True,
           device_type='Intel NUC Kit NUC7i5DNHE',
       ),
+      tests_json=tests_json,
       steps=[
           buildbucket_get_response,
       ],
@@ -311,6 +328,7 @@ def GenTests(api):
           benchmarks_package='topaz_benchmarks',
           run_tests=True,
       ),
+      tests_json=tests_json,
       steps=[
           buildbucket_get_response,
           api.step_data('run tests.attempt 0.extract results',
