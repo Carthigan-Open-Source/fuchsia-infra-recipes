@@ -27,7 +27,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
     """
     assert self.gcs_bucket and self.uuid
     host = host or 'gs:/'
-    return '%s/%s/%s/repsository' % (host, self.gcs_bucket, self.uuid)
+    return '%s/%s/%s/repository' % (host, self.gcs_bucket, self.uuid)
 
   def package_blob_url(self, host=None):
     """Returns the URL (str) of the blobs of an uploaded package repository.
