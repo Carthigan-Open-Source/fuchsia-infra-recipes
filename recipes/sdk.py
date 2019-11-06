@@ -16,6 +16,7 @@ DEPS = [
     'fuchsia/gsutil',
     'fuchsia/hash',
     'fuchsia/jiri',
+    'fuchsia/macos_sdk',
     'fuchsia/tar',
     'fuchsia/upload',
     'recipe_engine/buildbucket',
@@ -290,15 +291,19 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
         product='products/bringup.gni',
     )
     bazel_path = gn_results.tool('bazel')
+    bazel_user_root_path = api.path['cleanup'].join('bazel')
 
-    api.python(
-        'run tests',
-        test_workspace_dir.join('run.py'),
-        args=[
-            '--bazel',
-            bazel_path,
-        ],
-    )
+    with api.macos_sdk():
+      api.python(
+          'run tests',
+          test_workspace_dir.join('run.py'),
+          args=[
+              '--output_user_root',
+              bazel_user_root_path,
+              '--bazel',
+              bazel_path,
+          ],
+      )
 
   # Publish the core SDK.
   # Include temporary workaround to only publish on refs/heads/master.

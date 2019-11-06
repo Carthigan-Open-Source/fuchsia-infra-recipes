@@ -1741,6 +1741,8 @@
       "python",
       "-u",
       "[CLEANUP]/tests/run.py",
+      "--output_user_root",
+      "[CLEANUP]/bazel",
       "--bazel",
       "[START_DIR]/fuchsia/prebuilt/third_party/bazel/linux_x64/bazel"
     ],

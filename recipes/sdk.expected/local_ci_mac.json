@@ -1709,13 +1709,40 @@
   },
   {
     "cmd": [
+      "sudo",
+      "xcode-select",
+      "--switch",
+      "[CACHE]/macos_sdk/XCode.app"
+    ],
+    "infra_step": true,
+    "name": "test sdk.select XCode (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "python",
       "-u",
       "[CLEANUP]/tests/run.py",
+      "--output_user_root",
+      "[CLEANUP]/bazel",
       "--bazel",
       "[START_DIR]/fuchsia/prebuilt/third_party/bazel/mac_x64/bazel"
     ],
     "name": "test sdk.run tests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "sudo",
+      "xcode-select",
+      "--reset"
+    ],
+    "infra_step": true,
+    "name": "test sdk.reset XCode (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
