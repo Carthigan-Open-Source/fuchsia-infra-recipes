@@ -882,12 +882,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           per_test_timeout_secs=spec.test.per_test_timeout_secs,
       )
     else:
-      runtests_cmd_parts = [
-          'runtests', '-o', self.results_dir_on_target, spec.test.runtests_args
-      ]
+      runtests_cmd_parts = ['runtests', '-o', self.results_dir_on_target]
       if spec.test.per_test_timeout_secs:
         runtests_cmd_parts.extend(
             ['-i', '%d' % spec.test.per_test_timeout_secs])
+      runtests_cmd_parts.append(spec.test.runtests_args)
       all_results = [
           self.deprecated_test(
               build_artifacts=build_artifacts,
