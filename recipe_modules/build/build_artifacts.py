@@ -50,8 +50,8 @@ class BuildArtifacts(object):
       ('fuchsia_build_dir', 'symbolize_tool', 'llvm_symbolizer',
        'llvm_profdata', 'llvm_cov', 'minfs', 'zbi', 'covargs', 'botanist_x64',
        'testrunner_x64', 'bootserver', 'botanist_arm64', 'testrunner_arm64',
-       'args', 'images', 'shards', 'ids', 'authorized_key', 'private_key',
-       'secret_specs'),
+       'args', 'images', 'shards', 'tests', 'ids', 'authorized_key',
+       'private_key', 'secret_specs'),
   )
 
   # The default layout to use when isolating BuildArtifacts. This results in the following
@@ -75,6 +75,7 @@ class BuildArtifacts(object):
   #     args.json
   #     images.json
   #     shards.json
+  #     tests.json
   #     ids.txt
   #     authorized_key
   #     private_key
@@ -96,6 +97,7 @@ class BuildArtifacts(object):
       args='args.json',
       images='images.json',
       shards='shards.json',
+      tests='tests.json',
       ids='ids.txt',
       authorized_key='authorized_key',
       private_key='private_key',
@@ -106,7 +108,7 @@ class BuildArtifacts(object):
                llvm_profdata, llvm_cov, minfs, bootserver, zbi, covargs,
                botanist_x64, testrunner_x64, botanist_arm64, testrunner_arm64,
                target, board, product, variants, build_type, images, shards,
-               ids, authorized_key, private_key, secret_specs):
+               tests_file, ids, authorized_key, private_key, secret_specs):
     self._fuchsia_build_dir = fuchsia_build_dir
     self._symbolize_tool = symbolize_tool
     self._llvm_symbolizer = llvm_symbolizer
@@ -127,6 +129,7 @@ class BuildArtifacts(object):
     self._build_type = build_type
     self._images = images
     self._shards = shards
+    self._tests_file = tests_file
     self._ids = ids
     self._authorized_key = authorized_key
     self._private_key = private_key
@@ -227,6 +230,11 @@ class BuildArtifacts(object):
   def ids(self):
     """The path to the ids.txt file."""
     return self._ids
+
+  @property
+  def tests_file(self):
+    """The path to the tests.json file."""
+    return self._tests_file
 
   @property
   def authorized_key(self):
@@ -410,6 +418,7 @@ class _Isolator(object):
         build_type=args['build_type'],
         images=images,
         shards=shards,
+        tests_file=build_artifacts_dir.join(self._layout.tests),
         ids=build_artifacts_dir.join(self._layout.ids),
         authorized_key=build_artifacts_dir.join(self._layout.authorized_key),
         private_key=build_artifacts_dir.join(self._layout.private_key),
@@ -506,6 +515,10 @@ class _Isolator(object):
             target=inputs._fuchsia_build_dir.join(dep),
         )
 
+    symlink_tree.register_link(
+        linkname=root.join(layout.tests),
+        target=inputs.tests_file,
+    )
     symlink_tree.register_link(
         linkname=root.join(layout.ids),
         target=inputs._ids,

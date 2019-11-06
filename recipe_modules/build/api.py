@@ -116,6 +116,7 @@ class FuchsiaBuildResults(object):
         build_type=self.build_type,
         images=self.images,
         shards=shards,
+        tests_file=self.tests_file,
         ids=self.ids,
         authorized_key=self.checkout_root.join(CHECKOUT_AUTHORIZED_KEY),
         private_key=self.checkout_root.join(CHECKOUT_PRIVATE_KEY),
@@ -146,6 +147,10 @@ class FuchsiaBuildResults(object):
   def fuchsia_build_dir(self):
     """The directory where Fuchsia build artifacts may be found."""
     return self._fuchsia_build_dir
+
+  @property
+  def tests_file(self):
+    return self._fuchsia_build_dir.join(TESTS_JSON)
 
   @property
   def ids(self):
