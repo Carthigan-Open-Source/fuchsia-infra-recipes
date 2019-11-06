@@ -449,7 +449,7 @@
   {
     "cmd": [
       "[CLEANUP]/build-artifacts_tmp_1/minfs",
-      "[CLEANUP]/isolate_tmp_4/output.fs@3584M",
+      "[CLEANUP]/isolate_tmp_3/output.fs@3584M",
       "create"
     ],
     "name": "shard fuchsia-0000.create test image",
@@ -466,7 +466,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"path\": \"netboot.zbi\", \n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"type\": \"zbi\", \n    \"name\": \"netboot\"\n  }, \n  {\n    \"path\": \"fuchsia-fuchsia-0000.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-a\", \n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ]\n  }\n]",
-      "[CLEANUP]/isolate_tmp_4/images.json"
+      "[CLEANUP]/isolate_tmp_3/images.json"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0000.write image manifest",
@@ -500,7 +500,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[CLEANUP]/build-artifacts_tmp_1/bootserver\": [\"[CLEANUP]/isolate_tmp_4/bootserver\"], \"[CLEANUP]/build-artifacts_tmp_1/fuchsia-fuchsia-0000.zbi\": [\"[CLEANUP]/isolate_tmp_4/fuchsia-fuchsia-0000.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_4/llvm-symbolizer\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_4/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/botanist\": [\"[CLEANUP]/isolate_tmp_4/botanist\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/testrunner\": [\"[CLEANUP]/isolate_tmp_4/testrunner\"]}"
+      "{\"[CLEANUP]/build-artifacts_tmp_1/bootserver\": [\"[CLEANUP]/isolate_tmp_3/bootserver\"], \"[CLEANUP]/build-artifacts_tmp_1/fuchsia-fuchsia-0000.zbi\": [\"[CLEANUP]/isolate_tmp_3/fuchsia-fuchsia-0000.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_3/llvm-symbolizer\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_3/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/botanist\": [\"[CLEANUP]/isolate_tmp_3/botanist\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/testrunner\": [\"[CLEANUP]/isolate_tmp_3/testrunner\"]}"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0000.create tree of build artifacts",
@@ -520,7 +520,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/isolate_tmp_4:."
+      "[CLEANUP]/isolate_tmp_3:."
     ],
     "infra_step": true,
     "name": "shard fuchsia-0000.isolate build artifacts",
@@ -542,7 +542,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"path\": \"/path/to/test1\", \n    \"os\": \"fuchsia\", \n    \"name\": \"test1\", \n    \"label\": \"//path/to/test1:test1(//toolchain)\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_5/tests.json"
+      "[CLEANUP]/isolate_tmp_4/tests.json"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0001.write test manifest",
@@ -568,7 +568,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"path\": \"netboot.zbi\", \n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"type\": \"zbi\", \n    \"name\": \"netboot\"\n  }, \n  {\n    \"path\": \"fuchsia.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-a\", \n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ]\n  }\n]",
-      "[CLEANUP]/isolate_tmp_5/images.json"
+      "[CLEANUP]/isolate_tmp_4/images.json"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0001.write image manifest",
@@ -602,7 +602,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[CLEANUP]/build-artifacts_tmp_1/bootserver\": [\"[CLEANUP]/isolate_tmp_5/bootserver\"], \"[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi\": [\"[CLEANUP]/isolate_tmp_5/fuchsia.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_5/llvm-symbolizer\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_5/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/botanist\": [\"[CLEANUP]/isolate_tmp_5/botanist\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/testrunner\": [\"[CLEANUP]/isolate_tmp_5/testrunner\"]}"
+      "{\"[CLEANUP]/build-artifacts_tmp_1/bootserver\": [\"[CLEANUP]/isolate_tmp_4/bootserver\"], \"[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi\": [\"[CLEANUP]/isolate_tmp_4/fuchsia.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_4/llvm-symbolizer\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_4/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/botanist\": [\"[CLEANUP]/isolate_tmp_4/botanist\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/testrunner\": [\"[CLEANUP]/isolate_tmp_4/testrunner\"]}"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0001.create tree of build artifacts",
@@ -622,7 +622,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/isolate_tmp_5:."
+      "[CLEANUP]/isolate_tmp_4:."
     ],
     "infra_step": true,
     "name": "shard fuchsia-0001.isolate build artifacts",
@@ -697,7 +697,7 @@
   {
     "cmd": [
       "[CLEANUP]/build-artifacts_tmp_1/minfs",
-      "[CLEANUP]/isolate_tmp_6/output.fs@3584M",
+      "[CLEANUP]/isolate_tmp_5/output.fs@3584M",
       "create"
     ],
     "name": "shard fuchsia-0002.create test image",
@@ -714,7 +714,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"path\": \"netboot.zbi\", \n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"type\": \"zbi\", \n    \"name\": \"netboot\"\n  }, \n  {\n    \"path\": \"fuchsia-fuchsia-0002.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-a\", \n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ]\n  }\n]",
-      "[CLEANUP]/isolate_tmp_6/images.json"
+      "[CLEANUP]/isolate_tmp_5/images.json"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0002.write image manifest",
@@ -748,7 +748,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[CLEANUP]/build-artifacts_tmp_1/bootserver\": [\"[CLEANUP]/isolate_tmp_6/bootserver\"], \"[CLEANUP]/build-artifacts_tmp_1/fuchsia-fuchsia-0002.zbi\": [\"[CLEANUP]/isolate_tmp_6/fuchsia-fuchsia-0002.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_6/llvm-symbolizer\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_6/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/botanist\": [\"[CLEANUP]/isolate_tmp_6/botanist\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/testrunner\": [\"[CLEANUP]/isolate_tmp_6/testrunner\"]}"
+      "{\"[CLEANUP]/build-artifacts_tmp_1/bootserver\": [\"[CLEANUP]/isolate_tmp_5/bootserver\"], \"[CLEANUP]/build-artifacts_tmp_1/fuchsia-fuchsia-0002.zbi\": [\"[CLEANUP]/isolate_tmp_5/fuchsia-fuchsia-0002.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_5/llvm-symbolizer\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_5/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/botanist\": [\"[CLEANUP]/isolate_tmp_5/botanist\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/testrunner\": [\"[CLEANUP]/isolate_tmp_5/testrunner\"]}"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0002.create tree of build artifacts",
@@ -768,7 +768,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/isolate_tmp_6:."
+      "[CLEANUP]/isolate_tmp_5:."
     ],
     "infra_step": true,
     "name": "shard fuchsia-0002.isolate build artifacts",
@@ -790,7 +790,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"path\": \"/path/to/test3\", \n    \"os\": \"fuchsia\", \n    \"name\": \"test3\", \n    \"label\": \"//path/to/test3:test3(//toolchain)\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_7/tests.json"
+      "[CLEANUP]/isolate_tmp_6/tests.json"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0003.write test manifest",
@@ -816,7 +816,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"path\": \"netboot.zbi\", \n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"type\": \"zbi\", \n    \"name\": \"netboot\"\n  }, \n  {\n    \"path\": \"fuchsia.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-a\", \n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ]\n  }\n]",
-      "[CLEANUP]/isolate_tmp_7/images.json"
+      "[CLEANUP]/isolate_tmp_6/images.json"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0003.write image manifest",
@@ -850,7 +850,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[CLEANUP]/build-artifacts_tmp_1/bootserver\": [\"[CLEANUP]/isolate_tmp_7/bootserver\"], \"[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi\": [\"[CLEANUP]/isolate_tmp_7/fuchsia.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_7/llvm-symbolizer\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_7/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/botanist\": [\"[CLEANUP]/isolate_tmp_7/botanist\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/testrunner\": [\"[CLEANUP]/isolate_tmp_7/testrunner\"]}"
+      "{\"[CLEANUP]/build-artifacts_tmp_1/bootserver\": [\"[CLEANUP]/isolate_tmp_6/bootserver\"], \"[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi\": [\"[CLEANUP]/isolate_tmp_6/fuchsia.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_6/llvm-symbolizer\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_6/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/botanist\": [\"[CLEANUP]/isolate_tmp_6/botanist\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/testrunner\": [\"[CLEANUP]/isolate_tmp_6/testrunner\"]}"
     ],
     "infra_step": true,
     "name": "shard fuchsia-0003.create tree of build artifacts",
@@ -870,7 +870,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/isolate_tmp_7:."
+      "[CLEANUP]/isolate_tmp_6:."
     ],
     "infra_step": true,
     "name": "shard fuchsia-0003.isolate build artifacts",
@@ -948,7 +948,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"fuchsia-0000\", \"priority\": \"200\", \"service_account\": \"\", \"tags\": [\"test_environment_name:QEMU-x64\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/third_party/qemu/${platform}\", \"path\": \"qemu\", \"version\": \"git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"qemu\", \"-type\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"images.json\", \"-arch\", \"x64\", \"-minfs\", \"output.fs\", \"-pci-addr\", \"06.0\", \"-use-kvm\", \"zircon.autorun.boot=/boot/bin/sh+/boot/infra/runcmds\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"cpu\", \"value\": \"x64\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"output.fs\"]}}], \"user\": null}]}",
+      "{\"requests\": [{\"name\": \"fuchsia-0000\", \"priority\": \"200\", \"service_account\": \"\", \"tags\": [\"test_environment_name:QEMU-x64\", \"uses_legacy_qemu:true\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/third_party/qemu/${platform}\", \"path\": \"qemu\", \"version\": \"git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"qemu\", \"-type\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"images.json\", \"-arch\", \"x64\", \"-minfs\", \"output.fs\", \"-pci-addr\", \"06.0\", \"-use-kvm\", \"zircon.autorun.boot=/boot/bin/sh+/boot/infra/runcmds\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"cpu\", \"value\": \"x64\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"output.fs\"]}}], \"user\": null}]}",
       "-json-output",
       "/path/to/tmp/json",
       "-cancel-extra-tasks"
@@ -1024,7 +1024,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"fuchsia-0002\", \"priority\": \"200\", \"service_account\": \"\", \"tags\": [\"test_environment_name:QEMU-x64\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/third_party/qemu/${platform}\", \"path\": \"qemu\", \"version\": \"git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"qemu\", \"-type\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"images.json\", \"-arch\", \"x64\", \"-minfs\", \"output.fs\", \"-pci-addr\", \"06.0\", \"-use-kvm\", \"zircon.autorun.boot=/boot/bin/sh+/boot/infra/runcmds\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"cpu\", \"value\": \"x64\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"output.fs\"]}}], \"user\": null}]}",
+      "{\"requests\": [{\"name\": \"fuchsia-0002\", \"priority\": \"200\", \"service_account\": \"\", \"tags\": [\"test_environment_name:QEMU-x64\", \"uses_legacy_qemu:true\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/third_party/qemu/${platform}\", \"path\": \"qemu\", \"version\": \"git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"qemu\", \"-type\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"images.json\", \"-arch\", \"x64\", \"-minfs\", \"output.fs\", \"-pci-addr\", \"06.0\", \"-use-kvm\", \"zircon.autorun.boot=/boot/bin/sh+/boot/infra/runcmds\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"cpu\", \"value\": \"x64\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"output.fs\"]}}], \"user\": null}]}",
       "-json-output",
       "/path/to/tmp/json",
       "-cancel-extra-tasks"
@@ -1096,7 +1096,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[CLEANUP]/swarming_tmp_3",
+      "[CLEANUP]/swarming_tmp_7",
       "-timeout",
       "5m",
       "610",
@@ -1261,7 +1261,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/610/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/610/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1274,7 +1274,7 @@
   {
     "cmd": [
       "[CLEANUP]/build-artifacts_tmp_1/minfs",
-      "[CLEANUP]/swarming_tmp_3/610/out.tar",
+      "[CLEANUP]/swarming_tmp_7/610/out.tar",
       "cp",
       "::",
       "[CLEANUP]/test_results/610"
@@ -1293,7 +1293,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CLEANUP]/swarming_tmp_3/610/out.tar"
+      "[CLEANUP]/swarming_tmp_7/610/out.tar"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0000.remove out.tar",
@@ -1349,7 +1349,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/710/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/710/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1400,7 +1400,7 @@
       "--extract",
       "--verbose",
       "-f",
-      "[CLEANUP]/swarming_tmp_3/710/out.tar",
+      "[CLEANUP]/swarming_tmp_7/710/out.tar",
       "-C",
       "[CLEANUP]/test_results/710"
     ],
@@ -1418,7 +1418,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CLEANUP]/swarming_tmp_3/710/out.tar"
+      "[CLEANUP]/swarming_tmp_7/710/out.tar"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0001.remove out.tar",
@@ -1474,7 +1474,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/810/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/810/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1532,7 +1532,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/910/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/910/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1548,7 +1548,7 @@
       "--extract",
       "--verbose",
       "-f",
-      "[CLEANUP]/swarming_tmp_3/910/out.tar",
+      "[CLEANUP]/swarming_tmp_7/910/out.tar",
       "-C",
       "[CLEANUP]/test_results/910"
     ],
@@ -1566,7 +1566,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CLEANUP]/swarming_tmp_3/910/out.tar"
+      "[CLEANUP]/swarming_tmp_7/910/out.tar"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0003.remove out.tar",
@@ -1624,7 +1624,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/610/syslog.txt",
+      "[CLEANUP]/swarming_tmp_7/610/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1643,7 +1643,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/610/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/610/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1716,7 +1716,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/710/syslog.txt",
+      "[CLEANUP]/swarming_tmp_7/710/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1735,7 +1735,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/710/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/710/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1771,7 +1771,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/810/syslog.txt",
+      "[CLEANUP]/swarming_tmp_7/810/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1790,7 +1790,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/810/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/810/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1856,7 +1856,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/910/syslog.txt",
+      "[CLEANUP]/swarming_tmp_7/910/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1875,7 +1875,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/910/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/910/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1954,7 +1954,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"fuchsia-0002\", \"priority\": \"200\", \"service_account\": \"\", \"tags\": [\"test_environment_name:QEMU-x64\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/third_party/qemu/${platform}\", \"path\": \"qemu\", \"version\": \"git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"qemu\", \"-type\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"images.json\", \"-arch\", \"x64\", \"-minfs\", \"output.fs\", \"-pci-addr\", \"06.0\", \"-use-kvm\", \"zircon.autorun.boot=/boot/bin/sh+/boot/infra/runcmds\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"cpu\", \"value\": \"x64\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"output.fs\"]}}], \"user\": null}]}",
+      "{\"requests\": [{\"name\": \"fuchsia-0002\", \"priority\": \"200\", \"service_account\": \"\", \"tags\": [\"test_environment_name:QEMU-x64\", \"uses_legacy_qemu:true\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/third_party/qemu/${platform}\", \"path\": \"qemu\", \"version\": \"git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f\"}]}, \"command\": [\"./botanist\", \"-level\", \"debug\", \"qemu\", \"-type\", \"qemu\", \"-qemu-dir\", \"./qemu/bin\", \"-images\", \"images.json\", \"-arch\", \"x64\", \"-minfs\", \"output.fs\", \"-pci-addr\", \"06.0\", \"-use-kvm\", \"zircon.autorun.boot=/boot/bin/sh+/boot/infra/runcmds\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"cpu\", \"value\": \"x64\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"output.fs\"]}}], \"user\": null}]}",
       "-json-output",
       "/path/to/tmp/json",
       "-cancel-extra-tasks"
@@ -2026,7 +2026,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[CLEANUP]/swarming_tmp_3",
+      "[CLEANUP]/swarming_tmp_7",
       "-timeout",
       "5m",
       "711",
@@ -2166,7 +2166,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/711/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/711/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2182,7 +2182,7 @@
       "--extract",
       "--verbose",
       "-f",
-      "[CLEANUP]/swarming_tmp_3/711/out.tar",
+      "[CLEANUP]/swarming_tmp_7/711/out.tar",
       "-C",
       "[CLEANUP]/test_results/711"
     ],
@@ -2200,7 +2200,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CLEANUP]/swarming_tmp_3/711/out.tar"
+      "[CLEANUP]/swarming_tmp_7/711/out.tar"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0001.remove out.tar",
@@ -2256,7 +2256,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/811/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/811/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2314,7 +2314,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/911/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/911/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2330,7 +2330,7 @@
       "--extract",
       "--verbose",
       "-f",
-      "[CLEANUP]/swarming_tmp_3/911/out.tar",
+      "[CLEANUP]/swarming_tmp_7/911/out.tar",
       "-C",
       "[CLEANUP]/test_results/911"
     ],
@@ -2348,7 +2348,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CLEANUP]/swarming_tmp_3/911/out.tar"
+      "[CLEANUP]/swarming_tmp_7/911/out.tar"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0003.remove out.tar",
@@ -2406,7 +2406,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/911/syslog.txt",
+      "[CLEANUP]/swarming_tmp_7/911/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2425,7 +2425,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/911/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/911/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2498,7 +2498,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/711/syslog.txt",
+      "[CLEANUP]/swarming_tmp_7/711/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2517,7 +2517,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/711/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/711/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2553,7 +2553,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/811/syslog.txt",
+      "[CLEANUP]/swarming_tmp_7/811/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2572,7 +2572,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/811/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/811/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2634,7 +2634,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/610/syslog.txt",
+      "[CLEANUP]/swarming_tmp_7/610/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2653,7 +2653,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/610/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/610/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2726,7 +2726,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/910/syslog.txt",
+      "[CLEANUP]/swarming_tmp_7/910/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2745,7 +2745,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/910/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/910/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2793,7 +2793,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/911/syslog.txt",
+      "[CLEANUP]/swarming_tmp_7/911/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2812,7 +2812,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/911/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/911/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2895,7 +2895,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/910/syslog.txt",
+      "[CLEANUP]/swarming_tmp_7/910/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2914,7 +2914,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/910/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/910/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2962,7 +2962,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/911/syslog.txt",
+      "[CLEANUP]/swarming_tmp_7/911/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2981,7 +2981,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/911/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/911/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3066,7 +3066,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/710/syslog.txt",
+      "[CLEANUP]/swarming_tmp_7/710/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3085,7 +3085,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/710/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/710/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3154,7 +3154,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/711/syslog.txt",
+      "[CLEANUP]/swarming_tmp_7/711/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3173,7 +3173,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/711/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/711/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3218,7 +3218,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/810/syslog.txt",
+      "[CLEANUP]/swarming_tmp_7/810/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3237,7 +3237,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/810/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/810/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3274,7 +3274,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/811/syslog.txt",
+      "[CLEANUP]/swarming_tmp_7/811/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3293,7 +3293,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/811/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/811/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3317,7 +3317,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}",
-      "[CLEANUP]/swarming_tmp_3/610/summary.json"
+      "[CLEANUP]/swarming_tmp_7/610/summary.json"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.write summary.json",
@@ -3374,7 +3374,7 @@
       "-m",
       "rsync",
       "-r",
-      "[CLEANUP]/swarming_tmp_3/610",
+      "[CLEANUP]/swarming_tmp_7/610",
       "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0000"
     ],
     "infra_step": true,
@@ -3397,7 +3397,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"FAIL\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"FAIL\"}]}",
-      "[CLEANUP]/swarming_tmp_3/711/summary.json"
+      "[CLEANUP]/swarming_tmp_7/711/summary.json"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0001 test results.write summary.json",
@@ -3419,7 +3419,7 @@
       "-m",
       "rsync",
       "-r",
-      "[CLEANUP]/swarming_tmp_3/711",
+      "[CLEANUP]/swarming_tmp_7/711",
       "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0001"
     ],
     "infra_step": true,
@@ -3442,7 +3442,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}",
-      "[CLEANUP]/swarming_tmp_3/911/summary.json"
+      "[CLEANUP]/swarming_tmp_7/911/summary.json"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0003 test results.write summary.json",
@@ -3464,7 +3464,7 @@
       "-m",
       "rsync",
       "-r",
-      "[CLEANUP]/swarming_tmp_3/911",
+      "[CLEANUP]/swarming_tmp_7/911",
       "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0003"
     ],
     "infra_step": true,
@@ -3486,7 +3486,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/610/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/610/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,

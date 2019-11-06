@@ -360,6 +360,7 @@ def GenTests(api):
             test=test_spec,
             debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
             gcs_bucket=gcs_bucket,
+            artifact_gcs_bucket=gcs_bucket,
         ),
     )
 

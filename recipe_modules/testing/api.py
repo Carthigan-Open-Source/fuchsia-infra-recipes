@@ -240,13 +240,14 @@ def create_task(api, *args, **kwargs):
   class Task(api.swarming_retry.TriggeredTask):
 
     def __init__(self, api, name, request, uses_legacy_qemu, targets_fuchsia,
-                 original_build_artifacts, debug_symbol_gcs_bucket, *args,
-                 **kwargs):
+                 symbolize_tool, llvm_symbolizer, debug_symbol_gcs_bucket,
+                 *args, **kwargs):
       super(Task, self).__init__(
           api=api, name=name, request=request, *args, **kwargs)
       self._uses_legacy_qemu = uses_legacy_qemu
       self._targets_fuchsia = targets_fuchsia
-      self._original_build_artifacts = original_build_artifacts
+      self._symbolize_tool = symbolize_tool
+      self._llvm_symbolizer = llvm_symbolizer
       self._debug_symbol_gcs_bucket = debug_symbol_gcs_bucket
 
       # Test shards with the 'multiplied:' prefix come from
@@ -279,9 +280,9 @@ def create_task(api, *args, **kwargs):
         if result.output:
           # Always symbolize the result output if present in this case.
           attempt.logs['symbolized log'] = self._api.symbolize(
-              symbolize_tool=self._original_build_artifacts.symbolize_tool,
+              symbolize_tool=self._symbolize_tool,
               debug_symbol_gcs_bucket=self._debug_symbol_gcs_bucket,
-              llvm_symbolizer=self._original_build_artifacts.llvm_symbolizer,
+              llvm_symbolizer=self._llvm_symbolizer,
               data=result.output,
               symbolizer_output=attempt.symbolizer_output,
           )  # yapf:disable
@@ -514,132 +515,26 @@ def create_task(api, *args, **kwargs):
   return Task(*args, api=api, **kwargs)
 
 
-class _ShardedTestRunner(object):
-  """Handles running and analyzing tests that have been split into shards."""
+class _TaskRequester(object):
+  """Creates requests for swarming tasks that run tests."""
 
-  def __init__(self, api, shards, build_artifacts, debug_symbol_gcs_bucket,
-               pool, swarming_output_dir, timeout_secs,
+  def __init__(self, api, per_test_timeout_secs, pool,
                swarming_expiration_timeout_secs, swarming_io_timeout_secs,
-               max_attempts, collect_timeout, per_test_timeout_secs):
+               timeout_secs):
     self._api = api
+    self._per_test_timeout_secs = per_test_timeout_secs
     self._pool = pool
-    self._original_build_artifacts = build_artifacts
-    self._debug_symbol_gcs_bucket = debug_symbol_gcs_bucket
-    self._shards = shards
-    self._swarming_output_dir = swarming_output_dir
-    self._timeout_secs = timeout_secs
     self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
     self._swarming_io_timeout_secs = swarming_io_timeout_secs
-    self._max_attempts = max_attempts
-    self._collect_timeout = collect_timeout
-    self._per_test_timeout_secs = per_test_timeout_secs
-    self._uses_legacy_qemu = {
-        shard.name: (not self._api.experimental.ssh_into_qemu
-                     and self._api.emu.is_emulator_type(shard.device_type))
-        for shard in self._shards
-    }  # yapf: disable
-    self._targets_fuchsia = {
-        shard.name: shard.targets_fuchsia for shard in self._shards
-    }
-    self.tasks = []
+    self._timeout_secs = timeout_secs
 
-  def run_tests(self):
-    """Runs all test shards and outputs FuchsiaTestResults object for each."""
-    self._generate_swarming_tasks()
+  def request(self, shard, build_artifacts):
+    # Copy the build_artifacts object to be modified for each shard.
+    build_artifacts = copy.deepcopy(build_artifacts)
+    if self._api.emu.is_emulator_type(shard.device_type):
+      self._install_runcmds_files(shard, build_artifacts)
 
-    # TODO(fxb/35021) use context manager.
-    self._api.swarming_retry.run_tasks(
-        tasks=self.tasks,
-        collect_output_dir=self._swarming_output_dir,
-        max_attempts=self._max_attempts,
-        collect_timeout=self._collect_timeout,
-    )
-
-    self._api.swarming_retry.present_tasks(tasks=self.tasks)
-
-    test_results = [
-        x.attempts[-1].test_results
-        for x in self.tasks
-        if x.attempts[-1].test_results
-    ]
-    return test_results
-
-  def raise_failures(self):
-    self._api.swarming_retry.raise_failures(self.tasks)
-
-  def _generate_swarming_tasks(self):
-    self.tasks = []
-    for shard in self._shards:
-      with self._api.step.nest('shard %s' % shard.name):
-        # Copy the build_artifacts object to be modified for each shard.
-        build_artifacts = copy.deepcopy(self._original_build_artifacts)
-        if self._api.emu.is_emulator_type(shard.device_type):
-          self._install_runcmds_files(shard, build_artifacts)
-        self.tasks.append(
-            create_task(
-                api=self._api,
-                name=shard.name,
-                request=self._construct_task_request(shard, build_artifacts),
-                original_build_artifacts=self._original_build_artifacts,
-                debug_symbol_gcs_bucket=self._debug_symbol_gcs_bucket,
-                uses_legacy_qemu=self._uses_legacy_qemu[shard.name],
-                targets_fuchsia=self._targets_fuchsia[shard.name],
-            ))
-
-  def _install_runcmds_files(self, shard, build_artifacts):
-    """Creates the files used by runcmds.
-
-    This is only necessary for QEMU shards, which are the only shards that
-    use runcmds.
-    """
-    test_list_path = self._create_test_list(shard)
-    runtests_file_bootfs_path = 'infra/shard.run'
-    runcmds_path = self._api.path['cleanup'].join('runcmds-%s' % shard.name)
-    runtests_cmd_parts = [
-        'runtests', '-o', self._api.testing.results_dir_on_target, '-f',
-        '/boot/%s' % runtests_file_bootfs_path
-    ]
-    if self._per_test_timeout_secs:
-      runtests_cmd_parts.extend(['-i', '%d' % self._per_test_timeout_secs])
-    self._api.testing._create_runcmds_script(
-        device_type=shard.device_type,
-        test_cmds=[' '.join(runtests_cmd_parts)],
-        output_path=runcmds_path,
-    )
-
-    # Create new zbi image for shard and update the associated image path.
-    if 'zircon-a' in build_artifacts.images:
-      shard_zbi_filename = 'fuchsia-%s.zbi' % shard.name
-      shard_zbi_path = build_artifacts.fuchsia_build_dir.join(
-          shard_zbi_filename)
-      self._api.zbi.copy_and_extend(
-          step_name='create zbi',
-          # TODO(IN-655): Add support for using the netboot image in non-paving
-          # cases.
-          input_image=build_artifacts.fuchsia_build_dir.join(
-              build_artifacts.images['zircon-a']['path']),
-          output_image=shard_zbi_path,
-          manifest={
-              RUNCMDS_BOOTFS_PATH: runcmds_path,
-              runtests_file_bootfs_path: test_list_path,
-          },
-      )
-      build_artifacts.images['zircon-a']['path'] = shard_zbi_filename
-
-  def _create_test_list(self, shard):
-    test_locations = []
-    for test in shard.tests:
-      test_locations.append(test.path)
-    test_list_path = self._api.path['cleanup'].join('tests-%s' % shard.name)
-    self._api.file.write_text(
-        name='write test list',
-        dest=test_list_path,
-        text_data='\n'.join(test_locations) + '\n',
-    )
-    return test_list_path
-
-  def _construct_task_request(self, shard, build_artifacts):
-    if self._uses_legacy_qemu[shard.name]:
+    if self._uses_legacy_qemu(shard):
       return self._api.testing._construct_legacy_qemu_task_request(
           task_name=shard.name,
           pool=self._pool,
@@ -655,6 +550,10 @@ class _ShardedTestRunner(object):
 
     return self._construct_test_task_request(
         build_artifacts=build_artifacts, shard=shard)
+
+  def _uses_legacy_qemu(self, shard):
+    return (not self._api.experimental.ssh_into_qemu and
+            self._api.emu.is_emulator_type(shard.device_type))
 
   def _construct_test_task_request(self, build_artifacts, shard):
     """Constructs a Swarming task request to run a shard of Fuchsia tests.
@@ -687,6 +586,7 @@ class _ShardedTestRunner(object):
     cmd = []
     outputs = []
     ensure_file = self._api.cipd.EnsureFile()
+    # TODO(garymm): Use self._pool.
     dimensions = {'pool': 'fuchsia.tests'}
     test_bot_cpu = 'x64'
 
@@ -752,9 +652,9 @@ class _ShardedTestRunner(object):
             'kvm': True,
         }]
 
-        if shard.device_type == "AEMU":
+        if shard.device_type == 'AEMU':
           self._api.emu.add_aemu_to_ensure_file(ensure_file, subdir='aemu/bin')
-        elif shard.device_type == "QEMU":
+        elif shard.device_type == 'QEMU':
           self._api.emu.add_qemu_to_ensure_file(ensure_file, subdir='qemu')
 
         self._api.file.write_json(
@@ -844,6 +744,109 @@ class _ShardedTestRunner(object):
     # the upstream swarming module (or obviated by fixing the "" -> null
     # behavior).
     return {k: v for k, v in env_vars.iteritems() if v}
+
+  def _install_runcmds_files(self, shard, build_artifacts):
+    """Creates the files used by runcmds.
+
+    This is only necessary for QEMU shards, which are the only shards that
+    use runcmds.
+    """
+    test_list_path = self._create_test_list(shard)
+    runtests_file_bootfs_path = 'infra/shard.run'
+    runcmds_path = self._api.path['cleanup'].join('runcmds-%s' % shard.name)
+    runtests_cmd_parts = [
+        'runtests', '-o', self._api.testing.results_dir_on_target, '-f',
+        '/boot/%s' % runtests_file_bootfs_path
+    ]
+    if self._per_test_timeout_secs:
+      runtests_cmd_parts.extend(['-i', '%d' % self._per_test_timeout_secs])
+    self._api.testing._create_runcmds_script(
+        device_type=shard.device_type,
+        test_cmds=[' '.join(runtests_cmd_parts)],
+        output_path=runcmds_path,
+    )
+
+    # Create new zbi image for shard and update the associated image path.
+    if 'zircon-a' in build_artifacts.images:
+      shard_zbi_filename = 'fuchsia-%s.zbi' % shard.name
+      shard_zbi_path = build_artifacts.fuchsia_build_dir.join(
+          shard_zbi_filename)
+      self._api.zbi.copy_and_extend(
+          step_name='create zbi',
+          # TODO(IN-655): Add support for using the netboot image in non-paving
+          # cases.
+          input_image=build_artifacts.fuchsia_build_dir.join(
+              build_artifacts.images['zircon-a']['path']),
+          output_image=shard_zbi_path,
+          manifest={
+              RUNCMDS_BOOTFS_PATH: runcmds_path,
+              runtests_file_bootfs_path: test_list_path,
+          },
+      )
+      build_artifacts.images['zircon-a']['path'] = shard_zbi_filename
+
+  def _create_test_list(self, shard):
+    test_locations = []
+    for test in shard.tests:
+      test_locations.append(test.path)
+    test_list_path = self._api.path['cleanup'].join('tests-%s' % shard.name)
+    self._api.file.write_text(
+        name='write test list',
+        dest=test_list_path,
+        text_data='\n'.join(test_locations) + '\n',
+    )
+    return test_list_path
+
+
+class _ShardedTestRunner(object):
+  """Handles running and analyzing tests that have been split into shards."""
+
+  def __init__(self, api, collect_timeout, debug_symbol_gcs_bucket,
+               llvm_symbolizer, max_attempts, swarming_output_dir,
+               symbolize_tool, task_requests):
+    self._api = api
+    self._swarming_output_dir = swarming_output_dir
+    self._max_attempts = max_attempts
+    self._collect_timeout = collect_timeout
+    self.tasks = []
+    for task_request in task_requests:
+      uses_legacy_qemu = any(
+          tag.lower() == 'uses_legacy_qemu:true' for tag in task_request.tags)
+      targets_fuchsia = task_request[0].dimensions.get(
+          'os', '').lower() not in ('linux', 'mac')
+      self.tasks.append(
+          create_task(
+              api=self._api,
+              name=task_request.name,
+              request=task_request,
+              symbolize_tool=symbolize_tool,
+              llvm_symbolizer=llvm_symbolizer,
+              debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
+              uses_legacy_qemu=uses_legacy_qemu,
+              targets_fuchsia=targets_fuchsia,
+          ))
+
+  def run_tests(self):
+    """Runs all test shards and outputs FuchsiaTestResults object for each."""
+    # TODO(fxb/35021) use context manager.
+    self._api.swarming_retry.run_tasks(
+        tasks=self.tasks,
+        collect_output_dir=self._swarming_output_dir,
+        max_attempts=self._max_attempts,
+        collect_timeout=self._collect_timeout,
+    )
+
+    self._api.swarming_retry.present_tasks(tasks=self.tasks)
+
+    test_results = [
+        x.attempts[-1].test_results
+        for x in self.tasks
+        if x.attempts[-1].test_results
+    ]
+    return test_results
+
+  def raise_failures(self):
+    self._api.swarming_retry.raise_failures(self.tasks)
 
 
 class FuchsiaTestApi(recipe_api.RecipeApi):
@@ -1193,13 +1196,18 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     isolated_hash = self._isolate_build_artifacts(
         isolate_tree, build_artifacts, test_bot_cpu=build_artifacts.target)
 
-    if qemu_type == "AEMU":
+    if qemu_type == 'AEMU':
       self.m.emu.add_aemu_to_ensure_file(ensure_file, subdir='aemu/bin')
-    elif qemu_type == "QEMU":
+    elif qemu_type == 'QEMU':
       self.m.emu.add_qemu_to_ensure_file(ensure_file, subdir='qemu')
 
     env_name = '%s-%s' % (qemu_type, build_artifacts.target)
-    tags = {'test_environment_name': [env_name]}
+    tags = {
+        # consumed by google3 results uploader
+        'test_environment_name': [env_name],
+        # consumed by this recipe module
+        'uses_legacy_qemu': ['true']
+    }
     request = self.m.swarming.task_request().with_name(task_name).with_tags(
         tags)
     return (request.with_slice(0, request[0].
@@ -1659,19 +1667,27 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     self.m.minfs.minfs_path = build_artifacts.minfs
     self.m.zbi.zbi_path = build_artifacts.zbi
-    self._test_runner = _ShardedTestRunner(
+    task_requester = _TaskRequester(
         self.m,
-        shards,
-        build_artifacts,
-        debug_symbol_gcs_bucket,
+        per_test_timeout_secs=per_test_timeout_secs,
         pool=pool,
-        swarming_output_dir=self.m.path.mkdtemp('swarming'),
-        timeout_secs=timeout_secs,
         swarming_expiration_timeout_secs=swarming_expiration_timeout_secs,
         swarming_io_timeout_secs=swarming_io_timeout_secs,
-        max_attempts=max_attempts,
+        timeout_secs=timeout_secs,
+    )
+    task_requests = []
+    for s in shards:
+      with self.m.step.nest('shard %s' % s.name):
+        task_requests.append(task_requester.request(s, build_artifacts))
+    self._test_runner = _ShardedTestRunner(
+        self.m,
         collect_timeout=collect_timeout,
-        per_test_timeout_secs=per_test_timeout_secs,
+        debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
+        llvm_symbolizer=build_artifacts.llvm_symbolizer,
+        max_attempts=max_attempts,
+        swarming_output_dir=self.m.path.mkdtemp('swarming'),
+        symbolize_tool=build_artifacts.symbolize_tool,
+        task_requests=task_requests,
     )
     return self._test_runner.run_tests()
 

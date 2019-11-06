@@ -298,7 +298,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"path\": \"/path/to/test\", \n    \"os\": \"linux\", \n    \"name\": \"test\", \n    \"label\": \"//path/to/test:test(//toolchain)\"\n  }\n]",
-      "[CLEANUP]/isolate_tmp_4/tests.json"
+      "[CLEANUP]/isolate_tmp_3/tests.json"
     ],
     "infra_step": true,
     "name": "shard Vim2.write test manifest",
@@ -324,7 +324,7 @@
       "/path/to/tmp/json",
       "copy",
       "[\n  {\n    \"path\": \"netboot.zbi\", \n    \"bootserver_netboot\": [\n      \"--boot\"\n    ], \n    \"type\": \"zbi\", \n    \"name\": \"netboot\"\n  }, \n  {\n    \"path\": \"fuchsia.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-a\", \n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ]\n  }\n]",
-      "[CLEANUP]/isolate_tmp_4/images.json"
+      "[CLEANUP]/isolate_tmp_3/images.json"
     ],
     "infra_step": true,
     "name": "shard Vim2.write image manifest",
@@ -358,7 +358,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"/path/to/test\": [\"/path/to/test\"], \"[CLEANUP]/build-artifacts_tmp_1/bootserver\": [\"[CLEANUP]/isolate_tmp_4/bootserver\"], \"[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi\": [\"[CLEANUP]/isolate_tmp_4/fuchsia.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_4/llvm-symbolizer\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_4/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/botanist\": [\"[CLEANUP]/isolate_tmp_4/botanist\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/testrunner\": [\"[CLEANUP]/isolate_tmp_4/testrunner\"]}"
+      "{\"/path/to/test\": [\"/path/to/test\"], \"[CLEANUP]/build-artifacts_tmp_1/bootserver\": [\"[CLEANUP]/isolate_tmp_3/bootserver\"], \"[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi\": [\"[CLEANUP]/isolate_tmp_3/fuchsia.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_3/llvm-symbolizer\"], \"[CLEANUP]/build-artifacts_tmp_1/netboot.zbi\": [\"[CLEANUP]/isolate_tmp_3/netboot.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/botanist\": [\"[CLEANUP]/isolate_tmp_3/botanist\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/testrunner\": [\"[CLEANUP]/isolate_tmp_3/testrunner\"]}"
     ],
     "infra_step": true,
     "name": "shard Vim2.create tree of build artifacts",
@@ -378,7 +378,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-dirs",
-      "[CLEANUP]/isolate_tmp_4:."
+      "[CLEANUP]/isolate_tmp_3:."
     ],
     "infra_step": true,
     "name": "shard Vim2.isolate build artifacts",
@@ -490,7 +490,7 @@
       "-task-output-stdout",
       "json",
       "-output-dir",
-      "[CLEANUP]/swarming_tmp_3",
+      "[CLEANUP]/swarming_tmp_4",
       "0"
     ],
     "infra_step": true,
@@ -581,7 +581,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/0/serial.txt",
+      "[CLEANUP]/swarming_tmp_4/0/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -632,7 +632,7 @@
       "--extract",
       "--verbose",
       "-f",
-      "[CLEANUP]/swarming_tmp_3/0/out.tar",
+      "[CLEANUP]/swarming_tmp_4/0/out.tar",
       "-C",
       "[CLEANUP]/test_results/0"
     ],
@@ -650,7 +650,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CLEANUP]/swarming_tmp_3/0/out.tar"
+      "[CLEANUP]/swarming_tmp_4/0/out.tar"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.Vim2.remove out.tar",
@@ -708,7 +708,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/0/syslog.txt",
+      "[CLEANUP]/swarming_tmp_4/0/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -727,7 +727,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/0/serial.txt",
+      "[CLEANUP]/swarming_tmp_4/0/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -789,7 +789,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/0/syslog.txt",
+      "[CLEANUP]/swarming_tmp_4/0/syslog.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -808,7 +808,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/0/serial.txt",
+      "[CLEANUP]/swarming_tmp_4/0/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -850,7 +850,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"benchmark.catapult_json\", \"output_file\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}",
-      "[CLEANUP]/swarming_tmp_3/0/summary.json"
+      "[CLEANUP]/swarming_tmp_4/0/summary.json"
     ],
     "infra_step": true,
     "name": "upload Vim2 test results.write summary.json",
@@ -907,7 +907,7 @@
       "-m",
       "rsync",
       "-r",
-      "[CLEANUP]/swarming_tmp_3/0",
+      "[CLEANUP]/swarming_tmp_4/0",
       "gs://fuchsia_infra/builds/8945511751514863184/Vim2"
     ],
     "infra_step": true,
@@ -929,7 +929,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/0/serial.txt",
+      "[CLEANUP]/swarming_tmp_4/0/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
