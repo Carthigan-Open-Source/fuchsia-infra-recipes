@@ -3019,6 +3019,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"Vim2\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"tests\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"install_path\": \"/path/to/test\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test:test(//toolchain)\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"name\": \"test\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"os\": \"linux\", @@@",

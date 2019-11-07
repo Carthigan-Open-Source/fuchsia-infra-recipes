@@ -38,8 +38,9 @@ class Test(object):
   """
 
   name = attr.ib(validator=attr.validators.instance_of(basestring))
-  label = attr.ib(validator=attr.validators.instance_of(basestring))
   os = attr.ib(validator=attr.validators.in_(('fuchsia', 'linux', 'mac')))
+  # TODO(olivernewman): make label required
+  label = attr.ib('', validator=attr.validators.instance_of(basestring))
   package_url = attr.ib('', validator=attr.validators.instance_of(basestring))
   path = attr.ib('', validator=attr.validators.instance_of(basestring))
   command = attr.ib(factory=list, validator=assert_list_of_strings)
@@ -48,6 +49,17 @@ class Test(object):
   @classmethod
   def from_jsonish(cls, jsond):
     """Creates a new Test from a JSON-compatible dict."""
+    # TODO(olivernewman): We have to accept install_path and deps_file for
+    # backwards compatibility. Revert change
+    # Ibe606b6e62aad751cd2b43ab4df758d984dc34b7 after backwards compatibility
+    # is no longer needed.
+    deprecated_fields = {
+        'install_path': 'path',
+        'deps_file': 'deps',
+    }
+    for old_field, new_field in deprecated_fields.items():
+      if old_field in jsond:
+        jsond[new_field] = jsond.pop(old_field)
     valid_kwargs = attr.fields_dict(cls)
     kwargs = {k: v for k, v in jsond.items() if k in valid_kwargs}
     return cls(**kwargs)
@@ -63,6 +75,7 @@ class Test(object):
         'label': self.label,
         'os': self.os,
         'path': self.path,
+        'install_path': self.path,  # TODO(olivernewman): Delete
     }
     if self.command:
       ret['command'] = self.command

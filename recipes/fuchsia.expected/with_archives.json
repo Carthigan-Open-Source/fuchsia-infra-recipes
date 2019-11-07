@@ -1957,6 +1957,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"QEMU\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"tests\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"install_path\": \"/path/to/test0\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test0:test0(//toolchain)\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"name\": \"test0\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"os\": \"fuchsia\", @@@",
