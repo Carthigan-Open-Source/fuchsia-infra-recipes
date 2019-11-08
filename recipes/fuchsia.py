@@ -400,6 +400,7 @@ def GenTests(api):
           # should be treated as infinite.
           swarming_expiration_timeout_secs=18000,
           swarming_io_timeout_secs=5 * 60,
+          use_runtests=True,
       )
       if not test_in_shards:
         test_spec.device_type = 'QEMU'

@@ -578,13 +578,14 @@ class _TaskRequester(object):
 
   def __init__(self, api, per_test_timeout_secs, pool,
                swarming_expiration_timeout_secs, swarming_io_timeout_secs,
-               timeout_secs):
+               timeout_secs, use_runtests):
     self._api = api
     self._per_test_timeout_secs = per_test_timeout_secs
     self._pool = pool
     self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
     self._swarming_io_timeout_secs = swarming_io_timeout_secs
     self._timeout_secs = timeout_secs
+    self._use_runtests = use_runtests,
 
   def request(self, shard, build_artifacts):
     # Copy the build_artifacts object to be modified for each shard.
@@ -734,6 +735,8 @@ class _TaskRequester(object):
         '-archive',
         TEST_RESULTS_ARCHIVE_NAME,
     ])
+    if self._use_runtests:
+      cmd.append('-use-runtests')
     if self._per_test_timeout_secs:
       cmd.extend(['-per-test-timeout', '%ds' % self._per_test_timeout_secs])
     cmd.append(test_manifest)
@@ -944,6 +947,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           max_attempts=spec.test.max_attempts,
           collect_timeout_secs=spec.test.collect_timeout_secs,
           per_test_timeout_secs=spec.test.per_test_timeout_secs,
+          use_runtests=spec.test.use_runtests,
       )
     else:
       runtests_cmd_parts = ['runtests', '-o', self.results_dir_on_target]
@@ -1706,6 +1710,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       max_attempts,
       collect_timeout_secs,
       per_test_timeout_secs,
+      use_runtests,
       timeout_secs=40 * 60,
   ):
     """Tests a Fuchsia build by sharding.
@@ -1723,6 +1728,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       collect_timeout_secs (int): Amount of time to wait for tasks to complete.
       per_test_timeout_secs (int): Any test that executes for longer than this
         will be considered failed.
+      use_runtests (bool): Whether to use runtests (or else run_test_component)
+        when executing tests on target.
       timeout_secs (int): The amount of seconds to wait for the tests to execute
         before giving up.
 
@@ -1748,6 +1755,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         swarming_expiration_timeout_secs=swarming_expiration_timeout_secs,
         swarming_io_timeout_secs=swarming_io_timeout_secs,
         timeout_secs=timeout_secs,
+        use_runtests=use_runtests,
     )
     shard_requests = []
     for s in shards:
