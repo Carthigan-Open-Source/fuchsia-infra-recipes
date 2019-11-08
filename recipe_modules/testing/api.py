@@ -1061,7 +1061,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                                isolate_tree,
                                build_artifacts,
                                shard=None,
-                               test_bot_cpu='x64'):
+                               test_bot_cpu='x64',
+                               legacy_qemu=False):
     """Populates a tree with build artifacts and isolates it.
 
     Specifically, the following is linked into or created within the tree:
@@ -1075,6 +1076,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       build (FuchsiaBuildResults): The result of a fuchsia build.
       shard (api.testsharder.Shard|None): A test shard.
       test_bot_cpu (str|None): The host cpu of the bot running the test task.
+      legacy_qemu (bool): Whether to only isolate the images needed to run QEMU
+        alone.
 
     Returns:
       The isolated hash that may be used to reference and download the
@@ -1090,8 +1093,21 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     # TODO(IN-931): Remove `shard is None` condition once device and QEMU
     # codepaths are passing shard and using _construct_test_task_request().
-    if shard is None or shard.targets_fuchsia:
+    no_shard = shard is None
+    if no_shard or shard.targets_fuchsia:
       image_list = build_artifacts.images.values()
+      # In the case of an emulated target, we restrict what we isolate to the
+      # bare essentials to avoid the needless downloading of several gigabytes
+      # of images on the other end.
+      is_emulated_target = (
+            (no_shard and legacy_qemu) or
+            (shard and self.m.emu.is_emulator_type(shard.device_type))
+      ) # yapf: disable
+      if is_emulated_target:
+        image_list = [
+          img for img in image_list
+          if img['name'] in ['qemu-kernel', 'zircon-a', 'storage-full']
+        ] # yapf: disable
       image_manifest_path = isolate_tree.root.join(IMAGES_JSON)
       self.m.file.write_json(
           'write image manifest', image_manifest_path, image_list, indent=2)
@@ -1256,9 +1272,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     botanist_cmd.append('%s=/boot/bin/sh+/boot/%s' %
                         (arg_key, RUNCMDS_BOOTFS_PATH))
 
-    # To take advantage of KVM, we execute QEMU-arm tasks on arm hardware.
     isolated_hash = self._isolate_build_artifacts(
-        isolate_tree, build_artifacts, test_bot_cpu=build_artifacts.target)
+        isolate_tree,
+        build_artifacts,
+        # To take advantage of KVM, we execute QEMU-arm tasks on arm hardware.
+        test_bot_cpu=build_artifacts.target,
+        legacy_qemu=True,
+    )
 
     if qemu_type == 'AEMU':
       self.m.emu.add_aemu_to_ensure_file(ensure_file, subdir='aemu/bin')
