@@ -97,7 +97,6 @@ class UploadApi(recipe_api.RecipeApi):
     Args:
       filepath (Path): The path to the file to upload.
     """
-    self.m.catapult.ensure()
     basename = self.m.path.basename(filepath)
     with self.m.step.nest('upload %s' % basename):
       self.m.catapult.upload(input_file=filepath, timeout='60s')

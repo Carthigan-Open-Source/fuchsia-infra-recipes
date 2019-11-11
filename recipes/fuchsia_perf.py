@@ -137,8 +137,6 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
              benchmarks_package, board, product, test_timeout_secs, gcs_bucket,
              debug_symbol_gcs_bucket):
   test_timeout_secs = int(test_timeout_secs)
-  api.catapult.ensure()
-
   checkout_root = api.path['start_dir'].join('fuchsia')
   checkout = api.checkout.fuchsia_with_options(
       path=checkout_root,

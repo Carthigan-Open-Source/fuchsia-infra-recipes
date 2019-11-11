@@ -18,28 +18,31 @@ class CatapultApi(recipe_api.RecipeApi):
     super(CatapultApi, self).__init__(*args, **kwargs)
     self._catapult = None
 
-  def __call__(self, *args, **kwargs):
-    """Return a catapult command step."""
-    assert self._catapult
+  def __call__(self, subcommand, *flags, **kwargs):
+    """Return a catapult command step.
 
-    subcommand = args[0]  # E.g. 'make_histogram' or 'update'
-    flags = list(args[1:])
-    full_cmd = [self._catapult, subcommand] + flags
-
+    Args:
+      subcommand (str): The Catapult CLI command to run; e.g. 'make_histogram'
+        or 'update'
+      name (str): The name to use for this step.
+    """
+    self._ensure()
+    cmd = [self._catapult, subcommand]
+    cmd.extend(flags)
     name = kwargs.pop('name', 'catapult ' + subcommand)
     with self.m.context(infra_steps=True):
-      return self.m.step(name, full_cmd, **kwargs)
+      return self.m.step(name, cmd, **kwargs)
 
-  def ensure(self, version=None):
+  def _ensure(self):
+    if self._catapult:
+      return
     with self.m.step.nest('ensure_catapult'):
       with self.m.context(infra_steps=True):
         cipd_dir = self.m.path['start_dir'].join('cipd', 'catapult')
         pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('fuchsia/infra/catapult/${platform}', version or
-                         'latest')
+        pkgs.add_package('fuchsia/infra/catapult/${platform}', 'latest')
         self.m.cipd.ensure(cipd_dir, pkgs)
         self._catapult = cipd_dir.join('catapult')
-        return self._catapult
 
   def upload(self, input_file, timeout=None, **kwargs):
     """

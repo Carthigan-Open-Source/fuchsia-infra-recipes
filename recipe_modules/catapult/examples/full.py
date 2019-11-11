@@ -11,8 +11,6 @@ DEPS = [
 
 
 def RunSteps(api):
-  api.catapult.ensure()
-
   # Show help.
   api.catapult('help')
 
