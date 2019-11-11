@@ -4,17 +4,18 @@
 """Recipe for testing Recipes."""
 
 import os
+import re
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
-from recipe_engine.post_process import StatusSuccess
 from recipe_engine.recipe_api import Property
 
 DEPS = [
     'fuchsia/build_input_resolver',
     'fuchsia/checkout',
     'fuchsia/commit_queue',
+    'fuchsia/gerrit',
     'fuchsia/git',
     'fuchsia/gitiles',
     'fuchsia/status_check',
@@ -174,11 +175,12 @@ def create_build(api, name, parent_step, selftest_cl):
     return None
 
   assert len(builds) == 1
-  if builds[0].end_time.seconds + MAX_BUILD_AGE_SECONDS < api.time.time():
+  orig_build = builds[0]
+  if orig_build.end_time.seconds + MAX_BUILD_AGE_SECONDS < api.time.time():
     parent_step.step_summary_text = 'no recent builds found'
     return None
 
-  led_data = api.led('get-build', builds[0].id)
+  led_data = api.led('get-build', orig_build.id)
 
   led_data.result['top_level']['name'] = 'recipes-cq:%s' % name
 
@@ -191,8 +193,47 @@ def create_build(api, name, parent_step, selftest_cl):
 
   if build.recipe == 'recipes':
     build.include_cl(selftest_cl)
+  elif orig_build.input.gerrit_changes:
+    orig_cl = orig_build.input.gerrit_changes[0]
+    # Make a best-effort attempt at determining the most recently landed CL for
+    # this project. This gives us a patchset that's known to be checkout-able.
+    # If something fails, fall back to just using the original CL.
+    cl_id = get_latest_cl(api, orig_cl.host, orig_cl.project)
+    if cl_id:
+      build.include_cl('https://%s/%s' % (orig_cl.host, cl_id))
 
   return build
+
+
+def get_latest_cl(api, gerrit_host, project):
+  """Returns the integer change number for a project's most recently landed CL.
+
+  Args:
+    gerrit_host (str): E.g., fuchsia-review.googlesource.com
+    project (str): The name of the project in gerrit, e.g. "fuchsia"
+
+  Returns:
+    None if any step failed, otherwise the integer change number for the CL
+    corresponding to the commit at the tip of the master branch.
+  """
+  gitiles_host = gerrit_host.replace('-review', '')
+  remote = 'https://%s/%s' % (gitiles_host, project)
+  log = api.gitiles.log(
+      remote, 'refs/heads/master', limit=1, step_name='log %s' % project)
+  assert len(log) == 1
+
+  match = re.search(r'^Change-Id:\s*(?P<change_id>\w+)\s*$', log[0]['message'],
+                    re.MULTILINE)
+  if not match:
+    return None
+
+  change_id = match.group('change_id')
+  change = api.gerrit.change_details(
+      'latest change details for %s' % project,
+      change_id,
+      test_data=api.json.test_api.output({'_number': 12345}),
+      ok_ret='any')
+  return change['_number'] if change else None
 
 
 def RunSteps(api, project, manifest, remote, selftest_cl, unittest_only):
@@ -256,7 +297,7 @@ def RunSteps(api, project, manifest, remote, selftest_cl, unittest_only):
 
 def GenTests(api):
   # yapf:disable
-  def build_data(name, recipe, age_seconds=ONE_DAY):
+  def build_data(name, recipe, age_seconds=ONE_DAY, add_change_id=True):
     # This time is taken from the time recipe_engine module. I see no way
     # of getting it programmatically.
     curr_time = 1337000000
@@ -264,6 +305,9 @@ def GenTests(api):
 
     build = build_pb2.Build(id=37, status=common_pb2.SUCCESS)
     build.end_time.seconds = end_time
+    cl = build.input.gerrit_changes.add()
+    cl.host = 'fuchsia-review.googlesource.com'
+    cl.project = 'fuchsia'
     result = api.buildbucket.simulated_search_results(
         [build],
         'get builders.{}.buildbucket.search'.format(name))
@@ -287,6 +331,10 @@ def GenTests(api):
       result += api.step_data(
           'get builders.{}.led get-build'.format(name),
           stdout=api.json.output(builder_data))
+      if recipe != 'recipes':
+        result += api.gitiles.log(
+            'get builders.{}.log {}'.format(name, cl.project),
+            'A', n=1, add_change_id=add_change_id)
 
     return result
 
@@ -448,10 +496,23 @@ def GenTests(api):
   )
 
   yield (
+      api.status_check.test('no_change_id') +
+      props() +
+      ci_build +
+      api.commit_queue.test_data() +
+      affected_recipes_data(['fuchsia']) +
+      build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia',
+                 add_change_id=False) +
+      api.swarming_retry.led_data('fuchsia/try/fuchsia-x64-debug',
+                                  task_id=100) +
+      api.swarming_retry.collect_data([
+          task_result(100, 'fuchsia/try/fuchsia-x64-debug'),
+      ])
+  )
+
+  yield (
       api.status_check.test('unittest_only') +
       props(unittest_only=True) +
       ci_build
   )
-
-
   # yapf:enable
