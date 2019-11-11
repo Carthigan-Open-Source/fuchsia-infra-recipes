@@ -103,7 +103,6 @@ class SpecApi(recipe_api.RecipeApi):
         spec_revision = build.input.gitiles_commit.id
       else:
         # Get revision at HEAD and send to build_init.
-        self.m.gitiles.ensure()
         ref = 'refs/heads/master'
         spec_revision = self.m.gitiles.refs(
             spec_remote,

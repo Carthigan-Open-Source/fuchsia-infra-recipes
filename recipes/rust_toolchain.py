@@ -49,7 +49,6 @@ PROPERTIES = {
 
 
 def RunSteps(api, repository, branch, revision):
-  api.gitiles.ensure()
   api.goma.ensure()
 
   if not revision:

@@ -123,7 +123,6 @@ def build_libxml2(api, host, target, destdir, manifest, env=None):
 
 
 def RunSteps(api, repository, revision, platform):
-  api.gitiles.ensure()
   api.goma.ensure()
 
   prod = api.buildbucket.builder_id.bucket == 'prod'

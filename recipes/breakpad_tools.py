@@ -34,8 +34,6 @@ PROPERTIES = {
 
 
 def RunSteps(api, url, ref):
-  api.gitiles.ensure()
-
   revision = api.gitiles.refs(url).get(ref, None)
 
   depot_tools_path = api.path['start_dir'].join('depot_tools')

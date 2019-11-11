@@ -14,16 +14,22 @@ class GitilesApi(recipe_api.RecipeApi):
     super(GitilesApi, self).__init__(*args, **kwargs)
     self._gitiles_path = None
 
-  def ensure(self, version=None):
+  def __call__(self, step_name, cmd, test_data=None):
+    self._ensure()
+    full_cmd = [self._gitiles_path]
+    full_cmd.extend(cmd)
+    return self.m.step(step_name, full_cmd, step_test_data=test_data)
+
+  def _ensure(self):
+    if self._gitiles_path:
+      return
     with self.m.step.nest('ensure_gitiles'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('infra/tools/luci/gitiles/${platform}', version or
-                         'latest')
+        pkgs.add_package('infra/tools/luci/gitiles/${platform}', 'latest')
         gitiles_dir = self.m.path['start_dir'].join('cipd', 'gitiles')
         self.m.cipd.ensure(gitiles_dir, pkgs)
         self._gitiles_path = gitiles_dir.join('gitiles')
-        return self._gitiles_path
 
   def refs(self, url, refspath='refs', step_name='refs', test_data=None):
     """Resolves each ref in a repository to git revision
@@ -32,16 +38,15 @@ class GitilesApi(recipe_api.RecipeApi):
       url (str): URL of the remote repository.
       refspath (str): limits which refs to resolve.
     """
-    assert self._gitiles_path
     assert refspath.startswith('refs')
     cmd = [
-        self._gitiles_path,
         'refs',
         '-json-output',
         self.m.json.output(),
+        url,
+        refspath,
     ]
-    cmd.extend([url, refspath])
-    return self.m.step(step_name, cmd, step_test_data=test_data).json.output
+    return self(step_name, cmd, test_data=test_data).json.output
 
   def log(self, url, treeish, limit=0, step_name=None, test_data=None):
     """Returns the most recent commits for treeish object.
@@ -52,9 +57,7 @@ class GitilesApi(recipe_api.RecipeApi):
       limit (int): number of commits to limit the fetching to.
       step_name (str): custom name for this step (optional).
     """
-    assert self._gitiles_path
     cmd = [
-        self._gitiles_path,
         'log',
         '-json-output',
         self.m.json.output(),
@@ -62,9 +65,8 @@ class GitilesApi(recipe_api.RecipeApi):
     if limit:
       cmd.extend(['-limit', limit])
     cmd.extend([url, treeish])
-    return self.m.step(
-        step_name or 'gitiles log: %s' % treeish, cmd,
-        step_test_data=test_data).json.output
+    step_name = step_name or 'gitiles log: %s' % treeish
+    return self(step_name, cmd, test_data=test_data).json.output
 
   def fetch(self,
             host,
@@ -87,7 +89,7 @@ class GitilesApi(recipe_api.RecipeApi):
     Returns:
       Raw file content.
     """
-    url = "https://{host}/{project}/+/{ref}/{path}?format=TEXT".format(
+    url = 'https://{host}/{project}/+/{ref}/{path}?format=TEXT'.format(
         host=host, project=project, ref=ref, path=path)
 
     step_name = step_name or 'fetch'

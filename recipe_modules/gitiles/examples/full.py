@@ -9,7 +9,6 @@ DEPS = [
 
 
 def RunSteps(api):
-  api.gitiles.ensure()
   url = 'https://fuchsia.googlesource.com/fuchsia?format=TEXT'
   for ref in api.gitiles.refs(url):
     api.gitiles.log(url, ref, limit=10)

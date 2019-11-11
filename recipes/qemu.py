@@ -492,7 +492,6 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
 
 
 def RunSteps(api, repository, branch, revision, platform, prod):
-  api.gitiles.ensure()
   api.goma.ensure()
 
   if not revision:
