@@ -2092,6 +2092,7 @@
       "8945511751514863184",
       "[START_DIR]/fuchsia/out/default"
     ],
+    "infra_step": true,
     "name": "upload artifacts"
   },
   {

@@ -1789,6 +1789,7 @@
       "8945511751514863184",
       "[START_DIR]/out/default/default"
     ],
+    "infra_step": true,
     "name": "upload artifacts"
   },
   {

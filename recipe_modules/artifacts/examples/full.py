@@ -34,7 +34,9 @@ def RunSteps(api):
   api.artifacts.uuid = api.buildbucket_util.id
   api.artifacts.upload('upload artifacts', build=build)
   api.artifacts.package_repo_url()
+  api.artifacts.package_repo_url(host='127.0.0.1')
   api.artifacts.package_blob_url()
+  api.artifacts.package_blob_url(host='127.0.0.1')
 
 
 def GenTests(api):

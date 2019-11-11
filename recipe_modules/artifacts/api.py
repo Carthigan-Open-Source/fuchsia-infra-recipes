@@ -26,8 +26,10 @@ class ArtifactsApi(recipe_api.RecipeApi):
        unprovided, the default GCS URL will be constructed.
     """
     assert self.gcs_bucket and self.uuid
-    host = host or 'gs:/'
-    return '%s/%s/%s/repository' % (host, self.gcs_bucket, self.uuid)
+    path = '%s/%s/repository' % (self.gcs_bucket, self.uuid)
+    if host:
+      return 'http://%s/%s' % (host, path)
+    return 'gs://%s' % path
 
   def package_blob_url(self, host=None):
     """Returns the URL (str) of the blobs of an uploaded package repository.
@@ -37,8 +39,10 @@ class ArtifactsApi(recipe_api.RecipeApi):
        unprovided, the default GCS URL will be constructed.
     """
     assert self.gcs_bucket
-    host = host or 'gs:/'
-    return '%s/%s/blobs' % (host, self.gcs_bucket)
+    path = '%s/blobs' % self.gcs_bucket
+    if host:
+      return 'http://%s/%s' % (host, path)
+    return 'gs://%s' % path
 
   def upload(self, step_name, build):
     """Uploads built and assembled artifacts.
@@ -52,10 +56,13 @@ class ArtifactsApi(recipe_api.RecipeApi):
       build (api.build.FuchsiaBuildResults): the results of a build.
     """
     assert self.gcs_bucket and self.uuid
-    self.m.step(step_name, [
-        build.tool('artifactory'),
-        'up',
-        '-bucket', self.gcs_bucket,
-        '-uuid', self.uuid,
-        build.fuchsia_build_dir,
-    ]) # yapf: disable
+    self.m.step(
+        step_name, [
+            build.tool('artifactory'),
+            'up',
+            '-bucket', self.gcs_bucket,
+            '-uuid', self.uuid,
+            build.fuchsia_build_dir,
+        ],
+        infra_step=True
+    ) # yapf: disable

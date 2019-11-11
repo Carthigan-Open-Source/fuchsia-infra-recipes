@@ -1932,6 +1932,7 @@
       "sdk-id",
       "[START_DIR]/fuchsia/out/default"
     ],
+    "infra_step": true,
     "name": "upload artifacts"
   },
   {
