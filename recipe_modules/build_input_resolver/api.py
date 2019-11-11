@@ -81,7 +81,6 @@ class BuildInputResolverApi(recipe_api.RecipeApi):
   def _resolve_gerrit_change(self, b):
     '''Resolves a BuildInput from a Gerrit change.'''
     change = b.gerrit_changes[0]
-    self.m.gerrit.ensure()
     details = self.m.gerrit.change_details(
         'get_gerrit_details',
         change_id=str(change.change),

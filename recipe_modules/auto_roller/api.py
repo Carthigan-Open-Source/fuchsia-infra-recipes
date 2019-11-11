@@ -334,8 +334,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
     Returns:
       bool: If there was a change to roll and CQ succeeded.
     """
-    self.m.gerrit.ensure()
-
     # Check to see if there are actually any changes in repo_dir before
     # continuing.
     if not self._repo_has_uncommitted_files(repo_dir, commit_untracked):

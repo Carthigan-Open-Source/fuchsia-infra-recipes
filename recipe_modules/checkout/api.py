@@ -204,8 +204,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         gerrit_change: The GerritChange message from the BuildBucket build input.
         rebase_revision: The revision to rebase gerrit_change on top of.
     """
-    self.m.gerrit.ensure()
-
     is_integration_patch = (project == gerrit_change.project)
 
     # Fetch the project and update.
@@ -450,7 +448,6 @@ class CheckoutApi(recipe_api.RecipeApi):
       # via the Gerrit recipe module because CQ does not provide this
       # information. This is the canonical way in which other Chrome Infra
       # tryjob recipes are able to rebase onto the destination branch.
-      self.m.gerrit.ensure()
       details = self._get_change_details(gerrit_change)
       current_revision = self._get_current_revision(gerrit_change, details)
 
