@@ -194,7 +194,8 @@ class FuchsiaTestResults(object):
   def upload_results(self, gcs_bucket, upload_to_catapult):
     """Upload select test results (e.g., coverage data) to a given GCS bucket."""
     assert gcs_bucket
-    with self._api.step.nest('upload %s test results' % self._env_name):
+    with self._api.step.nest('upload %s test results' %
+                             self._env_name) as presentation:
       if self.summary:
         # Save the summary JSON to the test shard output dir so it gets
         # uploaded to GCS for easy access by e.g. Dachsiaboard.
@@ -205,6 +206,8 @@ class FuchsiaTestResults(object):
                                   self.summary)
 
       self._upload_outputs(gcs_bucket)
+      link = 'go/fuchsia-result-store/bid:%s' % self._api.buildbucket_util.id
+      presentation.links[link] = link.replace('go/', 'https://goto.google.com/')
 
       if upload_to_catapult:
         for catapult_file in self._catapult_files:

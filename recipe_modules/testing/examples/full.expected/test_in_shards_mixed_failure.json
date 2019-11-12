@@ -3787,7 +3787,10 @@
   },
   {
     "cmd": [],
-    "name": "upload fuchsia-0000 test results"
+    "name": "upload fuchsia-0000 test results",
+    "~followup_annotations": [
+      "@@@STEP_LINK@go/fuchsia-result-store/bid:8945511751514863184@https://goto.google.com/fuchsia-result-store/bid:8945511751514863184@@@"
+    ]
   },
   {
     "cmd": [
@@ -3867,7 +3870,10 @@
   },
   {
     "cmd": [],
-    "name": "upload fuchsia-0001 test results"
+    "name": "upload fuchsia-0001 test results",
+    "~followup_annotations": [
+      "@@@STEP_LINK@go/fuchsia-result-store/bid:8945511751514863184@https://goto.google.com/fuchsia-result-store/bid:8945511751514863184@@@"
+    ]
   },
   {
     "cmd": [
@@ -3912,7 +3918,10 @@
   },
   {
     "cmd": [],
-    "name": "upload fuchsia-0003 test results"
+    "name": "upload fuchsia-0003 test results",
+    "~followup_annotations": [
+      "@@@STEP_LINK@go/fuchsia-result-store/bid:8945511751514863184@https://goto.google.com/fuchsia-result-store/bid:8945511751514863184@@@"
+    ]
   },
   {
     "cmd": [

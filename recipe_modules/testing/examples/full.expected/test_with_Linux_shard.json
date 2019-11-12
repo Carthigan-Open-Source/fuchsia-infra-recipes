@@ -886,7 +886,10 @@
   },
   {
     "cmd": [],
-    "name": "upload Linux test results"
+    "name": "upload Linux test results",
+    "~followup_annotations": [
+      "@@@STEP_LINK@go/fuchsia-result-store/bid:8945511751514863184@https://goto.google.com/fuchsia-result-store/bid:8945511751514863184@@@"
+    ]
   },
   {
     "cmd": [
