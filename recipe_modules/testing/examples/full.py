@@ -81,13 +81,15 @@ PROPERTIES = {
             kind=int,
             help='Passed through to spec field Fuchsia.Test.per_test_timeout_secs',
             default=0),
+    'use_runtests':
+        Property(kind=bool, help='Whether to use runtests', default=False),
 }
 
 
 def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
              requires_secrets, test_in_shards, upload_to_catapult,
              collect_timeout_secs, debug_symbol_gcs_bucket, test_async,
-             per_test_timeout_secs):
+             per_test_timeout_secs, use_runtests):
   upload_results = bool(gcs_bucket)
   build_artifacts = api.build.BuildArtifacts.download(api, build_artifact_hash)
   build_artifacts.isolate(api)
@@ -104,7 +106,9 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
       test_in_shards=test_in_shards,
       upload_to_catapult=upload_to_catapult,
       collect_timeout_secs=collect_timeout_secs,
-      per_test_timeout_secs=per_test_timeout_secs)
+      per_test_timeout_secs=per_test_timeout_secs,
+      use_runtests=use_runtests,
+  )
   spec = Fuchsia(
       test=test_spec,
       debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
@@ -157,6 +161,7 @@ def GenTests(api):
           'per_test_timeout_secs': 1,
       },
   )
+
   yield api.testing.test(
       'isolated_tests_no_json',
       status='failure',
@@ -484,7 +489,33 @@ def GenTests(api):
           test_task_data('Vim2'),
           api.testing.args_test_data('arm64'),
       ]))
-
+  yield (api.testing.test(
+      'test_with_shards_arm64_with_runtests',
+      clear_default_steps=True,
+      properties={
+          'test_in_shards': True,
+          'use_runtests': True,
+      },
+      steps=[
+          api.testing.shards_step_data(shards=[
+              api.testsharder.shard(
+                  name='Vim2',
+                  tests=[
+                      api.testsharder.test(
+                          name='test',
+                          label='//path/to/test:test(//toolchain)',
+                          os='linux',
+                          path='/path/to/test',
+                      )
+                  ],
+                  dimensions=dict(device_type='Khadas Vim2 Max'),
+                  service_account='my-service-account@example.com',
+                  netboot=True,
+              ),
+          ]),
+          test_task_data('Vim2'),
+          api.testing.args_test_data('arm64'),
+      ]))
   yield (api.testing.test(
       'test_with_shards_arm64_serial_failure',
       status='failure',

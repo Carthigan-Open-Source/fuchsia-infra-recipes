@@ -585,7 +585,7 @@ class _TaskRequester(object):
     self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
     self._swarming_io_timeout_secs = swarming_io_timeout_secs
     self._timeout_secs = timeout_secs
-    self._use_runtests = use_runtests,
+    self._use_runtests = use_runtests
 
   def request(self, shard, build_artifacts):
     # Copy the build_artifacts object to be modified for each shard.
@@ -947,8 +947,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           max_attempts=spec.test.max_attempts,
           collect_timeout_secs=spec.test.collect_timeout_secs,
           per_test_timeout_secs=spec.test.per_test_timeout_secs,
-          use_runtests=spec.test.use_runtests,
-      )
+          use_runtests=spec.test.use_runtests)
     else:
       runtests_cmd_parts = ['runtests', '-o', self.results_dir_on_target]
       if spec.test.per_test_timeout_secs:
