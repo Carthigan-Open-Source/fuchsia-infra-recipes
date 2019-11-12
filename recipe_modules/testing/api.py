@@ -1336,6 +1336,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       '-images', IMAGES_JSON,
       '-results-dir', self.results_dir_on_target,
       '-out', TEST_RESULTS_ARCHIVE_NAME,
+      '-serial-log', SERIAL_LOG_NAME,
     ] # yapf: disable
 
     if not pave:
@@ -1375,7 +1376,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_expiration_secs(swarming_expiration_timeout_secs).
       with_io_timeout_secs(swarming_io_timeout_secs).
       with_execution_timeout_secs(timeout_secs).
-      with_outputs([TEST_RESULTS_ARCHIVE_NAME])
+      with_outputs([TEST_RESULTS_ARCHIVE_NAME, SERIAL_LOG_NAME])
     )) #yapf: disable
 
   def _extract_test_results_archive(self,
@@ -1666,6 +1667,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         # was returned in, to a Path object pointing to its location on the
         # local disk. For each of the above tasks, there should be exactly
         # one output.
+        if SERIAL_LOG_NAME in task_result.outputs:
+          serial_log = task_result.outputs.pop(SERIAL_LOG_NAME)
+
+          serial_log_contents = self.m.file.read_text(
+              'read serial.txt', serial_log, test_data=[])
+          presentation = presentation or self.m.step.active_result.presentation
+          presentation.logs[SERIAL_LOG_NAME] = serial_log_contents.splitlines()
         assert len(task_result.outputs) == 1, 'len(%s) != 1' % repr(
             task_result.outputs)
         archive_name, archive_path = task_result.outputs.items()[0]
