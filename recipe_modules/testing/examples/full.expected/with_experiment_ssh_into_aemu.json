@@ -307,58 +307,12 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "/path/to/hello\n/path/to/goodbye\n",
-      "[CLEANUP]/tests-AEMU"
-    ],
-    "infra_step": true,
-    "name": "shard AEMU.write test list",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tests-AEMU@/path/to/hello@@@",
-      "@@@STEP_LOG_LINE@tests-AEMU@/path/to/goodbye@@@",
-      "@@@STEP_LOG_END@tests-AEMU@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "mkdir /tmp/infra-test-output\nwaitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000\nmount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output\nruntests -o /tmp/infra-test-output -f /boot/infra/shard.run\numount /tmp/infra-test-output\ndm poweroff",
-      "[CLEANUP]/runcmds-AEMU"
-    ],
-    "infra_step": true,
-    "name": "shard AEMU.write runcmds",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@runcmds-AEMU@mkdir /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds-AEMU@waitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000@@@",
-      "@@@STEP_LOG_LINE@runcmds-AEMU@mount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds-AEMU@runtests -o /tmp/infra-test-output -f /boot/infra/shard.run@@@",
-      "@@@STEP_LOG_LINE@runcmds-AEMU@umount /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds-AEMU@dm poweroff@@@",
-      "@@@STEP_LOG_END@runcmds-AEMU@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[CLEANUP]/build-artifacts_tmp_1/zbi",
       "-o",
       "[CLEANUP]/build-artifacts_tmp_1/fuchsia-AEMU.zbi",
       "[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi",
       "-e",
-      "infra/runcmds=[CLEANUP]/runcmds-AEMU",
-      "-e",
-      "infra/shard.run=[CLEANUP]/tests-AEMU"
+      "data/ssh/authorized_keys=[CLEANUP]/build-artifacts_tmp_1/authorized_key"
     ],
     "name": "shard AEMU.create zbi",
     "~followup_annotations": [
@@ -399,20 +353,6 @@
       "@@@STEP_LOG_LINE@tests.json@  }@@@",
       "@@@STEP_LOG_LINE@tests.json@]@@@",
       "@@@STEP_LOG_END@tests.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CLEANUP]/build-artifacts_tmp_1/zbi",
-      "-o",
-      "[CLEANUP]/build-artifacts_tmp_1/fuchsia-AEMU.zbi",
-      "[CLEANUP]/build-artifacts_tmp_1/fuchsia-AEMU.zbi",
-      "-e",
-      "data/ssh/authorized_keys=[CLEANUP]/build-artifacts_tmp_1/authorized_key"
-    ],
-    "name": "shard AEMU.embed authorized key",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

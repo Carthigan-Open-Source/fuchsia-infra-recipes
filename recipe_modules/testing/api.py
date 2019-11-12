@@ -691,17 +691,6 @@ class _TaskRequester(object):
       config = BOTANIST_DEVICE_CONFIG
       if self._api.emu.is_emulator_type(shard.device_type):
         config = './qemu.json'
-        self._api.zbi.zbi_path = build_artifacts.zbi
-        self._api.zbi.copy_and_extend(
-            'embed authorized key',
-            input_image=build_artifacts.fuchsia_build_dir.join(
-                build_artifacts.images['zircon-a']['path']),
-            output_image=build_artifacts.fuchsia_build_dir.join(
-                build_artifacts.images['zircon-a']['path']),
-            manifest={
-                AUTHORIZED_KEY_PATH: build_artifacts.authorized_key,
-            },
-        )
         botanist_cmd.extend(
             ['-ssh', build_artifacts.DEFAULT_ISOLATED_LAYOUT.private_key])
         qemu_config = [{
@@ -809,25 +798,33 @@ class _TaskRequester(object):
     return {k: v for k, v in env_vars.iteritems() if v}
 
   def _install_runcmds_files(self, shard, build_artifacts):
-    """Creates the files used by runcmds.
+    """Modifies the zbi file for QEMU shards.
 
-    This is only necessary for QEMU shards, which are the only shards that
-    use runcmds.
+    It creates the files used by runcmds for legacy QEMU shards, which are the
+    only shards that use runcmds.
+
+    It embeds the authorized key into the zbi for QEMU shards that use SSH.
     """
-    test_list_path = self._create_test_list(shard)
-    runtests_file_bootfs_path = 'infra/shard.run'
-    runcmds_path = self._api.path['cleanup'].join('runcmds-%s' % shard.name)
-    runtests_cmd_parts = [
-        'runtests', '-o', self._api.testing.results_dir_on_target, '-f',
-        '/boot/%s' % runtests_file_bootfs_path
-    ]
-    if self._per_test_timeout_secs:
-      runtests_cmd_parts.extend(['-i', '%d' % self._per_test_timeout_secs])
-    self._api.testing._create_runcmds_script(
-        device_type=shard.device_type,
-        test_cmds=[' '.join(runtests_cmd_parts)],
-        output_path=runcmds_path,
-    )
+    manifest = {}
+    if self._uses_legacy_qemu(shard):
+      test_list_path = self._create_test_list(shard)
+      runtests_file_bootfs_path = 'infra/shard.run'
+      runcmds_path = self._api.path['cleanup'].join('runcmds-%s' % shard.name)
+      runtests_cmd_parts = [
+          'runtests', '-o', self._api.testing.results_dir_on_target, '-f',
+          '/boot/%s' % runtests_file_bootfs_path
+      ]
+      if self._per_test_timeout_secs:
+        runtests_cmd_parts.extend(['-i', '%d' % self._per_test_timeout_secs])
+      self._api.testing._create_runcmds_script(
+          device_type=shard.device_type,
+          test_cmds=[' '.join(runtests_cmd_parts)],
+          output_path=runcmds_path,
+      )
+      manifest[RUNCMDS_BOOTFS_PATH] = runcmds_path
+      manifest[runtests_file_bootfs_path] = test_list_path
+    else:
+      manifest[AUTHORIZED_KEY_PATH] = build_artifacts.authorized_key
 
     # Create new zbi image for shard and update the associated image path.
     if 'zircon-a' in build_artifacts.images:
@@ -841,10 +838,7 @@ class _TaskRequester(object):
           input_image=build_artifacts.fuchsia_build_dir.join(
               build_artifacts.images['zircon-a']['path']),
           output_image=shard_zbi_path,
-          manifest={
-              RUNCMDS_BOOTFS_PATH: runcmds_path,
-              runtests_file_bootfs_path: test_list_path,
-          },
+          manifest=manifest,
       )
       build_artifacts.images['zircon-a']['path'] = shard_zbi_filename
 
