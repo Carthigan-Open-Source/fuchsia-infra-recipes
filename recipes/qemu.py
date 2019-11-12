@@ -339,11 +339,11 @@ def build_glib(api, cipd_dir, pkg_dir, platform, host):
   extra_args = []
   if platform != host:
     api.file.write_text(
-        'cache', build_dir.join('%s.cache' % platform), '''
+        'cache', build_dir.join('%s.cache' % platform), """
 glib_cv_long_long_format=ll
 glib_cv_stack_grows=no
 glib_cv_uscore=no
-''')
+""")
     extra_args.append('--cache-file=%s.cache' % platform)
 
   with api.context(cwd=src_dir, env={'NOCONFIGURE': '1'}):

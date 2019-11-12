@@ -177,7 +177,7 @@ class GitApi(recipe_api.RecipeApi):
   def diff(self, ref_base='HEAD', ref=None, patch_file=None, **kwargs):
     """Runs git diff in the current working directory."""
     step_test_data = kwargs.pop(
-        'step_test_data', lambda: self.m.raw_io.test_api.stream_output('''
+        'step_test_data', lambda: self.m.raw_io.test_api.stream_output("""
         diff --git a/recipe_modules/fuchsia/api.py b/recipe_modules/fuchsia/api.py
         index 429e4612..83925ff3 100644
         --- a/recipe_modules/fuchsia/api.py
@@ -191,7 +191,7 @@ class GitApi(recipe_api.RecipeApi):
         -        # Matches both 'zircon-r' and 'zircon-r.signed'
         -        if 'zircon-r' in image:
         -          del build.images[image]
-        '''))
+        """))
     if ref is not None:
       return self(
           'diff',

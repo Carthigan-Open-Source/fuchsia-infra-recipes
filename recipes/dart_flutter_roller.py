@@ -82,27 +82,27 @@ SKIA_NAME = 'external/skia.googlesource.com/skia'
 THIRD_PARTY_DART_PKG_NAME = 'third_party/dart-pkg'
 THIRD_PARTY_DART_PKG_PATH = ['third_party', 'dart-pkg', 'pub']
 
-COMMIT_SUBJECT = '''\
+COMMIT_SUBJECT = """\
 [roll] Update {deps}
 
 {logs}
 
-CQ-Do-Not-Cancel-Tryjobs: true'''
+CQ-Do-Not-Cancel-Tryjobs: true"""
 
-LOCAL_IMPORT_FORMAT = '''\
+LOCAL_IMPORT_FORMAT = """\
 <manifest>
   <imports>
     <localimport file="{local_manifest}"/>
   </imports>
 </manifest>
-'''
+"""
 
-THIRD_PARTY_DART_PKG_COMMIT_MSG = '''\
+THIRD_PARTY_DART_PKG_COMMIT_MSG = """\
 [roll] Update third-party dart packages
 
 Updated:
 {updated}
-'''
+"""
 
 
 def ExtractDependencyVersionFromDEPS(api, deps_path, dependency):

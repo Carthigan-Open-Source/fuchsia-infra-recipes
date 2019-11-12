@@ -55,7 +55,7 @@ class GSUtilApi(recipe_api.RecipeApi):
     ):
       if url.startswith(prefix):
         return gs_prefix + url[len(prefix):]
-    raise AssertionError("%s cannot be normalized" % url)
+    raise AssertionError('%s cannot be normalized' % url)
 
   @recipe_api.non_step
   def join(self, *parts):

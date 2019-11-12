@@ -149,7 +149,7 @@ class NinjaWrapperTestCase(unittest.TestCase):
       ninja_parser.parse(line)
     self.assertListEqual(ninja_parser.failed_target_list, [])
     expected_warning = [
-        "Unknown line when parsing "
+        'Unknown line when parsing '
         "ninja stdout: '[] CXX node1'"
     ]
     self.assertListEqual(warning_collector.get(), expected_warning)

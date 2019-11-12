@@ -117,7 +117,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
       ret += self.m.properties(**final_properties)
 
     # Add buildbucket properties
-    git_repo = "https://fuchsia.googlesource.com/" + project
+    git_repo = 'https://fuchsia.googlesource.com/' + project
     if tryjob:
       if not bb_build:
         bb_build = self.m.buildbucket.try_build_message(

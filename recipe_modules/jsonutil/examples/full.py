@@ -8,13 +8,13 @@ DEPS = [
 
 
 def RunSteps(api):
-  commit_msg = '''
+  commit_msg = """
 [foo] Add new foo compatibility tests
 
 This change adds a new test.
-'''
+"""
 
-  json_field = '''
+  json_field = """
 MULTIPLY: `[
   {
     "target": "//src/foo/compat:tests",
@@ -26,11 +26,11 @@ MULTIPLY: `[
     "total_runs": 100
   }
 ]`
-'''
+"""
 
-  bad_json_field = '''
+  bad_json_field = """
 MULTIPLY: `not a JSON string`
-'''
+"""
 
   key = 'MULTIPLY'
   api.jsonutil.extract_from_text('extract json', commit_msg + json_field, key,

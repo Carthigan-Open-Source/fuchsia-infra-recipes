@@ -300,7 +300,7 @@ class JiriApi(recipe_api.RecipeApi):
       for i in imports:
         if isinstance(i, str):
           cmd.extend(['-import', i])
-          test_imports.append((i, "HEAD"))
+          test_imports.append((i, 'HEAD'))
         elif isinstance(i, tuple):
           cmd.extend(['-import', '%s=%s' % i])
           test_imports.append(i)
@@ -313,7 +313,7 @@ class JiriApi(recipe_api.RecipeApi):
       for p in projects:
         if isinstance(p, str):
           cmd.extend(['-project', p])
-          test_projects.append((p, "HEAD"))
+          test_projects.append((p, 'HEAD'))
         elif isinstance(p, tuple):
           cmd.extend(['-project', '%s=%s' % p])
           test_projects.append(p)
@@ -541,7 +541,7 @@ class JiriApi(recipe_api.RecipeApi):
       # make it easy to parse into a dict.  The template contains the fields in
       # a manifest <project>.  See //jiri/project/manifest.go for the original
       # definition.  Add fields to this template as-needed.
-      template = '''
+      template = """
       {
         "gerrithost": "{{.GerritHost}}",
         "githooks": "{{.GitHooks}}",
@@ -552,11 +552,11 @@ class JiriApi(recipe_api.RecipeApi):
         "remotebranch": "{{.RemoteBranch}}",
         "revision": "{{.Revision}}"
       }
-      '''
+      """
     elif element_type == 'import':
       # This template contains the fields in a manifest <import>. See
       # //jiri/project/manifest.go for the original definition.
-      template = '''
+      template = """
       {
         "manifest": "{{.Manifest}}",
         "name": "{{.Name}}",
@@ -565,12 +565,12 @@ class JiriApi(recipe_api.RecipeApi):
         "remotebranch": "{{.RemoteBranch}}",
         "root": "{{.Root}}"
       }
-      '''
+      """
     else:
       assert element_type == 'package'
       # This template contains the fields in a manifest <package>. See
       # //jiri/project/manifest.go for the original definition.
-      template = '''
+      template = """
       {
         "name": "{{.Name}}",
         "version": "{{.Version}}",
@@ -578,7 +578,7 @@ class JiriApi(recipe_api.RecipeApi):
         "internal": "{{.Internal}}",
         "attributes": "{{.Attributes}}"
       }
-      '''
+      """
     # Parse the result as JSON
     with self.m.step.nest('read_manifest_' + element_name):
       element_json = self.__manifest(

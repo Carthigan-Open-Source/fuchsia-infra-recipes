@@ -31,7 +31,7 @@ def RunSteps(api, suggest_fx):
       path=api.path['start_dir'],
       build=api.buildbucket.build,
       manifest='minimal',
-      remote="https://fuchsia.googlesource.com/fuchsia")
+      remote='https://fuchsia.googlesource.com/fuchsia')
 
   api.tricium_analyze.checkout = checkout
 
@@ -71,7 +71,7 @@ def GenTests(api):
       }]
   }
 
-  go_vet_output = '''go: finding github.com/julienschmidt/httprouter v1.2.0
+  go_vet_output = """go: finding github.com/julienschmidt/httprouter v1.2.0
 go: extracting golang.org/x/text v0.3.2
 # fuchsia.googlesource.com/tools/artifacts
 {
@@ -84,50 +84,50 @@ go: extracting golang.org/x/text v0.3.2
 		]
 	}
 }
-'''
+"""
 
-  go_vet_output_no_warnings = '''go: finding github.com/julienschmidt/httprouter v1.2.0
+  go_vet_output_no_warnings = """go: finding github.com/julienschmidt/httprouter v1.2.0
 go: extracting golang.org/x/text v0.3.2
 # fuchsia.googlesource.com/tools/artifacts
 {}
-'''
+"""
 
   fidl_lint_errors_json = [
       {
-          "category": "fidl-lint/vector-bounds-not-specified",
-          "message": "Specify bounds for vector",
-          "path": "topaz/app/term/term.fidl",
-          "start_line": 29,
-          "start_char": 14,
-          "end_line": 29,
-          "end_char": 20,
-          "suggestions": []
+          'category': 'fidl-lint/vector-bounds-not-specified',
+          'message': 'Specify bounds for vector',
+          'path': 'topaz/app/term/term.fidl',
+          'start_line': 29,
+          'start_char': 14,
+          'end_line': 29,
+          'end_char': 20,
+          'suggestions': []
       },
       {
-          "category":
-              "fidl-lint/invalid-case-for-decl-name",
-          "end_char":
+          'category':
+              'fidl-lint/invalid-case-for-decl-name',
+          'end_char':
               29,
-          "end_line":
+          'end_line':
               23,
-          "message":
-              "structs must be named in UpperCamelCase",
-          "path":
-              "zircon/tools/fidl/examples/types.test.fidl",
-          "start_char":
+          'message':
+              'structs must be named in UpperCamelCase',
+          'path':
+              'zircon/tools/fidl/examples/types.test.fidl',
+          'start_char':
               7,
-          "start_line":
+          'start_line':
               23,
-          "suggestions": [{
-              "description":
+          'suggestions': [{
+              'description':
                   "change 'this_is_another_struct' to 'ThisIsAnotherStruct'",
-              "replacements": [{
-                  "end_char": 29,
-                  "end_line": 23,
-                  "path": "zircon/tools/fidl/examples/types.test.fidl",
-                  "replacement": "ThisIsAnotherStruct",
-                  "start_char": 7,
-                  "start_line": 23
+              'replacements': [{
+                  'end_char': 29,
+                  'end_line': 23,
+                  'path': 'zircon/tools/fidl/examples/types.test.fidl',
+                  'replacement': 'ThisIsAnotherStruct',
+                  'start_char': 7,
+                  'start_line': 23
               }]
           }]
       },

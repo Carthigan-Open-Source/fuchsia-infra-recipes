@@ -20,7 +20,7 @@ def RunSteps(api):
 
   # Create a 200mb minfs image with a specific name
   api.minfs.create(
-      path=api.path.join(api.path['start_dir'], 'image.minfs'), size="200M")
+      path=api.path.join(api.path['start_dir'], 'image.minfs'), size='200M')
 
   # Copy a file from that image
   api.minfs.cp('file-on-image.json', 'file-on-host.json', 'image.minfs')

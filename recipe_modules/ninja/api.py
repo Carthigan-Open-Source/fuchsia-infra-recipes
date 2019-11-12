@@ -38,7 +38,7 @@ class NinjaApi(recipe_api.RecipeApi):
     Returns:
       The step result of running Ninja.
     """
-    assert self._exe, "missing executable. Did you call set_path?"
+    assert self._exe, 'missing executable. Did you call set_path?'
 
     # Construct command for ninja
     ninja_command = [

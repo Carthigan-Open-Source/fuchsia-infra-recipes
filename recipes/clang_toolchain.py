@@ -202,7 +202,7 @@ def RunSteps(api, repository, revision, platform):
           lambda: api.raw_io.test_api.stream_output('/some/xcode/path'))
       target_sysroot = host_sysroot = step_result.stdout.strip()
     else:  # pragma: no cover
-      assert False, "unsupported platform"
+      assert False, 'unsupported platform'
 
     env = {
         'CC':

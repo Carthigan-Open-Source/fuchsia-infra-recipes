@@ -145,9 +145,9 @@ def CreateQEMUTask(api, **kwargs):
 
       ensure_file = self._api.cipd.EnsureFile()
 
-      if self._device_type == "AEMU":
+      if self._device_type == 'AEMU':
         self._api.emu.add_aemu_to_ensure_file(ensure_file, subdir='aemu/bin')
-      elif self._device_type == "QEMU":
+      elif self._device_type == 'QEMU':
         self._api.emu.add_qemu_to_ensure_file(ensure_file, subdir='qemu')
 
       dimensions = {

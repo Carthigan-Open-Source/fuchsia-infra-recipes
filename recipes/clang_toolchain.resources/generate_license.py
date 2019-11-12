@@ -11,10 +11,10 @@ Usage:
 import argparse
 import sys
 
-SEPARATOR = '''
+SEPARATOR = """
 ==============================================================================
 
-'''
+"""
 
 
 def main():

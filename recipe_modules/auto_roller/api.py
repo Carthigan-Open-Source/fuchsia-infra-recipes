@@ -6,10 +6,10 @@ from recipe_engine import recipe_api
 
 UPSTREAM_REF = 'master'
 
-LOG_FORMAT = '''\
+LOG_FORMAT = """\
 {project} {old}..{new} ({count} commits)
 {commits}
-'''
+"""
 
 
 class CQResult(object):

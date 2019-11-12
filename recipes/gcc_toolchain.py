@@ -82,7 +82,7 @@ def RunSteps(api):
             '/some/xcode/path'))
     host_sysroot = step_result.stdout.strip()
   else:  # pragma: no cover
-    assert False, "what platform?"
+    assert False, 'what platform?'
 
   with api.context(cwd=gcc_dir):
     # download GCC dependencies: GMP, ISL, MPC and MPFR libraries
@@ -104,9 +104,9 @@ def RunSteps(api):
   cxx_path = staging_dir.join('host-cxx')
   for script, compiler in [(cc_path, 'clang'), (cxx_path, 'clang++')]:
     api.file.write_text(
-        'write %s script' % api.path.basename(script), script, '''#!/bin/sh
+        'write %s script' % api.path.basename(script), script, """#!/bin/sh
 exec %s %s --sysroot=%s "$@"
-''' % (api.goma.goma_dir.join('gomacc'), cipd_dir.join('bin',
+""" % (api.goma.goma_dir.join('gomacc'), cipd_dir.join('bin',
                                                        compiler), host_sysroot))
     api.step('make %s executable' % api.path.basename(script),
              ['chmod', '+x', script])

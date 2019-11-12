@@ -66,11 +66,11 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
 
   @property
   def example_snapshot(self):
-    return '''<manifest>
+    return """<manifest>
   <projects>
     <project name="manifest" path="manifest" remote="https://fuchsia.googlesource.com/manifest" revision="4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b"/>
   </projects>
-</manifest>'''
+</manifest>"""
 
   @property
   def example_diff(self):

@@ -104,7 +104,7 @@ def RunSteps(api, repository, branch, revision):
               '/some/xcode/path'))
       host_sysroot = step_result.stdout.strip()
     else:  # pragma: no cover
-      assert False, "unsupported platform"
+      assert False, 'unsupported platform'
 
     targets = [
         'x86_64-unknown-linux-gnu',

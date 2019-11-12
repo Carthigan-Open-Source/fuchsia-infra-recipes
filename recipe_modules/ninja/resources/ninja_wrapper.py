@@ -468,8 +468,8 @@ def main():
         if ninja_parser.failure_outputs:
           fw.write(ninja_parser.failure_outputs)
         else:
-          fw.write("Unrecognized failures, "
-                   "please check the original stdout instead.")
+          fw.write('Unrecognized failures, '
+                   'please check the original stdout instead.')
 
   return return_code
 

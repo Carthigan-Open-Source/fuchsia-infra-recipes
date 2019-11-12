@@ -15,7 +15,7 @@ FUCHSIA_TRIPLE_TO_ARCH = {
 }
 FUCHSIA_TRIPLES = FUCHSIA_TRIPLE_TO_ARCH.keys()
 
-BUILD_CONFIG = '''
+BUILD_CONFIG = """
 [llvm]
 optimize = true
 thin-lto = {thinlto}
@@ -44,15 +44,15 @@ lld = true
 llvm-libunwind = true
 
 [dist]
-'''
+"""
 
-TARGET_CONFIG = '''
+TARGET_CONFIG = """
 [target.{triple}]
 cc = "{cc}"
 cxx = "{cxx}"
 ar = "{ar}"
 ranlib = "{ranlib}"
-'''
+"""
 
 
 def generate_config_toml(args):

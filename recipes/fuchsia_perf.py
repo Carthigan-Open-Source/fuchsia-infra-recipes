@@ -230,11 +230,11 @@ def GenTests(api):
       'buildbucket.get',
       stdout=api.raw_io.output_text(
           api.json.dumps({
-              "build": {
-                  "id": "123",
-                  "status": "SCHEDULED",
-                  "url": "https://ci.chromium.org/p/fuchsia/builds/b123",
-                  "bucket": "luci.fuchsia.ci",
+              'build': {
+                  'id': '123',
+                  'status': 'SCHEDULED',
+                  'url': 'https://ci.chromium.org/p/fuchsia/builds/b123',
+                  'bucket': 'luci.fuchsia.ci',
               }
           })))
 

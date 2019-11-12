@@ -23,7 +23,7 @@ PROPERTIES = {
 
 
 class TestBed(object):
-  '''A Helper class for unit testing BuildInputApi methods'''
+  """A Helper class for unit testing BuildInputApi methods"""
 
   def __init__(self):
     self._expected_output = {}
@@ -36,7 +36,7 @@ class TestBed(object):
                gitiles_refs=None,
                status='success',
                branch=None):
-    '''Registers a test case
+    """Registers a test case
 
     Args:
       name (string): The name of the test.
@@ -46,7 +46,7 @@ class TestBed(object):
         in gitiles, the second is that ref's resolved HEAD revision. Used as a
         mock when fetching from gitiles.
       branch: The gerrit branch the CL should pretend to be part of.
-    '''
+    """
     self._expected_output[name] = expected_output
     ret = api.status_check.test(name, status=status) + api.properties(test=name)
     if branch:
@@ -57,11 +57,11 @@ class TestBed(object):
     return ret
 
   def run(self, api, name):
-    '''Executes the test with the given name with its registered inputs'''
+    """Executes the test with the given name with its registered inputs"""
     expected = self._expected_output[name]
     actual = api.build_input_resolver.resolve(
         api.buildbucket.build.input,
-        default_project_url="https://fuchsia.googlesource.com/fuchsia",
+        default_project_url='https://fuchsia.googlesource.com/fuchsia',
     )
 
     diff_message = self._diff_message(expected, actual)
@@ -69,7 +69,7 @@ class TestBed(object):
             actual.gitiles_commit == expected.gitiles_commit), diff_message
 
   def _diff_message(self, expected, actual):
-    '''Produces a string diff of expected and actual'''
+    """Produces a string diff of expected and actual"""
 
     def _str(build_input):
       gerrit_change = ''

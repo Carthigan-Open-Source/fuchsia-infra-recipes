@@ -6,10 +6,10 @@ from recipe_engine import recipe_api
 
 import os
 
-FORMATTING_MESSAGE = '''File not formatted properly.
+FORMATTING_MESSAGE = """File not formatted properly.
 Run the following to format:
 
-'''
+"""
 
 
 class TriciumAnalyzeApi(recipe_api.RecipeApi):
@@ -475,9 +475,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
       offset (int): Offset to convert.
     """
     file_data = self.m.file.read_text(
-        'read %s' % f, f, test_data='''test
+        'read %s' % f, f, test_data="""test
 d
-newlineoutput''')
+newlineoutput""")
     line = 1
     char = 0
     for i, c in enumerate(file_data):

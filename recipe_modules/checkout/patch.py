@@ -76,17 +76,17 @@ class PatchFile(object):
       # User cannot use patches.json to overwrite the original gerrit change.
       if patch_key == gerrit_patch_key:
         return ValueError((
-            "This patch overwrites the original gerrit change: %s\n"
-            "Inline this patch into the change instead of specifying in patches.json"
+            'This patch overwrites the original gerrit change: %s\n'
+            'Inline this patch into the change instead of specifying in patches.json'
         ) % str(patch_input))
 
       # User cannot patch multiple changes to the same project. Those changes should
       # be tested locally.
       if validated.get(patch_key, None):
         return ValueError((
-            "Found patch that ovewrites a previous patch. These changes should be"
-            "tested together locally instead of through patches.json:\n"
-            "Original:  %(original)s\nDuplicate: %(duplicate)s.") % dict(
+            'Found patch that ovewrites a previous patch. These changes should be'
+            'tested together locally instead of through patches.json:\n'
+            'Original:  %(original)s\nDuplicate: %(duplicate)s.') % dict(
                 original=str(validated[patch_key]),
                 duplicate=str(patch_input),
             ))

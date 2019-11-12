@@ -124,7 +124,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     if build_input and build_input.gerrit_changes:
       gerrit_change = build_input.gerrit_changes[0]
       rest = build_input.gerrit_changes[1:]
-      assert rest == [], "build information contains more than one patchset"
+      assert rest == [], 'build information contains more than one patchset'
       self.from_patchset(
           path=path,
           manifest=manifest,

@@ -16,7 +16,7 @@ class GNApi(recipe_api.RecipeApi):
     self._exe = None
 
   def __call__(self, *args, **kwargs):
-    assert self._exe, "missing executable. Did you call set_path?"
+    assert self._exe, 'missing executable. Did you call set_path?'
     name = kwargs.pop('name', 'gn ' + args[0])
     cmd = [self._exe]
     return self.m.step(name, cmd + list(args or []), **kwargs)

@@ -29,8 +29,8 @@ PROPERTIES = {
     'lockfile_script':
         Property(
             kind=str,
-            help="Script file that updates the lockfiles",
-            default="update-lockfiles.sh"),
+            help='Script file that updates the lockfiles',
+            default='update-lockfiles.sh'),
 }
 
 
@@ -50,7 +50,7 @@ def RunSteps(api, project, manifest, remote, lockfile_script):
   with api.context(cwd=project_dir):
     diff_before_script = api.git.diff()
     api.step('run %s' % lockfile_script,
-             [lockfile_script_path, "--jiri", api.jiri.jiri])
+             [lockfile_script_path, '--jiri', api.jiri.jiri])
     diff_after_script = api.git.diff()
     if diff_before_script != diff_after_script:  # pragma: no cover
       raise api.step.StepFailure(
@@ -63,7 +63,7 @@ def GenTests(api):
       project='integration',
       manifest='minimal',
       remote='https://fuchsia.googlesource.com',
-      lockfile_script="update-lockfiles.sh")
+      lockfile_script='update-lockfiles.sh')
 
   yield api.test('default') + default_properties + api.buildbucket.try_build(
       git_repo='https://fuchsia.googlesource.com/integration')

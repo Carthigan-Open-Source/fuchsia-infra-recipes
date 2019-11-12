@@ -136,7 +136,7 @@ def FetchAndUploadDebugSymbols(api, project, import_in, remote, project_dir,
         build_type='debug',
         product='products/bringup.gni',
         # //bundles:infratools is necessary to build upload_debug_symbols.
-        packages=["//bundles:infratools"],
+        packages=['//bundles:infratools'],
     )
 
     upload_debug_symbols_target = os.path.relpath(

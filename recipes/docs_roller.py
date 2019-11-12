@@ -8,10 +8,10 @@ from recipe_engine.recipe_api import Property
 
 TARGET_CPU = ['arm64', 'x64']
 
-COMMIT_MESSAGE = '''\
+COMMIT_MESSAGE = """\
 [gndoc] Update GN build arguments documentation
 
-'''
+"""
 
 DEPS = [
     'fuchsia/auto_roller',
@@ -67,7 +67,7 @@ def gndoc(api, args, out_file):
       sources_path,
   ] + args
 
-  api.step("gndoc", gndoc_cmd)
+  api.step('gndoc', gndoc_cmd)
 
 
 def gn_gen(api, args, build_dir, outfile, target, platform, root=None):
@@ -102,7 +102,7 @@ def gen_zircon_gndoc(api, platform):
     gn_gen(api, [], api.path['start_dir'].join('out', 'build-zircon'),
            zircon_data, 'zircon', platform, zircon_path)
 
-  gndoc(api, ["-in", zircon_data], 'zircon_build_arguments.md')
+  gndoc(api, ['-in', zircon_data], 'zircon_build_arguments.md')
 
 
 def gen_gndoc(api, packages, platform):
@@ -122,7 +122,7 @@ def gen_gndoc(api, packages, platform):
     gn_gen(api, args, api.path['start_dir'].join('root_build_dir'), data,
            target, platform)
     # Add targets to gndoc command
-    gndoc_args.extend(["-in", api.path['cleanup'].join('%s.json' % target)])
+    gndoc_args.extend(['-in', api.path['cleanup'].join('%s.json' % target)])
 
   gndoc(api, gndoc_args, 'build_arguments.md')
 
@@ -182,22 +182,22 @@ def GenTests(api):
     return api.step_data(
         'gndoc.jiri project',
         api.json.output([{
-            "name": "build",
-            "path": "/path/to/build",
-            "relativePath": "build",
-            "remote": "https://fuchsia.googlesource.com/build",
+            'name': 'build',
+            'path': '/path/to/build',
+            'relativePath': 'build',
+            'remote': 'https://fuchsia.googlesource.com/build',
         }])) + api.step_data(
             'gndoc.gn args --list (x64)',
             api.json.output([{
-                "current": {
-                    "file": "//" + project + "/out/x64/args.gn",
-                    "line": 1,
-                    "value": "\"x64\""
+                'current': {
+                    'file': '//' + project + '/out/x64/args.gn',
+                    'line': 1,
+                    'value': "\"x64\""
                 },
-                "default": {
-                    "value": "\"\""
+                'default': {
+                    'value': "\"\""
                 },
-                "name": "target_cpu"
+                'name': 'target_cpu'
             }]))
 
   yield (api.test('fuchsia_docs') + api.buildbucket.ci_build(
@@ -214,20 +214,20 @@ def GenTests(api):
          ) + gndoc_test_data('integration') + api.step_data(
              'gndoc.jiri project',
              api.json.output([{
-                 "name": "build",
-                 "path": "/path/to/build",
-                 "relativePath": "build",
-                 "remote": "https://fuchsia.googlesource.com/build",
+                 'name': 'build',
+                 'path': '/path/to/build',
+                 'relativePath': 'build',
+                 'remote': 'https://fuchsia.googlesource.com/build',
              }])) + api.step_data(
                  'gndoc.gn args --list (zircon)',
                  api.json.output([{
-                     "current": {
-                         "file": "//zircon/out/x64/args.gn",
-                         "line": 1,
-                         "value": "\"x64\""
+                     'current': {
+                         'file': '//zircon/out/x64/args.gn',
+                         'line': 1,
+                         'value': "\"x64\""
                      },
-                     "default": {
-                         "value": "\"\""
+                     'default': {
+                         'value': "\"\""
                      },
-                     "name": "target_cpu"
+                     'name': 'target_cpu'
                  }])))

@@ -243,7 +243,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
 
 
 def AssertEqual(name, exp, act):
-  assert exp == act, "%s: expected %s but got %s" % (name, exp, act)
+  assert exp == act, '%s: expected %s but got %s' % (name, exp, act)
 
 
 def GenTests(api):

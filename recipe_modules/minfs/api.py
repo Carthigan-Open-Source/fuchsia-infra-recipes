@@ -57,7 +57,7 @@ class MinfsApi(recipe_api.RecipeApi):
 
     return self(*cmd, **kwargs)
 
-  def create(self, path, size="100M", **kwargs):
+  def create(self, path, size='100M', **kwargs):
     """
         Creates a MinFS image at the given path.
 
@@ -68,7 +68,7 @@ class MinfsApi(recipe_api.RecipeApi):
         Returns:
           A step to perform the creation.
         """
-    return self(str(path) + "@" + size, 'create', **kwargs)
+    return self(str(path) + '@' + size, 'create', **kwargs)
 
   def copy_image(self, step_name, image_path, out_dir):
     """

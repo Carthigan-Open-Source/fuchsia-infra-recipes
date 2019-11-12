@@ -52,7 +52,7 @@ class ZbiApi(recipe_api.RecipeApi):
     ]
 
     for dest in manifest:
-      cmd.extend(['-e', "%s=%s" % (dest, manifest[dest])])
+      cmd.extend(['-e', '%s=%s' % (dest, manifest[dest])])
 
     return self.m.step(step_name, cmd)
 
@@ -83,7 +83,7 @@ class ZbiApi(recipe_api.RecipeApi):
         input_image,
         '-T',
         'cmdline',
-        "%s" % cmdline_file,
+        '%s' % cmdline_file,
     ]
 
     return self.m.step(step_name, cmd)
