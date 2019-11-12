@@ -1,0 +1,19 @@
+# Copyright 2019 The Chromium Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+DEPS = [
+    'recipe_engine/raw_io',
+    'recipe_engine/step',
+    'gcloud',
+]
+
+
+def RunSteps(api):
+  api.gcloud('alpha', 'remote-build-execution', 'worker-pools', 'list',
+             '--project=goma-fuchsia', '--instance=default_instance')
+  api.gcloud('help')
+
+
+def GenTests(api):
+  yield api.test('example')

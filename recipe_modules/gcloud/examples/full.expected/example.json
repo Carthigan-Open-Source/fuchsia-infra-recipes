@@ -1,0 +1,89 @@
+[
+  {
+    "cmd": [],
+    "name": "ensure gcloud"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/gcloud",
+      "-ensure-file",
+      "infra/gcloud/${platform} version:266.0.0.chromium0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure gcloud.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:266.0.0.\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/gcloud/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[START_DIR]/cipd/gcloud/bin/gcloud"
+    ],
+    "infra_step": true,
+    "name": "ensure gcloud.remove gcloud wrapper",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::gcloud]/resources/gcloud",
+      "[START_DIR]/cipd/gcloud/bin/gcloud"
+    ],
+    "infra_step": true,
+    "name": "ensure gcloud.copy patched gcloud",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/gcloud/bin/gcloud",
+      "alpha",
+      "remote-build-execution",
+      "worker-pools",
+      "list",
+      "--project=goma-fuchsia",
+      "--instance=default_instance"
+    ],
+    "name": "gcloud alpha"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/gcloud/bin/gcloud",
+      "help"
+    ],
+    "name": "gcloud help"
+  },
+  {
+    "name": "$result"
+  }
+]
