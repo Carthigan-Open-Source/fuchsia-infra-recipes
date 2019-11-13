@@ -42,6 +42,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "get_gerrit_details",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -91,6 +92,7 @@
       "https://fuchsia.googlesource.com/garnet",
       "refs/heads"
     ],
+    "infra_step": true,
     "name": "refs",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -181,6 +183,7 @@
       "http://fuchsia.googlesource.com/integration",
       "refs/heads"
     ],
+    "infra_step": true,
     "name": "load spec.refs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -201,6 +204,7 @@
       "deadbeef"
     ],
     "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
+    "infra_step": true,
     "name": "load spec.build_init",
     "stdin": "CNDsgNmu8bWSfBIWCgZnYXJuZXQSA3RyeRoHYnVpbGRlciIcdXNlcjpjb21taXQtYm90QGNocm9taXVtLm9yZzIGCLnCotgFenISPwoYZnVjaHNpYS5nb29nbGVzb3VyY2UuY29tEgZnYXJuZXQaCGRlYWRiZWVmIhFyZWZzL2hlYWRzL21hc3RlchovCh9mdWNoc2lhLXJldmlldy5nb29nbGVzb3VyY2UuY29tEgZnYXJuZXQYwMQHIAeSAQQSAiAemgEYCg9jcV9leHBlcmltZW50YWwSBWZhbHNl",
     "~followup_annotations": [

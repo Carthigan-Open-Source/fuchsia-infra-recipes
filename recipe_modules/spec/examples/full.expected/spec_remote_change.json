@@ -42,6 +42,7 @@
       "deadbeef2"
     ],
     "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
+    "infra_step": true,
     "name": "build_init",
     "stdin": "ekMSQQoYZnVjaHNpYS5nb29nbGVzb3VyY2UuY29tEgdmdWNoc2lhGglkZWFkYmVlZjIiEXJlZnMvaGVhZHMvbWFzdGVy"
   },
@@ -88,6 +89,7 @@
       "deadbeef2"
     ],
     "cwd": "[CLEANUP]/build_init_workspace_tmp_2",
+    "infra_step": true,
     "name": "build_init (2)",
     "stdin": "ekMSQQoYZnVjaHNpYS5nb29nbGVzb3VyY2UuY29tEgdmdWNoc2lhGglkZWFkYmVlZjIiEXJlZnMvaGVhZHMvbWFzdGVy"
   },

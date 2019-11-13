@@ -42,6 +42,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "get_gerrit_details",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -91,6 +92,7 @@
       "https://fuchsia.googlesource.com/fuchsia",
       "refs/heads"
     ],
+    "infra_step": true,
     "name": "refs",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",

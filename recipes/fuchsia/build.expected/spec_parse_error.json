@@ -60,6 +60,7 @@
       "HEAD"
     ],
     "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
+    "infra_step": true,
     "name": "load spec.build_init",
     "stdin": "CNDsgNmu8bWSfBIVCgZnYXJuZXQSAmNpGgdidWlsZGVyIi91c2VyOmx1Y2ktc2NoZWR1bGVyQGFwcHNwb3QuZ3NlcnZpY2VhY2NvdW50LmNvbTIGCLnCotgFemESXwoYZnVjaHNpYS5nb29nbGVzb3VyY2UuY29tEgZnYXJuZXQaKDJkNzI1MTBlNDQ3YWI2MGE5NzI4YWVlYTIzNjJkOGJlMmNiZDc3ODkiEXJlZnMvaGVhZHMvbWFzdGVykgEEEgIgHg==",
     "~followup_annotations": [

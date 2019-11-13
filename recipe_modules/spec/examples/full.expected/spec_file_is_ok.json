@@ -72,6 +72,7 @@
       "https://fuchsia.googlesource.com/fuchsia",
       "refs/heads"
     ],
+    "infra_step": true,
     "name": "refs",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -91,6 +92,7 @@
       "deadbeef"
     ],
     "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
+    "infra_step": true,
     "name": "build_init",
     "stdin": "ekMSQQoYZnVjaHNpYS5nb29nbGVzb3VyY2UuY29tEgdwcm9qZWN0GglkZWFkYmVlZjEiEXJlZnMvaGVhZHMvbWFzdGVy"
   },
@@ -137,6 +139,7 @@
       "deadbeef"
     ],
     "cwd": "[CLEANUP]/build_init_workspace_tmp_2",
+    "infra_step": true,
     "name": "build_init (2)",
     "stdin": "ekMSQQoYZnVjaHNpYS5nb29nbGVzb3VyY2UuY29tEgdwcm9qZWN0GglkZWFkYmVlZjEiEXJlZnMvaGVhZHMvbWFzdGVy"
   },

@@ -63,9 +63,10 @@ class BuildInputResolverApi(recipe_api.RecipeApi):
     Returns:
       The resolved build input.
     """
-    if not self._resolved_input:
-      self._resolved_input = self._resolve_once(orig, default_project_url)
-      orig.CopyFrom(self._resolved_input)
+    with self.m.context(infra_steps=True):
+      if not self._resolved_input:
+        self._resolved_input = self._resolve_once(orig, default_project_url)
+        orig.CopyFrom(self._resolved_input)
     return self._resolved_input
 
   def _resolve_once(self, orig, default_project_url):
