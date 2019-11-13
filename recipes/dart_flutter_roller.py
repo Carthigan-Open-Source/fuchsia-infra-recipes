@@ -13,9 +13,12 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     'fuchsia/auto_roller',
+    'fuchsia/build',
     'fuchsia/git',
     'fuchsia/gitiles',
     'fuchsia/jiri',
+    'fuchsia/upload_debug_symbols',
+    'recipe_engine/archive',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
     'recipe_engine/file',
@@ -68,6 +71,16 @@ PROPERTIES = {
             kind=bool,
             default=False,
             help='Whether to enforce locks from lockfiles'),
+    'debug_symbol_attribute':
+        Property(
+            kind=str,
+            default='debug-symbols',
+            help='Jiri attribute to match debug symbol packages'),
+    'debug_symbol_gcs_buckets':
+        Property(
+            kind=List(str),
+            default=(),
+            help='GCS buckets to upload debug symbols upon successful roll'),
 }
 
 FLUTTER_NAME = 'external/github.com/flutter/flutter'
@@ -156,7 +169,7 @@ def RollChanges(api, deps):
       deps=', '.join(deps.keys()), logs='\n'.join(deps.itervalues()))
 
   # Land the changes.
-  api.auto_roller.attempt_roll(
+  return api.auto_roller.attempt_roll(
       gerrit_project='integration',
       repo_dir=api.path['start_dir'].join('integration'),
       commit_message=commit_message,
@@ -362,9 +375,103 @@ def UpdateDeps(api, updated_deps, manifest_path, flutter_revision,
     )
 
 
+def FetchAndUploadDebugSymbols(api, project, import_in, remote, project_dir,
+                               packages, debug_symbol_attribute,
+                               debug_symbol_gcs_buckets):
+  """
+  Fetch debug symbol archives, unpack them, and upload debug symbols.
+
+  Args:
+    project (str): Jiri remote manifest project.
+    import_in (str): Path to the edited manifest relative to $project
+      containing debug symbol packages.
+    remote (str): Remote manifest repository.
+    project_dir (Path): Project root path of $import_in.
+    packages (seq(str)): The list of CIPD packages updated in $import_in.
+    debug_symbol_attribute (str): Jiri attribute to match debug symbol packages.
+    debug_symbol_gcs_buckets (seq(str)): GCS buckets to upload debug symbols to.
+  """
+  with api.context(infra_steps=True):
+    api.jiri.init(
+        use_lock_file=True,
+        attributes=(debug_symbol_attribute,),
+    )
+    # Fetch debug symbol packages using locally edited manifest.
+    api.jiri.import_manifest(
+        manifest=import_in,
+        remote=remote,
+        name=project,
+    )
+    api.jiri.fetch_packages(local_manifest=True)
+
+  with api.step.nest('build'):
+    gn_results = api.build.gen(
+        checkout_root=api.path['start_dir'],
+        fuchsia_build_dir=api.path['start_dir'].join('out', 'default'),
+        target='x64',
+        build_type='debug',
+        product='products/bringup.gni',
+        # //bundles:infratools is necessary to build upload_debug_symbols.
+        packages=["//bundles:infratools"],
+    )
+
+    upload_debug_symbols_target = os.path.relpath(
+        str(gn_results.tool('upload_debug_symbols')),
+        str(gn_results.fuchsia_build_dir),
+    )
+    api.build.ninja(
+        checkout_root=api.path['start_dir'],
+        gn_results=gn_results,
+        build_zircon=False,
+        targets=[upload_debug_symbols_target],
+    )
+
+  build_id_dirs = []
+  for package in packages:
+    # Find archives for each debug symbol package.
+    with api.context(cwd=project_dir):
+      package_def = api.jiri.read_manifest_element(
+          manifest=import_in,
+          element_type='package',
+          element_name=package,
+      )
+    # Skip non debug symbol packages.
+    if debug_symbol_attribute not in package_def.get('attributes', ''):
+      continue
+
+    package_path = api.path['start_dir'].join(package_def['path'])
+    archives = api.file.glob_paths(
+        name='find archives for %s' % package,
+        source=package_path,
+        pattern='**/*.tar.bz2',
+        test_data=(package_path.join('symbols.tar.bz2'),),
+    )
+
+    # Unpack archives into .build-id dirs.
+    for archive in archives:
+      # Extract API requires a unique, non-existent directory.
+      archive_basename = os.path.basename(api.path.abspath(archive))
+      output_dir = api.path['start_dir'].join(package, archive_basename)
+      api.archive.extract(
+          step_name='extract %s' % archive,
+          archive_file=archive,
+          output=output_dir,
+      )
+      build_id_dirs.append(output_dir)
+
+  for debug_symbol_gcs_bucket in debug_symbol_gcs_buckets:
+    api.upload_debug_symbols(
+        step_name='upload debug symbols',
+        upload_debug_symbols_path=gn_results.tool('upload_debug_symbols'),
+        bucket=debug_symbol_gcs_bucket,
+        build_id_dirs=build_id_dirs,
+    )
+
+
 def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
              dart_third_party_pkg_manifest, skia_manifest, prebuilt_manifest,
-             lockfiles, enforce_locks):
+             lockfiles, enforce_locks, debug_symbol_attribute,
+             debug_symbol_gcs_buckets):
   with api.context(infra_steps=True):
     api.jiri.init(use_lock_file=enforce_locks)
     api.jiri.import_manifest(
@@ -398,7 +505,22 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
         lock = fields[1]
         api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
     if updated_deps:
-      RollChanges(api, updated_deps)
+      rolled = RollChanges(api, updated_deps)
+
+      # If roll succeeded, upload any debug symbols that were rolled.
+      # TODO(fxb/37432): Upload debug symbols with artifactory.
+      if rolled and debug_symbol_gcs_buckets:
+        with api.step.nest('fetch and upload debug symbols'):
+          FetchAndUploadDebugSymbols(
+              api=api,
+              project='integration',
+              import_in=prebuilt_manifest,
+              remote=remote,
+              project_dir=manifest_repo,
+              packages=FLUTTER_CIPD_PACKAGES,
+              debug_symbol_attribute=debug_symbol_attribute,
+              debug_symbol_gcs_buckets=debug_symbol_gcs_buckets,
+          )
 
 
 def GenTests(api):
@@ -530,3 +652,49 @@ def GenTests(api):
          third_party_dart_pkg_check_data + third_party_dart_pkg_log_data +
          api.auto_roller.success_step_data() +
          api.buildbucket.ci_build(revision='321abc'))
+
+  yield (api.test('with debug symbols') + api.properties(
+      revision='abc123', debug_symbol_gcs_buckets=('foo-bucket', 'bar-bucket'))
+         + flutter_check_data + flutter_log_data + engine_check_data +
+         engine_log_data + dart_sdk_check_data +
+         third_party_dart_pkg_check_data + noop_edit('dart sdk') +
+         skia_check_data + noop_edit('skia') +
+         noop_edit('third-party dart packages') +
+         api.auto_roller.success_step_data() + api.jiri.read_manifest_element(
+             api,
+             'fuchsia/prebuilts',
+             'package',
+             'flutter/fuchsia',
+             test_output={
+                 'path': 'prebuilt/flutter',
+             },
+             nesting='fetch and upload debug symbols') +
+         api.jiri.read_manifest_element(
+             api,
+             'fuchsia/prebuilts',
+             'package',
+             'flutter/fuchsia-debug-symbols-arm64',
+             test_output={
+                 'path': 'prebuilt/build_ids/arm64/flutter',
+                 'attributes': 'debug-symbols,debug-symbols-amd64',
+             },
+             nesting='fetch and upload debug symbols') +
+         api.jiri.read_manifest_element(
+             api,
+             'fuchsia/prebuilts',
+             'package',
+             'flutter/fuchsia-debug-symbols-x64',
+             test_output={
+                 'path': 'prebuilt/build_ids/x64/flutter',
+                 'attributes': 'debug-symbols,debug-symbols-x64',
+             },
+             nesting='fetch and upload debug symbols') +
+         api.jiri.read_manifest_element(
+             api,
+             'fuchsia/prebuilts',
+             'package',
+             'flutter/sky_engine',
+             test_output={
+                 'path': 'prebuilt/sky_engine',
+             },
+             nesting='fetch and upload debug symbols'))

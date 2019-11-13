@@ -307,6 +307,7 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
     )
 
   # If roll succeeded, upload any debug symbols that were rolled.
+  # TODO(fxb/37432): Upload debug symbols with artifactory.
   if rolled and debug_symbol_gcs_buckets:
     with api.step.nest('fetch and upload debug symbols'):
       FetchAndUploadDebugSymbols(
