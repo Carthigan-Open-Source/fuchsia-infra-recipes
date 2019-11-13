@@ -1,6 +1,7 @@
 DEPS = [
     'fuchsia/artifacts',
     'fuchsia/build',
+    'fuchsia/catapult',
     'fuchsia/cloudkms',
     'fuchsia/experimental',
     'fuchsia/gsutil',

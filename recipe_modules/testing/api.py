@@ -64,6 +64,7 @@ class FuchsiaTestResults(object):
       outputs,
       tests,
       legacy_qemu,
+      catapult_files,
       api,
       output_dir=None,
       symbolizer_output=None,
@@ -75,6 +76,7 @@ class FuchsiaTestResults(object):
     self._outputs = outputs
     self._tests = tests
     self._legacy_qemu = legacy_qemu
+    self._catapult_files = catapult_files
     self._api = api
     self._output_dir = output_dir
     self._symbolizer_output = symbolizer_output
@@ -217,8 +219,10 @@ class FuchsiaTestResults(object):
                                     summary_path, self.summary)
 
         self._upload_outputs(gcs_bucket)
-        if upload_to_catapult:
-          self._api.upload.test_outputs_to_catapult(self._output_dir)
+
+      if upload_to_catapult:
+        for catapult_file in self._catapult_files:
+          self._api.upload.to_catapult(catapult_file)
 
   def _upload_outputs(self, gcs_bucket):
     self._api.upload.directory_to_gcs(
@@ -397,6 +401,8 @@ def create_task(api, *args, **kwargs):
           outputs=test_results_map,
           tests=self._tests,
           legacy_qemu=self._uses_legacy_qemu,
+          catapult_files=self._api.testing._find_catapult_files(
+              result.output_dir),
           api=api,
           symbolizer_output=attempt.symbolizer_output,
           output_dir=result.output_dir,
@@ -1702,6 +1708,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             outputs=test_results_map,
             tests=tests,
             legacy_qemu=self.m.emu.is_emulator_type(device_type),
+            catapult_files=self._find_catapult_files(output_dir),
             api=self.m,
             symbolizer_output=symbolizer_output,
             output_dir=output_dir,
@@ -1861,3 +1868,20 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     else:
       status = self.m.step.EXCEPTION
     presentation.status = status
+
+  def _find_catapult_files(self, directory):
+    if not directory:  # pragma: no cover
+      return []
+    with self.m.step.nest('find catapult files'):
+      files = self.m.file.glob_paths(
+          'glob',
+          directory,
+          pattern=self.m.catapult.FILE_PATTERN,
+          test_data=['/a/b/c/benchmark.catapult_json'],
+      )
+      for filename in files:
+        basename = self.m.path.basename(filename)
+        # We don't care about processing the file, but we want its contents
+        # uploaded to logdog.
+        self.m.file.read_text('read %s' % basename, filename, test_data='[]')
+      return files

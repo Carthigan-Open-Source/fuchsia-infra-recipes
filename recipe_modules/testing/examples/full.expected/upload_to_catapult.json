@@ -659,6 +659,51 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "launch/collect.0.process results.QEMU.find catapult files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CLEANUP]/swarming_tmp_4/0",
+      "*.catapult_json"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.QEMU.find catapult files.glob",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/swarming_tmp_4/0/a/b/c/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_4/0/a/b/c/benchmark.catapult_json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.QEMU.find catapult files.read benchmark.catapult_json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_LINE@benchmark.catapult_json@[]@@@",
+      "@@@STEP_LOG_END@benchmark.catapult_json@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -1005,25 +1050,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "glob",
-      "[CLEANUP]/swarming_tmp_4/0",
-      "*.catapult_json"
-    ],
-    "infra_step": true,
-    "name": "upload QEMU test results.locate catapult files",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@glob@[CLEANUP]/swarming_tmp_4/0/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_END@glob@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "upload QEMU test results.upload benchmark.catapult_json",
     "~followup_annotations": [
@@ -1038,7 +1064,7 @@
       "https://chromeperf.appspot.com",
       "-timeout",
       "60s",
-      "[CLEANUP]/swarming_tmp_4/0/benchmark.catapult_json"
+      "[CLEANUP]/swarming_tmp_4/0/a/b/c/benchmark.catapult_json"
     ],
     "infra_step": true,
     "name": "upload QEMU test results.upload benchmark.catapult_json.catapult upload",
