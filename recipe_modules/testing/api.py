@@ -5,7 +5,12 @@
 import collections
 import copy
 
+import attr
+
 from recipe_engine import recipe_api
+from recipe_engine.config_types import Path
+
+from RECIPE_MODULES.fuchsia.testsharder import api as testsharder_api
 
 # List of available targets.
 TARGETS = ['x64', 'arm64']
@@ -47,73 +52,58 @@ BOTANIST_DEVICE_CONFIG = '/etc/botanist/config.json'
 AUTHORIZED_KEY_PATH = 'data/ssh/authorized_keys'
 
 
+@attr.s
 class FuchsiaTestResults(object):
-  """Represents the result of testing of a Fuchsia build."""
+  """Represents the result of testing of a Fuchsia build.
+
+  Attributes:
+    from_fuchsia (bool): Whether the tests ran on Fuchsia.
+    results_dir (Path): The directory that the test results archive has
+      been unpacked into.
+    output_dir (Path): A directory containing the outputs of the swarming
+      task that ran these tests. Anything that's in this directory will be
+      uploaded to GCS when upload_results() is called.
+    outputs (dict[str]str): A mapping from of relative paths to files
+      containing stdout+stderr data to strings containing those contents.
+    env_name (str): The name of the task that ran these tests.
+    tests (seq(testsharder.Test)): The tests that this task was instructed
+      to run (as opposed to the results of the tests that this task *did*
+      run, which are enumerated in `summary`).
+    legacy_qemu (bool): Whether these tests were run using QEMU with
+      runtests (no ssh).
+    catapult_files (seq(Path)): A list of the catapult files produced the task
+      that ran these tests.
+    api (RecipeApi): The api to use for accessing recipe modules from this
+      object.
+    symbolizer_output (Path|None): The path to the symbolized log file
+      produced by running these tests.
+    overwrite_summary (bool): Whether to set the "name" and "gn_label" fields
+      in the summary.json produced by these tests using the corresponding
+      values from the input tests.json. Only affects legacy QEMU tests.
+      (Solely for backwards compatibility with fuchsia_perf.)
+  """
+
+  from_fuchsia = attr.ib(type=bool)
+  results_dir = attr.ib(type=Path)
+  output_dir = attr.ib(type=Path)
+  outputs = attr.ib(type=dict)
+  _env_name = attr.ib(type=str)
+  _tests = attr.ib(type=testsharder_api.Test)
+  _legacy_qemu = attr.ib(type=bool)
+  _catapult_files = attr.ib(type=list)
+  _api = attr.ib(type=recipe_api.RecipeApi)
+  _symbolizer_output = attr.ib(None, type=Path)
+  # TODO(fxb/10410): Get rid of overwrite_summary after fuchsia_perf is dead.
+  _overwrite_summary = attr.ib(True, type=bool)
+
+  # Set lazily by the `summary` property, not a parameter to __init__.
+  _summary = attr.ib(None, init=False)
 
   # Constants representing the result of running a test. These enumerate the
   # values of the 'results' field of the entries in the summary.json file
   # obtained from the target device.
   _TEST_RESULT_PASS = 'PASS'
   _TEST_RESULT_FAIL = 'FAIL'
-
-  def __init__(
-      self,
-      env_name,
-      from_fuchsia,
-      results_dir,
-      output_dir,
-      outputs,
-      tests,
-      legacy_qemu,
-      catapult_files,
-      api,
-      symbolizer_output=None,
-      overwrite_summary=True,
-  ):
-    self._env_name = env_name
-    self._from_fuchsia = from_fuchsia
-    self._results_dir = results_dir
-    self._output_dir = output_dir
-    self._outputs = outputs
-    self._tests = tests
-    self._legacy_qemu = legacy_qemu
-    self._catapult_files = catapult_files
-    self._api = api
-    self._symbolizer_output = symbolizer_output
-
-    if TEST_SUMMARY_JSON in outputs:
-      self._raw_summary = outputs[TEST_SUMMARY_JSON]
-      self._summary = None  # To be loaded lazily by the `summary` property.
-    else:
-      # Default to empty values if the summary file is missing.
-      self._raw_summary = ''
-      self._summary = {}
-
-    # TODO(fxb/10410): Get rid of this after fuchsia_perf is dead.
-    self._overwrite_summary = overwrite_summary
-
-  @property
-  def results_dir(self):
-    """A path to the directory that contains test results."""
-    return self._results_dir
-
-  @property
-  def output_dir(self):
-    """A path to the directory containing files produced by the tests.
-
-    If it's set, anything that's in this directory will be uploaded to GCS when
-    upload_results() is called.
-    """
-    return self._output_dir
-
-  @property
-  def outputs(self):
-    """A dict that maps test output file paths to their contents.
-
-    The output paths are relative paths to files containing stdout+stderr data
-    and the values are strings containing those contents.
-    """
-    return self._outputs
 
   @property
   def summary(self):
@@ -130,10 +120,8 @@ class FuchsiaTestResults(object):
   @property
   def passed(self):
     """Whether all the tests passed."""
-    for test in self.summary.get('tests', ()):
-      if test['result'] != self._TEST_RESULT_PASS:
-        return False
-    return True
+    tests = self.summary.get('tests', [])
+    return all(test['result'] == self._TEST_RESULT_PASS for test in tests)
 
   @property
   def passed_test_outputs(self):
@@ -144,11 +132,6 @@ class FuchsiaTestResults(object):
   def failed_test_outputs(self):
     """All entries in |self.outputs| for tests that failed."""
     return self._filter_outputs_by_test_result(self._TEST_RESULT_FAIL)
-
-  @property
-  def from_fuchsia(self):
-    """Whether the results came from Fuchsia target."""
-    return self._from_fuchsia
 
   def _filter_outputs_by_test_result(self, result):
     """Returns all entries in |self.outputs| whose result is |result|.
@@ -173,8 +156,12 @@ class FuchsiaTestResults(object):
     return matches
 
   def _parse_summary(self):
+    raw_summary = self.outputs.get(TEST_SUMMARY_JSON, '')
+    if not raw_summary:
+      return {}
+
     try:
-      summary = self._api.json.loads(self._raw_summary)
+      summary = self._api.json.loads(raw_summary)
     except ValueError as e:  # pragma: no cover
       # TODO(olivernewman): JSONDecodeError in python >=3.5
       raise self._api.step.StepFailure('Invalid %s: %s' %
@@ -393,10 +380,10 @@ def create_task(api, *args, **kwargs):
       # pylint: enable=protected-access
 
       attempt.test_results = FuchsiaTestResults(
-          env_name=result.name,
           from_fuchsia=self._targets_fuchsia,
           results_dir=results_dir,
           outputs=test_results_map,
+          env_name=result.name,
           tests=self._tests,
           legacy_qemu=self._uses_legacy_qemu,
           catapult_files=self._api.testing._find_catapult_files(
@@ -1699,10 +1686,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
       with self.m.step.nest('all test results'):
         test_results = self.FuchsiaTestResults(
-            env_name=task_result.name,
             from_fuchsia=True,
             results_dir=test_results_dir,
             outputs=test_results_map,
+            env_name=task_result.name,
             tests=tests,
             legacy_qemu=self.m.emu.is_emulator_type(device_type),
             catapult_files=self._find_catapult_files(output_dir),
