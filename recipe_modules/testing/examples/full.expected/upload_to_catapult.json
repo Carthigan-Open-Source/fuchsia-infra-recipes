@@ -1023,7 +1023,7 @@
   },
   {
     "cmd": [],
-    "name": "upload QEMU test results.upload benchmark.catapult_json.ensure_catapult",
+    "name": "upload QEMU test results.upload benchmark.catapult_json.ensure catapult",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1040,7 +1040,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "upload QEMU test results.upload benchmark.catapult_json.ensure_catapult.ensure_installed",
+    "name": "upload QEMU test results.upload benchmark.catapult_json.ensure catapult.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

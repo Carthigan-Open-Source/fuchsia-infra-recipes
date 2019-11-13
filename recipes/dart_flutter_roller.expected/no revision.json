@@ -140,7 +140,7 @@
   },
   {
     "cmd": [],
-    "name": "flutter/flutter.ensure_gitiles",
+    "name": "flutter/flutter.ensure gitiles",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -157,7 +157,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "flutter/flutter.ensure_gitiles.ensure_installed",
+    "name": "flutter/flutter.ensure gitiles.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2200,7 +2200,7 @@
   },
   {
     "cmd": [],
-    "name": "ensure_gerrit"
+    "name": "ensure gerrit"
   },
   {
     "cmd": [
@@ -2214,7 +2214,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure_gerrit.ensure_installed",
+    "name": "ensure gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

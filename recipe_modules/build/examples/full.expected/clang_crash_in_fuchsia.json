@@ -16,7 +16,7 @@
   },
   {
     "cmd": [],
-    "name": "build.build fuchsia.ensure_goma",
+    "name": "build.build fuchsia.ensure goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -33,7 +33,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build.build fuchsia.ensure_goma.ensure_installed",
+    "name": "build.build fuchsia.ensure goma.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

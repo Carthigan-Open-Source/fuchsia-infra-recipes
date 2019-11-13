@@ -23,7 +23,7 @@ class GitilesApi(recipe_api.RecipeApi):
   def _ensure(self):
     if self._gitiles_path:
       return
-    with self.m.step.nest('ensure_gitiles'):
+    with self.m.step.nest('ensure gitiles'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()
         pkgs.add_package('infra/tools/luci/gitiles/${platform}', 'latest')

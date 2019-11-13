@@ -67,7 +67,7 @@
   },
   {
     "cmd": [],
-    "name": "checkout.checkout.ensure_gerrit",
+    "name": "checkout.checkout.ensure gerrit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -84,7 +84,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "checkout.checkout.ensure_gerrit.ensure_installed",
+    "name": "checkout.checkout.ensure gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

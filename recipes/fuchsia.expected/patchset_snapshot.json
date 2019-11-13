@@ -1,7 +1,7 @@
 [
   {
     "cmd": [],
-    "name": "ensure_gerrit"
+    "name": "ensure gerrit"
   },
   {
     "cmd": [
@@ -15,7 +15,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure_gerrit.ensure_installed",
+    "name": "ensure gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -52,7 +52,7 @@
   },
   {
     "cmd": [],
-    "name": "ensure_gitiles"
+    "name": "ensure gitiles"
   },
   {
     "cmd": [
@@ -66,7 +66,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure_gitiles.ensure_installed",
+    "name": "ensure gitiles.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -139,7 +139,7 @@
   },
   {
     "cmd": [],
-    "name": "load spec.ensure_build_init",
+    "name": "load spec.ensure build_init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -156,7 +156,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "load spec.ensure_build_init.ensure_installed",
+    "name": "load spec.ensure build_init.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -594,7 +594,7 @@
   },
   {
     "cmd": [],
-    "name": "build.build fuchsia.ensure_goma",
+    "name": "build.build fuchsia.ensure goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -611,7 +611,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build.build fuchsia.ensure_goma.ensure_installed",
+    "name": "build.build fuchsia.ensure goma.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

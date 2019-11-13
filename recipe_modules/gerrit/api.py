@@ -47,7 +47,7 @@ class GerritApi(recipe_api.RecipeApi):
   def _ensure(self):
     if self._gerrit_path:
       return
-    with self.m.step.nest('ensure_gerrit'):
+    with self.m.step.nest('ensure gerrit'):
       with self.m.context(infra_steps=True):
         cipd_dir = self.m.path['start_dir'].join('cipd', 'gerrit')
         pkgs = self.m.cipd.EnsureFile()

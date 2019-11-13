@@ -27,7 +27,7 @@ class SpecApi(recipe_api.RecipeApi):
     pass
 
   def _ensure_build_init(self):
-    with self.m.step.nest('ensure_build_init'):
+    with self.m.step.nest('ensure build_init'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()
         pkgs.add_package('fuchsia/infra/build_init/${platform}',

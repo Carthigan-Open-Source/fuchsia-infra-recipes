@@ -288,7 +288,7 @@
   },
   {
     "cmd": [],
-    "name": "ensure_gerrit"
+    "name": "ensure gerrit"
   },
   {
     "cmd": [
@@ -302,7 +302,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure_gerrit.ensure_installed",
+    "name": "ensure gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -495,7 +495,7 @@
   },
   {
     "cmd": [],
-    "name": "ensure_gitiles"
+    "name": "ensure gitiles"
   },
   {
     "cmd": [
@@ -509,7 +509,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure_gitiles.ensure_installed",
+    "name": "ensure gitiles.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

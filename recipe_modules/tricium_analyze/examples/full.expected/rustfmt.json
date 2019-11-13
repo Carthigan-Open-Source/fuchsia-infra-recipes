@@ -59,7 +59,7 @@
   },
   {
     "cmd": [],
-    "name": "checkout.ensure_gerrit",
+    "name": "checkout.ensure gerrit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -76,7 +76,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "checkout.ensure_gerrit.ensure_installed",
+    "name": "checkout.ensure gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -299,7 +299,7 @@
   },
   {
     "cmd": [],
-    "name": "analyze [START_DIR]/path/to/file.rs.rustfmt.ensure_goma",
+    "name": "analyze [START_DIR]/path/to/file.rs.rustfmt.ensure goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -316,7 +316,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "analyze [START_DIR]/path/to/file.rs.rustfmt.ensure_goma.ensure_installed",
+    "name": "analyze [START_DIR]/path/to/file.rs.rustfmt.ensure goma.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

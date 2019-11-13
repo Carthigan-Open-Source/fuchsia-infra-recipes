@@ -36,7 +36,7 @@ class CatapultApi(recipe_api.RecipeApi):
   def _ensure(self):
     if self._catapult:
       return
-    with self.m.step.nest('ensure_catapult'):
+    with self.m.step.nest('ensure catapult'):
       with self.m.context(infra_steps=True):
         cipd_dir = self.m.path['start_dir'].join('cipd', 'catapult')
         pkgs = self.m.cipd.EnsureFile()

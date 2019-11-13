@@ -60,7 +60,7 @@
   },
   {
     "cmd": [],
-    "name": "checkout.ensure_gerrit",
+    "name": "checkout.ensure gerrit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -77,7 +77,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "checkout.ensure_gerrit.ensure_installed",
+    "name": "checkout.ensure gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -333,7 +333,7 @@
   },
   {
     "cmd": [],
-    "name": "analyze BUILD.gn.gn format.ensure_goma",
+    "name": "analyze BUILD.gn.gn format.ensure goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -351,7 +351,7 @@
     ],
     "cwd": "[START_DIR]/path/to/topaz",
     "infra_step": true,
-    "name": "analyze BUILD.gn.gn format.ensure_goma.ensure_installed",
+    "name": "analyze BUILD.gn.gn format.ensure goma.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

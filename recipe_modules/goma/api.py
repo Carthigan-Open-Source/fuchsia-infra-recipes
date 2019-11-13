@@ -86,7 +86,7 @@ class GomaApi(recipe_api.RecipeApi):
     if self._is_local:
       return self._goma_dir
 
-    with self.m.step.nest('ensure_goma') as step_result:
+    with self.m.step.nest('ensure goma') as step_result:
       if canary:
         step_result.presentation.step_text = 'using canary goma client'
         step_result.presentation.status = self.m.step.WARNING

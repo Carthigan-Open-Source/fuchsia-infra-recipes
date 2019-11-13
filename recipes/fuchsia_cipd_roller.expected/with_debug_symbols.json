@@ -431,7 +431,7 @@
   },
   {
     "cmd": [],
-    "name": "ensure_gerrit"
+    "name": "ensure gerrit"
   },
   {
     "cmd": [
@@ -446,7 +446,7 @@
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "ensure_gerrit.ensure_installed",
+    "name": "ensure gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -580,7 +580,7 @@
   },
   {
     "cmd": [],
-    "name": "fetch and upload debug symbols.build.ensure_goma",
+    "name": "fetch and upload debug symbols.build.ensure goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -597,7 +597,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "fetch and upload debug symbols.build.ensure_goma.ensure_installed",
+    "name": "fetch and upload debug symbols.build.ensure goma.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

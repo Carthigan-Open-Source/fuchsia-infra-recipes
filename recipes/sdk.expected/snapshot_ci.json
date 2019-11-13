@@ -636,7 +636,7 @@
   },
   {
     "cmd": [],
-    "name": "test sdk.ensure_goma",
+    "name": "test sdk.ensure goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -653,7 +653,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "test sdk.ensure_goma.ensure_installed",
+    "name": "test sdk.ensure goma.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

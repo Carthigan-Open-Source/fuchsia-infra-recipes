@@ -508,7 +508,7 @@
   },
   {
     "cmd": [],
-    "name": "ensure_goma"
+    "name": "ensure goma"
   },
   {
     "cmd": [
@@ -522,7 +522,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure_goma.ensure_installed",
+    "name": "ensure goma.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

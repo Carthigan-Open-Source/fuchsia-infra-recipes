@@ -67,7 +67,7 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
   def ensure(self):
     """Ensures that the buildset lookup tool is installed."""
     if not self._buildset_lookup_tool:
-      with self.m.step.nest('ensure_buildset_lookup'):
+      with self.m.step.nest('ensure buildset lookup'):
         with self.m.context(infra_steps=True):
           pkgs = self.m.cipd.EnsureFile()
           pkgs.add_package('fuchsia/infra/buildsetlookup/${platform}',

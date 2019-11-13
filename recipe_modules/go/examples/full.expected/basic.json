@@ -1,7 +1,7 @@
 [
   {
     "cmd": [],
-    "name": "ensure_go"
+    "name": "ensure go"
   },
   {
     "cmd": [
@@ -15,7 +15,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure_go.ensure_installed",
+    "name": "ensure go.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -33,7 +33,7 @@
   },
   {
     "cmd": [],
-    "name": "ensure_go (2)"
+    "name": "ensure go (2)"
   },
   {
     "cmd": [
@@ -47,7 +47,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure_go (2).ensure_installed",
+    "name": "ensure go (2).ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

@@ -226,7 +226,7 @@
   },
   {
     "cmd": [],
-    "name": "build.build fuchsia.ensure_goma",
+    "name": "build.build fuchsia.ensure goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -243,7 +243,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build.build fuchsia.ensure_goma.ensure_installed",
+    "name": "build.build fuchsia.ensure goma.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2329,7 +2329,7 @@
   },
   {
     "cmd": [],
-    "name": "upload test test results.upload benchmark.catapult_json.ensure_catapult",
+    "name": "upload test test results.upload benchmark.catapult_json.ensure catapult",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2346,7 +2346,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "upload test test results.upload benchmark.catapult_json.ensure_catapult.ensure_installed",
+    "name": "upload test test results.upload benchmark.catapult_json.ensure catapult.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
