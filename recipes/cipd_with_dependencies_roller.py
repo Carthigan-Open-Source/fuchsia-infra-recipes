@@ -19,6 +19,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     'fuchsia/jiri',
     'fuchsia/auto_roller',
+    'fuchsia/cipd_dependencies',
     'recipe_engine/archive',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
@@ -109,52 +110,6 @@ CQ-Do-Not-Cancel-Tryjobs: true"""
 CIPD_URL = 'https://chrome-infra-packages.appspot.com/p/{package}/+/{version}'
 
 
-def _ValidateDependencies(api,
-                          package,
-                          dependencies,
-                          versions_json,
-                          is_package=True):
-  """Validates dependencies are satisfied.
-
-  Args:
-    api: (recipe_api.RecipeApi ) recipes api object with the current loaded
-      recipe modules.
-    package: (str) name of the current package being rolled.
-    dependencies: (list(dict)) list of strings with package dependency
-      name and the key used to extract the version for the package from
-      versions file.
-    versions_json: (dict) dictionary with the content of versions file.
-    is_package: (bool) true if we are validating package dependencies,
-      False if we are validating project dependencies.
-
-  Returns:
-    An empty string if validation succeeded or a string describing the
-    packages/projects that failed the validation.
-  """
-  package_dependencies = {}
-  version_key = 'version' if is_package else 'revision'
-  dep_name = 'package' if is_package else 'project'
-  for dep in dependencies:
-    package_name, key = dep.split('=')
-    package_dependencies[package_name] = key
-  if is_package:
-    deps_info = api.jiri.package(package_dependencies.keys())
-  else:
-    deps_info = api.jiri.project(package_dependencies.keys())
-  deps_to_dict = {d['name']: d[version_key] for d in deps_info.json.output}
-  summary = []
-  summary_pattern = ('Package {} depends on %s {} with version'
-                     ' {} but found {}') % dep_name
-  for package_name, key in package_dependencies.items():
-    expected_version = ('git_revision:{}'.format(versions_json[key])
-                        if is_package else versions_json[key])
-    if deps_to_dict[package_name] != expected_version:
-      summary.append(
-          summary_pattern.format(package, package_name, expected_version,
-                                 deps_to_dict[package_name]))
-  return '\n'.join(summary)
-
-
 def _get_platform_specific_packages(package, output):
   platform_regex = '(?<=' + package.replace('${platform}',
                                             r'\${platform=).*(?=})')
@@ -210,24 +165,19 @@ def RunSteps(api, manifests, import_in, package, lockfiles, dry_run, tag, ref,
 
     version = cipd_description.tags[0].tag
     # We need to roll the new version.
-    tmp_dir = api.path.mkdtemp('cipd')
-    cipd_file = tmp_dir.join('cipd.zip')
-    api.cipd.pkg_fetch(cipd_file, package, cipd_description.pin.instance_id)
-    output_dir = tmp_dir.join('output')
-    api.archive.extract(
-        step_name='extract cipd.zip', archive_file=cipd_file, output=output_dir)
-    # Read embedded json file and validate package dependencies are
-    # satisfied.
-    versions_path = output_dir.join(version_file)
-    versions_json = api.file.read_json('read versions', versions_path)
-    summary = _ValidateDependencies(api, package, package_dependencies,
-                                    versions_json)
+    versions_json = api.cipd_dependencies.get_dependencies(
+        'read versions', package, cipd_description.pin.instance_id,
+        version_file)
+    summary = api.cipd_dependencies.validate_against_tree(
+        package=package,
+        dependencies=package_dependencies,
+        versions_dict=versions_json)
     if summary:
       api.step('Package dependencies not satisfied: {}'.format(summary), None)
       return
     # Verify source dependencies are satisfied.
-    summary = _ValidateDependencies(
-        api, package, project_dependencies, versions_json, is_package=False)
+    summary = api.cipd_dependencies.validate_against_tree(
+        package, project_dependencies, versions_json, is_package=False)
     if summary:
       api.step('Project dependencies not satisfied: {}'.format(summary), None)
       return
