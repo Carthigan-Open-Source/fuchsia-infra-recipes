@@ -234,7 +234,7 @@ class FuchsiaTestResults(object):
     if not self.summary:
       # Halt with step failure if summary file is missing.
       raise self._api.step.StepFailure(
-          'Test summary JSON not found, see kernel log for details')
+          'Test summary JSON not found, see symbolized log for details')
 
     failed_tests = self.failed_test_outputs.keys()
     if failed_tests:
