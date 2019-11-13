@@ -76,7 +76,7 @@ DART_SDK_NAME = 'dart/sdk'
 DART_SDK_PKG_NAME = 'fuchsia/dart-sdk/${platform}'
 FLUTTER_CIPD_PACKAGES = [
     'flutter/fuchsia', 'flutter/fuchsia-debug-symbols-x64',
-    'flutter/fuchsia-debug-symbols-arm64'
+    'flutter/fuchsia-debug-symbols-arm64', 'flutter/sky_engine'
 ]
 SKIA_NAME = 'external/skia.googlesource.com/skia'
 THIRD_PARTY_DART_PKG_NAME = 'third_party/dart-pkg'
