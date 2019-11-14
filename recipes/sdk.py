@@ -354,7 +354,6 @@ def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
   # Extract the archive to a directory for CIPD processing.
   with api.step.nest('extract ' + sdk_name):
     api.file.ensure_directory('create sdk dir', sdk_dir)
-    api.tar.ensure()
     api.tar.extract(
         step_name='unpack sdk archive',
         path=archive_path,

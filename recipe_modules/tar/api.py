@@ -16,11 +16,15 @@ class TarApi(recipe_api.RecipeApi):
     super(TarApi, self).__init__(*args, **kwargs)
     self._bsdtar_path = None
 
-  def ensure(self, version=None):
+  def __call__(self, step_name, cmd):
+    self._ensure()
+    full_cmd = [self._bsdtar_path] + list(cmd)
+    return self.m.step(step_name, full_cmd)
+
+  def _ensure(self, version=None):
     """Ensures that bsdtar is installed."""
     if self._bsdtar_path:
-      return self._bsdtar_path
-
+      return
     with self.m.step.nest('ensure bsdtar'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()
@@ -29,7 +33,6 @@ class TarApi(recipe_api.RecipeApi):
         cipd_dir = self.m.path['start_dir'].join('cipd', 'bsdtar')
         self.m.cipd.ensure(cipd_dir, pkgs)
         self._bsdtar_path = cipd_dir.join('bsdtar')
-        return self._bsdtar_path
 
   def create(self, path, compression=None):
     """Returns TarArchive object that can be used to compress a set of files.
@@ -51,7 +54,6 @@ class TarApi(recipe_api.RecipeApi):
       directory: directory to extract the archive in.
       strip_components: strip number of leading components from file names.
     """
-    assert self._bsdtar_path
     # We use long-form options whenever possible, but for options with
     # arguments, we have to use the short form. The recipe engine tests require
     # objects which might be placeholders (in this case |path|) to be their own
@@ -59,7 +61,6 @@ class TarApi(recipe_api.RecipeApi):
     # '--long-opt arg'. It only supports '--long-opt=arg' or short-form like
     # '-s arg'.
     cmd = [
-        self._bsdtar_path,
         '--extract',
         '--verbose',
         '-f',
@@ -69,7 +70,7 @@ class TarApi(recipe_api.RecipeApi):
       cmd.extend(['-C', directory])
     if strip_components:
       cmd.extend(['--strip-components', str(int(strip_components))])
-    return self.m.step(step_name, cmd)
+    return self(step_name, cmd)
 
 
 class TarArchive(object):
@@ -102,8 +103,7 @@ class TarArchive(object):
 
   def tar(self, step_name):
     """Step to tar all staged files."""
-    assert self._module._bsdtar_path
-    cmd = [self._module._bsdtar_path, '--create', '-f', self._path]
+    cmd = ['--create', '-f', self._path]
     if self._compression:
       cmd.append('--%s' % self._compression)
     for directory in sorted(self._entries):
@@ -111,6 +111,6 @@ class TarArchive(object):
           ['-C', directory] +
           [os.path.relpath(p, directory) for p in self._entries[directory]])
 
-    step_result = self._module.m.step(step_name, cmd)
+    step_result = self._module(step_name, cmd)
     self._module.m.path.mock_add_paths(self._path)
     return step_result

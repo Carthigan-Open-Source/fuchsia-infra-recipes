@@ -760,7 +760,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       if gcs_bucket and self.m.path.exists(crashreports_dir):
         with self.m.step.nest('clang-crashreports'):
           with self.m.context(infra_steps=True):
-            self.m.tar.ensure()
             temp = self.m.path.mkdtemp('reproducers')
             reproducers = self.m.file.glob_paths(
                 'find reproducers',

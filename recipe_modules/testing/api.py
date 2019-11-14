@@ -1398,7 +1398,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           out_dir=leak_to,
       ).raw_io.output_dir
 
-    self.m.tar.ensure()
     return self.m.tar.extract(
         step_name=step_name,
         path=archive_path,
