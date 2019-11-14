@@ -53,7 +53,6 @@ PROPERTIES = {
 def RunSteps(api, package_prefix, source_root, repository, revision, dry_run):
   go_path_dir = api.path['cleanup'].join('gopath')
   goma_server_dir = go_path_dir.join('src').join(*(source_root.split('/')))
-  api.go.ensure()
   api.go('version')
   # Checkout Goma source
   git_revision = api.git.checkout(

@@ -16,7 +16,7 @@ class GoApi(recipe_api.RecipeApi):
 
   def __call__(self, *args, **kwargs):
     """Return a Go command step."""
-    assert self._go_dir
+    self._ensure()
 
     name = kwargs.pop('name', 'go ' + args[0])
     new_env = self.m.context.env
@@ -26,18 +26,18 @@ class GoApi(recipe_api.RecipeApi):
       go_cmd = [self.go_executable]
       return self.m.step(name, go_cmd + list(args or []), **kwargs)
 
-  def ensure(self, version=None):
+  def _ensure(self):
     """Ensures that go distribution is installed."""
     with self.m.step.nest('ensure go'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()
-        pkgs.add_package('infra/go/${platform}', version or 'latest')
+        pkgs.add_package('infra/go/${platform}', 'latest')
         self._go_dir = self.m.path['start_dir'].join('cipd', 'go')
         self.m.cipd.ensure(self._go_dir, pkgs)
-        return self._go_dir
 
   @property
   def go_root(self):
+    self._ensure()
     return self._go_dir
 
   @property

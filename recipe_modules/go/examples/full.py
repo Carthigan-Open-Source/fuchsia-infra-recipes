@@ -13,11 +13,7 @@ DEPS = [
 
 
 def RunSteps(api):
-  # First, you need a go distribution.
-  api.go.ensure()
-  api.go.ensure(version='go_version:1.6')
   assert api.go.go_root
-  assert api.go.go_executable
 
   # Build a go package.
   api.go('build', 'fuchsia.googlesource.com/foo')

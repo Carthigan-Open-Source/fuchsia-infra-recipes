@@ -74,8 +74,6 @@ def tool_name(pkg_path):
 
 
 def RunSteps(api, project, manifest, remote, publish):
-  api.go.ensure()
-
   build_input = api.buildbucket.build.input
 
   with api.context(infra_steps=True):

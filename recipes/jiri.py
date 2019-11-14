@@ -43,8 +43,6 @@ GO_OS_ARCH = (
 
 
 def RunSteps(api, project, manifest, remote):
-  api.go.ensure()
-
   build_input = api.buildbucket.build.input
 
   with api.context(infra_steps=True):

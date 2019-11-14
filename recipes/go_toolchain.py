@@ -53,8 +53,6 @@ POSTBUILD_CLEAN_DIRS = [
 
 
 def RunSteps(api, platform):
-  api.go.ensure()
-
   # TODO: factor this out into a host_build recipe module.
   host_platform = '%s-%s' % (api.platform.name.replace('win', 'windows'), {
       'intel': {
