@@ -198,19 +198,19 @@ def RunSteps(api, repository, revision, platform):
       step_result = api.step(
           'xcrun', ['xcrun', '--show-sdk-path'],
           stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
-          step_test_data=
-          lambda: api.raw_io.test_api.stream_output('/some/xcode/path'))
+          step_test_data=lambda: api.raw_io.test_api.stream_output(
+              '/some/xcode/path'))
       target_sysroot = host_sysroot = step_result.stdout.strip()
     else:  # pragma: no cover
       assert False, 'unsupported platform'
 
     env = {
         'CC':
-            '%s %s' % (api.goma.goma_dir.join('gomacc'),
-                       cipd_dir.join('bin', 'clang')),
+            '%s %s' %
+            (api.goma.goma_dir.join('gomacc'), cipd_dir.join('bin', 'clang')),
         'CFLAGS':
-            '-O3 -fPIC --target=%s --sysroot=%s' % (target_triple,
-                                                    target_sysroot),
+            '-O3 -fPIC --target=%s --sysroot=%s' %
+            (target_triple, target_sysroot),
         'AR':
             cipd_dir.join('bin', 'llvm-ar'),
         'NM':
@@ -368,8 +368,8 @@ def RunSteps(api, repository, revision, platform):
           'configure', [cipd_dir.join('bin', 'cmake')] +
           [option.format(**arguments) for option in options] + [
               '-C',
-              llvm_dir.join('clang', 'cmake', 'caches',
-                            'Fuchsia%s.cmake' % ('' if prod else '-stage2')),
+              llvm_dir.join('clang', 'cmake', 'caches', 'Fuchsia%s.cmake' %
+                            ('' if prod else '-stage2')),
               llvm_dir.join('llvm')
           ])
       # Build and run tests.
@@ -418,14 +418,21 @@ def RunSteps(api, repository, revision, platform):
   api.python(
       'generate runtimes.json',
       script=api.resource('runtimes.py'),
-      args=[resource_dir_switch] + [t for ts in runtime_targets for t in ts],
+      args=[
+          '--dir', pkg_dir, '--readelf',
+          cipd_dir.join('bin', 'llvm-readelf'), resource_dir_switch
+      ] + [t for ts in runtime_targets for t in ts],
       stdout=api.json.output(
           leak_to=pkg_dir.join('lib', 'runtime.json'), name='runtime.json'))
   for target in runtime_targets:
     api.python(
         'generate %s.manifest' % target[-1],
         script=api.resource('runtimes.py'),
-        args=[resource_dir_switch, '--manifest'] + target,
+        args=[
+            '--dir', pkg_dir, '--readelf',
+            cipd_dir.join('bin', 'llvm-readelf'), resource_dir_switch,
+            '--manifest'
+        ] + target,
         stdout=api.raw_io.output(
             leak_to=pkg_dir.join('lib', '%s.manifest' % target[-1])))
 
@@ -494,15 +501,13 @@ def RunSteps(api, repository, revision, platform):
             }),
         project='fuchsia',
         jobs={
-          'linux-amd64': (
-            'fuchsia-arm64-debug-clang',
-            'fuchsia-arm64-release-clang',
-            'fuchsia-x64-debug-clang',
-            'fuchsia-x64-release-clang',
-          ),
-          'mac-amd64': (
-            'fuchsia-host-mac-clang',
-          ),
+            'linux-amd64': (
+                'fuchsia-arm64-debug-clang',
+                'fuchsia-arm64-release-clang',
+                'fuchsia-x64-debug-clang',
+                'fuchsia-x64-release-clang',
+            ),
+            'mac-amd64': ('fuchsia-host-mac-clang',),
         }[target_platform])
 
 
@@ -514,7 +519,7 @@ def GenTests(api):
         git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
         revision='a' * 40,
     ) + api.runtime(is_luci=True, is_experimental=False) +
-           api.platform.name(os) + api.properties(platform=os+'-amd64'))
+           api.platform.name(os) + api.properties(platform=os + '-amd64'))
 
     yield (api.test('prod-%s-x64' % os) + api.buildbucket.ci_build(
         project='fuchsia',
@@ -522,7 +527,7 @@ def GenTests(api):
         git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
         revision='a' * 40,
     ) + api.runtime(is_luci=True, is_experimental=False) +
-           api.platform.name(os) + api.properties(platform=os+'-amd64') +
+           api.platform.name(os) + api.properties(platform=os + '-amd64') +
            api.gitiles.refs('refs', ('refs/heads/master', 'b' * 40)))
 
   yield (api.test('linux-arm64') + api.buildbucket.ci_build(

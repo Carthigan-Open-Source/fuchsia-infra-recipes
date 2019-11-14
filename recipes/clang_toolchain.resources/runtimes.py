@@ -6,7 +6,34 @@
 import argparse
 import collections
 import json
+import os
+import re
+import subprocess
 import sys
+
+
+def read_build_id(readelf, filename):
+  p = subprocess.Popen([readelf, '-n', filename],
+                       stdout=subprocess.PIPE,
+                       env={'LC_ALL': 'C'})
+  stdout, _ = p.communicate()
+  if p.returncode != 0:
+    raise Exception('failed to read notes')
+  match = re.search(r'Build ID: ([a-zA-Z0-9_-]+)', stdout)
+  if not match:
+    raise Exception('build ID missing')
+  return match.group(1)
+
+
+def generate_entry(dirname, readelf, soname, filename):
+  build_id = read_build_id(
+      readelf, os.path.realpath(os.path.join(dirname, 'lib', filename)))
+  return {
+      'soname': soname,
+      'dist': filename,
+      'debug': 'debug/.build-id/%s/%s.debug' % (build_id[0:2], build_id[2:])
+  }
+
 
 Target = collections.namedtuple('Target', ['triple', 'aliases'])
 
@@ -29,6 +56,9 @@ class AliasAction(argparse.Action):
 
 def main():
   parser = argparse.ArgumentParser(description=__doc__)
+  parser.add_argument('--dir', default=os.getcwd(), help='Clang directory')
+  parser.add_argument(
+      '--readelf', required=True, help='path to readelf utility')
   parser.add_argument(
       '--resource-dir', required=True, help='Clang resource directory')
   parser.add_argument(
@@ -63,21 +93,16 @@ def main():
           (['-fsanitize=undefined'], '', ['libclang_rt.ubsan_standalone.so']),
       ]:
         runtime = [
-            {
-                'soname': soname,
-                'dist': runtime_dir + '/' + soname,
-                # TODO(mcgrathr): debug?
-            } for soname in mode_runtimes
+            generate_entry(args.dir, args.readelf, soname,
+                           runtime_dir + '/' + soname)
+            for soname in mode_runtimes
         ]
         for lib in runtime:
           manifest['lib/' + lib['soname']] = lib['dist']
         if not mode_ldflags:
           cxx_lib = [
-              {
-                  'soname': soname,
-                  'dist': cxx_lib_dir + '/' + mode_multilib + soname,
-                  # TODO(mcgrathr): debug?
-              }
+              generate_entry(args.dir, args.readelf, soname,
+                             cxx_lib_dir + '/' + mode_multilib + soname)
               for soname in ['libc++.so.2', 'libc++abi.so.1', 'libunwind.so.1']
           ]
           runtime.extend(cxx_lib)
