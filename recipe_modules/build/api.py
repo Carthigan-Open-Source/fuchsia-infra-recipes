@@ -104,7 +104,8 @@ class FuchsiaBuildResults(object):
         minfs=self.tool('minfs'),
         zbi=self.tool('zbi'),
         covargs=self.tool('covargs'),
-        bootserver=self.tool('bootserver'),
+        # TODO(fxb/38517): Replace with bootserver after there is only one.
+        bootserver=self.tool('bootserver_new'),
         botanist_x64=self.tool('botanist', 'x64'),
         testrunner_x64=self.tool('testrunner', 'x64'),
         botanist_arm64=self.tool('botanist', 'arm64'),
