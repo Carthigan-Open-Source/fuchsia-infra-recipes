@@ -509,7 +509,7 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
 
       # If roll succeeded, upload any debug symbols that were rolled.
       # TODO(fxb/37432): Upload debug symbols with artifactory.
-      if rolled and debug_symbol_gcs_buckets:
+      if rolled and ENGINE_NAME in updated_deps and debug_symbol_gcs_buckets:
         with api.step.nest('fetch and upload debug symbols'):
           FetchAndUploadDebugSymbols(
               api=api,
@@ -601,8 +601,9 @@ def GenTests(api):
       revision='abc123', lockfiles=['manifest/topaz=jiri.lock']) +
          flutter_check_data + noop_edit('flutter/flutter'))
 
-  yield (api.test('flutter/flutter only') + api.properties(revision='abc123') +
-         flutter_check_data + flutter_log_data + engine_check_data +
+  yield (api.test('flutter/flutter only') + api.properties(
+      revision='abc123', debug_symbol_gcs_buckets=('foo-bucket', 'bar-bucket'))
+         + flutter_check_data + flutter_log_data + engine_check_data +
          skia_check_data + dart_sdk_check_data +
          third_party_dart_pkg_check_data + noop_edit('flutter/engine') +
          noop_edit('skia') + noop_edit('dart sdk') +
