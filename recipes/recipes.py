@@ -148,14 +148,39 @@ def get_affected_recipes(api):
     return affected_recipes
 
 
-def create_build(api, name, parent_step, selftest_cl):
+def get_last_green_build(api, builder):
+  """Returns the build proto for a builder's most recent successful build.
+
+  If no build younger than `MAX_BUILD_AGE_SECONDS` is found, returns None.
+  """
+  predicate = rpc_pb2.BuildPredicate()
+  (predicate.builder.project,
+   predicate.builder.bucket,
+   predicate.builder.builder) = builder.split('/')  # yapf:disable
+  predicate.status = common_pb2.SUCCESS
+
+  # "infra.recipe" is not returned by default, and unfortunately in order to
+  # include it we need to override the entire default fields list. So we have
+  # to specify all the fields we need.
+  # TODO(olivernewman): Don't specify `fields` once there's a better way to do
+  # this; either "infra.recipe" is included in the default fields or there's a
+  # way to specify only "extra" fields.
+  required_fields = ['id', 'builder', 'input', 'end_time', 'infra.recipe']
+  builds = api.buildbucket.search(predicate, limit=1, fields=required_fields)
+  if not builds:
+    return None
+
+  assert len(builds) == 1
+  build = builds[0]
+  age_seconds = api.time.time() - build.end_time.seconds
+  if age_seconds > MAX_BUILD_AGE_SECONDS:
+    return None
+  return build
+
+
+def create_led_build(api, orig_build, selftest_cl):
 
   class Build(api.swarming_retry.LedTask):
-
-    def __init__(self, api, name, recipe, led_data, *args, **kwargs):
-      super(Build, self).__init__(
-          api=api, name=name, led_data=led_data, *args, **kwargs)
-      self.recipe = recipe
 
     def include_cl(self, cl):
       self._led_data = self._led_data.then('edit-cr-cl', cl)
@@ -163,35 +188,12 @@ def create_build(api, name, parent_step, selftest_cl):
     def include_recipe_bundle(self):
       self._led_data = self._led_data.then('edit-recipe-bundle')
 
-  predicate = rpc_pb2.BuildPredicate()
-  (predicate.builder.project,
-   predicate.builder.bucket,
-   predicate.builder.builder) = name.split('/')  # yapf:disable
-  predicate.status = common_pb2.SUCCESS
-
-  builds = api.buildbucket.search(predicate, limit=1)
-  if not builds:
-    parent_step.step_summary_text = 'no builds found'
-    return None
-
-  assert len(builds) == 1
-  orig_build = builds[0]
-  if orig_build.end_time.seconds + MAX_BUILD_AGE_SECONDS < api.time.time():
-    parent_step.step_summary_text = 'no recent builds found'
-    return None
-
+  builder = orig_build.builder.builder
   led_data = api.led('get-build', orig_build.id)
+  led_data.result['top_level']['name'] = 'recipes-cq:%s' % builder
+  build = Build(api=api, name=builder, led_data=led_data)
 
-  led_data.result['top_level']['name'] = 'recipes-cq:%s' % name
-
-  recipes = set()
-  for slice_ in led_data.result['job_slices']:
-    recipes.add(slice_['userland']['recipe_properties']['recipe'])
-  assert len(recipes) == 1
-
-  build = Build(api=api, name=name, led_data=led_data, recipe=recipes.pop())
-
-  if build.recipe == 'recipes':
+  if orig_build.infra.recipe.name == 'recipes':
     build.include_cl(selftest_cl)
   elif orig_build.input.gerrit_changes:
     orig_cl = orig_build.input.gerrit_changes[0]
@@ -267,19 +269,22 @@ def RunSteps(api, project, manifest, remote, selftest_cl, unittest_only):
   builds = []
   with api.step.nest('get builders') as nest:
     with api.context(cwd=recipes_path):
-      for b in builders:
-        with api.step.nest(b) as parent_step:
-          build = create_build(api, b, parent_step, selftest_cl)
-          if not build:
+      for builder in builders:
+        with api.step.nest(builder) as parent_step:
+          orig_build = get_last_green_build(api, builder)
+          if not orig_build:
+            parent_step.step_summary_text = 'no recent builds found'
             continue
 
-          parent_step.presentation.logs['recipe_used'] = [build.recipe]
-
-          if build.recipe in affected_recipes:
+          recipe = orig_build.infra.recipe.name
+          assert recipe
+          if recipe in affected_recipes:
             parent_step.step_summary_text = 'SELECTED'
-            builds.append(build)
+            builds.append(create_led_build(api, orig_build, selftest_cl))
           else:
             parent_step.step_summary_text = 'skipped'
+          parent_step.presentation.logs['recipe_used'] = recipe
+
     nest.step_summary_text = 'selected {} builds'.format(len(builds))
 
   # Configure child builds.
@@ -297,7 +302,8 @@ def RunSteps(api, project, manifest, remote, selftest_cl, unittest_only):
 
 def GenTests(api):
   # yapf:disable
-  def build_data(name, recipe, age_seconds=ONE_DAY, add_change_id=True):
+  def build_data(name, recipe, age_seconds=ONE_DAY, add_change_id=True,
+                 skip=False):
     # This time is taken from the time recipe_engine module. I see no way
     # of getting it programmatically.
     curr_time = 1337000000
@@ -305,12 +311,18 @@ def GenTests(api):
 
     build = build_pb2.Build(id=37, status=common_pb2.SUCCESS)
     build.end_time.seconds = end_time
+    build.builder.builder = name
+    build.infra.recipe.name = recipe
     cl = build.input.gerrit_changes.add()
     cl.host = 'fuchsia-review.googlesource.com'
     cl.project = 'fuchsia'
+
     result = api.buildbucket.simulated_search_results(
         [build],
         'get builders.{}.buildbucket.search'.format(name))
+
+    if skip or age_seconds > MAX_BUILD_AGE_SECONDS:
+      return result
 
     builder_data = {
         'top_level': {
@@ -326,15 +338,14 @@ def GenTests(api):
             },
         ],
     }
+    result += api.step_data(
+        'get builders.{}.led get-build'.format(name),
+        stdout=api.json.output(builder_data))
 
-    if age_seconds <= MAX_BUILD_AGE_SECONDS:
-      result += api.step_data(
-          'get builders.{}.led get-build'.format(name),
-          stdout=api.json.output(builder_data))
-      if recipe != 'recipes':
-        result += api.gitiles.log(
-            'get builders.{}.log {}'.format(name, cl.project),
-            'A', n=1, add_change_id=add_change_id)
+    if recipe != 'recipes':
+      result += api.gitiles.log(
+          'get builders.{}.log {}'.format(name, cl.project),
+          'A', n=1, add_change_id=add_change_id)
 
     return result
 
@@ -385,9 +396,9 @@ def GenTests(api):
          api.gitiles.refs('refs', ['refs/heads/master', 'c' * 40]) +
          api.commit_queue.test_data() +
          affected_recipes_data(['none']) +
-         build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia') +
-         build_data('fuchsia/try/fuchsia-arm64-debug', 'fuchsia') +
-         build_data('fuchsia/try/cobalt-x64-linux', 'cobalt') +
+         build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia', skip=True) +
+         build_data('fuchsia/try/fuchsia-arm64-debug', 'fuchsia', skip=True) +
+         build_data('fuchsia/try/cobalt-x64-linux', 'cobalt', skip=True) +
          api.buildbucket.try_build(
              git_repo='https://fuchsia.googlesource.com/infra/recipes') +
          api.properties(
@@ -447,7 +458,7 @@ def GenTests(api):
       api.commit_queue.test_data() +
       affected_recipes_data(['fuchsia']) +
       build_data('fuchsia/try/cobalt-x64-linux', 'cobalt',
-                 age_seconds=MAX_BUILD_AGE_SECONDS - ONE_DAY) +
+                 age_seconds=MAX_BUILD_AGE_SECONDS - ONE_DAY, skip=True) +
       build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia',
                  age_seconds=MAX_BUILD_AGE_SECONDS + ONE_DAY) +
       no_build('fuchsia/try/fuchsia-arm64-debug')
@@ -459,7 +470,7 @@ def GenTests(api):
       ci_build +
       api.commit_queue.test_data() +
       affected_recipes_data(['fuchsia']) +
-      build_data('fuchsia/try/cobalt-x64-linux', 'cobalt') +
+      build_data('fuchsia/try/cobalt-x64-linux', 'cobalt', skip=True) +
       build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia') +
       api.swarming_retry.led_data('fuchsia/try/fuchsia-x64-debug',
                                   task_id=100) +
@@ -478,9 +489,9 @@ def GenTests(api):
       ci_build +
       api.commit_queue.test_data() +
       affected_recipes_data(['qemu']) +
-      build_data('fuchsia/try/cobalt-x64-linux', 'cobalt') +
-      build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia') +
-      build_data('fuchsia/try/fuchsia-arm64-debug', 'fuchsia')
+      build_data('fuchsia/try/cobalt-x64-linux', 'cobalt', skip=True) +
+      build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia', skip=True) +
+      build_data('fuchsia/try/fuchsia-arm64-debug', 'fuchsia', skip=True)
   )
 
   yield (
