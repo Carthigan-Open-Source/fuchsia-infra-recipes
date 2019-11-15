@@ -738,11 +738,12 @@ def GenTests(api):
       ])  # yapf: disable
 
   yield (api.testing.test(
-      'with_experiment_ssh_into_qemu',
+      'without_experiment_ssh_into_qemu',
       clear_default_steps=True,
       properties={
+          'experimental.ssh_into_qemu': False,
+          'per_test_timeout_secs': 1,
           'test_in_shards': True,
-          'experimental.ssh_into_qemu': True,
       },
       steps=[
           api.testing.shards_step_data(shards=[
@@ -757,11 +758,12 @@ def GenTests(api):
       ]))
 
   yield (api.testing.test(
-      'with_experiment_ssh_into_aemu',
+      'without_experiment_ssh_into_aemu',
       clear_default_steps=True,
       properties={
+          'experimental.ssh_into_qemu': False,
+          'per_test_timeout_secs': 1,
           'test_in_shards': True,
-          'experimental.ssh_into_qemu': True,
       },
       steps=[
           api.testing.shards_step_data(shards=[

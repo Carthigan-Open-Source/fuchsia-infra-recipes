@@ -17,7 +17,7 @@ PROPERTIES = {
             help='Enables QEMU testing over SSH',
             param_name='ssh_into_qemu',
             kind=bool,
-            default=False,
+            default=True,
         ),
     'experimental.upload_test_outputs':
         Property(
