@@ -640,6 +640,7 @@ class _TaskRequester(object):
     # TODO(garymm): Use self._pool.
     dimensions = {'pool': 'fuchsia.tests'}
     test_bot_cpu = 'x64'
+    is_emu_type = self._api.emu.is_emulator_type(shard.device_type)
 
     # This command spins up a metadata server that allows its subcommands to
     # automagically authenticate with LUCI auth, provided the sub-exec'ed tool
@@ -654,7 +655,7 @@ class _TaskRequester(object):
       ensure_file.add_package('infra/tools/luci-auth/${platform}', 'latest')
       cmd.extend(['./luci-auth', 'context', '--'])
 
-    if self._api.emu.is_emulator_type(shard.device_type):
+    if is_emu_type:
       dimensions.update(os='Debian', cpu=build_artifacts.target, kvm='1')
       # To take advantage of KVM, we execute QEMU-arm tasks on arm hardware.
       test_bot_cpu = build_artifacts.target
@@ -670,13 +671,19 @@ class _TaskRequester(object):
           '-timeout', '%ds' % self._timeout_secs,
           '-syslog', SYSLOG_NAME,
           '-serial-log', SERIAL_LOG_NAME,
+      ] # yapf: disable
+      outputs.append(SYSLOG_NAME)
+      outputs.append(SERIAL_LOG_NAME)
+
+      # TODO(fxbug.dev/40840): Once we can scope the proxy server to a
+      # an individual task, we can make free use of it in the emulator case.
+      if not is_emu_type:
+        botanist_cmd.extend([
           # For container networking and authentication reasons, we access GCS
           # via a proxy server running on the controller.
           '-repo', self._api.artifacts.package_repo_url(host='$GCS_PROXY_HOST'),
           '-blobs', self._api.artifacts.package_blob_url(host='$GCS_PROXY_HOST'),
-      ] #yapf: disable
-      outputs.append(SYSLOG_NAME)
-      outputs.append(SERIAL_LOG_NAME)
+        ]) # yapf: disable
 
       config = BOTANIST_DEVICE_CONFIG
       if self._api.emu.is_emulator_type(shard.device_type):
