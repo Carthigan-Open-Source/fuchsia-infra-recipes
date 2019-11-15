@@ -73,3 +73,27 @@ class CipdDependenciesApi(recipe_api.RecipeApi):
             summary_pattern.format(package, package_name, expected_version,
                                    deps_to_dict[package_name]))
     return '\n'.join(summary)
+
+  def validate_against_package(self, package, dependencies, package_versions,
+                               dependent_versions):
+    """Validates dependencies are satisfied.
+
+    Args:
+      package: (str) name of the dependent package.
+      dependencies: (list) dependency keys.
+      package_versions: (dict) of versions from rolling package.
+      dependent_versions: (dict) of versions from dependent definition.
+
+    Returns:
+      An empty string if validation succeeded or a string describing the
+      packages/projects that failed the validation.
+    """
+    summary = []
+    summary_pattern = (
+        'Dependent %s requires %s  with version %s but found version %s')
+    for dep in dependencies:
+      if package_versions[dep] != dependent_versions[dep]:
+        msg = summary_pattern % (package, dep, dependent_versions[dep],
+                                 package_versions[dep])
+        summary.append(msg)
+    return '\n'.join(summary)
