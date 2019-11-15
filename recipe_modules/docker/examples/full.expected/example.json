@@ -62,6 +62,114 @@
     "name": "docker push"
   },
   {
+    "cmd": [
+      "docker",
+      "pull",
+      "gcr.io/goma-fuchsia/gomatools"
+    ],
+    "name": "pull docker image gcr.io/goma-fuchsia/gomatools"
+  },
+  {
+    "cmd": [
+      "docker",
+      "create",
+      "--name",
+      "temp_copy",
+      "gcr.io/goma-fuchsia/gomatools"
+    ],
+    "name": "docker create"
+  },
+  {
+    "cmd": [],
+    "name": "copy file from container "
+  },
+  {
+    "cmd": [
+      "docker",
+      "cp",
+      ":/opt/goma/bin/setup_cmd",
+      "[CLEANUP]/"
+    ],
+    "name": "copy file from container .copy /opt/goma/bin/setup_cmd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "rm",
+      "-fv",
+      ""
+    ],
+    "name": "remove  container"
+  },
+  {
+    "cmd": [
+      "docker",
+      "pull",
+      "gcr.io/goma-fuchsia/gomatools"
+    ],
+    "name": "pull docker image gcr.io/goma-fuchsia/gomatools (2)"
+  },
+  {
+    "cmd": [
+      "docker",
+      "create",
+      "gcr.io/goma-fuchsia/gomatools"
+    ],
+    "name": "docker create (2)"
+  },
+  {
+    "cmd": [],
+    "name": "copy file from container  (2)"
+  },
+  {
+    "cmd": [
+      "docker",
+      "cp",
+      ":/opt/goma/bin/auth_server",
+      "./"
+    ],
+    "name": "copy file from container  (2).copy /opt/goma/bin/auth_server",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "rm",
+      "-fv",
+      ""
+    ],
+    "name": "remove  container (2)"
+  },
+  {
+    "cmd": [
+      "docker",
+      "build",
+      "--file=Dockerfile",
+      "--cache-from=gcr.io/goma-fuchsia/gomatools",
+      "--tag=gcr.io/goma-fuchsia/gomatools",
+      "--tag=gcr.io/goma-fuchsia/gomatools:r1",
+      "--build-arg",
+      "TOOLCHAIN=clang",
+      "[CLEANUP]"
+    ],
+    "cwd": "[CLEANUP]",
+    "name": "docker build Dockerfile"
+  },
+  {
+    "cmd": [
+      "docker",
+      "system",
+      "prune",
+      "-f"
+    ],
+    "name": "docker cleanup"
+  },
+  {
     "name": "$result"
   }
 ]

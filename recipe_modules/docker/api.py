@@ -4,6 +4,8 @@
 
 from recipe_engine import recipe_api
 
+from contextlib import contextmanager
+
 
 class DockerApi(recipe_api.RecipeApi):
   """Provides steps to connect and run Docker images."""
@@ -26,6 +28,98 @@ class DockerApi(recipe_api.RecipeApi):
     cmd = ['docker']
     step_name = kwargs.pop('step_name', 'docker %s' % args[0])
     return self.m.step(step_name, cmd + list(args), **kwargs)
+
+  def build(self, dockerfile, tags=(), build_args=(), cache_from=None):
+    """Build docker image based on dockerfile.
+
+    E.g.with api.context(cwd=working_dir):
+          api.docker.build(dockerfile,
+                           [ 'gcr.io/goma-fuchsia/fuchsia_linux/clang-r101' ],
+                           'gcr.io/goma-fuchsia/fuchsia_linux/clang-r101')
+
+        will build docker image from 'dockerfile', using
+        'gcr.io/goma-fuchsia/fuchsia_linux/clang-r101' image as
+        cache and tag it with 'gcr.io/goma-fuchsia/fuchsia_linux/clang-r101'
+        Please note, due to limitation of docker, dockerfile must located
+        within the working_dir or its subdirectories.
+
+    Args:
+      * dockerfile (str) - The path to the dockerfile.
+      * tags (list(str)) - The list of tags need to be put on built image.
+      * build_args (list(str)) - The list of build args.
+      * cache_from (str) - The tag to the cache image. It's optional.
+    """
+    args = [
+        'build',
+        '--file=%s' % dockerfile,
+    ]
+    if cache_from:
+      args.append('--cache-from=%s' % cache_from)
+    for tag in tags:
+      args.append('--tag=%s' % tag)
+    for build_arg in build_args:
+      args.extend(['--build-arg', build_arg])
+    args.append(self.m.context.cwd)
+    self(*args, step_name='docker build %s' % dockerfile)
+
+  @contextmanager
+  def create(self, tag, name=''):
+    """Make context wrapping of creating docker container
+    and returns the name of the created container.
+
+    E.g. with create(tag, name='optional-name') as container:
+           api.docker.copy(container, ['path/inside/container'], api.path)
+
+    Args:
+      * tag (str) - The tag of the docker image.
+      * name (str) - Optional name of the created container.
+    """
+    try:
+      self('pull', tag, step_name='pull docker image %s' % tag)
+      args = ['create']
+      if name:
+        args.extend(['--name', name])
+      args.extend([tag])
+      container_id = self(*args, stdout=self.m.raw_io.output()).stdout.strip()
+      yield container_id
+    finally:
+      self(
+          'rm',
+          '-fv',
+          container_id,
+          step_name='remove %s container' % container_id)
+
+  def copy(self, name, file_list, target_dir):
+    """Copy files from a docker container.
+
+    E.g. copy(
+             'gomatools',
+             ['/opt/goma/bin/setup_cmd'],
+             api.path['cleanup'])
+        will copy file '/opt/goma/bin/setup_cmd' from container 'gomatools' and
+        save it to api.path['cleanup'] directory.
+
+    Args:
+      * name (str) - The name of the docker container.
+      * file_list (list(str)) - The list of files need to be copied.
+      * target_dir (Path) - The target path.
+    """
+    with self.m.step.nest('copy file from container %s' % name):
+      target_dir = str(target_dir)
+      if not target_dir:
+        target_dir = './'
+      if target_dir[-1] != '/':
+        target_dir = target_dir + '/'
+      for item in file_list:
+        self(
+            'cp',
+            '%s:%s' % (name, item),
+            target_dir,
+            step_name='copy %s' % item)
+
+  def cleanup(self):
+    """Clean up storage resources used by docker."""
+    self('system', 'prune', '-f', step_name='docker cleanup')
 
   @property
   def version(self):
