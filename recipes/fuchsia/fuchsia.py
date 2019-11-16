@@ -193,10 +193,14 @@ def RunTestSteps(api, orchestration_inputs, spec):
       max_attempts=spec.test.max_attempts)
 
   # Upload test results
-  if spec.gcs_bucket and not tryjob:
+  if spec.gcs_bucket:
     for test_results in all_results:
       test_results.upload_results(
           gcs_bucket=spec.gcs_bucket,
+          # Mixing data from and pre-submit and post-submit in catapult results
+          # in a confusing UI, so always exclude pre-submit (tryjob). We set
+          # upload_to_catapult to True for some tryjobs because it makes
+          # generating our configs easier.
           upload_to_catapult=(not tryjob and spec.test.upload_to_catapult),
       )
 
