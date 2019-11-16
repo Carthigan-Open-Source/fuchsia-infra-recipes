@@ -10,6 +10,8 @@ import os
 import re
 
 from .build_artifacts import BuildArtifacts
+from .build_artifacts import ShardTaskRequest
+from .build_artifacts import TestOrchestrationInputs
 from .fvm import FvmImage
 
 # Host architecture -> number of bits -> host platform name.
@@ -590,6 +592,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   FuchsiaBuildResults = FuchsiaBuildResults
   BuildArtifacts = BuildArtifacts
   GNResults = GNResults
+  TestOrchestrationInputs = TestOrchestrationInputs
+  ShardTaskRequest = ShardTaskRequest
 
   def __init__(self, clang_toolchain, rust_toolchain, *args, **kwargs):
     super(FuchsiaBuildApi, self).__init__(*args, **kwargs)

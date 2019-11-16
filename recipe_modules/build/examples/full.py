@@ -18,6 +18,7 @@ TARGETS = ['arm64', 'x64']
 BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
 DEPS = [
+    'fuchsia/artifacts',
     'fuchsia/build',
     'fuchsia/checkout',
     'fuchsia/experimental',
@@ -34,6 +35,8 @@ DEPS = [
     'recipe_engine/properties',
     'recipe_engine/raw_io',
     'recipe_engine/step',
+    # Needed by TestOrchestrationInputs due to recipe engine DEPs weirdness.
+    'recipe_engine/swarming',
 ]
 
 PROPERTIES = {
@@ -118,10 +121,7 @@ PROPERTIES = {
             help='Whether to exclude the building of images',
             default=False),
     'sdk_id':
-        Property(
-            kind=str,
-            help='sdk_id to set in GN',
-            default='sdk-id'),
+        Property(kind=str, help='sdk_id to set in GN', default='sdk-id'),
 }
 
 
@@ -208,8 +208,8 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
     pass
 
   if debug_symbol_gcs_bucket:
-    build.upload_debug_symbols(debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
-                               gcs_bucket=gcs_bucket)
+    build.upload_debug_symbols(
+        debug_symbol_gcs_bucket=debug_symbol_gcs_bucket, gcs_bucket=gcs_bucket)
   if gcs_bucket:
     build.upload_results(gcs_bucket=gcs_bucket)
 
@@ -240,6 +240,20 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
     build_artifacts.product
     # pylint: enable=pointless-statement
     api.build.BuildArtifacts.download(api, '')
+
+    # artifacts has to be configured before calling shard_requests().
+    api.artifacts.gcs_bucket = gcs_bucket
+    api.artifacts.uuid = 'uuid'
+    shard_requests = api.testing.shard_requests(
+        build_artifacts, 0, 'pool', 0, 0, True, timeout_secs=0)
+    test_orchestration_inputs = api.build.TestOrchestrationInputs(
+        build_artifacts.llvm_symbolizer,
+        build_artifacts.minfs,
+        build_artifacts.symbolize_tool,
+        shard_requests,
+    )
+    test_orchestration_inputs.isolate(api)
+    test_orchestration_inputs.download(api, '')
 
 
 def AssertEqual(name, exp, act):
@@ -467,15 +481,28 @@ def GenTests(api):
       properties=dict(build_generated_sources=True),
   )
 
+  download_orchestration_inputs = api.testing.shards_step_data(
+      step_name='download test orchestration inputs.load test shards',
+      shards=[
+          api.testsharder.shard(
+              name='QEMU',
+              tests=api.testing.default_tests(),
+              dimensions=dict(device_type='QEMU'),
+          ),
+      ]) + api.testing.task_requests_step_data(
+          [api.testing.task_request_jsonish(legacy_qemu=True)],
+          'download test orchestration inputs.load task requests',
+      )
+
   yield api.build.test(
       'extract_build_artifacts',
       properties=dict(extract_artifacts=True),
       test_deps=['some.dep'],
-  )
+  ) + download_orchestration_inputs
   yield api.build.test(
       'extract_build_artifacts_with_images',
       properties={'extract_artifacts': True},
-  )
+  ) + download_orchestration_inputs
 
   yield api.build.test(
       'zbi_tests',

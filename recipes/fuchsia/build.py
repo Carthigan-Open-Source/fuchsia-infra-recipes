@@ -8,9 +8,6 @@ from google.protobuf import text_format
 from PB.infra.fuchsia import Fuchsia
 from recipe_engine.recipe_api import Property
 
-#TODO Make this constant importable for fuchsia.py and fuchsia_new.py
-BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
-
 TEST_MULTIPLIER_KEY = 'MULTIPLY'
 
 # These represent the location of the isolated hash in the output of this
@@ -29,6 +26,7 @@ DEPS = [
     'fuchsia/jiri',
     'fuchsia/jsonutil',
     'fuchsia/spec',
+    'fuchsia/testing',
     'fuchsia/testsharder',
     'fuchsia/upload_debug_symbols',
     'recipe_engine/buildbucket',
@@ -213,6 +211,9 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
       multipliers_path = api.path.mkstemp()
       api.file.write_json('write', multipliers_path, multipliers, indent=2)
 
+  if spec.build.enforce_size_limits:
+    build.check_filesystem_sizes()
+
   # Run the testsharder to collect test specifications and shard them.
   # Always create shards regardless test_in_shards in true or not.
   shards = api.testsharder.execute(
@@ -224,15 +225,23 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
       tags=spec.build.environment_tags,
   )
 
-  build_artifacts = build.get_artifacts(shards)
   if spec.build.run_tests:
-    build_artifact_hash = build_artifacts.isolate(api)
-    step_result = api.step('logging build_artifact_hash', cmd=None)
+    build_artifacts = build.get_artifacts(shards)
+    shard_requests = api.testing.shard_requests(
+        build_artifacts,
+        spec.test.per_test_timeout_secs,
+        spec.test.pool,
+        spec.test.swarming_expiration_timeout_secs,
+        spec.test.swarming_io_timeout_secs,
+        spec.test.use_runtests,
+        timeout_secs=spec.test.timeout_secs)
+    orchestration_inputs = api.build.TestOrchestrationInputs(
+        build_artifacts.llvm_symbolizer, build_artifacts.minfs,
+        build_artifacts.symbolize_tool, shard_requests)
+    orchestration_inputs_hash = orchestration_inputs.isolate(api)
+    step_result = api.step('logging orchestration_inputs_hash', cmd=None)
     step_result.presentation.properties[
-        BUILD_ARTIFACT_HASH_PROPERTY] = build_artifact_hash
-
-  if spec.build.enforce_size_limits:
-    build.check_filesystem_sizes()
+        orchestration_inputs.HASH_PROPERTY] = orchestration_inputs_hash
 
 
 def GenTests(api):

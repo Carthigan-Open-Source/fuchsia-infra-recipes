@@ -551,21 +551,6 @@ def create_task(api, *args, **kwargs):
   return Task(*args, api=api, **kwargs)
 
 
-# A simple container for associating a shard with a swarming task request. We
-# need this to be able to match up the summary.json produced by the task with
-# the tests.json manifest for the shard, so that the "name" and "gn_label"
-# fields in summary.json can be correctly populated using tests.json for QEMU
-# shards.
-#
-# Attributes:
-#   shard (api.testsharder.Shard): The input shard containing a list of tests
-#     to run.
-#   task_request (api.swarming.TaskRequest): The swarming request
-#     corresponding to the shard.
-_ShardTaskRequest = collections.namedtuple(
-    '_ShardTaskRequest', field_names=('shard', 'task_request'))
-
-
 class _TaskRequester(object):
   """Creates requests for swarming tasks that run tests."""
 
@@ -603,7 +588,7 @@ class _TaskRequester(object):
       task_request = self._construct_test_task_request(
           build_artifacts=build_artifacts, shard=shard)
 
-    return _ShardTaskRequest(shard, task_request)
+    return self._api.build.ShardTaskRequest(shard, task_request)
 
   def _uses_legacy_qemu(self, shard):
     return (not self._api.experimental.ssh_into_qemu and
@@ -929,19 +914,22 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       tasks that were not subject to an infra failure.
     """
     if spec.test.test_in_shards:
-      all_results = self._test_in_shards(
-          pool=spec.test.pool,
-          build_artifacts=build_artifacts,
-          debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
-          shards=build_artifacts.shards,
-          timeout_secs=spec.test.timeout_secs,
-          swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
-          swarming_expiration_timeout_secs=(
-              spec.test.swarming_expiration_timeout_secs),
-          max_attempts=spec.test.max_attempts,
+      shard_requests = self.shard_requests(
+          build_artifacts,
+          spec.test.per_test_timeout_secs,
+          spec.test.pool,
+          spec.test.swarming_expiration_timeout_secs,
+          spec.test.swarming_io_timeout_secs,
+          spec.test.use_runtests,
+          timeout_secs=spec.test.timeout_secs)
+      orchestration_inputs = self.m.build.TestOrchestrationInputs(
+          build_artifacts.llvm_symbolizer, build_artifacts.minfs,
+          build_artifacts.symbolize_tool, shard_requests)
+      all_results = self.test_in_shards(
           collect_timeout_secs=spec.test.collect_timeout_secs,
-          per_test_timeout_secs=spec.test.per_test_timeout_secs,
-          use_runtests=spec.test.use_runtests)
+          debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
+          orchestration_inputs=orchestration_inputs,
+          max_attempts=spec.test.max_attempts)
     else:
       runtests_cmd_parts = ['runtests', '-o', self.results_dir_on_target]
       if spec.test.per_test_timeout_secs:
@@ -1720,52 +1708,29 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     return launch, collect, process
 
-  def _test_in_shards(
+  def shard_requests(
       self,
-      pool,
       build_artifacts,
-      debug_symbol_gcs_bucket,
-      shards,
+      per_test_timeout_secs,
+      pool,
       swarming_expiration_timeout_secs,
       swarming_io_timeout_secs,
-      max_attempts,
-      collect_timeout_secs,
-      per_test_timeout_secs,
       use_runtests,
-      timeout_secs=40 * 60,
-  ):
-    """Tests a Fuchsia build by sharding.
-
-    Expects the build and artifacts to be at the same place they were at
-    the end of the build.
+      # TODO(garymm): Remove default value.
+      # We should always get this from a spec.
+      timeout_secs=40 * 60):
+    """Returns a _ShardTaskRequest for each shard in build_artifact.shards.
 
     Args:
-      pool (str): The Swarming pool to schedule test tasks in.
       build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
-      debug_symbol_gcs_bucket (str): A GCS bucket hosting debug symbols.
-      shards (List): A list of Shards, each representing one test shard.
-      max_attempts (int): Maximum number of attempts before marking a shard
-        as failed.
-      collect_timeout_secs (int): Amount of time to wait for tasks to complete.
       per_test_timeout_secs (int): Any test that executes for longer than this
         will be considered failed.
+      pool (str): The Swarming pool to schedule test tasks in.
       use_runtests (bool): Whether to use runtests (or else run_test_component)
         when executing tests on target.
       timeout_secs (int): The amount of seconds to wait for the tests to execute
         before giving up.
-
-    Returns:
-      A list of FuchsiaTestResults objects representing the completed test
-      tasks that were not subject to an infra failure.
     """
-    # If no shards have been provided, then we have successfully run the empty
-    # set of tests.
-    if not shards:
-      return []
-
-    collect_timeout = None
-    if collect_timeout_secs:
-      collect_timeout = '%ds' % collect_timeout_secs
 
     self.m.minfs.minfs_path = build_artifacts.minfs
     self.m.zbi.zbi_path = build_artifacts.zbi
@@ -1779,18 +1744,48 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         use_runtests=use_runtests,
     )
     shard_requests = []
-    for s in shards:
+    for s in build_artifacts.shards:
       with self.m.step.nest('shard %s' % s.name):
         shard_requests.append(task_requester.request(s, build_artifacts))
+    return shard_requests
+
+  def test_in_shards(self, collect_timeout_secs, debug_symbol_gcs_bucket,
+                     max_attempts, orchestration_inputs):
+    """Tests a Fuchsia build by sharding.
+
+    Expects the build and artifacts to be at the same place they were at
+    the end of the build.
+
+    Args:
+      debug_symbol_gcs_bucket (str): A GCS bucket hosting debug symbols.
+      max_attempts (int): Maximum number of attempts before marking a shard
+        as failed.
+      collect_timeout_secs (int): Amount of time to wait for tasks to complete.
+
+
+    Returns:
+      A list of FuchsiaTestResults objects representing the completed test
+      tasks that were not subject to an infra failure.
+    """
+    # If no shards have been provided, then we have successfully run the empty
+    # set of tests.
+    if not orchestration_inputs.shard_requests:
+      return []
+
+    self.m.minfs.minfs_path = orchestration_inputs.minfs
+    collect_timeout = None
+    if collect_timeout_secs:
+      collect_timeout = '%ds' % collect_timeout_secs
+
     self._test_runner = _ShardedTestRunner(
         self.m,
         collect_timeout=collect_timeout,
         debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
-        llvm_symbolizer=build_artifacts.llvm_symbolizer,
+        llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
         max_attempts=max_attempts,
         swarming_output_dir=self.m.path.mkdtemp('swarming'),
-        symbolize_tool=build_artifacts.symbolize_tool,
-        shard_requests=shard_requests,
+        symbolize_tool=orchestration_inputs.symbolize_tool,
+        shard_requests=orchestration_inputs.shard_requests,
     )
     return self._test_runner.run_tests()
 

@@ -7,6 +7,11 @@ from recipe_engine import recipe_test_api
 
 class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
 
+  def task_request_jsonish(self, legacy_qemu):
+    ret = self.m.swarming.example_task_request_jsonish()
+    ret['tags'] = ['uses_legacy_qemu:%s' % str(legacy_qemu).lower()]
+    return ret
+
   def test(self,
            name,
            clear_default_steps=False,
@@ -111,6 +116,22 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       RecipeTestApi.step_data for the extract_results step.
     """
     return self.m.testsharder.execute(step_name=step_name, shards=shards)
+
+  def task_requests_step_data(self, task_requests, step_name):
+    """Returns mock step data for swarming task requests.
+
+    This should be used by any test which calls api.fuchsia.test*() and expects
+    to shard tests.
+
+    Args:
+      shards (seq[dict]): A set of example shards which should
+        be used as step data for the result of invoking the testsharder.
+      step_name (str): name to use for step data
+
+    Returns:
+      RecipeTestApi.step_data for the extract_results step.
+    """
+    return self.step_data(step_name, self.m.json.output(task_requests))
 
   def task_step_data(self, task_results, iteration=0, enable_retries=True):
     """Returns mock step data for collecting Swarming test tasks.

@@ -2229,6 +2229,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "check filesystem sizes"
+  },
+  {
     "cmd": [
       "[START_DIR]/fuchsia/out/default/linux_x64/testsharder",
       "-build-dir",
@@ -2260,10 +2264,6 @@
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
-  },
-  {
-    "cmd": [],
-    "name": "check filesystem sizes"
   },
   {
     "name": "$result"

@@ -17,11 +17,11 @@ retrieves the correct config for a pending change vs a committed change.
 
 This recipe triggers a child build which runs the fuchsia/build recipe.
 That recipe checks out the source code and builds it. This recipe
-retrieves only the build artifacts via Isolate.
+retrieves the data required to orchestrate tests via Isolate.
 
-## Test (optional)
+## Test
 
-If configured to run tests, this recipe uses the build artifacts to run tests.
+If configured to run tests, this recipe uses the test orchestration data to run tests.
 That logic is in the testing recipe module. Under the hood, that module
 triggers Swarming tasks that do the actual testing, waits for them, and
 reports the results.
@@ -37,10 +37,6 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
 from PB.infra.fuchsia import Fuchsia
 from PB.recipe_modules.recipe_engine.led.properties import InputProperties as LedInputProperties
-
-# The name of the output property subbuilders must generate. It is an isolated
-# hash for the isolated containing build artifacts for testing.
-BUILD_ARTIFACT_HASH_PROPERTY = 'build_artifact_hash'
 
 DEPS = [
     'fuchsia/artifacts',
@@ -97,21 +93,20 @@ def RunSteps(api, spec_remote):
     presentation.properties['gcs_bucket'] = spec.gcs_bucket
 
   orchestrator_id = api.buildbucket_util.id
-  if spec.build.run_tests:
-    with api.step.nest('build') as presentation:
-      build = RunBuildSteps(api, presentation, spec_remote, spec_revision,
-                            orchestrator_id)
-      build_artifacts = CollectBuildArtifacts(api, build)
+  if not spec.build.run_tests:
+    raise api.step.InfraFailure(
+        'if not running tests, use the fuchsia/build recipe directly')
 
-    # Configure context of uploaded artifacts for test task construction.
-    api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
-    api.artifacts.uuid = orchestrator_id
+  with api.step.nest('build') as presentation:
+    child_build = RunBuildSteps(api, presentation, spec_remote, spec_revision,
+                                orchestrator_id)
+    orchestration_inputs = CollectTestOrchestrationInputs(api, child_build)
 
-    RunTestSteps(api, build_artifacts, spec)
-  else:
-    with api.step.nest('build') as presentation:
-      RunBuildSteps(api, presentation, spec_remote, spec_revision,
-                    orchestrator_id)
+  # Configure context of uploaded artifacts for test task construction.
+  api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
+  api.artifacts.uuid = orchestrator_id
+
+  RunTestSteps(api, orchestration_inputs, spec)
 
 
 def _BuildWithLed(api, builder_name, properties, presentation):
@@ -180,7 +175,9 @@ def RunBuildSteps(api, presentation, spec_remote, spec_revision,
   return output_build
 
 
-def RunTestSteps(api, build_artifacts, spec):
+def RunTestSteps(api, orchestration_inputs, spec):
+  assert spec.test.test_in_shards, 'this recipe requires test_in_shards = True'
+
   tryjob = api.buildbucket_util.is_tryjob
 
   # Handle illegal settings around secrets.
@@ -189,7 +186,11 @@ def RunTestSteps(api, build_artifacts, spec):
       raise api.step.InfraFailure(
           'the secrets pipeline is only supported in CI and on QEMU')
 
-  all_results = api.testing.test_from_spec(spec, build_artifacts)
+  all_results = api.testing.test_in_shards(
+      collect_timeout_secs=spec.test.collect_timeout_secs,
+      debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
+      orchestration_inputs=orchestration_inputs,
+      max_attempts=spec.test.max_attempts)
 
   # Upload test results
   if spec.gcs_bucket and not tryjob:
@@ -199,15 +200,7 @@ def RunTestSteps(api, build_artifacts, spec):
           upload_to_catapult=(not tryjob and spec.test.upload_to_catapult),
       )
 
-    # TODO(garymm): Add test coverage
-    if 'profile' in build_artifacts.variants:  # pragma: no cover
-      api.testing.process_coverage(
-          covargs_path=build_artifacts.covargs,
-          test_results=all_results,
-          ids_txt=build_artifacts.ids,
-          llvm_profdata=build_artifacts.llvm_profdata,
-          llvm_cov=build_artifacts.llvm_cov,
-          gcs_bucket=spec.gcs_bucket)
+    # TODO(garymm): Support processing test coverage.
 
   # Raise test failures
   with api.step.defer_results():
@@ -216,26 +209,25 @@ def RunTestSteps(api, build_artifacts, spec):
       test_results.raise_failures()
 
 
-def CollectBuildArtifacts(api, build):
-  """Downloads isolated build artifacts from a build.
-
-    The build must have the outgoing property BUILD_ARTIFACT_HASH_PROPERTY.
+def CollectTestOrchestrationInputs(api, build):
+  """Downloads isolated orchestration inputs from a build.
 
     Args:
       build (Build): The Buildbucket build that produced the artifacts.
 
     Returns:
-      FuchsiaTestApi.BuildArtifacts
+      FuchsiaBuildApi.TestOrchestrationInputs
 
     Raises:
-      A StepFailure if no BUILD_ARTIFACT_HASH_PROPERTY is found.
-    """
+      A StepFailure if the required HASH_PROPERTY is not found.
+  """
   props = json_format.MessageToDict(build.output.properties)
-  build_artifact_hash = props.get(BUILD_ARTIFACT_HASH_PROPERTY)
-  if not build_artifact_hash:
-    raise api.step.StepFailure('no `%s` property found' %
-                               BUILD_ARTIFACT_HASH_PROPERTY)
-  return api.build.BuildArtifacts.download(api, build_artifact_hash)
+  prop_name = api.build.TestOrchestrationInputs.HASH_PROPERTY
+  orchestration_inputs_hash = props.get(prop_name)
+  if not orchestration_inputs_hash:
+    raise api.step.StepFailure('no `%s` property found' % prop_name)
+  return api.build.TestOrchestrationInputs.download(api,
+                                                    orchestration_inputs_hash)
 
 
 def GenTests(api):
@@ -290,23 +282,29 @@ def GenTests(api):
         'build.read build.proto.json',
         stdout=api.json.output(json_format.MessageToDict(build)))
 
+  def download_step_data():
+    task_request_jsonish = api.testing.task_request_jsonish(legacy_qemu=True)
+    return api.testing.shards_step_data(
+        step_name='build.download test orchestration inputs.load test shards',
+        shards=[
+            api.testsharder.shard(
+                name='QEMU',
+                tests=api.testing.default_tests(),
+                dimensions=dict(device_type='QEMU'),
+            ),
+        ]) + api.testing.task_requests_step_data(
+            [task_request_jsonish],
+            'build.download test orchestration inputs.load task requests',
+        )
+
   def test_step_data():
-    return (
+    return download_step_data() + (
         api.testing.task_retry_step_data(
             [
                 api.swarming.task_result(
                     id='610',
                     name='QEMU',
                     outputs=['out.tar'],
-                ),
-            ]) +
-        api.testing.shards_step_data(
-            step_name='build.download build artifacts.load test shards',
-            shards=[
-                api.testsharder.shard(
-                    name='QEMU',
-                    tests=api.testing.default_tests(),
-                    dimensions=dict(device_type='QEMU'),
                 ),
             ]) +
         api.testing.test_step_data(shard_name='QEMU'))  # yapf: disable
@@ -369,7 +367,7 @@ def GenTests(api):
               api=api,
               build=ci_build_message(
                   api=api,
-                  output_props={BUILD_ARTIFACT_HASH_PROPERTY: 'abc'},
+                  output_props={'test_orchestration_inputs_hash': 'abc'},
                   status='SUCCESS',
               ),
           ),
@@ -386,18 +384,9 @@ def GenTests(api):
 
   yield api.fuchsia.test(
       'build_only_failed',
-      status='failure',
+      status='infra_failure',
       clear_default_steps=True,
-      steps=[
-          child_build_steps(
-              api=api,
-              build=ci_build_message(
-                  api=api,
-                  output_props={BUILD_ARTIFACT_HASH_PROPERTY: 'abc'},
-                  status='FAILURE',
-              ),
-          ),
-      ]) + spec_data(run_tests=False)
+  ) + spec_data(run_tests=False)
 
   yield api.fuchsia.test(
       'build_with_led',
@@ -417,7 +406,7 @@ def GenTests(api):
               api=api,
               build=ci_build_message(
                   api=api,
-                  output_props={BUILD_ARTIFACT_HASH_PROPERTY: 'abc'},
+                  output_props={'test_orchestration_inputs_hash': 'abc'},
                   status='FAILURE',
               ),
           ),
@@ -448,10 +437,10 @@ def GenTests(api):
               build=ci_build_message(
                   api=api,
                   status='SUCCESS',
-                  output_props={BUILD_ARTIFACT_HASH_PROPERTY: 'abc'},
+                  output_props={'test_orchestration_inputs_hash': 'abc'},
               ),
           ),
-      ]) + spec_data(
+      ]) + download_step_data() + spec_data(
           device_type='Not QEMU', requires_secrets=True)
 
   yield (api.test('spec_parse_error') + ci_build +

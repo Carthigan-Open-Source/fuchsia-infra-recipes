@@ -153,6 +153,10 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
 
 
 def GenTests(api):
+  # For coverage
+  api.testing.task_requests_step_data([api.testing.task_request_jsonish(False)],
+                                      '')
+
   # Test cases for running Fuchsia tests as a swarming task.
   yield api.testing.test(
       'isolated_tests_x64_with_secrets',
