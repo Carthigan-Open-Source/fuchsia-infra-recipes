@@ -91,11 +91,7 @@ def RunSteps(api, spec_remote):
         spec).split('\n')
     SetOutputPropertiesFromSpec(bootstrap_step, spec)
 
-  upload_test_results = bool(spec.gcs_bucket)
-  # For tryjobs, data other than test results is not worth archiving
-  # TODO(41532): move this upload logic into artifactory and remove this
-  # conditional logic from the recipe.
-  upload_legacy_artifacts = upload_test_results and not tryjob
+  upload_results = bool(spec.gcs_bucket)
 
   # Handle illegal settings around secrets.
   if spec.test.requires_secrets:
@@ -131,7 +127,7 @@ def RunSteps(api, spec_remote):
         attributes=spec.checkout.attributes,
     )
 
-  if upload_legacy_artifacts:
+  if upload_results:
     checkout.upload_results(spec.gcs_bucket)
 
   # We can only derive repo from buildbucket when triggered in CI or CQ;
@@ -180,7 +176,7 @@ def RunSteps(api, spec_remote):
       multipliers_path = api.path.mkstemp()
       api.file.write_json('write', multipliers_path, multipliers, indent=2)
 
-  collect_build_metrics = upload_legacy_artifacts
+  collect_build_metrics = upload_results
   archives_to_build = []
   # If we are not building images, then we need not build package-related
   # targets.
@@ -231,14 +227,14 @@ def RunSteps(api, spec_remote):
   if spec.debug_symbol_gcs_bucket:
     build.upload_debug_symbols(
         debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
-        gcs_bucket=spec.gcs_bucket if upload_legacy_artifacts else None,
+        gcs_bucket=spec.gcs_bucket if upload_results else None,
     )
 
   api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
   api.artifacts.uuid = api.buildbucket_util.id
   api.artifacts.upload('upload artifacts', build=build)
 
-  if upload_legacy_artifacts:
+  if upload_results:
     build.upload_results(gcs_bucket=spec.gcs_bucket)
 
   shards = []
@@ -259,7 +255,7 @@ def RunSteps(api, spec_remote):
   if spec.build.run_tests:
     all_results = api.testing.test_from_spec(spec, build_artifacts)
 
-  if upload_test_results:
+  if upload_results:
     for test_results in all_results:
       test_results.upload_results(
           gcs_bucket=spec.gcs_bucket,
