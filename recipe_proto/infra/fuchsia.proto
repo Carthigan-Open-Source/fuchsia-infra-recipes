@@ -74,6 +74,10 @@ message Fuchsia {
 
     // Whether or not checkout is a release version.
     bool is_release_version = 8;
+
+    // Whether or not to upload checkout results to cloud storage.
+    // If true, gcs_bucket must be set.
+    bool upload_results = 9;
   }
 
   // Describes how to build Fuchsia.
@@ -138,6 +142,10 @@ message Fuchsia {
     // The GCS bucket to upload build artifacts to.
     // TODO: Delete in favor of artifact_gcs_bucket.
     string artifact_gcs_bucket = 19;
+
+    // Whether or not to upload build results to cloud storage.
+    // If true, gcs_bucket must be set.
+    bool upload_results = 20;
   }
 
   // Describes how to test Fuchsia.
@@ -164,7 +172,7 @@ message Fuchsia {
     int32 swarming_expiration_timeout_secs = 6;
 
     // How long to wait (in seconds) before killing the test
-    // swarming task if there\'s no output being produced
+    // swarming task if there's no output being produced
     int32 swarming_io_timeout_secs = 7;
 
     // Whether to run tests as shards.
@@ -196,5 +204,9 @@ message Fuchsia {
     // Any test that executes for longer than this will be considered failed.
     // 0 means no timeout.
     uint32 per_test_timeout_secs = 16;
+
+    // Whether or not to upload build results to cloud storage.
+    // If true, gcs_bucket must be set.
+    bool upload_results = 17;
   }
 }
