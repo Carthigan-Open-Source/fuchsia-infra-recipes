@@ -258,22 +258,45 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
 def GenTests(api):
   # Since the recipe above runs Fuchsia twice (for the "before" and "after"
   # builds), adjust the dummy output to contain two sets of results.
-  step = api.testing.task_step_data(
-      [
-          api.fuchsia.m.swarming.task_result(
-              id='1', name='test', outputs=['output.fs']),
-      ],
-      enable_retries=False,
-  )
-  collect_step_names = [
-      'collect results for "before" revision.boot 1 of 2.collect',
-      'collect results for "before" revision.boot 2 of 2.collect',
-      'collect results for "after" revision.boot 1 of 2.collect',
-      'collect results for "after" revision.boot 2 of 2.collect',
-  ]
-  for name in collect_step_names:
-    step.step_data[name] = step.step_data['collect']
-  del step.step_data['collect']
+  def testing_steps():
+    steps = []
+    task_result_step = api.testing.task_step_data(
+        [
+            api.fuchsia.m.swarming.task_result(
+                # Include serial.txt to cover the processing of the serial log,
+                # since that codepath is used in production and has broken in
+                # the past.
+                id='1',
+                name='test',
+                outputs=['output.fs', 'serial.txt']),
+        ],
+        enable_retries=False,
+    )
+    steps.append(task_result_step)
+    for rev in ('before', 'after'):
+      for boot in (1, 2):
+        base_name = 'collect results for "%s" revision.boot %d of 2' % (rev,
+                                                                        boot)
+        task_result_step.step_data[
+            base_name + '.collect'] = task_result_step.step_data['collect']
+        # Include summary.json in the mocked contents of the output archive to
+        # get better coverage of codepaths in the testing recipe module used by
+        # this recipe.
+        summary_data = {
+            'tests': [{
+                'name': 'perfcompare_benchmark.catapult_json',
+                'result': 'SUCCESS',
+            }]
+        }
+        steps.append(
+            api.step_data(
+                base_name + '.extract results',
+                api.raw_io.output_dir({
+                    'summary.json': api.json.dumps(summary_data),
+                }),
+            ))
+    del task_result_step.step_data['collect']
+    return steps
 
   yield api.fuchsia.test(
       'successful_run',
@@ -286,5 +309,5 @@ def GenTests(api):
           debug_symbol_gcs_bucket='debug-symbols',
       ),
       clear_default_steps=True,
-      steps=[step],
+      steps=testing_steps(),
   )

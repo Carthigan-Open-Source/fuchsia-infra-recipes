@@ -4056,7 +4056,8 @@
       "@@@STEP_LOG_LINE@json.output@  \"1\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"output.fs\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"output.fs\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial.txt\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
@@ -4114,6 +4115,24 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_3/1/serial.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "collect results for \"before\" revision.boot 1 of 2.read serial.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@serial.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs",
       "[CLEANUP]/swarming_tmp_3/1/output.fs",
       "cp",
@@ -4165,7 +4184,23 @@
     "cmd": [],
     "name": "collect results for \"before\" revision.boot 1 of 2.all test results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@summary.json@{@@@",
+      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"perfcompare_benchmark.catapult_json\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"SUCCESS\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }@@@",
+      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
+      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_END@summary.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect results for \"before\" revision.boot 1 of 2.all test results.all passed tests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -4209,7 +4244,8 @@
       "@@@STEP_LOG_LINE@json.output@  \"1\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"output.fs\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"output.fs\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial.txt\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
@@ -4267,6 +4303,24 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_5/1/serial.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "collect results for \"before\" revision.boot 2 of 2.read serial.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@serial.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs",
       "[CLEANUP]/swarming_tmp_5/1/output.fs",
       "cp",
@@ -4318,7 +4372,23 @@
     "cmd": [],
     "name": "collect results for \"before\" revision.boot 2 of 2.all test results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@summary.json@{@@@",
+      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"perfcompare_benchmark.catapult_json\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"SUCCESS\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }@@@",
+      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
+      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_END@summary.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect results for \"before\" revision.boot 2 of 2.all test results.all passed tests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -4377,7 +4447,8 @@
       "@@@STEP_LOG_LINE@json.output@  \"1\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"output.fs\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"output.fs\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial.txt\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
@@ -4435,6 +4506,24 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_7/1/serial.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "collect results for \"after\" revision.boot 1 of 2.read serial.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@serial.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs",
       "[CLEANUP]/swarming_tmp_7/1/output.fs",
       "cp",
@@ -4486,7 +4575,23 @@
     "cmd": [],
     "name": "collect results for \"after\" revision.boot 1 of 2.all test results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@summary.json@{@@@",
+      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"perfcompare_benchmark.catapult_json\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"SUCCESS\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }@@@",
+      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
+      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_END@summary.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect results for \"after\" revision.boot 1 of 2.all test results.all passed tests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -4530,7 +4635,8 @@
       "@@@STEP_LOG_LINE@json.output@  \"1\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"output.fs\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"output.fs\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial.txt\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
@@ -4588,6 +4694,24 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_9/1/serial.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "collect results for \"after\" revision.boot 2 of 2.read serial.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@serial.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs",
       "[CLEANUP]/swarming_tmp_9/1/output.fs",
       "cp",
@@ -4639,7 +4763,23 @@
     "cmd": [],
     "name": "collect results for \"after\" revision.boot 2 of 2.all test results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@summary.json@{@@@",
+      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"perfcompare_benchmark.catapult_json\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"SUCCESS\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }@@@",
+      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
+      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_END@summary.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect results for \"after\" revision.boot 2 of 2.all test results.all passed tests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
