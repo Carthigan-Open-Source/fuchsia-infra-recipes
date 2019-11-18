@@ -104,10 +104,10 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
     # additional output properties.
     presentation.properties['gcs_bucket'] = spec.gcs_bucket
 
-  upload_results = bool(spec.gcs_bucket)
   checkout = api.checkout.from_spec(spec.checkout)
 
-  if upload_results:
+  # TODO(garymm): assert spec.gcs_bucket set if upload_results set.
+  if spec.gcs_bucket and spec.checkout.upload_results:
     checkout.upload_results(spec.gcs_bucket, namespace=parent_id)
 
   # We can only derive repo from buildbucket when triggered in CI or CQ;
@@ -127,7 +127,8 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
           args=['--repo', repo_path],
       )
 
-  collect_build_metrics = bool(upload_results)
+  # TODO(garymm): assert spec.gcs_bucket set if upload_results set.
+  collect_build_metrics = spec.gcs_bucket and spec.build.upload_results
   # Build infratools.
   spec.build.universe_packages.append('//bundles:infratools')
   spec.build.ninja_targets.append('bundles:infratools')
@@ -171,7 +172,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
   if spec.debug_symbol_gcs_bucket:
     build.upload_debug_symbols(
         debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
-        gcs_bucket=spec.gcs_bucket if upload_results else None,
+        gcs_bucket=spec.gcs_bucket if spec.build.upload_results else None,
         namespace=parent_id,
     )
 
@@ -179,7 +180,8 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
   api.artifacts.uuid = parent_id or api.buildbucket_util.id
   api.artifacts.upload('upload artifacts', build)
 
-  if upload_results:
+  # TODO(garymm): assert spec.gcs_bucket set if upload_results set.
+  if spec.gcs_bucket and spec.build.upload_results:
     build.upload_results(
         gcs_bucket=spec.gcs_bucket,
         namespace=parent_id,
@@ -276,6 +278,7 @@ def GenTests(api):
             manifest='minimal',
             project='integration',
             remote='https://fuchsia.googlesource.com/manifest',
+            upload_results=bool(gcs_bucket),
             use_snapshot=use_snapshot,
         ),
         build=Fuchsia.Build(
@@ -290,6 +293,7 @@ def GenTests(api):
             include_symbol_archive=False,
             include_breakpad_symbols=False,
             enforce_size_limits=enforce_size_limits,
+            upload_results=bool(gcs_bucket),
         ),
         test=test_spec,
         debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,

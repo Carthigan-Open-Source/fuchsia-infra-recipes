@@ -91,8 +91,6 @@ def RunSteps(api, spec_remote):
         spec).split('\n')
     SetOutputPropertiesFromSpec(bootstrap_step, spec)
 
-  upload_results = bool(spec.gcs_bucket)
-
   # Handle illegal settings around secrets.
   if spec.test.requires_secrets:
     if tryjob or spec.test.device_type != 'QEMU':  # pragma: no cover
@@ -127,7 +125,8 @@ def RunSteps(api, spec_remote):
         attributes=spec.checkout.attributes,
     )
 
-  if upload_results:
+  # TODO(garymm): assert spec.gcs_bucket set if spec.checkout.upload_results.
+  if spec.gcs_bucket and spec.checkout.upload_results:
     checkout.upload_results(spec.gcs_bucket)
 
   # We can only derive repo from buildbucket when triggered in CI or CQ;
@@ -176,7 +175,7 @@ def RunSteps(api, spec_remote):
       multipliers_path = api.path.mkstemp()
       api.file.write_json('write', multipliers_path, multipliers, indent=2)
 
-  collect_build_metrics = upload_results
+  collect_build_metrics = spec.build.upload_results
   archives_to_build = []
   # If we are not building images, then we need not build package-related
   # targets.
@@ -227,14 +226,15 @@ def RunSteps(api, spec_remote):
   if spec.debug_symbol_gcs_bucket:
     build.upload_debug_symbols(
         debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
-        gcs_bucket=spec.gcs_bucket if upload_results else None,
+        gcs_bucket=spec.gcs_bucket if spec.build.upload_results else None,
     )
 
   api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
   api.artifacts.uuid = api.buildbucket_util.id
   api.artifacts.upload('upload artifacts', build=build)
 
-  if upload_results:
+  # TODO(garymm): assert spec.gcs_bucket set if spec.build.upload_results set.
+  if spec.gcs_bucket and spec.build.upload_results:
     build.upload_results(gcs_bucket=spec.gcs_bucket)
 
   shards = []
@@ -255,7 +255,8 @@ def RunSteps(api, spec_remote):
   if spec.build.run_tests:
     all_results = api.testing.test_from_spec(spec, build_artifacts)
 
-  if upload_results:
+  # TODO(garymm): assert spec.gcs_bucket set if spec.test.upload_results set.
+  if spec.gcs_bucket and spec.test.upload_results:
     for test_results in all_results:
       test_results.upload_results(
           gcs_bucket=spec.gcs_bucket,
@@ -400,6 +401,7 @@ def GenTests(api):
           # should be treated as infinite.
           swarming_expiration_timeout_secs=18000,
           swarming_io_timeout_secs=5 * 60,
+          upload_results=bool(gcs_bucket),
           use_runtests='profile' in variants,
       )
       if not test_in_shards:
@@ -411,6 +413,7 @@ def GenTests(api):
             checkout=Fuchsia.Checkout(
                 manifest='manifest',
                 remote='remote',
+                upload_results=bool(gcs_bucket),
                 use_snapshot=use_snapshot,
             ),
             build=Fuchsia.Build(
@@ -423,6 +426,7 @@ def GenTests(api):
                 include_symbol_archive=include_symbol_archive,
                 include_breakpad_symbols=include_breakpad_symbols,
                 enforce_size_limits=enforce_size_limits,
+                upload_results=bool(gcs_bucket),
             ),
             test=test_spec,
             debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,

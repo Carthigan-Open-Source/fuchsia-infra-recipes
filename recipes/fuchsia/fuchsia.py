@@ -197,7 +197,8 @@ def RunTestSteps(api, orchestration_inputs, spec):
       max_attempts=spec.test.max_attempts)
 
   # Upload test results
-  if spec.gcs_bucket and not tryjob:
+  # TODO(garymm): assert spec.gcs_bucket set if spec.test.upload_results.
+  if spec.gcs_bucket and spec.test.upload_results:
     for test_results in all_results:
       test_results.upload_results(
           gcs_bucket=spec.gcs_bucket,
@@ -332,6 +333,7 @@ def GenTests(api):
           requires_secrets=requires_secrets,
           swarming_expiration_timeout_secs=10 * 60,
           swarming_io_timeout_secs=5 * 60,
+          upload_results=bool(gcs_bucket),
           use_runtests=True,
       )
 
@@ -341,6 +343,7 @@ def GenTests(api):
             checkout=Fuchsia.Checkout(
                 manifest='manifest',
                 remote='remote',
+                upload_results=bool(gcs_bucket),
                 use_snapshot=use_snapshot,
             ),
             build=Fuchsia.Build(
@@ -352,6 +355,7 @@ def GenTests(api):
                 target='x64',
                 include_symbol_archive=False,
                 include_breakpad_symbols=False,
+                upload_results=bool(gcs_bucket),
             ),
             test=test_spec,
             debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
