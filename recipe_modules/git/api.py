@@ -207,8 +207,12 @@ class GitApi(recipe_api.RecipeApi):
         stdout=self.m.raw_io.output(leak_to=patch_file),
         **kwargs).stdout.strip()
 
-  def push(self, ref, remote='origin', **kwargs):
-    return self('push', remote, ref, **kwargs)
+  def push(self, ref, remote='origin', dryrun=False, **kwargs):
+    cmd = ['push']
+    if dryrun:
+      cmd.append('--dry-run')
+    cmd += [remote, ref]
+    return self(*cmd, **kwargs)
 
   def rebase(self, *args, **kwargs):
     """Run rebase with the given arguments.

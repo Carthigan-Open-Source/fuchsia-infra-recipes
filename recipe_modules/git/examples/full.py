@@ -121,6 +121,9 @@ def RunSteps(api, path, branch, revision, remote, checkout_file, cache,
     # Apply a patch.
     api.git.apply(patch=patch_file)
 
+    # Dryrun a push.
+    api.git.push('HEAD:refs/for/master', dryrun=True)
+
     # Push it for review
     api.git.push('HEAD:refs/for/master')
 

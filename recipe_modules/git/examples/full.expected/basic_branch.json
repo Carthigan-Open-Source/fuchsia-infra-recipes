@@ -392,11 +392,22 @@
     "cmd": [
       "git",
       "push",
+      "--dry-run",
       "origin",
       "HEAD:refs/for/master"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git push"
+  },
+  {
+    "cmd": [
+      "git",
+      "push",
+      "origin",
+      "HEAD:refs/for/master"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "git push (2)"
   },
   {
     "name": "$result"
