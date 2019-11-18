@@ -148,7 +148,11 @@ def _BuildWithBuildBucket(api, builder_name, properties):
       priority=None,  # Leave unset to avoid overriding priority from configs.
   )
   build_id = api.buildbucket.schedule([req], step_name='schedule')[0].id
-  builds_dict = api.buildbucket.collect_builds([build_id], step_name='collect')
+  # As of 2019-11-18, timeout defaults to something too short.
+  # We never want this step to time out. We'd rather the whole build time out.
+  builds_dict = api.buildbucket.collect_builds([build_id],
+                                               timeout=24 * 60 * 60,
+                                               step_name='collect')
   return builds_dict[build_id], 'https://ci.chromium.org/b/%s' % build_id
 
 
