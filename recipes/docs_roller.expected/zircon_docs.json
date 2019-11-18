@@ -224,74 +224,6 @@
     "cmd": [
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
-      "[START_DIR]/out/build-zircon",
-      "--root=[START_DIR]/zircon"
-    ],
-    "cwd": "[START_DIR]/zircon",
-    "name": "gndoc.gn gen (zircon)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
-      "args",
-      "[START_DIR]/out/build-zircon",
-      "--list",
-      "--json"
-    ],
-    "cwd": "[START_DIR]/zircon",
-    "name": "gndoc.gn args --list (zircon)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/jiri/jiri",
-      "project",
-      "-vv",
-      "-time",
-      "-j=50",
-      "-json-output",
-      "[CLEANUP]/projects.json"
-    ],
-    "name": "gndoc.jiri project",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"build\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"/path/to/build\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"build\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/build\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/gndoc",
-      "-key",
-      "target_cpu",
-      "-out",
-      "[START_DIR]/docs/gen/zircon_build_arguments.md",
-      "-s",
-      "[CLEANUP]/projects.json",
-      "-in",
-      "[CLEANUP]/zircon.json"
-    ],
-    "name": "gndoc.gndoc",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
-      "gen",
       "[START_DIR]/root_build_dir",
       "--args=import(\"//boards/arm64.gni\") import(\"//products/core.gni\")"
     ],
@@ -334,6 +266,61 @@
       "--json"
     ],
     "name": "gndoc.gn args --list (x64)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
+      "--root=[START_DIR]/zircon",
+      "args",
+      "[START_DIR]/root_build_dir.zircon",
+      "--list",
+      "--json"
+    ],
+    "name": "gndoc.gn args --list (zircon)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-json-output",
+      "[CLEANUP]/projects.json"
+    ],
+    "name": "gndoc.jiri project",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"build\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"/path/to/build\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"build\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/build\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/gndoc",
+      "-key",
+      "target_cpu",
+      "-out",
+      "[START_DIR]/docs/gen/zircon_build_arguments.md",
+      "-s",
+      "[CLEANUP]/projects.json",
+      "-in",
+      "[CLEANUP]/zircon.json"
+    ],
+    "name": "gndoc.gndoc",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
