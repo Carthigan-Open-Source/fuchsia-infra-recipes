@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for testing Recipes."""
 
+import functools
 import os
 import re
 
@@ -202,11 +203,26 @@ def create_led_build(api, orig_build, selftest_cl):
     # If something fails, fall back to just using the original CL.
     cl_id = get_latest_cl(api, orig_cl.host, orig_cl.project)
     if cl_id:
-      build.include_cl('https://%s/%s' % (orig_cl.host, cl_id))
+      build.include_cl('https://%s/c/%d' % (orig_cl.host, cl_id))
 
   return build
 
 
+def memoize(func):
+  """A decorator to cache the return values of a function by args/kwargs."""
+  cache = {}
+
+  @functools.wraps(func)
+  def wrapper(*args, **kwargs):
+    key = (args, frozenset(kwargs.iteritems()))
+    if key not in cache:
+      cache[key] = func(*args, **kwargs)
+    return cache[key]
+
+  return wrapper
+
+
+@memoize
 def get_latest_cl(api, gerrit_host, project):
   """Returns the integer change number for a project's most recently landed CL.
 
@@ -303,7 +319,7 @@ def RunSteps(api, project, manifest, remote, selftest_cl, unittest_only):
 def GenTests(api):
   # yapf:disable
   def build_data(name, recipe, age_seconds=ONE_DAY, add_change_id=True,
-                 skip=False):
+                 cl_cached=False, skip=False):
     # This time is taken from the time recipe_engine module. I see no way
     # of getting it programmatically.
     curr_time = 1337000000
@@ -342,7 +358,7 @@ def GenTests(api):
         'get builders.{}.led get-build'.format(name),
         stdout=api.json.output(builder_data))
 
-    if recipe != 'recipes':
+    if recipe != 'recipes' and not cl_cached:
       result += api.gitiles.log(
           'get builders.{}.log {}'.format(name, cl.project),
           'A', n=1, add_change_id=add_change_id)
@@ -471,12 +487,12 @@ def GenTests(api):
       api.commit_queue.test_data() +
       affected_recipes_data(['fuchsia']) +
       build_data('fuchsia/try/cobalt-x64-linux', 'cobalt', skip=True) +
-      build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia') +
-      api.swarming_retry.led_data('fuchsia/try/fuchsia-x64-debug',
-                                  task_id=100) +
       build_data('fuchsia/try/fuchsia-arm64-debug', 'fuchsia') +
       api.swarming_retry.led_data('fuchsia/try/fuchsia-arm64-debug',
                                   task_id=200) +
+      build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia', cl_cached=True) +
+      api.swarming_retry.led_data('fuchsia/try/fuchsia-x64-debug',
+                                  task_id=100) +
       api.swarming_retry.collect_data([
           task_result(100, 'fuchsia/try/fuchsia-x64-debug'),
           task_result(200, 'fuchsia/try/fuchsia-arm64-debug'),
