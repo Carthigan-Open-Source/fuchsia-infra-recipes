@@ -8,7 +8,7 @@ from recipe_engine import recipe_api
 import base64
 import os
 
-BUILD_INIT_VERSION = 'git_revision:302fad846bd017a12e59709a40cc1da3429d973d'
+BUILD_INIT_VERSION = 'git_revision:bd277978791e1e35bf76e0df57f6aef14aef0757'
 
 DEFAULT_SPEC_DIR = 'infra/config/generated'
 
