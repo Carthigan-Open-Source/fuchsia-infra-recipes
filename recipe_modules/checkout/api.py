@@ -46,13 +46,26 @@ class CheckoutResults(object):
   def upload_results(self, gcs_bucket, namespace=None):
     """Upload snapshot to a given GCS bucket."""
     assert gcs_bucket
-    with self._api.m.step.nest('upload checkout results'):
+    with self._api.m.step.nest('upload checkout results') as presentation:
       self._api.m.upload.file_to_gcs(
           source=self.snapshot_file,
           bucket=gcs_bucket,
           subpath=self._api.m.path.basename(self.snapshot_file),
           namespace=namespace,
       )
+      # This is consumed by the results uploader code in google3. It's a
+      # monotonic integer that corresponds to integration revisions so we
+      # can stuff our results into systems that expect Piper changelist numbers.
+      presentation.properties['integration revision count'] = int(
+          self._api.m.git(
+              '-C',
+              self._root_dir.join('integration'),
+              'rev-list',
+              '--count',
+              'HEAD',
+              step_test_data=lambda: self._api.m.raw_io.test_api.stream_output(
+                  '1'),
+              stdout=self._api.m.raw_io.output()).stdout.strip())
 
 
 def _nest(func):

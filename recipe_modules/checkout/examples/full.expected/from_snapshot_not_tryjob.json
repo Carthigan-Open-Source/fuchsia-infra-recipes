@@ -319,7 +319,10 @@
   },
   {
     "cmd": [],
-    "name": "upload checkout results"
+    "name": "upload checkout results",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@integration revision count@1@@@"
+    ]
   },
   {
     "cmd": [],
@@ -374,6 +377,20 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@snapshot@https://storage.cloud.google.com/gcs_bucket/builds/8945511751514863184/snapshot@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "-C",
+      "[START_DIR]/fuchsia/integration",
+      "rev-list",
+      "--count",
+      "HEAD"
+    ],
+    "name": "upload checkout results.git -C",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
