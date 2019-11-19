@@ -1663,8 +1663,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
           serial_log_contents = self.m.file.read_text(
               'read serial.txt', serial_log, test_data=[])
-          presentation = presentation or self.m.step.active_result.presentation
-          presentation.logs[SERIAL_LOG_NAME] = serial_log_contents.splitlines()
+          serial_presentation = (
+              presentation or self.m.step.active_result.presentation)
+          serial_presentation.logs[SERIAL_LOG_NAME] = (
+              serial_log_contents.splitlines())
         assert len(task_result.outputs) == 1, 'len(%s) != 1' % repr(
             task_result.outputs)
         archive_name, archive_path = task_result.outputs.items()[0]
