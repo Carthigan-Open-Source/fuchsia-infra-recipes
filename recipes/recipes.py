@@ -160,13 +160,8 @@ def get_last_green_build(api, builder):
    predicate.builder.builder) = builder.split('/')  # yapf:disable
   predicate.status = common_pb2.SUCCESS
 
-  # "infra.recipe" is not returned by default, and unfortunately in order to
-  # include it we need to override the entire default fields list. So we have
-  # to specify all the fields we need.
-  # TODO(olivernewman): Don't specify `fields` once there's a better way to do
-  # this; either "infra.recipe" is included in the default fields or there's a
-  # way to specify only "extra" fields.
-  required_fields = ['id', 'builder', 'input', 'end_time', 'infra.recipe']
+  # "infra.recipe" is not returned by default, so we have to specify it.
+  required_fields = {'infra.recipe'}.union(api.buildbucket.DEFAULT_FIELDS)
   builds = api.buildbucket.search(predicate, limit=1, fields=required_fields)
   if not builds:
     return None
