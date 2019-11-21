@@ -72,11 +72,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
                        'the test API should provide it.' %
                        name)  # pragma: no cover
 
-    if tryjob:
-      # TODO(joshuaseaton): Figure out why removing this results in `project`
-      # not being supplied to the recipe in certain test cases.
-      final_properties['gerrit_project'] = project
-    else:
+    if not tryjob:
       final_properties['gcs_bucket'] = FuchsiaTestApi.DEFAULT_GCS_BUCKET
 
     # Provided properties override the defaults.
@@ -111,10 +107,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
     # Assemble the return value.
     ret = self.m.status_check.test(name, status=status)
 
-    if tryjob:
-      ret += self.m.properties.tryserver(**final_properties)
-    else:
-      ret += self.m.properties(**final_properties)
+    ret += self.m.properties(**final_properties)
 
     # Add buildbucket properties
     git_repo = 'https://fuchsia.googlesource.com/' + project

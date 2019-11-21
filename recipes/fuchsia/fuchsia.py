@@ -44,6 +44,7 @@ DEPS = [
     'fuchsia/build_input_resolver',
     'fuchsia/buildbucket_util',
     'fuchsia/fuchsia',
+    'fuchsia/gitiles',
     'fuchsia/spec',
     'fuchsia/testing',
     'fuchsia/testsharder',
@@ -118,6 +119,12 @@ def _BuildWithLed(api, builder_name, properties, presentation):
   for k, v in properties.items():
     edit_args.extend(['-p', '%s=%s' % (k, api.json.dumps(v))])
   led_data = led_data.then('edit', *edit_args)
+  bb_input = api.buildbucket.build_input
+  if bb_input.gerrit_changes:
+    gerrit_change = bb_input.gerrit_changes[0]
+    led_data = led_data.then(
+        'edit-cr-cl', 'https://%s/c/%s/+/%d' %
+        (gerrit_change.host, gerrit_change.project, gerrit_change.change))
   led_data = api.led.inject_input_recipes(led_data)
   launch_res = led_data.then('launch')
   task_id = launch_res.result['swarming']['task_id']
@@ -267,7 +274,7 @@ def GenTests(api):
     )
     return mock_schedule_data + mock_collect_data
 
-  def child_led_steps(api, build):
+  def child_led_steps(api, build, tryjob=False):
     """Generates step data to schedule and collect from a child build
 
     Args:
@@ -277,12 +284,28 @@ def GenTests(api):
         'gcs_bucket': api.fuchsia.DEFAULT_GCS_BUCKET,
         'parent_id': build.id
     }
+    change_prop = {
+        '$recipe_engine/buildbucket': {
+            'build': {
+                'input': {
+                    'gerritChanges': {
+                        'change': '12345',
+                        'host': 'fuchsia-review.googlesource.com',
+                        'project': 'fuchsia'
+                    }
+                }
+            }
+        }
+    }
     led_data = (
       api.led.get_builder(api, 'build.led get-builder')
              .edit_properties('build.led edit', **props)
-             .edit_input_recipes('build.led edit (2)', isolated_hash='new hash')
-             .launch('build.led launch')
-    )  # yapf: disable
+    ) # yapf: disable
+    if tryjob:
+      led_data.edit_properties('build.led edit-cr-cl', **change_prop)
+    led_data.edit_input_recipes(
+        'build.led edit (2)',
+        isolated_hash='new hash').launch('build.led launch')
     return led_data.step_data + api.step_data(
         'build.read build.proto.json',
         stdout=api.json.output(json_format.MessageToDict(build)))
@@ -419,6 +442,36 @@ def GenTests(api):
               ),
           ),
       ]) + spec_data()
+
+  yield api.fuchsia.test(
+      'build_with_led_tryjob',
+      status='failure',
+      clear_default_steps=True,
+      properties={
+          '$recipe_engine/led':
+              LedInputProperties(
+                  led_run_id='led/user_example.com/abc123',
+                  isolated_input=LedInputProperties.IsolatedInput(
+                      hash='abc123',
+                      namespace='default-gzip',
+                      server='isolateserver.appspot.com')),
+      },
+      tryjob=True,
+      steps=[
+          child_led_steps(
+              api=api,
+              tryjob=True,
+              build=ci_build_message(
+                  api=api,
+                  output_props={'test_orchestration_inputs_hash': 'abc'},
+                  status='FAILURE',
+              ),
+          ),
+      ]) + api.build_input_resolver.set_gerrit_branch() + api.gitiles.refs(
+          'refs', [
+              'refs/heads/master',
+              'deadbeef',
+          ]) + spec_data()
 
   yield api.fuchsia.test(
       'build_passed_but_hash_is_missing',
