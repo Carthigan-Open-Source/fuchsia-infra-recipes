@@ -229,8 +229,7 @@ class ReleaseApi(recipe_api.RecipeApi):
     Raises:
       StepFailure: No release versions found in ref's history.
     """
-    release_versions = self.get_release_versions(
-        ref=ref, date=ReleaseVersion._DATE_PATTERN, repo_path=repo_path)
+    release_versions = self.get_release_versions(ref=ref, repo_path=repo_path)
     # There must be existing release versions in ref's history.
     if not release_versions:
       raise self.m.step.StepFailure('No release versions found')
@@ -243,7 +242,10 @@ class ReleaseApi(recipe_api.RecipeApi):
     release_version.candidate = next_candidate
     return release_version
 
-  def get_release_versions(self, ref, date, repo_path):
+  def get_release_versions(self,
+                           ref,
+                           repo_path,
+                           date=ReleaseVersion._DATE_PATTERN):
     """
     Get release versions for a ref and date.
 

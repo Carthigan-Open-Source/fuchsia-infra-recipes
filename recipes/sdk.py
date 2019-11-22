@@ -17,6 +17,7 @@ DEPS = [
     'fuchsia/hash',
     'fuchsia/jiri',
     'fuchsia/macos_sdk',
+    'fuchsia/release',
     'fuchsia/tar',
     'fuchsia/upload',
     'recipe_engine/buildbucket',
@@ -81,11 +82,11 @@ PROPERTIES = {
             '   builder: name of the builder generating the image'
             '   bucket: GCS bucket where the images should be installed',
             default=[]),
-    'publish':
+    'publish_branch':
         Property(
-            kind=bool,
-            help='Whether the built sdk is published.',
-            default=False),
+            kind=str,
+            help='Publish if input is release version reachable on this branch.',
+            default=''),
     'sdk_id':
         Property(kind=str, help='SDK version id', default=None),
 }
@@ -144,7 +145,7 @@ def RelocateArtifacts(api, builds, companion_images, sdk_id):
 
 
 def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
-             sdk_name, cipd_root, companion_images, publish, sdk_id):
+             sdk_name, cipd_root, companion_images, publish_branch, sdk_id):
   build = api.buildbucket.build
 
   revision = build.input.gitiles_commit.id
@@ -156,7 +157,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
     sdk_id = str(build.id)
   properties = {'sdk_id': sdk_id}
 
-  if publish and companion_images:
+  if companion_images:
     image_schedule_reqs = []
 
     for image_builder in [i['builder'] for i in companion_images]:
@@ -218,6 +219,17 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
         remote=remote,
         project=project,
     )
+
+  # Only publish SDK and companion images if the input release version
+  # is reachable on the publish branch.
+  publish = False
+  if revision and publish_branch:
+    integration_repo = checkout.root_dir.join('integration')
+    release_version = api.release.ref_to_release_version(
+        ref=revision, repo_path=integration_repo)
+    if release_version in api.release.get_release_versions(
+        ref=revision, repo_path=integration_repo):
+      publish = True
 
   sdk_builds = api.buildbucket.collect_builds(
       build_ids=[sdk_build.id for sdk_build in sdk_builds],
@@ -305,11 +317,6 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
           ],
       )
 
-  # Publish the core SDK.
-  # Include temporary workaround to only publish on refs/heads/master.
-  if not publish or build.input.gitiles_commit.ref != 'refs/heads/master':
-    return
-
   if companion_images:
     image_builds = api.buildbucket.collect_builds(
         build_ids=[image_build.id for image_build in image_builds],
@@ -322,6 +329,11 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
         raise_on_failure=True,
     )
 
+  # Publish the core SDK.
+  if not publish:
+    return
+
+  if companion_images:
     # Relocate the image build outputs into a well-known location based on
     # sdk_id.
     RelocateArtifacts(api, image_builds, companion_images, build.id)
@@ -535,17 +547,26 @@ def GenTests(api):
       ],
       step_name='collect image build results')
 
-  companion_images_properties = api.properties(
-      publish=True,
-      companion_images=[{
-          'name': '###SDK_IMAGE###',
-          'builder': '###SDK_IMAGE_BUILDER###',
-          'bucket': '###DEV_BUCKET###',
-      }, {
-          'name': '###OTHER_SDK_IMAGE###',
-          'builder': '###OTHER_SDK_IMAGE_BUILDER###',
-          'bucket': '###OTHER_DEV_BUCKET###',
-      }])
+  tags = [
+      'releases/0.20191019.0.1',
+      'releases/0.20191018.0.1',
+  ]
+  describe = api.step_data('git describe',
+                           api.raw_io.stream_output('releases/0.20191018.0.1'))
+  publish_branch = 'refs/heads/master'
+  release_versions = api.step_data(
+      'get release versions on %s.git --no-pager' % revision,
+      api.raw_io.stream_output('\n'.join(tags)))
+
+  companion_images = [{
+      'name': '###SDK_IMAGE###',
+      'builder': '###SDK_IMAGE_BUILDER###',
+      'bucket': '###DEV_BUCKET###',
+  }, {
+      'name': '###OTHER_SDK_IMAGE###',
+      'builder': '###OTHER_SDK_IMAGE_BUILDER###',
+      'bucket': '###OTHER_DEV_BUCKET###',
+  }]
 
   yield (api.test('local_ci') + topaz_local_ci + ci_subbuilds)
   yield (api.test('local_cq') + topaz_local_cq + cq_subbuilds)
@@ -556,15 +577,23 @@ def GenTests(api):
   yield (api.test('local_ci_mac') + topaz_local_ci + api.platform.name('mac') +
          ci_subbuilds)
   yield (api.test('global_ci') + topaz_global_ci + ci_subbuilds +
-         ci_image_builds + companion_images_properties)
-  yield (api.test('release_ci') + topaz_release_ci + ci_subbuilds)
+         ci_image_builds + api.properties(companion_images=companion_images))
+  yield (api.test('release_ci') + topaz_release_ci + ci_subbuilds +
+         ci_image_builds + api.properties(
+             companion_images=companion_images,
+             publish_branch=publish_branch,
+         ) + describe + release_versions)
   yield (api.test('local_ci_build_failure') + topaz_global_ci +
          ci_subbuilds_failure)
   yield (api.test('local_ci_infra_failure') + topaz_global_ci +
          ci_subbuilds_infra_failure)
   yield (api.test('global_ci_image_failure') + topaz_global_ci + ci_subbuilds +
-         ci_image_builds_failure + companion_images_properties)
-  yield (api.test('global_ci_new_upload') + topaz_global_ci + api.step_data(
+         ci_image_builds_failure +
+         api.properties(companion_images=companion_images))
+  yield (api.test('release_ci_new_upload') + topaz_release_ci + api.step_data(
       'upload raw-core-sdk.cipd search fuchsia/sdk/core/${platform} ' +
       'git_revision:%s' % revision, api.json.output({'result': []})) +
-         ci_subbuilds + ci_image_builds + companion_images_properties)
+         ci_subbuilds + ci_image_builds + api.properties(
+             companion_images=companion_images,
+             publish_branch=publish_branch,
+         ) + describe + release_versions)
