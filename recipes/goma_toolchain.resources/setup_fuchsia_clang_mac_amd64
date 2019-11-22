@@ -1,0 +1,30 @@
+installs <
+  key: "clang"
+  prefix: "linux-x64"
+  path: "bin/clang"
+  for_selector <
+    target: "x86_64-darwin"
+    binary_hash_from: "mac-x64/bin/clang"
+  >
+  clang_need_target: true
+>
+installs <
+  key: "clang++"
+  prefix: "linux-x64"
+  path: "bin/clang++"
+  for_selector <
+    target: "x86_64-darwin"
+    binary_hash_from: "mac-x64/bin/clang++"
+  >
+  clang_need_target: true
+>
+installs <
+  key: "clang-cl"
+  prefix: "linux-x64"
+  path: "bin/clang-cl"
+  for_selector <
+    target: "x86_64-pc-windows-msvc"
+    binary_hash_from: "mac-x64/bin/clang-cl"
+  >
+  clang_need_target: true
+>

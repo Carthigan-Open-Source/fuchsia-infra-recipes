@@ -1,0 +1,11 @@
+FROM debian:buster-slim
+ENV DEBIAN_FRONTEND noninteractive
+
+RUN apt-get -y update && \
+ apt-get -y upgrade && \
+ rm -rf /var/lib/apt/lists/* && \
+ groupadd --gid 1000 goma && useradd --uid 1000 --gid 1000 goma
+
+RUN mkdir -p /opt/goma/bin
+RUN mkdir -p /var/cache/goma/cmdstorage /var/cache/goma/fileblob
+RUN mkdir -p /etc/goma etc/goma/descriptors

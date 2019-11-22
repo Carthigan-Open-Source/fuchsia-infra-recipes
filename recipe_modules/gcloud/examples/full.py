@@ -13,6 +13,7 @@ def RunSteps(api):
   api.gcloud('alpha', 'remote-build-execution', 'worker-pools', 'list',
              '--project=goma-fuchsia', '--instance=default_instance')
   api.gcloud('help')
+  api.gcloud.container_image_exists('gcr.io/goma_fuchsia/fuchsia_linux/base')
 
 
 def GenTests(api):

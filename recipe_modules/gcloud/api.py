@@ -36,3 +36,13 @@ class GCloudApi(recipe_api.RecipeApi):
         self.m.file.copy('copy patched gcloud', self.resource('gcloud'),
                          cipd_dir.join('bin', 'gcloud'))
         self._gcloud_executable = cipd_dir.join('bin').join('gcloud')
+
+  def container_image_exists(self, image):
+    step_result = self(
+        'container',
+        'images',
+        'describe',
+        image,
+        ok_ret='any',
+        step_name='check container existence')
+    return step_result.retcode == 0
