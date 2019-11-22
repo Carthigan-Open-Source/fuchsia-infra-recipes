@@ -49,6 +49,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
+      "-r",
       "[CLEANUP]/file",
       "gs://example/path/to/file"
     ],
@@ -193,6 +194,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
+      "-r",
       "gs://example/path/to/file",
       "gs://example/staging/to/file"
     ],

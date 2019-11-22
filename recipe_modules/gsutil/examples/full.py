@@ -27,7 +27,8 @@ def RunSteps(api):
           'x-custom-field': 'custom-value',
           'Cache-Control': 'no-cache',
       },
-      unauthenticated_url=True)
+      unauthenticated_url=True,
+      recursive=True)
 
   # Upload in parallel.
   api.gsutil.upload(
@@ -75,18 +76,14 @@ def RunSteps(api):
   api.gsutil('rm', 'gs://%s/%s' % (bucket, new_cloud_file))
 
   api.gsutil('ls', 'gs://%s/foo' % bucket)
-  api.gsutil.copy(bucket, cloud_file, bucket, new_cloud_file)
+  api.gsutil.copy(bucket, cloud_file, bucket, new_cloud_file, recursive=True)
 
   api.gsutil('cat', 'gs://%s/foo' % bucket)
 
   local_dir = api.path['cleanup'].join('dir_to_upload')
   new_cloud_dir = 'path/to/dir'
   api.gsutil.rsync(
-      bucket,
-      local_dir,
-      new_cloud_dir,
-      recursive=True,
-      gzip_exts=['html'])
+      bucket, local_dir, new_cloud_dir, recursive=True, gzip_exts=['html'])
 
 
 def GenTests(api):

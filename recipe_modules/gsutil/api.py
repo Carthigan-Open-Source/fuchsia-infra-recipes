@@ -124,8 +124,13 @@ class GSUtilApi(recipe_api.RecipeApi):
              dst,
              link_name='gsutil.upload',
              unauthenticated_url=False,
+             recursive=False,
              **kwargs):
-    step = self('cp', src, 'gs://%s/%s' % (bucket, dst), **kwargs)
+    args = ['cp']
+    if recursive:
+      args.append('-r')
+    args.extend([src, 'gs://%s/%s' % (bucket, dst)])
+    step = self(*args, **kwargs)
     if link_name:
       link_url = self._http_url(
           bucket, dst, unauthenticated_url=unauthenticated_url)
@@ -159,9 +164,15 @@ class GSUtilApi(recipe_api.RecipeApi):
            dst,
            link_name='gsutil.copy',
            unauthenticated_url=False,
+           recursive=False,
            **kwargs):
-    step = self('cp', 'gs://%s/%s' % (src_bucket, src),
-                'gs://%s/%s' % (dst_bucket, dst), **kwargs)
+    args = ['cp']
+    if recursive:
+      args.append('-r')
+    args.extend(
+        ['gs://%s/%s' % (src_bucket, src),
+         'gs://%s/%s' % (dst_bucket, dst)])
+    step = self(*args, **kwargs)
     if link_name:
       step.presentation.links[link_name] = self._http_url(
           dst_bucket, dst, unauthenticated_url=unauthenticated_url)
