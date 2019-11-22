@@ -1,0 +1,54 @@
+[
+  {
+    "cmd": [],
+    "name": "ensure kubectl"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/kubectl",
+      "-ensure-file",
+      "fuchsia/third_party/kubectl/linux-amd64 version:1.16.1-00",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure kubectl.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.16.1-0\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/kubectl/linux-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/kubectl/kubectl",
+      "version"
+    ],
+    "name": "retrieve kubectl version",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@d647ddbd755faf07169599a625faf302ffc34458@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "log version",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@d647ddbd755faf07169599a625faf302ffc34458@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]
