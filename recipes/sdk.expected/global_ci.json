@@ -390,6 +390,20 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "describe",
+      "--tags",
+      "--exact-match",
+      "c22471f4e3f842ae18dd9adec82ed9eb78ed1127"
+    ],
+    "cwd": "[START_DIR]/fuchsia/integration",
+    "name": "git describe",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "collect sdk build results"
   },

@@ -225,11 +225,16 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
   publish = False
   if revision and publish_branch:
     integration_repo = checkout.root_dir.join('integration')
-    release_version = api.release.ref_to_release_version(
-        ref=revision, repo_path=integration_repo)
-    if release_version in api.release.get_release_versions(
-        ref=revision, repo_path=integration_repo):
-      publish = True
+    try:
+      release_version = api.release.ref_to_release_version(
+          ref=revision, repo_path=integration_repo)
+      if release_version in api.release.get_release_versions(
+          ref=revision, repo_path=integration_repo):
+        publish = True
+    # If the incoming revision was not a release version, continue
+    # without publishing.
+    except api.step.StepFailure:
+      pass
 
   sdk_builds = api.buildbucket.collect_builds(
       build_ids=[sdk_build.id for sdk_build in sdk_builds],
@@ -553,6 +558,7 @@ def GenTests(api):
   ]
   describe = api.step_data('git describe',
                            api.raw_io.stream_output('releases/0.20191018.0.1'))
+  failed_describe = api.step_data('git describe', retcode=1)
   publish_branch = 'refs/heads/master'
   release_versions = api.step_data(
       'get release versions on %s.git --no-pager' % revision,
@@ -577,7 +583,10 @@ def GenTests(api):
   yield (api.test('local_ci_mac') + topaz_local_ci + api.platform.name('mac') +
          ci_subbuilds)
   yield (api.test('global_ci') + topaz_global_ci + ci_subbuilds +
-         ci_image_builds + api.properties(companion_images=companion_images))
+         ci_image_builds + api.properties(
+             companion_images=companion_images,
+             publish_branch=publish_branch,
+         ) + failed_describe)
   yield (api.test('release_ci') + topaz_release_ci + ci_subbuilds +
          ci_image_builds + api.properties(
              companion_images=companion_images,
