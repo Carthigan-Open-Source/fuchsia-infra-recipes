@@ -70,7 +70,9 @@ def RunSteps(api, upload_to_catapult, parent_build_id):
     catapult_dir = api.path.mkdtemp('catapult')
     catapult_file = catapult_dir.join('output.catapult_json')
     api.file.write_json('write_json', catapult_file, {})
-    api.upload.to_catapult(catapult_file)
+    deprecated_catapult_file = catapult_dir.join('deprecated.catapult_json')
+    api.file.write_json('write_json', deprecated_catapult_file, {})
+    api.upload.test_outputs_to_catapult(catapult_dir)
 
 
 def GenTests(api):

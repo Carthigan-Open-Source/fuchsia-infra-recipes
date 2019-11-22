@@ -71,8 +71,6 @@ class FuchsiaTestResults(object):
       run, which are enumerated in `summary`).
     legacy_qemu (bool): Whether these tests were run using QEMU with
       runtests (no ssh).
-    catapult_files (seq(Path)): A list of the catapult files produced the task
-      that ran these tests.
     api (RecipeApi): The api to use for accessing recipe modules from this
       object.
     symbolizer_output (Path|None): The path to the symbolized log file
@@ -90,7 +88,6 @@ class FuchsiaTestResults(object):
   _env_name = attr.ib(type=str)
   _tests = attr.ib(type=testsharder_api.Test)
   _legacy_qemu = attr.ib(type=bool)
-  _catapult_files = attr.ib(type=list)
   _api = attr.ib(type=recipe_api.RecipeApi)
   _symbolizer_output = attr.ib(None, type=Path)
   # TODO(fxb/10410): Get rid of overwrite_summary after fuchsia_perf is dead.
@@ -210,8 +207,7 @@ class FuchsiaTestResults(object):
       presentation.links[link] = link.replace('go/', 'https://goto.google.com/')
 
       if upload_to_catapult:
-        for catapult_file in self._catapult_files:
-          self._api.upload.to_catapult(catapult_file)
+        self._api.upload.test_outputs_to_catapult(self.output_dir)
 
   def _upload_outputs(self, gcs_bucket):
     self._api.upload.directory_to_gcs(
@@ -389,8 +385,6 @@ def create_task(api, *args, **kwargs):
           env_name=result.name,
           tests=self._tests,
           legacy_qemu=self._uses_legacy_qemu,
-          catapult_files=self._api.testing._find_catapult_files(
-              result.output_dir),
           api=api,
           symbolizer_output=attempt.symbolizer_output,
           output_dir=result.output_dir,
@@ -1699,7 +1693,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             env_name=task_result.name,
             tests=tests,
             legacy_qemu=self.m.emu.is_emulator_type(device_type),
-            catapult_files=self._find_catapult_files(output_dir),
             api=self.m,
             symbolizer_output=symbolizer_output,
             output_dir=output_dir,
@@ -1866,18 +1859,3 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     else:
       status = self.m.step.EXCEPTION
     presentation.status = status
-
-  def _find_catapult_files(self, directory):
-    with self.m.step.nest('find catapult files'):
-      files = self.m.file.glob_paths(
-          'glob',
-          directory,
-          pattern=self.m.catapult.FILE_PATTERN,
-          test_data=['/a/b/c/benchmark.catapult_json'],
-      )
-      for filename in files:
-        basename = self.m.path.basename(filename)
-        # We don't care about processing the file, but we want its contents
-        # uploaded to logdog.
-        self.m.file.read_text('read %s' % basename, filename, test_data='[]')
-      return files

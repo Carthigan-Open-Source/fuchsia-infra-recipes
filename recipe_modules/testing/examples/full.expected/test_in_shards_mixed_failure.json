@@ -1369,51 +1369,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0000.find catapult files",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "glob",
-      "[CLEANUP]/swarming_tmp_7/610",
-      "*.catapult_json"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.find catapult files.glob",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_LINE@glob@[CLEANUP]/swarming_tmp_7/610/a/b/c/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_END@glob@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_7/610/a/b/c/benchmark.catapult_json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.find catapult files.read benchmark.catapult_json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_LINE@benchmark.catapult_json@[]@@@",
-      "@@@STEP_LOG_END@benchmark.catapult_json@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython",
       "-u",
@@ -1501,51 +1456,6 @@
     "name": "launch/collect.0.process results.fuchsia-0001.extract",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0001.find catapult files",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "glob",
-      "[CLEANUP]/swarming_tmp_7/710",
-      "*.catapult_json"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0001.find catapult files.glob",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_LINE@glob@[CLEANUP]/swarming_tmp_7/710/a/b/c/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_END@glob@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_7/710/a/b/c/benchmark.catapult_json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0001.find catapult files.read benchmark.catapult_json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_LINE@benchmark.catapult_json@[]@@@",
-      "@@@STEP_LOG_END@benchmark.catapult_json@@@"
     ]
   },
   {
@@ -1694,51 +1604,6 @@
     "name": "launch/collect.0.process results.fuchsia-0003.extract",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0003.find catapult files",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "glob",
-      "[CLEANUP]/swarming_tmp_7/910",
-      "*.catapult_json"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0003.find catapult files.glob",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_LINE@glob@[CLEANUP]/swarming_tmp_7/910/a/b/c/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_END@glob@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_7/910/a/b/c/benchmark.catapult_json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0003.find catapult files.read benchmark.catapult_json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_LINE@benchmark.catapult_json@[]@@@",
-      "@@@STEP_LOG_END@benchmark.catapult_json@@@"
     ]
   },
   {
@@ -2428,51 +2293,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "launch/collect.1.process results.fuchsia-0001.find catapult files",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "glob",
-      "[CLEANUP]/swarming_tmp_7/711",
-      "*.catapult_json"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.process results.fuchsia-0001.find catapult files.glob",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_LINE@glob@[CLEANUP]/swarming_tmp_7/711/a/b/c/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_END@glob@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_7/711/a/b/c/benchmark.catapult_json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.process results.fuchsia-0001.find catapult files.read benchmark.catapult_json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_LINE@benchmark.catapult_json@[]@@@",
-      "@@@STEP_LOG_END@benchmark.catapult_json@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython",
       "-u",
@@ -2618,51 +2438,6 @@
     "name": "launch/collect.1.process results.fuchsia-0003.extract",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.1.process results.fuchsia-0003.find catapult files",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "glob",
-      "[CLEANUP]/swarming_tmp_7/911",
-      "*.catapult_json"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.process results.fuchsia-0003.find catapult files.glob",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_LINE@glob@[CLEANUP]/swarming_tmp_7/911/a/b/c/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_END@glob@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_7/911/a/b/c/benchmark.catapult_json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.process results.fuchsia-0003.find catapult files.read benchmark.catapult_json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_LINE@benchmark.catapult_json@[]@@@",
-      "@@@STEP_LOG_END@benchmark.catapult_json@@@"
     ]
   },
   {

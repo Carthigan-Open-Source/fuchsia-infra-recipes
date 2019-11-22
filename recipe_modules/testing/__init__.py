@@ -2,7 +2,6 @@ DEPS = [
     'fuchsia/artifacts',
     'fuchsia/build',
     'fuchsia/buildbucket_util',
-    'fuchsia/catapult',
     'fuchsia/cloudkms',
     'fuchsia/experimental',
     'fuchsia/gsutil',

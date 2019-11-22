@@ -195,12 +195,48 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "upload output.catapult_json"
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{}",
+      "[CLEANUP]/catapult_tmp_1/deprecated.catapult_json"
+    ],
+    "infra_step": true,
+    "name": "write_json (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@deprecated.catapult_json@{}@@@",
+      "@@@STEP_LOG_END@deprecated.catapult_json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CLEANUP]/catapult_tmp_1",
+      "*.catapult_json"
+    ],
+    "infra_step": true,
+    "name": "locate catapult files",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/catapult_tmp_1/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "upload output.catapult_json.ensure catapult",
+    "name": "upload benchmark.catapult_json"
+  },
+  {
+    "cmd": [],
+    "name": "upload benchmark.catapult_json.ensure catapult",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -217,7 +253,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "upload output.catapult_json.ensure catapult.ensure_installed",
+    "name": "upload benchmark.catapult_json.ensure catapult.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -241,10 +277,10 @@
       "https://chromeperf.appspot.com",
       "-timeout",
       "60s",
-      "[CLEANUP]/catapult_tmp_1/output.catapult_json"
+      "[CLEANUP]/catapult_tmp_1/benchmark.catapult_json"
     ],
     "infra_step": true,
-    "name": "upload output.catapult_json.catapult upload",
+    "name": "upload benchmark.catapult_json.catapult upload",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

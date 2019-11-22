@@ -4169,51 +4169,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "collect results for \"before\" revision.boot 1 of 2.all test results.find catapult files",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "glob",
-      "[CLEANUP]/swarming_tmp_3",
-      "*.catapult_json"
-    ],
-    "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 1 of 2.all test results.find catapult files.glob",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@glob@[CLEANUP]/swarming_tmp_3/a/b/c/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_END@glob@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_3/a/b/c/benchmark.catapult_json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 1 of 2.all test results.find catapult files.read benchmark.catapult_json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@benchmark.catapult_json@[]@@@",
-      "@@@STEP_LOG_END@benchmark.catapult_json@@@"
-    ]
-  },
-  {
     "cmd": [
       "cp",
       "-r",
@@ -4364,51 +4319,6 @@
     "name": "collect results for \"before\" revision.boot 2 of 2.all test results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "collect results for \"before\" revision.boot 2 of 2.all test results.find catapult files",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "glob",
-      "[CLEANUP]/swarming_tmp_5",
-      "*.catapult_json"
-    ],
-    "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 2 of 2.all test results.find catapult files.glob",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@glob@[CLEANUP]/swarming_tmp_5/a/b/c/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_END@glob@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_5/a/b/c/benchmark.catapult_json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 2 of 2.all test results.find catapult files.read benchmark.catapult_json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@benchmark.catapult_json@[]@@@",
-      "@@@STEP_LOG_END@benchmark.catapult_json@@@"
     ]
   },
   {
@@ -4580,51 +4490,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "collect results for \"after\" revision.boot 1 of 2.all test results.find catapult files",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "glob",
-      "[CLEANUP]/swarming_tmp_7",
-      "*.catapult_json"
-    ],
-    "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 1 of 2.all test results.find catapult files.glob",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@glob@[CLEANUP]/swarming_tmp_7/a/b/c/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_END@glob@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_7/a/b/c/benchmark.catapult_json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 1 of 2.all test results.find catapult files.read benchmark.catapult_json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@benchmark.catapult_json@[]@@@",
-      "@@@STEP_LOG_END@benchmark.catapult_json@@@"
-    ]
-  },
-  {
     "cmd": [
       "cp",
       "-r",
@@ -4775,51 +4640,6 @@
     "name": "collect results for \"after\" revision.boot 2 of 2.all test results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "collect results for \"after\" revision.boot 2 of 2.all test results.find catapult files",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "glob",
-      "[CLEANUP]/swarming_tmp_9",
-      "*.catapult_json"
-    ],
-    "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 2 of 2.all test results.find catapult files.glob",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@glob@[CLEANUP]/swarming_tmp_9/a/b/c/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_END@glob@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_9/a/b/c/benchmark.catapult_json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 2 of 2.all test results.find catapult files.read benchmark.catapult_json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@benchmark.catapult_json@[]@@@",
-      "@@@STEP_LOG_END@benchmark.catapult_json@@@"
     ]
   },
   {
