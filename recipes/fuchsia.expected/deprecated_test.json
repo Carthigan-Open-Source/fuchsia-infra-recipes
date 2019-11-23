@@ -1995,7 +1995,7 @@
       "-e",
       "infra/runcmds=[CLEANUP]/runcmds"
     ],
-    "name": "create test zbi"
+    "name": "create zbi"
   },
   {
     "cmd": [

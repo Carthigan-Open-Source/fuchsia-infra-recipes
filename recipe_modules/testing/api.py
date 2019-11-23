@@ -563,9 +563,12 @@ class _TaskRequester(object):
     # Copy the build_artifacts object to be modified for each shard.
     build_artifacts = copy.deepcopy(build_artifacts)
     if self._api.emu.is_emulator_type(shard.device_type):
-      self._install_runcmds_files(shard, build_artifacts)
+      self._api.testing.install_runcmds_files(
+          build_artifacts,
+          shard=shard,
+          per_test_timeout_secs=self._per_test_timeout_secs)
 
-    if self._uses_legacy_qemu(shard):
+    if self._api.testing._uses_legacy_qemu(shard):
       task_request = self._api.testing._construct_legacy_qemu_task_request(
           task_name=shard.name,
           pool=self._pool,
@@ -577,16 +580,13 @@ class _TaskRequester(object):
           # TODO(IN-654): Add support for secret_bytes.
           secret_bytes='',
           qemu_type=shard.device_type,
+          shard=shard,
       )
     else:
       task_request = self._construct_test_task_request(
           build_artifacts=build_artifacts, shard=shard)
 
     return self._api.build.ShardTaskRequest(shard, task_request)
-
-  def _uses_legacy_qemu(self, shard):
-    return (not self._api.experimental.ssh_into_qemu and
-            self._api.emu.is_emulator_type(shard.device_type))
 
   def _construct_test_task_request(self, build_artifacts, shard):
     """Constructs a Swarming task request to run a shard of Fuchsia tests.
@@ -775,63 +775,6 @@ class _TaskRequester(object):
     # the upstream swarming module (or obviated by fixing the "" -> null
     # behavior).
     return {k: v for k, v in env_vars.iteritems() if v}
-
-  def _install_runcmds_files(self, shard, build_artifacts):
-    """Modifies the zbi file for QEMU shards.
-
-    It creates the files used by runcmds for legacy QEMU shards, which are the
-    only shards that use runcmds.
-
-    It embeds the authorized key into the zbi for QEMU shards that use SSH.
-    """
-    manifest = {}
-    if self._uses_legacy_qemu(shard):
-      test_list_path = self._create_test_list(shard)
-      runtests_file_bootfs_path = 'infra/shard.run'
-      runcmds_path = self._api.path['cleanup'].join('runcmds-%s' % shard.name)
-      runtests_cmd_parts = [
-          'runtests', '-o', self._api.testing.results_dir_on_target, '-f',
-          '/boot/%s' % runtests_file_bootfs_path
-      ]
-      if self._per_test_timeout_secs:
-        runtests_cmd_parts.extend(['-i', '%d' % self._per_test_timeout_secs])
-      self._api.testing._create_runcmds_script(
-          device_type=shard.device_type,
-          test_cmds=[' '.join(runtests_cmd_parts)],
-          output_path=runcmds_path,
-      )
-      manifest[RUNCMDS_BOOTFS_PATH] = runcmds_path
-      manifest[runtests_file_bootfs_path] = test_list_path
-    else:
-      manifest[AUTHORIZED_KEY_PATH] = build_artifacts.authorized_key
-
-    # Create new zbi image for shard and update the associated image path.
-    if 'zircon-a' in build_artifacts.images:
-      shard_zbi_filename = 'fuchsia-%s.zbi' % shard.name
-      shard_zbi_path = build_artifacts.fuchsia_build_dir.join(
-          shard_zbi_filename)
-      self._api.zbi.copy_and_extend(
-          step_name='create zbi',
-          # TODO(IN-655): Add support for using the netboot image in non-paving
-          # cases.
-          input_image=build_artifacts.fuchsia_build_dir.join(
-              build_artifacts.images['zircon-a']['path']),
-          output_image=shard_zbi_path,
-          manifest=manifest,
-      )
-      build_artifacts.images['zircon-a']['path'] = shard_zbi_filename
-
-  def _create_test_list(self, shard):
-    test_locations = []
-    for test in shard.tests:
-      test_locations.append(test.path)
-    test_list_path = self._api.path['cleanup'].join('tests-%s' % shard.name)
-    self._api.file.write_text(
-        name='write test list',
-        dest=test_list_path,
-        text_data='\n'.join(test_locations) + '\n',
-    )
-    return test_list_path
 
 
 class _ShardedTestRunner(object):
@@ -1171,11 +1114,16 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     self.m.file.write_text('write runcmds', output_path,
                            '\n'.join(runcmds_bytes))
 
-  def _construct_legacy_qemu_task_request(self, task_name, build_artifacts,
-                                          pool, timeout_secs,
+  def _construct_legacy_qemu_task_request(self,
+                                          task_name,
+                                          build_artifacts,
+                                          pool,
+                                          timeout_secs,
                                           swarming_expiration_timeout_secs,
                                           swarming_io_timeout_secs,
-                                          secret_bytes, qemu_type):
+                                          secret_bytes,
+                                          qemu_type,
+                                          shard=None):
     """Constructs a Swarming task request which runs Fuchsia tests inside QEMU.
 
     Expects the build and artifacts to be at the same place they were at
@@ -1188,6 +1136,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         before giving up.
       secret_bytes (str): secret bytes to pass to the QEMU task.
       qemu_type (str): type of qemu, either QEMU or AEMU.
+      shard (api.testsharder.Shard|None): The shard associated with the task or
+        None if it's not a shard.
 
     Returns:
       An api.swarming.TaskRequest representing the swarming task request.
@@ -1245,7 +1195,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     storage_free_build = STORAGE_FULL not in build_artifacts.images
     arg_key = 'zircon.autorun.%s' % ('boot' if storage_free_build else 'system')
     botanist_cmd.append('%s=/boot/bin/sh+/boot/%s' %
-                        (arg_key, RUNCMDS_BOOTFS_PATH))
+                        (arg_key, self._get_runcmds_path_per_shard(shard)))
 
     isolated_hash = self._isolate_build_artifacts(
         isolate_tree,
@@ -1537,35 +1487,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     assert device_type
 
     self.m.minfs.minfs_path = build_artifacts.minfs
-    self.m.zbi.zbi_path = build_artifacts.zbi
-
-    runcmds_path = self.m.path['cleanup'].join('runcmds')
-    self._create_runcmds_script(device_type, test_cmds, runcmds_path)
 
     # Copy build_artifacts because we modify its contents below.
     build_artifacts = copy.deepcopy(build_artifacts)
-
-    # Inject the runcmds script into the bootfs image.
-    if self.m.emu.is_emulator_type(device_type):
-      zbi_name = 'zircon-a'
-    else:
-      zbi_name = next(
-          (image['name']
-           for image in build_artifacts.images.values()
-           if '--boot' in image.get(
-               'bootserver_%s' % ('netboot' if not pave else 'pave'), [])),
-          None)
-      assert zbi_name, 'Could not find kernel image to boot.'
-    new_zbi_filename = 'test-infra.zbi'
-    new_zbi_path = build_artifacts.fuchsia_build_dir.join(new_zbi_filename)
-    self.m.zbi.copy_and_extend(
-        step_name='create test zbi',
-        input_image=build_artifacts.fuchsia_build_dir.join(
-            build_artifacts.images[zbi_name]['path']),
-        output_image=new_zbi_path,
-        manifest={RUNCMDS_BOOTFS_PATH: runcmds_path},
-    )
-    build_artifacts.images[zbi_name]['path'] = new_zbi_filename
+    self.install_runcmds_files(
+        build_artifacts,
+        device_type=device_type,
+        pave=pave,
+        test_cmds=test_cmds)
 
     if self.m.emu.is_emulator_type(device_type):
       secret_bytes = ''
@@ -1839,3 +1768,101 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     else:
       status = self.m.step.EXCEPTION
     presentation.status = status
+
+  def _create_test_list(self, shard):
+    test_locations = []
+    for test in shard.tests:
+      test_locations.append(test.path)
+    test_list_path = self.m.path['cleanup'].join('tests-%s' %
+                                                 self._normalize(shard.name))
+    self.m.file.write_text(
+        name='write test list',
+        dest=test_list_path,
+        text_data='\n'.join(test_locations) + '\n',
+    )
+    return test_list_path
+
+  def _normalize(self, name):
+    return name.replace(' ', '_').replace('(', '').replace(')', '')
+
+  def _get_runcmds_path_per_shard(self, shard=None):
+    if not shard:
+      return RUNCMDS_BOOTFS_PATH
+    return '%s-%s' % (RUNCMDS_BOOTFS_PATH, self._normalize(shard.name))
+
+  def _uses_legacy_qemu(self, shard):
+    return (not self.m.experimental.ssh_into_qemu and
+            self.m.emu.is_emulator_type(shard.device_type))
+
+  def install_runcmds_files(self,
+                            build_artifacts,
+                            shard=None,
+                            per_test_timeout_secs=None,
+                            device_type=None,
+                            pave=False,
+                            test_cmds=None):
+    """Creates the files used to invoke runtests on boot.
+
+    This is only necessary for QEMU shards, which are the only shards that
+    use runcmds, and the non-sharding codepath.
+    """
+    self.m.zbi.zbi_path = build_artifacts.zbi
+
+    manifest = {}
+    zbi_name = 'zircon-a'
+    new_zbi_filename = None
+    new_zbi_path = None
+    if shard:
+      if self.m.emu.is_emulator_type(shard.device_type):
+        if self._uses_legacy_qemu(shard):
+          test_list_path = self._create_test_list(shard)
+          runtests_file_bootfs_path = 'infra/shard-%s.run' % self._normalize(
+              shard.name)
+          runcmds_path = self.m.path['cleanup'].join(
+              'runcmds-%s' % self._normalize(shard.name))
+          runtests_cmd_parts = [
+              'runtests', '-o', self.results_dir_on_target, '-f',
+              '/boot/%s' % runtests_file_bootfs_path
+          ]
+          if per_test_timeout_secs:
+            runtests_cmd_parts.extend(['-i', '%d' % per_test_timeout_secs])
+          self._create_runcmds_script(
+              device_type=shard.device_type,
+              test_cmds=[' '.join(runtests_cmd_parts)],
+              output_path=runcmds_path,
+          )
+          manifest[self._get_runcmds_path_per_shard(shard)] = runcmds_path
+          manifest[runtests_file_bootfs_path] = test_list_path
+        else:
+          manifest[AUTHORIZED_KEY_PATH] = build_artifacts.authorized_key
+        new_zbi_filename = 'fuchsia-%s.zbi' % self._normalize(shard.name)
+        new_zbi_path = build_artifacts.fuchsia_build_dir.join(new_zbi_filename)
+
+    else:
+      assert device_type and test_cmds
+      new_zbi_filename = 'test-infra.zbi'
+      new_zbi_path = build_artifacts.fuchsia_build_dir.join(new_zbi_filename)
+      if not self.m.emu.is_emulator_type(device_type):
+        zbi_name = next(
+            (image['name']
+             for image in build_artifacts.images.values()
+             if '--boot' in image.get(
+                 'bootserver_%s' % ('netboot' if not pave else 'pave'), [])),
+            None)
+        assert zbi_name, 'Could not find kernel image to boot.'
+      runcmds_path = self.m.path['cleanup'].join('runcmds')
+      self._create_runcmds_script(device_type, test_cmds, runcmds_path)
+      manifest[RUNCMDS_BOOTFS_PATH] = runcmds_path
+
+    # Inject the runcmds script and/or authorized key into the bootfs image.
+    if manifest and zbi_name in build_artifacts.images:
+      self.m.zbi.copy_and_extend(
+          step_name='create zbi',
+          input_image=build_artifacts.fuchsia_build_dir.join(
+              build_artifacts.images[zbi_name]['path']),
+          output_image=new_zbi_path or build_artifacts.fuchsia_build_dir.join(
+              build_artifacts.images[zbi_name]['path']),
+          manifest=manifest,
+      )
+      if new_zbi_filename:
+        build_artifacts.images[zbi_name]['path'] = new_zbi_filename

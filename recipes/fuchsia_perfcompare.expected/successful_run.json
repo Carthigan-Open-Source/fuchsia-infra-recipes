@@ -1851,7 +1851,7 @@
       "-e",
       "infra/runcmds=[CLEANUP]/runcmds"
     ],
-    "name": "build and launch tests for \"before\" revision.boot 1 of 2.create test zbi",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 2.create zbi",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -2081,7 +2081,7 @@
       "-e",
       "infra/runcmds=[CLEANUP]/runcmds"
     ],
-    "name": "build and launch tests for \"before\" revision.boot 2 of 2.create test zbi",
+    "name": "build and launch tests for \"before\" revision.boot 2 of 2.create zbi",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3732,7 +3732,7 @@
       "-e",
       "infra/runcmds=[CLEANUP]/runcmds"
     ],
-    "name": "build and launch tests for \"after\" revision.boot 1 of 2.create test zbi",
+    "name": "build and launch tests for \"after\" revision.boot 1 of 2.create zbi",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3892,7 +3892,7 @@
       "-e",
       "infra/runcmds=[CLEANUP]/runcmds"
     ],
-    "name": "build and launch tests for \"after\" revision.boot 2 of 2.create test zbi",
+    "name": "build and launch tests for \"after\" revision.boot 2 of 2.create zbi",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
