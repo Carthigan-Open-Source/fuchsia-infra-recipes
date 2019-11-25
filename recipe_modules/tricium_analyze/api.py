@@ -387,8 +387,8 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             # Add the comment to Tricium.
             self.m.tricium.add_comment(
                 'Lint/ClangTidy',
-                '%s: %s' % (err['DiagnosticName'],
-                            err['DiagnosticMessage']['Message']),
+                '%s: %s' %
+                (err['DiagnosticName'], err['DiagnosticMessage']['Message']),
                 # All file paths reported to tricium should be relative to the root of the git repo.
                 # The caller ensures that cwd is the root of the git repo.
                 os.path.relpath(

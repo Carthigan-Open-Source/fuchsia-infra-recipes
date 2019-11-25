@@ -173,8 +173,15 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         'fidl-lint', 'minfs', 'bootserver', 'fvm', 'zbi', 'fidl-format'
     ]
     built_tools = [
-        'symbolize', 'ninjatrace', 'covargs', 'testsharder', 'botanist',
-        'testrunner', 'size_checker', 'upload_debug_symbols', 'artifactory',
+        'symbolize',
+        'ninjatrace',
+        'covargs',
+        'testsharder',
+        'botanist',
+        'testrunner',
+        'size_checker',
+        'upload_debug_symbols',
+        'artifactory',
         'bootserver_new',
     ]
 

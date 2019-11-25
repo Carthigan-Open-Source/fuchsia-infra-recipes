@@ -11,7 +11,6 @@
 # >
 # [VPYTHON:END]
 
-
 import argparse
 import json
 import sys

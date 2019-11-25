@@ -65,6 +65,13 @@ def RunSteps(api, project, remote, commit_untracked_files, dry_run,
       revision='revision',
       updated_deps={})
 
+  # Update package manifest
+  api.auto_roller.update_manifest_package(
+      manifest='manifest',
+      package_name='package_name',
+      version='git_revision:revision',
+      updated_deps={})
+
 
 def GenTests(api):
   mock_manifest_data = api.jiri.read_manifest_element(
@@ -80,6 +87,11 @@ def GenTests(api):
   noop_edit = api.step_data(
       'jiri edit project_name',
       api.json.output({'projects': []}),
+  )
+
+  noop_package_edit = api.step_data(
+      'jiri edit package_name',
+      api.json.output({'packages': []}),
   )
 
   # yapf: disable
@@ -100,6 +112,15 @@ def GenTests(api):
       poll_timeout_secs=0.1) +
          api.auto_roller.success_step_data() +
          mock_manifest_data + noop_edit)
+
+  # Test a successful roll of zircon into garnet w/ no-op package update.
+  yield (api.test('no-package-update') + api.properties(
+      project='garnet',
+      remote='https://fuchsia.googlesource.com/garnet',
+      poll_interval_secs=0.001,
+      poll_timeout_secs=0.1) +
+         api.auto_roller.success_step_data() +
+         mock_manifest_data + mock_log_data + noop_package_edit)
 
   # Test a successful roll of zircon into garnet with the default poll
   # configuration.

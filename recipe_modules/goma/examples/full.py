@@ -37,9 +37,9 @@ def GenTests(api):
     yield (api.test(platform) + api.platform.name(platform) +
            api.properties.generic(**properties))
 
-  yield (
-      api.test('linux_goma_dir') + api.platform.name('linux') +
-      api.properties.generic(**properties) + api.goma(goma_dir='path/to/goma'))
+  yield (api.test('linux_goma_dir') + api.platform.name('linux') +
+         api.properties.generic(**properties) +
+         api.goma(goma_dir='path/to/goma'))
 
   yield (api.test('linux_jobs') + api.platform.name('linux') +
          api.properties.generic(**properties) + api.goma(jobs=80))
@@ -47,21 +47,22 @@ def GenTests(api):
   yield (api.test('linux_deps_cache') + api.platform.name('linux') +
          api.properties.generic(**properties) + api.goma(deps_cache=True))
 
-  yield (
-      api.test('linux_local_output_cache') + api.platform.name('linux') +
-      api.properties.generic(**properties) + api.goma(local_output_cache=True))
+  yield (api.test('linux_local_output_cache') + api.platform.name('linux') +
+         api.properties.generic(**properties) +
+         api.goma(local_output_cache=True))
 
   yield (api.test('linux_start_goma_failed') + api.platform.name('linux') +
-         api.step_data('pre_goma.start_goma',
-                       retcode=1) + api.properties.generic(**properties))
+         api.step_data('pre_goma.start_goma', retcode=1) +
+         api.properties.generic(**properties))
 
   yield (api.test('linux_stop_goma_failed') + api.platform.name('linux') +
-         api.step_data('post_goma.stop_goma',
-                       retcode=1) + api.properties.generic(**properties))
+         api.step_data('post_goma.stop_goma', retcode=1) +
+         api.properties.generic(**properties))
 
-  yield (api.test('linux_invalid_goma_jsonstatus') + api.platform.name('linux')
-         + api.step_data('post_goma.goma_jsonstatus', api.json.output(
-             data=None)) + api.properties.generic(**properties))
+  yield (
+      api.test('linux_invalid_goma_jsonstatus') + api.platform.name('linux') +
+      api.step_data('post_goma.goma_jsonstatus', api.json.output(data=None)) +
+      api.properties.generic(**properties))
 
   yield (api.test('valid buildname and build_id') + api.platform.name('linux') +
          api.buildbucket.try_build(project='test', builder='test'))

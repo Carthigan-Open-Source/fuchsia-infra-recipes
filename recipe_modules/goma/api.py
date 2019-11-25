@@ -127,8 +127,7 @@ class GomaApi(recipe_api.RecipeApi):
     test_data = {}
     json_obj = self.m.file.read_json(
         'read goma_stats.json', self.stats_path, test_data=test_data)
-    if not (self.m.buildbucket.builder_name and
-            self.m.buildbucket.build.id):
+    if not (self.m.buildbucket.builder_name and self.m.buildbucket.build.id):
       # Skip the upload if it does not have build input information.
       return
     build_dict = {
@@ -143,8 +142,7 @@ class GomaApi(recipe_api.RecipeApi):
         json.dumps(json_obj, indent=4).splitlines()
 
     self.m.bqupload.insert(
-        step_name=
-        'upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma',
+        step_name='upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma',
         project='fuchsia-infra',
         dataset='artifacts',
         table='builds_beta_goma',

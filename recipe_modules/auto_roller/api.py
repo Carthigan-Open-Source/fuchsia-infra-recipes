@@ -6,9 +6,13 @@ from recipe_engine import recipe_api
 
 UPSTREAM_REF = 'master'
 
-LOG_FORMAT = """\
+PROJECT_LOG_FORMAT = """\
 {project} {old}..{new} ({count} commits)
 {commits}
+"""
+
+PACKAGE_LOG_FORMAT = """\
+{package} {old}..{new}
 """
 
 
@@ -433,7 +437,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         remote,
         '%s..%s' % (old_rev, new_rev),
         step_name='log %s' % project_name)
-    formatted_log = LOG_FORMAT.format(
+    formatted_log = PROJECT_LOG_FORMAT.format(
         project=project_name,
         old=old_rev[:7],
         new=new_rev[:7],
@@ -449,3 +453,44 @@ class AutoRollerApi(recipe_api.RecipeApi):
     # Add dependency update entry
     updated_deps[project_name] = formatted_log
     return remote
+
+  def update_manifest_package(self, manifest, package_name, version,
+                              updated_deps):
+    """Updates the version for a package in a manifest.
+
+    Adds an entry to "updated_deps" if manifest is successfully updated;
+    otherwise, no new entries are added.
+
+    Args:
+      api (RecipeApi): Recipe API object.
+      manifest (Path): Path to the Jiri manifest to update.
+      package_name (str): Name of the package in the Jiri manifest to update.
+      version (str): String representing the updated version for package_name
+        in the manifest.
+      updated_deps (OrderedDict): A dictionary mapping package name to a
+        formatted log of the corresponding changes.
+    """
+    changes = self.m.jiri.edit_manifest(
+        manifest=manifest,
+        packages=[(package_name, version)],
+        test_data={
+            'packages': [{
+                'old_version': 'git_revision:abc123',
+                'new_version': 'git_revision:def456'
+            }],
+        },
+        name='jiri edit %s' % package_name,
+    )
+    if not changes['packages']:
+      self.m.step.active_result.presentation.step_text = (
+          'manifest up-to-date, nothing to roll')
+      return
+
+    formatted_log = PACKAGE_LOG_FORMAT.format(
+        package=package_name,
+        old=changes['packages'][0]['old_version'],
+        new=changes['packages'][0]['new_version'],
+    )
+
+    # Add dependency update entry
+    updated_deps[package_name] = formatted_log

@@ -7,7 +7,12 @@ from recipe_engine import recipe_test_api
 
 class CheckoutTestApi(recipe_test_api.RecipeTestApi):
 
-  def test(self, name, tryjob=True, properties=None, patchfile=None, paths=(),
+  def test(self,
+           name,
+           tryjob=True,
+           properties=None,
+           patchfile=None,
+           paths=(),
            status='success'):
     """Creates a CheckoutApi test case
 
