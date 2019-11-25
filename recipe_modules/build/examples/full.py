@@ -253,7 +253,9 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
         0,
         0,
         True,
-        timeout_secs=0)
+        timeout_secs=0,
+        pave_from_gcs=True,
+    )
     test_orchestration_inputs = api.build.TestOrchestrationInputs(
         build_artifacts.llvm_symbolizer,
         build_artifacts.minfs,

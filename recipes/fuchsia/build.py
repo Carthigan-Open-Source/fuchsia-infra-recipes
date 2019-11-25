@@ -257,6 +257,8 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
           spec.test.swarming_expiration_timeout_secs,
           spec.test.swarming_io_timeout_secs,
           spec.test.use_runtests,
+          default_service_account=spec.test.default_service_account,
+          pave_from_gcs=spec.test.pave_from_gcs,
           timeout_secs=spec.test.timeout_secs)
     else:
       shard_requests = api.testing_requests.deprecated_shard_requests(
@@ -270,6 +272,8 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
           swarming_expiration_timeout_secs=spec.test
           .swarming_expiration_timeout_secs,
           swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
+          default_service_account=spec.test.default_service_account,
+          pave_from_gcs=spec.test.pave_from_gcs,
       )
 
     orchestration_inputs = api.build.TestOrchestrationInputs(
@@ -312,6 +316,8 @@ def GenTests(api):
           requires_secrets=requires_secrets,
           swarming_expiration_timeout_secs=10 * 60,
           swarming_io_timeout_secs=5 * 60,
+          default_service_account='service_account',
+          pave_from_gcs=True,
       )
 
     spec = Fuchsia(

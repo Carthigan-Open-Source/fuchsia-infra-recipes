@@ -70,12 +70,14 @@ PROPERTIES = {
             default=0),
     'use_runtests':
         Property(kind=bool, help='Whether to use runtests', default=False),
+    'pave_from_gcs':
+        Property(kind=bool, help='Whether to pave from GCS', default=True),
 }
 
 
 def RunSteps(api, build_artifact_hash, device_type, pave, requires_secrets,
              test_in_shards, collect_timeout_secs, deprecated,
-             per_test_timeout_secs, use_runtests):
+             per_test_timeout_secs, use_runtests, pave_from_gcs):
   build_artifacts = api.build.BuildArtifacts.download(api, build_artifact_hash)
 
   # Configure context of uploaded artifacts for test task construction.
@@ -91,6 +93,8 @@ def RunSteps(api, build_artifact_hash, device_type, pave, requires_secrets,
       collect_timeout_secs=collect_timeout_secs,
       per_test_timeout_secs=per_test_timeout_secs,
       use_runtests=use_runtests,
+      pave_from_gcs=pave_from_gcs,
+      default_service_account='default_service_account',
   )
 
   if deprecated:
@@ -101,14 +105,24 @@ def RunSteps(api, build_artifact_hash, device_type, pave, requires_secrets,
         test_spec.pool,
         test_spec.timeout_secs,
         test_spec.pave,
-        requires_secrets=test_spec.requires_secrets)
+        requires_secrets=test_spec.requires_secrets,
+        default_service_account=test_spec.default_service_account,
+        pave_from_gcs=test_spec.pave_from_gcs,
+    )
     assert len(shard_requests) == 1
   else:
     _ = api.testing_requests.shard_requests(
-        build_artifacts, api.buildbucket.build, test_spec.per_test_timeout_secs,
-        test_spec.pool, test_spec.swarming_expiration_timeout_secs,
-        test_spec.swarming_io_timeout_secs, test_spec.use_runtests,
-        test_spec.timeout_secs)
+        build_artifacts,
+        api.buildbucket.build,
+        test_spec.per_test_timeout_secs,
+        test_spec.pool,
+        test_spec.swarming_expiration_timeout_secs,
+        test_spec.swarming_io_timeout_secs,
+        test_spec.use_runtests,
+        timeout_secs=test_spec.timeout_secs,
+        default_service_account=test_spec.default_service_account,
+        pave_from_gcs=test_spec.pave_from_gcs,
+    )
 
 
 def GenTests(api):
@@ -129,8 +143,10 @@ def GenTests(api):
 
   # Test cases for running Fuchsia tests as a swarming task.
   yield (api.test('deprecated_with_secrets') + api.properties(
-      deprecated=True, requires_secrets=True, per_test_timeout_secs=1) +
-         api.testing_requests.secrets_step_data())
+      deprecated=True,
+      requires_secrets=True,
+      pave_from_gcs=False,
+      per_test_timeout_secs=1) + api.testing_requests.secrets_step_data())
 
   yield api.test('deprecated_non_emu') + api.properties(
       deprecated=True, pave=False, device_type='DEVICE TYPE')

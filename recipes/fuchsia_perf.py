@@ -87,6 +87,11 @@ PROPERTIES = {
             help='Whether to pave images the device for testing. (Ignored if'
             ' device_type == QEMU)',
             default=True),
+    'pave_from_gcs':
+        Property(
+            kind=bool,
+            help='Whether to pave with images from GCS.',
+            default=False),
 
     # Each layer should have a Fuchsia package containing a single benchmarks.sh which
     # runs all benchmarks.  For more information, see the following documentation:
@@ -129,14 +134,20 @@ PROPERTIES = {
         Property(
             kind=str,
             help='GCS bucket to upload to and read debug symbols from'),
+    'default_service_account':
+        Property(
+            kind=str,
+            help='The default service account to run test tasks with',
+            default=''),
 }
 
 
 def RunSteps(api, project, manifest, remote, target, build_type, packages,
              variants, gn_args, ninja_targets, test_pool, upload_to_dashboard,
-             device_type, pave, dashboard_masters_name, dashboard_bots_name,
-             benchmarks_package, board, product, test_timeout_secs, gcs_bucket,
-             debug_symbol_gcs_bucket):
+             device_type, pave, pave_from_gcs, dashboard_masters_name,
+             dashboard_bots_name, benchmarks_package, board, product,
+             test_timeout_secs, gcs_bucket, debug_symbol_gcs_bucket,
+             default_service_account):
   test_timeout_secs = int(test_timeout_secs)
   checkout_root = api.path['start_dir'].join('fuchsia')
   checkout = api.checkout.fuchsia_with_options(
@@ -191,8 +202,14 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
   build.upload_debug_symbols(debug_symbol_gcs_bucket=debug_symbol_gcs_bucket)
 
   shard_requests = api.testing_requests.deprecated_shard_requests(
-      build_artifacts, test_cmds, device_type, test_pool, test_timeout_secs,
-      pave)
+      build_artifacts,
+      test_cmds,
+      device_type,
+      test_pool,
+      test_timeout_secs,
+      pave,
+      default_service_account=default_service_account,
+      pave_from_gcs=pave_from_gcs)
 
   orchestration_inputs = api.build.TestOrchestrationInputs(
       build_artifacts.llvm_symbolizer, build_artifacts.minfs,
