@@ -562,11 +562,6 @@ class _TaskRequester(object):
   def request(self, shard, build_artifacts):
     # Copy the build_artifacts object to be modified for each shard.
     build_artifacts = copy.deepcopy(build_artifacts)
-    if self._api.emu.is_emulator_type(shard.device_type):
-      self._api.testing.install_runcmds_files(
-          build_artifacts,
-          shard=shard,
-          per_test_timeout_secs=self._per_test_timeout_secs)
 
     if self._api.testing._uses_legacy_qemu(shard):
       task_request = self._api.testing._construct_legacy_qemu_task_request(
@@ -868,11 +863,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           orchestration_inputs=orchestration_inputs,
           max_attempts=spec.test.max_attempts)
     else:
-      runtests_cmd_parts = ['runtests', '-o', self.results_dir_on_target]
-      if spec.test.per_test_timeout_secs:
-        runtests_cmd_parts.extend(
-            ['-i', '%d' % spec.test.per_test_timeout_secs])
-      runtests_cmd_parts.append(spec.test.runtests_args)
+      # install_runcmds_files() should be called with the appropriate test_cmds
+      # before calling this function.
       all_results = [
           self.deprecated_test(
               build_artifacts=build_artifacts,
@@ -884,7 +876,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
               swarming_expiration_timeout_secs=(
                   spec.test.swarming_expiration_timeout_secs),
               pave=spec.test.pave,
-              test_cmds=[' '.join(runtests_cmd_parts)],
               device_type=spec.test.device_type,
               requires_secrets=spec.test.requires_secrets,
           )
@@ -1444,8 +1435,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       build_artifacts,
       debug_symbol_gcs_bucket,
       pool,
-      test_cmds,
       device_type,
+      test_cmds=None,
       timeout_secs=40 * 60,
       swarming_expiration_timeout_secs=18000,
       swarming_io_timeout_secs=5 * 60,
@@ -1483,18 +1474,19 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       - `process`, which processes the results and returns a
         `FuchsiaTestResults` object representing the completed tests.
     """
-    assert test_cmds
     assert device_type
 
     self.m.minfs.minfs_path = build_artifacts.minfs
 
-    # Copy build_artifacts because we modify its contents below.
-    build_artifacts = copy.deepcopy(build_artifacts)
-    self.install_runcmds_files(
-        build_artifacts,
-        device_type=device_type,
-        pave=pave,
-        test_cmds=test_cmds)
+    if test_cmds:
+      # Copy build_artifacts because we modify its contents below.
+      build_artifacts = copy.deepcopy(build_artifacts)
+      self.install_runcmds_files(
+          build_artifacts,
+          device_type=device_type,
+          pave=pave,
+          test_cmds=test_cmds,
+      )
 
     if self.m.emu.is_emulator_type(device_type):
       secret_bytes = ''
@@ -1796,11 +1788,12 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   def install_runcmds_files(self,
                             build_artifacts,
-                            shard=None,
+                            test_in_shards=False,
                             per_test_timeout_secs=None,
                             device_type=None,
                             pave=False,
-                            test_cmds=None):
+                            test_cmds=None,
+                            in_place=False):
     """Creates the files used to invoke runtests on boot.
 
     This is only necessary for QEMU shards, which are the only shards that
@@ -1812,36 +1805,42 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     zbi_name = 'zircon-a'
     new_zbi_filename = None
     new_zbi_path = None
-    if shard:
-      if self.m.emu.is_emulator_type(shard.device_type):
-        if self._uses_legacy_qemu(shard):
-          test_list_path = self._create_test_list(shard)
-          runtests_file_bootfs_path = 'infra/shard-%s.run' % self._normalize(
-              shard.name)
-          runcmds_path = self.m.path['cleanup'].join(
-              'runcmds-%s' % self._normalize(shard.name))
-          runtests_cmd_parts = [
-              'runtests', '-o', self.results_dir_on_target, '-f',
-              '/boot/%s' % runtests_file_bootfs_path
-          ]
-          if per_test_timeout_secs:
-            runtests_cmd_parts.extend(['-i', '%d' % per_test_timeout_secs])
-          self._create_runcmds_script(
-              device_type=shard.device_type,
-              test_cmds=[' '.join(runtests_cmd_parts)],
-              output_path=runcmds_path,
-          )
-          manifest[self._get_runcmds_path_per_shard(shard)] = runcmds_path
-          manifest[runtests_file_bootfs_path] = test_list_path
-        else:
-          manifest[AUTHORIZED_KEY_PATH] = build_artifacts.authorized_key
-        new_zbi_filename = 'fuchsia-%s.zbi' % self._normalize(shard.name)
-        new_zbi_path = build_artifacts.fuchsia_build_dir.join(new_zbi_filename)
+    if test_in_shards:
+      # if testing in shards, zbi file should be modified once for all shards in
+      # place before uploading through artifactory.
+      assert in_place
+      needs_key = False
+      for shard in build_artifacts.shards:
+        if self.m.emu.is_emulator_type(shard.device_type):
+          if self._uses_legacy_qemu(shard):
+            test_list_path = self._create_test_list(shard)
+            runtests_file_bootfs_path = 'infra/shard-%s.run' % self._normalize(
+                shard.name)
+            runcmds_path = self.m.path['cleanup'].join(
+                'runcmds-%s' % self._normalize(shard.name))
+            runtests_cmd_parts = [
+                'runtests', '-o', self.results_dir_on_target, '-f',
+                '/boot/%s' % runtests_file_bootfs_path
+            ]
+            if per_test_timeout_secs:
+              runtests_cmd_parts.extend(['-i', '%d' % per_test_timeout_secs])
+            self._create_runcmds_script(
+                device_type=shard.device_type,
+                test_cmds=[' '.join(runtests_cmd_parts)],
+                output_path=runcmds_path,
+            )
+            manifest[self._get_runcmds_path_per_shard(shard)] = runcmds_path
+            manifest[runtests_file_bootfs_path] = test_list_path
+          else:
+            needs_key = True
+      if needs_key:
+        manifest[AUTHORIZED_KEY_PATH] = build_artifacts.authorized_key
 
     else:
       assert device_type and test_cmds
-      new_zbi_filename = 'test-infra.zbi'
-      new_zbi_path = build_artifacts.fuchsia_build_dir.join(new_zbi_filename)
+      if not in_place:
+        new_zbi_filename = 'test-infra.zbi'
+        new_zbi_path = build_artifacts.fuchsia_build_dir.join(new_zbi_filename)
       if not self.m.emu.is_emulator_type(device_type):
         zbi_name = next(
             (image['name']

@@ -2002,19 +2002,6 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/fuchsia/out/default/linux_x64/artifactory",
-      "up",
-      "-bucket",
-      "fuchsia-infra-artifacts",
-      "-uuid",
-      "8945511751514863184",
-      "[START_DIR]/fuchsia/out/default"
-    ],
-    "infra_step": true,
-    "name": "upload artifacts"
-  },
-  {
     "cmd": [],
     "name": "upload build results"
   },
@@ -2287,6 +2274,19 @@
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/default/linux_x64/artifactory",
+      "up",
+      "-bucket",
+      "fuchsia-infra-artifacts",
+      "-uuid",
+      "8945511751514863184",
+      "[START_DIR]/fuchsia/out/default"
+    ],
+    "infra_step": true,
+    "name": "upload artifacts"
   },
   {
     "cmd": [],

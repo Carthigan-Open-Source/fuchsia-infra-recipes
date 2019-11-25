@@ -230,10 +230,6 @@ def RunSteps(api, spec_remote):
         gcs_bucket=spec.gcs_bucket if spec.build.upload_results else None,
     )
 
-  api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
-  api.artifacts.uuid = api.buildbucket_util.id
-  api.artifacts.upload('upload artifacts', build=build)
-
   if spec.build.upload_results:
     assert spec.gcs_bucket, 'gcs_bucket must be set if build.upload_results is'
     build.upload_results(gcs_bucket=spec.gcs_bucket)
@@ -250,6 +246,37 @@ def RunSteps(api, spec_remote):
     )
 
   build_artifacts = build.get_artifacts(shards)
+
+  if spec.build.run_tests:
+    if spec.test.test_in_shards:
+      api.testing.install_runcmds_files(
+          build_artifacts,
+          test_in_shards=True,
+          per_test_timeout_secs=spec.test.per_test_timeout_secs,
+          in_place=True,
+      )
+    else:
+      runtests_cmd_parts = [
+          'runtests',
+          '-o',
+          api.testing.results_dir_on_target,
+      ]
+      if spec.test.per_test_timeout_secs:
+        runtests_cmd_parts.extend(
+            ['-i', '%d' % spec.test.per_test_timeout_secs])
+      runtests_cmd_parts.append(spec.test.runtests_args)
+      test_cmds = [' '.join(runtests_cmd_parts)]
+      api.testing.install_runcmds_files(
+          device_type=spec.test.device_type,
+          pave=spec.test.pave,
+          test_cmds=test_cmds,
+          build_artifacts=build_artifacts,
+          in_place=True,
+      )
+
+  api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
+  api.artifacts.uuid = api.buildbucket_util.id
+  api.artifacts.upload('upload artifacts', build=build)
 
   # Run all the tests
   all_results = []
@@ -404,6 +431,7 @@ def GenTests(api):
           swarming_io_timeout_secs=5 * 60,
           upload_results=bool(gcs_bucket),
           use_runtests='profile' in variants,
+          per_test_timeout_secs=5 * 60,
       )
       if not test_in_shards:
         test_spec.device_type = 'QEMU'

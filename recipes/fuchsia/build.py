@@ -180,10 +180,6 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
         namespace=parent_id,
     )
 
-  api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
-  api.artifacts.uuid = parent_id or api.buildbucket_util.id
-  api.artifacts.upload('upload artifacts', build)
-
   # TODO(garymm): assert spec.gcs_bucket set if upload_results set.
   if spec.gcs_bucket and spec.build.upload_results:
     build.upload_results(
@@ -231,8 +227,21 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
       tags=spec.build.environment_tags,
   )
 
+  build_artifacts = build.get_artifacts(shards)
+
   if spec.build.run_tests:
-    build_artifacts = build.get_artifacts(shards)
+    # bts requires test_in_shards=true.
+    api.testing.install_runcmds_files(
+        build_artifacts,
+        test_in_shards=True,
+        per_test_timeout_secs=spec.test.per_test_timeout_secs,
+        in_place=True)
+
+  api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
+  api.artifacts.uuid = parent_id or api.buildbucket_util.id
+  api.artifacts.upload('upload artifacts', build)
+
+  if spec.build.run_tests:
     shard_requests = api.testing.shard_requests(
         build_artifacts,
         spec.test.per_test_timeout_secs,
