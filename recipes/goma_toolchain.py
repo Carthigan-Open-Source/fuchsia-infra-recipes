@@ -337,7 +337,7 @@ def RunSteps(api, package, version, toolchain, platform, domain, project, root,
 
 def GenTests(api):
   default_properties = api.properties(
-      package='fuchsia/clang/${platform}',
+      package='fuchsia/third_party/clang/${platform}',
       version='git_revision:56e9b608ad3a42d59cd4521b0eb495388261c67e',
       toolchain='clang',
       domain='gcr.io',
@@ -345,7 +345,7 @@ def GenTests(api):
       root='fuchsia_linux')
 
   properties_missing_platform = api.properties(
-      package='fuchsia/clang/linux-amd64',
+      package='fuchsia/third_party/clang/linux-amd64',
       version='git_revision:56e9b608ad3a42d59cd4521b0eb495388261c67e',
       toolchain='clang',
       domain='gcr.io',
@@ -353,7 +353,7 @@ def GenTests(api):
       root='fuchsia_linux')
 
   wrong_platform_properties = api.properties(
-      package='fuchsia/clang/${platform}',
+      package='fuchsia/third_party/clang/${platform}',
       version='git_revision:56e9b608ad3a42d59cd4521b0eb495388261c67e',
       toolchain='clang',
       platform='linux_amd64',
@@ -362,7 +362,7 @@ def GenTests(api):
       root='fuchsia_linux')
 
   cross_compile_properties = api.properties(
-      package='fuchsia/clang/${platform}',
+      package='fuchsia/third_party/clang/${platform}',
       version='git_revision:56e9b608ad3a42d59cd4521b0eb495388261c67e',
       toolchain='clang',
       platform='mac-amd64',

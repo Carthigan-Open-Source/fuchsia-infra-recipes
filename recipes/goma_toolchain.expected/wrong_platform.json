@@ -10,7 +10,7 @@
       "-root",
       "[CLEANUP]/toolchain",
       "-ensure-file",
-      "@Subdir linux_amd64\nfuchsia/clang/linux_amd64 git_revision:56e9b608ad3a42d59cd4521b0eb495388261c67e",
+      "@Subdir linux_amd64\nfuchsia/third_party/clang/linux_amd64 git_revision:56e9b608ad3a42d59cd4521b0eb495388261c67e",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -22,7 +22,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"linux_amd64\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:56e\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/clang/linux_amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/linux_amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",

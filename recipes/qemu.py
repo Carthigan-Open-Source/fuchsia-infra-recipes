@@ -516,7 +516,7 @@ def RunSteps(api, repository, branch, revision, platform, prod):
       pkgs = api.cipd.EnsureFile()
       pkgs.add_package('infra/cmake/${platform}', 'version:3.9.2')
       pkgs.add_package('infra/ninja/${platform}', 'version:1.8.2')
-      pkgs.add_package('fuchsia/clang/${platform}', 'goma')
+      pkgs.add_package('fuchsia/third_party/clang/${platform}', 'goma')
       if target_platform.startswith('linux'):
         pkgs.add_package(
             'fuchsia/sysroot/linux-amd64',

@@ -64,7 +64,7 @@ def RunSteps(api, repository, platform, clang_toolchain):
     pkgs = api.cipd.EnsureFile()
     pkgs.add_package('infra/cmake/${platform}', 'version:3.9.2')
     pkgs.add_package('infra/ninja/${platform}', 'version:1.8.2')
-    pkgs.add_package('fuchsia/clang/${platform}', 'goma')
+    pkgs.add_package('fuchsia/third_party/clang/${platform}', 'goma')
     pkgs.add_package('fuchsia/sysroot/' + target_platform, 'latest',
                      target_platform)
     api.cipd.ensure(cipd_dir, pkgs)
@@ -76,7 +76,7 @@ def RunSteps(api, repository, platform, clang_toolchain):
 
     if clang_toolchain['type'] == 'cipd':
       pkgs = api.cipd.EnsureFile()
-      pkgs.add_package('fuchsia/clang/${platform}', clang_instance)
+      pkgs.add_package('fuchsia/third_party/clang/${platform}', clang_instance)
       api.cipd.ensure(clang_dir, pkgs)
     elif clang_toolchain['type'] == 'isolated':
       api.isolated.download(
