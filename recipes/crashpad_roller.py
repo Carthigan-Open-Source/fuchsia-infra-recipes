@@ -67,7 +67,7 @@ TEST_DEPS_DATA_TEMPLATE = """\
 """
 
 
-def ExtractRevisionFromDEPS(api, deps_path, dep_name):
+def extract_revision_from_deps(api, deps_path, dep_name):
   """Extracts the dependency version from Crashpad's DEPS file.
 
   Args:
@@ -91,7 +91,7 @@ def ExtractRevisionFromDEPS(api, deps_path, dep_name):
   raise api.step.InfraFailure('failed to find %s in DEPS' % dep_id)
 
 
-def UpdateCrashpadDeps(api, crashpad_revision, manifest):
+def update_crashpad_deps(api, crashpad_revision, manifest):
   """Update manifest for all Crashpad dependencies.
 
   Args:
@@ -124,9 +124,9 @@ def UpdateCrashpadDeps(api, crashpad_revision, manifest):
         path=crashpad_dir,
         ref=crashpad_revision,
     )
-    mini_chromium_revision = ExtractRevisionFromDEPS(api, crashpad_deps_path,
-                                                     'mini_chromium')
-    lss_revision = ExtractRevisionFromDEPS(api, crashpad_deps_path, 'lss')
+    mini_chromium_revision = extract_revision_from_deps(api, crashpad_deps_path,
+                                                        'mini_chromium')
+    lss_revision = extract_revision_from_deps(api, crashpad_deps_path, 'lss')
 
     with api.step.nest('mini_chromium'):
       api.auto_roller.update_manifest_project(
@@ -156,7 +156,7 @@ def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):
   if not revision:
     revision = api.gitiles.refs(CRASHPAD_REMOTE).get('refs/heads/master', None)
 
-  updated_deps = UpdateCrashpadDeps(api, revision, manifest_path)
+  updated_deps = update_crashpad_deps(api, revision, manifest_path)
 
   if not updated_deps:
     api.step('manifest up-to-date; nothing to roll', None)

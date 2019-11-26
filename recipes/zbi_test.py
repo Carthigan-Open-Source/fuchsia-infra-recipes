@@ -70,7 +70,7 @@ PROPERTIES = {
 }
 
 
-def PrebuiltPath(api, checkout_root, *path):
+def prebuilt_path(api, checkout_root, *path):
   """Returns the Path to the host-platform subdir under the given subdirs."""
   path = list(path)
   path.append('{os}-{arch}'.format(
@@ -80,7 +80,7 @@ def PrebuiltPath(api, checkout_root, *path):
   return checkout_root.join('prebuilt', *path)
 
 
-def CreateQEMUTask(api, **kwargs):
+def create_qemu_task(api, **kwargs):
   """Create a Task object.
 
   The base class of the class is inside the api object, so it can't be
@@ -188,8 +188,8 @@ def CreateQEMUTask(api, **kwargs):
       result = attempt.result
 
       symbolize_tool = self._gn_results.tool('symbolize')
-      clang_dir = PrebuiltPath(self._api, self._checkout_root, 'third_party',
-                               'clang')
+      clang_dir = prebuilt_path(self._api, self._checkout_root, 'third_party',
+                                'clang')
       llvm_symbolizer = self._gn_results.tool('llvm-symbolizer')
       build_id_dirs = (
           self._gn_results.zircon_build_dir.join('.build-id'),
@@ -274,7 +274,7 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants, device_type):
     task_name = '%s - %s' % (name, device_type)
     with api.step.nest('prepare test: %s' % task_name):
       tasks.append(
-          CreateQEMUTask(
+          create_qemu_task(
               api,
               name=task_name,
               zbi_test=zbi_test,

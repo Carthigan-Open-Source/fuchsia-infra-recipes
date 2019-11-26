@@ -118,7 +118,7 @@ Updated:
 """
 
 
-def ExtractDependencyVersionFromDEPS(api, deps_path, dependency):
+def extract_dependency_version_from_deps(api, deps_path, dependency):
   """Extracts the dependency version from a flutter/engine's DEPS file.
 
   Args:
@@ -142,7 +142,7 @@ def ExtractDependencyVersionFromDEPS(api, deps_path, dependency):
   return m.group('revision')
 
 
-def UpdatePkgManifest(api, dart_path, manifest_path):
+def update_pkg_manifest(api, dart_path, manifest_path):
   """Overwrites a dart third party package manifest.
 
   Args:
@@ -157,7 +157,7 @@ def UpdatePkgManifest(api, dart_path, manifest_path):
   )
 
 
-def RollChanges(api, deps):
+def roll_changes(api, deps):
   """Rolls manifest changes in a git repository.
 
   Args:
@@ -176,7 +176,7 @@ def RollChanges(api, deps):
   )
 
 
-def Update3pDartPackages(api, jiri_manifest, local_manifest):
+def update_3p_dart_packages(api, jiri_manifest, local_manifest):
   """Updates fuchsia's third-party packages.
 
   This is a very stateful operation: in particular, it overwrites a
@@ -243,10 +243,10 @@ def Update3pDartPackages(api, jiri_manifest, local_manifest):
     return revision
 
 
-def UpdateDeps(api, updated_deps, manifest_path, flutter_revision,
-               flutter_manifest_path, dart_manifest_path,
-               dart_third_party_pkg_manifest_path, skia_manifest_path,
-               prebuilt_manifest_path):
+def update_deps(api, updated_deps, manifest_path, flutter_revision,
+                flutter_manifest_path, dart_manifest_path,
+                dart_third_party_pkg_manifest_path, skia_manifest_path,
+                prebuilt_manifest_path):
   """Updates dart- and flutter-related dependencies to be reflected in the roll.
 
     This method makes local changes to a checked out manifest repo.
@@ -314,9 +314,8 @@ def UpdateDeps(api, updated_deps, manifest_path, flutter_revision,
           packages=[(prebuilt, 'git_revision:%s' % engine_revision)])
 
   with api.step.nest('skia'):
-    skia_revision = ExtractDependencyVersionFromDEPS(api,
-                                                     engine_path.join('DEPS'),
-                                                     'skia')
+    skia_revision = extract_dependency_version_from_deps(
+        api, engine_path.join('DEPS'), 'skia')
     api.auto_roller.update_manifest_project(
         manifest=skia_manifest_path,
         project_name=SKIA_NAME,
@@ -325,9 +324,8 @@ def UpdateDeps(api, updated_deps, manifest_path, flutter_revision,
     )
 
   with api.step.nest('dart sdk'):
-    dart_revision = ExtractDependencyVersionFromDEPS(api,
-                                                     engine_path.join('DEPS'),
-                                                     'dart')
+    dart_revision = extract_dependency_version_from_deps(
+        api, engine_path.join('DEPS'), 'dart')
     dart_remote = api.auto_roller.update_manifest_project(
         manifest=dart_manifest_path,
         project_name=DART_SDK_NAME,
@@ -350,7 +348,7 @@ def UpdateDeps(api, updated_deps, manifest_path, flutter_revision,
 
   # Update the package manifests.
   with api.step.nest('dart third-party packages'):
-    UpdatePkgManifest(
+    update_pkg_manifest(
         api,
         dart_path=dart_path,
         manifest_path=dart_third_party_pkg_manifest_path,
@@ -359,7 +357,7 @@ def UpdateDeps(api, updated_deps, manifest_path, flutter_revision,
   # Update fuchsia's third-party dart packages, not to be confused with
   # the previous updating of dart's own third-party packages.
   with api.step.nest('third-party dart packages'):
-    third_party_dart_pkg_revision = Update3pDartPackages(
+    third_party_dart_pkg_revision = update_3p_dart_packages(
         api=api,
         jiri_manifest=api.path['start_dir'].join('.jiri_manifest'),
         local_manifest=os.path.relpath(
@@ -375,9 +373,9 @@ def UpdateDeps(api, updated_deps, manifest_path, flutter_revision,
     )
 
 
-def FetchAndUploadDebugSymbols(api, project, import_in, remote, project_dir,
-                               packages, debug_symbol_attribute,
-                               debug_symbol_gcs_buckets):
+def fetch_and_upload_debug_symbols(api, project, import_in, remote, project_dir,
+                                   packages, debug_symbol_attribute,
+                                   debug_symbol_gcs_buckets):
   """
   Fetch debug symbol archives, unpack them, and upload debug symbols.
 
@@ -493,10 +491,10 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
     prebuilt_manifest_path = manifest_repo.join(*prebuilt_manifest.split('/'))
 
     updated_deps = OrderedDict()
-    UpdateDeps(api, updated_deps, manifest_path, flutter_revision,
-               flutter_manifest_path, dart_manifest_path,
-               dart_third_party_pkg_manifest_path, skia_manifest_path,
-               prebuilt_manifest_path)
+    update_deps(api, updated_deps, manifest_path, flutter_revision,
+                flutter_manifest_path, dart_manifest_path,
+                dart_third_party_pkg_manifest_path, skia_manifest_path,
+                prebuilt_manifest_path)
     # Update lockfiles
     with api.context(cwd=manifest_repo):
       for lock_entry in lockfiles:
@@ -505,13 +503,13 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
         lock = fields[1]
         api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
     if updated_deps:
-      rolled = RollChanges(api, updated_deps)
+      rolled = roll_changes(api, updated_deps)
 
       # If roll succeeded, upload any debug symbols that were rolled.
       # TODO(fxb/37432): Upload debug symbols with artifactory.
       if rolled and ENGINE_NAME in updated_deps and debug_symbol_gcs_buckets:
         with api.step.nest('fetch and upload debug symbols'):
-          FetchAndUploadDebugSymbols(
+          fetch_and_upload_debug_symbols(
               api=api,
               project='integration',
               import_in=prebuilt_manifest,

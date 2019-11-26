@@ -56,7 +56,7 @@ def RunSteps(api, test):
   testbed.run(api, test)
 
 
-def ExpectSuccess(api, build, expected_revision=None):
+def expect_success(api, build, expected_revision=None):
   message, revision = api.spec.get_spec_revision_from_build(
       build=build,
       spec_remote='https://fuchsia.googlesource.com/fuchsia',
@@ -77,7 +77,7 @@ def ExpectSuccess(api, build, expected_revision=None):
   assert message2 == message
 
 
-def ExpectNotFoundError(api, build):
+def expect_not_found_error(api, build):
   try:
     api.spec.load_from_build(
         build=build,
@@ -89,7 +89,7 @@ def ExpectNotFoundError(api, build):
     pass
 
 
-def ExpectParseError(api, build):
+def expect_parse_error(api, build):
   try:
     api.spec.load_from_build(
         build=build,
@@ -119,7 +119,7 @@ def GenTests(api):
       testbed.register(
           api,
           name='spec_file_not_found',
-          handler=ExpectNotFoundError,
+          handler=expect_not_found_error,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
       api.spec.spec_not_found()
@@ -128,7 +128,7 @@ def GenTests(api):
       testbed.register(
           api,
           name='fatal_error',
-          handler=ExpectNotFoundError,
+          handler=expect_not_found_error,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
       api.step_data('build_init', retcode=1)
@@ -137,7 +137,7 @@ def GenTests(api):
       testbed.register(
           api,
           name='spec_file_is_empty',
-          handler=ExpectParseError,
+          handler=expect_parse_error,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
       api.spec.spec_loaded_ok(ExampleSpec())
@@ -146,7 +146,7 @@ def GenTests(api):
       testbed.register(
           api,
           name='parse_error',
-          handler=ExpectParseError,
+          handler=expect_parse_error,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
       api.spec.spec_parse_error()
@@ -155,7 +155,7 @@ def GenTests(api):
       testbed.register(
           api,
           name='spec_file_is_ok',
-          handler=ExpectSuccess,
+          handler=expect_success,
           build=example_build) +
       api.properties(spec_path=spec_name)  +
       api.spec.spec_loaded_ok(TestProtoMessage) +
@@ -165,7 +165,7 @@ def GenTests(api):
       testbed.register(
           api,
           name='subbuild',
-          handler=ExpectSuccess,
+          handler=expect_success,
           build=build_pb2.Build(
               builder=build_pb2.BuilderID(builder=example_build.builder.builder + '-subbuild'),
               input=example_build.input,
@@ -180,7 +180,7 @@ def GenTests(api):
       testbed.register(
           api,
           name='spec_remote_change',
-          handler=ExpectSuccess,
+          handler=expect_success,
           build=build_pb2.Build(
               input=build_pb2.Build.Input(
                   gitiles_commit=common_pb2.GitilesCommit(

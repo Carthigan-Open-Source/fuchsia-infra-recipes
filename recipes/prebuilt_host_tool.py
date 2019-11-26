@@ -57,7 +57,7 @@ PROPERTIES = {
 }
 
 
-def GetBinPathComponents(api, build_dir, ninja_target):
+def get_bin_path_components(api, build_dir, ninja_target):
   """Returns a binary's path based on its ninja target.
 
   Args:
@@ -117,8 +117,8 @@ def RunSteps(api, cipd_pkg_prefix, cipd_pkg_name, manifest, target,
   if not api.buildbucket_util.is_tryjob:
     platform = '${platform}'
     for ninja_target in ninja_targets:
-      bin_dir, bin_name = GetBinPathComponents(api, build.fuchsia_build_dir,
-                                               ninja_target)
+      bin_dir, bin_name = get_bin_path_components(api, build.fuchsia_build_dir,
+                                                  ninja_target)
       api.upload.cipd_package(
           cipd_pkg_name or '%s/%s/%s' % (cipd_pkg_prefix, bin_name, platform),
           bin_dir, [api.upload.FilePath(bin_dir.join(bin_name))],

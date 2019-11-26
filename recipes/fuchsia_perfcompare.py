@@ -104,14 +104,14 @@ PROPERTIES = {
 }
 
 
-def GitRevParse(api, desc, git_dir, rev):
+def git_rev_parse(api, desc, git_dir, rev):
   with api.context(cwd=git_dir):
     result = api.step(
         desc, ['git', 'rev-parse', rev], stdout=api.raw_io.output())
     return result.stdout.strip()
 
 
-def GitCheckout(api, git_dir, rev):
+def git_checkout(api, git_dir, rev):
   with api.context(cwd=git_dir):
     api.step('git checkout', ['git', 'checkout', rev])
 
@@ -120,7 +120,7 @@ def GitCheckout(api, git_dir, rev):
 # recent commits there.  This is to help developers debug the bot run and
 # understand what it is testing.  The change will often be rebased onto
 # tip-of-tree; the step records what the change was rebased onto.
-def GitLog(api, git_dir):
+def git_log(api, git_dir):
   with api.context(cwd=git_dir):
     api.step('git log for debugging', ['git', 'log', '--max-count=10'])
 
@@ -165,10 +165,10 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
   # to run the tests.  It returns a function that, when called, will wait
   # for the swarming job to complete and return the test results.  This
   # division into two parts allows swarming tasks to run concurrently.
-  def TestVersion(before_or_after, git_rev):
+  def test_version(before_or_after, git_rev):
     with api.step.nest('build and launch tests for "%s" revision' %
                        before_or_after):
-      GitCheckout(api, checkout.root_dir, git_rev)
+      git_checkout(api, checkout.root_dir, git_rev)
       build_dir = checkout.root_dir.join('out')
       build = api.build.with_options(
           build_dir=build_dir,
@@ -230,16 +230,16 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
 
     return finish_func
 
-  rev_before = GitRevParse(api, 'get "before" revision', checkout.root_dir,
-                           'HEAD^')
-  rev_after = GitRevParse(api, 'get "after" revision', checkout.root_dir,
-                          'HEAD')
-  GitLog(api, checkout.root_dir)
+  rev_before = git_rev_parse(api, 'get "before" revision', checkout.root_dir,
+                             'HEAD^')
+  rev_after = git_rev_parse(api, 'get "after" revision', checkout.root_dir,
+                            'HEAD')
+  git_log(api, checkout.root_dir)
   # Build the "before" and "after" revisions and launch swarming tasks to
   # test them.  Building will happen sequentially, but the swarming tasks
   # will run concurrently.
-  finish_before = TestVersion('before', rev_before)
-  finish_after = TestVersion('after', rev_after)
+  finish_before = test_version('before', rev_before)
+  finish_after = test_version('after', rev_after)
   results_before = finish_before()
   results_after = finish_after()
   # Runs with the checkout in the "after" state.

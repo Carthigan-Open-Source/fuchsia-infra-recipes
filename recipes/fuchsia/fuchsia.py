@@ -99,15 +99,15 @@ def RunSteps(api, spec_remote):
         'if not running tests, use the fuchsia/build recipe directly')
 
   with api.step.nest('build') as presentation:
-    child_build = RunBuildSteps(api, presentation, spec_remote, spec_revision,
-                                orchestrator_id)
-    orchestration_inputs = CollectTestOrchestrationInputs(api, child_build)
+    child_build = run_build_steps(api, presentation, spec_remote, spec_revision,
+                                  orchestrator_id)
+    orchestration_inputs = collect_test_orchestration_inputs(api, child_build)
 
   # Configure context of uploaded artifacts for test task construction.
   api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
   api.artifacts.uuid = orchestrator_id
 
-  RunTestSteps(api, orchestration_inputs, spec)
+  run_test_steps(api, orchestration_inputs, spec)
 
 
 def _BuildWithLed(api, builder_name, properties, presentation):
@@ -163,8 +163,8 @@ def _BuildWithBuildBucket(api, builder_name, properties):
   return builds_dict[build_id], 'https://ci.chromium.org/b/%s' % build_id
 
 
-def RunBuildSteps(api, presentation, spec_remote, spec_revision,
-                  orchestrator_id):
+def run_build_steps(api, presentation, spec_remote, spec_revision,
+                    orchestrator_id):
   properties = {
       'spec_remote': spec_remote,
       'spec_revision': spec_revision,
@@ -186,7 +186,7 @@ def RunBuildSteps(api, presentation, spec_remote, spec_revision,
   return output_build
 
 
-def RunTestSteps(api, orchestration_inputs, spec):
+def run_test_steps(api, orchestration_inputs, spec):
   assert spec.test.test_in_shards, 'this recipe requires test_in_shards = True'
 
   tryjob = api.buildbucket_util.is_tryjob
@@ -221,7 +221,7 @@ def RunTestSteps(api, orchestration_inputs, spec):
       test_results.raise_failures()
 
 
-def CollectTestOrchestrationInputs(api, build):
+def collect_test_orchestration_inputs(api, build):
   """Downloads isolated orchestration inputs from a build.
 
     Args:

@@ -92,7 +92,7 @@ PROPERTIES = {
 }
 
 
-def FetchSdkArtifacts(api, checkout_root, builds):
+def fetch_sdk_artifacts(api, checkout_root, builds):
   with api.step.nest('fetch sdk artifacts'):
     isolated_output_path = checkout_root.join('archives')
     for build in builds.values():
@@ -107,9 +107,9 @@ def FetchSdkArtifacts(api, checkout_root, builds):
             output_dir=output_dir)
 
 
-def RelocateArtifacts(api, builds, companion_images, sdk_id):
+def relocate_artifacts(api, builds, companion_images, sdk_id):
 
-  def RelocateArtifact(api, src_bucket, dst_bucket, src_path, dst_path):
+  def relocate_artifact(api, src_bucket, dst_bucket, src_path, dst_path):
     api.gsutil.copy(
         src_bucket=src_bucket,
         src=src_path,
@@ -127,7 +127,7 @@ def RelocateArtifacts(api, builds, companion_images, sdk_id):
       with api.step.nest(image_name):
         build_gcs_bucket = build.output.properties['gcs_bucket'].strip('"')
         # build-archive.tgz
-        RelocateArtifact(
+        relocate_artifact(
             api=api,
             src_bucket=build_gcs_bucket,
             dst_bucket=image_bucket,
@@ -135,7 +135,7 @@ def RelocateArtifacts(api, builds, companion_images, sdk_id):
             dst_path='development/%s/images/%s.tgz' % (sdk_id, image_name),
         )
         # packages.tar.gz
-        RelocateArtifact(
+        relocate_artifact(
             api=api,
             src_bucket=build_gcs_bucket,
             dst_bucket=image_bucket,
@@ -248,7 +248,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
   )
 
   # Download the individual SDK archives
-  FetchSdkArtifacts(api, checkout.root_dir, sdk_builds)
+  fetch_sdk_artifacts(api, checkout.root_dir, sdk_builds)
 
   # Merge the SDK archives for each target into a single archive.
   merge_path = checkout.root_dir.join('scripts', 'sdk', 'merger', 'merge.py')
@@ -341,14 +341,14 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
   if companion_images:
     # Relocate the image build outputs into a well-known location based on
     # sdk_id.
-    RelocateArtifacts(api, image_builds, companion_images, build.id)
+    relocate_artifacts(api, image_builds, companion_images, build.id)
 
   gcs_archive_path = 'sdk/%s/%s-amd64' % (sdk_name, api.platform.name)
   new_gcs_archive_path = 'development/%s/sdk/%s-amd64/%s.tar.gz' % (
       sdk_id, api.platform.name, sdk_name)
   cipd_pkg_name = '%s/sdk/%s/${platform}' % (cipd_root, sdk_name)
 
-  UploadRawSdk(
+  upload_raw_sdk(
       api,
       sdk_name='raw-core-sdk',
       gcs_archive_bucket=gcs_bucket,
@@ -363,9 +363,9 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
       checkout_root=checkout.root_dir)
 
 
-def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
-                 new_gcs_archive_path, cipd_pkg_name, archive_path, revision,
-                 update_latest, sdk_id, build_id, checkout_root):
+def upload_raw_sdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
+                   new_gcs_archive_path, cipd_pkg_name, archive_path, revision,
+                   update_latest, sdk_id, build_id, checkout_root):
   sdk_dir = api.path['cleanup'].join(sdk_name)
 
   # Extract the archive to a directory for CIPD processing.
@@ -381,7 +381,7 @@ def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
     with api.step.nest('upload ' + sdk_name):
       # Upload the SDK to GCS and CIPD. Only upload sdk_id when update_latest is
       # true.
-      UploadArchive(
+      upload_archive(
           api,
           gcs_archive_bucket=gcs_archive_bucket,
           gcs_archive_path=gcs_archive_path,
@@ -397,9 +397,9 @@ def UploadRawSdk(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
       )
 
 
-def UploadArchive(api, gcs_archive_bucket, gcs_archive_path,
-                  new_gcs_archive_path, cipd_pkg_name, sdk, out_dir, revision,
-                  update_latest, sdk_id, build_id, checkout_root):
+def upload_archive(api, gcs_archive_bucket, gcs_archive_path,
+                   new_gcs_archive_path, cipd_pkg_name, sdk, out_dir, revision,
+                   update_latest, sdk_id, build_id, checkout_root):
   api.gsutil.upload(
       bucket=gcs_archive_bucket,
       src=sdk,
@@ -463,7 +463,7 @@ def UploadArchive(api, gcs_archive_bucket, gcs_archive_path,
 
 def GenTests(api):
 
-  def AddHashProperty(build):
+  def add_hash_property(build):
     build.output.properties[ISOLATED_OUTPUT_KEY] = '###HASH###'
     return build
 
@@ -497,36 +497,38 @@ def GenTests(api):
 
   ci_subbuilds = api.buildbucket.simulated_collect_output(
       builds=[
-          AddHashProperty(api.buildbucket.ci_build_message(status='SUCCESS')),
-          AddHashProperty(api.buildbucket.ci_build_message(status='SUCCESS'))
+          add_hash_property(api.buildbucket.ci_build_message(status='SUCCESS')),
+          add_hash_property(api.buildbucket.ci_build_message(status='SUCCESS'))
       ],
       step_name='collect sdk build results')
   ci_subbuilds_infra_failure = api.buildbucket.simulated_collect_output(
       builds=[
-          AddHashProperty(
+          add_hash_property(
               api.buildbucket.ci_build_message(status='INFRA_FAILURE')),
-          AddHashProperty(
+          add_hash_property(
               api.buildbucket.ci_build_message(status='INFRA_FAILURE'))
       ],
       step_name='collect sdk build results')
   ci_subbuilds_failure = api.buildbucket.simulated_collect_output(
       builds=[
-          AddHashProperty(api.buildbucket.ci_build_message(status='FAILURE')),
-          AddHashProperty(api.buildbucket.ci_build_message(status='FAILURE'))
+          add_hash_property(api.buildbucket.ci_build_message(status='FAILURE')),
+          add_hash_property(api.buildbucket.ci_build_message(status='FAILURE'))
       ],
       step_name='collect sdk build results')
   cq_subbuilds = api.buildbucket.simulated_collect_output(
       builds=[
-          AddHashProperty(api.buildbucket.try_build_message(status='SUCCESS')),
-          AddHashProperty(api.buildbucket.try_build_message(status='SUCCESS'))
+          add_hash_property(
+              api.buildbucket.try_build_message(status='SUCCESS')),
+          add_hash_property(
+              api.buildbucket.try_build_message(status='SUCCESS'))
       ],
       step_name='collect sdk build results')
   ci_subbuilds_with_images = api.buildbucket.simulated_collect_output(
       builds=[
-          AddHashProperty(api.buildbucket.ci_build_message(status='SUCCESS')),
-          AddHashProperty(api.buildbucket.ci_build_message(status='SUCCESS')),
-          AddHashProperty(api.buildbucket.ci_build_message(status='SUCCESS')),
-          AddHashProperty(api.buildbucket.ci_build_message(status='SUCCESS'))
+          add_hash_property(api.buildbucket.ci_build_message(status='SUCCESS')),
+          add_hash_property(api.buildbucket.ci_build_message(status='SUCCESS')),
+          add_hash_property(api.buildbucket.ci_build_message(status='SUCCESS')),
+          add_hash_property(api.buildbucket.ci_build_message(status='SUCCESS'))
       ],
       step_name='collect sdk build results')
 

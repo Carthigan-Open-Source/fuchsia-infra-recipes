@@ -89,7 +89,7 @@ def RunSteps(api, spec_remote):
     # to check into the tree.
     bootstrap_step.presentation.logs['textproto'] = textpb.MessageToString(
         spec).split('\n')
-    SetOutputPropertiesFromSpec(bootstrap_step, spec)
+    set_output_properties_from_spec(bootstrap_step, spec)
 
   # Handle illegal settings around secrets.
   if spec.test.requires_secrets:
@@ -290,7 +290,7 @@ def RunSteps(api, spec_remote):
     build.check_filesystem_sizes()
 
 
-def SetOutputPropertiesFromSpec(step, spec):
+def set_output_properties_from_spec(step, spec):
   """Sets certain properties from the spec as output properties on this recipe.
 
   Some builders read data from these output properties, and fail if they are not

@@ -189,8 +189,8 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
 
   # Example of extracing BuildArtifacts from build results.
   tester_inputs = build.get_artifacts()
-  AssertEqual('fuchsia_build_dir', build.fuchsia_build_dir,
-              tester_inputs.fuchsia_build_dir)
+  assert_equal('fuchsia_build_dir', build.fuchsia_build_dir,
+               tester_inputs.fuchsia_build_dir)
 
   # Example of isolating tester build inputs
   tester_inputs.isolate(api)
@@ -228,8 +228,8 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
     build_artifacts_no_shards.isolate(api)
 
     build_artifacts = build.get_artifacts(shards)
-    AssertEqual('fuchsia_build_dir', build.fuchsia_build_dir,
-                build_artifacts.fuchsia_build_dir)
+    assert_equal('fuchsia_build_dir', build.fuchsia_build_dir,
+                 build_artifacts.fuchsia_build_dir)
     api.path.mock_add_paths(build_artifacts.secret_specs)
     build_artifacts.isolate(api)
     copy.deepcopy(build_artifacts)
@@ -256,7 +256,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
     test_orchestration_inputs.download(api, '')
 
 
-def AssertEqual(name, exp, act):
+def assert_equal(name, exp, act):
   assert exp == act, '%s: expected %s but got %s' % (name, exp, act)
 
 

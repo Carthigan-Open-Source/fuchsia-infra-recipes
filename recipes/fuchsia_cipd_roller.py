@@ -93,15 +93,15 @@ CQ-Do-Not-Cancel-Tryjobs: true"""
 CIPD_URL = 'https://chrome-infra-packages.appspot.com/p/{package}/+/{version}'
 
 
-def GetTagsFromCIPD(api, cipd_pkg, tag, ref):
+def get_tags_from_cipd(api, cipd_pkg, tag, ref):
   cipd_tags = api.cipd.describe(cipd_pkg, ref).tags
   return set(
       [cipd_tag.tag for cipd_tag in cipd_tags if cipd_tag.tag.startswith(tag)])
 
 
-def FetchAndUploadDebugSymbols(api, project, import_in, remote, project_dir,
-                               packages, debug_symbol_attribute,
-                               debug_symbol_gcs_buckets):
+def fetch_and_upload_debug_symbols(api, project, import_in, remote, project_dir,
+                                   packages, debug_symbol_attribute,
+                                   debug_symbol_gcs_buckets):
   """
   Fetch debug symbol archives, unpack them, and upload debug symbols.
 
@@ -234,12 +234,12 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
   project_dir = api.path['start_dir'].join(*project.split('/'))
 
   # Populate the set of tags.
-  tags = GetTagsFromCIPD(api, packages[0], tag, ref)
+  tags = get_tags_from_cipd(api, packages[0], tag, ref)
 
   # Get the intersection of tags.
   if (len(packages) > 1):
     for cipd_pkg in packages[1:]:
-      tags = tags.intersection(GetTagsFromCIPD(api, cipd_pkg, tag, ref))
+      tags = tags.intersection(get_tags_from_cipd(api, cipd_pkg, tag, ref))
 
   # Check if the intersection of tag exists.
   if not tags:
@@ -310,7 +310,7 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
   # TODO(fxb/37432): Upload debug symbols with artifactory.
   if rolled and debug_symbol_gcs_buckets:
     with api.step.nest('fetch and upload debug symbols'):
-      FetchAndUploadDebugSymbols(
+      fetch_and_upload_debug_symbols(
           api=api,
           project=project,
           import_in=import_in,
