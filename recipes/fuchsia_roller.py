@@ -16,9 +16,11 @@ ROLL_TYPES = ['import', 'project']
 
 DEPS = [
     'fuchsia/auto_roller',
+    'fuchsia/buildbucket_util',
     'fuchsia/gerrit',
     'fuchsia/gitiles',
     'fuchsia/jiri',
+    'recipe_engine/buildbucket',
     'recipe_engine/context',
     'recipe_engine/json',
     'recipe_engine/path',
@@ -84,6 +86,8 @@ COMMIT_MESSAGE = """[roll] Roll {project} {old}..{new} ({count} commits)
 
 {commits}
 
+Cq-Cl-Tag: roller-builder:{builder}
+Cq-Cl-Tag: roller-bid:{build_id}
 CQ-Do-Not-Cancel-Tryjobs: true"""
 
 
@@ -215,6 +219,8 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
           new=new_rev[:7],
           count=len(log),
           commits='\n'.join(commit_lines),
+          builder=api.buildbucket.builder_name,
+          build_id=api.buildbucket_util.id,
       )
 
     # Check for Change-Id in the commit message. If no Change-Id is in the
