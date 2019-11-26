@@ -5,7 +5,6 @@
 
 import functools
 import os
-import re
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
@@ -193,12 +192,8 @@ def create_led_build(api, orig_build, selftest_cl):
     build.include_cl(selftest_cl)
   elif orig_build.input.gerrit_changes:
     orig_cl = orig_build.input.gerrit_changes[0]
-    # Make a best-effort attempt at determining the most recently landed CL for
-    # this project. This gives us a patchset that's known to be checkout-able.
-    # If something fails, fall back to just using the original CL.
     cl_id = get_latest_cl(api, orig_cl.host, orig_cl.project)
-    if cl_id:
-      build.include_cl('https://%s/c/%d' % (orig_cl.host, cl_id))
+    build.include_cl('https://%s/c/%d' % (orig_cl.host, cl_id))
 
   return build
 
@@ -226,8 +221,8 @@ def get_latest_cl(api, gerrit_host, project):
     project (str): The name of the project in gerrit, e.g. "fuchsia"
 
   Returns:
-    None if any step failed, otherwise the integer change number for the CL
-    corresponding to the commit at the tip of the master branch.
+    The integer change number for the CL corresponding to the commit at the
+    tip of the master branch.
   """
   gitiles_host = gerrit_host.replace('-review', '')
   remote = 'https://%s/%s' % (gitiles_host, project)
@@ -235,18 +230,13 @@ def get_latest_cl(api, gerrit_host, project):
       remote, 'refs/heads/master', limit=1, step_name='log %s' % project)
   assert len(log) == 1
 
-  match = re.search(r'^Change-Id:\s*(?P<change_id>\w+)\s*$', log[0]['message'],
-                    re.MULTILINE)
-  if not match:
-    return None
-
-  change_id = match.group('change_id')
+  commit_hash = log[0]['id']
   change = api.gerrit.change_details(
       'latest change details for %s' % project,
-      change_id,
+      commit_hash,
       test_data=api.json.test_api.output({'_number': 12345}),
       ok_ret='any')
-  return change['_number'] if change else None
+  return change['_number']
 
 
 def RunSteps(api, project, manifest, remote, selftest_cl, unittest_only):
@@ -313,8 +303,8 @@ def RunSteps(api, project, manifest, remote, selftest_cl, unittest_only):
 
 def GenTests(api):
   # yapf:disable
-  def build_data(name, recipe, age_seconds=ONE_DAY, add_change_id=True,
-                 cl_cached=False, skip=False):
+  def build_data(name, recipe, age_seconds=ONE_DAY, cl_cached=False,
+                 skip=False):
     # This time is taken from the time recipe_engine module. I see no way
     # of getting it programmatically.
     curr_time = 1337000000
@@ -355,8 +345,7 @@ def GenTests(api):
 
     if recipe != 'recipes' and not cl_cached:
       result += api.gitiles.log(
-          'get builders.{}.log {}'.format(name, cl.project),
-          'A', n=1, add_change_id=add_change_id)
+          'get builders.{}.log {}'.format(name, cl.project), 'A', n=1)
 
     return result
 
@@ -515,21 +504,6 @@ def GenTests(api):
       api.swarming_retry.led_data('fuchsia/try/recipes', task_id=100) +
       api.swarming_retry.collect_data(
           [task_result(100, 'fuchsia/try/recipes')])
-  )
-
-  yield (
-      api.status_check.test('no_change_id') +
-      props() +
-      ci_build +
-      api.commit_queue.test_data() +
-      affected_recipes_data(['fuchsia']) +
-      build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia',
-                 add_change_id=False) +
-      api.swarming_retry.led_data('fuchsia/try/fuchsia-x64-debug',
-                                  task_id=100) +
-      api.swarming_retry.collect_data([
-          task_result(100, 'fuchsia/try/fuchsia-x64-debug'),
-      ])
   )
 
   yield (
