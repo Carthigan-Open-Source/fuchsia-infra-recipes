@@ -189,14 +189,19 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
 
   build.upload_debug_symbols(debug_symbol_gcs_bucket=debug_symbol_gcs_bucket)
 
+  shard_requests = api.testing.deprecated_shard_requests(
+      build_artifacts, test_cmds, device_type, test_pool, test_timeout_secs,
+      pave)
+
+  orchestration_inputs = api.build.TestOrchestrationInputs(
+      build_artifacts.llvm_symbolizer, build_artifacts.minfs,
+      build_artifacts.symbolize_tool, shard_requests,
+      build_artifacts.tests_file)
+
   test_results = api.testing.deprecated_test(
-      build_artifacts=build_artifacts,
-      debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
-      pool=test_pool,
-      timeout_secs=test_timeout_secs,
-      pave=pave,
-      test_cmds=test_cmds,
-      device_type=device_type,
+      debug_symbol_gcs_bucket,
+      device_type,
+      orchestration_inputs,
       max_attempts=1,  # Don't retry tests in case of failures.
       overwrite_summary=False,
   )

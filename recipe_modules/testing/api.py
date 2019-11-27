@@ -857,37 +857,119 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           timeout_secs=spec.test.timeout_secs)
       orchestration_inputs = self.m.build.TestOrchestrationInputs(
           build_artifacts.llvm_symbolizer, build_artifacts.minfs,
-          build_artifacts.symbolize_tool, shard_requests)
+          build_artifacts.symbolize_tool, shard_requests,
+          build_artifacts.tests_file)
       all_results = self.test_in_shards(
           collect_timeout_secs=spec.test.collect_timeout_secs,
           debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
           orchestration_inputs=orchestration_inputs,
           max_attempts=spec.test.max_attempts)
     else:
+      shard_requests = self.deprecated_shard_requests(
+          build_artifacts,
+          self.deprecated_test_cmds(spec),
+          spec.test.device_type,
+          spec.test.pool,
+          spec.test.timeout_secs,
+          spec.test.pave,
+          swarming_expiration_timeout_secs=spec.test
+          .swarming_expiration_timeout_secs,
+          swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
+          requires_secrets=spec.test.requires_secrets)
+      orchestration_inputs = self.m.build.TestOrchestrationInputs(
+          build_artifacts.llvm_symbolizer, build_artifacts.minfs,
+          build_artifacts.symbolize_tool, shard_requests,
+          build_artifacts.tests_file)
       all_results = [
           self.deprecated_test(
-              build_artifacts=build_artifacts,
-              debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
-              pool=spec.test.pool,
-              max_attempts=spec.test.max_attempts,
-              timeout_secs=spec.test.timeout_secs,
-              swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
-              swarming_expiration_timeout_secs=(
-                  spec.test.swarming_expiration_timeout_secs),
-              test_cmds=self.deprecated_test_cmds(spec.test),
-              pave=spec.test.pave,
-              device_type=spec.test.device_type,
-              requires_secrets=spec.test.requires_secrets,
+              spec.debug_symbol_gcs_bucket,
+              spec.test.device_type,
+              orchestration_inputs,
           )
       ]
 
     return all_results
 
-  def deprecated_test_cmds(self, test_spec):
+  def deprecated_shard_requests(self,
+                                build_artifacts,
+                                test_cmds,
+                                device_type,
+                                pool,
+                                timeout_secs,
+                                pave,
+                                requires_secrets=False,
+                                swarming_expiration_timeout_secs=18000,
+                                swarming_io_timeout_secs=5 * 60):
+    """Returns a swarming task request for testing in the deprecated way.
+
+    Args:
+      build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
+      test_cmds (list[str]): Command to have Fuchsia run on boot.
+      pool (str): Swarming pool from which the test task will be drawn.
+      timeout_secs (int): The amount of seconds to wait for the tests to execute
+        before giving up.
+      pave (bool): Whether to pave the image to disk. Ignored if device_type ==
+        'QEMU'.
+      requires_secrets (bool): Whether tests require plaintext secrets; ignored
+        if device_type != 'QEMU'.
+      swarming_expiration_timeout_secs (int): Maximum run time for the swarming
+        task, once scheduled (enforced by swarming).
+      swarming_io_timeout_secs (int): The swarming task will be killed if it does
+        not produce any output for this long.
+
+    Returns:
+      A list of a single ShardTaskRequest.
+    """
+    assert test_cmds
+    assert device_type
+
+    self.m.minfs.minfs_path = build_artifacts.minfs
+    self.m.zbi.zbi_path = build_artifacts.zbi
+
+    # Copy build_artifacts because we modify its contents below.
+    build_artifacts = copy.deepcopy(build_artifacts)
+    self._install_runcmds_files(
+        build_artifacts,
+        device_type=device_type,
+        pave=pave,
+        test_cmds=test_cmds,
+    )
+
+    if self.m.emu.is_emulator_type(device_type):
+      secret_bytes = ''
+      if requires_secrets:
+        secret_bytes = self.m.json.dumps(self._decrypt_secrets(build_artifacts))
+      task = self._construct_legacy_qemu_task_request(
+          task_name='all tests',
+          build_artifacts=build_artifacts,
+          pool=pool,
+          timeout_secs=timeout_secs,
+          swarming_expiration_timeout_secs=swarming_expiration_timeout_secs,
+          swarming_io_timeout_secs=swarming_io_timeout_secs,
+          secret_bytes=secret_bytes,
+          qemu_type=device_type,
+      )
+    else:
+      task = self._construct_device_task_request(
+          task_name='all tests',
+          device_type=device_type,
+          build_artifacts=build_artifacts,
+          pool=pool,
+          pave=pave,
+          timeout_secs=timeout_secs,
+          swarming_expiration_timeout_secs=swarming_expiration_timeout_secs,
+          swarming_io_timeout_secs=swarming_io_timeout_secs,
+      )
+    # In the deprecated testing code paths, shards are not used, but it makes
+    # other code simpler to have a valid shard here.
+    dummy_shard = self.m.testsharder.Shard('dummy', (), {})
+    return [self.m.build.ShardTaskRequest(dummy_shard, task)]
+
+  def deprecated_test_cmds(self, spec):
     runtests_cmd_parts = ['runtests', '-o', self.results_dir_on_target]
-    if test_spec.per_test_timeout_secs:
-      runtests_cmd_parts.extend(['-i', '%d' % test_spec.per_test_timeout_secs])
-    runtests_cmd_parts.append(test_spec.runtests_args)
+    if spec.test.per_test_timeout_secs:
+      runtests_cmd_parts.extend(['-i', '%d' % spec.test.per_test_timeout_secs])
+    runtests_cmd_parts.append(spec.test.runtests_args)
     return [' '.join(runtests_cmd_parts)]
 
   def _analyze_test_results(self, test_results, presentation=None):
@@ -1439,38 +1521,26 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   def _launch_collect_process_funcs(
       self,
-      build_artifacts,
       debug_symbol_gcs_bucket,
-      pool,
       device_type,
-      test_cmds=None,
-      timeout_secs=40 * 60,
-      swarming_expiration_timeout_secs=18000,
-      swarming_io_timeout_secs=5 * 60,
-      pave=True,
-      requires_secrets=False,
+      orchestration_inputs,
       overwrite_summary=True,
   ):
     """Returns 3-tuple of functions to launch Fuchsia tests, wait for them to
     complete, and process the results.
 
     Args:
-      build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
       debug_symbol_gcs_bucket (str): A GCS bucket hosting debug symbols.
-      pool (str): Swarming pool from which the test task will be drawn.
-      timeout_secs (int): The amount of seconds to wait for the tests to execute
-        before giving up.
-      requires_secrets (bool): Whether tests require plaintext secrets; ignored
-        if device_type != 'QEMU'.
-      pave (bool): Whether to pave the image to disk. Ignored if device_type ==
-        'QEMU'.
+      device_type (str): Used as swarming device_type dimension.
+      orchestration_inputs (TestOrchestrationInputs): the bits of data
+          needed to orchestrate testing.
       overwrite_summary (bool): Whether to overwrite the name and label
         fields in summary.json based on tests.json. This should *only* be
         used by fuchsia_perf; do NOT add any new dependencies on this.
         TODO(fxb/10410): remove this entirely after fuchsia_perf is dead.
 
     Returns:
-      A two-tuple of functions:
+      A tuple of functions:
       - `launch`, which takes no arguments and launches a swarming task to
         run tests against the given build artifacts. Returns a
         `TaskRequestMetadata` object.
@@ -1481,45 +1551,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       - `process`, which processes the results and returns a
         `FuchsiaTestResults` object representing the completed tests.
     """
-    assert device_type
-
-    self.m.minfs.minfs_path = build_artifacts.minfs
-
-    # Copy build_artifacts because we modify its contents below.
-    build_artifacts = copy.deepcopy(build_artifacts)
-    self._install_runcmds_files(
-        build_artifacts,
-        device_type=device_type,
-        pave=pave,
-        test_cmds=test_cmds,
-    )
-
-    if self.m.emu.is_emulator_type(device_type):
-      secret_bytes = ''
-      if requires_secrets:
-        secret_bytes = self.m.json.dumps(self._decrypt_secrets(build_artifacts))
-      task = self._construct_legacy_qemu_task_request(
-          task_name='all tests',
-          build_artifacts=build_artifacts,
-          pool=pool,
-          timeout_secs=timeout_secs,
-          swarming_expiration_timeout_secs=swarming_expiration_timeout_secs,
-          swarming_io_timeout_secs=swarming_io_timeout_secs,
-          secret_bytes=secret_bytes,
-          qemu_type=device_type,
-      )
-    else:
-      task = self._construct_device_task_request(
-          task_name='all tests',
-          device_type=device_type,
-          build_artifacts=build_artifacts,
-          pool=pool,
-          pave=pave,
-          timeout_secs=timeout_secs,
-          swarming_expiration_timeout_secs=swarming_expiration_timeout_secs,
-          swarming_io_timeout_secs=swarming_io_timeout_secs,
-      )
-
+    task = orchestration_inputs.shard_requests[0].task_request
     # This directory gets passed into `collect()`, but unfortunately the
     # `output_dir` attribute of the `TaskResult` returned by `collect()` is
     # a subdirectory of this output dir (to ensure that different tasks'
@@ -1546,8 +1578,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         self._analyze_task_result(
             result=task_result,
             debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
-            symbolize_tool=build_artifacts.symbolize_tool,
-            llvm_symbolizer=build_artifacts.llvm_symbolizer,
+            symbolize_tool=orchestration_inputs.symbolize_tool,
+            llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
             symbolizer_output=symbolizer_output,
             presentation=presentation,
         )
@@ -1574,6 +1606,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
         test_results_dir = self.results_dir_on_host.join(
             'target', task_result.id)
+        # _extract_test_results_archive needs minfs_path to be set.
+        # This is kinda ugly. It'd be better to pass this in as an argument.
+        self.m.minfs.minfs_path = orchestration_inputs.minfs
         test_results_map = self._extract_test_results_archive(
             step_name='extract results',
             is_minfs=self.m.emu.is_emulator_type(device_type),
@@ -1587,7 +1622,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         self.m.file.remove('remove %s' % archive_name, archive_path)
 
         test_list = self.m.file.read_json(
-            'read tests.json', build_artifacts.tests_file, test_data=[])
+            'read tests.json', orchestration_inputs.tests_file, test_data=[])
         tests = [
             self.m.testsharder.Test.from_jsonish(t['test']) for t in test_list
         ]

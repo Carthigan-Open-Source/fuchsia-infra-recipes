@@ -181,19 +181,23 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       api.step('binary size data', ['cat', snapshot_file])
 
       build_artifacts = build.get_artifacts()
+      shard_requests = api.testing.deprecated_shard_requests(
+          build_artifacts, test_cmds, device_type, test_pool, test_timeout_secs,
+          pave)
+      orchestration_inputs = api.build.TestOrchestrationInputs(
+          build_artifacts.llvm_symbolizer, build_artifacts.minfs,
+          build_artifacts.symbolize_tool, shard_requests,
+          build_artifacts.tests_file)
       collect_funcs = []
       for boot_idx in xrange(boots_per_revision):
         with api.step.nest('boot %d of %d' %
                            (boot_idx + 1, boots_per_revision)):
           collect_funcs.append(
               api.testing.deprecated_test_async(
-                  build_artifacts=build_artifacts,
-                  debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
-                  pool=test_pool,
-                  pave=pave,
-                  test_cmds=test_cmds,
-                  device_type=device_type,
-                  timeout_secs=test_timeout_secs))
+                  debug_symbol_gcs_bucket,
+                  device_type,
+                  orchestration_inputs,
+                  overwrite_summary=False))
 
     def finish_func():
       with api.step.nest('collect results for "%s" revision' % before_or_after):

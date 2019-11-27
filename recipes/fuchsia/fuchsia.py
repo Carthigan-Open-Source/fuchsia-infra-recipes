@@ -194,8 +194,6 @@ def run_build_steps(api, presentation, spec_remote, spec_revision,
 
 
 def run_test_steps(api, orchestration_inputs, spec):
-  assert spec.test.test_in_shards, 'this recipe requires test_in_shards = True'
-
   tryjob = api.buildbucket_util.is_tryjob
 
   # Handle illegal settings around secrets.
@@ -204,11 +202,20 @@ def run_test_steps(api, orchestration_inputs, spec):
       raise api.step.InfraFailure(
           'the secrets pipeline is only supported in CI and on QEMU')
 
-  all_results = api.testing.test_in_shards(
-      collect_timeout_secs=spec.test.collect_timeout_secs,
-      debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
-      orchestration_inputs=orchestration_inputs,
-      max_attempts=spec.test.max_attempts)
+  if spec.test.test_in_shards:
+    all_results = api.testing.test_in_shards(
+        collect_timeout_secs=spec.test.collect_timeout_secs,
+        debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
+        orchestration_inputs=orchestration_inputs,
+        max_attempts=spec.test.max_attempts)
+  else:
+    all_results = [
+        api.testing.deprecated_test(
+            spec.debug_symbol_gcs_bucket,
+            spec.test.device_type,
+            orchestration_inputs,
+            max_attempts=spec.test.max_attempts)
+    ]
 
   # Upload test results
   if spec.test.upload_results:
@@ -332,17 +339,28 @@ def GenTests(api):
             'build.download test orchestration inputs.load task requests',
         )
 
-  def test_step_data():
+  def test_step_data(test_in_shards=True):
+    if test_in_shards:
+      return download_step_data() + (
+          api.testing.task_retry_step_data(
+              [
+                  api.swarming.task_result(
+                      id='610',
+                      name='QEMU',
+                      outputs=['out.tar'],
+                  ),
+              ]) +
+          api.testing.test_step_data(shard_name='QEMU'))  # yapf: disable
+
     return download_step_data() + (
-        api.testing.task_retry_step_data(
-            [
-                api.swarming.task_result(
-                    id='610',
-                    name='QEMU',
-                    outputs=['out.tar'],
-                ),
-            ]) +
-        api.testing.test_step_data(shard_name='QEMU'))  # yapf: disable
+        api.testing.task_step_data([
+          api.swarming.task_result(
+              id='610',
+              name='QEMU',
+              outputs=['out.tar'],
+          ),
+      ]) +
+    api.testing.test_step_data())  # yapf: disable
 
   def spec_data(use_snapshot=False,
                 variants=(),
@@ -424,6 +442,34 @@ def GenTests(api):
       ]) + spec_data(gcs_bucket='gcs-bucket') + test_step_data()
 
   yield api.fuchsia.test(
+      'successful_build_and_test_not_in_shards',
+      clear_default_steps=True,
+      steps=[
+          child_build_steps(
+              api=api,
+              build=ci_build_message(
+                  api=api,
+                  output_props={
+                      'integration revision count': 1,
+                      'test_orchestration_inputs_hash': 'abc',
+                  },
+                  status='SUCCESS',
+              ),
+          ),
+          api.override_step_data(
+              'run tests.attempt 0.collect',
+              api.swarming.collect([
+                  api.swarming.task_result(
+                      id='610',
+                      name='QEMU',
+                      outputs=['out.tar'],
+                  ),
+              ])),
+      ]) + spec_data(
+          gcs_bucket='gcs-bucket',
+          test_in_shards=False) + test_step_data(test_in_shards=False)
+
+  yield api.fuchsia.test(
       'build_only_failed',
       status='infra_failure',
       clear_default_steps=True,
@@ -497,7 +543,6 @@ def GenTests(api):
           )
       ]) + spec_data()
 
-  # Test cases for exercising the secrets pipeline.
   yield api.fuchsia.test(
       'requires_secrets_illegally',
       status='infra_failure',

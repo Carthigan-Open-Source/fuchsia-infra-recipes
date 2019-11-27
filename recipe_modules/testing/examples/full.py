@@ -115,12 +115,21 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
   )
 
   if test_async:
+    shard_requests = api.testing.deprecated_shard_requests(
+        build_artifacts, ['runtests'],
+        test_spec.device_type,
+        test_spec.pool,
+        test_spec.timeout_secs,
+        test_spec.pave,
+        requires_secrets=test_spec.requires_secrets)
+    orchestration_inputs = api.build.TestOrchestrationInputs(
+        build_artifacts.llvm_symbolizer, build_artifacts.minfs,
+        build_artifacts.symbolize_tool, shard_requests,
+        build_artifacts.tests_file)
     result = api.testing.deprecated_test_async(
-        build_artifacts,
-        pool=test_spec.pool,
-        debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
-        test_cmds=['runtests'],
-        device_type=device_type,
+        debug_symbol_gcs_bucket,
+        device_type,
+        orchestration_inputs,
     )()
     all_results = [result]
   else:
@@ -838,6 +847,11 @@ def GenTests(api):
 
   yield api.testing.test(
       'async',
-      properties={'test_async': True},
+      # TODO(garymm): remove requires_secrets.
+      # It's only here to minimize diffs during an unrelated change.
+      properties={
+          'requires_secrets': False,
+          'test_async': True
+      },
       enable_retries=False,
   )

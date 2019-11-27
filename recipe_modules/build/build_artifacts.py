@@ -64,7 +64,15 @@ class TestOrchestrationInputs(object):
   # and download.
   IsolatedLayout = namedtuple(
       'IsolatedLayout',
-      ('llvm_symbolizer', 'minfs', 'shards', 'symbolize_tool', 'task_requests'),
+      (
+          'llvm_symbolizer',
+          'minfs',
+          'shards',
+          'symbolize_tool',
+          'task_requests',
+          # TODO(garymm,joshuaseaton): Once deprecated testing codepath is eliminated we
+          # can remove the tests file from this class.
+          'tests'),
   )
 
   DEFAULT_ISOLATED_LAYOUT = IsolatedLayout(
@@ -73,9 +81,11 @@ class TestOrchestrationInputs(object):
       shards='shards.json',
       symbolize_tool='symbolize_tool',
       task_requests='task_requests.json',
+      tests='tests.json',
   )
 
-  def __init__(self, llvm_symbolizer, minfs, symbolize_tool, shard_requests):
+  def __init__(self, llvm_symbolizer, minfs, symbolize_tool, shard_requests,
+               tests_file):
     # TODO(garymm): Take in an API object here rather than in the
     # member functions, and hide this constructor behind a function
     # in build/api.py. That will prevent the calling recipes from
@@ -86,6 +96,7 @@ class TestOrchestrationInputs(object):
     self.minfs = minfs
     self.symbolize_tool = symbolize_tool
     self.shard_requests = shard_requests
+    self.tests_file = tests_file
     self._layout = self.DEFAULT_ISOLATED_LAYOUT
     self._shards_file = None
     self._task_requests_file = None
@@ -182,7 +193,8 @@ class TestOrchestrationInputs(object):
       return TestOrchestrationInputs(
           download_dir.join(self._layout.llvm_symbolizer),
           download_dir.join(self._layout.minfs),
-          download_dir.join(self._layout.symbolize_tool), shard_requests)
+          download_dir.join(self._layout.symbolize_tool), shard_requests,
+          download_dir.join(self._layout.tests))
 
     def isolate(self, inputs):
       """Isolates BuildArtifacts according to this Isolator's layout.
@@ -230,6 +242,10 @@ class TestOrchestrationInputs(object):
       symlink_tree.register_link(
           linkname=root.join(layout.task_requests),
           target=inputs._task_requests_file,
+      )
+      symlink_tree.register_link(
+          linkname=root.join(layout.tests),
+          target=inputs.tests_file,
       )
 
 

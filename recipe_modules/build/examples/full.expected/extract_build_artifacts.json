@@ -4235,7 +4235,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[CLEANUP]/test-orchestration-inputs_tmp_7/shards.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_8/shards.json\"], \"[CLEANUP]/test-orchestration-inputs_tmp_7/task_requests.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_8/task_requests.json\"], \"[START_DIR]/out/default.zircon/host-linux-x64/minfs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_8/minfs\"], \"[START_DIR]/out/default/linux_x64/symbolize\": [\"[CLEANUP]/test_orchestration_inputs_tmp_8/symbolize_tool\"], \"[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/test_orchestration_inputs_tmp_8/llvm-symbolizer\"]}"
+      "{\"[CLEANUP]/test-orchestration-inputs_tmp_7/shards.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_8/shards.json\"], \"[CLEANUP]/test-orchestration-inputs_tmp_7/task_requests.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_8/task_requests.json\"], \"[START_DIR]/out/default.zircon/host-linux-x64/minfs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_8/minfs\"], \"[START_DIR]/out/default/linux_x64/symbolize\": [\"[CLEANUP]/test_orchestration_inputs_tmp_8/symbolize_tool\"], \"[START_DIR]/out/default/tests.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_8/tests.json\"], \"[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/test_orchestration_inputs_tmp_8/llvm-symbolizer\"]}"
     ],
     "infra_step": true,
     "name": "isolate test orchestration inputs.create_links",

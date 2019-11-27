@@ -228,8 +228,6 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
       tags=spec.build.environment_tags,
   )
 
-  build_artifacts = build.get_artifacts(shards)
-
   # Must be set before testing.shard_requests() is called.
   api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
   api.artifacts.uuid = parent_id or api.buildbucket_util.id
@@ -249,18 +247,35 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
       # which uses led to test recipes changes.
       buildbucket_build = bb_build
 
-    shard_requests = api.testing.shard_requests(
-        build_artifacts,
-        buildbucket_build,
-        spec.test.per_test_timeout_secs,
-        spec.test.pool,
-        spec.test.swarming_expiration_timeout_secs,
-        spec.test.swarming_io_timeout_secs,
-        spec.test.use_runtests,
-        timeout_secs=spec.test.timeout_secs)
+    build_artifacts = build.get_artifacts(shards)
+    if spec.test.test_in_shards:
+      shard_requests = api.testing.shard_requests(
+          build_artifacts,
+          buildbucket_build,
+          spec.test.per_test_timeout_secs,
+          spec.test.pool,
+          spec.test.swarming_expiration_timeout_secs,
+          spec.test.swarming_io_timeout_secs,
+          spec.test.use_runtests,
+          timeout_secs=spec.test.timeout_secs)
+    else:
+      shard_requests = api.testing.deprecated_shard_requests(
+          build_artifacts,
+          api.testing.deprecated_test_cmds(spec),
+          spec.test.device_type,
+          spec.test.pool,
+          spec.test.timeout_secs,
+          spec.test.pave,
+          requires_secrets=spec.test.requires_secrets,
+          swarming_expiration_timeout_secs=spec.test
+          .swarming_expiration_timeout_secs,
+          swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
+      )
+
     orchestration_inputs = api.build.TestOrchestrationInputs(
         build_artifacts.llvm_symbolizer, build_artifacts.minfs,
-        build_artifacts.symbolize_tool, shard_requests)
+        build_artifacts.symbolize_tool, shard_requests,
+        build_artifacts.tests_file)
     orchestration_inputs_hash = orchestration_inputs.isolate(api)
     step_result = api.step('logging orchestration_inputs_hash', cmd=None)
     step_result.presentation.properties[
@@ -397,7 +412,8 @@ def GenTests(api):
     api.checkout.test('build_type_release_not_run_tests', tryjob=False) +
     api.build.test('default') +
     spec_data(build_type='release', gcs_bucket='fuchsia-infra',
-              run_tests=False, enforce_size_limits=True)
+              run_tests=False, enforce_size_limits=True) +
+    api.properties(**properties)
   )
 
   yield (api.checkout.test('spec_parse_error', tryjob=False, status='failure') +
@@ -411,3 +427,7 @@ def GenTests(api):
                  'sdk/archive/core.tar.gz', 'sdk/archive/fuchsia_dart.tar.gz'
              ],
              sdk_subbuild=True) + api.properties(parent_id='sdk-id'))
+
+  yield (api.checkout.test('not_test_in_shards') + api.build.test('') +
+         spec_data(run_tests=True, test_in_shards=False) +
+         api.properties(**properties))

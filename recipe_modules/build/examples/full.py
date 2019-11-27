@@ -259,6 +259,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
         build_artifacts.minfs,
         build_artifacts.symbolize_tool,
         shard_requests,
+        build_artifacts.tests_file,
     )
     test_orchestration_inputs.isolate(api)
     test_orchestration_inputs.download(api, '')
