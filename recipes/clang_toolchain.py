@@ -452,36 +452,16 @@ def RunSteps(api, repository, revision, platform):
       ],
       stdout=api.raw_io.output(leak_to=pkg_dir.join('LICENSE')))
 
-  properties = {
-      'clang_toolchain': {
-          'git_repository': repository,
-          'git_revision': revision,
-      },
-  }
-  if ci:
-    properties.update({
-        'build.clang_toolchain': {
-            'type': 'isolated',
-            'instance': api.upload.upload_isolated(pkg_dir),
-        },
-    })
-  elif prod:
-    pkg_name = 'clang'
-    properties.update({
-        'build.clang_toolchain': {
-            'type':
-                'cipd',
-            'instance':
-                api.upload.cipd_package(
-                    'fuchsia/third_party/%s/%s' % (pkg_name, target_platform),
-                    pkg_dir, [api.upload.DirectoryPath(pkg_dir)],
-                    {'git_revision': revision},
-                    repository=repository,
-                    extra_tags={'version': clang_version})
-        },
-    })
+  isolated = api.upload.upload_isolated(pkg_dir)
 
   if prod:
+    api.upload.cipd_package(
+        'fuchsia/third_party/%s/%s' % (pkg_name, target_platform),
+        pkg_dir, [api.upload.DirectoryPath(pkg_dir)],
+        {'git_revision': revision},
+        repository=repository,
+        extra_tags={'version': clang_version})
+
     host = 'fuchsia.googlesource.com'
     project = 'fuchsia'
     refs = api.gitiles.refs('https://%s/%s' % (host, project))
@@ -492,7 +472,16 @@ def RunSteps(api, repository, revision, platform):
     # to build all of Fuchsia to check whether there are any regressions.
     api.scheduler.emit_trigger(
         api.scheduler.BuildbucketTrigger(
-            properties=properties,
+            properties={
+                'clang_toolchain': {
+                    'git_repository': repository,
+                    'git_revision': revision,
+                },
+                'build.clang_toolchain': {
+                    'type': 'isolated',
+                    'instance': isolated,
+                },
+            },
             tags={
                 'buildset':
                     'commit/gitiles/%s/%s/+/%s' % (host, project, revision),
