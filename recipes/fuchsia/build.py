@@ -106,8 +106,9 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
 
   checkout = api.checkout.from_spec(spec.checkout)
 
-  # TODO(garymm): assert spec.gcs_bucket set if upload_results set.
-  if spec.gcs_bucket and spec.checkout.upload_results:
+  if spec.checkout.upload_results:
+    assert spec.gcs_bucket, (
+        'gcs_bucket must be set if checkout.upload_results is')
     checkout.upload_results(spec.gcs_bucket, namespace=parent_id)
 
   # We can only derive repo from buildbucket when triggered in CI or CQ;
@@ -127,8 +128,11 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
           args=['--repo', repo_path],
       )
 
-  # TODO(garymm): assert spec.gcs_bucket set if upload_results set.
-  collect_build_metrics = spec.gcs_bucket and spec.build.upload_results
+  collect_build_metrics = False
+  if spec.build.upload_results:
+    assert spec.gcs_bucket, (
+        'gcs_bucket must be set if checkout.upload_results is')
+    collect_build_metrics = True
   # Build infratools.
   spec.build.universe_packages.append('//bundles:infratools')
   spec.build.ninja_targets.append('bundles:infratools')

@@ -125,8 +125,9 @@ def RunSteps(api, spec_remote):
         attributes=spec.checkout.attributes,
     )
 
-  # TODO(garymm): assert spec.gcs_bucket set if spec.checkout.upload_results.
-  if spec.gcs_bucket and spec.checkout.upload_results:
+  if spec.checkout.upload_results:
+    assert spec.gcs_bucket, (
+        'gcs_bucket must be set if checkout.upload_results is')
     checkout.upload_results(spec.gcs_bucket)
 
   # We can only derive repo from buildbucket when triggered in CI or CQ;
@@ -233,8 +234,8 @@ def RunSteps(api, spec_remote):
   api.artifacts.uuid = api.buildbucket_util.id
   api.artifacts.upload('upload artifacts', build=build)
 
-  # TODO(garymm): assert spec.gcs_bucket set if spec.build.upload_results set.
-  if spec.gcs_bucket and spec.build.upload_results:
+  if spec.build.upload_results:
+    assert spec.gcs_bucket, 'gcs_bucket must be set if build.upload_results is'
     build.upload_results(gcs_bucket=spec.gcs_bucket)
 
   shards = []
@@ -255,8 +256,8 @@ def RunSteps(api, spec_remote):
   if spec.build.run_tests:
     all_results = api.testing.test_from_spec(spec, build_artifacts)
 
-  # TODO(garymm): assert spec.gcs_bucket set if spec.test.upload_results set.
-  if spec.gcs_bucket and spec.test.upload_results:
+  if spec.test.upload_results:
+    assert spec.gcs_bucket, 'gcs_bucket must be set if test.upload_results is'
     for test_results in all_results:
       test_results.upload_results(
           gcs_bucket=spec.gcs_bucket,

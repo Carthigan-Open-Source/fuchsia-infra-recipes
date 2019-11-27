@@ -211,8 +211,8 @@ def run_test_steps(api, orchestration_inputs, spec):
       max_attempts=spec.test.max_attempts)
 
   # Upload test results
-  # TODO(garymm): assert spec.gcs_bucket set if spec.test.upload_results.
-  if spec.gcs_bucket and spec.test.upload_results:
+  if spec.test.upload_results:
+    assert spec.gcs_bucket, 'gcs_bucket must be set if test.upload_results is'
     for test_results in all_results:
       test_results.upload_results(
           gcs_bucket=spec.gcs_bucket,
