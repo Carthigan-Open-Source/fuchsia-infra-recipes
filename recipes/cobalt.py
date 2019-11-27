@@ -38,7 +38,7 @@ def RunSteps(api, manifest, remote):
   with api.context(cwd=api.path['start_dir'].join('cobalt')):
     api.step('setup', ['./cobaltb.py', 'setup'])
     api.step('build', ['./cobaltb.py', 'build'])
-    api.step('lint', ['./cobaltb.py', 'lint'])
+    api.step('lint', ['./cobaltb.py', 'lint', '--all'])
     api.step('test', ['./cobaltb.py', 'test'])
 
 

@@ -260,7 +260,8 @@
   {
     "cmd": [
       "./cobaltb.py",
-      "lint"
+      "lint",
+      "--all"
     ],
     "cwd": "[START_DIR]/cobalt",
     "name": "lint"
