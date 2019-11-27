@@ -10,6 +10,12 @@ from urlparse import urlparse
 
 from . import patch
 
+# Set as an output property and consumed by other recipes code and the results
+# uploader code in google3.
+# It's a monotonic integer that corresponds to integration revisions so we
+# can stuff our results into systems that expect Piper changelist numbers.
+REVISION_COUNT_PROPERTY = 'integration revision count'
+
 
 class CheckoutResults(object):
   """Represents a Fuchsia source checkout."""
@@ -53,10 +59,7 @@ class CheckoutResults(object):
           subpath=self._api.m.path.basename(self.snapshot_file),
           namespace=namespace,
       )
-      # This is consumed by the results uploader code in google3. It's a
-      # monotonic integer that corresponds to integration revisions so we
-      # can stuff our results into systems that expect Piper changelist numbers.
-      presentation.properties['integration revision count'] = int(
+      presentation.properties[REVISION_COUNT_PROPERTY] = int(
           self._api.m.git(
               '-C',
               self._root_dir.join('integration'),
@@ -93,6 +96,7 @@ class CheckoutApi(recipe_api.RecipeApi):
   """An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds."""
 
   CheckoutResults = CheckoutResults
+  REVISION_COUNT_PROPERTY = REVISION_COUNT_PROPERTY
 
   def __init__(self, *args, **kwargs):
     super(CheckoutApi, self).__init__(*args, **kwargs)

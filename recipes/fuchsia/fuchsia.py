@@ -43,6 +43,7 @@ DEPS = [
     'fuchsia/build',
     'fuchsia/build_input_resolver',
     'fuchsia/buildbucket_util',
+    'fuchsia/checkout',
     'fuchsia/fuchsia',
     'fuchsia/gitiles',
     'fuchsia/spec',
@@ -101,7 +102,13 @@ def RunSteps(api, spec_remote):
   with api.step.nest('build') as presentation:
     child_build = run_build_steps(api, presentation, spec_remote, spec_revision,
                                   orchestrator_id)
-    orchestration_inputs = collect_test_orchestration_inputs(api, child_build)
+    child_props = json_format.MessageToDict(child_build.output.properties)
+    orchestration_inputs = collect_test_orchestration_inputs(api, child_props)
+    # Copy to our own properties so the results uploader in google3 can find
+    # it without knowing about the child.
+    rev_count_prop = api.checkout.REVISION_COUNT_PROPERTY
+    if rev_count_prop in child_props:
+      presentation.properties[rev_count_prop] = child_props[rev_count_prop]
 
   # Configure context of uploaded artifacts for test task construction.
   api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
@@ -221,11 +228,12 @@ def run_test_steps(api, orchestration_inputs, spec):
       test_results.raise_failures()
 
 
-def collect_test_orchestration_inputs(api, build):
+def collect_test_orchestration_inputs(api, build_props):
   """Downloads isolated orchestration inputs from a build.
 
     Args:
-      build (Build): The Buildbucket build that produced the artifacts.
+      build_props (dict): The properties of the build that produced the test
+          orchestration inputs.
 
     Returns:
       FuchsiaBuildApi.TestOrchestrationInputs
@@ -233,9 +241,8 @@ def collect_test_orchestration_inputs(api, build):
     Raises:
       A StepFailure if the required HASH_PROPERTY is not found.
   """
-  props = json_format.MessageToDict(build.output.properties)
   prop_name = api.build.TestOrchestrationInputs.HASH_PROPERTY
-  orchestration_inputs_hash = props.get(prop_name)
+  orchestration_inputs_hash = build_props.get(prop_name)
   if not orchestration_inputs_hash:
     raise api.step.StepFailure('no `%s` property found' % prop_name)
   return api.build.TestOrchestrationInputs.download(api,
@@ -398,7 +405,10 @@ def GenTests(api):
               api=api,
               build=ci_build_message(
                   api=api,
-                  output_props={'test_orchestration_inputs_hash': 'abc'},
+                  output_props={
+                      'integration revision count': 1,
+                      'test_orchestration_inputs_hash': 'abc',
+                  },
                   status='SUCCESS',
               ),
           ),
