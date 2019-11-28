@@ -219,7 +219,7 @@ def run_test_steps(api, orchestration_inputs, spec):
           upload_to_catapult=(not tryjob and spec.test.upload_to_catapult),
       )
 
-    # TODO(garymm): Support processing test coverage.
+    # TODO(41752): Support processing test coverage.
 
   # Raise test failures
   with api.step.defer_results():
