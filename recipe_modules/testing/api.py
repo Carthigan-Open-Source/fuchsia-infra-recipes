@@ -1281,16 +1281,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       with_cipd_ensure_file(ensure_file)
     )) #yapf: disable
 
-  def _construct_device_task_request(self,
-                                     task_name,
-                                     device_type,
-                                     build_artifacts,
-                                     pool,
-                                     pave,
-                                     timeout_secs,
+  def _construct_device_task_request(self, task_name, device_type,
+                                     build_artifacts, pool, pave, timeout_secs,
                                      swarming_expiration_timeout_secs,
-                                     swarming_io_timeout_secs,
-                                     extra_dimensions=None):
+                                     swarming_io_timeout_secs):
     """Constructs a Swarming task request to run Fuchsia tests on a device.
 
     Expects the build and artifacts to be at the same place they were at
@@ -1302,16 +1296,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       pave (bool): Whether or not the build artifacts should be paved.
       timeout_secs (int): The amount of seconds to wait for the tests to execute
         before giving up.
-      extra_dimensions (dict): Additional dimensions for swarming allocation
 
     Returns:
       An api.swarming.TaskRequest representing the swarming task request.
     """
-    # TODO(BLD-253): images in doc string should point to the schema once there is one.
-    # TODO(fxb/22980): Remove "extra_dimensions" once garnet-perf doesn't need
-    #                  it anymore.
-    extra_dimensions = extra_dimensions or {}
-
     # Construct the botanist command.
     botanist_cmd = [
       './botanist',
@@ -1348,7 +1336,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         'pool': pool,
         'device_type': device_type,
     }
-    dimensions.update(extra_dimensions)
 
     env_name = '%s-%s' % (device_type, build_artifacts.target)
     tags = {'test_environment_name': [env_name]}
@@ -1514,7 +1501,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       swarming_io_timeout_secs=5 * 60,
       pave=True,
       requires_secrets=False,
-      extra_dimensions=None,
       overwrite_summary=True,
   ):
     """Returns 3-tuple of functions to launch Fuchsia tests, wait for them to
@@ -1530,7 +1516,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         if device_type != 'QEMU'.
       pave (bool): Whether to pave the image to disk. Ignored if device_type ==
         'QEMU'.
-      extra_dimensions (dict): Additional dimensions for swarming allocation
       overwrite_summary (bool): Whether to overwrite the name and label
         fields in summary.json based on tests.json. This should *only* be
         used by fuchsia_perf; do NOT add any new dependencies on this.
@@ -1550,10 +1535,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     """
     assert test_cmds
     assert device_type
-
-    # TODO(fxb/22980): Remove "extra_dimensions" once garnet-perf doesn't need
-    #                  it anymore.
-    extra_dimensions = extra_dimensions or {}
 
     self.m.minfs.minfs_path = build_artifacts.minfs
     self.m.zbi.zbi_path = build_artifacts.zbi
@@ -1610,7 +1591,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           timeout_secs=timeout_secs,
           swarming_expiration_timeout_secs=swarming_expiration_timeout_secs,
           swarming_io_timeout_secs=swarming_io_timeout_secs,
-          extra_dimensions=extra_dimensions,
       )
 
     # This directory gets passed into `collect()`, but unfortunately the
