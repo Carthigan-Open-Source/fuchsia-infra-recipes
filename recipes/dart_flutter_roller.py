@@ -1,7 +1,7 @@
 # Copyright 2018 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""Recipe for automatically updating Flutter, flutter/engine, Skia and Dart."""
+"""Recipe for automatically updating Flutter and Dart."""
 
 from collections import OrderedDict
 
@@ -51,8 +51,6 @@ PROPERTIES = {
             default='topaz/dart_third_party_pkg'),
     'revision':
         Property(kind=str, help='flutter/flutter revision', default=''),
-    'skia_manifest':
-        Property(kind=str, help='Jiri manifest for skia', default='topaz/skia'),
     'prebuilt_manifest':
         Property(
             kind=str,
@@ -84,14 +82,14 @@ PROPERTIES = {
 }
 
 FLUTTER_NAME = 'external/github.com/flutter/flutter'
-ENGINE_NAME = 'external/github.com/flutter/engine'
+ENGINE_REMOTE = 'https://chromium.googlesource.com/external/github.com/flutter/engine'
 DART_SDK_NAME = 'dart/sdk'
 DART_SDK_PKG_NAME = 'fuchsia/dart-sdk/${platform}'
-FLUTTER_CIPD_PACKAGES = [
-    'flutter/fuchsia', 'flutter/fuchsia-debug-symbols-x64',
-    'flutter/fuchsia-debug-symbols-arm64', 'flutter/sky_engine'
+DEBUG_SYMBOL_PACKAGES = [
+    'flutter/fuchsia-debug-symbols-x64', 'flutter/fuchsia-debug-symbols-arm64'
 ]
-SKIA_NAME = 'external/skia.googlesource.com/skia'
+FLUTTER_CIPD_PACKAGES = ['flutter/fuchsia', 'flutter/sky_engine'
+                        ] + DEBUG_SYMBOL_PACKAGES
 THIRD_PARTY_DART_PKG_NAME = 'third_party/dart-pkg'
 THIRD_PARTY_DART_PKG_PATH = ['third_party', 'dart-pkg', 'pub']
 
@@ -245,15 +243,14 @@ def update_3p_dart_packages(api, jiri_manifest, local_manifest):
 
 def update_deps(api, updated_deps, manifest_path, flutter_revision,
                 flutter_manifest_path, dart_manifest_path,
-                dart_third_party_pkg_manifest_path, skia_manifest_path,
-                prebuilt_manifest_path):
+                dart_third_party_pkg_manifest_path, prebuilt_manifest_path):
   """Updates dart- and flutter-related dependencies to be reflected in the roll.
 
     This method makes local changes to a checked out manifest repo.
 
     Args:
-      updated_deps (OrderedDict): A dictionary mapping project name to a
-        formatted log of the corresponding changes.
+      updated_deps (OrderedDict): A dictionary mapping project/package name to
+        a formatted log of the corresponding changes.
       manifest_path (Path): The path to the main checked out manifest.
       flutter_revision (str): The revision at which to checkout out
         flutter/flutter.
@@ -292,36 +289,23 @@ def update_deps(api, updated_deps, manifest_path, flutter_revision,
 
   # Attempt to update the manifest with a new engine revision.
   with api.step.nest('flutter/engine'):
-    engine_remote = api.auto_roller.update_manifest_project(
-        manifest=flutter_manifest_path,
-        project_name=ENGINE_NAME,
-        revision=engine_revision,
-        updated_deps=updated_deps,
-    )
-
     # Get the flutter/engine dependency on Dart & Skia.
     engine_path = sandbox_dir.join('engine')
+
     api.git.checkout(
-        url=engine_remote,
+        url=ENGINE_REMOTE,
         path=engine_path,
         ref=engine_revision,
     )
 
     # Update flutter prebuilts
     for prebuilt in FLUTTER_CIPD_PACKAGES:
-      api.jiri.edit_manifest(
+      api.auto_roller.update_manifest_package(
           manifest=prebuilt_manifest_path,
-          packages=[(prebuilt, 'git_revision:%s' % engine_revision)])
-
-  with api.step.nest('skia'):
-    skia_revision = extract_dependency_version_from_deps(
-        api, engine_path.join('DEPS'), 'skia')
-    api.auto_roller.update_manifest_project(
-        manifest=skia_manifest_path,
-        project_name=SKIA_NAME,
-        revision=skia_revision,
-        updated_deps=updated_deps,
-    )
+          package_name=prebuilt,
+          version='git_revision:%s' % engine_revision,
+          updated_deps=updated_deps,
+      )
 
   with api.step.nest('dart sdk'):
     dart_revision = extract_dependency_version_from_deps(
@@ -467,9 +451,8 @@ def fetch_and_upload_debug_symbols(api, project, import_in, remote, project_dir,
 
 
 def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
-             dart_third_party_pkg_manifest, skia_manifest, prebuilt_manifest,
-             lockfiles, enforce_locks, debug_symbol_attribute,
-             debug_symbol_gcs_buckets):
+             dart_third_party_pkg_manifest, prebuilt_manifest, lockfiles,
+             enforce_locks, debug_symbol_attribute, debug_symbol_gcs_buckets):
   with api.context(infra_steps=True):
     api.jiri.init(use_lock_file=enforce_locks)
     api.jiri.import_manifest(
@@ -485,7 +468,6 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
     manifest_path = manifest_repo.join(manifest)
     flutter_manifest_path = manifest_repo.join(*flutter_manifest.split('/'))
     dart_manifest_path = manifest_repo.join(*dart_manifest.split('/'))
-    skia_manifest_path = manifest_repo.join(*skia_manifest.split('/'))
     dart_third_party_pkg_manifest_path = manifest_repo.join(
         *dart_third_party_pkg_manifest.split('/'))
     prebuilt_manifest_path = manifest_repo.join(*prebuilt_manifest.split('/'))
@@ -493,8 +475,7 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
     updated_deps = OrderedDict()
     update_deps(api, updated_deps, manifest_path, flutter_revision,
                 flutter_manifest_path, dart_manifest_path,
-                dart_third_party_pkg_manifest_path, skia_manifest_path,
-                prebuilt_manifest_path)
+                dart_third_party_pkg_manifest_path, prebuilt_manifest_path)
     # Update lockfiles
     with api.context(cwd=manifest_repo):
       for lock_entry in lockfiles:
@@ -505,9 +486,10 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
     if updated_deps:
       rolled = roll_changes(api, updated_deps)
 
-      # If roll succeeded, upload any debug symbols that were rolled.
+      # If debug symbol packages were rolled, upload debug symbols.
       # TODO(fxb/37432): Upload debug symbols with artifactory.
-      if rolled and ENGINE_NAME in updated_deps and debug_symbol_gcs_buckets:
+      packages_updated = set(DEBUG_SYMBOL_PACKAGES).issubset(updated_deps)
+      if rolled and packages_updated and debug_symbol_gcs_buckets:
         with api.step.nest('fetch and upload debug symbols'):
           fetch_and_upload_debug_symbols(
               api=api,
@@ -524,14 +506,16 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
 def GenTests(api):
   project_names = {
       'flutter/flutter': FLUTTER_NAME,
-      'flutter/engine': ENGINE_NAME,
-      'skia': SKIA_NAME,
       'dart sdk': DART_SDK_NAME,
       'third-party dart packages': THIRD_PARTY_DART_PKG_NAME,
   }
   noop_edit = lambda name: api.step_data(
       '%s.jiri edit %s' % (name, project_names[name]),
       api.json.output({'projects': []}),
+  )
+  noop_package_edit = lambda name: api.step_data(
+      'flutter/engine.jiri edit %s' % name,
+      api.json.output({'packages': []}),
   )
 
   def log_data(name):
@@ -548,17 +532,6 @@ def GenTests(api):
       nesting='flutter/flutter')
   flutter_log_data = log_data('flutter/flutter')
 
-  engine_check_data = api.jiri.read_manifest_element(
-      api=api,
-      manifest='topaz/flutter',
-      element_name=ENGINE_NAME,
-      element_type='project',
-      test_output={
-          'remote': 'https://fuchsia.googlesource.com/third_party/flutter',
-      },
-      nesting='flutter/engine')
-  engine_log_data = log_data('flutter/engine')
-
   dart_sdk_check_data = api.jiri.read_manifest_element(
       api=api,
       manifest='topaz/dart',
@@ -569,17 +542,6 @@ def GenTests(api):
       },
       nesting='dart sdk')
   dart_sdk_log_data = log_data('dart sdk')
-
-  skia_check_data = api.jiri.read_manifest_element(
-      api=api,
-      manifest='topaz/skia',
-      element_name=SKIA_NAME,
-      element_type='project',
-      test_output={
-          'remote': 'https://fuchsia.googlesource.com/third_party/skia',
-      },
-      nesting='skia')
-  skia_log_data = log_data('skia')
 
   third_party_dart_pkg_check_data = api.jiri.read_manifest_element(
       api=api,
@@ -601,63 +563,33 @@ def GenTests(api):
 
   yield (api.test('flutter/flutter only') + api.properties(
       revision='abc123', debug_symbol_gcs_buckets=('foo-bucket', 'bar-bucket'))
-         + flutter_check_data + flutter_log_data + engine_check_data +
-         skia_check_data + dart_sdk_check_data +
-         third_party_dart_pkg_check_data + noop_edit('flutter/engine') +
-         noop_edit('skia') + noop_edit('dart sdk') +
+         + flutter_check_data + flutter_log_data + dart_sdk_check_data +
+         third_party_dart_pkg_check_data + noop_edit('dart sdk') +
          noop_edit('third-party dart packages') +
-         api.auto_roller.success_step_data())
-
-  yield (api.test('flutter/flutter and flutter/engine') +
-         api.properties(revision='abc123') + flutter_check_data +
-         flutter_log_data + engine_check_data + engine_log_data +
-         dart_sdk_check_data + third_party_dart_pkg_check_data +
-         noop_edit('dart sdk') + skia_check_data + noop_edit('skia') +
-         noop_edit('third-party dart packages') +
-         api.auto_roller.success_step_data())
-
-  yield (api.test('flutter/flutter, flutter/engine and skia') +
-         api.properties(revision='abc123') + flutter_check_data +
-         flutter_log_data + engine_check_data + engine_log_data +
-         dart_sdk_check_data + noop_edit('dart sdk') + skia_check_data +
-         skia_log_data + third_party_dart_pkg_check_data +
-         noop_edit('third-party dart packages') +
+         noop_package_edit('flutter/fuchsia-debug-symbols-x64') +
          api.auto_roller.success_step_data())
 
   yield (api.test('cannot find dart version') +
          api.properties(revision='abc123') + flutter_check_data +
-         flutter_log_data + engine_check_data + engine_log_data +
-         skia_check_data + skia_log_data +
-         api.step_data('dart sdk.read DEPS file for dart',
-                       api.raw_io.output_text('stuff')))
+         flutter_log_data + api.step_data('dart sdk.read DEPS file for dart',
+                                          api.raw_io.output_text('stuff')))
 
-  yield (api.test('flutter/flutter, flutter/engine, and dart') +
+  yield (api.test('flutter/flutter and dart') +
          api.properties(revision='abc123') + flutter_check_data +
-         flutter_log_data + engine_check_data + engine_log_data +
-         dart_sdk_check_data + dart_sdk_log_data + skia_check_data +
-         noop_edit('skia') + third_party_dart_pkg_check_data +
-         third_party_dart_pkg_log_data + api.auto_roller.success_step_data())
-
-  yield (api.test('flutter/flutter, flutter/engine, skia and dart') +
-         api.properties(revision='abc123') + flutter_check_data +
-         flutter_log_data + engine_check_data + engine_log_data +
-         dart_sdk_check_data + dart_sdk_log_data + skia_check_data +
-         skia_log_data + third_party_dart_pkg_check_data +
-         third_party_dart_pkg_log_data + api.auto_roller.success_step_data())
+         flutter_log_data + dart_sdk_check_data + dart_sdk_log_data +
+         third_party_dart_pkg_check_data + third_party_dart_pkg_log_data +
+         api.auto_roller.success_step_data())
 
   yield (api.test('no revision') + flutter_check_data + flutter_log_data +
-         engine_check_data + engine_log_data + dart_sdk_check_data +
-         dart_sdk_log_data + skia_check_data + skia_log_data +
+         dart_sdk_check_data + dart_sdk_log_data +
          third_party_dart_pkg_check_data + third_party_dart_pkg_log_data +
          api.auto_roller.success_step_data() +
          api.buildbucket.ci_build(revision='321abc'))
 
   yield (api.test('with debug symbols') + api.properties(
       revision='abc123', debug_symbol_gcs_buckets=('foo-bucket', 'bar-bucket'))
-         + flutter_check_data + flutter_log_data + engine_check_data +
-         engine_log_data + dart_sdk_check_data +
+         + flutter_check_data + flutter_log_data + dart_sdk_check_data +
          third_party_dart_pkg_check_data + noop_edit('dart sdk') +
-         skia_check_data + noop_edit('skia') +
          noop_edit('third-party dart packages') +
          api.auto_roller.success_step_data() + api.jiri.read_manifest_element(
              api,
@@ -675,7 +607,7 @@ def GenTests(api):
              'flutter/fuchsia-debug-symbols-arm64',
              test_output={
                  'path': 'prebuilt/build_ids/arm64/flutter',
-                 'attributes': 'debug-symbols,debug-symbols-amd64',
+                 'attributes': 'debug-symbols,debug-symbols-arm64',
              },
              nesting='fetch and upload debug symbols') +
          api.jiri.read_manifest_element(

@@ -558,166 +558,6 @@
     "name": "flutter/engine"
   },
   {
-    "cmd": [],
-    "name": "flutter/engine.read_manifest_external/github.com/flutter/engine",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/jiri/jiri",
-      "manifest",
-      "-vv",
-      "-time",
-      "-j=50",
-      "-element",
-      "external/github.com/flutter/engine",
-      "-template",
-      "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
-      "[START_DIR]/integration/topaz/flutter"
-    ],
-    "infra_step": true,
-    "name": "flutter/engine.read_manifest_external/github.com/flutter/engine.jiri manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/third_party/flutter\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/jiri/jiri",
-      "edit",
-      "-vv",
-      "-time",
-      "-j=50",
-      "-json-output",
-      "/path/to/tmp/json",
-      "-project",
-      "external/github.com/flutter/engine=xyz000",
-      "[START_DIR]/integration/topaz/flutter"
-    ],
-    "infra_step": true,
-    "name": "flutter/engine.jiri edit external/github.com/flutter/engine",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"def456\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"old_revision\": \"abc123\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/gitiles/gitiles",
-      "log",
-      "-json-output",
-      "/path/to/tmp/json",
-      "https://fuchsia.googlesource.com/third_party/flutter",
-      "abc123..def456"
-    ],
-    "infra_step": true,
-    "name": "flutter/engine.log external/github.com/flutter/engine",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"author\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"email\": \"fake_A@fake_0.email.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"Fake A\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"time\": \"Mon Jan 01 00:00:00 2015\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"committer\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"email\": \"fake_A@fake_0.email.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"Fake A\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"time\": \"Mon Jan 01 00:00:00 2015\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"id\": \"3e30158f2a7caccb7a9f6632a60011e7a44e1e5c\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"message\": \"fake A msg 0\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"parents\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"83a7614b3b60951511be50db1b9561daff4bb447\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"tree\": \"1b6412b24ec3add84836c8fdd1af5ac8e35b61d9\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"tree_diff\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"new_id\": \"8bea05ad53680fce6937543f0d98cd48e295b8ff\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"new_mode\": 33188, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"new_path\": \"a.py\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"old_id\": \"0000000000000000000000000000000000000000\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"old_mode\": 0, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"type\": \"add\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"author\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"email\": \"fake_A@fake_1.email.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"Fake A\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"time\": \"Mon Jan 01 00:00:00 2015\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"committer\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"email\": \"fake_A@fake_1.email.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"Fake A\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"time\": \"Mon Jan 01 00:00:00 2015\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"id\": \"3380b83c11e029b7291c83c44e7b1ce09d465fd1\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"message\": \"fake A msg 1\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"parents\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"8675a52c73c701cb0b2c48f5ed4a9058c624e6cd\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"tree\": \"a1b1e6aa501915989b45a95e1224ec2a88655eb3\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"tree_diff\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"new_id\": \"06bc4c79002f278528aaddae4e056a11f58c19ad\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"new_mode\": 33188, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"new_path\": \"b.py\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"old_id\": \"0000000000000000000000000000000000000000\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"old_mode\": 0, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"type\": \"add\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"author\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"email\": \"fake_A@fake_2.email.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"Fake A\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"time\": \"Mon Jan 01 00:00:00 2015\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"committer\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"email\": \"fake_A@fake_2.email.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"Fake A\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"time\": \"Mon Jan 01 00:00:00 2015\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"id\": \"363caa907186de786cb5292cd1ab7245da954815\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"message\": \"fake A msg 2\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"parents\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"255c6325c4c654e17e6b35142e3912c86f1718f2\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"tree\": \"e84d4ad259e69da73d2b842e2b9709f08e8b22bd\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"tree_diff\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"new_id\": \"d7f478bf423219f2f47c1a6ed344fc597a8bf18f\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"new_mode\": 33188, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"new_path\": \"c.py\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"old_id\": \"0000000000000000000000000000000000000000\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"old_mode\": 0, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"type\": \"add\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
     "cmd": [
       "vpython",
       "-u",
@@ -753,7 +593,7 @@
       "remote",
       "add",
       "origin",
-      "https://fuchsia.googlesource.com/third_party/flutter"
+      "https://chromium.googlesource.com/external/github.com/flutter/engine"
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
@@ -779,7 +619,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter"
+      "[CACHE]/git/chromium.googlesource.com-external-github.com-flutter-engine"
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
     "infra_step": true,
@@ -794,7 +634,7 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
+    "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-flutter-engine",
     "infra_step": true,
     "name": "flutter/engine.cache.git init",
     "~followup_annotations": [
@@ -806,9 +646,9 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://fuchsia.googlesource.com/third_party/flutter"
+      "https://chromium.googlesource.com/external/github.com/flutter/engine"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
+    "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-flutter-engine",
     "infra_step": true,
     "name": "flutter/engine.cache.remote set-url",
     "~followup_annotations": [
@@ -824,7 +664,7 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
+    "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-flutter-engine",
     "infra_step": true,
     "name": "flutter/engine.cache.git config",
     "~followup_annotations": [
@@ -839,7 +679,7 @@
       "--tags",
       "origin"
     ],
-    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
+    "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-flutter-engine",
     "infra_step": true,
     "name": "flutter/engine.cache.git fetch",
     "~followup_annotations": [
@@ -873,7 +713,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter/objects\n",
+      "[CACHE]/git/chromium.googlesource.com-external-github.com-flutter-engine/objects\n",
       "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine/.git/objects/info/alternates"
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
@@ -881,7 +721,7 @@
     "name": "flutter/engine.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-flutter/objects@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/chromium.googlesource.com-external-github.com-flutter-engine/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -990,81 +830,16 @@
       "[START_DIR]/integration/fuchsia/prebuilts"
     ],
     "infra_step": true,
-    "name": "flutter/engine.jiri edit",
+    "name": "flutter/engine.jiri edit flutter/fuchsia",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"imports\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@  \"packages\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"flutter/fuchsia\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"git_revision:xyz000\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"git_revision:def456\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"git_revision:abc123\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ], @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"projects\": []@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/jiri/jiri",
-      "edit",
-      "-vv",
-      "-time",
-      "-j=50",
-      "-json-output",
-      "/path/to/tmp/json",
-      "-package",
-      "flutter/fuchsia-debug-symbols-x64=git_revision:xyz000",
-      "[START_DIR]/integration/fuchsia/prebuilts"
-    ],
-    "infra_step": true,
-    "name": "flutter/engine.jiri edit (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"imports\": [], @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"packages\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"flutter/fuchsia-debug-symbols-x64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"git_revision:xyz000\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ], @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"projects\": []@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/jiri/jiri",
-      "edit",
-      "-vv",
-      "-time",
-      "-j=50",
-      "-json-output",
-      "/path/to/tmp/json",
-      "-package",
-      "flutter/fuchsia-debug-symbols-arm64=git_revision:xyz000",
-      "[START_DIR]/integration/fuchsia/prebuilts"
-    ],
-    "infra_step": true,
-    "name": "flutter/engine.jiri edit (3)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"imports\": [], @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"packages\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"flutter/fuchsia-debug-symbols-arm64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"git_revision:xyz000\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ], @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"projects\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -1083,72 +858,16 @@
       "[START_DIR]/integration/fuchsia/prebuilts"
     ],
     "infra_step": true,
-    "name": "flutter/engine.jiri edit (4)",
+    "name": "flutter/engine.jiri edit flutter/sky_engine",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"imports\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@  \"packages\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"flutter/sky_engine\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"git_revision:xyz000\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"git_revision:def456\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"git_revision:abc123\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ], @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"projects\": []@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "skia"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine/DEPS",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "skia.read DEPS file for skia",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@DEPS@'skia_revision': 'abcdeabcdeabcdeabcdeabcdeabcdeabcdeabcde'@@@",
-      "@@@STEP_LOG_END@DEPS@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "skia.read_manifest_external/skia.googlesource.com/skia",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/jiri/jiri",
-      "manifest",
-      "-vv",
-      "-time",
-      "-j=50",
-      "-element",
-      "external/skia.googlesource.com/skia",
-      "-template",
-      "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
-      "[START_DIR]/integration/topaz/skia"
-    ],
-    "infra_step": true,
-    "name": "skia.read_manifest_external/skia.googlesource.com/skia.jiri manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/third_party/skia\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -1162,17 +881,49 @@
       "-j=50",
       "-json-output",
       "/path/to/tmp/json",
-      "-project",
-      "external/skia.googlesource.com/skia=abcdeabcdeabcdeabcdeabcdeabcdeabcdeabcde",
-      "[START_DIR]/integration/topaz/skia"
+      "-package",
+      "flutter/fuchsia-debug-symbols-x64=git_revision:xyz000",
+      "[START_DIR]/integration/fuchsia/prebuilts"
     ],
     "infra_step": true,
-    "name": "skia.jiri edit external/skia.googlesource.com/skia",
+    "name": "flutter/engine.jiri edit flutter/fuchsia-debug-symbols-x64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@manifest up-to-date, nothing to roll@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"projects\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"packages\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"git_revision:def456\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"git_revision:abc123\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "edit",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-json-output",
+      "/path/to/tmp/json",
+      "-package",
+      "flutter/fuchsia-debug-symbols-arm64=git_revision:xyz000",
+      "[START_DIR]/integration/fuchsia/prebuilts"
+    ],
+    "infra_step": true,
+    "name": "flutter/engine.jiri edit flutter/fuchsia-debug-symbols-arm64",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"packages\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"git_revision:def456\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"git_revision:abc123\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -1859,7 +1610,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Update external/github.com/flutter/flutter, external/github.com/flutter/engine\n\nexternal/github.com/flutter/flutter abc123..def456 (3 commits)\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\nexternal/github.com/flutter/engine abc123..def456 (3 commits)\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\n\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc123\n",
+      "[roll] Update external/github.com/flutter/flutter, flutter/fuchsia, flutter/sky_engine, flutter/fuchsia-debug-symbols-x64, flutter/fuchsia-debug-symbols-arm64\n\nexternal/github.com/flutter/flutter abc123..def456 (3 commits)\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\nflutter/fuchsia git_revision:abc123..git_revision:def456\n\nflutter/sky_engine git_revision:abc123..git_revision:def456\n\nflutter/fuchsia-debug-symbols-x64 git_revision:abc123..git_revision:def456\n\nflutter/fuchsia-debug-symbols-arm64 git_revision:abc123..git_revision:def456\n\n\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc123\n",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",
@@ -3340,6 +3091,37 @@
   },
   {
     "cmd": [],
+    "name": "fetch and upload debug symbols.read_manifest_flutter/sky_engine",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "manifest",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-element",
+      "flutter/sky_engine",
+      "-template",
+      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\"\n      }\n      ",
+      "fuchsia/prebuilts"
+    ],
+    "cwd": "[START_DIR]/integration",
+    "infra_step": true,
+    "name": "fetch and upload debug symbols.read_manifest_flutter/sky_engine.jiri manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"path\": \"prebuilt/sky_engine\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "fetch and upload debug symbols.read_manifest_flutter/fuchsia-debug-symbols-x64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -3439,7 +3221,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"attributes\": \"debug-symbols,debug-symbols-amd64\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"attributes\": \"debug-symbols,debug-symbols-arm64\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"path\": \"prebuilt/build_ids/arm64/flutter\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -3484,37 +3266,6 @@
       "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "fetch and upload debug symbols.read_manifest_flutter/sky_engine",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/jiri/jiri",
-      "manifest",
-      "-vv",
-      "-time",
-      "-j=50",
-      "-element",
-      "flutter/sky_engine",
-      "-template",
-      "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\"\n      }\n      ",
-      "fuchsia/prebuilts"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "infra_step": true,
-    "name": "fetch and upload debug symbols.read_manifest_flutter/sky_engine.jiri manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"path\": \"prebuilt/sky_engine\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
