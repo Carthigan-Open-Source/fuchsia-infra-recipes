@@ -142,22 +142,10 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
   ninja_targets = list(ninja_targets)
   ninja_targets.append(snapshot_target)
 
-  # We use dummy arguments here that get passed to catapult_converter
-  # because the perfcompare bot does not use the Catapult Dashboard
-  # files that catapult_converter produces.
   test_cmds = [
       ' '.join([
           '/pkgfs/packages/fuchsia_benchmarks/0/bin/benchmarks_perfcompare.sh',
-          api.testing.results_dir_on_target,
-          '--catapult-converter-args',
-          '--bots',
-          'dummy_bots',
-          '--masters',
-          'dummy_masters',
-          '--execution-timestamp-ms',
-          '1',  # Dummy timestamp
-          '--log-url',
-          'dummy_url'
+          api.testing.results_dir_on_target
       ])
   ]
 
