@@ -9,7 +9,7 @@ import argparse
 import platform
 import sys
 
-EXTRA_TOOLS = ['clippy', 'miri']
+EXTRA_TOOLS = ['cargo', 'clippy', 'miri']
 DEFAULT_TOOLS = ['cargo', 'rls', 'rustfmt', 'cargo-fmt', 'src']
 
 FUCHSIA_TRIPLE_TO_ARCH = {
