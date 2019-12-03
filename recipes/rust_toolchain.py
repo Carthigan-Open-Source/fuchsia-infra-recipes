@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building Rust toolchain."""
 
+from recipe_engine.config import Enum
 from recipe_engine.recipe_api import Property
 
 import re
@@ -35,6 +36,8 @@ PLATFORM_TO_TRIPLE = {
 }
 PLATFORMS = PLATFORM_TO_TRIPLE.keys()
 
+PACKAGES = ['rust', 'rust_extra_tools']
+
 PROPERTIES = {
     'repository':
         Property(
@@ -45,10 +48,14 @@ PROPERTIES = {
         Property(kind=str, help='Git branch', default='refs/heads/master'),
     'revision':
         Property(kind=str, help='Revision', default=None),
+    'package':
+        Property(
+            kind=Enum(*PACKAGES), help='Which package to build',
+            default='rust'),
 }
 
 
-def RunSteps(api, repository, branch, revision):
+def RunSteps(api, repository, branch, revision, package):
   api.goma.ensure()
 
   if not revision:
@@ -129,7 +136,7 @@ def RunSteps(api, repository, branch, revision):
             host_sysroot,
             '--goma-dir',
             api.goma.goma_dir,
-        ],
+        ] + (['--extra-tools-only'] if package == 'rust_extra_tools' else []),
         stdout=api.raw_io.output(leak_to=build_dir.join(config_file)))
 
     env_data = api.python(
@@ -179,7 +186,7 @@ def RunSteps(api, repository, branch, revision):
   version = m.group(1)
 
   api.upload.cipd_package(
-      'fuchsia/rust/${platform}',
+      'fuchsia/%s/${platform}' % package,
       pkg_dir, [api.upload.DirectoryPath(pkg_dir)], {'git_revision': revision},
       repository=repository,
       extra_tags={'version': version})
@@ -188,10 +195,13 @@ def RunSteps(api, repository, branch, revision):
 def GenTests(api):
   revision = '75b05681239cb309a23fcb4f8864f177e5aa62da'
   for platform in ('linux', 'mac'):
-    yield (api.test(platform) + api.platform.name(platform) +
-           api.gitiles.refs('refs', ('refs/heads/master', revision)))
-    yield (api.test(platform + '_new') + api.platform.name(platform) +
-           api.gitiles.refs('refs', ('refs/heads/master', revision)) +
-           api.step_data(
-               'cipd search fuchsia/rust/${platform} ' + 'git_revision:' +
-               revision, api.json.output({'result': []})))
+    for package in ('rust', 'rust_extra_tools'):
+      yield (api.test('%s_%s' % (package, platform)) +
+             api.platform.name(platform) + api.properties(package=package) +
+             api.gitiles.refs('refs', ('refs/heads/master', revision)))
+      yield (api.test('%s_%s_new' % (package, platform)) +
+             api.platform.name(platform) + api.properties(package=package) +
+             api.gitiles.refs('refs', ('refs/heads/master', revision)) +
+             api.step_data(
+                 'cipd search fuchsia/%s/${platform} ' % package +
+                 'git_revision:' + revision, api.json.output({'result': []})))

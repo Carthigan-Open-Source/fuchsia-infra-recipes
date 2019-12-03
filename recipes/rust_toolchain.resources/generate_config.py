@@ -9,6 +9,10 @@ import argparse
 import platform
 import sys
 
+EXTRA_TOOLS = ['clippy-driver', 'cargo-clippy', 'miri', 'cargo-miri']
+# For now we still build all tools by default (EXTRA_TOOLS will get removed in the future).
+DEFAULT_TOOLS = ['cargo', 'rls', 'rustfmt', 'cargo-fmt', 'src'] + EXTRA_TOOLS
+
 FUCHSIA_TRIPLE_TO_ARCH = {
     'x86_64-fuchsia': 'x64',
     'aarch64-fuchsia': 'arm64',
@@ -32,6 +36,7 @@ target = [{target}]
 docs = false
 extended = true
 cargo-native-static = true
+tools = [{tools}]
 
 [install]
 prefix = "{prefix}"
@@ -57,6 +62,11 @@ ranlib = "{ranlib}"
 
 def generate_config_toml(args):
   targets = FUCHSIA_TRIPLES + args.targets.split(',')
+  tools = EXTRA_TOOLS if args.extra_tools_only else args.tools.split(',')
+
+  def string_list(items):
+    return ', '.join('"%s"' % item for item in items)
+
   config_toml = BUILD_CONFIG.format(
       prefix=args.prefix,
       gomacc_quote=('"%s"' % path.join(args.goma_dir, 'gomacc'))
@@ -65,9 +75,10 @@ def generate_config_toml(args):
       cflags='--sysroot=%s' % args.host_sysroot,
       cxxflags='--sysroot=%s' % args.host_sysroot,
       ldflags='--sysroot=%s' % args.host_sysroot +
-      (' -L%s' %
-       path.join(args.clang_prefix, 'lib') if args.is_mac else ' -static-libstdc++'),
-      target=', '.join('"%s"' % t for t in targets),
+      (' -L%s' % path.join(args.clang_prefix, 'lib')
+       if args.is_mac else ' -static-libstdc++'),
+      target=string_list(targets),
+      tools=string_list(tools),
   )
   for target in targets:
     config_toml += TARGET_CONFIG.format(
@@ -192,6 +203,15 @@ def main():
       default=not is_mac,
       action='store_true',
       help='enable thinlto')
+  parser_config.add_argument(
+      '--extra-tools-only',
+      help='build extra tools (%s); overrides --tools' % ', '.join(EXTRA_TOOLS),
+      default=False,
+      action='store_true')
+  parser_config.add_argument(
+      '--tools',
+      help='comma-separated list of tools to build; ignored if --extra-tools-only is used',
+      default=','.join(DEFAULT_TOOLS))
   parser_config.set_defaults(func=generate_config_toml)
   parser_config.set_defaults(is_mac=is_mac)
 
