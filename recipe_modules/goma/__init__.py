@@ -27,8 +27,12 @@ PROPERTIES = {
             kind=ConfigGroup(
                 # Path to goma directory.
                 goma_dir=Single(str),
+                # Remote goma server.
+                server=Single(str),
                 # How many jobs to run in parallel.
                 jobs=Single(int),
+                # Whether or not to use arbitrary toolchain support.
+                enable_arbritrary_toolchains=Single(bool),
                 # Whether or not to use deps cache.
                 deps_cache=Single(bool),
                 # Whether or not to use local cache.

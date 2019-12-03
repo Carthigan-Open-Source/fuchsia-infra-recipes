@@ -22,8 +22,11 @@ class GomaApi(recipe_api.RecipeApi):
 
     self._goma_ctl_env = {}
     self._is_local = 'goma_dir' in goma_properties
+    self._enable_arbritrary_toolchains = goma_properties.get(
+        'enable_arbritrary_toolchains', False)
     self._goma_dir = goma_properties.get('goma_dir', None)
     self._jobs = goma_properties.get('jobs', None)
+    self._server = goma_properties.get('server', None)
     self._recommended_jobs = None
     self._jsonstatus = None
 
@@ -67,9 +70,8 @@ class GomaApi(recipe_api.RecipeApi):
       # various situations according to our measurement. Build speed won't
       # be improved if -j is larger than that.
       #
-      # For safety, we'd like to set the upper limit to 200.
-      # Note that currently most try-bot build slaves have 8 processors.
-      self._recommended_jobs = min(10 * self.m.platform.cpu_count, 200)
+      # For safety, we'd like to set the upper limit to 1000.
+      self._recommended_jobs = min(10 * self.m.platform.cpu_count, 1000)
 
     return self._recommended_jobs
 
@@ -171,6 +173,13 @@ class GomaApi(recipe_api.RecipeApi):
         if 'GOMA_LOCAL_OUTPUT_CACHE_DIR' not in env:
           self._goma_ctl_env['GOMA_LOCAL_OUTPUT_CACHE_DIR'] = (
               self.m.path['cache'].join('goma', 'localoutputcache'))
+      if self._server:
+        if 'GOMA_SERVER_HOST' not in env:
+          self._goma_ctl_env['GOMA_SERVER_HOST'] = self._server
+      if self._enable_arbritrary_toolchains:
+        if 'GOMA_ARBITRARY_TOOLCHAIN_SUPPORT' not in env:
+          self._goma_ctl_env[
+              'GOMA_ARBITRARY_TOOLCHAIN_SUPPORT'] = self._enable_arbritrary_toolchains
       if self._luci_context:
         if not self._goma_context:
           step_result = self.m.json.read(

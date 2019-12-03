@@ -11,7 +11,9 @@ class GomaTestApi(recipe_test_api.RecipeTestApi):
                goma_dir=None,
                jobs=None,
                deps_cache=None,
-               local_output_cache=None):
+               local_output_cache=None,
+               server=None,
+               enable_arbritrary_toolchains=None):
     """Simulate pre-configured Goma through properties."""
     assert not jobs or isinstance(jobs, int)
     assert not deps_cache or isinstance(deps_cache, bool)
@@ -33,5 +35,13 @@ class GomaTestApi(recipe_test_api.RecipeTestApi):
     if local_output_cache:
       ret.properties['$fuchsia/goma'].update({
           'local_output_cache': local_output_cache,
+      })
+    if server:
+      ret.properties['$fuchsia/goma'].update({
+          'server': server,
+      })
+    if enable_arbritrary_toolchains:
+      ret.properties['$fuchsia/goma'].update({
+          'enable_arbritrary_toolchains': enable_arbritrary_toolchains,
       })
     return ret

@@ -51,6 +51,14 @@ def GenTests(api):
          api.properties.generic(**properties) +
          api.goma(local_output_cache=True))
 
+  yield (api.test('linux_non_default_server') + api.platform.name('linux') +
+         api.properties.generic(**properties) +
+         api.goma(server="goma.fuchsia.dev"))
+
+  yield (api.test('linux_arbitrary_toolchain') + api.platform.name('linux') +
+         api.properties.generic(**properties) +
+         api.goma(enable_arbritrary_toolchains=True))
+
   yield (api.test('linux_start_goma_failed') + api.platform.name('linux') +
          api.step_data('pre_goma.start_goma', retcode=1) +
          api.properties.generic(**properties))
