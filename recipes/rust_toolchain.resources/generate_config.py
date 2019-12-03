@@ -10,8 +10,7 @@ import platform
 import sys
 
 EXTRA_TOOLS = ['clippy-driver', 'cargo-clippy', 'miri', 'cargo-miri']
-# For now we still build all tools by default (EXTRA_TOOLS will get removed in the future).
-DEFAULT_TOOLS = ['cargo', 'rls', 'rustfmt', 'cargo-fmt', 'src'] + EXTRA_TOOLS
+DEFAULT_TOOLS = ['cargo', 'rls', 'rustfmt', 'cargo-fmt', 'src']
 
 FUCHSIA_TRIPLE_TO_ARCH = {
     'x86_64-fuchsia': 'x64',
