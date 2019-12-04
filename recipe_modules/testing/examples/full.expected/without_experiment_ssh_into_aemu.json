@@ -346,12 +346,12 @@
   {
     "cmd": [
       "[CLEANUP]/build-artifacts_tmp_1/zbi",
-      "-o",
+      "--output",
       "[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi",
       "[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi",
-      "-e",
+      "--entry",
       "infra/runcmds-AEMU=[CLEANUP]/runcmds-AEMU",
-      "-e",
+      "--entry",
       "infra/shard-AEMU.run=[CLEANUP]/tests-AEMU"
     ],
     "name": "create zbi"

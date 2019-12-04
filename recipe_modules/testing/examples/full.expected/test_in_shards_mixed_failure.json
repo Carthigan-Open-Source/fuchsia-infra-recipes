@@ -430,10 +430,10 @@
   {
     "cmd": [
       "[CLEANUP]/build-artifacts_tmp_1/zbi",
-      "-o",
+      "--output",
       "[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi",
       "[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi",
-      "-e",
+      "--entry",
       "data/ssh/authorized_keys=[CLEANUP]/build-artifacts_tmp_1/authorized_key"
     ],
     "name": "create zbi"

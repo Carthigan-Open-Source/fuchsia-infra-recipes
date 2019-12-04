@@ -1838,10 +1838,10 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/zbi",
-      "-o",
+      "--output",
       "[START_DIR]/fuchsia/out/default/test-infra.zbi",
       "[START_DIR]/fuchsia/out/default/fuchsia.zbi",
-      "-e",
+      "--entry",
       "infra/runcmds=[CLEANUP]/runcmds"
     ],
     "name": "build and launch tests for \"before\" revision.create zbi",
@@ -3596,10 +3596,10 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/zbi",
-      "-o",
+      "--output",
       "[START_DIR]/fuchsia/out/default/test-infra.zbi",
       "[START_DIR]/fuchsia/out/default/fuchsia.zbi",
-      "-e",
+      "--entry",
       "infra/runcmds=[CLEANUP]/runcmds"
     ],
     "name": "build and launch tests for \"after\" revision.create zbi",

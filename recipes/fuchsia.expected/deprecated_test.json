@@ -1977,10 +1977,10 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/zbi",
-      "-o",
+      "--output",
       "[START_DIR]/fuchsia/out/default/test-infra.zbi",
       "[START_DIR]/fuchsia/out/default/fuchsia.zbi",
-      "-e",
+      "--entry",
       "infra/runcmds=[CLEANUP]/runcmds"
     ],
     "name": "create zbi"

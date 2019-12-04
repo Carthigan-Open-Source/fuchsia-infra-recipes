@@ -268,10 +268,10 @@
   {
     "cmd": [
       "[CLEANUP]/build-artifacts_tmp_1/zbi",
-      "-o",
+      "--output",
       "[CLEANUP]/build-artifacts_tmp_1/test-infra.zbi",
       "[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi",
-      "-e",
+      "--entry",
       "infra/runcmds=[CLEANUP]/runcmds"
     ],
     "name": "create zbi"

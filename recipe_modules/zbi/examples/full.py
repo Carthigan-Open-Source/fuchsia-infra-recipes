@@ -28,18 +28,9 @@ def RunSteps(api):
           'path/to/dest/2': api.path['start_dir'].join('src/2')
       })
 
-  api.zbi.copy_and_overwrite_cmdline(
-      step_name='copy and overwrite cmdline',
-      input_image=api.path['start_dir'].join('input.zbi'),
-      output_image=api.path['start_dir'].join('boot.img'),
-      cmdline_file=api.path['start_dir'].join('cmdline.txt'))
-
 
 def GenTests(api):
   manifest_data = api.step_data('copy and extend',
                                 api.raw_io.output('output.zbi manifest'))
 
   yield api.test('copy and extend') + manifest_data
-
-  yield api.test('copy and overwrite cmdline') + api.step_data(
-      'copy and overwrite cmdline', api.raw_io.output('boot.img'))

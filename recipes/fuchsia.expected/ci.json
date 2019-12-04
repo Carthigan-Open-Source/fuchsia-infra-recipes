@@ -1996,10 +1996,10 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/zbi",
-      "-o",
+      "--output",
       "[START_DIR]/fuchsia/out/default/fuchsia.zbi",
       "[START_DIR]/fuchsia/out/default/fuchsia.zbi",
-      "-e",
+      "--entry",
       "data/ssh/authorized_keys=[START_DIR]/fuchsia/.ssh/authorized_keys"
     ],
     "name": "create zbi"
