@@ -264,7 +264,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll tools CIPD packages:\n\nfuchsia/tools/bb/${platform}\nfuchsia/tools/luci/gsutil/${platform}\n\nFrom: [OLD_VERSION]\nTo: git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616\n\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc123\n",
+      "[roll] Roll tools CIPD packages:\n\nfuchsia/tools/bb/${platform}\nfuchsia/tools/luci/gsutil/${platform}\n\nFrom: [OLD_VERSION]\nTo: git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616\n\nCq-Cl-Tag: roller-builder:tools-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc123\n",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",

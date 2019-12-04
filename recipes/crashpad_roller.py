@@ -12,6 +12,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     'fuchsia/auto_roller',
+    'fuchsia/buildbucket_util',
     'fuchsia/git',
     'fuchsia/gitiles',
     'fuchsia/jiri',
@@ -53,11 +54,13 @@ MINI_CHROMIUM_PROJECT_NAME = 'third_party/mini_chromium'
 LSS_PROJECT_NAME = 'third_party/lss'
 CRASHPAD_REMOTE = 'https://chromium.googlesource.com/crashpad/crashpad'
 
-COMMIT_SUBJECT_TEMPLATE = """\
+COMMIT_MESSAGE = """\
 [roll] Update {deps}
 
 {logs}
 
+Cq-Cl-Tag: roller-builder:{builder}
+Cq-Cl-Tag: roller-bid:{build_id}
 """
 
 TEST_DEPS_DATA_TEMPLATE = """\
@@ -171,9 +174,12 @@ def RunSteps(api, manifest, remote, project, revision, import_in, lockfiles):
       api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
 
   # Land the changes
-  commit_message = COMMIT_SUBJECT_TEMPLATE.format(
+  commit_message = COMMIT_MESSAGE.format(
       deps=', '.join(updated_deps.keys()),
-      logs='\n'.join(updated_deps.itervalues()))
+      logs='\n'.join(updated_deps.itervalues()),
+      builder=api.buildbucket.builder_name,
+      build_id=api.buildbucket_util.id,
+  )
   api.auto_roller.attempt_roll(
       gerrit_project=project,
       repo_dir=manifest_repo,

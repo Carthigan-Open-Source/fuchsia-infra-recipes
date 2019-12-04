@@ -14,6 +14,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     'fuchsia/auto_roller',
     'fuchsia/build',
+    'fuchsia/buildbucket_util',
     'fuchsia/git',
     'fuchsia/gitiles',
     'fuchsia/jiri',
@@ -93,11 +94,13 @@ FLUTTER_CIPD_PACKAGES = ['flutter/fuchsia', 'flutter/sky_engine'
 THIRD_PARTY_DART_PKG_NAME = 'third_party/dart-pkg'
 THIRD_PARTY_DART_PKG_PATH = ['third_party', 'dart-pkg', 'pub']
 
-COMMIT_SUBJECT = """\
+COMMIT_MESSAGE = """\
 [roll] Update {deps}
 
 {logs}
 
+Cq-Cl-Tag: roller-builder:{builder}
+Cq-Cl-Tag: roller-bid:{build_id}
 CQ-Do-Not-Cancel-Tryjobs: true"""
 
 LOCAL_IMPORT_FORMAT = """\
@@ -163,8 +166,12 @@ def roll_changes(api, deps):
     a log string, summarizing the update.
   """
   # Generate the commit message.
-  commit_message = COMMIT_SUBJECT.format(
-      deps=', '.join(deps.keys()), logs='\n'.join(deps.itervalues()))
+  commit_message = COMMIT_MESSAGE.format(
+      deps=', '.join(deps.keys()),
+      logs='\n'.join(deps.itervalues()),
+      builder=api.buildbucket.builder_name,
+      build_id=api.buildbucket_util.id,
+  )
 
   # Land the changes.
   return api.auto_roller.attempt_roll(

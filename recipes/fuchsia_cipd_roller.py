@@ -12,6 +12,7 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     'fuchsia/auto_roller',
     'fuchsia/build',
+    'fuchsia/buildbucket_util',
     'fuchsia/jiri',
     'fuchsia/upload_debug_symbols',
     'recipe_engine/archive',
@@ -88,6 +89,8 @@ COMMIT_MESSAGE = """[roll] Roll {roller} CIPD packages:
 From: {old_version}
 To: {version}
 
+Cq-Cl-Tag: roller-builder:{builder}
+Cq-Cl-Tag: roller-bid:{build_id}
 CQ-Do-Not-Cancel-Tryjobs: true"""
 
 CIPD_URL = 'https://chrome-infra-packages.appspot.com/p/{package}/+/{version}'
@@ -296,7 +299,10 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
         roller=roller_name,
         packages='\n'.join(packages_with_urls),
         old_version=old_version,
-        version=version)
+        version=version,
+        builder=api.buildbucket.builder_name,
+        build_id=api.buildbucket_util.id,
+    )
 
     # Land the changes.
     rolled = api.auto_roller.attempt_roll(

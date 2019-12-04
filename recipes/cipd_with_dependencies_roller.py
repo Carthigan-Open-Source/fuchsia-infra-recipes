@@ -17,17 +17,18 @@ from recipe_engine.post_process import StatusSuccess
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    'fuchsia/jiri',
     'fuchsia/auto_roller',
+    'fuchsia/buildbucket_util',
     'fuchsia/cipd_dependencies',
+    'fuchsia/jiri',
     'recipe_engine/archive',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',
     'recipe_engine/json',
-    'recipe_engine/properties',
     'recipe_engine/path',
+    'recipe_engine/properties',
     'recipe_engine/step',
 ]
 
@@ -105,6 +106,8 @@ From: {old_version}
 To: {version}
 
 Test: CQ
+Cq-Cl-Tag: roller-builder:{builder}
+Cq-Cl-Tag: roller-bid:{build_id}
 CQ-Do-Not-Cancel-Tryjobs: true"""
 
 CIPD_URL = 'https://chrome-infra-packages.appspot.com/p/{package}/+/{version}'
@@ -205,7 +208,10 @@ def RunSteps(api, manifests, import_in, package, lockfiles, dry_run, tag, ref,
         roller=roller_name,
         packages='\n'.join(packages_with_urls),
         old_version=old_version,
-        version=version)
+        version=version,
+        builder=api.buildbucket.builder_name,
+        build_id=api.buildbucket_util.id,
+    )
 
     # Land the changes.
     project_dir = api.path['start_dir'].join(*project.split('/'))
