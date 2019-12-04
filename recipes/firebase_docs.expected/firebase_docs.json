@@ -2463,6 +2463,19 @@
   {
     "cmd": [
       "git",
+      "diff",
+      "--cached",
+      "--exit-code"
+    ],
+    "cwd": "[START_DIR]/reference-docs",
+    "name": "fidldoc.git diff",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
       "commit",
       "-m",
       "[fidldoc] Updating fidldocs"

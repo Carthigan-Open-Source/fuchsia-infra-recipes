@@ -286,9 +286,13 @@ def gen_fidldoc(api, build_dir, output_name, dry_run):
         name='Move docs to reference-docs/out',
         source=out_dir,
         dest=fidldoc_docs_dir.join(output_name, 'fidl'))
-    api.git.commit(FIDLDOC_COMMIT_MESSAGE, all_files=True)
-    if not dry_run:
-      api.git.push(ref='HEAD:master')
+    # Add all modified files to git cache
+    api.git('add', '-A')
+    # Only commit and push if there's a diff, otherwise commit fails.
+    if api.git('diff', '--cached', '--exit-code', ok_ret='any').retcode:
+      api.git.commit(FIDLDOC_COMMIT_MESSAGE)
+      if not dry_run:
+        api.git.push(ref='HEAD:master')
 
 
 def gen_clang_doc(api, docs_dir, build_dir, gn_results):
@@ -421,4 +425,5 @@ def GenTests(api):
               '//topaz/not_target:no_outputs': {}
           })) +
       api.step_data('fidldoc.read all_fidl_json.txt',
-                    api.raw_io.output('foo.fidl\nbar.fidl\n')))  # yapf: disable
+                    api.raw_io.output('foo.fidl\nbar.fidl\n')) +
+      api.step_data('fidldoc.git diff', retcode=1))  # yapf: disable
