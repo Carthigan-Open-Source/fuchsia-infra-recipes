@@ -1245,7 +1245,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     Returns:
       A boolean indicating whether blobstats completed successfully.
     """
-    platform_dirname = '%s-x%d' % (self.m.platform.name, self.m.platform.bits)
     root_dir = build_results.checkout_root
 
     dart_binary_path = build_results.tool('dart')
