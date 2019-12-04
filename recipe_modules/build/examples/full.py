@@ -245,7 +245,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
     api.artifacts.gcs_bucket = gcs_bucket
     api.artifacts.uuid = 'uuid'
     shard_requests = api.testing.shard_requests(
-        build_artifacts, 0, 'pool', 0, 0, True, timeout_secs=0)
+        build_artifacts, 0, 'DUMMY.POOL', 0, 0, True, timeout_secs=0)
     test_orchestration_inputs = api.build.TestOrchestrationInputs(
         build_artifacts.llvm_symbolizer,
         build_artifacts.minfs,

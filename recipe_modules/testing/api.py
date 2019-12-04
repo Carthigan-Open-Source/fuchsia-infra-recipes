@@ -614,8 +614,7 @@ class _TaskRequester(object):
     cmd = []
     outputs = []
     ensure_file = self._api.cipd.EnsureFile()
-    # TODO(garymm): Use self._pool.
-    dimensions = {'pool': 'fuchsia.tests'}
+    dimensions = {'pool': self._pool}
     test_bot_cpu = 'x64'
     is_emu_type = self._api.emu.is_emulator_type(shard.device_type)
 
