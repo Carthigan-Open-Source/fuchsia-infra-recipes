@@ -2277,19 +2277,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/default/linux_x64/artifactory",
-      "up",
-      "-bucket",
-      "fuchsia-infra-artifacts",
-      "-uuid",
-      "8945511751514863184",
-      "[START_DIR]/fuchsia/out/default"
-    ],
-    "infra_step": true,
-    "name": "upload artifacts"
-  },
-  {
-    "cmd": [
       "bb",
       "batch",
       "-host",
@@ -2715,6 +2702,19 @@
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@test_orchestration_inputs_hash@\"[dummy hash]\"@@@"
     ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/default/linux_x64/artifactory",
+      "up",
+      "-bucket",
+      "fuchsia-infra-artifacts",
+      "-uuid",
+      "8945511751514863184",
+      "[START_DIR]/fuchsia/out/default"
+    ],
+    "infra_step": true,
+    "name": "upload artifacts"
   },
   {
     "name": "$result"

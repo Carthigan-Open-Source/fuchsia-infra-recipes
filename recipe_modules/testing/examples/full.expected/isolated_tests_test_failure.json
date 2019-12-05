@@ -273,7 +273,7 @@
     "cmd": [
       "[CLEANUP]/build-artifacts_tmp_1/zbi",
       "-o",
-      "[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi",
+      "[CLEANUP]/build-artifacts_tmp_1/test-infra.zbi",
       "[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi",
       "-e",
       "infra/runcmds=[CLEANUP]/runcmds"
@@ -349,7 +349,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"path\": \"fuchsia.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-a\", \n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ]\n  }\n]",
+      "[\n  {\n    \"path\": \"test-infra.zbi\", \n    \"type\": \"zbi\", \n    \"name\": \"zircon-a\", \n    \"bootserver_pave\": [\n      \"--boot\", \n      \"--zircona\"\n    ]\n  }\n]",
       "[CLEANUP]/isolate_tmp_3/images.json"
     ],
     "infra_step": true,
@@ -357,7 +357,7 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@images.json@[@@@",
       "@@@STEP_LOG_LINE@images.json@  {@@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"fuchsia.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"test-infra.zbi\", @@@",
       "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\", @@@",
       "@@@STEP_LOG_LINE@images.json@    \"name\": \"zircon-a\", @@@",
       "@@@STEP_LOG_LINE@images.json@    \"bootserver_pave\": [@@@",
@@ -375,7 +375,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[CLEANUP]/build-artifacts_tmp_1/bootserver\": [\"[CLEANUP]/isolate_tmp_3/bootserver\"], \"[CLEANUP]/build-artifacts_tmp_1/fuchsia.zbi\": [\"[CLEANUP]/isolate_tmp_3/fuchsia.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_3/llvm-symbolizer\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/botanist\": [\"[CLEANUP]/isolate_tmp_3/botanist\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/testrunner\": [\"[CLEANUP]/isolate_tmp_3/testrunner\"]}"
+      "{\"[CLEANUP]/build-artifacts_tmp_1/bootserver\": [\"[CLEANUP]/isolate_tmp_3/bootserver\"], \"[CLEANUP]/build-artifacts_tmp_1/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_3/llvm-symbolizer\"], \"[CLEANUP]/build-artifacts_tmp_1/test-infra.zbi\": [\"[CLEANUP]/isolate_tmp_3/test-infra.zbi\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/botanist\": [\"[CLEANUP]/isolate_tmp_3/botanist\"], \"[CLEANUP]/build-artifacts_tmp_1/x64/testrunner\": [\"[CLEANUP]/isolate_tmp_3/testrunner\"]}"
     ],
     "infra_step": true,
     "name": "create tree of build artifacts"

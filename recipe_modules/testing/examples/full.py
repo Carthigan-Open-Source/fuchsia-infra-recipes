@@ -124,30 +124,6 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
     )()
     all_results = [result]
   else:
-    if spec.test.test_in_shards:
-      api.testing.install_runcmds_files(
-          build_artifacts,
-          test_in_shards=True,
-          per_test_timeout_secs=per_test_timeout_secs,
-          in_place=True)
-    else:
-      runtests_cmd_parts = [
-          'runtests',
-          '-o',
-          api.testing.results_dir_on_target,
-      ]
-      if spec.test.per_test_timeout_secs:
-        runtests_cmd_parts.extend(
-            ['-i', '%d' % spec.test.per_test_timeout_secs])
-      runtests_cmd_parts.append(spec.test.runtests_args)
-      test_cmds = [' '.join(runtests_cmd_parts)]
-      api.testing.install_runcmds_files(
-          device_type=spec.test.device_type,
-          pave=spec.test.pave,
-          test_cmds=test_cmds,
-          build_artifacts=build_artifacts,
-          in_place=True,
-      )
     all_results = api.testing.test_from_spec(spec, build_artifacts)
 
   # Upload test results

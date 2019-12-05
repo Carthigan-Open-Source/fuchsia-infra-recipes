@@ -864,8 +864,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           orchestration_inputs=orchestration_inputs,
           max_attempts=spec.test.max_attempts)
     else:
-      # install_runcmds_files() should be called with the appropriate test_cmds
-      # before calling this function.
       all_results = [
           self.deprecated_test(
               build_artifacts=build_artifacts,
@@ -876,6 +874,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
               swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
               swarming_expiration_timeout_secs=(
                   spec.test.swarming_expiration_timeout_secs),
+              test_cmds=self.deprecated_test_cmds(spec.test),
               pave=spec.test.pave,
               device_type=spec.test.device_type,
               requires_secrets=spec.test.requires_secrets,
@@ -883,6 +882,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       ]
 
     return all_results
+
+  def deprecated_test_cmds(self, test_spec):
+    runtests_cmd_parts = ['runtests', '-o', self.results_dir_on_target]
+    if test_spec.per_test_timeout_secs:
+      runtests_cmd_parts.extend(['-i', '%d' % test_spec.per_test_timeout_secs])
+    runtests_cmd_parts.append(test_spec.runtests_args)
+    return [' '.join(runtests_cmd_parts)]
 
   def _analyze_test_results(self, test_results, presentation=None):
     """Analyzes test results represented by FuchsiaTestResults objects
@@ -1479,15 +1485,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     self.m.minfs.minfs_path = build_artifacts.minfs
 
-    if test_cmds:
-      # Copy build_artifacts because we modify its contents below.
-      build_artifacts = copy.deepcopy(build_artifacts)
-      self.install_runcmds_files(
-          build_artifacts,
-          device_type=device_type,
-          pave=pave,
-          test_cmds=test_cmds,
-      )
+    # Copy build_artifacts because we modify its contents below.
+    build_artifacts = copy.deepcopy(build_artifacts)
+    self._install_runcmds_files(
+        build_artifacts,
+        device_type=device_type,
+        pave=pave,
+        test_cmds=test_cmds,
+    )
 
     if self.m.emu.is_emulator_type(device_type):
       secret_bytes = ''
@@ -1634,6 +1639,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     self.m.minfs.minfs_path = build_artifacts.minfs
     self.m.zbi.zbi_path = build_artifacts.zbi
+    # This modifies the build artifacts so must be done before calling
+    # task_requester.request().
+    self._install_runcmds_files(
+        build_artifacts,
+        test_in_shards=True,
+        per_test_timeout_secs=per_test_timeout_secs,
+        in_place=True)
     task_requester = _TaskRequester(
         self.m,
         buildbucket_build=buildbucket_build,
@@ -1791,14 +1803,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     return (not self.m.experimental.ssh_into_qemu and
             self.m.emu.is_emulator_type(shard.device_type))
 
-  def install_runcmds_files(self,
-                            build_artifacts,
-                            test_in_shards=False,
-                            per_test_timeout_secs=None,
-                            device_type=None,
-                            pave=False,
-                            test_cmds=None,
-                            in_place=False):
+  def _install_runcmds_files(self,
+                             build_artifacts,
+                             test_in_shards=False,
+                             per_test_timeout_secs=None,
+                             device_type=None,
+                             pave=False,
+                             test_cmds=None,
+                             in_place=False):
     """Creates the files used to invoke runtests on boot.
 
     This is only necessary for QEMU shards, which are the only shards that

@@ -1998,17 +1998,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/zbi",
-      "-o",
-      "[START_DIR]/fuchsia/out/default/fuchsia.zbi",
-      "[START_DIR]/fuchsia/out/default/fuchsia.zbi",
-      "-e",
-      "data/ssh/authorized_keys=[START_DIR]/fuchsia/.ssh/authorized_keys"
-    ],
-    "name": "create zbi"
-  },
-  {
-    "cmd": [
       "[START_DIR]/fuchsia/out/default/linux_x64/artifactory",
       "up",
       "-bucket",
@@ -2019,6 +2008,17 @@
     ],
     "infra_step": true,
     "name": "upload artifacts"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/zbi",
+      "-o",
+      "[START_DIR]/fuchsia/out/default/fuchsia.zbi",
+      "[START_DIR]/fuchsia/out/default/fuchsia.zbi",
+      "-e",
+      "data/ssh/authorized_keys=[START_DIR]/fuchsia/.ssh/authorized_keys"
+    ],
+    "name": "create zbi"
   },
   {
     "cmd": [],

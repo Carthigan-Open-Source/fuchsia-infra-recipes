@@ -230,17 +230,9 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
 
   build_artifacts = build.get_artifacts(shards)
 
-  if spec.build.run_tests:
-    # bts requires test_in_shards=true.
-    api.testing.install_runcmds_files(
-        build_artifacts,
-        test_in_shards=True,
-        per_test_timeout_secs=spec.test.per_test_timeout_secs,
-        in_place=True)
-
+  # Must be set before testing.shard_requests() is called.
   api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
   api.artifacts.uuid = parent_id or api.buildbucket_util.id
-  api.artifacts.upload('upload artifacts', build)
 
   if spec.build.run_tests:
     if parent_id.isdigit():
@@ -273,6 +265,11 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
     step_result = api.step('logging orchestration_inputs_hash', cmd=None)
     step_result.presentation.properties[
         orchestration_inputs.HASH_PROPERTY] = orchestration_inputs_hash
+
+  # Must be done after testing.shard_requests() is called, because that
+  # modifies the filesystem images. TODO(garymm,joshuaseaton): once legacy_qemu
+  # code paths are removed, remove this comment as it will become false.
+  api.artifacts.upload('upload artifacts', build)
 
 
 def GenTests(api):

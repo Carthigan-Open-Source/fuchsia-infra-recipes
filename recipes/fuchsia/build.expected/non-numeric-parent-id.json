@@ -2276,19 +2276,6 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/fuchsia/out/default/linux_x64/artifactory",
-      "up",
-      "-bucket",
-      "fuchsia-infra-artifacts",
-      "-uuid",
-      "not-a-number",
-      "[START_DIR]/fuchsia/out/default"
-    ],
-    "infra_step": true,
-    "name": "upload artifacts"
-  },
-  {
     "cmd": [],
     "name": "shard Vim2"
   },
@@ -2699,6 +2686,19 @@
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@test_orchestration_inputs_hash@\"[dummy hash]\"@@@"
     ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/default/linux_x64/artifactory",
+      "up",
+      "-bucket",
+      "fuchsia-infra-artifacts",
+      "-uuid",
+      "not-a-number",
+      "[START_DIR]/fuchsia/out/default"
+    ],
+    "infra_step": true,
+    "name": "upload artifacts"
   },
   {
     "name": "$result"
