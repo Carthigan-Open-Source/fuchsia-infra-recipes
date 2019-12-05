@@ -96,7 +96,17 @@
   },
   {
     "cmd": [],
-    "name": "ensure isolated"
+    "name": "isolated",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "isolated.ensure isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -110,9 +120,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure isolated.ensure_installed",
+    "name": "isolated.ensure isolated.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -141,9 +151,18 @@
       "[START_DIR]/aemu/src/external/qemu/objs/distribution/emulator:."
     ],
     "infra_step": true,
-    "name": "isolate",
+    "name": "isolated.isolate",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "cipd",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/aemu/linux-amd64\"@@@"
     ]
   },
   {
@@ -159,8 +178,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "build fuchsia/third_party/aemu/linux-amd64",
+    "name": "cipd.build fuchsia/third_party/aemu/linux-amd64",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
@@ -180,8 +200,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd search fuchsia/third_party/aemu/linux-amd64 git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "name": "cipd.cipd search fuchsia/third_party/aemu/linux-amd64 git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -202,8 +223,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "register fuchsia/third_party/aemu/linux-amd64",
+    "name": "cipd.register fuchsia/third_party/aemu/linux-amd64",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",

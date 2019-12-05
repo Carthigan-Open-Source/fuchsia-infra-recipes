@@ -602,7 +602,7 @@ def GenTests(api):
          ci_image_builds_failure +
          api.properties(companion_images=companion_images))
   yield (api.test('release_ci_new_upload') + topaz_release_ci + api.step_data(
-      'upload raw-core-sdk.cipd search fuchsia/sdk/core/${platform} ' +
+      'upload raw-core-sdk.cipd.cipd search fuchsia/sdk/core/${platform} ' +
       'git_revision:%s' % revision, api.json.output({'result': []})) +
          ci_subbuilds + ci_image_builds + api.properties(
              companion_images=companion_images,

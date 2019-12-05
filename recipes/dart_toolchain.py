@@ -232,7 +232,7 @@ def GenTests(api):
            api.step_data('dart-sdk.git rev-parse',
                          api.raw_io.stream_output(revision)) +
            api.step_data(
-               'cipd search fuchsia/dart-sdk/' + platform + '-amd64 ' +
+               'cipd.cipd search fuchsia/dart-sdk/' + platform + '-amd64 ' +
                'git_revision:' + revision, api.json.output({'result': []})) +
            api.step_data('gclient sync', api.json.output({'solutions': {}})))
   for host_os, host_cpu, cipd_host_cpu in [('linux', 'arm64', 'arm64')]:
@@ -243,6 +243,6 @@ def GenTests(api):
            api.step_data('dart-sdk.git rev-parse',
                          api.raw_io.stream_output(revision)) +
            api.step_data(
-               'cipd search fuchsia/dart-sdk/' + cipd_platform + ' ' +
+               'cipd.cipd search fuchsia/dart-sdk/' + cipd_platform + ' ' +
                'git_revision:' + revision, api.json.output({'result': []})) +
            api.step_data('gclient sync', api.json.output({'solutions': {}})))

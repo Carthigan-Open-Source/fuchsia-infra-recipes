@@ -689,7 +689,17 @@
   },
   {
     "cmd": [],
-    "name": "ensure isolated"
+    "name": "isolated",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "isolated.ensure isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -703,9 +713,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure isolated.ensure_installed",
+    "name": "isolated.ensure isolated.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -734,8 +744,9 @@
       "[CLEANUP]/rust_tmp_1/rust:."
     ],
     "infra_step": true,
-    "name": "isolate",
+    "name": "isolated.isolate",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
@@ -745,6 +756,14 @@
       "--version"
     ],
     "name": "rust version"
+  },
+  {
+    "cmd": [],
+    "name": "cipd",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/rust/resolved-platform\"@@@"
+    ]
   },
   {
     "cmd": [
@@ -759,8 +778,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "build fuchsia/rust/${platform}",
+    "name": "cipd.build fuchsia/rust/${platform}",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
@@ -780,8 +800,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd search fuchsia/rust/${platform} git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da",
+    "name": "cipd.cipd search fuchsia/rust/${platform} git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -804,8 +825,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "register fuchsia/rust/${platform}",
+    "name": "cipd.register fuchsia/rust/${platform}",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",

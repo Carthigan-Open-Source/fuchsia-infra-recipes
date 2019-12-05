@@ -99,6 +99,6 @@ def GenTests(api):
       ) + api.runtime(is_luci=True, is_experimental=False) +
       api.step_data('git rev-parse', api.raw_io.stream_output('a' * 40)) +
       api.platform.name('linux') + api.step_data(
-          'cipd search fuchsia/third_party/aemu/linux-amd64 ' +
+          'cipd.cipd search fuchsia/third_party/aemu/linux-amd64 ' +
           'git_revision:' + 'a' * 40,
           api.cipd.example_search('fuchsia/third_party/aemu/linux-amd64', [])))

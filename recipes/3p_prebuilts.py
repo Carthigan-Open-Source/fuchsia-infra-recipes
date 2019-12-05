@@ -134,6 +134,6 @@ def GenTests(api):
   yield api.test('try') + properties + tryjob
   yield api.test('ci_cipd_up_to_date') + properties + ci
   yield api.test('ci_cipd_new') + properties + ci + api.step_data(
-      'fuchsia/third_party/foo.cipd search fuchsia/third_party/foo git_revision:%s'
+      'fuchsia/third_party/foo.cipd.cipd search fuchsia/third_party/foo git_revision:%s'
       % api.jiri.example_revision,
       api.cipd.example_search('fuchsia/third_party/foo', []))

@@ -1876,7 +1876,10 @@
   },
   {
     "cmd": [],
-    "name": "qemu"
+    "name": "qemu",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@[dummy hash]@@@"
+    ]
   },
   {
     "cmd": [
@@ -2533,9 +2536,17 @@
   },
   {
     "cmd": [],
-    "name": "qemu.ensure isolated",
+    "name": "qemu.isolated",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "qemu.isolated.ensure isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2561,9 +2572,9 @@
       ]
     },
     "infra_step": true,
-    "name": "qemu.ensure isolated.ensure_installed",
+    "name": "qemu.isolated.ensure isolated.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -2603,11 +2614,17 @@
       ]
     },
     "infra_step": true,
-    "name": "qemu.isolate",
+    "name": "qemu.isolated.isolate",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@[dummy hash]@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "qemu.cipd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -2634,9 +2651,9 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.build fuchsia/third_party/qemu/mac-amd64",
+    "name": "qemu.cipd.build fuchsia/third_party/qemu/mac-amd64",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
@@ -2667,9 +2684,9 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.cipd search fuchsia/third_party/qemu/mac-amd64 git_revision:deadbeef",
+    "name": "qemu.cipd.cipd search fuchsia/third_party/qemu/mac-amd64 git_revision:deadbeef",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -2683,9 +2700,9 @@
   },
   {
     "cmd": [],
-    "name": "qemu.Package is up-to-date",
+    "name": "qemu.cipd.Package is up-to-date",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

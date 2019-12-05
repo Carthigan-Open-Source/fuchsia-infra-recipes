@@ -92,6 +92,14 @@
     "name": "build fastboot"
   },
   {
+    "cmd": [],
+    "name": "cipd",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/fastboot/resolved-platform\"@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-build",
@@ -104,8 +112,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "build fuchsia/third_party/fastboot/${platform}",
+    "name": "cipd.build fuchsia/third_party/fastboot/${platform}",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
@@ -125,8 +134,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd search fuchsia/third_party/fastboot/${platform} git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "name": "cipd.cipd search fuchsia/third_party/fastboot/${platform} git_revision:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -149,8 +159,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "register fuchsia/third_party/fastboot/${platform}",
+    "name": "cipd.register fuchsia/third_party/fastboot/${platform}",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",

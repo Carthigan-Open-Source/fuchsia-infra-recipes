@@ -439,6 +439,14 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "cipd",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/go/linux-arm64\"@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-build",
@@ -451,8 +459,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "build fuchsia/go/linux-arm64",
+    "name": "cipd.build fuchsia/go/linux-arm64",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
@@ -472,8 +481,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd search fuchsia/go/linux-arm64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "cipd.cipd search fuchsia/go/linux-arm64 git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -496,8 +506,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "register fuchsia/go/linux-arm64",
+    "name": "cipd.register fuchsia/go/linux-arm64",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",

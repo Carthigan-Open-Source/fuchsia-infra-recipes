@@ -44,6 +44,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "linux-amd64.cipd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-build",
@@ -56,9 +63,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "linux-amd64.build fuchsia/third_party/vulkansdk/linux-amd64",
+    "name": "linux-amd64.cipd.build fuchsia/third_party/vulkansdk/linux-amd64",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
@@ -78,9 +85,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "linux-amd64.cipd search fuchsia/third_party/vulkansdk/linux-amd64 version:1.2.30.4",
+    "name": "linux-amd64.cipd.cipd search fuchsia/third_party/vulkansdk/linux-amd64 version:1.2.30.4",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -94,9 +101,9 @@
   },
   {
     "cmd": [],
-    "name": "linux-amd64.Package is up-to-date",
+    "name": "linux-amd64.cipd.Package is up-to-date",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -144,6 +151,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "mac-amd64.cipd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-build",
@@ -156,9 +170,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "mac-amd64.build fuchsia/third_party/vulkansdk/mac-amd64",
+    "name": "mac-amd64.cipd.build fuchsia/third_party/vulkansdk/mac-amd64",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
@@ -178,9 +192,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "mac-amd64.cipd search fuchsia/third_party/vulkansdk/mac-amd64 version:1.2.30.4",
+    "name": "mac-amd64.cipd.cipd search fuchsia/third_party/vulkansdk/mac-amd64 version:1.2.30.4",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -194,9 +208,9 @@
   },
   {
     "cmd": [],
-    "name": "mac-amd64.Package is up-to-date",
+    "name": "mac-amd64.cipd.Package is up-to-date",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

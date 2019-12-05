@@ -203,5 +203,5 @@ def GenTests(api):
              api.platform.name(platform) + api.properties(package=package) +
              api.gitiles.refs('refs', ('refs/heads/master', revision)) +
              api.step_data(
-                 'cipd search fuchsia/%s/${platform} ' % package +
+                 'cipd.cipd search fuchsia/%s/${platform} ' % package +
                  'git_revision:' + revision, api.json.output({'result': []})))

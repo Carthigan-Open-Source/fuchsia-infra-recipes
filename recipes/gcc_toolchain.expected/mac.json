@@ -1407,6 +1407,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "cipd"
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-build",
@@ -1419,8 +1423,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "build fuchsia/gcc/${platform}",
+    "name": "cipd.build fuchsia/gcc/${platform}",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
@@ -1440,8 +1445,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd search fuchsia/gcc/${platform} git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,1",
+    "name": "cipd.cipd search fuchsia/gcc/${platform} git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,1",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -1455,7 +1461,10 @@
   },
   {
     "cmd": [],
-    "name": "Package is up-to-date"
+    "name": "cipd.Package is up-to-date",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "name": "$result"

@@ -640,7 +640,7 @@ def GenTests(api):
                platform=platform + '-amd64') +
            api.step_data('qemu.version', api.raw_io.stream_output(version)) +
            api.step_data(
-               'qemu.cipd search fuchsia/third_party/qemu/' + platform +
+               'qemu.cipd.cipd search fuchsia/third_party/qemu/' + platform +
                '-amd64 ' + 'git_revision:deadbeef',
                api.cipd.example_search('fuchsia/qemu/' + platform + '-amd64 ',
                                        [])) + api.post_process(StatusSuccess))

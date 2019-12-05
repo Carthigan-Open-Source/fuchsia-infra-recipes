@@ -163,7 +163,7 @@ def RunSteps(api):
 def GenTests(api):
   cipd_pkg_name = 'fuchsia/third_party/fonts'
   yield (api.test('existing') + api.step_data(
-      'cipd search ' + cipd_pkg_name +
+      'cipd.cipd search ' + cipd_pkg_name +
       ' git_revision:deadbeef,deadbeef,deadbeef',
       api.cipd.example_search(cipd_pkg_name, [])))
   yield (api.test('new'))

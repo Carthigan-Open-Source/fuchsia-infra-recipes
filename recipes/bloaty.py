@@ -145,7 +145,7 @@ def GenTests(api):
            api.properties(platform=platform + '-amd64'))
     yield (api.test(platform + '_new') + api.platform.name(platform) +
            api.properties(platform=platform + '-amd64') + api.step_data(
-               'cipd search fuchsia/third_party/bloaty/' + platform +
+               'cipd.cipd search fuchsia/third_party/bloaty/' + platform +
                '-amd64 ' + 'git_revision:deadbeef',
                api.cipd.example_search(
                    'fuchsia/third_party/bloaty/' + platform + '-amd64 ', [])))

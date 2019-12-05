@@ -141,7 +141,7 @@ def GenTests(api):
       platform = '%s-%s' % (goos.replace('darwin', 'mac'), goarch)
       cipd_search_step_data.append(
           api.step_data(
-              '{0}.{1}.cipd search fuchsia/tools/{2}/{1} git_revision:{3}'
+              '{0}.{1}.cipd.cipd search fuchsia/tools/{2}/{1} git_revision:{3}'
               .format(pkg, platform, tool_name(pkg), api.jiri.example_revision),
               api.json.output({'result': []})))
 

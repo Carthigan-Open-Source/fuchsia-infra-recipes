@@ -125,7 +125,7 @@ def GenTests(api):
       clear_default_properties=True,
       properties=dict(project='third_party/ffmpeg'),
   ) + api.step_data(
-      'cipd search fuchsia/lib/ffmpeg/fuchsia git_revision:' +
+      'cipd.cipd search fuchsia/lib/ffmpeg/fuchsia git_revision:' +
       api.jiri.example_revision,
       api.cipd.example_search('fuchsia/lib/ffmpeg/fuchsia', [])))
   yield api.fuchsia.test(

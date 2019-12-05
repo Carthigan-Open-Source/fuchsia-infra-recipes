@@ -238,6 +238,10 @@
     "name": "build OVMF binaries"
   },
   {
+    "cmd": [],
+    "name": "cipd"
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-build",
@@ -250,8 +254,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "build fuchsia/firmware/ovmf/amd64",
+    "name": "cipd.build fuchsia/firmware/ovmf/amd64",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
@@ -271,8 +276,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd search fuchsia/firmware/ovmf/amd64 git_revision:abc123",
+    "name": "cipd.cipd search fuchsia/firmware/ovmf/amd64 git_revision:abc123",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -286,7 +292,10 @@
   },
   {
     "cmd": [],
-    "name": "Package is up-to-date"
+    "name": "cipd.Package is up-to-date",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "name": "$result"

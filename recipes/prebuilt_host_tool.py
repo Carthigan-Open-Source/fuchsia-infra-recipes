@@ -145,8 +145,8 @@ def GenTests(api):
   ) + api.step_data(
       # Mock api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
       # by expanding the internal step name and providing a result for the step
-      'cipd search fuchsia/tools/json_validator/${platform} git_revision:%s' %
-      revision,
+      'cipd.cipd search fuchsia/tools/json_validator/${platform} git_revision:%s'
+      % revision,
       api.json.output({'result': []}),
   )
   yield api.test(
@@ -162,8 +162,8 @@ def GenTests(api):
   ) + api.step_data(
       # Mock api.cipd.search(cipd_pkg_name, 'git_revision:' + revision)
       # by expanding the internal step name and providing a result for the step
-      'cipd search fuchsia/tools/json_validator/${platform} git_revision:%s' %
-      revision,
+      'cipd.cipd search fuchsia/tools/json_validator/${platform} git_revision:%s'
+      % revision,
       api.json.output({'result': []}),
   )
   yield api.test('cipd_has_revision') + ci_build + api.properties(
@@ -175,8 +175,8 @@ def GenTests(api):
       project='build',
       remote='https://fuchsia.googlesource.com/build',
   ) + api.step_data(
-      'cipd search fuchsia/tools/json_validator/${platform} git_revision:%s' %
-      revision,
+      'cipd.cipd search fuchsia/tools/json_validator/${platform} git_revision:%s'
+      % revision,
       api.cipd.example_search(
           'fuchsia/tools/json_validator/${platform}:%s' % revision),
   )

@@ -318,7 +318,7 @@ def GenTests(api):
              api.step_data('gcc.git rev-parse',
                            api.raw_io.stream_output(gcc_revision)) +
              api.step_data(
-                 'cipd search fuchsia/gcc/${platform} git_revision:' +
+                 'cipd.cipd search fuchsia/gcc/${platform} git_revision:' +
                  cipd_revision, api.json.output({'result': []})) +
              api.step_data('gcc version', api.file.read_text('7.1.2\n')))
       yield (api.test(platform + '_binutils_test_fail' + salt) +

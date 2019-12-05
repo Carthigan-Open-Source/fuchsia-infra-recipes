@@ -141,6 +141,6 @@ def GenTests(api):
     yield (api.checkout.test(
         platform + '_new', properties=props(platform), tryjob=False) +
            name(platform) + api.step_data(
-               'cipd search fuchsia/go/' + platform + ' ' + 'git_revision:' +
-               api.jiri.example_revision,
+               'cipd.cipd search fuchsia/go/' + platform + ' ' +
+               'git_revision:' + api.jiri.example_revision,
                api.cipd.example_search('fuchsia/go/' + platform, [])))

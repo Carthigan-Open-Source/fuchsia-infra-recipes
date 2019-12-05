@@ -35,9 +35,9 @@ def RunSteps(api):
 
   with api.step.nest('checkout sources'), api.context(infra_steps=True):
     gitiles_commit = api.buildbucket.build_input.gitiles_commit
-    repository = (
-        'https://%s/%s' % (gitiles_commit.host, gitiles_commit.project)
-        if gitiles_commit.host and gitiles_commit.project else GIT_URL)
+    repository = ('https://%s/%s' %
+                  (gitiles_commit.host, gitiles_commit.project) if
+                  gitiles_commit.host and gitiles_commit.project else GIT_URL)
     ref = gitiles_commit.id or 'refs/heads/master'
 
     src_dir = api.path['start_dir'].join('ninja')
@@ -82,9 +82,8 @@ def RunSteps(api):
       sysroot = '--sysroot=%s' % api.step(
           'xcrun', ['xcrun', '--show-sdk-path'],
           stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
-          step_test_data=
-          lambda: api.raw_io.test_api.stream_output('/some/xcode/path')
-      ).stdout.strip()
+          step_test_data=lambda: api.raw_io.test_api.stream_output(
+              '/some/xcode/path')).stdout.strip()
       stdlib = '-nostdlib++ %s' % (cipd_dir.join('lib', 'libc++.a'))
       env = {
           'CXX': cipd_dir.join('bin', 'clang++'),
@@ -119,9 +118,7 @@ def RunSteps(api):
   ninja_version = step_result.stdout.strip()
 
   # Upload the installation to isolate.
-  isolated_hash = api.upload.upload_isolated(src_dir,
-                                             [api.upload.FilePath(ninja)])
-  api.step.active_result.presentation.step_text = isolated_hash
+  api.upload.upload_isolated(src_dir, [api.upload.FilePath(ninja)])
 
   if api.buildbucket.builder_id.bucket == 'prod':
     # Upload the installation to CIPD for production builds.

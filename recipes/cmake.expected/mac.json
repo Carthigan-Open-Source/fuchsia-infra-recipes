@@ -432,7 +432,17 @@
   },
   {
     "cmd": [],
-    "name": "ensure isolated"
+    "name": "isolated",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "isolated.ensure isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -446,9 +456,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure isolated.ensure_installed",
+    "name": "isolated.ensure isolated.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -477,11 +487,15 @@
       "[CLEANUP]/cmake_tmp_1/cmake:."
     ],
     "infra_step": true,
-    "name": "isolate",
+    "name": "isolated.isolate",
     "~followup_annotations": [
-      "@@@STEP_TEXT@[dummy hash]@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "cipd"
   },
   {
     "cmd": [
@@ -496,8 +510,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "build fuchsia/third_party/cmake/${platform}",
+    "name": "cipd.build fuchsia/third_party/cmake/${platform}",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
@@ -517,8 +532,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd search fuchsia/third_party/cmake/${platform} git_revision:deadbeef",
+    "name": "cipd.cipd search fuchsia/third_party/cmake/${platform} git_revision:deadbeef",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -532,7 +548,10 @@
   },
   {
     "cmd": [],
-    "name": "Package is up-to-date"
+    "name": "cipd.Package is up-to-date",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "name": "$result"

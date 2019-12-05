@@ -95,8 +95,8 @@ def RunSteps(api, url, ref):
       api.step('configure', ['./configure'])
       # make targets must be relative paths.
       api.step('build', [
-            'make',
-            os.path.join(*dump_syms_relpath),
+          'make',
+          os.path.join(*dump_syms_relpath),
       ])
 
   # Create a cipd package definition and then register the package.
@@ -113,5 +113,5 @@ def GenTests(api):
   refs_data = api.gitiles.refs('refs', ('refs/heads/master', revision))
   yield (api.test('default') + refs_data)
   yield (api.test('new_version') + refs_data + api.step_data(
-      'cipd search fuchsia/tools/breakpad/${platform} ' + 'git_revision:' +
+      'cipd.cipd search fuchsia/tools/breakpad/${platform} ' + 'git_revision:' +
       revision, api.json.output({'result': []})))

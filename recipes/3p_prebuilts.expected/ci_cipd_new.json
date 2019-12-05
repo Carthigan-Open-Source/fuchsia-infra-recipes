@@ -292,6 +292,15 @@
     "name": "fuchsia/third_party/foo"
   },
   {
+    "cmd": [],
+    "name": "fuchsia/third_party/foo.cipd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/foo\"@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-build",
@@ -304,9 +313,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "fuchsia/third_party/foo.build fuchsia/third_party/foo",
+    "name": "fuchsia/third_party/foo.cipd.build fuchsia/third_party/foo",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
@@ -326,9 +335,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "fuchsia/third_party/foo.cipd search fuchsia/third_party/foo git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "fuchsia/third_party/foo.cipd.cipd search fuchsia/third_party/foo git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -347,9 +356,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "fuchsia/third_party/foo.register fuchsia/third_party/foo",
+    "name": "fuchsia/third_party/foo.cipd.register fuchsia/third_party/foo",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",

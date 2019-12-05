@@ -36,9 +36,9 @@ def RunSteps(api):
 
   with api.step.nest('checkout sources'), api.context(infra_steps=True):
     gitiles_commit = api.buildbucket.build_input.gitiles_commit
-    repository = (
-        'https://%s/%s' % (gitiles_commit.host, gitiles_commit.project)
-        if gitiles_commit.host and gitiles_commit.project else GIT_URL)
+    repository = ('https://%s/%s' %
+                  (gitiles_commit.host, gitiles_commit.project) if
+                  gitiles_commit.host and gitiles_commit.project else GIT_URL)
     ref = gitiles_commit.id or 'refs/heads/master'
 
     src_dir = api.path['start_dir'].join('cmake')
@@ -104,31 +104,31 @@ def RunSteps(api):
   step_result = api.step(
       'cmake version', [build_dir.join('bin', 'cmake'), '--version'],
       stdout=api.raw_io.output(),
-      step_test_data=
-      lambda: api.raw_io.test_api.stream_output('cmake version 3.9.20170826-g6285f-dirty')
-  )
+      step_test_data=lambda: api.raw_io.test_api.stream_output(
+          'cmake version 3.9.20170826-g6285f-dirty'))
   m = re.search(r'cmake version (\w+)', step_result.stdout)
   assert m, 'Cannot determine CMake version'
   cmake_version = m.group(1)
 
   # Upload the installation to isolate.
-  isolated_hash = api.upload.upload_isolated(pkg_dir)
-  api.step.active_result.presentation.step_text = isolated_hash
+  api.upload.upload_isolated(pkg_dir)
 
   if api.buildbucket.builder_id.bucket == 'prod':
     # Upload the installation to CIPD for production builds.
     api.upload.cipd_package(
         'fuchsia/third_party/cmake/${platform}',
-        pkg_dir, [api.upload.DirectoryPath(pkg_dir)], {'git_revision': revision},
+        pkg_dir, [api.upload.DirectoryPath(pkg_dir)],
+        {'git_revision': revision},
         repository=repository,
         extra_tags={'version': cmake_version})
 
 
 def GenTests(api):
   for platform in ('linux', 'mac', 'win'):
-    yield (api.test(platform) + api.platform.name(platform) + api.buildbucket.ci_build(
-        project='fuchsia',
-        bucket='prod',
-        git_repo=GIT_URL,
-        revision='a' * 40,
-    ))
+    yield (api.test(platform) + api.platform.name(platform) +
+           api.buildbucket.ci_build(
+               project='fuchsia',
+               bucket='prod',
+               git_repo=GIT_URL,
+               revision='a' * 40,
+           ))

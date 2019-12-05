@@ -59,7 +59,7 @@ def GenTests(api):
     pkg_name = 'fuchsia/third_party/vulkansdk/' + platform
     cipd_search_step_data.append(
         api.step_data(
-            platform + '.cipd search ' + pkg_name + ' version:' + version,
+            platform + '.cipd.cipd search ' + pkg_name + ' version:' + version,
             api.cipd.example_search(pkg_name + platform, [])))
   yield (api.test('existing') + api.properties(version=version) +
          reduce(lambda a, b: a + b, cipd_search_step_data))

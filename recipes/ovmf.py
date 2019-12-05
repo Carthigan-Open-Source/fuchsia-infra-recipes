@@ -51,9 +51,9 @@ def GenTests(api):
 
   yield (api.test('not yet built for current revision') + revision_data +
          api.override_step_data(
-             'cipd search fuchsia/firmware/ovmf/amd64 git_revision:%s' %
+             'cipd.cipd search fuchsia/firmware/ovmf/amd64 git_revision:%s' %
              revision, api.json.output({'result': []})))
   yield (api.test('already built for current revision') + revision_data +
          api.override_step_data(
-             'cipd search fuchsia/firmware/ovmf/amd64 git_revision:%s' %
+             'cipd.cipd search fuchsia/firmware/ovmf/amd64 git_revision:%s' %
              revision, api.cipd.example_search('fuchsia/firmware/ovmf/amd64')))

@@ -1636,7 +1636,10 @@
   },
   {
     "cmd": [],
-    "name": "qemu"
+    "name": "qemu",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@[dummy hash]@@@"
+    ]
   },
   {
     "cmd": [
@@ -2318,9 +2321,17 @@
   },
   {
     "cmd": [],
-    "name": "qemu.ensure isolated",
+    "name": "qemu.isolated",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@isolated@\"[dummy hash]\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "qemu.isolated.ensure isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2346,9 +2357,9 @@
       ]
     },
     "infra_step": true,
-    "name": "qemu.ensure isolated.ensure_installed",
+    "name": "qemu.isolated.ensure isolated.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -2388,11 +2399,19 @@
       ]
     },
     "infra_step": true,
-    "name": "qemu.isolate",
+    "name": "qemu.isolated.isolate",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "qemu.cipd",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@[dummy hash]@@@",
-      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/qemu/linux-amd64\"@@@"
     ]
   },
   {
@@ -2419,9 +2438,9 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.build fuchsia/third_party/qemu/linux-amd64",
+    "name": "qemu.cipd.build fuchsia/third_party/qemu/linux-amd64",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
@@ -2452,9 +2471,9 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.cipd search fuchsia/third_party/qemu/linux-amd64 git_revision:deadbeef",
+    "name": "qemu.cipd.cipd search fuchsia/third_party/qemu/linux-amd64 git_revision:deadbeef",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -2486,9 +2505,9 @@
         "[START_DIR]/pkgconfig/bin"
       ]
     },
-    "name": "qemu.register fuchsia/third_party/qemu/linux-amd64",
+    "name": "qemu.cipd.register fuchsia/third_party/qemu/linux-amd64",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",

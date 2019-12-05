@@ -2294,6 +2294,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "upload raw-core-sdk.cipd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "pkg-build",
@@ -2306,9 +2313,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "upload raw-core-sdk.build fuchsia/sdk/core/${platform}",
+    "name": "upload raw-core-sdk.cipd.build fuchsia/sdk/core/${platform}",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
@@ -2328,9 +2335,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "upload raw-core-sdk.cipd search fuchsia/sdk/core/${platform} git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "upload raw-core-sdk.cipd.cipd search fuchsia/sdk/core/${platform} git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -2344,9 +2351,9 @@
   },
   {
     "cmd": [],
-    "name": "upload raw-core-sdk.Package is up-to-date",
+    "name": "upload raw-core-sdk.cipd.Package is up-to-date",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

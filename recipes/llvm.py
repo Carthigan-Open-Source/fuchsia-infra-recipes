@@ -260,5 +260,5 @@ def GenTests(api):
         api.properties(platform=platform) +
         api.step_data('git rev-parse', api.raw_io.stream_output(revision)) +
         api.step_data(
-            'cipd search fuchsia/lib/llvm/%s ' % platform + 'git_revision:' +
-            revision, api.json.output({'result': []})))
+            'cipd.cipd search fuchsia/lib/llvm/%s ' % platform +
+            'git_revision:' + revision, api.json.output({'result': []})))

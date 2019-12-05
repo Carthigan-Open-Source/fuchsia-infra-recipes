@@ -76,10 +76,9 @@ def RunSteps(api, upload_to_catapult, parent_build_id):
 
 
 def GenTests(api):
-  yield (
-      api.test('basic') +
-      api.step_data('cipd search fuchsia/foo/${platform} git_revision:abc1234',
-                    api.json.output({'result': []})))
+  yield (api.test('basic') + api.step_data(
+      'cipd.cipd search fuchsia/foo/${platform} git_revision:' + 'abc1234',
+      api.json.output({'result': []})))
   yield (api.test('upload_to_catapult') +
          api.properties(upload_to_catapult=True))
   yield (api.test('led_job') + api.properties(**{
