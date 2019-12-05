@@ -215,20 +215,19 @@ def RunSteps(api, repository, revision, platform):
       step_result = api.step(
           'xcrun', ['xcrun', '--show-sdk-path'],
           stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
-          step_test_data=lambda: api.raw_io.test_api.stream_output(
-              '/some/xcode/path'))
+          step_test_data=
+          lambda: api.raw_io.test_api.stream_output('/some/xcode/path'))
       target_sysroot = host_sysroot = step_result.stdout.strip()
     else:  # pragma: no cover
       assert False, 'unsupported platform'
 
     env = {
-        'CC':
-            ('%s %s' %
-             (api.goma.goma_dir.join('gomacc'), cipd_dir.join('bin', 'clang')))
-            if use_goma else cipd_dir.join('bin', 'clang'),
+        'CC': ('%s %s' % (api.goma.goma_dir.join('gomacc'),
+                          cipd_dir.join('bin', 'clang')))
+              if use_goma else cipd_dir.join('bin', 'clang'),
         'CFLAGS':
-            '-O3 -fPIC --target=%s --sysroot=%s' %
-            (target_triple, target_sysroot),
+            '-O3 -fPIC --target=%s --sysroot=%s' % (target_triple,
+                                                    target_sysroot),
         'AR':
             cipd_dir.join('bin', 'llvm-ar'),
         'NM':
@@ -286,9 +285,13 @@ def RunSteps(api, repository, revision, platform):
     arguments.update({
         'BOOTSTRAP_': 'BOOTSTRAP_',
         'STAGE2_': 'STAGE2_',
+        'stage2_': 'stage2-',
+        '_stage2': '',
     } if prod else {
         'BOOTSTRAP_': '',
         'STAGE2_': '',
+        'stage2_': '',
+        '_stage2': '-stage2',
     })
 
     llvm_projects = ['clang', 'clang-tools-extra', 'lld']
@@ -388,37 +391,36 @@ def RunSteps(api, repository, revision, platform):
     ])
 
     with api.step.nest('clang'), api.context(cwd=build_dir):
-      api.step(
-          'configure', [cipd_dir.join('bin', 'cmake')] +
-          [option.format(**arguments) for option in options] + [
-              '-C',
-              llvm_dir.join('clang', 'cmake', 'caches', 'Fuchsia%s.cmake' %
-                            ('' if prod else '-stage2')),
-              llvm_dir.join('llvm')
-          ])
-      # Build and run tests.
-      # TODO: we should be running check-all
-      projects = ['llvm', 'clang', 'lld']
-      api.step('build', [cipd_dir.join('ninja'), '-j%d' % ninja_jobs])
-      api.step(
-          'test',
-          [cipd_dir.join('ninja'), '-j%d' % ninja_jobs] +
-          ['check-%s' % project for project in projects])
+      api.step('configure', [cipd_dir.join('bin', 'cmake')] +
+               [option.format(**arguments) for option in options] + [
+                   '-C',
+                   llvm_dir.join('clang', 'cmake', 'caches',
+                                 'Fuchsia{_stage2}.cmake'.format(**arguments)),
+                   llvm_dir.join('llvm')
+               ])
       # Build the full (two-stage) distribution.
-      target_prefix = 'stage2-' if prod else ''
       api.step(
-          'distribution',
+          'build',
           [
               cipd_dir.join('ninja'),
               # This only applies to the first stage, second stage is invoked by
               # CMake as a subprocess and will use Ninja's default.
               '-j%d' % ninja_jobs,
-              target_prefix + 'distribution',
+              '{stage2_}distribution'.format(**arguments),
           ])
+      # Run the tests.
+      projects = ['llvm', 'clang', 'lld']
+      # TODO(phosek): run runtime tests
+      #   + [(runtime + '-{target_triple}').format(**arguments)
+      #      for runtime in ['unwind', 'cxxabi', 'cxx']]
+      api.step('test', [cipd_dir.join('ninja'),
+                        '-j%d' % api.goma.jobs] +
+               [('{stage2_}check-' + project).format(**arguments)
+                for project in projects])
       with api.context(env={'DESTDIR': pkg_dir}):
         api.step('install', [
             cipd_dir.join('ninja'),
-            target_prefix + 'install-distribution-stripped',
+            '{stage2_}install-distribution-stripped'.format(**arguments),
         ])
 
   step_result = api.file.read_text(
@@ -534,17 +536,17 @@ def GenTests(api):
         bucket='ci',
         git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
         revision='a' * 40,
-    ) + api.runtime(is_luci=True, is_experimental=False) +
-           api.platform.name(os) + api.properties(platform=os + '-amd64'))
+    ) + api.runtime(is_luci=True, is_experimental=False) + api.platform.name(os)
+           + api.properties(platform=os + '-amd64'))
 
     yield (api.test('prod-%s-x64' % os) + api.buildbucket.ci_build(
         project='fuchsia',
         bucket='prod',
         git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
         revision='a' * 40,
-    ) + api.runtime(is_luci=True, is_experimental=False) +
-           api.platform.name(os) + api.properties(platform=os + '-amd64') +
-           api.gitiles.refs('refs', ('refs/heads/master', 'b' * 40)))
+    ) + api.runtime(is_luci=True, is_experimental=False) + api.platform.name(os)
+           + api.properties(platform=os + '-amd64') + api.gitiles.refs(
+               'refs', ('refs/heads/master', 'b' * 40)))
 
   yield (api.test('linux-arm64') + api.buildbucket.ci_build(
       project='fuchsia',
