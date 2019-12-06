@@ -44,6 +44,7 @@ DEPS = [
 PROPERTIES = {
     'parent_id':
         Property(
+            # This is a string because led IDs are not integers.
             kind=str,
             help='Parent build\'s buildbucket or led id',
             default=None),
@@ -242,8 +243,23 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
   api.artifacts.upload('upload artifacts', build)
 
   if spec.build.run_tests:
+    if parent_id.isdigit():
+      # Use parent build so that testing task requests refer to
+      # that build, which actually orchestrates testing.
+      buildbucket_build = api.buildbucket.get(int(parent_id))
+    else:
+      # When the parent was launched by led, it's not possible to retrieve
+      # the parent build, so we fall back to using our own build.
+      # This is technically incorrect and any tests that rely on having
+      # correct buildbucket metadata may fail when run via led. Ideally
+      # we wouldn't have any tests that knew about buildbucket, but
+      # for now this is OK since none of those tests run in recipes CQ,
+      # which uses led to test recipes changes.
+      buildbucket_build = bb_build
+
     shard_requests = api.testing.shard_requests(
         build_artifacts,
+        buildbucket_build,
         spec.test.per_test_timeout_secs,
         spec.test.pool,
         spec.test.swarming_expiration_timeout_secs,
@@ -321,11 +337,28 @@ def GenTests(api):
       'deadbeef',
   ])
 
+  spec_remote = 'https://fuchsia.googlesource.com/integration'
+
+  properties = {
+      # We rely on the buildbucket test API using this same
+      # ID for ci_build_message and the builds returned by get().
+      'parent_id': str(api.buildbucket.ci_build_message().id),
+      'spec_remote': spec_remote,
+  }
+
   #yapf: disable
   yield (
     api.checkout.test('default', tryjob=False) +
     api.build.test('default') +
-    spec_data(gcs_bucket='fuchsia-infra', run_tests=True)
+    spec_data(gcs_bucket='fuchsia-infra', run_tests=True) +
+    api.properties(**properties)
+  )
+
+  yield (
+    api.checkout.test('non-numeric-parent-id', tryjob=False) +
+    api.build.test('default') +
+    spec_data(gcs_bucket='fuchsia-infra', run_tests=True) +
+    api.properties(parent_id='not-a-number')
   )
 
   yield (
@@ -339,32 +372,28 @@ def GenTests(api):
       project='manifest',
       git_repo='https://fuchsia.googlesource.com/manifest') +
     api.build_input_resolver.set_gerrit_branch('master') +
-    default_gitiles_refs_steps
+    default_gitiles_refs_steps +
+    api.properties(**properties)
   )
 
   yield (
     api.checkout.test('spec_remote_cq', tryjob=True) +
     api.build.test('spec_remote_cq', tryjob=True) +
     spec_data(run_tests=True) +
-    api.buildbucket.try_build(
-      # Values chosen to test when git_repo == spec_remote
-      git_repo='https://fuchsia.googlesource.com/integration') +
+    api.buildbucket.try_build(git_repo=spec_remote) +
     api.build_input_resolver.set_gerrit_branch('master') +
     default_gitiles_refs_steps +
-    api.properties(spec_remote='https://fuchsia.googlesource.com/integration')
+    api.properties(**properties)
   )
 
   yield (
     api.checkout.test('spec_remote_cq_with_spec_revision', tryjob=True) +
     api.build.test('spec_remote_cq', tryjob=True) +
     spec_data(run_tests=True) +
-    api.buildbucket.try_build(
-      # Values chosen to test when git_repo == spec_remote
-      git_repo='https://fuchsia.googlesource.com/integration') +
+    api.buildbucket.try_build(git_repo=spec_remote) +
     api.build_input_resolver.set_gerrit_branch('master') +
     default_gitiles_refs_steps +
-    api.properties(spec_remote='https://fuchsia.googlesource.com/integration',
-                   spec_revision='deadbeef2')
+    api.properties(spec_revision='deadbeef2', **properties)
   )
 
   yield (

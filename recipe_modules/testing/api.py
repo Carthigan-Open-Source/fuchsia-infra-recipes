@@ -548,10 +548,11 @@ def create_task(api, *args, **kwargs):
 class _TaskRequester(object):
   """Creates requests for swarming tasks that run tests."""
 
-  def __init__(self, api, per_test_timeout_secs, pool,
+  def __init__(self, api, buildbucket_build, per_test_timeout_secs, pool,
                swarming_expiration_timeout_secs, swarming_io_timeout_secs,
                timeout_secs, use_runtests):
     self._api = api
+    self._buildbucket_build = buildbucket_build
     self._per_test_timeout_secs = per_test_timeout_secs
     self._pool = pool
     self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
@@ -734,7 +735,7 @@ class _TaskRequester(object):
     Returns:
       A dict mapping string env var names to string values.
     """
-    build = self._api.buildbucket.build
+    build = self._buildbucket_build
     commit = build.input.gitiles_commit
     llvm_symbolizer = self._api.path.basename(build_artifacts.llvm_symbolizer)
     env_vars = dict(
@@ -756,7 +757,7 @@ class _TaskRequester(object):
 
         # Used by the catapult converter
         BUILD_CREATE_TIME=str(build.create_time.seconds),
-        BUILDER_NAME=self._api.buildbucket.builder_name,
+        BUILDER_NAME=build.builder.builder,
         FUCHSIA_DEVICE_TYPE=shard.device_type,
         INPUT_COMMIT_HOST=commit.host,
         INPUT_COMMIT_PROJECT=commit.project,
@@ -847,6 +848,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if spec.test.test_in_shards:
       shard_requests = self.shard_requests(
           build_artifacts,
+          self.m.buildbucket.build,
           spec.test.per_test_timeout_secs,
           spec.test.pool,
           spec.test.swarming_expiration_timeout_secs,
@@ -1606,6 +1608,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   def shard_requests(
       self,
       build_artifacts,
+      buildbucket_build,
       per_test_timeout_secs,
       pool,
       swarming_expiration_timeout_secs,
@@ -1618,6 +1621,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     Args:
       build_artifacts (BuildArtifacts): The Fuchsia build artifacts to test.
+      buildbucket_build (build_pb2.Build): The buildbucket build that is going
+        to orchestrate testing.
       per_test_timeout_secs (int): Any test that executes for longer than this
         will be considered failed.
       pool (str): The Swarming pool to schedule test tasks in.
@@ -1631,6 +1636,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     self.m.zbi.zbi_path = build_artifacts.zbi
     task_requester = _TaskRequester(
         self.m,
+        buildbucket_build=buildbucket_build,
         per_test_timeout_secs=per_test_timeout_secs,
         pool=pool,
         swarming_expiration_timeout_secs=swarming_expiration_timeout_secs,
