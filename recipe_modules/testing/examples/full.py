@@ -14,6 +14,7 @@ DEPS = [
     'fuchsia/fuchsia',
     'fuchsia/testing',
     'fuchsia/testsharder',
+    'recipe_engine/buildbucket',
     'recipe_engine/isolated',
     'recipe_engine/file',
     'recipe_engine/json',
@@ -114,26 +115,54 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
       debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
   )
 
-  if test_async:
-    shard_requests = api.testing.deprecated_shard_requests(
-        build_artifacts, ['runtests'],
-        test_spec.device_type,
-        test_spec.pool,
-        test_spec.timeout_secs,
-        test_spec.pave,
-        requires_secrets=test_spec.requires_secrets)
+  if test_in_shards:
+    shard_requests = api.testing.shard_requests(
+        build_artifacts,
+        api.buildbucket.build,
+        spec.test.per_test_timeout_secs,
+        spec.test.pool,
+        spec.test.swarming_expiration_timeout_secs,
+        spec.test.swarming_io_timeout_secs,
+        spec.test.use_runtests,
+        timeout_secs=spec.test.timeout_secs)
     orchestration_inputs = api.build.TestOrchestrationInputs(
         build_artifacts.llvm_symbolizer, build_artifacts.minfs,
         build_artifacts.symbolize_tool, shard_requests,
         build_artifacts.tests_file)
-    result = api.testing.deprecated_test_async(
-        debug_symbol_gcs_bucket,
-        device_type,
-        orchestration_inputs,
-    )()
-    all_results = [result]
+    all_results = api.testing.test_in_shards(
+        collect_timeout_secs=spec.test.collect_timeout_secs,
+        debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
+        orchestration_inputs=orchestration_inputs,
+        max_attempts=spec.test.max_attempts)
   else:
-    all_results = api.testing.test_from_spec(spec, build_artifacts)
+    shard_requests = api.testing.deprecated_shard_requests(
+        build_artifacts,
+        api.testing.deprecated_test_cmds(spec),
+        test_spec.device_type,
+        test_spec.pool,
+        test_spec.timeout_secs,
+        test_spec.pave,
+        requires_secrets=test_spec.requires_secrets,
+        swarming_expiration_timeout_secs=spec.test
+        .swarming_expiration_timeout_secs,
+        swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs)
+    orchestration_inputs = api.build.TestOrchestrationInputs(
+        build_artifacts.llvm_symbolizer, build_artifacts.minfs,
+        build_artifacts.symbolize_tool, shard_requests,
+        build_artifacts.tests_file)
+    if test_async:
+      result = api.testing.deprecated_test_async(
+          debug_symbol_gcs_bucket,
+          device_type,
+          orchestration_inputs,
+      )()
+    else:
+      result = api.testing.deprecated_test(
+          debug_symbol_gcs_bucket,
+          device_type,
+          orchestration_inputs,
+      )
+    all_results = [result]
 
   # Upload test results
   if upload_results:

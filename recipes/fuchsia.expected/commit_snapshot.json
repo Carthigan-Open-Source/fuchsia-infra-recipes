@@ -2014,19 +2014,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/default/linux_x64/artifactory",
-      "up",
-      "-bucket",
-      "fuchsia-infra-artifacts",
-      "-uuid",
-      "8945511751514863184",
-      "[START_DIR]/fuchsia/out/default"
-    ],
-    "infra_step": true,
-    "name": "upload artifacts"
-  },
-  {
-    "cmd": [
       "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/zbi",
       "-o",
       "[START_DIR]/fuchsia/out/default/fuchsia.zbi",
@@ -2212,6 +2199,19 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/default/linux_x64/artifactory",
+      "up",
+      "-bucket",
+      "fuchsia-infra-artifacts",
+      "-uuid",
+      "8945511751514863184",
+      "[START_DIR]/fuchsia/out/default"
+    ],
+    "infra_step": true,
+    "name": "upload artifacts"
   },
   {
     "cmd": [],

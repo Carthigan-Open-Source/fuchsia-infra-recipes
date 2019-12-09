@@ -833,63 +833,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     super(FuchsiaTestApi, self).__init__(*args, **kwargs)
     self._test_runner = None
 
-  def test_from_spec(self, spec, build_artifacts):
-    """Runs all tests against the build artifacts according to the input spec.
-
-    Args:
-      spec (fuchsia_pb2.Fuchsia): The input spec test properties.
-      build_artifacts (api.build.BuildArtifacts): The build artifacts to test
-        against.
-
-    Returns:
-      A list of FuchsiaTestResults objects representing the completed test
-      tasks that were not subject to an infra failure.
-    """
-    if spec.test.test_in_shards:
-      shard_requests = self.shard_requests(
-          build_artifacts,
-          self.m.buildbucket.build,
-          spec.test.per_test_timeout_secs,
-          spec.test.pool,
-          spec.test.swarming_expiration_timeout_secs,
-          spec.test.swarming_io_timeout_secs,
-          spec.test.use_runtests,
-          timeout_secs=spec.test.timeout_secs)
-      orchestration_inputs = self.m.build.TestOrchestrationInputs(
-          build_artifacts.llvm_symbolizer, build_artifacts.minfs,
-          build_artifacts.symbolize_tool, shard_requests,
-          build_artifacts.tests_file)
-      all_results = self.test_in_shards(
-          collect_timeout_secs=spec.test.collect_timeout_secs,
-          debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
-          orchestration_inputs=orchestration_inputs,
-          max_attempts=spec.test.max_attempts)
-    else:
-      shard_requests = self.deprecated_shard_requests(
-          build_artifacts,
-          self.deprecated_test_cmds(spec),
-          spec.test.device_type,
-          spec.test.pool,
-          spec.test.timeout_secs,
-          spec.test.pave,
-          swarming_expiration_timeout_secs=spec.test
-          .swarming_expiration_timeout_secs,
-          swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
-          requires_secrets=spec.test.requires_secrets)
-      orchestration_inputs = self.m.build.TestOrchestrationInputs(
-          build_artifacts.llvm_symbolizer, build_artifacts.minfs,
-          build_artifacts.symbolize_tool, shard_requests,
-          build_artifacts.tests_file)
-      all_results = [
-          self.deprecated_test(
-              spec.debug_symbol_gcs_bucket,
-              spec.test.device_type,
-              orchestration_inputs,
-          )
-      ]
-
-    return all_results
-
   def deprecated_shard_requests(self,
                                 build_artifacts,
                                 test_cmds,

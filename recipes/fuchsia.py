@@ -249,14 +249,59 @@ def RunSteps(api, spec_remote):
 
   api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
   api.artifacts.uuid = api.buildbucket_util.id
-  # TODO(garymm): Move this after test request creation, which modifies
-  # build_artifacts.
+
+  orchestration_inputs = None
+  if spec.build.run_tests:
+    if spec.test.test_in_shards:
+      shard_requests = api.testing.shard_requests(
+          build_artifacts,
+          bb_build,
+          spec.test.per_test_timeout_secs,
+          spec.test.pool,
+          spec.test.swarming_expiration_timeout_secs,
+          spec.test.swarming_io_timeout_secs,
+          spec.test.use_runtests,
+          timeout_secs=spec.test.timeout_secs)
+    else:
+      shard_requests = api.testing.deprecated_shard_requests(
+          build_artifacts,
+          api.testing.deprecated_test_cmds(spec),
+          spec.test.device_type,
+          spec.test.pool,
+          spec.test.timeout_secs,
+          spec.test.pave,
+          requires_secrets=spec.test.requires_secrets,
+          swarming_expiration_timeout_secs=spec.test
+          .swarming_expiration_timeout_secs,
+          swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
+      )
+
+    orchestration_inputs = api.build.TestOrchestrationInputs(
+        build_artifacts.llvm_symbolizer, build_artifacts.minfs,
+        build_artifacts.symbolize_tool, shard_requests,
+        build_artifacts.tests_file)
+
+  # Must be done after testing.shard_requests() is called, because that
+  # modifies the filesystem images. TODO(garymm,joshuaseaton): once legacy_qemu
+  # code paths are removed, remove this comment as it will become false.
   api.artifacts.upload('upload artifacts', build=build)
 
-  # Run all the tests
   all_results = []
   if spec.build.run_tests:
-    all_results = api.testing.test_from_spec(spec, build_artifacts)
+    if spec.test.test_in_shards:
+      all_results = api.testing.test_in_shards(
+          collect_timeout_secs=spec.test.collect_timeout_secs,
+          debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
+          orchestration_inputs=orchestration_inputs,
+          max_attempts=spec.test.max_attempts)
+    else:
+      all_results = [
+          api.testing.deprecated_test(
+              spec.debug_symbol_gcs_bucket,
+              spec.test.device_type,
+              orchestration_inputs,
+              max_attempts=spec.test.max_attempts)
+      ]
 
   if spec.test.upload_results:
     assert spec.gcs_bucket, 'gcs_bucket must be set if test.upload_results is'
