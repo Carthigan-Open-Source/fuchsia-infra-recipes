@@ -241,6 +241,13 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       'compare_sizes', results_before['binary_size_data_file'],
       results_after['binary_size_data_file']
   ])
+  # Output the perf results dataset as a single file so that it can be
+  # easily downloaded.
+  api.python('generate raw_perf_dataset.json', perfcompare_tool, [
+      'make_combined_perf_dataset_file',
+      results_before['perf_test_results_dir'],
+      results_after['perf_test_results_dir']
+  ])
   api.python('compare perf test results before and after', perfcompare_tool, [
       'compare_perf', results_before['perf_test_results_dir'],
       results_after['perf_test_results_dir']

@@ -4564,6 +4564,17 @@
       "python",
       "-u",
       "[START_DIR]/fuchsia/garnet/bin/perfcompare/perfcompare.py",
+      "make_combined_perf_dataset_file",
+      "[START_DIR]/fuchsia/perf_results_before",
+      "[START_DIR]/fuchsia/perf_results_after"
+    ],
+    "name": "generate raw_perf_dataset.json"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[START_DIR]/fuchsia/garnet/bin/perfcompare/perfcompare.py",
       "compare_perf",
       "[START_DIR]/fuchsia/perf_results_before",
       "[START_DIR]/fuchsia/perf_results_after"
