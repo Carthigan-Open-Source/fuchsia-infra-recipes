@@ -20,6 +20,7 @@ DEPS = [
     'fuchsia/macos_sdk',
     'fuchsia/release',
     'fuchsia/tar',
+    'fuchsia/sso',
     'fuchsia/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
@@ -229,9 +230,10 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
     try:
       release_version = api.release.ref_to_release_version(
           ref=revision, repo_path=integration_repo)
+      branch_head = api.git.get_remote_branch_head(
+          api.sso.sso_to_https(remote), publish_branch)
       if release_version in api.release.get_release_versions(
-          ref=api.git.get_remote_branch_head(remote, publish_branch),
-          repo_path=integration_repo):
+          ref=branch_head, repo_path=integration_repo):
         publish = True
     # If the incoming revision was not a release version, continue
     # without publishing.
