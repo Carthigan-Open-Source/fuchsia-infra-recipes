@@ -183,11 +183,12 @@ def run_build_steps(api, presentation, spec_remote, spec_revision,
     parent_properties = api.properties.thaw()
     # These are reserved by kitchen and swarming. See
     # https://chromium.googlesource.com/infra/infra/+/2c2389a00fcdb93d90a628f941814f2abd34428e/go/src/infra/tools/kitchen/cook.go#266
-    # and https://chromium.googlesource.com/infra/infra/+/7fcd559afa7a866a5ad039019e6ef6a91922e09c/appengine/cr-buildbucket/validation.py#36
+    # and https://chromium.googlesource.com/infra/infra/+/7fcd559afa7a866a5ad039019e6ef6a91922e09c/appengine/cr-buildbucket/validation.py#36.
+    # We also should not override the 'recipe' of the child builder.
     reject_keys = {
         '$recipe_engine/path', '$recipe_engine/step', 'bot_id', 'path_config',
         'buildbucket', '$recipe_engine/buildbucket', 'buildername', 'branch',
-        'repository', '$recipe_engine/runtime'
+        'repository', '$recipe_engine/runtime', 'recipe'
     }
     properties = {
         key: val
