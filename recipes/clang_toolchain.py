@@ -455,6 +455,8 @@ def RunSteps(api, repository, revision, platform):
   isolated = api.upload.upload_isolated(pkg_dir)
 
   if prod:
+    # The published package has the same name for every platform.
+    pkg_name = 'clang'
     api.upload.cipd_package(
         'fuchsia/third_party/%s/%s' % (pkg_name, target_platform),
         pkg_dir, [api.upload.DirectoryPath(pkg_dir)],
