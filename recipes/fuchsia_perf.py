@@ -24,6 +24,7 @@ DEPS = [
     'fuchsia/fuchsia',
     'fuchsia/minfs',
     'fuchsia/testing',
+    'fuchsia/testing_requests',
     'fuchsia/testsharder',
     'fuchsia/upload',
     'recipe_engine/buildbucket',
@@ -162,7 +163,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
   # yapf: disable
   test_cmds = [
       ' '.join(['/pkgfs/packages/%s/0/bin/benchmarks.sh' % benchmarks_package,
-                api.testing.results_dir_on_target,
+                api.testing_requests.results_dir_on_target,
                 '--catapult-converter-args',
                 '--bots', dashboard_bots_name,
                 '--masters', dashboard_masters_name,
@@ -189,7 +190,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
 
   build.upload_debug_symbols(debug_symbol_gcs_bucket=debug_symbol_gcs_bucket)
 
-  shard_requests = api.testing.deprecated_shard_requests(
+  shard_requests = api.testing_requests.deprecated_shard_requests(
       build_artifacts, test_cmds, device_type, test_pool, test_timeout_secs,
       pave)
 

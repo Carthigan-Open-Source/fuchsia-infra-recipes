@@ -24,7 +24,7 @@ DEPS = [
     'fuchsia/experimental',
     'fuchsia/fuchsia',
     'fuchsia/jiri',
-    'fuchsia/testing',
+    'fuchsia/testing_requests',
     'fuchsia/testsharder',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
@@ -245,7 +245,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
     # artifacts has to be configured before calling shard_requests().
     api.artifacts.gcs_bucket = gcs_bucket
     api.artifacts.uuid = 'uuid'
-    shard_requests = api.testing.shard_requests(
+    shard_requests = api.testing_requests.shard_requests(
         build_artifacts,
         api.buildbucket.build,
         0,
@@ -490,16 +490,16 @@ def GenTests(api):
       properties=dict(build_generated_sources=True),
   )
 
-  download_orchestration_inputs = api.testing.shards_step_data(
+  download_orchestration_inputs = api.testing_requests.shards_step_data(
       step_name='download test orchestration inputs.load test shards',
       shards=[
           api.testsharder.shard(
               name='QEMU',
-              tests=api.testing.default_tests(),
+              tests=api.testing_requests.default_tests(),
               dimensions=dict(device_type='QEMU'),
           ),
-      ]) + api.testing.task_requests_step_data(
-          [api.testing.task_request_jsonish(legacy_qemu=True)],
+      ]) + api.testing_requests.task_requests_step_data(
+          [api.testing_requests.task_request_jsonish(legacy_qemu=True)],
           'download test orchestration inputs.load task requests',
       )
 

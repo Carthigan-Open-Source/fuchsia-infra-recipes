@@ -13,6 +13,7 @@ DEPS = [
     'fuchsia/experimental',
     'fuchsia/fuchsia',
     'fuchsia/testing',
+    'fuchsia/testing_requests',
     'fuchsia/testsharder',
     'recipe_engine/buildbucket',
     'recipe_engine/isolated',
@@ -116,7 +117,7 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
   )
 
   if test_in_shards:
-    shard_requests = api.testing.shard_requests(
+    shard_requests = api.testing_requests.shard_requests(
         build_artifacts,
         api.buildbucket.build,
         spec.test.per_test_timeout_secs,
@@ -135,9 +136,9 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
         orchestration_inputs=orchestration_inputs,
         max_attempts=spec.test.max_attempts)
   else:
-    shard_requests = api.testing.deprecated_shard_requests(
+    shard_requests = api.testing_requests.deprecated_shard_requests(
         build_artifacts,
-        api.testing.deprecated_test_cmds(spec),
+        api.testing_requests.deprecated_test_cmds(test_spec),
         test_spec.device_type,
         test_spec.pool,
         test_spec.timeout_secs,
@@ -197,14 +198,6 @@ def GenTests(api):
 
   # Test cases for running Fuchsia tests as a swarming task.
   yield api.testing.test(
-      'isolated_tests_x64_with_secrets',
-      properties={
-          'requires_secrets': True,
-          'per_test_timeout_secs': 1,
-      },
-  )
-
-  yield api.testing.test(
       'isolated_tests_no_json',
       status='failure',
       # Test a missing summary.json file. Clear the default steps and manage
@@ -216,29 +209,14 @@ def GenTests(api):
               api.swarming.task_result(
                   id='1', name='test', outputs=['out.tar']),
           ]),
-          api.testing.args_test_data(),
+          api.testing_requests.args_test_data(),
       ])
-  yield api.testing.test(
-      'isolated_tests_device',
-      properties={
-          'device_type': 'Intel NUC Kit NUC6i3SYK',
-      },
-  )
   yield api.testing.test(
       'isolated_test_device_no_pave',
       properties={
           'device_type': 'Intel NUC Kit NUC6i3SYK',
           'pave': False,
       },
-  )
-  yield api.testing.test(
-      'isolated_tests_device_arm64',
-      properties={
-          'device_type': 'Khadas Vim2 Max',
-      },
-      steps=[
-          api.testing.args_test_data('arm64'),
-      ],
   )
   yield api.testing.test(
       'isolated_tests_test_failure',
@@ -267,6 +245,7 @@ def GenTests(api):
           api.step_data('run tests.attempt 1.task results.symbolize logs',
                         api.raw_io.stream_output('bt1\nbt2\n')),
       ])
+  # TODO(garymm): Remove retries to simplify this test.
   yield api.testing.test(
       'isolated_tests_no_resource',
       status='infra_failure',
@@ -321,52 +300,6 @@ def GenTests(api):
           ),
       ],
   )
-  yield api.testing.test(
-      'retry_after_failure',
-      steps=[
-          api.testing.task_step_data(
-              [
-                  api.swarming.task_result(
-                      id='2',
-                      name='test',
-                      outputs=['out.tar'],
-                  ),
-              ],
-              iteration=1,
-          ),
-          api.testing.tests_json_data(iteration=1),
-          api.testing.test_step_data(failure=True, iteration=0),
-          api.testing.test_step_data(failure=False, iteration=1),
-      ])
-  yield api.testing.test(
-      'retry_after_timeout',
-      steps=[
-          api.testing.task_step_data(
-              [
-                  api.swarming.task_result(
-                      id='1',
-                      name='test',
-                      state=api.swarming.TaskState.TIMED_OUT,
-                      outputs=[],
-                  ),
-              ],
-              iteration=0,
-          ),
-          api.testing.task_step_data(
-              [
-                  api.swarming.task_result(
-                      id='2',
-                      name='test',
-                      outputs=['out.tar'],
-                  ),
-              ],
-              iteration=1,
-          ),
-          api.testing.tests_json_data(iteration=1),
-          api.testing.test_step_data(failure=False, iteration=1),
-      ],
-      clear_default_steps=True,
-  )
   # Test case for generating test coverage
   yield api.testing.test(
       'upload_test_coverage',
@@ -374,12 +307,13 @@ def GenTests(api):
           'gcs_bucket': 'fuchsia-build',
       },
       steps=[
-          api.testing.args_test_data('x64', ['profile']),
+          api.testing_requests.args_test_data('x64', ['profile']),
       ])
   # Test case for ASan.
   yield api.testing.test(
-      'asan_tests', steps=[
-          api.testing.args_test_data('x64', ['asan']),
+      'asan_tests',
+      steps=[
+          api.testing_requests.args_test_data('x64', ['asan']),
       ])
 
   # Test cases for testing in shards.
@@ -405,12 +339,13 @@ def GenTests(api):
     step_data += api.testing.task_retry_step_data(results, iteration=iteration)
     return step_data
 
+  # TODO(garymm): Remove retries to simplify this test.
   yield api.testing.test(
       'sharded_kernel_panic',
       expect_failure=True,  # Failure step injected below.
       properties={'test_in_shards': True},
       steps=[
-          api.testing.shards_step_data(shards=[
+          api.testing_requests.shards_step_data(shards=[
               api.testsharder.shard(
                   name='Vim2',
                   tests=[
@@ -446,12 +381,13 @@ def GenTests(api):
       ],
   )
 
+  # TODO(garymm): Remove retries to simplify this test.
   yield api.testing.test(
       'sharded_failure_string',
       expect_failure=True,  # Failure step injected below.
       properties={'test_in_shards': True},
       steps=[
-          api.testing.shards_step_data(shards=[
+          api.testing_requests.shards_step_data(shards=[
               api.testsharder.shard(
                   name='Vim2',
                   tests=[
@@ -506,59 +442,6 @@ def GenTests(api):
           'test_in_shards': True,
       }))
   yield (api.testing.test(
-      'test_with_shards_arm64',
-      clear_default_steps=True,
-      properties={
-          'test_in_shards': True,
-      },
-      steps=[
-          api.testing.shards_step_data(shards=[
-              api.testsharder.shard(
-                  name='Vim2',
-                  tests=[
-                      api.testsharder.test(
-                          name='test',
-                          label='//path/to/test:test(//toolchain)',
-                          os='linux',
-                          path='/path/to/test',
-                      )
-                  ],
-                  dimensions=dict(device_type='Khadas Vim2 Max'),
-                  service_account='my-service-account@example.com',
-                  netboot=True,
-              ),
-          ]),
-          test_task_data('Vim2'),
-          api.testing.args_test_data('arm64'),
-      ]))
-  yield (api.testing.test(
-      'test_with_shards_arm64_with_runtests',
-      clear_default_steps=True,
-      properties={
-          'test_in_shards': True,
-          'use_runtests': True,
-      },
-      steps=[
-          api.testing.shards_step_data(shards=[
-              api.testsharder.shard(
-                  name='Vim2',
-                  tests=[
-                      api.testsharder.test(
-                          name='test',
-                          label='//path/to/test:test(//toolchain)',
-                          os='linux',
-                          path='/path/to/test',
-                      )
-                  ],
-                  dimensions=dict(device_type='Khadas Vim2 Max'),
-                  service_account='my-service-account@example.com',
-                  netboot=True,
-              ),
-          ]),
-          test_task_data('Vim2'),
-          api.testing.args_test_data('arm64'),
-      ]))
-  yield (api.testing.test(
       'test_with_shards_arm64_serial_failure',
       status='failure',
       clear_default_steps=True,
@@ -566,7 +449,7 @@ def GenTests(api):
           'test_in_shards': True,
       },
       steps=[
-          api.testing.shards_step_data(shards=[
+          api.testing_requests.shards_step_data(shards=[
               api.testsharder.shard(
                   name='Vim2',
                   tests=[
@@ -581,35 +464,10 @@ def GenTests(api):
               ),
           ]),
           test_task_data('Vim2'),
-          api.testing.args_test_data('arm64'),
+          api.testing_requests.args_test_data('arm64'),
           api.step_data('check log Vim2:serial.txt.read serial.txt',
                         api.raw_io.output_text('...DEVICE SUSPEND TIMED OUT\n'))
       ]))
-  yield api.testing.test(
-      'test_with_Linux_shard',
-      clear_default_steps=True,
-      properties={
-          'test_in_shards': True,
-      },
-      steps=[
-          api.testing.shards_step_data(shards=[
-              api.testsharder.shard(
-                  name='Linux',
-                  tests=[
-                      api.testsharder.test(
-                          name='test',
-                          label='//path/to/test:test(//toolchain)',
-                          os='linux',
-                          path='/path/to/test',
-                          deps=['/path/to/dep'],
-                      )
-                  ],
-                  dimensions=dict(os='Linux'),
-              ),
-          ]),
-          test_task_data('Linux'),
-          api.testing.args_test_data(),
-      ])
 
   # fuchsia-0000 passes the first time.
   # fuchsia-0001 has tests that always fail.
@@ -625,10 +483,10 @@ def GenTests(api):
           'per_test_timeout_secs': 1,
       },
       steps=[
-          api.testing.shards_step_data(shards=[
+          api.testing_requests.shards_step_data(shards=[
               api.testsharder.shard(
                   name='fuchsia-0000',
-                  tests=api.testing.default_tests(),
+                  tests=api.testing_requests.default_tests(),
                   dimensions=dict(device_type='QEMU'),
               ),
               api.testsharder.shard(
@@ -645,7 +503,7 @@ def GenTests(api):
               ),
               api.testsharder.shard(
                   name='fuchsia-0002',
-                  tests=api.testing.default_tests(),
+                  tests=api.testing_requests.default_tests(),
                   dimensions=dict(device_type='QEMU'),
               ),
               api.testsharder.shard(
@@ -712,7 +570,7 @@ def GenTests(api):
               shard_name='fuchsia-0003', qemu=False, failure=True, iteration=0),
           api.testing.test_step_data(
               shard_name='fuchsia-0003', qemu=False, iteration=1),
-          api.testing.args_test_data(),
+          api.testing_requests.args_test_data(),
       ])  # yapf: disable
 
   yield api.testing.test(
@@ -724,10 +582,10 @@ def GenTests(api):
           'per_test_timeout_secs': 1,
       },
       steps=[
-          api.testing.shards_step_data(shards=[
+          api.testing_requests.shards_step_data(shards=[
               api.testsharder.shard(
                   name='multiplied:fuchsia-0000',
-                  tests=api.testing.default_tests(),
+                  tests=api.testing_requests.default_tests(),
                   dimensions=dict(device_type='QEMU'),
               ),
           ]),
@@ -740,9 +598,11 @@ def GenTests(api):
           ], iteration=0),
           api.testing.test_step_data(
               shard_name='multiplied:fuchsia-0000', failure=True, iteration=0),
-          api.testing.args_test_data(),
+          api.testing_requests.args_test_data(),
       ])  # yapf: disable
 
+  # TODO(garymm): combine this with another test. Just set collect_timeout_secs on some
+  # other test's properties to get the same coverage.
   yield api.testing.test(
       'fail_then_timeout',
       status='failure',
@@ -752,10 +612,10 @@ def GenTests(api):
           'collect_timeout_secs': 2,
       },
       steps=[
-          api.testing.shards_step_data(shards=[
+          api.testing_requests.shards_step_data(shards=[
               api.testsharder.shard(
                   name='fuchsia-0000',
-                  tests=api.testing.default_tests(),
+                  tests=api.testing_requests.default_tests(),
                   dimensions=dict(device_type='QEMU'),
               ),
           ]),
@@ -776,67 +636,10 @@ def GenTests(api):
           ], iteration=1),
           api.testing.test_step_data(
               shard_name='fuchsia-0000', iteration=0, failure=True),
-          api.testing.args_test_data(),
+          api.testing_requests.args_test_data(),
       ])  # yapf: disable
 
-  yield (api.testing.test(
-      'without_experiment_ssh_into_qemu',
-      clear_default_steps=True,
-      properties={
-          'experimental.ssh_into_qemu': False,
-          'per_test_timeout_secs': 1,
-          'test_in_shards': True,
-      },
-      steps=[
-          api.testing.shards_step_data(shards=[
-              api.testsharder.shard(
-                  name='QEMU',
-                  tests=api.testing.default_tests(),
-                  dimensions=dict(device_type='QEMU'),
-              ),
-          ]),
-          test_task_data('QEMU'),
-          api.testing.args_test_data('x64'),
-      ]))
-
-  yield (api.testing.test(
-      'without_experiment_ssh_into_aemu',
-      clear_default_steps=True,
-      properties={
-          'experimental.ssh_into_qemu': False,
-          'per_test_timeout_secs': 1,
-          'test_in_shards': True,
-      },
-      steps=[
-          api.testing.shards_step_data(shards=[
-              api.testsharder.shard(
-                  name='AEMU',
-                  tests=api.testing.default_tests(),
-                  dimensions=dict(device_type='AEMU'),
-              ),
-          ]),
-          test_task_data('AEMU'),
-          api.testing.args_test_data('x64'),
-      ]))
-
-  yield (api.testing.test(
-      'aemu',
-      clear_default_steps=True,
-      properties={
-          'test_in_shards': True,
-      },
-      steps=[
-          api.testing.shards_step_data(shards=[
-              api.testsharder.shard(
-                  name='AEMU',
-                  tests=api.testing.default_tests(),
-                  dimensions=dict(device_type='AEMU'),
-              ),
-          ]),
-          test_task_data('AEMU'),
-          api.testing.args_test_data('x64'),
-      ]))
-
+  # TODO(garymm): combine this with another test.
   yield (api.testing.test(
       'upload_to_catapult',
       clear_default_steps=True,
@@ -845,34 +648,16 @@ def GenTests(api):
           'upload_to_catapult': True,
       },
       steps=[
-          api.testing.shards_step_data(shards=[
+          api.testing_requests.shards_step_data(shards=[
               api.testsharder.shard(
                   name='QEMU',
-                  tests=api.testing.default_tests(),
+                  tests=api.testing_requests.default_tests(),
                   dimensions=dict(device_type='QEMU'),
               ),
           ]),
           test_task_data('QEMU'),
-          api.testing.args_test_data('arm64'),
+          api.testing_requests.args_test_data('arm64'),
       ]))
-
-  yield api.testing.test(
-      'set_test_task_env_vars',
-      clear_default_steps=True,
-      properties={
-          'test_in_shards': True,
-      },
-      steps=[
-          api.testing.shards_step_data(shards=[
-              api.testsharder.shard(
-                  name='Vim2',
-                  tests=api.testing.default_tests(),
-                  dimensions=dict(device_type='Khadas Vim2 Max'),
-              ),
-          ]),
-          test_task_data('Vim2'),
-          api.testing.args_test_data('arm64'),
-      ])
 
   yield api.testing.test(
       'async',

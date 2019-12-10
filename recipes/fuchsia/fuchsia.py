@@ -48,6 +48,7 @@ DEPS = [
     'fuchsia/gitiles',
     'fuchsia/spec',
     'fuchsia/testing',
+    'fuchsia/testing_requests',
     'fuchsia/testsharder',
     'recipe_engine/buildbucket',
     'recipe_engine/file',
@@ -352,12 +353,12 @@ def GenTests(api):
 
   def download_step_data():
     task_request_jsonish = api.testing.task_request_jsonish(legacy_qemu=True)
-    return api.testing.shards_step_data(
+    return api.testing_requests.shards_step_data(
         step_name='build.download test orchestration inputs.load test shards',
         shards=[
             api.testsharder.shard(
                 name='QEMU',
-                tests=api.testing.default_tests(),
+                tests=api.testing_requests.default_tests(),
                 dimensions=dict(device_type='QEMU'),
             ),
         ]) + api.testing.task_requests_step_data(

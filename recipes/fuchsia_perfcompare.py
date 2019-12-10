@@ -22,6 +22,7 @@ DEPS = [
     'fuchsia/checkout',
     'fuchsia/fuchsia',
     'fuchsia/testing',
+    'fuchsia/testing_requests',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
     'recipe_engine/file',
@@ -145,7 +146,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
   test_cmds = [
       ' '.join([
           '/pkgfs/packages/fuchsia_benchmarks/0/bin/benchmarks_perfcompare.sh',
-          api.testing.results_dir_on_target
+          api.testing_requests.results_dir_on_target
       ])
   ]
 
@@ -181,7 +182,7 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       api.step('binary size data', ['cat', snapshot_file])
 
       build_artifacts = build.get_artifacts()
-      shard_requests = api.testing.deprecated_shard_requests(
+      shard_requests = api.testing_requests.deprecated_shard_requests(
           build_artifacts, test_cmds, device_type, test_pool, test_timeout_secs,
           pave)
       orchestration_inputs = api.build.TestOrchestrationInputs(

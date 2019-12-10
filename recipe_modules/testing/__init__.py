@@ -1,9 +1,9 @@
+# Copyright 2019 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
 DEPS = [
-    'fuchsia/artifacts',
-    'fuchsia/build',
     'fuchsia/buildbucket_util',
-    'fuchsia/cloudkms',
-    'fuchsia/experimental',
     'fuchsia/gsutil',
     'fuchsia/minfs',
     'fuchsia/emu',
@@ -11,13 +11,11 @@ DEPS = [
     'fuchsia/swarming_retry',
     'fuchsia/symbolize',
     'fuchsia/tar',
+    'fuchsia/testing_requests',
     'fuchsia/testsharder',
     'fuchsia/upload',
-    'fuchsia/zbi',
     'recipe_engine/buildbucket',
-    'recipe_engine/cipd',
     'recipe_engine/context',
-    'recipe_engine/isolated',
     'recipe_engine/json',
     'recipe_engine/file',
     'recipe_engine/path',

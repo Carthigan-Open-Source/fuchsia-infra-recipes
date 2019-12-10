@@ -50,11 +50,8 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     if not clear_default_steps:
       # Don't add these if the test is expected to raise an exception;
       # the recipes engine will complain that these steps aren't consumed.
-      requires_secrets = properties.get('requires_secrets', False)
       on_device = properties.get('device_type', 'QEMU') != 'QEMU'
 
-      if requires_secrets:
-        extra_steps.extend(self.secrets_step_data())
       if not expect_failure:
         outputs = ['out.tar', 'serial.txt'] if on_device else ['output.fs']
         task_result = self.m.swarming.task_result(
@@ -65,7 +62,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
             self.task_step_data([task_result], enable_retries=enable_retries))
         extra_steps.append(self.tests_json_data(enable_retries=enable_retries))
         extra_steps.append(self.test_step_data(enable_retries=enable_retries))
-      extra_steps.append(self.args_test_data())
+      extra_steps.append(self.m.testing_requests.args_test_data())
 
     # Assemble the return value.
     if status is None:
@@ -74,12 +71,11 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         status = 'failure'
     ret = self.m.status_check.test(name, status=status)
 
+    ret += self.m.properties(**properties)
     git_repo = 'https://fuchsia.googlesource.com/fuchsia'
     if tryjob:
-      ret += self.m.properties.tryserver(**properties)
       ret += self.m.buildbucket.try_build(project='fuchsia', git_repo=git_repo)
     else:
-      ret += self.m.properties(**properties)
       ret += self.m.buildbucket.ci_build(project='fuchsia', git_repo=git_repo)
 
     for s in extra_steps:
@@ -88,34 +84,6 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       # Provided steps override implicit steps.
       ret += s
     return ret
-
-  def args_test_data(self, target='x64', variants=None):
-    args = self.m.json.output({
-        'board': 'boards/x64.gni',
-        'build_type': 'release',
-        'product': 'products/core.gni',
-        'target': target,
-        'variants': variants if variants else [],
-    })
-    return self.step_data('download build artifacts.read args.json', args)
-
-  def shards_step_data(self,
-                       shards,
-                       step_name='download build artifacts.load test shards'):
-    """Returns mock step data for test shards.
-
-    This should be used by any test which calls api.fuchsia.test*() and expects
-    to shard tests.
-
-    Args:
-      shards (seq[api.testsharder.Shard]): A set of example shards which should
-        be used as step data for the result of invoking the testsharder.
-      step_name (str): name to use for step data
-
-    Returns:
-      RecipeTestApi.step_data for the extract_results step.
-    """
-    return self.m.testsharder.execute(step_name=step_name, shards=shards)
 
   def task_requests_step_data(self, task_requests, step_name):
     """Returns mock step data for swarming task requests.
@@ -192,39 +160,6 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
 
   # pylint: enable=unused-argument
 
-  def _example_tests_json(self):
-    return [
-        {
-            'test': {
-                'name': 'hello',
-                'label': '//a/b/c:hello_test(//toolchain)',
-                'os': 'fuchsia',
-                'path': '/path/to/hello',
-                'package_url': 'fuchsia-pkg://fuchsia.com/hello',
-            }
-        },
-        {
-            'test': {
-                'name': 'goodbye',
-                'label': '//a/b/c:goodbye_test(//toolchain)',
-                'os': 'fuchsia',
-                'path': '/path/to/goodbye',
-                'package_url': 'fuchsia-pkg://fuchsia.com/goodbye',
-            }
-        },
-    ]
-
-  def default_tests(self):
-    """Returns mock step data for the output of testsharder.
-
-    Returns:
-      list(testsharder.Test)
-    """
-    return [
-        self.m.testsharder.test(**t['test'])
-        for t in self._example_tests_json()
-    ]
-
   def test_step_data(
       self,
       failure=False,
@@ -244,7 +179,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       shard_name (str): name of the shard for step name
       iteration (int): iteration of launch/collect step for step name
       tests_json (seq(dict)): The tests.json to mock. Defaults to
-        `self._example_tests_json()`.
+        `testing_requests.EXAMPLE_TESTS_JSON`.
       qemu (bool): Whether the tests are being run on QEMU.
 
     Returns:
@@ -266,7 +201,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     }
     summary_tests = []
     if tests_json is None:
-      tests_json = self._example_tests_json()
+      tests_json = self.m.testing_requests.EXAMPLE_TESTS_JSON
     for item in tests_json:
       test = item['test']
       name = test['name']
@@ -303,34 +238,5 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     if enable_retries:
       step_name = 'run tests.attempt %d.%s' % (iteration, step_name)
     if tests is None:
-      tests = self._example_tests_json()
+      tests = self.m.testing_requests.EXAMPLE_TESTS_JSON
     return self.step_data(step_name, self.m.file.read_json(tests))
-
-  def secrets_step_data(self):
-    """Returns mock step data for the secrets pipeline.
-
-    This should be used by any test which calls api.fuchsia.test() with
-    requires_secrets is set to True.
-
-    Returns:
-      list(RecipeTestApi.step_data) for the steps around secrets decryption.
-    """
-    step_data = []
-    secret_name = 'auth-token'
-    step_data.append(
-        self.step_data(
-            'process secret specs.list',
-            self.m.file.listdir([
-                '%s.json' % secret_name,
-                'ciphertext'  # the 'ciphertext' subdir, which will be skipped.
-            ])))
-    step_data.append(
-        self.step_data('process secret specs.read spec for %s' % secret_name,
-                       self.m.json.output({
-                           'cloudkms_key_path': 'key-path',
-                       })))
-    step_data.append(
-        self.step_data(
-            'process secret specs.decrypt secret for %s' % secret_name,
-            self.m.raw_io.output_text('plaintext')))
-    return step_data

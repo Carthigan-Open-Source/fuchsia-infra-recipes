@@ -35,6 +35,7 @@ DEPS = [
     'fuchsia/tar',
     'fuchsia/testsharder',
     'fuchsia/testing',
+    'fuchsia/testing_requests',
     'fuchsia/spec',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
@@ -253,7 +254,7 @@ def RunSteps(api, spec_remote):
   orchestration_inputs = None
   if spec.build.run_tests:
     if spec.test.test_in_shards:
-      shard_requests = api.testing.shard_requests(
+      shard_requests = api.testing_requests.shard_requests(
           build_artifacts,
           bb_build,
           spec.test.per_test_timeout_secs,
@@ -263,9 +264,9 @@ def RunSteps(api, spec_remote):
           spec.test.use_runtests,
           timeout_secs=spec.test.timeout_secs)
     else:
-      shard_requests = api.testing.deprecated_shard_requests(
+      shard_requests = api.testing_requests.deprecated_shard_requests(
           build_artifacts,
-          api.testing.deprecated_test_cmds(spec),
+          api.testing_requests.deprecated_test_cmds(spec.test),
           spec.test.device_type,
           spec.test.pool,
           spec.test.timeout_secs,
@@ -413,12 +414,12 @@ def GenTests(api):
                 ),
             ],
             iteration=0) +
-        api.testing.shards_step_data(
+        api.testing_requests.shards_step_data(
             step_name='create test shards',
             shards=[
                 api.testsharder.shard(
                     name='QEMU',
-                    tests=api.testing.default_tests(),
+                    tests=api.testing_requests.default_tests(),
                     dimensions=dict(device_type='QEMU'),
                 ),
             ]) +

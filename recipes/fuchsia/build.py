@@ -26,7 +26,7 @@ DEPS = [
     'fuchsia/jiri',
     'fuchsia/jsonutil',
     'fuchsia/spec',
-    'fuchsia/testing',
+    'fuchsia/testing_requests',
     'fuchsia/testsharder',
     'fuchsia/upload_debug_symbols',
     'recipe_engine/buildbucket',
@@ -249,7 +249,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
 
     build_artifacts = build.get_artifacts(shards)
     if spec.test.test_in_shards:
-      shard_requests = api.testing.shard_requests(
+      shard_requests = api.testing_requests.shard_requests(
           build_artifacts,
           buildbucket_build,
           spec.test.per_test_timeout_secs,
@@ -259,9 +259,9 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
           spec.test.use_runtests,
           timeout_secs=spec.test.timeout_secs)
     else:
-      shard_requests = api.testing.deprecated_shard_requests(
+      shard_requests = api.testing_requests.deprecated_shard_requests(
           build_artifacts,
-          api.testing.deprecated_test_cmds(spec),
+          api.testing_requests.deprecated_test_cmds(spec.test),
           spec.test.device_type,
           spec.test.pool,
           spec.test.timeout_secs,
