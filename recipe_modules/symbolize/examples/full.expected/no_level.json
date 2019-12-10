@@ -11,6 +11,8 @@
   {
     "cmd": [
       "symbolize-tool",
+      "-llvm-symbolizer-restart-interval",
+      "2",
       "-symbol-server",
       "debug-symbols",
       "-symbol-cache",

@@ -2369,6 +2369,8 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/default/linux_x64/symbolize",
+      "-llvm-symbolizer-restart-interval",
+      "2",
       "-level",
       "debug",
       "-symbol-server",

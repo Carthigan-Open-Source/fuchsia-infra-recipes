@@ -534,6 +534,8 @@
   {
     "cmd": [
       "[CLEANUP]/build-artifacts_tmp_1/symbolize_tool",
+      "-llvm-symbolizer-restart-interval",
+      "2",
       "-level",
       "debug",
       "-symbol-server",
@@ -672,6 +674,8 @@
   {
     "cmd": [
       "[CLEANUP]/build-artifacts_tmp_1/symbolize_tool",
+      "-llvm-symbolizer-restart-interval",
+      "2",
       "-level",
       "debug",
       "-symbol-server",

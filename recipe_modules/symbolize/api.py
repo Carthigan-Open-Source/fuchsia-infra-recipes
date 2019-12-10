@@ -40,9 +40,10 @@ class SymbolizeApi(recipe_api.RecipeApi):
         'one of a build-id directory or debug_symbol_gcs_bucket must be supplied'
 
     presentation = presentation or self.m.step.active_result.presentation
-    symbolize_cmd = [
-        symbolize_tool,
-    ]
+    # Value of llvm-symbolizer-restart-interval chosen to avoid running out of
+    # memory on 1-core GCE VMs.
+    # TODO(42018): Remove restart flag when fixed.
+    symbolize_cmd = [symbolize_tool, '-llvm-symbolizer-restart-interval', '2']
 
     if level:
       symbolize_cmd.extend(['-level', level])
