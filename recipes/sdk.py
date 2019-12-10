@@ -13,6 +13,7 @@ DEPS = [
     'fuchsia/buildbucket_util',
     'fuchsia/checkout',
     'fuchsia/fuchsia',
+    'fuchsia/git',
     'fuchsia/gsutil',
     'fuchsia/hash',
     'fuchsia/jiri',
@@ -229,7 +230,8 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
       release_version = api.release.ref_to_release_version(
           ref=revision, repo_path=integration_repo)
       if release_version in api.release.get_release_versions(
-          ref=publish_branch, repo_path=integration_repo):
+          ref=api.git.get_remote_branch_head(remote, publish_branch),
+          repo_path=integration_repo):
         publish = True
     # If the incoming revision was not a release version, continue
     # without publishing.
@@ -563,7 +565,7 @@ def GenTests(api):
   failed_describe = api.step_data('git describe', retcode=1)
   publish_branch = 'refs/heads/master'
   release_versions = api.step_data(
-      'get release versions on %s.git --no-pager' % publish_branch,
+      'get release versions on h3ll0.git --no-pager',
       api.raw_io.stream_output('\n'.join(tags)))
 
   companion_images = [{

@@ -401,8 +401,18 @@
     "name": "git describe"
   },
   {
+    "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://fuchsia.googlesource.com/integration",
+      "refs/heads/master"
+    ],
+    "name": "git ls-remote"
+  },
+  {
     "cmd": [],
-    "name": "get release versions on refs/heads/master"
+    "name": "get release versions on h3ll0"
   },
   {
     "cmd": [
@@ -410,10 +420,10 @@
       "--no-pager",
       "tag",
       "--merged",
-      "refs/heads/master"
+      "h3ll0"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
-    "name": "get release versions on refs/heads/master.git --no-pager",
+    "name": "get release versions on h3ll0.git --no-pager",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
