@@ -100,7 +100,7 @@ def RunSteps(api, spec_remote):
         'if not running tests, use the fuchsia/build recipe directly')
 
   with api.step.nest('build') as presentation:
-    child_build = run_build_steps(api, presentation, spec_revision,
+    child_build = run_build_steps(api, presentation, spec_remote, spec_revision,
                                   orchestrator_id)
     child_props = json_format.MessageToDict(child_build.output.properties)
     orchestration_inputs = collect_test_orchestration_inputs(api, child_props)
@@ -170,22 +170,13 @@ def _BuildWithBuildBucket(api, builder_name, properties):
   return builds_dict[build_id], 'https://ci.chromium.org/b/%s' % build_id
 
 
-def run_build_steps(api, presentation, spec_revision, orchestrator_id):
-  parent_properties = api.properties.thaw()
-  # These are reserved by kitchen. See
-  # https://chromium.googlesource.com/infra/infra/+/2c2389a00fcdb93d90a628f941814f2abd34428e/go/src/infra/tools/kitchen/cook.go#266.
-  reject_keys = {
-      '$recipe_engine/path', '$recipe_engine/step', 'bot_id', 'path_config'
-  }
+def run_build_steps(api, presentation, spec_remote, spec_revision,
+                    orchestrator_id):
   properties = {
-      key: val
-      for key, val in parent_properties.items()
-      if key and key not in reject_keys
-  }
-  properties.update({
+      'spec_remote': spec_remote,
       'spec_revision': spec_revision,
       'parent_id': orchestrator_id,
-  })
+  }
   builder_name = '{}-subbuild'.format(api.buildbucket.build.builder.builder)
   # If this task was launched by led, we launch the child with led as well.
   # This lets us ensure that the parent and child use the same version of
