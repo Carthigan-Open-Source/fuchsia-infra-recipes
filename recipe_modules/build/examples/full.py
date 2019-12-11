@@ -188,18 +188,11 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
       build_zbi_tests=True,
   )
 
-  # Example of extracing BuildArtifacts from build results.
-  tester_inputs = build.get_artifacts()
-  assert_equal('fuchsia_build_dir', build.fuchsia_build_dir,
-               tester_inputs.fuchsia_build_dir)
-
-  # Example of isolating tester build inputs
-  tester_inputs.isolate(api)
-
   # These statements are just for test coverage, so don't lint them.
   # pylint: disable=pointless-statement
   build.variants
   build.build_type
+  build.secret_specs
   # pylint: enable=pointless-statement
 
   # This might raise a step failure if the size > limit.
@@ -224,44 +217,24 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
   )
 
   if extract_artifacts:
-    # Extract and manipulate a BuildArtifacts object for test coverage.
-    build_artifacts_no_shards = build.get_artifacts()
-    build_artifacts_no_shards.isolate(api)
-
-    build_artifacts = build.get_artifacts(shards)
-    assert_equal('fuchsia_build_dir', build.fuchsia_build_dir,
-                 build_artifacts.fuchsia_build_dir)
-    api.path.mock_add_paths(build_artifacts.secret_specs)
-    build_artifacts.isolate(api)
-    copy.deepcopy(build_artifacts)
-    # pylint: disable=pointless-statement
-    build_artifacts.ids
-    build_artifacts.secret_specs
-    build_artifacts.board
-    build_artifacts.product
-    # pylint: enable=pointless-statement
-    api.build.BuildArtifacts.download(api, '')
-
+    # Extract and manipulate a TestOrchestrationInputs object for test coverage.
     # artifacts has to be configured before calling shard_requests().
     api.artifacts.gcs_bucket = gcs_bucket
     api.artifacts.uuid = 'uuid'
     shard_requests = api.testing_requests.shard_requests(
-        build_artifacts,
+        build,
         api.buildbucket.build,
         0,
         'DUMMY.POOL',
+        shards,
         0,
         0,
         True,
         timeout_secs=0)
-    test_orchestration_inputs = api.build.TestOrchestrationInputs.from_build_artifacts(
-        build_artifacts, shard_requests)
+    test_orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
+        build, shard_requests)
     test_orchestration_inputs.isolate(api)
     test_orchestration_inputs.download(api, '')
-
-
-def assert_equal(name, exp, act):
-  assert exp == act, '%s: expected %s but got %s' % (name, exp, act)
 
 
 def GenTests(api):
@@ -485,7 +458,7 @@ def GenTests(api):
       properties=dict(build_generated_sources=True),
   )
 
-  download_orchestration_inputs = api.testing_requests.shards_step_data(
+  download_orchestration_inputs = api.testsharder.execute(
       step_name='download test orchestration inputs.load test shards',
       shards=[
           api.testsharder.shard(

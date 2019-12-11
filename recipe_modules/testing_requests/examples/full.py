@@ -20,6 +20,8 @@ DEPS = [
     'recipe_engine/file',
     'recipe_engine/json',
     'recipe_engine/path',
+    # Needed because we pass our own api into FuchsiaBuildResults
+    'recipe_engine/platform',
     'recipe_engine/properties',
     'recipe_engine/raw_io',
     'recipe_engine/step',
@@ -70,13 +72,26 @@ PROPERTIES = {
             default=0),
     'use_runtests':
         Property(kind=bool, help='Whether to use runtests', default=False),
+    'variants':
+        Property(kind=list, help='GN variants', default=[]),
 }
 
 
 def RunSteps(api, build_artifact_hash, device_type, pave, requires_secrets,
              test_in_shards, collect_timeout_secs, deprecated,
-             per_test_timeout_secs, use_runtests):
-  build_artifacts = api.build.BuildArtifacts.download(api, build_artifact_hash)
+             per_test_timeout_secs, use_runtests, variants):
+
+  # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
+  checkout_root = api.path['start_dir']
+  fuchsia_build_dir = checkout_root.join('out', 'default')
+  gn_results = api.build.GNResults(api, fuchsia_build_dir)
+  images_list = api.json.read('read images',
+                              fuchsia_build_dir.join('images.json')).json.output
+  images_dict = {i['name']: i for i in images_list}
+  build_results = api.build.FuchsiaBuildResults(
+      api, checkout_root, 'arm64', variants, 'build-type', fuchsia_build_dir,
+      checkout_root.join('out', 'default.zircon'), '//boards/foo.gni',
+      '//products/foo.gni', gn_results, images_dict)
 
   # Configure context of uploaded artifacts for test task construction.
   api.artifacts.gcs_bucket = 'fuchsia-artifacts'
@@ -95,7 +110,7 @@ def RunSteps(api, build_artifact_hash, device_type, pave, requires_secrets,
 
   if deprecated:
     shard_requests = api.testing_requests.deprecated_shard_requests(
-        build_artifacts,
+        build_results,
         api.testing_requests.deprecated_test_cmds(test_spec),
         test_spec.device_type,
         test_spec.pool,
@@ -104,9 +119,20 @@ def RunSteps(api, build_artifact_hash, device_type, pave, requires_secrets,
         requires_secrets=test_spec.requires_secrets)
     assert len(shard_requests) == 1
   else:
+    shards = (api.testsharder.Shard(
+        'NAME', (api.testsharder.Test(
+            name='TEST',
+            label='//path/to/test:test(//toolchain)',
+            os='linux',
+            path='/path/to/test',
+            deps=['/path/to/dep'],
+        ),),
+        dimensions={'device_type': device_type},
+        netboot=not pave,
+        service_account='foo@bar.com'),)
     _ = api.testing_requests.shard_requests(
-        build_artifacts, api.buildbucket.build, test_spec.per_test_timeout_secs,
-        test_spec.pool, test_spec.swarming_expiration_timeout_secs,
+        build_results, api.buildbucket.build, test_spec.per_test_timeout_secs,
+        test_spec.pool, shards, test_spec.swarming_expiration_timeout_secs,
         test_spec.swarming_io_timeout_secs, test_spec.use_runtests,
         test_spec.timeout_secs)
 
@@ -117,66 +143,36 @@ def GenTests(api):
       [api.testing_requests.task_request_jsonish(False)], '')
   api.testing_requests.default_tests()
 
-  testsharder_tests = [
-      api.testsharder.test(
-          name='TEST',
-          label='//path/to/test:test(//toolchain)',
-          os='linux',
-          path='/path/to/test',
-          deps=['/path/to/dep'],
-      )
-  ]
+  def test(name):
+    return api.test(name) + api.step_data('read images',
+                                          api.build.mock_image_manifest())
 
   # Test cases for running Fuchsia tests as a swarming task.
-  yield (api.test('deprecated_with_secrets') + api.properties(
+  yield (test('deprecated_with_secrets') + api.properties(
       deprecated=True, requires_secrets=True, per_test_timeout_secs=1) +
          api.testing_requests.secrets_step_data())
 
-  yield api.test('deprecated_non_emu') + api.properties(
+  yield test('deprecated_non_emu') + api.properties(
       deprecated=True, pave=False, device_type='DEVICE TYPE')
 
-  yield api.test('not-emu') + api.testing_requests.shards_step_data(shards=[
-      api.testsharder.shard(
-          name='NAME',
-          tests=testsharder_tests,
-          dimensions={'device_type': 'DEVICE TYPE'},
-          netboot=True,
-          service_account='my-service-account@example.com',
-      )
-  ]) + api.properties(
-      use_runtests=True, per_test_timeout_secs=1)
+  yield test('not-emu') + api.properties(
+      device_type='DEVICE TYPE',
+      pave=False,
+      use_runtests=True,
+      per_test_timeout_secs=1)
 
-  yield api.test('legacy_qemu') + api.testing_requests.shards_step_data(shards=[
-      api.testsharder.shard(
-          name='NAME',
-          tests=testsharder_tests,
-          dimensions={'device_type': 'QEMU'},
-      )
-  ]) + api.properties(**{
-      'experimental.ssh_into_qemu': False,
-      'per_test_timeout_secs': 1
-  }) + api.testing_requests.args_test_data(variants=['asan'])
+  yield test('legacy_qemu') + api.properties(
+      **{
+          'experimental.ssh_into_qemu': False,
+          'per_test_timeout_secs': 1,
+          'variants': ['asan'],
+      })
 
-  yield api.test('legacy_aemu') + api.testing_requests.shards_step_data(shards=[
-      api.testsharder.shard(
-          name='NAME',
-          tests=testsharder_tests,
-          dimensions={'device_type': 'AEMU'},
-      )
-  ]) + api.properties(**{'experimental.ssh_into_qemu': False})
+  yield test('legacy_aemu') + api.properties(**{
+      'device_type': 'AEMU',
+      'experimental.ssh_into_qemu': False
+  })
 
-  yield api.test('qemu') + api.testing_requests.shards_step_data(shards=[
-      api.testsharder.shard(
-          name='NAME',
-          tests=testsharder_tests,
-          dimensions={'device_type': 'QEMU'},
-      )
-  ]) + api.properties(per_test_timeout_secs=1)
+  yield test('qemu') + api.properties(per_test_timeout_secs=1)
 
-  yield api.test('aemu') + api.testing_requests.shards_step_data(shards=[
-      api.testsharder.shard(
-          name='NAME',
-          tests=testsharder_tests,
-          dimensions={'device_type': 'AEMU'},
-      )
-  ])
+  yield test('aemu') + api.properties(device_type='AEMU')

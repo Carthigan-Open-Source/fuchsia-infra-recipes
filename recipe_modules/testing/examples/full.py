@@ -20,6 +20,8 @@ DEPS = [
     'recipe_engine/file',
     'recipe_engine/json',
     'recipe_engine/path',
+    # Needed because we pass our own api into FuchsiaBuildResults
+    'recipe_engine/platform',
     'recipe_engine/properties',
     'recipe_engine/raw_io',
     'recipe_engine/step',
@@ -85,16 +87,27 @@ PROPERTIES = {
             default=0),
     'use_runtests':
         Property(kind=bool, help='Whether to use runtests', default=False),
+    'variants':
+        Property(kind=list, help='GN variants', default=[]),
 }
 
 
 def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
              requires_secrets, test_in_shards, upload_to_catapult,
              collect_timeout_secs, debug_symbol_gcs_bucket, test_async,
-             per_test_timeout_secs, use_runtests):
+             per_test_timeout_secs, use_runtests, variants):
   upload_results = bool(gcs_bucket)
-  build_artifacts = api.build.BuildArtifacts.download(api, build_artifact_hash)
-  build_artifacts.isolate(api)
+  # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
+  checkout_root = api.path['start_dir']
+  fuchsia_build_dir = checkout_root.join('out', 'default')
+  gn_results = api.build.GNResults(api, fuchsia_build_dir)
+  images_list = api.json.read('read images',
+                              fuchsia_build_dir.join('images.json')).json.output
+  images_dict = {i['name']: i for i in images_list}
+  build_results = api.build.FuchsiaBuildResults(
+      api, checkout_root, 'arm64', variants, 'build-type', fuchsia_build_dir,
+      checkout_root.join('out', 'default.zircon'), '//boards/foo.gni',
+      '//products/foo.gni', gn_results, images_dict)
 
   # Configure context of uploaded artifacts for test task construction.
   api.artifacts.gcs_bucket = 'fuchsia-artifacts'
@@ -117,17 +130,20 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
   )
 
   if test_in_shards:
+    shards = api.testsharder.execute('load test shards', 'testsharder',
+                                     fuchsia_build_dir)
     shard_requests = api.testing_requests.shard_requests(
-        build_artifacts,
+        build_results,
         api.buildbucket.build,
         spec.test.per_test_timeout_secs,
         spec.test.pool,
+        shards,
         spec.test.swarming_expiration_timeout_secs,
         spec.test.swarming_io_timeout_secs,
         spec.test.use_runtests,
         timeout_secs=spec.test.timeout_secs)
-    orchestration_inputs = api.build.TestOrchestrationInputs.from_build_artifacts(
-        build_artifacts, shard_requests)
+    orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
+        build_results, shard_requests)
     testing_tasks = api.testing.test_in_shards(
         collect_timeout_secs=spec.test.collect_timeout_secs,
         debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
@@ -136,7 +152,7 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
     all_results = api.testing.final_results(testing_tasks)
   else:
     shard_requests = api.testing_requests.deprecated_shard_requests(
-        build_artifacts,
+        build_results,
         api.testing_requests.deprecated_test_cmds(test_spec),
         test_spec.device_type,
         test_spec.pool,
@@ -146,8 +162,8 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
         swarming_expiration_timeout_secs=spec.test
         .swarming_expiration_timeout_secs,
         swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs)
-    orchestration_inputs = api.build.TestOrchestrationInputs.from_build_artifacts(
-        build_artifacts, shard_requests)
+    orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
+        build_results, shard_requests)
     if test_async:
       result = api.testing.deprecated_test_async(
           debug_symbol_gcs_bucket,
@@ -170,15 +186,15 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
           upload_to_catapult=upload_to_catapult,
       )
 
-    if 'profile' in build_artifacts.variants:
+    if 'profile' in build_results.variants:
       api.testing.process_coverage(
-          covargs_path=build_artifacts.covargs,
+          covargs_path=orchestration_inputs.covargs,
           test_results=[
               result for result in all_results if result.from_fuchsia
           ],
-          ids_txt=build_artifacts.ids,
-          llvm_profdata=build_artifacts.llvm_profdata,
-          llvm_cov=build_artifacts.llvm_cov,
+          ids_txt=orchestration_inputs.ids,
+          llvm_profdata=orchestration_inputs.llvm_profdata,
+          llvm_cov=orchestration_inputs.llvm_cov,
           gcs_bucket=gcs_bucket)
 
   # Raise test failures
@@ -193,8 +209,12 @@ def GenTests(api):
   api.testing.task_requests_step_data([api.testing.task_request_jsonish(False)],
                                       '')
 
+  def test(*args, **kwargs):
+    return api.testing.test(*args, **kwargs) + api.step_data(
+        'read images', api.build.mock_image_manifest())
+
   # Test cases for running Fuchsia tests as a swarming task.
-  yield api.testing.test(
+  yield test(
       'isolated_tests_no_json',
       status='failure',
       # Test a missing summary.json file. Clear the default steps and manage
@@ -206,16 +226,15 @@ def GenTests(api):
               api.swarming.task_result(
                   id='1', name='test', outputs=['out.tar']),
           ]),
-          api.testing_requests.args_test_data(),
       ])
-  yield api.testing.test(
+  yield test(
       'isolated_test_device_no_pave',
       properties={
           'device_type': 'Intel NUC Kit NUC6i3SYK',
           'pave': False,
       },
   )
-  yield api.testing.test(
+  yield test(
       'isolated_tests_test_failure',
       expect_failure=True,  # Failure steps injected below.
       steps=[
@@ -243,7 +262,7 @@ def GenTests(api):
                         api.raw_io.stream_output('bt1\nbt2\n')),
       ])
   # TODO(garymm): Remove retries to simplify this test.
-  yield api.testing.test(
+  yield test(
       'isolated_tests_no_resource',
       status='infra_failure',
       expect_failure=True,  # Failure step injected below.
@@ -269,7 +288,7 @@ def GenTests(api):
               iteration=1,
           ),
       ])
-  yield api.testing.test(
+  yield test(
       'isolated_tests_kernel_panic',
       expect_failure=True,  # Failure step injected below.
       steps=[
@@ -298,20 +317,19 @@ def GenTests(api):
       ],
   )
   # Test case for generating test coverage
-  yield api.testing.test(
+  yield test(
       'upload_test_coverage',
       properties={
           'gcs_bucket': 'fuchsia-build',
-      },
-      steps=[
-          api.testing_requests.args_test_data('x64', ['profile']),
-      ])
+          'variants': ['profile'],
+      })
   # Test case for ASan.
-  yield api.testing.test(
+  yield test(
       'asan_tests',
-      steps=[
-          api.testing_requests.args_test_data('x64', ['asan']),
-      ])
+      properties={
+          'gcs_bucket': 'fuchsia-build',
+          'variants': ['profile'],
+      })
 
   # Test cases for testing in shards.
   # TODO(fxb/9784): during mass clean-up, move into into api.testing.test_api.
@@ -337,25 +355,27 @@ def GenTests(api):
     return step_data
 
   # TODO(garymm): Remove retries to simplify this test.
-  yield api.testing.test(
+  yield test(
       'sharded_kernel_panic',
       expect_failure=True,  # Failure step injected below.
       properties={'test_in_shards': True},
       steps=[
-          api.testing_requests.shards_step_data(shards=[
-              api.testsharder.shard(
-                  name='Vim2',
-                  tests=[
-                      api.testsharder.test(
-                          name='test',
-                          label='//path/to/test:test(//toolchain)',
-                          os='linux',
-                          path='/path/to/test',
-                      )
-                  ],
-                  dimensions=dict(device_type='Khadas Vim2 Max'),
-              ),
-          ]),
+          api.testsharder.execute(
+              'load test shards',
+              shards=[
+                  api.testsharder.shard(
+                      name='Vim2',
+                      tests=[
+                          api.testsharder.test(
+                              name='test',
+                              label='//path/to/test:test(//toolchain)',
+                              os='linux',
+                              path='/path/to/test',
+                          )
+                      ],
+                      dimensions=dict(device_type='Khadas Vim2 Max'),
+                  ),
+              ]),
           test_task_data('Vim2'),
           api.testing.task_retry_step_data([
               api.swarming.task_result(
@@ -379,25 +399,27 @@ def GenTests(api):
   )
 
   # TODO(garymm): Remove retries to simplify this test.
-  yield api.testing.test(
+  yield test(
       'sharded_failure_string',
       expect_failure=True,  # Failure step injected below.
       properties={'test_in_shards': True},
       steps=[
-          api.testing_requests.shards_step_data(shards=[
-              api.testsharder.shard(
-                  name='Vim2',
-                  tests=[
-                      api.testsharder.test(
-                          name='test',
-                          label='//path/to/test:test(//toolchain)',
-                          os='linux',
-                          path='/path/to/test',
-                      )
-                  ],
-                  dimensions=dict(device_type='Khadas Vim2 Max'),
-              ),
-          ]),
+          api.testsharder.execute(
+              'load test shards',
+              shards=[
+                  api.testsharder.shard(
+                      name='Vim2',
+                      tests=[
+                          api.testsharder.test(
+                              name='test',
+                              label='//path/to/test:test(//toolchain)',
+                              os='linux',
+                              path='/path/to/test',
+                          )
+                      ],
+                      dimensions=dict(device_type='Khadas Vim2 Max'),
+                  ),
+              ]),
           test_task_data('Vim2'),
           api.testing.task_retry_step_data(
               task_results=[
@@ -432,13 +454,14 @@ def GenTests(api):
       ],
   )
 
-  yield (api.testing.test(
+  yield test(
       'test_with_no_shards',
       clear_default_steps=True,
       properties={
           'test_in_shards': True,
-      }))
-  yield (api.testing.test(
+      },
+      steps=[api.testsharder.execute('load test shards', shards=())])
+  yield test(
       'test_with_shards_arm64_serial_failure',
       status='failure',
       clear_default_steps=True,
@@ -446,31 +469,32 @@ def GenTests(api):
           'test_in_shards': True,
       },
       steps=[
-          api.testing_requests.shards_step_data(shards=[
-              api.testsharder.shard(
-                  name='Vim2',
-                  tests=[
-                      api.testsharder.test(
-                          name='test',
-                          label='//path/to/test:test(//toolchain)',
-                          os='linux',
-                          path='/path/to/test',
-                      )
-                  ],
-                  dimensions=dict(device_type='Khadas Vim2 Max'),
-              ),
-          ]),
+          api.testsharder.execute(
+              'load test shards',
+              shards=[
+                  api.testsharder.shard(
+                      name='Vim2',
+                      tests=[
+                          api.testsharder.test(
+                              name='test',
+                              label='//path/to/test:test(//toolchain)',
+                              os='linux',
+                              path='/path/to/test',
+                          )
+                      ],
+                      dimensions=dict(device_type='Khadas Vim2 Max'),
+                  ),
+              ]),
           test_task_data('Vim2'),
-          api.testing_requests.args_test_data('arm64'),
           api.step_data('check log Vim2:serial.txt.read serial.txt',
                         api.raw_io.output_text('...DEVICE SUSPEND TIMED OUT\n'))
-      ]))
+      ])
 
   # fuchsia-0000 passes the first time.
   # fuchsia-0001 has tests that always fail.
   # fuchsia-0002 always times out.
   # fuchsia-0003 has tests that fail the first time but pass the second time.
-  yield api.testing.test(
+  yield test(
       'test_in_shards_mixed_failure',
       status='failure',
       clear_default_steps=True,
@@ -480,7 +504,7 @@ def GenTests(api):
           'per_test_timeout_secs': 1,
       },
       steps=[
-          api.testing_requests.shards_step_data(shards=[
+          api.testsharder.execute('load test shards', shards=[
               api.testsharder.shard(
                   name='fuchsia-0000',
                   tests=api.testing_requests.default_tests(),
@@ -567,10 +591,9 @@ def GenTests(api):
               shard_name='fuchsia-0003', qemu=False, failure=True, iteration=0),
           api.testing.test_step_data(
               shard_name='fuchsia-0003', qemu=False, iteration=1),
-          api.testing_requests.args_test_data(),
       ])  # yapf: disable
 
-  yield api.testing.test(
+  yield test(
       'test_in_shards_single_attempt',
       status='failure',
       clear_default_steps=True,
@@ -579,7 +602,7 @@ def GenTests(api):
           'per_test_timeout_secs': 1,
       },
       steps=[
-          api.testing_requests.shards_step_data(shards=[
+          api.testsharder.execute('load test shards', shards=[
               api.testsharder.shard(
                   name='multiplied:fuchsia-0000',
                   tests=api.testing_requests.default_tests(),
@@ -595,12 +618,11 @@ def GenTests(api):
           ], iteration=0),
           api.testing.test_step_data(
               shard_name='multiplied:fuchsia-0000', failure=True, iteration=0),
-          api.testing_requests.args_test_data(),
       ])  # yapf: disable
 
   # TODO(garymm): combine this with another test. Just set collect_timeout_secs on some
   # other test's properties to get the same coverage.
-  yield api.testing.test(
+  yield test(
       'fail_then_timeout',
       status='failure',
       clear_default_steps=True,
@@ -609,7 +631,7 @@ def GenTests(api):
           'collect_timeout_secs': 2,
       },
       steps=[
-          api.testing_requests.shards_step_data(shards=[
+          api.testsharder.execute('load test shards', shards=[
               api.testsharder.shard(
                   name='fuchsia-0000',
                   tests=api.testing_requests.default_tests(),
@@ -632,12 +654,11 @@ def GenTests(api):
               ),
           ], iteration=1),
           api.testing.test_step_data(
-              shard_name='fuchsia-0000', iteration=0, failure=True),
-          api.testing_requests.args_test_data(),
+              shard_name='fuchsia-0000', iteration=0, failure=True)
       ])  # yapf: disable
 
   # TODO(garymm): combine this with another test.
-  yield (api.testing.test(
+  yield test(
       'upload_to_catapult',
       clear_default_steps=True,
       properties={
@@ -645,18 +666,19 @@ def GenTests(api):
           'upload_to_catapult': True,
       },
       steps=[
-          api.testing_requests.shards_step_data(shards=[
-              api.testsharder.shard(
-                  name='QEMU',
-                  tests=api.testing_requests.default_tests(),
-                  dimensions=dict(device_type='QEMU'),
-              ),
-          ]),
-          test_task_data('QEMU'),
-          api.testing_requests.args_test_data('arm64'),
-      ]))
+          api.testsharder.execute(
+              'load test shards',
+              shards=[
+                  api.testsharder.shard(
+                      name='QEMU',
+                      tests=api.testing_requests.default_tests(),
+                      dimensions=dict(device_type='QEMU'),
+                  ),
+              ]),
+          test_task_data('QEMU')
+      ])
 
-  yield api.testing.test(
+  yield test(
       'async',
       # TODO(garymm): remove requires_secrets.
       # It's only here to minimize diffs during an unrelated change.

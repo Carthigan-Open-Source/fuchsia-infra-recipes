@@ -62,7 +62,6 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
             self.task_step_data([task_result], enable_retries=enable_retries))
         extra_steps.append(self.tests_json_data(enable_retries=enable_retries))
         extra_steps.append(self.test_step_data(enable_retries=enable_retries))
-      extra_steps.append(self.m.testing_requests.args_test_data())
 
     # Assemble the return value.
     if status is None:

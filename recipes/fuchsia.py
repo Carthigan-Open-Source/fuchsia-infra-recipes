@@ -246,8 +246,6 @@ def RunSteps(api, spec_remote):
         tags=spec.build.environment_tags,
     )
 
-  build_artifacts = build.get_artifacts(shards)
-
   api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
   api.artifacts.uuid = api.buildbucket_util.id
 
@@ -255,17 +253,18 @@ def RunSteps(api, spec_remote):
   if spec.build.run_tests:
     if spec.test.test_in_shards:
       shard_requests = api.testing_requests.shard_requests(
-          build_artifacts,
+          build,
           bb_build,
           spec.test.per_test_timeout_secs,
           spec.test.pool,
+          shards,
           spec.test.swarming_expiration_timeout_secs,
           spec.test.swarming_io_timeout_secs,
           spec.test.use_runtests,
           timeout_secs=spec.test.timeout_secs)
     else:
       shard_requests = api.testing_requests.deprecated_shard_requests(
-          build_artifacts,
+          build,
           api.testing_requests.deprecated_test_cmds(spec.test),
           spec.test.device_type,
           spec.test.pool,
@@ -277,8 +276,8 @@ def RunSteps(api, spec_remote):
           swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
       )
 
-    orchestration_inputs = api.build.TestOrchestrationInputs.from_build_artifacts(
-        build_artifacts, shard_requests)
+    orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
+        build, shard_requests)
 
   # Must be done after testing.shard_requests() is called, because that
   # modifies the filesystem images. TODO(garymm,joshuaseaton): once legacy_qemu
@@ -315,16 +314,16 @@ def RunSteps(api, spec_remote):
           upload_to_catapult=(not tryjob and spec.test.upload_to_catapult),
       )
 
-    if 'profile' in build_artifacts.variants:
+    if 'profile' in build.variants:
       api.testing.process_coverage(
-          covargs_path=build_artifacts.covargs,
+          covargs_path=orchestration_inputs.covargs,
           test_results=[
               # TODO(fxb/27336): coverage is only supported for tests on Fuchsia.
               result for result in all_results if result.from_fuchsia
           ],
-          ids_txt=build_artifacts.ids,
-          llvm_profdata=build_artifacts.llvm_profdata,
-          llvm_cov=build_artifacts.llvm_cov,
+          ids_txt=orchestration_inputs.ids,
+          llvm_profdata=orchestration_inputs.llvm_profdata,
+          llvm_cov=orchestration_inputs.llvm_cov,
           gcs_bucket=spec.gcs_bucket,
       )
 
@@ -413,7 +412,7 @@ def GenTests(api):
                 ),
             ],
             iteration=0) +
-        api.testing_requests.shards_step_data(
+        api.testsharder.execute(
             step_name='create test shards',
             shards=[
                 api.testsharder.shard(

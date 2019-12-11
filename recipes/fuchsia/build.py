@@ -247,20 +247,20 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
       # which uses led to test recipes changes.
       buildbucket_build = bb_build
 
-    build_artifacts = build.get_artifacts(shards)
     if spec.test.test_in_shards:
       shard_requests = api.testing_requests.shard_requests(
-          build_artifacts,
+          build,
           buildbucket_build,
           spec.test.per_test_timeout_secs,
           spec.test.pool,
+          shards,
           spec.test.swarming_expiration_timeout_secs,
           spec.test.swarming_io_timeout_secs,
           spec.test.use_runtests,
           timeout_secs=spec.test.timeout_secs)
     else:
       shard_requests = api.testing_requests.deprecated_shard_requests(
-          build_artifacts,
+          build,
           api.testing_requests.deprecated_test_cmds(spec.test),
           spec.test.device_type,
           spec.test.pool,
@@ -272,8 +272,8 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
           swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
       )
 
-    orchestration_inputs = api.build.TestOrchestrationInputs.from_build_artifacts(
-        build_artifacts, shard_requests)
+    orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
+        build, shard_requests)
     orchestration_inputs_hash = orchestration_inputs.isolate(api)
     step_result = api.step('logging orchestration_inputs_hash', cmd=None)
     step_result.presentation.properties[

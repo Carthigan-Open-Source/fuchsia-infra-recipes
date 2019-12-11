@@ -357,7 +357,7 @@ def GenTests(api):
 
   def download_step_data():
     task_request_jsonish = api.testing.task_request_jsonish(legacy_qemu=True)
-    return api.testing_requests.shards_step_data(
+    return api.testsharder.execute(
         step_name='build.download test orchestration inputs.load test shards',
         shards=[
             api.testsharder.shard(

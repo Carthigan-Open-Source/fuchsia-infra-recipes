@@ -59,24 +59,6 @@ class FuchsiaTestingRequestsTestApi(recipe_test_api.RecipeTestApi):
     """
     return self.step_data(step_name, self.m.json.output(task_requests))
 
-  def shards_step_data(self,
-                       shards,
-                       step_name='download build artifacts.load test shards'):
-    """Returns mock step data for test shards.
-
-    This should be used by any test which calls api.fuchsia.test*() and expects
-    to shard tests.
-
-    Args:
-      shards (seq[api.testsharder.Shard]): A set of example shards which should
-        be used as step data for the result of invoking the testsharder.
-      step_name (str): name to use for step data
-
-    Returns:
-      RecipeTestApi.step_data for the extract_results step.
-    """
-    return self.m.testsharder.execute(step_name=step_name, shards=shards)
-
   def secrets_step_data(self):
     """Returns mock step data for the secrets pipeline.
 
@@ -102,13 +84,3 @@ class FuchsiaTestingRequestsTestApi(recipe_test_api.RecipeTestApi):
         'process secret specs.decrypt secret for %s' % secret_name,
         self.m.raw_io.output_text('plaintext'))
     return step_data
-
-  def args_test_data(self, target='x64', variants=None):
-    args = self.m.json.output({
-        'board': 'boards/x64.gni',
-        'build_type': 'release',
-        'product': 'products/core.gni',
-        'target': target,
-        'variants': variants if variants else [],
-    })
-    return self.step_data('download build artifacts.read args.json', args)

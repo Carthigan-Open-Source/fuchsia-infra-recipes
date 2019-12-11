@@ -186,16 +186,13 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       product=product,
   )
 
-  build_artifacts = build.get_artifacts()
-
   build.upload_debug_symbols(debug_symbol_gcs_bucket=debug_symbol_gcs_bucket)
 
   shard_requests = api.testing_requests.deprecated_shard_requests(
-      build_artifacts, test_cmds, device_type, test_pool, test_timeout_secs,
-      pave)
+      build, test_cmds, device_type, test_pool, test_timeout_secs, pave)
 
-  orchestration_inputs = api.build.TestOrchestrationInputs.from_build_artifacts(
-      build_artifacts, shard_requests)
+  orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
+      build, shard_requests)
 
   test_results = api.testing.deprecated_test(
       debug_symbol_gcs_bucket,

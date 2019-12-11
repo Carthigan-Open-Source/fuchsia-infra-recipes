@@ -181,12 +181,10 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       # Copy the results data into the logs.
       api.step('binary size data', ['cat', snapshot_file])
 
-      build_artifacts = build.get_artifacts()
       shard_requests = api.testing_requests.deprecated_shard_requests(
-          build_artifacts, test_cmds, device_type, test_pool, test_timeout_secs,
-          pave)
-      orchestration_inputs = api.build.TestOrchestrationInputs.from_build_artifacts(
-          build_artifacts, shard_requests)
+          build, test_cmds, device_type, test_pool, test_timeout_secs, pave)
+      orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
+          build, shard_requests)
       collect_funcs = []
       for boot_idx in xrange(boots_per_revision):
         with api.step.nest('boot %d of %d' %

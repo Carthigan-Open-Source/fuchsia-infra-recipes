@@ -9,7 +9,6 @@ import copy
 import os
 import re
 
-from .build_artifacts import BuildArtifacts
 from .build_artifacts import ShardTaskRequest
 from .build_artifacts import TestOrchestrationInputs
 from .fvm import FvmImage
@@ -66,6 +65,8 @@ CHECKOUT_PRIVATE_KEY = '.ssh/pkey'
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
 
+  # TODO(garymm): Use attr.ib
+
   def __init__(self,
                api,
                checkout_root,
@@ -95,36 +96,18 @@ class FuchsiaBuildResults(object):
     self._gn_results = gn_results
     self._storage_full = None
 
-  def get_artifacts(self, shards=None):
-    """Extracts BuildArtifacts from these FuchsiaBuildResults."""
-    return BuildArtifacts(
-        fuchsia_build_dir=self._fuchsia_build_dir,
-        symbolize_tool=self.tool('symbolize'),
-        llvm_symbolizer=self.tool('llvm-symbolizer'),
-        llvm_profdata=self.tool('llvm-profdata'),
-        llvm_cov=self.tool('llvm-cov'),
-        minfs=self.tool('minfs'),
-        zbi=self.tool('zbi'),
-        covargs=self.tool('covargs'),
-        # TODO(fxb/38517): Replace with bootserver after there is only one.
-        bootserver=self.tool('bootserver_new'),
-        botanist_x64=self.tool('botanist', 'x64'),
-        testrunner_x64=self.tool('testrunner', 'x64'),
-        botanist_arm64=self.tool('botanist', 'arm64'),
-        testrunner_arm64=self.tool('testrunner', 'arm64'),
-        target=self.target,
-        board=self.board,
-        product=self.product,
-        variants=self.variants,
-        build_type=self.build_type,
-        images=self.images,
-        shards=shards,
-        tests_file=self.tests_file,
-        ids=self.ids,
-        authorized_key=self.checkout_root.join(CHECKOUT_AUTHORIZED_KEY),
-        private_key=self.checkout_root.join(CHECKOUT_PRIVATE_KEY),
-        secret_specs=self.secret_specs,
-    )
+    self.authorized_key = self.checkout_root.join(CHECKOUT_AUTHORIZED_KEY)
+    self.llvm_symbolizer = self.tool('llvm-symbolizer')
+    self.minfs = self.tool('minfs')
+    self.private_key = self.checkout_root.join(CHECKOUT_PRIVATE_KEY)
+    self.zbi = self.tool('zbi')
+
+  def __deepcopy__(self, memodict):
+    # Shallow copy first.
+    new = copy.copy(self)
+    # Only images needs to be a real deep copy.
+    new._images = copy.deepcopy(new._images, memodict)
+    return new
 
   @property
   def target(self):
@@ -590,7 +573,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   """APIs for building Fuchsia."""
 
   FuchsiaBuildResults = FuchsiaBuildResults
-  BuildArtifacts = BuildArtifacts
   GNResults = GNResults
   TestOrchestrationInputs = TestOrchestrationInputs
   ShardTaskRequest = ShardTaskRequest
