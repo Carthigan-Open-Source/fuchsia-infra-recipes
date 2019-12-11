@@ -208,5 +208,8 @@ message Fuchsia {
     // Whether or not to upload build results to cloud storage.
     // If true, gcs_bucket must be set.
     bool upload_results = 17;
+
+    // Whether or not to pave using images from GCS.
+    bool pave_from_gcs = 18;
   }
 }
