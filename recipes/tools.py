@@ -33,6 +33,9 @@ PROPERTIES = {
         Property(kind=str, help='Jiri manifest to use'),
     'remote':
         Property(kind=str, help='Remote manifest repository'),
+    'output_name_map':
+        Property(
+            kind=dict, help='Mapping from tool to binary name', default={}),
     'publish':
         Property(kind=bool, help='Whether to publish the tools', default=False),
 }
@@ -73,7 +76,7 @@ def tool_name(pkg_path):
   return tokens[-1]
 
 
-def RunSteps(api, project, manifest, remote, publish):
+def RunSteps(api, project, manifest, remote, output_name_map, publish):
   build_input = api.buildbucket.build.input
 
   with api.context(infra_steps=True):
@@ -103,11 +106,12 @@ def RunSteps(api, project, manifest, remote, publish):
           platform = '%s-%s' % (goos.replace('darwin', 'mac'), goarch)
           with api.context(env=env), api.step.nest(platform):
             name = tool_name(pkg)
-            args = [
-                'build', '-o',
-                staging_dir.join(name),
-                '-gcflags=-trimpath=%s' % path
-            ] + (['-ldflags=-s -w'] if publish else []) + [pkg]
+            # Rename the tool binary if a renaming is specified.
+            binary_name = output_name_map.get(name, name)
+            binary_path = staging_dir.join(binary_name)
+            args = ['build', '-o', binary_path,
+                    '-gcflags=-trimpath=%s' % path
+                   ] + (['-ldflags=-s -w'] if publish else []) + [pkg]
 
             # Build the package.
             api.go(*args)
@@ -121,7 +125,7 @@ def RunSteps(api, project, manifest, remote, publish):
               api.upload.cipd_package(
                   '%s/%s/%s/%s' %
                   (cipd_dir, os.path.basename(project), name, platform),
-                  staging_dir, [api.upload.FilePath(staging_dir.join(name))],
+                  staging_dir, [api.upload.FilePath(binary_path)],
                   {'git_revision': revision},
                   repository=remote)
             else:
@@ -130,8 +134,12 @@ def RunSteps(api, project, manifest, remote, publish):
 
 def GenTests(api):
   packages = [
-      'go.fuchsia.dev/tools/cmd/gndoc', 'go.fuchsia.dev/tools/symbolizer/cmd'
+      'go.fuchsia.dev/tools/cmd/gndoc',
+      'go.fuchsia.dev/tools/symbolizer/cmd',
   ]
+  output_name_map = {
+      'gndoc': 'renamed_gndoc',
+  }
   list_entries = ['%s,main' % pkg for pkg in packages]
   list_step_data = api.step_data(
       'go list', stdout=api.raw_io.output('\n'.join(list_entries)))
@@ -153,6 +161,7 @@ def GenTests(api):
       manifest='tools',
       remote='https://fuchsia.googlesource.com/tools',
       packages=packages,
+      output_name_map=output_name_map,
       publish=True) + list_step_data +
          reduce(lambda a, b: a + b, cipd_search_step_data))
 
@@ -164,6 +173,7 @@ def GenTests(api):
       manifest='tools',
       remote='https://fuchsia.googlesource.com/tools',
       packages=packages,
+      output_name_map=output_name_map,
       publish=True) + list_step_data)
 
   yield (api.test('ci') + api.buildbucket.ci_build(
@@ -173,6 +183,7 @@ def GenTests(api):
       project='tools',
       manifest='tools',
       remote='https://fuchsia.googlesource.com/tools',
+      output_name_map=output_name_map,
       packages=packages) + list_step_data)
 
   yield (api.test('cq_try') + api.buildbucket.try_build(
@@ -181,4 +192,5 @@ def GenTests(api):
           manifest='tools',
           remote='https://fuchsia.googlesource.com/tools',
           packages=packages,
+          output_name_map=output_name_map,
       ) + list_step_data)

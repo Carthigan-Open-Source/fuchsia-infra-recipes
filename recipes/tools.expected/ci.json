@@ -388,7 +388,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[CLEANUP]/staging_tmp_1/gndoc",
+      "[CLEANUP]/staging_tmp_1/renamed_gndoc",
       "-gcflags=-trimpath=path/to/tools",
       "go.fuchsia.dev/tools/cmd/gndoc"
     ],
@@ -529,7 +529,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[CLEANUP]/staging_tmp_1/gndoc",
+      "[CLEANUP]/staging_tmp_1/renamed_gndoc",
       "-gcflags=-trimpath=path/to/tools",
       "go.fuchsia.dev/tools/cmd/gndoc"
     ],
@@ -630,7 +630,7 @@
       "[START_DIR]/cipd/go/bin/go",
       "build",
       "-o",
-      "[CLEANUP]/staging_tmp_1/gndoc",
+      "[CLEANUP]/staging_tmp_1/renamed_gndoc",
       "-gcflags=-trimpath=path/to/tools",
       "go.fuchsia.dev/tools/cmd/gndoc"
     ],
