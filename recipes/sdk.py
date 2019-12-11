@@ -152,33 +152,11 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
 
   revision = build.input.gitiles_commit.id
 
-  image_builds = []
   sdk_builds = []
 
   if not sdk_id:
     sdk_id = str(build.id)
   properties = {'sdk_id': sdk_id}
-
-  if companion_images:
-    image_schedule_reqs = []
-
-    for image_builder in [i['builder'] for i in companion_images]:
-      image_schedule_reqs.append(
-          api.buildbucket.schedule_request(
-              builder=image_builder,
-              properties=properties,
-              # Leave unset to avoid overriding priority from configs.
-              priority=None,
-              # TODO(olivernewman): Swarming currently breaks if many builds
-              # are launched simultaneously with the same
-              # swarming_parent_run_id. Set the swarming_parent_run_id param
-              # here after that bug is fixed.
-          ))
-
-    image_builds.extend(
-        api.buildbucket.schedule(
-            schedule_build_requests=image_schedule_reqs,
-            step_name='schedule image builds'))
 
   sdk_schedule_reqs = []
   builder_names = [
@@ -239,6 +217,27 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
     # without publishing.
     except api.step.StepFailure:
       pass
+
+  image_builds = []
+  if publish and companion_images:
+    image_schedule_reqs = []
+    for image_builder in [i['builder'] for i in companion_images]:
+      image_schedule_reqs.append(
+          api.buildbucket.schedule_request(
+              builder=image_builder,
+              properties=properties,
+              # Leave unset to avoid overriding priority from configs.
+              priority=None,
+              # TODO(olivernewman): Swarming currently breaks if many builds
+              # are launched simultaneously with the same
+              # swarming_parent_run_id. Set the swarming_parent_run_id param
+              # here after that bug is fixed.
+          ))
+
+    image_builds.extend(
+        api.buildbucket.schedule(
+            schedule_build_requests=image_schedule_reqs,
+            step_name='schedule image builds'))
 
   sdk_builds = api.buildbucket.collect_builds(
       build_ids=[sdk_build.id for sdk_build in sdk_builds],
@@ -326,7 +325,7 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
           ],
       )
 
-  if companion_images:
+  if image_builds:
     image_builds = api.buildbucket.collect_builds(
         build_ids=[image_build.id for image_build in image_builds],
         step_name='collect image build results')
@@ -589,7 +588,7 @@ def GenTests(api):
   yield (api.test('local_ci_mac') + topaz_local_ci + api.platform.name('mac') +
          ci_subbuilds)
   yield (api.test('global_ci') + topaz_global_ci + ci_subbuilds +
-         ci_image_builds + api.properties(
+         api.properties(
              companion_images=companion_images,
              publish_branch=publish_branch,
          ) + failed_describe)
@@ -602,9 +601,10 @@ def GenTests(api):
          ci_subbuilds_failure)
   yield (api.test('local_ci_infra_failure') + topaz_global_ci +
          ci_subbuilds_infra_failure)
-  yield (api.test('global_ci_image_failure') + topaz_global_ci + ci_subbuilds +
-         ci_image_builds_failure +
-         api.properties(companion_images=companion_images))
+  yield (api.test('release_ci_image_failure') + topaz_global_ci + ci_subbuilds +
+         ci_image_builds_failure + api.properties(
+             companion_images=companion_images, publish_branch=publish_branch) +
+         describe + release_versions)
   yield (api.test('release_ci_new_upload') + topaz_release_ci + api.step_data(
       'upload raw-core-sdk.cipd.cipd search fuchsia/sdk/core/${platform} ' +
       'git_revision:%s' % revision, api.json.output({'result': []})) +
