@@ -85,15 +85,13 @@ PROPERTIES = {
             default=0),
     'use_runtests':
         Property(kind=bool, help='Whether to use runtests', default=False),
-    'pave_from_gcs':
-        Property(kind=bool, help='Whether to pave from GCS', default=True),
 }
 
 
 def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
              requires_secrets, test_in_shards, upload_to_catapult,
              collect_timeout_secs, debug_symbol_gcs_bucket, test_async,
-             per_test_timeout_secs, use_runtests, pave_from_gcs):
+             per_test_timeout_secs, use_runtests):
   upload_results = bool(gcs_bucket)
   build_artifacts = api.build.BuildArtifacts.download(api, build_artifact_hash)
   build_artifacts.isolate(api)
@@ -112,8 +110,6 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
       collect_timeout_secs=collect_timeout_secs,
       per_test_timeout_secs=per_test_timeout_secs,
       use_runtests=use_runtests,
-      pave_from_gcs=pave_from_gcs,
-      default_service_account='default_service_account',
   )
   spec = Fuchsia(
       test=test_spec,
@@ -129,10 +125,7 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
         spec.test.swarming_expiration_timeout_secs,
         spec.test.swarming_io_timeout_secs,
         spec.test.use_runtests,
-        timeout_secs=spec.test.timeout_secs,
-        default_service_account=test_spec.default_service_account,
-        pave_from_gcs=test_spec.pave_from_gcs,
-    )
+        timeout_secs=spec.test.timeout_secs)
     orchestration_inputs = api.build.TestOrchestrationInputs(
         build_artifacts.llvm_symbolizer, build_artifacts.minfs,
         build_artifacts.symbolize_tool, shard_requests,
@@ -153,10 +146,7 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
         requires_secrets=test_spec.requires_secrets,
         swarming_expiration_timeout_secs=spec.test
         .swarming_expiration_timeout_secs,
-        swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
-        default_service_account=test_spec.default_service_account,
-        pave_from_gcs=test_spec.pave_from_gcs,
-    )
+        swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs)
     orchestration_inputs = api.build.TestOrchestrationInputs(
         build_artifacts.llvm_symbolizer, build_artifacts.minfs,
         build_artifacts.symbolize_tool, shard_requests,
@@ -675,8 +665,7 @@ def GenTests(api):
       # It's only here to minimize diffs during an unrelated change.
       properties={
           'requires_secrets': False,
-          'test_async': True,
-          'pave_from_gcs': False
+          'test_async': True
       },
       enable_retries=False,
   )

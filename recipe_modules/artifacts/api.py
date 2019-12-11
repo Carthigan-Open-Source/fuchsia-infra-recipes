@@ -44,19 +44,6 @@ class ArtifactsApi(recipe_api.RecipeApi):
       return 'http://%s/%s' % (host, path)
     return 'gs://%s' % path
 
-  def image_url(self, host=None):
-    """Returns the URL (str) of the uploaded images.
-
-    Args:
-      host (str|None): The hosting address of the images; if unprovided, the
-       default GCS URL will be constructed.
-    """
-    assert self.gcs_bucket and self.uuid
-    path = '%s/%s/images' % (self.gcs_bucket, self.uuid)
-    if host:
-      return 'http://%s/%s' % (host, path)
-    return 'gs://%s' % path
-
   def upload(self, step_name, build):
     """Uploads built and assembled artifacts.
 

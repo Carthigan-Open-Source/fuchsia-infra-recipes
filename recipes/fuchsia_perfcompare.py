@@ -183,13 +183,8 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
 
       build_artifacts = build.get_artifacts()
       shard_requests = api.testing_requests.deprecated_shard_requests(
-          build_artifacts,
-          test_cmds,
-          device_type,
-          test_pool,
-          test_timeout_secs,
-          pave,
-          pave_from_gcs=False)
+          build_artifacts, test_cmds, device_type, test_pool, test_timeout_secs,
+          pave)
       orchestration_inputs = api.build.TestOrchestrationInputs(
           build_artifacts.llvm_symbolizer, build_artifacts.minfs,
           build_artifacts.symbolize_tool, shard_requests,
