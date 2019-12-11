@@ -67,16 +67,10 @@ PROPERTIES = {
             kind=str,
             help='URL of the specs git repository',
             default='http://fuchsia.googlesource.com/integration'),
-    # TODO(ihuh): Remove once the experimental feature is working.
-    'experimental':
-        Property(
-            kind=bool,
-            help='Whether to use experimental codepath',
-            default=False),
 }
 
 
-def RunSteps(api, spec_remote, experimental):
+def RunSteps(api, spec_remote):
   # Resolve the build input to always contain a Gitiles commit.
   bb_build = api.buildbucket.build
   api.build_input_resolver.resolve(
@@ -108,7 +102,7 @@ def RunSteps(api, spec_remote, experimental):
 
   with api.step.nest('build') as presentation:
     child_build = run_build_steps(api, presentation, spec_remote, spec_revision,
-                                  orchestrator_id, experimental)
+                                  orchestrator_id)
     child_props = json_format.MessageToDict(child_build.output.properties)
     orchestration_inputs = collect_test_orchestration_inputs(api, child_props)
     # Copy to our own properties so the results uploader in google3 can find
@@ -178,33 +172,26 @@ def _BuildWithBuildBucket(api, builder_name, properties):
 
 
 def run_build_steps(api, presentation, spec_remote, spec_revision,
-                    orchestrator_id, experimental):
-  if experimental:
-    parent_properties = api.properties.thaw()
-    # These are reserved by kitchen and swarming. See
-    # https://chromium.googlesource.com/infra/infra/+/2c2389a00fcdb93d90a628f941814f2abd34428e/go/src/infra/tools/kitchen/cook.go#266
-    # and https://chromium.googlesource.com/infra/infra/+/7fcd559afa7a866a5ad039019e6ef6a91922e09c/appengine/cr-buildbucket/validation.py#36.
-    # We also should not override the 'recipe' of the child builder.
-    reject_keys = {
-        '$recipe_engine/path', '$recipe_engine/step', 'bot_id', 'path_config',
-        'buildbucket', '$recipe_engine/buildbucket', 'buildername', 'branch',
-        'repository', '$recipe_engine/runtime', 'recipe'
-    }
-    properties = {
-        key: val
-        for key, val in parent_properties.items()
-        if key and key not in reject_keys
-    }
-    properties.update({
-        'spec_revision': spec_revision,
-        'parent_id': orchestrator_id,
-    })
-  else:
-    properties = {
-        'spec_remote': spec_remote,
-        'spec_revision': spec_revision,
-        'parent_id': orchestrator_id,
-    }
+                    orchestrator_id):
+  parent_properties = api.properties.thaw()
+  # These are reserved by kitchen and swarming. See
+  # https://chromium.googlesource.com/infra/infra/+/2c2389a00fcdb93d90a628f941814f2abd34428e/go/src/infra/tools/kitchen/cook.go#266
+  # and https://chromium.googlesource.com/infra/infra/+/7fcd559afa7a866a5ad039019e6ef6a91922e09c/appengine/cr-buildbucket/validation.py#36.
+  # We also should not override the 'recipe' of the child builder.
+  reject_keys = {
+      '$recipe_engine/path', '$recipe_engine/step', 'bot_id', 'path_config',
+      'buildbucket', '$recipe_engine/buildbucket', 'buildername', 'branch',
+      'repository', '$recipe_engine/runtime', 'recipe'
+  }
+  properties = {
+      key: val
+      for key, val in parent_properties.items()
+      if key and key not in reject_keys
+  }
+  properties.update({
+      'spec_revision': spec_revision,
+      'parent_id': orchestrator_id,
+  })
   builder_name = '{}-subbuild'.format(api.buildbucket.build.builder.builder)
   # If this task was launched by led, we launch the child with led as well.
   # This lets us ensure that the parent and child use the same version of
@@ -446,7 +433,6 @@ def GenTests(api):
   yield api.fuchsia.test(
       'successful_build_and_test',
       clear_default_steps=True,
-      properties={'experimental': True},
       steps=[
           child_build_steps(
               api=api,
