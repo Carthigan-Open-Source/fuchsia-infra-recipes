@@ -54,6 +54,8 @@ def RunSteps(api):
         qemu_dir.join('android', 'build', 'python', 'cmake.py'), [
             '--cmake_option',
             'ANDROIDSTUDIO=OFF',
+            '--crash',
+            'prod',
             '--dist',
             install_dir,
         ],
