@@ -255,7 +255,18 @@ def run_test_steps(api, orchestration_inputs, spec):
           upload_to_catapult=(not tryjob and spec.test.upload_to_catapult),
       )
 
-    # TODO(41752): Support processing test coverage.
+    if 'profile' in spec.build.variants:
+      api.testing.process_coverage(
+          covargs_path=orchestration_inputs.covargs,
+          test_results=[
+              # TODO(fxb/27336): coverage is only supported for tests on Fuchsia.
+              result for result in all_results if result.from_fuchsia
+          ],
+          ids_txt=orchestration_inputs.ids,
+          llvm_profdata=orchestration_inputs.llvm_profdata,
+          llvm_cov=orchestration_inputs.llvm_cov,
+          gcs_bucket=spec.gcs_bucket,
+      )
 
   # Raise test failures
   with api.step.defer_results():
@@ -470,7 +481,8 @@ def GenTests(api):
                       outputs=['out.tar'],
                   ),
               ])),
-      ]) + spec_data(gcs_bucket='gcs-bucket') + test_step_data()
+      ]) + spec_data(
+          gcs_bucket='gcs-bucket', variants=('profile',)) + test_step_data()
 
   yield api.fuchsia.test(
       'successful_build_and_test_not_in_shards',
