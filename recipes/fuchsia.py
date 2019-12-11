@@ -277,10 +277,8 @@ def RunSteps(api, spec_remote):
           swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
       )
 
-    orchestration_inputs = api.build.TestOrchestrationInputs(
-        build_artifacts.llvm_symbolizer, build_artifacts.minfs,
-        build_artifacts.symbolize_tool, shard_requests,
-        build_artifacts.tests_file)
+    orchestration_inputs = api.build.TestOrchestrationInputs.from_build_artifacts(
+        build_artifacts, shard_requests)
 
   # Must be done after testing.shard_requests() is called, because that
   # modifies the filesystem images. TODO(garymm,joshuaseaton): once legacy_qemu

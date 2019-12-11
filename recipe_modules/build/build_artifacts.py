@@ -65,6 +65,10 @@ class TestOrchestrationInputs(object):
   IsolatedLayout = namedtuple(
       'IsolatedLayout',
       (
+          'covargs',
+          'ids',
+          'llvm_cov',
+          'llvm_profdata',
           'llvm_symbolizer',
           'minfs',
           'shards',
@@ -76,6 +80,10 @@ class TestOrchestrationInputs(object):
   )
 
   DEFAULT_ISOLATED_LAYOUT = IsolatedLayout(
+      covargs='covargs',
+      ids='ids.txt',
+      llvm_cov='llvm_cov',
+      llvm_profdata='llvm_profdata',
       llvm_symbolizer='llvm-symbolizer',
       minfs='minfs',
       shards='shards.json',
@@ -84,14 +92,18 @@ class TestOrchestrationInputs(object):
       tests='tests.json',
   )
 
-  def __init__(self, llvm_symbolizer, minfs, symbolize_tool, shard_requests,
-               tests_file):
+  def __init__(self, covargs, ids, llvm_cov, llvm_profdata, llvm_symbolizer,
+               minfs, symbolize_tool, shard_requests, tests_file):
     # TODO(garymm): Take in an API object here rather than in the
     # member functions, and hide this constructor behind a function
     # in build/api.py. That will prevent the calling recipes from
     # needing to depend on all the transitive dependencies of this
     # code. See comment in docstring of TestOrchestrationInputs.isolate()
     # for more on that.
+    self.covargs = covargs
+    self.ids = ids
+    self.llvm_cov = llvm_cov
+    self.llvm_profdata = llvm_profdata
     self.llvm_symbolizer = llvm_symbolizer
     self.minfs = minfs
     self.symbolize_tool = symbolize_tool
@@ -101,8 +113,16 @@ class TestOrchestrationInputs(object):
     self._shards_file = None
     self._task_requests_file = None
 
-  @staticmethod
-  def download(api, isolated_hash):
+  @classmethod
+  def from_build_artifacts(cls, build_artifacts, shard_requests):
+    return cls(build_artifacts.covargs, build_artifacts.ids,
+               build_artifacts.llvm_cov, build_artifacts.llvm_profdata,
+               build_artifacts.llvm_symbolizer, build_artifacts.minfs,
+               build_artifacts.symbolize_tool, shard_requests,
+               build_artifacts.tests_file)
+
+  @classmethod
+  def download(cls, api, isolated_hash):
     """Downloads an isolated containing TestOrchestrationInputs
 
       Args:
@@ -112,9 +132,8 @@ class TestOrchestrationInputs(object):
         A TestOrchestrationInputs object.
       """
     with api.step.nest('download test orchestration inputs'):
-      return TestOrchestrationInputs._Isolator(
-          api, TestOrchestrationInputs.DEFAULT_ISOLATED_LAYOUT).download(
-              isolated_hash)
+      return cls._Isolator(api,
+                           cls.DEFAULT_ISOLATED_LAYOUT).download(isolated_hash)
 
   def isolate(self, api):
     """Uploads to isolate.
@@ -191,6 +210,10 @@ class TestOrchestrationInputs(object):
                     task_request_json)))
 
       return TestOrchestrationInputs(
+          download_dir.join(self._layout.covargs),
+          download_dir.join(self._layout.ids),
+          download_dir.join(self._layout.llvm_cov),
+          download_dir.join(self._layout.llvm_profdata),
           download_dir.join(self._layout.llvm_symbolizer),
           download_dir.join(self._layout.minfs),
           download_dir.join(self._layout.symbolize_tool), shard_requests,
@@ -223,6 +246,30 @@ class TestOrchestrationInputs(object):
         inputs (TestOrchestrationInputs): provide paths to add to symlink tree.
         root (Path): Root of symlink_tree
       """
+      symlink_tree.register_link(
+          linkname=root.join(layout.covargs),
+          target=inputs.covargs,
+      )
+      # Not all builds produce ids. If missing, upload an empty file.
+      # Currently only the coverage profile builders consume this file,
+      # and those builds always produce ids so this is fine.
+      # An alternative to this approach would be to add logic to
+      # conditionally isolate / download the files that are only needed for
+      # coverage profile builds.
+      if not self._api.path.exists(inputs.ids):
+        self._api.file.write_raw('write empty build ids', inputs.ids, b'')
+      symlink_tree.register_link(
+          linkname=root.join(layout.ids),
+          target=inputs.ids,
+      )
+      symlink_tree.register_link(
+          linkname=root.join(layout.llvm_cov),
+          target=inputs.llvm_cov,
+      )
+      symlink_tree.register_link(
+          linkname=root.join(layout.llvm_profdata),
+          target=inputs.llvm_profdata,
+      )
       symlink_tree.register_link(
           linkname=root.join(layout.llvm_symbolizer),
           target=inputs.llvm_symbolizer,

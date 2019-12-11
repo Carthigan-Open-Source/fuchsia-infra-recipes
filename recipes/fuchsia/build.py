@@ -272,10 +272,8 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
           swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
       )
 
-    orchestration_inputs = api.build.TestOrchestrationInputs(
-        build_artifacts.llvm_symbolizer, build_artifacts.minfs,
-        build_artifacts.symbolize_tool, shard_requests,
-        build_artifacts.tests_file)
+    orchestration_inputs = api.build.TestOrchestrationInputs.from_build_artifacts(
+        build_artifacts, shard_requests)
     orchestration_inputs_hash = orchestration_inputs.isolate(api)
     step_result = api.step('logging orchestration_inputs_hash', cmd=None)
     step_result.presentation.properties[

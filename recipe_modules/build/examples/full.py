@@ -254,13 +254,8 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
         0,
         True,
         timeout_secs=0)
-    test_orchestration_inputs = api.build.TestOrchestrationInputs(
-        build_artifacts.llvm_symbolizer,
-        build_artifacts.minfs,
-        build_artifacts.symbolize_tool,
-        shard_requests,
-        build_artifacts.tests_file,
-    )
+    test_orchestration_inputs = api.build.TestOrchestrationInputs.from_build_artifacts(
+        build_artifacts, shard_requests)
     test_orchestration_inputs.isolate(api)
     test_orchestration_inputs.download(api, '')
 

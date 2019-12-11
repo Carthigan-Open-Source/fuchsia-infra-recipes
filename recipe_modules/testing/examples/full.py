@@ -126,10 +126,8 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
         spec.test.swarming_io_timeout_secs,
         spec.test.use_runtests,
         timeout_secs=spec.test.timeout_secs)
-    orchestration_inputs = api.build.TestOrchestrationInputs(
-        build_artifacts.llvm_symbolizer, build_artifacts.minfs,
-        build_artifacts.symbolize_tool, shard_requests,
-        build_artifacts.tests_file)
+    orchestration_inputs = api.build.TestOrchestrationInputs.from_build_artifacts(
+        build_artifacts, shard_requests)
     testing_tasks = api.testing.test_in_shards(
         collect_timeout_secs=spec.test.collect_timeout_secs,
         debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
@@ -148,10 +146,8 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
         swarming_expiration_timeout_secs=spec.test
         .swarming_expiration_timeout_secs,
         swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs)
-    orchestration_inputs = api.build.TestOrchestrationInputs(
-        build_artifacts.llvm_symbolizer, build_artifacts.minfs,
-        build_artifacts.symbolize_tool, shard_requests,
-        build_artifacts.tests_file)
+    orchestration_inputs = api.build.TestOrchestrationInputs.from_build_artifacts(
+        build_artifacts, shard_requests)
     if test_async:
       result = api.testing.deprecated_test_async(
           debug_symbol_gcs_bucket,

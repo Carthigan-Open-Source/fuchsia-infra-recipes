@@ -194,10 +194,8 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       build_artifacts, test_cmds, device_type, test_pool, test_timeout_secs,
       pave)
 
-  orchestration_inputs = api.build.TestOrchestrationInputs(
-      build_artifacts.llvm_symbolizer, build_artifacts.minfs,
-      build_artifacts.symbolize_tool, shard_requests,
-      build_artifacts.tests_file)
+  orchestration_inputs = api.build.TestOrchestrationInputs.from_build_artifacts(
+      build_artifacts, shard_requests)
 
   test_results = api.testing.deprecated_test(
       debug_symbol_gcs_bucket,
