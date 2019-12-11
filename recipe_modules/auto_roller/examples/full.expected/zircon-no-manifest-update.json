@@ -370,6 +370,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "comment successful roll.update 123456789",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -388,6 +389,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
+    "infra_step": true,
     "name": "comment successful roll.update 987654321",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Example recipe for auto-rolling."""
 
+from recipe_engine import post_process
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -229,4 +230,18 @@ def GenTests(api):
     api.auto_roller.success_step_data() +
     mock_manifest_data +
     mock_log_data)
+
+  # Test a successful roll where the roller fails to comment on the first CL.
+  # It should still comment on the second one.
+  yield (
+    api.test('zircon_failed_comment') +
+    api.properties(
+        project='garnet', remote='https://fuchsia.googlesource.com/garnet') +
+    api.auto_roller.success_step_data() +
+    api.step_data('comment successful roll.update 123456789', retcode=1) +
+    api.post_process(
+        post_process.MustRun, 'comment successful roll.update 987654321') +
+    mock_manifest_data +
+    mock_log_data +
+    api.post_process(post_process.StatusSuccess))
   # yapf: enable

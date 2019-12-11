@@ -276,14 +276,20 @@ class AutoRollerApi(recipe_api.RecipeApi):
   def _comment_successful_roll(self, change_ids):
     """Writes a message signifying a successful roll for the given change_ids."""
     message = 'Change has been successfully rolled.'
-    with self.m.step.nest('comment successful roll'):
-      for change_id in change_ids:
-        self.m.gerrit.set_review(
-            'update %s' % change_id,
-            change_id,
-            message=message,
-            test_data=self.m.json.test_api.output({}),
-        )
+    with self.m.context(infra_steps=True):
+      with self.m.step.nest('comment successful roll'):
+        for change_id in change_ids:
+          try:
+            self.m.gerrit.set_review(
+                'update %s' % change_id,
+                change_id,
+                message=message,
+                test_data=self.m.json.test_api.output({}),
+            )
+          except self.m.step.StepFailure:
+            # Comment failures shouldn't fail the build or prevent the roller
+            # from commenting on the rest of the changes.
+            pass
 
   def attempt_roll(self,
                    gerrit_project,
