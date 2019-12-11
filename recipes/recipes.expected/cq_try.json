@@ -787,10 +787,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "configure builds"
-  },
-  {
     "name": "$result"
   }
 ]

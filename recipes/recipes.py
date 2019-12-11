@@ -288,6 +288,9 @@ def RunSteps(api, project, manifest, remote, selftest_cl, unittest_only):
 
     nest.step_summary_text = 'selected {} builds'.format(len(builds))
 
+  if not builds:
+    return
+
   # Configure child builds.
   with api.step.nest('configure builds') as nest:
     for build in builds:
@@ -295,10 +298,9 @@ def RunSteps(api, project, manifest, remote, selftest_cl, unittest_only):
         with api.context(cwd=recipes_path):
           build.include_recipe_bundle()
 
-  if builds:
-    with api.swarming_retry.retry(tasks=builds) as retry:
-      retry.run_tasks()
-      retry.present_tasks()
+  with api.swarming_retry.retry(tasks=builds) as retry:
+    retry.run_tasks()
+    retry.present_tasks()
 
 
 def GenTests(api):
