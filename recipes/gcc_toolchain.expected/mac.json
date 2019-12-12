@@ -929,7 +929,8 @@
       "--enable-threads",
       "--disable-werror",
       "--disable-nls",
-      "--with-included-gettext"
+      "--with-included-gettext",
+      "CFLAGS_FOR_TARGET=-g -O2 -ffixed-x18"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {

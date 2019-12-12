@@ -244,7 +244,10 @@ exec %s %s --sysroot=%s "$@"
                 '--disable-libstdcxx',  # we don't need libstdc++
                 '--disable-libssp',  # we don't need libssp either
                 '--disable-libquadmath',  # and nor do we need libquadmath
-            ] + common_args)
+            ] + common_args + (
+                # The runtimes must observe the Fuchsia ABI, which reserves x18.
+                ['CFLAGS_FOR_TARGET=-g -O2 -ffixed-x18']
+                if target == 'aarch64' else []))
         gcc_make_step('build', target, api.goma.jobs,
                       ['all-%s' % goal for goal in gcc_goals])
         try:
