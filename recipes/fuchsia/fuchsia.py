@@ -218,12 +218,23 @@ def run_test_steps(api, orchestration_inputs, spec):
           'the secrets pipeline is only supported in CI and on QEMU')
 
   if spec.test.test_in_shards:
-    all_results = api.testing.test_in_shards(
+    testing_tasks = api.testing.test_in_shards(
         collect_timeout_secs=spec.test.collect_timeout_secs,
         debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
         orchestration_inputs=orchestration_inputs,
         max_attempts=spec.test.max_attempts)
+    all_results = []
+    final_results = []
+    for t in testing_tasks:
+      for attempt in t.attempts:
+        if attempt.test_results:
+          all_results.append(attempt.test_results)
+          if attempt.index == len(t.attempts) - 1:
+            final_results.append(attempt.test_results)
   else:
+    # We're not bothering to upload non-final test results for deprecated
+    # because it would add a lot of complexity to the code and this code
+    # path will be deleted sooner.
     all_results = [
         api.testing.deprecated_test(
             spec.debug_symbol_gcs_bucket,
@@ -231,10 +242,13 @@ def run_test_steps(api, orchestration_inputs, spec):
             orchestration_inputs,
             max_attempts=spec.test.max_attempts)
     ]
+    final_results = all_results
 
   # Upload test results
   if spec.test.upload_results:
     assert spec.gcs_bucket, 'gcs_bucket must be set if test.upload_results is'
+    # All test results, including non-final attempts that were retried.
+    # We care so we can analyze flakiness.
     for test_results in all_results:
       test_results.upload_results(
           gcs_bucket=spec.gcs_bucket,
@@ -246,7 +260,9 @@ def run_test_steps(api, orchestration_inputs, spec):
   # Raise test failures
   with api.step.defer_results():
     api.testing.raise_failures()
-    for test_results in all_results:
+    # Only for the final attempt of each testing task, otherwise this
+    # defeats the point of retries.
+    for test_results in final_results:
       test_results.raise_failures()
 
 

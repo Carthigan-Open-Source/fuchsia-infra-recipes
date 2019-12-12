@@ -130,11 +130,12 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
         build_artifacts.llvm_symbolizer, build_artifacts.minfs,
         build_artifacts.symbolize_tool, shard_requests,
         build_artifacts.tests_file)
-    all_results = api.testing.test_in_shards(
+    testing_tasks = api.testing.test_in_shards(
         collect_timeout_secs=spec.test.collect_timeout_secs,
         debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
         orchestration_inputs=orchestration_inputs,
         max_attempts=spec.test.max_attempts)
+    all_results = api.testing.final_results(testing_tasks)
   else:
     shard_requests = api.testing_requests.deprecated_shard_requests(
         build_artifacts,

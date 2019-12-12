@@ -912,13 +912,13 @@
       "rsync",
       "-r",
       "[CLEANUP]/swarming_tmp_3/610",
-      "gs://gcs-bucket/builds/8945511751514863184/QEMU"
+      "gs://gcs-bucket/builds/8945511751514863184/QEMU/610"
     ],
     "infra_step": true,
-    "name": "upload QEMU test results.upload QEMU to gcs-bucket",
+    "name": "upload QEMU test results.upload QEMU/610 to gcs-bucket",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@QEMU@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/QEMU@@@"
+      "@@@STEP_LINK@QEMU/610@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/QEMU/610@@@"
     ]
   },
   {

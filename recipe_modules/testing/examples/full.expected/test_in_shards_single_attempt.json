@@ -1040,13 +1040,13 @@
       "rsync",
       "-r",
       "[CLEANUP]/swarming_tmp_4/610",
-      "gs://fuchsia_infra/builds/8945511751514863184/multiplied:fuchsia-0000"
+      "gs://fuchsia_infra/builds/8945511751514863184/multiplied:fuchsia-0000/610"
     ],
     "infra_step": true,
-    "name": "upload multiplied:fuchsia-0000 test results.upload multiplied:fuchsia-0000 to fuchsia_infra",
+    "name": "upload multiplied:fuchsia-0000 test results.upload multiplied:fuchsia-0000/610 to fuchsia_infra",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@multiplied:fuchsia-0000@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/multiplied:fuchsia-0000@@@"
+      "@@@STEP_LINK@multiplied:fuchsia-0000/610@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/multiplied:fuchsia-0000/610@@@"
     ]
   },
   {

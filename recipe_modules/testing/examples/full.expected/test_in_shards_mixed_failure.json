@@ -3631,13 +3631,13 @@
       "rsync",
       "-r",
       "[CLEANUP]/swarming_tmp_7/610",
-      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0000"
+      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0000/610"
     ],
     "infra_step": true,
-    "name": "upload fuchsia-0000 test results.upload fuchsia-0000 to fuchsia_infra",
+    "name": "upload fuchsia-0000 test results.upload fuchsia-0000/610 to fuchsia_infra",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@fuchsia-0000@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/fuchsia-0000@@@"
+      "@@@STEP_LINK@fuchsia-0000/610@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/fuchsia-0000/610@@@"
     ]
   },
   {
@@ -3679,13 +3679,13 @@
       "rsync",
       "-r",
       "[CLEANUP]/swarming_tmp_7/711",
-      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0001"
+      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0001/711"
     ],
     "infra_step": true,
-    "name": "upload fuchsia-0001 test results.upload fuchsia-0001 to fuchsia_infra",
+    "name": "upload fuchsia-0001 test results.upload fuchsia-0001/711 to fuchsia_infra",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@fuchsia-0001@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/fuchsia-0001@@@"
+      "@@@STEP_LINK@fuchsia-0001/711@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/fuchsia-0001/711@@@"
     ]
   },
   {
@@ -3727,13 +3727,13 @@
       "rsync",
       "-r",
       "[CLEANUP]/swarming_tmp_7/911",
-      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0003"
+      "gs://fuchsia_infra/builds/8945511751514863184/fuchsia-0003/911"
     ],
     "infra_step": true,
-    "name": "upload fuchsia-0003 test results.upload fuchsia-0003 to fuchsia_infra",
+    "name": "upload fuchsia-0003 test results.upload fuchsia-0003/911 to fuchsia_infra",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@fuchsia-0003@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/fuchsia-0003@@@"
+      "@@@STEP_LINK@fuchsia-0003/911@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/fuchsia-0003/911@@@"
     ]
   },
   {

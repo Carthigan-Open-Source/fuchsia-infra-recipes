@@ -37,6 +37,7 @@ class FuchsiaTestResults(object):
     outputs (dict[str]str): A mapping from of relative paths to files
       containing stdout+stderr data to strings containing those contents.
     env_name (str): The name of the task that ran these tests.
+    swarming_task_id (str): The ID of the task that ran these tests.
     tests (seq(testsharder.Test)): The tests that this task was instructed
       to run (as opposed to the results of the tests that this task *did*
       run, which are enumerated in `summary`).
@@ -57,6 +58,7 @@ class FuchsiaTestResults(object):
   output_dir = attr.ib(type=Path)
   outputs = attr.ib(type=dict)
   _env_name = attr.ib(type=str)
+  _swarming_task_id = attr.ib(type=str)
   _tests = attr.ib(type=testsharder_api.Test)
   _legacy_qemu = attr.ib(type=bool)
   _api = attr.ib(type=recipe_api.RecipeApi)
@@ -184,9 +186,8 @@ class FuchsiaTestResults(object):
     self._api.upload.directory_to_gcs(
         source=self.output_dir,
         bucket=gcs_bucket,
-        # Namespace with the test environment name to avoid collision
-        # of artifacts across shards.
-        subpath=self._env_name,
+        # Namespace to avoid collision across shards and attempts.
+        subpath='%s/%s' % (self._env_name, self._swarming_task_id),
     )
 
   def raise_failures(self):
@@ -355,6 +356,7 @@ def create_task(api, *args, **kwargs):
           results_dir=results_dir,
           outputs=test_results_map,
           env_name=result.name,
+          swarming_task_id=attempt.task_id,
           tests=self._tests,
           legacy_qemu=self._uses_legacy_qemu,
           api=api,
@@ -551,7 +553,7 @@ class _ShardedTestRunner(object):
           ))
 
   def run_tests(self):
-    """Runs all test shards and outputs FuchsiaTestResults object for each."""
+    """Runs all test shards and returns a Task object for each."""
     # TODO(fxb/35021) use context manager.
     self._api.swarming_retry.run_tasks(
         tasks=self.tasks,
@@ -562,19 +564,14 @@ class _ShardedTestRunner(object):
 
     self._api.swarming_retry.present_tasks(tasks=self.tasks)
 
-    test_results = [
-        x.attempts[-1].test_results
-        for x in self.tasks
-        if x.attempts[-1].test_results
-    ]
-    return test_results
+    return self.tasks
 
   def raise_failures(self):
     self._api.swarming_retry.raise_failures(self.tasks)
 
 
 class FuchsiaTestApi(recipe_api.RecipeApi):
-  """An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ builds."""
+  """API for running tests and processing test results."""
 
   FuchsiaTestResults = FuchsiaTestResults
 
@@ -891,6 +888,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             results_dir=test_results_dir,
             outputs=test_results_map,
             env_name=task_result.name,
+            swarming_task_id=task_result.id,
             tests=tests,
             legacy_qemu=self.m.emu.is_emulator_type(device_type),
             api=self.m,
@@ -902,6 +900,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         return test_results
 
     return launch, collect, process
+
+  def final_results(self, tasks):
+    """Returns the FuchsiaTestResults from the final attempt of each Task."""
+    return [
+        t.attempts[-1].test_results
+        for t in tasks
+        if t.attempts[-1].test_results
+    ]
 
   def test_in_shards(self, collect_timeout_secs, debug_symbol_gcs_bucket,
                      max_attempts, orchestration_inputs):

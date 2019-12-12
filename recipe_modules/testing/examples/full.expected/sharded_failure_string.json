@@ -1286,13 +1286,13 @@
       "rsync",
       "-r",
       "[CLEANUP]/swarming_tmp_4/2",
-      "gs://fuchsia_infra/builds/8945511751514863184/Vim2"
+      "gs://fuchsia_infra/builds/8945511751514863184/Vim2/2"
     ],
     "infra_step": true,
-    "name": "upload Vim2 test results.upload Vim2 to fuchsia_infra",
+    "name": "upload Vim2 test results.upload Vim2/2 to fuchsia_infra",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@Vim2@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/Vim2@@@"
+      "@@@STEP_LINK@Vim2/2@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/Vim2/2@@@"
     ]
   },
   {

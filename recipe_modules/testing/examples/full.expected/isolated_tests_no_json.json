@@ -668,13 +668,13 @@
       "rsync",
       "-r",
       "[CLEANUP]/swarming_tmp_4",
-      "gs://fuchsia_infra/builds/8945511751514863184/test"
+      "gs://fuchsia_infra/builds/8945511751514863184/test/1"
     ],
     "infra_step": true,
-    "name": "upload test test results.upload test to fuchsia_infra",
+    "name": "upload test test results.upload test/1 to fuchsia_infra",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@test@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/test@@@"
+      "@@@STEP_LINK@test/1@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/test/1@@@"
     ]
   },
   {

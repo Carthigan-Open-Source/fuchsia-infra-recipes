@@ -290,11 +290,12 @@ def RunSteps(api, spec_remote):
   all_results = []
   if spec.build.run_tests:
     if spec.test.test_in_shards:
-      all_results = api.testing.test_in_shards(
+      testing_tasks = api.testing.test_in_shards(
           collect_timeout_secs=spec.test.collect_timeout_secs,
           debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
           orchestration_inputs=orchestration_inputs,
           max_attempts=spec.test.max_attempts)
+      all_results = api.testing.final_results(testing_tasks)
     else:
       all_results = [
           api.testing.deprecated_test(
