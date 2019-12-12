@@ -74,7 +74,7 @@
       "[CLEANUP]/toolchain_copy",
       "--platform=linux_amd64"
     ],
-    "name": "preprocess toolchain.minimize clang",
+    "name": "preprocess toolchain.preprocess clang",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -85,7 +85,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::archive]/resources/archive.py"
     ],
-    "name": "preprocess toolchain.pack toolchain package",
+    "name": "preprocess toolchain.pack toolchain package for linux_amd64",
     "stdin": "{\"archive_type\": \"tgz\", \"entries\": [{\"path\": \"[CLEANUP]/toolchain_copy/linux_amd64\", \"type\": \"dir\"}], \"output\": \"[CLEANUP]/goma/clang-linux_amd64.tgz\", \"root\": \"[CLEANUP]/toolchain_copy/linux_amd64\"}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -93,20 +93,13 @@
   },
   {
     "cmd": [],
-    "name": "build toolchain image"
+    "name": "ensure goma base images"
   },
   {
     "cmd": [],
-    "name": "build toolchain image.ensure goma base images",
+    "name": "ensure goma base images.ensure gcloud",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build toolchain image.ensure goma base images.ensure gcloud",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -121,9 +114,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build toolchain image.ensure goma base images.ensure gcloud.ensure_installed",
+    "name": "ensure goma base images.ensure gcloud.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -148,9 +141,9 @@
       "[START_DIR]/cipd/gcloud/bin/gcloud"
     ],
     "infra_step": true,
-    "name": "build toolchain image.ensure goma base images.ensure gcloud.remove gcloud wrapper",
+    "name": "ensure goma base images.ensure gcloud.remove gcloud wrapper",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -165,9 +158,9 @@
       "[START_DIR]/cipd/gcloud/bin/gcloud"
     ],
     "infra_step": true,
-    "name": "build toolchain image.ensure goma base images.ensure gcloud.copy patched gcloud",
+    "name": "ensure goma base images.ensure gcloud.copy patched gcloud",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -178,9 +171,9 @@
       "describe",
       "gcr.io/goma-fuchsia/fuchsia_linux/base"
     ],
-    "name": "build toolchain image.ensure goma base images.check container existence",
+    "name": "ensure goma base images.check existence of gcr.io/goma-fuchsia/fuchsia_linux/base",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -191,9 +184,32 @@
       "describe",
       "gcr.io/goma-fuchsia/fuchsia_linux/runtime"
     ],
-    "name": "build toolchain image.ensure goma base images.check container existence (2)",
+    "name": "ensure goma base images.check existence of gcr.io/goma-fuchsia/fuchsia_linux/runtime",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "pull",
+      "gcr.io/goma-fuchsia/fuchsia_linux/runtime"
+    ],
+    "name": "ensure goma base images.docker pull",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "tag",
+      "gcr.io/goma-fuchsia/fuchsia_linux/runtime",
+      "toolchain/runtime"
+    ],
+    "name": "ensure goma base images.docker tag",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -204,9 +220,9 @@
       "describe",
       "gcr.io/goma-fuchsia/fuchsia_linux/remoteexec-platform"
     ],
-    "name": "build toolchain image.ensure goma base images.check container existence (3)",
+    "name": "ensure goma base images.check existence of gcr.io/goma-fuchsia/fuchsia_linux/remoteexec-platform",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -215,10 +231,7 @@
       "pull",
       "gcr.io/goma-fuchsia/fuchsia_linux/base"
     ],
-    "name": "build toolchain image.pull base",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "pull base"
   },
   {
     "cmd": [
@@ -227,14 +240,15 @@
       "gcr.io/goma-fuchsia/fuchsia_linux/base",
       "base"
     ],
-    "name": "build toolchain image.tag base",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "tag base"
   },
   {
     "cmd": [],
-    "name": "build toolchain image.copy goma docker configurations",
+    "name": "build toolchain image for linux_amd64"
+  },
+  {
+    "cmd": [],
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -251,7 +265,7 @@
       "[CLEANUP]/goma/Dockerfile_fuchsia_toolchain_linux_amd64"
     ],
     "infra_step": true,
-    "name": "build toolchain image.copy goma docker configurations.copy dockerfile",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.copy dockerfile",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -268,7 +282,7 @@
       "[CLEANUP]/goma/setup"
     ],
     "infra_step": true,
-    "name": "build toolchain image.copy goma docker configurations.copy toolchain setup file",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.copy toolchain setup file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -285,9 +299,9 @@
       "[CLEANUP]/goma"
     ],
     "cwd": "[CLEANUP]/goma",
-    "name": "build toolchain image.docker build Dockerfile_fuchsia_toolchain_linux_amd64",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.docker build Dockerfile_fuchsia_toolchain_linux_amd64",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -296,9 +310,10 @@
       "push",
       "gcr.io/goma-fuchsia/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64"
     ],
-    "name": "build toolchain image.docker push",
+    "cwd": "[CLEANUP]/goma",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.docker push",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -307,16 +322,17 @@
       "push",
       "gcr.io/goma-fuchsia/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64:20120514_125321"
     ],
-    "name": "build toolchain image.docker push (2)",
+    "cwd": "[CLEANUP]/goma",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.docker push (2)",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "build toolchain image.push toolchain to goma",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -325,9 +341,10 @@
       "pull",
       "gcr.io/goma-fuchsia/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64:latest"
     ],
-    "name": "build toolchain image.push toolchain to goma.pull docker image gcr.io/goma-fuchsia/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64:latest",
+    "cwd": "[CLEANUP]/goma",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.pull docker image gcr.io/goma-fuchsia/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64:latest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -336,16 +353,17 @@
       "create",
       "gcr.io/goma-fuchsia/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64:latest"
     ],
-    "name": "build toolchain image.push toolchain to goma.docker create",
+    "cwd": "[CLEANUP]/goma",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.docker create",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "build toolchain image.push toolchain to goma.copy file from container ",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.copy file from container ",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -355,9 +373,10 @@
       ":/var/cache/goma",
       "[CLEANUP]/goma/"
     ],
-    "name": "build toolchain image.push toolchain to goma.copy file from container .copy /var/cache/goma",
+    "cwd": "[CLEANUP]/goma",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.copy file from container .copy /var/cache/goma",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -367,9 +386,10 @@
       ":/etc/goma/descriptors",
       "[CLEANUP]/goma/"
     ],
-    "name": "build toolchain image.push toolchain to goma.copy file from container .copy /etc/goma/descriptors",
+    "cwd": "[CLEANUP]/goma",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.copy file from container .copy /etc/goma/descriptors",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -379,9 +399,10 @@
       "-fv",
       ""
     ],
-    "name": "build toolchain image.push toolchain to goma.remove  container",
+    "cwd": "[CLEANUP]/goma",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.remove  container",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -395,33 +416,11 @@
       "[CLEANUP]/goma/goma/cmdstorage",
       "[CLEANUP]/goma/goma/sha256"
     ],
+    "cwd": "[CLEANUP]/goma",
     "infra_step": true,
-    "name": "build toolchain image.push toolchain to goma.rename cmdstorage",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.rename cmdstorage",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "docker",
-      "pull",
-      "gcr.io/goma-fuchsia/fuchsia_linux/runtime"
-    ],
-    "name": "build toolchain image.push toolchain to goma.docker pull",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "docker",
-      "tag",
-      "gcr.io/goma-fuchsia/fuchsia_linux/runtime",
-      "toolchain/runtime"
-    ],
-    "name": "build toolchain image.push toolchain to goma.docker tag",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -435,10 +434,11 @@
       "RECIPE[fuchsia::goma_toolchain].resources/Dockerfile_fuchsia_toolchain_push_test",
       "[CLEANUP]/goma"
     ],
+    "cwd": "[CLEANUP]/goma",
     "infra_step": true,
-    "name": "build toolchain image.push toolchain to goma.copy dockerfile",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.copy dockerfile",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -451,9 +451,9 @@
       "[CLEANUP]/goma"
     ],
     "cwd": "[CLEANUP]/goma",
-    "name": "build toolchain image.push toolchain to goma.docker build [CLEANUP]/goma/Dockerfile_fuchsia_toolchain_push_test",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.docker build [CLEANUP]/goma/Dockerfile_fuchsia_toolchain_push_test",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -462,16 +462,17 @@
       "run",
       "fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64_test"
     ],
-    "name": "build toolchain image.push toolchain to goma.docker run",
+    "cwd": "[CLEANUP]/goma",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.docker run",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "build toolchain image.push toolchain to goma.ensure gsutil",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.ensure gsutil",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -485,10 +486,11 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "cwd": "[CLEANUP]/goma",
     "infra_step": true,
-    "name": "build toolchain image.push toolchain to goma.ensure gsutil.ensure_installed",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.ensure gsutil.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -517,10 +519,11 @@
       "[CLEANUP]/goma/goma/sha256",
       "gs://goma-fuchsia-files/"
     ],
+    "cwd": "[CLEANUP]/goma",
     "infra_step": true,
-    "name": "build toolchain image.push toolchain to goma.gsutil cp",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.gsutil cp",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@gsutil.upload@https://storage.cloud.google.com/goma-fuchsia-files/@@@"
     ]
   },
@@ -539,10 +542,11 @@
       "[CLEANUP]/goma/descriptors",
       "gs://goma-fuchsia-toolchain-config/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64/"
     ],
+    "cwd": "[CLEANUP]/goma",
     "infra_step": true,
-    "name": "build toolchain image.push toolchain to goma.gsutil cp (2)",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.gsutil cp (2)",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@gsutil.upload@https://storage.cloud.google.com/goma-fuchsia-toolchain-config/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64/@@@"
     ]
   },
@@ -556,10 +560,11 @@
       "remove",
       "[CLEANUP]/goma/seq"
     ],
+    "cwd": "[CLEANUP]/goma",
     "infra_step": true,
-    "name": "build toolchain image.push toolchain to goma.remove seq file",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.remove seq file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -573,10 +578,11 @@
       "20120514_125321",
       "[CLEANUP]/goma/seq"
     ],
+    "cwd": "[CLEANUP]/goma",
     "infra_step": true,
-    "name": "build toolchain image.push toolchain to goma.write seq file",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.write seq file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@seq@20120514_125321@@@",
       "@@@STEP_LOG_END@seq@@@"
     ]
@@ -595,10 +601,11 @@
       "[CLEANUP]/goma/seq",
       "gs://goma-fuchsia-toolchain-config/fuchsia_linux/seq"
     ],
+    "cwd": "[CLEANUP]/goma",
     "infra_step": true,
-    "name": "build toolchain image.push toolchain to goma.gsutil cp (3)",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.gsutil cp (3)",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@gsutil.upload@https://storage.cloud.google.com/goma-fuchsia-toolchain-config/fuchsia_linux/seq@@@"
     ]
   },
@@ -609,10 +616,7 @@
       "prune",
       "-f"
     ],
-    "name": "build toolchain image.docker cleanup",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
+    "name": "docker cleanup"
   },
   {
     "name": "$result"

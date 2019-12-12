@@ -5,7 +5,7 @@ ARG TOOLCHAIN=clang
 COPY ./setup_cmd /opt/goma/bin/setup_cmd
 COPY ./setup /etc/goma/setup
 
-ADD ./${TOOLCHAIN}-mac-amd64.tgz /var/tmp/${TOOLCHAIN}/linux-x64
+ADD ./${TOOLCHAIN}-mac-amd64.tgz /var/tmp/${TOOLCHAIN}/mac-x64
 
 ADD ./${TOOLCHAIN}-linux-amd64.tgz /var/tmp/${TOOLCHAIN}/linux-x64
 

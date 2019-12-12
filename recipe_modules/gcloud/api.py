@@ -44,5 +44,5 @@ class GCloudApi(recipe_api.RecipeApi):
         'describe',
         image,
         ok_ret='any',
-        step_name='check container existence')
+        step_name='check existence of %s' % image)
     return step_result.retcode == 0

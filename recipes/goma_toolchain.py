@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building goma toolchain images."""
 
+from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -29,7 +30,10 @@ DEPS = [
 
 PROPERTIES = {
     'package':
-        Property(kind=str, help='cipd path of the toolchain package'),
+        Property(
+            kind=str,
+            help='cipd path of the toolchain package',
+            default='fuchsia/third_party/clang'),
     'version':
         Property(
             kind=str,
@@ -37,8 +41,11 @@ PROPERTIES = {
             default='git_revision:1475fad1d0d45572471575cdda8fed6eeab5b0ec'),
     'toolchain':
         Property(kind=str, help='type of the toolchain', default='clang'),
-    'platform':
-        Property(kind=str, help='toolchain host platform', default=None),
+    'platforms':
+        Property(
+            kind=List(str),
+            help='toolchain host platform',
+            default=['linux-amd64', 'mac-amd64']),
     'domain':
         Property(
             kind=str,
@@ -128,6 +135,9 @@ def ensure_goma_base_images(api,
       api.docker('tag', goma_base_image, 'base')
       build_goma_base_image(api, 'Dockerfile_goma_runtime', runtime_image,
                             timestamp)
+    # pull-toolchain-runtime
+    api.docker('pull', runtime_image)
+    api.docker('tag', runtime_image, 'toolchain/runtime')
     # Build goma remoteexec-platform
     remote_image = api.url.join(domain, project_id, root, 'remoteexec-platform')
     if not api.gcloud.container_image_exists(remote_image) or update_if_exist:
@@ -137,57 +147,47 @@ def ensure_goma_base_images(api,
 
 def push_toolchain_to_goma(api,
                            goma_temp_dir,
-                           domain,
                            project_id,
                            root,
-                           toolchain,
-                           toolchain_version,
+                           toolchain_tag,
+                           container_tag,
                            container_version='latest',
                            stamp=None):
   """Push and register the toolchain docker image with Goma.
 
-  E.g. push_toolchain_to_goma('gcr.io',\
-                              goma_temp_dir,\
+  E.g. push_toolchain_to_goma(goma_temp_dir,\
                               'goma-fuchsia',\
                               'fuchsia_linux',\
-                              'clang',\
-                              'some_hash',\
+                              'clang-some_hash-linux-amd64',\
+                              'gcr.io/goma-fuchsia/fuchsia_linux/clang-some_hash-linux-amd64',\
                               'latest',
                               '20190909_122500')
       will copy the toolchain binaries from docker image
-      'gcr.io/goma-fuchsia/fuchsia_linux/clang-some_hash:latest'
+      'gcr.io/goma-fuchsia/fuchsia_linux/clang-some_hash-linux-amd64:latest'
       to appropriate gs bucket of the Goma gcloud project and
       register it with Goma server.
 
   Args:
-    * domain (str) - The domain name of the clontainer register.
+    * goma_temp_dir (str) - The temp directory for Goma resources.
     * project_id (str) - The gcloud project ID.
     * root (str) - The root path of all toolchains. E.g. 'fuchsia_linux'.
-    * toolchain (str) - The name of the toolchain.
-    * toolchain_version (str) - The version string of the toolchain.
-                                Usually it is the commit hash.
+    * toolchain_tag (str) - Toolchain version and platform tag.
+    * container_tag (str) - Toolchain container tag.
     * container_version (str) - The container image version. 'latest' by default.
     * stamp (str) - Time stamp string.
   """
   with api.step.nest('push toolchain to goma'):
     # URI = ${domain}/${project_id}/${root}/${toolchain}-${toolchain_version}:${container_version}
     # e.g. URI = gcr.io/goma-fuchsia/fuchsia_linux/clang-0a5975a5bcd59cb07efdc86b47498fbb7c095ab:latest
-    runtime_image = api.url.join(domain, project_id, root, 'runtime')
     if stamp is None:
       stamp = generate_time_stamp(api)  # pragma: no cover
     # extract-goma-files
-    toolchain_tag = '%s-%s' % (toolchain, toolchain_version)
-    toolchain_image = api.url.join(domain, project_id, root, toolchain_tag)
-    with api.docker.create(toolchain_image + ':' +
+    with api.docker.create(container_tag + ':' +
                            container_version) as temp_copy:
       api.docker.copy(temp_copy, ['/var/cache/goma', '/etc/goma/descriptors'],
                       goma_temp_dir)
     api.file.move('rename cmdstorage', goma_temp_dir.join('goma', 'cmdstorage'),
                   goma_temp_dir.join('goma', 'sha256'))
-
-    # pull-toolchain-runtime
-    api.docker('pull', runtime_image)
-    api.docker('tag', runtime_image, 'toolchain/runtime')
 
     api.file.copy('copy dockerfile',
                   api.resource('Dockerfile_fuchsia_toolchain_push_test'),
@@ -199,7 +199,7 @@ def push_toolchain_to_goma(api,
       api.docker.build(
           dockerfile=goma_temp_dir.join(
               "Dockerfile_fuchsia_toolchain_push_test"),
-          tags=['%s_test' % toolchain_image,
+          tags=['%s_test' % container_tag,
                 '%s_test' % local_toolchain_tag],
       )
     # run test
@@ -234,30 +234,45 @@ def push_toolchain_to_goma(api,
     )
 
 
-def RunSteps(api, package, version, toolchain, platform, domain, project, root,
-             update_goma_base_images):
-  assert package.endswith('${platform}')
-  # TODO: factor this out into a host_build recipe module.
-  host_platform = '%s-%s' % (api.platform.name.replace('win', 'windows'), {
-      'intel': {
-          32: '386',
-          64: 'amd64',
-      },
-      'arm': {
-          32: 'armv6',
-          64: 'arm64',
-      },
-  }[api.platform.arch][api.platform.bits])
-  target_platform = platform or host_platform
-  pkgs = api.cipd.EnsureFile()
-  platforms = [target_platform]
-  if target_platform == 'mac-amd64':
-    # Cross compilation is required, packing
-    # linux toolchain as well.
-    platforms.append('linux-amd64')
+def build_and_push_goma_toolchain(api, toolchain, version, domain, project,
+                                  root, platform, goma_temp_dir, timestamp):
+  toolchain_tag = '%s-%s-%s' % (toolchain, version, platform)
+  container_tag = api.url.join(domain, project, root, toolchain_tag)
+  with api.step.nest('copy goma docker configurations'):
+    dockerfile_platform = platform.replace('-', '_')
+    dockerfile = 'Dockerfile_fuchsia_toolchain_{}'.format(dockerfile_platform)
+    api.file.copy('copy dockerfile', api.resource(dockerfile),
+                  goma_temp_dir.join(dockerfile))
+    setupfile = 'setup_fuchsia_{}_{}'.format(toolchain, dockerfile_platform)
+    api.file.copy('copy toolchain setup file', api.resource(setupfile),
+                  goma_temp_dir.join('setup'))
+    with api.context(cwd=goma_temp_dir):
+      api.docker.build(
+          dockerfile=dockerfile,
+          tags=[container_tag, container_tag + ':' + timestamp],
+          build_args=['TOOLCHAIN=%s' % toolchain])
+      api.docker('push', container_tag)
+      api.docker('push', container_tag + ':' + timestamp)
+      push_toolchain_to_goma(
+          api,
+          goma_temp_dir,
+          project,
+          root,
+          toolchain_tag,
+          container_tag,
+          stamp=timestamp)
 
-  for item in platforms:
-    pkgs.add_package(package.replace('${platform}', item), version, item)
+
+def RunSteps(api, package, version, toolchain, platforms, domain, project, root,
+             update_goma_base_images):
+  preprocess_platforms = platforms[:]
+  if 'mac-amd64' in preprocess_platforms and 'linux-amd64' not in preprocess_platforms:
+    # To cross compile mac target on goma linux workers, both mac and linux
+    # toolchains are required.
+    preprocess_platforms.append('linux-amd64')
+  pkgs = api.cipd.EnsureFile()
+  for platform in preprocess_platforms:
+    pkgs.add_package(api.url.join(package, platform), version, platform)
   toolchain_dir = api.path['cleanup'].join('toolchain')
   with api.step.nest('ensure toolchain'):
     api.cipd.ensure(toolchain_dir, pkgs)
@@ -271,73 +286,43 @@ def RunSteps(api, package, version, toolchain, platform, domain, project, root,
   with api.step.nest('preprocess toolchain'):
     if toolchain == 'clang':
       dest_dir = api.path['cleanup'].join('toolchain_copy')
-      py_args = [
-          str(toolchain_dir),
-          str(dest_dir),
-      ]
-      for item in platforms:
-        py_args.append('--platform=%s' % item)
       api.python(
-          'minimize clang',
+          'preprocess clang',
           script=api.resource('preprocess_clang.py'),
-          args=py_args,
+          args=[
+              toolchain_dir,
+              dest_dir,
+          ] + ['--platform=%s' % platform for platform in preprocess_platforms],
       )
       toolchain_dir = dest_dir
-    for item in platforms:
-      api.archive.package(toolchain_dir.join(item)).archive(
-          'pack toolchain package',
-          goma_temp_dir.join('{}-{}.tgz'.format(toolchain, item)))
+    for platform in preprocess_platforms:
+      api.archive.package(toolchain_dir.join(platform)).archive(
+          'pack toolchain package for %s' % platform,
+          goma_temp_dir.join('{}-{}.tgz'.format(toolchain, platform)))
 
-  toolchain_tag = '%s-%s-%s' % (toolchain, version, target_platform)
-  container_tag = api.url.join(domain, project, root, toolchain_tag)
-
-  with api.step.nest('build toolchain image'):
-    try:
-      ensure_goma_base_images(api, domain, project, root, timestamp,
-                              update_goma_base_images)
-      api.docker(
-          'pull',
-          api.url.join(domain, project, root, 'base'),
-          step_name='pull base')
-
-      api.docker(
-          'tag',
-          api.url.join(domain, project, root, 'base'),
-          'base',
-          step_name='tag base')
-
-      with api.step.nest('copy goma docker configurations'):
-        dockerfile_platform = target_platform.replace('-', '_')
-        dockerfile = 'Dockerfile_fuchsia_toolchain_{}'.format(
-            dockerfile_platform)
-        api.file.copy('copy dockerfile', api.resource(dockerfile),
-                      goma_temp_dir.join(dockerfile))
-        setupfile = 'setup_fuchsia_{}_{}'.format(toolchain, dockerfile_platform)
-        api.file.copy('copy toolchain setup file', api.resource(setupfile),
-                      goma_temp_dir.join('setup'))
-      with api.context(cwd=goma_temp_dir):
-        api.docker.build(
-            dockerfile=dockerfile,
-            tags=[container_tag, container_tag + ':' + timestamp],
-            build_args=['TOOLCHAIN=%s' % toolchain])
-      api.docker('push', container_tag)
-      api.docker('push', container_tag + ':' + timestamp)
-      push_toolchain_to_goma(
-          api,
-          goma_temp_dir,
-          domain,
-          project,
-          root,
-          toolchain,
-          version + '-' + target_platform,
-          stamp=timestamp)
-    finally:
-      api.docker.cleanup()
+  ensure_goma_base_images(api, domain, project, root, timestamp,
+                          update_goma_base_images)
+  api.docker(
+      'pull',
+      api.url.join(domain, project, root, 'base'),
+      step_name='pull base')
+  api.docker(
+      'tag',
+      api.url.join(domain, project, root, 'base'),
+      'base',
+      step_name='tag base')
+  try:
+    for platform in platforms:
+      with api.step.nest('build toolchain image for %s' % platform):
+        build_and_push_goma_toolchain(api, toolchain, version, domain, project,
+                                      root, platform, goma_temp_dir, timestamp)
+  finally:
+    api.docker.cleanup()
 
 
 def GenTests(api):
   default_properties = api.properties(
-      package='fuchsia/third_party/clang/${platform}',
+      package='fuchsia/third_party/clang',
       version='git_revision:56e9b608ad3a42d59cd4521b0eb495388261c67e',
       toolchain='clang',
       domain='gcr.io',
@@ -353,19 +338,19 @@ def GenTests(api):
       root='fuchsia_linux')
 
   wrong_platform_properties = api.properties(
-      package='fuchsia/third_party/clang/${platform}',
+      package='fuchsia/third_party/clang',
       version='git_revision:56e9b608ad3a42d59cd4521b0eb495388261c67e',
       toolchain='clang',
-      platform='linux_amd64',
+      platforms=['linux_amd64'],
       domain='gcr.io',
       project='goma-fuchsia',
       root='fuchsia_linux')
 
   cross_compile_properties = api.properties(
-      package='fuchsia/third_party/clang/${platform}',
+      package='fuchsia/third_party/clang',
       version='git_revision:56e9b608ad3a42d59cd4521b0eb495388261c67e',
       toolchain='clang',
-      platform='mac-amd64',
+      platforms=['mac-amd64'],
       domain='gcr.io',
       project='goma-fuchsia',
       root='fuchsia_linux')
@@ -378,19 +363,14 @@ def GenTests(api):
   ) + default_properties + api.buildbucket.try_build(
       git_repo='https://fuchsia.googlesource.com/integration'
   ) + api.step_data(
-      'build toolchain image.ensure goma base images.check container existence',
+      'ensure goma base images.check existence of gcr.io/goma-fuchsia/fuchsia_linux/runtime',
       retcode=1
   ) + api.step_data(
-      'build toolchain image.ensure goma base images.check container existence (2)',
+      'ensure goma base images.check existence of gcr.io/goma-fuchsia/fuchsia_linux/base',
       retcode=1
   ) + api.step_data(
-      'build toolchain image.ensure goma base images.check container existence (3)',
+      'ensure goma base images.check existence of gcr.io/goma-fuchsia/fuchsia_linux/remoteexec-platform',
       retcode=1)
-
-  yield api.test('missing_platform'
-                ) + properties_missing_platform + api.buildbucket.try_build(
-                    git_repo='https://fuchsia.googlesource.com/integration'
-                ) + api.expect_exception('AssertionError')
 
   yield api.test(
       'wrong_platform') + wrong_platform_properties + api.buildbucket.try_build(

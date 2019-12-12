@@ -91,7 +91,7 @@
       "describe",
       "gcr.io/goma_fuchsia/fuchsia_linux/base"
     ],
-    "name": "check container existence"
+    "name": "check existence of gcr.io/goma_fuchsia/fuchsia_linux/base"
   },
   {
     "name": "$result"
