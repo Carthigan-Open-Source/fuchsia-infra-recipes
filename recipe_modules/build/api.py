@@ -535,7 +535,11 @@ class ToolchainContext(object):
         self._gn_args += ['clang_prefix="%s"' % clang_dir.join('bin')]
     else:
       api.goma.ensure()
-      self._context = api.goma.build_with_goma
+      # goma sometimes takes a while to start, so bump the timeout from the
+      # default of 20 seconds (it uses GOMA_PING_TIMEOUT_SEC + 20 as the actual
+      # timeout).
+      goma_env = {'GOMA_PING_TIMEOUT_SEC': '100'}
+      self._context = lambda: api.goma.build_with_goma(env=goma_env)
       self._ninja_jobs = api.goma.jobs
       self._gn_args += ['use_goma=true', 'goma_dir="%s"' % api.goma.goma_dir]
 

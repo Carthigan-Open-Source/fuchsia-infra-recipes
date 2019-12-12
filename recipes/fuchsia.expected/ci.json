@@ -1659,6 +1659,7 @@
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
+      "GOMA_PING_TIMEOUT_SEC": "100",
       "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_2"
     },
     "infra_step": true,
