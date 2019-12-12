@@ -217,10 +217,10 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "unable to find common <tag> to roll"
-  },
-  {
+    "failure": {
+      "failure": {},
+      "humanReason": "unable to find common <tag> to roll"
+    },
     "name": "$result"
   }
 ]

@@ -240,14 +240,13 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
   tags = get_tags_from_cipd(api, packages[0], tag, ref)
 
   # Get the intersection of tags.
-  if (len(packages) > 1):
+  if len(packages) > 1:
     for cipd_pkg in packages[1:]:
       tags = tags.intersection(get_tags_from_cipd(api, cipd_pkg, tag, ref))
 
   # Check if the intersection of tag exists.
   if not tags:
-    api.step('unable to find common <tag> to roll', None)
-    return
+    raise api.step.StepFailure('unable to find common <tag> to roll')
 
   # All the instances of tag point to the same 'instance_id'
   # Take the first one.
