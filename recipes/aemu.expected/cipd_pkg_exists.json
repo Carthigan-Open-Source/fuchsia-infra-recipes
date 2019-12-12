@@ -91,6 +91,7 @@
       "--crash",
       "prod",
       "--dist",
+      "--minbuild",
       "[START_DIR]/aemu/install"
     ],
     "cwd": "[START_DIR]/aemu/src/external/qemu",

@@ -57,6 +57,7 @@ def RunSteps(api):
             '--crash',
             'prod',
             '--dist',
+            '--minbuild',
             install_dir,
         ],
         venv=api.resource('cmake.vpython'))
