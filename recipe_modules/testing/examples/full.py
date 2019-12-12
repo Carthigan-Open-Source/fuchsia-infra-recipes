@@ -89,13 +89,15 @@ PROPERTIES = {
         Property(kind=bool, help='Whether to use runtests', default=False),
     'variants':
         Property(kind=list, help='GN variants', default=[]),
+    'pave_from_gcs':
+        Property(kind=bool, help='Whether to pave from GCS', default=True),
 }
 
 
 def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
              requires_secrets, test_in_shards, upload_to_catapult,
              collect_timeout_secs, debug_symbol_gcs_bucket, test_async,
-             per_test_timeout_secs, use_runtests, variants):
+             per_test_timeout_secs, use_runtests, variants, pave_from_gcs):
   upload_results = bool(gcs_bucket)
   # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
   checkout_root = api.path['start_dir']
@@ -123,6 +125,8 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
       collect_timeout_secs=collect_timeout_secs,
       per_test_timeout_secs=per_test_timeout_secs,
       use_runtests=use_runtests,
+      pave_from_gcs=pave_from_gcs,
+      default_service_account='default_service_account',
   )
   spec = Fuchsia(
       test=test_spec,
@@ -141,7 +145,10 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
         spec.test.swarming_expiration_timeout_secs,
         spec.test.swarming_io_timeout_secs,
         spec.test.use_runtests,
-        timeout_secs=spec.test.timeout_secs)
+        timeout_secs=spec.test.timeout_secs,
+        default_service_account=test_spec.default_service_account,
+        pave_from_gcs=test_spec.pave_from_gcs,
+    )
     orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
         build_results, shard_requests)
     testing_tasks = api.testing.test_in_shards(
@@ -161,7 +168,10 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
         requires_secrets=test_spec.requires_secrets,
         swarming_expiration_timeout_secs=spec.test
         .swarming_expiration_timeout_secs,
-        swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs)
+        swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
+        default_service_account=test_spec.default_service_account,
+        pave_from_gcs=test_spec.pave_from_gcs,
+    )
     orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
         build_results, shard_requests)
     if test_async:
@@ -684,7 +694,8 @@ def GenTests(api):
       # It's only here to minimize diffs during an unrelated change.
       properties={
           'requires_secrets': False,
-          'test_async': True
+          'test_async': True,
+          'pave_from_gcs': False
       },
       enable_retries=False,
   )

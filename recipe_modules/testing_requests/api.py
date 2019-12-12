@@ -31,9 +31,17 @@ _PRIVATE_KEY_PATH = 'private_key'
 class _TaskRequester(object):
   """Creates requests for swarming tasks that run tests."""
 
-  def __init__(self, api, buildbucket_build, per_test_timeout_secs, pool,
-               swarming_expiration_timeout_secs, swarming_io_timeout_secs,
-               timeout_secs, use_runtests):
+  def __init__(self,
+               api,
+               buildbucket_build,
+               per_test_timeout_secs,
+               pool,
+               swarming_expiration_timeout_secs,
+               swarming_io_timeout_secs,
+               timeout_secs,
+               use_runtests,
+               default_service_account,
+               pave_from_gcs=False):
     self._api = api
     self._buildbucket_build = buildbucket_build
     self._per_test_timeout_secs = per_test_timeout_secs
@@ -42,12 +50,15 @@ class _TaskRequester(object):
     self._swarming_io_timeout_secs = swarming_io_timeout_secs
     self._timeout_secs = timeout_secs
     self._use_runtests = use_runtests
+    self._default_service_account = default_service_account
+    self._pave_from_gcs = pave_from_gcs
 
   def request(self, shard, build_results):
     # Copy since we modify it for each shard.
     build_results = copy.deepcopy(build_results)
 
     if self._api.testing_requests._uses_legacy_qemu(shard):
+      service_account = shard.service_account or self._default_service_account
       task_request = self._api.testing_requests._construct_legacy_qemu_task_request(
           task_name=shard.name,
           pool=self._pool,
@@ -59,7 +70,9 @@ class _TaskRequester(object):
           # secret_bytes is only supported in the deprecated testing code path.
           secret_bytes='',
           qemu_type=shard.device_type,
+          service_account=service_account,
           shard=shard,
+          pave_from_gcs=self._pave_from_gcs,
       )
     else:
       task_request = self._construct_test_task_request(
@@ -73,8 +86,6 @@ class _TaskRequester(object):
     Args:
       build_results (FuchsiaBuildResults): The Fuchsia build to test.
       shard (api.testsharder.Shard): A shard of tests.
-      timeout_secs (int): The amount of seconds to wait for the tests to execute
-        before giving up.
 
     Returns:
       An api.swarming.TaskRequest representing the swarming task request.
@@ -109,7 +120,8 @@ class _TaskRequester(object):
     # github.com/dart-lang/googleapis_auth authentication libraries. Such
     # libraries look for a metadata server under environment variables
     # like $GCE_METADATA_HOST, which LUCI emulates.
-    if shard.service_account:
+    service_account = shard.service_account or self._default_service_account
+    if service_account:
       # TODO(fxbug.dev/37142): Find a way to use the version that LUCI is
       # currently using, instead of 'latest'.
       ensure_file.add_package('infra/tools/luci-auth/${platform}', 'latest')
@@ -122,12 +134,16 @@ class _TaskRequester(object):
     else:
       dimensions.update(shard.dimensions)
 
+    image_manifest = IMAGES_JSON
+    if self._pave_from_gcs:
+      image_manifest = '%s/%s' % (self._api.artifacts.image_url(), IMAGES_JSON)
+
     if shard.targets_fuchsia:
       botanist_cmd = [
           './botanist',
           '-level', BOTANIST_LOG_LEVEL,
           'run',
-          '-images', IMAGES_JSON,
+          '-images', image_manifest,
           '-timeout', '%ds' % self._timeout_secs,
           '-syslog', self._api.testing_requests.SYSLOG_NAME,
           '-serial-log', self._api.testing_requests.SERIAL_LOG_NAME,
@@ -189,16 +205,21 @@ class _TaskRequester(object):
     outputs.append(self._api.testing_requests.TEST_RESULTS_ARCHIVE_NAME)
 
     isolated_hash = self._api.testing_requests._isolate_build_artifacts(
-        isolate_tree, build_results, shard=shard, test_bot_cpu=test_bot_cpu)
+        isolate_tree,
+        build_results,
+        shard=shard,
+        test_bot_cpu=test_bot_cpu,
+        pave_from_gcs=self._pave_from_gcs)
 
     env_name = '%s-%s' % (shard.device_type or shard.os, build_results.target)
     tags = {'test_environment_name': [env_name]}
 
     request = (self._api.swarming.task_request().
         with_name(shard.name).
-        with_service_account(shard.service_account).
         with_tags(tags)
     ) #yapf: disable
+    if service_account:
+      request = request.with_service_account(service_account)
     return request.with_slice(0, request[0].
       with_command(cmd).
       with_isolated(isolated_hash).
@@ -272,6 +293,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       swarming_expiration_timeout_secs,
       swarming_io_timeout_secs,
       use_runtests,
+      default_service_account=None,
+      pave_from_gcs=False,
       # TODO(garymm): Remove default value.
       # We should always get this from a spec.
       timeout_secs=40 * 60):
@@ -287,10 +310,12 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       shards (list of testsharder.Shard): Test shards.
       use_runtests (bool): Whether to use runtests (or else run_test_component)
         when executing tests on target.
+      default_service_account (str|None): The default service account to run the
+        test task with. This is required for fetching images from GCS.
+      pave_from_gcs (bool): Whether to pave with images from GCS or not.
       timeout_secs (int): The amount of seconds to wait for the tests to execute
         before giving up.
     """
-
     self.m.minfs.minfs_path = build_results.minfs
     self.m.zbi.zbi_path = build_results.zbi
     # This modifies the build artifacts so must be done before calling
@@ -310,6 +335,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         swarming_io_timeout_secs=swarming_io_timeout_secs,
         timeout_secs=timeout_secs,
         use_runtests=use_runtests,
+        default_service_account=default_service_account,
+        pave_from_gcs=pave_from_gcs,
     )
     shard_requests = []
     for s in shards:
@@ -326,7 +353,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                                 pave,
                                 requires_secrets=False,
                                 swarming_expiration_timeout_secs=18000,
-                                swarming_io_timeout_secs=5 * 60):
+                                swarming_io_timeout_secs=5 * 60,
+                                default_service_account=None,
+                                pave_from_gcs=False):
     """Returns a swarming task request for testing in the deprecated way.
 
     Args:
@@ -343,6 +372,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         task, once scheduled (enforced by swarming).
       swarming_io_timeout_secs (int): The swarming task will be killed if it does
         not produce any output for this long.
+      default_service_account (str|None): The default service account to run the
+        task with.
+      pave_from_gcs (bool): Whether to pave with images from GCS or not.
 
     Returns:
       A list of a single ShardTaskRequest.
@@ -360,6 +392,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         device_type=device_type,
         pave=pave,
         test_cmds=test_cmds,
+        in_place=pave_from_gcs,
     )
 
     if self.m.emu.is_emulator_type(device_type):
@@ -375,6 +408,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           swarming_io_timeout_secs=swarming_io_timeout_secs,
           secret_bytes=secret_bytes,
           qemu_type=device_type,
+          service_account=default_service_account,
+          pave_from_gcs=pave_from_gcs,
       )
     else:
       task = self._construct_device_task_request(
@@ -386,6 +421,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           timeout_secs=timeout_secs,
           swarming_expiration_timeout_secs=swarming_expiration_timeout_secs,
           swarming_io_timeout_secs=swarming_io_timeout_secs,
+          service_account=default_service_account,
+          pave_from_gcs=pave_from_gcs,
       )
     # In the deprecated testing code paths, shards are not used, but it makes
     # other code simpler to have a valid shard here.
@@ -450,6 +487,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                                           swarming_io_timeout_secs,
                                           secret_bytes,
                                           qemu_type,
+                                          service_account,
+                                          pave_from_gcs=False,
                                           shard=None):
     """Constructs a Swarming task request which runs Fuchsia tests inside QEMU.
 
@@ -463,6 +502,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         before giving up.
       secret_bytes (str): secret bytes to pass to the QEMU task.
       qemu_type (str): type of qemu, either QEMU or AEMU.
+      service_account (str|None): The service account to run the task with.
+      pave_from_gcs (bool): Whether to pave with images from GCS or not.
       shard (api.testsharder.Shard|None): The shard associated with the task or
         None if it's not a shard.
 
@@ -486,30 +527,40 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     minfs_image_path = isolate_tree.root.join(self.TEST_RESULTS_MINFS_NAME)
     self.m.minfs.create(minfs_image_path, '3584M', name='create test image')
 
+    cmd = []
     ensure_file = self.m.cipd.EnsureFile()
+    if service_account:
+      # TODO(fxbug.dev/37142): Find a way to use the version that LUCI is
+      # currently using, instead of 'latest'.
+      ensure_file.add_package('infra/tools/luci-auth/${platform}', 'latest')
+      cmd.extend(['./luci-auth', 'context', '--'])
 
-    botanist_cmd = [
+    if secret_bytes:
+      # Wrap botanist command with secretshim which starts the secrets server
+      # before running the following command.
+      cmd.append('./secretshim')
+      ensure_file.add_package('fuchsia/infra/secretshim/${platform}',
+                              SECRETSHIM_CIPD_VERSION)
+
+    image_manifest = IMAGES_JSON
+    if pave_from_gcs:
+      image_manifest = '%s/%s' % (self.m.artifacts.image_url(), IMAGES_JSON)
+
+    cmd.extend([
       './botanist',
       '-level', BOTANIST_LOG_LEVEL,
       'qemu',
       '-type', '%s' % qemu_type.lower(),
       '-qemu-dir', './%s/bin' % qemu_type.lower(),
-      '-images', IMAGES_JSON,
+      '-images', image_manifest,
       '-arch', build_results.target,
       '-minfs', self.TEST_RESULTS_MINFS_NAME,
       '-pci-addr', TEST_FS_PCI_ADDR,
       '-use-kvm'
-    ] # yapf: disable
-
-    if secret_bytes:
-      # Wrap botanist command with secretshim which starts the secrets server
-      # before running the following command.
-      botanist_cmd = ['./secretshim'] + botanist_cmd
-      ensure_file.add_package('fuchsia/infra/secretshim/${platform}',
-                              SECRETSHIM_CIPD_VERSION)
+    ]) # yapf: disable
 
     if [v for v in ['asan', 'profile'] if v in build_results.variants]:
-      botanist_cmd.extend([
+      cmd.extend([
           '-cpu',
           str(8),
           '-memory',
@@ -521,8 +572,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     # of `system` (i.e., running after the system partition is mounted).
     storage_free_build = STORAGE_FULL not in build_results.images
     arg_key = 'zircon.autorun.%s' % ('boot' if storage_free_build else 'system')
-    botanist_cmd.append('%s=/boot/bin/sh+/boot/%s' %
-                        (arg_key, self._get_runcmds_path_per_shard(shard)))
+    cmd.append('%s=/boot/bin/sh+/boot/%s' %
+               (arg_key, self._get_runcmds_path_per_shard(shard)))
 
     isolated_hash = self._isolate_build_artifacts(
         isolate_tree,
@@ -530,6 +581,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         # To take advantage of KVM, we execute QEMU-arm tasks on arm hardware.
         test_bot_cpu=build_results.target,
         legacy_qemu=True,
+        pave_from_gcs=pave_from_gcs,
     )
 
     if qemu_type == 'AEMU':
@@ -546,8 +598,10 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     }
     request = self.m.swarming.task_request().with_name(task_name).with_tags(
         tags)
+    if service_account:
+      request = request.with_service_account(service_account)
     return (request.with_slice(0, request[0].
-      with_command(botanist_cmd).
+      with_command(cmd).
       with_isolated(isolated_hash).
       with_dimensions(pool=pool, os='Debian', cpu=build_results.target, kvm='1').
       with_io_timeout_secs(swarming_io_timeout_secs).
@@ -558,10 +612,17 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       with_cipd_ensure_file(ensure_file)
     )) #yapf: disable
 
-  def _construct_device_task_request(self, task_name, device_type,
-                                     build_results, pool, pave, timeout_secs,
+  def _construct_device_task_request(self,
+                                     task_name,
+                                     device_type,
+                                     build_results,
+                                     pool,
+                                     pave,
+                                     timeout_secs,
                                      swarming_expiration_timeout_secs,
-                                     swarming_io_timeout_secs):
+                                     swarming_io_timeout_secs,
+                                     service_account,
+                                     pave_from_gcs=False):
     """Constructs a Swarming task request to run Fuchsia tests on a device.
 
     Expects the build and artifacts to be at the same place they were at
@@ -573,32 +634,45 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       pave (bool): Whether or not the build artifacts should be paved.
       timeout_secs (int): The amount of seconds to wait for the tests to execute
         before giving up.
+      service_account (str|None): The service account to run the task with.
+      pave_from_gcs (bool): Whether to pave with images from GCS or not.
 
     Returns:
       An api.swarming.TaskRequest representing the swarming task request.
     """
+    cmd = []
+    ensure_file = self.m.cipd.EnsureFile()
+    if service_account:
+      # TODO(fxbug.dev/37142): Find a way to use the version that LUCI is
+      # currently using, instead of 'latest'.
+      ensure_file.add_package('infra/tools/luci-auth/${platform}', 'latest')
+      cmd.extend(['./luci-auth', 'context', '--'])
+
+    image_manifest = IMAGES_JSON
+    if pave_from_gcs:
+      image_manifest = '%s/%s' % (self.m.artifacts.image_url(), IMAGES_JSON)
+
     # Construct the botanist command.
-    botanist_cmd = [
+    cmd.extend([
       './botanist',
       '-level', BOTANIST_LOG_LEVEL,
       'zedboot',
       '-config', BOTANIST_DEVICE_CONFIG,
-      '-images', IMAGES_JSON,
+      '-images', image_manifest,
       '-results-dir', self.results_dir_on_target,
       '-out', self.TEST_RESULTS_ARCHIVE_NAME,
       '-serial-log', self.SERIAL_LOG_NAME,
-    ] # yapf: disable
+    ]) # yapf: disable
 
     if not pave:
-      botanist_cmd.append('-netboot')
+      cmd.append('-netboot')
 
     # storage-full not being present signifies the exclusion of the system
     # partition, which means `boot` (i.e. running on boot) must be used instead
     # of `system` (i.e., running after the system partition is mounted).
     storage_free_build = STORAGE_FULL not in build_results.images
     arg_key = 'zircon.autorun.%s' % ('boot' if storage_free_build else 'system')
-    botanist_cmd.append('%s=/boot/bin/sh+/boot/%s' %
-                        (arg_key, RUNCMDS_BOOTFS_PATH))
+    cmd.append('%s=/boot/bin/sh+/boot/%s' % (arg_key, RUNCMDS_BOOTFS_PATH))
 
     # To freely archive files from the build directory, the source, and those we
     # dynamically create, we create a tree of symlinks in a fresh directory and
@@ -607,7 +681,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     # directory without fear of collision, and (c) not having to isolate
     # extraneous files.
     isolate_tree = self.m.file.symlink_tree(root=self.m.path.mkdtemp('isolate'))
-    isolated_hash = self._isolate_build_artifacts(isolate_tree, build_results)
+    isolated_hash = self._isolate_build_artifacts(
+        isolate_tree, build_results, pave_from_gcs=pave_from_gcs)
 
     dimensions = {
         'pool': pool,
@@ -618,14 +693,17 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     tags = {'test_environment_name': [env_name]}
     request = self.m.swarming.task_request().with_name(task_name).with_tags(
         tags)
+    if service_account:
+      request = request.with_service_account(service_account)
     return (request.with_slice(0, request[0].
-      with_command(botanist_cmd).
+      with_command(cmd).
       with_isolated(isolated_hash).
       with_dimensions(**dimensions).
       with_expiration_secs(swarming_expiration_timeout_secs).
       with_io_timeout_secs(swarming_io_timeout_secs).
       with_execution_timeout_secs(timeout_secs).
-      with_outputs([self.TEST_RESULTS_ARCHIVE_NAME, self.SERIAL_LOG_NAME])
+      with_outputs([self.TEST_RESULTS_ARCHIVE_NAME, self.SERIAL_LOG_NAME]).
+      with_cipd_ensure_file(ensure_file)
     )) #yapf: disable
 
   def _create_runcmds_script(self, device_type, test_cmds, output_path):
@@ -664,12 +742,15 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     self.m.file.write_text('write runcmds', output_path,
                            '\n'.join(runcmds_bytes))
 
-  def _isolate_build_artifacts(self,
-                               isolate_tree,
-                               build_results,
-                               shard=None,
-                               test_bot_cpu='x64',
-                               legacy_qemu=False):
+  def _isolate_build_artifacts(
+      self,
+      isolate_tree,
+      build_results,
+      shard=None,
+      test_bot_cpu='x64',
+      legacy_qemu=False,
+      pave_from_gcs=False,
+  ):
     """Populates a tree with build artifacts and isolates it.
 
     Specifically, the following is linked into or created within the tree:
@@ -685,6 +766,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       test_bot_cpu (str|None): The host cpu of the bot running the test task.
       legacy_qemu (bool): Whether to only isolate the images needed to run QEMU
         alone.
+      pave_from_gcs (bool): Whether to pave with images from GCS or not.
 
     Returns:
       The isolated hash that may be used to reference and download the
@@ -701,7 +783,10 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     # TODO(IN-931): Remove `shard is None` condition once device and QEMU
     # codepaths are passing shard and using _construct_test_task_request().
     no_shard = shard is None
-    if no_shard or shard.targets_fuchsia:
+
+    # If paving from GCS, then we don't need to ship images over to the tester
+    # via isolated.
+    if not pave_from_gcs and (no_shard or shard.targets_fuchsia):
       image_list = build_results.images.values()
       # In the case of an emulated target, we restrict what we isolate to the
       # bare essentials to avoid the needless downloading of several gigabytes

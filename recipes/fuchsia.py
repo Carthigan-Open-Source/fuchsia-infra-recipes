@@ -261,7 +261,10 @@ def RunSteps(api, spec_remote):
           spec.test.swarming_expiration_timeout_secs,
           spec.test.swarming_io_timeout_secs,
           spec.test.use_runtests,
-          timeout_secs=spec.test.timeout_secs)
+          timeout_secs=spec.test.timeout_secs,
+          default_service_account=spec.test.default_service_account,
+          pave_from_gcs=spec.test.pave_from_gcs,
+      )
     else:
       shard_requests = api.testing_requests.deprecated_shard_requests(
           build,
@@ -274,6 +277,8 @@ def RunSteps(api, spec_remote):
           swarming_expiration_timeout_secs=spec.test
           .swarming_expiration_timeout_secs,
           swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
+          default_service_account=spec.test.default_service_account,
+          pave_from_gcs=spec.test.pave_from_gcs,
       )
 
     orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
@@ -450,7 +455,9 @@ def GenTests(api):
           swarming_io_timeout_secs=5 * 60,
           upload_results=bool(gcs_bucket),
           use_runtests='profile' in variants,
+          default_service_account='service_account',
           per_test_timeout_secs=5 * 60,
+          pave_from_gcs=True,
       )
       if not test_in_shards:
         test_spec.device_type = 'QEMU'

@@ -182,7 +182,13 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       api.step('binary size data', ['cat', snapshot_file])
 
       shard_requests = api.testing_requests.deprecated_shard_requests(
-          build, test_cmds, device_type, test_pool, test_timeout_secs, pave)
+          build,
+          test_cmds,
+          device_type,
+          test_pool,
+          test_timeout_secs,
+          pave,
+          pave_from_gcs=False)
       orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
           build, shard_requests)
       collect_funcs = []
