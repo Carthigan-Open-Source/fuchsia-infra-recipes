@@ -454,6 +454,17 @@ def GenTests(api):
   )
 
   yield (
+      api.status_check.test('recipe_proto') +
+      props() +
+      ci_build +
+      api.commit_queue.test_data() +
+      affected_recipes_data(
+          affected_recipes=[],
+          changed_files=['recipe_proto/infra/fuchsia.proto'],
+      )
+  )
+
+  yield (
       api.status_check.test('no_build_old_build_ignored_build') +
       props() +
       ci_build +
