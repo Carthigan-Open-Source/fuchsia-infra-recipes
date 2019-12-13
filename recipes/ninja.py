@@ -9,7 +9,6 @@ from google.protobuf import json_format
 
 DEPS = [
     'fuchsia/git',
-    'fuchsia/goma',
     'fuchsia/macos_sdk',
     'fuchsia/upload',
     'recipe_engine/buildbucket',
@@ -29,8 +28,6 @@ CIPD_SERVER_HOST = 'chrome-infra-packages.appspot.com'
 
 
 def RunSteps(api):
-  api.goma.ensure()
-
   manifest = Manifest()
 
   with api.step.nest('checkout sources'), api.context(infra_steps=True):
@@ -49,8 +46,11 @@ def RunSteps(api):
   with api.step.nest('ensure packages'), api.context(infra_steps=True):
     cipd_dir = api.path['start_dir'].join('cipd')
     pkgs = api.cipd.EnsureFile()
-    if api.platform.is_linux or api.platform.is_mac:
-      pkgs.add_package('fuchsia/third_party/clang/${platform}', 'goma')
+    if api.platform.arch == 'arm' and api.platform.bits == 64:  # pragma: no cover
+      pkgs.add_package('fuchsia/clang/${platform}', 'goma')
+    else:
+      if api.platform.is_linux or api.platform.is_mac:
+        pkgs.add_package('fuchsia/third_party/clang/${platform}', 'goma')
     if api.platform.is_linux:
       pkgs.add_package('fuchsia/sysroot/${platform}',
                        'git_revision:a28dfa20af063e5ca00634024c85732e20220419',
@@ -68,7 +68,7 @@ def RunSteps(api):
                       json_manifest)
   api.source_manifest.set_json_manifest('checkout', json_manifest)
 
-  with api.macos_sdk(), api.goma.build_with_goma():
+  with api.macos_sdk():
     lto = '-flto' if api.buildbucket.builder_id.bucket == 'prod' else ''
     if api.platform.is_linux:
       sysroot = '--sysroot=%s' % cipd_dir.join('sysroot')

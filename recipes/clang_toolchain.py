@@ -73,7 +73,7 @@ PROPERTIES = {
 }
 
 
-def build_zlib(api, destdir, manifest, env=None):
+def build_zlib(api, destdir, jobs, manifest, env=None):
   zlib_dir = api.path['start_dir'].join('zlib')
   src_dir = zlib_dir.join('src')
   revision = api.git.checkout(ZLIB_GIT, src_dir, ref='refs/tags/v1.2.9')
@@ -89,11 +89,11 @@ def build_zlib(api, destdir, manifest, env=None):
         '--prefix=',
         '--static',
     ])
-    api.step('build', ['make', '-j%d' % api.goma.jobs])
+    api.step('build', ['make', '-j%d' % jobs])
     api.step('install', ['make', 'install', 'DESTDIR=%s' % destdir])
 
 
-def build_libxml2(api, host, target, destdir, manifest, env=None):
+def build_libxml2(api, host, target, destdir, jobs, manifest, env=None):
   libxml2_dir = api.path['start_dir'].join('libxml2')
   src_dir = libxml2_dir.join('src')
   revision = api.git.checkout(LIBXML2_GIT, src_dir, ref='refs/tags/v2.9.8')
@@ -118,12 +118,17 @@ def build_libxml2(api, host, target, destdir, manifest, env=None):
         '--without-lzma',
         '--without-python',
     ] + ['%s=%s' % (k, v) for k, v in env.iteritems()])
-    api.step('build', ['make', '-j%d' % api.goma.jobs])
+    api.step('build', ['make', '-j%d' % jobs])
     api.step('install', ['make', 'install', 'DESTDIR=%s' % destdir])
 
 
 def RunSteps(api, repository, revision, platform):
-  api.goma.ensure()
+  use_goma = not api.platform.arch == 'arm' and api.platform.bits == 64
+  if use_goma:
+    api.goma.ensure()
+    ninja_jobs = api.goma.jobs
+  else:  # pragma: no cover
+    ninja_jobs = api.platform.cpu_count
 
   prod = api.buildbucket.builder_id.bucket == 'prod'
   ci = api.buildbucket.builder_id.bucket == 'ci'
@@ -152,14 +157,18 @@ def RunSteps(api, repository, revision, platform):
     with api.context(infra_steps=True):
       cipd_dir = api.path['start_dir'].join('cipd')
       pkgs = api.cipd.EnsureFile()
-      pkgs.add_package('infra/cmake/${platform}', 'version:3.9.2')
-      pkgs.add_package('infra/ninja/${platform}', 'version:1.8.2')
-      pkgs.add_package('fuchsia/third_party/clang/${platform}', 'goma')
+      if api.platform.arch == 'arm' and api.platform.bits == 64:  # pragma: no cover
+        pkgs.add_package('fuchsia/clang/${platform}', 'goma')
+        pkgs.add_package('fuchsia/sdk/core/linux-amd64', 'latest', 'sdk')
+      else:
+        pkgs.add_package('fuchsia/third_party/clang/${platform}', 'goma')
+        pkgs.add_package('fuchsia/sdk/core/${platform}', 'latest', 'sdk')
+      pkgs.add_package('infra/3pp/tools/cmake/${platform}', 'version:3.13.5')
+      pkgs.add_package('infra/3pp/tools/ninja/${platform}', 'version:1.9.0')
       pkgs.add_package('fuchsia/sysroot/linux-386', 'latest', 'linux-i386')
       pkgs.add_package('fuchsia/sysroot/linux-amd64', 'latest', 'linux-amd64')
       pkgs.add_package('fuchsia/sysroot/linux-arm64', 'latest', 'linux-arm64')
       pkgs.add_package('fuchsia/sysroot/linux-armv6l', 'latest', 'linux-armhf')
-      pkgs.add_package('fuchsia/sdk/core/${platform}', 'latest', 'sdk')
       ensured = api.cipd.ensure(cipd_dir, pkgs)
       for subdir, pins in ensured.iteritems():
         directory = manifest.directories[str(cipd_dir.join(subdir))]
@@ -206,8 +215,9 @@ def RunSteps(api, repository, revision, platform):
 
     env = {
         'CC':
-            '%s %s' %
-            (api.goma.goma_dir.join('gomacc'), cipd_dir.join('bin', 'clang')),
+            ('%s %s' %
+             (api.goma.goma_dir.join('gomacc'), cipd_dir.join('bin', 'clang')))
+            if use_goma else cipd_dir.join('bin', 'clang'),
         'CFLAGS':
             '-O3 -fPIC --target=%s --sysroot=%s' %
             (target_triple, target_sysroot),
@@ -220,10 +230,10 @@ def RunSteps(api, repository, revision, platform):
     }
 
     with api.step.nest('zlib'):
-      build_zlib(api, lib_install_dir, manifest, env)
+      build_zlib(api, lib_install_dir, ninja_jobs, manifest, env)
     with api.step.nest('libxml2'):
-      build_libxml2(api, host_triple, target_triple, lib_install_dir, manifest,
-                    env)
+      build_libxml2(api, host_triple, target_triple, lib_install_dir,
+                    ninja_jobs, manifest, env)
 
     json_manifest = json_format.MessageToJson(
         manifest, preserving_proto_field_name=True)
@@ -245,7 +255,6 @@ def RunSteps(api, repository, revision, platform):
         'objdump': cipd_dir.join('bin', 'llvm-objdump'),
         'ranlib': cipd_dir.join('bin', 'llvm-ranlib'),
         'strip': cipd_dir.join('bin', 'llvm-strip'),
-        'gomacc': api.goma.goma_dir.join('gomacc'),
         'ninja': cipd_dir.join('ninja'),
         'target_triple': TRIPLE_TO_NORMALIZED_TRIPLE[target_triple],
         'host_triple': host_triple,
@@ -261,6 +270,10 @@ def RunSteps(api, repository, revision, platform):
         'linux_amd64_sysroot': cipd_dir.join('linux-amd64'),
         'fuchsia_sdk': cipd_dir.join('sdk'),
     }
+    if use_goma:
+      arguments.update({
+          'gomacc': api.goma.goma_dir.join('gomacc'),
+      })
 
     arguments.update({
         'BOOTSTRAP_': 'BOOTSTRAP_',
@@ -275,9 +288,6 @@ def RunSteps(api, repository, revision, platform):
 
     options = [
         '-GNinja',
-        '-DCMAKE_C_COMPILER_LAUNCHER={gomacc}',
-        '-DCMAKE_CXX_COMPILER_LAUNCHER={gomacc}',
-        '-DCMAKE_ASM_COMPILER_LAUNCHER={gomacc}',
         '-DCMAKE_C_COMPILER={cc}',
         '-DCMAKE_CXX_COMPILER={cxx}',
         '-DCMAKE_ASM_COMPILER={cc}',
@@ -286,6 +296,12 @@ def RunSteps(api, repository, revision, platform):
         '-DLLVM_ENABLE_PROJECTS=%s' % ';'.join(llvm_projects),
         '-DLLVM_ENABLE_RUNTIMES=%s' % ';'.join(llvm_runtimes),
     ]
+    if use_goma:
+      options.extend([
+          '-DCMAKE_C_COMPILER_LAUNCHER={gomacc}',
+          '-DCMAKE_CXX_COMPILER_LAUNCHER={gomacc}',
+          '-DCMAKE_ASM_COMPILER_LAUNCHER={gomacc}',
+      ])
 
     options.extend({
         'linux': [
@@ -375,10 +391,11 @@ def RunSteps(api, repository, revision, platform):
       # Build and run tests.
       # TODO: we should be running check-all
       projects = ['llvm', 'clang', 'lld']
-      api.step('build', [cipd_dir.join('ninja'), '-j%d' % api.goma.jobs])
-      api.step('test', [cipd_dir.join('ninja'),
-                        '-j%d' % api.goma.jobs] +
-               ['check-%s' % project for project in projects])
+      api.step('build', [cipd_dir.join('ninja'), '-j%d' % ninja_jobs])
+      api.step(
+          'test',
+          [cipd_dir.join('ninja'), '-j%d' % ninja_jobs] +
+          ['check-%s' % project for project in projects])
       # Build the full (two-stage) distribution.
       target_prefix = 'stage2-' if prod else ''
       api.step(
@@ -387,7 +404,7 @@ def RunSteps(api, repository, revision, platform):
               cipd_dir.join('ninja'),
               # This only applies to the first stage, second stage is invoked by
               # CMake as a subprocess and will use Ninja's default.
-              '-j%d' % api.goma.jobs,
+              '-j%d' % ninja_jobs,
               target_prefix + 'distribution',
           ])
       with api.context(env={'DESTDIR': pkg_dir}):
