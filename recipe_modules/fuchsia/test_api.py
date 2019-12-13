@@ -86,10 +86,13 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
       get_bool = lambda flag, name: \
       final_properties.get(name, final_properties.get(flag+'.'+name, False))
       run_tests = get_bool('build', 'run_tests')
+      requires_secrets = get_bool('test', 'requires_secrets')
       on_device = final_properties.get('device_type', 'QEMU') != 'QEMU'
       on_device = on_device or final_properties.get('test.device_type',
                                                     'QEMU') != 'QEMU'
 
+      if requires_secrets:
+        extra_steps.extend(self.m.testing.secrets_step_data())
       if run_tests and not expect_failure:
         outputs = ['out.tar'] if on_device else ['output.fs']
         extra_steps.append(

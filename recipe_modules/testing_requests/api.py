@@ -19,6 +19,7 @@ IMAGES_JSON = 'images.json'
 # The path in the BootFS manifest that we want runcmds to show up at.
 RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 
+SECRETSHIM_CIPD_VERSION = 'git_revision:63ab3ac613fceb52ac49b63b43fce841a2585645'
 STORAGE_FULL = 'storage-full'
 
 # The PCI address to use for the block device to contain test results.
@@ -55,6 +56,8 @@ class _TaskRequester(object):
           swarming_io_timeout_secs=self._swarming_io_timeout_secs,
           swarming_expiration_timeout_secs=(
               self._swarming_expiration_timeout_secs),
+          # secret_bytes is only supported in the deprecated testing code path.
+          secret_bytes='',
           qemu_type=shard.device_type,
           shard=shard,
       )
@@ -321,6 +324,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                                 pool,
                                 timeout_secs,
                                 pave,
+                                requires_secrets=False,
                                 swarming_expiration_timeout_secs=18000,
                                 swarming_io_timeout_secs=5 * 60):
     """Returns a swarming task request for testing in the deprecated way.
@@ -333,6 +337,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         before giving up.
       pave (bool): Whether to pave the image to disk. Ignored if device_type ==
         'QEMU'.
+      requires_secrets (bool): Whether tests require plaintext secrets; ignored
+        if device_type != 'QEMU'. TODO(41665): Remove secrets support once done.
       swarming_expiration_timeout_secs (int): Maximum run time for the swarming
         task, once scheduled (enforced by swarming).
       swarming_io_timeout_secs (int): The swarming task will be killed if it does
@@ -357,6 +363,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     )
 
     if self.m.emu.is_emulator_type(device_type):
+      secret_bytes = ''
+      if requires_secrets:
+        secret_bytes = self.m.json.dumps(self._decrypt_secrets(build_results))
       task = self._construct_legacy_qemu_task_request(
           task_name='all tests',
           build_results=build_results,
@@ -364,6 +373,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           timeout_secs=timeout_secs,
           swarming_expiration_timeout_secs=swarming_expiration_timeout_secs,
           swarming_io_timeout_secs=swarming_io_timeout_secs,
+          secret_bytes=secret_bytes,
           qemu_type=device_type,
       )
     else:
@@ -394,6 +404,43 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     """The directory on target to which target test results will be written."""
     return '/tmp/infra-test-output'
 
+  def _decrypt_secrets(self, build_results):
+    """Decrypts the secrets included in the build.
+
+    Args:
+      build_results (FuchsiaBuildResults): The build for which secret specs were
+        generated.
+
+    Returns:
+      The dictionary that maps secret spec name to the corresponding plaintext.
+    """
+    self.m.cloudkms.ensure()
+
+    secret_spec_dir = build_results.secret_specs
+    secrets_map = {}
+    with self.m.step.nest('process secret specs'):
+      secret_spec_files = self.m.file.listdir('list', secret_spec_dir)
+      for secret_spec_file in secret_spec_files:
+        basename = self.m.path.basename(secret_spec_file)
+        # Skip the 'ciphertext' subdirectory.
+        if basename == 'ciphertext':
+          continue
+
+        secret_name, _ = basename.split('.json', 1)
+        secret_spec = self.m.json.read('read spec for %s' % secret_name,
+                                       secret_spec_file).json.output
+
+        # For each test spec file <name>.json in this directory, there is an
+        # associated ciphertext file at ciphertext/<name>.ciphertext.
+        ciphertext_file = secret_spec_dir.join('ciphertext',
+                                               '%s.ciphertext' % secret_name)
+
+        key_path = secret_spec['cloudkms_key_path']
+        secrets_map[secret_name] = self.m.cloudkms.decrypt(
+            'decrypt secret for %s' % secret_name, key_path, ciphertext_file,
+            self.m.raw_io.output()).raw_io.output
+    return secrets_map
+
   def _construct_legacy_qemu_task_request(self,
                                           task_name,
                                           build_results,
@@ -401,6 +448,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                                           timeout_secs,
                                           swarming_expiration_timeout_secs,
                                           swarming_io_timeout_secs,
+                                          secret_bytes,
                                           qemu_type,
                                           shard=None):
     """Constructs a Swarming task request which runs Fuchsia tests inside QEMU.
@@ -413,6 +461,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       pool (str): Swarming pool from which the test task will be drawn.
       timeout_secs (int): The amount of seconds to wait for the tests to execute
         before giving up.
+      secret_bytes (str): secret bytes to pass to the QEMU task.
       qemu_type (str): type of qemu, either QEMU or AEMU.
       shard (api.testsharder.Shard|None): The shard associated with the task or
         None if it's not a shard.
@@ -451,6 +500,13 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       '-pci-addr', TEST_FS_PCI_ADDR,
       '-use-kvm'
     ] # yapf: disable
+
+    if secret_bytes:
+      # Wrap botanist command with secretshim which starts the secrets server
+      # before running the following command.
+      botanist_cmd = ['./secretshim'] + botanist_cmd
+      ensure_file.add_package('fuchsia/infra/secretshim/${platform}',
+                              SECRETSHIM_CIPD_VERSION)
 
     if [v for v in ['asan', 'profile'] if v in build_results.variants]:
       botanist_cmd.extend([
@@ -497,6 +553,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       with_io_timeout_secs(swarming_io_timeout_secs).
       with_execution_timeout_secs(timeout_secs).
       with_expiration_secs(swarming_expiration_timeout_secs).
+      with_secret_bytes(secret_bytes).
       with_outputs([self.TEST_RESULTS_MINFS_NAME]).
       with_cipd_ensure_file(ensure_file)
     )) #yapf: disable

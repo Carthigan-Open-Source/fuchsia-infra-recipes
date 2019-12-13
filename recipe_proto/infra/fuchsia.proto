@@ -165,7 +165,8 @@ message Fuchsia {
     // Shell-quoted string to add to the runtests commandline
     string runtests_args = 4;
 
-    reserved 5;
+    // Whether any plaintext needs to be supplied to the tests
+    bool requires_secrets = 5;
 
     // How long to wait for Swarming to find a bot on which to test
     int32 swarming_expiration_timeout_secs = 6;

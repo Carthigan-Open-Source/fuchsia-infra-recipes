@@ -58,3 +58,29 @@ class FuchsiaTestingRequestsTestApi(recipe_test_api.RecipeTestApi):
       RecipeTestApi.step_data for the extract_results step.
     """
     return self.step_data(step_name, self.m.json.output(task_requests))
+
+  def secrets_step_data(self):
+    """Returns mock step data for the secrets pipeline.
+
+    This should be used by any test which calls api.fuchsia.test() with
+    requires_secrets is set to True.
+
+    Returns:
+      list(RecipeTestApi.step_data) for the steps around secrets decryption.
+    """
+    secret_name = 'auth-token'
+    step_data = self.step_data(
+        'process secret specs.list',
+        self.m.file.listdir([
+            '%s.json' % secret_name,
+            'ciphertext'  # the 'ciphertext' subdir, which will be skipped.
+        ]))
+    step_data += self.step_data(
+        'process secret specs.read spec for %s' % secret_name,
+        self.m.json.output({
+            'cloudkms_key_path': 'key-path',
+        }))
+    step_data += self.step_data(
+        'process secret specs.decrypt secret for %s' % secret_name,
+        self.m.raw_io.output_text('plaintext'))
+    return step_data

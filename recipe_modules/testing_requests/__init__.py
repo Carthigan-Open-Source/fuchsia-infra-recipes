@@ -5,6 +5,7 @@
 DEPS = [
     'fuchsia/artifacts',
     'fuchsia/build',
+    'fuchsia/cloudkms',
     'fuchsia/emu',
     'fuchsia/experimental',
     'fuchsia/minfs',

@@ -92,6 +92,12 @@ def RunSteps(api, spec_remote):
         spec).split('\n')
     set_output_properties_from_spec(bootstrap_step, spec)
 
+  # Handle illegal settings around secrets.
+  if spec.test.requires_secrets:
+    if tryjob or spec.test.device_type != 'QEMU':  # pragma: no cover
+      raise api.step.InfraFailure(
+          'the secrets pipeline is only supported in CI and on QEMU')
+
   checkout_root = api.path['start_dir'].join('fuchsia')
   if spec.checkout.use_snapshot:
     if bb_input.gerrit_changes:
@@ -264,6 +270,7 @@ def RunSteps(api, spec_remote):
           spec.test.pool,
           spec.test.timeout_secs,
           spec.test.pave,
+          requires_secrets=spec.test.requires_secrets,
           swarming_expiration_timeout_secs=spec.test
           .swarming_expiration_timeout_secs,
           swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
@@ -426,6 +433,7 @@ def GenTests(api):
                 max_shard_size=0,
                 run_tests=True,
                 test_in_shards=True,
+                requires_secrets=False,
                 gcs_bucket=None,
                 debug_symbol_gcs_bucket='debug-symbols'):
     test_spec = None
@@ -435,6 +443,7 @@ def GenTests(api):
           timeout_secs=30 * 60,
           pool='fuchsia.tests',
           test_in_shards=test_in_shards,
+          requires_secrets=requires_secrets,
           # We should never expire a test task.  This is currently 5 hours, but
           # should be treated as infinite.
           swarming_expiration_timeout_secs=18000,
@@ -514,5 +523,8 @@ def GenTests(api):
          spec_data(include_symbol_archive=True, include_breakpad_symbols=True))
 
   yield test('deprecated_test') + spec_data(test_in_shards=False)
+
+  yield (test('requires_secrets') +
+         spec_data(requires_secrets=True, test_in_shards=False))
 
   yield test('max_shard_size') + spec_data(max_shard_size=200)
