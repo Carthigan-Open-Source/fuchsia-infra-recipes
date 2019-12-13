@@ -465,6 +465,23 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "remove",
+      "[CLEANUP]/goma/Dockerfile_fuchsia_toolchain_push_test"
+    ],
+    "cwd": "[CLEANUP]/goma",
+    "infra_step": true,
+    "name": "build toolchain image for linux-amd64.copy goma docker configurations.push toolchain to goma.remove dockerfile if it exists",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "copy",
       "RECIPE[fuchsia::goma_toolchain].resources/Dockerfile_fuchsia_toolchain_push_test",
       "[CLEANUP]/goma"
@@ -837,6 +854,23 @@
     "cwd": "[CLEANUP]/goma",
     "infra_step": true,
     "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.rename cmdstorage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CLEANUP]/goma/Dockerfile_fuchsia_toolchain_push_test"
+    ],
+    "cwd": "[CLEANUP]/goma",
+    "infra_step": true,
+    "name": "build toolchain image for mac-amd64.copy goma docker configurations.push toolchain to goma.remove dockerfile if it exists",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

@@ -188,7 +188,9 @@ def push_toolchain_to_goma(api,
                       goma_temp_dir)
     api.file.move('rename cmdstorage', goma_temp_dir.join('goma', 'cmdstorage'),
                   goma_temp_dir.join('goma', 'sha256'))
-
+    api.file.remove(
+        'remove dockerfile if it exists',
+        goma_temp_dir.join('Dockerfile_fuchsia_toolchain_push_test'))
     api.file.copy('copy dockerfile',
                   api.resource('Dockerfile_fuchsia_toolchain_push_test'),
                   goma_temp_dir)
