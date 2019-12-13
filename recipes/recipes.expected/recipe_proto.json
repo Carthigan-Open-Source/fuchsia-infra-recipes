@@ -318,6 +318,8 @@
       "@@@STEP_LOG_END@changed files (raw)@@@",
       "@@@STEP_LOG_LINE@changed files (filtered)@recipe_proto/infra/fuchsia.proto@@@",
       "@@@STEP_LOG_END@changed files (filtered)@@@",
+      "@@@STEP_LOG_LINE@affected recipes@fuchsia@@@",
+      "@@@STEP_LOG_LINE@affected recipes@recipes@@@",
       "@@@STEP_LOG_END@affected recipes@@@"
     ]
   },
@@ -377,6 +379,14 @@
       "@@@STEP_LOG_LINE@json.output@  \"recipes\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "get_affected_recipes.recipes.cfg in changed files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_SUMMARY_TEXT@marking all recipes as affected@@@"
     ]
   },
   {

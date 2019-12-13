@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for testing Recipes."""
 
+import fnmatch
 import functools
 import os
 
@@ -138,7 +139,15 @@ def get_affected_recipes(api):
 
     affected_recipes = res.json.output['recipes']
 
-    if 'infra/config/recipes.cfg' in changed_files:
+    def should_test_all_recipes(path):
+      globs = (
+          'infra/config/recipes.cfg',
+          # We particularly care about running CQ for fuchsia.proto changes.
+          'recipe_proto/*.proto',
+      )
+      return any(fnmatch.fnmatch(path, glob) for glob in globs)
+
+    if any(should_test_all_recipes(f) for f in changed_files):
       step = api.step('recipes.cfg in changed files', None)
       step.presentation.step_summary_text = 'marking all recipes as affected'
       affected_recipes = recipes
