@@ -1,38 +1,6 @@
 [
   {
     "cmd": [],
-    "name": "ensure goma"
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/goma/client",
-      "-ensure-file",
-      "infra_internal/goma/client/${platform} release",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "ensure goma.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-release---------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra_internal/goma/client/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "ensure_packages"
   },
   {
@@ -42,7 +10,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "fuchsia/third_party/clang/${platform} goma\ninfra/3pp/tools/cmake/${platform} version:3.13.5\ninfra/3pp/tools/ninja/${platform} version:1.9.0\n@Subdir linux-amd64\nfuchsia/sysroot/linux-amd64 latest\n@Subdir linux-arm64\nfuchsia/sysroot/linux-arm64 latest\n@Subdir linux-armhf\nfuchsia/sysroot/linux-armv6l latest\n@Subdir linux-i386\nfuchsia/sysroot/linux-386 latest\n@Subdir sdk\nfuchsia/sdk/core/${platform} latest",
+      "fuchsia/clang/${platform} goma\ninfra/3pp/tools/cmake/${platform} version:3.13.5\ninfra/3pp/tools/ninja/${platform} version:1.9.0\n@Subdir linux-amd64\nfuchsia/sysroot/linux-amd64 latest\n@Subdir linux-arm64\nfuchsia/sysroot/linux-arm64 latest\n@Subdir linux-armhf\nfuchsia/sysroot/linux-armv6l latest\n@Subdir linux-i386\nfuchsia/sysroot/linux-386 latest\n@Subdir sdk\nfuchsia/sdk/core/linux-amd64 latest",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -55,7 +23,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-goma------------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/clang/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\", @@@",
@@ -93,7 +61,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"sdk\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/sdk/core/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/sdk/core/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -361,61 +329,6 @@
     ],
     "infra_step": true,
     "name": "create lib_install_dir"
-  },
-  {
-    "cmd": [],
-    "name": "pre_goma"
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "<LUCI_CONTEXT>",
-      "/path/to/tmp/json"
-    ],
-    "name": "pre_goma.read context",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}",
-      "[CLEANUP]/luci_context._tmp_2"
-    ],
-    "infra_step": true,
-    "name": "pre_goma.write context",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@luci_context._tmp_2@{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}@@@",
-      "@@@STEP_LOG_END@luci_context._tmp_2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[CACHE]/goma/client/goma_ctl.py",
-      "restart"
-    ],
-    "env": {
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
-      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_2"
-    },
-    "infra_step": true,
-    "name": "pre_goma.start_goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
   },
   {
     "cmd": [],
@@ -695,7 +608,7 @@
     "cwd": "[START_DIR]/zlib/obj",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
+      "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "-O3 -fPIC --target=aarch64-linux-gnu --sysroot=[START_DIR]/cipd/linux-arm64",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
@@ -708,12 +621,12 @@
   {
     "cmd": [
       "make",
-      "-j80"
+      "-j8"
     ],
     "cwd": "[START_DIR]/zlib/obj",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
+      "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "-O3 -fPIC --target=aarch64-linux-gnu --sysroot=[START_DIR]/cipd/linux-arm64",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
@@ -732,7 +645,7 @@
     "cwd": "[START_DIR]/zlib/obj",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
+      "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "-O3 -fPIC --target=aarch64-linux-gnu --sysroot=[START_DIR]/cipd/linux-arm64",
       "NM": "[START_DIR]/cipd/bin/llvm-nm",
       "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
@@ -1027,7 +940,7 @@
     "cmd": [
       "[START_DIR]/libxml2/src/configure",
       "--prefix=",
-      "--build=x86_64-linux-gnu",
+      "--build=aarch64-linux-gnu",
       "--host=aarch64-linux-gnu",
       "--disable-shared",
       "--enable-static",
@@ -1035,7 +948,7 @@
       "--without-icu",
       "--without-lzma",
       "--without-python",
-      "CC=[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
+      "CC=[START_DIR]/cipd/bin/clang",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "NM=[START_DIR]/cipd/bin/llvm-nm",
@@ -1050,7 +963,7 @@
   {
     "cmd": [
       "make",
-      "-j80"
+      "-j8"
     ],
     "cwd": "[START_DIR]/libxml2/obj",
     "name": "libxml2.build",
@@ -1078,7 +991,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"directories\": {\n    \"[START_DIR]/cipd/linux-i386\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-386\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd/sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/libxml2/src\": {\n      \"git_checkout\": {\n        \"fetch_ref\": \"refs/tags/v2.9.8\", \n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]/cipd/linux-amd64\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/zlib/src\": {\n      \"git_checkout\": {\n        \"fetch_ref\": \"refs/tags/v1.2.9\", \n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/zlib\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]/llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", \n        \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n      }\n    }, \n    \"[START_DIR]/cipd/linux-armhf\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-armv6l\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-goma------------\"\n        }, \n        \"infra/3pp/tools/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\"\n        }, \n        \"infra/3pp/tools/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd/linux-arm64\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-arm64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }\n  }\n}",
+      "{\n  \"directories\": {\n    \"[START_DIR]/cipd/linux-i386\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-386\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd/sdk\": {\n      \"cipd_package\": {\n        \"fuchsia/sdk/core/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/libxml2/src\": {\n      \"git_checkout\": {\n        \"fetch_ref\": \"refs/tags/v2.9.8\", \n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/libxml2\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]/cipd/linux-amd64\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-amd64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/zlib/src\": {\n      \"git_checkout\": {\n        \"fetch_ref\": \"refs/tags/v1.2.9\", \n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/zlib\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]/llvm-project\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", \n        \"revision\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n      }\n    }, \n    \"[START_DIR]/cipd/linux-armhf\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-armv6l\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd\": {\n      \"cipd_package\": {\n        \"infra/3pp/tools/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\"\n        }, \n        \"fuchsia/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-goma------------\"\n        }, \n        \"infra/3pp/tools/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }, \n    \"[START_DIR]/cipd/linux-arm64\": {\n      \"cipd_package\": {\n        \"fuchsia/sysroot/linux-arm64\": {\n          \"instance_id\": \"resolved-instance_id-of-latest----------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }\n  }\n}",
       "[CLEANUP]/clang_tmp_1/clang-linux/source_manifest.json"
     ],
     "infra_step": true,
@@ -1096,7 +1009,7 @@
       "@@@STEP_LOG_LINE@source_manifest.json@    }, @@@",
       "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]/cipd/sdk\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_package\": {@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/sdk/core/resolved-platform\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/sdk/core/linux-amd64\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-latest----------\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        }@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      }, @@@",
@@ -1140,11 +1053,11 @@
       "@@@STEP_LOG_LINE@source_manifest.json@    }, @@@",
       "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]/cipd\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_package\": {@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/clang/resolved-platform\": {@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-goma------------\"@@@",
-      "@@@STEP_LOG_LINE@source_manifest.json@        }, @@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        \"infra/3pp/tools/cmake/resolved-platform\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        }, @@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/clang/resolved-platform\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-goma------------\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        }, @@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        \"infra/3pp/tools/ninja/resolved-platform\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\"@@@",
@@ -1195,9 +1108,6 @@
       "-DCMAKE_INSTALL_PREFIX=",
       "-DLLVM_ENABLE_PROJECTS=clang;clang-tools-extra;lld",
       "-DLLVM_ENABLE_RUNTIMES=compiler-rt;libcxx;libcxxabi;libunwind",
-      "-DCMAKE_C_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
-      "-DCMAKE_CXX_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
-      "-DCMAKE_ASM_COMPILER_LAUNCHER=[CACHE]/goma/client/gomacc",
       "-DCMAKE_AR=[START_DIR]/cipd/bin/llvm-ar",
       "-DCMAKE_LINKER=[START_DIR]/cipd/bin/ld.lld",
       "-DCMAKE_NM=[START_DIR]/cipd/bin/llvm-nm",
@@ -1212,10 +1122,6 @@
       "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread -L[START_DIR]/cipd/linux-arm64/lib -L[CLEANUP]/clang_tmp_1/lib_install/lib",
       "-DCMAKE_SYSROOT=[START_DIR]/cipd/linux-arm64",
       "-DLLVM_ENABLE_LTO=OFF",
-      "-DCMAKE_SYSTEM_NAME=Linux",
-      "-DCMAKE_C_COMPILER_TARGET=aarch64-unknown-linux-gnu",
-      "-DCMAKE_CXX_COMPILER_TARGET=aarch64-unknown-linux-gnu",
-      "-DLLVM_DEFAULT_TARGET_TRIPLE=aarch64-unknown-linux-gnu",
       "-DLLVM_ENABLE_ASSERTIONS=ON",
       "-DLINUX_aarch64-unknown-linux-gnu_SYSROOT=[START_DIR]/cipd/linux-arm64",
       "-DLINUX_armv7-unknown-linux-gnueabihf_SYSROOT=[START_DIR]/cipd/linux-armhf",
@@ -1235,7 +1141,7 @@
   {
     "cmd": [
       "[START_DIR]/cipd/ninja",
-      "-j80"
+      "-j8"
     ],
     "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
     "name": "clang.build",
@@ -1246,7 +1152,7 @@
   {
     "cmd": [
       "[START_DIR]/cipd/ninja",
-      "-j80",
+      "-j8",
       "check-llvm",
       "check-clang",
       "check-lld"
@@ -1260,7 +1166,7 @@
   {
     "cmd": [
       "[START_DIR]/cipd/ninja",
-      "-j80",
+      "-j8",
       "distribution"
     ],
     "cwd": "[CLEANUP]/clang_tmp_1/llvm_build_dir",
@@ -1279,169 +1185,6 @@
       "DESTDIR": "[CLEANUP]/clang_tmp_1/clang-linux"
     },
     "name": "clang.install",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "post_goma"
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[CACHE]/goma/client/goma_ctl.py",
-      "jsonstatus",
-      "[CACHE]/goma/client/jsonstatus"
-    ],
-    "env": {
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
-      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_2"
-    },
-    "name": "post_goma.goma_jsonstatus",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"notice\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"infra_status\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"num_user_error\": 0, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"ping_status_code\": 200@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[CACHE]/goma/client/goma_ctl.py",
-      "stat"
-    ],
-    "env": {
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
-      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_2"
-    },
-    "name": "post_goma.goma_stats",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[CACHE]/goma/client/goma_ctl.py",
-      "stop"
-    ],
-    "env": {
-      "GOMA_CACHE_DIR": "[CACHE]/goma",
-      "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
-      "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
-      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_2"
-    },
-    "name": "post_goma.stop_goma",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CACHE]/goma/client/goma_stats.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "post_goma.read goma_stats.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@goma_stats.json@{}@@@",
-      "@@@STEP_LOG_END@goma_stats.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "{\"build_info\": {\"build_id\": 8945511751514863184, \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"builder\": \"builder\", \"time_stamp_int\": 1337000003000}}",
-      "[CACHE]/goma/client/goma_stats.json"
-    ],
-    "infra_step": true,
-    "name": "post_goma.write goma_stats.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@goma_stats.json@{\"build_info\": {\"build_id\": 8945511751514863184, \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"builder\": \"builder\", \"time_stamp_int\": 1337000003000}}@@@",
-      "@@@STEP_LOG_END@goma_stats.json@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"build_info\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"build_id\": 8945511751514863184, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"time_stamp\": \"2012-05-14 12:53:21.500000\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"builder\": \"builder\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"time_stamp_int\": 1337000003000@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "post_goma.ensure bqupload",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd/bqupload",
-      "-ensure-file",
-      "infra/tools/bqupload/${platform} git_revision:d85fe78f303c3e969f815121e17c8b08868039ef",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "post_goma.ensure bqupload.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:d85\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/bqupload/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/bqupload/bqupload",
-      "fuchsia-infra.artifacts.builds_beta_goma",
-      "[CACHE]/goma/client/goma_stats.json"
-    ],
-    "name": "post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

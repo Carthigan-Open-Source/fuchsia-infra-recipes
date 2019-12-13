@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building Clang toolchain."""
 
+from contextlib import contextmanager
 from recipe_engine.recipe_api import Property
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 
@@ -127,8 +128,15 @@ def RunSteps(api, repository, revision, platform):
   if use_goma:
     api.goma.ensure()
     ninja_jobs = api.goma.jobs
-  else:  # pragma: no cover
+    goma_context = lambda: api.goma.build_with_goma()
+  else:
     ninja_jobs = api.platform.cpu_count
+
+    @contextmanager
+    def null_context():
+      yield
+
+    goma_context = null_context
 
   prod = api.buildbucket.builder_id.bucket == 'prod'
   ci = api.buildbucket.builder_id.bucket == 'ci'
@@ -157,7 +165,7 @@ def RunSteps(api, repository, revision, platform):
     with api.context(infra_steps=True):
       cipd_dir = api.path['start_dir'].join('cipd')
       pkgs = api.cipd.EnsureFile()
-      if api.platform.arch == 'arm' and api.platform.bits == 64:  # pragma: no cover
+      if api.platform.arch == 'arm' and api.platform.bits == 64:
         pkgs.add_package('fuchsia/clang/${platform}', 'goma')
         pkgs.add_package('fuchsia/sdk/core/linux-amd64', 'latest', 'sdk')
       else:
@@ -198,7 +206,7 @@ def RunSteps(api, repository, revision, platform):
   target_triple = PLATFORM_TO_TRIPLE[target_platform]
   host_triple = PLATFORM_TO_TRIPLE[host_platform]
 
-  with api.macos_sdk(), api.goma.build_with_goma():
+  with api.macos_sdk(), goma_context():
     if api.platform.name == 'linux':
       host_sysroot = cipd_dir.join(host_platform)
       target_sysroot = cipd_dir.join(target_platform)
@@ -340,7 +348,7 @@ def RunSteps(api, repository, revision, platform):
             '-DLLVM_ENABLE_LTO=OFF',
         ])
 
-      if host_triple != target_triple:
+      if host_triple != target_triple:  # pragma: no cover
         options.extend([
             '-D{BOOTSTRAP_}CMAKE_SYSTEM_NAME=Linux',
             '-D{BOOTSTRAP_}CMAKE_C_COMPILER_TARGET={target_triple}',
@@ -544,4 +552,5 @@ def GenTests(api):
       git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
       revision='a' * 40,
   ) + api.runtime(is_luci=True, is_experimental=False) +
-         api.platform.name('linux') + api.properties(platform='linux-arm64'))
+         api.platform.name('linux') + api.platform.arch('arm') +
+         api.platform.bits(64) + api.properties(platform='linux-arm64'))
