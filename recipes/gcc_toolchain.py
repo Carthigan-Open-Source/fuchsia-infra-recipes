@@ -293,7 +293,7 @@ exec %s %s --sysroot=%s "$@"
 
   version = ','.join([gcc_version, binutils_version])
   api.upload.cipd_package(
-      'fuchsia/gcc/${platform}',
+      'fuchsia/third_party/gcc/${platform}',
       pkg_dir, [api.upload.DirectoryPath(pkg_dir)],
       {'git_revision': cipd_git_revision},
       repository=cipd_git_repository,
@@ -321,7 +321,7 @@ def GenTests(api):
               api.raw_io.stream_output(binutils_revision)) + api.step_data(
                   'gcc.git rev-parse', api.raw_io.stream_output(gcc_revision)) +
           api.step_data(
-              'cipd.cipd search fuchsia/gcc/${platform} git_revision:' +
+              'cipd.cipd search fuchsia/third_party/gcc/${platform} git_revision:' +
               cipd_revision, api.json.output({
                   'result': []
               })) + api.step_data('gcc version', api.file.read_text('7.1.2\n')))

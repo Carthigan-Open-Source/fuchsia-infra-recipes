@@ -1413,7 +1413,7 @@
     "name": "cipd",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/gcc/resolved-platform\"@@@"
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/gcc/resolved-platform\"@@@"
     ]
   },
   {
@@ -1421,7 +1421,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/gcc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/gcc/${platform}\", \"root\": \"[CLEANUP]/gcc_tmp_1/gcc-darwin\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/gcc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/gcc/${platform}\", \"root\": \"[CLEANUP]/gcc_tmp_1/gcc-darwin\"}",
       "-out",
       "[CLEANUP]/gcc.cipd",
       "-hash-algo",
@@ -1429,13 +1429,13 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.build fuchsia/gcc/${platform}",
+    "name": "cipd.build fuchsia/third_party/gcc/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/gcc/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/gcc/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -1445,13 +1445,13 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/gcc/${platform}",
+      "fuchsia/third_party/gcc/${platform}",
       "-tag",
       "git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,1",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.cipd search fuchsia/gcc/${platform} git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,1",
+    "name": "cipd.cipd search fuchsia/third_party/gcc/${platform} git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,1",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1476,17 +1476,17 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.register fuchsia/gcc/${platform}",
+    "name": "cipd.register fuchsia/third_party/gcc/${platform}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/gcc/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/gcc/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia/gcc/resolved-platform@https://chrome-infra-packages.appspot.com/p/fuchsia/gcc/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/third_party/gcc/resolved-platform@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/gcc/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
