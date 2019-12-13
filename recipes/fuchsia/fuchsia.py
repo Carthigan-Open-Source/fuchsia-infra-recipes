@@ -211,12 +211,6 @@ def run_build_steps(api, presentation, spec_remote, spec_revision,
 def run_test_steps(api, orchestration_inputs, spec):
   tryjob = api.buildbucket_util.is_tryjob
 
-  # Handle illegal settings around secrets.
-  if spec.test.requires_secrets:
-    if tryjob or spec.test.device_type != 'QEMU':
-      raise api.step.InfraFailure(
-          'the secrets pipeline is only supported in CI and on QEMU')
-
   if spec.test.test_in_shards:
     testing_tasks = api.testing.test_in_shards(
         collect_timeout_secs=spec.test.collect_timeout_secs,
@@ -411,7 +405,6 @@ def GenTests(api):
                 device_type='QEMU',
                 run_tests=True,
                 test_in_shards=True,
-                requires_secrets=False,
                 gcs_bucket=None,
                 debug_symbol_gcs_bucket='debug-symbols'):
     test_spec = None
@@ -422,7 +415,6 @@ def GenTests(api):
           timeout_secs=30 * 60,
           pool='fuchsia.tests',
           test_in_shards=test_in_shards,
-          requires_secrets=requires_secrets,
           swarming_expiration_timeout_secs=10 * 60,
           swarming_io_timeout_secs=5 * 60,
           upload_results=bool(gcs_bucket),
@@ -587,22 +579,6 @@ def GenTests(api):
               ),
           )
       ]) + spec_data()
-
-  yield api.fuchsia.test(
-      'requires_secrets_illegally',
-      status='infra_failure',
-      clear_default_steps=True,
-      steps=[
-          child_build_steps(
-              api=api,
-              build=ci_build_message(
-                  api=api,
-                  status='SUCCESS',
-                  output_props={'test_orchestration_inputs_hash': 'abc'},
-              ),
-          ),
-      ]) + download_step_data() + spec_data(
-          device_type='Not QEMU', requires_secrets=True)
 
   yield (api.test('spec_parse_error') + ci_build +
          api.spec.spec_parse_error(step_name='load spec.build_init'))

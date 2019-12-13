@@ -268,7 +268,6 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
           spec.test.pool,
           spec.test.timeout_secs,
           spec.test.pave,
-          requires_secrets=spec.test.requires_secrets,
           swarming_expiration_timeout_secs=spec.test
           .swarming_expiration_timeout_secs,
           swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
@@ -300,7 +299,6 @@ def GenTests(api):
                 enforce_size_limits=False,
                 run_tests=True,
                 test_in_shards=True,
-                requires_secrets=False,
                 gcs_bucket=None,
                 debug_symbol_gcs_bucket='debug-symbols'):
     test_spec = None
@@ -311,7 +309,6 @@ def GenTests(api):
           timeout_secs=30 * 60,
           pool='fuchsia.tests',
           test_in_shards=test_in_shards,
-          requires_secrets=requires_secrets,
           swarming_expiration_timeout_secs=10 * 60,
           swarming_io_timeout_secs=5 * 60,
           default_service_account='service_account',

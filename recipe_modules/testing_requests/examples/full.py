@@ -44,11 +44,6 @@ PROPERTIES = {
             kind=bool,
             help='Passed through to spec field Fuchsia.Test.pave',
             default=True),
-    'requires_secrets':
-        Property(
-            kind=bool,
-            help='Passed through to spec field Fuchsia.Test.requires_secrets',
-            default=True),
     'test_in_shards':
         Property(
             kind=bool,
@@ -79,9 +74,9 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, build_artifact_hash, device_type, pave, requires_secrets,
-             test_in_shards, collect_timeout_secs, deprecated,
-             per_test_timeout_secs, use_runtests, variants, pave_from_gcs):
+def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
+             collect_timeout_secs, deprecated, per_test_timeout_secs,
+             use_runtests, variants, pave_from_gcs):
 
   # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
   checkout_root = api.path['start_dir']
@@ -103,7 +98,6 @@ def RunSteps(api, build_artifact_hash, device_type, pave, requires_secrets,
       device_type=device_type,
       pave=pave,
       pool='fuchsia.tests',
-      requires_secrets=requires_secrets,
       test_in_shards=test_in_shards,
       collect_timeout_secs=collect_timeout_secs,
       per_test_timeout_secs=per_test_timeout_secs,
@@ -120,7 +114,6 @@ def RunSteps(api, build_artifact_hash, device_type, pave, requires_secrets,
         test_spec.pool,
         test_spec.timeout_secs,
         test_spec.pave,
-        requires_secrets=test_spec.requires_secrets,
         default_service_account=test_spec.default_service_account,
         pave_from_gcs=test_spec.pave_from_gcs,
     )
@@ -156,11 +149,11 @@ def GenTests(api):
                                           api.build.mock_image_manifest())
 
   # Test cases for running Fuchsia tests as a swarming task.
-  yield (test('deprecated_with_secrets') + api.properties(
+  yield (test('deprecated_emu') + api.properties(
       deprecated=True,
-      requires_secrets=True,
+      device_type='QEMU',
       per_test_timeout_secs=1,
-      pave_from_gcs=False) + api.testing_requests.secrets_step_data())
+      pave_from_gcs=False))
 
   yield test('deprecated_non_emu') + api.properties(
       deprecated=True, pave=False, device_type='DEVICE TYPE')
@@ -169,7 +162,8 @@ def GenTests(api):
       device_type='DEVICE TYPE',
       pave=False,
       use_runtests=True,
-      per_test_timeout_secs=1)
+      per_test_timeout_secs=1,
+      pave_from_gcs=True)
 
   yield test('legacy_qemu') + api.properties(
       **{
