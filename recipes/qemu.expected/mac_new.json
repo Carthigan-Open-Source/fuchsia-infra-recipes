@@ -1492,13 +1492,14 @@
       "--enable-widec",
       "--without-gpm",
       "--without-progs",
+      "--without-cxx-binding",
       "--with-pic",
       "CPPFLAGS=--sysroot=/some/xcode/path",
       "CFLAGS=--sysroot=/some/xcode/path",
       "CC=[START_DIR]/cipd/bin/clang",
       "CXXFLAGS=--sysroot=/some/xcode/path",
       "CXX=[START_DIR]/cipd/bin/clang++",
-      "LDFLAGS=--sysroot=/some/xcode/path -ldl -lpthread"
+      "LDFLAGS=--sysroot=/some/xcode/path"
     ],
     "cwd": "[START_DIR]/ncurses",
     "env": {
@@ -2392,6 +2393,31 @@
   },
   {
     "cmd": [
+      "xcrun",
+      "--sdk",
+      "macosx",
+      "--show-sdk-path"
+    ],
+    "env": {
+      "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+      "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
+      "PKG_CONFIG_LIBDIR": "[START_DIR]/pkgconfig/share/pkgconfig:[START_DIR]/pkgconfig/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/pkgconfig"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/pkgconfig/bin"
+      ]
+    },
+    "name": "qemu.xcrun",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output[sdk-path]@/some/xcode/path@@@",
+      "@@@STEP_LOG_END@raw_io.output[sdk-path]@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/qemu/src/configure",
       "--prefix=",
       "--target-list=aarch64-softmmu,x86_64-softmmu",
@@ -2411,7 +2437,6 @@
       "--disable-guest-agent",
       "--disable-libiscsi",
       "--disable-libnfs",
-      "--disable-libssh2",
       "--disable-libusb",
       "--disable-libxml2",
       "--disable-linux-aio",
@@ -2439,8 +2464,12 @@
       "--disable-vte",
       "--disable-werror",
       "--disable-xen",
-      "--enable-kvm",
-      "--enable-cocoa"
+      "--cc=[START_DIR]/cipd/bin/clang",
+      "--cxx=[START_DIR]/cipd/bin/clang++",
+      "--enable-cocoa",
+      "--extra-cflags=--sysroot=/some/xcode/path",
+      "--extra-cxxflags=--sysroot=/some/xcode/path",
+      "--extra-ldflags=--sysroot=/some/xcode/path -nostdlib++ [START_DIR]/cipd/lib/libc++.a"
     ],
     "cwd": "[START_DIR]/qemu/build",
     "env": {

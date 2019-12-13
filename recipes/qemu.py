@@ -57,8 +57,8 @@ def platform_sysroot(api, cipd_dir, platform):
     step_result = api.step(
         'xcrun', ['xcrun', '--sdk', 'macosx', '--show-sdk-path'],
         stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
-        step_test_data=lambda: api.raw_io.test_api.stream_output(
-            '/some/xcode/path'))
+        step_test_data=
+        lambda: api.raw_io.test_api.stream_output('/some/xcode/path'))
     return step_result.stdout.strip()
   assert False, 'unsupported platform'  # pragma: no cover
   return None  # pragma: no cover
@@ -72,8 +72,8 @@ def environment(api,
                 cxxflags=(),
                 ldflags=()):
   sysroot = ['--sysroot=%s' % platform_sysroot(api, cipd_dir, platform)]
-  target = ['--target=%s' %
-            PLATFORM_TO_TRIPLE[platform]] if platform != host else []
+  target = ['--target=%s' % PLATFORM_TO_TRIPLE[platform]
+           ] if platform != host else []
   variables = {
       'CC': cipd_dir.join('bin', 'clang'),
       'CXX': cipd_dir.join('bin', 'clang++'),
@@ -280,23 +280,18 @@ def build_ncurses(api, cipd_dir, pkg_dir, platform, host):
   api.file.ensure_directory('ncurses', build_dir)
 
   with api.context(cwd=build_dir):
-    configure(
-        api,
-        cipd_dir,
-        src_dir,
-        platform,
-        host, [
-            '--disable-debug',
-            '--disable-dependency-tracking',
-            '--disable-shared',
-            '--enable-pc-files',
-            '--enable-sigwinch',
-            '--enable-widec',
-            '--without-gpm',
-            '--without-progs',
-            '--with-pic',
-        ],
-        ldflags=('-ldl', '-lpthread'))
+    configure(api, cipd_dir, src_dir, platform, host, [
+        '--disable-debug',
+        '--disable-dependency-tracking',
+        '--disable-shared',
+        '--enable-pc-files',
+        '--enable-sigwinch',
+        '--enable-widec',
+        '--without-gpm',
+        '--without-progs',
+        '--without-cxx-binding',
+        '--with-pic',
+    ])
     api.step('build', ['make', '-j%d' % api.goma.jobs])
     api.step('install', ['make', 'install', 'DESTDIR=%s' % pkg_dir])
 
@@ -354,8 +349,7 @@ glib_cv_uscore=no
         cipd_dir,
         src_dir,
         platform,
-        host,
-        [
+        host, [
             '--disable-dependency-tracking',
             '--disable-silent-rules',
             '--disable-dtrace',
@@ -387,27 +381,38 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
 
   target = PLATFORM_TO_TRIPLE[platform]
 
+  sysroot = ['--sysroot=%s' % platform_sysroot(api, cipd_dir, platform)]
+  target = ['--target=%s' % PLATFORM_TO_TRIPLE[platform]
+           ] if platform != host else []
+
   extra_options = {
       'linux': [
           '--cc=%s' % cipd_dir.join('bin', 'clang'),
           '--cxx=%s' % cipd_dir.join('bin', 'clang++'),
           '--build=%s' % PLATFORM_TO_TRIPLE[host],
           '--host=%s' % target,
-          '--extra-cflags=--target=%s --sysroot=%s' %
-          (target, cipd_dir.join(platform)),
-          '--extra-cxxflags=--target=%s --sysroot=%s' %
-          (target, cipd_dir.join(platform)),
+          '--extra-cflags=%s' % ' '.join(sysroot + target),
+          '--extra-cxxflags=%s' % ' '.join(sysroot + target),
           # Supress warning about the unused arguments because QEMU ignores
           # --disable-werror at configure time which triggers an error because
           # -static-libstdc++ is unused when linking C code.
-          '--extra-ldflags=--target=%s --sysroot=%s -static-libstdc++ -Qunused-arguments -lm -ldl -lpthread'
-          % (target, cipd_dir.join(platform)),
+          '--extra-ldflags=%s' %
+          ' '.join(sysroot + target + ['-static-libstdc++ -Qunused-arguments']),
           '--disable-gtk',
           '--disable-x11',
           '--enable-sdl',
           '--enable-kvm',
       ],
-      'mac': ['--enable-cocoa',],
+      'mac': [
+          '--cc=%s' % cipd_dir.join('bin', 'clang'),
+          '--cxx=%s' % cipd_dir.join('bin', 'clang++'),
+          '--enable-cocoa',
+          '--extra-cflags=%s' % ' '.join(sysroot + target),
+          '--extra-cxxflags=%s' % ' '.join(sysroot + target),
+          '--extra-ldflags=%s' %
+          ' '.join(sysroot + target +
+                   ['-nostdlib++ %s' % cipd_dir.join('lib', 'libc++.a')]),
+      ],
   }[platform.split('-')[0]]
 
   variables = {}
@@ -441,7 +446,6 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
         '--disable-guest-agent',
         '--disable-libiscsi',
         '--disable-libnfs',
-        '--disable-libssh2',
         '--disable-libusb',
         '--disable-libxml2',
         '--disable-linux-aio',
@@ -469,7 +473,6 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
         '--disable-vte',
         '--disable-werror',
         '--disable-xen',
-        '--enable-kvm',
     ] + extra_options)
     api.step('build', ['make', '-j%d' % api.platform.cpu_count])
     api.step('install', ['make', 'install', 'DESTDIR=%s' % install_dir])
@@ -624,31 +627,31 @@ def GenTests(api):
   revision = '75b05681239cb309a23fcb4f8864f177e5aa62da'
   version = 'QEMU emulator version 2.8.0 (v2.8.0-15-g28cd8b6577-dirty)'
   for platform in ['linux', 'mac']:
-    yield (api.test(platform) + api.platform.name(platform) +
-           api.gitiles.refs('refs', ('refs/heads/master', revision)) +
-           api.properties(
-               manifest='qemu',
-               remote='https://fuchsia.googlesource.com/manifest',
-               platform=platform + '-amd64') +
-           api.step_data('qemu.version', api.raw_io.stream_output(version)) +
+    yield (api.test(platform) + api.platform.name(platform) + api.gitiles.refs(
+        'refs', ('refs/heads/master', revision)) + api.properties(
+            manifest='qemu',
+            remote='https://fuchsia.googlesource.com/manifest',
+            platform=platform + '-amd64') + api.step_data(
+                'qemu.version', api.raw_io.stream_output(version)) +
            api.post_process(StatusSuccess))
-    yield (api.test(platform + '_new') + api.platform.name(platform) +
-           api.gitiles.refs('refs', ('refs/heads/master', revision)) +
-           api.properties(
-               manifest='qemu',
-               remote='https://fuchsia.googlesource.com/manifest',
-               platform=platform + '-amd64') +
-           api.step_data('qemu.version', api.raw_io.stream_output(version)) +
-           api.step_data(
-               'qemu.cipd.cipd search fuchsia/third_party/qemu/' + platform +
-               '-amd64 ' + 'git_revision:deadbeef',
-               api.cipd.example_search('fuchsia/qemu/' + platform + '-amd64 ',
-                                       [])) + api.post_process(StatusSuccess))
-  yield (api.test('linux_arm64') + api.platform.name('linux') +
-         api.gitiles.refs('refs', ('refs/heads/master', revision)) +
-         api.properties(
-             manifest='qemu',
-             remote='https://fuchsia.googlesource.com/manifest',
-             platform='linux-arm64') +
-         api.step_data('qemu.version', api.raw_io.stream_output(version)) +
-         api.post_process(StatusSuccess))
+    yield (
+        api.test(platform + '_new') + api.platform.name(platform) +
+        api.gitiles.refs('refs',
+                         ('refs/heads/master', revision)) + api.properties(
+                             manifest='qemu',
+                             remote='https://fuchsia.googlesource.com/manifest',
+                             platform=platform + '-amd64') +
+        api.step_data(
+            'qemu.version', api.raw_io.stream_output(version)) + api.step_data(
+                'qemu.cipd.cipd search fuchsia/third_party/qemu/' + platform +
+                '-amd64 ' + 'git_revision:deadbeef',
+                api.cipd.example_search('fuchsia/qemu/' + platform + '-amd64 ',
+                                        [])) + api.post_process(StatusSuccess))
+  yield (
+      api.test('linux_arm64') + api.platform.name('linux') + api.gitiles.refs(
+          'refs', ('refs/heads/master', revision)) + api.properties(
+              manifest='qemu',
+              remote='https://fuchsia.googlesource.com/manifest',
+              platform='linux-arm64') + api.step_data(
+                  'qemu.version', api.raw_io.stream_output(version)) +
+      api.post_process(StatusSuccess))
