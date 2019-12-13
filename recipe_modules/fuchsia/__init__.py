@@ -1,6 +1,5 @@
 DEPS = [
     'fuchsia/checkout',
-    'fuchsia/cloudkms',
     'fuchsia/build',
     'fuchsia/experimental',
     'fuchsia/gn',

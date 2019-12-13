@@ -49,11 +49,6 @@ PROPERTIES = {
             kind=bool,
             help='Passed through to spec field Fuchsia.Test.pave',
             default=True),
-    'requires_secrets':
-        Property(
-            kind=bool,
-            help='Passed through to spec field Fuchsia.Test.requires_secrets',
-            default=True),
     'test_in_shards':
         Property(
             kind=bool,
@@ -93,9 +88,9 @@ PROPERTIES = {
 
 
 def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
-             requires_secrets, test_in_shards, upload_to_catapult,
-             collect_timeout_secs, debug_symbol_gcs_bucket, test_async,
-             per_test_timeout_secs, use_runtests, variants):
+             test_in_shards, upload_to_catapult, collect_timeout_secs,
+             debug_symbol_gcs_bucket, test_async, per_test_timeout_secs,
+             use_runtests, variants):
   upload_results = bool(gcs_bucket)
   # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
   checkout_root = api.path['start_dir']
@@ -117,7 +112,6 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
       device_type=device_type,
       pave=pave,
       pool='fuchsia.tests',
-      requires_secrets=requires_secrets,
       test_in_shards=test_in_shards,
       upload_to_catapult=upload_to_catapult,
       collect_timeout_secs=collect_timeout_secs,
@@ -158,7 +152,6 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
         test_spec.pool,
         test_spec.timeout_secs,
         test_spec.pave,
-        requires_secrets=test_spec.requires_secrets,
         swarming_expiration_timeout_secs=spec.test
         .swarming_expiration_timeout_secs,
         swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs)
@@ -680,11 +673,6 @@ def GenTests(api):
 
   yield test(
       'async',
-      # TODO(garymm): remove requires_secrets.
-      # It's only here to minimize diffs during an unrelated change.
-      properties={
-          'requires_secrets': False,
-          'test_async': True
-      },
+      properties={'test_async': True},
       enable_retries=False,
   )
