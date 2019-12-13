@@ -244,6 +244,9 @@ def build_and_push_goma_toolchain(api, toolchain, version, domain, project,
     api.file.copy('copy dockerfile', api.resource(dockerfile),
                   goma_temp_dir.join(dockerfile))
     setupfile = 'setup_fuchsia_{}_{}'.format(toolchain, dockerfile_platform)
+    # On CI bots, file.copy complains error 13 if the setup file already
+    # exists. Remove it first to avoid this issue.
+    api.file.remove('remove existing setup file', goma_temp_dir.join('setup'))
     api.file.copy('copy toolchain setup file', api.resource(setupfile),
                   goma_temp_dir.join('setup'))
     with api.context(cwd=goma_temp_dir):

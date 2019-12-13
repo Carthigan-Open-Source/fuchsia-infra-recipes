@@ -296,6 +296,22 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "remove",
+      "[CLEANUP]/goma/setup"
+    ],
+    "infra_step": true,
+    "name": "build toolchain image for mac-amd64.copy goma docker configurations.remove existing setup file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "copy",
       "RECIPE[fuchsia::goma_toolchain].resources/setup_fuchsia_clang_mac_amd64",
       "[CLEANUP]/goma/setup"
