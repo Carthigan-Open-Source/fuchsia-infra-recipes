@@ -72,7 +72,7 @@ def get_affected_recipes(api):
     recipes_dir = recipes_root.join('recipes')
     recipe_files = api.file.listdir('ls-recipes', recipes_dir, recursive=True)
 
-    recipes = []
+    all_recipes = []
     for recipe_file in recipe_files:
       path = os.path.relpath(
           api.path.realpath(recipe_file), api.path.realpath(recipes_dir))
@@ -82,9 +82,9 @@ def get_affected_recipes(api):
 
       name, ext = os.path.splitext(path)
       if ext == '.py':
-        recipes.append(name)
+        all_recipes.append(name)
 
-    parent_step.presentation.logs['all recipes'] = recipes
+    parent_step.presentation.logs['all recipes'] = all_recipes
 
     # Note that this command looks at the differences present in the most
     # recent commit. It ignores any local changes.
@@ -131,7 +131,7 @@ def get_affected_recipes(api):
     res = api.step('recipes-analyze', [
         recipes_root.join('recipes.py'), 'analyze',
         api.json.input({
-            'recipes': recipes,
+            'recipes': all_recipes,
             'files': filtered_changed_files
         }),
         api.json.output()
@@ -147,10 +147,14 @@ def get_affected_recipes(api):
       )
       return any(fnmatch.fnmatch(path, glob) for glob in globs)
 
-    if any(should_test_all_recipes(f) for f in changed_files):
-      step = api.step('recipes.cfg in changed files', None)
-      step.presentation.step_summary_text = 'marking all recipes as affected'
-      affected_recipes = recipes
+    special_changed_files = [
+        f for f in changed_files if should_test_all_recipes(f)
+    ]
+    if special_changed_files:
+      step = api.step('mark all recipes as affected', None)
+      step.presentation.step_summary_text = 'because these files were changed:'
+      step.presentation.step_text = '\n' + '\n'.join(special_changed_files)
+      affected_recipes = all_recipes
 
     parent_step.presentation.logs['affected recipes'] = affected_recipes
 

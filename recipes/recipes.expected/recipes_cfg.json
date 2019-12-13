@@ -320,10 +320,11 @@
   },
   {
     "cmd": [],
-    "name": "get_affected_recipes.recipes.cfg in changed files",
+    "name": "get_affected_recipes.mark all recipes as affected",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_SUMMARY_TEXT@marking all recipes as affected@@@"
+      "@@@STEP_TEXT@<br/>infra/config/recipes.cfg@@@",
+      "@@@STEP_SUMMARY_TEXT@because these files were changed:@@@"
     ]
   },
   {
