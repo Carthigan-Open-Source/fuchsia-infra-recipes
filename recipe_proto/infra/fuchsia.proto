@@ -4,18 +4,19 @@
 
 syntax = "proto3";
 
-package infra.fuchsia; // `from PB.infra.fuchsia import Fuchsia`
+package infra.fuchsia;  // `from PB.infra.fuchsia import Fuchsia`
 
 option go_package = "recipes";
 
-// Fuchsia fully describes how to execute a Fuchsia CI/CQ task:
+// Fuchsia fully describes how to execute a Fuchsia CI/CQ task. It defines the
+// schema used by the specs that are consumed by the fuchsia recipes.
 //
-//  * How to fetch the Fuchsia sources.
-//  * How to build Fuchsia.
-//  * How to test Fuchsia.
-//  * How to archive and log outputs to various places.
-//
-// See the fuchsia.py recipe for full documentation on task execution.
+// WARNING: This message's schema is used for deserializing textproto spec
+// files. Many of the backwards-compatibility guarantees provided by protobufs
+// only apply when using binary encoding, not when using textprotos.
+// For example, renaming a field or marking a field as "reserved" in this
+// message will break deserialization of any textprotos that have that field
+// set. Be very careful when making changes to fields in this message.
 //
 // TODO(IN-1102):
 //
@@ -197,8 +198,8 @@ message Fuchsia {
     // run_test_component will be used.
     bool use_runtests = 14;
 
-    // A default service account to attach to test tasks; used for shards that do
-    // not specify one themselves.
+    // A default service account to attach to test tasks; used for shards that
+    // do not specify one themselves.
     string default_service_account = 15;
 
     // Any test that executes for longer than this will be considered failed.
