@@ -733,9 +733,16 @@
   },
   {
     "cmd": [],
-    "name": "upload QEMU test results",
+    "name": "upload test results",
     "~followup_annotations": [
       "@@@STEP_LINK@go/fuchsia-result-store/bid:8945511751514863184@https://goto.google.com/fuchsia-result-store/bid:8945511751514863184@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload test results.upload QEMU test results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -750,18 +757,18 @@
       "[CLEANUP]/swarming_tmp_3/summary.json"
     ],
     "infra_step": true,
-    "name": "upload QEMU test results.write summary.json",
+    "name": "upload test results.upload QEMU test results.write summary.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"output_file\": \"hello.out\", \"name\": \"/path/to/hello\", \"result\": \"PASS\"}, {\"output_file\": \"goodbye.out\", \"name\": \"/path/to/goodbye\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "upload QEMU test results.ensure gsutil",
+    "name": "upload test results.upload QEMU test results.ensure gsutil",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -776,9 +783,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "upload QEMU test results.ensure gsutil.ensure_installed",
+    "name": "upload test results.upload QEMU test results.ensure gsutil.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -808,9 +815,9 @@
       "gs://gcs-bucket/builds/8945511751514863184/QEMU/610"
     ],
     "infra_step": true,
-    "name": "upload QEMU test results.upload QEMU/610 to gcs-bucket",
+    "name": "upload test results.upload QEMU test results.upload QEMU/610 to gcs-bucket",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@QEMU/610@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/QEMU/610@@@"
     ]
   },

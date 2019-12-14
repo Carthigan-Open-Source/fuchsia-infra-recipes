@@ -1838,10 +1838,7 @@
   },
   {
     "cmd": [],
-    "name": "upload multiplied:fuchsia-0000 test results",
-    "~followup_annotations": [
-      "@@@STEP_LINK@go/fuchsia-result-store/bid:8945511751514863184@https://goto.google.com/fuchsia-result-store/bid:8945511751514863184@@@"
-    ]
+    "name": "upload multiplied:fuchsia-0000 test results"
   },
   {
     "cmd": [

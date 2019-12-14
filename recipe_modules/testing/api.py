@@ -176,8 +176,6 @@ class FuchsiaTestResults(object):
                                   self.summary)
 
       self._upload_outputs(gcs_bucket)
-      link = 'go/fuchsia-result-store/bid:%s' % self._api.buildbucket_util.id
-      presentation.links[link] = link.replace('go/', 'https://goto.google.com/')
 
       if upload_to_catapult:
         self._api.upload.test_outputs_to_catapult(self.output_dir)
