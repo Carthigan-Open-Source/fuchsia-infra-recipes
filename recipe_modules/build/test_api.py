@@ -183,6 +183,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         'upload_debug_symbols',
         'artifactory',
         'bootserver_new',
+        'seriallistener',
     ]
 
     def tool_entry(tool_name, os, cpu, path):
