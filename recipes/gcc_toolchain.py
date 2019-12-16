@@ -36,7 +36,7 @@ GCC_REF = 'refs/tags/gcc-9_2_0-release'
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
 # TODO(crbug.com/947158): Remove this when the recipes repo/rev are available.
-RECIPE_SALT = '1'
+RECIPE_SALT = '2'
 
 
 def RunSteps(api):
@@ -78,8 +78,8 @@ def RunSteps(api):
     step_result = api.step(
         'xcrun', ['xcrun', '--show-sdk-path'],
         stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
-        step_test_data=
-        lambda: api.raw_io.test_api.stream_output('/some/xcode/path'))
+        step_test_data=lambda: api.raw_io.test_api.stream_output(
+            '/some/xcode/path'))
     host_sysroot = step_result.stdout.strip()
   else:  # pragma: no cover
     assert False, 'what platform?'
@@ -106,8 +106,8 @@ def RunSteps(api):
     api.file.write_text(
         'write %s script' % api.path.basename(script), script, """#!/bin/sh
 exec %s %s --sysroot=%s "$@"
-""" % (api.goma.goma_dir.join('gomacc'), cipd_dir.join('bin', compiler),
-       host_sysroot))
+""" % (api.goma.goma_dir.join('gomacc'), cipd_dir.join('bin',
+                                                       compiler), host_sysroot))
     api.step('make %s executable' % api.path.basename(script),
              ['chmod', '+x', script])
 
@@ -123,10 +123,13 @@ exec %s %s --sysroot=%s "$@"
   }
 
   if api.platform.name == 'mac':
-    # Our host toolchain for Mac provides static libc++ but doesn't
-    # know how to link it in by itself.
-    host_compiler_args['CXXFLAGS'] += ' -nostdlib++'
-    host_compiler_args['LDFLAGS'] = cipd_dir.join('lib', 'libc++.a')
+    # Our host toolchain for Mac provides static libc++ but doesn't know how to
+    # link it in by itself.  Things in LIBS or LDFLAGS get put onto `ar`
+    # command lines for static libraries, which doesn't go well.  A link input
+    # on non-linking clang++ command lines is useless but harmless, so put it
+    # there so it's on the linking command lines where it's needed.
+    host_compiler_args['CXXFLAGS'] += ' -nostdlib++ %s' % cipd_dir.join(
+        'lib', 'libc++.a')
   else:
     # Always link libc++ statically in case a shared library is available.
     host_compiler_args['CXXFLAGS'] += ' -static-libstdc++'
@@ -272,11 +275,11 @@ exec %s %s --sysroot=%s "$@"
       binutils_dir.join('bfd', 'version.m4'),
       test_data='m4_define([BFD_VERSION], [2.27.0])')
   m = re.match(r'm4_define\(\[BFD_VERSION\], \[([^]]+)\]\)', binutils_version)
-  assert m and m.group(1), (
-      'bfd/version.m4 has unexpected format: %r' % binutils_version)
+  assert m and m.group(1), ('bfd/version.m4 has unexpected format: %r' %
+                            binutils_version)
   binutils_version = m.group(1)
-  gcc_version = api.file.read_text('gcc version', gcc_dir.join(
-      'gcc', 'BASE-VER')).rstrip()
+  gcc_version = api.file.read_text('gcc version',
+                                   gcc_dir.join('gcc', 'BASE-VER')).rstrip()
 
   cipd_git_repository = ','.join([GCC_GIT, BINUTILS_GIT])
   cipd_git_revision = ','.join([gcc_revision, binutils_revision])
@@ -308,33 +311,33 @@ def GenTests(api):
     cipd_revision += ',%s' % RECIPE_SALT
 
   for platform in ('linux', 'mac'):
-    yield (api.test(platform) + api.platform.name(platform) + api.step_data(
-        'binutils-gdb.git rev-parse',
-        api.raw_io.stream_output(binutils_revision)) + api.step_data(
-            'gcc.git rev-parse', api.raw_io.stream_output(gcc_revision)))
+    yield (api.test(platform) + api.platform.name(platform) +
+           api.step_data('binutils-gdb.git rev-parse',
+                         api.raw_io.stream_output(binutils_revision)) +
+           api.step_data('gcc.git rev-parse',
+                         api.raw_io.stream_output(gcc_revision)))
     for salt in ['', 999] + ([RECIPE_SALT] if RECIPE_SALT else []):
       salt = '%s' % salt
       yield (
-          api.test(platform + '_new' + salt) +
-          api.platform.name(platform) + api.step_data(
-              'binutils-gdb.git rev-parse',
-              api.raw_io.stream_output(binutils_revision)) + api.step_data(
-                  'gcc.git rev-parse', api.raw_io.stream_output(gcc_revision)) +
+          api.test(platform + '_new' + salt) + api.platform.name(platform) +
+          api.step_data('binutils-gdb.git rev-parse',
+                        api.raw_io.stream_output(binutils_revision)) +
+          api.step_data('gcc.git rev-parse',
+                        api.raw_io.stream_output(gcc_revision)) +
           api.step_data(
-              'cipd.cipd search fuchsia/third_party/gcc/${platform} git_revision:' +
-              cipd_revision, api.json.output({
-                  'result': []
-              })) + api.step_data('gcc version', api.file.read_text('7.1.2\n')))
+              'cipd.cipd search fuchsia/third_party/gcc/${platform} git_revision:'
+              + cipd_revision, api.json.output({'result': []})) +
+          api.step_data('gcc version', api.file.read_text('7.1.2\n')))
       yield (api.test(platform + '_binutils_test_fail' + salt) +
              api.buildbucket.ci_build(
                  git_repo=BINUTILS_GIT, revision=binutils_revision) +
              api.step_data('gcc.git rev-parse',
                            api.raw_io.stream_output(gcc_revision)) +
-             api.platform.name(platform) + api.step_data(
-                 'test x86_64 binutils', retcode=1))
+             api.platform.name(platform) +
+             api.step_data('test x86_64 binutils', retcode=1))
       yield (api.test(platform + '_gcc_test_fail' + salt) +
              api.buildbucket.ci_build(git_repo=GCC_GIT, revision=gcc_revision) +
              api.step_data('binutils-gdb.git rev-parse',
                            api.raw_io.stream_output(binutils_revision)) +
-             api.platform.name(platform) + api.step_data(
-                 'test aarch64 gcc', retcode=1))
+             api.platform.name(platform) +
+             api.step_data('test aarch64 gcc', retcode=1))
