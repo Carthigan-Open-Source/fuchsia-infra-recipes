@@ -36,7 +36,7 @@ GCC_REF = 'refs/tags/gcc-9_2_0-release'
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
 # TODO(crbug.com/947158): Remove this when the recipes repo/rev are available.
-RECIPE_SALT = '3'
+RECIPE_SALT = '4'
 
 
 def RunSteps(api):
@@ -75,11 +75,12 @@ def RunSteps(api):
     host_sysroot = cipd_dir
   elif api.platform.name == 'mac':
     # TODO(IN-148): Eventually use our own hermetic sysroot as for Linux.
-    step_result = api.step(
-        'xcrun', ['xcrun', '--show-sdk-path'],
-        stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
-        step_test_data=lambda: api.raw_io.test_api.stream_output(
-            '/some/xcode/path'))
+    with api.macos_sdk():
+      step_result = api.step(
+          'xcrun', ['xcrun', '--show-sdk-path'],
+          stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
+          step_test_data=lambda: api.raw_io.test_api.stream_output(
+              '/some/xcode/path'))
     host_sysroot = step_result.stdout.strip()
   else:  # pragma: no cover
     assert False, 'what platform?'
