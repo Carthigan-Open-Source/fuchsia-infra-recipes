@@ -5,7 +5,7 @@
 from recipe_engine import recipe_api
 
 QEMU_CIPD_VERSION = 'git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f'
-AEMU_CIPD_VERSION = 'git_revision:058240c99e7a1b0782798a2e536f2be75b5f08cf'
+AEMU_CIPD_VERSION = 'git_revision:de95df869556006ad87f402110aa835d03835060'
 
 
 class EmuApi(recipe_api.RecipeApi):
