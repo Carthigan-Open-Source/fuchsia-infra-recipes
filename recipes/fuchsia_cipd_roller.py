@@ -293,9 +293,8 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
     exact_packages = sorted(exact_packages)
     packages_with_urls = _append_urls(exact_packages, old_version, version)
 
-    roller_name = api.buildbucket.builder_name.rstrip('-roller')
     message = COMMIT_MESSAGE.format(
-        roller=roller_name,
+        roller=api.buildbucket.builder_name.replace('-roller', ''),
         packages='\n'.join(packages_with_urls),
         old_version=old_version,
         version=version,
