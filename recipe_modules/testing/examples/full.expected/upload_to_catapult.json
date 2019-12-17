@@ -1138,10 +1138,10 @@
       "@@@STEP_LOG_LINE@json.output@    \"deps\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"environment\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"dimensions\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"device_type\": \"QEMU\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"os\": \"linux\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"QEMU\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"Linux\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"tests\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"install_path\": \"/path/to/hello\", @@@",
@@ -1166,19 +1166,8 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/out/default.zircon/host-linux-x64/zbi",
-      "--output",
-      "[START_DIR]/out/default/fuchsia.zbi",
-      "[START_DIR]/out/default/fuchsia.zbi",
-      "--entry",
-      "data/ssh/authorized_keys=[START_DIR]/.ssh/authorized_keys"
-    ],
-    "name": "create zbi"
-  },
-  {
     "cmd": [],
-    "name": "shard QEMU"
+    "name": "shard Linux"
   },
   {
     "cmd": [
@@ -1192,7 +1181,7 @@
       "[CLEANUP]/isolate_tmp_1/tests.json"
     ],
     "infra_step": true,
-    "name": "shard QEMU.write test manifest",
+    "name": "shard Linux.write test manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tests.json@[@@@",
@@ -1218,49 +1207,21 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[\n  {\n    \"target\": \"arm64\", \n    \"kvm\": true, \n    \"memory\": 8192, \n    \"path\": \"./qemu/bin\", \n    \"type\": \"qemu\", \n    \"cpu\": 8\n  }\n]",
-      "[CLEANUP]/isolate_tmp_1/qemu.json"
-    ],
-    "infra_step": true,
-    "name": "shard QEMU.write qemu config",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@qemu.json@[@@@",
-      "@@@STEP_LOG_LINE@qemu.json@  {@@@",
-      "@@@STEP_LOG_LINE@qemu.json@    \"target\": \"arm64\", @@@",
-      "@@@STEP_LOG_LINE@qemu.json@    \"kvm\": true, @@@",
-      "@@@STEP_LOG_LINE@qemu.json@    \"memory\": 8192, @@@",
-      "@@@STEP_LOG_LINE@qemu.json@    \"path\": \"./qemu/bin\", @@@",
-      "@@@STEP_LOG_LINE@qemu.json@    \"type\": \"qemu\", @@@",
-      "@@@STEP_LOG_LINE@qemu.json@    \"cpu\": 8@@@",
-      "@@@STEP_LOG_LINE@qemu.json@  }@@@",
-      "@@@STEP_LOG_LINE@qemu.json@]@@@",
-      "@@@STEP_LOG_END@qemu.json@@@"
-    ]
-  },
-  {
-    "cmd": [
       "python",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/.ssh/pkey\": [\"[CLEANUP]/isolate_tmp_1/private_key\"], \"[START_DIR]/out/default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_1/botanist\"], \"[START_DIR]/out/default/linux_arm64/testrunner\": [\"[CLEANUP]/isolate_tmp_1/testrunner\"], \"[START_DIR]/out/default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/bootserver_new\"], \"[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/llvm-symbolizer\"]}"
+      "{\"[START_DIR]/out/default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/bootserver_new\"], \"[START_DIR]/out/default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/botanist\"], \"[START_DIR]/out/default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_1/testrunner\"], \"[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/llvm-symbolizer\"]}"
     ],
     "infra_step": true,
-    "name": "shard QEMU.create tree of build artifacts",
+    "name": "shard Linux.create tree of build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "shard QEMU.ensure isolated",
+    "name": "shard Linux.ensure isolated",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1277,7 +1238,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "shard QEMU.ensure isolated.ensure_installed",
+    "name": "shard Linux.ensure isolated.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1308,7 +1269,7 @@
       "[CLEANUP]/isolate_tmp_1:."
     ],
     "infra_step": true,
-    "name": "shard QEMU.isolate build artifacts",
+    "name": "shard Linux.isolate build artifacts",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
@@ -1335,7 +1296,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.launch.QEMU (attempt 0)",
+    "name": "launch/collect.0.launch.Linux (attempt 0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@Swarming task@https://example.swarmingserver.appspot.com/task?id=0@@@"
@@ -1343,7 +1304,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.launch.QEMU (attempt 0).ensure swarming",
+    "name": "launch/collect.0.launch.Linux (attempt 0).ensure swarming",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1360,7 +1321,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.launch.QEMU (attempt 0).ensure swarming.ensure_installed",
+    "name": "launch/collect.0.launch.Linux (attempt 0).ensure swarming.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1383,27 +1344,27 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"QEMU\", \"priority\": \"200\", \"service_account\": \"default_service_account\", \"tags\": [\"test_environment_name:QEMU-arm64\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"infra/tools/luci-auth/${platform}\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/third_party/qemu/${platform}\", \"path\": \"qemu\", \"version\": \"git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f\"}]}, \"command\": [\"./luci-auth\", \"context\", \"--\", \"./botanist\", \"-level\", \"debug\", \"run\", \"-images\", \"gs://fuchsia-artifacts/8945511751514863184/images/images.json\", \"-timeout\", \"0s\", \"-syslog\", \"syslog.txt\", \"-serial-log\", \"serial.txt\", \"-ssh\", \"private_key\", \"-config\", \"./qemu.json\", \"./testrunner\", \"-archive\", \"out.tar\", \"tests.json\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"kvm\", \"value\": \"1\"}, {\"key\": \"os\", \"value\": \"Debian\"}, {\"key\": \"cpu\", \"value\": \"arm64\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [{\"key\": \"BUILD_PRODUCT\", \"value\": \"//products/foo.gni\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/master\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"QEMU\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"BUILD_BOARD\", \"value\": \"//boards/foo.gni\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"build-type\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"syslog.txt\", \"serial.txt\", \"out.tar\"]}}]}]}",
+      "{\"requests\": [{\"name\": \"Linux\", \"priority\": \"200\", \"service_account\": \"default_service_account\", \"tags\": [\"test_environment_name:linux-arm64\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"infra/tools/luci-auth/${platform}\", \"path\": \".\", \"version\": \"latest\"}]}, \"command\": [\"./luci-auth\", \"context\", \"--\", \"./botanist\", \"-level\", \"debug\", \"run\", \"-images\", \"gs://fuchsia-artifacts/8945511751514863184/images/images.json\", \"-timeout\", \"0s\", \"-syslog\", \"syslog.txt\", \"-serial-log\", \"serial.txt\", \"-repo\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/8945511751514863184/repository\", \"-blobs\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/blobs\", \"-config\", \"/etc/botanist/config.json\", \"./testrunner\", \"-archive\", \"out.tar\", \"tests.json\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"os\", \"value\": \"linux\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [{\"key\": \"BUILD_PRODUCT\", \"value\": \"//products/foo.gni\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/master\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"BUILD_BOARD\", \"value\": \"//boards/foo.gni\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"build-type\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"syslog.txt\", \"serial.txt\", \"out.tar\"]}}]}]}",
       "-json-output",
       "/path/to/tmp/json",
       "-cancel-extra-tasks"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.launch.QEMU (attempt 0).trigger",
+    "name": "launch/collect.0.launch.Linux (attempt 0).trigger",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"tasks\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"request\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"name\": \"QEMU\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"name\": \"Linux\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"0\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ]@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@task UI: QEMU@https://example.swarmingserver.appspot.com/task?id=0@@@"
+      "@@@STEP_LINK@task UI: Linux@https://example.swarmingserver.appspot.com/task?id=0@@@"
     ]
   },
   {
@@ -1436,7 +1397,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 0, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"QEMU\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"Linux\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
@@ -1448,9 +1409,9 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@task stdout+stderr: QEMU@hello world!@@@",
-      "@@@STEP_LOG_END@task stdout+stderr: QEMU@@@",
-      "@@@STEP_LINK@task isolated outputs: QEMU@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+      "@@@STEP_LOG_LINE@task stdout+stderr: Linux@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout+stderr: Linux@@@",
+      "@@@STEP_LINK@task isolated outputs: Linux@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
   },
   {
@@ -1462,42 +1423,14 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.QEMU",
+    "name": "launch/collect.0.process results.Linux",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "debug-symbols",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.QEMU.symbolize logs",
-    "stdin": "hello world!",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json]@{}@@@",
-      "@@@STEP_LOG_END@json.output[symbolizer-output.json]@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.QEMU.check log serial.txt",
+    "name": "launch/collect.0.process results.Linux.check log serial.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1514,7 +1447,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.QEMU.check log serial.txt.read",
+    "name": "launch/collect.0.process results.Linux.check log serial.txt.read",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_END@serial.txt@@@"
@@ -1522,7 +1455,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.QEMU.ensure bsdtar",
+    "name": "launch/collect.0.process results.Linux.ensure bsdtar",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1539,7 +1472,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.QEMU.ensure bsdtar.ensure_installed",
+    "name": "launch/collect.0.process results.Linux.ensure bsdtar.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1566,7 +1499,7 @@
       "[CLEANUP]/test_results/0"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.QEMU.extract",
+    "name": "launch/collect.0.process results.Linux.extract",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1582,7 +1515,7 @@
       "[CLEANUP]/swarming_tmp_2/0/out.tar"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.QEMU.remove out.tar",
+    "name": "launch/collect.0.process results.Linux.remove out.tar",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1603,7 +1536,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.passed tasks.QEMU (attempt 0)",
+    "name": "launch/collect.0.passed tasks.Linux (attempt 0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@summary.json@{@@@",
@@ -1612,20 +1545,21 @@
       "@@@STEP_LOG_LINE@summary.json@  }, @@@",
       "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"/path/to/hello\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/hello:hello(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"hello\", @@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"hello.out\", @@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    }, @@@",
       "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"/path/to/goodbye\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"goodbye\", @@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"goodbye.out\", @@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    }@@@",
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@hello world!@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
@@ -1639,7 +1573,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.passed tasks.QEMU (attempt 0).all passed tests",
+    "name": "launch/collect.0.passed tasks.Linux (attempt 0).all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_SUMMARY_TEXT@2 passed tests@@@"
@@ -1657,7 +1591,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.passed tasks.QEMU (attempt 0).read syslog.txt",
+    "name": "launch/collect.0.passed tasks.Linux (attempt 0).read syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
@@ -1676,7 +1610,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.passed tasks.QEMU (attempt 0).read serial.txt",
+    "name": "launch/collect.0.passed tasks.Linux (attempt 0).read serial.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
@@ -1692,14 +1626,14 @@
   },
   {
     "cmd": [],
-    "name": "passes.QEMU",
+    "name": "passes.Linux",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "passes.QEMU.attempt 0 (pass)",
+    "name": "passes.Linux.attempt 0 (pass)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@summary.json@{@@@",
@@ -1708,20 +1642,21 @@
       "@@@STEP_LOG_LINE@summary.json@  }, @@@",
       "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"/path/to/hello\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/hello:hello(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"hello\", @@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"hello.out\", @@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    }, @@@",
       "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"/path/to/goodbye\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"goodbye\", @@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"goodbye.out\", @@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    }@@@",
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@hello world!@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
@@ -1735,10 +1670,10 @@
   },
   {
     "cmd": [],
-    "name": "passes.QEMU.attempt 0 (pass).all passed tests",
+    "name": "passes.Linux.attempt 0 (pass).all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@<br/>/path/to/hello<br/>/path/to/goodbye@@@",
+      "@@@STEP_TEXT@<br/>hello<br/>goodbye@@@",
       "@@@STEP_SUMMARY_TEXT@2 passed tests@@@"
     ]
   },
@@ -1754,7 +1689,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "passes.QEMU.attempt 0 (pass).read syslog.txt",
+    "name": "passes.Linux.attempt 0 (pass).read syslog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
@@ -1773,7 +1708,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "passes.QEMU.attempt 0 (pass).read serial.txt",
+    "name": "passes.Linux.attempt 0 (pass).read serial.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
@@ -1800,7 +1735,7 @@
   },
   {
     "cmd": [],
-    "name": "upload QEMU test results"
+    "name": "upload Linux test results"
   },
   {
     "cmd": [
@@ -1810,20 +1745,20 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"output_file\": \"hello.out\", \"name\": \"/path/to/hello\", \"result\": \"PASS\"}, {\"output_file\": \"goodbye.out\", \"name\": \"/path/to/goodbye\", \"result\": \"PASS\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"output_file\": \"hello.out\", \"name\": \"hello\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"output_file\": \"goodbye.out\", \"name\": \"goodbye\", \"result\": \"PASS\"}]}",
       "[CLEANUP]/swarming_tmp_2/0/summary.json"
     ],
     "infra_step": true,
-    "name": "upload QEMU test results.write summary.json",
+    "name": "upload Linux test results.write summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"output_file\": \"hello.out\", \"name\": \"/path/to/hello\", \"result\": \"PASS\"}, {\"output_file\": \"goodbye.out\", \"name\": \"/path/to/goodbye\", \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"output_file\": \"hello.out\", \"name\": \"hello\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"output_file\": \"goodbye.out\", \"name\": \"goodbye\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "upload QEMU test results.ensure gsutil",
+    "name": "upload Linux test results.ensure gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1840,7 +1775,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "upload QEMU test results.ensure gsutil.ensure_installed",
+    "name": "upload Linux test results.ensure gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1869,13 +1804,13 @@
       "rsync",
       "-r",
       "[CLEANUP]/swarming_tmp_2/0",
-      "gs://fuchsia_infra/builds/8945511751514863184/QEMU/0"
+      "gs://fuchsia_infra/builds/8945511751514863184/Linux/0"
     ],
     "infra_step": true,
-    "name": "upload QEMU test results.upload QEMU/0 to fuchsia_infra",
+    "name": "upload Linux test results.upload Linux/0 to fuchsia_infra",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@QEMU/0@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/QEMU/0@@@"
+      "@@@STEP_LINK@Linux/0@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/Linux/0@@@"
     ]
   },
   {
@@ -1890,7 +1825,7 @@
       "*.catapult_json"
     ],
     "infra_step": true,
-    "name": "upload QEMU test results.locate catapult files",
+    "name": "upload Linux test results.locate catapult files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@glob@[CLEANUP]/swarming_tmp_2/0/benchmark.catapult_json@@@",
@@ -1899,14 +1834,14 @@
   },
   {
     "cmd": [],
-    "name": "upload QEMU test results.upload benchmark.catapult_json",
+    "name": "upload Linux test results.upload benchmark.catapult_json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "upload QEMU test results.upload benchmark.catapult_json.ensure catapult",
+    "name": "upload Linux test results.upload benchmark.catapult_json.ensure catapult",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1923,7 +1858,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "upload QEMU test results.upload benchmark.catapult_json.ensure catapult.ensure_installed",
+    "name": "upload Linux test results.upload benchmark.catapult_json.ensure catapult.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1950,14 +1885,14 @@
       "[CLEANUP]/swarming_tmp_2/0/benchmark.catapult_json"
     ],
     "infra_step": true,
-    "name": "upload QEMU test results.upload benchmark.catapult_json.catapult upload",
+    "name": "upload Linux test results.upload benchmark.catapult_json.catapult upload",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "check log QEMU:serial.txt"
+    "name": "check log Linux:serial.txt"
   },
   {
     "cmd": [
@@ -1971,7 +1906,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "check log QEMU:serial.txt.read serial.txt",
+    "name": "check log Linux:serial.txt.read serial.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",

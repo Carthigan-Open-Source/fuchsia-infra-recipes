@@ -278,14 +278,20 @@ def create_task(api, *args, **kwargs):
             self._api.symbolize.LOG)
         # Figure out what happened to the swarming task.
         if result.output:
-          # Always symbolize the result output if present in this case.
-          attempt.logs['symbolized log'] = self._api.symbolize(
-              symbolize_tool=self._symbolize_tool,
-              debug_symbol_gcs_bucket=self._debug_symbol_gcs_bucket,
-              llvm_symbolizer=self._llvm_symbolizer,
-              data=result.output,
-              symbolizer_output=attempt.symbolizer_output,
-          )  # yapf:disable
+          # Fuchsia crashes have to be symbolized on the host.
+          if self._targets_fuchsia:
+            attempt.logs['symbolized log'] = self._api.symbolize(
+                symbolize_tool=self._symbolize_tool,
+                debug_symbol_gcs_bucket=self._debug_symbol_gcs_bucket,
+                llvm_symbolizer=self._llvm_symbolizer,
+                data=result.output,
+                symbolizer_output=attempt.symbolizer_output,
+            )  # yapf:disable
+          # Non-Fuchsia should already be symbolized, and attempting to use
+          # the symbolizer may fail, if e.g. it was built on Mac and this is
+          # running on Linux.
+          else:
+            attempt.logs['symbolized log'] = result.output
 
         if 'KERNEL PANIC' in result.output:
           attempt.failure_reason = 'KERNEL PANIC'  # pragma: no cover

@@ -660,7 +660,6 @@ def GenTests(api):
               shard_name='fuchsia-0000', iteration=0, failure=True)
       ])  # yapf: disable
 
-  # TODO(garymm): combine this with another test.
   yield test(
       'upload_to_catapult',
       clear_default_steps=True,
@@ -673,12 +672,13 @@ def GenTests(api):
               'load test shards',
               shards=[
                   api.testsharder.shard(
-                      name='QEMU',
+                      name='Linux',
                       tests=api.testing_requests.default_tests(),
-                      dimensions=dict(device_type='QEMU'),
+                      # For coverage of non-fuchsia specific code paths.
+                      dimensions=dict(os='linux'),
                   ),
               ]),
-          test_task_data('QEMU')
+          test_task_data('Linux')
       ])
 
   yield test(
