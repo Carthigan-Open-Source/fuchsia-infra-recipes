@@ -90,8 +90,8 @@
       "ANDROIDSTUDIO=OFF",
       "--crash",
       "prod",
-      "--dist",
       "--minbuild",
+      "--dist",
       "[START_DIR]/aemu/install"
     ],
     "cwd": "[START_DIR]/aemu/src/external/qemu",

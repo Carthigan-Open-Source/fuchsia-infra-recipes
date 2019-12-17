@@ -56,8 +56,8 @@ def RunSteps(api):
             'ANDROIDSTUDIO=OFF',
             '--crash',
             'prod',
-            '--dist',
             '--minbuild',
+            '--dist',
             install_dir,
         ],
         venv=api.resource('cmake.vpython'))
