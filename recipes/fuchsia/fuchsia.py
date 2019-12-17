@@ -144,11 +144,7 @@ def _BuildWithLed(api, builder_name, properties, presentation):
                                         build_proto_path)
   build_proto = build_pb2.Build()
   presentation.logs['build.proto.json'] = build_proto_json.splitlines()
-  try:
-    json_format.Parse(build_proto_json, build_proto)
-  except json_format.ParseError as e:
-    build_proto.status = common_pb2.INFRA_FAILURE
-    build_proto.summary_markdown = 'Failed to parse build.proto.json: %s' % e
+  json_format.Parse(build_proto_json, build_proto)
 
   url = 'https://ci.chromium.org/swarming/task/%s?server=%s' % (
       task_id, launch_res.result['swarming']['host_name'])
@@ -203,6 +199,8 @@ def run_build_steps(api, presentation, spec_remote, spec_revision,
     output_build, build_url = _BuildWithBuildBucket(api, builder_name,
                                                     properties)
   presentation.links[builder_name] = build_url
+  if output_build.status == common_pb2.INFRA_FAILURE:
+    raise api.step.InfraFailure('build raised infra failure')
   if output_build.status != common_pb2.SUCCESS:
     raise api.step.StepFailure('build failed')
   return output_build
@@ -360,7 +358,7 @@ def GenTests(api):
         isolated_hash='new hash').launch('build.led launch')
     return led_data.step_data + api.step_data(
         'build.read build.proto.json',
-        stdout=api.json.output(json_format.MessageToDict(build)))
+        api.file.read_text(json_format.MessageToJson(build)))
 
   def download_step_data():
     task_request_jsonish = api.testing.task_request_jsonish(legacy_qemu=True)
@@ -511,6 +509,44 @@ def GenTests(api):
       status='infra_failure',
       clear_default_steps=True,
   ) + spec_data(run_tests=False)
+
+  yield api.fuchsia.test(
+      'build_failed',
+      status='failure',
+      clear_default_steps=True,
+      steps=[
+          child_build_steps(
+              api=api,
+              build=ci_build_message(
+                  api=api,
+                  output_props={
+                      'integration revision count': 1,
+                      'test_orchestration_inputs_hash': 'abc',
+                  },
+                  status='FAILURE',
+              ),
+          ),
+      ]) + spec_data(
+          gcs_bucket='gcs-bucket', variants=('profile',))
+
+  yield api.fuchsia.test(
+      'build_infra_failure',
+      status='infra_failure',
+      clear_default_steps=True,
+      steps=[
+          child_build_steps(
+              api=api,
+              build=ci_build_message(
+                  api=api,
+                  output_props={
+                      'integration revision count': 1,
+                      'test_orchestration_inputs_hash': 'abc',
+                  },
+                  status='INFRA_FAILURE',
+              ),
+          ),
+      ]) + spec_data(
+          gcs_bucket='gcs-bucket', variants=('profile',))
 
   yield api.fuchsia.test(
       'build_with_led',
