@@ -36,7 +36,7 @@ GCC_REF = 'refs/tags/gcc-9_2_0-release'
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
 # TODO(crbug.com/947158): Remove this when the recipes repo/rev are available.
-RECIPE_SALT = '2'
+RECIPE_SALT = '3'
 
 
 def RunSteps(api):
@@ -102,12 +102,34 @@ def RunSteps(api):
   # impossible to omit it in any $CC or $CXX invocation.
   cc_path = staging_dir.join('host-cc')
   cxx_path = staging_dir.join('host-cxx')
+  gomacc_path = api.goma.goma_dir.join('gomacc')
   for script, compiler in [(cc_path, 'clang'), (cxx_path, 'clang++')]:
-    api.file.write_text(
-        'write %s script' % api.path.basename(script), script, """#!/bin/sh
+    compiler_path = cipd_dir.join('bin', compiler)
+    if api.platform.name == 'mac' and compiler == 'clang++':
+      # Our host toolchain for Mac provides static libc++ but doesn't know how
+      # to link it in by itself.  Things in LIBS or LDFLAGS get put onto `ar`
+      # command lines for static libraries, which doesn't go well.  A link
+      # input on non-linking clang++ command lines is useless though harmless,
+      # but it generates a lot of warning noise that makes the build logs hard
+      # to read and slow to collect.  So the wrapper script tries to add it
+      # only to linking command lines.
+      script_text = """#!/bin/sh
+extra=(-nostdlib++ %s)
+for arg; do
+  if [ "$arg" = -c ]; then
+    extra=()
+    break
+  fi
+done
+exec %s %s --sysroot=%s "$@" "${extra[@]}"
+""" % (cipd_dir.join('lib',
+                     'libc++.a'), gomacc_path, compiler_path, host_sysroot)
+    else:
+      script_text = """#!/bin/sh
 exec %s %s --sysroot=%s "$@"
-""" % (api.goma.goma_dir.join('gomacc'), cipd_dir.join('bin',
-                                                       compiler), host_sysroot))
+""" % (gomacc_path, compiler_path, host_sysroot)
+    api.file.write_text('write %s script' % api.path.basename(script), script,
+                        script_text)
     api.step('make %s executable' % api.path.basename(script),
              ['chmod', '+x', script])
 
@@ -122,15 +144,7 @@ exec %s %s --sysroot=%s "$@"
       'CXXFLAGS': host_cflags,
   }
 
-  if api.platform.name == 'mac':
-    # Our host toolchain for Mac provides static libc++ but doesn't know how to
-    # link it in by itself.  Things in LIBS or LDFLAGS get put onto `ar`
-    # command lines for static libraries, which doesn't go well.  A link input
-    # on non-linking clang++ command lines is useless but harmless, so put it
-    # there so it's on the linking command lines where it's needed.
-    host_compiler_args['CXXFLAGS'] += ' -nostdlib++ %s' % cipd_dir.join(
-        'lib', 'libc++.a')
-  else:
+  if api.platform.name != 'mac':
     # Always link libc++ statically in case a shared library is available.
     host_compiler_args['CXXFLAGS'] += ' -static-libstdc++'
 
