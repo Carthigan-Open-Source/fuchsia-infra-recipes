@@ -491,42 +491,44 @@ def RunSteps(api, repository, revision, platform):
         repository=repository,
         extra_tags={'version': clang_version})
 
-    host = 'fuchsia.googlesource.com'
-    project = 'fuchsia'
-    refs = api.gitiles.refs('https://%s/%s' % (host, project))
-    ref = 'refs/heads/master'
-    revision = refs.get(ref, 'HEAD')
+    # TODO(phosek): move this logic to clang_trigger.py recipe.
+    if target_platform != 'linux-arm64':
+      host = 'fuchsia.googlesource.com'
+      project = 'fuchsia'
+      refs = api.gitiles.refs('https://%s/%s' % (host, project))
+      ref = 'refs/heads/master'
+      revision = refs.get(ref, 'HEAD')
 
-    # Do a full integration build. This will use the just-built toolchain
-    # to build all of Fuchsia to check whether there are any regressions.
-    api.scheduler.emit_trigger(
-        api.scheduler.BuildbucketTrigger(
-            properties={
-                'clang_toolchain': {
-                    'git_repository': repository,
-                    'git_revision': revision,
-                },
-                'build.clang_toolchain': {
-                    'type': 'isolated',
-                    'instance': isolated,
-                },
-            },
-            tags={
-                'buildset':
-                    'commit/gitiles/%s/%s/+/%s' % (host, project, revision),
-                'gitiles_ref':
-                    ref,
-            }),
-        project='fuchsia',
-        jobs={
-            'linux-amd64': (
-                'fuchsia-arm64-debug-clang',
-                'fuchsia-arm64-release-clang',
-                'fuchsia-x64-debug-clang',
-                'fuchsia-x64-release-clang',
-            ),
-            'mac-amd64': ('fuchsia-host-mac-clang',),
-        }[target_platform])
+      # Do a full integration build. This will use the just-built toolchain
+      # to build all of Fuchsia to check whether there are any regressions.
+      api.scheduler.emit_trigger(
+          api.scheduler.BuildbucketTrigger(
+              properties={
+                  'clang_toolchain': {
+                      'git_repository': repository,
+                      'git_revision': revision,
+                  },
+                  'build.clang_toolchain': {
+                      'type': 'isolated',
+                      'instance': isolated,
+                  },
+              },
+              tags={
+                  'buildset':
+                      'commit/gitiles/%s/%s/+/%s' % (host, project, revision),
+                  'gitiles_ref':
+                      ref,
+              }),
+          project='fuchsia',
+          jobs={
+              'linux-amd64': (
+                  'fuchsia-arm64-debug-clang',
+                  'fuchsia-arm64-release-clang',
+                  'fuchsia-x64-debug-clang',
+                  'fuchsia-x64-release-clang',
+              ),
+              'mac-amd64': ('fuchsia-host-mac-clang',),
+          }[target_platform])
 
 
 def GenTests(api):
