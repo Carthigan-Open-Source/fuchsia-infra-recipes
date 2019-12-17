@@ -1819,7 +1819,8 @@
       "[START_DIR]/out/default/default"
     ],
     "infra_step": true,
-    "name": "upload artifacts"
+    "name": "upload artifacts",
+    "timeout": 600
   },
   {
     "name": "$result"

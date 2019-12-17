@@ -2501,7 +2501,8 @@
       "[START_DIR]/fuchsia/out/default"
     ],
     "infra_step": true,
-    "name": "upload artifacts"
+    "name": "upload artifacts",
+    "timeout": 600
   },
   {
     "cmd": [],

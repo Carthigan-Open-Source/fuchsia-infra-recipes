@@ -57,7 +57,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
       return 'http://%s/%s' % (host, path)
     return 'gs://%s' % path
 
-  def upload(self, step_name, build):
+  def upload(self, step_name, build, timeout_secs=10 * 60):
     """Uploads built and assembled artifacts.
 
     This includes package metadata, blobs and keys.
@@ -67,15 +67,18 @@ class ArtifactsApi(recipe_api.RecipeApi):
     Args:
       step_name (str): The name of the step.
       build (api.build.FuchsiaBuildResults): the results of a build.
+      timeout_secs (int): A timeout for the step in seconds.
     """
     assert self.gcs_bucket and self.uuid
     self.m.step(
         step_name, [
             build.tool('artifactory'),
             'up',
-            '-bucket', self.gcs_bucket,
-            '-uuid', self.uuid,
+            '-bucket',
+            self.gcs_bucket,
+            '-uuid',
+            self.uuid,
             build.fuchsia_build_dir,
         ],
-        infra_step=True
-    ) # yapf: disable
+        infra_step=True,
+        timeout=timeout_secs)
