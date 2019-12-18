@@ -881,12 +881,9 @@
   },
   {
     "cmd": [
-      "make",
-      "-j80",
-      "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
-      "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
-      "all-gcc",
-      "all-target-libgcc"
+      "/bin/sh",
+      "-c",
+      "make -j80 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' all-gcc all-target-libgcc 2>&1"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
@@ -901,11 +898,9 @@
   },
   {
     "cmd": [
-      "make",
-      "-j8",
-      "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
-      "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
-      "check-gcc"
+      "/bin/sh",
+      "-c",
+      "make -j8 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' check-gcc 2>&1"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {

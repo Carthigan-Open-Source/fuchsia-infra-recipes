@@ -208,8 +208,7 @@
       "git",
       "fetch",
       "--tags",
-      "origin",
-      "refs/tags/binutils-2_33_1"
+      "origin"
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
@@ -223,7 +222,7 @@
       "git",
       "checkout",
       "-f",
-      "FETCH_HEAD"
+      "3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f"
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
@@ -471,7 +470,8 @@
       "git",
       "fetch",
       "--tags",
-      "origin"
+      "origin",
+      "refs/tags/gcc-9_2_0-release"
     ],
     "cwd": "[START_DIR]/gcc",
     "infra_step": true,
@@ -485,7 +485,7 @@
       "git",
       "checkout",
       "-f",
-      "4b5e15daff8b54440e3fda451c318ad31e532fab"
+      "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/gcc",
     "infra_step": true,
@@ -716,7 +716,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nextra=(-nostdlib++ [START_DIR]/cipd/lib/libc++.a)\nfor arg; do\n  if [ \"$arg\" = -c ]; then\n    extra=()\n    break\n  fi\ndone\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ --sysroot=/some/xcode/path \"$@\" \"${extra[@]}\"\n",
+      "#!/bin/sh\nextra=(-nostdlib++ [START_DIR]/cipd/lib/libc++.a)\nfor arg; do\n  case \"$arg\" in\n  -[cE])\n    extra=()\n    break\n    ;;\n  esac\ndone\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ --sysroot=/some/xcode/path \"$@\" \"${extra[@]}\"\n",
       "[CLEANUP]/gcc_tmp_1/host-cxx"
     ],
     "infra_step": true,
@@ -725,10 +725,12 @@
       "@@@STEP_LOG_LINE@host-cxx@#!/bin/sh@@@",
       "@@@STEP_LOG_LINE@host-cxx@extra=(-nostdlib++ [START_DIR]/cipd/lib/libc++.a)@@@",
       "@@@STEP_LOG_LINE@host-cxx@for arg; do@@@",
-      "@@@STEP_LOG_LINE@host-cxx@  if [ \"$arg\" = -c ]; then@@@",
+      "@@@STEP_LOG_LINE@host-cxx@  case \"$arg\" in@@@",
+      "@@@STEP_LOG_LINE@host-cxx@  -[cE])@@@",
       "@@@STEP_LOG_LINE@host-cxx@    extra=()@@@",
       "@@@STEP_LOG_LINE@host-cxx@    break@@@",
-      "@@@STEP_LOG_LINE@host-cxx@  fi@@@",
+      "@@@STEP_LOG_LINE@host-cxx@    ;;@@@",
+      "@@@STEP_LOG_LINE@host-cxx@  esac@@@",
       "@@@STEP_LOG_LINE@host-cxx@done@@@",
       "@@@STEP_LOG_LINE@host-cxx@exec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ --sysroot=/some/xcode/path \"$@\" \"${extra[@]}\"@@@",
       "@@@STEP_LOG_END@host-cxx@@@"
@@ -965,12 +967,9 @@
   },
   {
     "cmd": [
-      "make",
-      "-j80",
-      "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
-      "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
-      "all-gcc",
-      "all-target-libgcc"
+      "/bin/sh",
+      "-c",
+      "make -j80 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' all-gcc all-target-libgcc 2>&1"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
@@ -985,11 +984,9 @@
   },
   {
     "cmd": [
-      "make",
-      "-j8",
-      "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
-      "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
-      "check-gcc"
+      "/bin/sh",
+      "-c",
+      "make -j8 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' check-gcc 2>&1"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
@@ -997,10 +994,7 @@
         "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
       ]
     },
-    "name": "test aarch64 gcc",
-    "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
-    ]
+    "name": "test aarch64 gcc"
   },
   {
     "cmd": [
@@ -1054,6 +1048,169 @@
     "~followup_annotations": [
       "@@@STEP_LOG_END@gcc.log@@@",
       "@@@STEP_LOG_END@g++.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "/bin/sh",
+      "-c",
+      "make -j1 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' 'DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-darwin' install-strip-gcc install-strip-target-libgcc 2>&1"
+    ],
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+      ]
+    },
+    "name": "install aarch64 gcc"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir"
+    ],
+    "infra_step": true,
+    "name": "create binutils x86_64 build dir"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/binutils-gdb/configure",
+      "--enable-deterministic-archives",
+      "--enable-targets=x86_64-pep",
+      "CC=[CLEANUP]/gcc_tmp_1/host-cc",
+      "CFLAGS=-O3",
+      "CXX=[CLEANUP]/gcc_tmp_1/host-cxx",
+      "CXXFLAGS=-O3",
+      "--prefix=",
+      "--target=x86_64-elf",
+      "--enable-initfini-array",
+      "--enable-gold",
+      "--enable-plugins",
+      "--enable-threads",
+      "--disable-werror",
+      "--disable-nls",
+      "--with-included-gettext"
+    ],
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "name": "configure x86_64 binutils"
+  },
+  {
+    "cmd": [
+      "make",
+      "-j80",
+      "MAKEOVERRIDES=editcc=-eb",
+      "all-binutils",
+      "all-gas",
+      "all-ld",
+      "all-gold"
+    ],
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "name": "build x86_64 binutils"
+  },
+  {
+    "cmd": [
+      "make",
+      "-j8",
+      "-k",
+      "MAKEOVERRIDES=editcc=-eb",
+      "check-binutils",
+      "check-gas",
+      "check-ld",
+      "check-gold"
+    ],
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "name": "test x86_64 binutils",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir/gas/testsuite/gas.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "infra_step": true,
+    "name": "binutils x86_64 gas/testsuite/gas.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@gas.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir/binutils/binutils.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "infra_step": true,
+    "name": "binutils x86_64 binutils/binutils.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@binutils.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir/ld/ld.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "infra_step": true,
+    "name": "binutils x86_64 ld/ld.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@ld.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir/gold/testsuite/test-suite.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "infra_step": true,
+    "name": "binutils x86_64 gold/testsuite/test-suite.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@test-suite.log@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "binutils test failure",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@ld@@@",
+      "@@@STEP_LOG_END@gas@@@",
+      "@@@STEP_LOG_END@gold@@@",
+      "@@@STEP_LOG_END@binutils@@@"
     ]
   },
   {
@@ -1231,7 +1388,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('test aarch64 gcc') (retcode: 1)"
+      "humanReason": "Step('test x86_64 binutils') (retcode: 1)"
     },
     "name": "$result"
   }

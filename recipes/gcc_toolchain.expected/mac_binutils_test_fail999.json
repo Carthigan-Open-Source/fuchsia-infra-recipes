@@ -716,7 +716,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nextra=(-nostdlib++ [START_DIR]/cipd/lib/libc++.a)\nfor arg; do\n  if [ \"$arg\" = -c ]; then\n    extra=()\n    break\n  fi\ndone\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ --sysroot=/some/xcode/path \"$@\" \"${extra[@]}\"\n",
+      "#!/bin/sh\nextra=(-nostdlib++ [START_DIR]/cipd/lib/libc++.a)\nfor arg; do\n  case \"$arg\" in\n  -[cE])\n    extra=()\n    break\n    ;;\n  esac\ndone\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ --sysroot=/some/xcode/path \"$@\" \"${extra[@]}\"\n",
       "[CLEANUP]/gcc_tmp_1/host-cxx"
     ],
     "infra_step": true,
@@ -725,10 +725,12 @@
       "@@@STEP_LOG_LINE@host-cxx@#!/bin/sh@@@",
       "@@@STEP_LOG_LINE@host-cxx@extra=(-nostdlib++ [START_DIR]/cipd/lib/libc++.a)@@@",
       "@@@STEP_LOG_LINE@host-cxx@for arg; do@@@",
-      "@@@STEP_LOG_LINE@host-cxx@  if [ \"$arg\" = -c ]; then@@@",
+      "@@@STEP_LOG_LINE@host-cxx@  case \"$arg\" in@@@",
+      "@@@STEP_LOG_LINE@host-cxx@  -[cE])@@@",
       "@@@STEP_LOG_LINE@host-cxx@    extra=()@@@",
       "@@@STEP_LOG_LINE@host-cxx@    break@@@",
-      "@@@STEP_LOG_LINE@host-cxx@  fi@@@",
+      "@@@STEP_LOG_LINE@host-cxx@    ;;@@@",
+      "@@@STEP_LOG_LINE@host-cxx@  esac@@@",
       "@@@STEP_LOG_LINE@host-cxx@done@@@",
       "@@@STEP_LOG_LINE@host-cxx@exec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ --sysroot=/some/xcode/path \"$@\" \"${extra[@]}\"@@@",
       "@@@STEP_LOG_END@host-cxx@@@"
@@ -965,12 +967,9 @@
   },
   {
     "cmd": [
-      "make",
-      "-j80",
-      "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
-      "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
-      "all-gcc",
-      "all-target-libgcc"
+      "/bin/sh",
+      "-c",
+      "make -j80 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' all-gcc all-target-libgcc 2>&1"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
@@ -985,11 +984,9 @@
   },
   {
     "cmd": [
-      "make",
-      "-j8",
-      "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
-      "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
-      "check-gcc"
+      "/bin/sh",
+      "-c",
+      "make -j8 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' check-gcc 2>&1"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
@@ -1055,13 +1052,9 @@
   },
   {
     "cmd": [
-      "make",
-      "-j1",
-      "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
-      "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
-      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-darwin",
-      "install-strip-gcc",
-      "install-strip-target-libgcc"
+      "/bin/sh",
+      "-c",
+      "make -j1 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' 'DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-darwin' install-strip-gcc install-strip-target-libgcc 2>&1"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {

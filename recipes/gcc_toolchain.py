@@ -5,6 +5,7 @@
 
 from recipe_engine.recipe_api import StepFailure
 
+import pipes
 import re
 
 DEPS = [
@@ -36,7 +37,7 @@ GCC_REF = 'refs/tags/gcc-9_2_0-release'
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
 # TODO(crbug.com/947158): Remove this when the recipes repo/rev are available.
-RECIPE_SALT = '4'
+RECIPE_SALT = '5'
 
 
 def RunSteps(api):
@@ -117,10 +118,12 @@ def RunSteps(api):
       script_text = """#!/bin/sh
 extra=(-nostdlib++ %s)
 for arg; do
-  if [ "$arg" = -c ]; then
+  case "$arg" in
+  -[cE])
     extra=()
     break
-  fi
+    ;;
+  esac
 done
 exec %s %s --sysroot=%s "$@" "${extra[@]}"
 """ % (cipd_dir.join('lib',
@@ -252,8 +255,13 @@ exec %s %s --sysroot=%s "$@"
               # Force flags for libgcc to get <limits.h> kludge.
               'CPPFLAGS_FOR_TARGET=-idirafter %s' % mock_include_dir,
           ]
-          return api.step('%s %s gcc' % (name, make_target), cmd + args,
-                          **kwargs)
+          # Recipes won't let us capture stdout and stderr as a single stream,
+          # so use shell redirection to put stderr onto stdout.
+          cmd = [
+              '/bin/sh', '-c',
+              ' '.join([pipes.quote(s) for s in cmd + args] + ['2>&1'])
+          ]
+          return api.step('%s %s gcc' % (name, make_target), cmd, **kwargs)
 
         api.step(
             'configure %s gcc' % target,

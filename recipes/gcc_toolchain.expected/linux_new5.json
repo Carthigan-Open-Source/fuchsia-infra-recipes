@@ -208,7 +208,8 @@
       "git",
       "fetch",
       "--tags",
-      "origin"
+      "origin",
+      "refs/tags/binutils-2_33_1"
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
@@ -222,7 +223,7 @@
       "git",
       "checkout",
       "-f",
-      "3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f"
+      "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
@@ -567,7 +568,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "fuchsia/third_party/clang/${platform} goma",
+      "fuchsia/third_party/clang/${platform} goma\nfuchsia/sysroot/${platform} latest",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -579,6 +580,10 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/sysroot/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-goma------------\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
@@ -587,77 +592,6 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[CACHE]/macos_sdk",
-      "-ensure-file",
-      "infra/tools/mac_toolchain/${platform} git_revision:434f5462a77e7103f9d610fa5cabc426bb21502e",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "name": "ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:434\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/mac_toolchain/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CACHE]/macos_sdk/mac_toolchain",
-      "install",
-      "-kind",
-      "mac",
-      "-xcode-version",
-      "10b61",
-      "-output-dir",
-      "[CACHE]/macos_sdk/XCode.app"
-    ],
-    "infra_step": true,
-    "name": "install xcode"
-  },
-  {
-    "cmd": [
-      "sudo",
-      "xcode-select",
-      "--switch",
-      "[CACHE]/macos_sdk/XCode.app"
-    ],
-    "infra_step": true,
-    "name": "select XCode"
-  },
-  {
-    "cmd": [
-      "xcrun",
-      "--show-sdk-path"
-    ],
-    "name": "xcrun",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@raw_io.output[sdk-path]@/some/xcode/path@@@",
-      "@@@STEP_LOG_END@raw_io.output[sdk-path]@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "sudo",
-      "xcode-select",
-      "--reset"
-    ],
-    "infra_step": true,
-    "name": "reset XCode"
   },
   {
     "cmd": [
@@ -676,7 +610,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/gcc_tmp_1/gcc-darwin"
+      "[CLEANUP]/gcc_tmp_1/gcc-linux"
     ],
     "infra_step": true,
     "name": "create pkg dir"
@@ -689,14 +623,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang --sysroot=/some/xcode/path \"$@\"\n",
+      "#!/bin/sh\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang --sysroot=[START_DIR]/cipd \"$@\"\n",
       "[CLEANUP]/gcc_tmp_1/host-cc"
     ],
     "infra_step": true,
     "name": "write host-cc script",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@host-cc@#!/bin/sh@@@",
-      "@@@STEP_LOG_LINE@host-cc@exec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang --sysroot=/some/xcode/path \"$@\"@@@",
+      "@@@STEP_LOG_LINE@host-cc@exec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang --sysroot=[START_DIR]/cipd \"$@\"@@@",
       "@@@STEP_LOG_END@host-cc@@@"
     ]
   },
@@ -716,21 +650,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "#!/bin/sh\nextra=(-nostdlib++ [START_DIR]/cipd/lib/libc++.a)\nfor arg; do\n  if [ \"$arg\" = -c ]; then\n    extra=()\n    break\n  fi\ndone\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ --sysroot=/some/xcode/path \"$@\" \"${extra[@]}\"\n",
+      "#!/bin/sh\nexec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ --sysroot=[START_DIR]/cipd \"$@\"\n",
       "[CLEANUP]/gcc_tmp_1/host-cxx"
     ],
     "infra_step": true,
     "name": "write host-cxx script",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@host-cxx@#!/bin/sh@@@",
-      "@@@STEP_LOG_LINE@host-cxx@extra=(-nostdlib++ [START_DIR]/cipd/lib/libc++.a)@@@",
-      "@@@STEP_LOG_LINE@host-cxx@for arg; do@@@",
-      "@@@STEP_LOG_LINE@host-cxx@  if [ \"$arg\" = -c ]; then@@@",
-      "@@@STEP_LOG_LINE@host-cxx@    extra=()@@@",
-      "@@@STEP_LOG_LINE@host-cxx@    break@@@",
-      "@@@STEP_LOG_LINE@host-cxx@  fi@@@",
-      "@@@STEP_LOG_LINE@host-cxx@done@@@",
-      "@@@STEP_LOG_LINE@host-cxx@exec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ --sysroot=/some/xcode/path \"$@\" \"${extra[@]}\"@@@",
+      "@@@STEP_LOG_LINE@host-cxx@exec [CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang++ --sysroot=[START_DIR]/cipd \"$@\"@@@",
       "@@@STEP_LOG_END@host-cxx@@@"
     ]
   },
@@ -774,16 +701,6 @@
       "@@@STEP_LOG_LINE@limits.h@/* dummy */@@@",
       "@@@STEP_LOG_END@limits.h@@@"
     ]
-  },
-  {
-    "cmd": [
-      "sudo",
-      "xcode-select",
-      "--switch",
-      "[CACHE]/macos_sdk/XCode.app"
-    ],
-    "infra_step": true,
-    "name": "select XCode (2)"
   },
   {
     "cmd": [],
@@ -861,9 +778,9 @@
       "--enable-deterministic-archives",
       "--enable-targets=arm-eabi",
       "CC=[CLEANUP]/gcc_tmp_1/host-cc",
-      "CFLAGS=-O3",
+      "CFLAGS=-O3 -flto",
       "CXX=[CLEANUP]/gcc_tmp_1/host-cxx",
-      "CXXFLAGS=-O3",
+      "CXXFLAGS=-O3 -flto -static-libstdc++",
       "--prefix=",
       "--target=aarch64-elf",
       "--enable-initfini-array",
@@ -908,7 +825,7 @@
     "cmd": [
       "make",
       "-j1",
-      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-darwin",
+      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-linux",
       "MAKEOVERRIDES=editcc=-eb",
       "install-strip-binutils",
       "install-strip-gas",
@@ -941,9 +858,9 @@
       "--disable-libssp",
       "--disable-libquadmath",
       "CC=[CLEANUP]/gcc_tmp_1/host-cc",
-      "CFLAGS=-O3",
+      "CFLAGS=-O3 -flto",
       "CXX=[CLEANUP]/gcc_tmp_1/host-cxx",
-      "CXXFLAGS=-O3",
+      "CXXFLAGS=-O3 -flto -static-libstdc++",
       "--prefix=",
       "--target=aarch64-elf",
       "--enable-initfini-array",
@@ -958,24 +875,21 @@
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "configure aarch64 gcc"
   },
   {
     "cmd": [
-      "make",
-      "-j80",
-      "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
-      "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
-      "all-gcc",
-      "all-target-libgcc"
+      "/bin/sh",
+      "-c",
+      "make -j80 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' all-gcc all-target-libgcc 2>&1"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "build aarch64 gcc",
@@ -985,16 +899,14 @@
   },
   {
     "cmd": [
-      "make",
-      "-j8",
-      "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
-      "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
-      "check-gcc"
+      "/bin/sh",
+      "-c",
+      "make -j8 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' check-gcc 2>&1"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "test aarch64 gcc"
@@ -1013,7 +925,7 @@
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "infra_step": true,
@@ -1036,7 +948,7 @@
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "infra_step": true,
@@ -1055,18 +967,14 @@
   },
   {
     "cmd": [
-      "make",
-      "-j1",
-      "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
-      "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
-      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-darwin",
-      "install-strip-gcc",
-      "install-strip-target-libgcc"
+      "/bin/sh",
+      "-c",
+      "make -j1 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' 'DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-linux' install-strip-gcc install-strip-target-libgcc 2>&1"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
       "PATH": [
-        "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
     "name": "install aarch64 gcc"
@@ -1092,9 +1000,9 @@
       "--enable-deterministic-archives",
       "--enable-targets=x86_64-pep",
       "CC=[CLEANUP]/gcc_tmp_1/host-cc",
-      "CFLAGS=-O3",
+      "CFLAGS=-O3 -flto",
       "CXX=[CLEANUP]/gcc_tmp_1/host-cxx",
-      "CXXFLAGS=-O3",
+      "CXXFLAGS=-O3 -flto -static-libstdc++",
       "--prefix=",
       "--target=x86_64-elf",
       "--enable-initfini-array",
@@ -1133,9 +1041,118 @@
       "check-gold"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
-    "name": "test x86_64 binutils",
+    "name": "test x86_64 binutils"
+  },
+  {
+    "cmd": [
+      "make",
+      "-j1",
+      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-linux",
+      "MAKEOVERRIDES=editcc=-eb",
+      "install-strip-binutils",
+      "install-strip-gas",
+      "install-strip-ld",
+      "install-strip-gold"
+    ],
+    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "name": "install x86_64 binutils"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir"
+    ],
+    "infra_step": true,
+    "name": "create gcc x86_64 build dir"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/gcc/configure",
+      "--enable-languages=c,c++",
+      "--disable-libstdcxx",
+      "--disable-libssp",
+      "--disable-libquadmath",
+      "CC=[CLEANUP]/gcc_tmp_1/host-cc",
+      "CFLAGS=-O3 -flto",
+      "CXX=[CLEANUP]/gcc_tmp_1/host-cxx",
+      "CXXFLAGS=-O3 -flto -static-libstdc++",
+      "--prefix=",
+      "--target=x86_64-elf",
+      "--enable-initfini-array",
+      "--enable-gold",
+      "--enable-plugins",
+      "--enable-threads",
+      "--disable-werror",
+      "--disable-nls",
+      "--with-included-gettext"
+    ],
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
+      ]
+    },
+    "name": "configure x86_64 gcc"
+  },
+  {
+    "cmd": [
+      "/bin/sh",
+      "-c",
+      "make -j80 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' all-gcc all-target-libgcc 2>&1"
+    ],
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
+      ]
+    },
+    "name": "build x86_64 gcc",
     "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_LOG_END@raw_io.output[x86_64 gcc build log]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "/bin/sh",
+      "-c",
+      "make -j8 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' check-gcc 2>&1"
+    ],
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
+      ]
+    },
+    "name": "test x86_64 gcc"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir/gcc/testsuite/gcc/gcc.log",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
+      ]
+    },
+    "infra_step": true,
+    "name": "gcc x86_64 gcc/testsuite/gcc/gcc.log",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@gcc.log@@@"
     ]
   },
   {
@@ -1146,79 +1163,42 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir/gas/testsuite/gas.log",
+      "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir/gcc/testsuite/g++/g++.log",
       "/path/to/tmp/"
     ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
+      ]
+    },
     "infra_step": true,
-    "name": "binutils x86_64 gas/testsuite/gas.log",
+    "name": "gcc x86_64 gcc/testsuite/g++/g++.log",
     "~followup_annotations": [
-      "@@@STEP_LOG_END@gas.log@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir/binutils/binutils.log",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
-    "infra_step": true,
-    "name": "binutils x86_64 binutils/binutils.log",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@binutils.log@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir/ld/ld.log",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
-    "infra_step": true,
-    "name": "binutils x86_64 ld/ld.log",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@ld.log@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir/gold/testsuite/test-suite.log",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[CLEANUP]/gcc_tmp_1/binutils_x86_64_build_dir",
-    "infra_step": true,
-    "name": "binutils x86_64 gold/testsuite/test-suite.log",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@test-suite.log@@@"
+      "@@@STEP_LOG_END@g++.log@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "binutils test failure",
+    "name": "test x86_64 gcc logs",
     "~followup_annotations": [
-      "@@@STEP_LOG_END@ld@@@",
-      "@@@STEP_LOG_END@gas@@@",
-      "@@@STEP_LOG_END@gold@@@",
-      "@@@STEP_LOG_END@binutils@@@"
+      "@@@STEP_LOG_END@gcc.log@@@",
+      "@@@STEP_LOG_END@g++.log@@@"
     ]
+  },
+  {
+    "cmd": [
+      "/bin/sh",
+      "-c",
+      "make -j1 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' 'DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-linux' install-strip-gcc install-strip-target-libgcc 2>&1"
+    ],
+    "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
+    "env_prefixes": {
+      "PATH": [
+        "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
+      ]
+    },
+    "name": "install x86_64 gcc"
   },
   {
     "cmd": [],
@@ -1317,56 +1297,62 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"build_info\": {\"build_id\": 8945511751514863184, \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"builder\": \"builder\", \"time_stamp_int\": 1337000003000}}",
-      "[CACHE]/goma/client/goma_stats.json"
+      "[START_DIR]/binutils-gdb/bfd/version.m4",
+      "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "post_goma.write goma_stats.json",
+    "name": "binutils version",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@goma_stats.json@{\"build_info\": {\"build_id\": 8945511751514863184, \"time_stamp\": \"2012-05-14 12:53:21.500000\", \"builder\": \"builder\", \"time_stamp_int\": 1337000003000}}@@@",
-      "@@@STEP_LOG_END@goma_stats.json@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"build_info\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"build_id\": 8945511751514863184, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"time_stamp\": \"2012-05-14 12:53:21.500000\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"builder\": \"builder\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"time_stamp_int\": 1337000003000@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_LINE@version.m4@m4_define([BFD_VERSION], [2.27.0])@@@",
+      "@@@STEP_LOG_END@version.m4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/gcc/gcc/BASE-VER",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "gcc version",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@BASE-VER@7.1.2@@@",
+      "@@@STEP_LOG_END@BASE-VER@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "post_goma.ensure bqupload",
+    "name": "cipd",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/gcc/resolved-platform\"@@@"
     ]
   },
   {
     "cmd": [
       "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd/bqupload",
-      "-ensure-file",
-      "infra/tools/bqupload/${platform} git_revision:d85fe78f303c3e969f815121e17c8b08868039ef",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/gcc.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/gcc/${platform}\", \"root\": \"[CLEANUP]/gcc_tmp_1/gcc-linux\"}",
+      "-out",
+      "[CLEANUP]/gcc.cipd",
+      "-hash-algo",
+      "sha256",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "infra_step": true,
-    "name": "post_goma.ensure bqupload.ensure_installed",
+    "name": "cipd.build fuchsia/third_party/gcc/${platform}",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:d85\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/bqupload/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/gcc/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -1374,29 +1360,53 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd/bqupload/bqupload",
-      "fuchsia-infra.artifacts.builds_beta_goma",
-      "[CACHE]/goma/client/goma_stats.json"
+      "cipd",
+      "search",
+      "fuchsia/third_party/gcc/${platform}",
+      "-tag",
+      "git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,5",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
-    "name": "post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
+    "name": "cipd.cipd search fuchsia/third_party/gcc/${platform} git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,5",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
     "cmd": [
-      "sudo",
-      "xcode-select",
-      "--reset"
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/gcc.cipd",
+      "-ref",
+      "latest",
+      "-tag",
+      "git_repository:https://gnu.googlesource.com/gcc,https://gnu.googlesource.com/binutils-gdb,<salt>",
+      "-tag",
+      "git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,5",
+      "-tag",
+      "version:7.1.2,2.27.0",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
-    "infra_step": true,
-    "name": "reset XCode (2)"
+    "name": "cipd.register fuchsia/third_party/gcc/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/gcc/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/gcc/resolved-platform@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/gcc/resolved-platform/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
   },
   {
-    "failure": {
-      "failure": {},
-      "humanReason": "Step('test x86_64 binutils') (retcode: 1)"
-    },
     "name": "$result"
   }
 ]

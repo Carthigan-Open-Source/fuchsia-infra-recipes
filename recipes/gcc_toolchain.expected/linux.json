@@ -882,12 +882,9 @@
   },
   {
     "cmd": [
-      "make",
-      "-j80",
-      "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
-      "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
-      "all-gcc",
-      "all-target-libgcc"
+      "/bin/sh",
+      "-c",
+      "make -j80 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' all-gcc all-target-libgcc 2>&1"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
@@ -902,11 +899,9 @@
   },
   {
     "cmd": [
-      "make",
-      "-j8",
-      "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
-      "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
-      "check-gcc"
+      "/bin/sh",
+      "-c",
+      "make -j8 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' check-gcc 2>&1"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
@@ -972,13 +967,9 @@
   },
   {
     "cmd": [
-      "make",
-      "-j1",
-      "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
-      "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
-      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-linux",
-      "install-strip-gcc",
-      "install-strip-target-libgcc"
+      "/bin/sh",
+      "-c",
+      "make -j1 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' 'DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-linux' install-strip-gcc install-strip-target-libgcc 2>&1"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir",
     "env_prefixes": {
@@ -1112,12 +1103,9 @@
   },
   {
     "cmd": [
-      "make",
-      "-j80",
-      "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
-      "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
-      "all-gcc",
-      "all-target-libgcc"
+      "/bin/sh",
+      "-c",
+      "make -j80 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' all-gcc all-target-libgcc 2>&1"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
     "env_prefixes": {
@@ -1132,11 +1120,9 @@
   },
   {
     "cmd": [
-      "make",
-      "-j8",
-      "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
-      "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
-      "check-gcc"
+      "/bin/sh",
+      "-c",
+      "make -j8 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' check-gcc 2>&1"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
     "env_prefixes": {
@@ -1202,13 +1188,9 @@
   },
   {
     "cmd": [
-      "make",
-      "-j1",
-      "MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true",
-      "CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include",
-      "DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-linux",
-      "install-strip-gcc",
-      "install-strip-target-libgcc"
+      "/bin/sh",
+      "-c",
+      "make -j1 'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true' 'CPPFLAGS_FOR_TARGET=-idirafter [CLEANUP]/gcc_tmp_1/mock-include' 'DESTDIR=[CLEANUP]/gcc_tmp_1/gcc-linux' install-strip-gcc install-strip-target-libgcc 2>&1"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/gcc_x86_64_build_dir",
     "env_prefixes": {
@@ -1377,11 +1359,11 @@
       "search",
       "fuchsia/third_party/gcc/${platform}",
       "-tag",
-      "git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,4",
+      "git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,5",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.cipd search fuchsia/third_party/gcc/${platform} git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,4",
+    "name": "cipd.cipd search fuchsia/third_party/gcc/${platform} git_revision:4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f,5",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
