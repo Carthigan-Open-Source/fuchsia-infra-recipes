@@ -978,7 +978,10 @@
         "[CLEANUP]/gcc_tmp_1/gcc-darwin/bin"
       ]
     },
-    "name": "build aarch64 gcc"
+    "name": "build aarch64 gcc",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output[aarch64 gcc build log]@@@"
+    ]
   },
   {
     "cmd": [

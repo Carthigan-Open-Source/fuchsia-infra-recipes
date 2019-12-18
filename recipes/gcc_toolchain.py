@@ -244,7 +244,7 @@ exec %s %s --sysroot=%s "$@"
           cwd=gcc_build_dir, env_prefixes={'PATH': [pkg_dir.join('bin')]}):
         gcc_goals = ['gcc', 'target-libgcc']
 
-        def gcc_make_step(name, make_target, jobs, args):
+        def gcc_make_step(name, make_target, jobs, args, **kwargs):
           cmd = [
               'make',
               '-j%s' % jobs,
@@ -252,7 +252,8 @@ exec %s %s --sysroot=%s "$@"
               # Force flags for libgcc to get <limits.h> kludge.
               'CPPFLAGS_FOR_TARGET=-idirafter %s' % mock_include_dir,
           ]
-          return api.step('%s %s gcc' % (name, make_target), cmd + args)
+          return api.step('%s %s gcc' % (name, make_target), cmd + args,
+                          **kwargs)
 
         api.step(
             'configure %s gcc' % target,
@@ -266,8 +267,12 @@ exec %s %s --sysroot=%s "$@"
                 # The runtimes must observe the Fuchsia ABI, which reserves x18.
                 ['CFLAGS_FOR_TARGET=-g -O2 -ffixed-x18']
                 if target == 'aarch64' else []))
-        gcc_make_step('build', target, api.goma.jobs,
-                      ['all-%s' % goal for goal in gcc_goals])
+        gcc_make_step(
+            'build',
+            target,
+            api.goma.jobs, ['all-%s' % goal for goal in gcc_goals],
+            stdout=api.raw_io.output(
+                name='%s gcc build log' % target, add_output_log=True))
         try:
           gcc_make_step('test', target, api.platform.cpu_count, ['check-gcc'])
         finally:
