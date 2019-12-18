@@ -166,7 +166,8 @@ def RunSteps(api, repository, revision, platform):
       cipd_dir = api.path['start_dir'].join('cipd')
       pkgs = api.cipd.EnsureFile()
       if api.platform.arch == 'arm' and api.platform.bits == 64:
-        pkgs.add_package('fuchsia/clang/${platform}', 'goma')
+        pkgs.add_package('fuchsia/third_party/clang/${platform}',
+                         'git_revision:ea93d7d6421612e9ea51b321eaf97fbdd64fe39b')
         pkgs.add_package('fuchsia/sdk/core/linux-amd64', 'latest', 'sdk')
       else:
         pkgs.add_package('fuchsia/third_party/clang/${platform}', 'goma')
