@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for building GCC toolchain."""
 
+from contextlib import contextmanager
 from recipe_engine.recipe_api import StepFailure
 
 import pipes
@@ -41,7 +42,19 @@ RECIPE_SALT = '5'
 
 
 def RunSteps(api):
-  api.goma.ensure()
+  use_goma = api.platform.arch != 'arm'
+  if use_goma:
+    api.goma.ensure()
+    compile_jobs = api.goma.jobs
+    goma_context = lambda: api.goma.build_with_goma()
+  else:
+    compile_jobs = api.platform.cpu_count
+
+    @contextmanager
+    def null_context():
+      yield
+
+    goma_context = null_context
 
   binutils_dir = api.path['start_dir'].join('binutils-gdb')
   gcc_dir = api.path['start_dir'].join('gcc')
@@ -66,7 +79,9 @@ def RunSteps(api):
   with api.step.nest('ensure_packages'):
     with api.context(infra_steps=True):
       pkgs = api.cipd.EnsureFile()
-      pkgs.add_package('fuchsia/third_party/clang/${platform}', 'goma')
+      pkgs.add_package(
+          'fuchsia/third_party/clang/${platform}', 'goma' if use_goma else
+          'git_revision:ea93d7d6421612e9ea51b321eaf97fbdd64fe39b')
       if api.platform.name == 'linux':
         pkgs.add_package('fuchsia/sysroot/${platform}', 'latest')
       cipd_dir = api.path['start_dir'].join('cipd')
@@ -104,7 +119,7 @@ def RunSteps(api):
   # impossible to omit it in any $CC or $CXX invocation.
   cc_path = staging_dir.join('host-cc')
   cxx_path = staging_dir.join('host-cxx')
-  gomacc_path = api.goma.goma_dir.join('gomacc')
+  gomacc_path = api.goma.goma_dir.join('gomacc') if use_goma else ''
   for script, compiler in [(cc_path, 'clang'), (cxx_path, 'clang++')]:
     compiler_path = cipd_dir.join('bin', compiler)
     if api.platform.name == 'mac' and compiler == 'clang++':
@@ -165,7 +180,7 @@ exec %s %s --sysroot=%s "$@"
   api.file.write_text('write dummy <limits.h>',
                       mock_include_dir.join('limits.h'), '/* dummy */')
 
-  with api.macos_sdk(), api.goma.build_with_goma():
+  with api.macos_sdk(), goma_context():
     for target, enable_targets in [('aarch64', 'arm-eabi'),
                                    ('x86_64', 'x86_64-pep')]:
       # configure arguments that are the same for binutils and gcc.
@@ -215,7 +230,7 @@ exec %s %s --sysroot=%s "$@"
                 '--enable-deterministic-archives',  # more deterministic builds
                 '--enable-targets=%s' % enable_targets,
             ] + common_args)
-        binutils_make_step('build', target, 'all', api.goma.jobs)
+        binutils_make_step('build', target, 'all', compile_jobs)
         try:
           binutils_make_step('test', target, 'check', api.platform.cpu_count,
                              ['-k'])
@@ -278,7 +293,7 @@ exec %s %s --sysroot=%s "$@"
         gcc_make_step(
             'build',
             target,
-            api.goma.jobs, ['all-%s' % goal for goal in gcc_goals],
+            compile_jobs, ['all-%s' % goal for goal in gcc_goals],
             stdout=api.raw_io.output(
                 name='%s gcc build log' % target, add_output_log=True))
         try:
@@ -338,8 +353,10 @@ def GenTests(api):
   if RECIPE_SALT:  # pragma: no cover
     cipd_revision += ',%s' % RECIPE_SALT
 
-  for platform in ('linux', 'mac'):
-    yield (api.test(platform) + api.platform.name(platform) +
+  for platform, arch in (('linux', 'intel'), ('linux', 'arm'), ('mac',
+                                                                'intel')):
+    yield (api.test('%s_%s' % (platform, arch)) + api.platform.name(platform) +
+           api.platform.arch(arch) + api.platform.bits(64) +
            api.step_data('binutils-gdb.git rev-parse',
                          api.raw_io.stream_output(binutils_revision)) +
            api.step_data('gcc.git rev-parse',
@@ -347,7 +364,9 @@ def GenTests(api):
     for salt in ['', 999] + ([RECIPE_SALT] if RECIPE_SALT else []):
       salt = '%s' % salt
       yield (
-          api.test(platform + '_new' + salt) + api.platform.name(platform) +
+          api.test('%s_%s_new%s' %
+                   (platform, arch, salt)) + api.platform.name(platform) +
+          api.platform.arch(arch) + api.platform.bits(64) +
           api.step_data('binutils-gdb.git rev-parse',
                         api.raw_io.stream_output(binutils_revision)) +
           api.step_data('gcc.git rev-parse',
@@ -356,14 +375,14 @@ def GenTests(api):
               'cipd.cipd search fuchsia/third_party/gcc/${platform} git_revision:'
               + cipd_revision, api.json.output({'result': []})) +
           api.step_data('gcc version', api.file.read_text('7.1.2\n')))
-      yield (api.test(platform + '_binutils_test_fail' + salt) +
-             api.buildbucket.ci_build(
-                 git_repo=BINUTILS_GIT, revision=binutils_revision) +
+      yield (api.test('%s_%s_binutils_test_fail%s' %
+                      (platform, arch, salt)) + api.buildbucket.ci_build(
+                          git_repo=BINUTILS_GIT, revision=binutils_revision) +
              api.step_data('gcc.git rev-parse',
                            api.raw_io.stream_output(gcc_revision)) +
              api.platform.name(platform) +
              api.step_data('test x86_64 binutils', retcode=1))
-      yield (api.test(platform + '_gcc_test_fail' + salt) +
+      yield (api.test('%s_%s_gcc_test_fail%s' % (platform, arch, salt)) +
              api.buildbucket.ci_build(git_repo=GCC_GIT, revision=gcc_revision) +
              api.step_data('binutils-gdb.git rev-parse',
                            api.raw_io.stream_output(binutils_revision)) +
