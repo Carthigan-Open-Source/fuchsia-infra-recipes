@@ -28,6 +28,9 @@ class CQResult(object):
   # Timed out waiting for CQ to finish.
   TIMEOUT = 3
 
+  # The CL was manually abandoned.
+  ABANDONED = 4
+
 
 class AutoRollerApi(recipe_api.RecipeApi):
   """API for writing auto-roller recipes."""
@@ -216,7 +219,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
     # https://gerrit-review.googlesource.com/Documentation/rest-self.m-changes.html#get-change-detail
 
     if change['status'] == 'ABANDONED':
-      return CQResult.FAILURE
+      return CQResult.ABANDONED
 
     # In dry-run mode...
     if dry_run:
@@ -376,20 +379,25 @@ class AutoRollerApi(recipe_api.RecipeApi):
         self._comment_successful_roll(commit_ids)
       return True
     elif result == CQResult.FAILURE:
-      self._abandon_change_and_fail(reason='CQ failed', change_id=change_id)
+      self._fail_roll(reason='CQ failed', change_id=change_id, abandon_cl=True)
     elif result == CQResult.TIMEOUT:
-      self._abandon_change_and_fail(
-          reason='auto-roller timeout', change_id=change_id)
+      self._fail_roll(
+          reason='auto-roller timeout', change_id=change_id, abandon_cl=True)
+    elif result == CQResult.ABANDONED:
+      self._fail_roll(reason='CL manually abandoned', change_id=change_id)
 
-  def _abandon_change_and_fail(self, reason, change_id):
-    self.m.gerrit.abandon('abandon roll: ' + reason, change_id)
+  def _fail_roll(self, reason, change_id, abandon_cl=False):
+    if abandon_cl:
+      self.m.gerrit.abandon('abandon roll: ' + reason, change_id)
+    else:
+      self.m.step(reason, None)
     self.m.step.active_result.presentation.links[
         self._gerrit_link_name] = self._gerrit_link(change_id)
 
     raise self.m.step.StepFailure(
         'Failed to roll changes: {reason}.\n\n'
         'See the link titled "{link}" in the build console to access the Gerrit '
-        'change, and the failed tryjobs.'.format(
+        'change.'.format(
             reason=reason,
             link=self._gerrit_link_name,
         ))
