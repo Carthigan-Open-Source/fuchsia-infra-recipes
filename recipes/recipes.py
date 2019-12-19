@@ -254,8 +254,7 @@ def get_latest_cl(api, gerrit_host, project):
 
 def RunSteps(api, project, manifest, remote, selftest_cl, unittest_only):
   # Resolve the build input to always contain a Gitiles commit.
-  bb_build = api.buildbucket.build
-  api.build_input_resolver.resolve(bb_build.input)
+  api.build_input_resolver.resolve()
 
   with api.context(infra_steps=True):
     api.checkout.with_options(
@@ -263,7 +262,7 @@ def RunSteps(api, project, manifest, remote, selftest_cl, unittest_only):
         manifest=manifest,
         remote=remote,
         project=project,
-        build_input=bb_build.input,
+        build_input=api.buildbucket.build.input,
     )
 
   # Run the recipe unit tests.

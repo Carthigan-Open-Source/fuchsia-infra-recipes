@@ -63,10 +63,9 @@ PROPERTIES = {
 
 def RunSteps(api, parent_id, spec_remote, spec_revision):
   # Resolve the build input to always contain a Gitiles commit.
-  bb_build = api.buildbucket.build
   api.build_input_resolver.resolve(
-      bb_build.input,
       default_project_url='https://fuchsia.googlesource.com/fuchsia')
+  bb_build = api.buildbucket.build
   commit_remote = 'https://%s/%s' % (bb_build.input.gitiles_commit.host,
                                      bb_build.input.gitiles_commit.project)
   if commit_remote == spec_remote:

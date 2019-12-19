@@ -2,7 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import copy
 from urlparse import urlparse
 
 from recipe_engine import recipe_api
@@ -12,7 +11,7 @@ _DEFAULT_REF = 'refs/heads/master'
 
 
 class BuildInputResolverApi(recipe_api.RecipeApi):
-  """API for resolving the Buildbucket BuildInput for the current task.
+  """API for resolving the Gitiles commit for the current task.
 
   # Overview
 
@@ -39,97 +38,94 @@ class BuildInputResolverApi(recipe_api.RecipeApi):
 
   # Usage
 
-  Call `resolve` to get the resolved BuildInput. Calling `resolve` multiple
-  times will always result in the same output. This should be called at the
-  start of recipe execution. Code that executes after resolution should inject a
-  a resolved BuildInput rather than reading the unresolved input directly from
-  BuildBucketApi.
+  Call `resolve` to modify the input build in-place. Calling `resolve` multiple
+  times will always result in the same result. This should be called at the
+  start of recipe execution. Code that executes after resolution can read the
+  resolved input directly from api.buildbucket.
   """
 
   def __init__(self, *args, **kwargs):
     super(BuildInputResolverApi, self).__init__(*args, **kwargs)
-    self._resolved_input = None
+    self._resolved_commit = None
 
-  def resolve(self, orig, default_project_url=None):
-    """Resolves the current Buildbucket build input.
+  def resolve(self, default_project_url=None):
+    """Resolves the current Buildbucket input commit by modifying it in-place.
 
     Args:
-      orig: The Buildbucket build input. This is modified in-place with the
-        resolved commit.
       default_project_url (string): URL to the project to set in the
         output BuildInput when the original build input is empty. Must
         but a valid URL matching: $scheme://$netloc/$path
-
-    Returns:
-      The resolved build input.
     """
     with self.m.context(infra_steps=True):
-      if not self._resolved_input:
-        self._resolved_input = self._resolve_once(orig, default_project_url)
-        orig.CopyFrom(self._resolved_input)
-    return self._resolved_input
+      if not self._resolved_commit:
+        self._resolved_commit = self._resolve_once(default_project_url)
+        self._bb_input.gitiles_commit.CopyFrom(self._resolved_commit)
 
-  def _resolve_once(self, orig, default_project_url):
-    assert not self._resolved_input, 'input has already been resolved!'
-    b = copy.deepcopy(orig)
-    if b.gerrit_changes:
-      return self._resolve_gerrit_change(b)
-    elif str(b.gitiles_commit).strip():  # Empty proto message is still trueish.
-      return self._resolve_gitiles_commit(b)
+  @property
+  def _bb_input(self):
+    """Convenience alias for accessing the buildbucket input."""
+    return self.m.buildbucket.build.input
+
+  def _resolve_once(self, default_project_url):
+    assert not self._resolved_commit, 'input has already been resolved!'
+    if self._bb_input.gerrit_changes:
+      return self._resolve_gerrit_change()
+    # Empty proto message is still trueish.
+    elif str(self._bb_input.gitiles_commit).strip():
+      return self._resolve_gitiles_commit()
     assert default_project_url, 'need default_project_url. build input is empty'
-    return self._resolve_default(b, default_project_url)
+    return self._resolve_default(default_project_url)
 
-  def _resolve_gerrit_change(self, b):
-    """Resolves a BuildInput from a Gerrit change."""
-    change = b.gerrit_changes[0]
+  def _resolve_gerrit_change(self):
+    """Resolves a commit from a Gerrit change."""
+    change = self._bb_input.gerrit_changes[0]
     details = self.m.gerrit.change_details(
         'get_gerrit_details',
         change_id=str(change.change),
         gerrit_host='https://{}'.format(change.host))
+    host = change.host.replace('-review.googlesource', '.googlesource')
+    url = 'https://{}/{}'.format(host, change.project)
     # This doesn't work for branches like 'refs/meta/config', but that
     # shouldn't be an issue.
     ref = 'refs/heads/%s' % details['branch']
-    host = change.host.replace('-review.googlesource', '.googlesource')
-    url = 'https://{}/{}'.format(host, change.project)
+    return common_pb2.GitilesCommit(
+        project=change.project,
+        host=host,
+        ref=ref,
+        id=self._resolve_ref(url, ref),
+    )
+
+  def _resolve_gitiles_commit(self):
+    """Resolves a commit revision from the input commit.
+
+    The input commit may hold a ref that could point to different commits at
+    different points in time, or it may not point to a specific ref at all.
+    In either case, we want to resolve a fixed commit hash.
+    """
+    commit = self._bb_input.gitiles_commit
+    if commit.id and commit.id != 'HEAD':
+      return commit
+    ref = commit.ref or self.m.properties.get('branch', _DEFAULT_REF)
+    url = 'https://{}/{}'.format(commit.host, commit.project)
     revision = self._resolve_ref(url, ref)
-    b.gitiles_commit.CopyFrom(
-        common_pb2.GitilesCommit(
-            project=change.project,
-            host=host,
-            ref=ref,
-            id=revision,
-        ))
-    return b
+    return common_pb2.GitilesCommit(
+        host=commit.host,
+        project=commit.project,
+        ref=ref,
+        id=revision,
+    )
 
-  def _resolve_gitiles_commit(self, b):
-    """Resolves a BuildInput from a Gitiles commit."""
-    commit = b.gitiles_commit
-    if not commit.id or commit.id == 'HEAD':
-      ref = commit.ref or self.m.properties.get('branch', _DEFAULT_REF)
-      url = 'https://{}/{}'.format(commit.host, commit.project)
-      revision = self._resolve_ref(url, ref)
-      b.gitiles_commit.CopyFrom(
-          common_pb2.GitilesCommit(
-              host=commit.host,
-              project=commit.project,
-              ref=ref,
-              id=revision,
-          ))
-    return b
-
-  def _resolve_default(self, b, project_url):
+  def _resolve_default(self, project_url):
     """Resolves a BuildInput from an empty Buildbucket build input."""
     ref = _DEFAULT_REF
     revision = self._resolve_ref(project_url, ref)
     url = urlparse(project_url)
-    b.gitiles_commit.CopyFrom(
-        common_pb2.GitilesCommit(
-            host=url.netloc,
-            project=url.path.lstrip('/'),  # /foo -> foo
-            ref=ref,
-            id=revision,
-        ))
-    return b
+    return common_pb2.GitilesCommit(
+        host=url.netloc,
+        project=url.path.lstrip('/'),  # /foo -> foo
+        ref=ref,
+        id=revision,
+    )
 
   def _resolve_ref(self, url, ref):
     """Resolves the given url and ref into a commit hash.

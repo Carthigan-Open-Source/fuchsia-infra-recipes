@@ -59,11 +59,11 @@ class TestBed(object):
   def run(self, api, name):
     """Executes the test with the given name with its registered inputs"""
     expected = self._expected_output[name]
-    actual = api.build_input_resolver.resolve(
-        api.buildbucket.build.input,
+    api.build_input_resolver.resolve(
         default_project_url='https://fuchsia.googlesource.com/fuchsia',
     )
 
+    actual = api.buildbucket.build.input
     diff_message = self._diff_message(expected, actual)
     assert (actual.gerrit_changes == expected.gerrit_changes and
             actual.gitiles_commit == expected.gitiles_commit), diff_message

@@ -72,11 +72,10 @@ PROPERTIES = {
 
 def RunSteps(api, spec_remote):
   # Resolve the build input to always contain a Gitiles commit.
-  bb_build = api.buildbucket.build
   api.build_input_resolver.resolve(
-      bb_build.input,
       default_project_url='https://fuchsia.googlesource.com/fuchsia')
 
+  bb_build = api.buildbucket.build
   with api.step.nest('load spec') as presentation:
     presentation.step_text = 'loading spec'
     try:
