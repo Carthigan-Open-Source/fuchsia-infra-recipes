@@ -37,22 +37,19 @@ class SpecApi(recipe_api.RecipeApi):
         self._build_init_path = build_init_dir.join('build_init')
         return self._build_init_path
 
-  def load_from_build(self,
-                      build,
-                      spec_remote,
-                      Type,
-                      spec_dir=DEFAULT_SPEC_DIR,
-                      spec_revision=None):
-    spec, _ = self.get_spec_revision_from_build(build, spec_remote, Type,
-                                                spec_dir, spec_revision)
+  def load(self,
+           spec_remote,
+           Type,
+           spec_dir=DEFAULT_SPEC_DIR,
+           spec_revision=None):
+    spec, _ = self.get_spec_revision(spec_remote, Type, spec_dir, spec_revision)
     return spec
 
-  def get_spec_revision_from_build(self,
-                                   build,
-                                   spec_remote,
-                                   Type,
-                                   spec_dir=DEFAULT_SPEC_DIR,
-                                   spec_revision=None):
+  def get_spec_revision(self,
+                        spec_remote,
+                        Type,
+                        spec_dir=DEFAULT_SPEC_DIR,
+                        spec_revision=None):
     """Loads a spec message from the given Buildbucket build input.
 
     If the build input is for a gitiles commit, the Gitiles host, project,
@@ -63,7 +60,6 @@ class SpecApi(recipe_api.RecipeApi):
     of the parent gitiles_commit in build.
 
     Args:
-      build: The BB build, with a resolved build input  (See BuildInputResolverApi).
       spec_remote (string): URL of the specs git repository.
       spec_dir (string): The directory within spec_remote containing specs.
         Specifically we'll look for the spec in
@@ -77,6 +73,7 @@ class SpecApi(recipe_api.RecipeApi):
       NotFoundError if the spec file could not be located.
       ParseError if the proto fails to parse into the given Type.
     """
+    build = self.m.buildbucket.build
     with self.m.context(infra_steps=True):
       self._ensure_build_init()
       assert self._build_init_path

@@ -75,12 +75,10 @@ def RunSteps(api, spec_remote):
   api.build_input_resolver.resolve(
       default_project_url='https://fuchsia.googlesource.com/fuchsia')
 
-  bb_build = api.buildbucket.build
   with api.step.nest('load spec') as presentation:
     presentation.step_text = 'loading spec'
     try:
-      spec, spec_revision = api.spec.get_spec_revision_from_build(
-          build=bb_build,
+      spec, spec_revision = api.spec.get_spec_revision(
           spec_remote=spec_remote,
           Type=Fuchsia,
       )

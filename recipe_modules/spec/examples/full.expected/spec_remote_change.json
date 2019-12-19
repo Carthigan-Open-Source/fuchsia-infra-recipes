@@ -37,14 +37,14 @@
       "-spec_remote",
       "https://fuchsia.googlesource.com/fuchsia",
       "-spec_path",
-      "specs/specs/.textproto",
+      "specs/project/specs/ci/foo.textproto",
       "-spec_ref",
       "deadbeef2"
     ],
     "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
     "infra_step": true,
     "name": "build_init",
-    "stdin": "ekMSQQoYZnVjaHNpYS5nb29nbGVzb3VyY2UuY29tEgdmdWNoc2lhGglkZWFkYmVlZjIiEXJlZnMvaGVhZHMvbWFzdGVy"
+    "stdin": "CNDsgNmu8bWSfBIbCgdwcm9qZWN0EgJjaRoMZm9vLXN1YmJ1aWxkIi91c2VyOmx1Y2ktc2NoZWR1bGVyQGFwcHNwb3QuZ3NlcnZpY2VhY2NvdW50LmNvbTIGCLnCotgFekMSQQoYZnVjaHNpYS5nb29nbGVzb3VyY2UuY29tEgdmdWNoc2lhGglkZWFkYmVlZjIiEXJlZnMvaGVhZHMvbWFzdGVykgEEEgIgHg=="
   },
   {
     "cmd": [],
@@ -84,14 +84,14 @@
       "-spec_remote",
       "https://fuchsia.googlesource.com/fuchsia",
       "-spec_path",
-      "specs/specs/.textproto",
+      "specs/project/specs/ci/foo.textproto",
       "-spec_ref",
       "deadbeef2"
     ],
     "cwd": "[CLEANUP]/build_init_workspace_tmp_2",
     "infra_step": true,
     "name": "build_init (2)",
-    "stdin": "ekMSQQoYZnVjaHNpYS5nb29nbGVzb3VyY2UuY29tEgdmdWNoc2lhGglkZWFkYmVlZjIiEXJlZnMvaGVhZHMvbWFzdGVy"
+    "stdin": "CNDsgNmu8bWSfBIbCgdwcm9qZWN0EgJjaRoMZm9vLXN1YmJ1aWxkIi91c2VyOmx1Y2ktc2NoZWR1bGVyQGFwcHNwb3QuZ3NlcnZpY2VhY2NvdW50LmNvbTIGCLnCotgFekMSQQoYZnVjaHNpYS5nb29nbGVzb3VyY2UuY29tEgdmdWNoc2lhGglkZWFkYmVlZjIiEXJlZnMvaGVhZHMvbWFzdGVykgEEEgIgHg=="
   },
   {
     "name": "$result"

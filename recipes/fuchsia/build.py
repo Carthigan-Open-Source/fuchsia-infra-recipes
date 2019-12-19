@@ -88,8 +88,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
   with api.step.nest('load spec') as presentation:
     presentation.step_text = 'loading spec'
     try:
-      spec = api.spec.load_from_build(
-          build=bb_build,
+      spec = api.spec.load(
           spec_remote=spec_remote,
           Type=Fuchsia,
           spec_revision=spec_revision,
