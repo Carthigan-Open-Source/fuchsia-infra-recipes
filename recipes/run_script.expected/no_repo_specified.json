@@ -1,0 +1,15 @@
+[
+  {
+    "cmd": [],
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "failure": {
+      "humanReason": "'repo' is required if build input doesn't specify commit or cl"
+    },
+    "name": "$result"
+  }
+]

@@ -6,6 +6,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     'git',
+    'recipe_engine/buildbucket',
     'recipe_engine/context',
     'recipe_engine/file',
     'recipe_engine/path',
@@ -43,23 +44,29 @@ PROPERTIES = {
             default=None),
 }
 
+URL = 'https://fuchsia.googlesource.com/fuchsia.git'
+
 
 def RunSteps(api, path, branch, revision, remote, checkout_file, cache,
              snap_ref, snap_path):
-  url = 'https://fuchsia.googlesource.com/fuchsia.git'
-
   absolute_path = api.path['start_dir'].join(path) if path else None
 
-  api.git.checkout(
-      url,
+  checkout_kwargs = dict(
       path=absolute_path,
-      ref=revision,
       recursive=True,
       submodules=True,
       submodule_force=True,
       remote=remote,
       checkout_file=checkout_file,
-      cache=cache)
+      cache=cache,
+  )
+  bb_input = api.buildbucket.build.input
+  if bb_input.gerrit_changes:
+    api.git.checkout_cl(bb_input.gerrit_changes[0], **checkout_kwargs)
+  elif bb_input.gitiles_commit.host:
+    api.git.checkout_commit(bb_input.gitiles_commit, **checkout_kwargs)
+  else:
+    api.git.checkout(URL, ref=revision, **checkout_kwargs)
 
   root_dir = absolute_path or api.path['start_dir'].join('fuchsia')
 
@@ -89,10 +96,10 @@ def RunSteps(api, path, branch, revision, remote, checkout_file, cache,
       pass
 
     # Get remote branch head if it exists.
-    api.git.get_remote_branch_head(url=url, branch='master')
+    api.git.get_remote_branch_head(url=URL, branch='master')
 
     # Get remote tag commit if it exists.
-    api.git.get_remote_tag(url=url, tag='dummytag')
+    api.git.get_remote_tag(url=URL, tag='dummytag')
 
     # Add a new file
     api.file.write_text('drop file', root_dir.join('time.txt'),
@@ -130,7 +137,7 @@ def RunSteps(api, path, branch, revision, remote, checkout_file, cache,
   if snap_ref:
     # Snap branch to snap ref.
     api.git.snap_branch(
-        url=url,
+        url=URL,
         snap_ref=snap_ref,
         branch=branch,
         message='example snap',
@@ -142,6 +149,8 @@ def RunSteps(api, path, branch, revision, remote, checkout_file, cache,
 def GenTests(api):
   api.step_data('git describe', retcode=1)
   yield api.test('basic')
+  yield api.test('basic_ci') + api.buildbucket.ci_build(git_repo=URL)
+  yield api.test('basic_cq') + api.buildbucket.try_build(git_repo=URL)
   yield api.test('basic_path') + api.properties(path='foo')
   yield api.test('basic_ref') + api.properties(revision='refs/foo/bar')
   yield api.test('basic_branch') + api.properties(revision='refs/heads/testing')

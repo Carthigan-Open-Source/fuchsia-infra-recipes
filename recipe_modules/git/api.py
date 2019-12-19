@@ -149,6 +149,30 @@ class GitApi(recipe_api.RecipeApi):
               **kwargs)
       return sha
 
+  def checkout_commit(self, commit, **kwargs):
+    """Checks out a gitiles commit.
+
+    Args (see `checkout()` for others):
+      commit (common_pb2.GitilesCommit): the commit to check out
+    """
+    url = 'https://%s/%s' % (commit.host, commit.project)
+    return self.checkout(url, ref=commit.id, **kwargs)
+
+  def checkout_cl(self, cl, path, **kwargs):
+    """Checks out a CL and rebases it on top of master.
+
+    Args (see `checkout()` for others):
+      cl (common_pb2.GerritChange|None): The CL to check out.
+    """
+    url = 'https://%s/%s' % (cl.host.replace('-review', ''), cl.project)
+    ref = 'refs/changes/%02d/%d/%d' % (cl.change % 100, cl.change, cl.patchset)
+    with self.m.step.nest('fetch master'):
+      master_ref = self.checkout(url)
+    checkout_result = self.checkout(url, path=path, ref=ref, **kwargs)
+    with self.m.context(cwd=path):
+      self.rebase(master_ref)
+    return checkout_result
+
   def commit(self,
              message,
              files=(),
