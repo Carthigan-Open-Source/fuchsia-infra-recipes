@@ -19,11 +19,4 @@ PROPERTIES = {
             kind=bool,
             default=True,
         ),
-    'experimental.upload_test_outputs':
-        Property(
-            help='Enables storing test outputs in GCS',
-            param_name='upload_test_outputs',
-            kind=bool,
-            default=False,
-        ),
 }
