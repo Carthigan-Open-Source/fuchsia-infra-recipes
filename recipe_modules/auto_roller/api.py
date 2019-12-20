@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import attr
+
 from recipe_engine import recipe_api
 
 UPSTREAM_REF = 'master'
@@ -30,6 +32,25 @@ class CQResult(object):
 
   # The CL was manually abandoned.
   ABANDONED = 4
+
+
+@attr.s
+class GerritChange(object):
+  id = attr.ib(type=str)
+  project = attr.ib(type=str)
+  upstream_ref = attr.ib(type=str)
+
+  def __attrs_post_init__(self):
+    # pylint: disable=attribute-defined-outside-init
+    self._full_id = '~'.join((self.project, self.upstream_ref, self.id))
+    # pylint: enable=attribute-defined-outside-init
+
+  @property
+  def full_id(self):
+    """Represents the full (unique) change ID for this change and is necessary
+    for any Gerrit API calls.
+    """
+    return self._full_id
 
 
 class AutoRollerApi(recipe_api.RecipeApi):
@@ -171,11 +192,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
       self.m.step.active_result.presentation.links[
           self._gerrit_link_name] = self._gerrit_link(change_id)
 
-    # Represents the full (unique) change ID for this change and is necessary
-    # for any API calls.
-    return '%s~%s~%s' % (gerrit_project, upstream_ref, change_id)
+    return GerritChange(
+        project=gerrit_project, upstream_ref=upstream_ref, id=change_id)
 
-  def _trigger_cq(self, change_id, dry_run):
+  def _trigger_cq(self, change, dry_run):
     """Triggers CQ for the given change_id."""
     # Decide which labels must be set.
     # * Dry-run mode: just CQ+1.
@@ -190,14 +210,14 @@ class AutoRollerApi(recipe_api.RecipeApi):
     # It will also always set the CQ process in motion.
     self.m.gerrit.set_review(
         'submit to commit queue',
-        change_id,
+        change.full_id,
         labels=labels,
     )
 
-  def _is_cq_complete(self, iteration, change_id, dry_run):
+  def _is_cq_complete(self, iteration, change, dry_run):
     with self.m.context(infra_steps=True):
-      change = self.m.gerrit.change_details('check if done (%d)' % iteration,
-                                            change_id)
+      details = self.m.gerrit.change_details('check if done (%d)' % iteration,
+                                             change.full_id)
 
     # If the CQ label is un-set, then that means either:
     # * CQ failed (production mode), or
@@ -218,7 +238,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
     # Read more at:
     # https://gerrit-review.googlesource.com/Documentation/rest-self.m-changes.html#get-change-detail
 
-    if change['status'] == 'ABANDONED':
+    if details['status'] == 'ABANDONED':
       return CQResult.ABANDONED
 
     # In dry-run mode...
@@ -226,13 +246,13 @@ class AutoRollerApi(recipe_api.RecipeApi):
       # If CQ drops the CQ+1 label (i.e. 'recommended' state), then that means
       # CQ finished trying. CQ will always remove the CQ+1 label when it's
       # finished, regardless of success or failure.
-      if 'recommended' not in change['labels']['Commit-Queue']:
+      if 'recommended' not in details['labels']['Commit-Queue']:
         return CQResult.SUCCESS
 
     # In production mode...
     else:
       # If it merged, we're done!
-      if change['status'] == 'MERGED':
+      if details['status'] == 'MERGED':
         return CQResult.SUCCESS
 
       # If CQ drops the CQ+2 label at any point (i.e. 'approved' state), then
@@ -242,7 +262,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
       # Note: Because CQ won't unset the the CQ+2 label when it merges, there's
       # no chance that we might see that the CL hasn't merged with the CQ+2
       # label unset on a successful CQ.
-      if 'approved' not in change['labels']['Commit-Queue']:
+      if 'approved' not in details['labels']['Commit-Queue']:
         return CQResult.FAILURE
 
     # CQ is still running.
@@ -354,7 +374,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
       return False
 
     # Create the change both locally and remotely and push.
-    change_id = self._create_and_push_change(
+    change = self._create_and_push_change(
         gerrit_project=gerrit_project,
         repo_dir=repo_dir,
         commit_message=commit_message,
@@ -363,36 +383,36 @@ class AutoRollerApi(recipe_api.RecipeApi):
     )
 
     # Trigger CQ for the change ID.
-    self._trigger_cq(change_id, dry_run)
+    self._trigger_cq(change, dry_run)
 
     # Wait for CQ to complete.
-    result = self._wait_for_cq(change_id, dry_run)
+    result = self._wait_for_cq(change, dry_run)
 
     # Interpret the result and finish.
     if result == CQResult.SUCCESS:
       if dry_run:
         # Only abandon the roll on success if it was a dry-run.
-        self.m.gerrit.abandon('abandon roll: dry run complete', change_id)
+        self.m.gerrit.abandon('abandon roll: dry run complete', change.full_id)
       elif send_comment and commit_ids:
         if origin_host:
           self.m.gerrit.host = origin_host
         self._comment_successful_roll(commit_ids)
       return True
     elif result == CQResult.FAILURE:
-      self._fail_roll(reason='CQ failed', change_id=change_id, abandon_cl=True)
+      self._fail_roll(reason='CQ failed', change=change, abandon_cl=True)
     elif result == CQResult.TIMEOUT:
       self._fail_roll(
-          reason='auto-roller timeout', change_id=change_id, abandon_cl=True)
+          reason='auto-roller timeout', change=change, abandon_cl=True)
     elif result == CQResult.ABANDONED:
-      self._fail_roll(reason='CL manually abandoned', change_id=change_id)
+      self._fail_roll(reason='CL manually abandoned', change=change)
 
-  def _fail_roll(self, reason, change_id, abandon_cl=False):
+  def _fail_roll(self, reason, change, abandon_cl=False):
     if abandon_cl:
-      self.m.gerrit.abandon('abandon roll: ' + reason, change_id)
+      self.m.gerrit.abandon('abandon roll: ' + reason, change.full_id)
     else:
       self.m.step(reason, None)
     self.m.step.active_result.presentation.links[
-        self._gerrit_link_name] = self._gerrit_link(change_id)
+        self._gerrit_link_name] = self._gerrit_link(change.id)
 
     raise self.m.step.StepFailure(
         'Failed to roll changes: {reason}.\n\n'

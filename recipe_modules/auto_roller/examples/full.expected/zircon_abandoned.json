@@ -359,7 +359,7 @@
     "cmd": [],
     "name": "CL manually abandoned",
     "~followup_annotations": [
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/garnet~master~Iabc123@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc123@@@"
     ]
   },
   {
