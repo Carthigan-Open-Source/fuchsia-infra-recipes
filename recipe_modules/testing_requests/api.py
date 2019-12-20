@@ -503,7 +503,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       '-use-kvm'
     ]) # yapf: disable
 
-    if [v for v in ['asan', 'profile'] if v in build_results.variants]:
+    variants = ('asan', 'asan-ubsan', 'profile')
+    if [v for v in variants if v in build_results.variants]:
       cmd.extend([
           '-cpu',
           str(8),
