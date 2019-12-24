@@ -200,118 +200,114 @@ exec %s %s --sysroot=%s "$@"
       ]
 
       # build binutils
-      binutils_build_dir = staging_dir.join('binutils_%s_build_dir' % target)
-      api.file.ensure_directory('create binutils %s build dir' % target,
-                                binutils_build_dir)
+      with api.step.nest('%s binutils' % target):
+        binutils_build_dir = staging_dir.join('binutils_%s_build_dir' % target)
+        api.file.ensure_directory('create build dir', binutils_build_dir)
 
-      with api.context(cwd=binutils_build_dir):
+        with api.context(cwd=binutils_build_dir):
 
-        def binutils_make_step(name, make_target, prefix, jobs, make_args=None):
-          # As of 2.32, gold/testsuite/Makefile.am unconditionally edits in
-          # a -B.../ switch to make the compiler use the just-built gold as
-          # the linker for test suite binaries.  This is wrong when
-          # building a cross-linker.  Force it to a no-op on the make
-          # command line to work around the bug.
-          # TODO(mcgrathr): Drop this when we roll to a binutils that has
-          # this fixed upstream.
-          make_args = make_args or []
-          make_args.append('MAKEOVERRIDES=editcc=-eb')
-          return api.step(
-              '%s %s binutils' % (name, make_target),
-              ['make', '-j%s' % jobs] + make_args + [
-                  '%s-%s' % (prefix, component)
-                  for component in ['binutils', 'gas', 'ld', 'gold']
-              ])
+          def binutils_make_step(name, prefix, jobs, make_args=None):
+            # As of 2.32, gold/testsuite/Makefile.am unconditionally edits in
+            # a -B.../ switch to make the compiler use the just-built gold as
+            # the linker for test suite binaries.  This is wrong when
+            # building a cross-linker.  Force it to a no-op on the make
+            # command line to work around the bug.
+            # TODO(mcgrathr): Drop this when we roll to a binutils that has
+            # this fixed upstream.
+            make_args = make_args or []
+            make_args.append('MAKEOVERRIDES=editcc=-eb')
+            return api.step(name, ['make', '-j%s' % jobs] + make_args + [
+                '%s-%s' % (prefix, component)
+                for component in ['binutils', 'gas', 'ld', 'gold']
+            ])
 
-        api.step(
-            'configure %s binutils' % target,
-            [
-                binutils_dir.join('configure'),
-                '--enable-deterministic-archives',  # more deterministic builds
-                '--enable-targets=%s' % enable_targets,
-            ] + common_args)
-        binutils_make_step('build', target, 'all', compile_jobs)
-        try:
-          binutils_make_step('test', target, 'check', api.platform.cpu_count,
-                             ['-k'])
-        except StepFailure as error:
-          logs = {
-              l[0]:
-              api.file.read_text('binutils %s %s' % (target, '/'.join(l)),
-                                 binutils_build_dir.join(*l)).splitlines()
-              for l in [
-                  ('gas', 'testsuite', 'gas.log'),
-                  ('binutils', 'binutils.log'),
-                  ('ld', 'ld.log'),
-                  ('gold', 'testsuite', 'test-suite.log'),
-              ]
-          }
-          step_result = api.step('binutils test failure', cmd=None)
-          for name, text in logs.iteritems():
-            step_result.presentation.logs[name] = text
-          raise error
-        binutils_make_step('install', target, 'install-strip', 1,
-                           ['DESTDIR=%s' % pkg_dir])
+          api.step(
+              'configure',
+              [
+                  binutils_dir.join('configure'),
+                  '--enable-deterministic-archives',  # more deterministic builds
+                  '--enable-targets=%s' % enable_targets,
+              ] + common_args)
+          binutils_make_step('build', 'all', compile_jobs)
+          try:
+            binutils_make_step('test', 'check', api.platform.cpu_count, ['-k'])
+          except StepFailure as error:
+            logs = {
+                l[0]:
+                api.file.read_text('/'.join(l),
+                                   binutils_build_dir.join(*l)).splitlines()
+                for l in [
+                    ('gas', 'testsuite', 'gas.log'),
+                    ('binutils', 'binutils.log'),
+                    ('ld', 'ld.log'),
+                    ('gold', 'testsuite', 'test-suite.log'),
+                ]
+            }
+            step_result = api.step('binutils test failure', cmd=None)
+            for name, text in logs.iteritems():
+              step_result.presentation.logs[name] = text
+              raise error
+          binutils_make_step('install', 'install-strip', 1,
+                             ['DESTDIR=%s' % pkg_dir])
 
       # build gcc
-      gcc_build_dir = staging_dir.join('gcc_%s_build_dir' % target)
-      api.file.ensure_directory('create gcc %s build dir' % target,
-                                gcc_build_dir)
+      with api.step.nest('%s gcc' % target):
+        gcc_build_dir = staging_dir.join('gcc_%s_build_dir' % target)
+        api.file.ensure_directory('create build dir', gcc_build_dir)
 
-      with api.context(
-          cwd=gcc_build_dir, env_prefixes={'PATH': [pkg_dir.join('bin')]}):
-        gcc_goals = ['gcc', 'target-libgcc']
+        with api.context(
+            cwd=gcc_build_dir, env_prefixes={'PATH': [pkg_dir.join('bin')]}):
+          gcc_goals = ['gcc', 'target-libgcc']
 
-        def gcc_make_step(name, make_target, jobs, args, **kwargs):
-          cmd = [
-              'make',
-              '-j%s' % jobs,
-              'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true',
-              # Force flags for libgcc to get <limits.h> kludge.
-              'CPPFLAGS_FOR_TARGET=-idirafter %s' % mock_include_dir,
-          ]
-          # Recipes won't let us capture stdout and stderr as a single stream,
-          # so use shell redirection to put stderr onto stdout.
-          cmd = [
-              '/bin/sh', '-c',
-              ' '.join([pipes.quote(s) for s in cmd + args] + ['2>&1'])
-          ]
-          return api.step('%s %s gcc' % (name, make_target), cmd, **kwargs)
+          def gcc_make_step(name, jobs, args, **kwargs):
+            cmd = [
+                'make',
+                '-j%s' % jobs,
+                'MAKEOVERRIDES=USE_GCC_STDINT=provide LIMITS_H_TEST=true',
+                # Force flags for libgcc to get <limits.h> kludge.
+                'CPPFLAGS_FOR_TARGET=-idirafter %s' % mock_include_dir,
+            ]
+            # Recipes won't let us capture stdout and stderr as a single stream,
+            # so use shell redirection to put stderr onto stdout.
+            cmd = [
+                '/bin/sh', '-c',
+                ' '.join([pipes.quote(s) for s in cmd + args] + ['2>&1'])
+            ]
+            return api.step(name, cmd, **kwargs)
 
-        api.step(
-            'configure %s gcc' % target,
-            [
-                gcc_dir.join('configure'),
-                '--enable-languages=c,c++',
-                '--disable-libstdcxx',  # we don't need libstdc++
-                '--disable-libssp',  # we don't need libssp either
-                '--disable-libquadmath',  # and nor do we need libquadmath
-            ] + common_args + (
-                # The runtimes must observe the Fuchsia ABI, which reserves x18.
-                ['CFLAGS_FOR_TARGET=-g -O2 -ffixed-x18']
-                if target == 'aarch64' else []))
-        gcc_make_step(
-            'build',
-            target,
-            compile_jobs, ['all-%s' % goal for goal in gcc_goals],
-            stdout=api.raw_io.output(
-                name='%s gcc build log' % target, add_output_log=True))
-        try:
-          gcc_make_step('test', target, api.platform.cpu_count, ['check-gcc'])
-        finally:
-          logs = {
-              l[-1]: api.file.read_text('gcc %s %s' % (target, '/'.join(l)),
-                                        gcc_build_dir.join(*l)).splitlines()
-              for l in [
-                  ('gcc', 'testsuite', 'gcc', 'gcc.log'),
-                  ('gcc', 'testsuite', 'g++', 'g++.log'),
-              ]
-          }
-          step_result = api.step('test %s gcc logs' % target, cmd=None)
-          for name, text in logs.iteritems():
-            step_result.presentation.logs[name] = text
-        gcc_make_step('install', target, 1, ['DESTDIR=%s' % pkg_dir] +
-                      ['install-strip-%s' % goal for goal in gcc_goals])
+          api.step(
+              'configure',
+              [
+                  gcc_dir.join('configure'),
+                  '--enable-languages=c,c++',
+                  '--disable-libstdcxx',  # we don't need libstdc++
+                  '--disable-libssp',  # we don't need libssp either
+                  '--disable-libquadmath',  # and nor do we need libquadmath
+              ] + common_args + (
+                  # The runtimes must observe the Fuchsia ABI, which reserves x18.
+                  ['CFLAGS_FOR_TARGET=-g -O2 -ffixed-x18']
+                  if target == 'aarch64' else []))
+          gcc_make_step(
+              'build',
+              compile_jobs, ['all-%s' % goal for goal in gcc_goals],
+              stdout=api.raw_io.output(
+                  name='%s gcc build log' % target, add_output_log=True))
+          try:
+            gcc_make_step('test', api.platform.cpu_count, ['check-gcc'])
+          finally:
+            logs = {
+                l[-1]: api.file.read_text('gcc %s %s' % (target, '/'.join(l)),
+                                          gcc_build_dir.join(*l)).splitlines()
+                for l in [
+                    ('gcc', 'testsuite', 'gcc', 'gcc.log'),
+                    ('gcc', 'testsuite', 'g++', 'g++.log'),
+                ]
+            }
+            step_result = api.step('test logs', cmd=None)
+            for name, text in logs.iteritems():
+              step_result.presentation.logs[name] = text
+          gcc_make_step('install', 1, ['DESTDIR=%s' % pkg_dir] +
+                        ['install-strip-%s' % goal for goal in gcc_goals])
 
   binutils_version = api.file.read_text(
       'binutils version',
@@ -381,10 +377,10 @@ def GenTests(api):
              api.step_data('gcc.git rev-parse',
                            api.raw_io.stream_output(gcc_revision)) +
              api.platform.name(platform) +
-             api.step_data('test x86_64 binutils', retcode=1))
+             api.step_data('x86_64 binutils.test', retcode=1))
       yield (api.test('%s_%s_gcc_test_fail%s' % (platform, arch, salt)) +
              api.buildbucket.ci_build(git_repo=GCC_GIT, revision=gcc_revision) +
              api.step_data('binutils-gdb.git rev-parse',
                            api.raw_io.stream_output(binutils_revision)) +
              api.platform.name(platform) +
-             api.step_data('test aarch64 gcc', retcode=1))
+             api.step_data('aarch64 gcc.test', retcode=1))

@@ -757,6 +757,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "aarch64 binutils"
+  },
+  {
     "cmd": [
       "vpython",
       "-u",
@@ -769,7 +773,10 @@
       "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir"
     ],
     "infra_step": true,
-    "name": "create binutils aarch64 build dir"
+    "name": "aarch64 binutils.create build dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -791,7 +798,10 @@
       "--with-included-gettext"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
-    "name": "configure aarch64 binutils"
+    "name": "aarch64 binutils.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -804,7 +814,10 @@
       "all-gold"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
-    "name": "build aarch64 binutils"
+    "name": "aarch64 binutils.build",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -818,7 +831,10 @@
       "check-gold"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
-    "name": "test aarch64 binutils"
+    "name": "aarch64 binutils.test",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -832,7 +848,17 @@
       "install-strip-gold"
     ],
     "cwd": "[CLEANUP]/gcc_tmp_1/binutils_aarch64_build_dir",
-    "name": "install aarch64 binutils"
+    "name": "aarch64 binutils.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "aarch64 gcc",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
   },
   {
     "cmd": [
@@ -847,7 +873,10 @@
       "[CLEANUP]/gcc_tmp_1/gcc_aarch64_build_dir"
     ],
     "infra_step": true,
-    "name": "create gcc aarch64 build dir"
+    "name": "aarch64 gcc.create build dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -877,7 +906,10 @@
         "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
-    "name": "configure aarch64 gcc"
+    "name": "aarch64 gcc.configure",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -891,8 +923,9 @@
         "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
-    "name": "build aarch64 gcc",
+    "name": "aarch64 gcc.build",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output[aarch64 gcc build log]@@@"
     ]
   },
@@ -908,8 +941,9 @@
         "[CLEANUP]/gcc_tmp_1/gcc-linux/bin"
       ]
     },
-    "name": "test aarch64 gcc",
+    "name": "aarch64 gcc.test",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -931,8 +965,9 @@
       ]
     },
     "infra_step": true,
-    "name": "gcc aarch64 gcc/testsuite/gcc/gcc.log",
+    "name": "aarch64 gcc.gcc aarch64 gcc/testsuite/gcc/gcc.log",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@gcc.log@@@"
     ]
   },
@@ -954,15 +989,17 @@
       ]
     },
     "infra_step": true,
-    "name": "gcc aarch64 gcc/testsuite/g++/g++.log",
+    "name": "aarch64 gcc.gcc aarch64 gcc/testsuite/g++/g++.log",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@g++.log@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "test aarch64 gcc logs",
+    "name": "aarch64 gcc.test logs",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@gcc.log@@@",
       "@@@STEP_LOG_END@g++.log@@@"
     ]
@@ -1133,7 +1170,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Step('test aarch64 gcc') (retcode: 1)"
+      "humanReason": "Step('aarch64 gcc.test') (retcode: 1)"
     },
     "name": "$result"
   }
