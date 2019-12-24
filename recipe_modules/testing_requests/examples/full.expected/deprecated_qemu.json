@@ -1131,14 +1131,18 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "mkdir /tmp/infra-test-output\nruntests -o /tmp/infra-test-output ",
+      "mkdir /tmp/infra-test-output\nwaitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000\nmount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output\nruntests -o /tmp/infra-test-output -i 1 \numount /tmp/infra-test-output\ndm poweroff",
       "[CLEANUP]/runcmds"
     ],
     "infra_step": true,
     "name": "write runcmds",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@runcmds@mkdir /tmp/infra-test-output@@@",
-      "@@@STEP_LOG_LINE@runcmds@runtests -o /tmp/infra-test-output @@@",
+      "@@@STEP_LOG_LINE@runcmds@waitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000@@@",
+      "@@@STEP_LOG_LINE@runcmds@mount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output@@@",
+      "@@@STEP_LOG_LINE@runcmds@runtests -o /tmp/infra-test-output -i 1 @@@",
+      "@@@STEP_LOG_LINE@runcmds@umount /tmp/infra-test-output@@@",
+      "@@@STEP_LOG_LINE@runcmds@dm poweroff@@@",
       "@@@STEP_LOG_END@runcmds@@@"
     ]
   },
@@ -1146,8 +1150,8 @@
     "cmd": [
       "[START_DIR]/out/default.zircon/host-linux-x64/zbi",
       "--output",
-      "[START_DIR]/out/default/netboot.zbi",
-      "[START_DIR]/out/default/netboot.zbi",
+      "[START_DIR]/out/default/fuchsia.zbi",
+      "[START_DIR]/out/default/fuchsia.zbi",
       "--entry",
       "infra/runcmds=[CLEANUP]/runcmds"
     ],
@@ -1155,11 +1159,19 @@
   },
   {
     "cmd": [
+      "[START_DIR]/out/default.zircon/host-linux-x64/minfs",
+      "[CLEANUP]/isolate_tmp_1/output.fs@3584M",
+      "create"
+    ],
+    "name": "create test image"
+  },
+  {
+    "cmd": [
       "python",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/out/default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/bootserver_new\"], \"[START_DIR]/out/default/linux_x64/botanist\": [\"[CLEANUP]/isolate_tmp_1/botanist\"], \"[START_DIR]/out/default/linux_x64/testrunner\": [\"[CLEANUP]/isolate_tmp_1/testrunner\"], \"[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/llvm-symbolizer\"]}"
+      "{\"[START_DIR]/out/default/linux_arm64/botanist\": [\"[CLEANUP]/isolate_tmp_1/botanist\"], \"[START_DIR]/out/default/linux_arm64/testrunner\": [\"[CLEANUP]/isolate_tmp_1/testrunner\"], \"[START_DIR]/out/default/linux_x64/bootserver_new\": [\"[CLEANUP]/isolate_tmp_1/bootserver_new\"], \"[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/isolate_tmp_1/llvm-symbolizer\"]}"
     ],
     "infra_step": true,
     "name": "create tree of build artifacts"

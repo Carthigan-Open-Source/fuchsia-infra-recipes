@@ -149,34 +149,54 @@ def GenTests(api):
                                           api.build.mock_image_manifest())
 
   # Test cases for running Fuchsia tests as a swarming task.
-  yield (test('deprecated_emu') + api.properties(
+  yield test('deprecated_qemu') + api.properties(
       deprecated=True,
       device_type='QEMU',
       per_test_timeout_secs=1,
-      pave_from_gcs=False))
+      test_in_shards=False,
+      pave_from_gcs=True,
+      variants=['host-asan', 'asan'],
+  )
+  yield test('deprecated_aemu') + api.properties(
+      deprecated=True,
+      device_type='AEMU',
+      per_test_timeout_secs=1,
+      test_in_shards=False,
+      pave_from_gcs=True,
+      variants=['host-asan', 'asan'],
+  )
 
-  yield test('deprecated_non_emu') + api.properties(
-      deprecated=True, pave=False, device_type='DEVICE TYPE')
+  yield test('deprecated_non_emu_pave') + api.properties(
+      deprecated=True,
+      pave=True,
+      device_type='DEVICE TYPE',
+      test_in_shards=False,
+      pave_from_gcs=True,
+  )
+  yield test('deprecated_non_emu_netboot') + api.properties(
+      deprecated=True,
+      pave=False,
+      device_type='DEVICE TYPE',
+      test_in_shards=False,
+      pave_from_gcs=False,
+  )
 
   yield test('not-emu') + api.properties(
       device_type='DEVICE TYPE',
       pave=False,
       use_runtests=True,
       per_test_timeout_secs=1,
+      variants=['host-asan', 'asan'],
       pave_from_gcs=True)
 
-  yield test('legacy_qemu') + api.properties(
-      **{
-          'experimental.ssh_into_qemu': False,
-          'per_test_timeout_secs': 1,
-          'variants': ['asan'],
-      })
+  yield test('qemu') + api.properties(
+      per_test_timeout_secs=1,
+      pave_from_gcs=False,
+  )
 
-  yield test('legacy_aemu') + api.properties(**{
-      'device_type': 'AEMU',
-      'experimental.ssh_into_qemu': False
-  })
+  yield test('qemu_pave_from_gcs') + api.properties(
+      per_test_timeout_secs=1,
+      pave_from_gcs=True,
+  )
 
-  yield test('qemu') + api.properties(per_test_timeout_secs=1)
-
-  yield test('aemu') + api.properties(device_type='AEMU')
+  yield test('aemu') + api.properties(device_type='AEMU',)

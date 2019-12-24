@@ -12,11 +12,4 @@ PROPERTIES = {
             kind=bool,
             default=False,
         ),
-    'experimental.ssh_into_qemu':
-        Property(
-            help='Enables QEMU testing over SSH',
-            param_name='ssh_into_qemu',
-            kind=bool,
-            default=True,
-        ),
 }

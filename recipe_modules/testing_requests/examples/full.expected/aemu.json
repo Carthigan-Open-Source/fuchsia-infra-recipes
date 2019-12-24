@@ -1132,7 +1132,7 @@
       "--entry",
       "data/ssh/authorized_keys=[START_DIR]/.ssh/authorized_keys"
     ],
-    "name": "create zbi"
+    "name": "embed authorized key"
   },
   {
     "cmd": [],

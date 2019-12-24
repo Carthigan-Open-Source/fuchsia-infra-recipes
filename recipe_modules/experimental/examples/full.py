@@ -12,11 +12,9 @@ def RunSteps(api):
   # Test that the opposite of whatever default is set in __init__.py is negated
   # for every experimental property, to prove the setter works.
   assert api.experimental.resultstore
-  assert api.experimental.ssh_into_qemu
 
 
 def GenTests(api):
   yield api.test('basic') + api.properties(**dict({
       'experimental.resultstore': True,
-      'experimental.ssh_into_qemu': True,
   }))
