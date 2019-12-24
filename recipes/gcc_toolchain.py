@@ -30,15 +30,15 @@ DEPS = [
 ]
 
 BINUTILS_GIT = 'https://gnu.googlesource.com/binutils-gdb'
-BINUTILS_REF = 'refs/tags/binutils-2_33_1'
+BINUTILS_REF = 'refs/heads/binutils-2_33-branch'
 
 GCC_GIT = 'https://gnu.googlesource.com/gcc'
-GCC_REF = 'refs/tags/gcc-9_2_0-release'
+GCC_REF = 'refs/heads/gcc-9-branch'
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
 # TODO(crbug.com/947158): Remove this when the recipes repo/rev are available.
-RECIPE_SALT = '5'
+RECIPE_SALT = ''
 
 
 def RunSteps(api):
