@@ -781,6 +781,7 @@
   {
     "cmd": [
       "[START_DIR]/binutils-gdb/configure",
+      "--with-pkgversion=https://gnu.googlesource.com/binutils-gdb deadbeef",
       "--enable-deterministic-archives",
       "--enable-targets=arm-eabi",
       "CC=[CLEANUP]/gcc_tmp_1/host-cc",
@@ -878,6 +879,7 @@
   {
     "cmd": [
       "[START_DIR]/gcc/configure",
+      "--with-pkgversion=https://gnu.googlesource.com/gcc 4b5e15daff8b54440e3fda451c318ad31e532fab",
       "--enable-languages=c,c++",
       "--disable-libstdcxx",
       "--disable-libssp",
@@ -1045,6 +1047,7 @@
   {
     "cmd": [
       "[START_DIR]/binutils-gdb/configure",
+      "--with-pkgversion=https://gnu.googlesource.com/binutils-gdb deadbeef",
       "--enable-deterministic-archives",
       "--enable-targets=x86_64-pep",
       "CC=[CLEANUP]/gcc_tmp_1/host-cc",

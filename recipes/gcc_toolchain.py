@@ -73,8 +73,11 @@ def RunSteps(api):
   with api.context(infra_steps=True):
     with api.step.nest('binutils-gdb'):
       binutils_revision = api.git.checkout(*projects['binutils-gdb'])
+      binutils_pkgversion = '%s %s' % (projects['binutils-gdb'][0],
+                                       binutils_revision)
     with api.step.nest('gcc'):
       gcc_revision = api.git.checkout(*projects['gcc'])
+      gcc_pkgversion = '%s %s' % (projects['gcc'][0], gcc_revision)
 
   with api.step.nest('ensure_packages'):
     with api.context(infra_steps=True):
@@ -225,6 +228,7 @@ exec %s %s --sysroot=%s "$@"
               'configure',
               [
                   binutils_dir.join('configure'),
+                  '--with-pkgversion=%s' % binutils_pkgversion,
                   '--enable-deterministic-archives',  # more deterministic builds
                   '--enable-targets=%s' % enable_targets,
               ] + common_args)
@@ -279,6 +283,7 @@ exec %s %s --sysroot=%s "$@"
               'configure',
               [
                   gcc_dir.join('configure'),
+                  '--with-pkgversion=%s' % gcc_pkgversion,
                   '--enable-languages=c,c++',
                   '--disable-libstdcxx',  # we don't need libstdc++
                   '--disable-libssp',  # we don't need libssp either
