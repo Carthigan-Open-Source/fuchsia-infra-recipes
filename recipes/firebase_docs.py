@@ -44,11 +44,6 @@ PROPERTIES = {
         Property(
             kind=List(basestring), help='Packages to build',
             default=GENERATORS),
-    'project':
-        Property(
-            kind=str,
-            help='Jiri remote manifest project',
-            default='integration'),
     'manifest':
         Property(kind=str, help='Jiri manifest to use', default='topaz/topaz'),
     'remote':
@@ -320,8 +315,8 @@ def gen_clang_doc(api, docs_dir, build_dir, gn_results):
     ])
 
 
-def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
-             packages, generators, output_name):
+def RunSteps(api, dry_run, manifest, remote, target, build_type, packages,
+             generators, output_name):
   cipd_dir = api.path['start_dir'].join('cipd')
   node_modules_dir = cipd_dir.join('node_modules')
   with api.step.nest('ensure_packages'):
@@ -347,7 +342,6 @@ def RunSteps(api, dry_run, project, manifest, remote, target, build_type,
         path=checkout_root,
         manifest=manifest,
         remote=remote,
-        project=project,
         build=api.buildbucket.build,
     )
 

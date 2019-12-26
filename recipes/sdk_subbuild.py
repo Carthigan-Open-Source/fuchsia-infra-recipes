@@ -26,8 +26,6 @@ ISOLATE_STEP_NAME = 'isolate artifacts'
 ISOLATED_OUTPUT_KEY = 'isolated_output_hash'
 
 PROPERTIES = {
-    'project':
-        Property(kind=str, help='Jiri remote manifest project'),
     'manifest':
         Property(kind=str, help='Jiri manifest to use'),
     'remote':
@@ -59,8 +57,8 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, project, manifest, remote, checkout_snapshot, ninja_targets,
-             packages, sdk_id, target):
+def RunSteps(api, manifest, remote, checkout_snapshot, ninja_targets, packages,
+             sdk_id, target):
   build = api.buildbucket.build
 
   checkout_root = api.path['start_dir'].join('fuchsia')
@@ -80,7 +78,6 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, ninja_targets,
         build=build,
         manifest=manifest,
         remote=remote,
-        project=project,
     )
 
   build_output = api.build.with_options(

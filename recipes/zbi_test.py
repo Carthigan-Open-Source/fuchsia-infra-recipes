@@ -52,8 +52,6 @@ QEMU_KERNEL_NAME = 'qemu-kernel'
 BOTANIST_LOG_LEVEL = 'debug'
 
 PROPERTIES = {
-    'project':
-        Property(kind=str, help='Jiri remote manifest project', default=None),
     'manifest':
         Property(kind=str, help='Jiri manifest to use'),
     'remote':
@@ -232,7 +230,7 @@ def create_qemu_task(api, **kwargs):
   return Task(api=api, **kwargs)
 
 
-def RunSteps(api, project, manifest, remote, target_cpu, variants, device_type):
+def RunSteps(api, manifest, remote, target_cpu, variants, device_type):
   """Builds and executes Zircon tests in QEMU on a different machine."""
 
   with api.context(infra_steps=True):
@@ -243,7 +241,6 @@ def RunSteps(api, project, manifest, remote, target_cpu, variants, device_type):
         build=api.buildbucket.build,
         manifest=manifest,
         remote=remote,
-        project=project,
     )
 
   with api.step.nest('build'):

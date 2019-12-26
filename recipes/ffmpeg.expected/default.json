@@ -65,13 +65,30 @@
       "-time",
       "-j=50",
       "-name",
-      "third_party/ffmpeg",
+      "integration",
       "-revision",
-      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "HEAD",
       "third_party/ffmpeg",
       "http://fuchsia.googlesource.com/integration"
     ],
     "name": "checkout.jiri import",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "override",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-revision",
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "third_party/ffmpeg",
+      "http://fuchsia.googlesource.com/third_party/ffmpeg"
+    ],
+    "name": "checkout.jiri override",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

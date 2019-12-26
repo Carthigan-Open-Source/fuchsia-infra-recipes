@@ -133,6 +133,8 @@
       "-vv",
       "-time",
       "-j=50",
+      "-name",
+      "integration",
       "-remote-branch",
       "master",
       "minimal",

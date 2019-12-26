@@ -46,8 +46,6 @@ ISOLATED_OUTPUT_KEY = 'isolated_output_hash'
 TARGETS = ['arm64', 'x64']
 
 PROPERTIES = {
-    'project':
-        Property(kind=str, help='Jiri remote manifest project'),
     'manifest':
         Property(kind=str, help='Jiri manifest to use'),
     'remote':
@@ -146,8 +144,8 @@ def relocate_artifacts(api, builds, companion_images, sdk_id):
         )
 
 
-def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
-             sdk_name, cipd_root, companion_images, publish_branch, sdk_id):
+def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
+             cipd_root, companion_images, publish_branch, sdk_id):
   build = api.buildbucket.build
 
   revision = build.input.gitiles_commit.id
@@ -197,7 +195,6 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, gcs_bucket,
         build=build,
         manifest=manifest,
         remote=remote,
-        project=project,
     )
 
   # Only publish SDK and companion images if the input release version

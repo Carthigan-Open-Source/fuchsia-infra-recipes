@@ -99,7 +99,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"garnet~123456\", \"params\": {\"o\": [\"ALL_REVISIONS\"]}}",
+      "{\"change_id\": \"zircon~123456\", \"params\": {\"o\": [\"ALL_REVISIONS\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -134,7 +134,7 @@
       "-time",
       "-j=50",
       "-name",
-      "zircon",
+      "integration",
       "-remote-branch",
       "master",
       "minimal",
@@ -175,7 +175,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-project",
-      "garnet",
+      "zircon",
       "-rebase=true",
       "refs/changes/00/100/7"
     ],
@@ -190,7 +190,7 @@
       "python",
       "-u",
       "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/garnet/patches.json",
+      "[START_DIR]/fuchsia/zircon/patches.json",
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",

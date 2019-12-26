@@ -29,8 +29,6 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    'project':
-        Property(kind=str, help='Jiri remote manifest project', default=None),
     'manifest':
         Property(kind=str, help='Jiri manifest to use'),
     'remote':
@@ -138,7 +136,7 @@ def gen_gndoc(api, packages, platform, do_zircon):
   gndoc(api, gndoc_args, 'build_arguments.md')
 
 
-def RunSteps(api, project, manifest, remote, packages, run_gndoc, do_zircon):
+def RunSteps(api, manifest, remote, packages, run_gndoc, do_zircon):
   with api.step.nest('ensure_packages'):
     with api.context(infra_steps=True):
       pkgs = api.cipd.EnsureFile()
@@ -151,7 +149,6 @@ def RunSteps(api, project, manifest, remote, packages, run_gndoc, do_zircon):
       build=api.buildbucket.build,
       manifest=manifest,
       remote=remote,
-      project=project,
   )
 
   cpu = {

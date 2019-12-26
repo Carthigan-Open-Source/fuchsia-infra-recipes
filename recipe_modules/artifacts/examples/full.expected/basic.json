@@ -134,7 +134,7 @@
       "-time",
       "-j=50",
       "-name",
-      "fuchsia",
+      "integration",
       "-remote-branch",
       "master",
       "minimal",

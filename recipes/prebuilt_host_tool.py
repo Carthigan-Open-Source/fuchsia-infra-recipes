@@ -50,8 +50,6 @@ PROPERTIES = {
         Property(kind=str, help='Board to build', default=None),
     'target':
         Property(kind=Enum(*TARGETS), help='Target to build'),
-    'project':
-        Property(kind=str, help='Jiri remote manifest project', default=None),
     'remote':
         Property(kind=str, help='Remote manifest repository'),
 }
@@ -86,7 +84,7 @@ def get_bin_path_components(api, build_dir, ninja_target):
 
 
 def RunSteps(api, cipd_pkg_prefix, cipd_pkg_name, manifest, target,
-             ninja_targets, packages, product, board, project, remote):
+             ninja_targets, packages, product, board, remote):
 
   with api.context(infra_steps=True):
     assert manifest
@@ -96,7 +94,6 @@ def RunSteps(api, cipd_pkg_prefix, cipd_pkg_name, manifest, target,
         path=api.path['start_dir'],
         manifest=manifest,
         remote=remote,
-        project=project,
         build=build)
 
     revision = str(build.input.gitiles_commit.id)

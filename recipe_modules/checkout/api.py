@@ -193,7 +193,6 @@ class CheckoutApi(recipe_api.RecipeApi):
           build=build,
           manifest=checkout_spec.manifest,
           remote=checkout_spec.remote,
-          project=checkout_spec.project,
           attributes=checkout_spec.attributes,
           is_release_version=checkout_spec.is_release_version,
       )
@@ -339,7 +338,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                            build,
                            manifest,
                            remote,
-                           project=None,
                            rebase_revision=None,
                            attributes=(),
                            is_release_version=False,
@@ -372,7 +370,8 @@ class CheckoutApi(recipe_api.RecipeApi):
           path,
           manifest,
           remote,
-          project=project,
+          # Currently all valid fuchsia checkouts use a manifest from a repo named 'integration'
+          project='integration',
           rebase_revision=rebase_revision,
           attributes=attributes,
           build_input=build.input,

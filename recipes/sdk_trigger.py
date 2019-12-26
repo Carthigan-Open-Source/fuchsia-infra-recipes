@@ -26,8 +26,6 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    'project':
-        Property(kind=str, help='Jiri remote manifest project'),
     'manifest':
         Property(kind=str, help='Jiri manifest to use'),
     'remote':
@@ -47,7 +45,7 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, project, manifest, remote, checkout_snapshot, sdk_builders):
+def RunSteps(api, manifest, remote, checkout_snapshot, sdk_builders):
   build = api.buildbucket.build
 
   sdk_id = str(build.id)
@@ -80,7 +78,6 @@ def RunSteps(api, project, manifest, remote, checkout_snapshot, sdk_builders):
         build=build,
         manifest=manifest,
         remote=remote,
-        project=project,
     )
 
   # To avoid write conflicts, only upload a snapshot if this is the top-level

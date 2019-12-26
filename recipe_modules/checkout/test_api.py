@@ -28,7 +28,7 @@ class CheckoutTestApi(recipe_test_api.RecipeTestApi):
     if not properties:
       properties = dict()
 
-    project = properties.get('checkout.project', 'garnet')
+    project = properties.get('project', 'garnet')
 
     # Create return value.
     ret = self.m.status_check.test(name, status=status)

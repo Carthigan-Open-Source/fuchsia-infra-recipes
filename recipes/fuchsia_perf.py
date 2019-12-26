@@ -39,8 +39,6 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    'project':
-        Property(kind=str, help='Jiri remote manifest project', default=None),
     'manifest':
         Property(kind=str, help='Jiri manifest to use'),
     'remote':
@@ -142,8 +140,8 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, project, manifest, remote, target, build_type, packages,
-             variants, gn_args, ninja_targets, test_pool, upload_to_dashboard,
+def RunSteps(api, manifest, remote, target, build_type, packages, variants,
+             gn_args, ninja_targets, test_pool, upload_to_dashboard,
              device_type, pave, pave_from_gcs, dashboard_masters_name,
              dashboard_bots_name, benchmarks_package, board, product,
              test_timeout_secs, gcs_bucket, debug_symbol_gcs_bucket,
@@ -155,7 +153,6 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       build=api.buildbucket.build,
       manifest=manifest,
       remote=remote,
-      project=project,
   )
 
   execution_timestamp_ms = api.time.ms_since_epoch()

@@ -38,7 +38,6 @@ def RunSteps(api):
       build=api.buildbucket.build,
       manifest='third_party/ffmpeg',
       remote='http://fuchsia.googlesource.com/integration',
-      project='third_party/ffmpeg',
   )
 
   staging_dir = api.path.mkdtemp('ffmpeg')

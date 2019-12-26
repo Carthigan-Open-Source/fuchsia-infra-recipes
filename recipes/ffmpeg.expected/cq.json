@@ -134,7 +134,7 @@
       "-time",
       "-j=50",
       "-name",
-      "third_party/ffmpeg",
+      "integration",
       "-remote-branch",
       "master",
       "third_party/ffmpeg",
@@ -178,27 +178,6 @@
       "refs/changes/00/100/7"
     ],
     "name": "checkout.jiri patch",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/jiri/jiri",
-      "update",
-      "-vv",
-      "-time",
-      "-j=50",
-      "-autoupdate=false",
-      "-attempts=3",
-      "-gc=true",
-      "-rebase-tracked",
-      "-local-manifest=true",
-      "-run-hooks=false",
-      "-fetch-packages=false"
-    ],
-    "name": "checkout.jiri update (2)",
-    "timeout": 1800,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

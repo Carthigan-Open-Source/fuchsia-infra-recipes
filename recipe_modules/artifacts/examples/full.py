@@ -18,7 +18,6 @@ def RunSteps(api):
       build=api.buildbucket.build,
       manifest='minimal',
       remote='https://fuchsia.googlesource.com/manifest',
-      project='fuchsia',
   )
   build = api.build.with_options(
       checkout=checkout,

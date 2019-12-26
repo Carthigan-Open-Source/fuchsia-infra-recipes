@@ -20,8 +20,6 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    'project':
-        Property(kind=str, help='Jiri remote manifest project', default=None),
     'manifest':
         Property(kind=str, help='Jiri manifest to use. Should include //topaz'),
     'remote':
@@ -29,14 +27,13 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, project, remote, manifest):
+def RunSteps(api, remote, manifest):
   checkout_root_dir = api.path['start_dir']
   checkout = api.checkout.fuchsia_with_options(
       path=checkout_root_dir,
       build=api.buildbucket.build,
       manifest=manifest,
       remote=remote,
-      project=project,
   )
 
   fuchsia_build_dir = checkout_root_dir.join('out', 'default')

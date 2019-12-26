@@ -26,8 +26,6 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    'project':
-        Property(kind=str, help='Manifest project name', default=None),
     'manifest':
         Property(kind=str, help='Jiri manifest to use', default=None),
     'remote':
@@ -48,7 +46,7 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, project, manifest, remote, cipd_packages):
+def RunSteps(api, manifest, remote, cipd_packages):
   with api.context(infra_steps=True):
     checkout_root = api.path['start_dir']
     checkout = api.checkout.fuchsia_with_options(
@@ -56,7 +54,6 @@ def RunSteps(api, project, manifest, remote, cipd_packages):
         build=api.buildbucket.build,
         manifest=manifest,
         remote=remote,
-        project=project,
     )
 
   project_name = api.buildbucket.build.input.gerrit_changes[0].project

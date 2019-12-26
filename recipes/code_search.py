@@ -19,11 +19,6 @@ DEPS = [
 PROPERTIES = {
     'manifest':
         Property(kind=str, help='Jiri manifest to use.', default='flower'),
-    'project':
-        Property(
-            kind=str,
-            help='Jiri remote manifest project.',
-            default='integration'),
     'remote':
         Property(
             kind=str,
@@ -39,11 +34,10 @@ PROPERTIES = {
 GENERATE_SCRIPT = 'setup.sh'
 
 
-def RunSteps(api, manifest, project, remote, super_manifest_project):
+def RunSteps(api, manifest, remote, super_manifest_project):
   api.checkout.fuchsia_with_options(
       build=api.buildbucket.build,
       manifest=manifest,
-      project=project,
       path=api.path['start_dir'],
       remote=remote,
   )

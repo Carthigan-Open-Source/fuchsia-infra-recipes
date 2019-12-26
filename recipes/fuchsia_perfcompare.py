@@ -36,8 +36,6 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    'project':
-        Property(kind=str, help='Jiri remote manifest project', default=None),
     'manifest':
         Property(kind=str, help='Jiri manifest to use'),
     'remote':
@@ -126,9 +124,9 @@ def git_log(api, git_dir):
     api.step('git log for debugging', ['git', 'log', '--max-count=10'])
 
 
-def RunSteps(api, project, manifest, remote, target, build_type, packages,
-             variants, gn_args, ninja_targets, test_pool, device_type, pave,
-             board, product, test_timeout_secs, boots_per_revision,
+def RunSteps(api, manifest, remote, target, build_type, packages, variants,
+             gn_args, ninja_targets, test_pool, device_type, pave, board,
+             product, test_timeout_secs, boots_per_revision,
              debug_symbol_gcs_bucket):
   checkout_root = api.path['start_dir'].join('fuchsia')
   checkout = api.checkout.fuchsia_with_options(
@@ -136,7 +134,6 @@ def RunSteps(api, project, manifest, remote, target, build_type, packages,
       build=api.buildbucket.build,
       manifest=manifest,
       remote=remote,
-      project=project,
   )
 
   snapshot_target = 'obj/build/images/system.snapshot'

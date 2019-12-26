@@ -18,8 +18,6 @@ DEPS = [
 ]
 
 PROPERTIES = {
-    'project':
-        Property(kind=str, help='Jiri remote manifest project', default=None),
     'manifest':
         Property(kind=str, help='Jiri manifest to use. Should include //topaz'),
     'remote':
@@ -27,13 +25,12 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, project, remote, manifest):
+def RunSteps(api, remote, manifest):
   checkout = api.checkout.fuchsia_with_options(
       path=api.path['start_dir'],
       build=api.buildbucket.build,
       manifest=manifest,
       remote=remote,
-      project=project,
   )
   licenses_path = checkout.root_dir.join('topaz', 'tools', 'check-licenses.sh')
   with api.context(cwd=checkout.root_dir):

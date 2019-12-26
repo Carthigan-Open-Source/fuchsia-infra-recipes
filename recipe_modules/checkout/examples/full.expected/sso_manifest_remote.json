@@ -65,7 +65,7 @@
       "-time",
       "-j=50",
       "-name",
-      "garnet",
+      "integration",
       "-revision",
       "HEAD",
       "minimal",
