@@ -98,7 +98,7 @@ def RunSteps(api, spec_remote):
         'if not running tests, use the fuchsia/build recipe directly')
 
   with api.step.nest('build') as presentation:
-    child_build = run_build_steps(api, presentation, spec_remote, spec_revision,
+    child_build = run_build_steps(api, presentation, spec_revision,
                                   orchestrator_id)
     child_props = json_format.MessageToDict(child_build.output.properties)
     orchestration_inputs = collect_test_orchestration_inputs(api, child_props)
@@ -115,7 +115,47 @@ def RunSteps(api, spec_remote):
   run_test_steps(api, orchestration_inputs, spec)
 
 
-def _BuildWithLed(api, builder_name, properties, presentation):
+def run_build_steps(api, presentation, spec_revision, orchestrator_id):
+  parent_properties = api.properties.thaw()
+  # These are reserved by kitchen and swarming. See
+  # https://chromium.googlesource.com/infra/infra/+/2c2389a00fcdb93d90a628f941814f2abd34428e/go/src/infra/tools/kitchen/cook.go#266
+  # and https://chromium.googlesource.com/infra/infra/+/7fcd559afa7a866a5ad039019e6ef6a91922e09c/appengine/cr-buildbucket/validation.py#36.
+  # We also should not override the 'recipe' of the child builder.
+  reject_keys = {
+      '$recipe_engine/path', '$recipe_engine/step', 'bot_id', 'path_config',
+      'buildbucket', '$recipe_engine/buildbucket', 'buildername', 'branch',
+      'repository', '$recipe_engine/runtime', 'recipe'
+  }
+  properties = {
+      key: val
+      for key, val in parent_properties.items()
+      if key and key not in reject_keys
+  }
+  properties.update({
+      'spec_revision': spec_revision,
+      'parent_id': orchestrator_id,
+  })
+  builder_name = '{}-subbuild'.format(api.buildbucket.build.builder.builder)
+  # If this task was launched by led, we launch the child with led as well.
+  # This lets us ensure that the parent and child use the same version of
+  # the recipes code. That is a requirement for testing this recipe, as well as
+  # for avoiding the need to do soft transitions when updating the interface
+  # between the parent and child recipes.
+  if api.led.launched_by_led:
+    output_build, build_url = build_with_led(api, builder_name, properties,
+                                             presentation)
+  else:
+    output_build, build_url = build_with_buildbucket(api, builder_name,
+                                                     properties)
+  presentation.links[builder_name] = build_url
+  if output_build.status == common_pb2.INFRA_FAILURE:
+    raise api.step.InfraFailure('build raised infra failure')
+  if output_build.status != common_pb2.SUCCESS:
+    raise api.step.StepFailure('build failed')
+  return output_build
+
+
+def build_with_led(api, builder_name, properties, presentation):
   parent = api.buildbucket.build.builder
   led_data = api.led(
       'get-builder',
@@ -148,7 +188,7 @@ def _BuildWithLed(api, builder_name, properties, presentation):
   return build_proto, url
 
 
-def _BuildWithBuildBucket(api, builder_name, properties):
+def build_with_buildbucket(api, builder_name, properties):
   req = api.buildbucket.schedule_request(
       builder=builder_name,
       properties=properties,
@@ -162,45 +202,6 @@ def _BuildWithBuildBucket(api, builder_name, properties):
                                                timeout=24 * 60 * 60,
                                                step_name='collect')
   return builds_dict[build_id], 'https://ci.chromium.org/b/%s' % build_id
-
-
-def run_build_steps(api, presentation, spec_remote, spec_revision,
-                    orchestrator_id):
-  parent_properties = api.properties.thaw()
-  # These are reserved by kitchen and swarming. See
-  # https://chromium.googlesource.com/infra/infra/+/2c2389a00fcdb93d90a628f941814f2abd34428e/go/src/infra/tools/kitchen/cook.go#266
-  # and https://chromium.googlesource.com/infra/infra/+/7fcd559afa7a866a5ad039019e6ef6a91922e09c/appengine/cr-buildbucket/validation.py#36.
-  # We also should not override the 'recipe' of the child builder.
-  reject_keys = {
-      '$recipe_engine/path', '$recipe_engine/step', 'bot_id', 'path_config',
-      'buildbucket', '$recipe_engine/buildbucket', 'buildername', 'branch',
-      'repository', '$recipe_engine/runtime', 'recipe'
-  }
-  properties = {
-      key: val
-      for key, val in parent_properties.items()
-      if key and key not in reject_keys
-  }
-  properties.update({
-      'spec_revision': spec_revision,
-      'parent_id': orchestrator_id,
-  })
-  builder_name = '{}-subbuild'.format(api.buildbucket.build.builder.builder)
-  # If this task was launched by led, we launch the child with led as well.
-  # This lets us ensure that the parent and child use the same version of
-  # the recipes code, which is needed for testing.
-  if api.led.launched_by_led:
-    output_build, build_url = _BuildWithLed(api, builder_name, properties,
-                                            presentation)
-  else:
-    output_build, build_url = _BuildWithBuildBucket(api, builder_name,
-                                                    properties)
-  presentation.links[builder_name] = build_url
-  if output_build.status == common_pb2.INFRA_FAILURE:
-    raise api.step.InfraFailure('build raised infra failure')
-  if output_build.status != common_pb2.SUCCESS:
-    raise api.step.StepFailure('build failed')
-  return output_build
 
 
 def run_test_steps(api, orchestration_inputs, spec):
