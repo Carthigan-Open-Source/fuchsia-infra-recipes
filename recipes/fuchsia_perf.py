@@ -207,7 +207,7 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
       test_timeout_secs,
       pave,
       default_service_account=test_task_service_account,
-      pave_from_gcs=True)
+  )
   # Must be done after testing.shard_requests() is called, because that
   # modifies the filesystem images. TODO(garymm,joshuaseaton): once legacy_qemu
   # code paths are removed, remove this comment as it will become false.

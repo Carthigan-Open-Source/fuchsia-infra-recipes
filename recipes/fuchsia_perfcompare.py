@@ -202,7 +202,6 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
           test_pool,
           test_timeout_secs,
           pave,
-          pave_from_gcs=True,
           default_service_account=test_task_service_account,
       )
       # Must be done after testing.shard_requests() is called, because that

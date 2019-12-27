@@ -69,14 +69,12 @@ PROPERTIES = {
         Property(kind=bool, help='Whether to use runtests', default=False),
     'variants':
         Property(kind=list, help='GN variants', default=[]),
-    'pave_from_gcs':
-        Property(kind=bool, help='Whether to pave from GCS', default=True),
 }
 
 
 def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
              collect_timeout_secs, deprecated, per_test_timeout_secs,
-             use_runtests, variants, pave_from_gcs):
+             use_runtests, variants):
 
   # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
   checkout_root = api.path['start_dir']
@@ -102,7 +100,6 @@ def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
       collect_timeout_secs=collect_timeout_secs,
       per_test_timeout_secs=per_test_timeout_secs,
       use_runtests=use_runtests,
-      pave_from_gcs=pave_from_gcs,
       default_service_account='default_service_account',
   )
 
@@ -115,7 +112,6 @@ def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
         test_spec.timeout_secs,
         test_spec.pave,
         default_service_account=test_spec.default_service_account,
-        pave_from_gcs=test_spec.pave_from_gcs,
     )
     assert len(shard_requests) == 1
   else:
@@ -134,8 +130,7 @@ def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
         build_results, api.buildbucket.build, test_spec.per_test_timeout_secs,
         test_spec.pool, shards, test_spec.swarming_expiration_timeout_secs,
         test_spec.swarming_io_timeout_secs, test_spec.use_runtests,
-        test_spec.default_service_account, test_spec.pave_from_gcs,
-        test_spec.timeout_secs)
+        test_spec.default_service_account, test_spec.timeout_secs)
 
 
 def GenTests(api):
@@ -154,7 +149,6 @@ def GenTests(api):
       device_type='QEMU',
       per_test_timeout_secs=1,
       test_in_shards=False,
-      pave_from_gcs=True,
       variants=['host-asan', 'asan'],
   )
   yield test('deprecated_aemu') + api.properties(
@@ -162,7 +156,6 @@ def GenTests(api):
       device_type='AEMU',
       per_test_timeout_secs=1,
       test_in_shards=False,
-      pave_from_gcs=True,
       variants=['host-asan', 'asan'],
   )
 
@@ -171,14 +164,12 @@ def GenTests(api):
       pave=True,
       device_type='DEVICE TYPE',
       test_in_shards=False,
-      pave_from_gcs=True,
   )
   yield test('deprecated_non_emu_netboot') + api.properties(
       deprecated=True,
       pave=False,
       device_type='DEVICE TYPE',
       test_in_shards=False,
-      pave_from_gcs=False,
   )
 
   yield test('not-emu') + api.properties(
@@ -187,16 +178,8 @@ def GenTests(api):
       use_runtests=True,
       per_test_timeout_secs=1,
       variants=['host-asan', 'asan'],
-      pave_from_gcs=True)
-
-  yield test('qemu') + api.properties(
-      per_test_timeout_secs=1,
-      pave_from_gcs=False,
   )
 
-  yield test('qemu_pave_from_gcs') + api.properties(
-      per_test_timeout_secs=1,
-      pave_from_gcs=True,
-  )
+  yield test('qemu') + api.properties(per_test_timeout_secs=1,)
 
   yield test('aemu') + api.properties(device_type='AEMU',)
