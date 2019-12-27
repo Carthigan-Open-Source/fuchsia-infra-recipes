@@ -18,7 +18,9 @@ DEVICES = [
 ]
 
 DEPS = [
+    'fuchsia/artifacts',
     'fuchsia/build',
+    'fuchsia/buildbucket_util',
     'fuchsia/checkout',
     'fuchsia/fuchsia',
     'fuchsia/testing',
@@ -100,6 +102,15 @@ PROPERTIES = {
         Property(
             kind=str,
             help='GCS bucket to upload to and read debug symbols from'),
+    'artifact_gcs_bucket':
+        Property(
+            kind=str,
+            help='GCS bucket to upload to and read build artifacts from'),
+    'test_task_service_account':
+        Property(
+            kind=str,
+            help='The service account to run test tasks with',
+            default=''),
 }
 
 
@@ -127,7 +138,8 @@ def git_log(api, git_dir):
 def RunSteps(api, manifest, remote, target, build_type, packages, variants,
              gn_args, ninja_targets, test_pool, device_type, pave, board,
              product, test_timeout_secs, boots_per_revision,
-             debug_symbol_gcs_bucket):
+             debug_symbol_gcs_bucket, artifact_gcs_bucket,
+             test_task_service_account):
   checkout_root = api.path['start_dir'].join('fuchsia')
   checkout = api.checkout.fuchsia_with_options(
       path=checkout_root,
@@ -178,6 +190,11 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
       # Copy the results data into the logs.
       api.step('binary size data', ['cat', snapshot_file])
 
+      # Must be set before testing.shard_requests() is called.
+      api.artifacts.gcs_bucket = artifact_gcs_bucket
+      # The uuid is used for the namespace so append before_or_after to it to
+      # use different namespaces for the before artifacts and after artifacts.
+      api.artifacts.uuid = '%s/%s' % (api.buildbucket_util.id, before_or_after)
       shard_requests = api.testing_requests.deprecated_shard_requests(
           build,
           test_cmds,
@@ -185,7 +202,14 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
           test_pool,
           test_timeout_secs,
           pave,
-          pave_from_gcs=False)
+          pave_from_gcs=True,
+          default_service_account=test_task_service_account,
+      )
+      # Must be done after testing.shard_requests() is called, because that
+      # modifies the filesystem images. TODO(garymm,joshuaseaton): once legacy_qemu
+      # code paths are removed, remove this comment as it will become false.
+      api.artifacts.upload('upload artifacts', build)
+
       orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
           build, shard_requests)
       collect_funcs = []
@@ -306,6 +330,8 @@ def GenTests(api):
           run_tests=True,
           boots_per_revision=2,
           debug_symbol_gcs_bucket='debug-symbols',
+          artifact_gcs_bucket='fuchsia-infra-artifacts',
+          test_task_service_account='service_account',
       ),
       clear_default_steps=True,
       steps=testing_steps(),

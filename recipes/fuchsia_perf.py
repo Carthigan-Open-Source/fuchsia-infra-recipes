@@ -17,6 +17,7 @@ TARGETS = ['arm64', 'x64']
 BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 
 DEPS = [
+    'fuchsia/artifacts',
     'fuchsia/build',
     'fuchsia/buildbucket_util',
     'fuchsia/catapult',
@@ -85,11 +86,6 @@ PROPERTIES = {
             help='Whether to pave images the device for testing. (Ignored if'
             ' device_type == QEMU)',
             default=True),
-    'pave_from_gcs':
-        Property(
-            kind=bool,
-            help='Whether to pave with images from GCS.',
-            default=False),
 
     # Each layer should have a Fuchsia package containing a single benchmarks.sh which
     # runs all benchmarks.  For more information, see the following documentation:
@@ -132,20 +128,24 @@ PROPERTIES = {
         Property(
             kind=str,
             help='GCS bucket to upload to and read debug symbols from'),
-    'default_service_account':
+    'artifact_gcs_bucket':
         Property(
             kind=str,
-            help='The default service account to run test tasks with',
+            help='GCS bucket to upload to and read build artifacts from'),
+    'test_task_service_account':
+        Property(
+            kind=str,
+            help='The service account to run test tasks with',
             default=''),
 }
 
 
 def RunSteps(api, manifest, remote, target, build_type, packages, variants,
              gn_args, ninja_targets, test_pool, upload_to_dashboard,
-             device_type, pave, pave_from_gcs, dashboard_masters_name,
-             dashboard_bots_name, benchmarks_package, board, product,
-             test_timeout_secs, gcs_bucket, debug_symbol_gcs_bucket,
-             default_service_account):
+             device_type, pave, dashboard_masters_name, dashboard_bots_name,
+             benchmarks_package, board, product, test_timeout_secs, gcs_bucket,
+             debug_symbol_gcs_bucket, artifact_gcs_bucket,
+             test_task_service_account):
   test_timeout_secs = int(test_timeout_secs)
   checkout_root = api.path['start_dir'].join('fuchsia')
   checkout = api.checkout.fuchsia_with_options(
@@ -196,6 +196,9 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
 
   build.upload_debug_symbols(debug_symbol_gcs_bucket=debug_symbol_gcs_bucket)
 
+  # Must be set before testing.shard_requests() is called.
+  api.artifacts.gcs_bucket = artifact_gcs_bucket
+  api.artifacts.uuid = api.buildbucket_util.id
   shard_requests = api.testing_requests.deprecated_shard_requests(
       build,
       test_cmds,
@@ -203,8 +206,12 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
       test_pool,
       test_timeout_secs,
       pave,
-      default_service_account=default_service_account,
-      pave_from_gcs=pave_from_gcs)
+      default_service_account=test_task_service_account,
+      pave_from_gcs=True)
+  # Must be done after testing.shard_requests() is called, because that
+  # modifies the filesystem images. TODO(garymm,joshuaseaton): once legacy_qemu
+  # code paths are removed, remove this comment as it will become false.
+  api.artifacts.upload('upload artifacts', build)
 
   orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
       build, shard_requests)
@@ -270,8 +277,10 @@ def GenTests(api):
           dashboard_masters_name='fuchsia.ci',
           dashboard_bots_name='topaz-builder',
           debug_symbol_gcs_bucket='debug-symbols',
+          artifact_gcs_bucket='fuchsia-infra-artifacts',
           benchmarks_package='topaz_benchmarks',
           run_tests=True,
+          test_task_service_account='service_account',
       ),
       tests_json=tests_json,
       steps=[
@@ -286,8 +295,10 @@ def GenTests(api):
           dashboard_masters_name='fuchsia.ci',
           dashboard_bots_name='topaz-builder',
           debug_symbol_gcs_bucket='debug-symbols',
+          artifact_gcs_bucket='fuchsia-infra-artifacts',
           benchmarks_package='topaz_benchmarks',
           run_tests=True,
+          test_task_service_account='service_account',
       ),
       tests_json=tests_json,
       steps=[
@@ -308,7 +319,9 @@ def GenTests(api):
           dashboard_masters_name='fuchsia.try',
           dashboard_bots_name='topaz-builder',
           debug_symbol_gcs_bucket='debug-symbols',
+          artifact_gcs_bucket='fuchsia-infra-artifacts',
           benchmarks_package='topaz_benchmarks',
+          test_task_service_account='service_account',
       ),
       tests_json=tests_json,
       steps=[
@@ -322,9 +335,11 @@ def GenTests(api):
           dashboard_masters_name='fuchsia.ci',
           dashboard_bots_name='topaz-builder',
           debug_symbol_gcs_bucket='debug-symbols',
+          artifact_gcs_bucket='fuchsia-infra-artifacts',
           benchmarks_package='topaz_benchmarks',
           run_tests=True,
           device_type='Intel NUC Kit NUC7i5DNHE',
+          test_task_service_account='service_account',
       ),
       tests_json=tests_json,
       steps=[
@@ -339,8 +354,10 @@ def GenTests(api):
           dashboard_masters_name='fuchsia.ci',
           dashboard_bots_name='topaz-builder',
           debug_symbol_gcs_bucket='debug-symbols',
+          artifact_gcs_bucket='fuchsia-infra-artifacts',
           benchmarks_package='topaz_benchmarks',
           run_tests=True,
+          test_task_service_account='service_account',
       ),
       tests_json=tests_json,
       steps=[
