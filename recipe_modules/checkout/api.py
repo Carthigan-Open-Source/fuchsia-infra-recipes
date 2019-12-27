@@ -14,7 +14,7 @@ from . import patch
 # uploader code in google3.
 # It's a monotonic integer that corresponds to integration revisions so we
 # can stuff our results into systems that expect Piper changelist numbers.
-REVISION_COUNT_PROPERTY = 'integration revision count'
+REVISION_COUNT_PROPERTY = 'integration-revision-count'
 
 
 class CheckoutResults(object):

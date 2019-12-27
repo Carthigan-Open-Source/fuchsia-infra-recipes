@@ -419,7 +419,7 @@
     "cmd": [],
     "name": "upload checkout results",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@integration revision count@1@@@"
+      "@@@SET_BUILD_PROPERTY@integration-revision-count@1@@@"
     ]
   },
   {

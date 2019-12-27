@@ -456,7 +456,7 @@ def GenTests(api):
               build=ci_build_message(
                   api=api,
                   output_props={
-                      'integration revision count': 1,
+                      'integration-revision-count': 1,
                       'test_orchestration_inputs_hash': 'abc',
                   },
                   status='SUCCESS',
@@ -483,7 +483,7 @@ def GenTests(api):
               build=ci_build_message(
                   api=api,
                   output_props={
-                      'integration revision count': 1,
+                      'integration-revision-count': 1,
                       'test_orchestration_inputs_hash': 'abc',
                   },
                   status='SUCCESS',
@@ -518,7 +518,7 @@ def GenTests(api):
               build=ci_build_message(
                   api=api,
                   output_props={
-                      'integration revision count': 1,
+                      'integration-revision-count': 1,
                       'test_orchestration_inputs_hash': 'abc',
                   },
                   status='FAILURE',
@@ -537,7 +537,7 @@ def GenTests(api):
               build=ci_build_message(
                   api=api,
                   output_props={
-                      'integration revision count': 1,
+                      'integration-revision-count': 1,
                       'test_orchestration_inputs_hash': 'abc',
                   },
                   status='INFRA_FAILURE',
