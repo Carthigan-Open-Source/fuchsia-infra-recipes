@@ -26,6 +26,9 @@ TEST_FS_PCI_ADDR = '06.0'
 
 _PRIVATE_KEY_PATH = 'private_key'
 
+# The version of catalyst to use.
+CATALYST_CIPD_REVISION = "git_revision:295333a364125f7000db9bdd7780f781ac8931d7"
+
 
 class _TaskRequester(object):
   """Creates requests for swarming tasks that run tests."""
@@ -112,6 +115,18 @@ class _TaskRequester(object):
     image_manifest = '%s/%s' % (self._api.artifacts.image_url(), IMAGES_JSON)
 
     if shard.targets_fuchsia:
+      # Construct the catalyst command.
+      ensure_file.add_package('fuchsia/infra/catalyst/${platform}', CATALYST_CIPD_REVISION)
+      cmd.extend([
+        './catalyst',
+        '-images', image_manifest,
+        '-bootserver', './bootserver_new',
+      ])
+      if not is_emu_type:
+        # If this test shard runs on physical devices, catalyst needs to be given
+        # the botanist device config.
+        cmd.extend(['-config', BOTANIST_DEVICE_CONFIG])
+
       botanist_cmd = [
           './botanist',
           '-level', BOTANIST_LOG_LEVEL,
