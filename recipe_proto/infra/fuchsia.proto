@@ -211,5 +211,9 @@ message Fuchsia {
 
     // Whether or not to pave using images from GCS.
     bool pave_from_gcs = 18;
+
+    // Whether the test task needs to require a device with serial, QEMU
+    // conventionally always having 'serial' enabled.
+    bool targets_serial = 19;
   }
 }

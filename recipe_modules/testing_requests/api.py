@@ -32,7 +32,8 @@ class _TaskRequester(object):
 
   def __init__(self, api, buildbucket_build, per_test_timeout_secs, pool,
                swarming_expiration_timeout_secs, swarming_io_timeout_secs,
-               timeout_secs, use_runtests, default_service_account):
+               timeout_secs, use_runtests, default_service_account,
+               targets_serial):
     self._api = api
     self._buildbucket_build = buildbucket_build
     self._per_test_timeout_secs = per_test_timeout_secs
@@ -42,6 +43,7 @@ class _TaskRequester(object):
     self._timeout_secs = timeout_secs
     self._use_runtests = use_runtests
     self._default_service_account = default_service_account
+    self._targets_serial = targets_serial
 
   def request(self, shard, build_results):
     # Copy since we modify it for each shard.
@@ -103,6 +105,8 @@ class _TaskRequester(object):
       # To take advantage of KVM, we execute QEMU-arm tasks on arm hardware.
       test_bot_cpu = build_results.target
     else:
+      if self._targets_serial:
+        dimensions['serial'] = '1'
       dimensions.update(shard.dimensions)
 
     image_manifest = '%s/%s' % (self._api.artifacts.image_url(), IMAGES_JSON)
@@ -265,7 +269,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       default_service_account=None,
       # TODO(garymm): Remove default value.
       # We should always get this from a spec.
-      timeout_secs=40 * 60):
+      timeout_secs=40 * 60,
+      targets_serial=False):
     """Returns a _ShardTaskRequest for each shard in build_artifact.shards.
 
     Args:
@@ -282,6 +287,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         test task with. This is required for fetching images from GCS.
       timeout_secs (int): The amount of seconds to wait for the tests to execute
         before giving up.
+      targets_serial (bool): Whether the task should target a bot with serial
+        enabled.
     """
     # Embed the authorized key into the appropriate ZBI. This enabled us to SSH
     # into QEMU, in which case we are unable to supply the key at pave-time (as
@@ -311,6 +318,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         timeout_secs=timeout_secs,
         use_runtests=use_runtests,
         default_service_account=default_service_account,
+        targets_serial=targets_serial,
     )
     shard_requests = []
     for s in shards:

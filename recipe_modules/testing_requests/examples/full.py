@@ -101,6 +101,7 @@ def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
       per_test_timeout_secs=per_test_timeout_secs,
       use_runtests=use_runtests,
       default_service_account='default_service_account',
+      targets_serial=True,
   )
 
   if deprecated:
@@ -130,7 +131,8 @@ def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
         build_results, api.buildbucket.build, test_spec.per_test_timeout_secs,
         test_spec.pool, shards, test_spec.swarming_expiration_timeout_secs,
         test_spec.swarming_io_timeout_secs, test_spec.use_runtests,
-        test_spec.default_service_account, test_spec.timeout_secs)
+        test_spec.default_service_account, test_spec.timeout_secs,
+        test_spec.targets_serial)
 
 
 def GenTests(api):
