@@ -121,7 +121,8 @@ class SpecApi(recipe_api.RecipeApi):
             cmd=cmd,
             stdin=self.m.raw_io.input_text(data=build_msg),
             stdout=self.m.raw_io.output(),
-            ok_ret=(0, 2)  # 0 = ok, 2 = file not found.
+            ok_ret=(0, 2),  # 0 = ok, 2 = file not found.
+            timeout=10 * 60,
         )
 
       if step_result.retcode == 2:
