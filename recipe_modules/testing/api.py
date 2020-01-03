@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 import collections
+import operator
 
 import attr
 
@@ -404,20 +405,21 @@ def create_task(api, *args, **kwargs):
         attempt (Attempt): the Attempt to present
       """
       del kwargs, parent_step  # Unused.
-      with api.step.nest('%s (%s)' % (self.name, attempt.name)) as step:
+      with api.step.nest('%s (%s)' % (self.name, attempt.name)) as presentation:
         self._present(
-            step, attempt, show_failures_in_red=False, show_passed=False)
+            presentation,
+            attempt,
+            show_failures_in_red=False,
+            show_passed=False)
 
-    def present_attempt(self, task_step, attempt, category=None):
+    def present_attempt(self, _, attempt, category=None):
       """Present an Attempt when summarizing results at the end of the run.
 
       Args:
-        task_step (Step): assuming present() was not overridden, this will
-          always be a step titled after the current task
         attempt (Attempt): the Attempt to present
+        category (str): the group of tasks ('passes', 'failures', or
+          'flakes') that this attempt should be presented under
       """
-      del task_step  # Unused.
-
       show_failures_in_red = True
       # The 'passes' category includes all attempts of all tasks that
       # eventually passed, so it includes some failures. Show those in
@@ -428,25 +430,25 @@ def create_task(api, *args, **kwargs):
       if category == 'passes':
         show_failures_in_red = False
 
-      with api.step.nest(
-          '%s (%s)' %
-          (attempt.name, 'pass' if attempt.success else 'fail')) as step:
+      name = '%s (%s)' % (attempt.name, 'pass' if attempt.success else 'fail')
+      with api.step.nest(name) as presentation:
         if show_failures_in_red and not attempt.success:
-          step.status = self._api.step.FAILURE
+          presentation.status = self._api.step.FAILURE
         self._present(
-            step,
+            presentation,
             attempt,
             show_failures_in_red=show_failures_in_red,
             show_passed=True,
         )
 
-    def _present(self, step, attempt, show_failures_in_red, show_passed):
+    def _present(self, presentation, attempt, show_failures_in_red,
+                 show_passed):
       """Present an Attempt.
 
       Choosing to do largely the same thing for both kinds of presentations.
 
       Args:
-        step (Step): parent step
+        presentation (StepPresentation): where to present the attempt info
         attempt (api.swarming_retry.Attempt): object to present
         show_failures_in_red (bool): show failures in red (for final
             'flakes' and 'failures' steps) or not (for 'launch/collect'
@@ -457,16 +459,18 @@ def create_task(api, *args, **kwargs):
       Note: the 'passes' step can have failures underneath it because the
       first attempt can fail but the retry passed.
       """
+      if attempt.result.duration_secs:
+        presentation.step_text = nice_time(attempt.result.duration_secs)
 
-      step.presentation.links['swarming task'] = attempt.task_ui_link
+      presentation.presentation.links['swarming task'] = attempt.task_ui_link
       if attempt.task_outputs_link:
-        step.presentation.links['task outputs'] = attempt.task_outputs_link
+        presentation.links['task outputs'] = attempt.task_outputs_link
 
       if attempt.failure_reason:
-        step.presentation.step_summary_text = attempt.failure_reason
+        presentation.step_summary_text = attempt.failure_reason
 
       for log, data in attempt.logs.iteritems():
-        step.presentation.logs[log] = data
+        presentation.logs[log] = data
 
       if attempt.test_results:
         test_results = attempt.test_results
@@ -474,7 +478,7 @@ def create_task(api, *args, **kwargs):
         # Log the contents of each output file mentioned in the summary.
         # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
         for name, path in test_results.summary.get('outputs', {}).iteritems():
-          step.presentation.logs[name] = test_results.outputs[path].split('\n')
+          presentation.logs[name] = test_results.outputs[path].split('\n')
 
         for test, output in test_results.failed_test_outputs.iteritems():
           self._report_test_result(
@@ -500,7 +504,9 @@ def create_task(api, *args, **kwargs):
       ]:
         if log_name in attempt.result.outputs:
           self._present_output_file(
-              name=log_name, path=attempt.result.outputs[log_name], step=step)
+              name=log_name,
+              path=attempt.result.outputs[log_name],
+              step=presentation)
 
     def _report_test_result(self,
                             test,
@@ -1028,3 +1034,30 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     else:
       status = self.m.step.EXCEPTION
     presentation.status = status
+
+
+def product(nums):
+  return reduce(operator.mul, nums)
+
+
+def nice_time(seconds):
+  """Returns a human-readable duration given a number of seconds.
+
+  For example: 3605 seconds => '1h 5s'
+  """
+  units = [
+      ('d', 24),
+      ('h', 60),
+      ('m', 60),
+      ('s', 1),
+  ]
+
+  result_parts = []
+  divisor = product(unit_size for _, unit_size in units)
+  for unit_abbrev, unit_size in units:
+    count, seconds = divmod(seconds, divisor)
+    if count > 0:
+      result_parts.append('%d%s' % (count, unit_abbrev))
+    divisor /= unit_size
+
+  return ' '.join(result_parts)

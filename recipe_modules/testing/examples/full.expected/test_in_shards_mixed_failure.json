@@ -2364,6 +2364,7 @@
     "name": "launch/collect.0.passed tasks.fuchsia-0000 (attempt 0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_LOG_LINE@summary.json@{@@@",
       "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
       "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
@@ -2453,6 +2454,7 @@
     "name": "launch/collect.0.failed tasks.fuchsia-0001 (attempt 0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@2 test(s) failed@@@",
       "@@@STEP_LOG_LINE@summary.json@{@@@",
       "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
@@ -2556,6 +2558,7 @@
     "name": "launch/collect.0.failed tasks.fuchsia-0002 (attempt 0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@timed out@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
@@ -2611,6 +2614,7 @@
     "name": "launch/collect.0.failed tasks.fuchsia-0003 (attempt 0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@2 test(s) failed@@@",
       "@@@STEP_LOG_LINE@summary.json@{@@@",
       "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
@@ -3204,6 +3208,7 @@
     "name": "launch/collect.1.passed tasks.fuchsia-0003 (attempt 1)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_LOG_LINE@summary.json@{@@@",
       "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
       "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
@@ -3295,6 +3300,7 @@
     "name": "launch/collect.1.failed tasks.fuchsia-0001 (attempt 1)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@2 test(s) failed@@@",
       "@@@STEP_LOG_LINE@summary.json@{@@@",
       "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
@@ -3396,6 +3402,7 @@
     "name": "launch/collect.1.failed tasks.fuchsia-0002 (attempt 1)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@timed out@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
@@ -3465,6 +3472,7 @@
     "name": "passes.fuchsia-0000.attempt 0 (pass)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_LOG_LINE@summary.json@{@@@",
       "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
       "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
@@ -3555,6 +3563,7 @@
     "name": "passes.fuchsia-0003.attempt 0 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@2 test(s) failed@@@",
       "@@@STEP_LOG_LINE@summary.json@{@@@",
       "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
@@ -3658,6 +3667,7 @@
     "name": "passes.fuchsia-0003.attempt 1 (pass)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_LOG_LINE@summary.json@{@@@",
       "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
       "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
@@ -3757,6 +3767,7 @@
     "name": "flakes.fuchsia-0003.attempt 0 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@2 test(s) failed@@@",
       "@@@STEP_LOG_LINE@summary.json@{@@@",
       "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
@@ -3863,6 +3874,7 @@
     "name": "flakes.fuchsia-0003.attempt 1 (pass)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_LOG_LINE@summary.json@{@@@",
       "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
       "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
@@ -3964,6 +3976,7 @@
     "name": "failures.fuchsia-0001.attempt 0 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@2 test(s) failed@@@",
       "@@@STEP_LOG_LINE@summary.json@{@@@",
       "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
@@ -4070,6 +4083,7 @@
     "name": "failures.fuchsia-0001.attempt 1 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@2 test(s) failed@@@",
       "@@@STEP_LOG_LINE@summary.json@{@@@",
       "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
@@ -4182,6 +4196,7 @@
     "name": "failures.fuchsia-0002.attempt 0 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@timed out@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
@@ -4238,6 +4253,7 @@
     "name": "failures.fuchsia-0002.attempt 1 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@timed out@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",

@@ -1634,6 +1634,7 @@
     "name": "launch/collect.0.failed tasks.multiplied:fuchsia-0000 (attempt 0)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@2 test(s) failed@@@",
       "@@@STEP_LOG_LINE@summary.json@{@@@",
       "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
@@ -1765,6 +1766,7 @@
     "name": "failures.multiplied:fuchsia-0000.attempt 0 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@2 test(s) failed@@@",
       "@@@STEP_LOG_LINE@summary.json@{@@@",
       "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
