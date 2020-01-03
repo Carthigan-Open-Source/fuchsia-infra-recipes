@@ -315,7 +315,7 @@
       "[CLEANUP]/goma"
     ],
     "cwd": "[CLEANUP]/goma",
-    "name": "build toolchain image for linux_amd64.copy goma docker configurations.docker build Dockerfile_fuchsia_toolchain_linux_amd64",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.docker build gcr.io/goma-fuchsia/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -484,7 +484,7 @@
       "[CLEANUP]/goma"
     ],
     "cwd": "[CLEANUP]/goma",
-    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.docker build [CLEANUP]/goma/Dockerfile_fuchsia_toolchain_push_test",
+    "name": "build toolchain image for linux_amd64.copy goma docker configurations.push toolchain to goma.docker build gcr.io/goma-fuchsia/fuchsia_linux/clang-56e9b608ad3a42d59cd4521b0eb495388261c67e-linux_amd64_test",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

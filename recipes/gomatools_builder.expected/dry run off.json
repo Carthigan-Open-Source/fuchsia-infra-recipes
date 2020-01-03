@@ -1,45 +1,29 @@
 [
   {
-    "cmd": [],
-    "name": "ensure go"
-  },
-  {
     "cmd": [
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd/go",
+      "[START_DIR]/cipd",
       "-ensure-file",
-      "infra/go/${platform} latest",
+      "infra/tools/protoc/linux-amd64 protobuf_version:v3.8.0",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "infra_step": true,
-    "name": "ensure go.ensure_installed",
+    "name": "ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/go/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-protobuf_version\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/protoc/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/go/bin/go",
-      "version"
-    ],
-    "env": {
-      "GOROOT": "[START_DIR]/cipd/go"
-    },
-    "name": "go version"
   },
   {
     "cmd": [
@@ -51,7 +35,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/gopath/src/go.chromium.org/goma/server"
+      "[START_DIR]/go/src/go.chromium.org/goma/server"
     ],
     "infra_step": true,
     "name": "makedirs"
@@ -61,7 +45,7 @@
       "git",
       "init"
     ],
-    "cwd": "[CLEANUP]/gopath/src/go.chromium.org/goma/server",
+    "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "name": "git init"
   },
   {
@@ -72,7 +56,7 @@
       "origin",
       "https://chromium.googlesource.com/infra/goma/server"
     ],
-    "cwd": "[CLEANUP]/gopath/src/go.chromium.org/goma/server",
+    "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "name": "git remote"
   },
   {
@@ -91,7 +75,7 @@
       "0777",
       "[CACHE]/git/chromium.googlesource.com-infra-goma-server"
     ],
-    "cwd": "[CLEANUP]/gopath/src/go.chromium.org/goma/server",
+    "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "infra_step": true,
     "name": "cache.makedirs",
     "~followup_annotations": [
@@ -162,9 +146,9 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/gopath/src/go.chromium.org/goma/server/.git/objects/info"
+      "[START_DIR]/go/src/go.chromium.org/goma/server/.git/objects/info"
     ],
-    "cwd": "[CLEANUP]/gopath/src/go.chromium.org/goma/server",
+    "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "infra_step": true,
     "name": "cache.makedirs object/info",
     "~followup_annotations": [
@@ -180,9 +164,9 @@
       "/path/to/tmp/json",
       "copy",
       "[CACHE]/git/chromium.googlesource.com-infra-goma-server/objects\n",
-      "[CLEANUP]/gopath/src/go.chromium.org/goma/server/.git/objects/info/alternates"
+      "[START_DIR]/go/src/go.chromium.org/goma/server/.git/objects/info/alternates"
     ],
-    "cwd": "[CLEANUP]/gopath/src/go.chromium.org/goma/server",
+    "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "infra_step": true,
     "name": "cache.alternates",
     "~followup_annotations": [
@@ -199,7 +183,7 @@
       "origin",
       "master"
     ],
-    "cwd": "[CLEANUP]/gopath/src/go.chromium.org/goma/server",
+    "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "name": "git fetch"
   },
   {
@@ -209,7 +193,7 @@
       "-f",
       "FETCH_HEAD"
     ],
-    "cwd": "[CLEANUP]/gopath/src/go.chromium.org/goma/server",
+    "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "name": "git checkout"
   },
   {
@@ -218,7 +202,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[CLEANUP]/gopath/src/go.chromium.org/goma/server",
+    "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "name": "git rev-parse"
   },
   {
@@ -229,7 +213,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[CLEANUP]/gopath/src/go.chromium.org/goma/server",
+    "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "name": "git clean"
   },
   {
@@ -242,7 +226,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[CLEANUP]/gopath/src/go.chromium.org/goma/server",
+    "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "name": "submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -255,7 +239,7 @@
       "update",
       "--init"
     ],
-    "cwd": "[CLEANUP]/gopath/src/go.chromium.org/goma/server",
+    "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "name": "submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -273,14 +257,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/gopath/src/go.chromium.org/goma/server/cmd"
+      "[START_DIR]/go/src/go.chromium.org/goma/server/cmd"
     ],
     "infra_step": true,
     "name": "build gomatools.list gomatools binaries",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/gopath/src/go.chromium.org/goma/server/cmd/auth_server@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/gopath/src/go.chromium.org/goma/server/cmd/setup_cmd@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/go/src/go.chromium.org/goma/server/cmd/auth_server@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/go/src/go.chromium.org/goma/server/cmd/setup_cmd@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -302,13 +286,13 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[CLEANUP]/gopath/src/go.chromium.org/goma/server",
+    "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "env": {
       "GO111MODULE": "on",
       "GOARCH": "amd64",
-      "GOCACHE": "[CLEANUP]/gopath/.cache/go-build",
+      "GOCACHE": "[START_DIR]/go/.cache/go-build",
       "GOOS": "linux",
-      "GOPATH": "[CLEANUP]/gopath"
+      "GOPATH": "[START_DIR]/go"
     },
     "infra_step": true,
     "name": "build gomatools.ensure go.ensure_installed",
@@ -333,13 +317,13 @@
       "install",
       "go.chromium.org/goma/server/cmd/auth_server"
     ],
-    "cwd": "[CLEANUP]/gopath/src/go.chromium.org/goma/server",
+    "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "env": {
       "GO111MODULE": "on",
       "GOARCH": "amd64",
-      "GOCACHE": "[CLEANUP]/gopath/.cache/go-build",
+      "GOCACHE": "[START_DIR]/go/.cache/go-build",
       "GOOS": "linux",
-      "GOPATH": "[CLEANUP]/gopath",
+      "GOPATH": "[START_DIR]/go",
       "GOROOT": "[START_DIR]/cipd/go"
     },
     "name": "build gomatools.build auth_server",
@@ -365,13 +349,13 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[CLEANUP]/gopath/src/go.chromium.org/goma/server",
+    "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "env": {
       "GO111MODULE": "on",
       "GOARCH": "amd64",
-      "GOCACHE": "[CLEANUP]/gopath/.cache/go-build",
+      "GOCACHE": "[START_DIR]/go/.cache/go-build",
       "GOOS": "linux",
-      "GOPATH": "[CLEANUP]/gopath"
+      "GOPATH": "[START_DIR]/go"
     },
     "infra_step": true,
     "name": "build gomatools.ensure go (2).ensure_installed",
@@ -396,16 +380,37 @@
       "install",
       "go.chromium.org/goma/server/cmd/setup_cmd"
     ],
-    "cwd": "[CLEANUP]/gopath/src/go.chromium.org/goma/server",
+    "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server",
     "env": {
       "GO111MODULE": "on",
       "GOARCH": "amd64",
-      "GOCACHE": "[CLEANUP]/gopath/.cache/go-build",
+      "GOCACHE": "[START_DIR]/go/.cache/go-build",
       "GOOS": "linux",
-      "GOPATH": "[CLEANUP]/gopath",
+      "GOPATH": "[START_DIR]/go",
       "GOROOT": "[START_DIR]/cipd/go"
     },
     "name": "build gomatools.build setup_cmd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/protoc",
+      "-I.",
+      "--include_imports",
+      "--include_source_info",
+      "--descriptor_set_out",
+      "[START_DIR]/go/bin/service_descriptor.pb",
+      "exec/exec_service.proto",
+      "file/file_service.proto",
+      "execlog/log_service.proto"
+    ],
+    "cwd": "[START_DIR]/go/src/go.chromium.org/goma/server/proto",
+    "env": {
+      "GOPATH": "[START_DIR]/go"
+    },
+    "name": "build gomatools.generate service_descriptor.pb",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -419,7 +424,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/gomatools.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia_internal/third_party/goma/server/gomatools/linux-amd64\", \"root\": \"[CLEANUP]/gopath/bin\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/gomatools.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia_internal/third_party/goma/server/gomatools/linux-amd64\", \"root\": \"[START_DIR]/go/bin\"}",
       "-out",
       "[CLEANUP]/gomatools.cipd",
       "-hash-algo",
@@ -466,6 +471,440 @@
   {
     "cmd": [],
     "name": "cipd.Package is up-to-date",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "copy docker files"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE[fuchsia::gomatools_builder].resources/Dockerfile.server-base",
+      "[START_DIR]/go/Dockerfile.server-base"
+    ],
+    "infra_step": true,
+    "name": "copy docker files.copy Dockerfile server-base",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE[fuchsia::gomatools_builder].resources/Dockerfile.server",
+      "[START_DIR]/go/Dockerfile.server"
+    ],
+    "infra_step": true,
+    "name": "copy docker files.copy Dockerfile server",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE[fuchsia::gomatools_builder].resources/Dockerfile.frontend",
+      "[START_DIR]/go/Dockerfile.frontend"
+    ],
+    "infra_step": true,
+    "name": "copy docker files.copy Dockerfile frontend",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE[fuchsia::gomatools_builder].resources/Dockerfile.gomatools",
+      "[START_DIR]/go/Dockerfile.gomatools"
+    ],
+    "infra_step": true,
+    "name": "copy docker files.copy Dockerfile gomatools",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build goma cluster images"
+  },
+  {
+    "cmd": [
+      "docker",
+      "build",
+      "--file=[START_DIR]/go/Dockerfile.server-base",
+      "--tag=goma-server-base",
+      "[START_DIR]/go"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.docker build goma-server-base",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "build",
+      "--file=Dockerfile.server",
+      "--tag=gcr.io/fuchsia-toolchain-images-gcr/auth-server",
+      "--tag=gcr.io/fuchsia-toolchain-images-gcr/auth-server:git_revision_deadbeef",
+      "--build-arg",
+      "app=auth-server",
+      "--build-arg",
+      "cmd=auth_server",
+      "[START_DIR]/go"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.docker build gcr.io/fuchsia-toolchain-images-gcr/auth-server",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "gcr.io/fuchsia-toolchain-images-gcr/auth-server"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/auth-server",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "gcr.io/fuchsia-toolchain-images-gcr/auth-server:git_revision_deadbeef"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/auth-server:git_revision_deadbeef",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "build",
+      "--file=Dockerfile.server",
+      "--tag=gcr.io/fuchsia-toolchain-images-gcr/cache-server",
+      "--tag=gcr.io/fuchsia-toolchain-images-gcr/cache-server:git_revision_deadbeef",
+      "--build-arg",
+      "app=cache-server",
+      "--build-arg",
+      "cmd=cache_server",
+      "[START_DIR]/go"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.docker build gcr.io/fuchsia-toolchain-images-gcr/cache-server",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "gcr.io/fuchsia-toolchain-images-gcr/cache-server"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/cache-server",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "gcr.io/fuchsia-toolchain-images-gcr/cache-server:git_revision_deadbeef"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/cache-server:git_revision_deadbeef",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "build",
+      "--file=Dockerfile.server",
+      "--tag=gcr.io/fuchsia-toolchain-images-gcr/cmd-server",
+      "--tag=gcr.io/fuchsia-toolchain-images-gcr/cmd-server:git_revision_deadbeef",
+      "--build-arg",
+      "app=cmd-server",
+      "--build-arg",
+      "cmd=cmd_server",
+      "[START_DIR]/go"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.docker build gcr.io/fuchsia-toolchain-images-gcr/cmd-server",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "gcr.io/fuchsia-toolchain-images-gcr/cmd-server"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/cmd-server",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "gcr.io/fuchsia-toolchain-images-gcr/cmd-server:git_revision_deadbeef"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/cmd-server:git_revision_deadbeef",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "build",
+      "--file=Dockerfile.server",
+      "--tag=gcr.io/fuchsia-toolchain-images-gcr/execlog-server",
+      "--tag=gcr.io/fuchsia-toolchain-images-gcr/execlog-server:git_revision_deadbeef",
+      "--build-arg",
+      "app=execlog-server",
+      "--build-arg",
+      "cmd=execlog_server",
+      "[START_DIR]/go"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.docker build gcr.io/fuchsia-toolchain-images-gcr/execlog-server",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "gcr.io/fuchsia-toolchain-images-gcr/execlog-server"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/execlog-server",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "gcr.io/fuchsia-toolchain-images-gcr/execlog-server:git_revision_deadbeef"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/execlog-server:git_revision_deadbeef",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "build",
+      "--file=Dockerfile.server",
+      "--tag=gcr.io/fuchsia-toolchain-images-gcr/exec-server",
+      "--tag=gcr.io/fuchsia-toolchain-images-gcr/exec-server:git_revision_deadbeef",
+      "--build-arg",
+      "app=exec-server",
+      "--build-arg",
+      "cmd=exec_server",
+      "[START_DIR]/go"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.docker build gcr.io/fuchsia-toolchain-images-gcr/exec-server",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "gcr.io/fuchsia-toolchain-images-gcr/exec-server"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/exec-server",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "gcr.io/fuchsia-toolchain-images-gcr/exec-server:git_revision_deadbeef"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/exec-server:git_revision_deadbeef",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "build",
+      "--file=Dockerfile.server",
+      "--tag=gcr.io/fuchsia-toolchain-images-gcr/file-server",
+      "--tag=gcr.io/fuchsia-toolchain-images-gcr/file-server:git_revision_deadbeef",
+      "--build-arg",
+      "app=file-server",
+      "--build-arg",
+      "cmd=file_server",
+      "[START_DIR]/go"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.docker build gcr.io/fuchsia-toolchain-images-gcr/file-server",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "gcr.io/fuchsia-toolchain-images-gcr/file-server"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/file-server",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "gcr.io/fuchsia-toolchain-images-gcr/file-server:git_revision_deadbeef"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/file-server:git_revision_deadbeef",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "build",
+      "--file=Dockerfile.frontend",
+      "--tag=gcr.io/fuchsia-toolchain-images-gcr/frontend",
+      "--tag=gcr.io/fuchsia-toolchain-images-gcr/frontend:git_revision_deadbeef",
+      "--build-arg",
+      "app=frontend",
+      "--build-arg",
+      "cmd=frontend",
+      "[START_DIR]/go"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.docker build gcr.io/fuchsia-toolchain-images-gcr/frontend",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "gcr.io/fuchsia-toolchain-images-gcr/frontend"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/frontend",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "gcr.io/fuchsia-toolchain-images-gcr/frontend:git_revision_deadbeef"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/frontend:git_revision_deadbeef",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "build",
+      "--file=Dockerfile.gomatools",
+      "--tag=gcr.io/fuchsia-toolchain-images-gcr/gomatools",
+      "--tag=gcr.io/fuchsia-toolchain-images-gcr/gomatools:git_revision_deadbeef",
+      "--build-arg",
+      "app=gomatools",
+      "--build-arg",
+      "cmd=gomatools",
+      "[START_DIR]/go"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.docker build gcr.io/fuchsia-toolchain-images-gcr/gomatools",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "gcr.io/fuchsia-toolchain-images-gcr/gomatools"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/gomatools",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "gcr.io/fuchsia-toolchain-images-gcr/gomatools:git_revision_deadbeef"
+    ],
+    "cwd": "[START_DIR]/go",
+    "name": "build goma cluster images.push gcr.io/fuchsia-toolchain-images-gcr/gomatools:git_revision_deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

@@ -1,0 +1,6 @@
+FROM goma-server-base
+ARG app
+ARG cmd
+LABEL app=$app
+COPY bin/$cmd /opt/goma/bin/$cmd
+EXPOSE 5050 8081

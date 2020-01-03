@@ -158,7 +158,7 @@
       "[CLEANUP]"
     ],
     "cwd": "[CLEANUP]",
-    "name": "docker build Dockerfile"
+    "name": "docker build gcr.io/goma-fuchsia/gomatools"
   },
   {
     "cmd": [

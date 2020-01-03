@@ -60,7 +60,8 @@ class DockerApi(recipe_api.RecipeApi):
     for build_arg in build_args:
       args.extend(['--build-arg', build_arg])
     args.append(self.m.context.cwd)
-    self(*args, step_name='docker build %s' % dockerfile)
+    name = tags[0] if tags else dockerfile
+    self(*args, step_name='docker build %s' % name)
 
   @contextmanager
   def create(self, tag, name=''):

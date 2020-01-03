@@ -8,10 +8,12 @@ from recipe_engine.recipe_api import Property
 import os.path
 
 DEPS = [
+    'fuchsia/docker',
     'fuchsia/git',
     'fuchsia/go',
     'fuchsia/upload',
     'recipe_engine/buildbucket',
+    'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',
     'recipe_engine/path',
@@ -19,6 +21,8 @@ DEPS = [
     'recipe_engine/properties',
     'recipe_engine/raw_io',
     'recipe_engine/step',
+    'recipe_engine/time',
+    'recipe_engine/url',
 ]
 
 PROPERTIES = {
@@ -42,6 +46,16 @@ PROPERTIES = {
             kind=str,
             help='git revision/branch of goma server repository',
             default='master'),
+    'domain':
+        Property(
+            kind=str,
+            help='domain name of container registry',
+            default='gcr.io'),
+    'project':
+        Property(
+            kind=str,
+            help='target project of goma docker images',
+            default='fuchsia-toolchain-images-gcr'),
     'dry_run':
         Property(
             kind=bool,
@@ -49,12 +63,39 @@ PROPERTIES = {
             default=True),
 }
 
+PROTOC_VERSION = 'protobuf_version:v3.8.0'
 
-def RunSteps(api, package_prefix, source_root, repository, revision, dry_run):
-  go_path_dir = api.path['cleanup'].join('gopath')
-  goma_server_dir = go_path_dir.join('src').join(*(source_root.split('/')))
-  api.go('version')
+
+def build_server_image(api, domain, project, cmd, dockerfile, image_stamp,
+                       dry_run):
+  server_url = api.url.join(domain, project, cmd)
+  api.docker.build(
+      dockerfile=dockerfile,
+      tags=[
+          server_url,
+          server_url + ':' + image_stamp,
+      ],
+      build_args=[
+          'app=%s' % cmd,
+          'cmd=%s' % cmd.replace('-', '_'),
+      ])
+  if not dry_run:
+    api.docker('push', server_url, step_name='push %s' % server_url)
+    api.docker(
+        'push',
+        server_url + ':' + image_stamp,
+        step_name='push ' + server_url + ':' + image_stamp)
+
+
+def RunSteps(api, package_prefix, source_root, repository, revision, domain,
+             project, dry_run):
+  # Ensure protoc for pb file generation.
+  pkgs = api.cipd.EnsureFile()
+  pkgs.add_package('infra/tools/protoc/linux-amd64', PROTOC_VERSION)
+  api.cipd.ensure(api.path['start_dir'].join('cipd'), pkgs)
   # Checkout Goma source
+  go_path_dir = api.path['start_dir'].join('go')
+  goma_server_dir = go_path_dir.join('src').join(*(source_root.split('/')))
   git_revision = api.git.checkout(
       url=repository, path=goma_server_dir, ref=revision)
   # Build goma server
@@ -78,12 +119,65 @@ def RunSteps(api, package_prefix, source_root, repository, revision, dry_run):
             'install',
             os.path.join(source_root, 'cmd', binary_name),
             name='build ' + binary_name)
-  # Upload
+    # Generate service_descriptor.pb
+    with api.context(
+        cwd=goma_server_dir.join('proto'), env={
+            'GOPATH': str(go_path_dir),
+        }):
+      api.step('generate service_descriptor.pb', [
+          api.path['start_dir'].join('cipd', 'protoc'),
+          '-I.',
+          '--include_imports',
+          '--include_source_info',
+          '--descriptor_set_out',
+          go_path_dir.join('bin', 'service_descriptor.pb'),
+          'exec/exec_service.proto',
+          'file/file_service.proto',
+          'execlog/log_service.proto',
+      ])
+  # Upload gomatools to CIPD
   pkg_dir = go_path_dir.join('bin')
   if not dry_run:
     api.upload.cipd_package(package_prefix + '/gomatools/linux-amd64', pkg_dir,
                             [api.upload.DirectoryPath(pkg_dir)],
                             {'git_revision': git_revision}, repository)
+  # Build and push docker images
+  image_stamp = 'git_revision_' + git_revision
+  with api.step.nest('copy docker files'):
+    api.file.copy('copy Dockerfile server-base',
+                  api.resource('Dockerfile.server-base'),
+                  go_path_dir.join('Dockerfile.server-base'))
+    api.file.copy('copy Dockerfile server', api.resource('Dockerfile.server'),
+                  go_path_dir.join('Dockerfile.server'))
+    api.file.copy('copy Dockerfile frontend',
+                  api.resource('Dockerfile.frontend'),
+                  go_path_dir.join('Dockerfile.frontend'))
+    api.file.copy('copy Dockerfile gomatools',
+                  api.resource('Dockerfile.gomatools'),
+                  go_path_dir.join('Dockerfile.gomatools'))
+  with api.step.nest('build goma cluster images'):
+    with api.context(cwd=go_path_dir):
+      api.docker.build(
+          dockerfile=go_path_dir.join('Dockerfile.server-base'),
+          tags=[
+              'goma-server-base',
+          ])
+      for cmd in [
+          'auth-server',
+          'cache-server',
+          'cmd-server',
+          'execlog-server',
+          'exec-server',
+          'file-server',
+      ]:
+        build_server_image(api, domain, project, cmd, 'Dockerfile.server',
+                           image_stamp, dry_run)
+      for cmd in [
+          'frontend',
+          'gomatools',
+      ]:
+        build_server_image(api, domain, project, cmd, 'Dockerfile.%s' % cmd,
+                           image_stamp, dry_run)
 
 
 def GenTests(api):
