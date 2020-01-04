@@ -164,26 +164,18 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
 
   def mock_tool_paths_manifest(self):
     prebuilt_tools = [
-        'llvm-symbolizer', 'llvm-profdata', 'llvm-cov', 'ninja', 'clang-doc',
-        'clang-format', 'clang-format-diff', 'clang-tidy', 'clang-tidy-diff',
-        'dart', 'dartfmt', 'gn', 'go', 'gofmt', 'cargo', 'rustc', 'rustdoc',
-        'rustfmt', 'yapf', 'bazel'
+        'bazel', 'cargo', 'clang-doc', 'clang-format-diff', 'clang-format',
+        'clang-tidy-diff', 'clang-tidy', 'dart', 'dartfmt', 'gn', 'go', 'gofmt',
+        'llvm-cov', 'llvm-profdata', 'llvm-symbolizer', 'ninja', 'rustc',
+        'rustdoc', 'rustfmt', 'yapf'
     ]
     built_zircon_tools = [
-        'fidl-lint', 'minfs', 'bootserver', 'fvm', 'zbi', 'fidl-format'
+        'bootserver', 'fidl-format', 'fidl-lint', 'fvm', 'minfs', 'zbi'
     ]
     built_tools = [
-        'symbolize',
-        'ninjatrace',
-        'covargs',
-        'testsharder',
-        'botanist',
-        'testrunner',
-        'size_checker',
-        'upload_debug_symbols',
-        'artifactory',
-        'bootserver_new',
-        'seriallistener',
+        'artifactory', 'bootserver_new', 'botanist', 'covargs', 'debroot',
+        'ninjatrace', 'seriallistener', 'size_checker', 'symbolize',
+        'testrunner', 'testsharder', 'upload_debug_symbols'
     ]
 
     def tool_entry(tool_name, os, cpu, path):
