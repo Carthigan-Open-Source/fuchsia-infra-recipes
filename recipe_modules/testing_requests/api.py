@@ -27,7 +27,7 @@ TEST_FS_PCI_ADDR = '06.0'
 _PRIVATE_KEY_PATH = 'private_key'
 
 # The version of catalyst to use.
-CATALYST_CIPD_REVISION = "git_revision:295333a364125f7000db9bdd7780f781ac8931d7"
+CATALYST_CIPD_REVISION = "git_revision:6ed097705e1cb665072b1907bcc315e613795388"
 
 
 class _TaskRequester(object):
@@ -116,11 +116,14 @@ class _TaskRequester(object):
 
     if shard.targets_fuchsia:
       # Construct the catalyst command.
-      ensure_file.add_package('fuchsia/infra/catalyst/${platform}', CATALYST_CIPD_REVISION)
+      ensure_file.add_package('fuchsia/infra/catalyst/${platform}',
+                              CATALYST_CIPD_REVISION)
       cmd.extend([
-        './catalyst',
-        '-images', image_manifest,
-        '-bootserver', './bootserver_new',
+          './catalyst',
+          '-images',
+          image_manifest,
+          '-bootserver',
+          './bootserver_new',
       ])
       if not is_emu_type:
         # If this test shard runs on physical devices, catalyst needs to be given
