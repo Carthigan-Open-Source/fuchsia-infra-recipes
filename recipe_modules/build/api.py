@@ -702,6 +702,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     """Builds Fuchsia from a Jiri checkout.
 
     Args:
+      build_dir (Path): The directory to output build results into.
       checkout (CheckoutResult): The Fuchsia checkout result.
       target (str): The build target, see TARGETS for allowed targets.
       build_type (str): One of the build types in BUILD_TYPES
