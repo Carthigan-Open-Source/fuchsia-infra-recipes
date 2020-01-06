@@ -219,7 +219,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "unable to find common <tag> to roll"
+      "humanReason": "unable to find common tag to roll"
     },
     "name": "$result"
   }

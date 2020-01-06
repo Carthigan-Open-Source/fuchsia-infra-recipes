@@ -67,7 +67,7 @@ PROPERTIES = {
         Property(
             kind=str,
             default='version',
-            help='A CIPD tag common to all $packages where a common version can be extracted'
+            help='A CIPD tag prefix common to all $packages where a common version can be extracted'
         ),
     'ref':
         Property(
@@ -96,10 +96,20 @@ CQ-Do-Not-Cancel-Tryjobs: true"""
 CIPD_URL = 'https://chrome-infra-packages.appspot.com/p/{package}/+/{version}'
 
 
-def get_tags_from_cipd(api, cipd_pkg, tag, ref):
+def get_tags_from_cipd(api, cipd_pkg, tag_prefix, ref):
+  """Returns all tags for a given CIPD package instance.
+
+  Args:
+    api (RecipeApi): The recipe api to use.
+    cipd_pkg (str): The name of the CIPD package.
+    tag_prefix (str): The tag prefix to filter by.
+    ref (str): The ref of the desired instance.
+
+  Returns:
+    The package's tags that start with the given prefix.
+  """
   cipd_tags = api.cipd.describe(cipd_pkg, ref).tags
-  return set(
-      [cipd_tag.tag for cipd_tag in cipd_tags if cipd_tag.tag.startswith(tag)])
+  return set(t.tag for t in cipd_tags if t.tag.startswith(tag_prefix))
 
 
 def fetch_and_upload_debug_symbols(api, project, import_in, remote, project_dir,
@@ -236,21 +246,15 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
 
   project_dir = api.path['start_dir'].join(*project.split('/'))
 
-  # Populate the set of tags.
-  tags = get_tags_from_cipd(api, packages[0], tag, ref)
+  # Find the set of tags that are shared by all packages.
+  tag_sets = [get_tags_from_cipd(api, pkg, tag, ref) for pkg in packages]
+  common_tags = set.intersection(*tag_sets)
+  if not common_tags:
+    raise api.step.StepFailure('unable to find common tag to roll')
 
-  # Get the intersection of tags.
-  if len(packages) > 1:
-    for cipd_pkg in packages[1:]:
-      tags = tags.intersection(get_tags_from_cipd(api, cipd_pkg, tag, ref))
-
-  # Check if the intersection of tag exists.
-  if not tags:
-    raise api.step.StepFailure('unable to find common <tag> to roll')
-
-  # All the instances of tag point to the same 'instance_id'
-  # Take the first one.
-  version = list(tags)[0]
+  # Choose one of the common tags (it doesn't matter which) as the version to
+  # pin all packages to.
+  version = common_tags.pop()
 
   with api.context(cwd=project_dir):
     changes = api.jiri.edit_manifest(
