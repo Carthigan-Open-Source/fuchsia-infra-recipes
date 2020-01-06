@@ -22,6 +22,7 @@ TEST_SUMMARY_JSON = 'summary.json'
 KERNEL_LOG = 'kernel_log.txt'
 COVARGS_LOG_LEVEL = 'debug'
 COVARGS_OUTPUT_JSON = 'covargs-output.json'
+SWARMING_TASK_IDS_PROPERTY = 'testing-swarming-task-ids'
 
 
 @attr.s
@@ -37,8 +38,8 @@ class FuchsiaTestResults(object):
       uploaded to GCS when upload_results() is called.
     outputs (dict[str]str): A mapping from of relative paths to files
       containing stdout+stderr data to strings containing those contents.
-    env_name (str): The name of the task that ran these tests.
     swarming_task_id (str): The ID of the task that ran these tests.
+    env_name (str): The name of the task that ran these tests.
     tests (seq(testsharder.Test)): The tests that this task was instructed
       to run (as opposed to the results of the tests that this task *did*
       run, which are enumerated in `summary`).
@@ -58,8 +59,8 @@ class FuchsiaTestResults(object):
   results_dir = attr.ib(type=Path)
   output_dir = attr.ib(type=Path)
   outputs = attr.ib(type=dict)
+  swarming_task_id = attr.ib(type=str)
   _env_name = attr.ib(type=str)
-  _swarming_task_id = attr.ib(type=str)
   _tests = attr.ib(type=testsharder_api.Test)
   _legacy_qemu = attr.ib(type=bool)
   _api = attr.ib(type=recipe_api.RecipeApi)
@@ -165,8 +166,7 @@ class FuchsiaTestResults(object):
   def upload_results(self, gcs_bucket, upload_to_catapult):
     """Upload select test results (e.g., coverage data) to a given GCS bucket."""
     assert gcs_bucket
-    with self._api.step.nest('upload %s test results' %
-                             self._env_name) as presentation:
+    with self._api.step.nest('upload %s test results' % self._env_name):
       if self.summary:
         # Save the summary JSON to the test shard output dir so it gets
         # uploaded to GCS for easy access by e.g. Dachsiaboard.
@@ -186,7 +186,7 @@ class FuchsiaTestResults(object):
         source=self.output_dir,
         bucket=gcs_bucket,
         # Namespace to avoid collision across shards and attempts.
-        subpath='%s/%s' % (self._env_name, self._swarming_task_id),
+        subpath='%s/%s' % (self._env_name, self.swarming_task_id),
     )
 
   def raise_failures(self):
@@ -360,8 +360,8 @@ def create_task(api, *args, **kwargs):
           from_fuchsia=self._targets_fuchsia,
           results_dir=results_dir,
           outputs=test_results_map,
-          env_name=result.name,
           swarming_task_id=attempt.task_id,
+          env_name=result.name,
           tests=self._tests,
           legacy_qemu=self._uses_legacy_qemu,
           api=api,
@@ -619,6 +619,12 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     with self.m.step.nest('all passed tests'):
       for test, output in test_results.passed_test_outputs.iteritems():
         self._report_test_result(test, output, passed=True)
+
+    # Consumed by the google3 results uploader.
+    swarming_task_ids = presentation.properties.get(SWARMING_TASK_IDS_PROPERTY,
+                                                    [])
+    swarming_task_ids.append(test_results.swarming_task_id)
+    presentation.properties[SWARMING_TASK_IDS_PROPERTY] = swarming_task_ids
 
   def _report_test_result(self, test, output, passed):
     name = test
@@ -897,8 +903,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             from_fuchsia=True,
             results_dir=test_results_dir,
             outputs=test_results_map,
-            env_name=task_result.name,
             swarming_task_id=task_result.id,
+            env_name=task_result.name,
             tests=tests,
             legacy_qemu=self.m.emu.is_emulator_type(device_type),
             api=self.m,
