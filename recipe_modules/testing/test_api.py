@@ -167,6 +167,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       enable_retries=True,
       tests_json=None,
       qemu=True,
+      output_dir_contents=None,
   ):
     """Returns mock step data for test results.
 
@@ -182,17 +183,45 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       qemu (bool): Whether the tests are being run on QEMU.
 
     Returns:
-      RecipeTestApi.step_data for the extract_results step.
+      RecipeTestApi.step_data for the extract_results step and related steps.
     """
-    result = 'FAIL' if failure else 'PASS'
-
     if shard_name:
-      step_name = 'launch/collect.%d.process results.%s.extract' % (iteration,
-                                                                    shard_name)
+      base_name = 'launch/collect.%d.process results.%s' % (iteration,
+                                                            shard_name)
+      step_name = base_name + '.extract'
+      summary_name = base_name + '.read summary.json'
+      extract_name = base_name + '.get extracted files'
     else:
       step_name = 'extract results'
+      summary_name = 'all test results.read summary.json'
+      extract_name = 'get extracted files'
       if enable_retries:
         step_name = 'run tests.attempt %d.%s' % (iteration, step_name)
+        summary_name = 'run tests.attempt %d.%s' % (iteration, summary_name)
+        extract_name = 'run tests.attempt %d.%s' % (iteration, extract_name)
+    if output_dir_contents is None:
+      output_dir_contents = self._output_dir_contents(
+          failure=failure, tests_json=tests_json, qemu=qemu)
+    steps = self.step_data(extract_name,
+                           self.m.file.listdir(output_dir_contents.keys()))
+    if 'summary.json' in output_dir_contents:
+      steps += self.step_data(
+          summary_name,
+          self.m.file.read_text(output_dir_contents['summary.json']))
+    return steps
+
+  def _output_dir_contents(
+      self,
+      failure=False,
+      tests_json=None,
+      qemu=True,
+  ):
+    """Returns mock data for the test results directory.
+
+    Returns:
+      A map of files in the test results dir to their contents.
+    """
+    result = 'FAIL' if failure else 'PASS'
 
     output_dir_contents = {
         'goodbye.txt': 'goodbye',
@@ -224,8 +253,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
             'goodbye-txt': 'goodbye.txt'
         }
     })
-    return self.step_data(step_name,
-                          self.m.raw_io.output_dir(output_dir_contents))
+    return output_dir_contents
 
   def tests_json_data(self, enable_retries=True, iteration=0, tests=None):
     """Mock the contents of the tests.json file.

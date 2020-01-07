@@ -1591,6 +1591,24 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/test_results/0"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.Linux.create test results dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "launch/collect.0.process results.Linux.ensure bsdtar",
     "~followup_annotations": [
@@ -1639,6 +1657,47 @@
     "name": "launch/collect.0.process results.Linux.extract",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/test_results/0"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.Linux.get extracted files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/0/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/0/goodbye.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/0/goodbye.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/0/hello.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/0/summary.json@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/0/summary.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.process results.Linux.read summary.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/hello:hello(//toolchain)\", \"name\": \"hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/goodbye:goodbye(//toolchain)\", \"name\": \"goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
   {
@@ -1699,7 +1758,7 @@
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@symbolized log@hello world!@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
@@ -1707,6 +1766,25 @@
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=0@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/0/goodbye.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.passed tasks.Linux (attempt 0).read goodbye.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LOG_LINE@goodbye.txt@output@@@",
+      "@@@STEP_LOG_END@goodbye.txt@@@"
     ]
   },
   {

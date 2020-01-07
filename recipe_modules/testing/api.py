@@ -35,8 +35,6 @@ class FuchsiaTestResults(object):
     output_dir (Path): A directory containing the outputs of the swarming
       task that ran these tests. Anything that's in this directory will be
       uploaded to GCS when upload_results() is called.
-    outputs (dict[str]str): A mapping from of relative paths to files
-      containing stdout+stderr data to strings containing those contents.
     swarming_task_id (str): The ID of the task that ran these tests.
     symbolizer_json_output (Path or None): The path to the json trigger
       information produced by the symbolizer.
@@ -59,7 +57,6 @@ class FuchsiaTestResults(object):
   from_fuchsia = attr.ib(type=bool)
   results_dir = attr.ib(type=Path)
   output_dir = attr.ib(type=Path)
-  outputs = attr.ib(type=dict)
   swarming_task_id = attr.ib(type=str)
   symbolizer_json_output = attr.ib(type=Path)
   _env_name = attr.ib(type=str)
@@ -69,6 +66,10 @@ class FuchsiaTestResults(object):
   _symbolizer_output = attr.ib(None, type=Path)
   # TODO(fxb/10410): Get rid of overwrite_summary after fuchsia_perf is dead.
   _overwrite_summary = attr.ib(True, type=bool)
+
+  # A mapping of relative paths to files in the results_dir containing
+  # stdout+stderr data to strings containing those contents.
+  _outputs = attr.ib(factory=dict, init=False)
 
   # Set lazily by the `summary` property, not a parameter to __init__.
   _summary = attr.ib(None, init=False)
@@ -99,43 +100,41 @@ class FuchsiaTestResults(object):
 
   @property
   def passed_test_outputs(self):
-    """All entries in |self.outputs| for tests that passed."""
+    """All entries in |self._outputs| for tests that passed."""
     return self._filter_outputs_by_test_result(self._TEST_RESULT_PASS)
 
   @property
   def failed_test_outputs(self):
-    """All entries in |self.outputs| for tests that failed."""
+    """All entries in |self._outputs| for tests that failed."""
     return self._filter_outputs_by_test_result(self._TEST_RESULT_FAIL)
 
   def _filter_outputs_by_test_result(self, result):
-    """Returns all entries in |self.outputs| whose result is |result|.
+    """Returns all entries in |self._outputs| whose result is |result|.
 
     Args:
       result (String): one of the _TEST_RESULT_* constants from this class.
 
     Returns:
-      A dict whose keys are paths to the files containing each test's
-      stderr+stdout data and whose values are strings containing those
-      contents.
+      A dict whose keys are the test names and whose values are the paths to
+      the files containing each test's stderr+stdout data.
     """
     matches = collections.OrderedDict()
-    # TODO(kjharland): Sort test names first.
     for test in self.summary.get('tests', ()):
       if test['result'] == result:
         # The 'output_file' field is a path to the file containing the
-        # stderr+stdout data for the test, and we inline the contents of that
-        # file as the value in the returned dict.
-        matches[test['name']] = self.outputs[test['output_file']]
+        # stderr+stdout data for the test.
+        matches[test['name']] = test['output_file']
 
     return matches
 
   def _parse_summary(self):
-    raw_summary = self.outputs.get(TEST_SUMMARY_JSON, '')
-    if not raw_summary:
+    summary_path = self.results_dir.join(TEST_SUMMARY_JSON)
+    if not self._api.path.exists(summary_path):
       return {}
 
     try:
-      summary = self._api.json.loads(raw_summary)
+      summary = self._api.file.read_json('read %s' % TEST_SUMMARY_JSON,
+                                         summary_path)
     except ValueError as e:  # pragma: no cover
       # TODO(olivernewman): JSONDecodeError in python >=3.5
       raise self._api.step.StepFailure('Invalid %s: %s' %
@@ -168,9 +167,19 @@ class FuchsiaTestResults(object):
     return summary
 
   def present_tests(self, show_failures_in_red, show_passed):
-    for test, stdio in self.failed_test_outputs.iteritems():
-      step = self._api.step('failed: %s' % test, None)
-      step.presentation.logs['stdio'] = stdio.split('\n')
+    for test, stdio_file in self.failed_test_outputs.iteritems():
+      name = 'failed: %s' % test
+      if stdio_file not in self._outputs:
+        self._outputs[stdio_file] = self._api.file.read_text(
+            name, self.results_dir.join(stdio_file), test_data='output')
+        step = self._api.step.active_result
+        # file.read_text creates a step that displays a log of the file contents
+        # with the name as the basename of the file read. We want to remove this
+        # log and rename it to `stdio`.
+        step.presentation.logs.pop(self._api.path.basename(stdio_file))
+      else:
+        step = self._api.step(name, None)
+      step.presentation.logs['stdio'] = self._outputs[stdio_file].splitlines()
       if show_failures_in_red:
         step.presentation.status = self._api.step.FAILURE
 
@@ -186,6 +195,18 @@ class FuchsiaTestResults(object):
         # the same line as the step name.
         passed_tests_step.presentation.step_text = ''.join(
             '\n' + test_name for test_name in passed_tests)
+
+  def get_output(self, output_path):
+    """Returns the contents of the file at output_path.
+
+    The output_path should be a relative path to the results_dir.
+    """
+    if output_path not in self._outputs:
+      self._outputs[output_path] = self._api.file.read_text(
+          'read %s' % output_path,
+          self.results_dir.join(output_path),
+          test_data='output')
+    return self._outputs[output_path]
 
   def upload_results(self, gcs_bucket, upload_to_catapult):
     """Upload select test results (e.g., coverage data) to a given GCS bucket."""
@@ -376,10 +397,10 @@ def create_task(api, *args, **kwargs):
 
       results_dir = self._api.testing.results_dir_on_host.join(result.id)
       # pylint: disable=protected-access
-      test_results_map = self._api.testing._extract_test_results_archive(
+      self._api.testing._extract_test_results_archive(
           step_name='extract',
           archive_path=attempt.test_results_archive,
-          leak_to=results_dir,
+          directory=results_dir,
           is_minfs=self._uses_legacy_qemu,
       )
       # pylint: enable=protected-access
@@ -387,7 +408,6 @@ def create_task(api, *args, **kwargs):
       attempt.test_results = FuchsiaTestResults(
           from_fuchsia=self._targets_fuchsia,
           results_dir=results_dir,
-          outputs=test_results_map,
           swarming_task_id=attempt.task_id,
           symbolizer_json_output=attempt.symbolizer_json_output,
           env_name=result.name,
@@ -507,7 +527,7 @@ def create_task(api, *args, **kwargs):
         # Log the contents of each output file mentioned in the summary.
         # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
         for name, path in test_results.summary.get('outputs', {}).iteritems():
-          presentation.logs[name] = test_results.outputs[path].split('\n')
+          presentation.logs[name] = test_results.get_output(path).split('\n')
 
         test_results.present_tests(
             show_failures_in_red=show_failures_in_red, show_passed=show_passed)
@@ -615,9 +635,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         test result outputs; if not provided, that of the active result will be
         used.
     """
+    presentation = presentation or self.m.step.active_result.presentation
+
     if not test_results.summary:
       return
-    presentation = presentation or self.m.step.active_result.presentation
 
     # Log the summary file's contents.
     presentation.logs[TEST_SUMMARY_JSON] = test_results.summary_lines
@@ -626,7 +647,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
     for output_name, output_path in test_results.summary.get('outputs',
                                                              {}).iteritems():
-      output_str = test_results.outputs[output_path]
+      output_str = test_results.get_output(output_path)
       presentation.logs[output_name] = output_str.split('\n')
 
     test_results.present_tests(show_failures_in_red=True, show_passed=True)
@@ -690,7 +711,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                                     step_name,
                                     archive_path,
                                     is_minfs=False,
-                                    leak_to=None):
+                                    directory=None):
     """Extracts test results from an archive.
 
     Args:
@@ -699,25 +720,30 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       is_minfs (bool): Whether the archive in question is a minfs image
         containing QEMU test results. If false, then the archive is assumed to
         be a tar file.
-      leak_to (Path): Optionally leak the contents of the archive to a
-        directory.
-
-    Returns:
-      A dict mapping a filepath relative to the root of the archive to the
-      contents of that file in the archive.
+      directory (Path): The directory to extract the archive contents into.
     """
+    self.m.file.ensure_directory('create test results dir', directory)
     if is_minfs:
-      return self.m.minfs.copy_image(
+      self.m.minfs.copy_image(
           step_name=step_name,
           image_path=archive_path,
-          out_dir=leak_to,
-      ).raw_io.output_dir
+          out_dir=directory,
+      )
+    else:
+      self.m.tar.extract(
+          step_name=step_name,
+          path=archive_path,
+          directory=directory,
+      )
 
-    return self.m.tar.extract(
-        step_name=step_name,
-        path=archive_path,
-        directory=self.m.raw_io.output_dir(leak_to=leak_to),
-    ).raw_io.output_dir
+    # This is only needed for the recipe tests. file.listdir() doesn't mock the
+    # existence of the paths it returns, so we must add it separately.
+    # We add summary_path because we check for its existence in
+    # FuchsiaTestResults._parse_summary().
+    summary_path = directory.join(TEST_SUMMARY_JSON)
+    outputs = self.m.file.listdir('get extracted files', directory)
+    if summary_path in outputs:
+      self.m.path.mock_add_paths(summary_path)
 
   def deprecated_test(self, *args, **kwargs):
     """Tests a Fuchsia build on the specified device with retries.
@@ -881,13 +907,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         # _extract_test_results_archive needs minfs_path to be set.
         # This is kinda ugly. It'd be better to pass this in as an argument.
         self.m.minfs.minfs_path = orchestration_inputs.minfs
-        test_results_map = self._extract_test_results_archive(
+        self._extract_test_results_archive(
             step_name='extract results',
             is_minfs=self.m.emu.is_emulator_type(device_type),
             archive_path=archive_path,
             # Write test results to a subdirectory of |results_dir_on_host|
             # so as not to collide with host test results.
-            leak_to=test_results_dir,
+            directory=test_results_dir,
         )
 
         # Remove the archive file so it doesn't get uploaded to GCS.
@@ -903,7 +929,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         test_results = self.FuchsiaTestResults(
             from_fuchsia=True,
             results_dir=test_results_dir,
-            outputs=test_results_map,
             swarming_task_id=task_result.id,
             symbolizer_json_output=symbolizer_json_output,
             env_name=task_result.name,

@@ -86,9 +86,7 @@ class MinfsApi(recipe_api.RecipeApi):
         # Paths inside of the MinFS image are prefixed with '::', so '::'
         # refers to the root of the MinFS image.
         '::',
-        self.m.raw_io.output_dir(leak_to=out_dir),
+        out_dir,
         image_path,
         name=step_name,
-        step_test_data=lambda: self.m.raw_io.test_api.output_dir(
-            {'hello.out': 'I am output.'}),
     )

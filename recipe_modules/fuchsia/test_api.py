@@ -19,6 +19,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
            bb_build=None,
            status='success',
            steps=(),
+           output_dir_contents=None,
            tests_json=None):  # pragma: no cover
     """Returns a test case appropriate for yielding from GenTests().
 
@@ -99,7 +100,9 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
             ]))
         extra_steps.append(
             self.m.testing.test_step_data(
-                tests_json=tests_json, qemu=not on_device))
+                tests_json=tests_json,
+                qemu=not on_device,
+                output_dir_contents=output_dir_contents))
 
     # Assemble the return value.
     ret = self.m.status_check.test(name, status=status)

@@ -310,13 +310,16 @@ def GenTests(api):
                 'result': 'SUCCESS',
             }]
         }
-        steps.append(
+        steps.extend([
             api.step_data(
-                base_name + '.extract results',
-                api.raw_io.output_dir({
-                    'summary.json': api.json.dumps(summary_data),
-                }),
-            ))
+                base_name + '.get extracted files',
+                api.file.listdir(['summary.json']),
+            ),
+            api.step_data(
+                base_name + '.all test results.read summary.json',
+                api.file.read_text(api.json.dumps(summary_data),),
+            )
+        ])
     del task_result_step.step_data['collect']
     return steps
 

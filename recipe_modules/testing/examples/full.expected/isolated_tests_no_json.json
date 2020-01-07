@@ -1481,6 +1481,24 @@
   },
   {
     "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/test_results/target/1"
+    ],
+    "infra_step": true,
+    "name": "run tests.attempt 0.create test results dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/out/default.zircon/host-linux-x64/minfs",
       "[CLEANUP]/swarming_tmp_2/1/out.tar",
       "cp",
@@ -1491,6 +1509,23 @@
     "name": "run tests.attempt 0.extract results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/test_results/target/1"
+    ],
+    "infra_step": true,
+    "name": "run tests.attempt 0.get extracted files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@listdir@@@"
     ]
   },
   {
