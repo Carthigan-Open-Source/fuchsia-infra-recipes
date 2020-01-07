@@ -1492,8 +1492,7 @@
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@goodbye@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@SET_BUILD_PROPERTY@testing-swarming-task-ids@[\"1\"]@@@"
+      "@@@STEP_LOG_END@goodbye-txt@@@"
     ]
   },
   {

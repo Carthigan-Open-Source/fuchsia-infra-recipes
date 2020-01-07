@@ -22,7 +22,6 @@ TEST_SUMMARY_JSON = 'summary.json'
 KERNEL_LOG = 'kernel_log.txt'
 COVARGS_LOG_LEVEL = 'debug'
 COVARGS_OUTPUT_JSON = 'covargs-output.json'
-SWARMING_TASK_IDS_PROPERTY = 'testing-swarming-task-ids'
 
 
 @attr.s
@@ -619,12 +618,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     with self.m.step.nest('all passed tests'):
       for test, output in test_results.passed_test_outputs.iteritems():
         self._report_test_result(test, output, passed=True)
-
-    # Consumed by the google3 results uploader.
-    swarming_task_ids = presentation.properties.get(SWARMING_TASK_IDS_PROPERTY,
-                                                    [])
-    swarming_task_ids.append(test_results.swarming_task_id)
-    presentation.properties[SWARMING_TASK_IDS_PROPERTY] = swarming_task_ids
 
   def _report_test_result(self, test, output, passed):
     name = test

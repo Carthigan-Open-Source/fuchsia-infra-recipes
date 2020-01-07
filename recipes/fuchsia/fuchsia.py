@@ -240,12 +240,16 @@ def run_test_steps(api, orchestration_inputs, spec):
     with api.step.nest('upload test results') as presentation:
       link = 'go/fuchsia-result-store/bid:%s' % api.buildbucket_util.id
       presentation.links[link] = link.replace('go/', 'https://goto.google.com/')
+      swarming_task_ids = []
       # All test results, including non-final attempts that were retried.
       # We care so we can analyze flakiness.
       for test_results in all_results:
         test_results.upload_results(
             gcs_bucket=spec.gcs_bucket,
             upload_to_catapult=(not tryjob and spec.test.upload_to_catapult))
+        swarming_task_ids.append(test_results.swarming_task_id)
+      # Consumed by the google3 results uploader.
+      presentation.properties['test-swarming-task-ids'] = swarming_task_ids
 
     if 'profile' in spec.build.variants:
       api.testing.process_coverage(
