@@ -512,7 +512,10 @@ class ToolchainContext(object):
 
     self._gn_args = []
 
+    use_goma = True
+
     if api.build._clang_toolchain:
+      use_goma = False
       with api.step.nest('clang_toolchain'), api.context(infra_steps=True):
         clang_instance = api.build._clang_toolchain['instance']
         clang_type = api.build._clang_toolchain['type']
@@ -526,13 +529,37 @@ class ToolchainContext(object):
           raise KeyError('clang_toolchain type "%s" not recognized' %
                          clang_type)
 
-        @contextmanager
-        def null_context():
-          yield
-
-        self._context = null_context
-        self._ninja_jobs = api.platform.cpu_count
         self._gn_args += ['clang_prefix="%s"' % clang_dir.join('bin')]
+
+    if api.build._gcc_toolchain:
+      use_goma = False
+      with api.step.nest('gcc_toolchain'), api.context(infra_steps=True):
+        gcc_instance = api.build._gcc_toolchain['instance']
+        gcc_type = api.build._gcc_toolchain['type']
+        gcc_dir = api.path.mkdtemp('gcc')
+
+        if gcc_type == 'cipd':
+          cipd('third_party/gcc', gcc_instance, gcc_dir)
+        elif gcc_type == 'isolated':
+          isolated(gcc_instance, gcc_dir)
+        else:  # pragma: no cover
+          raise KeyError('gcc_toolchain type "%s" not recognized' % gcc_type)
+
+        self._gn_args += [
+            '''
+if (!defined(zircon_extra_args) { zircon_extra_args = {} }
+zircon_extra_args.gcc_tool_dir = "%s"
+''' % gcc_dir.join('bin')
+        ]
+
+    if not use_goma:
+
+      @contextmanager
+      def null_context():
+        yield
+
+      self._context = null_context
+      self._ninja_jobs = api.platform.cpu_count
     else:
       api.goma.ensure()
       # goma sometimes takes a while to start, so bump the timeout from the
@@ -581,10 +608,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   TestOrchestrationInputs = TestOrchestrationInputs
   ShardTaskRequest = ShardTaskRequest
 
-  def __init__(self, clang_toolchain, rust_toolchain, *args, **kwargs):
+  def __init__(self, clang_toolchain, gcc_toolchain, rust_toolchain, *args,
+               **kwargs):
     super(FuchsiaBuildApi, self).__init__(*args, **kwargs)
     # TODO(fxb/35063): Remove most of these properties, use a spec msg.
     self._clang_toolchain = clang_toolchain
+    self._gcc_toolchain = gcc_toolchain
     self._rust_toolchain = rust_toolchain
     self.__toolchain_context = None
 

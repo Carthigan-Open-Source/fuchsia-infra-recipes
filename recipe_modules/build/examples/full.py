@@ -410,6 +410,26 @@ def GenTests(api):
       },
   )
 
+  # Test case for custom GCC toolchain.
+  yield api.build.test(
+      'gcc_toolchain_from_cipd',
+      properties={
+          'build.gcc_toolchain': {
+              'type': 'cipd',
+              'instance': api.cipd.make_resolved_version(None),
+          },
+      },
+  )
+  yield api.build.test(
+      'gcc_toolchain_from_isolate',
+      properties={
+          'build.gcc_toolchain': {
+              'type': 'isolated',
+              'instance': 'abc123',
+          },
+      },
+  )
+
   # Test case for custom Rust toolchain.
   yield api.build.test(
       'rust_toolchain_from_cipd',
