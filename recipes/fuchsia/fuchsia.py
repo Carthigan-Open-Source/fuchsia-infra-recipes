@@ -62,6 +62,12 @@ DEPS = [
 ]
 
 PROPERTIES = {
+    'child_build_id':
+        Property(
+            kind=long,
+            help=('The buildbucket ID of the child build. If set, '
+                  'will use this build instead of launching a new one.'),
+            default=None),
     'spec_remote':
         Property(
             kind=str,
@@ -70,7 +76,7 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, spec_remote):
+def RunSteps(api, child_build_id, spec_remote):
   # Resolve the build input to always contain a Gitiles commit.
   api.build_input_resolver.resolve(
       default_project_url='https://fuchsia.googlesource.com/fuchsia')
@@ -98,8 +104,8 @@ def RunSteps(api, spec_remote):
         'if not running tests, use the fuchsia/build recipe directly')
 
   with api.step.nest('build') as presentation:
-    child_build = run_build_steps(api, presentation, spec_revision,
-                                  orchestrator_id)
+    child_build = run_build_steps(api, presentation, child_build_id,
+                                  spec_revision, orchestrator_id)
     child_props = json_format.MessageToDict(child_build.output.properties)
     orchestration_inputs = collect_test_orchestration_inputs(api, child_props)
     # Copy to our own properties so the results uploader in google3 can find
@@ -115,42 +121,49 @@ def RunSteps(api, spec_remote):
   run_test_steps(api, orchestration_inputs, spec)
 
 
-def run_build_steps(api, presentation, spec_revision, orchestrator_id):
-  parent_properties = api.properties.thaw()
-  # These are reserved by kitchen and swarming. See
-  # https://chromium.googlesource.com/infra/infra/+/2c2389a00fcdb93d90a628f941814f2abd34428e/go/src/infra/tools/kitchen/cook.go#266
-  # and https://chromium.googlesource.com/infra/infra/+/7fcd559afa7a866a5ad039019e6ef6a91922e09c/appengine/cr-buildbucket/validation.py#36.
-  # We also should not override the 'recipe' of the child builder.
-  reject_keys = {
-      '$recipe_engine/path', '$recipe_engine/step', 'bot_id', 'path_config',
-      'buildbucket', '$recipe_engine/buildbucket', 'buildername', 'branch',
-      'repository', '$recipe_engine/runtime', 'recipe'
-  }
-  properties = {
-      key: val
-      for key, val in parent_properties.items()
-      if key and key not in reject_keys
-  }
-  properties.update({
-      'spec_revision': spec_revision,
-      'parent_id': orchestrator_id,
-  })
+def run_build_steps(api, presentation, child_build_id, spec_revision,
+                    orchestrator_id):
   builder_name = '{}-subbuild'.format(api.buildbucket.build.builder.builder)
-  # If this task was launched by led, we launch the child with led as well.
-  # This lets us ensure that the parent and child use the same version of
-  # the recipes code. That is a requirement for testing this recipe, as well as
-  # for avoiding the need to do soft transitions when updating the interface
-  # between the parent and child recipes.
-  if api.led.launched_by_led:
-    output_build, build_url = build_with_led(api, builder_name, properties,
-                                             presentation)
+  if child_build_id:
+    # Text is meant to avoid confusion.
+    presentation.step_text = 'Reusing child build instead of triggering'
+    output_build = api.buildbucket.get(child_build_id)
+    build_url = 'https://ci.chromium.org/b/%d' % child_build_id
   else:
-    output_build, build_url = build_with_buildbucket(api, builder_name,
-                                                     properties)
+    parent_properties = api.properties.thaw()
+    # These are reserved by kitchen and swarming. See
+    # https://chromium.googlesource.com/infra/infra/+/2c2389a00fcdb93d90a628f941814f2abd34428e/go/src/infra/tools/kitchen/cook.go#266
+    # and https://chromium.googlesource.com/infra/infra/+/7fcd559afa7a866a5ad039019e6ef6a91922e09c/appengine/cr-buildbucket/validation.py#36.
+    # We also should not override the 'recipe' of the child builder.
+    reject_keys = {
+        '$recipe_engine/path', '$recipe_engine/step', 'bot_id', 'path_config',
+        'buildbucket', '$recipe_engine/buildbucket', 'buildername', 'branch',
+        'repository', '$recipe_engine/runtime', 'recipe'
+    }
+    properties = {
+        key: val
+        for key, val in parent_properties.items()
+        if key and key not in reject_keys
+    }
+    properties.update({
+        'spec_revision': spec_revision,
+        'parent_id': orchestrator_id,
+    })
+    # If this task was launched by led, we launch the child with led as well.
+    # This lets us ensure that the parent and child use the same version of
+    # the recipes code. That is a requirement for testing this recipe, as well as
+    # for avoiding the need to do soft transitions when updating the interface
+    # between the parent and child recipes.
+    if api.led.launched_by_led:
+      output_build, build_url = build_with_led(api, builder_name, properties,
+                                               presentation)
+    else:
+      output_build, build_url = build_with_buildbucket(api, builder_name,
+                                                       properties)
   presentation.links[builder_name] = build_url
   if output_build.status == common_pb2.INFRA_FAILURE:
     raise api.step.InfraFailure('build raised infra failure')
-  if output_build.status != common_pb2.SUCCESS:
+  elif output_build.status != common_pb2.SUCCESS:
     raise api.step.StepFailure('build failed')
   return output_build
 
@@ -478,21 +491,20 @@ def GenTests(api):
       ]) + spec_data(
           gcs_bucket='gcs-bucket', variants=('profile',)) + test_step_data()
 
+  child_build = ci_build_message(
+      api=api,
+      output_props={
+          'integration-revision-count': 1,
+          'test_orchestration_inputs_hash': 'abc',
+      },
+      status='SUCCESS',
+  )
   yield api.fuchsia.test(
-      'successful_build_and_test_not_in_shards',
+      'child_build_provided__test_not_in_shards',
       clear_default_steps=True,
       steps=[
-          child_build_steps(
-              api=api,
-              build=ci_build_message(
-                  api=api,
-                  output_props={
-                      'integration-revision-count': 1,
-                      'test_orchestration_inputs_hash': 'abc',
-                  },
-                  status='SUCCESS',
-              ),
-          ),
+          api.buildbucket.simulated_get(
+              child_build, step_name='build.buildbucket.get'),
           api.override_step_data(
               'run tests.attempt 0.collect',
               api.swarming.collect([
@@ -503,8 +515,9 @@ def GenTests(api):
                   ),
               ])),
       ]) + spec_data(
-          gcs_bucket='gcs-bucket',
-          test_in_shards=False) + test_step_data(test_in_shards=False)
+          gcs_bucket='gcs-bucket', test_in_shards=False) + test_step_data(
+              test_in_shards=False) + api.properties(
+                  child_build_id=child_build.id)
 
   yield api.fuchsia.test(
       'build_only_failed',
