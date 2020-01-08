@@ -509,7 +509,7 @@ def RunSteps(api, repository, revision, platform):
               properties={
                   'clang_toolchain': {
                       'git_repository': repository,
-                      'git_revision': fuchsia_rev,
+                      'git_revision': revision,
                   },
                   'build.clang_toolchain': {
                       'type': 'isolated',
