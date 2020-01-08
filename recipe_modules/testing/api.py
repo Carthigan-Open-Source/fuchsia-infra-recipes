@@ -141,11 +141,13 @@ class FuchsiaTestResults(object):
     if not self._overwrite_summary or not self._legacy_qemu:
       return summary
     # We want all Fuchsia tests to have the package URL in the name field. But
-    # QEMU tests set "name" to be the test install path (since the test list
-    # sent to QEMU is a list of paths). So overwrite the "name" field to be the
-    # package URL instead.
+    # legacy QEMU tests set "name" to be the test install path (since the test
+    # list sent to QEMU is a list of paths). So overwrite the "name" field to
+    # be the package URL instead.
     # Also set "gn_label", which doesn't automatically get passed through from
     # tests.json.
+    # TODO(garymm,joshuaseaton): Once deprecated testing code path is removed,
+    # self._legacy_qemu will always be False and we can remove this logic.
     tests_by_path = {test.path: test for test in self._tests}
     for summary_test in summary['tests']:
       path = summary_test['name']
