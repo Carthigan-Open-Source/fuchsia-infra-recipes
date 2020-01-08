@@ -11,6 +11,7 @@ import re
 
 DEPS = [
     'fuchsia/git',
+    'fuchsia/gitiles',
     'fuchsia/goma',
     'fuchsia/hash',
     'fuchsia/jiri',
@@ -25,6 +26,8 @@ DEPS = [
     'recipe_engine/platform',
     'recipe_engine/properties',
     'recipe_engine/raw_io',
+    'recipe_engine/runtime',
+    'recipe_engine/scheduler',
     'recipe_engine/step',
     'recipe_engine/url',
 ]
@@ -55,6 +58,8 @@ def RunSteps(api):
       yield
 
     goma_context = null_context
+
+  prod = api.buildbucket.builder_id.bucket == 'prod'
 
   binutils_dir = api.path['start_dir'].join('binutils-gdb')
   gcc_dir = api.path['start_dir'].join('gcc')
@@ -324,6 +329,7 @@ exec %s %s --sysroot=%s "$@"
   binutils_version = m.group(1)
   gcc_version = api.file.read_text('gcc version',
                                    gcc_dir.join('gcc', 'BASE-VER')).rstrip()
+  version = ','.join([gcc_version, binutils_version])
 
   cipd_git_repository = ','.join([GCC_GIT, BINUTILS_GIT])
   cipd_git_revision = ','.join([gcc_revision, binutils_revision])
@@ -338,13 +344,60 @@ exec %s %s --sysroot=%s "$@"
     cipd_git_repository += ',<salt>'
     cipd_git_revision += ',%s' % RECIPE_SALT
 
-  version = ','.join([gcc_version, binutils_version])
-  api.upload.cipd_package(
-      'fuchsia/third_party/gcc/${platform}',
-      pkg_dir, [api.upload.DirectoryPath(pkg_dir)],
-      {'git_revision': cipd_git_revision},
-      repository=cipd_git_repository,
-      extra_tags={'version': version})
+  isolated = api.upload.upload_isolated(pkg_dir)
+
+  # The prod builders actually publish to CIPD.  The CI builders may run
+  # quicker and they are the ones that trigger the test builds using the
+  # toolchain just built.
+  if prod:
+    api.upload.cipd_package(
+        'fuchsia/third_party/gcc/${platform}',
+        pkg_dir, [api.upload.DirectoryPath(pkg_dir)],
+        {'git_revision': cipd_git_revision},
+        repository=cipd_git_repository,
+        extra_tags={'version': version})
+  elif api.platform.name == 'linux' and api.platform.arch == 'intel':
+
+    host = 'fuchsia.googlesource.com'
+    project = 'fuchsia'
+    refs = api.gitiles.refs('https://%s/%s' % (host, project))
+    ref = 'refs/heads/master'
+    revision = refs.get(ref, 'HEAD')
+
+    # Do a full integration build. This will use the just-built toolchain
+    # to build all of Fuchsia to check whether there are any regressions.
+    #
+    # TODO(43620): This is modelled on the clang_toolchain.py code.
+    # Ideally this logic would be shared somewhere in a recipe module,
+    # perhaps just api.build.  Ideally the list of bots to test for each
+    # toolchain would be shared with/generated from fuchsia.star directly.
+    api.scheduler.emit_trigger(
+        api.scheduler.BuildbucketTrigger(
+            properties={
+                'gcc_toolchain': {
+                    'git_repository': cipd_git_repository,
+                    'git_revision': cipd_git_revision,
+                },
+                'build.gcc_toolchain': {
+                    'type': 'isolated',
+                    'instance': isolated,
+                },
+            },
+            tags={
+                'buildset':
+                    'commit/gitiles/%s/%s/+/%s' % (host, project, revision),
+                'gitiles_ref':
+                    ref,
+            }),
+        project=project,
+        jobs=[
+            'gcc.%s' % bot for bot in [
+                'bringup.arm64-gcc-qemu_kvm',
+                'bringup.x64-gcc-qemu_kvm',
+                'zbi_tests-arm64-gcc',
+                'zbi_tests-x64-gcc',
+            ]
+        ])
 
 
 def GenTests(api):
@@ -354,38 +407,54 @@ def GenTests(api):
   if RECIPE_SALT:  # pragma: no cover
     cipd_revision += ',%s' % RECIPE_SALT
 
-  for platform, arch in (('linux', 'intel'), ('linux', 'arm'), ('mac',
-                                                                'intel')):
-    yield (api.test('%s_%s' % (platform, arch)) + api.platform.name(platform) +
-           api.platform.arch(arch) + api.platform.bits(64) +
-           api.step_data('binutils-gdb.git rev-parse',
-                         api.raw_io.stream_output(binutils_revision)) +
-           api.step_data('gcc.git rev-parse',
-                         api.raw_io.stream_output(gcc_revision)))
-    for salt in ['', 999] + ([RECIPE_SALT] if RECIPE_SALT else []):
-      salt = '%s' % salt
-      yield (
-          api.test('%s_%s_new%s' %
-                   (platform, arch, salt)) + api.platform.name(platform) +
-          api.platform.arch(arch) + api.platform.bits(64) +
-          api.step_data('binutils-gdb.git rev-parse',
-                        api.raw_io.stream_output(binutils_revision)) +
-          api.step_data('gcc.git rev-parse',
-                        api.raw_io.stream_output(gcc_revision)) +
-          api.step_data(
-              'cipd.cipd search fuchsia/third_party/gcc/${platform} git_revision:'
-              + cipd_revision, api.json.output({'result': []})) +
-          api.step_data('gcc version', api.file.read_text('7.1.2\n')))
-      yield (api.test('%s_%s_binutils_test_fail%s' %
-                      (platform, arch, salt)) + api.buildbucket.ci_build(
-                          git_repo=BINUTILS_GIT, revision=binutils_revision) +
-             api.step_data('gcc.git rev-parse',
-                           api.raw_io.stream_output(gcc_revision)) +
-             api.platform.name(platform) +
-             api.step_data('x86_64 binutils.test', retcode=1))
-      yield (api.test('%s_%s_gcc_test_fail%s' % (platform, arch, salt)) +
-             api.buildbucket.ci_build(git_repo=GCC_GIT, revision=gcc_revision) +
+  for bucket in ('ci', 'prod'):
+    for platform, arch in (('linux', 'intel'), ('linux', 'arm'), ('mac',
+                                                                  'intel')):
+
+      def Test(name, git_repo=GCC_GIT, revision=gcc_revision, fail=False):
+        # The point of this helper is to capture the loop variables.
+        # pylint: disable=cell-var-from-loop
+        result = (
+            api.test('%s_%s' % (bucket, name)) + api.buildbucket.ci_build(
+                project='fuchsia',
+                bucket=bucket,
+                git_repo=git_repo,
+                revision=revision,
+            ) + api.runtime(is_luci=True, is_experimental=False) +
+            api.platform.name(platform) + api.platform.arch(arch) +
+            api.platform.bits(64))
+        # pylint: disable=cell-var-from-loop
+        if bucket == 'ci' and not fail and platform == 'linux' and arch == 'intel':
+          result += api.gitiles.refs('refs', ('refs/heads/master', 'b' * 40))
+        return result
+
+      yield (Test('%s_%s' % (platform, arch)) +
              api.step_data('binutils-gdb.git rev-parse',
                            api.raw_io.stream_output(binutils_revision)) +
-             api.platform.name(platform) +
-             api.step_data('aarch64 gcc.test', retcode=1))
+             api.step_data('gcc.git rev-parse',
+                           api.raw_io.stream_output(gcc_revision)))
+      for salt in ['', 999] + ([RECIPE_SALT] if RECIPE_SALT else []):
+        salt = '%s' % salt
+        if bucket == 'prod':
+          yield (
+              Test('%s_%s_new%s' % (platform, arch, salt)) +
+              api.step_data('binutils-gdb.git rev-parse',
+                            api.raw_io.stream_output(binutils_revision)) +
+              api.step_data('gcc.git rev-parse',
+                            api.raw_io.stream_output(gcc_revision)) +
+              api.step_data(
+                  'cipd.cipd search fuchsia/third_party/gcc/${platform} git_revision:'
+                  + cipd_revision, api.json.output({'result': []})) +
+              api.step_data('gcc version', api.file.read_text('7.1.2\n')))
+        yield (Test(
+            '%s_%s_binutils_test_fail%s' % (platform, arch, salt),
+            git_repo=BINUTILS_GIT,
+            revision=binutils_revision,
+            fail=True) + api.step_data('gcc.git rev-parse',
+                                       api.raw_io.stream_output(gcc_revision)) +
+               api.step_data('x86_64 binutils.test', retcode=1))
+        yield (
+            Test('%s_%s_gcc_test_fail%s' % (platform, arch, salt), fail=True) +
+            api.step_data('binutils-gdb.git rev-parse',
+                          api.raw_io.stream_output(binutils_revision)) +
+            api.step_data('aarch64 gcc.test', retcode=1))
