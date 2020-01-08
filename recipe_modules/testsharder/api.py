@@ -234,14 +234,14 @@ class TestsharderApi(recipe_api.RecipeApi):
       testsharder_path (Path): path to the testsharder tool.
       build_dir (Path): path to a Fuchsia build directory root, in
         which GN has been run (ninja need not have been executed).
-      max_shard_size (long|None):  Additional shards will be created if needed
+      max_shard_size (long or None):  Additional shards will be created if needed
         to keep the number of tests per shard <= this number.
-      mode (str|None): mode in which the testsharder may run (e.g.,
+      mode (str or None): mode in which the testsharder may run (e.g.,
         normal or restricted); if None, the default normal mode will
         be used.
         See https://fuchsia.googlesource.com/fuchsia/+/master/tools/integration/testsharder/mode.go
         for more details
-      multipliers (Path|None): path of a json manifest specifying tests to run
+      multipliers (Path or None): path of a json manifest specifying tests to run
         multiple times; if supplied, new shards will be created to run them.
       output_file (Path): optional file path to leak output to.
       tags (list(str)): tags on which to filter test specs.

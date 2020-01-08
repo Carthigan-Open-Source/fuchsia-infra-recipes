@@ -43,7 +43,7 @@ class BquploadApi(recipe_api.RecipeApi):
       project (str): id of the gcloud project.
       dataset (str): name of the BigQuery dataset.
       table (str): name of the BigQuery table.
-      data_file (Path|Placeholder): path to the json file that contains
+      data_file (Path or Placeholder): path to the json file that contains
         data to insert into a BigQuery table.
     """
     table_path = '%s.%s.%s' % (project, dataset, table)

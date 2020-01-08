@@ -396,7 +396,7 @@ class JiriApi(recipe_api.RecipeApi):
     Args:
       project (str): name of the project.
       remote (str): URL to the remote repository.
-      new_revision (str|None): new revision to override the project's current.
+      new_revision (str or None): new revision to override the project's current.
     """
     cmd = ['override', '-revision', new_revision, project, remote]
     return self(*cmd)
@@ -520,7 +520,7 @@ class JiriApi(recipe_api.RecipeApi):
     manifest file.
 
     Args:
-      manifest (str|Path): Path to the manifest file.
+      manifest (str or Path): Path to the manifest file.
       element_type (str): One of 'import', 'project' or 'package'.
       element_name (str): The name of the element.
 
@@ -619,7 +619,7 @@ class JiriApi(recipe_api.RecipeApi):
           template='{{.Remote}}) is cloned to {{.Path}}')
 
     Args:
-      manifest (str|Path): Path to the manifest file.
+      manifest (str or Path): Path to the manifest file.
       element_name (str): The name of the element to read from.
       template (str): A Go template string matching pkg/text/template.
 

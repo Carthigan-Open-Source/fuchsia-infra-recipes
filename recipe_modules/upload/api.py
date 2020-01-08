@@ -47,7 +47,7 @@ class UploadApi(recipe_api.RecipeApi):
       bucket (str): The name of the GCS bucket to upload to.
       subpath (str): The end of the destination path within the
         build-specific subdirectory.
-      namespace (str|None): A unique ID for this build. Defaults to the current
+      namespace (str or None): A unique ID for this build. Defaults to the current
         build ID or led run ID.
     Returns:
       The upload step.
@@ -73,7 +73,7 @@ class UploadApi(recipe_api.RecipeApi):
       bucket (str): The name of the GCS bucket to upload to.
       subpath (str): The end of the destination path within the
         build-specific subdirectory.
-      namespace (str|None): A unique ID for this build. Defaults to the current
+      namespace (str or None): A unique ID for this build. Defaults to the current
         build ID or led run ID.
     Returns:
       The upload step.
@@ -133,10 +133,10 @@ class UploadApi(recipe_api.RecipeApi):
         the paths to directories or files to upload.
       search_tag (dict): The tag to search for the CIPD pin with. This should
         contain one element and be either `git_revision` or `version`.
-      repository (str|None): The git repository where code for the package
+      repository (str or None): The git repository where code for the package
         lives.
-      install_mode (str|None): The install mode for the package.
-      extra_tags (dict|None): Extra tags to add to the package.
+      install_mode (str or None): The install mode for the package.
+      extra_tags (dict or None): Extra tags to add to the package.
     Returns:
       The CIPDApi.Pin instance_id.
     """

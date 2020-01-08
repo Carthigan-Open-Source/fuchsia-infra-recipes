@@ -41,9 +41,9 @@ class MinfsApi(recipe_api.RecipeApi):
         refers to the root of the MinFS image.
 
         Args:
-          from_path (str|Path): The path to copy from.
-          to_path (str|Path): The path to copy to.
-          image (str|Path): The path to the MinFS image.
+          from_path (str or Path): The path to copy from.
+          to_path (str or Path): The path to copy to.
+          image (str or Path): The path to the MinFS image.
 
         Returns:
           A step to perform the copy.

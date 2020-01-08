@@ -59,7 +59,7 @@ def create_task_class(api):
       """Construct a Task object.
 
       Args:
-        initial_task_id (int|str): integer decimal value (since this needs
+        initial_task_id (int or str): integer decimal value (since this needs
           to be incremented but is then used as a str later this method
           accepts both int and str types to minimize confusion, so long as
           int(initial_task_id) works)

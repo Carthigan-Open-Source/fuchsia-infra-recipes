@@ -32,7 +32,7 @@ class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
       name (str): name of the task
       task_id (str): task id returned by mock call
       iteration (int): iteration of 'launch/collect' step
-      attempt (int|None): index number of attempt
+      attempt (int or None): index number of attempt
 
     See FuchsiaSwarmingRetryTestApi._attempt() for details in case
     attempt is None.

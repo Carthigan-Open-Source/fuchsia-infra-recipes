@@ -301,7 +301,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       shards (list of testsharder.Shard): Test shards.
       use_runtests (bool): Whether to use runtests (or else run_test_component)
         when executing tests on target.
-      default_service_account (str|None): The default service account to run the
+      default_service_account (str or None): The default service account to run the
         test task with. This is required for fetching images from GCS.
       timeout_secs (int): The amount of seconds to wait for the tests to execute
         before giving up.
@@ -368,7 +368,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         task, once scheduled (enforced by swarming).
       swarming_io_timeout_secs (int): The swarming task will be killed if it does
         not produce any output for this long.
-      default_service_account (str|None): The default service account to run the
+      default_service_account (str or None): The default service account to run the
         task with.
 
     Returns:
@@ -450,8 +450,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       timeout_secs (int): The amount of seconds to wait for the tests to execute
         before giving up.
       qemu_type (str): type of qemu, either QEMU or AEMU.
-      service_account (str|None): The service account to run the task with.
-      shard (api.testsharder.Shard|None): The shard associated with the task or
+      service_account (str or None): The service account to run the task with.
+      shard (api.testsharder.Shard or None): The shard associated with the task or
         None if it's not a shard.
 
     Returns:
@@ -561,7 +561,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       pave (bool): Whether or not the build artifacts should be paved.
       timeout_secs (int): The amount of seconds to wait for the tests to execute
         before giving up.
-      service_account (str|None): The service account to run the task with.
+      service_account (str or None): The service account to run the task with.
 
     Returns:
       An api.swarming.TaskRequest representing the swarming task request.
@@ -684,8 +684,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       isolate_tree (api.file.SymlinkTree): A tree into which artifacts may be
         linked.
       build_results (FuchsiaBuildResults): The result of a fuchsia build.
-      shard (api.testsharder.Shard|None): A test shard.
-      test_bot_cpu (str|None): The host cpu of the bot running the test task.
+      shard (api.testsharder.Shard or None): A test shard.
+      test_bot_cpu (str or None): The host cpu of the bot running the test task.
       legacy_qemu (bool): Whether to only isolate the images needed to run QEMU
         alone.
 

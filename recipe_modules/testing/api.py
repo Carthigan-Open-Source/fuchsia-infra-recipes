@@ -46,7 +46,7 @@ class FuchsiaTestResults(object):
       runtests (no ssh).
     api (RecipeApi): The api to use for accessing recipe modules from this
       object.
-    symbolizer_output (Path|None): The path to the symbolized log file
+    symbolizer_output (Path or None): The path to the symbolized log file
       produced by running these tests.
     overwrite_summary (bool): Whether to set the "name" and "gn_label" fields
       in the summary.json produced by these tests using the corresponding
@@ -595,7 +595,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     Args:
       test_results (FuchsiaTestResults): Fuchsia test result object
-      presentation (dict|None): A particular step's presentation on which to log
+      presentation (dict or None): A particular step's presentation on which to log
         test result outputs; if not provided, that of the active result will be
         used.
     """
@@ -979,9 +979,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       symbolize_tool (Path): The path to the symbolize tool.
       llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
       debug_symbol_gcs_bucket (str): A GCS bucket hosting debug symbols.
-      symbolizer_output (Path|None): A path to a file to write the symbolizer's
+      symbolizer_output (Path or None): A path to a file to write the symbolizer's
         stdout.
-      presentation (StepPresentation|None): The step presentation to attach
+      presentation (StepPresentation or None): The step presentation to attach
         logs to. Defaults to `active_result.presentation`.
 
     Raises:

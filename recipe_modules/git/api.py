@@ -162,7 +162,7 @@ class GitApi(recipe_api.RecipeApi):
     """Checks out a CL and rebases it on top of master.
 
     Args (see `checkout()` for others):
-      cl (common_pb2.GerritChange|None): The CL to check out.
+      cl (common_pb2.GerritChange or None): The CL to check out.
     """
     url = 'https://%s/%s' % (cl.host.replace('-review', ''), cl.project)
     ref = 'refs/changes/%02d/%d/%d' % (cl.change % 100, cl.change, cl.patchset)

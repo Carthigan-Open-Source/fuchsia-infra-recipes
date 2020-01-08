@@ -30,7 +30,7 @@ class SymbolizeApi(recipe_api.RecipeApi):
       build_id_dirs (seq(Path)): A list of build-id directories.
       debug_symbol_gcs_bucket (str): A GCS bucket hosting debug symbols.
       symbolizer_output: A string with the path to save the symbolizer output to.
-      presentation (StepPresentation|None): The step presentation to add the
+      presentation (StepPresentation or None): The step presentation to add the
         symbolized logs to.
 
     Returns:

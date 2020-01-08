@@ -334,7 +334,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
       max_attempts (int): maximum number of attempts per task
       collect_timeout (str): duration to wait for tasks to complete
         (format: https://golang.org/pkg/time/#ParseDuration)
-      collect_output_dir (Path|None): output directory to pass to
+      collect_output_dir (Path or None): output directory to pass to
         api.swarming.collect()
 
     Returns:
@@ -464,9 +464,9 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
       tasks (seq[Task]): tasks to execute
       max_attempts (int): maximum number of attempts per task (0 means
         DEFAULT_MAX_ATTEMPTS)
-      collect_timeout (str|None): duration to wait for tasks to complete
+      collect_timeout (str or None): duration to wait for tasks to complete
         (format: https://golang.org/pkg/time/#ParseDuration)
-      collect_output_dir (Path|None): output directory to pass to
+      collect_output_dir (Path or None): output directory to pass to
         api.swarming.collect()
 
     Returns:

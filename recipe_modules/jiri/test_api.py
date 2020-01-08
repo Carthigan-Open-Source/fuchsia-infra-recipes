@@ -30,7 +30,7 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
     Args:
       api (RecipeTestApi): The test api.
       test_output (Dict): The data to use as JSON in the step's stdout response.
-      nesting (str|None): The name of the parent step, if not None.
+      nesting (str or None): The name of the parent step, if not None.
 
       (See JiriApi for docs on remaining args)
 

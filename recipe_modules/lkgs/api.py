@@ -23,7 +23,7 @@ class LkgsApi(recipe_api.RecipeApi):
       builder (seq[str]): A list of fully-qualified buildbucket v2 builder ID,
         consisting of <project>/<project-namespaced bucket>/<builder name>. For example:
         ['fuchsia/ci/garnet-x64-release-qemu_kvm'].
-      output_file (Path|Placeholder): The location to dump the retrieved
+      output_file (Path or Placeholder): The location to dump the retrieved
         snapshot.
       gitiles_ref (str): Optionally filter builds for matching gitiles ref,
         e.g. refs/heads/master. By default, do not filter.

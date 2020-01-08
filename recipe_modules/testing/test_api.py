@@ -129,7 +129,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       task_results (seq[StepTestData]): step test data to be used for the
         collect step.
       iteration (int): iteration of swarming_retry
-      attempt (int|None): index of attempt (if None, swarming_retry will
+      attempt (int or None): index of attempt (if None, swarming_retry will
         make an educated guess)
 
     Returns:

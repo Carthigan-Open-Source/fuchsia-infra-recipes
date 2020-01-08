@@ -36,7 +36,7 @@ class FvmImage(object):
     This operation is only valid for non-sparse images.
 
     Args:
-      factor (int|float): A factor by which to scale the size of the image.
+      factor (int or float): A factor by which to scale the size of the image.
     """
     assert factor > 1, 'scaling factor must be greater than one'
     new_size = int(self.required_size * factor)

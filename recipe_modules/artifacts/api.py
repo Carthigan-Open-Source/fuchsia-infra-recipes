@@ -22,7 +22,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
     This assumes that we have already upload()ed to this bucket.
 
     Args:
-      host (str|None): The hosting address of the package repository; if
+      host (str or None): The hosting address of the package repository; if
        unprovided, the default GCS URL will be constructed.
     """
     assert self.gcs_bucket and self.uuid
@@ -35,7 +35,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
     """Returns the URL (str) of the blobs of an uploaded package repository.
 
     Args:
-      host (str|None): The hosting address of the package repository; if
+      host (str or None): The hosting address of the package repository; if
        unprovided, the default GCS URL will be constructed.
     """
     assert self.gcs_bucket
@@ -48,7 +48,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
     """Returns the URL (str) of the uploaded images.
 
     Args:
-      host (str|None): The hosting address of the images; if unprovided, the
+      host (str or None): The hosting address of the images; if unprovided, the
        default GCS URL will be constructed.
     """
     assert self.gcs_bucket and self.uuid

@@ -64,7 +64,7 @@ class SpecApi(recipe_api.RecipeApi):
       spec_dir (string): The directory within spec_remote containing specs.
         Specifically we'll look for the spec in
         "<spec_dir>/<project>/specs/<bucket>/<builder>.textproto".
-      spec_revision (string|None): The git revision to fetch the spec from.
+      spec_revision (string or None): The git revision to fetch the spec from.
 
     Returns:
       spec (Type), rev (string): The parsed proto API spec and its revision.

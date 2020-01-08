@@ -238,9 +238,9 @@ class FuchsiaBuildResults(object):
 
     Args:
       debug_symbol_gcs_bucket (str): GCS bucket name to upload debug symbols to.
-      gcs_bucket (str|None): GCS bucket to upload debug-binaries.txt record.
+      gcs_bucket (str or None): GCS bucket to upload debug-binaries.txt record.
         If None, do not create or upload the record.
-      namespace (str|None): A unique namespace for the GCS debug-binaries
+      namespace (str or None): A unique namespace for the GCS debug-binaries
         record upload location. If None, the current build's ID is used.
     """
     assert debug_symbol_gcs_bucket
@@ -269,7 +269,7 @@ class FuchsiaBuildResults(object):
 
     Args:
       gcs_bucket (str): GCS bucket name to upload build results to.
-      namespace (str|None): A unique namespace for the GCS upload location;
+      namespace (str or None): A unique namespace for the GCS upload location;
         if None, the current build's ID is used.
     """
     assert gcs_bucket
@@ -646,7 +646,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       collect_build_metrics (bool): Whether to upload build metrics to cloud
         storage.
       sdk_id (str): If specified, set sdk_id in GN.
-      gcs_bucket (str|None): The GCS bucket to upload results to, if set.
+      gcs_bucket (str or None): The GCS bucket to upload results to, if set.
 
     Returns:
       A FuchsiaBuildResults, representing the build.
@@ -828,7 +828,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       target (str): The build target, see TARGETS for allowed targets.
       build_type (str): One of the build types in BUILD_TYPES.
       product (str): A product to pass to GN to build.
-      board (str|None): A board to pass to GN to build.
+      board (str or None): A board to pass to GN to build.
       packages (sequence[str]): A sequence of packages to pass to GN to build.
       universe_packages (sequence[str]): A sequence of packages to pass to GN
         to build and add to the set of 'universe" packages.
@@ -958,7 +958,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         GN graph.
       build_generated_sources (bool): Whether to build generated sources.
       build_zbi_tests (bool): Whether to build the zbi tests in the GN graph.
-      gcs_bucket (str|None): A GCS bucket to upload crash reports to.
+      gcs_bucket (str or None): A GCS bucket to upload crash reports to.
       build_fuchsia (bool): Don't run Ninja on Fuchsia, only Zircon. Useful when
         targets = () indicates no targets should be built for Fuchsia, rather
         than indicating all targets should be built.

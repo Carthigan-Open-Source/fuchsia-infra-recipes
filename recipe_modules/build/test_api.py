@@ -35,7 +35,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
       status (str): One of 'success' (default), 'failure', or
         'infra_failure'. The result of the test case will be required to
         match this.
-      test_deps (sequence[str]|None): Test dependency paths.
+      test_deps (sequence[str] or None): Test dependency paths.
 
     Returns:
       TestData object.
