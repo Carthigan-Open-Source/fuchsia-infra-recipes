@@ -3,7 +3,6 @@
     "cmd": [],
     "name": "load spec",
     "~followup_annotations": [
-      "@@@STEP_TEXT@loading spec@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },

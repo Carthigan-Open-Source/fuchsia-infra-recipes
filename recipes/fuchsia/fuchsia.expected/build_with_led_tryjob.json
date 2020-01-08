@@ -105,7 +105,6 @@
     "cmd": [],
     "name": "load spec",
     "~followup_annotations": [
-      "@@@STEP_TEXT@loading spec@@@",
       "@@@STEP_LOG_LINE@textproto@checkout {@@@",
       "@@@STEP_LOG_LINE@textproto@  manifest: \"manifest\"@@@",
       "@@@STEP_LOG_LINE@textproto@  remote: \"remote\"@@@",

@@ -82,7 +82,6 @@ def RunSteps(api, child_build_id, spec_remote):
       default_project_url='https://fuchsia.googlesource.com/fuchsia')
 
   with api.step.nest('load spec') as presentation:
-    presentation.step_text = 'loading spec'
     try:
       spec, spec_revision = api.spec.get_spec_revision(
           spec_remote=spec_remote,
