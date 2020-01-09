@@ -8,7 +8,18 @@
   },
   {
     "cmd": [],
-    "name": "ensure jiri"
+    "name": "jiri-manifests",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@manifests@[{'project': 'integration', 'lock_file': 'integration/jiri.lock', 'remote': 'sso://fuchsia/integration', 'manifest': 'other/dependency'}, {'project': 'integration', 'lock_file': 'integration/fuchsia/jiri.lock', 'remote': 'sso://fuchsia/integration', 'manifest': 'fuchsia/flower'}]@@@",
+      "@@@STEP_LOG_END@manifests@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "jiri-manifests.ensure jiri",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -22,9 +33,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure jiri.ensure_installed",
+    "name": "jiri-manifests.ensure jiri.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -53,7 +64,10 @@
       "-enable-lockfile=true"
     ],
     "infra_step": true,
-    "name": "jiri init"
+    "name": "jiri-manifests.jiri init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -68,7 +82,10 @@
       "sso://fuchsia/integration"
     ],
     "infra_step": true,
-    "name": "jiri import"
+    "name": "jiri-manifests.jiri import",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -83,7 +100,10 @@
       "sso://fuchsia/integration"
     ],
     "infra_step": true,
-    "name": "jiri import (2)"
+    "name": "jiri-manifests.jiri import (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -97,7 +117,10 @@
       "-run-hooks=false"
     ],
     "infra_step": true,
-    "name": "jiri update"
+    "name": "jiri-manifests.jiri update",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -109,7 +132,10 @@
       "-attempts=3"
     ],
     "infra_step": true,
-    "name": "jiri run-hooks"
+    "name": "jiri-manifests.jiri run-hooks",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -120,15 +146,15 @@
       "-j=50",
       "-json-output",
       "/path/to/tmp/json",
-      "flutter/fuchsia/${platform}"
+      "fuchsia/orchestrator"
     ],
     "name": "jiri package",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"manifest1\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"flutter/fuchsia\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"flutter/fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia/orchestrator\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"fuchsia/orchestrator\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"version\": \"git_revision:revision_abc\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
@@ -139,19 +165,19 @@
     "cmd": [
       "cipd",
       "describe",
-      "flutter/fuchsia/${platform}",
+      "fuchsia/orchestrator",
       "-version",
       "latest",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd describe flutter/fuchsia/${platform}",
+    "name": "cipd describe fuchsia/orchestrator",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-version_abc-----\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"flutter/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"package\": \"fuchsia/orchestrator\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"refs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
@@ -179,7 +205,7 @@
     "cmd": [
       "cipd",
       "pkg-fetch",
-      "flutter/fuchsia/${platform}",
+      "fuchsia/orchestrator",
       "-version",
       "resolved-instance_id-of-version_abc-----",
       "-out",
@@ -187,13 +213,13 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd pkg-fetch flutter/fuchsia/${platform}",
+    "name": "cipd pkg-fetch fuchsia/orchestrator",
     "~followup_annotations": [
-      "@@@STEP_TEXT@flutter/fuchsia/resolved-platform resolved-instance_id-of-version_abc-----@@@",
+      "@@@STEP_TEXT@fuchsia/orchestrator resolved-instance_id-of-version_abc-----@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"resolved-instance_id-of-version_abc-----\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"flutter/fuchsia/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/orchestrator\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -235,129 +261,39 @@
     "infra_step": true,
     "name": "read versions",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@versions.json@{\"engine_version\": \"engine_version_xyz\"}@@@",
+      "@@@STEP_LOG_LINE@versions.json@{\"flutter_version\": \"flutter_version_xyz\", \"engine_version\": \"engine_version_xyz\", \"dart_version\": \"dart_version_xyz\", \"skia_version\": \"skia_version_xyz\"}@@@",
       "@@@STEP_LOG_END@versions.json@@@"
     ]
   },
   {
     "cmd": [
-      "cipd",
-      "describe",
-      "abc/dependent",
-      "-version",
-      "latest",
+      "[START_DIR]/cipd/jiri/jiri",
+      "package",
+      "-vv",
+      "-time",
+      "-j=50",
       "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "name": "cipd describe abc/dependent",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"abc/dependent\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"refs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"modified_by\": \"user:44-blablbla@developer.gserviceaccount.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"modified_ts\": 1446574210, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"ref\": \"latest\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"registered_by\": \"user:44-blablbla@developer.gserviceaccount.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"registered_ts\": 1446574210, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"tags\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"registered_by\": \"user:44-blablbla@developer.gserviceaccount.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"registered_ts\": 1446574210, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"tag\": \"buildbot_build:some.waterfall/builder/1234\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"registered_by\": \"user:44-blablbla@developer.gserviceaccount.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"registered_ts\": 1446574210, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"tag\": \"git_repository:https://chromium.googlesource.com/some/repo\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"registered_by\": \"user:44-blablbla@developer.gserviceaccount.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"registered_ts\": 1446574210, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"tag\": \"git_revision:397a2597cdc237f3026e6143b683be4b9ab60540\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "pkg-fetch",
-      "abc/dependent",
-      "-version",
-      "resolved-instance_id-of-latest----------",
-      "-out",
-      "[CLEANUP]/cipd_tmp_2/cipd.zip",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "name": "cipd pkg-fetch abc/dependent",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@abc/dependent resolved-instance_id-of-latest----------@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"abc/dependent\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
-      "--json-input",
-      "{\"archive_file\": \"[CLEANUP]/cipd_tmp_2/cipd.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/cipd_tmp_2/output\", \"safe_mode\": true}",
-      "--json-output",
-      "/path/to/tmp/json"
-    ],
-    "name": "extract cipd.zip (2)",
-    "~followup_annotations": [
-      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
       "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/cipd_tmp_2/output/dependent.json",
-      "/path/to/tmp/"
+      "flutter/fuchsia"
     ],
-    "infra_step": true,
-    "name": "read dep versions",
+    "name": "jiri package (2)",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@dependent.json@{\"engine_version\": \"engine_version_lmn\"}@@@",
-      "@@@STEP_LOG_END@dependent.json@@@"
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"manifest1\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"flutter/fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"flutter/fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"version\": \"git_revision:flutter_version_xyz\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
     "cmd": [],
     "name": "validation_summary",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Project-dependent version mismatching: Dependent {'dependencies': ['engine_version'], 'ref': 'latest', 'versions_file': 'dependent.json', 'package': 'abc/dependent'} requires engine_version  with version engine_version_lmn but found version engine_version_xyz@@@"
+      "@@@STEP_TEXT@Expected version [git_revision:flutter_version_xyz] == local fuchsia tree version [git_revision:flutter_version_xyz]@@@"
     ]
   },
   {
