@@ -4,6 +4,7 @@
 """Recipe for building Ninja."""
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
+from recipe_engine.recipe_api import Property
 
 from google.protobuf import json_format
 
@@ -26,19 +27,30 @@ DEPS = [
 GIT_URL = 'fuchsia.googlesource.com/third_party/github.com/ninja-build/ninja'
 CIPD_SERVER_HOST = 'chrome-infra-packages.appspot.com'
 
+PROPERTIES = {
+    'repository':
+        Property(
+            kind=str,
+            help='Git repository URL',
+            default=GIT_URL,
+        ),
+    'revision':
+        Property(kind=str, help='Git revision', default=None),
+}
 
-def RunSteps(api):
+
+def RunSteps(api, repository, revision):
   manifest = Manifest()
 
   with api.step.nest('checkout sources'), api.context(infra_steps=True):
     gitiles_commit = api.buildbucket.build_input.gitiles_commit
-    repository = ('https://%s/%s' %
-                  (gitiles_commit.host, gitiles_commit.project) if
-                  gitiles_commit.host and gitiles_commit.project else GIT_URL)
-    ref = gitiles_commit.id or 'refs/heads/master'
+    if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
+      repository = 'https://%s/%s' % (gitiles_commit.host,
+                                      gitiles_commit.project)
+      revision = gitiles_commit.id
 
     src_dir = api.path['start_dir'].join('ninja')
-    revision = api.git.checkout(repository, path=src_dir, ref=ref)
+    revision = api.git.checkout(repository, path=src_dir, ref=revision)
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = repository
     git_checkout.revision = revision
@@ -46,11 +58,7 @@ def RunSteps(api):
   with api.step.nest('ensure packages'), api.context(infra_steps=True):
     cipd_dir = api.path['start_dir'].join('cipd')
     pkgs = api.cipd.EnsureFile()
-    if api.platform.arch == 'arm' and api.platform.bits == 64:  # pragma: no cover
-      pkgs.add_package('fuchsia/clang/${platform}', 'goma')
-    else:
-      if api.platform.is_linux or api.platform.is_mac:
-        pkgs.add_package('fuchsia/third_party/clang/${platform}', 'goma')
+    pkgs.add_package('fuchsia/third_party/clang/${platform}', 'goma')
     if api.platform.is_linux:
       pkgs.add_package('fuchsia/sysroot/${platform}',
                        'git_revision:a28dfa20af063e5ca00634024c85732e20220419',

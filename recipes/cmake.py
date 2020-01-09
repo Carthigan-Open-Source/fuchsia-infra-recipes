@@ -4,6 +4,7 @@
 """Recipe for building CMake."""
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
+from recipe_engine.recipe_api import Property
 
 from google.protobuf import json_format
 
@@ -27,19 +28,30 @@ DEPS = [
 GIT_URL = 'https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake'
 CIPD_SERVER_HOST = 'chrome-infra-packages.appspot.com'
 
+PROPERTIES = {
+    'repository':
+        Property(
+            kind=str,
+            help='Git repository URL',
+            default=GIT_URL,
+        ),
+    'revision':
+        Property(kind=str, help='Git revision', default=None),
+}
+
 
 def RunSteps(api):
   manifest = Manifest()
 
   with api.step.nest('checkout sources'), api.context(infra_steps=True):
     gitiles_commit = api.buildbucket.build_input.gitiles_commit
-    repository = ('https://%s/%s' %
-                  (gitiles_commit.host, gitiles_commit.project) if
-                  gitiles_commit.host and gitiles_commit.project else GIT_URL)
-    ref = gitiles_commit.id or 'refs/heads/master'
+    if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
+      repository = 'https://%s/%s' % (gitiles_commit.host,
+                                      gitiles_commit.project)
+      revision = gitiles_commit.id
 
     src_dir = api.path['start_dir'].join('cmake')
-    revision = api.git.checkout(repository, path=src_dir, ref=ref)
+    revision = api.git.checkout(repository, path=src_dir, ref=revision)
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = repository
     git_checkout.revision = revision
@@ -47,15 +59,13 @@ def RunSteps(api):
   with api.step.nest('ensure packages'), api.context(infra_steps=True):
     cipd_dir = api.path['start_dir'].join('cipd')
     pkgs = api.cipd.EnsureFile()
-    if api.platform.arch == 'arm' and api.platform.bits == 64:  # pragma: no cover
-      pkgs.add_package('fuchsia/clang/${platform}', 'goma')
-    else:
-      if api.platform.is_linux or api.platform.is_mac:
-        pkgs.add_package('fuchsia/third_party/clang/${platform}', 'goma')
+    pkgs.add_package('fuchsia/third_party/clang/${platform}', 'goma')
     if api.platform.is_linux:
       pkgs.add_package('fuchsia/sysroot/${platform}',
                        'git_revision:a28dfa20af063e5ca00634024c85732e20220419',
                        'sysroot')
+    pkgs.add_package('infra/3pp/tools/cmake/${platform}', 'version:3.13.5')
+    pkgs.add_package('infra/3pp/tools/ninja/${platform}', 'version:1.9.0')
     ensured = api.cipd.ensure(cipd_dir, pkgs)
     for subdir, pins in ensured.iteritems():
       directory = manifest.directories[str(cipd_dir.join(subdir))]
@@ -75,31 +85,42 @@ def RunSteps(api):
                       json_manifest)
   api.source_manifest.set_json_manifest('checkout', json_manifest)
 
-  with api.context(cwd=build_dir):
-    api.step('bootstrap', [
-        src_dir.join('bootstrap'),
-    ])
-    api.step('build', ['make'])
-    with api.context(env={'DESTDIR': pkg_dir}):
-      api.step('install', ['make', 'install'])
-    api.step('test', ['make', 'test'])
+  with api.macos_sdk(), api.context(cwd=build_dir):
+    options = [
+        '-GNinja',
+        '-DCMAKE_C_COMPILER=%s' % cipd_dir.join('bin', 'clang'),
+        '-DCMAKE_CXX_COMPILER=%s' % cipd_dir.join('bin', 'clang++'),
+        '-DCMAKE_ASM_COMPILER=%s' % cipd_dir.join('bin', 'clang'),
+        '-DCMAKE_MAKE_PROGRAM=%s' % cipd_dir.join('ninja'),
+        '-DCMAKE_BUILD_TYPE=Release',
+        '-DCMAKE_INSTALL_PREFIX=',
+        '-DCMAKE_USE_OPENSSL=OFF',
+    ]
 
-    # TODO: We need to bootstrap CMake before we can build CMake using CMake
-    #api.step('configure cmake', [
-    #    cipd_dir.join('bin', 'cmake'),
-    #    '-GNinja',
-    #    '-DCMAKE_C_COMPILER=%s' % cipd_dir.join('bin', 'clang'),
-    #    '-DCMAKE_CXX_COMPILER=%s' % cipd_dir.join('bin', 'clang++'),
-    #    '-DCMAKE_ASM_COMPILER=%s' % cipd_dir.join('bin', 'clang'),
-    #    '-DCMAKE_MAKE_PROGRAM=%s' % cipd_dir.join('ninja'),
-    #    '-DCMAKE_BUILD_TYPE=Release',
-    #    '-DCMAKE_INSTALL_PREFIX=',
-    #    '-DCMAKE_USE_OPENSSL=OFF',
-    #    src_dir,
-    #])
-    #api.step('build cmake', [cipd_dir.join('ninja')])
-    #with api.context(env={'DESTDIR': pkg_dir}):
-    #  api.step('install cmake', [cipd_dir.join('ninja'), 'install'])
+    if api.platform.is_linux:
+      options.extend([
+          '-DCMAKE_SYSROOT=%s' % cipd_dir.join('sysroot'),
+      ])
+    elif api.platform.is_mac:
+      options.extend([
+          '-DCMAKE_SYSROOT=%s' % api.step(
+              'xcrun', ['xcrun', '--show-sdk-path'],
+              stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
+              step_test_data=lambda: api.raw_io.test_api.stream_output(
+                  '/some/xcode/path')).stdout.strip(),
+      ] + [
+          '-DCMAKE_%s_LINKER_FLAGS=-nostdlib++ %s' %
+          (mode, cipd_dir.join('lib', 'libc++.a'))
+          for mode in ['SHARED', 'MODULE', 'EXE']
+      ])
+
+    api.step('configure', [
+        cipd_dir.join('bin', 'cmake'),
+    ] + options + [src_dir])
+    api.step('build', [cipd_dir.join('ninja')])
+    api.step('test', ['make', 'test'])
+    with api.context(env={'DESTDIR': pkg_dir}):
+      api.step('install', [cipd_dir.join('ninja'), 'install/strip'])
 
   step_result = api.step(
       'cmake version', [build_dir.join('bin', 'cmake'), '--version'],

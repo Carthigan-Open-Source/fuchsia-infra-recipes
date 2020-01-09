@@ -272,7 +272,7 @@
       "-root",
       "[START_DIR]\\cipd",
       "-ensure-file",
-      "",
+      "fuchsia/third_party/clang/${platform} goma\ninfra/3pp/tools/cmake/${platform} version:3.13.5\ninfra/3pp/tools/ninja/${platform} version:1.9.0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -281,7 +281,22 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {}@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-goma------------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cmake/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/ninja/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -324,7 +339,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"directories\": {\n    \"[START_DIR]\\\\cmake\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake\", \n        \"revision\": \"deadbeef\"\n      }\n    }\n  }\n}",
+      "{\n  \"directories\": {\n    \"[START_DIR]\\\\cmake\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]\\\\cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-goma------------\"\n        }, \n        \"infra/3pp/tools/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\"\n        }, \n        \"infra/3pp/tools/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }\n  }\n}",
       "[CLEANUP]\\cmake_tmp_1\\cmake\\source_manifest.json"
     ],
     "infra_step": true,
@@ -337,6 +352,20 @@
       "@@@STEP_LOG_LINE@source_manifest.json@        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/github.com/Kitware/CMake\", @@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        \"revision\": \"deadbeef\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      }@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    }, @@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@    \"[START_DIR]\\\\cipd\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_package\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/clang/resolved-platform\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-goma------------\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        }, @@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"infra/3pp/tools/cmake/resolved-platform\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        }, @@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"infra/3pp/tools/ninja/resolved-platform\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        }@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      }, @@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@    }@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@  }@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@}@@@",
@@ -345,28 +374,26 @@
   },
   {
     "cmd": [
-      "[START_DIR]\\cmake\\bootstrap"
+      "[START_DIR]\\cipd\\bin\\cmake",
+      "-GNinja",
+      "-DCMAKE_C_COMPILER=[START_DIR]\\cipd\\bin\\clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]\\cipd\\bin\\clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]\\cipd\\bin\\clang",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]\\cipd\\ninja",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "-DCMAKE_USE_OPENSSL=OFF",
+      "[START_DIR]\\cmake"
     ],
     "cwd": "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir",
-    "name": "bootstrap"
+    "name": "configure"
   },
   {
     "cmd": [
-      "make"
+      "[START_DIR]\\cipd\\ninja"
     ],
     "cwd": "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir",
     "name": "build"
-  },
-  {
-    "cmd": [
-      "make",
-      "install"
-    ],
-    "cwd": "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir",
-    "env": {
-      "DESTDIR": "[CLEANUP]\\cmake_tmp_1\\cmake"
-    },
-    "name": "install"
   },
   {
     "cmd": [
@@ -375,6 +402,17 @@
     ],
     "cwd": "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir",
     "name": "test"
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd\\ninja",
+      "install/strip"
+    ],
+    "cwd": "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir",
+    "env": {
+      "DESTDIR": "[CLEANUP]\\cmake_tmp_1\\cmake"
+    },
+    "name": "install"
   },
   {
     "cmd": [
