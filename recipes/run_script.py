@@ -6,44 +6,28 @@
 from recipe_engine.recipe_api import Property
 
 DEPS = [
-    "fuchsia/git",
-    "fuchsia/status_check",
-    "recipe_engine/buildbucket",
-    "recipe_engine/context",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/step",
+    'fuchsia/git',
+    'fuchsia/status_check',
+    'recipe_engine/buildbucket',
+    'recipe_engine/context',
+    'recipe_engine/path',
+    'recipe_engine/properties',
+    'recipe_engine/step',
 ]
 
 PROPERTIES = {
-    'script':
-        Property(
-            kind=str,
-            help='Relative path to the script to run',
-        ),
-    'repo':
-        Property(
-            kind=str,
-            help='URL of the repo containing the script',
-            default=None,
-        ),
-    'ref':
-        Property(
-            kind=str,
-            help='URL of the repo containing the script',
-            default=None,
-        ),
+    'script': Property(
+        kind=str,
+        help='Relative path to the script to run',
+    ),
 }
 
 
-def RunSteps(api, script, repo, ref):
+def RunSteps(api, script):
   bb_input = api.buildbucket.build.input
 
   with api.step.nest('checkout'), api.context(infra_steps=True):
-    if repo:
-      checkout_dir = api.path['start_dir'].join(repo.split('/')[-1])
-      api.git.checkout(repo, ref=ref)
-    elif bb_input.gerrit_changes:
+    if bb_input.gerrit_changes:
       cl = bb_input.gerrit_changes[0]
       checkout_dir = api.path['start_dir'].join(cl.project)
       api.git.checkout_cl(cl, path=checkout_dir)
@@ -52,7 +36,7 @@ def RunSteps(api, script, repo, ref):
       api.git.checkout_commit(bb_input.gitiles_commit, path=checkout_dir)
     else:
       raise api.step.InfraFailure(
-          "'repo' is required if build input doesn't specify commit or cl")
+          'gitiles_commit or gerrit_changes must be populated')
 
   with api.context(cwd=checkout_dir):
     api.step('run %s' % script, [script])
@@ -75,19 +59,14 @@ def GenTests(api):
   )
 
   yield (
-      api.status_check.test('with_repo_property')
-      + api.properties(script='run-tests.sh', repo=repo, ref='deadbeef')
-  )
-
-  yield (
-      api.status_check.test('failed_tests', status='failure')
+      api.status_check.test('script_failed', status='failure')
       + api.properties(script='run-tests.sh')
       + api.buildbucket.ci_build(git_repo=repo)
       + api.step_data('run run-tests.sh', retcode=1)
   )
 
   yield (
-      api.status_check.test('no_repo_specified', status='infra_failure')
+      api.status_check.test('no_buildbucket_input', status='infra_failure')
       + api.properties(script='run-tests.sh')
   )
   # yapf: enable

@@ -8,7 +8,7 @@
   },
   {
     "failure": {
-      "humanReason": "'repo' is required if build input doesn't specify commit or cl"
+      "humanReason": "gitiles_commit or gerrit_changes must be populated"
     },
     "name": "$result"
   }
