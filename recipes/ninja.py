@@ -4,7 +4,6 @@
 """Recipe for building Ninja."""
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
-from recipe_engine.recipe_api import Property
 
 from google.protobuf import json_format
 
@@ -24,35 +23,23 @@ DEPS = [
     'recipe_engine/step',
 ]
 
-GIT_URL = 'fuchsia.googlesource.com/third_party/github.com/ninja-build/ninja'
+GIT_URL = 'https://fuchsia.googlesource.com/third_party/github.com/ninja-build/ninja'
 CIPD_SERVER_HOST = 'chrome-infra-packages.appspot.com'
 
-PROPERTIES = {
-    'repository':
-        Property(
-            kind=str,
-            help='Git repository URL',
-            default=GIT_URL,
-        ),
-    'revision':
-        Property(kind=str, help='Git revision', default=None),
-}
 
-
-def RunSteps(api, repository, revision):
+def RunSteps(api):
   manifest = Manifest()
 
   with api.step.nest('checkout sources'), api.context(infra_steps=True):
     gitiles_commit = api.buildbucket.build_input.gitiles_commit
-    if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
-      repository = 'https://%s/%s' % (gitiles_commit.host,
-                                      gitiles_commit.project)
-      revision = gitiles_commit.id
+    url = ('https://%s/%s' % (gitiles_commit.host, gitiles_commit.project)
+           if gitiles_commit.host and gitiles_commit.project else GIT_URL)
+    ref = gitiles_commit.id
 
     src_dir = api.path['start_dir'].join('ninja')
-    revision = api.git.checkout(repository, path=src_dir, ref=revision)
+    revision = api.git.checkout(url, path=src_dir, ref=ref)
     git_checkout = manifest.directories[str(src_dir)].git_checkout
-    git_checkout.repo_url = repository
+    git_checkout.repo_url = url
     git_checkout.revision = revision
 
   with api.step.nest('ensure packages'), api.context(infra_steps=True):
@@ -133,7 +120,7 @@ def RunSteps(api, repository, revision):
     api.upload.cipd_package(
         'fuchsia/third_party/ninja/${platform}',
         src_dir, [api.upload.FilePath(ninja)], {'git_revision': revision},
-        repository=repository,
+        repository=url,
         extra_tags={'version': ninja_version})
 
 
