@@ -55,6 +55,9 @@ QEMU_KERNEL_NAME = 'qemu-kernel'
 # the most verbose, and fatal is the least.
 BOTANIST_LOG_LEVEL = 'debug'
 
+# The version of catalyst to use.
+CATALYST_CIPD_REVISION = "git_revision:ce2f15d1cbb756b968b4fa79f557976fc196fcbc"
+
 PROPERTIES = {
     'manifest':
         Property(kind=str, help='Jiri manifest to use'),
@@ -266,7 +269,20 @@ def create_task(api, **kwargs):
             #'serial': '1',
         })
 
+      # Download catalyst.
+      ensure_file.add_package('fuchsia/infra/catalyst/${platform}',
+                            CATALYST_CIPD_REVISION)
+
+      # Construct the Catalyst command
       cmd = [
+        './catalyst',
+        '-images', IMAGES_JSON,
+        '-bootserver', './bootserver_new',
+        '-config', BOTANIST_DEVICE_CONFIG,
+      ]
+
+      # Construct the botanist command
+      cmd.extend([
           './botanist',
           '-level', BOTANIST_LOG_LEVEL,
           'run',
@@ -280,7 +296,7 @@ def create_task(api, **kwargs):
           # stdout. Do not double redirect.
           '-stdout=%s' % (not is_emu_type),
           '-success', self._zbi_test['success_string'],
-      ] # yapf: disable
+      ]) # yapf: disable
 
       isolate_tree.create_links('create tree of images')
       isolated = self._api.isolated.isolated(isolate_tree.root)

@@ -27,7 +27,7 @@ TEST_FS_PCI_ADDR = '06.0'
 _PRIVATE_KEY_PATH = 'private_key'
 
 # The version of catalyst to use.
-CATALYST_CIPD_REVISION = "git_revision:6ed097705e1cb665072b1907bcc315e613795388"
+CATALYST_CIPD_REVISION = "git_revision:ce2f15d1cbb756b968b4fa79f557976fc196fcbc"
 
 
 class _TaskRequester(object):
@@ -575,6 +575,21 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       cmd.extend(['./luci-auth', 'context', '--'])
 
     image_manifest = '%s/%s' % (self.m.artifacts.image_url(), IMAGES_JSON)
+
+    # Download catalyst.
+    ensure_file.add_package('fuchsia/infra/catalyst/${platform}',
+                            CATALYST_CIPD_REVISION)
+
+    # Construct the catalyst command.
+    cmd.extend([
+        './catalyst',
+        '-images',
+        image_manifest,
+        '-bootserver',
+        './bootserver_new',
+        '-config',
+        BOTANIST_DEVICE_CONFIG,
+    ])
 
     # Construct the botanist command.
     cmd.extend([
