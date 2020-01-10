@@ -184,6 +184,22 @@
     ]
   },
   {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmtree",
+      "[CACHE]/goma/client"
+    ],
+    "infra_step": true,
+    "name": "pre_goma.purge goma cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "failure": {
       "humanReason": "Infra Failure: Step('pre_goma.start_goma') (retcode: 1)"
     },

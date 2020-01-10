@@ -235,6 +235,10 @@ class GomaApi(recipe_api.RecipeApi):
                 script=self.goma_ctl,
                 args=['stop'],
                 **kwargs)
+          # TODO(fxb/43071): We have seen significant failures on Mac
+          # related to starting goma.  This may or may not alleviate
+          # those issues but it is unlikely to hurt.
+          self.m.file.rmtree('purge goma cache', self._goma_dir)
         nested_result.presentation.status = self.m.step.EXCEPTION
         raise e
 
