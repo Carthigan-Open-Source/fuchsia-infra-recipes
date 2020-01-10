@@ -3,7 +3,9 @@
 # found in the LICENSE file.
 
 import collections
+import copy
 import operator
+import time
 
 import attr
 
@@ -538,12 +540,18 @@ class _ShardedTestRunner(object):
   """Handles running and analyzing tests that have been split into shards."""
 
   def __init__(self, api, collect_timeout, debug_symbol_gcs_bucket,
-               llvm_symbolizer, max_attempts, swarming_output_dir,
-               symbolize_tool, shard_requests):
+               llvm_symbolizer, max_attempts, rerun_budget_secs,
+               swarming_output_dir, symbolize_tool, shard_requests):
     self._api = api
-    self._swarming_output_dir = swarming_output_dir
-    self._max_attempts = max_attempts
     self._collect_timeout = collect_timeout
+    self._max_attempts = max_attempts
+    launch_deadline_time = None
+    if rerun_budget_secs:
+      assert max_attempts == 1, (
+          'If rerun_budget_secs is set, max_attempts should be set to 1')
+      launch_deadline_time = self._api.time.time() + rerun_budget_secs
+    self._swarming_output_dir = swarming_output_dir
+
     self.tasks = []
     for shard_request in shard_requests:
       uses_legacy_qemu = any(tag.lower() == 'uses_legacy_qemu:true'
@@ -561,6 +569,7 @@ class _ShardedTestRunner(object):
               debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
               uses_legacy_qemu=uses_legacy_qemu,
               targets_fuchsia=targets_fuchsia,
+              launch_deadline_time=launch_deadline_time,
           ))
 
   def run_tests(self):
@@ -920,18 +929,26 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         if t.attempts[-1].test_results
     ]
 
-  def test_in_shards(self, collect_timeout_secs, debug_symbol_gcs_bucket,
-                     max_attempts, orchestration_inputs):
+  def test_in_shards(self,
+                     collect_timeout_secs,
+                     debug_symbol_gcs_bucket,
+                     max_attempts,
+                     orchestration_inputs,
+                     rerun_budget_secs=None):
     """Tests a Fuchsia build by sharding.
 
     Expects the build and artifacts to be at the same place they were at
     the end of the build.
 
     Args:
+      collect_timeout_secs (int): Amount of time to wait for tasks to complete.
       debug_symbol_gcs_bucket (str): A GCS bucket hosting debug symbols.
       max_attempts (int): Maximum number of attempts before marking a shard
         as failed.
-      collect_timeout_secs (int): Amount of time to wait for tasks to complete.
+      orchestration_inputs (TestOrchestrationInputs): Build artifacts needed
+        for testing.
+      rerun_budget_secs (int): Will run tests repeatedly until this budget is consumed.
+        If set, max_attempts is ignored.
 
 
     Returns:
@@ -954,6 +971,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
         llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
         max_attempts=max_attempts,
+        rerun_budget_secs=rerun_budget_secs,
         swarming_output_dir=self.m.path.mkdtemp('swarming'),
         symbolize_tool=orchestration_inputs.symbolize_tool,
         shard_requests=orchestration_inputs.shard_requests,

@@ -7,4 +7,5 @@ DEPS = [
     'recipe_engine/json',
     'recipe_engine/step',
     'recipe_engine/swarming',
+    'recipe_engine/time',
 ]

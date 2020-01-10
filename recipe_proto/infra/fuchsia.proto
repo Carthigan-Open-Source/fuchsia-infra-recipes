@@ -215,5 +215,9 @@ message Fuchsia {
     // Whether the test task needs to require a device with serial, QEMU
     // conventionally always having 'serial' enabled.
     bool targets_serial = 19;
+
+    // If >0, will keep launching tasks until this many seconds have
+    // elapsed. max_attempts should be set to 1 if this is >0.
+    uint32 rerun_budget_secs = 20;
   }
 }

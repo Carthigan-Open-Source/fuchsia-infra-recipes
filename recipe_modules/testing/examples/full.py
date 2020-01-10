@@ -26,6 +26,7 @@ DEPS = [
     'recipe_engine/raw_io',
     'recipe_engine/step',
     'recipe_engine/swarming',
+    'recipe_engine/time',
 ]
 
 PROPERTIES = {
@@ -80,6 +81,11 @@ PROPERTIES = {
             kind=int,
             help='Passed through to spec field Fuchsia.Test.per_test_timeout_secs',
             default=0),
+    'rerun_budget_secs':
+        Property(
+            kind=int,
+            help='Passed through to spec field Fuchsia.Test.rerun_budget_secs',
+            default=0),
     'use_runtests':
         Property(kind=bool, help='Whether to use runtests', default=False),
     'variants':
@@ -90,7 +96,7 @@ PROPERTIES = {
 def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
              test_in_shards, upload_to_catapult, collect_timeout_secs,
              debug_symbol_gcs_bucket, test_async, per_test_timeout_secs,
-             use_runtests, variants):
+             rerun_budget_secs, use_runtests, variants):
   upload_results = bool(gcs_bucket)
   # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
   checkout_root = api.path['start_dir']
@@ -118,7 +124,10 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
       per_test_timeout_secs=per_test_timeout_secs,
       use_runtests=use_runtests,
       default_service_account='default_service_account',
+      rerun_budget_secs=rerun_budget_secs,
   )
+  if rerun_budget_secs:
+    test_spec.max_attempts = 1
   spec = Fuchsia(
       test=test_spec,
       debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
@@ -145,7 +154,8 @@ def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
         collect_timeout_secs=spec.test.collect_timeout_secs,
         debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
         orchestration_inputs=orchestration_inputs,
-        max_attempts=spec.test.max_attempts)
+        max_attempts=spec.test.max_attempts,
+        rerun_budget_secs=spec.test.rerun_budget_secs)
     all_results = api.testing.final_results(testing_tasks)
   else:
     shard_requests = api.testing_requests.deprecated_shard_requests(
@@ -661,6 +671,8 @@ def GenTests(api):
       properties={
           'test_in_shards': True,
           'upload_to_catapult': True,
+          # Here to get coverage without adding another test.
+          'rerun_budget_secs': 100,
       },
       steps=[
           api.testsharder.execute(
@@ -674,7 +686,11 @@ def GenTests(api):
                   ),
               ]),
           test_task_data('Linux')
-      ])
+      ]
+  ) + (
+      # One less than rerun_budget_secs. Should result in the
+      # testing task being run exactly once.
+      api.time.step(99))
 
   yield test(
       'async',

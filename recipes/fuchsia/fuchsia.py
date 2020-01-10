@@ -64,6 +64,8 @@ DEPS = [
 PROPERTIES = {
     'child_build_id':
         Property(
+            # protocol buffer fields are longs, so we use long so that
+            # we can assign to this directly from a protocol buffer.
             kind=long,
             help=('The buildbucket ID of the child build. If set, '
                   'will use this build instead of launching a new one.'),
@@ -224,7 +226,8 @@ def run_test_steps(api, orchestration_inputs, spec):
         collect_timeout_secs=spec.test.collect_timeout_secs,
         debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
         orchestration_inputs=orchestration_inputs,
-        max_attempts=spec.test.max_attempts)
+        max_attempts=spec.test.max_attempts,
+        rerun_budget_secs=spec.test.rerun_budget_secs)
     all_results = []
     final_results = []
     for t in testing_tasks:

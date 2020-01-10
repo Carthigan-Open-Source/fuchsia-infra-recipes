@@ -77,9 +77,18 @@ class Task(object):
   default for other tasks, set max_attempts to that number.
   """
 
-  def __init__(self, api, name):
+  def __init__(self, api, name, launch_deadline_time=None):
+    """Initializer.
+
+    Args:
+      api: recipe_api.RecipeApiPlain object.
+      name: str, human readable name of this task
+      launch_deadline_time: float or int. If set, will keep launching until
+        this time, ignoring max_attempts.
+    """
     self._api = api
     self.name = name
+    self._launch_deadline_time = launch_deadline_time
     self.attempts = []
     self.max_attempts = None
 
@@ -169,6 +178,13 @@ class Task(object):
         task_step_presentation.status = self._api.step.SUCCESS
       else:
         task_step_presentation.status = self._api.step.FAILURE
+
+  def should_launch(self):
+    if self.in_progress:
+      return False
+    if self._launch_deadline_time:
+      return self._api.time.time() < self._launch_deadline_time
+    return (not self.success) and (len(self.attempts) < self.max_attempts)
 
   @property
   def success(self):
@@ -350,10 +366,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         if not task.max_attempts:
           task.max_attempts = max_attempts
 
-        if task.in_progress or task.success:
-          continue
-
-        if len(task.attempts) >= task.max_attempts:
+        if not task.should_launch():
           continue
 
         task_name = '%s (attempt %d)' % (task.name, len(task.attempts))
@@ -434,9 +447,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
           list_step_presentation.links[name] = task.attempts[-1].task_ui_link
       summary.append('%d incomplete' % len(incomplete_tasks))
 
-    to_be_relaunched = [
-        x for x in tasks if not x.success and len(x.attempts) < x.max_attempts
-    ]
+    to_be_relaunched = [x for x in tasks if x.should_launch()]
 
     failed_after_max_attempts = [
         x for x in tasks

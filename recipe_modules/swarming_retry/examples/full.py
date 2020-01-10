@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import time
+
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -12,6 +14,7 @@ DEPS = [
     'recipe_engine/properties',
     'recipe_engine/step',
     'recipe_engine/swarming',
+    'recipe_engine/time',
 ]
 
 PROPERTIES = {
@@ -43,6 +46,12 @@ PROPERTIES = {
             default=None,
             help='Override the overall max attempts by setting on '
             'Task.max_attempts. Only set on last task.',
+        ),
+    'launch_deadline_time':
+        Property(
+            kind=float,
+            default=None,
+            help='Passed through to swarming_retry.Task.__init__().'
         ),
 }  # yapf: disable
 
@@ -95,12 +104,12 @@ def create_task_class(api):
   return Task
 
 
-def create_task(api, name, initial_task_id):
+def create_task(api, name, initial_task_id, **kwargs):
   Task = create_task_class(api)  # pylint: disable=invalid-name
-  return Task(name=name, initial_task_id=initial_task_id)
+  return Task(name=name, initial_task_id=initial_task_id, **kwargs)
 
 
-def create_internal_failure_task(api, name, initial_task_id):
+def create_internal_failure_task(api, name, initial_task_id, **kwargs):
   Task = create_task_class(api)  # pylint: disable=invalid-name
 
   class InternalFailureTask(Task):
@@ -108,10 +117,11 @@ def create_internal_failure_task(api, name, initial_task_id):
     def process_result(self):
       self.attempts[-1].failure_reason = 'internal failure'
 
-  return InternalFailureTask(name=name, initial_task_id=initial_task_id)
+  return InternalFailureTask(
+      name=name, initial_task_id=initial_task_id, **kwargs)
 
 
-def create_raising_task(api, name, initial_task_id):
+def create_raising_task(api, name, initial_task_id, **kwargs):
   Task = create_task_class(api)  # pylint: disable=invalid-name
 
   class RaisingTask(Task):
@@ -119,17 +129,17 @@ def create_raising_task(api, name, initial_task_id):
     def process_result(self):
       raise self._api.step.StepFailure('something failed')
 
-  return RaisingTask(name=name, initial_task_id=initial_task_id)
+  return RaisingTask(name=name, initial_task_id=initial_task_id, **kwargs)
 
 
-def create_led_task(api, name, initial_task_id):
+def create_led_task(api, name, initial_task_id, **kwargs):
   del initial_task_id  # Unused.
 
   return api.swarming_retry.LedTask(
-      api=api, name=name, led_data=api.led('get-build', 'builder'))
+      api=api, name=name, led_data=api.led('get-build', 'builder'), **kwargs)
 
 
-def create_triggered_task(api, name, initial_task_id):
+def create_triggered_task(api, name, initial_task_id, **kwargs):
   del initial_task_id  # Unused.
 
   dimensions = {
@@ -140,11 +150,13 @@ def create_triggered_task(api, name, initial_task_id):
   request = api.swarming.task_request().with_name(name)
   request = request.with_slice(0, request[0].with_dimensions(**dimensions))
 
-  return api.swarming_retry.TriggeredTask(api=api, name=name, request=request)
+  return api.swarming_retry.TriggeredTask(
+      api=api, name=name, request=request, **kwargs)
 
 
 # pylint: disable=invalid-name
-def RunSteps(api, full, task_type, max_attempts, last_task_max_attempts):
+def RunSteps(api, full, task_type, max_attempts, last_task_max_attempts,
+             launch_deadline_time):
 
   task_types = {
       'test': create_task,
@@ -167,7 +179,13 @@ def RunSteps(api, full, task_type, max_attempts, last_task_max_attempts):
     ]
 
   else:
-    tasks = [_create_task(api=api, name='task', initial_task_id=100)]
+    tasks = [
+        _create_task(
+            api=api,
+            name='task',
+            initial_task_id=100,
+            launch_deadline_time=launch_deadline_time)
+    ]
 
   if last_task_max_attempts:
     tasks[-1].max_attempts = last_task_max_attempts
@@ -327,3 +345,14 @@ def GenTests(api):  # pylint: disable=invalid-name
       test_api.collect_data(
           [test_api.failed_task('fail_long', 604)], iteration=4)
   )  # yapf: disable
+
+  yield (api.status_check.test('launch_deadline_time') +
+         # Settings such that launch_deadline_time is in the range
+         # (time.seed() + time.step(), time.seed() + 2 * time.step()]
+         # should result in the task being launched exactly once.
+         api.properties(
+             full=False, task_type='triggered', launch_deadline_time=1.0) +
+         api.time.seed(0) + api.time.step(0.6) +
+         api.swarming_retry.trigger_data('task', 1) +
+         test_api.collect_data([test_api.passed_task('task', 1)], iteration=0)
+  ) # yapf: disable
