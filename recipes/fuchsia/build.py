@@ -183,6 +183,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
   if spec.gcs_bucket and spec.build.upload_results:
     build.upload_results(
         gcs_bucket=spec.gcs_bucket,
+        is_release_version=spec.checkout.is_release_version,
         namespace=parent_id,
     )
 
