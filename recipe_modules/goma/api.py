@@ -180,7 +180,10 @@ class GomaApi(recipe_api.RecipeApi):
         if 'GOMA_ARBITRARY_TOOLCHAIN_SUPPORT' not in env:
           self._goma_ctl_env[
               'GOMA_ARBITRARY_TOOLCHAIN_SUPPORT'] = self._enable_arbritrary_toolchains
-      if self._luci_context:
+      # TODO(fxb/35511): This block causes goma to use the `system` service account,
+      # instead of the `task` service account, as we are gaining much more control over
+      # access to goma, we no longer need to rely on this swapping behavior.
+      if not self._server and self._luci_context:
         if not self._goma_context:
           step_result = self.m.json.read(
               'read context',
