@@ -205,7 +205,10 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
     build.upload_debug_symbols(
         debug_symbol_gcs_bucket=debug_symbol_gcs_bucket, gcs_bucket=gcs_bucket)
   if gcs_bucket:
-    build.upload_results(gcs_bucket=gcs_bucket)
+    build.upload_results(
+        gcs_bucket=gcs_bucket,
+        is_release_version=True if checkout.release_version else False,
+    )
 
   # Run the testsharder to collect test specifications and shard them.
   # Always create shards regardless test_in_shards in true or not.
@@ -259,6 +262,20 @@ def GenTests(api):
           product='topaz/products/default.gni',
           board='topaz/boards/x64.gni',
       ),
+  )
+
+  # Test signing a release build.
+  yield api.build.test(
+      'release_with_signature',
+      properties=dict(
+          build_type='release',
+          release_version='0.19700101.0.77',
+          product='topaz/products/default.gni',
+          board='topaz/boards/x64.gni',
+      ),
+  ) + api.step_data(
+      'upload build results.run signing script',
+      stdout=api.raw_io.output('signature'),
   )
 
   yield api.build.test(

@@ -61,6 +61,16 @@ BUILD_RESULTS_JSON = 'build_results.json'
 CHECKOUT_AUTHORIZED_KEY = '.ssh/authorized_keys'
 CHECKOUT_PRIVATE_KEY = '.ssh/pkey'
 
+# The name of the environment variable that contains the path to a public key
+# used to sign release builds. Only set on release builders.
+RELEASE_PUBKEY_PATH = 'RELEASE_PUBKEY_PATH'
+
+# The default path to the public key.
+DEFAULT_PUBKEY_PATH = '/etc/release_keys/release_key_pub.pem'
+
+# The name of the public key file uploaded in release builds.
+RELEASE_PUBKEY_FILENAME = 'publickey.pem'
+
 
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
@@ -264,17 +274,20 @@ class FuchsiaBuildResults(object):
           namespace=namespace,
       )
 
-  def upload_results(self, gcs_bucket, namespace=None):
+  def upload_results(self, gcs_bucket, is_release_version=False,
+                     namespace=None):
     """Uploads artifacts from the build to Google Cloud Storage.
 
     Args:
       gcs_bucket (str): GCS bucket name to upload build results to.
-      namespace (str or None): A unique namespace for the GCS upload location;
+      is_release_version (bool): True if checkout is a release version.
+      namespace (str|None): A unique namespace for the GCS upload location;
         if None, the current build's ID is used.
     """
     assert gcs_bucket
     with self._api.step.nest('upload build results'):
-      self._api.build._upload_build_results(self, gcs_bucket, namespace)
+      self._api.build._upload_build_results(self, gcs_bucket,
+                                            is_release_version, namespace)
     self._api.build._upload_package_snapshot(self, gcs_bucket, namespace)
 
 
@@ -1123,20 +1136,61 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         results.storage_full.extend(2)
       return results
 
-  def _upload_build_results(self, build_results, gcs_bucket, build_id):
+  def _upload_build_results(self, build_results, gcs_bucket, is_release_version,
+                            build_id):
     assert gcs_bucket
     # Upload archives.
-    for path in build_results.archives.itervalues():
+    for name, path in build_results.archives.iteritems():
+      metadata = None
+
+      # Try and sign the build archive. If the we are on a release build and the
+      # signing script returns a signature, add it to the metadata and
+      # upload the public key for verification.
+      if is_release_version and name == 'archive':
+        signature = self._try_sign_archive(path)
+        if signature:
+          # Add the signature to the metadata.
+          metadata = {
+              'x-goog-meta-signature': signature,
+          }
+
+          # Upload the public key to GCS.
+          # Note that we should never actually use the DEFAULT_PUBKEY_PATH here,
+          # because a signature should only be generated in the presence of the
+          # RELEASE_PUBKEY_PATH environment variable.
+          self.m.upload.file_to_gcs(
+              source=os.getenv(RELEASE_PUBKEY_PATH, DEFAULT_PUBKEY_PATH),
+              bucket=gcs_bucket,
+              subpath=RELEASE_PUBKEY_FILENAME,
+              namespace=build_id,
+          )
+
+      # Upload the archive
       self.m.upload.file_to_gcs(
           source=path,
           bucket=gcs_bucket,
           subpath=self.m.path.basename(path),
           namespace=build_id,
+          metadata=metadata,
       )
+
     # Upload build metrics.
     self._upload_tracing_data(build_results, gcs_bucket, build_id)
     self._upload_fileystem_sizes(build_results)
     self._upload_blobstats_output(build_results, gcs_bucket, build_id)
+
+  def _try_sign_archive(self, archive_path):
+    args = [
+        '--archive-file',
+        archive_path,
+    ]
+    return self.m.python(
+        'run signing script',
+        self.resource('sign.py'),
+        args,
+        venv=self.resource('sign.py.vpython'),
+        stdout=self.m.raw_io.output(),
+    ).stdout
 
   def _upload_package_snapshot(self, build_results, gcs_bucket, build_id):
     assert gcs_bucket

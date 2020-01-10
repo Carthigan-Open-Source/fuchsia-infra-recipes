@@ -3147,6 +3147,21 @@
     "cmd": [
       "vpython",
       "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::build]/resources/sign.py.vpython",
+      "-u",
+      "RECIPE_MODULE[fuchsia::build]/resources/sign.py",
+      "--archive-file",
+      "[START_DIR]/out/default/build-archive.tgz"
+    ],
+    "name": "upload build results.run signing script",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
       "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
       "-u",
       "[START_DIR]/cipd/gsutil/gsutil",
