@@ -14,6 +14,7 @@ from recipe_engine.recipe_api import Property
 
 DEPS = [
     'fuchsia/build_input_resolver',
+    'fuchsia/buildbucket_util',
     'fuchsia/checkout',
     'fuchsia/commit_queue',
     'fuchsia/gerrit',
@@ -166,20 +167,14 @@ def get_last_green_build(api, builder):
 
   If no build younger than `MAX_BUILD_AGE_SECONDS` is found, returns None.
   """
-  predicate = rpc_pb2.BuildPredicate()
-  (predicate.builder.project,
-   predicate.builder.bucket,
-   predicate.builder.builder) = builder.split('/')  # yapf:disable
-  predicate.status = common_pb2.SUCCESS
-
+  project, bucket, builder = builder.split('/')
   # "infra.recipe" is not returned by default, so we have to specify it.
   required_fields = {'infra.recipe'}.union(api.buildbucket.DEFAULT_FIELDS)
-  builds = api.buildbucket.search(predicate, limit=1, fields=required_fields)
-  if not builds:
+  build = api.buildbucket_util.last_green_build(
+      project, bucket, builder, fields=required_fields)
+  if not build:
     return None
 
-  assert len(builds) == 1
-  build = builds[0]
   age_seconds = api.time.time() - build.end_time.seconds
   if age_seconds > MAX_BUILD_AGE_SECONDS:
     return None

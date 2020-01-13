@@ -24,6 +24,12 @@ def RunSteps(api):
       builds=builds.values(),
       raise_on_failure=True,
   )
+  build = builds.values()[0]
+  api.buildbucket_util.last_green_build(
+      build.builder.project,
+      build.builder.bucket,
+      build.builder.builder,
+  )
 
   # pylint: disable=pointless-statement
   api.buildbucket_util.is_tryjob
@@ -33,7 +39,9 @@ def RunSteps(api):
 
 def GenTests(api):
   yield (api.status_check.test('basic_tryjob') +
-         api.buildbucket.build(api.buildbucket.ci_build_message(bucket='try')))
+         api.buildbucket.build(api.buildbucket.ci_build_message(bucket='try')) +
+         api.buildbucket.simulated_search_results(
+             [api.buildbucket.ci_build_message()]))
 
   yield (api.status_check.test('led_job') + api.properties(**{
       '$recipe_engine/led': {

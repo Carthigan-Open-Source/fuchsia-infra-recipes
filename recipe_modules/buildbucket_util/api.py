@@ -4,7 +4,8 @@
 
 from recipe_engine import recipe_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import common as bb_common_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
 
 
 class BuildbucketUtilApi(recipe_api.RecipeApi):
@@ -49,12 +50,12 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
           step_links = display_step.presentation.links
           step_links[str(build.id)] = self.m.buildbucket.build_url(
               build_id=build.id)  # yapf: disable
-          if build.status == bb_common_pb2.SUCCESS:
+          if build.status == common_pb2.SUCCESS:
             display_step.presentation.status = self.m.step.SUCCESS
-          elif build.status == bb_common_pb2.INFRA_FAILURE:
+          elif build.status == common_pb2.INFRA_FAILURE:
             display_step.presentation.status = self.m.step.EXCEPTION
             infra_failed_builders.append(build.builder.builder)
-          elif build.status == bb_common_pb2.FAILURE:
+          elif build.status == common_pb2.FAILURE:
             display_step.presentation.status = self.m.step.FAILURE
             failed_builders.append(build.builder.builder)
           # For any other status, use warning color.
@@ -86,3 +87,29 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
               failure_header,
               failure_message,
           )
+
+  def last_green_build(self, project, bucket, builder, fields=None):
+    """Returns the build proto for a builder's most recent successful build.
+
+    Returns None if no successful builds could be found.
+
+    Args:
+      project (str): LUCI project.
+      bucket (str): BuildBucket bucket.
+      builder (str): BuildBucket builder.
+      fields (seq of str): BuildBucket Build proto message fields to include in
+          the result. If None, defaults to api.buildbucket.DEFAULT_FIELDS.
+    """
+    predicate = rpc_pb2.BuildPredicate()
+    predicate.builder.project = project
+    predicate.builder.bucket = bucket
+    predicate.builder.builder = builder
+    predicate.status = common_pb2.SUCCESS
+
+    fields = fields or self.m.buildbucket.DEFAULT_FIELDS
+    builds = self.m.buildbucket.search(predicate, limit=1, fields=fields)
+    if not builds:
+      return None
+
+    assert len(builds) == 1
+    return builds[0]
