@@ -219,6 +219,14 @@
   },
   {
     "cmd": [],
+    "name": "build.child build id",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@child_build_id@8945511751514863184@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "build.collect",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

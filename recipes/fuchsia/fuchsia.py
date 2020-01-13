@@ -210,6 +210,9 @@ def build_with_buildbucket(api, builder_name, properties):
       priority=None,  # Leave unset to avoid overriding priority from configs.
   )
   build_id = api.buildbucket.schedule([req], step_name='schedule')[0].id
+  # Consumed by rerun recipe.
+  with api.step.nest('child build id') as presentation:
+    presentation.properties['child_build_id'] = int(build_id)
   # As of 2019-11-18, timeout defaults to something too short.
   # We never want this step to time out. We'd rather the whole build time out.
   builds_dict = api.buildbucket.collect_builds([build_id],
