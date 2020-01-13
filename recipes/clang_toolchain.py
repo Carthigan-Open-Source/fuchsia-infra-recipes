@@ -526,12 +526,12 @@ def RunSteps(api, repository, revision, platform):
           project='fuchsia',
           jobs={
               'linux-amd64': (
-                  'fuchsia-arm64-debug-clang',
-                  'fuchsia-arm64-release-clang',
-                  'fuchsia-x64-debug-clang',
-                  'fuchsia-x64-release-clang',
+                  'clang_toolchain.fuchsia-arm64-debug',
+                  'clang_toolchain.fuchsia-arm64-release',
+                  'clang_toolchain.fuchsia-x64-debug',
+                  'clang_toolchain.fuchsia-x64-release',
               ),
-              'mac-amd64': ('fuchsia-host-mac-clang',),
+              'mac-amd64': ('clang_toolchain.fuchsia-host-mac',),
           }[target_platform])
 
 
