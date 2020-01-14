@@ -8,9 +8,10 @@ from recipe_engine.recipe_api import Property
 DEPS = [
     'fuchsia/buildbucket_util',
     'fuchsia/checkout',
+    'fuchsia/gerrit',
+    'fuchsia/git',
     'fuchsia/go',
     'fuchsia/gsutil',
-    'fuchsia/jiri',
     'fuchsia/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
@@ -51,6 +52,8 @@ POSTBUILD_CLEAN_DIRS = [
     'pkg/bootstrap',
 ]
 
+FUCHSIA_THIRD_PARTY_GO_REPO = 'https://fuchsia.googlesource.com/third_party/go'
+
 
 def RunSteps(api, platform):
   # TODO: factor this out into a host_build recipe module.
@@ -66,17 +69,17 @@ def RunSteps(api, platform):
   }[api.platform.arch][api.platform.bits])
   target_platform = platform or host_platform
 
-  api.checkout.with_options(
-      path=api.path['start_dir'],
-      manifest='third_party/go',
-      project='integration',
-      remote='https://fuchsia.googlesource.com/integration',
-  )
-  with api.context(infra_steps=True):
-    project = api.jiri.project(['third_party/go']).json.output[0]
-  go_dir = api.path['start_dir'].join(project['path'])
-  repository = project['remote']
-  revision = project['revision']
+  go_dir = api.path['start_dir'].join('go')
+  build_input = api.buildbucket.build.input
+  if build_input.gerrit_changes:
+    cl = build_input.gerrit_changes[0]
+    revision = api.git.checkout_cl(cl, path=go_dir)
+  else:
+    revision = api.git.checkout(
+        FUCHSIA_THIRD_PARTY_GO_REPO,
+        path=go_dir,
+        ref='HEAD',
+    )
 
   cipd_os, cipd_cpu = target_platform.split('-')
   goos = cipd_os.replace('mac', 'darwin')
@@ -114,7 +117,7 @@ def RunSteps(api, platform):
   api.upload.cipd_package(
       'fuchsia/go/' + target_platform,
       go_dir, [api.upload.DirectoryPath(go_dir)], {'git_revision': revision},
-      repository=repository,
+      repository=FUCHSIA_THIRD_PARTY_GO_REPO,
       extra_tags={'version': go_version})
 
 
@@ -138,9 +141,9 @@ def GenTests(api):
     yield (api.checkout.test(
         platform + '_cq', properties=props(platform), tryjob=True) +
            name(platform))
-    yield (api.checkout.test(
-        platform + '_new', properties=props(platform), tryjob=False) +
-           name(platform) + api.step_data(
-               'cipd.cipd search fuchsia/go/' + platform + ' ' +
-               'git_revision:' + api.jiri.example_revision,
-               api.cipd.example_search('fuchsia/go/' + platform, [])))
+    yield (
+        api.checkout.test(
+            platform + '_new', properties=props(platform), tryjob=False) +
+        name(platform) + api.step_data(
+            'cipd.cipd search fuchsia/go/' + platform + ' ' + 'git_revision:' +
+            'deadbeef', api.cipd.example_search('fuchsia/go/' + platform, [])))
