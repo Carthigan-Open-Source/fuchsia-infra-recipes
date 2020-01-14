@@ -34,6 +34,7 @@ DEPS = [
     'fuchsia/auto_roller',
     'fuchsia/buildbucket_util',
     'fuchsia/cipd_dependencies',
+    'fuchsia/debug_symbols',
     'recipe_engine/archive',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
@@ -119,7 +120,37 @@ PROPERTIES = {
             kind=bool,
             default=False,
             help=('Whether to dry-run the auto-roller (CQ+1 and abandon the '
-                  'change)'))
+                  'change)')),
+    'debug_symbol_packages':
+        Property(
+            kind=List(str),
+            default=(),
+            help=('A list of strings with the cipd packages containing debug '
+                  'symbols and their associated packages.')),
+    'debug_symbol_attribute':
+        Property(
+            kind=str,
+            default='',
+            help=(
+                'String with the cipd attribute to validate if a cipd package '
+                'contains debug symbols.')),
+    'debug_symbol_import_in':
+        Property(
+            kind=str,
+            default='',
+            help=('String with the path where debug symbols will be imported '
+                  'in the source tree.')),
+    'debug_symbol_gcs_buckets':
+        Property(
+            kind=List(str),
+            default=(),
+            help=('List of strings with the gcs buckets where the debug '
+                  'symbols will be uploaded to.')),
+    'debug_symbol_remote':
+        Property(
+            kind=str,
+            default='',
+            help='String with the url of the debug symbol remote repository')
 }
 
 COMMIT_MESSAGE = """[roll] Roll {roller} packages and projects:
@@ -132,7 +163,10 @@ CQ-Do-Not-Cancel-Tryjobs: true"""
 
 def RunSteps(api, project, manifests, locks, orchestrator_ref, owners,
              versions_file, rolling_packages_projects, orchestrator_package,
-             orchestrator_import_in, validate_against_package, dry_run):
+             orchestrator_import_in, validate_against_package, dry_run,
+             debug_symbol_packages, debug_symbol_attribute,
+             debug_symbol_gcs_buckets, debug_symbol_import_in,
+             debug_symbol_remote):
   """Run the recipe steps."""
   with api.context(infra_steps=True):
     if owners:
@@ -233,7 +267,7 @@ def RunSteps(api, project, manifests, locks, orchestrator_ref, owners,
     roller_name = api.buildbucket.builder_name[:7]
   message = COMMIT_MESSAGE.format(
       roller=roller_name,
-      packages='\n'.join(package_msgs),
+      packages='\n\n'.join(package_msgs),
       builder=api.buildbucket.builder_name,
       build_id=api.buildbucket_util.id,
   )
@@ -243,13 +277,27 @@ def RunSteps(api, project, manifests, locks, orchestrator_ref, owners,
   # the changes and we need to move to that directory for the roller to pick
   # up the changes.
   project_dir = api.path['start_dir'].join(*project.split('/'))
+  rolled = False
   with api.context(cwd=project_dir):
-    api.auto_roller.attempt_roll(
+    rolled = api.auto_roller.attempt_roll(
         gerrit_project=project,
         repo_dir=project_dir,
         commit_message=message,
         dry_run=dry_run,
     )
+
+  # Push debug symbols
+  if rolled and debug_symbol_gcs_buckets:
+    checkout_root = api.path['start_dir']
+    api.debug_symbols.fetch_and_upload(
+        project=project,
+        checkout_root=checkout_root,
+        import_in=debug_symbol_import_in,
+        remote=debug_symbol_remote,
+        project_dir=project_dir,
+        packages=debug_symbol_packages,
+        debug_symbol_attribute=debug_symbol_attribute,
+        debug_symbol_gcs_buckets=debug_symbol_gcs_buckets)
 
 
 def GenTests(api):
@@ -299,7 +347,12 @@ def GenTests(api):
       ],
       'versions_file': 'flutter/versions.json',
       'owners': ['abc@gmail.com'],
-      'dry_run': True
+      'dry_run': True,
+      'debug_symbol_packages': ['flutter/fuchsia-debug-symbols-x64',],
+      'debug_symbol_attribute': 'debug-symbols',
+      'debug_symbol_gcs_buckets': ['fuchsia-debug-symbols-shortlived'],
+      'debug_symbol_import_in': 'integration/fuchsia/prebuilts',
+      'debug_symbol_remote': 'sso://fuchsia/integration'
   }
 
   package_no_match_test_data = api.step_data(
@@ -376,5 +429,13 @@ def GenTests(api):
       api.step_data('jiri package (2)',
                     api.jiri.package(jiri_flutter_package_test_data_no_match)) +
       api.auto_roller.dry_run_step_data() + api.buildbucket.build(
-          api.buildbucket.ci_build_message(
-              builder='flutter-dependents-roller')))
+          api.buildbucket.ci_build_message(builder='flutter-dependents-roller'))
+      + api.jiri.read_manifest_element(
+          api,
+          'fuchsia/prebuilts',
+          'package',
+          'flutter/fuchsia-debug-symbols-x64',
+          test_output={
+              'path': 'prebuilt/build_ids/arm64/flutter',
+              'attributes': 'debug-symbols',
+          }))
