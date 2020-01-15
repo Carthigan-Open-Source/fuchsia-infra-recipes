@@ -64,9 +64,7 @@ DEPS = [
 PROPERTIES = {
     'child_build_id':
         Property(
-            # protocol buffer fields are longs, so we use long so that
-            # we can assign to this directly from a protocol buffer.
-            kind=long,
+            kind=int,
             help=('The buildbucket ID of the child build. If set, '
                   'will use this build instead of launching a new one.'),
             default=None),
@@ -522,7 +520,7 @@ def GenTests(api):
       ]) + spec_data(
           gcs_bucket='gcs-bucket', test_in_shards=False) + test_step_data(
               test_in_shards=False) + api.properties(
-                  child_build_id=child_build.id)
+                  child_build_id=int(child_build.id))
 
   yield api.fuchsia.test(
       'build_only_failed',

@@ -49,9 +49,9 @@ def RunSteps(api, source_bucket, source_builder):
         'Failed to find source_build for builder %s/%s/%s' %
         (my_build.builder.project, source_bucket, source_builder))
 
-  rerun_properties = source_build.input.properties
-  rerun_properties['child_build_id'] = source_build.output.properties[
-      'child_build_id']
+  rerun_properties = {
+      'child_build_id': source_build.output.properties['child_build_id']
+  }
   schedule_rerun_request = api.buildbucket.schedule_request(
       source_builder,
       project=my_build.builder.project,
