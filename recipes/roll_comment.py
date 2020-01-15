@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import re
 from urlparse import urlparse
 
 from recipe_engine import post_process
@@ -76,12 +77,20 @@ def RunSteps(api, dry_run):
   api.gerrit.host = gitiles_to_gerrit_host(source_repo)
 
   with api.step.nest('comment successful roll'):
+    change_id_regex = re.compile(r'^Change-Id:\s*(\w+)\s*$', re.MULTILINE)
     for commit in source_log:
+      # Check for Change-Id in the commit message. If no Change-Id is in the
+      # message then commenting will fail, so don't bother trying to comment.
+      # We still pass revision hash into gerrit.set_review() because Change-Ids
+      # are sometimes copied when cherry-picking and are less reliable than a
+      # revision hash at uniquely identifying a CL.
+      if not change_id_regex.search(commit['message']):
+        continue
+
       revision = commit['id']
       if dry_run:
         api.step('would comment on %s' % revision, None)
         continue
-
       try:
         api.gerrit.set_review(
             'comment on %s' % revision,
@@ -108,7 +117,21 @@ def GenTests(api):
               ROLLED_REPO_FOOTER: 'https://foo.googlesource.com/bar-project',
               ROLLED_COMMITS_FOOTER: '1000005..100000a',
           })
-      + api.gitiles.log('log source repo', 'B', n=6)
+      + api.gitiles.log('log source repo', 'B', n=6, add_change_id=True)
+  )
+
+  yield (
+      api.status_check.test('no_change_ids')
+      + api.buildbucket.ci_build()
+      + api.gitiles.log(
+          'get commit message',
+          'A',
+          n=1,
+          extra_footers={
+              ROLLED_REPO_FOOTER: 'https://foo.googlesource.com/bar-project',
+              ROLLED_COMMITS_FOOTER: '1000005..100000a',
+          })
+      + api.gitiles.log('log source repo', 'B', n=1, add_change_id=False)
   )
 
   yield (
@@ -120,7 +143,7 @@ def GenTests(api):
   # If we get a Gerrit error commenting on the first CL, we should still try
   # comment on the second one.
   yield (
-      api.test('failed_comment')
+      api.status_check.test('failed_comment')
       + api.buildbucket.ci_build()
       + api.properties(dry_run=False)
       + api.gitiles.log(
@@ -134,8 +157,8 @@ def GenTests(api):
       + api.step_data(
           'log source repo',
           api.json.output([
-              {'id': '100000a'},
-              {'id': '100000b'},
+              {'id': '100000a', 'message': 'Change-Id: Iabc'},
+              {'id': '100000b', 'message': 'Change-Id: Ixyz'},
           ]))
       + api.step_data('comment successful roll.comment on 100000a', retcode=1)
       + api.post_process(

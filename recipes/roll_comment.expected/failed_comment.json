@@ -90,10 +90,12 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"id\": \"100000a\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"id\": \"100000a\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"message\": \"Change-Id: Iabc\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"id\": \"100000b\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"id\": \"100000b\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"message\": \"Change-Id: Ixyz\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
