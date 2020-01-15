@@ -8,7 +8,7 @@
     ],
     "infra_step": true,
     "name": "buildbucket.search",
-    "stdin": "{\"requests\": [{\"searchBuilds\": {\"fields\": \"builds.*.builder,builds.*.createTime,builds.*.createdBy,builds.*.critical,builds.*.endTime,builds.*.id,builds.*.input,builds.*.number,builds.*.output,builds.*.startTime,builds.*.status,builds.*.updateTime\", \"pageSize\": 1, \"predicate\": {\"builder\": {\"bucket\": \"source-bucket\", \"builder\": \"source-builder\"}, \"status\": \"SUCCESS\"}}}]}",
+    "stdin": "{\"requests\": [{\"searchBuilds\": {\"fields\": \"builds.*.builder,builds.*.createTime,builds.*.createdBy,builds.*.critical,builds.*.endTime,builds.*.id,builds.*.input,builds.*.number,builds.*.output,builds.*.startTime,builds.*.status,builds.*.updateTime\", \"pageSize\": 1, \"predicate\": {\"builder\": {\"bucket\": \"source-bucket\", \"builder\": \"source-builder\", \"project\": \"project\"}, \"status\": \"SUCCESS\"}}}]}",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@",
@@ -21,7 +21,8 @@
       "@@@STEP_LOG_LINE@request@        \"predicate\": {@@@",
       "@@@STEP_LOG_LINE@request@          \"builder\": {@@@",
       "@@@STEP_LOG_LINE@request@            \"bucket\": \"source-bucket\", @@@",
-      "@@@STEP_LOG_LINE@request@            \"builder\": \"source-builder\"@@@",
+      "@@@STEP_LOG_LINE@request@            \"builder\": \"source-builder\", @@@",
+      "@@@STEP_LOG_LINE@request@            \"project\": \"project\"@@@",
       "@@@STEP_LOG_LINE@request@          }, @@@",
       "@@@STEP_LOG_LINE@request@          \"status\": \"SUCCESS\"@@@",
       "@@@STEP_LOG_LINE@request@        }@@@",
@@ -34,7 +35,7 @@
   },
   {
     "failure": {
-      "humanReason": "Failed to find source_build for builder /source-bucket/source-builder"
+      "humanReason": "Failed to find source_build for builder project/source-bucket/source-builder"
     },
     "name": "$result"
   }

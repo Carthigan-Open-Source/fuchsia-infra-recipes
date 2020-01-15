@@ -55,7 +55,7 @@ def RunSteps(api, source_bucket, source_builder):
   schedule_rerun_request = api.buildbucket.schedule_request(
       source_builder,
       project=my_build.builder.project,
-      bucket=source_bucket,
+      bucket=my_build.builder.bucket,
       properties=rerun_properties,
       gitiles_commit=source_build.input.gitiles_commit,
   )
@@ -67,9 +67,10 @@ def GenTests(api):
       source_bucket='source-bucket', source_builder='source-builder')
 
   yield (api.status_check.test('no_search_results', status='infra_failure') +
-         properties)
+         properties + api.buildbucket.ci_build())
 
   source_build = api.buildbucket.ci_build_message()
   source_build.output.properties['child_build_id'] = 123
   yield (api.status_check.test('success') + properties +
-         api.buildbucket.simulated_search_results([source_build]))
+         api.buildbucket.simulated_search_results([source_build]) +
+         api.buildbucket.ci_build(bucket='rerun'))
