@@ -166,10 +166,12 @@ def find_common_tag(api, packages, tag, ref):
     pkg = packages[i]
     i += 1
     tags = get_tags_from_cipd(api, pkg, tag, ref)
-    if common_tags.intersection(tags):
+    intersection = common_tags.intersection(tags)
+    if intersection:
       # This package's latest instance shares some tags with the previous
-      # packages' latest instances, so we're all good.
-      common_tags.intersection_update(tags)
+      # packages' latest instances, so we still have some common tag candidates
+      # and can move on to the next package.
+      common_tags = intersection
       continue
 
     # Else, the instance of `pkg` at `ref` does not share any tags with all the
@@ -201,8 +203,8 @@ def find_common_tag(api, packages, tag, ref):
       # This package has not yet been updated to the version of the
       # representative package instance. Go back and start over with *this*
       # package as the new representative.
-      common_tags = tags
       found_outdated_package = True
+      common_tags = tags
       i = 0
     else:
       # We should only "backtrack" once (i.e., find a package whose latest
@@ -429,16 +431,9 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
 
 def GenTests(api):
   default_packages = ['pkgA', 'pkgB', 'pkgC']
-  debug_symbol_packages = [
-      'chromium/fuchsia/webrunner-debug-symbols-arm64',
-      'chromium/fuchsia/webrunner-debug-symbols-amd64'
-  ]
-  platform_packages = [
-      'fuchsia/tools/bb/${platform}', 'fuchsia/tools/luci/gsutil/${platform}'
-  ]
-  default_lockfiles = [
-      'integration/flower=integration/jiri.lock',
-  ]
+  debug_symbol_packages = ['pkgX/debug', 'pkgY/debug']
+  platform_packages = ['pkgM/${platform}', 'pkgN/${platform}']
+  default_lockfiles = ['integration/flower=integration/jiri.lock']
 
   default_properties = api.properties(
       project='integration',
@@ -447,7 +442,8 @@ def GenTests(api):
       import_in='chromium/chromium',
       packages=default_packages,
       lockfiles=default_lockfiles,
-      owners=['nobody@google.com', 'noreply@google.com'])
+      owners=['nobody@google.com', 'noreply@google.com'],
+  )
 
   debug_symbols_properties = api.properties(
       project='integration',
@@ -466,11 +462,13 @@ def GenTests(api):
       import_in='fuchsia/prebuilts',
       packages=platform_packages,
       lockfiles=default_lockfiles,
-      tag='git_revision')
+      tag='git_revision',
+  )
 
   def cipd_describe(pkg, version, tags, second=False):
+    suffix = ' (2)' if second else ''
     return api.step_data(
-        'find common tag.cipd describe %s%s' % (pkg, ' (2)' if second else ''),
+        'find common tag.cipd describe %s%s' % (pkg, suffix),
         api.cipd.example_describe(
             package_name=pkg, version=version, test_data_tags=tags))
 
@@ -481,37 +479,19 @@ def GenTests(api):
     )
 
   def cipd_search_and_describe(pkg, version, tag):
-    return cipd_search(
-        pkg, tag, instances=[version]) + cipd_describe(
-            pkg, version, [tag], second=True)
+    return (cipd_search(pkg, tag, instances=[version]) +
+            cipd_describe(pkg, version, [tag], second=True))
 
   # yapf: disable
-  yield (api.test('default') + default_properties + api.step_data(
-      'find common tag.cipd describe pkgC',
-      api.cipd.example_describe(
-          package_name='pkgC',
-          version='GDGGW7Xs89z2apGaYf1mDvbQuHfYIoPexfedNzvKodUC',
-          test_data_tags=[
-              'version:70.0.3538.30',
-              'version:70.0.3538.29',
-          ])) + api.step_data(
-              'find common tag.cipd describe pkgB',
-              api.cipd.example_describe(
-                  package_name='pkgB',
-                  version='r2S5xldLzzfJa2VzOYgoC6TsIWePSDLBI5FRywd_gHAC',
-                  test_data_tags=[
-                      'version:70.0.3538.30',
-                  ])) +
-         api.step_data(
-             'find common tag.cipd describe pkgA',
-             api.cipd.example_describe(
-                 package_name='pkgA',
-                 version='mKI1nni0SW4F1cQAuYnkYU_RtDv47noSKO9vGHJVjzYC',
-                 test_data_tags=[
-                     'version:70.0.3538.30',
-                 ])) + api.auto_roller.dry_run_step_data() +
-         api.buildbucket.build(
-             api.buildbucket.ci_build_message(builder='chromium-roller')))
+  yield (
+      api.status_check.test('default')
+      + default_properties
+      + cipd_describe('pkgA', version='A2', tags=['version:2'])
+      + cipd_describe('pkgB', version='B2', tags=['version:2'])
+      + cipd_describe('pkgC', version='C2', tags=['version:2', 'version:1'])
+      + api.auto_roller.success_step_data()
+      + api.buildbucket.ci_build(builder='chromium-roller')
+  )
 
   yield (
       api.status_check.test('last_package_out_of_date')
@@ -585,159 +565,63 @@ def GenTests(api):
       + cipd_search('pkgA', tag='version:1', instances=[])
   )
 
-  yield (api.test('noop') + default_properties + api.step_data(
-      'find common tag.cipd describe pkgC',
-      api.cipd.example_describe(
-          package_name='pkgC',
-          version='GDGGW7Xs89z2apGaYf1mDvbQuHfYIoPexfedNzvKodUC',
-          test_data_tags=[
-              'version:70.0.3538.30',
-          ])) + api.step_data(
-              'find common tag.cipd describe pkgB',
-              api.cipd.example_describe(
-                  package_name='pkgB',
-                  version='r2S5xldLzzfJa2VzOYgoC6TsIWePSDLBI5FRywd_gHAC',
-                  test_data_tags=[
-                      'version:70.0.3538.30',
-                  ])) +
-         api.step_data(
-             'find common tag.cipd describe pkgA',
-             api.cipd.example_describe(
-                 package_name='pkgA',
-                 version='mKI1nni0SW4F1cQAuYnkYU_RtDv47noSKO9vGHJVjzYC',
-                 test_data_tags=[
-                     'version:70.0.3538.30',
-                 ])) +
-         api.step_data('jiri edit', api.json.output({'packages': []})))
+  yield (
+      api.status_check.test('noop')
+      + default_properties
+      + cipd_describe('pkgA', version='A1', tags=['version:1'])
+      + cipd_describe('pkgB', version='B1', tags=['version:1'])
+      + cipd_describe('pkgC', version='C1', tags=['version:1'])
+      + api.step_data('jiri edit', api.json.output({'packages': []}))
+  )
 
-  yield (api.test('default_with_platform') + platform_pkg_properties +
-         api.step_data(
-             'find common tag.cipd describe fuchsia/tools/bb/${platform}',
-             api.cipd.example_describe(
-                 package_name='fuchsia/tools/bb/${platform}',
-                 version='IX9BXIY7ZejVNabi6zF5lyq2KIW_ABFvBf1u3Cjr2dIC',
-                 test_data_tags=[
-                     'git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616',
-                 ])) +
-         api.step_data(
-             'find common tag.cipd describe fuchsia/tools/luci/gsutil/${platform}',
-             api.cipd.example_describe(
-                 package_name='fuchsia/tools/luci/gsutil/${platform}',
-                 version='IX9BXIY7ZejVNabi6zF5lyq2KIW_ABFvBf1u3Cjr2dIC',
-                 test_data_tags=[
-                     'git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616',
-                 ])) + api.auto_roller.dry_run_step_data() +
-         api.buildbucket.build(
-             api.buildbucket.ci_build_message(builder='tools-roller')))
+  yield (
+      api.status_check.test('default_with_platform')
+      + platform_pkg_properties
+      + cipd_describe('pkgM/${platform}', version='M1', tags=['git_revision:a'])
+      + cipd_describe('pkgN/${platform}', version='N1', tags=['git_revision:a'])
+      + api.auto_roller.success_step_data()
+      + api.buildbucket.ci_build(builder='tools-roller')
+  )
 
-  yield (api.test('default_platform_not_resolved') + platform_pkg_properties +
-         api.step_data(
-             'find common tag.cipd describe fuchsia/tools/bb/${platform}',
-             api.cipd.example_describe(
-                 package_name='fuchsia/tools/bb/${platform}',
-                 version='IX9BXIY7ZejVNabi6zF5lyq2KIW_ABFvBf1u3Cjr2dIC',
-                 test_data_tags=[
-                     'git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616',
-                 ])) +
-         api.step_data(
-             'find common tag.cipd describe fuchsia/tools/luci/gsutil/${platform}',
-             api.cipd.example_describe(
-                 package_name='fuchsia/tools/luci/gsutil/${platform}',
-                 version='IX9BXIY7ZejVNabi6zF5lyq2KIW_ABFvBf1u3Cjr2dIC',
-                 test_data_tags=[
-                     'git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616',
-                 ])) +
-         api.step_data('jiri resolve', api.raw_io.stream_output('')) +
-         api.auto_roller.dry_run_step_data() + api.buildbucket.build(
-             api.buildbucket.ci_build_message(builder='tools-roller')))
+  yield (
+      api.status_check.test('default_platform_not_resolved')
+      + platform_pkg_properties
+      + cipd_describe('pkgM/${platform}', version='M1', tags=['git_revision:a'])
+      + cipd_describe('pkgN/${platform}', version='N1', tags=['git_revision:a'])
+      + api.step_data('jiri resolve', api.raw_io.stream_output(''))
+      + api.auto_roller.success_step_data()
+      + api.buildbucket.ci_build(builder='tools-roller')
+  )
 
-  yield (api.test('with_debug_symbols') + debug_symbols_properties +
-         api.step_data(
-             'find common tag.cipd describe pkgC',
-             api.cipd.example_describe(
-                 package_name='pkgC',
-                 version='GDGGW7Xs89z2apGaYf1mDvbQuHfYIoPexfedNzvKodUC',
-                 test_data_tags=[
-                     'version:70.0.3538.30',
-                     'version:70.0.3538.29',
-                 ])) + api.step_data(
-                     'find common tag.cipd describe pkgB',
-                     api.cipd.example_describe(
-                         package_name='pkgB',
-                         version='r2S5xldLzzfJa2VzOYgoC6TsIWePSDLBI5FRywd_gHAC',
-                         test_data_tags=[
-                             'version:70.0.3538.30',
-                         ])) +
-         api.step_data(
-             'find common tag.cipd describe pkgA',
-             api.cipd.example_describe(
-                 package_name='pkgA',
-                 version='mKI1nni0SW4F1cQAuYnkYU_RtDv47noSKO9vGHJVjzYC',
-                 test_data_tags=[
-                     'version:70.0.3538.30',
-                 ])) +
-         api.step_data(
-             'find common tag.cipd describe chromium/fuchsia/webrunner-debug-symbols-amd64',
-             api.cipd.example_describe(
-                 package_name='chromium/fuchsia/webrunner-debug-symbols-amd64',
-                 version='sI1KHrov4_lmsDNnkSJ0MHnKgEtWSl8XRCNRhpAhkacC',
-                 test_data_tags=[
-                     'version:70.0.3538.30',
-                 ])) +
-         api.step_data(
-             'find common tag.cipd describe chromium/fuchsia/webrunner-debug-symbols-arm64',
-             api.cipd.example_describe(
-                 package_name='chromium/fuchsia/webrunner-debug-symbols-arm64',
-                 version='0soOR1_LGKIyPtlcA2mtD9dHQoKd0K1kkusVwcXLNLAC',
-                 test_data_tags=[
-                     'version:70.0.3538.30',
-                 ])) + api.jiri.read_manifest_element(
-                     api,
-                     'chromium/chromium',
-                     'package',
-                     'chromium/fuchsia/webrunner-debug-symbols-amd64',
-                     test_output={
-                         'path': 'prebuilt/build_ids/amd64/webrunner',
-                         'attributes': 'debug-symbols,debug-symbols-amd64',
-                     },
-                     nesting='fetch and upload debug symbols') +
-         api.jiri.read_manifest_element(
-             api,
-             'chromium/chromium',
-             'package',
-             'chromium/fuchsia/webrunner-debug-symbols-arm64',
-             test_output={
-                 'path': 'prebuilt/build_ids/arm64/webrunner',
-                 'attributes': 'debug-symbols,debug-symbols-amd64',
-             },
-             nesting='fetch and upload debug symbols') +
-         api.jiri.read_manifest_element(
-             api,
-             'chromium/chromium',
-             'package',
-             'pkgA',
-             test_output={
-                 'path': 'chromium/fuchsia/arm64/webrunner',
-             },
-             nesting='fetch and upload debug symbols') +
-         api.jiri.read_manifest_element(
-             api,
-             'chromium/chromium',
-             'package',
-             'pkgB',
-             test_output={
-                 'path': 'chromium/fuchsia/amd64/webrunner',
-             },
-             nesting='fetch and upload debug symbols') +
-         api.jiri.read_manifest_element(
-             api,
-             'chromium/chromium',
-             'package',
-             'pkgC',
-             test_output={
-                 'path': 'pkgC',
-             },
-             nesting='fetch and upload debug symbols') +
-         api.auto_roller.success_step_data() + api.buildbucket.build(
-             api.buildbucket.ci_build_message(builder='chromium-roller')))
+  def fetch_debug_symbols(pkg, attributes=None):
+    test_output = {'path': pkg}
+    if attributes:
+      test_output['attributes'] = attributes
+    return api.jiri.read_manifest_element(
+        api,
+        'chromium/chromium',
+        'package',
+        pkg,
+        test_output=test_output,
+        nesting='fetch and upload debug symbols',
+    )
+
+  yield (
+      api.status_check.test('with_debug_symbols')
+      + debug_symbols_properties
+      + cipd_describe('pkgA', version='A2', tags=['version:2'])
+      + cipd_describe('pkgB', version='B2', tags=['version:2'])
+      + cipd_describe('pkgC', version='C2', tags=['version:2'])
+      + cipd_describe('pkgX/debug', version='X2', tags=['version:2'])
+      + cipd_describe('pkgY/debug', version='Y2', tags=['version:2'])
+      + fetch_debug_symbols(
+          'pkgX/debug', attributes='debug-symbols,debug-symbols-amd64')
+      + fetch_debug_symbols(
+          'pkgY/debug', attributes='debug-symbols,debug-symbols-amd64')
+      + fetch_debug_symbols('pkgA')
+      + fetch_debug_symbols('pkgB')
+      + fetch_debug_symbols('pkgC')
+      + api.auto_roller.success_step_data()
+      + api.buildbucket.ci_build(builder='chromium-roller')
+  )
   # yapf: enable

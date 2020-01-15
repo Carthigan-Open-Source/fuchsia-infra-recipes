@@ -109,7 +109,7 @@
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-mKI1nni0SW4F1cQA\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-A2--------------\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"package\": \"pkgA\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"refs\": [@@@",
@@ -126,7 +126,7 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"registered_by\": \"user:44-blablbla@developer.gserviceaccount.com\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"registered_ts\": 1446574210, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"tag\": \"version:70.0.3538.30\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"tag\": \"version:2\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -150,7 +150,7 @@
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-r2S5xldLzzfJa2Vz\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-B2--------------\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"package\": \"pkgB\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"refs\": [@@@",
@@ -167,7 +167,7 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"registered_by\": \"user:44-blablbla@developer.gserviceaccount.com\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"registered_ts\": 1446574210, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"tag\": \"version:70.0.3538.30\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"tag\": \"version:2\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -191,7 +191,7 @@
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-GDGGW7Xs89z2apGa\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-C2--------------\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"package\": \"pkgC\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"refs\": [@@@",
@@ -208,12 +208,7 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"registered_by\": \"user:44-blablbla@developer.gserviceaccount.com\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"registered_ts\": 1446574210, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"tag\": \"version:70.0.3538.30\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }, @@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"registered_by\": \"user:44-blablbla@developer.gserviceaccount.com\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"registered_ts\": 1446574210, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"tag\": \"version:70.0.3538.29\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"tag\": \"version:2\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -225,20 +220,20 @@
     "cmd": [
       "cipd",
       "describe",
-      "chromium/fuchsia/webrunner-debug-symbols-arm64",
+      "pkgX/debug",
       "-version",
       "latest",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "find common tag.cipd describe chromium/fuchsia/webrunner-debug-symbols-arm64",
+    "name": "find common tag.cipd describe pkgX/debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-0soOR1_LGKIyPtlc\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"chromium/fuchsia/webrunner-debug-symbols-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-X2--------------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"package\": \"pkgX/debug\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"refs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
@@ -254,7 +249,7 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"registered_by\": \"user:44-blablbla@developer.gserviceaccount.com\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"registered_ts\": 1446574210, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"tag\": \"version:70.0.3538.30\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"tag\": \"version:2\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -266,20 +261,20 @@
     "cmd": [
       "cipd",
       "describe",
-      "chromium/fuchsia/webrunner-debug-symbols-amd64",
+      "pkgY/debug",
       "-version",
       "latest",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "find common tag.cipd describe chromium/fuchsia/webrunner-debug-symbols-amd64",
+    "name": "find common tag.cipd describe pkgY/debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-sI1KHrov4_lmsDNn\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"chromium/fuchsia/webrunner-debug-symbols-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-Y2--------------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"package\": \"pkgY/debug\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"refs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
@@ -295,7 +290,7 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"registered_by\": \"user:44-blablbla@developer.gserviceaccount.com\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"registered_ts\": 1446574210, @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"tag\": \"version:70.0.3538.30\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"tag\": \"version:2\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -313,15 +308,15 @@
       "-json-output",
       "/path/to/tmp/json",
       "-package",
-      "pkgA=version:70.0.3538.30",
+      "pkgA=version:2",
       "-package",
-      "pkgB=version:70.0.3538.30",
+      "pkgB=version:2",
       "-package",
-      "pkgC=version:70.0.3538.30",
+      "pkgC=version:2",
       "-package",
-      "chromium/fuchsia/webrunner-debug-symbols-arm64=version:70.0.3538.30",
+      "pkgX/debug=version:2",
       "-package",
-      "chromium/fuchsia/webrunner-debug-symbols-amd64=version:70.0.3538.30",
+      "pkgY/debug=version:2",
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
@@ -332,27 +327,27 @@
       "@@@STEP_LOG_LINE@json.output@  \"packages\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"name\": \"pkgA\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"version:70.0.3538.30\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"version:2\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"name\": \"pkgB\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"version:70.0.3538.30\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"version:2\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"name\": \"pkgC\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"version:70.0.3538.30\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"version:2\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"chromium/fuchsia/webrunner-debug-symbols-arm64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"version:70.0.3538.30\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"pkgX/debug\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"version:2\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"chromium/fuchsia/webrunner-debug-symbols-amd64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"version:70.0.3538.30\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"pkgY/debug\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"new_version\": \"version:2\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"old_version\": \"[OLD_VERSION]\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  ], @@@",
@@ -419,7 +414,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll chromium CIPD packages:\n\nchromium/fuchsia/webrunner-debug-symbols-amd64 old:https://chrome-infra-packages.appspot.com/p/chromium/fuchsia/webrunner-debug-symbols-amd64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/chromium/fuchsia/webrunner-debug-symbols-amd64/+/version:70.0.3538.30\nchromium/fuchsia/webrunner-debug-symbols-arm64 old:https://chrome-infra-packages.appspot.com/p/chromium/fuchsia/webrunner-debug-symbols-arm64/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/chromium/fuchsia/webrunner-debug-symbols-arm64/+/version:70.0.3538.30\npkgA old:https://chrome-infra-packages.appspot.com/p/pkgA/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgA/+/version:70.0.3538.30\npkgB old:https://chrome-infra-packages.appspot.com/p/pkgB/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgB/+/version:70.0.3538.30\npkgC old:https://chrome-infra-packages.appspot.com/p/pkgC/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgC/+/version:70.0.3538.30\n\nFrom: [OLD_VERSION]\nTo: version:70.0.3538.30\n\nCq-Cl-Tag: roller-builder:chromium-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc123\n",
+      "[roll] Roll chromium CIPD packages:\n\npkgA old:https://chrome-infra-packages.appspot.com/p/pkgA/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgA/+/version:2\npkgB old:https://chrome-infra-packages.appspot.com/p/pkgB/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgB/+/version:2\npkgC old:https://chrome-infra-packages.appspot.com/p/pkgC/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgC/+/version:2\npkgX/debug old:https://chrome-infra-packages.appspot.com/p/pkgX/debug/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgX/debug/+/version:2\npkgY/debug old:https://chrome-infra-packages.appspot.com/p/pkgY/debug/+/[OLD_VERSION] new:https://chrome-infra-packages.appspot.com/p/pkgY/debug/+/version:2\n\nFrom: [OLD_VERSION]\nTo: version:2\n\nCq-Cl-Tag: roller-builder:chromium-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc123\n",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",
@@ -2015,7 +2010,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"path\": \"chromium/fuchsia/arm64/webrunner\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"path\": \"pkgA\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -2045,7 +2040,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"path\": \"chromium/fuchsia/amd64/webrunner\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"path\": \"pkgB\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -2082,7 +2077,7 @@
   },
   {
     "cmd": [],
-    "name": "fetch and upload debug symbols.read_manifest_chromium/fuchsia/webrunner-debug-symbols-arm64",
+    "name": "fetch and upload debug symbols.read_manifest_pkgX/debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2095,18 +2090,18 @@
       "-time",
       "-j=50",
       "-element",
-      "chromium/fuchsia/webrunner-debug-symbols-arm64",
+      "pkgX/debug",
       "-template",
       "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\"\n      }\n      ",
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "fetch and upload debug symbols.read_manifest_chromium/fuchsia/webrunner-debug-symbols-arm64.jiri manifest",
+    "name": "fetch and upload debug symbols.read_manifest_pkgX/debug.jiri manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"attributes\": \"debug-symbols,debug-symbols-amd64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"path\": \"prebuilt/build_ids/arm64/webrunner\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"path\": \"pkgX/debug\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -2119,14 +2114,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "glob",
-      "[START_DIR]/prebuilt/build_ids/arm64/webrunner",
+      "[START_DIR]/pkgX/debug",
       "**/*.tar.bz2"
     ],
     "infra_step": true,
-    "name": "fetch and upload debug symbols.find archives for chromium/fuchsia/webrunner-debug-symbols-arm64",
+    "name": "fetch and upload debug symbols.find archives for pkgX/debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/prebuilt/build_ids/arm64/webrunner/[START_DIR]/prebuilt/build_ids/arm64/webrunner/symbols.tar.bz2@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/pkgX/debug/[START_DIR]/pkgX/debug/symbols.tar.bz2@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -2136,11 +2131,11 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
       "--json-input",
-      "{\"archive_file\": \"[START_DIR]/prebuilt/build_ids/arm64/webrunner/[START_DIR]/prebuilt/build_ids/arm64/webrunner/symbols.tar.bz2\", \"include_files\": [], \"output\": \"[START_DIR]/chromium/fuchsia/webrunner-debug-symbols-arm64/symbols.tar.bz2\", \"safe_mode\": true}",
+      "{\"archive_file\": \"[START_DIR]/pkgX/debug/[START_DIR]/pkgX/debug/symbols.tar.bz2\", \"include_files\": [], \"output\": \"[START_DIR]/pkgX/debug/symbols.tar.bz2\", \"safe_mode\": true}",
       "--json-output",
       "/path/to/tmp/json"
     ],
-    "name": "fetch and upload debug symbols.extract [START_DIR]/prebuilt/build_ids/arm64/webrunner/[START_DIR]/prebuilt/build_ids/arm64/webrunner/symbols.tar.bz2",
+    "name": "fetch and upload debug symbols.extract [START_DIR]/pkgX/debug/[START_DIR]/pkgX/debug/symbols.tar.bz2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
@@ -2155,7 +2150,7 @@
   },
   {
     "cmd": [],
-    "name": "fetch and upload debug symbols.read_manifest_chromium/fuchsia/webrunner-debug-symbols-amd64",
+    "name": "fetch and upload debug symbols.read_manifest_pkgY/debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2168,18 +2163,18 @@
       "-time",
       "-j=50",
       "-element",
-      "chromium/fuchsia/webrunner-debug-symbols-amd64",
+      "pkgY/debug",
       "-template",
       "\n      {\n        \"name\": \"{{.Name}}\",\n        \"version\": \"{{.Version}}\",\n        \"path\": \"{{.Path}}\",\n        \"internal\": \"{{.Internal}}\",\n        \"attributes\": \"{{.Attributes}}\"\n      }\n      ",
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
-    "name": "fetch and upload debug symbols.read_manifest_chromium/fuchsia/webrunner-debug-symbols-amd64.jiri manifest",
+    "name": "fetch and upload debug symbols.read_manifest_pkgY/debug.jiri manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"attributes\": \"debug-symbols,debug-symbols-amd64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"path\": \"prebuilt/build_ids/amd64/webrunner\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"path\": \"pkgY/debug\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -2192,14 +2187,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "glob",
-      "[START_DIR]/prebuilt/build_ids/amd64/webrunner",
+      "[START_DIR]/pkgY/debug",
       "**/*.tar.bz2"
     ],
     "infra_step": true,
-    "name": "fetch and upload debug symbols.find archives for chromium/fuchsia/webrunner-debug-symbols-amd64",
+    "name": "fetch and upload debug symbols.find archives for pkgY/debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/prebuilt/build_ids/amd64/webrunner/[START_DIR]/prebuilt/build_ids/amd64/webrunner/symbols.tar.bz2@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/pkgY/debug/[START_DIR]/pkgY/debug/symbols.tar.bz2@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -2209,11 +2204,11 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
       "--json-input",
-      "{\"archive_file\": \"[START_DIR]/prebuilt/build_ids/amd64/webrunner/[START_DIR]/prebuilt/build_ids/amd64/webrunner/symbols.tar.bz2\", \"include_files\": [], \"output\": \"[START_DIR]/chromium/fuchsia/webrunner-debug-symbols-amd64/symbols.tar.bz2\", \"safe_mode\": true}",
+      "{\"archive_file\": \"[START_DIR]/pkgY/debug/[START_DIR]/pkgY/debug/symbols.tar.bz2\", \"include_files\": [], \"output\": \"[START_DIR]/pkgY/debug/symbols.tar.bz2\", \"safe_mode\": true}",
       "--json-output",
       "/path/to/tmp/json"
     ],
-    "name": "fetch and upload debug symbols.extract [START_DIR]/prebuilt/build_ids/amd64/webrunner/[START_DIR]/prebuilt/build_ids/amd64/webrunner/symbols.tar.bz2",
+    "name": "fetch and upload debug symbols.extract [START_DIR]/pkgY/debug/[START_DIR]/pkgY/debug/symbols.tar.bz2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
@@ -2233,8 +2228,8 @@
       "foo-bucket",
       "-j",
       "1000",
-      "[START_DIR]/chromium/fuchsia/webrunner-debug-symbols-arm64/symbols.tar.bz2",
-      "[START_DIR]/chromium/fuchsia/webrunner-debug-symbols-amd64/symbols.tar.bz2"
+      "[START_DIR]/pkgX/debug/symbols.tar.bz2",
+      "[START_DIR]/pkgY/debug/symbols.tar.bz2"
     ],
     "infra_step": true,
     "name": "fetch and upload debug symbols.upload debug symbols",
@@ -2249,8 +2244,8 @@
       "bar-bucket",
       "-j",
       "1000",
-      "[START_DIR]/chromium/fuchsia/webrunner-debug-symbols-arm64/symbols.tar.bz2",
-      "[START_DIR]/chromium/fuchsia/webrunner-debug-symbols-amd64/symbols.tar.bz2"
+      "[START_DIR]/pkgX/debug/symbols.tar.bz2",
+      "[START_DIR]/pkgY/debug/symbols.tar.bz2"
     ],
     "infra_step": true,
     "name": "fetch and upload debug symbols.upload debug symbols (2)",
