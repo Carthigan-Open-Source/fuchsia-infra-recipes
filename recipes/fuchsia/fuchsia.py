@@ -64,7 +64,7 @@ DEPS = [
 PROPERTIES = {
     'child_build_id':
         Property(
-            kind=int,
+            kind=str,
             help=('The buildbucket ID of the child build. If set, '
                   'will use this build instead of launching a new one.'),
             default=None),
@@ -77,6 +77,11 @@ PROPERTIES = {
 
 
 def RunSteps(api, child_build_id, spec_remote):
+  # At some stage BuildBucket stores properties as google.protobuf.Value,
+  # which converts all numbers (including ints) to floats, which is
+  # lossy, so we have to use a string properties and convert to int
+  # internally.
+  child_build_id = int(child_build_id) if child_build_id else None
   # Resolve the build input to always contain a Gitiles commit.
   api.build_input_resolver.resolve(
       default_project_url='https://fuchsia.googlesource.com/fuchsia')
@@ -210,7 +215,7 @@ def build_with_buildbucket(api, builder_name, properties):
   build_id = api.buildbucket.schedule([req], step_name='schedule')[0].id
   # Consumed by rerun recipe.
   with api.step.nest('child build id') as presentation:
-    presentation.properties['child_build_id'] = int(build_id)
+    presentation.properties['child_build_id'] = build_id
   # As of 2019-11-18, timeout defaults to something too short.
   # We never want this step to time out. We'd rather the whole build time out.
   builds_dict = api.buildbucket.collect_builds([build_id],
@@ -520,7 +525,7 @@ def GenTests(api):
       ]) + spec_data(
           gcs_bucket='gcs-bucket', test_in_shards=False) + test_step_data(
               test_in_shards=False) + api.properties(
-                  child_build_id=int(child_build.id))
+                  child_build_id=str(child_build.id))
 
   yield api.fuchsia.test(
       'build_only_failed',
