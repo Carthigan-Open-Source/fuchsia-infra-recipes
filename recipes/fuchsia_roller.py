@@ -82,12 +82,18 @@ PROPERTIES = {
                   '(example: "username@google.com").')),
 }
 
+# TODO(fxb/43899): Remove the Rolled-Repo and Rolled-Commits footers
+# temporarily before turning off rolled CL commenting by this recipe, to avoid
+# duplicate comments on CLs during deployment of the final roll_comment.py
+# recipe.
 COMMIT_MESSAGE = """[roll] Roll {project} {old}..{new} ({count} commits)
 
 {commits}
 
 Cq-Cl-Tag: roller-builder:{builder}
 Cq-Cl-Tag: roller-bid:{build_id}
+Rolled-Repo: {repo}
+Rolled-Commits: {old}..{new}
 CQ-Do-Not-Cancel-Tryjobs: true"""
 
 
@@ -221,6 +227,7 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
           commits='\n'.join(commit_lines),
           builder=api.buildbucket.builder_name,
           build_id=api.buildbucket_util.id,
+          repo=roll_from_repo,
       )
 
     # Check for Change-Id in the commit message. If no Change-Id is in the

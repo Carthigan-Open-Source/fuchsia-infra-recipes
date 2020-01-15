@@ -33,4 +33,5 @@ def GenTests(api):
       'gitiles log: refs/heads/B',
       'B',
       add_change_id=True,
+      extra_footers={'Extra-Footer': 'value'},
   ) + api.gitiles.fetch('fetch', 'foobar'))

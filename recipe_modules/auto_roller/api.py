@@ -296,6 +296,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
     return CQResult.TIMEOUT
 
+  # TODO(fxb/43899): Remove commenting capability from this recipe module.
   def _comment_successful_roll(self, change_ids):
     """Writes a message signifying a successful roll for the given change_ids."""
     message = 'Change has been successfully rolled.'
