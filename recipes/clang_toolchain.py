@@ -515,11 +515,14 @@ def RunSteps(api, repository, revision, platform):
                       'type': 'isolated',
                       'instance': isolated,
                   },
+                  'checkout.buildset':
+                      'commit/gitiles/%s/%s/+/%s' %
+                      (host, project, fuchsia_rev),
               },
               tags={
                   'buildset':
-                      'commit/gitiles/%s/%s/+/%s' %
-                      (host, project, fuchsia_rev),
+                      'commit/gitiles/%s/+/%s' %
+                      (repository.split('://')[1], revision),
                   'gitiles_ref':
                       ref,
               }),

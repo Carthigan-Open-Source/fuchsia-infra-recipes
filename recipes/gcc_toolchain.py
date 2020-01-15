@@ -382,10 +382,13 @@ exec %s %s --sysroot=%s "$@"
                     'type': 'isolated',
                     'instance': isolated,
                 },
+                'checkout.buildset':
+                    'commit/gitiles/%s/%s/+/%s' % (host, project, revision),
             },
             tags={
                 'buildset':
-                    'commit/gitiles/%s/%s/+/%s' % (host, project, revision),
+                    'commit/gitiles/%s/+/%s' %
+                    (GCC_GIT.split('://')[1], gcc_revision),
                 'gitiles_ref':
                     ref,
             }),

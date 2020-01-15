@@ -257,3 +257,21 @@ def GenTests(api):
                           remote='https://fuchsia.googlesource.com/manifest',
                       ))),
       })
+
+  yield api.checkout.test(
+      'use_gitiles_commit_from_properties',
+      tryjob=False,
+      properties={
+          'checkout.buildset':
+              'commit/gitiles/fuchsia.googlesource.com/foo/+/deadbeef',
+      })
+
+  yield api.checkout.test(
+      'use_gitiles_commit_from_properties_with_snapshot',
+      tryjob=False,
+      properties={
+          'checkout.buildset':
+              'commit/gitiles/fuchsia.googlesource.com/foo/+/deadbeef',
+          'use_snapshot':
+              True,
+      })

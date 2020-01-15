@@ -9,6 +9,7 @@ from recipe_engine import recipe_api
 from urlparse import urlparse
 
 from . import patch
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 # Set as an output property and consumed by other recipes code and the results
 # uploader code in google3.
@@ -98,9 +99,27 @@ class CheckoutApi(recipe_api.RecipeApi):
   CheckoutResults = CheckoutResults
   REVISION_COUNT_PROPERTY = REVISION_COUNT_PROPERTY
 
-  def __init__(self, *args, **kwargs):
+  def __init__(self, buildset, *args, **kwargs):
     super(CheckoutApi, self).__init__(*args, **kwargs)
     self._nested = False
+    self._gitiles_commit = None
+    # If buildset != None, it will be of the format
+    # commit/gitiles/host/project/+/revision.
+    # If provided, it will override the gitiles_commit from the build input used
+    # in the checkout. This would happen in the case that the build input commit
+    # is tracking a different repo than the one we want to checkout (as in the
+    # fuchsia builds launched by the toolchain recipes).
+    if buildset:
+      buildset = buildset.replace('commit/gitiles/', '')
+      buildset_parts = buildset.split('/')
+      host = buildset_parts[0]
+      project = '/'.join(buildset_parts[1:-2])
+      revision = buildset_parts[-1]
+      self._gitiles_commit = common_pb2.GitilesCommit(
+          host=host,
+          project=project,
+          id=revision,
+      )
 
   @_nest
   def with_options(self,
@@ -156,6 +175,10 @@ class CheckoutApi(recipe_api.RecipeApi):
       if build_input and build_input.gitiles_commit.id:
         commit = build_input.gitiles_commit
 
+      if self._gitiles_commit:
+        # Use gitiles_commit from properties instead of build input.
+        commit = self._gitiles_commit
+
       self.from_commit(
           path=path,
           manifest=manifest,
@@ -183,8 +206,12 @@ class CheckoutApi(recipe_api.RecipeApi):
         checkout = self.from_patchset_snapshot(
             path=checkout_root, gerrit_change=build.input.gerrit_changes[0])
       else:
+        commit = build.input.gitiles_commit
+        if self._gitiles_commit:
+          # Use gitiles_commit from properties instead of build input.
+          commit = self._gitiles_commit
         checkout = self.from_commit_snapshot(
-            path=checkout_root, gitiles_commit=build.input.gitiles_commit)
+            path=checkout_root, gitiles_commit=commit)
     else:
       assert checkout_spec.manifest
       assert checkout_spec.remote

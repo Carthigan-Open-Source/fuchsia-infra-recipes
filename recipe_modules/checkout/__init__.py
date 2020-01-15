@@ -19,4 +19,14 @@ DEPS = [
 ]
 
 from recipe_engine.recipe_api import Property
-from recipe_engine.config import List
+from recipe_engine.config import ConfigGroup, Single
+
+PROPERTIES = {
+    'checkout.buildset':
+        Property(
+            help='gitiles commit to checkout',
+            param_name='buildset',
+            kind=str,
+            default=None,
+        ),
+}
