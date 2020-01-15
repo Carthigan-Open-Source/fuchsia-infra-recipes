@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 """Recipe for rolling CIPD prebuilts into Fuchsia."""
 
+import functools
 import os
 import re
 
@@ -14,6 +15,7 @@ DEPS = [
     'fuchsia/build',
     'fuchsia/buildbucket_util',
     'fuchsia/jiri',
+    'fuchsia/status_check',
     'fuchsia/upload_debug_symbols',
     'recipe_engine/archive',
     'recipe_engine/buildbucket',
@@ -96,6 +98,23 @@ CQ-Do-Not-Cancel-Tryjobs: true"""
 CIPD_URL = 'https://chrome-infra-packages.appspot.com/p/{package}/+/{version}'
 
 
+# TODO(olivernewman): This is duplicated from the recipes.py recipe. Extract it
+# into a recipe module to get rid of duplication.
+def memoize(func):
+  """A decorator to cache the return values of a function by args/kwargs."""
+  cache = {}
+
+  @functools.wraps(func)
+  def wrapper(*args, **kwargs):
+    key = (args, frozenset(kwargs.iteritems()))
+    if key not in cache:
+      cache[key] = func(*args, **kwargs)
+    return cache[key]
+
+  return wrapper
+
+
+@memoize
 def get_tags_from_cipd(api, cipd_pkg, tag_prefix, ref):
   """Returns all tags for a given CIPD package instance.
 
@@ -110,6 +129,91 @@ def get_tags_from_cipd(api, cipd_pkg, tag_prefix, ref):
   """
   cipd_tags = api.cipd.describe(cipd_pkg, ref).tags
   return set(t.tag for t in cipd_tags if t.tag.startswith(tag_prefix))
+
+
+def find_common_tag(api, packages, tag, ref):
+  """Returns a common tag shared by some instance of all the packages.
+
+  At least one (and generally most, if not all) of the chosen instances will
+  have the given `ref`. The only time that some of the instances won't
+  currently have that ref is when some of the packages have been updated to
+  a later version and some haven't (e.g. if another roller that does the
+  updating is running in parallel with this recipe). In that case, we'll use
+  instances of the updated packages whose versions correspond to the latest
+  instances of the non-updated packages.
+
+  Args:
+    api (RecipeApi): The recipe API to use.
+    packages (seq(str)): The names of the packages to search.
+    tag (str): The prefix to filter by when searching for a common tag. E.g.,
+      if `tag` is "version", then the common tag returned will start with
+      "version".
+    ref (str): The ref that should be shared by all (and at least one) of the
+      chosen packages instances, e.g. "latest".
+
+  Returns:
+    The name of a tag that's shared by some instance of all the specified
+    packages.
+  """
+  # Fetch the instance of the first package that has the `ref` ref, and
+  # consider it as the "representative" instance. We'll try to find a subset of
+  # its tags that are shared by the `ref` instances of all the other packages.
+  common_tags = get_tags_from_cipd(api, packages[0], tag, ref)
+
+  found_outdated_package = False
+  i = 1
+  while i < len(packages):
+    pkg = packages[i]
+    i += 1
+    tags = get_tags_from_cipd(api, pkg, tag, ref)
+    if common_tags.intersection(tags):
+      # This package's latest instance shares some tags with the previous
+      # packages' latest instances, so we're all good.
+      common_tags.intersection_update(tags)
+      continue
+
+    # Else, the instance of `pkg` at `ref` does not share any tags with all the
+    # previous packages' fetched instances. We'll see if `pkg` has any
+    # (probably older) instance that has a shared tag with all the previous
+    # packages' chosen instances.
+    for common_tag in common_tags:
+      older_instances = api.cipd.search(pkg, common_tag)
+      if older_instances:
+        break
+
+    if older_instances:
+      # The representative package instance has not yet been updated to this
+      # package's latest version (or at least the representative hadn't been
+      # updated at the time that we fetched its tags), but there are older
+      # instances of this package that *do* match the version of the
+      # representative instance, so we'll use one of those instead.
+      # NOTE: There is a chance that `pkg` was actually out of date relative to
+      # the representative package, but got updated to the same version as the
+      # previous packages in the time between "cipd describe" and "cipd
+      # search", in which case `older_instance` will actually be newer than the
+      # original instance and we will end up with the same result as if `pkg`
+      # had already been up-to-date when we first "cipd described" it.
+      older_instance = older_instances[0].instance_id
+      older_tags = get_tags_from_cipd(api, pkg, tag, older_instance)
+      common_tags.intersection_update(older_tags)
+      assert common_tags  # should contain at least `common_tag`
+    elif not found_outdated_package:
+      # This package has not yet been updated to the version of the
+      # representative package instance. Go back and start over with *this*
+      # package as the new representative.
+      common_tags = tags
+      found_outdated_package = True
+      i = 0
+    else:
+      # We should only "backtrack" once (i.e., find a package whose latest
+      # version tag doesn't correspond to a version of all the other packages).
+      # If it happens twice, there's probably something weird going on and we
+      # won't be able to reconcile the tags by continuing.
+      raise api.step.StepFailure('unable to find common tag to roll')
+
+  # Choose one of the common tags (it doesn't matter which) as the version to
+  # pin all packages to.
+  return common_tags.pop()
 
 
 def fetch_and_upload_debug_symbols(api, project, import_in, remote, project_dir,
@@ -246,15 +350,8 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
 
   project_dir = api.path['start_dir'].join(*project.split('/'))
 
-  # Find the set of tags that are shared by all packages.
-  tag_sets = [get_tags_from_cipd(api, pkg, tag, ref) for pkg in packages]
-  common_tags = set.intersection(*tag_sets)
-  if not common_tags:
-    raise api.step.StepFailure('unable to find common tag to roll')
-
-  # Choose one of the common tags (it doesn't matter which) as the version to
-  # pin all packages to.
-  version = common_tags.pop()
+  with api.step.nest('find common tag'):
+    version = find_common_tag(api, packages, tag, ref)
 
   with api.context(cwd=project_dir):
     changes = api.jiri.edit_manifest(
@@ -331,10 +428,7 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
 
 
 def GenTests(api):
-  default_packages = [
-      'chromium/fuchsia/webrunner-arm64', 'chromium/fuchsia/webrunner-amd64',
-      'chromium/fuchsia/fidl'
-  ]
+  default_packages = ['pkgA', 'pkgB', 'pkgC']
   debug_symbol_packages = [
       'chromium/fuchsia/webrunner-debug-symbols-arm64',
       'chromium/fuchsia/webrunner-debug-symbols-amd64'
@@ -374,26 +468,44 @@ def GenTests(api):
       lockfiles=default_lockfiles,
       tag='git_revision')
 
+  def cipd_describe(pkg, version, tags, second=False):
+    return api.step_data(
+        'find common tag.cipd describe %s%s' % (pkg, ' (2)' if second else ''),
+        api.cipd.example_describe(
+            package_name=pkg, version=version, test_data_tags=tags))
+
+  def cipd_search(pkg, tag, instances=None):
+    return api.step_data(
+        'find common tag.cipd search %s %s' % (pkg, tag),
+        api.cipd.example_search(package_name=pkg, instances=instances),
+    )
+
+  def cipd_search_and_describe(pkg, version, tag):
+    return cipd_search(
+        pkg, tag, instances=[version]) + cipd_describe(
+            pkg, version, [tag], second=True)
+
+  # yapf: disable
   yield (api.test('default') + default_properties + api.step_data(
-      'cipd describe chromium/fuchsia/fidl',
+      'find common tag.cipd describe pkgC',
       api.cipd.example_describe(
-          package_name='chromium/fuchsia/fidl',
+          package_name='pkgC',
           version='GDGGW7Xs89z2apGaYf1mDvbQuHfYIoPexfedNzvKodUC',
           test_data_tags=[
               'version:70.0.3538.30',
               'version:70.0.3538.29',
           ])) + api.step_data(
-              'cipd describe chromium/fuchsia/webrunner-amd64',
+              'find common tag.cipd describe pkgB',
               api.cipd.example_describe(
-                  package_name='chromium/fuchsia/webrunner-amd64',
+                  package_name='pkgB',
                   version='r2S5xldLzzfJa2VzOYgoC6TsIWePSDLBI5FRywd_gHAC',
                   test_data_tags=[
                       'version:70.0.3538.30',
                   ])) +
          api.step_data(
-             'cipd describe chromium/fuchsia/webrunner-arm64',
+             'find common tag.cipd describe pkgA',
              api.cipd.example_describe(
-                 package_name='chromium/fuchsia/webrunner-arm64',
+                 package_name='pkgA',
                  version='mKI1nni0SW4F1cQAuYnkYU_RtDv47noSKO9vGHJVjzYC',
                  test_data_tags=[
                      'version:70.0.3538.30',
@@ -401,50 +513,97 @@ def GenTests(api):
          api.buildbucket.build(
              api.buildbucket.ci_build_message(builder='chromium-roller')))
 
-  yield (api.test('no latest version match') + default_properties +
-         api.step_data(
-             'cipd describe chromium/fuchsia/fidl',
-             api.cipd.example_describe(
-                 package_name='chromium/fuchsia/fidl',
-                 version='GDGGW7Xs89z2apGaYf1mDvbQuHfYIoPexfedNzvKodUC',
-                 test_data_tags=[
-                     'version:70.0.3538.30',
-                 ])) + api.step_data(
-                     'cipd describe chromium/fuchsia/webrunner-amd64',
-                     api.cipd.example_describe(
-                         package_name='chromium/fuchsia/webrunner-amd64',
-                         version='r2S5xldLzzfJa2VzOYgoC6TsIWePSDLBI5FRywd_gHAC',
-                         test_data_tags=[
-                             'version:70.0.3538.30',
-                         ])) +
-         api.step_data(
-             'cipd describe chromium/fuchsia/webrunner-arm64',
-             api.cipd.example_describe(
-                 package_name='chromium/fuchsia/webrunner-arm64',
-                 version='mKI1nni0SW4F1cQAuYnkYU_RtDv47noSKO9vGHJVjzYC',
-                 test_data_tags=[
-                     'version:70.0.3538.29',
-                 ])))
+  yield (
+      api.status_check.test('last_package_out_of_date')
+      + default_properties
+
+      # These two packages share a version tag; all good so far.
+      + cipd_describe('pkgA', version='102', tags=['version:2'])
+      + cipd_describe('pkgB', version='202', tags=['version:2'])
+
+      # But pkgC's latest instance doesn't share a tag with the other two
+      # packages' latest instances.
+      + cipd_describe('pkgC', version='301', tags=['version:1'])
+
+      # So we look search for versions of the webrunner package that *do* share
+      # a tag with the other two package's latest instances (but there are
+      # none).
+      + cipd_search('pkgC', tag='version:2', instances=[])
+
+      # So we'll go back and see if the previous packages have instances that
+      # correspond to the pkgC's package's latest version.
+      + cipd_search_and_describe('pkgA', tag='version:1', version='101')
+      + cipd_search_and_describe('pkgB', tag='version:1', version='201')
+
+      # We succeed in finding such instances, so there should be a roll.
+      + api.auto_roller.success_step_data()
+      + api.buildbucket.ci_build(builder='tools-roller')
+  )
+
+  yield (
+      api.status_check.test('first_package_out_of_date')
+      + default_properties
+      + cipd_describe('pkgA', version='A1', tags=['version:1'])
+
+      # No shared tag with previous package.
+      # So we look search for versions of this package that *do* share a tag
+      # with the first package's latest instance, and we find one.
+      + cipd_describe('pkgB', version='B2', tags=['version:2'])
+      + cipd_search_and_describe('pkgB', tag='version:1', version='B1')
+
+      # No shared tag with previous chosen packages.
+      # So we look search for versions of the webrunner package that *do* share
+      # a tag with the other two package's latest instances, and find one.
+      + cipd_describe('pkgC', version='C2', tags=['version:2'])
+      + cipd_search_and_describe('pkgC', tag='version:1', version='C1')
+
+      + api.auto_roller.success_step_data()
+      + api.buildbucket.ci_build(builder='tools-roller')
+  )
+
+  yield (
+      api.status_check.test('inconsistent_versions', status='failure')
+      + default_properties
+
+      # These two packages share a version tag; all good so far.
+      + cipd_describe('pkgA', version='A2', tags=['version:2'])
+      + cipd_describe('pkgB', version='B2', tags=['version:2'])
+
+      # But pkgC's latest instance doesn't share a tag with the other two
+      # packages' latest instances.
+      + cipd_describe('pkgC', version='C1', tags=['version:1'])
+
+      # So we look search for versions of the webrunner package that *do* share
+      # a tag with the other two package's latest instances (but there are
+      # none).
+      + cipd_search('pkgC', tag='version:2', instances=[])
+
+      # So we'll go back and see if the previous packages have instances that
+      # correspond to the pkgC's latest version. But this package
+      # doesn't have an instance that matches that version, which should
+      # trigger a failure.
+      + cipd_search('pkgA', tag='version:1', instances=[])
+  )
 
   yield (api.test('noop') + default_properties + api.step_data(
-      'cipd describe chromium/fuchsia/fidl',
+      'find common tag.cipd describe pkgC',
       api.cipd.example_describe(
-          package_name='chromium/fuchsia/fidl',
+          package_name='pkgC',
           version='GDGGW7Xs89z2apGaYf1mDvbQuHfYIoPexfedNzvKodUC',
           test_data_tags=[
               'version:70.0.3538.30',
           ])) + api.step_data(
-              'cipd describe chromium/fuchsia/webrunner-amd64',
+              'find common tag.cipd describe pkgB',
               api.cipd.example_describe(
-                  package_name='chromium/fuchsia/webrunner-amd64',
+                  package_name='pkgB',
                   version='r2S5xldLzzfJa2VzOYgoC6TsIWePSDLBI5FRywd_gHAC',
                   test_data_tags=[
                       'version:70.0.3538.30',
                   ])) +
          api.step_data(
-             'cipd describe chromium/fuchsia/webrunner-arm64',
+             'find common tag.cipd describe pkgA',
              api.cipd.example_describe(
-                 package_name='chromium/fuchsia/webrunner-arm64',
+                 package_name='pkgA',
                  version='mKI1nni0SW4F1cQAuYnkYU_RtDv47noSKO9vGHJVjzYC',
                  test_data_tags=[
                      'version:70.0.3538.30',
@@ -453,7 +612,7 @@ def GenTests(api):
 
   yield (api.test('default_with_platform') + platform_pkg_properties +
          api.step_data(
-             'cipd describe fuchsia/tools/bb/${platform}',
+             'find common tag.cipd describe fuchsia/tools/bb/${platform}',
              api.cipd.example_describe(
                  package_name='fuchsia/tools/bb/${platform}',
                  version='IX9BXIY7ZejVNabi6zF5lyq2KIW_ABFvBf1u3Cjr2dIC',
@@ -461,7 +620,7 @@ def GenTests(api):
                      'git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616',
                  ])) +
          api.step_data(
-             'cipd describe fuchsia/tools/luci/gsutil/${platform}',
+             'find common tag.cipd describe fuchsia/tools/luci/gsutil/${platform}',
              api.cipd.example_describe(
                  package_name='fuchsia/tools/luci/gsutil/${platform}',
                  version='IX9BXIY7ZejVNabi6zF5lyq2KIW_ABFvBf1u3Cjr2dIC',
@@ -473,7 +632,7 @@ def GenTests(api):
 
   yield (api.test('default_platform_not_resolved') + platform_pkg_properties +
          api.step_data(
-             'cipd describe fuchsia/tools/bb/${platform}',
+             'find common tag.cipd describe fuchsia/tools/bb/${platform}',
              api.cipd.example_describe(
                  package_name='fuchsia/tools/bb/${platform}',
                  version='IX9BXIY7ZejVNabi6zF5lyq2KIW_ABFvBf1u3Cjr2dIC',
@@ -481,7 +640,7 @@ def GenTests(api):
                      'git_revision:aa2dae2ba04148bbe29726c64cfd9d40b6fc2616',
                  ])) +
          api.step_data(
-             'cipd describe fuchsia/tools/luci/gsutil/${platform}',
+             'find common tag.cipd describe fuchsia/tools/luci/gsutil/${platform}',
              api.cipd.example_describe(
                  package_name='fuchsia/tools/luci/gsutil/${platform}',
                  version='IX9BXIY7ZejVNabi6zF5lyq2KIW_ABFvBf1u3Cjr2dIC',
@@ -494,31 +653,31 @@ def GenTests(api):
 
   yield (api.test('with_debug_symbols') + debug_symbols_properties +
          api.step_data(
-             'cipd describe chromium/fuchsia/fidl',
+             'find common tag.cipd describe pkgC',
              api.cipd.example_describe(
-                 package_name='chromium/fuchsia/fidl',
+                 package_name='pkgC',
                  version='GDGGW7Xs89z2apGaYf1mDvbQuHfYIoPexfedNzvKodUC',
                  test_data_tags=[
                      'version:70.0.3538.30',
                      'version:70.0.3538.29',
                  ])) + api.step_data(
-                     'cipd describe chromium/fuchsia/webrunner-amd64',
+                     'find common tag.cipd describe pkgB',
                      api.cipd.example_describe(
-                         package_name='chromium/fuchsia/webrunner-amd64',
+                         package_name='pkgB',
                          version='r2S5xldLzzfJa2VzOYgoC6TsIWePSDLBI5FRywd_gHAC',
                          test_data_tags=[
                              'version:70.0.3538.30',
                          ])) +
          api.step_data(
-             'cipd describe chromium/fuchsia/webrunner-arm64',
+             'find common tag.cipd describe pkgA',
              api.cipd.example_describe(
-                 package_name='chromium/fuchsia/webrunner-arm64',
+                 package_name='pkgA',
                  version='mKI1nni0SW4F1cQAuYnkYU_RtDv47noSKO9vGHJVjzYC',
                  test_data_tags=[
                      'version:70.0.3538.30',
                  ])) +
          api.step_data(
-             'cipd describe chromium/fuchsia/webrunner-debug-symbols-amd64',
+             'find common tag.cipd describe chromium/fuchsia/webrunner-debug-symbols-amd64',
              api.cipd.example_describe(
                  package_name='chromium/fuchsia/webrunner-debug-symbols-amd64',
                  version='sI1KHrov4_lmsDNnkSJ0MHnKgEtWSl8XRCNRhpAhkacC',
@@ -526,7 +685,7 @@ def GenTests(api):
                      'version:70.0.3538.30',
                  ])) +
          api.step_data(
-             'cipd describe chromium/fuchsia/webrunner-debug-symbols-arm64',
+             'find common tag.cipd describe chromium/fuchsia/webrunner-debug-symbols-arm64',
              api.cipd.example_describe(
                  package_name='chromium/fuchsia/webrunner-debug-symbols-arm64',
                  version='0soOR1_LGKIyPtlcA2mtD9dHQoKd0K1kkusVwcXLNLAC',
@@ -556,7 +715,7 @@ def GenTests(api):
              api,
              'chromium/chromium',
              'package',
-             'chromium/fuchsia/webrunner-arm64',
+             'pkgA',
              test_output={
                  'path': 'chromium/fuchsia/arm64/webrunner',
              },
@@ -565,7 +724,7 @@ def GenTests(api):
              api,
              'chromium/chromium',
              'package',
-             'chromium/fuchsia/webrunner-amd64',
+             'pkgB',
              test_output={
                  'path': 'chromium/fuchsia/amd64/webrunner',
              },
@@ -574,10 +733,11 @@ def GenTests(api):
              api,
              'chromium/chromium',
              'package',
-             'chromium/fuchsia/fidl',
+             'pkgC',
              test_output={
-                 'path': 'chromium/fuchsia/fidl',
+                 'path': 'pkgC',
              },
              nesting='fetch and upload debug symbols') +
          api.auto_roller.success_step_data() + api.buildbucket.build(
              api.buildbucket.ci_build_message(builder='chromium-roller')))
+  # yapf: enable

@@ -90,6 +90,10 @@
     "name": "jiri run-hooks"
   },
   {
+    "cmd": [],
+    "name": "find common tag"
+  },
+  {
     "cmd": [
       "cipd",
       "describe",
@@ -99,8 +103,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd describe fuchsia/tools/bb/${platform}",
+    "name": "find common tag.cipd describe fuchsia/tools/bb/${platform}",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
@@ -139,8 +144,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd describe fuchsia/tools/luci/gsutil/${platform}",
+    "name": "find common tag.cipd describe fuchsia/tools/luci/gsutil/${platform}",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",

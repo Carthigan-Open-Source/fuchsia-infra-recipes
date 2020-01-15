@@ -97,22 +97,27 @@
     "name": "jiri run-hooks"
   },
   {
+    "cmd": [],
+    "name": "find common tag"
+  },
+  {
     "cmd": [
       "cipd",
       "describe",
-      "chromium/fuchsia/webrunner-arm64",
+      "pkgA",
       "-version",
       "latest",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd describe chromium/fuchsia/webrunner-arm64",
+    "name": "find common tag.cipd describe pkgA",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-mKI1nni0SW4F1cQA\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"chromium/fuchsia/webrunner-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"package\": \"pkgA\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"refs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
@@ -140,19 +145,20 @@
     "cmd": [
       "cipd",
       "describe",
-      "chromium/fuchsia/webrunner-amd64",
+      "pkgB",
       "-version",
       "latest",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd describe chromium/fuchsia/webrunner-amd64",
+    "name": "find common tag.cipd describe pkgB",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-r2S5xldLzzfJa2Vz\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"chromium/fuchsia/webrunner-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"package\": \"pkgB\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"refs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
@@ -180,19 +186,20 @@
     "cmd": [
       "cipd",
       "describe",
-      "chromium/fuchsia/fidl",
+      "pkgC",
       "-version",
       "latest",
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd describe chromium/fuchsia/fidl",
+    "name": "find common tag.cipd describe pkgC",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-GDGGW7Xs89z2apGa\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"chromium/fuchsia/fidl\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"package\": \"pkgC\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"refs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
@@ -226,11 +233,11 @@
       "-json-output",
       "/path/to/tmp/json",
       "-package",
-      "chromium/fuchsia/webrunner-arm64=version:70.0.3538.30",
+      "pkgA=version:70.0.3538.30",
       "-package",
-      "chromium/fuchsia/webrunner-amd64=version:70.0.3538.30",
+      "pkgB=version:70.0.3538.30",
       "-package",
-      "chromium/fuchsia/fidl=version:70.0.3538.30",
+      "pkgC=version:70.0.3538.30",
       "chromium/chromium"
     ],
     "cwd": "[START_DIR]/integration",
