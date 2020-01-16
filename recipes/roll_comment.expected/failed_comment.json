@@ -159,6 +159,7 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/q/100000a@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },
@@ -177,7 +178,8 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/q/100000b@@@"
     ]
   },
   {

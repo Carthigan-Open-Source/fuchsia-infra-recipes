@@ -6,7 +6,6 @@ import re
 from urlparse import urlparse
 
 from recipe_engine import post_process
-from recipe_engine.recipe_api import Property
 
 DEPS = [
     'fuchsia/gerrit',
@@ -21,20 +20,11 @@ DEPS = [
 # The value of this footer should be an https git repo URL.
 ROLLED_REPO_FOOTER = 'Rolled-Repo'
 
-# This footer should have values of the form "<start_commit>..<end_commit>".
-# For example, "9c21da0..5051fd4".
+# This footer should have values of the form "<start_commit>..<end_commit>"
+# (where <start_commit> is the old pinned revision, rather than the first
+# rolled commit). For example, "9c21da0..5051fd4" includes all the commits
+# after 9c21da0, up to and including 5051fd4.
 ROLLED_COMMITS_FOOTER = 'Rolled-Commits'
-
-PROPERTIES = {
-    # TODO(olivernewman): Delete this property after the fuchsia_roller recipe
-    # no longer comments on CLs, and have this recipe always comment on CLs.
-    'dry_run':
-        Property(
-            kind=bool,
-            default=True,
-            help='If true, just log the CLs that would be commented on',
-        )
-}
 
 
 def read_footer(commit_msg, footer_name):
@@ -52,7 +42,7 @@ def gitiles_to_gerrit_host(gitiles_url):
   return 'https://%s' % gerrit_hostname
 
 
-def RunSteps(api, dry_run):
+def RunSteps(api):
   commit = api.buildbucket.build.input.gitiles_commit
   assert commit.host and commit.project and commit.id, (
       'recipe must be triggered by a gitiles commit')
@@ -64,11 +54,11 @@ def RunSteps(api, dry_run):
 
   source_repo = read_footer(commit_msg, ROLLED_REPO_FOOTER)
   if not source_repo:
-    api.step('no %s footer in commit message' % ROLLED_REPO_FOOTER, None)
+    api.step('no "%s" footer in commit message' % ROLLED_REPO_FOOTER, None)
     return
 
   commit_range = read_footer(commit_msg, ROLLED_COMMITS_FOOTER)
-  assert commit_range, 'found %s footer but no %s footer' % (
+  assert commit_range, 'found "%s" footer but no "%s" footer' % (
       ROLLED_REPO_FOOTER, ROLLED_COMMITS_FOOTER)
 
   source_log = api.gitiles.log(
@@ -88,9 +78,6 @@ def RunSteps(api, dry_run):
         continue
 
       revision = commit['id']
-      if dry_run:
-        api.step('would comment on %s' % revision, None)
-        continue
       try:
         api.gerrit.set_review(
             'comment on %s' % revision,
@@ -102,6 +89,9 @@ def RunSteps(api, dry_run):
         # Comment failures shouldn't fail the build or prevent the roller from
         # commenting on the rest of the changes.
         pass
+
+      cl_link = '%s/q/%s' % (api.gerrit.host, revision)
+      api.step.active_result.presentation.links['gerrit link'] = cl_link
 
 
 def GenTests(api):
@@ -145,7 +135,6 @@ def GenTests(api):
   yield (
       api.status_check.test('failed_comment')
       + api.buildbucket.ci_build()
-      + api.properties(dry_run=False)
       + api.gitiles.log(
           'get commit message',
           'A',

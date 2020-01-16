@@ -31,16 +31,10 @@ PROPERTIES = {
             default=False,
             help='Whether to dry-run the auto-roller (CQ+1 and abandon the change)'
         ),
-    'send_comment':
-        Property(
-            kind=bool,
-            default=True,
-            help='Whether to comment on commits once roll is complete'),
 }
 
 
-def RunSteps(api, project, remote, commit_untracked_files, dry_run,
-             send_comment):
+def RunSteps(api, project, remote, commit_untracked_files, dry_run):
   # Check out the repo.
   api.git.checkout(remote)
 
@@ -54,9 +48,6 @@ def RunSteps(api, project, remote, commit_untracked_files, dry_run,
       commit_message='hello world!',
       commit_untracked=commit_untracked_files,
       dry_run=dry_run,
-      origin_host='https://origin-host-review.googlesource.com',
-      commit_ids=['123456789', '987654321'],
-      send_comment=send_comment,
   )
 
   # Update project manifest
@@ -127,15 +118,6 @@ def GenTests(api):
   # configuration.
   yield (api.test('zircon_default') + api.properties(
       project='garnet', remote='https://fuchsia.googlesource.com/garnet') +
-         api.auto_roller.success_step_data() +
-         mock_manifest_data + mock_log_data)
-
-  # Test a successful roll of zircon into garnet without sending a comment
-  # at the end once the roll is complete.
-  yield (api.test('zircon_default_no_comment') + api.properties(
-      project='garnet',
-      remote='https://fuchsia.googlesource.com/garnet',
-      send_comment=False) +
          api.auto_roller.success_step_data() +
          mock_manifest_data + mock_log_data)
 
@@ -230,18 +212,4 @@ def GenTests(api):
     api.auto_roller.success_step_data() +
     mock_manifest_data +
     mock_log_data)
-
-  # Test a successful roll where the roller fails to comment on the first CL.
-  # It should still comment on the second one.
-  yield (
-    api.test('zircon_failed_comment') +
-    api.properties(
-        project='garnet', remote='https://fuchsia.googlesource.com/garnet') +
-    api.auto_roller.success_step_data() +
-    api.step_data('comment successful roll.update 123456789', retcode=1) +
-    api.post_process(
-        post_process.MustRun, 'comment successful roll.update 987654321') +
-    mock_manifest_data +
-    mock_log_data +
-    api.post_process(post_process.StatusSuccess))
   # yapf: enable

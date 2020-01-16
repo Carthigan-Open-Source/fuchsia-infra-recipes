@@ -79,7 +79,7 @@
   },
   {
     "cmd": [],
-    "name": "no Rolled-Repo footer in commit message"
+    "name": "no \"Rolled-Repo\" footer in commit message"
   },
   {
     "name": "$result"

@@ -82,10 +82,6 @@ PROPERTIES = {
                   '(example: "username@google.com").')),
 }
 
-# TODO(fxb/43899): Restore Rolled-Repo and Rolled-Commits footers in the same
-# CL as dry run mode for the roll_comment recipe is disabled:
-# Rolled-Repo: {repo}
-# Rolled-Commits: {old}..{new}
 COMMIT_MESSAGE = """[roll] Roll {project} {old}..{new} ({count} commits)
 
 {commits}
@@ -93,6 +89,12 @@ COMMIT_MESSAGE = """[roll] Roll {project} {old}..{new} ({count} commits)
 Cq-Cl-Tag: roller-builder:{builder}
 Cq-Cl-Tag: roller-bid:{build_id}
 CQ-Do-Not-Cancel-Tryjobs: true"""
+
+# These footers must be set for the roll_comment recipe to be able to comment
+# on the rolled CLs.
+COMMENT_FOOTERS = """
+Rolled-Repo: {repo}
+Rolled-Commits: {old}..{new}"""
 
 
 def sso_to_https(remote):
@@ -180,64 +182,58 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
       api.jiri.update(run_hooks=False, local_manifest=True)
       api.jiri.emit_source_manifest()
 
-      # Get the commit history and generate a commit message.
-      log = api.gitiles.log(
-          roll_from_repo, '%s..%s' % (old_rev, new_rev), step_name='log')
-      origin_host = origin_manifest_element.get('gerrithost')
-      current_host = api.gerrit.host
-      if origin_host:
-        # change gerrit host to get change details from correct host
-        api.gerrit.host = origin_host
+    # Get the commit history and generate a commit message.
+    log = api.gitiles.log(
+        roll_from_repo, '%s..%s' % (old_rev, new_rev), step_name='log')
+    origin_host = origin_manifest_element.get('gerrithost')
+    current_host = api.gerrit.host
+    if origin_host:
+      # change gerrit host to get change details from correct host
+      api.gerrit.host = origin_host
 
-      commit_lines = []
+    commit_lines = []
 
-      with api.step.nest('get gerrit change numbers'):
-        for commit in log:
-          commit_label = commit['id'][:7]
+    with api.step.nest('get gerrit change numbers'):
+      for commit in log:
+        commit_label = commit['id'][:7]
 
-          if origin_host:
-            change = api.gerrit.change_details(
-                'change details for %s' % commit_label,
-                commit['id'],
-                test_data=api.json.test_api.output({'_number': 12345}),
-                ok_ret='any')
-            if change:
-              # url.path contains a leading '/'.
-              project_repo = urlparse(roll_from_repo).path
-              commit_label = '{label}:{gerrit_host}/c{project_repo}/+/{change_number}'.format(
-                  label=commit_label,
-                  gerrit_host=origin_host.rstrip('/'),
-                  project_repo=project_repo,
-                  change_number=str(change['_number']))
-          commit_lines.append('{commit} {subject}'.format(
-              commit=commit_label,
-              subject=commit['message'].splitlines()[0],
-          ))
+        if origin_host:
+          change = api.gerrit.change_details(
+              'change details for %s' % commit_label,
+              commit['id'],
+              test_data=api.json.test_api.output({'_number': 12345}),
+              ok_ret='any')
+          if change:
+            # url.path contains a leading '/'.
+            project_repo = urlparse(roll_from_repo).path
+            commit_label = '{label}:{gerrit_host}/c{project_repo}/+/{change_number}'.format(
+                label=commit_label,
+                gerrit_host=origin_host.rstrip('/'),
+                project_repo=project_repo,
+                change_number=str(change['_number']))
+        commit_lines.append('{commit} {subject}'.format(
+            commit=commit_label,
+            subject=commit['message'].splitlines()[0],
+        ))
 
-      # reset host
-      api.gerrit.host = current_host
+    # reset host
+    api.gerrit.host = current_host
 
-      message = COMMIT_MESSAGE.format(
-          project=import_from,
+    message = COMMIT_MESSAGE.format(
+        project=import_from,
+        old=old_rev[:7],
+        new=new_rev[:7],
+        count=len(log),
+        commits='\n'.join(commit_lines),
+        builder=api.buildbucket.builder_name,
+        build_id=api.buildbucket_util.id,
+    )
+    if send_comment:
+      message += COMMENT_FOOTERS.format(
           old=old_rev[:7],
           new=new_rev[:7],
-          count=len(log),
-          commits='\n'.join(commit_lines),
-          builder=api.buildbucket.builder_name,
-          build_id=api.buildbucket_util.id,
+          repo=roll_from_repo,
       )
-
-    # Check for Change-Id in the commit message. If no Change-Id is in the
-    # message ignore and continue; attempt_roll() will just skip commenting
-    # on those revisions. Still passing revision hash into attempt_roll()
-    # because Change-Ids are sometimes copied when cherry-picking and are
-    # less reliable than a revision hash at uniquely identifying a CL.
-    commit_ids = []
-    for commit in log:
-      match = re.search(r'^Change-Id:\s*(\w+)\s*$', commit['message'],
-                        re.MULTILINE)
-      if match:
-        commit_ids.append(commit['id'])
 
     # Land the changes.
     api.auto_roller.attempt_roll(
@@ -245,9 +241,7 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
         repo_dir=project_dir,
         commit_message=message,
         dry_run=dry_run,
-        origin_host=origin_host,
-        commit_ids=commit_ids,
-        send_comment=send_comment)
+    )
 
 
 # yapf: disable

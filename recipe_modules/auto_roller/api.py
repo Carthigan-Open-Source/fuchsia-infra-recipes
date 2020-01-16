@@ -296,34 +296,12 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
     return CQResult.TIMEOUT
 
-  # TODO(fxb/43899): Remove commenting capability from this recipe module.
-  def _comment_successful_roll(self, change_ids):
-    """Writes a message signifying a successful roll for the given change_ids."""
-    message = 'Change has been successfully rolled.'
-    with self.m.context(infra_steps=True):
-      with self.m.step.nest('comment successful roll'):
-        for change_id in change_ids:
-          try:
-            self.m.gerrit.set_review(
-                'update %s' % change_id,
-                change_id,
-                message=message,
-                test_data=self.m.json.test_api.output({}),
-            )
-          except self.m.step.StepFailure:
-            # Comment failures shouldn't fail the build or prevent the roller
-            # from commenting on the rest of the changes.
-            pass
-
   def attempt_roll(self,
                    gerrit_project,
                    repo_dir,
                    commit_message,
                    commit_untracked=False,
                    dry_run=False,
-                   origin_host=None,
-                   commit_ids=None,
-                   send_comment=True,
                    upstream_ref=UPSTREAM_REF):
     """Attempts to submit local edits via the CQ.
 
@@ -357,12 +335,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
         multiline string (embedded newlines are allowed).
       commit_untracked (bool): Whether to commit untracked files as well.
       dry_run (bool): Whether to execute this method in dry_run mode.
-      origin_host (str): The gerrit host from which the commits in this roll
-        originated.
-      commit_ids (list): A list of strings representing the change IDs of all
-        the commits included in this roll.
-      send_comment (bool): Whether to comment on the rolled commits once roll
-        is complete.
       upstream_ref (str): The git ref to roll changes onto.
 
     Returns:
@@ -394,10 +366,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
       if dry_run:
         # Only abandon the roll on success if it was a dry-run.
         self.m.gerrit.abandon('abandon roll: dry run complete', change.full_id)
-      elif send_comment and commit_ids:
-        if origin_host:
-          self.m.gerrit.host = origin_host
-        self._comment_successful_roll(commit_ids)
       return True
     elif result == CQResult.FAILURE:
       self._fail_roll(reason='CQ failed', change=change, abandon_cl=True)
