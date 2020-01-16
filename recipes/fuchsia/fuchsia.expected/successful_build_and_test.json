@@ -651,7 +651,7 @@
       "-llvm-symbolizer",
       "[CLEANUP]/test-orchestration-inputs_tmp_2/llvm-symbolizer",
       "-json-output",
-      "/path/to/tmp/json"
+      "[CLEANUP]/QEMU-0-symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.QEMU.symbolize logs",
@@ -957,7 +957,9 @@
       "-ids",
       "[CLEANUP]/test-orchestration-inputs_tmp_2/ids.txt",
       "-summary",
-      "[CLEANUP]/test_results/610/summary.json"
+      "[CLEANUP]/test_results/610/summary.json",
+      "-symbolize-dump",
+      "[CLEANUP]/QEMU-0-symbolizer-output.json"
     ],
     "name": "covargs",
     "~followup_annotations": [

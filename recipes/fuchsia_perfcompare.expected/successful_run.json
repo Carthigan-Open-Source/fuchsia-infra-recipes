@@ -3929,7 +3929,7 @@
       "-llvm-symbolizer",
       "[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer",
       "-json-output",
-      "/path/to/tmp/json"
+      "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "collect results for \"before\" revision.boot 1 of 2.task results.symbolize logs",
@@ -4120,7 +4120,7 @@
       "-llvm-symbolizer",
       "[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer",
       "-json-output",
-      "/path/to/tmp/json"
+      "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "collect results for \"before\" revision.boot 2 of 2.task results.symbolize logs",
@@ -4326,7 +4326,7 @@
       "-llvm-symbolizer",
       "[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer",
       "-json-output",
-      "/path/to/tmp/json"
+      "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "collect results for \"after\" revision.boot 1 of 2.task results.symbolize logs",
@@ -4517,7 +4517,7 @@
       "-llvm-symbolizer",
       "[START_DIR]/fuchsia/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer",
       "-json-output",
-      "/path/to/tmp/json"
+      "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "collect results for \"after\" revision.boot 2 of 2.task results.symbolize logs",

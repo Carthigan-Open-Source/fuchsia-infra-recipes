@@ -1541,7 +1541,7 @@
       "-llvm-symbolizer",
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer",
       "-json-output",
-      "/path/to/tmp/json"
+      "[CLEANUP]/multiplied:fuchsia-0000-0-symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.multiplied:fuchsia-0000.symbolize logs",

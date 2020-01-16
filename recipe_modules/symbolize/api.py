@@ -8,7 +8,7 @@ from recipe_engine import recipe_api
 class SymbolizeApi(recipe_api.RecipeApi):
   """Symbolizes logs."""
 
-  _OUTPUT_JSON = 'symbolizer-output.json'
+  OUTPUT_JSON = 'symbolizer-output.json'
   LOG = 'symbolized_log.txt'
 
   def __call__(self,
@@ -19,6 +19,7 @@ class SymbolizeApi(recipe_api.RecipeApi):
                build_id_dirs=(),
                debug_symbol_gcs_bucket=None,
                symbolizer_output=None,
+               json_output=None,
                presentation=None):
     """Invokes zircon's symbolization script to symbolize the given data.
 
@@ -29,7 +30,9 @@ class SymbolizeApi(recipe_api.RecipeApi):
       level (String): Debug level passed to the symbolize tool.
       build_id_dirs (seq(Path)): A list of build-id directories.
       debug_symbol_gcs_bucket (str): A GCS bucket hosting debug symbols.
-      symbolizer_output: A string with the path to save the symbolizer output to.
+      symbolizer_output (Path): The path to save the symbolizer stdout to.
+      json_output (Path): The path to save the symbolizer json trigger
+        information to.
       presentation (StepPresentation or None): The step presentation to add the
         symbolized logs to.
 
@@ -58,9 +61,10 @@ class SymbolizeApi(recipe_api.RecipeApi):
           ['-symbol-cache', self.m.path['cache'].join('symbol')])
 
     symbolize_cmd.extend(['-llvm-symbolizer', llvm_symbolizer])
-    symbolize_cmd.extend(
-        ['-json-output',
-         self.m.json.output(name=self._OUTPUT_JSON)])
+    symbolize_cmd.extend([
+        '-json-output',
+        self.m.json.output(leak_to=json_output, name=self.OUTPUT_JSON)
+    ])
 
     symbolize_result = self.m.step(
         'symbolize logs',
@@ -70,7 +74,7 @@ class SymbolizeApi(recipe_api.RecipeApi):
             leak_to=symbolizer_output, name=self.LOG),
         step_test_data=lambda: (
           self.m.raw_io.test_api.stream_output('blah\nblah\n')
-          + self.m.json.test_api.output({}, name=self._OUTPUT_JSON)
+          + self.m.json.test_api.output({}, name=self.OUTPUT_JSON)
         ),
         infra_step=True)  # yapf: disable
 

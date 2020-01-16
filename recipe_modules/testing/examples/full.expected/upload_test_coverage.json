@@ -1454,7 +1454,7 @@
       "-llvm-symbolizer",
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer",
       "-json-output",
-      "/path/to/tmp/json"
+      "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "run tests.attempt 0.task results.symbolize logs",
@@ -1642,7 +1642,9 @@
       "-ids",
       "[START_DIR]/out/default/ids.txt",
       "-summary",
-      "[CLEANUP]/test_results/target/1/summary.json"
+      "[CLEANUP]/test_results/target/1/summary.json",
+      "-symbolize-dump",
+      "[CLEANUP]/symbolizer-output.json"
     ],
     "name": "covargs",
     "~followup_annotations": [

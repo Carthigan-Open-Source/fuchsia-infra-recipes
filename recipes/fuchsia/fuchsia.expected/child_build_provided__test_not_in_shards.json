@@ -545,7 +545,7 @@
       "-llvm-symbolizer",
       "[CLEANUP]/test-orchestration-inputs_tmp_2/llvm-symbolizer",
       "-json-output",
-      "/path/to/tmp/json"
+      "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "run tests.attempt 0.task results.symbolize logs",

@@ -40,6 +40,8 @@ class FuchsiaTestResults(object):
     outputs (dict[str]str): A mapping from of relative paths to files
       containing stdout+stderr data to strings containing those contents.
     swarming_task_id (str): The ID of the task that ran these tests.
+    symbolizer_json_output (Path or None): The path to the json trigger
+      information produced by the symbolizer.
     env_name (str): The name of the task that ran these tests.
     tests (seq(testsharder.Test)): The tests that this task was instructed
       to run (as opposed to the results of the tests that this task *did*
@@ -61,6 +63,7 @@ class FuchsiaTestResults(object):
   output_dir = attr.ib(type=Path)
   outputs = attr.ib(type=dict)
   swarming_task_id = attr.ib(type=str)
+  symbolizer_json_output = attr.ib(type=Path)
   _env_name = attr.ib(type=str)
   _tests = attr.ib(type=testsharder_api.Test)
   _legacy_qemu = attr.ib(type=bool)
@@ -280,6 +283,9 @@ def create_task(api, *args, **kwargs):
       with self._api.step.nest(result.name):
         attempt.symbolizer_output = result.output_dir.join(
             self._api.symbolize.LOG)
+        attempt.symbolizer_json_output = self._api.path['cleanup'].join(
+            '%s-%d-%s' %
+            (self.name, attempt.index, self._api.symbolize.OUTPUT_JSON))
         # Figure out what happened to the swarming task.
         if result.output:
           # Fuchsia crashes have to be symbolized on the host.
@@ -290,7 +296,8 @@ def create_task(api, *args, **kwargs):
                 llvm_symbolizer=self._llvm_symbolizer,
                 data=result.output,
                 symbolizer_output=attempt.symbolizer_output,
-            )  # yapf:disable
+                json_output=attempt.symbolizer_json_output,
+            )
           # Non-Fuchsia should already be symbolized, and attempting to use
           # the symbolizer may fail, if e.g. it was built on Mac and this is
           # running on Linux.
@@ -364,6 +371,7 @@ def create_task(api, *args, **kwargs):
           results_dir=results_dir,
           outputs=test_results_map,
           swarming_task_id=attempt.task_id,
+          symbolizer_json_output=attempt.symbolizer_json_output,
           env_name=result.name,
           tests=self._tests,
           legacy_qemu=self._uses_legacy_qemu,
@@ -661,7 +669,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     ]
 
     for result in test_results:
-      cmd.extend(['-summary', result.results_dir.join(TEST_SUMMARY_JSON)])
+      cmd.extend([
+          '-summary', result.results_dir.join(TEST_SUMMARY_JSON),
+          '-symbolize-dump', result.symbolizer_json_output,
+      ])  # yapf: disable
 
     self.m.step('covargs', cmd)
 
@@ -848,6 +859,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     def process(task_result, presentation=None):
       symbolizer_output = output_dir.join(self.m.symbolize.LOG)
+      symbolizer_json_output = self.m.path['cleanup'].join(
+          self.m.symbolize.OUTPUT_JSON)
       with self.m.step.nest('task results'):
         self._analyze_task_result(
             result=task_result,
@@ -855,6 +868,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             symbolize_tool=orchestration_inputs.symbolize_tool,
             llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
             symbolizer_output=symbolizer_output,
+            symbolizer_json_output=symbolizer_json_output,
             presentation=presentation,
         )
 
@@ -908,6 +922,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
             results_dir=test_results_dir,
             outputs=test_results_map,
             swarming_task_id=task_result.id,
+            symbolizer_json_output=symbolizer_json_output,
             env_name=task_result.name,
             tests=tests,
             legacy_qemu=self.m.emu.is_emulator_type(device_type),
@@ -988,21 +1003,23 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       symbolize_tool,
       llvm_symbolizer,
       debug_symbol_gcs_bucket,
-      symbolizer_output=None,
+      symbolizer_output,
+      symbolizer_json_output,
       presentation=None,
   ):
     """Analyzes a swarming.TaskResult and reports results as a step.
 
     Args:
-      task_result (api.swarming.TaskResult): The swarming task result to
-        analyze.
+      result (api.swarming.TaskResult): The swarming task result to analyze.
       symbolize_tool (Path): The path to the symbolize tool.
       llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
       debug_symbol_gcs_bucket (str): A GCS bucket hosting debug symbols.
-      symbolizer_output (Path or None): A path to a file to write the symbolizer's
+      symbolizer_output (Path): A path to a file to write the symbolizer's
         stdout.
-      presentation (StepPresentation or None): The step presentation to attach
-        logs to. Defaults to `active_result.presentation`.
+      symbolizer_json_output (Path): A path to a file to write the
+        symbolizer's JSON output.
+      presentation (StepPresentation or None): The step presentation to
+        attach logs to. Defaults to `active_result.presentation`.
 
     Raises:
       A StepFailure if a kernel panic is detected or an InfraFailure if the
@@ -1017,6 +1034,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           llvm_symbolizer=llvm_symbolizer,
           data=result.output,
           symbolizer_output=symbolizer_output,
+          json_output=symbolizer_json_output,
           presentation=presentation)
 
     # A kernel panic may be present in the logs even if the task timed out, so

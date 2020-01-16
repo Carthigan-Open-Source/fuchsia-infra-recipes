@@ -2030,7 +2030,7 @@
       "-llvm-symbolizer",
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer",
       "-json-output",
-      "/path/to/tmp/json"
+      "[CLEANUP]/fuchsia-0000-0-symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0000.symbolize logs",
@@ -2157,7 +2157,7 @@
       "-llvm-symbolizer",
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer",
       "-json-output",
-      "/path/to/tmp/json"
+      "[CLEANUP]/fuchsia-0001-0-symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0001.symbolize logs",
@@ -2249,7 +2249,7 @@
       "-llvm-symbolizer",
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer",
       "-json-output",
-      "/path/to/tmp/json"
+      "[CLEANUP]/fuchsia-0002-0-symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0002.symbolize logs",
@@ -2309,7 +2309,7 @@
       "-llvm-symbolizer",
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer",
       "-json-output",
-      "/path/to/tmp/json"
+      "[CLEANUP]/fuchsia-0003-0-symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.fuchsia-0003.symbolize logs",
@@ -3004,7 +3004,7 @@
       "-llvm-symbolizer",
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer",
       "-json-output",
-      "/path/to/tmp/json"
+      "[CLEANUP]/fuchsia-0001-1-symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0001.symbolize logs",
@@ -3096,7 +3096,7 @@
       "-llvm-symbolizer",
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer",
       "-json-output",
-      "/path/to/tmp/json"
+      "[CLEANUP]/fuchsia-0002-1-symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0002.symbolize logs",
@@ -3156,7 +3156,7 @@
       "-llvm-symbolizer",
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer",
       "-json-output",
-      "/path/to/tmp/json"
+      "[CLEANUP]/fuchsia-0003-1-symbolizer-output.json"
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.fuchsia-0003.symbolize logs",
