@@ -215,7 +215,9 @@ def build_with_buildbucket(api, builder_name, properties):
   build_id = api.buildbucket.schedule([req], step_name='schedule')[0].id
   # Consumed by rerun recipe.
   with api.step.nest('child build id') as presentation:
-    presentation.properties['child_build_id'] = build_id
+    # Passing build IDs directly as properties doesn't work because all
+    # numbers get cast to floats, which is lossy, so we convert to str.
+    presentation.properties['child_build_id'] = str(build_id)
   # As of 2019-11-18, timeout defaults to something too short.
   # We never want this step to time out. We'd rather the whole build time out.
   builds_dict = api.buildbucket.collect_builds([build_id],
