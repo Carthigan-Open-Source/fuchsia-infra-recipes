@@ -1444,7 +1444,7 @@
       "-bucket",
       "fuchsia-debug-symbols-shortlived",
       "-j",
-      "1000"
+      "500"
     ],
     "infra_step": true,
     "name": "upload debug symbols"

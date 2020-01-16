@@ -3017,7 +3017,7 @@
       "-bucket",
       "debug-symbols",
       "-j",
-      "1000",
+      "500",
       "-upload-record",
       "[CLEANUP]/debug-binaries.txt",
       "[START_DIR]"

@@ -3060,7 +3060,7 @@
       "-bucket",
       "debug-symbols",
       "-j",
-      "1000",
+      "500",
       "[START_DIR]"
     ],
     "infra_step": true,

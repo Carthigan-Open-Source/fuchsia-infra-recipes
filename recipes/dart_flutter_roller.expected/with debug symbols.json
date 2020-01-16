@@ -3333,7 +3333,7 @@
       "-bucket",
       "foo-bucket",
       "-j",
-      "1000",
+      "500",
       "[START_DIR]/flutter/fuchsia-debug-symbols-x64/symbols.tar.bz2",
       "[START_DIR]/flutter/fuchsia-debug-symbols-arm64/symbols.tar.bz2"
     ],
@@ -3349,7 +3349,7 @@
       "-bucket",
       "bar-bucket",
       "-j",
-      "1000",
+      "500",
       "[START_DIR]/flutter/fuchsia-debug-symbols-x64/symbols.tar.bz2",
       "[START_DIR]/flutter/fuchsia-debug-symbols-arm64/symbols.tar.bz2"
     ],

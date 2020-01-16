@@ -18,7 +18,7 @@ class UploadDebugSymbolsApi(recipe_api.RecipeApi):
                bucket,
                build_id_dirs,
                record=None,
-               concurrency_factor=1000):
+               concurrency_factor=500):
     """
     Walk a list of .build-id dirs and upload all found debug symbols to GCS.
     Optionally write a record of uploaded symbols to local file.

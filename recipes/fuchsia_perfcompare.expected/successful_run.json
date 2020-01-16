@@ -1838,7 +1838,7 @@
       "-bucket",
       "debug-symbols",
       "-j",
-      "1000",
+      "500",
       "[START_DIR]/fuchsia"
     ],
     "infra_step": true,
@@ -3631,7 +3631,7 @@
       "-bucket",
       "debug-symbols",
       "-j",
-      "1000",
+      "500",
       "[START_DIR]/fuchsia"
     ],
     "infra_step": true,

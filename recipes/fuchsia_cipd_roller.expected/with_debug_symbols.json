@@ -2227,7 +2227,7 @@
       "-bucket",
       "foo-bucket",
       "-j",
-      "1000",
+      "500",
       "[START_DIR]/pkgX/debug/symbols.tar.bz2",
       "[START_DIR]/pkgY/debug/symbols.tar.bz2"
     ],
@@ -2243,7 +2243,7 @@
       "-bucket",
       "bar-bucket",
       "-j",
-      "1000",
+      "500",
       "[START_DIR]/pkgX/debug/symbols.tar.bz2",
       "[START_DIR]/pkgY/debug/symbols.tar.bz2"
     ],
