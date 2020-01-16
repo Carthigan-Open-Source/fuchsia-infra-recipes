@@ -10,6 +10,8 @@ import re
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
+from RECIPE_MODULES.fuchsia.utils.api import memoize
+
 DEPS = [
     'fuchsia/auto_roller',
     'fuchsia/build',
@@ -96,22 +98,6 @@ Cq-Cl-Tag: roller-bid:{build_id}
 CQ-Do-Not-Cancel-Tryjobs: true"""
 
 CIPD_URL = 'https://chrome-infra-packages.appspot.com/p/{package}/+/{version}'
-
-
-# TODO(olivernewman): This is duplicated from the recipes.py recipe. Extract it
-# into a recipe module to get rid of duplication.
-def memoize(func):
-  """A decorator to cache the return values of a function by args/kwargs."""
-  cache = {}
-
-  @functools.wraps(func)
-  def wrapper(*args, **kwargs):
-    key = (args, frozenset(kwargs.iteritems()))
-    if key not in cache:
-      cache[key] = func(*args, **kwargs)
-    return cache[key]
-
-  return wrapper
 
 
 @memoize

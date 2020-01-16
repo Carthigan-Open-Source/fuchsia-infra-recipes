@@ -4,13 +4,13 @@
 """Recipe for testing Recipes."""
 
 import fnmatch
-import functools
 import os
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
 from recipe_engine.recipe_api import Property
+
+from RECIPE_MODULES.fuchsia.utils.api import memoize
 
 DEPS = [
     'fuchsia/build_input_resolver',
@@ -204,20 +204,6 @@ def create_led_build(api, orig_build, selftest_cl):
     build.include_cl('https://%s/c/%d' % (orig_cl.host, cl_id))
 
   return build
-
-
-def memoize(func):
-  """A decorator to cache the return values of a function by args/kwargs."""
-  cache = {}
-
-  @functools.wraps(func)
-  def wrapper(*args, **kwargs):
-    key = (args, frozenset(kwargs.iteritems()))
-    if key not in cache:
-      cache[key] = func(*args, **kwargs)
-    return cache[key]
-
-  return wrapper
 
 
 @memoize
