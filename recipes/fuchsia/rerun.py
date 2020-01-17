@@ -41,9 +41,15 @@ PROPERTIES = {
 
 def RunSteps(api, source_bucket, source_builder):
   my_build = api.buildbucket.build
-  source_build = api.buildbucket_util.last_green_build(my_build.builder.project,
-                                                       source_bucket,
-                                                       source_builder)
+  last_build_status = common_pb2.SUCCESS
+  # Flaky builders are rarely successful, so we take any build.
+  if source_builder.endswith('-flaky'):
+    last_build_status = None
+  source_build = api.buildbucket_util.last_build(
+      my_build.builder.project,
+      source_bucket,
+      source_builder,
+      status=last_build_status)
   if not source_build:
     raise api.step.InfraFailure(
         'Failed to find source_build for builder %s/%s/%s' %
@@ -64,7 +70,7 @@ def RunSteps(api, source_bucket, source_builder):
 
 def GenTests(api):
   properties = api.properties(
-      source_bucket='source-bucket', source_builder='source-builder')
+      source_bucket='source-bucket', source_builder='source-builder-flaky')
 
   yield (api.status_check.test('no_search_results', status='infra_failure') +
          properties + api.buildbucket.ci_build())

@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+
 DEPS = [
     'fuchsia/buildbucket_util',
     'fuchsia/status_check',
@@ -25,10 +27,11 @@ def RunSteps(api):
       raise_on_failure=True,
   )
   build = builds.values()[0]
-  api.buildbucket_util.last_green_build(
+  api.buildbucket_util.last_build(
       build.builder.project,
       build.builder.bucket,
       build.builder.builder,
+      status=common_pb2.FAILURE,
   )
 
   # pylint: disable=pointless-statement

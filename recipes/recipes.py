@@ -170,8 +170,12 @@ def get_last_green_build(api, builder):
   project, bucket, builder = builder.split('/')
   # "infra.recipe" is not returned by default, so we have to specify it.
   required_fields = {'infra.recipe'}.union(api.buildbucket.DEFAULT_FIELDS)
-  build = api.buildbucket_util.last_green_build(
-      project, bucket, builder, fields=required_fields)
+  build = api.buildbucket_util.last_build(
+      project,
+      bucket,
+      builder,
+      fields=required_fields,
+      status=common_pb2.SUCCESS)
   if not build:
     return None
 
