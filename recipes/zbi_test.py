@@ -200,14 +200,14 @@ def create_task(api, **kwargs):
       if is_emu_type:
         test_bot_cpu = self._target_cpu
 
-      isolate_tree.register_link(
-          target=self._gn_results.tool('botanist', test_bot_cpu),
-          linkname=isolate_tree.root.join('botanist'),
-      )
-      isolate_tree.register_link(
-          target=self._gn_results.tool('seriallistener', test_bot_cpu),
-          linkname=isolate_tree.root.join('seriallistener'),
-      )
+      tools = ['botanist', 'seriallistener']
+      if not is_emu_type:
+        tools.append('bootserver_new')
+      for tool in tools:
+        isolate_tree.register_link(
+            target=self._gn_results.tool(tool, test_bot_cpu),
+            linkname=isolate_tree.root.join(tool),
+        )
 
       # TODO(IN-1420) botanist expects test to be named 'zircon-a'
       self._zbi_test['name'] = 'zircon-a'
@@ -269,17 +269,18 @@ def create_task(api, **kwargs):
             #'serial': '1',
         })
 
-      # Download catalyst.
-      ensure_file.add_package('fuchsia/infra/catalyst/${platform}',
-                            CATALYST_CIPD_REVISION)
-
-      # Construct the Catalyst command
-      cmd = [
-        './catalyst',
-        '-images', IMAGES_JSON,
-        '-bootserver', './bootserver_new',
-        '-config', BOTANIST_DEVICE_CONFIG,
-      ]
+      cmd = []
+      # In the device case, we have a tool 'catalyst' that prepares and manages
+      # the environment.
+      if not is_emu_type:
+        ensure_file.add_package('fuchsia/infra/catalyst/${platform}',
+                                CATALYST_CIPD_REVISION)
+        cmd.extend([
+          './catalyst',
+          '-images', IMAGES_JSON,
+          '-bootserver', './bootserver_new',
+          '-config', config,
+        ])
 
       # Construct the botanist command
       cmd.extend([
@@ -295,7 +296,7 @@ def create_task(api, **kwargs):
           # If of emulator_type, then we are already redirecting serial to
           # stdout. Do not double redirect.
           '-stdout=%s' % (not is_emu_type),
-          '-success', self._zbi_test['success_string'],
+          '-success-str', self._zbi_test['success_string'],
       ]) # yapf: disable
 
       isolate_tree.create_links('create tree of images')
