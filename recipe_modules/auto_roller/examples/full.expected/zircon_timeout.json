@@ -403,7 +403,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Failed to roll changes: auto-roller timeout.\n\nSee the link titled \"gerrit link\" in the build console to access the Gerrit change."
+      "humanReason": "Failed to roll changes: auto-roller timeout.\n\n[gerrit link](https://fuchsia-review.googlesource.com/q/Iabc123)"
     },
     "name": "$result"
   }

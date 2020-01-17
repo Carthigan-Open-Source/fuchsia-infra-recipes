@@ -365,7 +365,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Failed to roll changes: CL manually abandoned.\n\nSee the link titled \"gerrit link\" in the build console to access the Gerrit change."
+      "humanReason": "Failed to roll changes: CL manually abandoned.\n\n[gerrit link](https://fuchsia-review.googlesource.com/q/Iabc123)"
     },
     "name": "$result"
   }

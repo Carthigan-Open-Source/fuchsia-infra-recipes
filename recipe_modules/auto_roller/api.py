@@ -380,16 +380,19 @@ class AutoRollerApi(recipe_api.RecipeApi):
       self.m.gerrit.abandon('abandon roll: ' + reason, change.full_id)
     else:
       self.m.step(reason, None)
+    cl_url = self._gerrit_link(change.id)
     self.m.step.active_result.presentation.links[
-        self._gerrit_link_name] = self._gerrit_link(change.id)
+        self._gerrit_link_name] = cl_url
 
-    raise self.m.step.StepFailure(
-        'Failed to roll changes: {reason}.\n\n'
-        'See the link titled "{link}" in the build console to access the Gerrit '
-        'change.'.format(
-            reason=reason,
-            link=self._gerrit_link_name,
-        ))
+    # TODO(olivernewman): Display the gerrit link in the build summary_markdown
+    # once luci_runner is deployed and Milo is able to display summary_markdown
+    # for passed builds.
+    raise self.m.step.StepFailure('Failed to roll changes: {reason}.\n\n'
+                                  '[{link_name}]({url})'.format(
+                                      reason=reason,
+                                      link_name=self._gerrit_link_name,
+                                      url=cl_url,
+                                  ))
 
   def _gerrit_link(self, change_id):
     return self.m.url.join(self.m.gerrit.host, 'q', change_id)
@@ -402,7 +405,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
     otherwise, no new entries are added.
 
     Args:
-      api (RecipeApi): Recipe API object.
       manifest (Path): Path to the Jiri manifest to update.
       project_name (str): Name of the project in the Jiri manifest to update.
       revision (str): SHA-1 hash representing the updated revision for
@@ -465,7 +467,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
     otherwise, no new entries are added.
 
     Args:
-      api (RecipeApi): Recipe API object.
       manifest (Path): Path to the Jiri manifest to update.
       package_name (str): Name of the package in the Jiri manifest to update.
       version (str): String representing the updated version for package_name
