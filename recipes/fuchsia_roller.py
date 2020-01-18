@@ -6,7 +6,6 @@
 from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
 
-import re
 from urlparse import urlparse
 
 # ROLL_TYPES lists the types of rolls we can perform on the target manifest.
@@ -106,6 +105,63 @@ def sso_to_https(remote):
   return 'https://%s.googlesource.com%s' % (url.netloc, url.path)
 
 
+def write_commit_message(api, roll_from_repo, import_from, old_rev, new_rev,
+                         origin_host, send_comment):
+  # Get the commit history and generate a commit message.
+  log = api.gitiles.log(
+      roll_from_repo, '%s..%s' % (old_rev, new_rev), step_name='log')
+
+  current_host = api.gerrit.host
+  if origin_host:
+    # change gerrit host to get change details from correct host
+    api.gerrit.host = origin_host
+
+  commit_lines = []
+
+  with api.step.nest('get gerrit change numbers'):
+    for commit in log:
+      commit_label = commit['id'][:7]
+
+      if origin_host:
+        change = api.gerrit.change_details(
+            'change details for %s' % commit_label,
+            commit['id'],
+            test_data=api.json.test_api.output({'_number': 12345}),
+            ok_ret='any')
+        if change:
+          # url.path contains a leading '/'.
+          project_repo = urlparse(roll_from_repo).path
+          commit_label = '{label}:{gerrit_host}/c{project_repo}/+/{change_number}'.format(
+              label=commit_label,
+              gerrit_host=origin_host.rstrip('/'),
+              project_repo=project_repo,
+              change_number=str(change['_number']))
+      commit_lines.append('{commit} {subject}'.format(
+          commit=commit_label,
+          subject=commit['message'].splitlines()[0],
+      ))
+
+  # reset host
+  api.gerrit.host = current_host
+
+  message = COMMIT_MESSAGE.format(
+      project=import_from,
+      old=old_rev[:7],
+      new=new_rev[:7],
+      count=len(log),
+      commits='\n'.join(commit_lines),
+      builder=api.buildbucket.builder_name,
+      build_id=api.buildbucket_util.id,
+  )
+  if send_comment:
+    message += COMMENT_FOOTERS.format(
+        old=old_rev[:7],
+        new=new_rev[:7],
+        repo=roll_from_repo,
+    )
+  return message
+
+
 # This recipe has two 'modes' of operation: production and dry-run. Which mode
 # of execution should be used is dictated by the 'dry_run' property.
 #
@@ -120,12 +176,13 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
       owners_step = api.step('owners', None)
       owners_step.presentation.step_summary_text = ', '.join(owners)
 
-    api.jiri.init(use_lock_file=enforce_locks)
-    api.jiri.import_manifest(manifest, remote, name=project)
-    api.jiri.update(run_hooks=False)
+    with api.step.nest('checkout'):
+      api.jiri.init(use_lock_file=enforce_locks)
+      api.jiri.import_manifest(manifest, remote, name=project)
+      api.jiri.update(run_hooks=False)
 
     project_dir = api.path['start_dir'].join(*project.split('/'))
-    with api.context(cwd=project_dir):
+    with api.step.nest('edit manifest'), api.context(cwd=project_dir):
       # Read the remote URL of the repo we're rolling from.
       origin_manifest_element = api.jiri.read_manifest_element(
           manifest=import_in,
@@ -182,64 +239,21 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
       api.jiri.update(run_hooks=False, local_manifest=True)
       api.jiri.emit_source_manifest()
 
-    # Get the commit history and generate a commit message.
-    log = api.gitiles.log(
-        roll_from_repo, '%s..%s' % (old_rev, new_rev), step_name='log')
-    origin_host = origin_manifest_element.get('gerrithost')
-    current_host = api.gerrit.host
-    if origin_host:
-      # change gerrit host to get change details from correct host
-      api.gerrit.host = origin_host
-
-    commit_lines = []
-
-    with api.step.nest('get gerrit change numbers'):
-      for commit in log:
-        commit_label = commit['id'][:7]
-
-        if origin_host:
-          change = api.gerrit.change_details(
-              'change details for %s' % commit_label,
-              commit['id'],
-              test_data=api.json.test_api.output({'_number': 12345}),
-              ok_ret='any')
-          if change:
-            # url.path contains a leading '/'.
-            project_repo = urlparse(roll_from_repo).path
-            commit_label = '{label}:{gerrit_host}/c{project_repo}/+/{change_number}'.format(
-                label=commit_label,
-                gerrit_host=origin_host.rstrip('/'),
-                project_repo=project_repo,
-                change_number=str(change['_number']))
-        commit_lines.append('{commit} {subject}'.format(
-            commit=commit_label,
-            subject=commit['message'].splitlines()[0],
-        ))
-
-    # reset host
-    api.gerrit.host = current_host
-
-    message = COMMIT_MESSAGE.format(
-        project=import_from,
-        old=old_rev[:7],
-        new=new_rev[:7],
-        count=len(log),
-        commits='\n'.join(commit_lines),
-        builder=api.buildbucket.builder_name,
-        build_id=api.buildbucket_util.id,
+    commit_message = write_commit_message(
+        api,
+        roll_from_repo=roll_from_repo,
+        import_from=import_from,
+        old_rev=old_rev,
+        new_rev=new_rev,
+        origin_host=origin_manifest_element.get('gerrithost'),
+        send_comment=send_comment,
     )
-    if send_comment:
-      message += COMMENT_FOOTERS.format(
-          old=old_rev[:7],
-          new=new_rev[:7],
-          repo=roll_from_repo,
-      )
 
     # Land the changes.
     api.auto_roller.attempt_roll(
         gerrit_project=project,
         repo_dir=project_dir,
-        commit_message=message,
+        commit_message=commit_message,
         dry_run=dry_run,
     )
 
@@ -263,14 +277,16 @@ def GenTests(api):
           manifest='manifest/garnet',
           element_name='zircon',
           element_type='import',
+          nesting='edit manifest',
           test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}) +
-      api.gitiles.refs('refs', (
+      api.gitiles.refs('edit manifest.refs', (
           'refs/heads/master', 'fc4dc762688d2263b254208f444f5c0a4b91bc07')) +
       api.gitiles.log('log', 'A', add_change_id=True) + success_step_data +
       api.jiri.read_manifest_element(api,
           manifest='manifest/garnet',
           element_name='zircon',
           element_type='import',
+          nesting='edit manifest',
           test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}))
 
   # Test when the project to roll from is missing a 'remote' manifest attribute.
@@ -288,6 +304,7 @@ def GenTests(api):
           manifest='manifest/garnet',
           element_name='cobalt',
           element_type='project',
+          nesting='edit manifest',
           test_output={}))
 
   # Test when the import to roll from is missing a 'remote' manifest attribute.
@@ -303,6 +320,7 @@ def GenTests(api):
           manifest='manifest/garnet',
           element_name='zircon',
           element_type='import',
+          nesting='edit manifest',
           test_output={}))
 
   # Test rolling a project instead of an import.
@@ -319,6 +337,7 @@ def GenTests(api):
           manifest='manifest/garnet',
           element_name='cobalt',
           element_type='project',
+          nesting='edit manifest',
           test_output={
               'remote': 'https://cobalt-analytics.googlesource.com/config'
           }))
@@ -336,6 +355,7 @@ def GenTests(api):
           manifest='manifest/garnet',
           element_name='zircon',
           element_type='import',
+          nesting='edit manifest',
           test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}))
 
   # Test a successful roll of zircon into garnet.
@@ -351,6 +371,7 @@ def GenTests(api):
           manifest='manifest/garnet',
           element_name='third_party/foo',
           element_type='import',
+          nesting='edit manifest',
           test_output={'remote': 'sso://host/foo'}))
 
   # Test a no-op roll of zircon into garnet.
@@ -365,8 +386,10 @@ def GenTests(api):
           manifest='manifest/garnet',
           element_name='zircon',
           element_type='import',
+          nesting='edit manifest',
           test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}) +
-      api.step_data('jiri edit', api.json.output({'imports': []})))
+      api.step_data('edit manifest.jiri edit',
+                    api.json.output({'imports': []})))
 
   # Test a successful roll of garnet into peridot.
   yield (api.test('garnet') +
@@ -381,6 +404,7 @@ def GenTests(api):
           manifest='manifest/garnet',
           element_name='garnet',
           element_type='import',
+          nesting='edit manifest',
           test_output={'remote': 'https://fuchsia.googlesource.com/garnet'}))
 
   # Test a successful roll of peridot into topaz.
@@ -396,6 +420,7 @@ def GenTests(api):
           manifest='manifest/garnet',
           element_name='peridot',
           element_type='import',
+          nesting='edit manifest',
           test_output={'remote': 'https://fuchsia.googlesource.com/peridot'}))
 
   # Test a dry-run of the auto-roller for rolling zircon into garnet. We
@@ -415,6 +440,7 @@ def GenTests(api):
           manifest='manifest/garnet',
           element_name='zircon',
           element_type='import',
+          nesting='edit manifest',
           test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}))
 
   # Test a successful roll of peridot into topaz with lockfile.
@@ -431,6 +457,7 @@ def GenTests(api):
           manifest='manifest/garnet',
           element_name='peridot',
           element_type='import',
+          nesting='edit manifest',
           test_output={'remote': 'https://fuchsia.googlesource.com/peridot'}))
 
   # Test a successful roll without sending a comment once the roll is complete.
@@ -447,6 +474,7 @@ def GenTests(api):
           manifest='manifest/garnet',
           element_name='zircon',
           element_type='import',
+          nesting='edit manifest',
           test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}))
 
   # Test a successful roll without sending a comment because the change has
@@ -463,6 +491,7 @@ def GenTests(api):
           manifest='manifest/garnet',
           element_name='zircon',
           element_type='import',
+          nesting='edit manifest',
           test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}))
 
   # Test a successful roll with links to the rolled commits in the commit
@@ -479,5 +508,6 @@ def GenTests(api):
           manifest='manifest/garnet',
           element_name='zircon',
           element_type='import',
+          nesting='edit manifest',
           test_output={'remote': 'https://fuchsia.googlesource.com/zircon',
                        'gerrithost': 'https://origin-host-review.googlesource.com'}))

@@ -1,7 +1,14 @@
 [
   {
     "cmd": [],
-    "name": "ensure jiri"
+    "name": "checkout"
+  },
+  {
+    "cmd": [],
+    "name": "checkout.ensure jiri",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -15,9 +22,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "ensure jiri.ensure_installed",
+    "name": "checkout.ensure jiri.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -45,7 +52,10 @@
       "-shared"
     ],
     "infra_step": true,
-    "name": "jiri init"
+    "name": "checkout.jiri init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -60,7 +70,10 @@
       "https://fuchsia.googlesource.com/garnet"
     ],
     "infra_step": true,
-    "name": "jiri import"
+    "name": "checkout.jiri import",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -74,11 +87,21 @@
       "-run-hooks=false"
     ],
     "infra_step": true,
-    "name": "jiri update"
+    "name": "checkout.jiri update",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
-    "name": "read_manifest_zircon"
+    "name": "edit manifest"
+  },
+  {
+    "cmd": [],
+    "name": "edit manifest.read_manifest_zircon",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -95,9 +118,9 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "infra_step": true,
-    "name": "read_manifest_zircon.jiri manifest",
+    "name": "edit manifest.read_manifest_zircon.jiri manifest",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"gerrithost\": \"https://origin-host-review.googlesource.com\", @@@",
       "@@@STEP_LOG_LINE@json.output@  \"remote\": \"https://fuchsia.googlesource.com/zircon\"@@@",
@@ -120,8 +143,9 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "infra_step": true,
-    "name": "jiri edit",
+    "name": "edit manifest.jiri edit",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"imports\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -151,7 +175,10 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "infra_step": true,
-    "name": "jiri update (2)"
+    "name": "edit manifest.jiri update",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -164,8 +191,9 @@
     ],
     "cwd": "[START_DIR]/garnet",
     "infra_step": true,
-    "name": "jiri source-manifest",
+    "name": "edit manifest.jiri source-manifest",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output[source manifest]@{@@@",
       "@@@STEP_LOG_LINE@json.output[source manifest]@  \"directories\": {@@@",
       "@@@STEP_LOG_LINE@json.output[source manifest]@    \"manifest\": {@@@",
