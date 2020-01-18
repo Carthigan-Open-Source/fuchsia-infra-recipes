@@ -471,7 +471,7 @@
       "fetch",
       "--tags",
       "origin",
-      "gcc-9-branch"
+      "releases/gcc-9"
     ],
     "cwd": "[START_DIR]/gcc",
     "infra_step": true,

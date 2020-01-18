@@ -33,10 +33,10 @@ DEPS = [
 ]
 
 BINUTILS_GIT = 'https://gnu.googlesource.com/binutils-gdb'
-BINUTILS_REF = 'refs/heads/binutils-2_33-branch'
+BINUTILS_REF = 'refs/heads/binutils-2_34-branch'
 
 GCC_GIT = 'https://gnu.googlesource.com/gcc'
-GCC_REF = 'refs/heads/gcc-9-branch'
+GCC_REF = 'refs/heads/releases/gcc-9'
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
