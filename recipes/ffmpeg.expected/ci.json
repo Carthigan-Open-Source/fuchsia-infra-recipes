@@ -243,7 +243,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=import(\"//products/core.gni\")  base_package_labels+=[\"//third_party/ffmpeg:ffmpeg_variants\"] build_info_product=\"core\" goma_dir=\"[CACHE]/goma/client\" is_debug=false select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\",\"asan-ubsan\"] target_cpu=\"arm64\" thinlto_cache_dir=\"[CACHE]/thinlto\" use_goma=true use_prebuilt_ffmpeg=false"
+      "--args=import(\"//products/core.gni\")  base_package_labels+=[\"//third_party/ffmpeg:ffmpeg_variants\"] build_info_product=\"core\" goma_dir=\"[CACHE]/goma/client\" is_debug=false select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\",\"asan-ubsan\"] target_cpu=\"arm64\" test_durations_file=\"integration/infra/test_durations/builder.json\" thinlto_cache_dir=\"[CACHE]/thinlto\" use_goma=true use_prebuilt_ffmpeg=false"
     ],
     "name": "arm64.build.build fuchsia.gn gen",
     "~followup_annotations": [
@@ -2305,7 +2305,7 @@
       "gen",
       "[START_DIR]/out/default",
       "--check",
-      "--args=import(\"//products/core.gni\")  base_package_labels+=[\"//third_party/ffmpeg:ffmpeg_variants\"] build_info_product=\"core\" goma_dir=\"[CACHE]/goma/client\" is_debug=false select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\",\"asan-ubsan\"] target_cpu=\"x64\" thinlto_cache_dir=\"[CACHE]/thinlto\" use_goma=true use_prebuilt_ffmpeg=false"
+      "--args=import(\"//products/core.gni\")  base_package_labels+=[\"//third_party/ffmpeg:ffmpeg_variants\"] build_info_product=\"core\" goma_dir=\"[CACHE]/goma/client\" is_debug=false select_variant=[\"lto\",\"thinlto\",\"profile\",\"asan\",\"ubsan\",\"asan-ubsan\"] target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" thinlto_cache_dir=\"[CACHE]/thinlto\" use_goma=true use_prebuilt_ffmpeg=false"
     ],
     "name": "x64.build.build fuchsia.gn gen",
     "~followup_annotations": [

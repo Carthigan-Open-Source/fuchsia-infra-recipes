@@ -749,7 +749,7 @@
       "gen",
       "[START_DIR]/fuchsia/out/default",
       "--check",
-      "--args=import(\"//products/bringup.gni\")  goma_dir=\"[CACHE]/goma/client\" is_debug=true target_cpu=\"x64\" use_goma=true"
+      "--args=import(\"//products/bringup.gni\")  goma_dir=\"[CACHE]/goma/client\" is_debug=true target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" use_goma=true"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "test sdk.gn gen",

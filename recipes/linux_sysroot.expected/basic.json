@@ -256,7 +256,7 @@
       "gen",
       "[START_DIR]/linux_sysroot/out/default",
       "--check",
-      "--args=import(\"//products/core.gni\")  base_package_labels+=[\"//tools/debroot:debroot\"] build_info_product=\"core\" goma_dir=\"[CACHE]/goma/client\" is_debug=false target_cpu=\"x64\" use_goma=true"
+      "--args=import(\"//products/core.gni\")  base_package_labels+=[\"//tools/debroot:debroot\"] build_info_product=\"core\" goma_dir=\"[CACHE]/goma/client\" is_debug=false target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" use_goma=true"
     ],
     "cwd": "[START_DIR]/linux_sysroot",
     "name": "build.build fuchsia.gn gen",

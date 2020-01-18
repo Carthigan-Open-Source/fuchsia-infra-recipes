@@ -3,13 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building Fuchsia."""
 
-import copy
-
 from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
-
-from recipe_engine.recipe_api import Property
-from recipe_engine.config import Enum
 
 from PB.infra.fuchsia import Fuchsia
 
@@ -246,6 +241,15 @@ def GenTests(api):
   yield api.build.test('default')
 
   yield api.build.test('default_cq', tryjob=True)
+
+  yield (
+      # A subbuild should use the duration file corresponding to its parent
+      # builder.
+      api.build.test('subbuild') + api.buildbucket.ci_build(
+          project='fuchsia',
+          git_repo='https://fuchsia.googlesource.com/fuchsia',
+          builder='builder-subbuild',
+      ))
 
   # Various property edge cases.
   yield api.build.test('mac', properties={}) + api.platform.name('mac')

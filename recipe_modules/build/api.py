@@ -71,6 +71,10 @@ DEFAULT_PUBKEY_PATH = '/etc/release_keys/release_key_pub.pem'
 # The name of the public key file uploaded in release builds.
 RELEASE_PUBKEY_FILENAME = 'publickey.pem'
 
+# The directory in the root of the fuchsia checkout holding test duration files
+# to be consumed by testsharder.
+DURATION_FILES_DIR = 'integration/infra/test_durations'
+
 
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
@@ -864,6 +868,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         'target_cpu="%s"' % target,
         'is_debug=%s' % ('true' if build_type == 'debug' else 'false'),
     ])
+
+    # TODO(fxb/44227): Split test duration files by build configuration name
+    # instead of builder name.
+    build_config = self.m.buildbucket.builder_name
+    if build_config.endswith('-subbuild'):
+      build_config = build_config[:-len('-subbuild')]
+    durations_file = '%s/%s.json' % (DURATION_FILES_DIR, build_config)
+
+    self.m.path.mock_add_paths(checkout_root.join(durations_file))
+    if self.m.path.exists(checkout_root.join(durations_file)):
+      args.append('test_durations_file="%s"' % durations_file)
 
     if board:
       args.append('import("//%s") ' % board)
