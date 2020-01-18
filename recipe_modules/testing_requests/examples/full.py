@@ -131,8 +131,8 @@ def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
         build_results, api.buildbucket.build, test_spec.per_test_timeout_secs,
         test_spec.pool, shards, test_spec.swarming_expiration_timeout_secs,
         test_spec.swarming_io_timeout_secs, test_spec.use_runtests,
-        test_spec.default_service_account, test_spec.timeout_secs,
-        test_spec.targets_serial)
+        test_spec.default_service_account, test_spec.pave,
+        test_spec.timeout_secs, test_spec.targets_serial)
 
 
 def GenTests(api):
@@ -174,7 +174,14 @@ def GenTests(api):
       test_in_shards=False,
   )
 
-  yield test('not-emu') + api.properties(
+  yield test('not_emu_pave') + api.properties(
+      device_type='DEVICE TYPE',
+      use_runtests=True,
+      per_test_timeout_secs=1,
+      variants=['host-asan', 'asan'],
+  )
+
+  yield test('not_emu_netboot') + api.properties(
       device_type='DEVICE TYPE',
       pave=False,
       use_runtests=True,

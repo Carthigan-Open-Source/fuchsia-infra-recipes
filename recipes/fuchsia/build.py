@@ -257,6 +257,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
           spec.test.swarming_io_timeout_secs,
           spec.test.use_runtests,
           default_service_account=spec.test.default_service_account,
+          pave=spec.test.pave,
           timeout_secs=spec.test.timeout_secs,
           targets_serial=spec.test.targets_serial)
     else:

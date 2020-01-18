@@ -33,13 +33,14 @@ CATALYST_CIPD_REVISION = "git_revision:ce2f15d1cbb756b968b4fa79f557976fc196fcbc"
 class _TaskRequester(object):
   """Creates requests for swarming tasks that run tests."""
 
-  def __init__(self, api, buildbucket_build, per_test_timeout_secs, pool,
+  def __init__(self, api, buildbucket_build, per_test_timeout_secs, pave, pool,
                swarming_expiration_timeout_secs, swarming_io_timeout_secs,
                timeout_secs, use_runtests, default_service_account,
                targets_serial):
     self._api = api
     self._buildbucket_build = buildbucket_build
     self._per_test_timeout_secs = per_test_timeout_secs
+    self._pave = pave
     self._pool = pool
     self._swarming_expiration_timeout_secs = swarming_expiration_timeout_secs
     self._swarming_io_timeout_secs = swarming_io_timeout_secs
@@ -52,20 +53,11 @@ class _TaskRequester(object):
     # Copy since we modify it for each shard.
     build_results = copy.deepcopy(build_results)
     task_request = self._construct_test_task_request(
-        build_results=build_results, shard=shard)
+        build_results=build_results, shard=shard, pave=self._pave)
 
     return self._api.build.ShardTaskRequest(shard, task_request)
 
-  def _construct_test_task_request(self, build_results, shard):
-    """Constructs a Swarming task request to run a shard of Fuchsia tests.
-
-    Args:
-      build_results (FuchsiaBuildResults): The Fuchsia build to test.
-      shard (api.testsharder.Shard): A shard of tests.
-
-    Returns:
-      An api.swarming.TaskRequest representing the swarming task request.
-    """
+  def _construct_test_task_request(self, build_results, shard, pave):
     # To freely archive files from the build directory, the source, and those we
     # dynamically create, we create a tree of symlinks in a fresh directory and
     # isolate that. This solves the problems of (a) finding a root directory
@@ -120,11 +112,9 @@ class _TaskRequester(object):
                               CATALYST_CIPD_REVISION)
       cmd.extend([
           './catalyst',
-          '-images',
-          image_manifest,
-          '-bootserver',
-          './bootserver_new',
-      ])
+          '-images', image_manifest,
+          '-bootserver', './bootserver_new',
+      ]) # yapf: disable
       if not is_emu_type:
         # If this test shard runs on physical devices, catalyst needs to be given
         # the botanist device config.
@@ -136,26 +126,33 @@ class _TaskRequester(object):
           'run',
           '-images', image_manifest,
           '-timeout', '%ds' % self._timeout_secs,
-          '-syslog', self._api.testing_requests.SYSLOG_NAME,
           '-serial-log', self._api.testing_requests.SERIAL_LOG_NAME,
       ] # yapf: disable
-      outputs.append(self._api.testing_requests.SYSLOG_NAME)
       outputs.append(self._api.testing_requests.SERIAL_LOG_NAME)
 
-      # TODO(fxbug.dev/40840): Once we can scope the proxy server to a
-      # an individual task, we can make free use of it in the emulator case.
-      if not is_emu_type:
+      if pave:
         botanist_cmd.extend([
-          # For container networking and authentication reasons, we access GCS
-          # via a proxy server running on the controller.
-          '-repo', self._api.artifacts.package_repo_url(host='$GCS_PROXY_HOST'),
-          '-blobs', self._api.artifacts.package_blob_url(host='$GCS_PROXY_HOST'),
+          '-syslog', self._api.testing_requests.SYSLOG_NAME,
         ]) # yapf: disable
+        outputs.append(self._api.testing_requests.SYSLOG_NAME)
+
+        if is_emu_type:
+          botanist_cmd.extend(['-ssh', _PRIVATE_KEY_PATH])
+        else:
+          # TODO(fxbug.dev/40840): Once we can scope the proxy server to a
+          # an individual task, we can make free use of it in the emulator case.
+          botanist_cmd.extend([
+            # For container networking and authentication reasons, we access GCS
+            # via a proxy server running on the controller.
+            '-repo', self._api.artifacts.package_repo_url(host='$GCS_PROXY_HOST'),
+            '-blobs', self._api.artifacts.package_blob_url(host='$GCS_PROXY_HOST'),
+          ]) # yapf: disable
+      else:
+        botanist_cmd.append('-netboot')
 
       config = BOTANIST_DEVICE_CONFIG
-      if self._api.emu.is_emulator_type(shard.device_type):
+      if is_emu_type:
         config = './qemu.json'
-        botanist_cmd.extend(['-ssh', _PRIVATE_KEY_PATH])
         qemu_config = [{
             'type': shard.device_type.lower(),
             'path': './%s/bin' % shard.device_type.lower(),
@@ -175,8 +172,6 @@ class _TaskRequester(object):
             isolate_tree.root.join('qemu.json'),
             qemu_config,
             indent=2)
-      elif shard.netboot:
-        botanist_cmd.append('-netboot')
 
       botanist_cmd.extend(['-config', config])
 
@@ -285,6 +280,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       swarming_io_timeout_secs,
       use_runtests,
       default_service_account=None,
+      pave=True,
       # TODO(garymm): Remove default value.
       # We should always get this from a spec.
       timeout_secs=40 * 60,
@@ -303,6 +299,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         when executing tests on target.
       default_service_account (str or None): The default service account to run the
         test task with. This is required for fetching images from GCS.
+      pave (bool): Whether to pave (or else 'netboot') the system; this is
+        effectively equivalent to "not bringup" and is treated as such (even for
+        QEMU).
       timeout_secs (int): The amount of seconds to wait for the tests to execute
         before giving up.
       targets_serial (bool): Whether the task should target a bot with serial
@@ -313,7 +312,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     # QEMU instances are not paved.)
     has_emu_shard = any(
         self.m.emu.is_emulator_type(shard.device_type) for shard in shards)
-    if has_emu_shard:
+    if pave and has_emu_shard:
       self.m.zbi.zbi_path = build_results.zbi
       zbi_name = self._zbi_name(build_results)
       zbi_path = build_results.fuchsia_build_dir.join(
@@ -330,6 +329,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         self.m,
         buildbucket_build=buildbucket_build,
         per_test_timeout_secs=per_test_timeout_secs,
+        pave=pave,
         pool=pool,
         swarming_expiration_timeout_secs=swarming_expiration_timeout_secs,
         swarming_io_timeout_secs=swarming_io_timeout_secs,
