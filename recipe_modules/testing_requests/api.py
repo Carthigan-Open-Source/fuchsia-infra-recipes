@@ -115,6 +115,7 @@ class _TaskRequester(object):
           '-images', image_manifest,
           '-bootserver', './bootserver_new',
       ]) # yapf: disable
+
       if not is_emu_type:
         # If this test shard runs on physical devices, catalyst needs to be given
         # the botanist device config.
@@ -126,9 +127,12 @@ class _TaskRequester(object):
           'run',
           '-images', image_manifest,
           '-timeout', '%ds' % self._timeout_secs,
-          '-serial-log', self._api.testing_requests.SERIAL_LOG_NAME,
       ] # yapf: disable
-      outputs.append(self._api.testing_requests.SERIAL_LOG_NAME)
+
+      # In the emulator case, serial is redirected to stdio.
+      if not is_emu_type:
+          botanist_cmd.extend(['-serial-log', self._api.testing_requests.SERIAL_LOG_NAME])
+          outputs.append(self._api.testing_requests.SERIAL_LOG_NAME)
 
       if pave:
         botanist_cmd.extend([
