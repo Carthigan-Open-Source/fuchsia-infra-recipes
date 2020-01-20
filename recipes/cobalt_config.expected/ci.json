@@ -66,7 +66,7 @@
       "-time",
       "-j=50",
       "-name",
-      "cobalt_config",
+      "cobalt-registry",
       "-revision",
       "2d72510e447ab60a9728aeea2362d8be2cbd7789",
       "config.manifest",
@@ -143,7 +143,7 @@
       "./cobaltb.py",
       "setup"
     ],
-    "cwd": "[START_DIR]/cobalt",
+    "cwd": "[START_DIR]/third_party/cobalt",
     "name": "setup"
   },
   {
@@ -155,7 +155,7 @@
       "--out_dir",
       "[START_DIR]/tools"
     ],
-    "cwd": "[START_DIR]/cobalt",
+    "cwd": "[START_DIR]/third_party/cobalt",
     "name": "build"
   },
   {
@@ -164,7 +164,7 @@
       "--output_file",
       "[START_DIR]/new_config",
       "--config_dir",
-      "[START_DIR]/config"
+      "[START_DIR]/third_party/cobalt_config"
     ],
     "name": "check config"
   },
@@ -174,7 +174,7 @@
       "checkout",
       "HEAD^"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/third_party/cobalt_config",
     "name": "checkout parent"
   },
   {
@@ -183,7 +183,7 @@
       "--output_file",
       "[START_DIR]/old_config",
       "--config_dir",
-      "[START_DIR]/config"
+      "[START_DIR]/third_party/cobalt_config"
     ],
     "name": "check parent config"
   },
@@ -193,7 +193,7 @@
       "checkout",
       "-"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/third_party/cobalt_config",
     "name": "checkout head"
   },
   {
@@ -203,7 +203,7 @@
       "-s",
       "--format=%b"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/third_party/cobalt_config",
     "name": "read commit message"
   },
   {

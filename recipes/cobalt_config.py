@@ -30,7 +30,7 @@ PROPERTIES = {
 }
 
 # The name of the gerrit project tested by this recipe.
-MANIFEST_PROJECT_NAME = 'cobalt_config'
+MANIFEST_PROJECT_NAME = 'cobalt-registry'
 
 
 def RunSteps(api, remote, manifest):
@@ -51,7 +51,7 @@ def RunSteps(api, remote, manifest):
       api.step.active_result.presentation.properties['got_revision'] = revision
 
   # Root of the cobalt repo as checked out by the manifest.
-  cobalt_src_dir = api.path['start_dir'].join('cobalt')
+  cobalt_src_dir = api.path['start_dir'].join('third_party/cobalt')
   tools_dir = api.path['start_dir'].join('tools')
 
   # Build config_parser.
@@ -63,7 +63,7 @@ def RunSteps(api, remote, manifest):
   config_validator_bin = tools_dir.join('config_change_validator')
 
   # Root of the config repo as checked out by the manifest.
-  config_src_dir = api.path['start_dir'].join('config')
+  config_src_dir = api.path['start_dir'].join('third_party/cobalt_config')
 
   # Run config_parser on the config repo checkout.
   api.step('check config', [
@@ -105,16 +105,16 @@ def RunSteps(api, remote, manifest):
 
 def GenTests(api):
   yield (api.test('ci') + api.buildbucket.ci_build(
-      git_repo='https://fuchsia.googlesource.com/cobalt_config',) +
+      git_repo='https://fuchsia.googlesource.com/cobalt-registry',) +
          api.properties(
              remote='https://fuchsia.googlesource.com/manifest',
              manifest='config.manifest',
-             project='cobalt_config',
+             project='cobalt-registry',
          ))
   yield (api.test('cq_try') + api.buildbucket.try_build(
-      git_repo='https://fuchsia.googlesource.com/cobalt_config',) +
+      git_repo='https://fuchsia.googlesource.com/cobalt-registry',) +
          api.properties.tryserver(
              remote='https://fuchsia.googlesource.com/manifest',
              manifest='config.manifest',
-             project='cobalt_config',
+             project='cobalt-registry',
          ))

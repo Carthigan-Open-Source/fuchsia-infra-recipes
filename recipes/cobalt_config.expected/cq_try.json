@@ -100,7 +100,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"cobalt_config~123456\", \"params\": {\"o\": [\"ALL_REVISIONS\"]}}",
+      "{\"change_id\": \"cobalt-registry~123456\", \"params\": {\"o\": [\"ALL_REVISIONS\"]}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -136,7 +136,7 @@
       "-time",
       "-j=50",
       "-name",
-      "cobalt_config",
+      "cobalt-registry",
       "-remote-branch",
       "master",
       "config.manifest",
@@ -176,7 +176,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-project",
-      "cobalt_config",
+      "cobalt-registry",
       "-rebase=true",
       "refs/changes/00/100/7"
     ],
@@ -272,7 +272,7 @@
       "-j=50",
       "-json-output",
       "/path/to/tmp/json",
-      "cobalt_config"
+      "cobalt-registry"
     ],
     "infra_step": true,
     "name": "jiri project",
@@ -283,9 +283,9 @@
       "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"cobalt_config\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/cobalt_config\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/cobalt_config\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"cobalt-registry\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/cobalt-registry\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/cobalt-registry\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
@@ -300,7 +300,7 @@
       "./cobaltb.py",
       "setup"
     ],
-    "cwd": "[START_DIR]/cobalt",
+    "cwd": "[START_DIR]/third_party/cobalt",
     "name": "setup"
   },
   {
@@ -312,7 +312,7 @@
       "--out_dir",
       "[START_DIR]/tools"
     ],
-    "cwd": "[START_DIR]/cobalt",
+    "cwd": "[START_DIR]/third_party/cobalt",
     "name": "build"
   },
   {
@@ -321,7 +321,7 @@
       "--output_file",
       "[START_DIR]/new_config",
       "--config_dir",
-      "[START_DIR]/config"
+      "[START_DIR]/third_party/cobalt_config"
     ],
     "name": "check config"
   },
@@ -331,7 +331,7 @@
       "checkout",
       "HEAD^"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/third_party/cobalt_config",
     "name": "checkout parent"
   },
   {
@@ -340,7 +340,7 @@
       "--output_file",
       "[START_DIR]/old_config",
       "--config_dir",
-      "[START_DIR]/config"
+      "[START_DIR]/third_party/cobalt_config"
     ],
     "name": "check parent config"
   },
@@ -350,7 +350,7 @@
       "checkout",
       "-"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/third_party/cobalt_config",
     "name": "checkout head"
   },
   {
@@ -360,7 +360,7 @@
       "-s",
       "--format=%b"
     ],
-    "cwd": "[START_DIR]/config",
+    "cwd": "[START_DIR]/third_party/cobalt_config",
     "name": "read commit message"
   },
   {
