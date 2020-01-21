@@ -73,6 +73,15 @@ PROPERTIES = {
             kind=str,
             help='The CIPD package root for upload.',
             default='fuchsia'),
+    'subbuilders':
+        Property(
+            kind=List(basestring),
+            help='SDK subbuilders used to generate SDK archives.',
+            # TODO(fxb/40777): Make this required. This is optional for a
+            # soft-transition away from sdk_subbuild.py to fuchsia/build.py.
+            # If this property is set, use these fuchsia/build.py subbuilders
+            # instead of the default sdk_subbuild.py.
+            default=()),
     'companion_images':
         Property(
             kind=List(dict),
@@ -145,7 +154,7 @@ def relocate_artifacts(api, builds, companion_images, sdk_id):
 
 
 def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
-             cipd_root, companion_images, publish_branch, sdk_id):
+             cipd_root, subbuilders, companion_images, publish_branch, sdk_id):
   build = api.buildbucket.build
 
   revision = build.input.gitiles_commit.id
@@ -157,10 +166,16 @@ def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
   properties = {'sdk_id': sdk_id}
 
   sdk_schedule_reqs = []
-  builder_names = [
-      'sdk-%s-subbuild-%s-%s' % (sdk_name, target, api.platform.name)
-      for target in TARGETS
-  ]
+
+  # TODO (fxb/40777): Make this unconditionally use subbuilders.
+  if not subbuilders:
+    builder_names = [
+        'sdk-%s-subbuild-%s-%s' % (sdk_name, target, api.platform.name)
+        for target in TARGETS
+    ]
+  else:
+    builder_names = subbuilders
+
   for builder_name in builder_names:
     sdk_schedule_reqs.append(
         api.buildbucket.schedule_request(
@@ -469,6 +484,12 @@ def GenTests(api):
 
   revision = api.jiri.example_revision
 
+  # TODO(fxb/40777): Make this a default property.
+  subbuilders_properties = api.properties(subbuilders=[
+      'core.arm64-linux-sdk-subbuild',
+      'core.x64-linux-sdk-subbuild',
+  ])
+
   topaz_properties = api.properties(
       project='integration',
       manifest='fuchsia/topaz/topaz',
@@ -588,12 +609,12 @@ def GenTests(api):
          api.properties(
              companion_images=companion_images,
              publish_branch=publish_branch,
-         ) + failed_describe)
+         ) + failed_describe + subbuilders_properties)
   yield (api.test('release_ci') + topaz_release_ci + ci_subbuilds +
          ci_image_builds + api.properties(
              companion_images=companion_images,
              publish_branch=publish_branch,
-         ) + describe + release_versions)
+         ) + describe + subbuilders_properties + release_versions)
   yield (api.test('local_ci_build_failure') + topaz_global_ci +
          ci_subbuilds_failure)
   yield (api.test('local_ci_infra_failure') + topaz_global_ci +
