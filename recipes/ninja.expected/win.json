@@ -272,7 +272,7 @@
       "-root",
       "[START_DIR]\\cipd",
       "-ensure-file",
-      "fuchsia/third_party/clang/${platform} goma",
+      "fuchsia/third_party/clang/${platform} goma\ninfra/3pp/tools/cmake/${platform} version:3.13.5\ninfra/3pp/tools/ninja/${platform} version:1.9.0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -286,6 +286,14 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-goma------------\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cmake/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/ninja/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -301,7 +309,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\n  \"directories\": {\n    \"[START_DIR]\\\\ninja\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/github.com/ninja-build/ninja\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]\\\\cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-goma------------\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }\n  }\n}",
+      "{\n  \"directories\": {\n    \"[START_DIR]\\\\ninja\": {\n      \"git_checkout\": {\n        \"repo_url\": \"https://fuchsia.googlesource.com/third_party/github.com/ninja-build/ninja\", \n        \"revision\": \"deadbeef\"\n      }\n    }, \n    \"[START_DIR]\\\\cipd\": {\n      \"cipd_package\": {\n        \"fuchsia/third_party/clang/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-goma------------\"\n        }, \n        \"infra/3pp/tools/cmake/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\"\n        }, \n        \"infra/3pp/tools/ninja/resolved-platform\": {\n          \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\"\n        }\n      }, \n      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"\n    }\n  }\n}",
       "[START_DIR]\\ninja\\source_manifest.json"
     ],
     "infra_step": true,
@@ -319,6 +327,12 @@
       "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_package\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        \"fuchsia/third_party/clang/resolved-platform\": {@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-goma------------\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        }, @@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"infra/3pp/tools/cmake/resolved-platform\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-version:3.13.5--\"@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        }, @@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@        \"infra/3pp/tools/ninja/resolved-platform\": {@@@",
+      "@@@STEP_LOG_LINE@source_manifest.json@          \"instance_id\": \"resolved-instance_id-of-version:1.9.0---\"@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@        }@@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      }, @@@",
       "@@@STEP_LOG_LINE@source_manifest.json@      \"cipd_server_host\": \"chrome-infra-packages.appspot.com\"@@@",
@@ -330,42 +344,52 @@
   },
   {
     "cmd": [
-      "python",
+      "vpython",
       "-u",
-      "[START_DIR]\\ninja\\configure.py",
-      "--bootstrap"
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[START_DIR]\\ninja_build_dir"
     ],
-    "cwd": "[START_DIR]\\ninja",
-    "name": "bootstrap"
+    "infra_step": true,
+    "name": "create build dir"
   },
   {
-    "cmd": [],
+    "cmd": [
+      "[START_DIR]\\cipd\\bin\\cmake",
+      "-GNinja",
+      "-DCMAKE_C_COMPILER=[START_DIR]\\cipd\\bin\\clang",
+      "-DCMAKE_CXX_COMPILER=[START_DIR]\\cipd\\bin\\clang++",
+      "-DCMAKE_ASM_COMPILER=[START_DIR]\\cipd\\bin\\clang",
+      "-DCMAKE_MAKE_PROGRAM=[START_DIR]\\cipd\\ninja",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DCMAKE_INSTALL_PREFIX=",
+      "[START_DIR]\\ninja"
+    ],
+    "cwd": "[START_DIR]\\ninja_build_dir",
+    "name": "configure"
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd\\ninja"
+    ],
+    "cwd": "[START_DIR]\\ninja_build_dir",
+    "name": "build"
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd\\ninja",
+      "test"
+    ],
+    "cwd": "[START_DIR]\\ninja_build_dir",
     "name": "test"
   },
   {
     "cmd": [
-      "[START_DIR]\\ninja\\ninja",
-      "ninja_test"
-    ],
-    "cwd": "[START_DIR]\\ninja",
-    "name": "test.ninja",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]\\ninja\\ninja_test"
-    ],
-    "cwd": "[START_DIR]\\ninja",
-    "name": "test.test",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]\\ninja\\ninja.exe",
+      "[START_DIR]\\ninja_build_dir\\ninja.exe",
       "--version"
     ],
     "name": "ninja version"
@@ -424,7 +448,7 @@
       "-dump-hash",
       "/path/to/tmp/",
       "-files",
-      "[START_DIR]\\ninja:ninja.exe"
+      "[START_DIR]\\ninja_build_dir:ninja.exe"
     ],
     "infra_step": true,
     "name": "isolated.isolate",
@@ -442,7 +466,7 @@
       "cipd.bat",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"file\": \"ninja.exe\"}, {\"version_file\": \".versions/ninja.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/ninja/${platform}\", \"root\": \"[START_DIR]\\\\ninja\"}",
+      "{\"data\": [{\"file\": \"ninja.exe\"}, {\"version_file\": \".versions/ninja.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/ninja/${platform}\", \"root\": \"[START_DIR]\\\\ninja_build_dir\"}",
       "-out",
       "[CLEANUP]\\ninja.cipd",
       "-hash-algo",

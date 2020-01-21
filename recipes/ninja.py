@@ -50,6 +50,8 @@ def RunSteps(api):
       pkgs.add_package('fuchsia/sysroot/${platform}',
                        'git_revision:a28dfa20af063e5ca00634024c85732e20220419',
                        'sysroot')
+    pkgs.add_package('infra/3pp/tools/cmake/${platform}', 'version:3.13.5')
+    pkgs.add_package('infra/3pp/tools/ninja/${platform}', 'version:1.9.0')
     ensured = api.cipd.ensure(cipd_dir, pkgs)
     for subdir, pins in ensured.iteritems():
       directory = manifest.directories[str(cipd_dir.join(subdir))]
@@ -63,49 +65,52 @@ def RunSteps(api):
                       json_manifest)
   api.source_manifest.set_json_manifest('checkout', json_manifest)
 
-  with api.macos_sdk():
-    lto = '-flto' if api.buildbucket.builder_id.bucket == 'prod' else ''
+  build_dir = api.path['start_dir'].join('ninja_build_dir')
+  api.file.ensure_directory('create build dir', build_dir)
+
+  with api.macos_sdk(), api.context(cwd=build_dir):
+    options = [
+        '-GNinja',
+        '-DCMAKE_C_COMPILER=%s' % cipd_dir.join('bin', 'clang'),
+        '-DCMAKE_CXX_COMPILER=%s' % cipd_dir.join('bin', 'clang++'),
+        '-DCMAKE_ASM_COMPILER=%s' % cipd_dir.join('bin', 'clang'),
+        '-DCMAKE_MAKE_PROGRAM=%s' % cipd_dir.join('ninja'),
+        '-DCMAKE_BUILD_TYPE=Release',
+        '-DCMAKE_INSTALL_PREFIX=',
+    ]
+
     if api.platform.is_linux:
-      sysroot = '--sysroot=%s' % cipd_dir.join('sysroot')
-      env = {
-          'CXX': cipd_dir.join('bin', 'clang++'),
-          'AR': cipd_dir.join('bin', 'llvm-ar'),
-          'CXXFLAGS': ' '.join((sysroot, lto)),
-          'LDFLAGS': ' '.join((sysroot, lto)),
-      }
+      options.extend([
+          '-DCMAKE_SYSROOT=%s' % cipd_dir.join('sysroot'),
+      ])
     elif api.platform.is_mac:
-      sysroot = '--sysroot=%s' % api.step(
-          'xcrun', ['xcrun', '--show-sdk-path'],
-          stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
-          step_test_data=lambda: api.raw_io.test_api.stream_output(
-              '/some/xcode/path')).stdout.strip()
-      stdlib = '-nostdlib++ %s' % (cipd_dir.join('lib', 'libc++.a'))
-      env = {
-          'CXX': cipd_dir.join('bin', 'clang++'),
-          'AR': cipd_dir.join('bin', 'llvm-ar'),
-          'CFLAGS': ' '.join((sysroot, lto)),
-          'LDFLAGS': ' '.join((sysroot, '-nostdlib++', stdlib, lto)),
-      }
-    else:
-      env = {}
+      options.extend([
+          '-DCMAKE_SYSROOT=%s' % api.step(
+              'xcrun', ['xcrun', '--show-sdk-path'],
+              stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
+              step_test_data=lambda: api.raw_io.test_api.stream_output(
+                  '/some/xcode/path')).stdout.strip(),
+      ] + [
+          '-DCMAKE_%s_LINKER_FLAGS=-nostdlib++ %s' %
+          (mode, cipd_dir.join('lib', 'libc++.a'))
+          for mode in ['SHARED', 'MODULE', 'EXE']
+      ])
 
-    with api.context(env=env, cwd=src_dir):
-      api.python(
-          'bootstrap', src_dir.join('configure.py'), args=['--bootstrap'])
+    api.step('configure', [
+        cipd_dir.join('bin', 'cmake'),
+    ] + options + [src_dir])
+    api.step('build', [cipd_dir.join('ninja')])
+    api.step('test', [cipd_dir.join('ninja'), 'test'])
 
-      with api.step.nest('test'):
-        api.step('ninja', [src_dir.join('ninja'), 'ninja_test'])
-        api.step('test', [src_dir.join('ninja_test')])
+    if api.platform.is_linux:
+      api.step('strip', [
+          cipd_dir.join('bin', 'llvm-objcopy'), '--strip-sections',
+          build_dir.join('ninja')
+      ])
+    elif api.platform.is_mac:
+      api.step('strip', ['xcrun', 'strip', '-x', build_dir.join('ninja')])
 
-      if api.platform.is_linux:
-        api.step('strip', [
-            cipd_dir.join('bin', 'llvm-objcopy'), '--strip-sections',
-            src_dir.join('ninja')
-        ])
-      elif api.platform.is_mac:
-        api.step('strip', ['xcrun', 'strip', '-x', src_dir.join('ninja')])
-
-  ninja = src_dir.join('ninja' + ('.exe' if api.platform.is_win else ''))
+  ninja = build_dir.join('ninja' + ('.exe' if api.platform.is_win else ''))
   step_result = api.step(
       'ninja version', [ninja, '--version'],
       stdout=api.raw_io.output(),
@@ -113,13 +118,13 @@ def RunSteps(api):
   ninja_version = step_result.stdout.strip()
 
   # Upload the installation to isolate.
-  api.upload.upload_isolated(src_dir, [api.upload.FilePath(ninja)])
+  api.upload.upload_isolated(build_dir, [api.upload.FilePath(ninja)])
 
   if api.buildbucket.builder_id.bucket == 'prod':
     # Upload the installation to CIPD for production builds.
     api.upload.cipd_package(
         'fuchsia/third_party/ninja/${platform}',
-        src_dir, [api.upload.FilePath(ninja)], {'git_revision': revision},
+        build_dir, [api.upload.FilePath(ninja)], {'git_revision': revision},
         repository=url,
         extra_tags={'version': ninja_version})
 

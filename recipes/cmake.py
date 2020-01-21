@@ -82,6 +82,7 @@ def RunSteps(api):
         '-DCMAKE_BUILD_TYPE=Release',
         '-DCMAKE_INSTALL_PREFIX=',
         '-DCMAKE_USE_OPENSSL=OFF',
+        '-DCMake_BUILD_LTO=ON',
     ]
 
     if api.platform.is_linux:
@@ -105,7 +106,7 @@ def RunSteps(api):
         cipd_dir.join('bin', 'cmake'),
     ] + options + [src_dir])
     api.step('build', [cipd_dir.join('ninja')])
-    api.step('test', ['make', 'test'])
+    api.step('test', [cipd_dir.join('ninja'), 'test'])
     with api.context(env={'DESTDIR': pkg_dir}):
       api.step('install', [cipd_dir.join('ninja'), 'install/strip'])
 

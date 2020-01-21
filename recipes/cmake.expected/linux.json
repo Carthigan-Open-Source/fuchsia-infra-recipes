@@ -397,6 +397,7 @@
       "-DCMAKE_BUILD_TYPE=Release",
       "-DCMAKE_INSTALL_PREFIX=",
       "-DCMAKE_USE_OPENSSL=OFF",
+      "-DCMake_BUILD_LTO=ON",
       "-DCMAKE_SYSROOT=[START_DIR]/cipd/sysroot",
       "[START_DIR]/cmake"
     ],
@@ -412,7 +413,7 @@
   },
   {
     "cmd": [
-      "make",
+      "[START_DIR]/cipd/ninja",
       "test"
     ],
     "cwd": "[CLEANUP]/cmake_tmp_1/cmake_build_dir",

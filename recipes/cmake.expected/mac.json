@@ -446,6 +446,7 @@
       "-DCMAKE_BUILD_TYPE=Release",
       "-DCMAKE_INSTALL_PREFIX=",
       "-DCMAKE_USE_OPENSSL=OFF",
+      "-DCMake_BUILD_LTO=ON",
       "-DCMAKE_SYSROOT=/some/xcode/path",
       "-DCMAKE_SHARED_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "-DCMAKE_MODULE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
@@ -464,7 +465,7 @@
   },
   {
     "cmd": [
-      "make",
+      "[START_DIR]/cipd/ninja",
       "test"
     ],
     "cwd": "[CLEANUP]/cmake_tmp_1/cmake_build_dir",
