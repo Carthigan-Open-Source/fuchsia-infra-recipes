@@ -10,6 +10,8 @@ from recipe_engine import recipe_api
 AUTHORIZED_KEY_PATH = 'data/ssh/authorized_keys'
 # The path to the botanist config on the host.
 BOTANIST_DEVICE_CONFIG = '/etc/botanist/config.json'
+# The path to the catalyst config on the host.
+CATALYST_DEVICE_CONFIG = '/etc/catalyst/config.json'
 # The log level to use for botanist invocations in test tasks. Can be one of
 # "fatal", "error", "warning", "info", "debug", or "trace", where "trace" is
 # the most verbose, and fatal is the least.
@@ -27,7 +29,7 @@ TEST_FS_PCI_ADDR = '06.0'
 _PRIVATE_KEY_PATH = 'private_key'
 
 # The version of catalyst to use.
-CATALYST_CIPD_REVISION = "git_revision:ce2f15d1cbb756b968b4fa79f557976fc196fcbc"
+CATALYST_CIPD_REVISION = "git_revision:a4b37878529202f054930707c2f98c5ffe44e9f4"
 
 
 class _TaskRequester(object):
@@ -118,8 +120,8 @@ class _TaskRequester(object):
 
       if not is_emu_type:
         # If this test shard runs on physical devices, catalyst needs to be given
-        # the botanist device config.
-        cmd.extend(['-config', BOTANIST_DEVICE_CONFIG])
+        # a device config.
+        cmd.extend(['-config', CATALYST_DEVICE_CONFIG])
 
       botanist_cmd = [
           './botanist',
@@ -592,7 +594,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         '-bootserver',
         './bootserver_new',
         '-config',
-        BOTANIST_DEVICE_CONFIG,
+        CATALYST_DEVICE_CONFIG,
     ])
 
     # Construct the botanist command.

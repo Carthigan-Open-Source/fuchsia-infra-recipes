@@ -47,6 +47,7 @@ TEST_EXPIRATION_TIMEOUT_SECS = 18000
 TEST_EXECUTION_TIMEOUT_SECS = 600
 
 BOTANIST_DEVICE_CONFIG = '/etc/botanist/config.json'
+CATALYST_DEVICE_CONFIG = '/etc/catalyst/config.json'
 IMAGES_JSON = 'images.json'
 QEMU_KERNEL_NAME = 'qemu-kernel'
 
@@ -56,7 +57,7 @@ QEMU_KERNEL_NAME = 'qemu-kernel'
 BOTANIST_LOG_LEVEL = 'debug'
 
 # The version of catalyst to use.
-CATALYST_CIPD_REVISION = "git_revision:ce2f15d1cbb756b968b4fa79f557976fc196fcbc"
+CATALYST_CIPD_REVISION = "git_revision:a4b37878529202f054930707c2f98c5ffe44e9f4"
 
 PROPERTIES = {
     'manifest':
@@ -279,7 +280,7 @@ def create_task(api, **kwargs):
           './catalyst',
           '-images', IMAGES_JSON,
           '-bootserver', './bootserver_new',
-          '-config', config,
+          '-config', CATALYST_DEVICE_CONFIG,
         ])
 
       # Construct the botanist command
