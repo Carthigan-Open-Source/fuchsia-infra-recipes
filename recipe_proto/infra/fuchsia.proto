@@ -184,7 +184,9 @@ message Fuchsia {
     // Whether to upload perf results to Catapult
     bool upload_to_catapult = 10;
 
-    // Maximum number of tests in a given testing swarming task
+    // Target number of tests in a given testing swarming task ("max" name is a
+    // historical artifact).
+    // Deprecated in favor of target_shard_duration_secs
     int32 max_shard_size = 11;
 
     // Maximum number of attempts to make for each individual test or shard.
@@ -219,5 +221,9 @@ message Fuchsia {
     // If >0, will keep launching tasks until this many seconds have
     // elapsed. max_attempts should be set to 1 if this is >0.
     uint32 rerun_budget_secs = 20;
+
+    // If >0, will distribute tests into shards that are each expected to take
+    // approximately this duration.
+    uint32 target_shard_duration_secs = 21;
   }
 }

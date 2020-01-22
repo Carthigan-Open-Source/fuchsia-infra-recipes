@@ -134,6 +134,7 @@
       "@@@STEP_LOG_LINE@textproto@  timeout_secs: 1800@@@",
       "@@@STEP_LOG_LINE@textproto@  default_service_account: \"service_account\"@@@",
       "@@@STEP_LOG_LINE@textproto@  targets_serial: true@@@",
+      "@@@STEP_LOG_LINE@textproto@  target_shard_duration_secs: 600@@@",
       "@@@STEP_LOG_LINE@textproto@}@@@",
       "@@@STEP_LOG_LINE@textproto@artifact_gcs_bucket: \"fuchsia-infra-artifacts\"@@@",
       "@@@STEP_LOG_LINE@textproto@debug_symbol_gcs_bucket: \"debug-symbols\"@@@",
@@ -2172,6 +2173,8 @@
       "[START_DIR]/fuchsia/out/default",
       "-output-file",
       "/path/to/tmp/json",
+      "-target-duration-secs",
+      "600",
       "-multipliers",
       "[CLEANUP]/tmp_tmp_3"
     ],

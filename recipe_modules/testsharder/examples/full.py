@@ -26,7 +26,11 @@ def RunSteps(api, multipliers):
       'shard test specs',
       testsharder_path='path/to/testsharder',
       build_dir=api.path['start_dir'].join('out'),
+      # It's actually invalid to pass both `max_shard_size` and
+      # `target_duration_secs` to the testshadder executable; we just do it
+      # here for code coverage.
       max_shard_size=200,
+      target_duration_secs=10 * 60,
       mode='restricted',
       multipliers=multipliers,
       output_file=api.path['start_dir'].join('leak_output_here'),
