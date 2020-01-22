@@ -195,10 +195,18 @@ class CheckoutApi(recipe_api.RecipeApi):
   def from_spec(self, checkout_spec):
     """Initialize a Fuchsia checkout according to a checkout spec.
 
+    If a gitiles_commit was provided through the buildset property, this will
+    set the buildbucket.build.input's gitiles_commit to the gitiles_commit from
+    the property.
+
     Args:
       checkout_spec: infra.fuchsia.Fuchsia.Checkout protocol buffer message.
     """
     build = self.m.buildbucket.build
+    if self._gitiles_commit:
+      # Override build input gitiles_commit with gitiles_commit from
+      # properties.
+      build.input.gitiles_commit.CopyFrom(self._gitiles_commit)
     checkout_root = self.m.path['start_dir'].join('fuchsia')
     if checkout_spec.use_snapshot:
       if self.m.buildbucket_util.is_tryjob:
@@ -206,12 +214,8 @@ class CheckoutApi(recipe_api.RecipeApi):
         checkout = self.from_patchset_snapshot(
             path=checkout_root, gerrit_change=build.input.gerrit_changes[0])
       else:
-        commit = build.input.gitiles_commit
-        if self._gitiles_commit:
-          # Use gitiles_commit from properties instead of build input.
-          commit = self._gitiles_commit
         checkout = self.from_commit_snapshot(
-            path=checkout_root, gitiles_commit=commit)
+            path=checkout_root, gitiles_commit=build.input.gitiles_commit)
     else:
       assert checkout_spec.manifest
       assert checkout_spec.remote
