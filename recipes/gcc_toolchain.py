@@ -394,7 +394,7 @@ exec %s %s --sysroot=%s "$@"
             }),
         project=project,
         jobs=[
-            'gcc.%s' % bot for bot in [
+            'gcc_toolchain.%s' % bot for bot in [
                 'bringup.arm64-gcc-qemu_kvm',
                 'bringup.x64-gcc-qemu_kvm',
                 'zbi_tests-arm64-gcc',
