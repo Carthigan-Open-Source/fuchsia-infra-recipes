@@ -58,7 +58,11 @@ def RunSteps(api, override):
 
   # Download all projects.
   api.jiri.update(
-      gc=True, snapshot='snapshot', local_manifest=True, override_optional=True)
+      gc=True,
+      snapshot='snapshot',
+      local_manifest=True,
+      override_optional=True,
+      timeout=10 * 60)
 
   # Edit manifest.
   api.jiri.edit_manifest(
@@ -185,6 +189,24 @@ def GenTests(api):
           element_type='package',
           element_name='test/package',
           test_output=api.jiri.read_manifest_project_output))
+
+  yield (api.status_check.test('basic_ci_mac') +
+      api.jiri.read_manifest_element(api,
+          manifest='minimal',
+          element_type='import',
+          element_name='test/import',
+          test_output=api.jiri.read_manifest_project_output) +
+      api.jiri.read_manifest_element(api,
+          manifest='minimal',
+          element_type='project',
+          element_name='test/project',
+          test_output=api.jiri.read_manifest_project_output) +
+      api.jiri.read_manifest_element(api,
+          manifest='minimal',
+          element_type='package',
+          element_name='test/package',
+          test_output=api.jiri.read_manifest_project_output) +
+      api.platform.name(name='mac'))
 
   yield (api.status_check.test('ci_with_override') +
       api.properties(override=True) +

@@ -197,6 +197,12 @@ class JiriApi(recipe_api.RecipeApi):
     if snapshot is not None:
       cmd.append(snapshot)
 
+    # Macs are extremely slow, giving them double what
+    # every other bots has for a timeout while we try
+    # to root cause and resolve. Context: fxb/43071
+    if self.m.platform.is_mac and kwargs.get('timeout'):
+      kwargs['timeout'] = int(kwargs['timeout']) * 2
+
     return self(*cmd, **kwargs)
 
   def run_hooks(self, local_manifest=False, attempts=3):

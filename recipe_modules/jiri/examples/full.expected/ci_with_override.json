@@ -111,7 +111,8 @@
       "-override-optional=true",
       "snapshot"
     ],
-    "name": "jiri update"
+    "name": "jiri update",
+    "timeout": 600
   },
   {
     "cmd": [
