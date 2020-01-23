@@ -265,9 +265,7 @@ def create_task(api, **kwargs):
       else:
         dimensions.update({
             'device_type': self._device_type,
-            # TODO(ihuh): Uncomment once all devices with serial are advertising
-            # this dimension.
-            #'serial': '1',
+            'serial': '1',
         })
 
       cmd = []
@@ -281,7 +279,7 @@ def create_task(api, **kwargs):
           '-images', IMAGES_JSON,
           '-bootserver', './bootserver_new',
           '-config', CATALYST_DEVICE_CONFIG,
-        ])
+        ])  # yapf: disable
 
       # Construct the botanist command
       cmd.extend([
