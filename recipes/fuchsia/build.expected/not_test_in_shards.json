@@ -1962,41 +1962,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/out/default/linux_x64/testsharder",
-      "-build-dir",
-      "[START_DIR]/fuchsia/out/default",
-      "-output-file",
-      "/path/to/tmp/json",
-      "-target-duration-secs",
-      "600"
-    ],
-    "name": "create test shards",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"deps\": [], @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"environment\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"dimensions\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"device_type\": \"Khadas Vim2 Max\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    }, @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"Vim2\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"tests\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"install_path\": \"/path/to/test\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"label\": \"//path/to/test:test(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"name\": \"test\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"os\": \"linux\", @@@",
-      "@@@STEP_LOG_LINE@json.output@        \"path\": \"/path/to/test\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
       "bb",
       "batch",
       "-host",

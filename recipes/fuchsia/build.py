@@ -216,18 +216,6 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
   if spec.build.enforce_size_limits:
     build.check_filesystem_sizes()
 
-  # Run the testsharder to collect test specifications and shard them.
-  # Always create shards regardless test_in_shards in true or not.
-  shards = api.testsharder.execute(
-      'create test shards',
-      testsharder_path=build.tool('testsharder'),
-      build_dir=build.fuchsia_build_dir,
-      max_shard_size=spec.test.max_shard_size,
-      target_duration_secs=spec.test.target_shard_duration_secs,
-      multipliers=multipliers_path,
-      tags=spec.build.environment_tags,
-  )
-
   # Must be set before testing.shard_requests() is called.
   api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
   api.artifacts.uuid = parent_id or api.buildbucket_util.id
@@ -248,6 +236,15 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
       buildbucket_build = bb_build
 
     if spec.test.test_in_shards:
+      shards = api.testsharder.execute(
+          'create test shards',
+          testsharder_path=build.tool('testsharder'),
+          build_dir=build.fuchsia_build_dir,
+          max_shard_size=spec.test.max_shard_size,
+          target_duration_secs=spec.test.target_shard_duration_secs,
+          multipliers=multipliers_path,
+          tags=spec.build.environment_tags,
+      )
       shard_requests = api.testing_requests.shard_requests(
           build,
           buildbucket_build,
@@ -412,7 +409,7 @@ def GenTests(api):
 
   yield (
     api.checkout.test('build_type_release_not_run_tests', tryjob=False) +
-    api.build.test('default') +
+    api.build.test('default', create_shards=False) +
     spec_data(build_type='release', gcs_bucket='fuchsia-infra',
               run_tests=False, enforce_size_limits=True) +
     api.properties(**properties)
@@ -423,13 +420,14 @@ def GenTests(api):
   # yapf: enable
 
   yield (api.checkout.test('sdk', tryjob=False) +
-         api.build.test('sdk', tryjob=False) + spec_data(
+         api.build.test('sdk', tryjob=False, create_shards=False) + spec_data(
              run_tests=False,
              ninja_targets=[
                  'sdk/archive/core.tar.gz', 'sdk/archive/fuchsia_dart.tar.gz'
              ],
              sdk_subbuild=True) + api.properties(parent_id='sdk-id'))
 
-  yield (api.checkout.test('not_test_in_shards') + api.build.test('') +
+  yield (api.checkout.test('not_test_in_shards') +
+         api.build.test('', create_shards=False) +
          spec_data(run_tests=True, test_in_shards=False) +
          api.properties(**properties))
