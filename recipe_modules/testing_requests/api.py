@@ -29,7 +29,7 @@ TEST_FS_PCI_ADDR = '06.0'
 _PRIVATE_KEY_PATH = 'private_key'
 
 # The version of catalyst to use.
-CATALYST_CIPD_REVISION = "git_revision:a4b37878529202f054930707c2f98c5ffe44e9f4"
+CATALYST_CIPD_REVISION = "git_revision:ce2f15d1cbb756b968b4fa79f557976fc196fcbc"
 
 
 class _TaskRequester(object):
@@ -106,7 +106,7 @@ class _TaskRequester(object):
         dimensions['serial'] = '1'
       dimensions.update(shard.dimensions)
 
-    image_manifest = '%s/%s' % (self._api.artifacts.image_url(), IMAGES_JSON)
+    image_manifest = IMAGES_JSON
 
     if shard.targets_fuchsia:
       # Construct the catalyst command.
@@ -133,8 +133,9 @@ class _TaskRequester(object):
 
       # In the emulator case, serial is redirected to stdio.
       if not is_emu_type:
-          botanist_cmd.extend(['-serial-log', self._api.testing_requests.SERIAL_LOG_NAME])
-          outputs.append(self._api.testing_requests.SERIAL_LOG_NAME)
+        botanist_cmd.extend(
+            ['-serial-log', self._api.testing_requests.SERIAL_LOG_NAME])
+        outputs.append(self._api.testing_requests.SERIAL_LOG_NAME)
 
       if pave:
         botanist_cmd.extend([
@@ -488,7 +489,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       ensure_file.add_package('infra/tools/luci-auth/${platform}', 'latest')
       cmd.extend(['./luci-auth', 'context', '--'])
 
-    image_manifest = '%s/%s' % (self.m.artifacts.image_url(), IMAGES_JSON)
+    image_manifest = IMAGES_JSON
 
     cmd.extend([
       './botanist',
@@ -580,7 +581,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       ensure_file.add_package('infra/tools/luci-auth/${platform}', 'latest')
       cmd.extend(['./luci-auth', 'context', '--'])
 
-    image_manifest = '%s/%s' % (self.m.artifacts.image_url(), IMAGES_JSON)
+    image_manifest = IMAGES_JSON
 
     # Download catalyst.
     ensure_file.add_package('fuchsia/infra/catalyst/${platform}',
@@ -721,6 +722,27 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           target=build_results.fuchsia_build_dir.join(relpath),
           linkname=isolate_tree.root.join(relpath),
       )
+
+    # TODO(ihuh): Remove once paving from GCS is working.
+    if shard is None or shard.targets_fuchsia:
+      image_list = build_results.images.values()
+      # In the case of an emulated target, we restrict what we isolate to the
+      # bare essentials to avoid the needless downloading of several gigabytes
+      # of images on the other end.
+      is_emulated_target = (
+            (shard is None and legacy_qemu) or
+            (shard and self.m.emu.is_emulator_type(shard.device_type))
+      ) # yapf: disable
+      if is_emulated_target:
+        image_list = [
+          img for img in image_list
+          if img['name'] in ['qemu-kernel', 'zircon-a', 'storage-full']
+        ] # yapf: disable
+      image_manifest_path = isolate_tree.root.join(IMAGES_JSON)
+      self.m.file.write_json(
+          'write image manifest', image_manifest_path, image_list, indent=2)
+      for image in image_list:
+        register_link(image['path'])
 
     if shard:
       for test in shard.tests:
