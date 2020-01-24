@@ -554,9 +554,15 @@ class _ShardedTestRunner(object):
     self._collect_timeout = collect_timeout
     self._max_attempts = max_attempts
     launch_deadline_time = None
+    self._present = True
     if rerun_budget_secs:
       assert max_attempts == 1, (
           'If rerun_budget_secs is set, max_attempts should be set to 1')
+      # Presenting results is currently slow due to inefficiencies in
+      # the recipe engine. For builds that have rerun_budget_secs enabled,
+      # we only care about consuming the data after it's been uploaded, not
+      # from the Milo build page, so skip presentation.
+      self._present = False
       launch_deadline_time = self._api.time.time() + rerun_budget_secs
     self._swarming_output_dir = swarming_output_dir
 
@@ -590,7 +596,8 @@ class _ShardedTestRunner(object):
         collect_timeout=self._collect_timeout,
     )
 
-    self._api.swarming_retry.present_tasks(tasks=self.tasks)
+    if self._present:
+      self._api.swarming_retry.present_tasks(tasks=self.tasks)
 
     return self.tasks
 
