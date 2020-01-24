@@ -205,7 +205,10 @@ def create_led_build(api, orig_build, selftest_cl):
   elif orig_build.input.gerrit_changes:
     orig_cl = orig_build.input.gerrit_changes[0]
     cl_id = get_latest_cl(api, orig_cl.host, orig_cl.project)
-    build.include_cl('https://%s/c/%d' % (orig_cl.host, cl_id))
+    # Setting the CL to a more recent CL helps avoid rebase errors, but if
+    # unable to find a recent CL, keep the original. It usually works.
+    if cl_id:
+      build.include_cl('https://%s/c/%d' % (orig_cl.host, cl_id))
 
   return build
 
@@ -225,16 +228,20 @@ def get_latest_cl(api, gerrit_host, project):
   gitiles_host = gerrit_host.replace('-review', '')
   remote = 'https://%s/%s' % (gitiles_host, project)
   log = api.gitiles.log(
-      remote, 'refs/heads/master', limit=1, step_name='log %s' % project)
-  assert len(log) == 1
+      remote, 'refs/heads/master', limit=10, step_name='log %s' % project)
 
-  commit_hash = log[0]['id']
-  change = api.gerrit.change_details(
-      'latest change details for %s' % project,
-      commit_hash,
-      test_data=api.json.test_api.output({'_number': 12345}),
-      ok_ret='any')
-  return change['_number']
+  for log_entry in log:
+    commit_hash = log_entry['id']
+    change = api.gerrit.change_details(
+        'latest change details for %s' % project,
+        commit_hash,
+        test_data=api.json.test_api.output({'_number': 12345}),
+        ok_ret='any')
+    # Commits that are committed directly without code review don't have
+    # Gerrit change details.
+    if change:
+      return change['_number']
+  return None
 
 
 def RunSteps(api, project, manifest, remote, selftest_cl, unittest_only):
@@ -303,7 +310,7 @@ def RunSteps(api, project, manifest, remote, selftest_cl, unittest_only):
 def GenTests(api):
   # yapf:disable
   def build_data(name, recipe, age_seconds=ONE_DAY, cl_cached=False,
-                 skip=False):
+                 skip=False, num_log_entries=1):
     # This time is taken from the time recipe_engine module. I see no way
     # of getting it programmatically.
     curr_time = 1337000000
@@ -344,7 +351,7 @@ def GenTests(api):
 
     if recipe != 'recipes' and not cl_cached:
       result += api.gitiles.log(
-          'get builders.{}.log {}'.format(name, cl.project), 'A', n=1)
+          'get builders.{}.log {}'.format(name, cl.project), 'A', n=num_log_entries)
 
     return result
 
@@ -520,5 +527,23 @@ def GenTests(api):
       api.status_check.test('unittest_only') +
       props(unittest_only=True) +
       ci_build
+  )
+
+  yield (
+    api.status_check.test('no_latest_cl') +
+    props() +
+    ci_build +
+    api.commit_queue.test_data() +
+    affected_recipes_data(['fuchsia']) +
+    build_data('fuchsia/try/fuchsia-arm64-debug', 'fuchsia', num_log_entries=0) +
+    api.swarming_retry.led_data('fuchsia/try/fuchsia-arm64-debug',
+                                task_id=200) +
+    build_data('fuchsia/try/fuchsia-x64-debug', 'fuchsia', cl_cached=True) +
+    api.swarming_retry.led_data('fuchsia/try/fuchsia-x64-debug',
+                                task_id=100) +
+    api.swarming_retry.collect_data([
+        task_result(100, 'fuchsia/try/fuchsia-x64-debug'),
+        task_result(200, 'fuchsia/try/fuchsia-arm64-debug'),
+    ])
   )
   # yapf:enable

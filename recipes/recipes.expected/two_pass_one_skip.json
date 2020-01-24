@@ -653,7 +653,7 @@
       "-json-output",
       "/path/to/tmp/json",
       "-limit",
-      "1",
+      "10",
       "https://fuchsia.googlesource.com/fuchsia",
       "refs/heads/master"
     ],
