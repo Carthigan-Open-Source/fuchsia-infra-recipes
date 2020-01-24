@@ -144,7 +144,10 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
       gn_args=gn_args,
       ninja_targets=ninja_targets,
       board=board,
-      run_tests=False,
+      # Trigger building of host tests for coverage.
+      # This is also a realistic combination of settings:
+      # we frequently exclude images when we're not running tests.
+      run_tests=not exclude_images,
       product=product,
       include_breakpad_symbols=include_breakpad_symbols,
       include_symbol_archive=include_symbol_archive,

@@ -1571,38 +1571,6 @@
     ]
   },
   {
-    "cmd": [
-      "python",
-      "-u",
-      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
-      "[START_DIR]/fuchsia/out/default/tests.json",
-      "/path/to/tmp/json"
-    ],
-    "name": "build.build fuchsia.read test spec manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"test\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"label\": \"//public/lib/foo:foo_tests(//some/toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"foo_tests\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"os\": \"linux\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"path\": \"path/on/disk/to/test\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"test\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"label\": \"//lib/bar:bar_unittests(//some/toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"bar_unittests\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"os\": \"fuchsia\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"path\": \"path/on/fuchsia/to/test\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "build.build fuchsia.ninja",
     "~followup_annotations": [
@@ -1718,7 +1686,6 @@
       "ids.txt",
       "multiboot.bin",
       "netboot.zbi",
-      "path/on/disk/to/test",
       "sdk/archive/core.tar.gz",
       "sdk/archive/fuchsia_dart.tar.gz",
       "zircon-r.zbi"

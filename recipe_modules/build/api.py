@@ -694,6 +694,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         board=build_spec.board,
         product=build_spec.product,
         collect_build_metrics=collect_build_metrics,
+        build_host_tests=build_spec.run_tests,
         build_images=not build_spec.exclude_images,
         archives_to_build=tuple(archives_to_build),
         gcs_bucket=gcs_bucket,
@@ -713,6 +714,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                    board=None,
                    product=None,
                    collect_build_metrics=False,
+                   build_host_tests=False,
                    build_images=True,
                    archives_to_build=(),
                    gcs_bucket=None):
@@ -734,6 +736,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       board (str): A board to pass to GN to build
       product (str): A product to pass to GN to build
       collect_build_metrics (bool): Whether to collect build metrics.
+      build_host_tests (bool): Whether to build the host tests.
       build_images (bool): Whether to build the basic images needed to boot
         and test on fuchsia.
       archives_to_build (seq(str)): A tuple of canonical names of archives to
@@ -777,6 +780,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           board=board,
           product=product,
           collect_build_metrics=collect_build_metrics,
+          build_host_tests=build_host_tests,
           build_images=build_images,
           archives_to_build=archives_to_build,
           gcs_bucket=gcs_bucket,
@@ -1054,7 +1058,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   def _with_options(self, checkout_root, fuchsia_build_dir, build_type, target,
                     packages, universe_packages, variants, gn_args,
                     ninja_targets, board, product, collect_build_metrics,
-                    build_images, archives_to_build, gcs_bucket):
+                    build_host_tests, build_images, archives_to_build,
+                    gcs_bucket):
     with self.m.step.nest('build fuchsia'):
       gn_results = self.gen(
           checkout_root=checkout_root,
@@ -1122,7 +1127,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           build_images=build_images,
           image_filter=image_filter,
           archives_to_build=archives_to_build,
-          build_host_tests=True,
+          build_host_tests=build_host_tests,
       )
 
       results = self.FuchsiaBuildResults(
