@@ -57,7 +57,7 @@ QEMU_KERNEL_NAME = 'qemu-kernel'
 BOTANIST_LOG_LEVEL = 'debug'
 
 # The version of catalyst to use.
-CATALYST_CIPD_REVISION = "git_revision:a4b37878529202f054930707c2f98c5ffe44e9f4"
+CATALYST_CIPD_REVISION = "git_revision:12ba48e4eea05053e01e834502042a8c710bdc99"
 
 PROPERTIES = {
     'manifest':
