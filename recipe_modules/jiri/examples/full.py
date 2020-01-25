@@ -319,3 +319,21 @@ def GenTests(api):
       api.step_data(
           'jiri resolve', stdout=api.jiri.example_resolve_data(
               'public/package')))
+
+  yield (api.status_check.test('basic_ci_partial_checkout') +
+      api.jiri.read_manifest_element(api,
+          manifest='minimal',
+          element_type='import',
+          element_name='test/import',
+          test_output=api.jiri.read_manifest_project_output) +
+      api.jiri.read_manifest_element(api,
+          manifest='minimal',
+          element_type='project',
+          element_name='test/project',
+          test_output=api.jiri.read_manifest_project_output) +
+      api.jiri.read_manifest_element(api,
+          manifest='minimal',
+          element_type='package',
+          element_name='test/package',
+          test_output=api.jiri.read_manifest_project_output) +
+         api.properties(**{'experimental.partial_checkout': True}))

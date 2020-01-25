@@ -22,11 +22,17 @@ class ExperimentalApi(recipe_api.RecipeApi):
   in production, it should be deleted from this module.
   """
 
-  def __init__(self, resultstore, *args, **kwargs):
+  def __init__(self, resultstore, partial_checkout, *args, **kwargs):
     super(ExperimentalApi, self).__init__(*args, **kwargs)
     self._resultstore = resultstore
+    self._partial_checkout = partial_checkout
 
   # IN-888
   @property
   def resultstore(self):
     return self._resultstore
+
+  # fxb/34965
+  @property
+  def partial_checkout(self):
+    return self._partial_checkout
