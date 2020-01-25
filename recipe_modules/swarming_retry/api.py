@@ -328,8 +328,17 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         self.m.swarming.TaskState.PENDING,
     }
 
-  def _launch_and_collect(self, tasks, max_attempts, collect_timeout,
-                          collect_output_dir):
+  def _launch(self, tasks):
+    for task in tasks:
+      task_name = '%s (attempt %d)' % (task.name, len(task.attempts))
+      with self.m.step.nest(task_name) as presentation:
+        attempt = task.launch()
+        assert attempt.task_id not in self._tasks_by_id
+        self._tasks_by_id[attempt.task_id] = task
+        presentation.links['Swarming task'] = attempt.task_ui_link
+
+  def _launch_and_collect(self, tasks, collect_timeout, collect_output_dir,
+                          summary_presentation):
     """Launch necessary tasks and process those that complete.
 
     Launch any tasks that are not currently running, have not passed,
@@ -347,11 +356,12 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
 
     Args:
       tasks (list[Task]): tasks to execute
-      max_attempts (int): maximum number of attempts per task
       collect_timeout (str): duration to wait for tasks to complete
         (format: https://golang.org/pkg/time/#ParseDuration)
       collect_output_dir (Path or None): output directory to pass to
         api.swarming.collect()
+      summary_presentation (StepPresentation): where to attach the
+        summary for this round of launch/collect
 
     Returns:
       Number of jobs still running or to be relaunched. As long as this
@@ -359,27 +369,12 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     """
 
     summary = []
-    # Launch tasks.
-    with self.m.step.nest('launch'):
-      num_launches = 0
-      for task in tasks:
-        if not task.max_attempts:
-          task.max_attempts = max_attempts
 
-        if not task.should_launch():
-          continue
-
-        task_name = '%s (attempt %d)' % (task.name, len(task.attempts))
-        with self.m.step.nest(task_name) as task_step_presentation:
-          attempt = task.launch()
-          assert attempt.task_id not in self._tasks_by_id
-          self._tasks_by_id[attempt.task_id] = task
-          num_launches += 1
-
-          task_step_presentation.links['Swarming task'] = attempt.task_ui_link
-
-      if num_launches:
-        summary.append('%d launched' % num_launches)
+    to_launch = [task for task in tasks if task.should_launch()]
+    if to_launch:
+      with self.m.step.nest('launch'):
+        self._launch(to_launch)
+      summary.append('%d launched' % len(to_launch))
 
     results = []
     task_ids = [x.attempts[-1].task_id for x in tasks if x.in_progress]
@@ -397,37 +392,40 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     # (This also makes testing this module much easier.)
     num_missed_by_collect = len(task_ids) - len(results)
 
-    with self.m.step.nest('process results', status='last'):
-      passed_tasks = []
-      failed_tasks = []
-      incomplete_tasks = []
-      for result in results:
-        task = self._tasks_by_id[result.id]
-        if not self._is_complete(result):
-          incomplete_tasks.append(task)
-          continue
-
+    incomplete_tasks = []
+    complete_tasks = []
+    for result in results:
+      task = self._tasks_by_id[result.id]
+      if self._is_complete(result):
         task.attempts[-1].result = result
+        complete_tasks.append(task)
+      else:
+        incomplete_tasks.append(task)
 
-        try:
-          task.process_result()
-        except recipe_api.StepFailure as e:
-          error_step = self.m.step('exception', None)
-          error_step.presentation.step_summary_text = str(e)
-          error_step.presentation.logs['exception'] = (
-              traceback.format_exc().splitlines())
-          task.attempts[-1].failure_reason = (
-              'exception during result processing')
+    passed_tasks = []
+    failed_tasks = []
+    if complete_tasks:
+      with self.m.step.nest('process results', status='last'):
+        for task in complete_tasks:
+          try:
+            task.process_result()
+          except recipe_api.StepFailure as e:
+            error_step = self.m.step('exception', None)
+            error_step.presentation.step_summary_text = str(e)
+            error_step.presentation.logs['exception'] = (
+                traceback.format_exc().splitlines())
+            task.attempts[-1].failure_reason = (
+                'exception during result processing')
 
-        if task.success:
-          passed_tasks.append(task)
-        else:
-          failed_tasks.append(task)
+          if task.success:
+            passed_tasks.append(task)
+          else:
+            failed_tasks.append(task)
 
-      # Add passing step at end so parent step always passes (since
-      # parent step has status='last'). Any errors will be shown when
-      # presenting results.
-      self.m.step('always pass', None)
+        # Add passing step at end so parent step always passes (since
+        # parent step has status='last'). Any errors will be shown when
+        # presenting results.
+        self.m.step('always pass', None)
 
     for list_name, task_list in [
         ('passed', passed_tasks),
@@ -459,8 +457,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
       summary.append('%d failed after max attempts' %
                      len(failed_after_max_attempts))
 
-    self.m.step.active_result.presentation.step_summary_text = ', '.join(
-        summary)
+    summary_presentation.step_summary_text = ', '.join(summary)
 
     return len(to_be_relaunched) + len(incomplete_tasks) + num_missed_by_collect
 
@@ -493,14 +490,18 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     if len(tasks) == 1:
       collect_timeout = None
 
+    for task in tasks:
+      if not task.max_attempts:
+        task.max_attempts = max_attempts
+
     with self.m.step.nest('launch/collect'), self.m.context(infra_steps=True):
       for i in itertools.count(0):
-        with self.m.step.nest(str(i)):
+        with self.m.step.nest(str(i)) as presentation:
           if not self._launch_and_collect(
               tasks=tasks,
-              max_attempts=max_attempts,
               collect_timeout=collect_timeout,
-              collect_output_dir=collect_output_dir):
+              collect_output_dir=collect_output_dir,
+              summary_presentation=presentation):
             break
 
     failed = [x for x in tasks if not x.success]
