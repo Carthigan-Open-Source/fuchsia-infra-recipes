@@ -564,7 +564,7 @@ class ToolchainContext(object):
 
         self._gn_args += [
             '''
-if (!defined(zircon_extra_args) { zircon_extra_args = {} }
+if (!defined(zircon_extra_args)) { zircon_extra_args = {} }
 zircon_extra_args.gcc_tool_dir = "%s"
 ''' % gcc_dir.join('bin')
         ]
