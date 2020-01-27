@@ -9,8 +9,8 @@ import json
 from cryptography.hazmat.backends import default_backend
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
-RELEASE_PKEY_PATH = 'RELEASE_PKEY_PATH'
-RELEASE_PUBKEY_PATH = 'RELEASE_PUBKEY_PATH'
+RELEASE_PKEY_PATH = '/etc/release_keys/release_key.pem'
+RELEASE_PUBKEY_PATH = '/etc/release_keys/release_key_pub.pem'
 
 
 def main():
@@ -22,16 +22,13 @@ def main():
   if not opts.archive_file or not os.path.exists(opts.archive_file):
     return
 
-  # Check that private key/public key env vars are set.
-  pkey_path = os.environ.get(RELEASE_PKEY_PATH)
-  pubkey_path = os.environ.get(RELEASE_PUBKEY_PATH)
-
-  if not pkey_path or not pubkey_path:
+  if (not os.path.exists(RELEASE_PKEY_PATH) or
+      not os.path.exists(RELEASE_PUBKEY_PATH)):
     return
+
   # Open the private key file
-  if pkey_path:
-    with open(pkey_path, 'rb') as f:
-      pkey_data = f.read()
+  with open(RELEASE_PKEY_PATH, 'rb') as f:
+    pkey_data = f.read()
   private_key = load_pem_private_key(pkey_data, None, default_backend())
 
   # Open and sign the archive.
