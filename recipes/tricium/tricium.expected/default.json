@@ -320,6 +320,17 @@
     "name": "get changed files"
   },
   {
+    "cmd": [
+      "git",
+      "check-attr",
+      "tricium",
+      "--",
+      "BUILD.gn"
+    ],
+    "cwd": "[START_DIR]/path/to/topaz",
+    "name": "check attr of BUILD.gn"
+  },
+  {
     "cmd": [],
     "name": "analyze BUILD.gn"
   },
@@ -1518,6 +1529,17 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
+  },
+  {
+    "cmd": [
+      "git",
+      "check-attr",
+      "tricium",
+      "--",
+      "hello.go"
+    ],
+    "cwd": "[START_DIR]/path/to/topaz",
+    "name": "check attr of hello.go"
   },
   {
     "cmd": [],

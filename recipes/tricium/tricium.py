@@ -110,6 +110,16 @@ def RunSteps(api, manifest, remote, cipd_packages):
         checkout_root.join('scripts', 'fx'))
     api.tricium_analyze.checkout = checkout
     for path in paths:
+      # TODO(haowei): fxb/44823 Call git-check-attr on all files at once to speed it up
+      attr_result = api.git(
+          'check-attr',
+          'tricium',
+          '--',
+          path,
+          name='check attr of %s' % path,
+          stdout=api.raw_io.output()).stdout.strip()
+      if attr_result.endswith(': unset'):
+        continue
       api.tricium_analyze(path)
 
   api.tricium.write_comments()
@@ -130,33 +140,28 @@ def GenTests(api):
       ref='refs/changes/12345/2',
   )
 
-  yield (api.test('default') +
-         try_build +
-         basic_properties +
-         api.properties(
-            analyses=['ClangFormat', 'GNFormat'],
-         ) +
-         changed_files_data(['BUILD.gn', 'hello.go']) +
-         api.step_data(
-        'analyze BUILD.gn.check file formatting',
-        api.raw_io.stream_output('BUILD.gn'),
-    )
-  ) # yapf: disable
+  yield (api.test('default') + try_build + basic_properties +
+         api.properties(analyses=['ClangFormat', 'GNFormat'],) +
+         changed_files_data(['BUILD.gn', 'hello.go']) + api.step_data(
+             'analyze BUILD.gn.check file formatting',
+             api.raw_io.stream_output('BUILD.gn'),
+         ))
 
-  yield (api.test('with_cipd_packages') +
-         try_build +
-         basic_properties +
+  yield (api.test('with_cipd_packages') + try_build + basic_properties +
          api.properties(
-            analyses=['GoFmt'],
-            cipd_packages=[{
-            'name': 'fuchsia/go/${platform}',
-            'version': 'goma',
-            'subdir': 'go',
-          }]
-         ) +
-         changed_files_data(['BUILD.gn', 'hello.go']) +
-         api.step_data(
-        'analyze hello.go.check file formatting',
-        api.raw_io.stream_output('hello.go'),
-    )
-  ) # yapf: disable
+             analyses=['GoFmt'],
+             cipd_packages=[{
+                 'name': 'fuchsia/go/${platform}',
+                 'version': 'goma',
+                 'subdir': 'go',
+             }]) + changed_files_data(['BUILD.gn', 'hello.go']) + api.step_data(
+                 'analyze hello.go.check file formatting',
+                 api.raw_io.stream_output('hello.go'),
+             ))
+
+  yield (api.test('attribute disable') + try_build + basic_properties +
+         api.properties(analyses=['ClangFormat', 'GNFormat'],) +
+         changed_files_data(['BUILD.gn', 'hello.go']) + api.step_data(
+             'check attr of BUILD.gn',
+             api.raw_io.stream_output('BUILD.gn: tricium: unset\n'),
+         ))
