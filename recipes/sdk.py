@@ -163,7 +163,7 @@ def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
 
   if not sdk_id:
     sdk_id = str(build.id)
-  properties = {'sdk_id': sdk_id}
+  properties = {'sdk_id': sdk_id, 'parent_id': sdk_id}
 
   sdk_schedule_reqs = []
 

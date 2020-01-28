@@ -764,7 +764,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       gn_args.append('build_info_board="%s"' % board_base)
 
     if sdk_id:
-      gn_args.append('sdk_id="%s"' % sdk_id)
+      gn_args.extend(['build_sdk_archives=true', 'sdk_id="%s"' % sdk_id])
 
     with self.m.step.nest('build'):
       return self._with_options(
