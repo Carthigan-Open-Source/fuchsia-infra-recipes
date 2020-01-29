@@ -307,7 +307,7 @@
       "-host",
       "https://foo-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"1cdae70e35c82b8964d4f6b4390c2228f4d8eef6\", \"input\": {\"message\": \"Change has been successfully rolled.\"}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"1cdae70e35c82b8964d4f6b4390c2228f4d8eef6\", \"input\": {\"message\": \"Change has been successfully rolled: http://go/roll-cl/2d72510e447ab60a9728aeea2362d8be2cbd7789\"}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -326,7 +326,7 @@
       "-host",
       "https://foo-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"98bd73cda7f11163b29928fa01f4126fdb9dced2\", \"input\": {\"message\": \"Change has been successfully rolled.\"}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"98bd73cda7f11163b29928fa01f4126fdb9dced2\", \"input\": {\"message\": \"Change has been successfully rolled: http://go/roll-cl/2d72510e447ab60a9728aeea2362d8be2cbd7789\"}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -345,7 +345,7 @@
       "-host",
       "https://foo-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"181ceb4aa58459721811061ab7f245bbf1353d18\", \"input\": {\"message\": \"Change has been successfully rolled.\"}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"181ceb4aa58459721811061ab7f245bbf1353d18\", \"input\": {\"message\": \"Change has been successfully rolled: http://go/roll-cl/2d72510e447ab60a9728aeea2362d8be2cbd7789\"}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -364,7 +364,7 @@
       "-host",
       "https://foo-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"0d9934e975eb29fe8202219215677ee627486cf1\", \"input\": {\"message\": \"Change has been successfully rolled.\"}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"0d9934e975eb29fe8202219215677ee627486cf1\", \"input\": {\"message\": \"Change has been successfully rolled: http://go/roll-cl/2d72510e447ab60a9728aeea2362d8be2cbd7789\"}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -383,7 +383,7 @@
       "-host",
       "https://foo-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"cee94c86beac7ce99beed23ed92a17a8db4099a7\", \"input\": {\"message\": \"Change has been successfully rolled.\"}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"cee94c86beac7ce99beed23ed92a17a8db4099a7\", \"input\": {\"message\": \"Change has been successfully rolled: http://go/roll-cl/2d72510e447ab60a9728aeea2362d8be2cbd7789\"}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -402,7 +402,7 @@
       "-host",
       "https://foo-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"bcec1416eac3cceb53ceb6cbd1a7cdcf526ebe3b\", \"input\": {\"message\": \"Change has been successfully rolled.\"}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"bcec1416eac3cceb53ceb6cbd1a7cdcf526ebe3b\", \"input\": {\"message\": \"Change has been successfully rolled: http://go/roll-cl/2d72510e447ab60a9728aeea2362d8be2cbd7789\"}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],

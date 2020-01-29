@@ -65,24 +65,25 @@ def RunSteps(api):
       source_repo, commit_range, step_name='log source repo')
 
   api.gerrit.host = gitiles_to_gerrit_host(source_repo)
+  roll_cl_url = 'http://go/roll-cl/%s' % commit.id
 
   with api.step.nest('comment successful roll'):
     change_id_regex = re.compile(r'^Change-Id:\s*(\w+)\s*$', re.MULTILINE)
-    for commit in source_log:
+    for rolled_commit in source_log:
       # Check for Change-Id in the commit message. If no Change-Id is in the
       # message then commenting will fail, so don't bother trying to comment.
       # We still pass revision hash into gerrit.set_review() because Change-Ids
       # are sometimes copied when cherry-picking and are less reliable than a
       # revision hash at uniquely identifying a CL.
-      if not change_id_regex.search(commit['message']):
+      if not change_id_regex.search(rolled_commit['message']):
         continue
 
-      revision = commit['id']
+      revision = rolled_commit['id']
       try:
         api.gerrit.set_review(
             'comment on %s' % revision,
             revision,
-            message='Change has been successfully rolled.',
+            message='Change has been successfully rolled: %s' % roll_cl_url,
             test_data=api.json.test_api.output({}),
         )
       except api.step.StepFailure:

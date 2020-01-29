@@ -150,7 +150,7 @@
       "-host",
       "https://foo-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"100000a\", \"input\": {\"message\": \"Change has been successfully rolled.\"}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"100000a\", \"input\": {\"message\": \"Change has been successfully rolled: http://go/roll-cl/2d72510e447ab60a9728aeea2362d8be2cbd7789\"}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -170,7 +170,7 @@
       "-host",
       "https://foo-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"100000b\", \"input\": {\"message\": \"Change has been successfully rolled.\"}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"100000b\", \"input\": {\"message\": \"Change has been successfully rolled: http://go/roll-cl/2d72510e447ab60a9728aeea2362d8be2cbd7789\"}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
