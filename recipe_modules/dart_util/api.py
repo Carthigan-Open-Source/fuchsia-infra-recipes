@@ -35,7 +35,7 @@ class DartApi(recipe_api.RecipeApi):
         args=['--debug'],
     )
 
-  def update_3p_packages(self, checkout_root, dry_run):
+  def update_3p_packages(self, checkout_root, dry_run=False):
     """Updates fuchsia's third-party dart packages.
 
     Args:
@@ -60,8 +60,7 @@ class DartApi(recipe_api.RecipeApi):
           repo_dir=packages_root,
           commit_message=commit_msg,
           dry_run=dry_run)
-      if rolled:
-        current_hash = self.m.git.get_hash()
+      current_hash = self.m.git.get_hash()
     self.m.step.active_result.presentation.logs['revision'] = [current_hash]
     return current_hash
 

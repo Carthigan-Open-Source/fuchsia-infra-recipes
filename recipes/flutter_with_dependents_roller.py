@@ -23,7 +23,15 @@ the source tree. If both conditions are true then it proceeds to roll
 new versions of projects and packages as described in the
 rolling_packages_projects parameter and using the versions from the
 orchestrator dependencies json file.
+
+Warning: If this recipe runs in dry mode it will still roll changes into
+fuchsia dart 3p repository but the fuchsia tree won't pin to the latest
+version. This is safe as the fuchsia dart 3p hash will be bumped only on a
+successful roll of all the other dependencies.
 """
+
+import copy
+import os
 
 from recipe_engine.config import List
 from recipe_engine.post_process import StepSuccess
@@ -34,7 +42,9 @@ DEPS = [
     'fuchsia/auto_roller',
     'fuchsia/buildbucket_util',
     'fuchsia/cipd_dependencies',
+    'fuchsia/dart_util',
     'fuchsia/debug_symbols',
+    'fuchsia/gitiles',
     'recipe_engine/archive',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
@@ -228,6 +238,7 @@ def RunSteps(api, project, manifests, locks, orchestrator_ref, owners,
   package_msg_template = '%s %s rolled from %s to %s'
   with api.step.nest('edit jiri manifests'):
     for package_project in rolling_packages_projects:
+      package_msg = ''
       if package_project['type'] == 'package':
         if package_project['name'] == orchestrator_package:
           expected_version = orchestrator_version_dict[
@@ -239,20 +250,54 @@ def RunSteps(api, project, manifests, locks, orchestrator_ref, owners,
             package_project['import_in'],
             packages=[(package_project['name'], expected_version)],
             name=package_project['name'])
-        old_version = changes['packages'][0]['old_version']
-        package_msg = package_msg_template % (
-            'package', package_project['name'], old_version, expected_version)
+        # Sometimes only a subset of packages are updated. In those cases
+        # the changes list is empty.
+        if changes['packages']:
+          old_version = changes['packages'][0]['old_version']
+          package_msg = package_msg_template % (
+              'package', package_project['name'], old_version, expected_version)
       else:
         expected_version = orchestrator_version_dict[
             package_project['version_tag']]
+        # We need to save dart/sdk version to update the dart
+        # plugins version later in this recipe.
+        if package_project['name'] == 'dart/sdk':
+          dart_sdk_revision = expected_version
         changes = api.jiri.edit_manifest(
             package_project['import_in'],
             name=package_project['name'],
             projects=[(package_project['name'], expected_version)])
-        old_version = changes['projects'][0]['old_revision']
-        package_msg = package_msg_template % (
-            'project', package_project['name'], old_version, expected_version)
-      package_msgs.append(package_msg)
+        # Sometimes only a subset of projects are updated. In those cases
+        # the changes list is empty.
+        if changes['projects']:
+          old_version = changes['projects'][0]['old_revision']
+          package_msg = package_msg_template % (
+              'project', package_project['name'], old_version, expected_version)
+      if package_msg:
+        package_msgs.append(package_msg)
+
+  # Roll dart internal plugins
+  sandbox_dir = api.path.mkdtemp('sandbox-flutter-dart')
+  dart_path = sandbox_dir.join('dart')
+  with api.step.nest('dart sdk checkout'):
+    api.dart_util.checkout(path=dart_path, revision=dart_sdk_revision)
+
+  with api.step.nest('dart third-party packages'):
+    checkout_root = api.path['start_dir'].join('integration')
+    api.dart_util.update_pkg_manifest(
+        path=dart_path, checkout_root=checkout_root)
+
+  # Update fuchsia's third-party dart packages, not to be confused with
+  # the previous updating of dart's own third-party packages.
+  manifest_repo = api.path['start_dir'].join('integration')
+  manifest_path = manifest_repo.join('fuchsia', 'topaz', 'topaz')
+  with api.step.nest('third-party dart packages'):
+    checkout_root = api.path['start_dir']
+    rolled_hash = api.dart_util.update_3p_packages(checkout_root=checkout_root)
+    changes = api.jiri.edit_manifest(
+        'integration/fuchsia/topaz/dart',
+        name='third_party/dart-pkg',
+        projects=[('third_party/dart-pkg', rolled_hash)])
 
   # Update lock files
   with api.step.nest('update jiri lock files'):
@@ -286,8 +331,10 @@ def RunSteps(api, project, manifests, locks, orchestrator_ref, owners,
         dry_run=dry_run,
     )
 
-  # Push debug symbols
-  if rolled and debug_symbol_gcs_buckets:
+  # Push debug symbols.
+  # If running on dry_run mode skip building and pushing debug symbols
+  # because the correct dependencies won't be available in the tree.
+  if rolled and debug_symbol_gcs_buckets and not dry_run:
     checkout_root = api.path['start_dir']
     api.debug_symbols.fetch_and_upload(
         project=project,
@@ -327,8 +374,8 @@ def GenTests(api):
       },
       'rolling_packages_projects': [
           {
-              'name': 'dart',
-              'type': 'package',
+              'name': 'dart/sdk',
+              'type': 'project',
               'import_in': 'fuchsia/prebuilts',
               'version_tag': 'dart_version'
           },
@@ -421,16 +468,36 @@ def GenTests(api):
       },
   ]
   yield (
-      api.test('orchestrator_dep_version_different_from_tree') +
+      api.test('orchestrator_dep_version_different_from_tree_dry_run') +
       default_properties + package_match_test_data +
       api.step_data('jiri package', api.jiri.package(jiri_package_test_data)) +
       api.step_data('read versions',
                     api.file.read_json(json_content=package_versions)) +
       api.step_data('jiri package (2)',
                     api.jiri.package(jiri_flutter_package_test_data_no_match)) +
-      api.auto_roller.dry_run_step_data() + api.buildbucket.build(
+      api.auto_roller.success_step_data() + api.buildbucket.build(
           api.buildbucket.ci_build_message(builder='flutter-dependents-roller'))
-      + api.jiri.read_manifest_element(
+      + api.auto_roller.success_step_data(
+          name='third-party dart packages.check for completion.check if done (0)'
+      ))
+
+  # Validate the build and upload debug symbols path.
+  props = copy.deepcopy(properties)
+  props['dry_run'] = False
+  no_dry_run_props = api.properties(**props)
+  yield (
+      api.test('orchestrator_dep_version_different_from_tree') +
+      no_dry_run_props + package_match_test_data +
+      api.step_data('jiri package', api.jiri.package(jiri_package_test_data)) +
+      api.step_data('read versions',
+                    api.file.read_json(json_content=package_versions)) +
+      api.step_data('jiri package (2)',
+                    api.jiri.package(jiri_flutter_package_test_data_no_match)) +
+      api.auto_roller.success_step_data() + api.buildbucket.build(
+          api.buildbucket.ci_build_message(builder='flutter-dependents-roller'))
+      + api.auto_roller.success_step_data(
+          name='third-party dart packages.check for completion.check if done (0)'
+      ) + api.jiri.read_manifest_element(
           api,
           'fuchsia/prebuilts',
           'package',
