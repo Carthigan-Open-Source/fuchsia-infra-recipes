@@ -1587,7 +1587,8 @@
     "cmd": [],
     "name": "run tests.attempt 0.all test results.all passed tests",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
     ]
   },
   {
@@ -1813,7 +1814,8 @@
     "cmd": [],
     "name": "run tests.attempt 1.all test results.all passed tests",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
     ]
   },
   {

@@ -1563,25 +1563,9 @@
     "cmd": [],
     "name": "run tests.attempt 0.all test results.all passed tests",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "run tests.attempt 0.all test results.all passed tests.fuchsia-pkg://fuchsia.com/hello",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@hello@@@",
-      "@@@STEP_LOG_END@stdio@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "run tests.attempt 0.all test results.all passed tests.fuchsia-pkg://fuchsia.com/goodbye",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdio@goodbye@@@",
-      "@@@STEP_LOG_END@stdio@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_TEXT@<br/>fuchsia-pkg://fuchsia.com/hello<br/>fuchsia-pkg://fuchsia.com/goodbye@@@",
+      "@@@STEP_SUMMARY_TEXT@2 passed tests@@@"
     ]
   },
   {

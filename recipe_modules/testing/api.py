@@ -3,9 +3,7 @@
 # found in the LICENSE file.
 
 import collections
-import copy
 import operator
-import time
 
 import attr
 
@@ -168,6 +166,26 @@ class FuchsiaTestResults(object):
             gn_label=test.label,
         )
     return summary
+
+  def present_tests(self, show_failures_in_red, show_passed):
+    for test, stdio in self.failed_test_outputs.iteritems():
+      step = self._api.step('failed: %s' % test, None)
+      step.presentation.logs['stdio'] = stdio.split('\n')
+      if show_failures_in_red:
+        step.presentation.status = self._api.step.FAILURE
+
+    # There's recipe overhead that makes step creation slow, which we mitigate
+    # by cramming all the passed tests into a single step. We also skip
+    # presenting stdio since it's generally only useful if the test failed.
+    with self._api.step.nest('all passed tests') as passed_tests_step:
+      passed_tests = self.passed_test_outputs
+      passed_tests_step.presentation.step_summary_text = ('%d passed tests' %
+                                                          len(passed_tests))
+      if show_passed:
+        # Start with a newline to prevent the first test from showing up on
+        # the same line as the step name.
+        passed_tests_step.presentation.step_text = ''.join(
+            '\n' + test_name for test_name in passed_tests)
 
   def upload_results(self, gcs_bucket, upload_to_catapult):
     """Upload select test results (e.g., coverage data) to a given GCS bucket."""
@@ -491,23 +509,8 @@ def create_task(api, *args, **kwargs):
         for name, path in test_results.summary.get('outputs', {}).iteritems():
           presentation.logs[name] = test_results.outputs[path].split('\n')
 
-        for test, output in test_results.failed_test_outputs.iteritems():
-          self._report_test_result(
-              test,
-              output,
-              passed=False,
-              show_failures_in_red=show_failures_in_red,
-          )
-
-        with self._api.step.nest('all passed tests') as passed_tests_step:
-          passed_tests = test_results.passed_test_outputs
-          passed_tests_step.presentation.step_summary_text = (
-              '%d passed tests' % len(passed_tests))
-          if show_passed:
-            # Start with a newline to prevent the first test from showing up on
-            # the same line as the step name.
-            passed_tests_step.presentation.step_text = ''.join(
-                '\n' + test_name for test_name in passed_tests)
+        test_results.present_tests(
+            show_failures_in_red=show_failures_in_red, show_passed=show_passed)
 
       for log_name in [
           self._api.testing_requests.SYSLOG_NAME,
@@ -518,19 +521,6 @@ def create_task(api, *args, **kwargs):
               name=log_name,
               path=attempt.result.outputs[log_name],
               step=presentation)
-
-    def _report_test_result(self,
-                            test,
-                            output,
-                            passed,
-                            show_failures_in_red=True):
-      if not passed:
-        test = 'failed: %s' % test
-      step_result = self._api.step(test, None)
-      if not passed:
-        step_result.presentation.logs['stdio'] = output.split('\n')
-        if show_failures_in_red:
-          step_result.presentation.status = self._api.step.FAILURE
 
     def _present_output_file(self, name, path, step):
       """Records file contents to the test results step's presentation."""
@@ -639,21 +629,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       output_str = test_results.outputs[output_path]
       presentation.logs[output_name] = output_str.split('\n')
 
-    for test, output in test_results.failed_test_outputs.iteritems():
-      self._report_test_result(test, output, passed=False)
-    with self.m.step.nest('all passed tests'):
-      for test, output in test_results.passed_test_outputs.iteritems():
-        self._report_test_result(test, output, passed=True)
-
-  def _report_test_result(self, test, output, passed):
-    name = test
-    if not passed:
-      # FlakeFetcher searches for the prefix "failed: " to find failed tests.
-      name = 'failed: ' + name
-    step_result = self.m.step(name, None)
-    step_result.presentation.logs['stdio'] = output.split('\n')
-    if not passed:
-      step_result.presentation.status = self.m.step.FAILURE
+    test_results.present_tests(show_failures_in_red=True, show_passed=True)
 
   def process_coverage(self, covargs_path, test_results, ids_txt, llvm_profdata,
                        llvm_cov, gcs_bucket):

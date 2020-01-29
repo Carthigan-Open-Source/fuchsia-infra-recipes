@@ -4038,7 +4038,8 @@
     "cmd": [],
     "name": "collect results for \"before\" revision.boot 1 of 2.all test results.all passed tests",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
     ]
   },
   {
@@ -4229,7 +4230,8 @@
     "cmd": [],
     "name": "collect results for \"before\" revision.boot 2 of 2.all test results.all passed tests",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
     ]
   },
   {
@@ -4435,7 +4437,8 @@
     "cmd": [],
     "name": "collect results for \"after\" revision.boot 1 of 2.all test results.all passed tests",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
     ]
   },
   {
@@ -4626,7 +4629,8 @@
     "cmd": [],
     "name": "collect results for \"after\" revision.boot 2 of 2.all test results.all passed tests",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
     ]
   },
   {
