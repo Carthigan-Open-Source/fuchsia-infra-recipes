@@ -163,7 +163,7 @@ def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
 
   if not sdk_id:
     sdk_id = str(build.id)
-  properties = {'sdk_id': sdk_id, 'parent_id': sdk_id}
+  subbuild_properties = {'sdk_id': sdk_id, 'parent_id': sdk_id}
 
   sdk_schedule_reqs = []
 
@@ -180,7 +180,7 @@ def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
     sdk_schedule_reqs.append(
         api.buildbucket.schedule_request(
             builder=builder_name,
-            properties=properties,
+            properties=subbuild_properties,
             # Leave unset to avoid overriding priority from configs.
             priority=None,
             # TODO(olivernewman): Swarming currently breaks if many builds are
@@ -231,13 +231,15 @@ def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
       pass
 
   image_builds = []
+  image_properties = {'sdk_id': sdk_id}
+
   if publish and companion_images:
     image_schedule_reqs = []
     for image_builder in [i['builder'] for i in companion_images]:
       image_schedule_reqs.append(
           api.buildbucket.schedule_request(
               builder=image_builder,
-              properties=properties,
+              properties=image_properties,
               # Leave unset to avoid overriding priority from configs.
               priority=None,
               # TODO(olivernewman): Swarming currently breaks if many builds
