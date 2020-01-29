@@ -282,7 +282,8 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
   # Must be done after testing.shard_requests() is called, because that
   # modifies the filesystem images. TODO(garymm,joshuaseaton): once legacy_qemu
   # code paths are removed, remove this comment as it will become false.
-  api.artifacts.upload('upload artifacts', build)
+  if spec.artifact_gcs_bucket:
+    api.artifacts.upload('upload artifacts', build)
 
 
 def GenTests(api):
