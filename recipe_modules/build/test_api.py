@@ -227,17 +227,12 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
     return self.m.testsharder.execute(
         step_name='create test shards', shards=shards)
 
-  def mock_zbi_test(self, target, with_devices=True):
-    zbi_test = {
+  def mock_zbi_test(self, target):
+    return {
         'cpu': target,
         'name': 'zbi-test-{}'.format(target),
         'type': 'zbi',
         'success_string': 'purple monkey dishwasher',
         'path': '../default.zircon/zbi-test-{}.zbi'.format(target),
+        'device_types': ['QEMU', 'AEMU', 'DEVICE_TYPE'],
     }
-    if with_devices:
-      zbi_test['device_types'] = [
-          'QEMU', 'AEMU',
-          'Intel NUC Kit NUC7i5DNHE' if target == 'x64' else 'Vim2'
-      ]
-    return zbi_test

@@ -1721,7 +1721,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"device_types\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"QEMU\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"AEMU\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"Vim2\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"DEVICE_TYPE\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"zbi-test-arm64\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/zbi-test-arm64.zbi\", @@@",

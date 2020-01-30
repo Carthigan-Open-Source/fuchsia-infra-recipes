@@ -69,7 +69,7 @@ PROPERTIES = {
     'variants':
         Property(kind=List(basestring), help='Variants to use'),
     'allowed_device_types':
-        Property(kind=List(basestring), help='Allowed device types to run on')
+        Property(kind=List(basestring), help='Allowed device types to run on'),
 }
 
 
@@ -96,21 +96,20 @@ def create_task(api, **kwargs):
   class Task(api.swarming_retry.TriggeredTask):
 
     def __init__(self, api, name, zbi_test, checkout_root, gn_results,
-                 target_cpu, device_type, deprecated, **kwargs):
+                 target_cpu, device_type, **kwargs):
       super(Task, self).__init__(api=api, name=name, request=None, **kwargs)
       self._checkout_root = checkout_root
       self._gn_results = gn_results
       self._target_cpu = target_cpu
       self._zbi_test = copy.deepcopy(zbi_test)
       self._device_type = device_type
-      self._deprecated = deprecated
 
-      if deprecated:
-        self._create_deprecated_request()
+      if api.emu.is_emulator_type(device_type):
+        self._create_emu_request()
       else:
-        self._create_request()
+        self._create_device_request()
 
-    def _create_deprecated_request(self):
+    def _create_emu_request(self):
       isolate_tree = api.file.symlink_tree(
           root=self._api.path.mkdtemp('isolate'))
       isolate_tree.register_link(
@@ -186,7 +185,7 @@ def create_task(api, **kwargs):
           .with_cipd_ensure_file(ensure_file)
       )  # yapf: disable
 
-    def _create_request(self):
+    def _create_device_request(self):
       isolate_tree = api.file.symlink_tree(
           root=self._api.path.mkdtemp('isolate'))
       isolate_tree.register_link(
@@ -195,91 +194,34 @@ def create_task(api, **kwargs):
           linkname=isolate_tree.root.join(
               os.path.basename(self._zbi_test['path'])))
 
-      is_emu_type = api.emu.is_emulator_type(self._device_type)
-
-      test_bot_cpu = 'x64'
-      if is_emu_type:
-        test_bot_cpu = self._target_cpu
-
-      tools = ['botanist', 'seriallistener']
-      if not is_emu_type:
-        tools.append('bootserver_new')
-      for tool in tools:
+      for tool in ('botanist', 'seriallistener', 'bootserver_new'):
         isolate_tree.register_link(
-            target=self._gn_results.tool(tool, test_bot_cpu),
+            target=self._gn_results.tool(tool, 'x64'),
             linkname=isolate_tree.root.join(tool),
         )
 
-      # TODO(IN-1420) botanist expects test to be named 'zircon-a'
-      self._zbi_test['name'] = 'zircon-a'
-      self._zbi_test['path'] = os.path.basename(self._zbi_test['path'])
-
       image_manifest_path = isolate_tree.root.join(IMAGES_JSON)
       image_manifest = [self._zbi_test]
-      if is_emu_type:
-        qemu_kernel = copy.deepcopy([
-            image for image in self._gn_results.image_manifest
-            if image['name'] == QEMU_KERNEL_NAME
-        ][0])
-
-        qemu_kernel_basename = api.path.basename(qemu_kernel['path'])
-        isolate_tree.register_link(
-            target=self._gn_results.fuchsia_build_dir.join(qemu_kernel['path']),
-            linkname=isolate_tree.root.join(qemu_kernel_basename))
-        qemu_kernel['path'] = qemu_kernel_basename
-        image_manifest += [qemu_kernel]
       self._api.file.write_json(
           'write image manifest', image_manifest_path, image_manifest, indent=2)
 
       ensure_file = self._api.cipd.EnsureFile()
 
-      if self._device_type == 'AEMU':
-        self._api.emu.add_aemu_to_ensure_file(ensure_file, subdir='aemu/bin')
-      elif self._device_type == 'QEMU':
-        self._api.emu.add_qemu_to_ensure_file(ensure_file, subdir='qemu')
-
       config = BOTANIST_DEVICE_CONFIG
       dimensions = {
           'pool': 'fuchsia.tests',
+          'device_type': self._device_type,
+          'serial': '1',
       }
-      if is_emu_type:
-        dimensions.update({
-            'os': 'Debian',
-            'cpu': self._zbi_test['cpu'],
-            'kvm': '1',
-        })
-        config = './qemu.json'
-        qemu_config = [{
-            'type': self._device_type.lower(),
-            'path': './%s/bin' % self._device_type.lower(),
-            'target': self._zbi_test['cpu'],
-            'cpu': 4,
-            'memory': 4096,
-            'kvm': True,
-        }]
-        self._api.file.write_json(
-            'write qemu config',
-            isolate_tree.root.join('qemu.json'),
-            qemu_config,
-            indent=2)
-      else:
-        dimensions.update({
-            'device_type': self._device_type,
-            'serial': '1',
-        })
 
-      cmd = []
-      # In the device case, we have a tool 'catalyst' that prepares and manages
-      # the environment.
-      if not is_emu_type:
-        ensure_file.add_package('fuchsia/infra/catalyst/${platform}',
-                                CATALYST_CIPD_REVISION)
-        cmd.extend([
-          './catalyst',
-          '-images', IMAGES_JSON,
-          '-bootserver', './bootserver_new',
-          '-config', CATALYST_DEVICE_CONFIG,
-        ])  # yapf: disable
+      ensure_file.add_package('fuchsia/infra/catalyst/${platform}',
+                              CATALYST_CIPD_REVISION)
+      cmd = [
+        './catalyst',
+        '-images', IMAGES_JSON,
+        '-bootserver', './bootserver_new',
+        '-config', CATALYST_DEVICE_CONFIG,
+      ]  # yapf: disable
 
       # Construct the botanist command
       cmd.extend([
@@ -292,9 +234,7 @@ def create_task(api, **kwargs):
           '-netboot',
           './seriallistener',
           '-timeout', '5m',
-          # If of emulator_type, then we are already redirecting serial to
-          # stdout. Do not double redirect.
-          '-stdout=%s' % (not is_emu_type),
+          '-stdout=true'
           '-success-str', self._zbi_test['success_string'],
       ]) # yapf: disable
 
@@ -349,11 +289,8 @@ def create_task(api, **kwargs):
         # process in the system, and then the system shuts down) we can't
         # collect an exit code or nicely structured output, so we have to
         # search the output for a hard-coded string to detect success.
-
-        # TODO(mohrr) abstract this out because qemu and devices will
-        # differ.
-        if self._deprecated and self._zbi_test[
-            'success_string'] not in result.output:
+        is_emu_type = self._api.emu.is_emulator_type(self._device_type)
+        if is_emu_type and self._zbi_test['success_string'] not in result.output:
           attempt.failure_reason = 'failed to find success string'
 
     def present_attempt(self, task_step, attempt, **kwargs):
@@ -406,8 +343,6 @@ def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
 
   tasks = []
   for name, zbi_test in gn_results.zbi_tests.iteritems():
-    # TODO(ihuh): Remove once device_types are added to zbi_tests.
-    deprecated = len(zbi_test.get('device_types', [])) == 0
     allowed = set(allowed_device_types)
     specified = set(zbi_test.get('device_types', ['QEMU']))
     device_types = allowed.intersection(specified)
@@ -424,7 +359,6 @@ def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
                 gn_results=gn_results,
                 target_cpu=target_cpu,
                 device_type=device_type,
-                deprecated=deprecated,
             ))
 
   output_dir = api.path.mkdtemp('swarming')
@@ -437,17 +371,9 @@ def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
 def GenTests(api):
 
   def test(name, zbi_test, status, output):
-    deprecated = False
-    if 'device_types' not in zbi_test:
-      deprecated = True
-      device_type = 'QEMU'
-      full_name = '%s-%s-%s' % (name, zbi_test['cpu'], device_type)
-      device_types = [device_type]
-    else:
-      full_name = '%s-%s' % (name, zbi_test['cpu'])
-      device_types = zbi_test['device_types']
+    device_types = zbi_test.get('device_types', ['QEMU'])
 
-    test = api.status_check.test(full_name, status=status)
+    test = api.status_check.test(name, status=status)
     test += api.buildbucket.ci_build(
         git_repo='https://fuchsia.googlesource.com/fuchsia')
 
@@ -463,7 +389,8 @@ def GenTests(api):
                           api.json.output([zbi_test]))
 
     def get_task_data(task_name, device_type, task_id, output):
-      if zbi_test['success_string'] not in output and not deprecated:
+      if device_type not in ['QEMU', 'AEMU'
+                            ] and zbi_test['success_string'] not in output:
         return api.swarming_retry.failed_task(
             task_name, task_id=task_id, output=output)
       return api.swarming_retry.passed_task(
@@ -494,18 +421,19 @@ def GenTests(api):
 
   for cpu in ['arm64', 'x64']:
     zbi_test = api.build.mock_zbi_test(cpu)
+    success_string = zbi_test['success_string']
     yield (
-        test('pass', zbi_test, 'success', [zbi_test['success_string']]) +
+        test(cpu + '-pass', zbi_test, 'success', [success_string]) +
         api.post_process(StatusSuccess)
     )  # yapf: disable
 
     yield (
-        test('fail', zbi_test, 'failure', ['not success', 'not success']) +
+        test(cpu + '-fail', zbi_test, 'failure', ['not success', 'not success']) +
         api.post_process(StatusFailure)
     )  # yapf: disable
 
     yield (
-        test('flake', zbi_test, 'success', ['not success', zbi_test['success_string']]) +
+        test(cpu + '-flake', zbi_test, 'success', ['not success', success_string]) +
         api.post_process(StatusSuccess)
     )  # yapf: disable
 
@@ -514,13 +442,6 @@ def GenTests(api):
     # success string is not present.
     output = zbi_test['success_string'] + 'KERNEL PANIC'
     yield (
-        test('kernel_panic', zbi_test, 'failure', [output, output]) +
+        test(cpu + 'kernel_panic', zbi_test, 'failure', [output, output]) +
         api.post_process(StatusFailure)
     )  # yapf: disable
-
-  # TODO(ihuh): Remove when device_types are added to zbi_tests.
-  zbi_test = api.build.mock_zbi_test('arm64', with_devices=False)
-  yield (
-      test('pass', zbi_test, 'success', ['not success', zbi_test['success_string']]) +
-      api.post_process(StatusSuccess)
-  )  # yapf: disable
