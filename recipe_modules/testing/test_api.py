@@ -188,25 +188,24 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     if shard_name:
       base_name = 'launch/collect.%d.process results.%s' % (iteration,
                                                             shard_name)
-      step_name = base_name + '.extract'
-      summary_name = base_name + '.read summary.json'
-      extract_name = base_name + '.get extracted files'
+      summary_step_name = base_name + '.read summary.json'
+      extract_step_name = base_name + '.get extracted files'
     else:
-      step_name = 'extract results'
-      summary_name = 'all test results.read summary.json'
-      extract_name = 'get extracted files'
+      summary_step_name = 'all test results.read summary.json'
+      extract_step_name = 'get extracted files'
       if enable_retries:
-        step_name = 'run tests.attempt %d.%s' % (iteration, step_name)
-        summary_name = 'run tests.attempt %d.%s' % (iteration, summary_name)
-        extract_name = 'run tests.attempt %d.%s' % (iteration, extract_name)
+        summary_step_name = 'run tests.attempt %d.%s' % (iteration,
+                                                         summary_step_name)
+        extract_step_name = 'run tests.attempt %d.%s' % (iteration,
+                                                         extract_step_name)
     if output_dir_contents is None:
       output_dir_contents = self._output_dir_contents(
           failure=failure, tests_json=tests_json, qemu=qemu)
-    steps = self.step_data(extract_name,
+    steps = self.step_data(extract_step_name,
                            self.m.file.listdir(output_dir_contents.keys()))
     if 'summary.json' in output_dir_contents:
       steps += self.step_data(
-          summary_name,
+          summary_step_name,
           self.m.file.read_text(output_dir_contents['summary.json']))
     return steps
 
