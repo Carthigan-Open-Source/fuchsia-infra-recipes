@@ -831,7 +831,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     def launch():
       with self.m.context(infra_steps=True):
         return self.m.swarming.trigger(
-            'trigger 1 task', [task], cancel_extra_tasks=True)
+            'trigger 1 task', [task])
 
     def collect(request_metadata):
       with self.m.context(infra_steps=True):

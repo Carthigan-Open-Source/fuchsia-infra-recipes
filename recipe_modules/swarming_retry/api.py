@@ -212,7 +212,7 @@ class TriggeredTask(Task):
   def launch(self):
     assert self._request
     metadata = self._api.swarming.trigger(
-        'trigger', [self._request], cancel_extra_tasks=True)
+        'trigger', [self._request])
     assert len(metadata) == 1
     metadata = metadata[0]
 
