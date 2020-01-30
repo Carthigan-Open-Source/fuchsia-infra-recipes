@@ -179,6 +179,7 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
           ninja_targets=ninja_targets,
           board=board,
           product=product,
+          pave=pave,
       )
       if debug_symbol_gcs_bucket:
         build.upload_debug_symbols(

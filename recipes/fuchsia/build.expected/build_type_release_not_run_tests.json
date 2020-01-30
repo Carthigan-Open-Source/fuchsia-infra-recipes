@@ -562,6 +562,14 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"zircon-r\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"zircon-r.zbi\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"zbi\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bootserver_pave_zedboot\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"--zircona\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"zircon-r\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"zedboot.zbi\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"type\": \"zbi\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -1755,14 +1763,12 @@
       "build/images:system_snapshot",
       "build/images:updates",
       "bundles:infratools",
-      "fuchsia.esp.blk",
       "fuchsia.zbi",
       "fvm.blk",
-      "fvm.sparse.blk",
       "ids.txt",
       "multiboot.bin",
       "netboot.zbi",
-      "zircon-r.zbi"
+      "zedboot.zbi"
     ],
     "name": "build.build fuchsia.ninja.fuchsia",
     "~followup_annotations": [

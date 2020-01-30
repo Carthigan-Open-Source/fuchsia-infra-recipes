@@ -139,6 +139,11 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         'type': 'zbi',
         'path': 'zircon-r.zbi',
         'bootserver_pave': ['--zircon-r'],
+    }, {
+        'name': 'zircon-r',
+        'type': 'zbi',
+        'path': 'zedboot.zbi',
+        'bootserver_pave_zedboot': ['--zircona'],
     }])
 
   def mock_test_spec_manifest(self):

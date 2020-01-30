@@ -460,6 +460,14 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"zircon-r\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"zircon-r.zbi\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"zbi\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bootserver_pave_zedboot\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"--zircona\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"zircon-r\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"zedboot.zbi\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"type\": \"zbi\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -1657,7 +1665,7 @@
       "fvm.sparse.blk",
       "ids.txt",
       "multiboot.bin",
-      "netboot.zbi",
+      "zedboot.zbi",
       "zircon-r.zbi"
     ],
     "name": "build.build fuchsia.ninja.fuchsia",

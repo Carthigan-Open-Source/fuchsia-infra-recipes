@@ -75,6 +75,8 @@ RELEASE_PUBKEY_FILENAME = 'publickey.pem'
 # to be consumed by testsharder.
 DURATION_FILES_DIR = 'integration/infra/test_durations'
 
+QEMU_IMAGES = ('qemu-kernel', 'zircon-a', STORAGE_FULL)
+
 
 class FuchsiaBuildResults(object):
   """Represents a completed build of Fuchsia."""
@@ -653,6 +655,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 build_spec,
                 checkout,
                 collect_build_metrics,
+                pave,
                 sdk_id=None,
                 gcs_bucket=None):
     """Builds Fuchsia from a Jiri checkout
@@ -662,6 +665,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       checkout (CheckoutApi.CheckoutResults): The Fuchsia checkout.
       collect_build_metrics (bool): Whether to upload build metrics to cloud
         storage.
+      pave (bool): Whether the images produced by the build will be paved to
+        the target device.
       sdk_id (str): If specified, set sdk_id in GN.
       gcs_bucket (str or None): The GCS bucket to upload results to, if set.
 
@@ -706,6 +711,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         build_images=not build_spec.exclude_images,
         archives_to_build=tuple(archives_to_build),
         gcs_bucket=gcs_bucket,
+        pave=pave,
     )
 
   def with_options(self,
@@ -725,7 +731,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                    build_host_tests=False,
                    build_images=True,
                    archives_to_build=(),
-                   gcs_bucket=None):
+                   gcs_bucket=None,
+                   pave=True):
     """Builds Fuchsia from a Jiri checkout.
 
     Args:
@@ -750,6 +757,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       archives_to_build (seq(str)): A tuple of canonical names of archives to
         build.
       gcs_bucket (str): GCS bucket name to upload build results to.
+      pave (bool): Whether the resulting images will be paved (vs. netbooted).
 
     Returns:
       A FuchsiaBuildResults, representing the recently completed build.
@@ -792,6 +800,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           build_images=build_images,
           archives_to_build=archives_to_build,
           gcs_bucket=gcs_bucket,
+          pave=pave,
       )
 
   def _run_ninja(self, step_name, build_dir, ninja_targets, jobs, build_id,
@@ -1023,7 +1032,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         targets.append(path)
 
     if build_images:
-      image_filter = image_filter or (lambda image: True)
       filtered_image_manifest = filter(image_filter, gn_results.image_manifest)
       for image in filtered_image_manifest:
         append_target(image['path'])
@@ -1065,7 +1073,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     packages, universe_packages, variants, gn_args,
                     ninja_targets, board, product, collect_build_metrics,
                     build_host_tests, build_images, archives_to_build,
-                    gcs_bucket):
+                    gcs_bucket, pave):
     with self.m.step.nest('build fuchsia'):
       gn_results = self.gen(
           checkout_root=checkout_root,
@@ -1080,18 +1088,18 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           product=product,
           record_tracelogs=collect_build_metrics)
 
-      def image_filter(image):
-        name = image['name']
+      def used_for_testing(image):
         # If an image is used in paving or netbooting, its manifest entry will
-        # specify what flags to pass to the bootserver when doing so;
-        # conversely, if these arguments are present, we know the image is
-        # needed for this.
-        used_for_testing = (
-            image.get('bootserver_pave', []) or  # used to pave
-            image.get('bootserver_netboot', []) or  # used to netboot
-            name in ['qemu-kernel', STORAGE_FULL]  # used for qemu
-        )
-        return used_for_testing
+        # specify what flags to pass to the bootserver when doing so.
+        if 'bootserver_pave_zedboot' in image:  # Used by catalyst.
+          return True
+        elif pave and 'bootserver_pave' in image:  # Used for paving.
+          return True
+        elif not pave and 'bootserver_netboot' in image:  # Used for netboot.
+          return True
+        elif image['name'] in QEMU_IMAGES:  # Used for QEMU.
+          return True
+        return False
 
       images = {}
       ninja_targets = copy.copy(ninja_targets)
@@ -1100,7 +1108,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         images = {
             image['name']: image
             for image in gn_results.image_manifest
-            if image_filter(image)
+            if used_for_testing(image)
         }
         # ids.txt is needed for symbolization.
         ninja_targets.append('ids.txt')
@@ -1130,7 +1138,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           gcs_bucket=gcs_bucket,
           targets=ninja_targets,
           build_images=build_images,
-          image_filter=image_filter,
+          image_filter=used_for_testing,
           archives_to_build=archives_to_build,
           build_host_tests=build_host_tests,
       )

@@ -141,6 +141,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
       spec.build,
       checkout,
       collect_build_metrics,
+      pave=spec.test.pave,
       sdk_id=sdk_id,
       gcs_bucket=spec.gcs_bucket)
 
@@ -298,7 +299,8 @@ def GenTests(api):
                 run_tests=True,
                 test_in_shards=True,
                 gcs_bucket=None,
-                debug_symbol_gcs_bucket='debug-symbols'):
+                debug_symbol_gcs_bucket='debug-symbols',
+                pave=True):
     test_spec = None
     if run_tests:
       test_spec = Fuchsia.Test(
@@ -312,6 +314,7 @@ def GenTests(api):
           swarming_io_timeout_secs=5 * 60,
           default_service_account='service_account',
           targets_serial=True,
+          pave=pave,
       )
 
     spec = Fuchsia(
@@ -430,5 +433,5 @@ def GenTests(api):
 
   yield (api.checkout.test('not_test_in_shards') +
          api.build.test('', create_shards=False) +
-         spec_data(run_tests=True, test_in_shards=False) +
+         spec_data(run_tests=True, test_in_shards=False, pave=True) +
          api.properties(**properties))
