@@ -957,7 +957,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       return self.GNResults(self.m, fuchsia_build_dir, export_compdb)
 
   def ninja(self,
-            checkout_root,
             gn_results,
             targets=(),
             zircon_targets=(),
@@ -975,7 +974,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     through GNResults - in determining what to run.
 
     Args:
-      checkout_root (str): The fuchsia checkout root.
       gn_results (GNResults): GN gen results.
       targets (seq(str)): Fuchsia ninja targets.
       zircon_targets (seq(str)): Zircon ninja targets.
@@ -1120,7 +1118,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                                    'breakpad_symbols.tar.gz'))
 
       self.ninja(
-          checkout_root=checkout_root,
           gn_results=gn_results,
           gcs_bucket=gcs_bucket,
           targets=ninja_targets,

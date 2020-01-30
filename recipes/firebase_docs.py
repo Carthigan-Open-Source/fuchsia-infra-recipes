@@ -356,10 +356,7 @@ def RunSteps(api, dry_run, manifest, remote, target, build_type, packages,
       export_compdb=True,
   )
 
-  api.build.ninja(
-      checkout_root=checkout.root_dir,
-      gn_results=gn_results,
-  )
+  api.build.ninja(gn_results=gn_results)
 
   out_dir = api.path['start_dir'].join('docs_out')
   docs_dir = api.path['start_dir'].join('firebase')

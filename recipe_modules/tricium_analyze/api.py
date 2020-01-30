@@ -120,7 +120,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
       if 'FidlLint' not in self._analyses_run and 'FidlFormat' not in self._analyses_run:
         # Build the tool.
         self.m.build.ninja(
-            checkout_root=self.checkout.root_dir,
             gn_results=self._gn_results,
             zircon_targets=['tools'],
             build_canonical_zircon_targets=False,
@@ -219,7 +218,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
       if 'FidlLint' not in self._analyses_run and 'FidlFormat' not in self._analyses_run:
         # Build the tool.
         self.m.build.ninja(
-            checkout_root=self.checkout.root_dir,
             gn_results=self._gn_results,
             zircon_targets=['tools'],
             build_canonical_zircon_targets=False,
@@ -319,7 +317,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
     with self.m.step.nest('clang-tidy'):
       self.m.build.ninja(
-          checkout_root=self.checkout.root_dir,
           gn_results=self._gn_results,
           zircon_targets=['tools'],
           build_canonical_zircon_targets=False,

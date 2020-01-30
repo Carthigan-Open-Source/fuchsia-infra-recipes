@@ -249,7 +249,6 @@ def fetch_and_upload_debug_symbols(api, project, import_in, remote, project_dir,
         str(gn_results.fuchsia_build_dir),
     )
     api.build.ninja(
-        checkout_root=api.path['start_dir'],
         gn_results=gn_results,
         build_zircon=False,
         targets=[upload_debug_symbols_target],

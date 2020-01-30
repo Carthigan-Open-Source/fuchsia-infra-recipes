@@ -180,7 +180,6 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
   gn_results.zbi_tests  # pylint: disable=pointless-statement
 
   api.build.ninja(
-      checkout_root=api.path['start_dir'],
       gn_results=gn_results,
       build_generated_sources=True,
       build_zbi_tests=True,

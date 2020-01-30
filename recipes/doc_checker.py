@@ -51,7 +51,6 @@ def RunSteps(api, remote, manifest):
     )
 
     api.build.ninja(
-        checkout_root=checkout_root_dir,
         gn_results=gn_results,
         targets=[doc_checker_output_path],
         # Skip building zircon since it is unnecessary

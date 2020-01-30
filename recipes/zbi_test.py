@@ -397,7 +397,6 @@ def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
     )
 
     api.build.ninja(
-        checkout_root=checkout.root_dir,
         gn_results=gn_results,
         targets=['bundles:infratools'],
         build_zbi_tests=True,

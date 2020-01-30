@@ -56,7 +56,6 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
           str(gn_results.fuchsia_build_dir),
       )
       self.m.build.ninja(
-          checkout_root=checkout_root,
           gn_results=gn_results,
           build_zircon=False,
           targets=[upload_debug_symbols_target],
