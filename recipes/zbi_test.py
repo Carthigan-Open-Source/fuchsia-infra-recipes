@@ -57,7 +57,7 @@ QEMU_KERNEL_NAME = 'qemu-kernel'
 BOTANIST_LOG_LEVEL = 'debug'
 
 # The version of catalyst to use.
-CATALYST_CIPD_REVISION = "git_revision:12ba48e4eea05053e01e834502042a8c710bdc99"
+CATALYST_CIPD_REVISION = 'git_revision:51c3efb46b83a76540ffda4f181eb7c2548aa9ec'
 
 PROPERTIES = {
     'manifest':
@@ -223,6 +223,8 @@ def create_task(api, **kwargs):
         '-images', IMAGES_JSON,
         '-bootserver', './bootserver_new',
         '-config', CATALYST_DEVICE_CONFIG,
+        # Prevents catalyst from expecting unsupplied images (e.g., zedboot).
+        '-disable-reboot-server',
       ]  # yapf: disable
 
       # Construct the botanist command
@@ -236,7 +238,7 @@ def create_task(api, **kwargs):
           '-netboot',
           './seriallistener',
           '-timeout', '5m',
-          '-stdout=true'
+          '-stdout',
           '-success-str', self._zbi_test['success_string'],
       ]) # yapf: disable
 
