@@ -669,14 +669,22 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       A FuchsiaBuildResults, representing the build.
     """
     archives_to_build = []
-    # If we are not building images, then we need not build package-related
-    # targets.
-    if not build_spec.exclude_images:
-      archives_to_build.extend(['archive', 'package-archive'])
-    if build_spec.include_breakpad_symbols:
-      archives_to_build.append('breakpad-symbol-archive')
-    if build_spec.include_symbol_archive:
-      archives_to_build.append('symbol-archive')
+    ninja_targets = build_spec.ninja_targets
+
+    # TODO(fxb/43568): Remove once it is always false.
+    if build_spec.include_archives:
+      # If we are not building images, then we need not build package-related
+      # targets.
+      if not build_spec.exclude_images:
+        archives_to_build.extend(['archive', 'package-archive'])
+      if build_spec.include_breakpad_symbols:
+        archives_to_build.append('breakpad-symbol-archive')
+      if build_spec.include_symbol_archive:
+        archives_to_build.append('symbol-archive')
+    elif not build_spec.exclude_images:
+      # This will build the amber-files tree that was included in the
+      # package-archive.
+      ninja_targets.append('build/images:updates')
 
     build_dir = checkout.root_dir.join('out')
 
@@ -690,7 +698,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         variants=build_spec.variants,
         gn_args=build_spec.gn_args,
         sdk_id=sdk_id,
-        ninja_targets=list(build_spec.ninja_targets),
+        ninja_targets=ninja_targets,
         board=build_spec.board,
         product=build_spec.product,
         collect_build_metrics=collect_build_metrics,

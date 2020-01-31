@@ -118,6 +118,11 @@ PROPERTIES = {
             default=False),
     'sdk_id':
         Property(kind=str, help='sdk_id to set in GN', default='sdk-id'),
+    'include_archives':
+        Property(
+            kind=bool,
+            help='Whether to include archives in the build',
+            default=True),
 }
 
 
@@ -125,7 +130,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
              gn_args, ninja_targets, board, product, gcs_bucket,
              debug_symbol_gcs_bucket, checkout_snapshot, release_version,
              extract_artifacts, include_breakpad_symbols,
-             include_symbol_archive, exclude_images, sdk_id):
+             include_symbol_archive, exclude_images, sdk_id, include_archives):
   checkout = api.checkout.CheckoutResults(
       api=api,
       root_dir=api.path['start_dir'],
@@ -149,6 +154,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
       # we frequently exclude images when we're not running tests.
       run_tests=not exclude_images,
       product=product,
+      include_archives=include_archives,
       include_breakpad_symbols=include_breakpad_symbols,
       include_symbol_archive=include_symbol_archive,
       exclude_images=exclude_images,
@@ -242,7 +248,8 @@ def GenTests(api):
   # Test cases that run no tests.
   yield api.build.test('default')
 
-  yield api.build.test('default_cq', tryjob=True)
+  yield api.build.test(
+      'default_cq', properties={'include_archives': False}, tryjob=True)
 
   yield (
       # A subbuild should use the duration file corresponding to its parent
