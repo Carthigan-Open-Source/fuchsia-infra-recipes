@@ -1939,7 +1939,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"name\": \"zbi-test-x64\", \n    \"device_types\": [\n      \"QEMU\", \n      \"AEMU\", \n      \"DEVICE_TYPE\"\n    ], \n    \"success_string\": \"purple monkey dishwasher\", \n    \"path\": \"../default.zircon/zbi-test-x64.zbi\", \n    \"type\": \"zbi\", \n    \"cpu\": \"x64\"\n  }\n]",
+      "[\n  {\n    \"name\": \"zbi-test-x64\", \n    \"device_types\": [\n      \"QEMU\", \n      \"AEMU\", \n      \"DEVICE_TYPE\"\n    ], \n    \"success_string\": \"purple monkey dishwasher\", \n    \"path\": \"zbi-test-x64.zbi\", \n    \"type\": \"zbi\", \n    \"cpu\": \"x64\"\n  }\n]",
       "[CLEANUP]/isolate_tmp_4/images.json"
     ],
     "infra_step": true,
@@ -1955,7 +1955,7 @@
       "@@@STEP_LOG_LINE@images.json@      \"DEVICE_TYPE\"@@@",
       "@@@STEP_LOG_LINE@images.json@    ], @@@",
       "@@@STEP_LOG_LINE@images.json@    \"success_string\": \"purple monkey dishwasher\", @@@",
-      "@@@STEP_LOG_LINE@images.json@    \"path\": \"../default.zircon/zbi-test-x64.zbi\", @@@",
+      "@@@STEP_LOG_LINE@images.json@    \"path\": \"zbi-test-x64.zbi\", @@@",
       "@@@STEP_LOG_LINE@images.json@    \"type\": \"zbi\", @@@",
       "@@@STEP_LOG_LINE@images.json@    \"cpu\": \"x64\"@@@",
       "@@@STEP_LOG_LINE@images.json@  }@@@",

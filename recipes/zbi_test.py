@@ -193,6 +193,8 @@ def create_task(api, **kwargs):
               self._zbi_test['path']),
           linkname=isolate_tree.root.join(
               os.path.basename(self._zbi_test['path'])))
+      # We isolate the ZBI to the root of the directory to be isolated.
+      self._zbi_test['path'] = os.path.basename(self._zbi_test['path'])
 
       for tool in ('botanist', 'seriallistener', 'bootserver_new'):
         isolate_tree.register_link(
