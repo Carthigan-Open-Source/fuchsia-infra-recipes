@@ -296,7 +296,7 @@ def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
         ])
 
   # Generate a Bazel workspace along with its tests.
-  # These tests are being run for every SDK flavor.
+  # These tests are being run for every SDK type.
   generate_bazel_path = checkout.root_dir.join('scripts', 'sdk', 'bazel',
                                                'generate.py')
   sdk_dir = api.path['cleanup'].join('sdk-bazel')
@@ -329,7 +329,7 @@ def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
 
     with api.macos_sdk():
       api.python(
-          'run bazel tests',
+          'run tests',
           test_workspace_dir.join('run.py'),
           args=[
               '--output_user_root',
@@ -338,27 +338,6 @@ def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
               bazel_path,
           ],
       )
-
-  # Generate a GN workspace along with its tests.
-  # These tests are being run for every SDK flavor.
-    generate_gn_path = checkout.root_dir.join('scripts', 'sdk', 'gn',
-                                              'generate.py')
-    sdk_dir = api.path['cleanup'].join('sdk-gn')
-    test_workspace_dir = api.path['cleanup'].join('tests')
-
-    api.python(
-        'create gn sdk',
-        generate_gn_path,
-        args=[
-            '--archive',
-            full_archive_path,
-            '--output',
-            sdk_dir,
-            '--tests',
-            test_workspace_dir,
-        ],
-    )
-    api.python('run gn tests', test_workspace_dir.join('run.py'))
 
   if image_builds:
     image_builds = api.buildbucket.collect_builds(

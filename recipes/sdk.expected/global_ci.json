@@ -1746,35 +1746,7 @@
       "--bazel",
       "[START_DIR]/fuchsia/prebuilt/third_party/bazel/linux_x64/bazel"
     ],
-    "name": "test sdk.run bazel tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[START_DIR]/fuchsia/scripts/sdk/gn/generate.py",
-      "--archive",
-      "[CLEANUP]/merged_sdk_archive.tar.gz",
-      "--output",
-      "[CLEANUP]/sdk-gn",
-      "--tests",
-      "[CLEANUP]/tests"
-    ],
-    "name": "test sdk.create gn sdk",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "[CLEANUP]/tests/run.py"
-    ],
-    "name": "test sdk.run gn tests",
+    "name": "test sdk.run tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
