@@ -147,6 +147,9 @@ message Fuchsia {
     // Whether or not to upload build results to cloud storage.
     // If true, gcs_bucket must be set.
     bool upload_results = 20;
+
+    // Whether to include archives in the build.
+    bool include_archives = 21;
   }
 
   // Describes how to test Fuchsia.
