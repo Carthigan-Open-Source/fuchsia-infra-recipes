@@ -83,6 +83,8 @@ def RunSteps(api):
         '-DCMAKE_INSTALL_PREFIX=',
         '-DCMAKE_USE_OPENSSL=OFF',
         '-DCMake_BUILD_LTO=ON',
+        # TODO(phosek): build ncurses?
+        '-DBUILD_CursesDialog=OFF',
     ]
 
     if api.platform.is_linux:

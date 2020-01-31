@@ -398,6 +398,7 @@
       "-DCMAKE_INSTALL_PREFIX=",
       "-DCMAKE_USE_OPENSSL=OFF",
       "-DCMake_BUILD_LTO=ON",
+      "-DBUILD_CursesDialog=OFF",
       "-DCMAKE_SYSROOT=[START_DIR]/cipd/sysroot",
       "[START_DIR]/cmake"
     ],
