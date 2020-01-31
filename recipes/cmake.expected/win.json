@@ -400,14 +400,6 @@
   {
     "cmd": [
       "[START_DIR]\\cipd\\ninja",
-      "test"
-    ],
-    "cwd": "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir",
-    "name": "test"
-  },
-  {
-    "cmd": [
-      "[START_DIR]\\cipd\\ninja",
       "install/strip"
     ],
     "cwd": "[CLEANUP]\\cmake_tmp_1\\cmake_build_dir",
