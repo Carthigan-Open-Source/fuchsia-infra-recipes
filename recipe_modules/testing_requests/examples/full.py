@@ -166,6 +166,7 @@ def GenTests(api):
       pave=True,
       device_type='DEVICE TYPE',
       test_in_shards=False,
+      variants=['host-asan', 'asan'],
   )
   yield test('deprecated_non_emu_netboot') + api.properties(
       deprecated=True,

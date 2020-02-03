@@ -3,6 +3,7 @@
 # found in the LICENSE file.
 
 import copy
+import hashlib
 
 from recipe_engine import recipe_api
 
@@ -205,11 +206,23 @@ class _TaskRequester(object):
     )
 
     env_name = '%s-%s' % (shard.device_type or shard.os, build_results.target)
-    tags = {'test_environment_name': [env_name]}
+    shard_hash = hashlib.sha256(
+        self._api.json.dumps(
+            shard.render_to_jsonish(), sort_keys=True,
+            separators=(',', ':'))).hexdigest()
+    tags = {
+        'board': build_results.board,
+        'build_type': build_results.build_type,
+        'product': build_results.product,
+        'shard_version': shard_hash,
+        'task_name': shard.name,
+        'test_environment_name': env_name,
+        'variants': build_results.variants,
+    }
 
     request = (self._api.swarming.task_request().
         with_name(shard.name).
-        with_tags(tags)
+        with_tags(self._api.testing_requests.create_swarming_tags(tags))
     ) #yapf: disable
     if service_account:
       request = request.with_service_account(service_account)
@@ -436,16 +449,11 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     """The directory on target to which target test results will be written."""
     return '/tmp/infra-test-output'
 
-  def _construct_legacy_qemu_task_request(self,
-                                          task_name,
-                                          build_results,
-                                          pool,
+  def _construct_legacy_qemu_task_request(self, task_name, build_results, pool,
                                           timeout_secs,
                                           swarming_expiration_timeout_secs,
-                                          swarming_io_timeout_secs,
-                                          qemu_type,
-                                          service_account,
-                                          shard=None):
+                                          swarming_io_timeout_secs, qemu_type,
+                                          service_account):
     """Constructs a Swarming task request which runs Fuchsia tests inside QEMU.
 
     Expects the build and artifacts to be at the same place they were at
@@ -458,8 +466,6 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         before giving up.
       qemu_type (str): type of qemu, either QEMU or AEMU.
       service_account (str or None): The service account to run the task with.
-      shard (api.testsharder.Shard or None): The shard associated with the task or
-        None if it's not a shard.
 
     Returns:
       An api.swarming.TaskRequest representing the swarming task request.
@@ -535,11 +541,17 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
     env_name = '%s-%s' % (qemu_type, build_results.target)
     tags = {
+        'board': build_results.board,
+        'build_type': build_results.build_type,
+        'product': build_results.product,
+        'task_name': task_name,
         # consumed by google3 results uploader
-        'test_environment_name': [env_name],
+        'test_environment_name': env_name,
+        'variants': build_results.variants,
     }
+
     request = self.m.swarming.task_request().with_name(task_name).with_tags(
-        tags)
+        self.create_swarming_tags(tags))
     if service_account:
       request = request.with_service_account(service_account)
     return (request.with_slice(0, request[0].
@@ -635,9 +647,16 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     }
 
     env_name = '%s-%s' % (device_type, build_results.target)
-    tags = {'test_environment_name': [env_name]}
+    tags = {
+        'board': build_results.board,
+        'build_type': build_results.build_type,
+        'product': build_results.product,
+        'task_name': task_name,
+        'test_environment_name': env_name,
+        'variants': build_results.variants,
+    }
     request = self.m.swarming.task_request().with_name(task_name).with_tags(
-        tags)
+        self.create_swarming_tags(tags))
     if service_account:
       request = request.with_service_account(service_account)
     return (request.with_slice(0, request[0].
@@ -795,3 +814,23 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         output_image=zbi_path,
         manifest={RUNCMDS_BOOTFS_PATH: runcmds_path},
     )
+
+  def create_swarming_tags(self, tags):
+    """Creates a properly formatted tags dict to pass to a swarming task.
+
+    Args:
+      tags (dict): A dictionary of key-value pairs of the desired tags.
+
+    Returns:
+      A dictionary where the keys are strings and the values are lists of
+      strings.
+    """
+    swarming_tags = {}
+    for k in tags:
+      val = tags[k]
+      if not val:
+        val = []
+      if not isinstance(val, list):
+        val = [val]
+      swarming_tags[str(k)] = [str(i) for i in val]
+    return swarming_tags
