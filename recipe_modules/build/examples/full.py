@@ -105,11 +105,6 @@ PROPERTIES = {
             kind=bool,
             help='Whether to build and upload breakpad_symbols',
             default=False),
-    'include_symbol_archive':
-        Property(
-            kind=bool,
-            help='Whether to build and upload a tar archive of all symbolized binaries',
-            default=False),
     'exclude_images':
         Property(
             param_name='exclude_images',
@@ -134,9 +129,8 @@ PROPERTIES = {
 def RunSteps(api, target, build_type, packages, universe_packages, variants,
              gn_args, ninja_targets, board, product, gcs_bucket,
              debug_symbol_gcs_bucket, checkout_snapshot, release_version,
-             extract_artifacts, include_breakpad_symbols,
-             include_symbol_archive, exclude_images, sdk_id, include_archives,
-             pave):
+             extract_artifacts, include_breakpad_symbols, exclude_images,
+             sdk_id, include_archives, pave):
   checkout = api.checkout.CheckoutResults(
       api=api,
       root_dir=api.path['start_dir'],
@@ -162,7 +156,6 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
       product=product,
       include_archives=include_archives,
       include_breakpad_symbols=include_breakpad_symbols,
-      include_symbol_archive=include_symbol_archive,
       exclude_images=exclude_images,
   )
   build = api.build.from_spec(
@@ -334,7 +327,6 @@ def GenTests(api):
       properties={
           'packages': ['//src/examples:package'],
           'include_breakpad_symbols': True,
-          'include_symbol_archive': True,
       },
   )
 

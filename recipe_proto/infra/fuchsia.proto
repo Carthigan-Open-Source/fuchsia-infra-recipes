@@ -105,8 +105,7 @@ message Fuchsia {
     // Whether to generate and upload breakpad symbols as part of this build.
     bool include_breakpad_symbols = 7;
 
-    // Whether to build and upload an archive of debug binaries.
-    bool include_symbol_archive = 8;
+    reserved 8;
 
     // Extra targets to pass to Ninja.
     repeated string ninja_targets = 9;

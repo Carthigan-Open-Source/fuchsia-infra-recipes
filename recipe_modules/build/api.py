@@ -30,7 +30,6 @@ BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 ARCHIVES = [
     'archive',  # Images and scripts for paving/netbooting.
     'package-archive',  # Package metadata, blobs, and tools.
-    'symbol-archive',  # Metadata for symbolization.
     'breakpad-symbol-archive',  # Breakpad symbols.
 ]
 
@@ -662,8 +661,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         archives_to_build.extend(['archive', 'package-archive'])
       if build_spec.include_breakpad_symbols:
         archives_to_build.append('breakpad-symbol-archive')
-      if build_spec.include_symbol_archive:
-        archives_to_build.append('symbol-archive')
     elif not build_spec.exclude_images:
       # This will build the amber-files tree that was included in the
       # package-archive.

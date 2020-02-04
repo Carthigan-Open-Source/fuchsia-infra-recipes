@@ -1399,7 +1399,6 @@
       "ids.txt",
       "multiboot.bin",
       "path/on/disk/to/test",
-      "symbol-archive.tgz",
       "zedboot.zbi",
       "zircon-r.zbi"
     ],
@@ -3182,26 +3181,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@build-archive.tgz@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/build-archive.tgz@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[START_DIR]/out/default/symbol-archive.tgz",
-      "gs://###fuchsia-build###/builds/8945511751514863184/symbol-archive.tgz"
-    ],
-    "infra_step": true,
-    "name": "upload build results.upload symbol-archive.tgz to ###fuchsia-build###",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@symbol-archive.tgz@https://storage.cloud.google.com/###fuchsia-build###/builds/8945511751514863184/symbol-archive.tgz@@@"
     ]
   },
   {
