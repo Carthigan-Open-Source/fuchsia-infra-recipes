@@ -327,27 +327,29 @@ def RunSteps(api, repository, revision, platform):
         'mac': [],
     }[api.platform.name])
 
-    options.extend([
-        '-D{BOOTSTRAP_}CMAKE_C_FLAGS=-I%s' % zlib_install_dir.join('include'),
-        '-D{BOOTSTRAP_}CMAKE_CXX_FLAGS=-I%s' % zlib_install_dir.join('include'),
-        '-D{BOOTSTRAP_}ZLIB_ROOT=%s' % zlib_install_dir,
-        '-D{BOOTSTRAP_}LIBXML2_INCLUDE_DIR=%s' % libxml2_install_dir.join(
-            'include', 'libxml2'),
-        '-D{BOOTSTRAP_}LIBXML2_LIBRARY=%s' % libxml2_install_dir.join(
-            'lib', 'libxml2.a'),
-    ])
-
-    if prod:
+    if api.platform.name == 'linux':
       options.extend([
-          '-DCMAKE_C_FLAGS=-I%s' % zlib_install_dir.join('include'),
-          '-DCMAKE_CXX_FLAGS=-I%s' % zlib_install_dir.join('include'),
-          '-DZLIB_ROOT=%s' % zlib_install_dir,
-          '-DLIBXML2_INCLUDE_DIR=%s' % libxml2_install_dir.join(
+          '-D{BOOTSTRAP_}CMAKE_C_FLAGS=-I%s' % zlib_install_dir.join('include'),
+          '-D{BOOTSTRAP_}CMAKE_CXX_FLAGS=-I%s' %
+          zlib_install_dir.join('include'),
+          '-D{BOOTSTRAP_}ZLIB_ROOT=%s' % zlib_install_dir,
+          '-D{BOOTSTRAP_}LIBXML2_INCLUDE_DIR=%s' % libxml2_install_dir.join(
               'include', 'libxml2'),
-          '-DLIBXML2_LIBRARY=%s' % libxml2_install_dir.join('lib', 'libxml2.a'),
+          '-D{BOOTSTRAP_}LIBXML2_LIBRARY=%s' % libxml2_install_dir.join(
+              'lib', 'libxml2.a'),
       ])
 
-    if api.platform.name == 'linux':
+      if prod:
+        options.extend([
+            '-DCMAKE_C_FLAGS=-I%s' % zlib_install_dir.join('include'),
+            '-DCMAKE_CXX_FLAGS=-I%s' % zlib_install_dir.join('include'),
+            '-DZLIB_ROOT=%s' % zlib_install_dir,
+            '-DLIBXML2_INCLUDE_DIR=%s' % libxml2_install_dir.join(
+                'include', 'libxml2'),
+            '-DLIBXML2_LIBRARY=%s' % libxml2_install_dir.join(
+                'lib', 'libxml2.a'),
+        ])
+
       options.extend([
           # BOOTSTRAP_ prefixed flags are passed to the second stage compiler.
           '-D{BOOTSTRAP_}CMAKE_SHARED_LINKER_FLAGS=-static-libstdc++',
