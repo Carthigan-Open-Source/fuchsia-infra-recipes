@@ -2392,9 +2392,12 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/610/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/610/goodbye.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/610/foo_test (1).out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/610/foo_test (2).out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/610/foo_test (3).out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/610/foo_test (4).out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/610/foo_test (5).out@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/610/goodbye.txt@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/610/hello.out@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/610/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
@@ -2414,7 +2417,7 @@
     "name": "launch/collect.0.process results.fuchsia-0000.read summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/path/to/hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"/path/to/goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/foo_test (1):foo_test (1)(//toolchain)\", \"name\": \"foo_test (1)\", \"output_file\": \"foo_test (1).out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (2):foo_test (2)(//toolchain)\", \"name\": \"foo_test (2)\", \"output_file\": \"foo_test (2).out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (3):foo_test (3)(//toolchain)\", \"name\": \"foo_test (3)\", \"output_file\": \"foo_test (3).out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (4):foo_test (4)(//toolchain)\", \"name\": \"foo_test (4)\", \"output_file\": \"foo_test (4).out\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (5):foo_test (5)(//toolchain)\", \"name\": \"foo_test (5)\", \"output_file\": \"foo_test (5).out\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
@@ -2816,13 +2819,33 @@
       "@@@STEP_LOG_LINE@summary.json@  }, @@@",
       "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"/path/to/hello\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"hello.out\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/foo_test (1):foo_test (1)(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"foo_test (1)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"foo_test (1).out\", @@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    }, @@@",
       "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"/path/to/goodbye\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"goodbye.out\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/foo_test (2):foo_test (2)(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"foo_test (2)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"foo_test (2).out\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/foo_test (3):foo_test (3)(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"foo_test (3)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"foo_test (3).out\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/foo_test (4):foo_test (4)(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"foo_test (4)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"foo_test (4).out\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/foo_test (5):foo_test (5)(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"foo_test (5)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"foo_test (5).out\", @@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    }@@@",
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
@@ -2865,7 +2888,7 @@
     "name": "launch/collect.0.passed tasks.fuchsia-0000 (attempt 0).all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@2 passed tests@@@"
+      "@@@STEP_SUMMARY_TEXT@5 passed tests@@@"
     ]
   },
   {
@@ -4191,13 +4214,33 @@
       "@@@STEP_LOG_LINE@summary.json@  }, @@@",
       "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"/path/to/hello\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"hello.out\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/foo_test (1):foo_test (1)(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"foo_test (1)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"foo_test (1).out\", @@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    }, @@@",
       "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"/path/to/goodbye\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"goodbye.out\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/foo_test (2):foo_test (2)(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"foo_test (2)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"foo_test (2).out\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/foo_test (3):foo_test (3)(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"foo_test (3)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"foo_test (3).out\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/foo_test (4):foo_test (4)(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"foo_test (4)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"foo_test (4).out\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/foo_test (5):foo_test (5)(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"foo_test (5)\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"foo_test (5).out\", @@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    }@@@",
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
@@ -4221,8 +4264,8 @@
     "name": "passes.fuchsia-0000.attempt 0 (pass).all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@<br/>/path/to/hello<br/>/path/to/goodbye@@@",
-      "@@@STEP_SUMMARY_TEXT@2 passed tests@@@"
+      "@@@STEP_TEXT@<br/>foo_test (1)<br/>foo_test (2)<br/>foo_test (3)<br/>foo_test (4)<br/>foo_test (5)@@@",
+      "@@@STEP_SUMMARY_TEXT@5 passed tests@@@"
     ]
   },
   {
@@ -5029,14 +5072,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"output_file\": \"hello.out\", \"name\": \"/path/to/hello\", \"result\": \"PASS\"}, {\"output_file\": \"goodbye.out\", \"name\": \"/path/to/goodbye\", \"result\": \"PASS\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/foo_test (1):foo_test (1)(//toolchain)\", \"output_file\": \"foo_test (1).out\", \"name\": \"foo_test (1)\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (2):foo_test (2)(//toolchain)\", \"output_file\": \"foo_test (2).out\", \"name\": \"foo_test (2)\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (3):foo_test (3)(//toolchain)\", \"output_file\": \"foo_test (3).out\", \"name\": \"foo_test (3)\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (4):foo_test (4)(//toolchain)\", \"output_file\": \"foo_test (4).out\", \"name\": \"foo_test (4)\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (5):foo_test (5)(//toolchain)\", \"output_file\": \"foo_test (5).out\", \"name\": \"foo_test (5)\", \"result\": \"PASS\"}]}",
       "[CLEANUP]/swarming_tmp_5/610/summary.json"
     ],
     "infra_step": true,
     "name": "upload fuchsia-0000 test results.write summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"output_file\": \"hello.out\", \"name\": \"/path/to/hello\", \"result\": \"PASS\"}, {\"output_file\": \"goodbye.out\", \"name\": \"/path/to/goodbye\", \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//path/to/foo_test (1):foo_test (1)(//toolchain)\", \"output_file\": \"foo_test (1).out\", \"name\": \"foo_test (1)\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (2):foo_test (2)(//toolchain)\", \"output_file\": \"foo_test (2).out\", \"name\": \"foo_test (2)\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (3):foo_test (3)(//toolchain)\", \"output_file\": \"foo_test (3).out\", \"name\": \"foo_test (3)\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (4):foo_test (4)(//toolchain)\", \"output_file\": \"foo_test (4).out\", \"name\": \"foo_test (4)\", \"result\": \"PASS\"}, {\"gn_label\": \"//path/to/foo_test (5):foo_test (5)(//toolchain)\", \"output_file\": \"foo_test (5).out\", \"name\": \"foo_test (5)\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },

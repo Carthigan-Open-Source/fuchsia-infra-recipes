@@ -99,16 +99,16 @@ class FuchsiaTestResults(object):
     return all(test['result'] == self._TEST_RESULT_PASS for test in tests)
 
   @property
-  def passed_test_outputs(self):
+  def passed_tests(self):
     """All entries in |self._outputs| for tests that passed."""
-    return self._filter_outputs_by_test_result(self._TEST_RESULT_PASS)
+    return self._filter_tests_by_result(self._TEST_RESULT_PASS)
 
   @property
-  def failed_test_outputs(self):
+  def failed_tests(self):
     """All entries in |self._outputs| for tests that failed."""
-    return self._filter_outputs_by_test_result(self._TEST_RESULT_FAIL)
+    return self._filter_tests_by_result(self._TEST_RESULT_FAIL)
 
-  def _filter_outputs_by_test_result(self, result):
+  def _filter_tests_by_result(self, result):
     """Returns all entries in |self._outputs| whose result is |result|.
 
     Args:
@@ -118,14 +118,10 @@ class FuchsiaTestResults(object):
       A dict whose keys are the test names and whose values are the paths to
       the files containing each test's stderr+stdout data.
     """
-    matches = collections.OrderedDict()
-    for test in self.summary.get('tests', ()):
-      if test['result'] == result:
-        # The 'output_file' field is a path to the file containing the
-        # stderr+stdout data for the test.
-        matches[test['name']] = test['output_file']
-
-    return matches
+    return [
+        test for test in self.summary.get('tests', ())
+        if test['result'] == result
+    ]
 
   def _parse_summary(self):
     summary_path = self.results_dir.join(TEST_SUMMARY_JSON)
@@ -167,8 +163,9 @@ class FuchsiaTestResults(object):
     return summary
 
   def present_tests(self, show_failures_in_red, show_passed):
-    for test, stdio_file in self.failed_test_outputs.iteritems():
-      name = 'failed: %s' % test
+    for test in self.failed_tests:
+      name = 'failed: %s' % test['name']
+      stdio_file = test['output_file']
       if stdio_file not in self._outputs:
         self._outputs[stdio_file] = self._api.file.read_text(
             name, self.results_dir.join(stdio_file), test_data='output')
@@ -187,14 +184,13 @@ class FuchsiaTestResults(object):
     # by cramming all the passed tests into a single step. We also skip
     # presenting stdio since it's generally only useful if the test failed.
     with self._api.step.nest('all passed tests') as passed_tests_step:
-      passed_tests = self.passed_test_outputs
-      passed_tests_step.presentation.step_summary_text = ('%d passed tests' %
-                                                          len(passed_tests))
+      passed_tests_step.presentation.step_summary_text = (
+          '%d passed tests' % len(self.passed_tests))
       if show_passed:
         # Start with a newline to prevent the first test from showing up on
         # the same line as the step name.
         passed_tests_step.presentation.step_text = ''.join(
-            '\n' + test_name for test_name in passed_tests)
+            '\n' + test['name'] for test in self.passed_tests)
 
   def get_output(self, output_path):
     """Returns the contents of the file at output_path.
@@ -241,7 +237,7 @@ class FuchsiaTestResults(object):
       raise self._api.step.StepFailure(
           'Test summary JSON not found, see symbolized log for details')
 
-    failed_tests = self.failed_test_outputs.keys()
+    failed_tests = [t['name'] for t in self.failed_tests]
     if failed_tests:
       # Halt with a step failure.
       raise self._api.step.StepFailure('Test failure(s): ' +
@@ -418,7 +414,7 @@ def create_task(api, *args, **kwargs):
           output_dir=result.output_dir,
       )
 
-      failed_tests = attempt.test_results.failed_test_outputs
+      failed_tests = attempt.test_results.failed_tests
       if failed_tests:
         attempt.failure_reason = '%d test(s) failed' % len(failed_tests)
 
@@ -794,7 +790,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
               attempt_presentation.step_text = 'passed'
               break
             else:
-              failed_count = len(test_results.failed_test_outputs)
+              failed_count = len(test_results.failed_tests)
               attempt_presentation.step_text = ('%d test(s) failed' %
                                                 failed_count)
 
@@ -858,8 +854,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     def launch():
       with self.m.context(infra_steps=True):
-        return self.m.swarming.trigger(
-            'trigger 1 task', [task])
+        return self.m.swarming.trigger('trigger 1 task', [task])
 
     def collect(request_metadata):
       with self.m.context(infra_steps=True):

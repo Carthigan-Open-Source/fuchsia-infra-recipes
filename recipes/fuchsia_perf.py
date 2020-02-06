@@ -227,14 +227,14 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
 
   # Upload results for all of the benchmarks that ran successfully.
   if not api.buildbucket_util.is_tryjob:
-    for test_name, output_file in test_results.passed_test_outputs.iteritems():
-      if api.catapult.is_catapult_file(test_name):
+    for test in test_results.passed_tests:
+      if api.catapult.is_catapult_file(test['name']):
         # Save Catapult files to the test results output dir so they get
         # uploaded by upload_results().
         api.file.write_text(
-            'save catapult output for %s' % test_name,
-            test_results.output_dir.join(test_name),
-            test_results.get_output(output_file),
+            'save catapult output for %s' % test['name'],
+            test_results.output_dir.join(test['name']),
+            test_results.get_output(test['output_file']),
         )
     test_results.upload_results(
         gcs_bucket, upload_to_catapult=upload_to_dashboard)

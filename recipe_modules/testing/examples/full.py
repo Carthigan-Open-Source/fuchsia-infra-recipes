@@ -35,11 +35,6 @@ PROPERTIES = {
             kind=str,
             help='GCS bucket for uploading checkout, build, and test results',
             default='fuchsia_infra'),
-    'build_artifact_hash':
-        Property(
-            kind=str,
-            help='Hash for which build artifact may be downloaded',
-            default='abc'),
     'device_type':
         Property(
             kind=str,
@@ -93,10 +88,10 @@ PROPERTIES = {
 }
 
 
-def RunSteps(api, gcs_bucket, build_artifact_hash, device_type, pave,
-             test_in_shards, upload_to_catapult, collect_timeout_secs,
-             debug_symbol_gcs_bucket, test_async, per_test_timeout_secs,
-             rerun_budget_secs, use_runtests, variants):
+def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
+             upload_to_catapult, collect_timeout_secs, debug_symbol_gcs_bucket,
+             test_async, per_test_timeout_secs, rerun_budget_secs, use_runtests,
+             variants):
   upload_results = bool(gcs_bucket)
   # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
   checkout_root = api.path['start_dir']
@@ -590,7 +585,18 @@ def GenTests(api):
               ),
           ], iteration=1),
           api.testing.test_step_data(
-              shard_name='fuchsia-0000', iteration=0),
+              # Test that multiplied shards (where the same test executable is
+              # run many times) are handled correctly.
+              shard_name='fuchsia-0000',
+              qemu=False,
+              tests_json=[
+                  {
+                      'test': {
+                          'path': 'host_x64/foo_test',
+                          'name': 'foo_test (%i)' % (i + 1),
+                      },
+                  } for i in range(5)
+              ]),
           api.testing.test_step_data(
               shard_name='fuchsia-0001', qemu=False, failure=True, iteration=0),
           api.testing.test_step_data(
