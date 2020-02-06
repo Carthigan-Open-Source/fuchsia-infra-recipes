@@ -168,6 +168,26 @@ class GerritApi(recipe_api.RecipeApi):
         test_data=test_data,
     )
 
+  def submit(self, name, change_id, gerrit_host=None, test_data=None):
+    """Submit a change a repository.
+
+    Returns a JSON dict of details regarding the change.
+
+    Args:
+      name (str): The name of the step.
+      change_id (str): A change ID that uniquely defines a change on the host.
+      gerrit_host (str): The Gerrit host to make the query against. Overrides
+                         the recipe module's global host property.
+      test_data (recipe_test_api.StepTestData): Test JSON output data for this
+                                                step.
+    """
+    return self(
+        name=name,
+        subcmd='submit',
+        input_json={'change_id': change_id},
+        gerrit_host=gerrit_host,
+        test_data=test_data)
+
   def change_details(self,
                      name,
                      change_id,

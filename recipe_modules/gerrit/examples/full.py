@@ -51,6 +51,12 @@ def RunSteps(api):
       ccs=['test2@example.com'],
   )
 
+  # Submit.
+  api.gerrit.submit(
+      'submit',
+      change_id,
+  )
+
   # Abandon.
   api.gerrit.abandon('abandon', change_id, message='bad CL')
 
