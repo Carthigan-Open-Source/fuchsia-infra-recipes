@@ -84,6 +84,12 @@ PROPERTIES = {
             default=(),
             help=('The owners responsible for watching this roller '
                   '(example: "username@google.com").')),
+    'test_multipliers':
+        Property(
+            kind=List(dict),
+            default=None,
+            help=('A list of test multipliers to pass into the roll CL '
+                  'MULTIPLY footer.')),
 }
 
 COMMIT_MESSAGE = """[roll] Roll {roller} CIPD packages:
@@ -92,7 +98,7 @@ COMMIT_MESSAGE = """[roll] Roll {roller} CIPD packages:
 
 From: {old_version}
 To: {version}
-
+{multiply}
 Cq-Cl-Tag: roller-builder:{builder}
 Cq-Cl-Tag: roller-bid:{build_id}
 CQ-Do-Not-Cancel-Tryjobs: true"""
@@ -324,7 +330,7 @@ def _append_urls(packages, old_version, new_version):
 
 def RunSteps(api, project, manifest, remote, import_in, packages,
              debug_symbol_attribute, debug_symbol_gcs_buckets, lockfiles,
-             dry_run, tag, ref, owners):
+             dry_run, tag, ref, owners, test_multipliers):
   with api.context(infra_steps=True):
     if owners:
       owners_step = api.step('owners', None)
@@ -381,6 +387,11 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
     exact_packages = sorted(exact_packages)
     packages_with_urls = _append_urls(exact_packages, old_version, version)
 
+    multiply = ''
+    if test_multipliers:
+      multiply = '\nMULTIPLY: `%s`\n' % api.json.dumps(
+          test_multipliers, indent=2)
+
     message = COMMIT_MESSAGE.format(
         roller=api.buildbucket.builder_name.replace('-roller', ''),
         packages='\n'.join(packages_with_urls),
@@ -388,6 +399,7 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
         version=version,
         builder=api.buildbucket.builder_name,
         build_id=api.buildbucket_util.id,
+        multiply=multiply,
     )
 
     # Land the changes.
@@ -469,8 +481,11 @@ def GenTests(api):
 
   # yapf: disable
   yield (
-      api.status_check.test('default')
+      api.status_check.test('default_with_multipliers')
       + default_properties
+      + api.properties(test_multipliers=[
+          {'name': 'test1', 'total_runs': 5},
+      ])
       + cipd_describe('pkgA', version='A2', tags=['version:2'])
       + cipd_describe('pkgB', version='B2', tags=['version:2'])
       + cipd_describe('pkgC', version='C2', tags=['version:2', 'version:1'])
