@@ -155,8 +155,11 @@ def write_commit_message(api, roll_from_repo, import_from, old_rev, new_rev,
   )
   if send_comment:
     message += COMMENT_FOOTERS.format(
-        old=old_rev[:7],
-        new=new_rev[:7],
+        # For some reason gitiles occasionally considers 7-character hashes for
+        # fuchsia.git to be ambiguous, so we use longer ones here (see
+        # http://b/148289050).
+        old=old_rev[:14],
+        new=new_rev[:14],
         repo=roll_from_repo,
     )
   return message
