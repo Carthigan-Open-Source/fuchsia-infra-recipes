@@ -241,6 +241,7 @@
     "cmd": [],
     "name": "cipd",
     "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@git_revision@\"abc123\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/firmware/ovmf/amd64\"@@@"
     ]

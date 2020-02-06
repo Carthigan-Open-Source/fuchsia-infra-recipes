@@ -187,6 +187,8 @@ class UploadApi(recipe_api.RecipeApi):
       )
 
       step.presentation.properties.update(cipd_pin._asdict())
+      if search_tag:
+        step.presentation.properties.update(search_tag)
 
       return cipd_pin.instance_id
 

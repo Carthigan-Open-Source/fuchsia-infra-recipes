@@ -1297,6 +1297,7 @@
     "cmd": [],
     "name": "cipd",
     "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@git_revision@\"4b5e15daff8b54440e3fda451c318ad31e532fab,3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/gcc/resolved-platform\"@@@"
     ]

@@ -140,6 +140,7 @@
     "cmd": [],
     "name": "cipd",
     "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@git_revision@\"abc1234\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/foo/resolved-platform\"@@@"
     ]

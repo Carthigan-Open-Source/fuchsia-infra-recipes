@@ -762,6 +762,7 @@
     "cmd": [],
     "name": "cipd",
     "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@git_revision@\"75b05681239cb309a23fcb4f8864f177e5aa62da\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/rust_extra_tools/resolved-platform\"@@@"
     ]
