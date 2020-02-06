@@ -302,20 +302,23 @@ exec %s %s --sysroot=%s "$@"
               compile_jobs, ['all-%s' % goal for goal in gcc_goals],
               stdout=api.raw_io.output(
                   name='%s gcc build log' % target, add_output_log=True))
-          try:
-            gcc_make_step('test', api.platform.cpu_count, ['check-gcc'])
-          finally:
-            logs = {
-                l[-1]: api.file.read_text('gcc %s %s' % (target, '/'.join(l)),
-                                          gcc_build_dir.join(*l)).splitlines()
-                for l in [
-                    ('gcc', 'testsuite', 'gcc', 'gcc.log'),
-                    ('gcc', 'testsuite', 'g++', 'g++.log'),
-                ]
-            }
-            step_result = api.step('test logs', cmd=None)
-            for name, text in logs.iteritems():
-              step_result.presentation.logs[name] = text
+          # Skip tests on Mac because they are unreasonably slow.
+          if api.platform.name != 'mac':
+            try:
+              gcc_make_step('test', api.platform.cpu_count, ['check-gcc'])
+            finally:
+              logs = {
+                  l[-1]:
+                  api.file.read_text('gcc %s %s' % (target, '/'.join(l)),
+                                     gcc_build_dir.join(*l)).splitlines()
+                  for l in [
+                      ('gcc', 'testsuite', 'gcc', 'gcc.log'),
+                      ('gcc', 'testsuite', 'g++', 'g++.log'),
+                  ]
+              }
+              step_result = api.step('test logs', cmd=None)
+              for name, text in logs.iteritems():
+                step_result.presentation.logs[name] = text
           gcc_make_step('install', 1, ['DESTDIR=%s' % pkg_dir] +
                         ['install-strip-%s' % goal for goal in gcc_goals])
 
@@ -456,8 +459,10 @@ def GenTests(api):
             fail=True) + api.step_data('gcc.git rev-parse',
                                        api.raw_io.stream_output(gcc_revision)) +
                api.step_data('x86_64 binutils.test', retcode=1))
-        yield (
-            Test('%s_%s_gcc_test_fail%s' % (platform, arch, salt), fail=True) +
-            api.step_data('binutils-gdb.git rev-parse',
-                          api.raw_io.stream_output(binutils_revision)) +
-            api.step_data('aarch64 gcc.test', retcode=1))
+        if platform != 'mac':
+          yield (
+              Test('%s_%s_gcc_test_fail%s' %
+                   (platform, arch, salt), fail=True) +
+              api.step_data('binutils-gdb.git rev-parse',
+                            api.raw_io.stream_output(binutils_revision)) +
+              api.step_data('aarch64 gcc.test', retcode=1))
