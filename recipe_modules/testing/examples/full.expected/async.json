@@ -1465,9 +1465,7 @@
     "name": "task results.symbolize logs",
     "stdin": "hello world!",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json]@{}@@@",
-      "@@@STEP_LOG_END@json.output[symbolizer-output.json]@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

@@ -46,11 +46,16 @@ PROPERTIES = {
             kind=str,
             help='Passed through symbolizer.__call__().',
             default=None),
+    'json_output':
+        Property(
+            kind=str,
+            help='Passed through symbolizer.__call__().',
+            default='path/to/symbolizer-output.json'),
 }  # yapf: disable
 
 
 def RunSteps(api, symbolize_tool, llvm_symbolizer, data, level, build_id_dirs,
-             debug_symbol_gcs_bucket, symbolizer_output):
+             debug_symbol_gcs_bucket, symbolizer_output, json_output):
   # Need to nest because symbolize requires a parent step. (The parent
   # step does not need to be read in but is required nonetheless.)
   with api.step.nest('nest') as presentation:
@@ -62,6 +67,7 @@ def RunSteps(api, symbolize_tool, llvm_symbolizer, data, level, build_id_dirs,
         build_id_dirs=build_id_dirs,
         debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
         symbolizer_output=symbolizer_output,
+        json_output=json_output,
         presentation=presentation)
 
 

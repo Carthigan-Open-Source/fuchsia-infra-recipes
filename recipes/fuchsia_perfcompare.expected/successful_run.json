@@ -3958,9 +3958,7 @@
     "name": "collect results for \"before\" revision.boot 1 of 2.task results.symbolize logs",
     "stdin": "hello world!",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json]@{}@@@",
-      "@@@STEP_LOG_END@json.output[symbolizer-output.json]@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -4205,9 +4203,7 @@
     "name": "collect results for \"before\" revision.boot 2 of 2.task results.symbolize logs",
     "stdin": "hello world!",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json]@{}@@@",
-      "@@@STEP_LOG_END@json.output[symbolizer-output.json]@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -4467,9 +4463,7 @@
     "name": "collect results for \"after\" revision.boot 1 of 2.task results.symbolize logs",
     "stdin": "hello world!",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json]@{}@@@",
-      "@@@STEP_LOG_END@json.output[symbolizer-output.json]@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -4714,9 +4708,7 @@
     "name": "collect results for \"after\" revision.boot 2 of 2.task results.symbolize logs",
     "stdin": "hello world!",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json]@{}@@@",
-      "@@@STEP_LOG_END@json.output[symbolizer-output.json]@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

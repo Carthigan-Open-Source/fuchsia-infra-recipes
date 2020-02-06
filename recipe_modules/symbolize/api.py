@@ -61,22 +61,20 @@ class SymbolizeApi(recipe_api.RecipeApi):
           ['-symbol-cache', self.m.path['cache'].join('symbol')])
 
     symbolize_cmd.extend(['-llvm-symbolizer', llvm_symbolizer])
-    symbolize_cmd.extend([
-        '-json-output',
-        self.m.json.output(leak_to=json_output, name=self.OUTPUT_JSON)
-    ])
+    if json_output:
+      # We intentionally avoid using a json output placeholder here because
+      # doing so would require loading the entire (possibly massive) symbolizer
+      # output json into memory, which can cause OOMs.
+      symbolize_cmd.extend(['-json-output', json_output])
 
     symbolize_result = self.m.step(
         'symbolize logs',
         symbolize_cmd,
         stdin=self.m.raw_io.input(data=data),
-        stdout=self.m.raw_io.output(
-            leak_to=symbolizer_output, name=self.LOG),
-        step_test_data=lambda: (
-          self.m.raw_io.test_api.stream_output('blah\nblah\n')
-          + self.m.json.test_api.output({}, name=self.OUTPUT_JSON)
-        ),
-        infra_step=True)  # yapf: disable
+        stdout=self.m.raw_io.output(leak_to=symbolizer_output, name=self.LOG),
+        step_test_data=lambda: self.m.raw_io.test_api.stream_output(
+            'blah\nblah\n'),
+        infra_step=True)
 
     symbolized_lines = symbolize_result.stdout.splitlines()
     if symbolized_lines:

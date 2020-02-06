@@ -1578,9 +1578,7 @@
     "name": "launch/collect.0.process results.Vim2.symbolize logs",
     "stdin": "KERNEL PANIC",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json]@{}@@@",
-      "@@@STEP_LOG_END@json.output[symbolizer-output.json]@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1990,9 +1988,7 @@
     "name": "launch/collect.1.process results.Vim2.symbolize logs",
     "stdin": "KERNEL PANIC",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@json.output[symbolizer-output.json]@{}@@@",
-      "@@@STEP_LOG_END@json.output[symbolizer-output.json]@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
