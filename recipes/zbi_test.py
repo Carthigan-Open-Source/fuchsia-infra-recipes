@@ -347,6 +347,9 @@ def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
 
   tasks = []
   for name, zbi_test in gn_results.zbi_tests.iteritems():
+    # The test being disabled is indicated by a tag.
+    if 'disabled' in zbi_test.get('tags', []):
+      continue  # pragma: no cover
     allowed = set(allowed_device_types)
     specified = set(zbi_test.get('device_types', ['QEMU']))
     device_types = allowed.intersection(specified)
