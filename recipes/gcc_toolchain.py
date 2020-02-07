@@ -33,7 +33,7 @@ DEPS = [
 ]
 
 BINUTILS_GIT = 'https://gnu.googlesource.com/binutils-gdb'
-BINUTILS_REF = 'refs/heads/binutils-2_34-branch'
+BINUTILS_REF = 'refs/heads/master'
 
 GCC_GIT = 'https://gnu.googlesource.com/gcc'
 GCC_REF = 'refs/heads/releases/gcc-9'

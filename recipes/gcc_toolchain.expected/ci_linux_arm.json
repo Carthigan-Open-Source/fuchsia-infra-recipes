@@ -177,7 +177,7 @@
       "fetch",
       "--tags",
       "origin",
-      "binutils-2_34-branch"
+      "master"
     ],
     "cwd": "[START_DIR]/binutils-gdb",
     "infra_step": true,
