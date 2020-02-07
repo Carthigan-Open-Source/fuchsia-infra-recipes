@@ -334,7 +334,8 @@
       "ls-files",
       "--modified",
       "--deleted",
-      "--exclude-standard"
+      "--exclude-standard",
+      "--others"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "name": "check for no-op commit",
@@ -342,6 +343,16 @@
       "@@@STEP_LOG_LINE@stdout@hello@@@",
       "@@@STEP_LOG_END@stdout@@@"
     ]
+  },
+  {
+    "cmd": [
+      "git",
+      "add",
+      "--all",
+      "--intent-to-add"
+    ],
+    "cwd": "[START_DIR]/third_party/dart-pkg/pub",
+    "name": "git add"
   },
   {
     "cmd": [
@@ -365,7 +376,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Update third-party dart packages\nChange-Id: Iabc123\n",
+      "[roll] Update third-party dart packages\n\nChange-Id: Iabc123\n",
       "-a"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
@@ -424,7 +435,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"third_party/dart-pkg/pub~master~Iabc123\", \"input\": {\"labels\": {\"Commit-Queue\": 1}}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"third_party/dart-pkg~master~Iabc123\", \"input\": {\"labels\": {\"Commit-Queue\": 1}}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -447,7 +458,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"third_party/dart-pkg/pub~master~Iabc123\"}",
+      "{\"change_id\": \"third_party/dart-pkg~master~Iabc123\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -472,7 +483,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"third_party/dart-pkg/pub~master~Iabc123\"}",
+      "{\"change_id\": \"third_party/dart-pkg~master~Iabc123\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -540,7 +551,8 @@
       "ls-files",
       "--modified",
       "--deleted",
-      "--exclude-standard"
+      "--exclude-standard",
+      "--others"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
     "name": "check for no-op commit (2)",
@@ -548,6 +560,16 @@
       "@@@STEP_LOG_LINE@stdout@hello@@@",
       "@@@STEP_LOG_END@stdout@@@"
     ]
+  },
+  {
+    "cmd": [
+      "git",
+      "add",
+      "--all",
+      "--intent-to-add"
+    ],
+    "cwd": "[START_DIR]/third_party/dart-pkg/pub",
+    "name": "git add (2)"
   },
   {
     "cmd": [
@@ -571,7 +593,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Update third-party dart packages\nChange-Id: Iabc123\n",
+      "[roll] Update third-party dart packages\n\nChange-Id: Iabc123\n",
       "-a"
     ],
     "cwd": "[START_DIR]/third_party/dart-pkg/pub",
@@ -597,7 +619,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"third_party/dart-pkg/pub~master~Iabc123\", \"input\": {\"labels\": {\"Code-Review\": 2, \"Commit-Queue\": 2}}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"third_party/dart-pkg~master~Iabc123\", \"input\": {\"labels\": {\"Code-Review\": 2, \"Commit-Queue\": 2}}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -620,7 +642,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"third_party/dart-pkg/pub~master~Iabc123\"}",
+      "{\"change_id\": \"third_party/dart-pkg~master~Iabc123\"}",
       "-output",
       "/path/to/tmp/json"
     ],
