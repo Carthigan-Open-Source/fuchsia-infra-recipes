@@ -147,7 +147,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         attributes (seq(str)): A list of jiri manifest attributes; projects or
           packages with matching attributes - otherwise regarded as optional -
           will be downloaded.
-        build_input (buildbucket.build_pb2.Build.Input): The input to a buildbucket
+        build_input (buildbucket.build_pb2.Build.Input):uThe input to a buildbucket
             build.
         timeout_secs (int): A timeout for jiri update in seconds.
         run_hooks (bool): Whether or not to run the hooks.
@@ -156,6 +156,14 @@ class CheckoutApi(recipe_api.RecipeApi):
         A Python dictionary representing the source manifest.
     """
     self.m.jiri.init(directory=path, attributes=attributes)
+
+    # HACK(crbug.com/1050356): This is seeding jiri while the boot strap is broken,
+    # remove once bug is fixed.
+    if self.m.platform.is_linux:
+      self.m.file.ensure_directory('ensure cipd bin dir',
+                                   path.join('.jiri_root', 'bin'))
+      self.m.file.copy('cp cipd', '/usr/local/bin/cipd',
+                       path.join('.jiri_root', 'bin', 'cipd'))
 
     if build_input and build_input.gerrit_changes:
       gerrit_change = build_input.gerrit_changes[0]
@@ -295,8 +303,9 @@ class CheckoutApi(recipe_api.RecipeApi):
               timeout=timeout_secs)
 
       if run_hooks:
-        self.m.jiri.run_hooks(local_manifest=True)
+        # HACK(crbug.com/1050356): Swap the ordering back, maybe?
         self.m.jiri.fetch_packages(local_manifest=True)
+        self.m.jiri.run_hooks(local_manifest=True)
 
   @_nest
   def from_commit(self, path, manifest, remote, commit, project, run_hooks,
