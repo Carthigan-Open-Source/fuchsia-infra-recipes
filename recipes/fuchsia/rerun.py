@@ -14,9 +14,7 @@ Outline:
 
 """
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
 
 from recipe_engine.recipe_api import Property
 
@@ -45,10 +43,17 @@ def RunSteps(api, source_bucket, source_builder):
   # Flaky builders are rarely successful, so we take any build.
   if source_builder.endswith('-flaky'):
     last_build_status = None
+
+  # TODO(fxb/44578): We'll no longer need this special case once we've reduced
+  # memory usage such that all rerun builders can run on 1-core machines.
+  original_builder = source_builder
+  one_core_suffix = '-1-core'
+  if original_builder.endswith(one_core_suffix):
+    original_builder = original_builder[:-len(one_core_suffix)]
   source_build = api.buildbucket_util.last_build(
       my_build.builder.project,
       source_bucket,
-      source_builder,
+      original_builder,
       status=last_build_status)
   if not source_build:
     raise api.step.InfraFailure(
@@ -78,5 +83,10 @@ def GenTests(api):
   source_build = api.buildbucket.ci_build_message()
   source_build.output.properties['child_build_id'] = 123
   yield (api.status_check.test('success') + properties +
+         api.buildbucket.simulated_search_results([source_build]) +
+         api.buildbucket.ci_build(bucket='rerun'))
+
+  yield (api.status_check.test('1_core') + api.properties(
+      source_bucket='source-bucket', source_builder='source-builder-1-core') +
          api.buildbucket.simulated_search_results([source_build]) +
          api.buildbucket.ci_build(bucket='rerun'))
