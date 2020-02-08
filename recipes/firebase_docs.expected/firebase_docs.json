@@ -380,41 +380,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0777",
-      "[START_DIR]/.jiri_root/bin"
-    ],
-    "infra_step": true,
-    "name": "checkout fuchsia.checkout.ensure cipd bin dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "/usr/local/bin/cipd",
-      "[START_DIR]/.jiri_root/bin/cipd"
-    ],
-    "infra_step": true,
-    "name": "checkout fuchsia.checkout.cp cipd",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/cipd/jiri/jiri",
       "import",
       "-vv",
