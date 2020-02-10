@@ -24,7 +24,7 @@ optimize = true
 thin-lto = {thinlto}
 ccache = {gomacc_quote}
 ninja = true
-targets = "X86;AArch64"
+targets = "X86;AArch64;WebAssembly"
 cflags = "{cflags}"
 cxxflags = "{cxxflags}"
 ldflags = "{ldflags}"
@@ -141,6 +141,9 @@ def generate_env(args):
     })
 
   for target in args.targets.split(','):
+    if 'wasm32' in target:
+      # Skip setting sysroots for wasm32.
+      continue
     sysroot = target_sysroots[target]
     triple_lower = target.replace('-', '_').lower()
     triple_upper = triple_lower.upper()
@@ -178,6 +181,7 @@ def main():
   default_targets = [
       'x86_64-unknown-linux-gnu',
       'aarch64-unknown-linux-gnu',
+      'wasm32-unknown-unknown',
   ]
   if is_mac:
     default_targets.append('x86_64-apple-darwin')

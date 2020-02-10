@@ -116,6 +116,7 @@ def RunSteps(api, repository, branch, revision, package):
     targets = [
         'x86_64-unknown-linux-gnu',
         'aarch64-unknown-linux-gnu',
+        'wasm32-unknown-unknown',
     ]
     if api.platform.is_mac:
       targets.append('x86_64-apple-darwin')
