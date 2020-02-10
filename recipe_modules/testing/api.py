@@ -565,7 +565,7 @@ class _ShardedTestRunner(object):
       # If we have a rerun deadline, we want to run the tests as many times as
       # possible within that time regardless of whether the tasks pass or fail,
       # so we don't care about setting a max number of attempts.
-      max_attempts = float('inf')
+      self._max_attempts = float('inf')
       # Presenting results is currently slow due to inefficiencies in
       # the recipe engine. For builds that have rerun_budget_secs enabled,
       # we only care about consuming the data after it's been uploaded, not
