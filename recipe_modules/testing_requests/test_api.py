@@ -13,7 +13,7 @@ class FuchsiaTestingRequestsTestApi(recipe_test_api.RecipeTestApi):
               'name': 'hello',
               'label': '//a/b/c:hello_test(//toolchain)',
               'os': 'fuchsia',
-              'path': '/path/to/hello',
+              'path': '/pkgfs/packages/path/to/hello',
               'package_url': 'fuchsia-pkg://fuchsia.com/hello',
           }
       },
@@ -22,7 +22,7 @@ class FuchsiaTestingRequestsTestApi(recipe_test_api.RecipeTestApi):
               'name': 'goodbye',
               'label': '//a/b/c:goodbye_test(//toolchain)',
               'os': 'fuchsia',
-              'path': '/path/to/goodbye',
+              'path': '/pkgfs/packages/path/to/goodbye',
               'package_url': 'fuchsia-pkg://fuchsia.com/goodbye',
           }
       },

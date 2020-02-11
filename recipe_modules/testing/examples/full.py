@@ -368,14 +368,7 @@ def GenTests(api):
               shards=[
                   api.testsharder.shard(
                       name='Vim2',
-                      tests=[
-                          api.testsharder.test(
-                              name='test',
-                              label='//path/to/test:test(//toolchain)',
-                              os='linux',
-                              path='/path/to/test',
-                          )
-                      ],
+                      tests=[api.testsharder.test('test', os='linux')],
                       dimensions=dict(device_type='Khadas Vim2 Max'),
                   ),
               ]),
@@ -412,14 +405,7 @@ def GenTests(api):
               shards=[
                   api.testsharder.shard(
                       name='Vim2',
-                      tests=[
-                          api.testsharder.test(
-                              name='test',
-                              label='//path/to/test:test(//toolchain)',
-                              os='linux',
-                              path='/path/to/test',
-                          )
-                      ],
+                      tests=[api.testsharder.test('test', os='linux')],
                       dimensions=dict(device_type='Khadas Vim2 Max'),
                   ),
               ]),
@@ -477,14 +463,7 @@ def GenTests(api):
               shards=[
                   api.testsharder.shard(
                       name='Vim2',
-                      tests=[
-                          api.testsharder.test(
-                              name='test',
-                              label='//path/to/test:test(//toolchain)',
-                              os='linux',
-                              path='/path/to/test',
-                          )
-                      ],
+                      tests=[api.testsharder.test('test', os='linux')],
                       dimensions=dict(device_type='Khadas Vim2 Max'),
                   ),
               ]),
@@ -515,14 +494,7 @@ def GenTests(api):
               ),
               api.testsharder.shard(
                   name='fuchsia-0001',
-                  tests=[
-                      api.testsharder.test(
-                          name='test1',
-                          label='//path/to/test1:test1(//toolchain)',
-                          os='fuchsia',
-                          path='/path/to/test1',
-                      )
-                  ],
+                  tests=[api.testsharder.test('test1')],
                   dimensions=dict(device_type='NUC'),
               ),
               api.testsharder.shard(
@@ -532,14 +504,7 @@ def GenTests(api):
               ),
               api.testsharder.shard(
                   name='fuchsia-0003',
-                  tests=[
-                      api.testsharder.test(
-                          name='test3',
-                          label='//path/to/test3:test3(//toolchain)',
-                          os='fuchsia',
-                          path='/path/to/test3',
-                      )
-                  ],
+                  tests=[api.testsharder.test('test3')],
                   dimensions=dict(device_type='NUC'),
               ),
           ]),

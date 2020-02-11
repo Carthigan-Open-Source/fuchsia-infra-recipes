@@ -64,40 +64,17 @@ def GenTests(api):
     shards = [
         api.testsharder.shard(
             name='QEMU',
-            tests=[
-                api.testsharder.test(
-                    name='test1',
-                    label='//path/to/test:test(//toolchain)',
-                    os='fuchsia',
-                    command=['run', 'fuchsia-pkg://my-uri'],
-                )
-            ],
+            tests=[api.testsharder.test('test1')],
             dimensions=dict(device_type='QEMU'),
             service_account='myacct@example.iam.gserviceaccount.com'),
         api.testsharder.shard(
             name='Linux',
-            tests=[
-                api.testsharder.test(
-                    name='test2',
-                    label='//path/to/test:test(//toolchain)',
-                    os='linux',
-                    path='/path/to/test2',
-                    deps=['/path/to/a/runtime/dep'],
-                )
-            ],
+            tests=[api.testsharder.test('test2', os='linux')],
             dimensions=dict(os='Linux'),
         ),
         api.testsharder.shard(
             name='NUC-netboot',
-            tests=[
-                api.testsharder.test(
-                    name='test2',
-                    label='//path/to/test:test(//toolchain)',
-                    os='linux',
-                    path='/path/to/test2',
-                    deps=['/path/to/a/runtime/dep'],
-                )
-            ],
+            tests=[api.testsharder.test('test2', os='linux')],
             dimensions=dict(device_type='NUC'),
             netboot=True,
         ),
@@ -106,41 +83,13 @@ def GenTests(api):
       shards += [
           api.testsharder.shard(
               name='QEMU - test1',
-              tests=[
-                  api.testsharder.test(
-                      name='test1',
-                      label='//path/to/test:test(//toolchain)',
-                      os='fuchsia',
-                      command=['run', 'fuchsia-pkg://my-uri'],
-                  ),
-                  api.testsharder.test(
-                      name='test1',
-                      label='//path/to/test:test(//toolchain)',
-                      os='fuchsia',
-                      command=['run', 'fuchsia-pkg://my-uri'],
-                  ),
-              ],
+              tests=[api.testsharder.test('test1') for _ in range(2)],
               dimensions=dict(device_type='QEMU'),
               service_account='myacct@example.iam.gserviceaccount.com'),
           api.testsharder.shard(
               name='Linux - test2',
               tests=[
-                  api.testsharder.test(
-                      name='test3',
-                      label='//path/to/test:test(//toolchain)',
-                      os='linux',
-                      path='/path/to/test3',
-                      package_url='fuchsia-pkg://fuchsia.com/test3',
-                      deps=['/path/to/a/runtime/dep'],
-                  ),
-                  api.testsharder.test(
-                      name='test4',
-                      label='//path/to/test:test(//toolchain)',
-                      os='linux',
-                      path='/path/to/test4',
-                      package_url='fuchsia-pkg://fuchsia.com/test4',
-                      deps=['/path/to/a/runtime/dep'],
-                  ),
+                  api.testsharder.test('test2', os='linux') for _ in range(2)
               ],
               dimensions=dict(os='Linux'),
           ),

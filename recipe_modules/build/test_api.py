@@ -75,13 +75,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
           self.m.testsharder.shard(
               name='Vim2',
               tests=[
-                  self.m.testsharder.test(
-                      name='test',
-                      label='//path/to/test:test(//toolchain)',
-                      os='linux',
-                      path='/path/to/test',
-                      deps=test_deps,
-                  )
+                  self.m.testsharder.test('test', os='linux', deps=test_deps),
               ],
               dimensions=dict(device_type='Khadas Vim2 Max'),
           ),
