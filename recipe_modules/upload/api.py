@@ -188,6 +188,8 @@ class UploadApi(recipe_api.RecipeApi):
 
       step.presentation.properties.update(cipd_pin._asdict())
       if search_tag:
+        # Return search_tag to output properties so it can be
+        # used by builders like goma_toolchain.
         step.presentation.properties.update(search_tag)
 
       return cipd_pin.instance_id

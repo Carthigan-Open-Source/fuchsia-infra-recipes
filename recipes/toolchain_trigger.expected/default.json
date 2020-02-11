@@ -1,0 +1,17 @@
+[
+  {
+    "cmd": [],
+    "name": "schedule ci builders"
+  },
+  {
+    "cmd": [],
+    "name": "schedule prod builders"
+  },
+  {
+    "cmd": [],
+    "name": "git_revision output property not set"
+  },
+  {
+    "name": "$result"
+  }
+]
