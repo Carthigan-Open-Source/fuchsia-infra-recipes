@@ -6,6 +6,7 @@
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 from PB.go.chromium.org.luci.buildbucket.proto import rpc as rpc_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 DEPS = [
     'fuchsia/status_check',
@@ -54,6 +55,9 @@ def RunSteps(api, toolchain_builders, goma_builders, package, toolchain,
       timeout=timeout,
       step_name='schedule ci builders',
   )
+  for result in ci_build_results:
+    if result.status != common_pb2.SUCCESS:
+      raise api.step.StepFailure('toolchain ci task(s) failed')
   # Trigger the PROD build.
   prod_build_results = api.buildbucket.run(
       [
@@ -67,6 +71,9 @@ def RunSteps(api, toolchain_builders, goma_builders, package, toolchain,
       timeout=timeout,
       step_name='schedule prod builders',
   )
+  for result in prod_build_results:
+    if result.status != common_pb2.SUCCESS:
+      raise api.step.StepFailure('toolchain prod task(s) failed')
   # Trigger goma builder.
   revision = ''
   for result in prod_build_results:
@@ -88,7 +95,7 @@ def RunSteps(api, toolchain_builders, goma_builders, package, toolchain,
       'project': 'fuchsia-toolchain-images-gcr',
       'version': 'git_revision:' + revision,
   }
-  api.buildbucket.run(
+  goma_results = api.buildbucket.run(
       [
           api.buildbucket.schedule_request(
               # TODO(haowei): toolchain bots are currently in ci,
@@ -103,6 +110,9 @@ def RunSteps(api, toolchain_builders, goma_builders, package, toolchain,
       timeout=timeout,
       step_name='schedule goma builders',
   )
+  for result in goma_results:
+    if result.status != common_pb2.SUCCESS:
+      raise api.step.StepFailure('goma task(s) failed')
 
 
 def GenTests(api):
@@ -117,22 +127,90 @@ def GenTests(api):
       revision='a' * 40,
   ))
 
-  prod_build = api.buildbucket.ci_build_message(status='SUCCESS')
+  ci_build = api.buildbucket.ci_build_message(status='SUCCESS')
+  mock_ci_schedule_data = api.buildbucket.simulated_schedule_output(
+      step_name='schedule ci builders.schedule',
+      batch_response=rpc_pb2.BatchResponse(
+          responses=[dict(schedule_build=dict(id=ci_build.id))],))
+  mock_ci_collect_data = api.buildbucket.simulated_collect_output(
+      step_name='schedule ci builders.collect',
+      builds=[ci_build],
+  )
+
+  ci_build_failure = api.buildbucket.ci_build_message(status='FAILURE')
+  mock_ci_failure_schedule_data = api.buildbucket.simulated_schedule_output(
+      step_name='schedule ci builders.schedule',
+      batch_response=rpc_pb2.BatchResponse(
+          responses=[dict(schedule_build=dict(id=ci_build_failure.id))],))
+  mock_ci_failure_collect_data = api.buildbucket.simulated_collect_output(
+      step_name='schedule ci builders.collect',
+      builds=[ci_build_failure],
+  )
+
+  prod_build = api.buildbucket.ci_build_message(
+      build_id=ci_build.id + 1, status='SUCCESS')
   prod_build.output.properties['git_revision'] = 'a' * 40
-  mock_schedule_data = api.buildbucket.simulated_schedule_output(
+  mock_prod_schedule_data = api.buildbucket.simulated_schedule_output(
       step_name='schedule prod builders.schedule',
       batch_response=rpc_pb2.BatchResponse(
           responses=[dict(schedule_build=dict(id=prod_build.id))],))
-  mock_collect_data = api.buildbucket.simulated_collect_output(
+  mock_prod_collect_data = api.buildbucket.simulated_collect_output(
       step_name='schedule prod builders.collect',
       builds=[prod_build],
+  )
+
+  prod_build_failure = api.buildbucket.ci_build_message(
+      build_id=ci_build.id + 1, status='FAILURE')
+  mock_prod_failure_schedule_data = api.buildbucket.simulated_schedule_output(
+      step_name='schedule prod builders.schedule',
+      batch_response=rpc_pb2.BatchResponse(
+          responses=[dict(schedule_build=dict(id=prod_build_failure.id))],))
+  mock_prod_failure_collect_data = api.buildbucket.simulated_collect_output(
+      step_name='schedule prod builders.collect',
+      builds=[prod_build_failure],
+  )
+
+  goma_build_failure = api.buildbucket.ci_build_message(status='FAILURE')
+  mock_goma_failure_schedule_data = api.buildbucket.simulated_schedule_output(
+      step_name='schedule goma builders.schedule',
+      batch_response=rpc_pb2.BatchResponse(
+          responses=[dict(schedule_build=dict(id=goma_build_failure.id))],))
+  mock_goma_failure_collect_data = api.buildbucket.simulated_collect_output(
+      step_name='schedule goma builders.collect',
+      builds=[goma_build_failure],
   )
 
   yield (api.test('default with goma') + api.buildbucket.ci_build(
       bucket='ci',
       git_repo='https://fuchsia.googlesource.com/example',
       revision='a' * 40,
-  ) + default_properties + mock_schedule_data + mock_collect_data)
+  ) + default_properties + mock_ci_schedule_data + mock_ci_collect_data +
+         mock_prod_schedule_data + mock_prod_collect_data)
+
+  yield (api.status_check.test('default with ci failure', status='failure') +
+         api.buildbucket.ci_build(
+             bucket='ci',
+             git_repo='https://fuchsia.googlesource.com/example',
+             revision='a' * 40,
+         ) + default_properties + mock_ci_failure_schedule_data +
+         mock_ci_failure_collect_data)
+
+  yield (api.status_check.test('default with prod failure', status='failure') +
+         api.buildbucket.ci_build(
+             bucket='ci',
+             git_repo='https://fuchsia.googlesource.com/example',
+             revision='a' * 40,
+         ) + default_properties + mock_ci_schedule_data + mock_ci_collect_data +
+         mock_prod_failure_schedule_data + mock_prod_failure_collect_data)
+
+  yield (api.status_check.test('default with goma failures', status='failure') +
+         api.buildbucket.ci_build(
+             bucket='ci',
+             git_repo='https://fuchsia.googlesource.com/example',
+             revision='a' * 40,
+         ) + default_properties + mock_ci_schedule_data + mock_ci_collect_data +
+         mock_prod_schedule_data + mock_prod_collect_data +
+         mock_goma_failure_schedule_data + mock_goma_failure_collect_data)
 
   prod_build_mismatch = api.buildbucket.ci_build_message(
       build_id=prod_build.id + 1, status='SUCCESS')
@@ -154,5 +232,5 @@ def GenTests(api):
              bucket='ci',
              git_repo='https://fuchsia.googlesource.com/example',
              revision='a' * 40,
-         ) + default_properties + mock_schedule_data_mismatch +
-         mock_collect_data_mismatch)
+         ) + default_properties + mock_ci_schedule_data + mock_ci_collect_data +
+         mock_schedule_data_mismatch + mock_collect_data_mismatch)
