@@ -322,14 +322,14 @@ def RunSteps(api, project, manifests, locks, orchestrator_ref, owners,
   # the changes and we need to move to that directory for the roller to pick
   # up the changes.
   project_dir = api.path['start_dir'].join(*project.split('/'))
-  rolled = False
   with api.context(cwd=project_dir):
-    rolled = api.auto_roller.attempt_roll(
+    change = api.auto_roller.attempt_roll(
         gerrit_project=project,
         repo_dir=project_dir,
         commit_message=message,
         dry_run=dry_run,
     )
+    rolled = change and change.success
 
   # Push debug symbols.
   # If running on dry_run mode skip building and pushing debug symbols

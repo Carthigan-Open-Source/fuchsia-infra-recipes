@@ -490,7 +490,8 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
         lock = fields[1]
         api.jiri.resolve(local_manifest=True, output=lock, manifests=[manifest])
     if updated_deps:
-      rolled = roll_changes(api, updated_deps)
+      change = roll_changes(api, updated_deps)
+      rolled = change and change.success
 
       # If debug symbol packages were rolled, upload debug symbols.
       # TODO(fxb/37432): Upload debug symbols with artifactory.

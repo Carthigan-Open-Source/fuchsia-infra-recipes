@@ -17,6 +17,11 @@ PACKAGE_LOG_FORMAT = """\
 {package} {old}..{new}
 """
 
+# The name of the link to the Gerrit change created for a roll. This is
+# displayed in the CQ failure error message to help others understand where to
+# look when debugging failed rolls.
+GERRIT_LINK_NAME = 'gerrit link'
+
 
 class CQResult(object):
   """Represents the result of waiting for CQ to complete."""
@@ -34,15 +39,25 @@ class CQResult(object):
   ABANDONED = 4
 
 
+FAILURE_REASONS = {
+    CQResult.FAILURE: 'CQ failed',
+    CQResult.TIMEOUT: 'auto-roller timeout',
+    CQResult.ABANDONED: 'CL manually abandoned',
+}
+
+
 @attr.s
 class GerritChange(object):
   id = attr.ib(type=str)
   project = attr.ib(type=str)
   upstream_ref = attr.ib(type=str)
+  host = attr.ib(type=str)
+  cq_result = attr.ib(type=CQResult, default=None)
 
   def __attrs_post_init__(self):
     # pylint: disable=attribute-defined-outside-init
     self._full_id = '~'.join((self.project, self.upstream_ref, self.id))
+    self._url = '%s/q/%s' % (self.host, self.id)
     # pylint: enable=attribute-defined-outside-init
 
   @property
@@ -52,6 +67,29 @@ class GerritChange(object):
     """
     return self._full_id
 
+  @property
+  def url(self):
+    """A link to the CL in the Gerrit UI."""
+    return self._url
+
+  @property
+  def success(self):
+    """Whether this change passed CQ."""
+    return self.cq_result == CQResult.SUCCESS
+
+  def raise_if_failed(self):
+    """Raise an informative StepFailure if CQ failed."""
+    if not self.success:
+      # TODO(olivernewman): Display the gerrit link in the build
+      # summary_markdown once luci_runner is deployed and Milo is able to
+      # display summary_markdown for passed builds.
+      msg = 'Failed to roll changes: {reason}.\n\n[{link_name}]({url})'.format(
+          reason=FAILURE_REASONS[self.cq_result],
+          link_name=GERRIT_LINK_NAME,
+          url=self.url,
+      )
+      raise recipe_api.StepFailure(msg)
+
 
 class AutoRollerApi(recipe_api.RecipeApi):
   """API for writing auto-roller recipes."""
@@ -60,10 +98,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
     # poll_interval_secs and poll_timeout_secs are input properties which come
     # from __init__.PROPERTIES in this directory.
     super(AutoRollerApi, self).__init__(*args, **kwargs)
-    # The name of the link to the Gerrit change created for a roll.  This is
-    # displayed in the CQ failure error message to help others understand where
-    # to look when debugging failed rolls.
-    self._gerrit_link_name = 'gerrit link'
     self._poll_interval_secs = poll_interval_secs
     self._poll_timeout_secs = poll_timeout_secs
 
@@ -184,16 +218,20 @@ class AutoRollerApi(recipe_api.RecipeApi):
             'abandoned because it failed in CQ.')
         self.m.gerrit.restore_change('restoring previous roll attempt',
                                      change_id)
+      change = GerritChange(
+          project=gerrit_project,
+          upstream_ref=upstream_ref,
+          id=change_id,
+          host=self.m.gerrit.host)
 
       # Surface a link to the change by querying gerrit for the change ID. If
       # it's the only commit with that change ID (highly likely) then it will
       # open it automatically. Unfortunately the full change ID doesn't
       # exhibit this same behavior, so we avoid using it.
       self.m.step.active_result.presentation.links[
-          self._gerrit_link_name] = self._gerrit_link(change_id)
+          GERRIT_LINK_NAME] = change.url
 
-    return GerritChange(
-        project=gerrit_project, upstream_ref=upstream_ref, id=change_id)
+      return change
 
   def _trigger_cq(self, change, dry_run):
     """Triggers CQ for the given change_id."""
@@ -302,7 +340,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
                    commit_message,
                    commit_untracked=False,
                    dry_run=False,
-                   upstream_ref=UPSTREAM_REF):
+                   upstream_ref=UPSTREAM_REF,
+                   raise_on_failure=True):
     """Attempts to submit local edits via the CQ.
 
     It additionally has two modes of operation, dry-run mode and production mode.
@@ -336,15 +375,17 @@ class AutoRollerApi(recipe_api.RecipeApi):
       commit_untracked (bool): Whether to commit untracked files as well.
       dry_run (bool): Whether to execute this method in dry_run mode.
       upstream_ref (str): The git ref to roll changes onto.
+      raise_on_failure (bool): Whether to raise an exception if the roll fails.
 
     Returns:
-      bool: If there was a change to roll and CQ succeeded.
+      A GerritChange corresponding to the roll CL created, or None if there
+      were no changes to roll.
     """
     # Check to see if there are actually any changes in repo_dir before
     # continuing.
     if not self._repo_has_uncommitted_files(repo_dir, commit_untracked):
       self.m.step('no changes to roll', None)
-      return False
+      return None
 
     # Create the change both locally and remotely and push.
     change = self._create_and_push_change(
@@ -359,43 +400,30 @@ class AutoRollerApi(recipe_api.RecipeApi):
     self._trigger_cq(change, dry_run)
 
     # Wait for CQ to complete.
-    result = self._wait_for_cq(change, dry_run)
+    change.cq_result = self._wait_for_cq(change, dry_run)
 
     # Interpret the result and finish.
-    if result == CQResult.SUCCESS:
+    if change.success:
       if dry_run:
         # Only abandon the roll on success if it was a dry-run.
-        self.m.gerrit.abandon('abandon roll: dry run complete', change.full_id)
-      return True
-    elif result == CQResult.FAILURE:
-      self._fail_roll(reason='CQ failed', change=change, abandon_cl=True)
-    elif result == CQResult.TIMEOUT:
-      self._fail_roll(
-          reason='auto-roller timeout', change=change, abandon_cl=True)
-    elif result == CQResult.ABANDONED:
-      self._fail_roll(reason='CL manually abandoned', change=change)
-
-  def _fail_roll(self, reason, change, abandon_cl=False):
-    if abandon_cl:
-      self.m.gerrit.abandon('abandon roll: ' + reason, change.full_id)
+        self._ensure_abandoned(change, reason='dry run complete')
     else:
+      self._ensure_abandoned(change)
+
+    if raise_on_failure:
+      change.raise_if_failed()
+
+    return change
+
+  def _ensure_abandoned(self, change, reason=''):
+    if not reason:
+      reason = FAILURE_REASONS[change.cq_result]
+
+    if change.cq_result == CQResult.ABANDONED:
       self.m.step(reason, None)
-    cl_url = self._gerrit_link(change.id)
-    self.m.step.active_result.presentation.links[
-        self._gerrit_link_name] = cl_url
-
-    # TODO(olivernewman): Display the gerrit link in the build summary_markdown
-    # once luci_runner is deployed and Milo is able to display summary_markdown
-    # for passed builds.
-    raise self.m.step.StepFailure('Failed to roll changes: {reason}.\n\n'
-                                  '[{link_name}]({url})'.format(
-                                      reason=reason,
-                                      link_name=self._gerrit_link_name,
-                                      url=cl_url,
-                                  ))
-
-  def _gerrit_link(self, change_id):
-    return self.m.url.join(self.m.gerrit.host, 'q', change_id)
+    else:
+      self.m.gerrit.abandon('abandon roll: ' + reason, change.full_id)
+    self.m.step.active_result.presentation.links[GERRIT_LINK_NAME] = change.url
 
   def update_manifest_project(self, manifest, project_name, revision,
                               updated_deps):

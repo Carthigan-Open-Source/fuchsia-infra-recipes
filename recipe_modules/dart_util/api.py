@@ -61,7 +61,7 @@ class DartApi(recipe_api.RecipeApi):
       # if the recipe is interacting with several gerrit hosts.
       old_gerrit_host = self.m.gerrit.host
       self.m.gerrit.host = 'https://fuchsia-review.googlesource.com'
-      rolled = self.m.auto_roller.attempt_roll(
+      self.m.auto_roller.attempt_roll(
           gerrit_project='third_party/dart-pkg',
           repo_dir=packages_root,
           commit_message=commit_msg,

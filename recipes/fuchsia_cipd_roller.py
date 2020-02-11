@@ -403,12 +403,13 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
     )
 
     # Land the changes.
-    rolled = api.auto_roller.attempt_roll(
+    change = api.auto_roller.attempt_roll(
         gerrit_project=project,
         repo_dir=project_dir,
         commit_message=message,
         dry_run=dry_run,
     )
+    rolled = change and change.success
 
   # If roll succeeded, upload any debug symbols that were rolled.
   # TODO(fxb/37432): Upload debug symbols with artifactory.
