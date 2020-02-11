@@ -216,19 +216,8 @@ def create_task(api, **kwargs):
           'serial': '1',
       }
 
-      ensure_file.add_package('fuchsia/infra/catalyst/${platform}',
-                              CATALYST_CIPD_REVISION)
-      cmd = [
-        './catalyst',
-        '-images', IMAGES_JSON,
-        '-bootserver', './bootserver_new',
-        '-config', CATALYST_DEVICE_CONFIG,
-        # Prevents catalyst from expecting unsupplied images (e.g., zedboot).
-        '-disable-reboot-server',
-      ]  # yapf: disable
-
       # Construct the botanist command
-      cmd.extend([
+      cmd = [
           './botanist',
           '-level', BOTANIST_LOG_LEVEL,
           'run',
@@ -240,7 +229,7 @@ def create_task(api, **kwargs):
           '-timeout', '5m',
           '-stdout',
           '-success-str', self._zbi_test['success_string'],
-      ]) # yapf: disable
+      ] # yapf: disable
 
       isolate_tree.create_links('create tree of images')
       isolated = self._api.isolated.isolated(isolate_tree.root)
