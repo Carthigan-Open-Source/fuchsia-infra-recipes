@@ -156,42 +156,10 @@ def relocate_artifacts(api, builds, companion_images, sdk_id):
 def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
              cipd_root, subbuilders, companion_images, publish_branch, sdk_id):
   build = api.buildbucket.build
-
   revision = build.input.gitiles_commit.id
-
-  sdk_builds = []
 
   if not sdk_id:
     sdk_id = str(build.id)
-  subbuild_properties = {'sdk_id': sdk_id, 'parent_id': sdk_id}
-
-  sdk_schedule_reqs = []
-
-  # TODO (fxb/40777): Make this unconditionally use subbuilders.
-  if not subbuilders:
-    builder_names = [
-        'sdk-%s-subbuild-%s-%s' % (sdk_name, target, api.platform.name)
-        for target in TARGETS
-    ]
-  else:
-    builder_names = subbuilders
-
-  for builder_name in builder_names:
-    sdk_schedule_reqs.append(
-        api.buildbucket.schedule_request(
-            builder=builder_name,
-            properties=subbuild_properties,
-            # Leave unset to avoid overriding priority from configs.
-            priority=None,
-            # TODO(olivernewman): Swarming currently breaks if many builds are
-            # launched simultaneously with the same swarming_parent_run_id. Set
-            # the swarming_parent_run_id param here after that bug is fixed.
-        ))
-
-  sdk_builds.extend(
-      api.buildbucket.schedule(
-          schedule_build_requests=sdk_schedule_reqs,
-          step_name='schedule sdk builds'))
 
   checkout_root = api.path['start_dir'].join('fuchsia')
   if checkout_snapshot:
@@ -229,6 +197,36 @@ def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
     # without publishing.
     except api.step.StepFailure:
       pass
+
+  sdk_builds = []
+  subbuild_properties = {'sdk_id': sdk_id, 'parent_id': sdk_id}
+  sdk_schedule_reqs = []
+
+  # TODO (fxb/40777): Make this unconditionally use subbuilders.
+  if not subbuilders:
+    builder_names = [
+        'sdk-%s-subbuild-%s-%s' % (sdk_name, target, api.platform.name)
+        for target in TARGETS
+    ]
+  else:
+    builder_names = subbuilders
+
+  for builder_name in builder_names:
+    sdk_schedule_reqs.append(
+        api.buildbucket.schedule_request(
+            builder=builder_name,
+            properties=subbuild_properties,
+            # Leave unset to avoid overriding priority from configs.
+            priority=None,
+            # TODO(olivernewman): Swarming currently breaks if many builds are
+            # launched simultaneously with the same swarming_parent_run_id. Set
+            # the swarming_parent_run_id param here after that bug is fixed.
+        ))
+
+  sdk_builds.extend(
+      api.buildbucket.schedule(
+          schedule_build_requests=sdk_schedule_reqs,
+          step_name='schedule sdk builds'))
 
   image_builds = []
   image_properties = {'sdk_id': sdk_id}
@@ -476,10 +474,7 @@ def upload_core_archive(api, gcs_archive_bucket, gcs_archive_path,
       # Publicly available.
       unauthenticated_url=True)
 
-  # Only upload a snapshot if this build was invoked by the scheduler.  If the
-  # sdk_id equals the build_id then the sdk_id was not passed as a property by
-  # another recipe.
-  if sdk_id == build_id:
+  if sdk_id:
     # Note that this will upload the snapshot to a location different from the
     # path that api.fuchsia copied it to. This uses a path based on the hash of
     # the SDK artifact, not based on the hash of the snapshot itself. Clients can
@@ -634,12 +629,11 @@ def GenTests(api):
       'name': '###SDK_IMAGE###',
       'builder': '###SDK_IMAGE_BUILDER###',
       'bucket': '###DEV_BUCKET###',
-  },
-                      {
-                          'name': '###OTHER_SDK_IMAGE###',
-                          'builder': '###OTHER_SDK_IMAGE_BUILDER###',
-                          'bucket': '###OTHER_DEV_BUCKET###',
-                      }]
+  }, {
+      'name': '###OTHER_SDK_IMAGE###',
+      'builder': '###OTHER_SDK_IMAGE_BUILDER###',
+      'bucket': '###OTHER_DEV_BUCKET###',
+  }]
 
   yield (api.test('local_ci') + topaz_local_ci + ci_subbuilds)
   yield (api.test('local_cq') + topaz_local_cq + cq_subbuilds)
@@ -649,11 +643,11 @@ def GenTests(api):
          api.properties(checkout_snapshot=True) + cq_subbuilds)
   yield (api.test('local_ci_mac') + topaz_local_ci + api.platform.name('mac') +
          ci_subbuilds)
-  yield (
-      api.test('global_ci') + topaz_global_ci + ci_subbuilds + api.properties(
-          companion_images=companion_images,
-          publish_branch=publish_branch,
-      ) + failed_describe + subbuilders_properties)
+  yield (api.test('global_ci') + topaz_global_ci + ci_subbuilds +
+         api.properties(
+             companion_images=companion_images,
+             publish_branch=publish_branch,
+         ) + failed_describe + subbuilders_properties)
   yield (api.test('release_ci') + topaz_release_ci + ci_subbuilds +
          ci_image_builds + api.properties(
              companion_images=companion_images,
@@ -665,13 +659,12 @@ def GenTests(api):
          ci_subbuilds_infra_failure)
   yield (api.test('release_ci_image_failure') + topaz_global_ci + ci_subbuilds +
          ci_image_builds_failure + api.properties(
-             companion_images=companion_images,
-             publish_branch=publish_branch) + describe + release_versions)
+             companion_images=companion_images, publish_branch=publish_branch) +
+         describe + release_versions)
   yield (api.test('release_ci_new_upload') + topaz_release_ci + api.step_data(
       'upload raw-core-sdk.cipd.cipd search fuchsia/sdk/core/${platform} ' +
-      'git_revision:%s' % revision, api.json.output({
-          'result': []
-      })) + ci_subbuilds + ci_image_builds + api.properties(
-          companion_images=companion_images,
-          publish_branch=publish_branch,
-      ) + describe + release_versions)
+      'git_revision:%s' % revision, api.json.output({'result': []})) +
+         ci_subbuilds + ci_image_builds + api.properties(
+             companion_images=companion_images,
+             publish_branch=publish_branch,
+         ) + describe + release_versions)
