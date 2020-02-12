@@ -94,7 +94,14 @@ def build_zlib(api, destdir, jobs, manifest, env=None):
     api.step('install', ['make', 'install', 'DESTDIR=%s' % destdir])
 
 
-def build_libxml2(api, host, target, destdir, jobs, manifest, env=None):
+def build_libxml2(api,
+                  host,
+                  target,
+                  destdir,
+                  zlib_dir,
+                  jobs,
+                  manifest,
+                  env=None):
   libxml2_dir = api.path['start_dir'].join('libxml2')
   src_dir = libxml2_dir.join('src')
   revision = api.git.checkout(LIBXML2_GIT, src_dir, ref='refs/tags/v2.9.8')
@@ -114,7 +121,7 @@ def build_libxml2(api, host, target, destdir, jobs, manifest, env=None):
         '--host=%s' % target,
         '--disable-shared',
         '--enable-static',
-        '--with-zlib=%s' % destdir,
+        '--with-zlib=%s' % zlib_dir,
         '--without-icu',
         '--without-lzma',
         '--without-python',
@@ -244,7 +251,7 @@ def RunSteps(api, repository, revision, platform):
       api.file.ensure_directory('create libxml2_install_dir',
                                 libxml2_install_dir)
       build_libxml2(api, host_triple, target_triple, libxml2_install_dir,
-                    ninja_jobs, manifest, env)
+                    zlib_install_dir, ninja_jobs, manifest, env)
 
     json_manifest = json_format.MessageToJson(
         manifest, preserving_proto_field_name=True)
