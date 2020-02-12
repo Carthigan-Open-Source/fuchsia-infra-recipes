@@ -73,6 +73,11 @@ class GerritChange(object):
     return self._url
 
   @property
+  def public_url(self):
+    """A URL containing no confidential information for the CL."""
+    return 'http://go/roll-cl/%s' % self.id
+
+  @property
   def success(self):
     """Whether this change passed CQ."""
     return self.cq_result == CQResult.SUCCESS
@@ -93,6 +98,8 @@ class GerritChange(object):
 
 class AutoRollerApi(recipe_api.RecipeApi):
   """API for writing auto-roller recipes."""
+
+  CQResult = CQResult
 
   def __init__(self, poll_interval_secs, poll_timeout_secs, *args, **kwargs):
     # poll_interval_secs and poll_timeout_secs are input properties which come

@@ -21,9 +21,11 @@ DEPS = [
     'fuchsia/jiri',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
+    'recipe_engine/file',
     'recipe_engine/json',
     'recipe_engine/path',
     'recipe_engine/properties',
+    'recipe_engine/python',
     'recipe_engine/step',
 ]
 
@@ -79,6 +81,20 @@ PROPERTIES = {
             default=(),
             help=('The owners responsible for watching this roller '
                   '(example: "username@google.com").')),
+    'tree_status_host':
+        Property(
+            kind=str,
+            default='',
+            help=('If set, after a failed roll the roller will close the tree '
+                  'hosted here (e.g. "fuchsia-stem-status.appspot.com")')),
+    # It's not great that we pass around the password in plain text. If this
+    # ever becomes an issue, we can start using the builder service account to
+    # authenticate with the status page via proper Oauth.
+    'tree_status_password':
+        Property(
+            kind=str,
+            default='',
+            help='The password to use for closing the tree'),
 }
 
 COMMIT_MESSAGE = """[roll] Roll {project} {old}..{new} ({count} commits)
@@ -165,6 +181,29 @@ def write_commit_message(api, roll_from_repo, import_from, old_rev, new_rev,
   return message
 
 
+def _ensure_tree_closed(api, change, tree_hostname, password):
+  script = api.resource('tree_status.py')
+  step = api.python(
+      'current tree status',
+      script, [tree_hostname, 'get'],
+      stdout=api.json.output())
+  status = step.stdout
+  step.presentation.step_text = status['general_state']
+  step.presentation.links[tree_hostname] = 'https://%s' % tree_hostname
+  if status['general_state'] == 'closed':
+    return
+  message = 'Tree is closed. Failed roll: %s' % change.public_url
+  api.python('close tree', script, [
+      tree_hostname,
+      'set',
+      message,
+      '--username',
+      api.buildbucket.builder_name,
+      '--password',
+      password,
+  ])
+
+
 # This recipe has two 'modes' of operation: production and dry-run. Which mode
 # of execution should be used is dictated by the 'dry_run' property.
 #
@@ -173,7 +212,8 @@ def write_commit_message(api, roll_from_repo, import_from, old_rev, new_rev,
 # updates behind 'dry_run' as a sort of feature gate. It is passed to
 # api.auto_roller.attempt_roll() which handles committing changes.
 def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
-             revision, lockfiles, enforce_locks, dry_run, send_comment, owners):
+             revision, lockfiles, enforce_locks, dry_run, send_comment, owners,
+             tree_status_host, tree_status_password):
   with api.context(infra_steps=True):
     if owners:
       owners_step = api.step('owners', None)
@@ -253,12 +293,18 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
     )
 
     # Land the changes.
-    api.auto_roller.attempt_roll(
+    change = api.auto_roller.attempt_roll(
         gerrit_project=project,
         repo_dir=project_dir,
         commit_message=commit_message,
         dry_run=dry_run,
+        raise_on_failure=False,
     )
+    cq_failed = (change.cq_result == api.auto_roller.CQResult.FAILURE)
+    if cq_failed and tree_status_host and not dry_run:
+      _ensure_tree_closed(api, change, tree_status_host, tree_status_password)
+
+    change.raise_if_failed()
 
 
 # yapf: disable
@@ -514,3 +560,46 @@ def GenTests(api):
           nesting='edit manifest',
           test_output={'remote': 'https://fuchsia.googlesource.com/zircon',
                        'gerrithost': 'https://origin-host-review.googlesource.com'}))
+
+  yield (api.test('closing_tree') +
+      api.buildbucket.ci_build() +
+      api.properties(project='garnet',
+                     manifest='manifest/garnet',
+                     import_in='manifest/garnet',
+                     import_from='zircon',
+                     remote='https://fuchsia.googlesource.com/garnet',
+                     revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
+                     tree_status_host='fuchsia-stem-status.appspot.com',
+                     tree_status_password='pa$$w0rd') +
+      api.gitiles.log('log', 'A', add_change_id=True) +
+      api.auto_roller.failure_step_data() +
+      api.jiri.read_manifest_element(api,
+          manifest='manifest/garnet',
+          element_name='zircon',
+          element_type='import',
+          nesting='edit manifest',
+          test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}) +
+      api.step_data(
+          'current tree status',
+          stdout=api.json.output({'general_state': 'open', 'key': 12345})))
+
+  yield (api.test('tree_already_closed') +
+      api.properties(project='garnet',
+                     manifest='manifest/garnet',
+                     import_in='manifest/garnet',
+                     import_from='zircon',
+                     remote='https://fuchsia.googlesource.com/garnet',
+                     revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
+                     tree_status_host='fuchsia-stem-status.appspot.com',
+                     tree_status_password='pa$$w0rd') +
+      api.gitiles.log('log', 'A', add_change_id=True) +
+      api.auto_roller.failure_step_data() +
+      api.jiri.read_manifest_element(api,
+          manifest='manifest/garnet',
+          element_name='zircon',
+          element_type='import',
+          nesting='edit manifest',
+          test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}) +
+      api.step_data(
+          'current tree status',
+          stdout=api.json.output({'general_state': 'closed', 'key': 12345})))

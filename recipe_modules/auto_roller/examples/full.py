@@ -42,13 +42,15 @@ def RunSteps(api, project, remote, commit_untracked_files, dry_run):
   # ...
 
   # Land the changes.
-  api.auto_roller.attempt_roll(
+  change = api.auto_roller.attempt_roll(
       gerrit_project=project,
       repo_dir=api.path['start_dir'].join(project),
       commit_message='hello world!',
       commit_untracked=commit_untracked_files,
       dry_run=dry_run,
   )
+  if change:
+    assert change.public_url  # For code coverage.
 
   # Update project manifest
   api.auto_roller.update_manifest_project(
