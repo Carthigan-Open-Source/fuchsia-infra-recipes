@@ -238,7 +238,7 @@
     ],
     "infra_step": true,
     "name": "schedule sdk builds",
-    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"###global-integration-bucket###\", \"builder\": \"sdk-core-linux-arm64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/release\"}, \"properties\": {\"parent_id\": \"8945511751514863184\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"###global-integration-bucket###\", \"builder\": \"sdk-core-linux-x64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/release\"}, \"properties\": {\"parent_id\": \"8945511751514863184\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
+    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"###global-integration-bucket###\", \"builder\": \"sdk-core-linux-arm64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/release\"}, \"properties\": {\"parent_id\": \"0.20191018.0.1\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"###global-integration-bucket###\", \"builder\": \"sdk-core-linux-x64-build_only\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/release\"}, \"properties\": {\"parent_id\": \"0.20191018.0.1\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"responses\": [@@@",
@@ -283,7 +283,7 @@
       "@@@STEP_LOG_LINE@request@          \"ref\": \"refs/heads/release\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"properties\": {@@@",
-      "@@@STEP_LOG_LINE@request@          \"parent_id\": \"8945511751514863184\"@@@",
+      "@@@STEP_LOG_LINE@request@          \"parent_id\": \"0.20191018.0.1\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", @@@",
       "@@@STEP_LOG_LINE@request@        \"tags\": [@@@",
@@ -310,7 +310,7 @@
       "@@@STEP_LOG_LINE@request@          \"ref\": \"refs/heads/release\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"properties\": {@@@",
-      "@@@STEP_LOG_LINE@request@          \"parent_id\": \"8945511751514863184\"@@@",
+      "@@@STEP_LOG_LINE@request@          \"parent_id\": \"0.20191018.0.1\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", @@@",
       "@@@STEP_LOG_LINE@request@        \"tags\": [@@@",
@@ -337,7 +337,7 @@
     ],
     "infra_step": true,
     "name": "schedule image builds",
-    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"###global-integration-bucket###\", \"builder\": \"###SDK_IMAGE_BUILDER###\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/release\"}, \"properties\": {\"sdk_id\": \"8945511751514863184\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133d\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"###global-integration-bucket###\", \"builder\": \"###OTHER_SDK_IMAGE_BUILDER###\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/release\"}, \"properties\": {\"sdk_id\": \"8945511751514863184\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001340\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
+    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"###global-integration-bucket###\", \"builder\": \"###SDK_IMAGE_BUILDER###\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/release\"}, \"properties\": {\"sdk_id\": \"0.20191018.0.1\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133d\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"###global-integration-bucket###\", \"builder\": \"###OTHER_SDK_IMAGE_BUILDER###\", \"project\": \"project\"}, \"experimental\": \"NO\", \"fields\": \"builder,createTime,createdBy,critical,endTime,id,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\", \"project\": \"topaz\", \"ref\": \"refs/heads/release\"}, \"properties\": {\"sdk_id\": \"0.20191018.0.1\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001340\", \"tags\": [{\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"responses\": [@@@",
@@ -382,7 +382,7 @@
       "@@@STEP_LOG_LINE@request@          \"ref\": \"refs/heads/release\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"properties\": {@@@",
-      "@@@STEP_LOG_LINE@request@          \"sdk_id\": \"8945511751514863184\"@@@",
+      "@@@STEP_LOG_LINE@request@          \"sdk_id\": \"0.20191018.0.1\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133d\", @@@",
       "@@@STEP_LOG_LINE@request@        \"tags\": [@@@",
@@ -409,7 +409,7 @@
       "@@@STEP_LOG_LINE@request@          \"ref\": \"refs/heads/release\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"properties\": {@@@",
-      "@@@STEP_LOG_LINE@request@          \"sdk_id\": \"8945511751514863184\"@@@",
+      "@@@STEP_LOG_LINE@request@          \"sdk_id\": \"0.20191018.0.1\"@@@",
       "@@@STEP_LOG_LINE@request@        }, @@@",
       "@@@STEP_LOG_LINE@request@        \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001340\", @@@",
       "@@@STEP_LOG_LINE@request@        \"tags\": [@@@",
@@ -2273,13 +2273,13 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[CLEANUP]/merged_sdk_archive.tar.gz",
-      "gs://fuchsia/sdk/core/linux-amd64/8945511751514863184"
+      "gs://fuchsia/sdk/core/linux-amd64/0.20191018.0.1"
     ],
     "infra_step": true,
-    "name": "upload raw-core-sdk.upload fuchsia-sdk 8945511751514863184",
+    "name": "upload raw-core-sdk.upload fuchsia-sdk 0.20191018.0.1",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@archive@https://storage.googleapis.com/fuchsia/sdk/core/linux-amd64/8945511751514863184@@@"
+      "@@@STEP_LINK@archive@https://storage.googleapis.com/fuchsia/sdk/core/linux-amd64/0.20191018.0.1@@@"
     ]
   },
   {
@@ -2293,13 +2293,13 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[CLEANUP]/merged_sdk_archive.tar.gz",
-      "gs://fuchsia/development/8945511751514863184/sdk/linux-amd64/core.tar.gz"
+      "gs://fuchsia/development/0.20191018.0.1/sdk/linux-amd64/core.tar.gz"
     ],
     "infra_step": true,
-    "name": "upload raw-core-sdk.upload new core fuchsia-sdk 8945511751514863184",
+    "name": "upload raw-core-sdk.upload new core fuchsia-sdk 0.20191018.0.1",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@archive@https://storage.googleapis.com/fuchsia/development/8945511751514863184/sdk/linux-amd64/core.tar.gz@@@"
+      "@@@STEP_LINK@archive@https://storage.googleapis.com/fuchsia/development/0.20191018.0.1/sdk/linux-amd64/core.tar.gz@@@"
     ]
   },
   {
@@ -2328,13 +2328,13 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[CLEANUP]/jiri.snapshot",
-      "gs://fuchsia-snapshots/8945511751514863184"
+      "gs://fuchsia-snapshots/0.20191018.0.1"
     ],
     "infra_step": true,
     "name": "upload raw-core-sdk.upload jiri.snapshot",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@jiri.snapshot@https://storage.cloud.google.com/fuchsia-snapshots/8945511751514863184@@@"
+      "@@@STEP_LINK@jiri.snapshot@https://storage.cloud.google.com/fuchsia-snapshots/0.20191018.0.1@@@"
     ]
   },
   {
@@ -2345,14 +2345,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "8945511751514863184",
+      "0.20191018.0.1",
       "[CLEANUP]/sdk_id"
     ],
     "infra_step": true,
     "name": "upload raw-core-sdk.write sdk_id",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@sdk_id@8945511751514863184@@@",
+      "@@@STEP_LOG_LINE@sdk_id@0.20191018.0.1@@@",
       "@@@STEP_LOG_END@sdk_id@@@"
     ]
   },
@@ -2460,7 +2460,7 @@
       "-tag",
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-tag",
-      "jiri_snapshot:8945511751514863184",
+      "jiri_snapshot:0.20191018.0.1",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -2492,13 +2492,13 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[CLEANUP]/gn.tar.gz",
-      "gs://fuchsia/development/8945511751514863184/sdk/linux-amd64/gn.tar.gz"
+      "gs://fuchsia/development/0.20191018.0.1/sdk/linux-amd64/gn.tar.gz"
     ],
     "infra_step": true,
-    "name": "publish gn sdk.upload new gn fuchsia-sdk 8945511751514863184",
+    "name": "publish gn sdk.upload new gn fuchsia-sdk 0.20191018.0.1",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia/development/8945511751514863184/sdk/linux-amd64/gn.tar.gz@@@"
+      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia/development/0.20191018.0.1/sdk/linux-amd64/gn.tar.gz@@@"
     ]
   },
   {

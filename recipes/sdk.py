@@ -184,6 +184,8 @@ def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
       if release_version in api.release.get_release_versions(
           ref=branch_head, repo_path=integration_repo):
         publish = True
+        # Override SDK ID with release version.
+        sdk_id = str(release_version).replace('releases/', '')
     # If the incoming revision was not a release version, continue
     # without publishing.
     except api.step.StepFailure:
