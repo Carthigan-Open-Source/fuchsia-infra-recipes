@@ -140,7 +140,9 @@ def RunSteps(api, repository, revision, platform, clang_toolchain):
             '-DLLVM_ENABLE_LLD=ON',
         ]
       else:
-        extra_options = []
+        extra_options = [
+            '-DCMAKE_DSYMUTIL=%s' % cipd_dir.join('bin', 'dsymutil'),
+        ]
 
       # TODO: deduplicate these flags with clang_toolchain recipe.
       if platform.startswith('linux'):
