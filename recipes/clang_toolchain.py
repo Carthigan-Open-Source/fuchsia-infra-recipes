@@ -124,7 +124,7 @@ def build_libxml2(api,
         # TODO(phosek): libxml2 is now being built with zlib support, but lld
         # is only linking the former, not the latter, and in case of static
         # linking, this fails
-        #'--with-zlib=%s' % zlib_dir,
+        '--with-zlib=%s' % destdir,
         '--without-icu',
         '--without-lzma',
         '--without-python',

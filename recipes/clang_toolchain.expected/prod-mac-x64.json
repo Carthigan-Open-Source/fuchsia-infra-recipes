@@ -1114,6 +1114,7 @@
       "--host=x86_64-apple-darwin",
       "--disable-shared",
       "--enable-static",
+      "--with-zlib=[CLEANUP]/clang_tmp_1/libxml2_install",
       "--without-icu",
       "--without-lzma",
       "--without-python",
