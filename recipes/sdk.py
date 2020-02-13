@@ -336,12 +336,13 @@ def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
               bazel_path,
           ],
       )
-
-  # Generate a GN workspace along with its tests.
-  # These tests are being run for every SDK flavor.
+  with api.step.nest('generate gn sdk'):
+    # Generate a GN workspace along with its tests.
+    # These tests are being run for every SDK flavor.
     generate_gn_path = checkout.root_dir.join('scripts', 'sdk', 'gn',
                                               'generate.py')
     gn_sdk_dir = api.path['cleanup'].join('sdk-gn')
+    gn_sdk_archive = api.path['cleanup'].join('gn.tar.gz')
     test_workspace_dir = api.path['cleanup'].join('tests')
 
     api.python(
@@ -352,10 +353,13 @@ def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
             full_archive_path,
             '--output',
             gn_sdk_dir,
+            '--output-archive',
+            gn_sdk_archive,
             '--tests',
             test_workspace_dir,
         ],
     )
+  with api.step.nest('test gn sdk'):
     api.python('run gn tests', test_workspace_dir.join('run.py'))
 
   if image_builds:
@@ -371,9 +375,11 @@ def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
     )
 
   # Publish the core and GN SDK.
+  #
   # GCS publishing paths:
   # gs://fuchsia/development/${sdk_id}/sdk/${platform}
   # |-- core.tar.gz
+  # `-- gn-sdk.tar.gz
   #
   # CIPD publishing paths (versioning is built into CIPD):
   # https://chrome-infra-packages.appspot.com/p/fuchsia/sdk/
@@ -409,13 +415,25 @@ def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
       checkout_root=checkout.root_dir)
 
   # Publish GN SDK
-  # Upload GN SDK CIPD
-  api.upload.cipd_package(
-      '%s/sdk/gn/${platform}' % cipd_root,
-      gn_sdk_dir, [api.upload.DirectoryPath(gn_sdk_dir)],
-      {'git_revision': revision},
-      repository=None,
-      extra_tags={'jiri_snapshot': sdk_id})
+  with api.step.nest('publish gn sdk'):
+    # Upload SDK dir to CIPD and tarball to GCS
+    gcs_path = 'development/%s/sdk/%s-amd64/gn.tar.gz' % (sdk_id,
+                                                          api.platform.name)
+    api.gsutil.upload(
+        bucket=gcs_bucket,
+        src=gn_sdk_archive,
+        dst=gcs_path,
+        name='upload new gn fuchsia-sdk %s' % sdk_id,
+        # Publicly available.
+        unauthenticated_url=True)
+
+    # Upload GN SDK CIPD
+    api.upload.cipd_package(
+        '%s/sdk/gn/${platform}' % cipd_root,
+        sdk_dir, [api.upload.DirectoryPath(sdk_dir)],
+        {'git_revision': revision},
+        repository=None,
+        extra_tags={'jiri_snapshot': sdk_id})
 
 
 def upload_core(api, sdk_name, gcs_archive_bucket, gcs_archive_path,

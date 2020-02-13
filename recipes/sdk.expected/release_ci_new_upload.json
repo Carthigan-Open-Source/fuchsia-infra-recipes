@@ -1876,6 +1876,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "generate gn sdk"
+  },
+  {
     "cmd": [
       "python",
       "-u",
@@ -1884,13 +1888,19 @@
       "[CLEANUP]/merged_sdk_archive.tar.gz",
       "--output",
       "[CLEANUP]/sdk-gn",
+      "--output-archive",
+      "[CLEANUP]/gn.tar.gz",
       "--tests",
       "[CLEANUP]/tests"
     ],
-    "name": "test sdk.create gn sdk",
+    "name": "generate gn sdk.create gn sdk",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "test gn sdk"
   },
   {
     "cmd": [
@@ -1898,7 +1908,7 @@
       "-u",
       "[CLEANUP]/tests/run.py"
     ],
-    "name": "test sdk.run gn tests",
+    "name": "test gn sdk.run gn tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -2471,14 +2481,41 @@
   },
   {
     "cmd": [],
-    "name": "cipd"
+    "name": "publish gn sdk"
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "[CLEANUP]/gn.tar.gz",
+      "gs://fuchsia/development/8945511751514863184/sdk/linux-amd64/gn.tar.gz"
+    ],
+    "infra_step": true,
+    "name": "publish gn sdk.upload new gn fuchsia-sdk 8945511751514863184",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@gsutil.upload@https://storage.googleapis.com/fuchsia/development/8945511751514863184/sdk/linux-amd64/gn.tar.gz@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "publish gn sdk.cipd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/gn.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/sdk/gn/${platform}\", \"root\": \"[CLEANUP]/sdk-gn\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/gn.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/sdk/gn/${platform}\", \"root\": \"[CLEANUP]/sdk-bazel\"}",
       "-out",
       "[CLEANUP]/gn.cipd",
       "-hash-algo",
@@ -2486,9 +2523,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.build fuchsia/sdk/gn/${platform}",
+    "name": "publish gn sdk.cipd.build fuchsia/sdk/gn/${platform}",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\", @@@",
@@ -2508,9 +2545,9 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "cipd.cipd search fuchsia/sdk/gn/${platform} git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+    "name": "publish gn sdk.cipd.cipd search fuchsia/sdk/gn/${platform} git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
@@ -2524,9 +2561,9 @@
   },
   {
     "cmd": [],
-    "name": "cipd.Package is up-to-date",
+    "name": "publish gn sdk.cipd.Package is up-to-date",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

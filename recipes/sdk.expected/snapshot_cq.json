@@ -1928,6 +1928,10 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "generate gn sdk"
+  },
+  {
     "cmd": [
       "python",
       "-u",
@@ -1936,13 +1940,19 @@
       "[CLEANUP]/merged_sdk_archive.tar.gz",
       "--output",
       "[CLEANUP]/sdk-gn",
+      "--output-archive",
+      "[CLEANUP]/gn.tar.gz",
       "--tests",
       "[CLEANUP]/tests"
     ],
-    "name": "test sdk.create gn sdk",
+    "name": "generate gn sdk.create gn sdk",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
+  },
+  {
+    "cmd": [],
+    "name": "test gn sdk"
   },
   {
     "cmd": [
@@ -1950,7 +1960,7 @@
       "-u",
       "[CLEANUP]/tests/run.py"
     ],
-    "name": "test sdk.run gn tests",
+    "name": "test gn sdk.run gn tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
