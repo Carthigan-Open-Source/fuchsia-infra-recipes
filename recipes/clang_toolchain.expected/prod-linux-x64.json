@@ -1052,7 +1052,6 @@
       "--host=x86_64-linux-gnu",
       "--disable-shared",
       "--enable-static",
-      "--with-zlib=[CLEANUP]/clang_tmp_1/zlib_install",
       "--without-icu",
       "--without-lzma",
       "--without-python",
