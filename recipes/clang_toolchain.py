@@ -84,13 +84,12 @@ def build_zlib(api, destdir, jobs, manifest, env=None):
   git_checkout.fetch_ref = 'refs/tags/v1.2.9'
   obj_dir = zlib_dir.join('obj')
   api.file.ensure_directory('make objdir', obj_dir)
-  with api.context(cwd=obj_dir):
-    with api.context(env=env):
-      api.step('configure', [
-          src_dir.join('configure'),
-          '--prefix=',
-          '--static',
-      ])
+  with api.context(cwd=obj_dir, env=env):
+    api.step('configure', [
+        src_dir.join('configure'),
+        '--prefix=',
+        '--static',
+    ])
     api.step('build', ['make', '-j%d' % jobs])
     api.step('install', ['make', 'install', 'DESTDIR=%s' % destdir])
 
@@ -232,9 +231,9 @@ def RunSteps(api, repository, revision, platform):
         'CC': ('%s %s' % (api.goma.goma_dir.join('gomacc'),
                           cipd_dir.join('bin', 'clang')))
               if use_goma else cipd_dir.join('bin', 'clang'),
-        'CFLAGS': (
-            '-O3 -fPIC --target=%s --sysroot=%s' %
-            (target_triple, target_sysroot) + (' -flto' if prod else '')),
+        'CFLAGS':
+            '-O3 -fPIC --target=%s --sysroot=%s' % (target_triple,
+                                                    target_sysroot),
         'AR':
             cipd_dir.join('bin', 'llvm-ar'),
         'NM':

@@ -714,6 +714,13 @@
       "-j80"
     ],
     "cwd": "[START_DIR]/zlib/obj",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
+      "CFLAGS": "-O3 -fPIC --target=x86_64-linux-gnu --sysroot=[START_DIR]/cipd/linux-amd64",
+      "NM": "[START_DIR]/cipd/bin/llvm-nm",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
+    },
     "name": "zlib.build",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -726,6 +733,13 @@
       "DESTDIR=[CLEANUP]/clang_tmp_1/zlib_install"
     ],
     "cwd": "[START_DIR]/zlib/obj",
+    "env": {
+      "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CC": "[CACHE]/goma/client/gomacc [START_DIR]/cipd/bin/clang",
+      "CFLAGS": "-O3 -fPIC --target=x86_64-linux-gnu --sysroot=[START_DIR]/cipd/linux-amd64",
+      "NM": "[START_DIR]/cipd/bin/llvm-nm",
+      "RANLIB": "[START_DIR]/cipd/bin/llvm-ranlib"
+    },
     "name": "zlib.install",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
