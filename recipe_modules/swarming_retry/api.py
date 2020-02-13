@@ -211,8 +211,7 @@ class TriggeredTask(Task):
 
   def launch(self):
     assert self._request
-    metadata = self._api.swarming.trigger(
-        'trigger', [self._request])
+    metadata = self._api.swarming.trigger('trigger', [self._request])
     assert len(metadata) == 1
     metadata = metadata[0]
 
@@ -379,6 +378,11 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     results = []
     task_ids = [x.attempts[-1].task_id for x in tasks if x.in_progress]
     if task_ids:
+      # If there's only one task there's no need to have a timeout. The timeout
+      # allows us to check on the status of one task while another is still
+      # running, and that's not relevant in this case.
+      if len(task_ids) == 1:
+        collect_timeout = None
       results = self.m.swarming.collect(
           'collect',
           task_ids,
@@ -483,12 +487,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
 
     max_attempts = max_attempts or DEFAULT_MAX_ATTEMPTS
     collect_timeout = collect_timeout or DEFAULT_COLLECT_TIMEOUT
-
-    # If there's only one task there's no need to have a timeout. The
-    # timeout allows us to check on the status of one task while another
-    # is still running, and that's not relevant in this case.
-    if len(tasks) == 1:
-      collect_timeout = None
 
     for task in tasks:
       if not task.max_attempts:

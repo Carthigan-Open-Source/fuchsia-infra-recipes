@@ -930,8 +930,6 @@
       "/path/to/tmp/json",
       "-task-output-stdout",
       "json",
-      "-timeout",
-      "5m",
       "601"
     ],
     "infra_step": true,
