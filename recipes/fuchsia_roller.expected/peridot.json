@@ -382,7 +382,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll peridot [OLD_RE..fc4dc76 (3 commits)\n\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:0\nCQ-Do-Not-Cancel-Tryjobs: true\nRolled-Repo: https://fuchsia.googlesource.com/peridot\nRolled-Commits: [OLD_REVISION]..fc4dc762688d22\nChange-Id: Iabc123\n",
+      "[roll] Roll peridot [OLD_RE..fc4dc76 (3 commits)\n\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:0\nCQ-Do-Not-Cancel-Tryjobs: true\nRolled-Repo: https://fuchsia.googlesource.com/peridot\nRolled-Commits: [OLD_REVISION]..fc4dc762688d22\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
       "-a"
     ],
     "cwd": "[START_DIR]/topaz",
@@ -400,7 +400,7 @@
     "infra_step": true,
     "name": "git push",
     "~followup_annotations": [
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc123@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@"
     ]
   },
   {
@@ -442,7 +442,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"topaz~master~Iabc123\", \"input\": {\"labels\": {\"Code-Review\": 2, \"Commit-Queue\": 2}}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"topaz~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\", \"input\": {\"labels\": {\"Code-Review\": 2, \"Commit-Queue\": 2}}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -465,7 +465,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"topaz~master~Iabc123\"}",
+      "{\"change_id\": \"topaz~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}",
       "-output",
       "/path/to/tmp/json"
     ],

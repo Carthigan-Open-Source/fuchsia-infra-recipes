@@ -1605,7 +1605,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Update external/github.com/flutter/flutter, flutter/fuchsia, flutter/sky_engine, flutter/fuchsia-debug-symbols-arm64\n\nexternal/github.com/flutter/flutter abc123..def456 (3 commits)\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\nflutter/fuchsia git_revision:abc123..git_revision:def456\n\nflutter/sky_engine git_revision:abc123..git_revision:def456\n\nflutter/fuchsia-debug-symbols-arm64 git_revision:abc123..git_revision:def456\n\n\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc123\n",
+      "[roll] Update external/github.com/flutter/flutter, flutter/fuchsia, flutter/sky_engine, flutter/fuchsia-debug-symbols-arm64\n\nexternal/github.com/flutter/flutter abc123..def456 (3 commits)\n3e30158 fake A msg 0\n3380b83 fake A msg 1\n363caa9 fake A msg 2\n\nflutter/fuchsia git_revision:abc123..git_revision:def456\n\nflutter/sky_engine git_revision:abc123..git_revision:def456\n\nflutter/fuchsia-debug-symbols-arm64 git_revision:abc123..git_revision:def456\n\n\nCq-Cl-Tag: roller-builder:\nCq-Cl-Tag: roller-bid:0\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",
@@ -1623,7 +1623,7 @@
     "infra_step": true,
     "name": "git push",
     "~followup_annotations": [
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc123@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@"
     ]
   },
   {
@@ -1665,7 +1665,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~master~Iabc123\", \"input\": {\"labels\": {\"Code-Review\": 2, \"Commit-Queue\": 2}}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"integration~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\", \"input\": {\"labels\": {\"Code-Review\": 2, \"Commit-Queue\": 2}}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -1688,7 +1688,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"integration~master~Iabc123\"}",
+      "{\"change_id\": \"integration~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\"}",
       "-output",
       "/path/to/tmp/json"
     ],

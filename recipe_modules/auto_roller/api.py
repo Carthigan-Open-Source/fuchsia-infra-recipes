@@ -75,7 +75,11 @@ class GerritChange(object):
   @property
   def public_url(self):
     """A URL containing no confidential information for the CL."""
-    return 'http://go/roll-cl/%s' % self.id
+    # For display purposes the full ID is generally too long (41 characters
+    # including the I prefix). Gerrit supports lookup by ID prefix, so we can
+    # safely truncate the ID as long as it's long enough to still uniquely
+    # identify a CL.
+    return 'http://go/roll-cl/%s' % self.id[:12]
 
   @property
   def success(self):
@@ -204,7 +208,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
           'hash-object',
           self.m.raw_io.input(diff_step.stdout),
           stdout=self.m.raw_io.output(),
-          step_test_data=lambda: self.m.raw_io.test_api.stream_output('abc123'))
+          step_test_data=(
+              lambda: self.m.raw_io.test_api.stream_output('abc1' * 10)),
+      )
 
       change_id = 'I%s' % hash_step.stdout.strip()
 
