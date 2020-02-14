@@ -92,7 +92,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
                                                     'QEMU') != 'QEMU'
 
       if run_tests and not expect_failure:
-        outputs = ['out.tar'] if on_device else ['output.fs']
+        outputs = ['out/output'] if on_device else ['output.fs']
         extra_steps.append(
             self.m.testing.task_step_data([
                 self.m.swarming.task_result(

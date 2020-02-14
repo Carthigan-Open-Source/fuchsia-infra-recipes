@@ -30,8 +30,8 @@ class FuchsiaTestResults(object):
 
   Attributes:
     from_fuchsia (bool): Whether the tests ran on Fuchsia.
-    results_dir (Path): The directory that the test results archive has
-      been unpacked into.
+    results_dir (Path): The directory that the test results have been copied
+      into.
     output_dir (Path): A directory containing the outputs of the swarming
       task that ran these tests. Anything that's in this directory will be
       uploaded to GCS when upload_results() is called.
@@ -291,7 +291,7 @@ class Task(swarming_retry_api.TriggeredTask):
       self.max_attempts = 1
 
   def process_result(self):
-    """Unpacks the results archive produced by a test shard."""
+    """Processes the results produced by a test shard."""
 
     attempt = self.attempts[-1]
     assert attempt.result
@@ -352,25 +352,23 @@ class Task(swarming_retry_api.TriggeredTask):
     # Extract results if the task was not subject to an infra failure;
     # otherwise, a step failure will be raised on exiting the
     # defer_results() scope.
-    attempt.test_results_archive = None
+    attempt.test_results_path = None
     for relative_path, absolute_path in sorted(result.outputs.iteritems()):
-      if relative_path in [
-          self._api.testing_requests.TEST_RESULTS_ARCHIVE_NAME,
-          self._api.testing_requests.TEST_RESULTS_MINFS_NAME
-      ]:
-        attempt.test_results_archive = absolute_path
+      if relative_path == self._api.testing_requests.TEST_RESULTS_MINFS_NAME:
+        attempt.test_results_path = absolute_path
+        break
+      elif relative_path.startswith(
+          self._api.testing_requests.TEST_RESULTS_DIR_NAME + '/'):
+        attempt.test_results_path = str(
+            attempt.result.output_dir.join(
+                self._api.testing_requests.TEST_RESULTS_DIR_NAME))
+        break
 
-    assert attempt.test_results_archive, (
-        'test archive not found amongst outputs of task %s' % result.name)
+    assert attempt.test_results_path, (
+        'test results not found amongst outputs of task %s' % result.name)
     self._parse_test_results(attempt)
 
     attempt.logs[TEST_SUMMARY_JSON] = attempt.test_results.summary_lines
-
-    # Delete the archive so it doesn't get uploaded with the other files in
-    # the swarming task's output directory.
-    self._api.file.remove(
-        'remove %s' % self._api.path.basename(attempt.test_results_archive),
-        attempt.test_results_archive)
 
   def _parse_test_results(self, attempt):
     """Parse test results from attempt into a FuchsiaTestResults object.
@@ -383,9 +381,9 @@ class Task(swarming_retry_api.TriggeredTask):
 
     results_dir = self._api.testing.results_dir_on_host.join(result.id)
     # pylint: disable=protected-access
-    self._api.testing._extract_test_results_archive(
+    self._api.testing._extract_test_results(
         step_name='extract',
-        archive_path=attempt.test_results_archive,
+        test_results_path=attempt.test_results_path,
         directory=results_dir,
         is_minfs=self._uses_legacy_qemu,
     )
@@ -694,34 +692,35 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     """
     return self.m.path['cleanup'].join('test_results')
 
-  def _extract_test_results_archive(self,
-                                    step_name,
-                                    archive_path,
-                                    is_minfs=False,
-                                    directory=None):
-    """Extracts test results from an archive.
+  def _extract_test_results(self,
+                            step_name,
+                            test_results_path,
+                            is_minfs=False,
+                            directory=None):
+    """Extracts test results from test_results_path.
 
     Args:
       step_name (str): The name of the step.
-      archive_path (Path): The path to the archive which contains test results.
-      is_minfs (bool): Whether the archive in question is a minfs image
-        containing QEMU test results. If false, then the archive is assumed to
-        be a tar file.
-      directory (Path): The directory to extract the archive contents into.
+      test_results_path (Path): The path to the archive or directory which
+        contains test results.
+      is_minfs (bool): Whether the test_results_path points to a minfs image
+        containing QEMU test results. If false, then the test_results_path is
+        assumed to be a directory containing the results.
+      directory (Path): The directory to extract the test results into.
     """
-    self.m.file.ensure_directory('create test results dir', directory)
     if is_minfs:
+      self.m.file.ensure_directory('create test results dir', directory)
       self.m.minfs.copy_image(
           step_name=step_name,
-          image_path=archive_path,
+          image_path=test_results_path,
           out_dir=directory,
       )
+      # Delete the archive so it doesn't get uploaded with the other files in
+      # the swarming task's output directory.
+      self.m.file.remove('remove %s' % self.m.path.basename(test_results_path),
+                         test_results_path)
     else:
-      self.m.tar.extract(
-          step_name=step_name,
-          path=archive_path,
-          directory=directory,
-      )
+      self.m.file.move(step_name, source=test_results_path, dest=directory)
 
     # This is only needed for the recipe tests. file.listdir() doesn't mock the
     # existence of the paths it returns, so we must add it separately.
@@ -884,26 +883,33 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
               presentation or self.m.step.active_result.presentation)
           serial_presentation.logs[serial_log_name] = (
               serial_log_contents.splitlines())
-        assert len(task_result.outputs) == 1, 'len(%s) != 1' % repr(
-            task_result.outputs)
-        archive_name, archive_path = task_result.outputs.items()[0]
+
+        test_results_name, test_results_path = task_result.outputs.items()[0]
+        if self.m.emu.is_emulator_type(device_type):
+          # There should only be one output archive in outputs.
+          assert len(task_result.outputs) == 1, 'len(%s) != 1' % repr(
+              task_result.outputs)
+        else:
+          # The outputs should be in an out directory defined by
+          # TEST_RESULTS_DIR_NAME.
+          swarming_output_dir = test_results_path.replace(test_results_name, '')
+          test_results_path = str(
+              self.m.path.join(swarming_output_dir,
+                               self.m.testing_requests.TEST_RESULTS_DIR_NAME))
 
         test_results_dir = self.results_dir_on_host.join(
             'target', task_result.id)
-        # _extract_test_results_archive needs minfs_path to be set.
+        # _extract_test_results needs minfs_path to be set.
         # This is kinda ugly. It'd be better to pass this in as an argument.
         self.m.minfs.minfs_path = orchestration_inputs.minfs
-        self._extract_test_results_archive(
+        self._extract_test_results(
             step_name='extract results',
             is_minfs=self.m.emu.is_emulator_type(device_type),
-            archive_path=archive_path,
+            test_results_path=test_results_path,
             # Write test results to a subdirectory of |results_dir_on_host|
             # so as not to collide with host test results.
             directory=test_results_dir,
         )
-
-        # Remove the archive file so it doesn't get uploaded to GCS.
-        self.m.file.remove('remove %s' % archive_name, archive_path)
 
         test_list = self.m.file.read_json(
             'read tests.json', orchestration_inputs.tests_file, test_data=[])

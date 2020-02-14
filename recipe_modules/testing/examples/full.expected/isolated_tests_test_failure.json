@@ -1420,7 +1420,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"1\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"out.tar\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"output.fs\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
@@ -1494,13 +1494,29 @@
   {
     "cmd": [
       "[START_DIR]/out/default.zircon/host-linux-x64/minfs",
-      "[CLEANUP]/swarming_tmp_2/1/out.tar",
+      "[CLEANUP]/swarming_tmp_2/1/output.fs",
       "cp",
       "::",
       "[CLEANUP]/test_results/target/1"
     ],
     "infra_step": true,
     "name": "run tests.attempt 0.extract results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CLEANUP]/swarming_tmp_2/1/output.fs"
+    ],
+    "infra_step": true,
+    "name": "run tests.attempt 0.remove output.fs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1525,22 +1541,6 @@
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/1/hello.out@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/1/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "remove",
-      "[CLEANUP]/swarming_tmp_2/1/out.tar"
-    ],
-    "infra_step": true,
-    "name": "run tests.attempt 0.remove out.tar",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1742,7 +1742,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"2\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"out.tar\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"output.fs\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
@@ -1816,13 +1816,29 @@
   {
     "cmd": [
       "[START_DIR]/out/default.zircon/host-linux-x64/minfs",
-      "[CLEANUP]/swarming_tmp_2/2/out.tar",
+      "[CLEANUP]/swarming_tmp_2/2/output.fs",
       "cp",
       "::",
       "[CLEANUP]/test_results/target/2"
     ],
     "infra_step": true,
     "name": "run tests.attempt 1.extract results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CLEANUP]/swarming_tmp_2/2/output.fs"
+    ],
+    "infra_step": true,
+    "name": "run tests.attempt 1.remove output.fs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1847,22 +1863,6 @@
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/2/hello.out@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/2/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "remove",
-      "[CLEANUP]/swarming_tmp_2/2/out.tar"
-    ],
-    "infra_step": true,
-    "name": "run tests.attempt 1.remove out.tar",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

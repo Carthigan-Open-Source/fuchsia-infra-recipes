@@ -187,8 +187,8 @@ class _TaskRequester(object):
 
     cmd.extend([
         './testrunner',
-        '-archive',
-        self._api.testing_requests.TEST_RESULTS_ARCHIVE_NAME,
+        '-out-dir',
+        self._api.testing_requests.TEST_RESULTS_DIR_NAME,
     ])
     if self._use_runtests:
       cmd.append('-use-runtests')
@@ -196,7 +196,7 @@ class _TaskRequester(object):
       cmd.extend(['-per-test-timeout', '%ds' % self._per_test_timeout_secs])
     cmd.append(test_manifest)
 
-    outputs.append(self._api.testing_requests.TEST_RESULTS_ARCHIVE_NAME)
+    outputs.append(self._api.testing_requests.TEST_RESULTS_DIR_NAME)
 
     isolated_hash = self._api.testing_requests._isolate_build_artifacts(
         isolate_tree,
@@ -286,8 +286,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
   SERIAL_LOG_NAME = 'serial.txt'
   SYSLOG_NAME = 'syslog.txt'
-  TEST_RESULTS_ARCHIVE_NAME = 'out.tar'
   TEST_RESULTS_MINFS_NAME = 'output.fs'
+  TEST_RESULTS_DIR_NAME = 'out'
 
   def shard_requests(
       self,
@@ -618,7 +618,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       '-config', BOTANIST_DEVICE_CONFIG,
       '-images', image_manifest,
       '-results-dir', self.results_dir_on_target,
-      '-out', self.TEST_RESULTS_ARCHIVE_NAME,
+      '-out-dir', self.TEST_RESULTS_DIR_NAME,
       '-serial-log', self.SERIAL_LOG_NAME,
     ]) # yapf: disable
 
@@ -666,7 +666,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       with_expiration_secs(swarming_expiration_timeout_secs).
       with_io_timeout_secs(swarming_io_timeout_secs).
       with_execution_timeout_secs(timeout_secs).
-      with_outputs([self.TEST_RESULTS_ARCHIVE_NAME, self.SERIAL_LOG_NAME]).
+      with_outputs([self.TEST_RESULTS_DIR_NAME, self.SERIAL_LOG_NAME]).
       with_cipd_ensure_file(ensure_file)
     )) #yapf: disable
 

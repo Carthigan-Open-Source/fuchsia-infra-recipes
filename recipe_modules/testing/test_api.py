@@ -53,7 +53,8 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       on_device = properties.get('device_type', 'QEMU') != 'QEMU'
 
       if not expect_failure:
-        outputs = ['out.tar', 'serial.txt'] if on_device else ['output.fs']
+        outputs = ['out/path/to/test_output_file.txt', 'serial.txt'
+                  ] if on_device else ['output.fs']
         task_result = self.m.swarming.task_result(
             id='1', name='test', outputs=outputs)
         # needed for checking serial log

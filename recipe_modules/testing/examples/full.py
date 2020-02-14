@@ -228,7 +228,7 @@ def GenTests(api):
       steps=[
           api.testing.task_step_data([
               api.swarming.task_result(
-                  id='1', name='test', outputs=['out.tar']),
+                  id='1', name='test', outputs=['output.fs']),
           ]),
       ])
   yield test(
@@ -245,14 +245,14 @@ def GenTests(api):
           api.testing.task_step_data(
               [
                   api.swarming.task_result(
-                      id='1', name='test', outputs=['out.tar']),
+                      id='1', name='test', outputs=['output.fs']),
               ],
               iteration=0,
           ),
           api.testing.task_step_data(
               [
                   api.swarming.task_result(
-                      id='2', name='test', outputs=['out.tar']),
+                      id='2', name='test', outputs=['output.fs']),
               ],
               iteration=1,
           ),
@@ -333,14 +333,22 @@ def GenTests(api):
       properties={
           'gcs_bucket': 'fuchsia-build',
           'variants': ['profile'],
-      })
+      },
+  )
 
   # Test cases for testing in shards.
   # TODO(fxb/9784): during mass clean-up, move into into api.testing.test_api.
   test_task_outputs = [
       'syslog.txt',
       'serial.txt',
-      'out.tar',
+      'out/path/to/output_file.txt',
+      'benchmark.catapult_json',
+  ]
+
+  test_task_outputs_qemu = [
+      'syslog.txt',
+      'serial.txt',
+      'output.fs',
       'benchmark.catapult_json',
   ]
 
@@ -513,7 +521,7 @@ def GenTests(api):
               api.swarming.task_result(
                   id='610',
                   name='fuchsia-0000',
-                  outputs=test_task_outputs,
+                  outputs=test_task_outputs_qemu,
               ),
               api.swarming.task_result(
                   id='710',

@@ -2106,14 +2106,13 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "listdir",
-      "[CLEANUP]/test_results/target/1"
+      "remove",
+      "[CLEANUP]/swarming_tmp_3/1/output.fs"
     ],
     "infra_step": true,
-    "name": "run tests.attempt 0.get extracted files",
+    "name": "run tests.attempt 0.remove output.fs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@listdir@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2123,13 +2122,14 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "remove",
-      "[CLEANUP]/swarming_tmp_3/1/output.fs"
+      "listdir",
+      "[CLEANUP]/test_results/target/1"
     ],
     "infra_step": true,
-    "name": "run tests.attempt 0.remove output.fs",
+    "name": "run tests.attempt 0.get extracted files",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@listdir@@@"
     ]
   },
   {

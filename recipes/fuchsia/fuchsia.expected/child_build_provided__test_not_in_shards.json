@@ -510,7 +510,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"610\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"out.tar\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"out/path/to/output/file\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
@@ -584,13 +584,29 @@
   {
     "cmd": [
       "[CLEANUP]/test-orchestration-inputs_tmp_2/minfs",
-      "[CLEANUP]/swarming_tmp_3/610/out.tar",
+      "[CLEANUP]/swarming_tmp_3/610/out/path/to/output/file",
       "cp",
       "::",
       "[CLEANUP]/test_results/target/610"
     ],
     "infra_step": true,
     "name": "run tests.attempt 0.extract results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CLEANUP]/swarming_tmp_3/610/out/path/to/output/file"
+    ],
+    "infra_step": true,
+    "name": "run tests.attempt 0.remove file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -615,22 +631,6 @@
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/610/hello.out@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/610/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "remove",
-      "[CLEANUP]/swarming_tmp_3/610/out.tar"
-    ],
-    "infra_step": true,
-    "name": "run tests.attempt 0.remove out.tar",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

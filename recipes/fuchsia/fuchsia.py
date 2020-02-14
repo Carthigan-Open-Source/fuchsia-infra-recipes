@@ -408,7 +408,7 @@ def GenTests(api):
                   api.swarming.task_result(
                       id='610',
                       name='QEMU',
-                      outputs=['out.tar'],
+                      outputs=['out/path/to/output/file'],
                   ),
               ]) +
           api.testing.test_step_data(shard_name='QEMU'))  # yapf: disable
@@ -418,7 +418,7 @@ def GenTests(api):
           api.swarming.task_result(
               id='610',
               name='QEMU',
-              outputs=['out.tar'],
+              outputs=['out/path/to/output/file'],
           ),
       ]) +
     api.testing.test_step_data())  # yapf: disable
