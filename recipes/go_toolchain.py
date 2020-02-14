@@ -12,6 +12,7 @@ DEPS = [
     'fuchsia/git',
     'fuchsia/go',
     'fuchsia/gsutil',
+    'fuchsia/macos_sdk',
     'fuchsia/upload',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
@@ -93,7 +94,8 @@ def RunSteps(api, platform):
       for dirname in PREBUILD_CLEAN_DIRS:
         api.file.rmtree(dirname, go_dir.join(dirname))
 
-    api.step('build', [go_dir.join('src', 'make.bash')])
+    with api.macos_sdk():
+      api.step('build', [go_dir.join('src', 'make.bash')])
 
     if host_platform == target_platform:
       with api.context(env_prefixes={'PATH': [go_dir.join('bin')]}):
