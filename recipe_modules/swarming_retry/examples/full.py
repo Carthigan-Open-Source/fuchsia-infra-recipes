@@ -2,9 +2,9 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import time
-
 from recipe_engine.recipe_api import Property
+
+from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 
 DEPS = [
     'fuchsia/status_check',
@@ -56,102 +56,83 @@ PROPERTIES = {
 }  # yapf: disable
 
 
-def create_task_class(api):
+class Task(swarming_retry_api.Task):
+  """Required subclass for testing swarming_retry.
 
-  class Task(api.swarming_retry.Task):
-    """Required subclass for testing swarming_retry.
+  Defined inside a function because base class is inside api object.
+  """
 
-    Defined inside a function because base class is inside api object.
+  def __init__(self, initial_task_id, *args, **kwargs):
+    """Construct a Task object.
+
+    Args:
+      initial_task_id (int or str): integer decimal value (since this needs
+        to be incremented but is then used as a str later this method
+        accepts both int and str types to minimize confusion, so long as
+        int(initial_task_id) works)
     """
 
-    def __init__(self, initial_task_id, *args, **kwargs):
-      """Construct a Task object.
+    super(Task, self).__init__(*args, **kwargs)
+    self._next_task_id = int(initial_task_id)
 
-      Args:
-        initial_task_id (int or str): integer decimal value (since this needs
-          to be incremented but is then used as a str later this method
-          accepts both int and str types to minimize confusion, so long as
-          int(initial_task_id) works)
-      """
+  def launch(self):
+    kwargs = {
+        'index': len(self.attempts),
+        'task_id': str(self._next_task_id),
+    }
 
-      kwargs.setdefault('api', api)
-      super(Task, self).__init__(*args, **kwargs)
-      self._next_task_id = int(initial_task_id)
+    self._next_task_id += 1
 
-    def launch(self):
-      kwargs = {
-          'index': len(self.attempts),
-          'task_id': str(self._next_task_id),
-      }
+    # This looks funny but it's needed to ensure coverage of
+    # Attempt.task_ui_link.
+    if self._next_task_id % 2 == 0:
+      kwargs['host'] = 'testhost'
+    else:
+      kwargs['task_ui_link'] = ('https://testhost/task?id=%s' %
+                                kwargs['task_id'])
 
-      self._next_task_id += 1
+    attempt = self._api.swarming_retry.Attempt(**kwargs)
+    step = self._api.step('launch %s' % self.name, None)
+    step.presentation.step_summary_text = attempt.task_id
 
-      # This looks funny but it's needed to ensure coverage of
-      # Attempt.task_ui_link.
-      if self._next_task_id % 2 == 0:
-        kwargs['host'] = 'testhost'
-      else:
-        kwargs['task_ui_link'] = ('https://testhost/task?id=%s' %
-                                  kwargs['task_id'])
-
-      attempt = api.swarming_retry.Attempt(**kwargs)
-      step = api.step('launch %s' % self.name, None)
-      step.presentation.step_summary_text = attempt.task_id
-
-      self.attempts.append(attempt)
-      return attempt
-
-  return Task
+    self.attempts.append(attempt)
+    return attempt
 
 
-def create_task(api, name, initial_task_id, **kwargs):
-  Task = create_task_class(api)  # pylint: disable=invalid-name
-  return Task(name=name, initial_task_id=initial_task_id, **kwargs)
+class InternalFailureTask(Task):
+
+  def process_result(self):
+    self.attempts[-1].failure_reason = 'internal failure'
 
 
-def create_internal_failure_task(api, name, initial_task_id, **kwargs):
-  Task = create_task_class(api)  # pylint: disable=invalid-name
+class RaisingTask(Task):
 
-  class InternalFailureTask(Task):
-
-    def process_result(self):
-      self.attempts[-1].failure_reason = 'internal failure'
-
-  return InternalFailureTask(
-      name=name, initial_task_id=initial_task_id, **kwargs)
+  def process_result(self):
+    raise self._api.step.StepFailure('something failed')
 
 
-def create_raising_task(api, name, initial_task_id, **kwargs):
-  Task = create_task_class(api)  # pylint: disable=invalid-name
+class LedTask(swarming_retry_api.LedTask):
 
-  class RaisingTask(Task):
-
-    def process_result(self):
-      raise self._api.step.StepFailure('something failed')
-
-  return RaisingTask(name=name, initial_task_id=initial_task_id, **kwargs)
+  def __init__(self, initial_task_id, api, **kwargs):
+    del initial_task_id  # Unused.
+    super(LedTask, self).__init__(
+        api.led('get-build', 'builder'), api=api, **kwargs)
 
 
-def create_led_task(api, name, initial_task_id, **kwargs):
-  del initial_task_id  # Unused.
+class TriggeredTask(swarming_retry_api.TriggeredTask):
 
-  return api.swarming_retry.LedTask(
-      api=api, name=name, led_data=api.led('get-build', 'builder'), **kwargs)
+  def __init__(self, api, name, initial_task_id, **kwargs):
+    del initial_task_id  # Unused.
 
+    dimensions = {
+        'pool': 'pool',
+        'device_type': 'device_type',
+    }
 
-def create_triggered_task(api, name, initial_task_id, **kwargs):
-  del initial_task_id  # Unused.
+    request = api.swarming.task_request().with_name(name)
+    request = request.with_slice(0, request[0].with_dimensions(**dimensions))
 
-  dimensions = {
-      'pool': 'pool',
-      'device_type': 'device_type',
-  }
-
-  request = api.swarming.task_request().with_name(name)
-  request = request.with_slice(0, request[0].with_dimensions(**dimensions))
-
-  return api.swarming_retry.TriggeredTask(
-      api=api, name=name, request=request, **kwargs)
+    super(TriggeredTask, self).__init__(request, api=api, name=name, **kwargs)
 
 
 # pylint: disable=invalid-name
@@ -159,11 +140,11 @@ def RunSteps(api, full, task_type, max_attempts, last_task_max_attempts,
              launch_deadline_time):
 
   task_types = {
-      'test': create_task,
-      'internal_failure': create_internal_failure_task,
-      'raising': create_raising_task,
-      'led': create_led_task,
-      'triggered': create_triggered_task,
+      'test': Task,
+      'internal_failure': InternalFailureTask,
+      'raising': RaisingTask,
+      'led': LedTask,
+      'triggered': TriggeredTask,
   }
 
   _create_task = task_types[task_type]  # pylint: disable=invalid-name

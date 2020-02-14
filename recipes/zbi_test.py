@@ -10,6 +10,8 @@ from recipe_engine.config import Enum, List
 from recipe_engine.post_process import StatusSuccess, StatusFailure
 from recipe_engine.recipe_api import Property
 
+from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
+
 DEPS = [
     'fuchsia/build',
     'fuchsia/checkout',
@@ -83,220 +85,207 @@ def prebuilt_path(api, checkout_root, *path):
   return checkout_root.join('prebuilt', *path)
 
 
-def create_task(api, **kwargs):
-  """Create a Task object.
+class Task(swarming_retry_api.TriggeredTask):
 
-  The base class of the class is inside the api object, so it can't be
-  top-level or otherwise defined at module load time. Defining it in this
-  function as an alternative.
+  def __init__(self, api, name, zbi_test, checkout_root, gn_results, target_cpu,
+               device_type, **kwargs):
+    super(Task, self).__init__(api=api, name=name, request=None, **kwargs)
+    self._checkout_root = checkout_root
+    self._gn_results = gn_results
+    self._target_cpu = target_cpu
+    self._zbi_test = copy.deepcopy(zbi_test)
+    self._device_type = device_type
 
-  For full args list see Task.__init__ a few lines down.
-  """
+    if api.emu.is_emulator_type(device_type):
+      self._create_emu_request()
+    else:
+      self._create_device_request()
 
-  class Task(api.swarming_retry.TriggeredTask):
+  def _create_emu_request(self):
+    isolate_tree = self._api.file.symlink_tree(
+        root=self._api.path.mkdtemp('isolate'))
+    isolate_tree.register_link(
+        target=self._gn_results.fuchsia_build_dir.join(self._zbi_test['path']),
+        linkname=isolate_tree.root.join(
+            os.path.basename(self._zbi_test['path'])))
 
-    def __init__(self, api, name, zbi_test, checkout_root, gn_results,
-                 target_cpu, device_type, **kwargs):
-      super(Task, self).__init__(api=api, name=name, request=None, **kwargs)
-      self._checkout_root = checkout_root
-      self._gn_results = gn_results
-      self._target_cpu = target_cpu
-      self._zbi_test = copy.deepcopy(zbi_test)
-      self._device_type = device_type
+    qemu_kernel = copy.deepcopy([
+        image for image in self._gn_results.image_manifest
+        if image['name'] == QEMU_KERNEL_NAME
+    ][0])
 
-      if api.emu.is_emulator_type(device_type):
-        self._create_emu_request()
-      else:
-        self._create_device_request()
+    qemu_kernel_basename = self._api.path.basename(qemu_kernel['path'])
+    isolate_tree.register_link(
+        target=self._gn_results.fuchsia_build_dir.join(qemu_kernel['path']),
+        linkname=isolate_tree.root.join(qemu_kernel_basename))
+    qemu_kernel['path'] = qemu_kernel_basename
 
-    def _create_emu_request(self):
-      isolate_tree = api.file.symlink_tree(
-          root=self._api.path.mkdtemp('isolate'))
+    isolate_tree.register_link(
+        target=self._gn_results.tool('botanist', self._target_cpu),
+        linkname=isolate_tree.root.join('botanist'),
+    )
+    isolate_tree.create_links('create tree of images')
+
+    # TODO(IN-1420) botanist expects test to be named 'zircon-a'
+    self._zbi_test['name'] = 'zircon-a'
+    self._zbi_test['path'] = os.path.basename(self._zbi_test['path'])
+
+    image_manifest_path = isolate_tree.root.join(IMAGES_JSON)
+    image_manifest = [self._zbi_test, qemu_kernel]
+    self._api.file.write_json(
+        'write image manifest', image_manifest_path, image_manifest, indent=2)
+
+    isolated = self._api.isolated.isolated(isolate_tree.root)
+    isolated.add_dir(isolate_tree.root)
+    isolated_hash = isolated.archive('isolate images')
+
+    ensure_file = self._api.cipd.EnsureFile()
+
+    if self._device_type == 'QEMU':
+      self._api.emu.add_qemu_to_ensure_file(ensure_file, subdir='qemu')
+
+    dimensions = {
+        'pool': 'fuchsia.tests',
+        'os': 'Debian',
+        'cpu': self._zbi_test['cpu'],
+        'kvm': '1',
+    }
+
+    cmd = [
+        './botanist',
+        '-level', BOTANIST_LOG_LEVEL,
+        'qemu',
+        '-type', '%s' % self._device_type.lower(),
+        '-qemu-dir', './%s/bin' % self._device_type.lower(),
+        '-images', IMAGES_JSON,
+        '-arch', self._zbi_test['cpu'],
+        '-use-kvm',
+    ]  # yapf: disable
+
+    env_name = '%s-%s' % (self._device_type, self._zbi_test['cpu'])
+    tags = {'test_environment_name': [env_name]}
+    request = self._api.swarming.task_request().with_name(
+        self.name).with_tags(tags)
+    self._request = request.with_slice(0, request[0]
+        .with_command(cmd)
+        .with_isolated(isolated_hash)
+        .with_dimensions(**dimensions)
+        .with_execution_timeout_secs(TEST_EXECUTION_TIMEOUT_SECS)
+        .with_expiration_secs(TEST_EXPIRATION_TIMEOUT_SECS)
+        .with_io_timeout_secs(TEST_IO_TIMEOUT_SECS)
+        .with_cipd_ensure_file(ensure_file)
+    )  # yapf: disable
+
+  def _create_device_request(self):
+    isolate_tree = self._api.file.symlink_tree(
+        root=self._api.path.mkdtemp('isolate'))
+    isolate_tree.register_link(
+        target=self._gn_results.fuchsia_build_dir.join(self._zbi_test['path']),
+        linkname=isolate_tree.root.join(
+            os.path.basename(self._zbi_test['path'])))
+    # We isolate the ZBI to the root of the directory to be isolated.
+    self._zbi_test['path'] = os.path.basename(self._zbi_test['path'])
+
+    for tool in ('botanist', 'seriallistener', 'bootserver_new'):
       isolate_tree.register_link(
-          target=self._gn_results.fuchsia_build_dir.join(
-              self._zbi_test['path']),
-          linkname=isolate_tree.root.join(
-              os.path.basename(self._zbi_test['path'])))
-
-      qemu_kernel = copy.deepcopy([
-          image for image in self._gn_results.image_manifest
-          if image['name'] == QEMU_KERNEL_NAME
-      ][0])
-
-      qemu_kernel_basename = api.path.basename(qemu_kernel['path'])
-      isolate_tree.register_link(
-          target=self._gn_results.fuchsia_build_dir.join(qemu_kernel['path']),
-          linkname=isolate_tree.root.join(qemu_kernel_basename))
-      qemu_kernel['path'] = qemu_kernel_basename
-
-      isolate_tree.register_link(
-          target=self._gn_results.tool('botanist', self._target_cpu),
-          linkname=isolate_tree.root.join('botanist'),
-      )
-      isolate_tree.create_links('create tree of images')
-
-      # TODO(IN-1420) botanist expects test to be named 'zircon-a'
-      self._zbi_test['name'] = 'zircon-a'
-      self._zbi_test['path'] = os.path.basename(self._zbi_test['path'])
-
-      image_manifest_path = isolate_tree.root.join(IMAGES_JSON)
-      image_manifest = [self._zbi_test, qemu_kernel]
-      self._api.file.write_json(
-          'write image manifest', image_manifest_path, image_manifest, indent=2)
-
-      isolated = self._api.isolated.isolated(isolate_tree.root)
-      isolated.add_dir(isolate_tree.root)
-      isolated_hash = isolated.archive('isolate images')
-
-      ensure_file = self._api.cipd.EnsureFile()
-
-      if self._device_type == 'QEMU':
-        self._api.emu.add_qemu_to_ensure_file(ensure_file, subdir='qemu')
-
-      dimensions = {
-          'pool': 'fuchsia.tests',
-          'os': 'Debian',
-          'cpu': self._zbi_test['cpu'],
-          'kvm': '1',
-      }
-
-      cmd = [
-          './botanist',
-          '-level', BOTANIST_LOG_LEVEL,
-          'qemu',
-          '-type', '%s' % self._device_type.lower(),
-          '-qemu-dir', './%s/bin' % self._device_type.lower(),
-          '-images', IMAGES_JSON,
-          '-arch', self._zbi_test['cpu'],
-          '-use-kvm',
-      ]  # yapf: disable
-
-      env_name = '%s-%s' % (self._device_type, self._zbi_test['cpu'])
-      tags = {'test_environment_name': [env_name]}
-      request = self._api.swarming.task_request().with_name(
-          self.name).with_tags(tags)
-      self._request = request.with_slice(0, request[0]
-          .with_command(cmd)
-          .with_isolated(isolated_hash)
-          .with_dimensions(**dimensions)
-          .with_execution_timeout_secs(TEST_EXECUTION_TIMEOUT_SECS)
-          .with_expiration_secs(TEST_EXPIRATION_TIMEOUT_SECS)
-          .with_io_timeout_secs(TEST_IO_TIMEOUT_SECS)
-          .with_cipd_ensure_file(ensure_file)
-      )  # yapf: disable
-
-    def _create_device_request(self):
-      isolate_tree = api.file.symlink_tree(
-          root=self._api.path.mkdtemp('isolate'))
-      isolate_tree.register_link(
-          target=self._gn_results.fuchsia_build_dir.join(
-              self._zbi_test['path']),
-          linkname=isolate_tree.root.join(
-              os.path.basename(self._zbi_test['path'])))
-      # We isolate the ZBI to the root of the directory to be isolated.
-      self._zbi_test['path'] = os.path.basename(self._zbi_test['path'])
-
-      for tool in ('botanist', 'seriallistener', 'bootserver_new'):
-        isolate_tree.register_link(
-            target=self._gn_results.tool(tool, 'x64'),
-            linkname=isolate_tree.root.join(tool),
-        )
-
-      image_manifest_path = isolate_tree.root.join(IMAGES_JSON)
-      image_manifest = [self._zbi_test]
-      self._api.file.write_json(
-          'write image manifest', image_manifest_path, image_manifest, indent=2)
-
-      ensure_file = self._api.cipd.EnsureFile()
-
-      config = BOTANIST_DEVICE_CONFIG
-      dimensions = {
-          'pool': 'fuchsia.tests',
-          'device_type': self._device_type,
-          'serial': '1',
-      }
-
-      # Construct the botanist command
-      cmd = [
-          './botanist',
-          '-level', BOTANIST_LOG_LEVEL,
-          'run',
-          '-images', IMAGES_JSON,
-          '-serial-log', self._api.testing_requests.SERIAL_LOG_NAME,
-          '-config', config,
-          '-netboot',
-          './seriallistener',
-          '-timeout', '5m',
-          '-stdout',
-          '-success-str', self._zbi_test['success_string'],
-      ] # yapf: disable
-
-      isolate_tree.create_links('create tree of images')
-      isolated = self._api.isolated.isolated(isolate_tree.root)
-      isolated.add_dir(isolate_tree.root)
-      isolated_hash = isolated.archive('isolate images')
-
-      outputs = [self._api.testing_requests.SERIAL_LOG_NAME]
-      env_name = '%s-%s' % (self._device_type, self._zbi_test['cpu'])
-      tags = {'test_environment_name': [env_name]}
-      request = api.swarming.task_request().with_name(self.name).with_tags(tags)
-      self._request = request.with_slice(0, request[0].
-          with_command(cmd).
-          with_isolated(isolated_hash).
-          with_dimensions(**dimensions).
-          with_execution_timeout_secs(TEST_EXECUTION_TIMEOUT_SECS).
-          with_expiration_secs(TEST_EXPIRATION_TIMEOUT_SECS).
-          with_io_timeout_secs(TEST_IO_TIMEOUT_SECS).
-          with_cipd_ensure_file(ensure_file).
-          with_outputs(outputs)
-      )  # yapf: disable
-
-    def process_result(self):
-      attempt = self.attempts[-1]
-      assert attempt.result
-      result = attempt.result
-
-      symbolize_tool = self._gn_results.tool('symbolize')
-      clang_dir = prebuilt_path(self._api, self._checkout_root, 'third_party',
-                                'clang')
-      llvm_symbolizer = self._gn_results.tool('llvm-symbolizer')
-      build_id_dirs = (
-          self._gn_results.zircon_build_dir.join('.build-id'),
-          clang_dir.join('lib', 'debug', '.build-id'),
+          target=self._gn_results.tool(tool, 'x64'),
+          linkname=isolate_tree.root.join(tool),
       )
 
-      with self._api.step.nest(result.name) as presentation:
-        attempt.logs['symbolized log'] = self._api.symbolize(
-            symbolize_tool=symbolize_tool,
-            build_id_dirs=build_id_dirs,
-            llvm_symbolizer=llvm_symbolizer,
-            data=result.output,
-            presentation=presentation)
+    image_manifest_path = isolate_tree.root.join(IMAGES_JSON)
+    image_manifest = [self._zbi_test]
+    self._api.file.write_json(
+        'write image manifest', image_manifest_path, image_manifest, indent=2)
 
-        # A kernel panic may be present in the logs even if the task timed
-        # out, so check for that first.
-        if 'KERNEL PANIC' in result.output:
-          attempt.failure_reason = 'kernel panic'
+    ensure_file = self._api.cipd.EnsureFile()
 
-        # Because of the way these tests run (they are the only user-mode
-        # process in the system, and then the system shuts down) we can't
-        # collect an exit code or nicely structured output, so we have to
-        # search the output for a hard-coded string to detect success.
-        is_emu_type = self._api.emu.is_emulator_type(self._device_type)
-        if is_emu_type and self._zbi_test['success_string'] not in result.output:
-          attempt.failure_reason = 'failed to find success string'
+    config = BOTANIST_DEVICE_CONFIG
+    dimensions = {
+        'pool': 'fuchsia.tests',
+        'device_type': self._device_type,
+        'serial': '1',
+    }
 
-    def present_attempt(self, task_step, attempt, **kwargs):
-      del task_step, kwargs  # Unused.
-      name = '%s (%s)' % (attempt.name, 'pass' if attempt.success else 'fail')
-      step = api.step(name, None)
-      step.presentation.step_summary_text = attempt.failure_reason
-      step.presentation.links['task UI'] = attempt.task_ui_link
+    # Construct the botanist command
+    cmd = [
+        './botanist',
+        '-level', BOTANIST_LOG_LEVEL,
+        'run',
+        '-images', IMAGES_JSON,
+        '-serial-log', self._api.testing_requests.SERIAL_LOG_NAME,
+        '-config', config,
+        '-netboot',
+        './seriallistener',
+        '-timeout', '5m',
+        '-stdout',
+        '-success-str', self._zbi_test['success_string'],
+    ] # yapf: disable
 
-      for log, data in attempt.logs.iteritems():
-        step.presentation.logs[log] = data
+    isolate_tree.create_links('create tree of images')
+    isolated = self._api.isolated.isolated(isolate_tree.root)
+    isolated.add_dir(isolate_tree.root)
+    isolated_hash = isolated.archive('isolate images')
 
-  return Task(api=api, **kwargs)
+    outputs = [self._api.testing_requests.SERIAL_LOG_NAME]
+    env_name = '%s-%s' % (self._device_type, self._zbi_test['cpu'])
+    tags = {'test_environment_name': [env_name]}
+    request = self._api.swarming.task_request().with_name(
+        self.name).with_tags(tags)
+    self._request = request.with_slice(0, request[0].
+        with_command(cmd).
+        with_isolated(isolated_hash).
+        with_dimensions(**dimensions).
+        with_execution_timeout_secs(TEST_EXECUTION_TIMEOUT_SECS).
+        with_expiration_secs(TEST_EXPIRATION_TIMEOUT_SECS).
+        with_io_timeout_secs(TEST_IO_TIMEOUT_SECS).
+        with_cipd_ensure_file(ensure_file).
+        with_outputs(outputs)
+    )  # yapf: disable
+
+  def process_result(self):
+    attempt = self.attempts[-1]
+    assert attempt.result
+    result = attempt.result
+
+    symbolize_tool = self._gn_results.tool('symbolize')
+    clang_dir = prebuilt_path(self._api, self._checkout_root, 'third_party',
+                              'clang')
+    llvm_symbolizer = self._gn_results.tool('llvm-symbolizer')
+    build_id_dirs = (
+        self._gn_results.zircon_build_dir.join('.build-id'),
+        clang_dir.join('lib', 'debug', '.build-id'),
+    )
+
+    with self._api.step.nest(result.name) as presentation:
+      attempt.logs['symbolized log'] = self._api.symbolize(
+          symbolize_tool=symbolize_tool,
+          build_id_dirs=build_id_dirs,
+          llvm_symbolizer=llvm_symbolizer,
+          data=result.output,
+          presentation=presentation)
+
+      # A kernel panic may be present in the logs even if the task timed
+      # out, so check for that first.
+      if 'KERNEL PANIC' in result.output:
+        attempt.failure_reason = 'kernel panic'
+
+      # Because of the way these tests run (they are the only user-mode
+      # process in the system, and then the system shuts down) we can't
+      # collect an exit code or nicely structured output, so we have to
+      # search the output for a hard-coded string to detect success.
+      is_emu_type = self._api.emu.is_emulator_type(self._device_type)
+      if is_emu_type and self._zbi_test['success_string'] not in result.output:
+        attempt.failure_reason = 'failed to find success string'
+
+  def present_attempt(self, task_step, attempt, **kwargs):
+    del task_step, kwargs  # Unused.
+    name = '%s (%s)' % (attempt.name, 'pass' if attempt.success else 'fail')
+    step = self._api.step(name, None)
+    step.presentation.step_summary_text = attempt.failure_reason
+    step.presentation.links['task UI'] = attempt.task_ui_link
+
+    for log, data in attempt.logs.iteritems():
+      step.presentation.logs[log] = data
 
 
 def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
@@ -346,7 +335,7 @@ def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
       task_name = '%s - %s' % (name, device_type)
       with api.step.nest('prepare test: %s' % task_name):
         tasks.append(
-            create_task(
+            Task(
                 api,
                 name=task_name,
                 zbi_test=zbi_test,

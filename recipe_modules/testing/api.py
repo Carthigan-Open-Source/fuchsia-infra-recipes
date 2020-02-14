@@ -2,7 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import collections
 import operator
 
 import attr
@@ -10,6 +9,7 @@ import attr
 from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
 
+from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 from RECIPE_MODULES.fuchsia.testsharder import api as testsharder_api
 
 # List of available targets.
@@ -268,286 +268,270 @@ class FuchsiaTestResults(object):
               'Found failure string in log %s: %s' % (log_name, fail_str))
 
 
-def create_task(api, *args, **kwargs):
-  """Create a Task object.
+class Task(swarming_retry_api.TriggeredTask):
 
-  The base class of the class is inside the api object, so it can't be
-  top-level or otherwise defined at module load time. Defining it in this
-  function as an alternative.
+  def __init__(self, api, name, request, uses_legacy_qemu, targets_fuchsia,
+               symbolize_tool, llvm_symbolizer, tests, debug_symbol_gcs_bucket,
+               *args, **kwargs):
+    super(Task, self).__init__(
+        api=api, name=name, request=request, *args, **kwargs)
+    self._uses_legacy_qemu = uses_legacy_qemu
+    self._targets_fuchsia = targets_fuchsia
+    self._symbolize_tool = symbolize_tool
+    self._llvm_symbolizer = llvm_symbolizer
+    self._tests = tests
+    self._debug_symbol_gcs_bucket = debug_symbol_gcs_bucket
 
-  For full args list see Task.__init__ a few lines down.
-  """
+    # Test shards with the 'multiplied:' prefix come from
+    # tools/integration/testsharder/shard.go in fuchsia.git. They were
+    # specifically created to run a test or set of tests many times to look
+    # for flakes. It doesn't make sense to retry these when they fail--the
+    # goal is to see if they fail not to get them to pass.
+    if name.startswith('multiplied:'):
+      self.max_attempts = 1
 
-  class Task(api.swarming_retry.TriggeredTask):
+  def process_result(self):
+    """Unpacks the results archive produced by a test shard."""
 
-    def __init__(self, api, name, request, uses_legacy_qemu, targets_fuchsia,
-                 symbolize_tool, llvm_symbolizer, tests,
-                 debug_symbol_gcs_bucket, *args, **kwargs):
-      super(Task, self).__init__(
-          api=api, name=name, request=request, *args, **kwargs)
-      self._uses_legacy_qemu = uses_legacy_qemu
-      self._targets_fuchsia = targets_fuchsia
-      self._symbolize_tool = symbolize_tool
-      self._llvm_symbolizer = llvm_symbolizer
-      self._tests = tests
-      self._debug_symbol_gcs_bucket = debug_symbol_gcs_bucket
+    attempt = self.attempts[-1]
+    assert attempt.result
+    result = attempt.result
 
-      # Test shards with the 'multiplied:' prefix come from
-      # tools/integration/testsharder/shard.go in fuchsia.git. They were
-      # specifically created to run a test or set of tests many times to look
-      # for flakes. It doesn't make sense to retry these when they fail--the
-      # goal is to see if they fail not to get them to pass.
-      if name.startswith('multiplied:'):
-        self.max_attempts = 1
+    if result.isolated_outputs:
+      attempt.task_outputs_link = result.isolated_outputs.url
 
-    def process_result(self):
-      """Unpacks the results archive produced by a test shard."""
+    if result.state == self._api.swarming.TaskState.TIMED_OUT:
+      attempt.failure_reason = 'timed out'
 
-      attempt = self.attempts[-1]
-      assert attempt.result
-      result = attempt.result
+    attempt.test_results = None
 
-      if result.isolated_outputs:
-        attempt.task_outputs_link = result.isolated_outputs.url
+    with self._api.step.nest(result.name):
+      attempt.symbolizer_output = result.output_dir.join(
+          self._api.symbolize.LOG)
+      attempt.symbolizer_json_output = self._api.path['cleanup'].join(
+          '%s-%d-%s' %
+          (self.name, attempt.index, self._api.symbolize.OUTPUT_JSON))
+      # Figure out what happened to the swarming task.
+      if result.output:
+        # Fuchsia crashes have to be symbolized on the host.
+        if self._targets_fuchsia:
+          attempt.logs['symbolized log'] = self._api.symbolize(
+              symbolize_tool=self._symbolize_tool,
+              debug_symbol_gcs_bucket=self._debug_symbol_gcs_bucket,
+              llvm_symbolizer=self._llvm_symbolizer,
+              data=result.output,
+              symbolizer_output=attempt.symbolizer_output,
+              json_output=attempt.symbolizer_json_output,
+          )
+        # Non-Fuchsia should already be symbolized, and attempting to use
+        # the symbolizer may fail, if e.g. it was built on Mac and this is
+        # running on Linux.
+        else:
+          attempt.logs['symbolized log'] = result.output
 
-      if result.state == self._api.swarming.TaskState.TIMED_OUT:
-        attempt.failure_reason = 'timed out'
+      if 'KERNEL PANIC' in result.output:
+        attempt.failure_reason = 'KERNEL PANIC'  # pragma: no cover
 
-      attempt.test_results = None
+      self._check_logs_for_failures(attempt)
 
-      with self._api.step.nest(result.name):
-        attempt.symbolizer_output = result.output_dir.join(
-            self._api.symbolize.LOG)
-        attempt.symbolizer_json_output = self._api.path['cleanup'].join(
-            '%s-%d-%s' %
-            (self.name, attempt.index, self._api.symbolize.OUTPUT_JSON))
-        # Figure out what happened to the swarming task.
-        if result.output:
-          # Fuchsia crashes have to be symbolized on the host.
-          if self._targets_fuchsia:
-            attempt.logs['symbolized log'] = self._api.symbolize(
-                symbolize_tool=self._symbolize_tool,
-                debug_symbol_gcs_bucket=self._debug_symbol_gcs_bucket,
-                llvm_symbolizer=self._llvm_symbolizer,
-                data=result.output,
-                symbolizer_output=attempt.symbolizer_output,
-                json_output=attempt.symbolizer_json_output,
-            )
-          # Non-Fuchsia should already be symbolized, and attempting to use
-          # the symbolizer may fail, if e.g. it was built on Mac and this is
-          # running on Linux.
-          else:
-            attempt.logs['symbolized log'] = result.output
+      if result.success:
+        self._process_outputs(attempt)
 
-        if 'KERNEL PANIC' in result.output:
-          attempt.failure_reason = 'KERNEL PANIC'  # pragma: no cover
+  def _process_outputs(self, attempt):
+    """Reads the test results and output files of a swarming TaskResult.
 
-        self._check_logs_for_failures(attempt)
+    Sets attempt.test_results if successful.
 
-        if result.success:
-          self._process_outputs(attempt)
+    Args:
+      attempt (swarming_retry.Attempt): the attempt to process
+    """
 
-    def _process_outputs(self, attempt):
-      """Reads the test results and output files of a swarming TaskResult.
+    assert attempt.result
+    result = attempt.result
 
-      Sets attempt.test_results if successful.
-
-      Args:
-        attempt (swarming_retry.Attempt): the attempt to process
-      """
-
-      assert attempt.result
-      result = attempt.result
-
-      # Extract results if the task was not subject to an infra failure;
-      # otherwise, a step failure will be raised on exiting the
-      # defer_results() scope.
-      attempt.test_results_archive = None
-      for relative_path, absolute_path in sorted(result.outputs.iteritems()):
-        if relative_path in [
-            self._api.testing_requests.TEST_RESULTS_ARCHIVE_NAME,
-            self._api.testing_requests.TEST_RESULTS_MINFS_NAME
-        ]:
-          attempt.test_results_archive = absolute_path
-
-      assert attempt.test_results_archive, (
-          'test archive not found amongst outputs of task %s' % result.name)
-      self._parse_test_results(attempt)
-
-      attempt.logs[TEST_SUMMARY_JSON] = attempt.test_results.summary_lines
-
-      # Delete the archive so it doesn't get uploaded with the other files in
-      # the swarming task's output directory.
-      self._api.file.remove(
-          'remove %s' % self._api.path.basename(attempt.test_results_archive),
-          attempt.test_results_archive)
-
-    def _parse_test_results(self, attempt):
-      """Parse test results from attempt into a FuchsiaTestResults object.
-
-      Args:
-        attempt (swarming_retry.Attempt): the attempt to parse
-      """
-      assert attempt.result
-      result = attempt.result
-
-      results_dir = self._api.testing.results_dir_on_host.join(result.id)
-      # pylint: disable=protected-access
-      self._api.testing._extract_test_results_archive(
-          step_name='extract',
-          archive_path=attempt.test_results_archive,
-          directory=results_dir,
-          is_minfs=self._uses_legacy_qemu,
-      )
-      # pylint: enable=protected-access
-
-      attempt.test_results = FuchsiaTestResults(
-          from_fuchsia=self._targets_fuchsia,
-          results_dir=results_dir,
-          swarming_task_id=attempt.task_id,
-          symbolizer_json_output=attempt.symbolizer_json_output,
-          env_name=result.name,
-          tests=self._tests,
-          legacy_qemu=self._uses_legacy_qemu,
-          api=api,
-          symbolizer_output=attempt.symbolizer_output,
-          output_dir=result.output_dir,
-      )
-
-      failed_tests = attempt.test_results.failed_tests
-      if failed_tests:
-        attempt.failure_reason = '%d test(s) failed' % len(failed_tests)
-
-    def _check_logs_for_failures(self, attempt):
-      """Check for failure strings in logs.
-
-      Args:
-        attempt (swarming_retry.Attempt): the attempt to check for logs in
-      """
-      # Check serial log for failure messages
-      # TODO(9936): Replace with running binary tool once created.
-      fail_strings = ['DEVICE SUSPEND TIMED OUT', 'ASSERT FAILED']
-      log_path = attempt.result.output_dir.join(
-          self._api.testing_requests.SERIAL_LOG_NAME)
-      self._api.path.mock_add_paths(log_path)
-      if self._api.path.exists(log_path):
-        log_name = self._api.path.basename(log_path)
-        with self._api.step.nest('check log %s' % log_name) as presentation:
-          contents = self._api.file.read_text('read', log_path)
-          for fail_str in fail_strings:
-            if fail_str in contents:
-              presentation.logs[log_name] = contents.splitlines()
-              presentation.status = self._api.step.FAILURE
-              presentation.step_summary_text = 'found "%s"' % fail_str
-              attempt.failure_reason = ('found "%s" in %s' %
-                                        (fail_str, log_name))
-
-    def present_status(self, parent_step, attempt, **kwargs):
-      """Present an Attempt while showing progress in launch/collect step.
-
-      Args:
-        parent_step (Step): will always be 'passed tasks' or 'failed tasks'
-        attempt (Attempt): the Attempt to present
-      """
-      del kwargs, parent_step  # Unused.
-      with api.step.nest('%s (%s)' % (self.name, attempt.name)) as presentation:
-        self._present(
-            presentation,
-            attempt,
-            show_failures_in_red=False,
-            show_passed=False)
-
-    def present_attempt(self, _, attempt, category=None):
-      """Present an Attempt when summarizing results at the end of the run.
-
-      Args:
-        attempt (Attempt): the Attempt to present
-        category (str): the group of tasks ('passes', 'failures', or
-          'flakes') that this attempt should be presented under
-      """
-      show_failures_in_red = True
-      # The 'passes' category includes all attempts of all tasks that
-      # eventually passed, so it includes some failures. Show those in
-      # green so people don't get confused and think the overall task
-      # failed.
-      # TODO(fxb/36647) after this bug is fixed show these steps in
-      # red, but show parent steps of those in green.
-      if category == 'passes':
-        show_failures_in_red = False
-
-      name = '%s (%s)' % (attempt.name, 'pass' if attempt.success else 'fail')
-      with api.step.nest(name) as presentation:
-        if show_failures_in_red and not attempt.success:
-          presentation.status = self._api.step.FAILURE
-        self._present(
-            presentation,
-            attempt,
-            show_failures_in_red=show_failures_in_red,
-            show_passed=True,
-        )
-
-    def _present(self, presentation, attempt, show_failures_in_red,
-                 show_passed):
-      """Present an Attempt.
-
-      Choosing to do largely the same thing for both kinds of presentations.
-
-      Args:
-        presentation (StepPresentation): where to present the attempt info
-        attempt (api.swarming_retry.Attempt): object to present
-        show_failures_in_red (bool): show failures in red (for final
-            'flakes' and 'failures' steps) or not (for 'launch/collect'
-            progress and 'passes' steps)
-        show_passed (bool): show the names of passed tests (only done for
-            the end)
-
-      Note: the 'passes' step can have failures underneath it because the
-      first attempt can fail but the retry passed.
-      """
-      if attempt.result.duration_secs:
-        presentation.step_text = nice_time(attempt.result.duration_secs)
-
-      presentation.presentation.links['swarming task'] = attempt.task_ui_link
-      if attempt.task_outputs_link:
-        presentation.links['task outputs'] = attempt.task_outputs_link
-
-      if attempt.failure_reason:
-        presentation.step_summary_text = attempt.failure_reason
-
-      for log, data in attempt.logs.iteritems():
-        presentation.logs[log] = data
-
-      if attempt.test_results:
-        test_results = attempt.test_results
-
-        # Log the contents of each output file mentioned in the summary.
-        # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
-        for name, path in test_results.summary.get('outputs', {}).iteritems():
-          presentation.logs[name] = test_results.get_output(path).split('\n')
-
-        test_results.present_tests(
-            show_failures_in_red=show_failures_in_red, show_passed=show_passed)
-
-      for log_name in [
-          self._api.testing_requests.SYSLOG_NAME,
-          self._api.testing_requests.SERIAL_LOG_NAME
+    # Extract results if the task was not subject to an infra failure;
+    # otherwise, a step failure will be raised on exiting the
+    # defer_results() scope.
+    attempt.test_results_archive = None
+    for relative_path, absolute_path in sorted(result.outputs.iteritems()):
+      if relative_path in [
+          self._api.testing_requests.TEST_RESULTS_ARCHIVE_NAME,
+          self._api.testing_requests.TEST_RESULTS_MINFS_NAME
       ]:
-        if log_name in attempt.result.outputs:
-          self._present_output_file(
-              name=log_name,
-              path=attempt.result.outputs[log_name],
-              step=presentation)
+        attempt.test_results_archive = absolute_path
 
-    def _present_output_file(self, name, path, step):
-      """Records file contents to the test results step's presentation."""
-      contents = self._api.file.read_text(
-          'read %s' % name,
-          path,
-          test_data='extra log contents',
+    assert attempt.test_results_archive, (
+        'test archive not found amongst outputs of task %s' % result.name)
+    self._parse_test_results(attempt)
+
+    attempt.logs[TEST_SUMMARY_JSON] = attempt.test_results.summary_lines
+
+    # Delete the archive so it doesn't get uploaded with the other files in
+    # the swarming task's output directory.
+    self._api.file.remove(
+        'remove %s' % self._api.path.basename(attempt.test_results_archive),
+        attempt.test_results_archive)
+
+  def _parse_test_results(self, attempt):
+    """Parse test results from attempt into a FuchsiaTestResults object.
+
+    Args:
+      attempt (swarming_retry.Attempt): the attempt to parse
+    """
+    assert attempt.result
+    result = attempt.result
+
+    results_dir = self._api.testing.results_dir_on_host.join(result.id)
+    # pylint: disable=protected-access
+    self._api.testing._extract_test_results_archive(
+        step_name='extract',
+        archive_path=attempt.test_results_archive,
+        directory=results_dir,
+        is_minfs=self._uses_legacy_qemu,
+    )
+    # pylint: enable=protected-access
+
+    attempt.test_results = FuchsiaTestResults(
+        from_fuchsia=self._targets_fuchsia,
+        results_dir=results_dir,
+        swarming_task_id=attempt.task_id,
+        symbolizer_json_output=attempt.symbolizer_json_output,
+        env_name=result.name,
+        tests=self._tests,
+        legacy_qemu=self._uses_legacy_qemu,
+        api=self._api,
+        symbolizer_output=attempt.symbolizer_output,
+        output_dir=result.output_dir,
+    )
+
+    failed_tests = attempt.test_results.failed_tests
+    if failed_tests:
+      attempt.failure_reason = '%d test(s) failed' % len(failed_tests)
+
+  def _check_logs_for_failures(self, attempt):
+    """Check for failure strings in logs.
+
+    Args:
+      attempt (swarming_retry.Attempt): the attempt to check for logs in
+    """
+    # Check serial log for failure messages
+    # TODO(9936): Replace with running binary tool once created.
+    fail_strings = ['DEVICE SUSPEND TIMED OUT', 'ASSERT FAILED']
+    log_path = attempt.result.output_dir.join(
+        self._api.testing_requests.SERIAL_LOG_NAME)
+    self._api.path.mock_add_paths(log_path)
+    if self._api.path.exists(log_path):
+      log_name = self._api.path.basename(log_path)
+      with self._api.step.nest('check log %s' % log_name) as presentation:
+        contents = self._api.file.read_text('read', log_path)
+        for fail_str in fail_strings:
+          if fail_str in contents:
+            presentation.logs[log_name] = contents.splitlines()
+            presentation.status = self._api.step.FAILURE
+            presentation.step_summary_text = 'found "%s"' % fail_str
+            attempt.failure_reason = ('found "%s" in %s' % (fail_str, log_name))
+
+  def present_status(self, parent_step, attempt, **kwargs):
+    """Present an Attempt while showing progress in launch/collect step.
+
+    Args:
+      parent_step (Step): will always be 'passed tasks' or 'failed tasks'
+      attempt (Attempt): the Attempt to present
+    """
+    del kwargs, parent_step  # Unused.
+    with self._api.step.nest('%s (%s)' %
+                             (self.name, attempt.name)) as presentation:
+      self._present(
+          presentation, attempt, show_failures_in_red=False, show_passed=False)
+
+  def present_attempt(self, _, attempt, category=None):
+    """Present an Attempt when summarizing results at the end of the run.
+
+    Args:
+      attempt (Attempt): the Attempt to present
+      category (str): the group of tasks ('passes', 'failures', or
+        'flakes') that this attempt should be presented under
+    """
+    show_failures_in_red = True
+    # The 'passes' category includes all attempts of all tasks that
+    # eventually passed, so it includes some failures. Show those in
+    # green so people don't get confused and think the overall task
+    # failed.
+    # TODO(fxb/36647) after this bug is fixed show these steps in
+    # red, but show parent steps of those in green.
+    if category == 'passes':
+      show_failures_in_red = False
+
+    name = '%s (%s)' % (attempt.name, 'pass' if attempt.success else 'fail')
+    with self._api.step.nest(name) as presentation:
+      if show_failures_in_red and not attempt.success:
+        presentation.status = self._api.step.FAILURE
+      self._present(
+          presentation,
+          attempt,
+          show_failures_in_red=show_failures_in_red,
+          show_passed=True,
       )
-      step.presentation.logs[name] = contents.splitlines()
 
-  return Task(*args, api=api, **kwargs)
+  def _present(self, presentation, attempt, show_failures_in_red, show_passed):
+    """Present an Attempt.
+
+    Choosing to do largely the same thing for both kinds of presentations.
+
+    Args:
+      presentation (StepPresentation): where to present the attempt info
+      attempt (api.swarming_retry.Attempt): object to present
+      show_failures_in_red (bool): show failures in red (for final
+          'flakes' and 'failures' steps) or not (for 'launch/collect'
+          progress and 'passes' steps)
+      show_passed (bool): show the names of passed tests (only done for
+          the end)
+
+    Note: the 'passes' step can have failures underneath it because the
+    first attempt can fail but the retry passed.
+    """
+    if attempt.result.duration_secs:
+      presentation.step_text = nice_time(attempt.result.duration_secs)
+
+    presentation.presentation.links['swarming task'] = attempt.task_ui_link
+    if attempt.task_outputs_link:
+      presentation.links['task outputs'] = attempt.task_outputs_link
+
+    if attempt.failure_reason:
+      presentation.step_summary_text = attempt.failure_reason
+
+    for log, data in attempt.logs.iteritems():
+      presentation.logs[log] = data
+
+    if attempt.test_results:
+      test_results = attempt.test_results
+
+      # Log the contents of each output file mentioned in the summary.
+      # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
+      for name, path in test_results.summary.get('outputs', {}).iteritems():
+        presentation.logs[name] = test_results.get_output(path).split('\n')
+
+      test_results.present_tests(
+          show_failures_in_red=show_failures_in_red, show_passed=show_passed)
+
+    for log_name in [
+        self._api.testing_requests.SYSLOG_NAME,
+        self._api.testing_requests.SERIAL_LOG_NAME
+    ]:
+      if log_name in attempt.result.outputs:
+        self._present_output_file(
+            name=log_name,
+            path=attempt.result.outputs[log_name],
+            step=presentation)
+
+  def _present_output_file(self, name, path, step):
+    """Records file contents to the test results step's presentation."""
+    contents = self._api.file.read_text(
+        'read %s' % name,
+        path,
+        test_data='extra log contents',
+    )
+    step.presentation.logs[name] = contents.splitlines()
 
 
 class _ShardedTestRunner(object):
@@ -581,7 +565,7 @@ class _ShardedTestRunner(object):
       targets_fuchsia = shard_request.task_request[0].dimensions.get(
           'os', '').lower() not in ('linux', 'mac')
       self.tasks.append(
-          create_task(
+          Task(
               api=self._api,
               name=shard_request.task_request.name,
               request=shard_request.task_request,

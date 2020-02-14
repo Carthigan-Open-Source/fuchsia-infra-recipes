@@ -10,6 +10,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from recipe_engine.recipe_api import Property
 
+from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 from RECIPE_MODULES.fuchsia.utils.api import memoize
 
 DEPS = [
@@ -185,16 +186,16 @@ def get_last_green_build(api, builder):
   return build
 
 
+class Build(swarming_retry_api.LedTask):
+
+  def include_cl(self, cl):
+    self._led_data = self._led_data.then('edit-cr-cl', cl)
+
+  def include_recipe_bundle(self):
+    self._led_data = self._led_data.then('edit-recipe-bundle')
+
+
 def create_led_build(api, orig_build, selftest_cl):
-
-  class Build(api.swarming_retry.LedTask):
-
-    def include_cl(self, cl):
-      self._led_data = self._led_data.then('edit-cr-cl', cl)
-
-    def include_recipe_bundle(self):
-      self._led_data = self._led_data.then('edit-recipe-bundle')
-
   builder = orig_build.builder.builder
   led_data = api.led('get-build', orig_build.id)
   led_data.result['top_level']['name'] = 'recipes-cq:%s' % builder
