@@ -430,7 +430,7 @@ def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
     # Upload GN SDK CIPD
     api.upload.cipd_package(
         '%s/sdk/gn/${platform}' % cipd_root,
-        sdk_dir, [api.upload.DirectoryPath(sdk_dir)],
+        gn_sdk_dir, [api.upload.DirectoryPath(gn_sdk_dir)],
         {'git_revision': revision},
         repository=None,
         extra_tags={'jiri_snapshot': sdk_id})
@@ -647,11 +647,12 @@ def GenTests(api):
       'name': '###SDK_IMAGE###',
       'builder': '###SDK_IMAGE_BUILDER###',
       'bucket': '###DEV_BUCKET###',
-  }, {
-      'name': '###OTHER_SDK_IMAGE###',
-      'builder': '###OTHER_SDK_IMAGE_BUILDER###',
-      'bucket': '###OTHER_DEV_BUCKET###',
-  }]
+  },
+                      {
+                          'name': '###OTHER_SDK_IMAGE###',
+                          'builder': '###OTHER_SDK_IMAGE_BUILDER###',
+                          'bucket': '###OTHER_DEV_BUCKET###',
+                      }]
 
   yield (api.test('local_ci') + topaz_local_ci + ci_subbuilds)
   yield (api.test('local_cq') + topaz_local_cq + cq_subbuilds)
@@ -661,11 +662,11 @@ def GenTests(api):
          api.properties(checkout_snapshot=True) + cq_subbuilds)
   yield (api.test('local_ci_mac') + topaz_local_ci + api.platform.name('mac') +
          ci_subbuilds)
-  yield (api.test('global_ci') + topaz_global_ci + ci_subbuilds +
-         api.properties(
-             companion_images=companion_images,
-             publish_branch=publish_branch,
-         ) + failed_describe + subbuilders_properties)
+  yield (
+      api.test('global_ci') + topaz_global_ci + ci_subbuilds + api.properties(
+          companion_images=companion_images,
+          publish_branch=publish_branch,
+      ) + failed_describe + subbuilders_properties)
   yield (api.test('release_ci') + topaz_release_ci + ci_subbuilds +
          ci_image_builds + api.properties(
              companion_images=companion_images,
@@ -677,12 +678,13 @@ def GenTests(api):
          ci_subbuilds_infra_failure)
   yield (api.test('release_ci_image_failure') + topaz_global_ci + ci_subbuilds +
          ci_image_builds_failure + api.properties(
-             companion_images=companion_images, publish_branch=publish_branch) +
-         describe + release_versions)
+             companion_images=companion_images,
+             publish_branch=publish_branch) + describe + release_versions)
   yield (api.test('release_ci_new_upload') + topaz_release_ci + api.step_data(
       'upload raw-core-sdk.cipd.cipd search fuchsia/sdk/core/${platform} ' +
-      'git_revision:%s' % revision, api.json.output({'result': []})) +
-         ci_subbuilds + ci_image_builds + api.properties(
-             companion_images=companion_images,
-             publish_branch=publish_branch,
-         ) + describe + release_versions)
+      'git_revision:%s' % revision, api.json.output({
+          'result': []
+      })) + ci_subbuilds + ci_image_builds + api.properties(
+          companion_images=companion_images,
+          publish_branch=publish_branch,
+      ) + describe + release_versions)
