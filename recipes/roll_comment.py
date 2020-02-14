@@ -67,7 +67,9 @@ def RunSteps(api):
   api.gerrit.host = gitiles_to_gerrit_host(source_repo)
   roll_cl_url = 'http://go/roll-cl/%s' % commit.id
 
-  with api.step.nest('comment successful roll'):
+  # Defer results because comment failures shouldn't prevent the roller from
+  # commenting on the rest of the changes.
+  with api.step.nest('comment successful roll'), api.step.defer_results():
     change_id_regex = re.compile(r'^Change-Id:\s*(\w+)\s*$', re.MULTILINE)
     for rolled_commit in source_log:
       # Check for Change-Id in the commit message. If no Change-Id is in the
@@ -79,18 +81,12 @@ def RunSteps(api):
         continue
 
       revision = rolled_commit['id']
-      try:
-        api.gerrit.set_review(
-            'comment on %s' % revision,
-            revision,
-            message='Change has been successfully rolled: %s' % roll_cl_url,
-            test_data=api.json.test_api.output({}),
-        )
-      except api.step.StepFailure:
-        # Comment failures shouldn't fail the build or prevent the roller from
-        # commenting on the rest of the changes.
-        pass
-
+      api.gerrit.set_review(
+          'comment on %s' % revision,
+          revision,
+          message='Change has been successfully rolled: %s' % roll_cl_url,
+          test_data=api.json.test_api.output({}),
+      )
       cl_link = '%s/q/%s' % (api.gerrit.host, revision)
       api.step.active_result.presentation.links['gerrit link'] = cl_link
 
@@ -134,7 +130,7 @@ def GenTests(api):
   # If we get a Gerrit error commenting on the first CL, we should still try
   # comment on the second one.
   yield (
-      api.status_check.test('failed_comment')
+      api.status_check.test('failed_comment', status='failure')
       + api.buildbucket.ci_build()
       + api.gitiles.log(
           'get commit message',

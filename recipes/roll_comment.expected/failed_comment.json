@@ -105,7 +105,7 @@
     "cmd": [],
     "name": "comment successful roll",
     "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -183,6 +183,10 @@
     ]
   },
   {
+    "failure": {
+      "failure": {},
+      "humanReason": "1 out of 2 aggregated steps failed: Step('comment successful roll.comment on 100000a') (retcode: 1)"
+    },
     "name": "$result"
   }
 ]
