@@ -73,15 +73,6 @@ PROPERTIES = {
             kind=str,
             help='The CIPD package root for upload.',
             default='fuchsia'),
-    'use_subbuilders':
-        Property(
-            kind=bool,
-            help='Use fuchsia/build.py subbuilders to generate SDK archives.',
-            # TODO(fxb/40777): Make this required. This is optional for a
-            # soft-transition away from sdk_subbuild.py to fuchsia/build.py.
-            # If this property is set, use these fuchsia/build.py subbuilders
-            # instead of the default sdk_subbuild.py.
-            default=False),
     'companion_images':
         Property(
             kind=List(dict),
@@ -154,8 +145,7 @@ def relocate_artifacts(api, builds, companion_images, sdk_id):
 
 
 def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
-             cipd_root, use_subbuilders, companion_images, publish_branch,
-             sdk_id):
+             cipd_root, companion_images, publish_branch, sdk_id):
   build = api.buildbucket.build
   revision = build.input.gitiles_commit.id
 
@@ -203,17 +193,10 @@ def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
   subbuild_properties = {'sdk_id': sdk_id, 'parent_id': sdk_id}
   sdk_schedule_reqs = []
 
-  # TODO (fxb/40777): Make this unconditionally use subbuilders.
-  if not use_subbuilders:
-    builder_names = [
-        'sdk-%s-subbuild-%s-%s' % (sdk_name, target, api.platform.name)
-        for target in TARGETS
-    ]
-  else:
-    builder_names = [
-        'sdk-%s-%s-%s-build_only' % (sdk_name, api.platform.name, target)
-        for target in TARGETS
-    ]
+  builder_names = [
+      'sdk-%s-%s-%s-build_only' % (sdk_name, api.platform.name, target)
+      for target in TARGETS
+  ]
 
   for builder_name in builder_names:
     sdk_schedule_reqs.append(
@@ -662,13 +645,11 @@ def GenTests(api):
   yield (api.test('global_ci') + topaz_global_ci + ci_subbuilds +
          api.properties(
              companion_images=companion_images,
-             use_subbuilders=True,
              publish_branch=publish_branch,
          ) + failed_describe)
   yield (api.test('release_ci') + topaz_release_ci + ci_subbuilds +
          ci_image_builds + api.properties(
              companion_images=companion_images,
-             use_subbuilders=True,
              publish_branch=publish_branch,
          ) + describe + release_versions)
   yield (api.test('local_ci_build_failure') + topaz_global_ci +
