@@ -73,15 +73,15 @@ PROPERTIES = {
             kind=str,
             help='The CIPD package root for upload.',
             default='fuchsia'),
-    'subbuilders':
+    'use_subbuilders':
         Property(
-            kind=List(basestring),
-            help='SDK subbuilders used to generate SDK archives.',
+            kind=bool,
+            help='Use fuchsia/build.py subbuilders to generate SDK archives.',
             # TODO(fxb/40777): Make this required. This is optional for a
             # soft-transition away from sdk_subbuild.py to fuchsia/build.py.
             # If this property is set, use these fuchsia/build.py subbuilders
             # instead of the default sdk_subbuild.py.
-            default=()),
+            default=False),
     'companion_images':
         Property(
             kind=List(dict),
@@ -154,7 +154,8 @@ def relocate_artifacts(api, builds, companion_images, sdk_id):
 
 
 def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
-             cipd_root, subbuilders, companion_images, publish_branch, sdk_id):
+             cipd_root, use_subbuilders, companion_images, publish_branch,
+             sdk_id):
   build = api.buildbucket.build
   revision = build.input.gitiles_commit.id
 
@@ -203,13 +204,16 @@ def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
   sdk_schedule_reqs = []
 
   # TODO (fxb/40777): Make this unconditionally use subbuilders.
-  if not subbuilders:
+  if not use_subbuilders:
     builder_names = [
         'sdk-%s-subbuild-%s-%s' % (sdk_name, target, api.platform.name)
         for target in TARGETS
     ]
   else:
-    builder_names = subbuilders
+    builder_names = [
+        'sdk-%s-%s-%s-build_only' % (sdk_name, api.platform.name, target)
+        for target in TARGETS
+    ]
 
   for builder_name in builder_names:
     sdk_schedule_reqs.append(
@@ -540,12 +544,6 @@ def GenTests(api):
 
   revision = api.jiri.example_revision
 
-  # TODO(fxb/40777): Make this a default property.
-  subbuilders_properties = api.properties(subbuilders=[
-      'core.arm64-linux-sdk-subbuild',
-      'core.x64-linux-sdk-subbuild',
-  ])
-
   topaz_properties = api.properties(
       project='integration',
       manifest='fuchsia/topaz/topaz',
@@ -647,12 +645,11 @@ def GenTests(api):
       'name': '###SDK_IMAGE###',
       'builder': '###SDK_IMAGE_BUILDER###',
       'bucket': '###DEV_BUCKET###',
-  },
-                      {
-                          'name': '###OTHER_SDK_IMAGE###',
-                          'builder': '###OTHER_SDK_IMAGE_BUILDER###',
-                          'bucket': '###OTHER_DEV_BUCKET###',
-                      }]
+  }, {
+      'name': '###OTHER_SDK_IMAGE###',
+      'builder': '###OTHER_SDK_IMAGE_BUILDER###',
+      'bucket': '###OTHER_DEV_BUCKET###',
+  }]
 
   yield (api.test('local_ci') + topaz_local_ci + ci_subbuilds)
   yield (api.test('local_cq') + topaz_local_cq + cq_subbuilds)
@@ -662,29 +659,30 @@ def GenTests(api):
          api.properties(checkout_snapshot=True) + cq_subbuilds)
   yield (api.test('local_ci_mac') + topaz_local_ci + api.platform.name('mac') +
          ci_subbuilds)
-  yield (
-      api.test('global_ci') + topaz_global_ci + ci_subbuilds + api.properties(
-          companion_images=companion_images,
-          publish_branch=publish_branch,
-      ) + failed_describe + subbuilders_properties)
+  yield (api.test('global_ci') + topaz_global_ci + ci_subbuilds +
+         api.properties(
+             companion_images=companion_images,
+             use_subbuilders=True,
+             publish_branch=publish_branch,
+         ) + failed_describe)
   yield (api.test('release_ci') + topaz_release_ci + ci_subbuilds +
          ci_image_builds + api.properties(
              companion_images=companion_images,
+             use_subbuilders=True,
              publish_branch=publish_branch,
-         ) + describe + subbuilders_properties + release_versions)
+         ) + describe + release_versions)
   yield (api.test('local_ci_build_failure') + topaz_global_ci +
          ci_subbuilds_failure)
   yield (api.test('local_ci_infra_failure') + topaz_global_ci +
          ci_subbuilds_infra_failure)
   yield (api.test('release_ci_image_failure') + topaz_global_ci + ci_subbuilds +
          ci_image_builds_failure + api.properties(
-             companion_images=companion_images,
-             publish_branch=publish_branch) + describe + release_versions)
+             companion_images=companion_images, publish_branch=publish_branch) +
+         describe + release_versions)
   yield (api.test('release_ci_new_upload') + topaz_release_ci + api.step_data(
       'upload raw-core-sdk.cipd.cipd search fuchsia/sdk/core/${platform} ' +
-      'git_revision:%s' % revision, api.json.output({
-          'result': []
-      })) + ci_subbuilds + ci_image_builds + api.properties(
-          companion_images=companion_images,
-          publish_branch=publish_branch,
-      ) + describe + release_versions)
+      'git_revision:%s' % revision, api.json.output({'result': []})) +
+         ci_subbuilds + ci_image_builds + api.properties(
+             companion_images=companion_images,
+             publish_branch=publish_branch,
+         ) + describe + release_versions)
