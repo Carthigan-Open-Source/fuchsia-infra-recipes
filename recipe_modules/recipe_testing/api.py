@@ -28,6 +28,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
     super(RecipeTestingApi, self).__init__(*args, **kwargs)
     self.max_build_age_seconds = int(
         datetime.timedelta(days=28).total_seconds())
+    self.project = 'fuchsia'
 
   def _get_affected_recipes(self):
     """Collect affected recipes. For now assume we care about all recipes."""
@@ -210,7 +211,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
   def run_led_tests(self, recipes_path, selftest_cl):
     """Launch led jobs for CQ builders."""
 
-    builders = sorted(self.m.commit_queue.all_tryjobs())
+    builders = sorted(self.m.commit_queue.all_tryjobs(project=self.project))
     step = self.m.step('normalized_tryjobs', None)
     step.presentation.logs['tryjobs'] = builders
 

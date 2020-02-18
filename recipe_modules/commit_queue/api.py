@@ -16,13 +16,13 @@ class CommitQueueApi(recipe_api.RecipeApi):
     super(CommitQueueApi, self).__init__(*args, **kwargs)
     self._cfg = None
 
-  def _load(self):
+  def _load(self, project):
     if self._cfg:
       return
 
     with self.m.step.nest('get commit-queue'):
       endpoint = 'config/v1/config_sets'
-      config_set = 'projects/fuchsia/config'
+      config_set = 'projects/%s/config' % project
       config = 'commit-queue.cfg'
       url = 'https://luci-config.appspot.com/_ah/api/{}/{}/{}'.format(
           endpoint, config_set, config)
@@ -35,8 +35,8 @@ class CommitQueueApi(recipe_api.RecipeApi):
       self._cfg = config_pb2.Config()
       textpb.Parse(text, self._cfg)
 
-  def all_tryjobs(self, include_experimental=False):
-    self._load()
+  def all_tryjobs(self, project='fuchsia', include_experimental=False):
+    self._load(project)
 
     res = set()
     if self._cfg:
