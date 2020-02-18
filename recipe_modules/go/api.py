@@ -28,6 +28,9 @@ class GoApi(recipe_api.RecipeApi):
 
   def _ensure(self):
     """Ensures that go distribution is installed."""
+    if self._go_dir:
+      return
+
     with self.m.step.nest('ensure go'):
       with self.m.context(infra_steps=True):
         pkgs = self.m.cipd.EnsureFile()
