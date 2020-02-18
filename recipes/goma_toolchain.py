@@ -38,7 +38,7 @@ PROPERTIES = {
         Property(
             kind=str,
             help='cipd version of the toolchain package',
-            default='git_revision:1475fad1d0d45572471575cdda8fed6eeab5b0ec'),
+            default=None),
     'toolchain':
         Property(kind=str, help='type of the toolchain', default='clang'),
     'platforms':
@@ -270,6 +270,10 @@ def build_and_push_goma_toolchain(api, toolchain, version, domain, project,
 
 def RunSteps(api, package, version, toolchain, platforms, domain, project, root,
              update_goma_base_images):
+  if not version:
+    gitiles_commit = api.buildbucket.build_input.gitiles_commit
+    if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
+      version = str('git_revision:' + gitiles_commit.id)
   preprocess_platforms = platforms[:]
   if 'mac-amd64' in preprocess_platforms and 'linux-amd64' not in preprocess_platforms:
     # To cross compile mac target on goma linux workers, both mac and linux
@@ -384,3 +388,15 @@ def GenTests(api):
   yield api.test(
       'cross_compile') + cross_compile_properties + api.buildbucket.try_build(
           git_repo='https://fuchsia.googlesource.com/integration')
+
+  default_properties_gitiles = api.properties(
+      package='fuchsia/third_party/clang',
+      toolchain='clang',
+      domain='gcr.io',
+      project='goma-fuchsia',
+      root='fuchsia_linux')
+  yield (api.test('default with buildset') + api.buildbucket.ci_build(
+      bucket='ci',
+      git_repo='https://fuchsia.googlesource.com/example',
+      revision='a' * 40,
+  ) + default_properties_gitiles)
