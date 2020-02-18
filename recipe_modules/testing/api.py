@@ -586,6 +586,7 @@ class _ShardedTestRunner(object):
         collect_output_dir=self._swarming_output_dir,
         max_attempts=self._max_attempts,
         collect_timeout=self._collect_timeout,
+        present=self._present,
     )
 
     if self._present:

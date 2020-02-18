@@ -337,7 +337,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         presentation.links['Swarming task'] = attempt.task_ui_link
 
   def _launch_and_collect(self, tasks, collect_timeout, collect_output_dir,
-                          summary_presentation):
+                          summary_presentation, present):
     """Launch necessary tasks and process those that complete.
 
     Launch any tasks that are not currently running, have not passed,
@@ -360,7 +360,8 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
       collect_output_dir (Path or None): output directory to pass to
         api.swarming.collect()
       summary_presentation (StepPresentation): where to attach the
-        summary for this round of launch/collect
+        summary for this round of launch/collect.
+      present (bool): Whether or not to present detailed progress.
 
     Returns:
       Number of jobs still running or to be relaunched. As long as this
@@ -435,13 +436,13 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         ('passed', passed_tasks),
         ('failed', failed_tasks),
     ]:
-      if task_list:
+      if task_list and present:
         with self.m.step.nest('%s tasks' % list_name) as list_step:
           for task in task_list:
             task.present_status(list_step, task.attempts[-1])
         summary.append('%d %s' % (len(task_list), list_name))
 
-    if incomplete_tasks:
+    if incomplete_tasks and present:
       with self.m.step.nest('incomplete tasks') as list_step_presentation:
         for task in incomplete_tasks:
           # Always do minimal presentation of in-progress Attempts.
@@ -461,7 +462,8 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
       summary.append('%d failed after max attempts' %
                      len(failed_after_max_attempts))
 
-    summary_presentation.step_summary_text = ', '.join(summary)
+    if present:
+      summary_presentation.step_summary_text = ', '.join(summary)
 
     return len(to_be_relaunched) + len(incomplete_tasks) + num_missed_by_collect
 
@@ -469,7 +471,8 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                 tasks,
                 max_attempts=0,
                 collect_timeout=None,
-                collect_output_dir=None):
+                collect_output_dir=None,
+                present=True):
     """Launch all tasks, retry until max_attempts reached, return results.
 
     Args:
@@ -480,6 +483,8 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         (format: https://golang.org/pkg/time/#ParseDuration)
       collect_output_dir (Path or None): output directory to pass to
         api.swarming.collect()
+      present (bool): Whether or not to present progress info.
+        Setting to False may reduce running time and memory usage.
 
     Returns:
       Number of tasks that did not pass.
@@ -499,7 +504,8 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
               tasks=tasks,
               collect_timeout=collect_timeout,
               collect_output_dir=collect_output_dir,
-              summary_presentation=presentation):
+              summary_presentation=presentation,
+              present=present):
             break
 
     failed = [x for x in tasks if not x.success]
