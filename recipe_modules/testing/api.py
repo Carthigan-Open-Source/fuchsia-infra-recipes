@@ -564,11 +564,15 @@ class _ShardedTestRunner(object):
                              for tag in shard_request.task_request.tags)
       targets_fuchsia = shard_request.task_request[0].dimensions.get(
           'os', '').lower() not in ('linux', 'mac')
+      task_request = shard_request.task_request
+      if rerun_budget_secs:
+        # Rerun tasks should not block other tasks.
+        task_request = task_request.with_priority(task_request.priority + 1)
       self.tasks.append(
           Task(
               api=self._api,
               name=shard_request.task_request.name,
-              request=shard_request.task_request,
+              request=task_request,
               symbolize_tool=symbolize_tool,
               llvm_symbolizer=llvm_symbolizer,
               tests=shard_request.shard.tests,
