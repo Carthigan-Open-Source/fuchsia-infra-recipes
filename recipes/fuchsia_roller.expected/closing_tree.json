@@ -523,13 +523,65 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "ensure monorail"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd",
+      "-ensure-file",
+      "fuchsia/monorail latest",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure monorail.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/monorail\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/monorail",
+      "-summary",
+      "Tree closed automatically for http://go/roll-cl/Iabc1abc1abc",
+      "-description",
+      "The tree was automatically closed because this garnet roll failed: http://go/roll-cl/Iabc1abc1abc\n\nTree status: https://fuchsia-stem-status.appspot.com",
+      "-component",
+      "TreeClosure"
+    ],
+    "infra_step": true,
+    "name": "create monorail bug",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"id\": 605@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@monorail link@http://fxb/605@@@"
+    ]
+  },
+  {
     "cmd": [
       "python",
       "-u",
       "RECIPE[fuchsia::fuchsia_roller].resources/tree_status.py",
       "fuchsia-stem-status.appspot.com",
       "set",
-      "Tree is closed. Failed roll: http://go/roll-cl/Iabc1abc1abc",
+      "Tree is closed, failed roll: http://fxb/605",
       "--username",
       "builder",
       "--password",
