@@ -37,8 +37,6 @@ DEPS = [
     'recipe_engine/time',
 ]
 
-BUILD_TYPE = 'release'
-
 # These represent the location of the isolated hash in the output of the
 # sdk subbuild.  They need to be kept in sync with sdk_subbuild.py
 ISOLATED_OUTPUT_KEY = 'isolated_output_hash'
@@ -50,13 +48,6 @@ PROPERTIES = {
         Property(kind=str, help='Jiri manifest to use'),
     'remote':
         Property(kind=str, help='Remote manifest repository'),
-    'checkout_snapshot':
-        Property(
-            kind=bool,
-            help='Whether or not to checkout from a Jiri snapshot.'
-            ' Snapshot is expected to be found at the location specified by'
-            ' BuildBucket input.',
-            default=False),
     'gcs_bucket':
         Property(
             kind=str,
@@ -87,8 +78,6 @@ PROPERTIES = {
             kind=str,
             help='Publish if input is release version reachable on this branch.',
             default=''),
-    'sdk_id':
-        Property(kind=str, help='SDK version id', default=None),
 }
 
 
@@ -144,32 +133,16 @@ def relocate_artifacts(api, builds, companion_images, sdk_id):
         )
 
 
-def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
-             cipd_root, companion_images, publish_branch, sdk_id):
+def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
+             companion_images, publish_branch):
   build = api.buildbucket.build
   revision = build.input.gitiles_commit.id
-
-  if not sdk_id:
-    sdk_id = str(build.id)
-
+  sdk_id = str(build.id)
   checkout_root = api.path['start_dir'].join('fuchsia')
-  if checkout_snapshot:
-    if api.buildbucket_util.is_tryjob:
-      assert len(build.input.gerrit_changes) == 1
-      checkout = api.checkout.from_patchset_snapshot(
-          path=checkout_root, gerrit_change=build.input.gerrit_changes[0])
-    else:
-      checkout = api.checkout.from_commit_snapshot(
-          path=checkout_root, gitiles_commit=build.input.gitiles_commit)
-  else:
-    assert manifest
-    assert remote
-    checkout = api.checkout.fuchsia_with_options(
-        path=checkout_root,
-        build=build,
-        manifest=manifest,
-        remote=remote,
-    )
+  assert manifest
+  assert remote
+  checkout = api.checkout.fuchsia_with_options(
+      path=checkout_root, build=build, manifest=manifest, remote=remote)
 
   # Only publish SDK and companion images if the input release version
   # is reachable on the publish branch.
@@ -191,54 +164,44 @@ def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
     except api.step.StepFailure:
       pass
 
-  sdk_builds = []
   subbuild_properties = {'parent_id': sdk_id}
-  sdk_schedule_reqs = []
-
-  builder_names = [
+  subbuilders = [
       'sdk-%s-%s-%s-build_only' % (sdk_name, api.platform.name, target)
       for target in TARGETS
   ]
-
-  for builder_name in builder_names:
-    sdk_schedule_reqs.append(
-        api.buildbucket.schedule_request(
-            builder=builder_name,
-            properties=subbuild_properties,
-            # Leave unset to avoid overriding priority from configs.
-            priority=None,
-            # TODO(olivernewman): Swarming currently breaks if many builds are
-            # launched simultaneously with the same swarming_parent_run_id. Set
-            # the swarming_parent_run_id param here after that bug is fixed.
-        ))
-
-  sdk_builds.extend(
-      api.buildbucket.schedule(
-          schedule_build_requests=sdk_schedule_reqs,
-          step_name='schedule sdk builds'))
+  sdk_schedule_reqs = [
+      api.buildbucket.schedule_request(
+          builder=subbuilder,
+          properties=subbuild_properties,
+          # Leave unset to avoid overriding priority from configs.
+          priority=None,
+          # TODO(olivernewman): Swarming currently breaks if many builds are
+          # launched simultaneously with the same swarming_parent_run_id. Set
+          # the swarming_parent_run_id param here after that bug is fixed.
+      ) for subbuilder in subbuilders
+  ]
+  sdk_builds = api.buildbucket.schedule(
+      schedule_build_requests=sdk_schedule_reqs,
+      step_name='schedule sdk builds')
 
   image_builds = []
   image_properties = {'sdk_id': sdk_id}
-
   if publish and companion_images:
-    image_schedule_reqs = []
-    for image_builder in [i['builder'] for i in companion_images]:
-      image_schedule_reqs.append(
-          api.buildbucket.schedule_request(
-              builder=image_builder,
-              properties=image_properties,
-              # Leave unset to avoid overriding priority from configs.
-              priority=None,
-              # TODO(olivernewman): Swarming currently breaks if many builds
-              # are launched simultaneously with the same
-              # swarming_parent_run_id. Set the swarming_parent_run_id param
-              # here after that bug is fixed.
-          ))
-
-    image_builds.extend(
-        api.buildbucket.schedule(
-            schedule_build_requests=image_schedule_reqs,
-            step_name='schedule image builds'))
+    image_schedule_reqs = [
+        api.buildbucket.schedule_request(
+            builder=image_builder,
+            properties=image_properties,
+            # Leave unset to avoid overriding priority from configs.
+            priority=None,
+            # TODO(olivernewman): Swarming currently breaks if many builds
+            # are launched simultaneously with the same
+            # swarming_parent_run_id. Set the swarming_parent_run_id param
+            # here after that bug is fixed.
+        ) for image_builder in [i['builder'] for i in companion_images]
+    ]
+    image_builds = api.buildbucket.schedule(
+        schedule_build_requests=image_schedule_reqs,
+        step_name='schedule image builds')
 
   sdk_builds = api.buildbucket.collect_builds(
       build_ids=[sdk_build.id for sdk_build in sdk_builds],
@@ -248,8 +211,7 @@ def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
   api.buildbucket_util.display_builds(
       step_name='display sdk builds',
       builds=sdk_builds.values(),
-      raise_on_failure=True,
-  )
+      raise_on_failure=True)
 
   # Download the individual SDK archives
   fetch_sdk_artifacts(api, checkout.root_dir, sdk_builds)
@@ -263,9 +225,7 @@ def RunSteps(api, manifest, remote, checkout_snapshot, gcs_bucket, sdk_name,
       'get_sdk_paths',
       sdk_archives_dir,
       '*/*.tar.gz',
-      test_data=[
-          '%s/core.tar.gz' % builder_name for builder_name in builder_names
-      ])
+      test_data=['%s/core.tar.gz' % subbuilder for subbuilder in subbuilders])
   api.file.move('create merged_sdk_archive.tar.gz', sdk_archives_paths[0],
                 full_archive_path)
 
@@ -638,10 +598,6 @@ def GenTests(api):
 
   yield (api.test('local_ci') + topaz_local_ci + ci_subbuilds)
   yield (api.test('local_cq') + topaz_local_cq + cq_subbuilds)
-  yield (api.test('snapshot_ci') + topaz_local_ci +
-         api.properties(checkout_snapshot=True) + ci_subbuilds)
-  yield (api.test('snapshot_cq') + topaz_local_cq +
-         api.properties(checkout_snapshot=True) + cq_subbuilds)
   yield (api.test('local_ci_mac') + topaz_local_ci + api.platform.name('mac') +
          ci_subbuilds)
   yield (api.test('global_ci') + topaz_global_ci + ci_subbuilds +
