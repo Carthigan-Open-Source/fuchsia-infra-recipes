@@ -34,10 +34,12 @@ PROPERTIES = {
             kind=str,
             help='The last build of this builder will be re-run.',
             default=None),
+    'num_builds':
+        Property(kind=int, help='The number of builds to trigger.', default=1),
 }
 
 
-def RunSteps(api, source_bucket, source_builder):
+def RunSteps(api, source_bucket, source_builder, num_builds):
   my_build = api.buildbucket.build
   last_build_status = common_pb2.SUCCESS
   # Flaky builders are rarely successful, so we take any build.
@@ -70,7 +72,7 @@ def RunSteps(api, source_bucket, source_builder):
       properties=rerun_properties,
       gitiles_commit=source_build.input.gitiles_commit,
   )
-  api.buildbucket.schedule([schedule_rerun_request])
+  api.buildbucket.schedule([schedule_rerun_request] * num_builds)
 
 
 def GenTests(api):
@@ -83,6 +85,7 @@ def GenTests(api):
   source_build = api.buildbucket.ci_build_message()
   source_build.output.properties['child_build_id'] = 123
   yield (api.status_check.test('success') + properties +
+         api.properties(num_builds=2) +
          api.buildbucket.simulated_search_results([source_build]) +
          api.buildbucket.ci_build(bucket='rerun'))
 
