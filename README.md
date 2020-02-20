@@ -275,5 +275,5 @@ there are only two rules:
 ## Existing Fuchsia recipes
 
 See
-[the generated documentation for our existing recipes and modules](https://fuchsia.googlesource.com/infra/recipes/+/master/README.recipes.md)
+[the generated documentation for our existing recipes and modules](https://fuchsia.googlesource.com/infra/recipes/+/master/README.md)
 for more information on what they do and how to use them.
