@@ -42,8 +42,13 @@ class CommitQueueApi(recipe_api.RecipeApi):
     if self._cfg:
       for group in self._cfg.config_groups:
         for builder in group.verifiers.tryjob.builders:
-          if include_experimental or not builder.experiment_percentage:
-            res.add(builder.name)
+          if builder.result_visibility == config_pb2.COMMENT_LEVEL_RESTRICTED:
+            continue
+
+          if not include_experimental and builder.experiment_percentage:
+            continue
+
+          res.add(builder.name)
 
     step = self.m.step('all_tryjobs', None)
     step.presentation.logs['tryjobs'] = sorted(res)

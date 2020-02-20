@@ -61,6 +61,12 @@ DEFAULT_COMMIT_QUEUE_CFGS = {
             location_regexp: ".*"
             location_regexp_exclude: ".+/[+]/.*\\.md"
           >
+          builders: <
+            name: "fuchsia/try/secret-tryjob"
+            location_regexp: ".*"
+            location_regexp_exclude: ".+/[+]/.*\\.md"
+            result_visibility: COMMENT_LEVEL_RESTRICTED
+          >
         >
       >
     >
