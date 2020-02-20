@@ -320,7 +320,8 @@
       "--output_file",
       "[START_DIR]/new_config",
       "--config_dir",
-      "[START_DIR]/third_party/cobalt_config"
+      "[START_DIR]/path/to/cobalt-registry",
+      "--allow_empty_output"
     ],
     "name": "check config"
   },
@@ -330,7 +331,7 @@
       "checkout",
       "HEAD^"
     ],
-    "cwd": "[START_DIR]/third_party/cobalt_config",
+    "cwd": "[START_DIR]/path/to/cobalt-registry",
     "name": "checkout parent"
   },
   {
@@ -339,7 +340,8 @@
       "--output_file",
       "[START_DIR]/old_config",
       "--config_dir",
-      "[START_DIR]/third_party/cobalt_config"
+      "[START_DIR]/path/to/cobalt-registry",
+      "--allow_empty_output"
     ],
     "name": "check parent config"
   },
@@ -349,7 +351,7 @@
       "checkout",
       "-"
     ],
-    "cwd": "[START_DIR]/third_party/cobalt_config",
+    "cwd": "[START_DIR]/path/to/cobalt-registry",
     "name": "checkout head"
   },
   {
@@ -359,7 +361,7 @@
       "-s",
       "--format=%b"
     ],
-    "cwd": "[START_DIR]/third_party/cobalt_config",
+    "cwd": "[START_DIR]/path/to/cobalt-registry",
     "name": "read commit message"
   },
   {

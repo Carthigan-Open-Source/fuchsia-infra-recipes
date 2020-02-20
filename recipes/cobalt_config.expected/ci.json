@@ -137,6 +137,35 @@
   },
   {
     "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "project",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-json-output",
+      "/path/to/tmp/json",
+      "cobalt-registry"
+    ],
+    "infra_step": true,
+    "name": "jiri project",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"cobalt-registry\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"path/to/cobalt-registry\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/cobalt-registry\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
       "python",
       "-u",
       "./cobaltb.py",
@@ -163,7 +192,8 @@
       "--output_file",
       "[START_DIR]/new_config",
       "--config_dir",
-      "[START_DIR]/third_party/cobalt_config"
+      "[START_DIR]/path/to/cobalt-registry",
+      "--allow_empty_output"
     ],
     "name": "check config"
   },
@@ -173,7 +203,7 @@
       "checkout",
       "HEAD^"
     ],
-    "cwd": "[START_DIR]/third_party/cobalt_config",
+    "cwd": "[START_DIR]/path/to/cobalt-registry",
     "name": "checkout parent"
   },
   {
@@ -182,7 +212,8 @@
       "--output_file",
       "[START_DIR]/old_config",
       "--config_dir",
-      "[START_DIR]/third_party/cobalt_config"
+      "[START_DIR]/path/to/cobalt-registry",
+      "--allow_empty_output"
     ],
     "name": "check parent config"
   },
@@ -192,7 +223,7 @@
       "checkout",
       "-"
     ],
-    "cwd": "[START_DIR]/third_party/cobalt_config",
+    "cwd": "[START_DIR]/path/to/cobalt-registry",
     "name": "checkout head"
   },
   {
@@ -202,7 +233,7 @@
       "-s",
       "--format=%b"
     ],
-    "cwd": "[START_DIR]/third_party/cobalt_config",
+    "cwd": "[START_DIR]/path/to/cobalt-registry",
     "name": "read commit message"
   },
   {

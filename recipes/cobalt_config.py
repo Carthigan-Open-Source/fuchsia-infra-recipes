@@ -27,13 +27,15 @@ PROPERTIES = {
     'manifest':
         Property(
             kind=str, help='Jiri manifest file to use, relative to `remote`'),
+    'project':
+        Property(
+            kind=str,
+            help='Jiri manifest project name for the cobalt-registry repo.',
+            default='cobalt-registry'),
 }
 
-# The name of the gerrit project tested by this recipe.
-MANIFEST_PROJECT_NAME = 'cobalt-registry'
 
-
-def RunSteps(api, remote, manifest):
+def RunSteps(api, remote, manifest, project):
   # Check out the project from the specified manifest.
   with api.context(infra_steps=True):
     build_input = api.buildbucket.build.input
@@ -41,13 +43,15 @@ def RunSteps(api, remote, manifest):
         path=api.path['start_dir'],
         manifest=manifest,
         remote=remote,
-        project=MANIFEST_PROJECT_NAME,
-        build_input=build_input)
+        project=project,
+        patch_project=project,
+        build_input=build_input,
+    )
 
     revision = build_input.gitiles_commit.id
+    cobalt_config_project = api.jiri.project([project]).json.output[0]
     if not revision:
-      revision = api.jiri.project([MANIFEST_PROJECT_NAME
-                                  ]).json.output[0]['revision']
+      revision = cobalt_config_project['revision']
       api.step.active_result.presentation.properties['got_revision'] = revision
 
   # Root of the cobalt repo as checked out by the manifest.
@@ -63,7 +67,7 @@ def RunSteps(api, remote, manifest):
   config_validator_bin = tools_dir.join('config_change_validator')
 
   # Root of the config repo as checked out by the manifest.
-  config_src_dir = api.path['start_dir'].join('third_party/cobalt_config')
+  config_src_dir = api.path['start_dir'].join(cobalt_config_project['path'])
 
   # Run config_parser on the config repo checkout.
   api.step('check config', [
@@ -72,6 +76,7 @@ def RunSteps(api, remote, manifest):
       api.path['start_dir'].join('new_config'),
       '--config_dir',
       config_src_dir,
+      '--allow_empty_output',
   ])
 
   with api.context(cwd=config_src_dir):
@@ -83,6 +88,7 @@ def RunSteps(api, remote, manifest):
       api.path['start_dir'].join('old_config'),
       '--config_dir',
       config_src_dir,
+      '--allow_empty_output',
   ])
 
   commit_msg = ""
@@ -110,11 +116,11 @@ def GenTests(api):
              remote='https://fuchsia.googlesource.com/manifest',
              manifest='config.manifest',
              project='cobalt-registry',
-         ))
+         ) + api.properties(project='cobalt-registry'))
   yield (api.test('cq_try') + api.buildbucket.try_build(
       git_repo='https://fuchsia.googlesource.com/cobalt-registry',) +
          api.properties.tryserver(
              remote='https://fuchsia.googlesource.com/manifest',
              manifest='config.manifest',
              project='cobalt-registry',
-         ))
+         ) + api.properties(project='cobalt-registry'))
