@@ -342,7 +342,7 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
   if companion_images:
     # Relocate the image build outputs into a well-known location based on
     # sdk_id.
-    relocate_artifacts(api, image_builds, companion_images, build.id)
+    relocate_artifacts(api, image_builds, companion_images, sdk_id)
 
   # Publish core
   gcs_archive_path = 'sdk/%s/%s-amd64' % (sdk_name, api.platform.name)
