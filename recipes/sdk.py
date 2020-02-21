@@ -363,8 +363,7 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
     relocate_artifacts(api, image_builds, companion_images, sdk_id)
 
   # Publish core
-  gcs_archive_path = 'sdk/%s/%s-amd64' % (sdk_name, api.platform.name)
-  new_gcs_archive_path = 'development/%s/sdk/%s-amd64/%s.tar.gz' % (
+  gcs_archive_path = 'development/%s/sdk/%s-amd64/%s.tar.gz' % (
       sdk_id, api.platform.name, sdk_name)
   cipd_pkg_name = '%s/sdk/%s/${platform}' % (cipd_root, sdk_name)
   extra_cipd_tags = {
@@ -373,10 +372,9 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
   }
   upload_core(
       api,
-      sdk_name='raw-core-sdk',
+      sdk_name=sdk_name,
       gcs_archive_bucket=gcs_bucket,
       gcs_archive_path=gcs_archive_path,
-      new_gcs_archive_path=new_gcs_archive_path,
       cipd_pkg_name=cipd_pkg_name,
       archive_path=full_archive_path,
       extra_cipd_tags=extra_cipd_tags,
@@ -394,7 +392,7 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
         bucket=gcs_bucket,
         src=gn_sdk_archive,
         dst=gcs_path,
-        name='upload new gn fuchsia-sdk %s' % sdk_id,
+        name='upload gn fuchsia-sdk %s' % sdk_id,
         # Publicly available.
         unauthenticated_url=True)
 
@@ -409,8 +407,8 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
 
 
 def upload_core(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
-                new_gcs_archive_path, cipd_pkg_name, archive_path,
-                extra_cipd_tags, update_ref, revision, sdk_id, checkout_root):
+                cipd_pkg_name, archive_path, extra_cipd_tags, update_ref,
+                revision, sdk_id, checkout_root):
   sdk_dir = api.path['cleanup'].join(sdk_name)
 
   # Extract the archive to a directory for CIPD processing.
@@ -422,30 +420,19 @@ def upload_core(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
         directory=sdk_dir,
     )
   with api.step.nest('upload ' + sdk_name):
-    # Upload the SDK to GCS and CIPD. Only upload sdk_id when update_latest is
-    # true.
     api.gsutil.upload(
         bucket=gcs_archive_bucket,
         src=archive_path,
-        dst='%s/%s' % (gcs_archive_path, sdk_id),
+        dst=gcs_archive_path,
         link_name='archive',
-        name='upload fuchsia-sdk %s' % sdk_id,
-        # Publicly available.
-        unauthenticated_url=True)
-
-    api.gsutil.upload(
-        bucket=gcs_archive_bucket,
-        src=archive_path,
-        dst=new_gcs_archive_path,
-        link_name='archive',
-        name='upload new core fuchsia-sdk %s' % sdk_id,
+        name='upload %s fuchsia-sdk %s' % (sdk_name, sdk_id),
         # Publicly available.
         unauthenticated_url=True)
 
     # Note that this will upload the snapshot to a location different from the
     # path that api.fuchsia copied it to. This uses a path based on the hash of
-    # the SDK artifact, not based on the hash of the snapshot itself. Clients can
-    # use this to find the snapshot used to build a specific SDK artifact.
+    # the SDK artifact, not based on the hash of the snapshot itself. Clients
+    # can use this to find the snapshot used to build a specific SDK artifact.
     snapshot_file = api.path['cleanup'].join('jiri.snapshot')
     with api.context(cwd=checkout_root):
       api.jiri.snapshot(snapshot_file)
@@ -464,16 +451,10 @@ def upload_core(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
       api.gsutil.upload(
           bucket=gcs_archive_bucket,
           src=sdk_id_path,
-          dst='%s/%s_ARCHIVE' % (gcs_archive_path, upper_update_ref),
-          link_name='%s_ARCHIVE' % upper_update_ref,
-          name='upload %s sdk_id' % update_ref)
-      api.gsutil.upload(
-          bucket=gcs_archive_bucket,
-          src=sdk_id_path,
           dst='development/%s_%s' %
           (upper_update_ref, api.platform.name.upper()),
           link_name=upper_update_ref,
-          name='upload new %s sdk_id' % update_ref)
+          name='upload %s sdk_id' % update_ref)
 
       # Upload the SDK to CIPD as well.
       api.upload.cipd_package(
@@ -627,7 +608,7 @@ def GenTests(api):
              ref_settings=ref_settings,
          ) + describe + release_versions)
   yield (api.test('release_ci_new_upload') + topaz_release_ci + api.step_data(
-      'upload raw-core-sdk.cipd.cipd search fuchsia/sdk/core/${platform} ' +
+      'upload core.cipd.cipd search fuchsia/sdk/core/${platform} ' +
       'git_revision:%s' % revision, api.json.output({'result': []})) +
          ci_subbuilds + ci_image_builds + api.properties(
              is_release_version=True,
