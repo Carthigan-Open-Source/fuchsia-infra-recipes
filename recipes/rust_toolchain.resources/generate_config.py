@@ -43,6 +43,7 @@ sysconfdir = "etc"
 
 [rust]
 optimize = true
+codegen-units-std = 1
 channel = "nightly"
 lld = true
 llvm-libunwind = true
