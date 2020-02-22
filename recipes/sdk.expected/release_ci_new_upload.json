@@ -2461,6 +2461,8 @@
       "git_revision:c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
       "-tag",
       "jiri_snapshot:0.20191018.0.1",
+      "-tag",
+      "version:0.20191018.0.1",
       "-json-output",
       "/path/to/tmp/json"
     ],

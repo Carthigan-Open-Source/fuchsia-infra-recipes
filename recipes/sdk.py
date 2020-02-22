@@ -349,6 +349,10 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
   new_gcs_archive_path = 'development/%s/sdk/%s-amd64/%s.tar.gz' % (
       sdk_id, api.platform.name, sdk_name)
   cipd_pkg_name = '%s/sdk/%s/${platform}' % (cipd_root, sdk_name)
+  extra_cipd_tags = {
+      'jiri_snapshot': sdk_id,
+      'version': sdk_id,
+  }
   upload_core(
       api,
       sdk_name='raw-core-sdk',
@@ -357,10 +361,10 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
       new_gcs_archive_path=new_gcs_archive_path,
       cipd_pkg_name=cipd_pkg_name,
       archive_path=full_archive_path,
-      revision=revision,
+      extra_cipd_tags=extra_cipd_tags,
       update_latest=True,
       sdk_id=sdk_id,
-      build_id=str(build.id),
+      revision=revision,
       checkout_root=checkout.root_dir)
 
   # Publish GN SDK
@@ -382,12 +386,13 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
         gn_sdk_dir, [api.upload.DirectoryPath(gn_sdk_dir)],
         {'git_revision': revision},
         repository=None,
-        extra_tags={'jiri_snapshot': sdk_id})
+        extra_tags=extra_cipd_tags)
 
 
 def upload_core(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
-                new_gcs_archive_path, cipd_pkg_name, archive_path, revision,
-                update_latest, sdk_id, build_id, checkout_root):
+                new_gcs_archive_path, cipd_pkg_name, archive_path,
+                extra_cipd_tags, update_latest, revision, sdk_id,
+                checkout_root):
   sdk_dir = api.path['cleanup'].join(sdk_name)
 
   # Extract the archive to a directory for CIPD processing.
@@ -398,50 +403,27 @@ def upload_core(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
         path=archive_path,
         directory=sdk_dir,
     )
+  with api.step.nest('upload ' + sdk_name):
+    # Upload the SDK to GCS and CIPD. Only upload sdk_id when update_latest is
+    # true.
+    api.gsutil.upload(
+        bucket=gcs_archive_bucket,
+        src=archive_path,
+        dst='%s/%s' % (gcs_archive_path, sdk_id),
+        link_name='archive',
+        name='upload fuchsia-sdk %s' % sdk_id,
+        # Publicly available.
+        unauthenticated_url=True)
 
-  if revision:
-    with api.step.nest('upload ' + sdk_name):
-      # Upload the SDK to GCS and CIPD. Only upload sdk_id when update_latest is
-      # true.
-      upload_core_archive(
-          api,
-          gcs_archive_bucket=gcs_archive_bucket,
-          gcs_archive_path=gcs_archive_path,
-          new_gcs_archive_path=new_gcs_archive_path,
-          cipd_pkg_name=cipd_pkg_name,
-          sdk=archive_path,
-          out_dir=sdk_dir,
-          revision=revision,
-          update_latest=update_latest,
-          sdk_id=sdk_id,
-          build_id=build_id,
-          checkout_root=checkout_root,
-      )
+    api.gsutil.upload(
+        bucket=gcs_archive_bucket,
+        src=archive_path,
+        dst=new_gcs_archive_path,
+        link_name='archive',
+        name='upload new core fuchsia-sdk %s' % sdk_id,
+        # Publicly available.
+        unauthenticated_url=True)
 
-
-def upload_core_archive(api, gcs_archive_bucket, gcs_archive_path,
-                        new_gcs_archive_path, cipd_pkg_name, sdk, out_dir,
-                        revision, update_latest, sdk_id, build_id,
-                        checkout_root):
-  api.gsutil.upload(
-      bucket=gcs_archive_bucket,
-      src=sdk,
-      dst='%s/%s' % (gcs_archive_path, sdk_id),
-      link_name='archive',
-      name='upload fuchsia-sdk %s' % sdk_id,
-      # Publicly available.
-      unauthenticated_url=True)
-
-  api.gsutil.upload(
-      bucket=gcs_archive_bucket,
-      src=sdk,
-      dst=new_gcs_archive_path,
-      link_name='archive',
-      name='upload new core fuchsia-sdk %s' % sdk_id,
-      # Publicly available.
-      unauthenticated_url=True)
-
-  if sdk_id:
     # Note that this will upload the snapshot to a location different from the
     # path that api.fuchsia copied it to. This uses a path based on the hash of
     # the SDK artifact, not based on the hash of the snapshot itself. Clients can
@@ -456,29 +438,30 @@ def upload_core_archive(api, gcs_archive_bucket, gcs_archive_path,
         link_name='jiri.snapshot',
         name='upload jiri.snapshot')
 
-  if update_latest:
-    # Record the sdk_id of the most recently uploaded archive for downstream autorollers.
-    sdk_id_path = api.path['cleanup'].join('sdk_id')
-    api.file.write_text('write sdk_id', sdk_id_path, sdk_id)
-    api.gsutil.upload(
-        bucket=gcs_archive_bucket,
-        src=sdk_id_path,
-        dst='%s/LATEST_ARCHIVE' % gcs_archive_path,
-        link_name='LATEST_ARCHIVE',
-        name='upload latest sdk_id')
-    api.gsutil.upload(
-        bucket=gcs_archive_bucket,
-        src=sdk_id_path,
-        dst='development/LATEST_%s' % api.platform.name.upper(),
-        link_name='LATEST',
-        name='upload new latest sdk_id')
+    if update_latest:
+      # Record the sdk_id of the most recently uploaded archive for downstream autorollers.
+      sdk_id_path = api.path['cleanup'].join('sdk_id')
+      api.file.write_text('write sdk_id', sdk_id_path, sdk_id)
+      api.gsutil.upload(
+          bucket=gcs_archive_bucket,
+          src=sdk_id_path,
+          dst='%s/LATEST_ARCHIVE' % gcs_archive_path,
+          link_name='LATEST_ARCHIVE',
+          name='upload latest sdk_id')
+      api.gsutil.upload(
+          bucket=gcs_archive_bucket,
+          src=sdk_id_path,
+          dst='development/LATEST_%s' % api.platform.name.upper(),
+          link_name='LATEST',
+          name='upload new latest sdk_id')
 
-  # Upload the SDK to CIPD as well.
-  api.upload.cipd_package(
-      cipd_pkg_name,
-      out_dir, [api.upload.DirectoryPath(out_dir)], {'git_revision': revision},
-      repository=None,
-      extra_tags={'jiri_snapshot': sdk_id})
+    # Upload the SDK to CIPD as well.
+    api.upload.cipd_package(
+        cipd_pkg_name,
+        sdk_dir, [api.upload.DirectoryPath(sdk_dir)],
+        {'git_revision': revision},
+        repository=None,
+        extra_tags=extra_cipd_tags)
 
 
 def GenTests(api):
