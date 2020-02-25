@@ -3,10 +3,10 @@
 # found in the LICENSE file.
 """Recipe for rolling Fuchsia layers into upper layers."""
 
-from urlparse import urlparse
-
 from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
+
+from urlparse import urlparse
 
 # ROLL_TYPES lists the types of rolls we can perform on the target manifest.
 # * 'import': An <import> tag will be updated.
@@ -20,7 +20,6 @@ DEPS = [
     'fuchsia/gitiles',
     'fuchsia/jiri',
     'recipe_engine/buildbucket',
-    'recipe_engine/cipd',
     'recipe_engine/context',
     'recipe_engine/file',
     'recipe_engine/json',
@@ -96,24 +95,7 @@ PROPERTIES = {
             kind=str,
             default='',
             help='The password to use for closing the tree'),
-    # The full name of the monorail CIPD package is private so we have to pass
-    # it in as a property.
-    'monorail_cipd_package':
-        Property(
-            kind=str,
-            default='',
-            help='Name of the CIPD package for the monorail CLI'),
-    'tree_closure_bug_components':
-        Property(
-            kind=list,
-            default=(),
-            help='Components to set for the monorail tree closure bug'),
 }
-
-TREE_CLOSURE_BUG_TEXT = """\
-The tree was automatically closed because this {project} roll failed: {cl_url}
-
-Tree status: {tree_status_url}"""
 
 COMMIT_MESSAGE = """[roll] Roll {project} {old}..{new} ({count} commits)
 
@@ -199,8 +181,19 @@ def write_commit_message(api, roll_from_repo, import_from, old_rev, new_rev,
   return message
 
 
-def _close_tree(api, tree_hostname, password, message):
-  api.python('close tree', api.resource('tree_status.py'), [
+def _ensure_tree_closed(api, change, tree_hostname, password):
+  script = api.resource('tree_status.py')
+  step = api.python(
+      'current tree status',
+      script, [tree_hostname, 'get'],
+      stdout=api.json.output())
+  status = step.stdout
+  step.presentation.step_text = status['general_state']
+  step.presentation.links[tree_hostname] = 'https://%s' % tree_hostname
+  if status['general_state'] == 'closed':
+    return
+  message = 'Tree is closed. Failed roll: %s' % change.public_url
+  api.python('close tree', script, [
       tree_hostname,
       'set',
       message,
@@ -209,41 +202,6 @@ def _close_tree(api, tree_hostname, password, message):
       '--password',
       password,
   ])
-
-
-def _is_tree_closed(api, tree_hostname):
-  step = api.python(
-      'current tree status',
-      api.resource('tree_status.py'), [tree_hostname, 'get'],
-      stdout=api.json.output())
-  status = step.stdout
-  step.presentation.step_text = status['general_state']
-  step.presentation.links[tree_hostname] = 'https://%s' % tree_hostname
-  return status['general_state'] == 'closed'
-
-
-def _file_bug(api, monorail_cipd_package, title, description, components):
-  """Every tree closure needs a tracking bug linked from the tree status."""
-  with api.step.nest('ensure monorail'):
-    cipd_dir = api.path['start_dir'].join('cipd')
-    pkgs = api.cipd.EnsureFile()
-    pkgs.add_package(monorail_cipd_package, 'latest')
-    api.cipd.ensure(cipd_dir, pkgs)
-  args = [
-      cipd_dir.join('monorail'), '-summary', title, '-description', description
-  ]
-  for component in components:
-    args.extend(['-component', component])
-  step = api.step(
-      'create monorail bug',
-      args,
-      stdout=api.json.output(),
-      step_test_data=lambda: api.json.test_api.output_stream({'id': 605}),
-  )
-  bug_id = step.stdout['id']
-  bug_link = 'http://fxb/%d' % bug_id
-  step.presentation.links['monorail link'] = bug_link
-  return bug_link
 
 
 # This recipe has two 'modes' of operation: production and dry-run. Which mode
@@ -255,8 +213,7 @@ def _file_bug(api, monorail_cipd_package, title, description, components):
 # api.auto_roller.attempt_roll() which handles committing changes.
 def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
              revision, lockfiles, enforce_locks, dry_run, send_comment, owners,
-             tree_status_host, tree_status_password, monorail_cipd_package,
-             tree_closure_bug_components):
+             tree_status_host, tree_status_password):
   with api.context(infra_steps=True):
     if owners:
       owners_step = api.step('owners', None)
@@ -345,25 +302,7 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
     )
     cq_failed = (change.cq_result == api.auto_roller.CQResult.FAILURE)
     if cq_failed and tree_status_host and not dry_run:
-      if not _is_tree_closed(api, tree_status_host):
-        bug_description = TREE_CLOSURE_BUG_TEXT.format(
-            project=change.project,
-            cl_url=change.public_url,
-            tree_status_url='https://%s' % tree_status_host,
-        )
-        link = change.public_url
-        # TODO(olivernewman): Stop filing bugs from the roller after the tree
-        # status page is able to file its own bugs.
-        if monorail_cipd_package:
-          link = _file_bug(
-              api,
-              monorail_cipd_package,
-              title='Tree closed automatically for %s' % change.public_url,
-              description=bug_description,
-              components=tree_closure_bug_components,
-          )
-        message = 'Tree is closed, failed roll: %s' % link
-        _close_tree(api, tree_status_host, tree_status_password, message)
+      _ensure_tree_closed(api, change, tree_status_host, tree_status_password)
 
     change.raise_if_failed()
 
@@ -624,17 +563,14 @@ def GenTests(api):
 
   yield (api.test('closing_tree') +
       api.buildbucket.ci_build() +
-      api.properties(
-          project='garnet',
-          manifest='manifest/garnet',
-          import_in='manifest/garnet',
-          import_from='zircon',
-          remote='https://fuchsia.googlesource.com/garnet',
-          revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
-          tree_status_host='fuchsia-stem-status.appspot.com',
-          tree_status_password='pa$$w0rd',
-          monorail_cipd_package='fuchsia/monorail',
-          tree_closure_bug_components=['TreeClosure']) +
+      api.properties(project='garnet',
+                     manifest='manifest/garnet',
+                     import_in='manifest/garnet',
+                     import_from='zircon',
+                     remote='https://fuchsia.googlesource.com/garnet',
+                     revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
+                     tree_status_host='fuchsia-stem-status.appspot.com',
+                     tree_status_password='pa$$w0rd') +
       api.gitiles.log('log', 'A', add_change_id=True) +
       api.auto_roller.failure_step_data() +
       api.jiri.read_manifest_element(api,
