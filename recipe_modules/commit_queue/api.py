@@ -29,7 +29,6 @@ class CommitQueueApi(recipe_api.RecipeApi):
       response = self.m.url.get_json(url, step_name='get')
 
       step = self.m.step('response', None)
-      step.presentation.logs['raw'] = [repr(response.output)]
       text = base64.b64decode(response.output['content'])
       step.presentation.logs['decoded'] = [text]
       self._cfg = config_pb2.Config()
