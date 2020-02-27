@@ -26,6 +26,7 @@ MAX_BUILD_AGE_SECONDS = int(datetime.timedelta(days=28).total_seconds())
 def RunSteps(api):
   recipes_path = api.path['start_dir'].join('recipe_path')
 
+  api.recipe_testing.run_lint(recipes_path)
   api.recipe_testing.run_unit_tests(recipes_path)
 
   selftest_cl = 'https://fuchsia-review.googlesource.com/c/123456'

@@ -202,6 +202,12 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         return change['_number']
     return None
 
+  def run_lint(self, recipes_path):
+    """Run lint on recipes."""
+    with self.m.context(cwd=recipes_path):
+      self.m.python(
+          'lint', self.m.context.cwd.join('recipes.py'), args=['lint'])
+
   def run_unit_tests(self, recipes_path):
     """Run the recipe unit tests."""
     with self.m.context(cwd=recipes_path):

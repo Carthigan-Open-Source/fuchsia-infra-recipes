@@ -4,6 +4,16 @@
       "python",
       "-u",
       "[START_DIR]/recipe_path/recipes.py",
+      "lint"
+    ],
+    "cwd": "[START_DIR]/recipe_path",
+    "name": "lint"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[START_DIR]/recipe_path/recipes.py",
       "test",
       "run"
     ],
