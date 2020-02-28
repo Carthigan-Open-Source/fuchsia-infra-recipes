@@ -114,21 +114,23 @@ def build_libxml2(api,
   obj_dir = libxml2_dir.join('obj')
   api.file.ensure_directory('make objdir', obj_dir)
   with api.context(cwd=obj_dir):
-    api.step('configure', [
-        src_dir.join('configure'),
-        '--prefix=',
-        '--build=%s' % host,
-        '--host=%s' % target,
-        '--disable-shared',
-        '--enable-static',
-        # TODO(phosek): libxml2 is now being built with zlib support, but lld
-        # is only linking the former, not the latter, and in case of static
-        # linking, this fails
-        '--with-zlib=%s' % destdir,
-        '--without-icu',
-        '--without-lzma',
-        '--without-python',
-    ] + ['%s=%s' % (k, v) for k, v in env.iteritems()])
+    api.step(
+        'configure',
+        [
+            src_dir.join('configure'),
+            '--prefix=',
+            '--build=%s' % host,
+            '--host=%s' % target,
+            '--disable-shared',
+            '--enable-static',
+            # TODO(phosek): libxml2 is now being built with zlib support, but lld
+            # is only linking the former, not the latter, and in case of static
+            # linking, this fails
+            '--with-zlib=%s' % destdir,
+            '--without-icu',
+            '--without-lzma',
+            '--without-python',
+        ] + ['%s=%s' % (k, v) for k, v in env.iteritems()])
     api.step('build', ['make', '-j%d' % jobs])
     api.step('install', ['make', 'install', 'DESTDIR=%s' % destdir])
 
@@ -224,19 +226,20 @@ def RunSteps(api, repository, revision, platform):
       step_result = api.step(
           'xcrun', ['xcrun', '--show-sdk-path'],
           stdout=api.raw_io.output(name='sdk-path', add_output_log=True),
-          step_test_data=
-          lambda: api.raw_io.test_api.stream_output('/some/xcode/path'))
+          step_test_data=lambda: api.raw_io.test_api.stream_output(
+              '/some/xcode/path'))
       target_sysroot = host_sysroot = step_result.stdout.strip()
     else:  # pragma: no cover
       assert False, 'unsupported platform'
 
     env = {
-        'CC': ('%s %s' % (api.goma.goma_dir.join('gomacc'),
-                          cipd_dir.join('bin', 'clang')))
-              if use_goma else cipd_dir.join('bin', 'clang'),
+        'CC':
+            ('%s %s' %
+             (api.goma.goma_dir.join('gomacc'), cipd_dir.join('bin', 'clang')))
+            if use_goma else cipd_dir.join('bin', 'clang'),
         'CFLAGS':
-            '-O3 -fPIC --target=%s --sysroot=%s' % (target_triple,
-                                                    target_sysroot),
+            '-O3 -fPIC --target=%s --sysroot=%s' %
+            (target_triple, target_sysroot),
         'AR':
             cipd_dir.join('bin', 'llvm-ar'),
         'NM':
@@ -343,10 +346,10 @@ def RunSteps(api, repository, revision, platform):
           '-D{BOOTSTRAP_}CMAKE_CXX_FLAGS=-I%s' %
           zlib_install_dir.join('include'),
           '-D{BOOTSTRAP_}ZLIB_ROOT=%s' % zlib_install_dir,
-          '-D{BOOTSTRAP_}LIBXML2_INCLUDE_DIR=%s' % libxml2_install_dir.join(
-              'include', 'libxml2'),
-          '-D{BOOTSTRAP_}LIBXML2_LIBRARY=%s' % libxml2_install_dir.join(
-              'lib', 'libxml2.a'),
+          '-D{BOOTSTRAP_}LIBXML2_INCLUDE_DIR=%s' %
+          libxml2_install_dir.join('include', 'libxml2'),
+          '-D{BOOTSTRAP_}LIBXML2_LIBRARY=%s' %
+          libxml2_install_dir.join('lib', 'libxml2.a'),
       ])
 
       if prod:
@@ -354,10 +357,10 @@ def RunSteps(api, repository, revision, platform):
             '-DCMAKE_C_FLAGS=-I%s' % zlib_install_dir.join('include'),
             '-DCMAKE_CXX_FLAGS=-I%s' % zlib_install_dir.join('include'),
             '-DZLIB_ROOT=%s' % zlib_install_dir,
-            '-DLIBXML2_INCLUDE_DIR=%s' % libxml2_install_dir.join(
-                'include', 'libxml2'),
-            '-DLIBXML2_LIBRARY=%s' % libxml2_install_dir.join(
-                'lib', 'libxml2.a'),
+            '-DLIBXML2_INCLUDE_DIR=%s' %
+            libxml2_install_dir.join('include', 'libxml2'),
+            '-DLIBXML2_LIBRARY=%s' %
+            libxml2_install_dir.join('lib', 'libxml2.a'),
         ])
 
       options.extend([
@@ -389,19 +392,23 @@ def RunSteps(api, repository, revision, platform):
             '-D{BOOTSTRAP_}LLVM_DEFAULT_TARGET_TRIPLE={target_triple}',
         ])
     elif api.platform.name == 'mac':
-      options.extend([
-          '-D{BOOTSTRAP_}CMAKE_%s_LINKER_FLAGS=-nostdlib++ %s' %
-          (mode, cipd_dir.join('lib', 'libc++.a'))
-          for mode in ['SHARED', 'MODULE', 'EXE']
-      ])
-
       if prod:
+        options.extend([
+            '-D{BOOTSTRAP_}CMAKE_%s_LINKER_FLAGS=-nostdlib++ %s' %
+            (mode, build_dir.join('lib', 'libc++.a'))
+            for mode in ['SHARED', 'MODULE', 'EXE']
+        ])
         options.extend([
             '-DCMAKE_%s_LINKER_FLAGS=-nostdlib++ %s' %
             (mode, cipd_dir.join('lib', 'libc++.a'))
             for mode in ['SHARED', 'MODULE', 'EXE']
         ])
       else:
+        options.extend([
+            '-D{BOOTSTRAP_}CMAKE_%s_LINKER_FLAGS=-nostdlib++ %s' %
+            (mode, cipd_dir.join('lib', 'libc++.a'))
+            for mode in ['SHARED', 'MODULE', 'EXE']
+        ])
         options.extend([
             '-DLLVM_ENABLE_LTO=OFF',
         ])
@@ -543,13 +550,13 @@ def RunSteps(api, repository, revision, platform):
                       'instance': isolated,
                   },
                   'checkout.buildset':
-                      'commit/gitiles/%s/%s/+/%s' % (host, project,
-                                                     fuchsia_rev),
+                      'commit/gitiles/%s/%s/+/%s' %
+                      (host, project, fuchsia_rev),
               },
               tags={
                   'buildset':
-                      'commit/gitiles/%s/+/%s' % (repository.split('://')[1],
-                                                  revision),
+                      'commit/gitiles/%s/+/%s' %
+                      (repository.split('://')[1], revision),
                   'gitiles_ref':
                       ref,
               }),
@@ -572,17 +579,17 @@ def GenTests(api):
         bucket='ci',
         git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
         revision='a' * 40,
-    ) + api.runtime(is_luci=True, is_experimental=False) + api.platform.name(os)
-           + api.properties(platform=os + '-amd64'))
+    ) + api.runtime(is_luci=True, is_experimental=False) +
+           api.platform.name(os) + api.properties(platform=os + '-amd64'))
 
     yield (api.test('prod-%s-x64' % os) + api.buildbucket.ci_build(
         project='fuchsia',
         bucket='prod',
         git_repo='https://fuchsia.googlesource.com/third_party/llvm-project',
         revision='a' * 40,
-    ) + api.runtime(is_luci=True, is_experimental=False) + api.platform.name(os)
-           + api.properties(platform=os + '-amd64') + api.gitiles.refs(
-               'refs', ('refs/heads/master', 'b' * 40)))
+    ) + api.runtime(is_luci=True, is_experimental=False) +
+           api.platform.name(os) + api.properties(platform=os + '-amd64') +
+           api.gitiles.refs('refs', ('refs/heads/master', 'b' * 40)))
 
   yield (api.test('linux-arm64') + api.buildbucket.ci_build(
       project='fuchsia',
