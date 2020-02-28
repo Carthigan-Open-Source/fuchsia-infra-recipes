@@ -126,6 +126,14 @@
     "name": "comment successful roll"
   },
   {
+    "cmd": [],
+    "name": "comment successful roll.skipping 1cdae70e35c82b8964d4f6b4390c2228f4d8eef6",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@no Change-Id@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

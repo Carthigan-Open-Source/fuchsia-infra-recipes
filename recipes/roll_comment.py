@@ -2,7 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import re
 from urlparse import urlparse
 
 from recipe_engine import post_process
@@ -25,6 +24,9 @@ ROLLED_REPO_FOOTER = 'Rolled-Repo'
 # rolled commit). For example, "9c21da0..5051fd4" includes all the commits
 # after 9c21da0, up to and including 5051fd4.
 ROLLED_COMMITS_FOOTER = 'Rolled-Commits'
+
+REVIEWED_ON_FOOTER = 'Reviewed-on'
+CHANGE_ID_FOOTER = 'Change-Id'
 
 
 def read_footer(commit_msg, footer_name):
@@ -70,17 +72,38 @@ def RunSteps(api):
   # Defer results because comment failures shouldn't prevent the roller from
   # commenting on the rest of the changes.
   with api.step.nest('comment successful roll'), api.step.defer_results():
-    change_id_regex = re.compile(r'^Change-Id:\s*(\w+)\s*$', re.MULTILINE)
     for rolled_commit in source_log:
-      # Check for Change-Id in the commit message. If no Change-Id is in the
-      # message then commenting will fail, so don't bother trying to comment.
-      # We still pass revision hash into gerrit.set_review() because Change-Ids
-      # are sometimes copied when cherry-picking and are less reliable than a
-      # revision hash at uniquely identifying a CL.
-      if not change_id_regex.search(rolled_commit['message']):
+      revision = rolled_commit['id']
+      commit_msg = rolled_commit['message']
+      change_id = read_footer(commit_msg, CHANGE_ID_FOOTER)
+      reviewed_on = read_footer(commit_msg, REVIEWED_ON_FOOTER)
+
+      # TODO(47289): If we make the error output of the gerrit CLI more
+      # structured and informative, we can remove this footer-checking logic.
+      # We can instead always attempt to comment on the CL, and handle a
+      # failure differently based on the cause as reported by the output.
+      skip_reason = None
+      if not change_id:
+        # If no Change-Id is in the message then commenting will fail, so don't
+        # bother trying to comment. We still pass revision hash into
+        # gerrit.set_review() because Change-Ids are sometimes copied when
+        # cherry-picking and are less reliable than a revision hash at uniquely
+        # identifying a CL.
+        skip_reason = 'no %s' % CHANGE_ID_FOOTER
+      elif reviewed_on:
+        # If this is a Gerrit commit but it was reviewed on a different host,
+        # skip it. This applies to repos that are mirrors of other
+        # Gerrit-managed repos, such as Go. It's not a perfect solution since
+        # not all Gerrit hosts add the Reviewed-on footer, but it's a decent
+        # heuristic for skipping some comments that would fail.
+        if urlparse(reviewed_on).netloc != urlparse(api.gerrit.host).netloc:
+          skip_reason = 'reviewed on different gerrit host'
+
+      if skip_reason:
+        step = api.step('skipping %s' % revision, None).get_result()
+        step.presentation.step_text = skip_reason
         continue
 
-      revision = rolled_commit['id']
       api.gerrit.set_review(
           'comment on %s' % revision,
           revision,
@@ -119,6 +142,27 @@ def GenTests(api):
               ROLLED_COMMITS_FOOTER: '1000005..100000a',
           })
       + api.gitiles.log('log source repo', 'B', n=1, add_change_id=False)
+  )
+
+  yield (
+      api.status_check.test('different_gerrit_host')
+      + api.buildbucket.ci_build()
+      + api.gitiles.log(
+          'get commit message',
+          'A',
+          n=1,
+          extra_footers={
+              ROLLED_REPO_FOOTER: 'https://foo.googlesource.com/bar-project',
+              ROLLED_COMMITS_FOOTER: '1000005..100000a',
+          })
+      + api.gitiles.log(
+          'log source repo',
+          'B',
+          n=1,
+          add_change_id=True,
+          extra_footers={
+              REVIEWED_ON_FOOTER: 'https://go-review.googlesource.com/go',
+          })
   )
 
   yield (
