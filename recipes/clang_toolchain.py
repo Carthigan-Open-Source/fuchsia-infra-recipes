@@ -217,7 +217,7 @@ def RunSteps(api, repository, revision, platform):
   target_triple = PLATFORM_TO_TRIPLE[target_platform]
   host_triple = PLATFORM_TO_TRIPLE[host_platform]
 
-  with api.macos_sdk(), goma_context():
+  with api.macos_sdk(kind='ios'), goma_context():
     if api.platform.name == 'linux':
       host_sysroot = cipd_dir.join(host_platform)
       target_sysroot = cipd_dir.join(target_platform)

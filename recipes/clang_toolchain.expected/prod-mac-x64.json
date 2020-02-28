@@ -379,7 +379,7 @@
       "[CACHE]/macos_sdk/mac_toolchain",
       "install",
       "-kind",
-      "mac",
+      "ios",
       "-xcode-version",
       "10b61",
       "-output-dir",

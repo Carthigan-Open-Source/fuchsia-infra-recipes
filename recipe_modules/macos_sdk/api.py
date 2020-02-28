@@ -25,8 +25,9 @@ class MacOSSDKApi(recipe_api.RecipeApi):
     return self._sdk_dir
 
   @contextmanager
-  def __call__(self):
+  def __call__(self, kind='mac'):
     """Sets up the XCode SDK environment.
+
     This call is a no-op on non-Mac platforms.
     This will deploy the helper tool and the XCode.app bundle at
     `[START_DIR]/cache/macos_sdk`.
@@ -47,8 +48,10 @@ class MacOSSDKApi(recipe_api.RecipeApi):
     Usage:
       with api.macos_sdk():
         # sdk with mac build bits
+    Args:
+      kind (str): A type of SDK to install, can be mac or ios (default: mac).
     Raises:
-        StepFailure or InfraFailure.
+      StepFailure or InfraFailure.
     """
     if not self.m.platform.is_mac:
       yield
@@ -56,7 +59,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
     try:
       with self.m.context(infra_steps=True):
         if not self._sdk_dir:
-          self._sdk_dir = self._ensure_sdk()
+          self._sdk_dir = self._ensure_sdk(kind)
         self.m.step('select XCode',
                     ['sudo', 'xcode-select', '--switch', self._sdk_dir])
       yield
@@ -64,9 +67,15 @@ class MacOSSDKApi(recipe_api.RecipeApi):
       with self.m.context(infra_steps=True):
         self.m.step('reset XCode', ['sudo', 'xcode-select', '--reset'])
 
-  def _ensure_sdk(self):
+  def _ensure_sdk(self, kind):
     """Ensures the mac_toolchain tool and MacOS SDK packages are installed.
-    Returns Path to the installed sdk app bundle."""
+
+    Args:
+      kind (str): A type of SDK to install, can be mac or ios.
+    Returns:
+      Path to the installed sdk app bundle.
+    """
+    assert kind in ('mac', 'ios'), "invalid kind"
     cache_dir = self.m.path['cache'].join('macos_sdk')
     pkgs = self.m.cipd.EnsureFile()
     pkgs.add_package(self._cipd_package, self._cipd_version)
@@ -76,7 +85,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
         cache_dir.join('mac_toolchain'),
         'install',
         '-kind',
-        'mac',
+        kind,
         '-xcode-version',
         self._sdk_version,
         '-output-dir',
