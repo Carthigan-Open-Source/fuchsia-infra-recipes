@@ -1609,7 +1609,8 @@
       "[START_DIR]/another/out",
       "--check",
       "--args=import(\"//topaz/boards/x64.gni\")  import(\"//topaz/products/default.gni\")  goma_dir=\"[CACHE]/goma/client\" is_debug=false target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" use_goma=true",
-      "--export-compile-commands"
+      "--export-compile-commands",
+      "--ide=json"
     ],
     "name": "gn gen"
   },

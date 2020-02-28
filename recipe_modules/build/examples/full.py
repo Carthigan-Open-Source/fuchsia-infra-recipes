@@ -187,6 +187,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
       variants=variants,
       args=gn_args,
       export_compdb=True,
+      export_project=True,
   )
 
   gn_results.filtered_compdb(['third_party'])

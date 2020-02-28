@@ -858,7 +858,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           variants=(),
           args=(),
           record_tracelogs=False,
-          export_compdb=False):
+          export_compdb=False,
+          export_project=False):
     """Sets up and calls `gn gen`.
 
     Args:
@@ -875,6 +876,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       gn_args (sequence[str]): Additional arguments to pass to GN.
       record_tracelogs (bool): Whether to record tracelogs.
       export_compdb (bool): Whether to generate a compilation database.
+      export_project (bool): Whether to generate project.json.
 
     Returns:
       A GNResults object.
@@ -964,6 +966,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     if export_compdb:
       gen_options.append('--export-compile-commands')
+
+    if export_project:
+      gen_options.append('--ide=json')
 
     if record_tracelogs:
       gen_options.append('--tracelog=%s' %

@@ -353,6 +353,7 @@ def RunSteps(api, dry_run, manifest, remote, target, build_type, packages,
       product='products/core.gni',
       packages=packages + ['//tools/fidl/fidldoc'],
       export_compdb=True,
+      export_project=True,
   )
 
   api.build.ninja(gn_results=gn_results)

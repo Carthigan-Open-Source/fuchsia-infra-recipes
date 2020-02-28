@@ -1384,7 +1384,8 @@
       "[START_DIR]/another/out",
       "--check",
       "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  clang_prefix=\"[CLEANUP]/clang_tmp_1/bin\" is_debug=true target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\"",
-      "--export-compile-commands"
+      "--export-compile-commands",
+      "--ide=json"
     ],
     "name": "gn gen"
   },

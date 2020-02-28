@@ -1644,7 +1644,8 @@
       "[START_DIR]/another/out",
       "--check",
       "--args=import(\"//boards/x64.gni\")  import(\"//products/core.gni\")  goma_dir=\"[CACHE]/goma/client\" is_debug=true rustc_prefix=\"[CLEANUP]/rust_tmp_1/bin\" target_cpu=\"x64\" test_durations_file=\"integration/infra/test_durations/builder.json\" use_goma=true",
-      "--export-compile-commands"
+      "--export-compile-commands",
+      "--ide=json"
     ],
     "name": "gn gen"
   },
