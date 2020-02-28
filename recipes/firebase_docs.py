@@ -6,6 +6,8 @@
 from recipe_engine.config import Enum, List
 from recipe_engine.recipe_api import Property
 
+import hashlib
+
 DEPS = [
     'fuchsia/auto_roller',
     'fuchsia/build',
@@ -176,46 +178,43 @@ def gen_rustdoc(api, docs_dir, build_dir, gn_results):
     build_dir (Path) - The build directory.
     gn_results (Object) - Result of a `gn gen` invocation in the fuchsia build.
   """
-  step_result = api.step(
-      'gn desc', [
-          gn_results.tool('gn'),
-          'desc',
-          build_dir,
-          '//*',
-          'outputs',
-          '--type=action',
-          '--format=json',
-      ],
-      stdout=api.json.output())
+
+  project = api.file.read_json('read project.json',
+                               build_dir.join('project.json'))
 
   skipped = []
-  test_cargo_path = build_dir.join('target', 'Cargo.toml')
+  test_cargo_path = build_dir.join(
+      'cargo',
+      hashlib.sha1('topaz/target:target').hexdigest(), 'Cargo.toml')
   api.path.mock_add_paths(test_cargo_path)
-  for target in step_result.stdout:
-    if not 'outputs' in step_result.stdout[target]:
-      continue
-    outputs = step_result.stdout[target]['outputs']
-    # If the target doesn't output a Cargo.toml file, it's not a rust target.
-    if not outputs or not outputs[0].endswith('Cargo.toml'):
+  for target, info in project['targets'].iteritems():
+    # Look for Rust targets only.
+    target_type = info.get('type')
+    if target_type is None or not target_type.startswith('rust_'):
       continue
 
-    output = api.path['start_dir'].join(*outputs[0].split('/'))
-    if not api.path.exists(output):
+    # TODO(tmandry): Find a way that doesn't involve duplicating this logic.
+    hsh = hashlib.sha1(target[2:]).hexdigest()
+    cargo_toml_path = build_dir.join('cargo', hsh, 'Cargo.toml')
+    if not api.path.exists(cargo_toml_path):
       skipped.append(target)
       continue
 
-    with api.context(env={
-        'FUCHSIA_DIR': api.path['start_dir'],
-        'FUCHSIA_BUILD_DIR': build_dir,
-    }):
-      api.step('rustdoc %s' % target, [
-          api.path['start_dir'].join('tools', 'devshell', 'contrib', 'lib',
-                                     'rust', 'rustdoc.py'),
-          output,
-          '--no-deps',
-          '--out-dir',
-          build_dir,
-      ])
+    try:
+      with api.context(env={
+          'FUCHSIA_DIR': api.path['start_dir'],
+          'FUCHSIA_BUILD_DIR': build_dir,
+      }):
+        api.step('rustdoc %s' % target, [
+            api.path['start_dir'].join('tools', 'devshell', 'contrib', 'lib',
+                                       'rust', 'rustdoc.py'),
+            cargo_toml_path,
+            '--no-deps',
+            '--out-dir',
+            build_dir,
+        ])
+    except api.step.StepFailure:
+      pass
 
   with api.context(
       env={
@@ -390,7 +389,7 @@ def RunSteps(api, dry_run, manifest, remote, target, build_type, packages,
 
 
 def GenTests(api):
-  yield (
+  base = (
       api.test('firebase_docs') +
       api.buildbucket.ci_build(
           git_repo='https://fuchsia.googlesource.com/topaz',) +
@@ -401,20 +400,24 @@ def GenTests(api):
           'dartdoc.list fuchsia packages',
           api.file.listdir(['fuchsia.dart'])) +
       api.step_data(
-          'rustdoc.gn desc',
-          stdout=api.json.output({
-              '//topaz/target:target_cargo': {
-                  'outputs': ['//out/default/target/Cargo.toml']
-              },
-              '//topaz/not_target:not_target': {
-                  'outputs':
-                      ['//out/default/not_target.h', '//out/x64/not_target.cc']
-              },
-              '//topaz/target:missing_outputs': {
-                  'outputs': ['//out/default/missing/Cargo.toml']
-              },
-              '//topaz/not_target:no_outputs': {}
+          'rustdoc.read project.json',
+          api.file.read_json(json_content={
+              'targets': {
+                  '//topaz/target:target': {
+                      'type': 'rust_library'
+                  },
+                  '//topaz/not_target:not_target': {
+                      'type': 'cc_library'
+                  },
+                  '//topaz/target:missing_cargo': {
+                      'type': 'rust_library'
+                  },
+                  '//topaz/not_target:no_type': {}
+              }
           })) +
       api.step_data('fidldoc.read all_fidl_json.txt',
                     api.raw_io.output('foo.fidl\nbar.fidl\n')) +
       api.step_data('fidldoc.git diff', retcode=1))  # yapf: disable
+  yield (api.test('firebase_docs') + base)
+  yield (api.test('firebase_docs_failing_rustdoc') + base +
+         api.step_data('rustdoc.rustdoc //topaz/target:target', retcode=1))
