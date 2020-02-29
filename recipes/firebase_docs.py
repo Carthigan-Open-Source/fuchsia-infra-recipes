@@ -182,15 +182,16 @@ def gen_rustdoc(api, docs_dir, build_dir, gn_results):
   project = api.file.read_json('read project.json',
                                build_dir.join('project.json'))
 
+  for target in ['lib', 'bin']:
+    hsh = hashlib.sha1('topaz/target:%s' % target).hexdigest()
+    cargo_path = api.path['start_dir'].join('out', 'default', 'cargo', hsh,
+                                            'Cargo.toml')
+    api.path.mock_add_paths(cargo_path)
+
   skipped = []
-  test_cargo_path = build_dir.join(
-      'cargo',
-      hashlib.sha1('topaz/target:target').hexdigest(), 'Cargo.toml')
-  api.path.mock_add_paths(test_cargo_path)
   for target, info in project['targets'].iteritems():
     # Look for Rust targets only.
-    target_type = info.get('type')
-    if target_type is None or not target_type.startswith('rust_'):
+    if 'crate_root' not in info:
       continue
 
     # TODO(tmandry): Find a way that doesn't involve duplicating this logic.
@@ -391,7 +392,6 @@ def RunSteps(api, dry_run, manifest, remote, target, build_type, packages,
 
 def GenTests(api):
   base = (
-      api.test('firebase_docs') +
       api.buildbucket.ci_build(
           git_repo='https://fuchsia.googlesource.com/topaz',) +
       api.step_data(
@@ -404,14 +404,20 @@ def GenTests(api):
           'rustdoc.read project.json',
           api.file.read_json(json_content={
               'targets': {
-                  '//topaz/target:target': {
-                      'type': 'rust_library'
+                  '//topaz/target:lib': {
+                      'type': 'rust_library',
+                      'crate_root': 'src/lib.rs'
                   },
-                  '//topaz/not_target:not_target': {
-                      'type': 'cc_library'
+                  '//topaz/target:bin': {
+                      'type': 'executable',
+                      'crate_root': 'src/main.rs'
+                  },
+                  '//topaz/not_target:not_rust': {
+                      'type': 'staticlib'
                   },
                   '//topaz/target:missing_cargo': {
-                      'type': 'rust_library'
+                      'type': 'rust_library',
+                      'crate_root': 'src/lib.rs'
                   },
                   '//topaz/not_target:no_type': {}
               }
@@ -421,4 +427,4 @@ def GenTests(api):
       api.step_data('fidldoc.git diff', retcode=1))  # yapf: disable
   yield (api.test('firebase_docs') + base)
   yield (api.test('firebase_docs_failing_rustdoc') + base +
-         api.step_data('rustdoc.rustdoc //topaz/target:target', retcode=1))
+         api.step_data('rustdoc.rustdoc //topaz/target:lib', retcode=1))

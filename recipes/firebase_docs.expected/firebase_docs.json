@@ -2599,14 +2599,14 @@
     "name": "rustdoc.read project.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@project.json@{\"targets\": {\"//topaz/target:target\": {\"type\": \"rust_library\"}, \"//topaz/not_target:no_type\": {}, \"//topaz/target:missing_cargo\": {\"type\": \"rust_library\"}, \"//topaz/not_target:not_target\": {\"type\": \"cc_library\"}}}@@@",
+      "@@@STEP_LOG_LINE@project.json@{\"targets\": {\"//topaz/not_target:not_rust\": {\"type\": \"staticlib\"}, \"//topaz/target:lib\": {\"type\": \"rust_library\", \"crate_root\": \"src/lib.rs\"}, \"//topaz/not_target:no_type\": {}, \"//topaz/target:bin\": {\"type\": \"executable\", \"crate_root\": \"src/main.rs\"}, \"//topaz/target:missing_cargo\": {\"type\": \"rust_library\", \"crate_root\": \"src/lib.rs\"}}}@@@",
       "@@@STEP_LOG_END@project.json@@@"
     ]
   },
   {
     "cmd": [
       "[START_DIR]/tools/devshell/contrib/lib/rust/rustdoc.py",
-      "[START_DIR]/out/default/cargo/f0109784ebc4cefbab10cdbdc57e033f098478e1/Cargo.toml",
+      "[START_DIR]/out/default/cargo/7440f0edc7287dad653f07356a851990cd36df25/Cargo.toml",
       "--no-deps",
       "--out-dir",
       "[START_DIR]/out/default"
@@ -2615,7 +2615,24 @@
       "FUCHSIA_BUILD_DIR": "[START_DIR]/out/default",
       "FUCHSIA_DIR": "[START_DIR]"
     },
-    "name": "rustdoc.rustdoc //topaz/target:target",
+    "name": "rustdoc.rustdoc //topaz/target:lib",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/tools/devshell/contrib/lib/rust/rustdoc.py",
+      "[START_DIR]/out/default/cargo/153bb5a63ce27b3ef1024f12ca871ab7529a7fe6/Cargo.toml",
+      "--no-deps",
+      "--out-dir",
+      "[START_DIR]/out/default"
+    ],
+    "env": {
+      "FUCHSIA_BUILD_DIR": "[START_DIR]/out/default",
+      "FUCHSIA_DIR": "[START_DIR]"
+    },
+    "name": "rustdoc.rustdoc //topaz/target:bin",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
