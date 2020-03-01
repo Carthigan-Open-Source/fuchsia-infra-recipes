@@ -775,9 +775,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     if product:
       product_base = os.path.splitext(os.path.basename(product))[0]
       gn_args.append('build_info_product="%s"' % product_base)
-    if board:
-      board_base = os.path.splitext(os.path.basename(board))[0]
-      gn_args.append('build_info_board="%s"' % board_base)
 
     if sdk_id:
       gn_args.extend(['build_sdk_archives=true', 'sdk_id="%s"' % sdk_id])
