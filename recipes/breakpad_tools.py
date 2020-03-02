@@ -3,8 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building some Breakpad tools."""
 
-import os
-
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -96,7 +94,7 @@ def RunSteps(api, url, ref):
       # make targets must be relative paths.
       api.step('build', [
           'make',
-          os.path.join(*dump_syms_relpath),
+          api.path.join(*dump_syms_relpath),
       ])
 
   # Create a cipd package definition and then register the package.

@@ -3,8 +3,6 @@
 # found in the LICENSE file.
 """Recipe for rolling CIPD prebuilts into Fuchsia."""
 
-import functools
-import os
 import re
 
 from recipe_engine.config import List
@@ -250,9 +248,9 @@ def fetch_and_upload_debug_symbols(api, project, import_in, remote, project_dir,
         packages=['//bundles:infratools'],
     )
 
-    upload_debug_symbols_target = os.path.relpath(
-        str(gn_results.tool('upload_debug_symbols')),
-        str(gn_results.fuchsia_build_dir),
+    upload_debug_symbols_target = api.path.relpath(
+        gn_results.tool('upload_debug_symbols'),
+        gn_results.fuchsia_build_dir,
     )
     api.build.ninja(
         gn_results=gn_results,
@@ -284,7 +282,7 @@ def fetch_and_upload_debug_symbols(api, project, import_in, remote, project_dir,
     # Unpack archives into .build-id dirs.
     for archive in archives:
       # Extract API requires a unique, non-existent directory.
-      archive_basename = os.path.basename(api.path.abspath(archive))
+      archive_basename = api.path.basename(api.path.abspath(archive))
       output_dir = api.path['start_dir'].join(package, archive_basename)
       api.archive.extract(
           step_name='extract %s' % archive,

@@ -4,7 +4,6 @@
 """Recipe for running zbi tests."""
 
 import copy
-import os
 
 from recipe_engine.config import Enum, List
 from recipe_engine.post_process import StatusSuccess, StatusFailure
@@ -107,7 +106,7 @@ class Task(swarming_retry_api.TriggeredTask):
     isolate_tree.register_link(
         target=self._gn_results.fuchsia_build_dir.join(self._zbi_test['path']),
         linkname=isolate_tree.root.join(
-            os.path.basename(self._zbi_test['path'])))
+            self._api.path.basename(self._zbi_test['path'])))
 
     qemu_kernel = copy.deepcopy([
         image for image in self._gn_results.image_manifest
@@ -128,7 +127,7 @@ class Task(swarming_retry_api.TriggeredTask):
 
     # TODO(IN-1420) botanist expects test to be named 'zircon-a'
     self._zbi_test['name'] = 'zircon-a'
-    self._zbi_test['path'] = os.path.basename(self._zbi_test['path'])
+    self._zbi_test['path'] = self._api.path.basename(self._zbi_test['path'])
 
     image_manifest_path = isolate_tree.root.join(IMAGES_JSON)
     image_manifest = [self._zbi_test, qemu_kernel]
@@ -182,9 +181,9 @@ class Task(swarming_retry_api.TriggeredTask):
     isolate_tree.register_link(
         target=self._gn_results.fuchsia_build_dir.join(self._zbi_test['path']),
         linkname=isolate_tree.root.join(
-            os.path.basename(self._zbi_test['path'])))
+            self._api.path.basename(self._zbi_test['path'])))
     # We isolate the ZBI to the root of the directory to be isolated.
-    self._zbi_test['path'] = os.path.basename(self._zbi_test['path'])
+    self._zbi_test['path'] = self._api.path.basename(self._zbi_test['path'])
 
     for tool in ('botanist', 'seriallistener', 'bootserver_new'):
       isolate_tree.register_link(

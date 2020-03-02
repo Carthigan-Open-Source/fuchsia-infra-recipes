@@ -5,8 +5,6 @@
 
 from recipe_engine.recipe_api import Property
 
-import os
-
 DEPS = [
     'fuchsia/checkout',
     'fuchsia/jiri',
@@ -124,7 +122,7 @@ def RunSteps(api, project, manifest, remote, output_name_map, publish):
               cipd_dir = gitiles_commit.host.split('.')[0].replace('-', '_')
               api.upload.cipd_package(
                   '%s/%s/%s/%s' %
-                  (cipd_dir, os.path.basename(project), name, platform),
+                  (cipd_dir, api.path.basename(project), name, platform),
                   staging_dir, [api.upload.FilePath(binary_path)],
                   {'git_revision': revision},
                   repository=remote)

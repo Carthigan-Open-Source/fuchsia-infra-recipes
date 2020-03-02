@@ -3,8 +3,6 @@
 # found in the LICENSE file.
 """Recipe for building and publishing fastboot to CIPD."""
 
-import os
-
 DEPS = [
     'fuchsia/buildbucket_util',
     'fuchsia/git',
@@ -59,7 +57,7 @@ def RunSteps(api):
     with api.step.nest('disable case-sensitivity check'):
       # Necessary hack! Disable the check so that we can build on macs.
       case_checking_file = src_dir.join(*FILE_WITH_CASE_SENSITIVITY_CHECK)
-      relpath = os.sep.join(FILE_WITH_CASE_SENSITIVITY_CHECK)
+      relpath = api.path.join(*FILE_WITH_CASE_SENSITIVITY_CHECK)
       contents = api.file.read_text(
           'read in %s' % relpath,
           case_checking_file,

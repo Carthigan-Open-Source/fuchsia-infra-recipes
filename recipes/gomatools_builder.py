@@ -5,8 +5,6 @@
 
 from recipe_engine.recipe_api import Property
 
-import os.path
-
 DEPS = [
     'fuchsia/docker',
     'fuchsia/git',
@@ -105,7 +103,7 @@ def RunSteps(api, package_prefix, source_root, repository, revision, domain,
         name='list gomatools binaries',
         source=goma_server_dir.join('cmd'),
         test_data=['auth_server', 'setup_cmd']):
-      binary_name = os.path.basename(str(item))
+      binary_name = api.path.basename(str(item))
       with api.context(
           cwd=goma_server_dir,
           env={
@@ -117,7 +115,7 @@ def RunSteps(api, package_prefix, source_root, repository, revision, domain,
           }):
         api.go(
             'install',
-            os.path.join(source_root, 'cmd', binary_name),
+            api.path.join(source_root, 'cmd', binary_name),
             name='build ' + binary_name)
     # Generate service_descriptor.pb
     with api.context(

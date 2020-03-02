@@ -31,7 +31,6 @@ successful roll of all the other dependencies.
 """
 
 import copy
-import os
 
 from recipe_engine.config import List
 from recipe_engine.post_process import StepSuccess

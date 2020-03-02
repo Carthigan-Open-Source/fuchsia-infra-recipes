@@ -6,8 +6,6 @@
 from recipe_engine.recipe_api import Property
 from string import Template
 
-import os.path
-
 DEPS = [
     'fuchsia/gcloud',
     'fuchsia/gerrit',
@@ -225,7 +223,7 @@ def template_to_output(api, template_file, templates_root, yaml_root):
     * yaml_root (Path) - The path to the root directory that holds generated
                          k8s configuration yamls.
   """
-  template_file_rel = os.path.relpath(str(template_file), str(templates_root))
+  template_file_rel = api.path.relpath(str(template_file), str(templates_root))
   target_file = api.path.join(str(yaml_root), template_file_rel)
   if target_file.endswith('.in'):
     target_file = target_file[:len(target_file) - len('.in')]
@@ -470,7 +468,7 @@ def config_cluster(api, config_dir, cluster_project, toolchain_project, cluster,
           k8s_config_root,
           '*/*.yaml',
           test_data=[k8s_config_root.join('goma', 'deploy_exec-server.yaml')]):
-        item_rel = os.path.relpath(str(item), str(k8s_config_root))
+        item_rel = api.path.relpath(item, k8s_config_root)
         for patch_file in api.file.glob_paths(
             'glob patch dir %s' % str(k8s_config_root.join('patches')),
             k8s_config_root.join('patches'),

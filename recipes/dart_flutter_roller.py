@@ -5,7 +5,6 @@
 
 from collections import OrderedDict
 
-import os
 import re
 
 from recipe_engine.config import List
@@ -351,7 +350,7 @@ def update_deps(api, updated_deps, manifest_path, flutter_revision,
     third_party_dart_pkg_revision = update_3p_dart_packages(
         api=api,
         jiri_manifest=api.path['start_dir'].join('.jiri_manifest'),
-        local_manifest=os.path.relpath(
+        local_manifest=api.path.relpath(
             str(manifest_path),
             str(api.path['start_dir']),
         ),
@@ -404,7 +403,7 @@ def fetch_and_upload_debug_symbols(api, project, import_in, remote, project_dir,
         packages=["//bundles:infratools"],
     )
 
-    upload_debug_symbols_target = os.path.relpath(
+    upload_debug_symbols_target = api.path.relpath(
         str(gn_results.tool('upload_debug_symbols')),
         str(gn_results.fuchsia_build_dir),
     )
@@ -438,7 +437,7 @@ def fetch_and_upload_debug_symbols(api, project, import_in, remote, project_dir,
     # Unpack archives into .build-id dirs.
     for archive in archives:
       # Extract API requires a unique, non-existent directory.
-      archive_basename = os.path.basename(api.path.abspath(archive))
+      archive_basename = api.path.basename(api.path.abspath(archive))
       output_dir = api.path['start_dir'].join(package, archive_basename)
       api.archive.extract(
           step_name='extract %s' % archive,
