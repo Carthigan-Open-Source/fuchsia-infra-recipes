@@ -22,11 +22,10 @@ ONE_DAY = int(datetime.timedelta(days=1).total_seconds())
 MAX_BUILD_AGE_SECONDS = int(datetime.timedelta(days=28).total_seconds())
 
 
-# pylint: disable=invalid-name
-def RunSteps(api):
+def RunSteps(api):  # pylint: disable=invalid-name
   recipes_path = api.path['start_dir'].join('recipe_path')
 
-  api.recipe_testing.run_lint(recipes_path)
+  api.recipe_testing.run_lint(recipes_path, whitelist=r'allowed_module')
   api.recipe_testing.run_unit_tests(recipes_path)
 
   selftest_cl = 'https://fuchsia-review.googlesource.com/c/123456'

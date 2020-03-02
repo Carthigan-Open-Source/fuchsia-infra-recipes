@@ -202,11 +202,18 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         return change['_number']
     return None
 
-  def run_lint(self, recipes_path):
-    """Run lint on recipes."""
+  def run_lint(self, recipes_path, whitelist=''):
+    """Run lint on recipes.
+
+    Args:
+      recipes_path (Path): The path to the root of the recipes repo.
+      whitelist (str): A regex of import names to allow.
+    """
+    args = ['lint']
+    if whitelist:
+      args.extend(['--whitelist', whitelist])
     with self.m.context(cwd=recipes_path):
-      self.m.python(
-          'lint', self.m.context.cwd.join('recipes.py'), args=['lint'])
+      self.m.python('lint', self.m.context.cwd.join('recipes.py'), args=args)
 
   def run_unit_tests(self, recipes_path):
     """Run the recipe unit tests."""

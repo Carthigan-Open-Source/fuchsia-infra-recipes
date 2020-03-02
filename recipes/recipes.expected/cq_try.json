@@ -312,6 +312,18 @@
       "python",
       "-u",
       "[START_DIR]/infra/recipes/recipes.py",
+      "lint",
+      "--whitelist",
+      "^pipes$"
+    ],
+    "cwd": "[START_DIR]/infra/recipes",
+    "name": "lint"
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "[START_DIR]/infra/recipes/recipes.py",
       "test",
       "run"
     ],
