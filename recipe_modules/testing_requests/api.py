@@ -217,7 +217,7 @@ class _TaskRequester(object):
         'shard_version': shard_hash,
         'task_name': shard.name,
         'test_environment_name': env_name,
-        'variants': build_results.variants,
+        'variants': list(build_results.variants),
     }
 
     request = (self._api.swarming.task_request().
@@ -565,7 +565,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         'task_name': task_name,
         # consumed by google3 results uploader
         'test_environment_name': env_name,
-        'variants': build_results.variants,
+        'variants': list(build_results.variants),
     }
 
     request = self.m.swarming.task_request().with_name(task_name).with_tags(
@@ -671,7 +671,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         'product': build_results.product,
         'task_name': task_name,
         'test_environment_name': env_name,
-        'variants': build_results.variants,
+        'variants': list(build_results.variants),
     }
     request = self.m.swarming.task_request().with_name(task_name).with_tags(
         self.create_swarming_tags(tags))
