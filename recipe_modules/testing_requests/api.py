@@ -238,6 +238,16 @@ class _TaskRequester(object):
       with_env_vars(**self._test_task_env_vars(shard, build_results))
     ) #yapf: disable
 
+  def _get_catalyst_image_path(self, build_results, arg_filter):
+    # This path will be used by the swarming bots to get the images needed for
+    # paving zedboot onto the device before running a task.
+    image = next((image for image in build_results.images.values()
+                  if arg_filter in image.get('bootserver_pave_zedboot', [])),
+                 None)
+    if not image:
+      return ''
+    return '%s/%s' % (self._api.artifacts.image_url(), image['path'])
+
   def _test_task_env_vars(self, shard, build_results):
     """Returns the environment variables to be set for the test task.
 
@@ -271,6 +281,14 @@ class _TaskRequester(object):
         INPUT_COMMIT_HOST=commit.host,
         INPUT_COMMIT_PROJECT=commit.project,
         INPUT_COMMIT_REF=commit.ref,
+
+        # Used for paving zedboot
+        CATALYST_ZIRCONA_PATH=self._get_catalyst_image_path(
+            build_results, '--zircona'),
+        CATALYST_VBMETAA_PATH=self._get_catalyst_image_path(
+            build_results, '--vbmetaa'),
+        BOOTLOADER_PATH=self._get_catalyst_image_path(build_results,
+                                                      '--bootloader'),
     )
     # For some reason, empty string environment variables sent to the swarming
     # API get interpreted as null and rejected. So don't bother sending them to
