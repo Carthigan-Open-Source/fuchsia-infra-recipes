@@ -87,13 +87,16 @@ def prebuilt_path(api, checkout_root, *path):
 class Task(swarming_retry_api.TriggeredTask):
 
   def __init__(self, api, name, zbi_test, checkout_root, gn_results, target_cpu,
-               device_type, **kwargs):
+               device_type, build_type, product, variants, **kwargs):
     super(Task, self).__init__(api=api, name=name, request=None, **kwargs)
     self._checkout_root = checkout_root
     self._gn_results = gn_results
     self._target_cpu = target_cpu
     self._zbi_test = copy.deepcopy(zbi_test)
     self._device_type = device_type
+    self._build_type = build_type
+    self._product = product
+    self._variants = variants
 
     if api.emu.is_emulator_type(device_type):
       self._create_emu_request()
@@ -162,9 +165,16 @@ class Task(swarming_retry_api.TriggeredTask):
     ]  # yapf: disable
 
     env_name = '%s-%s' % (self._device_type, self._zbi_test['cpu'])
-    tags = {'test_environment_name': [env_name]}
-    request = self._api.swarming.task_request().with_name(
-        self.name).with_tags(tags)
+    tags = {
+        'board': self._target_cpu,
+        'build_type': self._build_type,
+        'product': self._product,
+        'task_name': self.name,
+        'test_environment_name': env_name,
+        'variants': self._variants,
+    }
+    request = self._api.swarming.task_request().with_name(self.name).with_tags(
+        self._api.testing_requests.create_swarming_tags(tags))
     self._request = request.with_slice(0, request[0]
         .with_command(cmd)
         .with_isolated(isolated_hash)
@@ -227,9 +237,16 @@ class Task(swarming_retry_api.TriggeredTask):
 
     outputs = [self._api.testing_requests.SERIAL_LOG_NAME]
     env_name = '%s-%s' % (self._device_type, self._zbi_test['cpu'])
-    tags = {'test_environment_name': [env_name]}
-    request = self._api.swarming.task_request().with_name(
-        self.name).with_tags(tags)
+    tags = {
+        'board': self._target_cpu,
+        'build_type': self._build_type,
+        'product': self._product,
+        'task_name': self.name,
+        'test_environment_name': env_name,
+        'variants': self._variants,
+    }
+    request = self._api.swarming.task_request().with_name(self.name).with_tags(
+        self._api.testing_requests.create_swarming_tags(tags))
     self._request = request.with_slice(0, request[0].
         with_command(cmd).
         with_isolated(isolated_hash).
@@ -300,13 +317,15 @@ def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
         remote=remote,
     )
 
+  build_type = 'debug'
+  product = 'products/bringup.gni'
   with api.step.nest('build'):
     gn_results = api.build.gen(
         checkout_root=checkout.root_dir,
         fuchsia_build_dir=checkout.root_dir.join('out', 'default'),
         target=target_cpu,
-        build_type='debug',
-        product='products/bringup.gni',
+        build_type=build_type,
+        product=product,
         variants=variants,
         # This forces GN to enter //garnet/tests/zircon/BUILD.gn, which
         # is necessary in order to generate the zbi test build API.
@@ -342,6 +361,9 @@ def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
                 gn_results=gn_results,
                 target_cpu=target_cpu,
                 device_type=device_type,
+                build_type=build_type,
+                product=product,
+                variants=variants,
             ))
 
   output_dir = api.path.mkdtemp('swarming')
