@@ -287,7 +287,7 @@ def gen_fidldoc(api, build_dir, output_name, dry_run):
     if api.git('diff', '--cached', '--exit-code', ok_ret='any').retcode:
       api.git.commit(FIDLDOC_COMMIT_MESSAGE)
       if not dry_run:
-        api.git.push(ref='HEAD:master')
+        api.git.push(refs=['HEAD:master'])
 
 
 def gen_clang_doc(api, docs_dir, build_dir, gn_results):

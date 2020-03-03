@@ -240,7 +240,7 @@ def update_3p_dart_packages(api, jiri_manifest, local_manifest):
     # Since we fetch first and since we are now at or ahead of origin/master,
     # git push is at worst a zero-returning no-op, so cannot be a failing step.
     api.step('fetch', ['git', 'fetch', 'origin'])
-    api.git.push(ref='HEAD:master')
+    api.git.push(refs=['HEAD:master'])
 
     revision = api.git.get_hash()
     api.step.active_result.presentation.logs['revision'] = [revision]

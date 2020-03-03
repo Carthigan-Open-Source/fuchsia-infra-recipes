@@ -134,6 +134,9 @@ def RunSteps(api, path, branch, revision, remote, checkout_file, cache,
     # Push it for review
     api.git.push('HEAD:refs/for/master')
 
+    # Atomically push multiple refs.
+    api.git.push(['HEAD:refs/heads/master', 'refs/tags/foo'], atomic=True)
+
   if snap_ref:
     # Snap branch to snap ref.
     api.git.snap_branch(

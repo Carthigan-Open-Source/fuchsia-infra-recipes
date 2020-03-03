@@ -231,11 +231,26 @@ class GitApi(recipe_api.RecipeApi):
         stdout=self.m.raw_io.output(leak_to=patch_file),
         **kwargs).stdout.strip()
 
-  def push(self, ref, remote='origin', dryrun=False, **kwargs):
+  def push(self, refs, remote='origin', atomic=False, dryrun=False, **kwargs):
+    """Run a git push for a ref or sequence of refs.
+
+    Args:
+      refs (str or seq(str)): Ref or sequence of refs to push to remote.
+      remote (str): Remote repository to push to.
+      atomic (bool): Request atomic transaction on remote side.
+        NOTE: This option is ignored by Gerrit.
+      dryrun (bool): Push in dryrun mode.
+    """
     cmd = ['push']
+    if atomic:
+      cmd.append('--atomic')
     if dryrun:
       cmd.append('--dry-run')
-    cmd += [remote, ref]
+    cmd.append(remote)
+    if isinstance(refs, basestring):
+      cmd.append(refs)
+    else:
+      cmd.extend(refs)
     return self(*cmd, **kwargs)
 
   def rebase(self, *args, **kwargs):
