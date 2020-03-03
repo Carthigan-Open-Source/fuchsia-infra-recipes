@@ -3,7 +3,6 @@
 # found in the LICENSE file.
 """Example recipe for auto-rolling."""
 
-from recipe_engine import post_process
 from recipe_engine.recipe_api import Property
 
 DEPS = [
@@ -31,10 +30,16 @@ PROPERTIES = {
             default=False,
             help='Whether to dry-run the auto-roller (CQ+1 and abandon the change)'
         ),
+    'force_submit':
+        Property(
+            kind=bool,
+            default=False,
+            help='Whether to force-submit the change, bypassing CQ'),
 }
 
 
-def RunSteps(api, project, remote, commit_untracked_files, dry_run):
+def RunSteps(api, project, remote, commit_untracked_files, dry_run,
+             force_submit):
   # Check out the repo.
   api.git.checkout(remote)
 
@@ -47,6 +52,7 @@ def RunSteps(api, project, remote, commit_untracked_files, dry_run):
       repo_dir=api.path['start_dir'].join(project),
       commit_message='hello world!',
       commit_untracked=commit_untracked_files,
+      force_submit=force_submit,
       dry_run=dry_run,
   )
   if change:
@@ -165,6 +171,24 @@ def GenTests(api):
       poll_interval_secs=0.001,
       poll_timeout_secs=0.1) +
          api.auto_roller.dry_run_step_data() +
+         mock_manifest_data + mock_log_data)
+
+  # Test force-submitting the roll CL.
+  yield (api.test('zircon_force_submit') + api.properties(
+      project='garnet',
+      remote='https://fuchsia.googlesource.com/garnet',
+      force_submit=True,
+      poll_interval_secs=0.001,
+      poll_timeout_secs=0.1) +
+         mock_manifest_data + mock_log_data)
+
+  yield (api.test('zircon_force_submit_dry_run') + api.properties(
+      project='garnet',
+      remote='https://fuchsia.googlesource.com/garnet',
+      force_submit=True,
+      dry_run=True,
+      poll_interval_secs=0.001,
+      poll_timeout_secs=0.1) +
          mock_manifest_data + mock_log_data)
 
   # Test a failure to roll zircon because the auto-roller timed out. Sets the

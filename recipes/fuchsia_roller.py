@@ -64,6 +64,11 @@ PROPERTIES = {
             kind=bool,
             default=False,
             help='Whether to enforce locks from lockfiles'),
+    'force_submit':
+        Property(
+            kind=bool,
+            default=False,
+            help='Whether to force-submit the change, bypassing CQ'),
     'dry_run':
         Property(
             kind=bool,
@@ -259,9 +264,9 @@ def _file_bug(api, monorail_cipd_package, title, description, components):
 # updates behind 'dry_run' as a sort of feature gate. It is passed to
 # api.auto_roller.attempt_roll() which handles committing changes.
 def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
-             revision, lockfiles, enforce_locks, dry_run, send_comment, owners,
-             tree_status_host, tree_status_password, monorail_cipd_package,
-             tree_closure_bug_components):
+             revision, lockfiles, enforce_locks, force_submit, dry_run,
+             send_comment, owners, tree_status_host, tree_status_password,
+             monorail_cipd_package, tree_closure_bug_components):
   with api.context(infra_steps=True):
     if owners:
       owners_step = api.step('owners', None)
@@ -345,6 +350,7 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
         gerrit_project=project,
         repo_dir=project_dir,
         commit_message=commit_message,
+        force_submit=force_submit,
         dry_run=dry_run,
         raise_on_failure=False,
     )

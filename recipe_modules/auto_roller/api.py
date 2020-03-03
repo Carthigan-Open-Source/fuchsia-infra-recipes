@@ -38,6 +38,9 @@ class CQResult(object):
   # The CL was manually abandoned.
   ABANDONED = 4
 
+  # The CL bypassed CQ.
+  SKIPPED = 5
+
 
 FAILURE_REASONS = {
     CQResult.FAILURE: 'CQ failed',
@@ -83,8 +86,12 @@ class GerritChange(object):
 
   @property
   def success(self):
-    """Whether this change passed CQ."""
-    return self.cq_result == CQResult.SUCCESS
+    """Whether the roll was successful.
+
+    A roll is considered successful if CQ passed, or if CQ was bypassed and
+    (for a non-dry run) the change was force-submitted.
+    """
+    return self.cq_result in (CQResult.SUCCESS, CQResult.SKIPPED)
 
   def raise_if_failed(self):
     """Raise an informative StepFailure if CQ failed."""
@@ -352,6 +359,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                    repo_dir,
                    commit_message,
                    commit_untracked=False,
+                   force_submit=False,
                    dry_run=False,
                    upstream_ref=UPSTREAM_REF,
                    raise_on_failure=True):
@@ -409,10 +417,16 @@ class AutoRollerApi(recipe_api.RecipeApi):
         upstream_ref=upstream_ref,
     )
 
-    # Trigger CQ for the change ID.
-    self._trigger_cq(change, dry_run)
+    if force_submit:
+      change.cq_result = CQResult.SKIPPED
+      if dry_run:
+        self._ensure_abandoned(change, reason='would force-submit')
+      else:
+        self.m.gerrit.submit('force-submit change', change.full_id)
+      return change
 
-    # Wait for CQ to complete.
+    # CQ+2 the change and poll until CQ finishes.
+    self._trigger_cq(change, dry_run)
     change.cq_result = self._wait_for_cq(change, dry_run)
 
     # Interpret the result and finish.
