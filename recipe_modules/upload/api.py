@@ -124,6 +124,7 @@ class UploadApi(recipe_api.RecipeApi):
                    search_tag,
                    repository=None,
                    install_mode='copy',
+                   refs=('latest',),
                    extra_tags=None):
     """Creates and uploads a CIPD package containing the tool at pkg_dir.
 
@@ -139,6 +140,7 @@ class UploadApi(recipe_api.RecipeApi):
       repository (str or None): The git repository where code for the package
         lives.
       install_mode (str or None): The install mode for the package.
+      refs (str): Refs to set on the package.
       extra_tags (dict or None): Extra tags to add to the package.
     Returns:
       The CIPDApi.Pin instance_id.
@@ -182,7 +184,7 @@ class UploadApi(recipe_api.RecipeApi):
       cipd_pin = self.m.cipd.register(
           package_name=pkg_name,
           package_path=cipd_pkg_file,
-          refs=['latest'],
+          refs=refs,
           tags=tags,
       )
 

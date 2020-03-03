@@ -37,8 +37,8 @@ DEPS = [
     'recipe_engine/time',
 ]
 
-# These represent the location of the isolated hash in the output of the
-# sdk subbuild.  They need to be kept in sync with sdk_subbuild.py
+# This represents the location of the isolated hash in the output of the
+# fuchsia/build.py. Needs to be kept in sync with fuchsia/build.py.
 ISOLATED_OUTPUT_KEY = 'isolated_output_hash'
 
 TARGETS = ['arm64', 'x64']
@@ -67,17 +67,27 @@ PROPERTIES = {
     'companion_images':
         Property(
             kind=List(dict),
-            help='The Fuchsia images built with a version of the SDK.'
-            ' Each object should have 3 properties:'
-            '   name: name of the image when referred to in the SDK'
-            '   builder: name of the builder generating the image'
-            '   bucket: GCS bucket where the images should be installed',
-            default=[]),
-    'publish_branch':
+            help='''
+              The Fuchsia images built with a version of the SDK.
+                name: Name of the image when referred to in the SDK.
+                builder: Name of the builder generating the image.
+                bucket: GCS bucket to install images.
+            ''',
+            default=()),
+    'is_release_version':
         Property(
-            kind=str,
-            help='Publish if input is release version reachable on this branch.',
-            default=''),
+            kind=bool,
+            help='If input is a release version, publish the SDK and its companion images.',
+            default=False),
+    'ref_settings':
+        Property(
+            kind=List(dict),
+            help='''
+              Branch and ref settings for the SDK.
+                branch: Update refs and stamps if input is release version reachable on this branch.
+                update_ref: Update this ref in CIPD, and stamp in GCS.
+            ''',
+            default=()),
 }
 
 
@@ -133,36 +143,44 @@ def relocate_artifacts(api, builds, companion_images, sdk_id):
         )
 
 
+def resolve_ref_to_update(api, ref_settings, remote, integration_repo,
+                          release_version):
+  """
+  Resolve which ref to update. Ref settings order is respected i.e. the
+  first branch which contains the input release version will be used. If the
+  release version is not reachable on any of the given branches, return None.
+  """
+  for settings in ref_settings:
+    branch_head = api.git.get_remote_branch_head(
+        api.sso.sso_to_https(remote), settings['branch'])
+    if release_version in api.release.get_release_versions(
+        ref=branch_head, repo_path=integration_repo):
+      return settings['update_ref']
+
+
 def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
-             companion_images, publish_branch):
+             is_release_version, companion_images, ref_settings):
   build = api.buildbucket.build
   revision = build.input.gitiles_commit.id
   sdk_id = str(build.id)
   checkout_root = api.path['start_dir'].join('fuchsia')
-  assert manifest
-  assert remote
   checkout = api.checkout.fuchsia_with_options(
       path=checkout_root, build=build, manifest=manifest, remote=remote)
 
-  # Only publish SDK and companion images if the input release version
-  # is reachable on the publish branch.
-  publish = False
-  if revision and publish_branch:
-    integration_repo = checkout.root_dir.join('integration')
-    try:
-      release_version = api.release.ref_to_release_version(
-          ref=revision, repo_path=integration_repo)
-      branch_head = api.git.get_remote_branch_head(
-          api.sso.sso_to_https(remote), publish_branch)
-      if release_version in api.release.get_release_versions(
-          ref=branch_head, repo_path=integration_repo):
-        publish = True
-        # Override SDK ID with release version.
-        sdk_id = str(release_version).replace('releases/', '')
-    # If the incoming revision was not a release version, continue
-    # without publishing.
-    except api.step.StepFailure:
-      pass
+  integration_repo = checkout_root.join('integration')
+  # Resolve the incoming release version and update ref.
+  update_ref = None
+  if is_release_version:
+    release_version = api.release.ref_to_release_version(
+        ref=revision, repo_path=integration_repo)
+    # Override SDK ID with release version.
+    sdk_id = str(release_version).replace('releases/', '')
+    update_ref = resolve_ref_to_update(
+        api=api,
+        ref_settings=ref_settings,
+        remote=remote,
+        integration_repo=integration_repo,
+        release_version=release_version)
 
   subbuild_properties = {'parent_id': sdk_id}
   subbuilders = [
@@ -186,7 +204,7 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
 
   image_builds = []
   image_properties = {'sdk_id': sdk_id}
-  if publish and companion_images:
+  if companion_images:
     image_schedule_reqs = [
         api.buildbucket.schedule_request(
             builder=image_builder,
@@ -336,10 +354,10 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
   # |   `-- ${platform}
   # `-- gn
   #     `-- ${platform}
-  if not publish:
+  if not is_release_version:
     return
 
-  if companion_images:
+  if image_builds:
     # Relocate the image build outputs into a well-known location based on
     # sdk_id.
     relocate_artifacts(api, image_builds, companion_images, sdk_id)
@@ -362,7 +380,7 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
       cipd_pkg_name=cipd_pkg_name,
       archive_path=full_archive_path,
       extra_cipd_tags=extra_cipd_tags,
-      update_latest=True,
+      update_ref=update_ref,
       sdk_id=sdk_id,
       revision=revision,
       checkout_root=checkout.root_dir)
@@ -386,13 +404,13 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
         gn_sdk_dir, [api.upload.DirectoryPath(gn_sdk_dir)],
         {'git_revision': revision},
         repository=None,
+        refs=[update_ref],
         extra_tags=extra_cipd_tags)
 
 
 def upload_core(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
                 new_gcs_archive_path, cipd_pkg_name, archive_path,
-                extra_cipd_tags, update_latest, revision, sdk_id,
-                checkout_root):
+                extra_cipd_tags, update_ref, revision, sdk_id, checkout_root):
   sdk_dir = api.path['cleanup'].join(sdk_name)
 
   # Extract the archive to a directory for CIPD processing.
@@ -438,30 +456,33 @@ def upload_core(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
         link_name='jiri.snapshot',
         name='upload jiri.snapshot')
 
-    if update_latest:
+    if update_ref:
       # Record the sdk_id of the most recently uploaded archive for downstream autorollers.
       sdk_id_path = api.path['cleanup'].join('sdk_id')
       api.file.write_text('write sdk_id', sdk_id_path, sdk_id)
+      upper_update_ref = update_ref.upper()
       api.gsutil.upload(
           bucket=gcs_archive_bucket,
           src=sdk_id_path,
-          dst='%s/LATEST_ARCHIVE' % gcs_archive_path,
-          link_name='LATEST_ARCHIVE',
-          name='upload latest sdk_id')
+          dst='%s/%s_ARCHIVE' % (gcs_archive_path, upper_update_ref),
+          link_name='%s_ARCHIVE' % upper_update_ref,
+          name='upload %s sdk_id' % update_ref)
       api.gsutil.upload(
           bucket=gcs_archive_bucket,
           src=sdk_id_path,
-          dst='development/LATEST_%s' % api.platform.name.upper(),
-          link_name='LATEST',
-          name='upload new latest sdk_id')
+          dst='development/%s_%s' %
+          (upper_update_ref, api.platform.name.upper()),
+          link_name=upper_update_ref,
+          name='upload new %s sdk_id' % update_ref)
 
-    # Upload the SDK to CIPD as well.
-    api.upload.cipd_package(
-        cipd_pkg_name,
-        sdk_dir, [api.upload.DirectoryPath(sdk_dir)],
-        {'git_revision': revision},
-        repository=None,
-        extra_tags=extra_cipd_tags)
+      # Upload the SDK to CIPD as well.
+      api.upload.cipd_package(
+          cipd_pkg_name,
+          sdk_dir, [api.upload.DirectoryPath(sdk_dir)],
+          {'git_revision': revision},
+          repository=None,
+          refs=[update_ref],
+          extra_tags=extra_cipd_tags)
 
 
 def GenTests(api):
@@ -563,8 +584,12 @@ def GenTests(api):
   ]
   describe = api.step_data('git describe',
                            api.raw_io.stream_output('releases/0.20191018.0.1'))
-  failed_describe = api.step_data('git describe', retcode=1)
-  publish_branch = 'refs/heads/master'
+  ref_settings = [
+      {
+          'branch': 'refs/heads/master',
+          'update_ref': 'latest',
+      },
+  ]
   release_versions = api.step_data(
       'get release versions on h3ll0.git --no-pager',
       api.raw_io.stream_output('\n'.join(tags)))
@@ -584,14 +609,12 @@ def GenTests(api):
   yield (api.test('local_ci_mac') + topaz_local_ci + api.platform.name('mac') +
          ci_subbuilds)
   yield (api.test('global_ci') + topaz_global_ci + ci_subbuilds +
-         api.properties(
-             companion_images=companion_images,
-             publish_branch=publish_branch,
-         ) + failed_describe)
+         api.properties(ref_settings=ref_settings))
   yield (api.test('release_ci') + topaz_release_ci + ci_subbuilds +
          ci_image_builds + api.properties(
+             is_release_version=True,
              companion_images=companion_images,
-             publish_branch=publish_branch,
+             ref_settings=ref_settings,
          ) + describe + release_versions)
   yield (api.test('local_ci_build_failure') + topaz_global_ci +
          ci_subbuilds_failure)
@@ -599,12 +622,15 @@ def GenTests(api):
          ci_subbuilds_infra_failure)
   yield (api.test('release_ci_image_failure') + topaz_global_ci + ci_subbuilds +
          ci_image_builds_failure + api.properties(
-             companion_images=companion_images, publish_branch=publish_branch) +
-         describe + release_versions)
+             is_release_version=True,
+             companion_images=companion_images,
+             ref_settings=ref_settings,
+         ) + describe + release_versions)
   yield (api.test('release_ci_new_upload') + topaz_release_ci + api.step_data(
       'upload raw-core-sdk.cipd.cipd search fuchsia/sdk/core/${platform} ' +
       'git_revision:%s' % revision, api.json.output({'result': []})) +
          ci_subbuilds + ci_image_builds + api.properties(
+             is_release_version=True,
              companion_images=companion_images,
-             publish_branch=publish_branch,
+             ref_settings=ref_settings,
          ) + describe + release_versions)
