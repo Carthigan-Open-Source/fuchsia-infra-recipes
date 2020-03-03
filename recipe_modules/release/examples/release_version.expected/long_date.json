@@ -17,16 +17,16 @@
       "    return callable_obj(*props, **additional_args)",
       "  File \"RECIPE_REPO[fuchsia]/recipe_modules/release/examples/release_version.py\", line 22, in RunSteps",
       "    major=major, date=date, release=release, candidate=candidate)",
-      "  File \"RECIPE_REPO[fuchsia]/recipe_modules/release/api.py\", line 34, in __init__",
-      "    self.date = date",
-      "  File \"RECIPE_REPO[fuchsia]/recipe_modules/release/api.py\", line 65, in date",
-      "    '%s does not match regexp %s' % (value, self._DATE_REGEXP.pattern)",
-      "AssertionError: 2019101920 does not match regexp ^[0-9]{8}$"
+      "  File \"<attrs generated init RECIPE_MODULES.fuchsia.release.api.ReleaseVersion>\", line 8, in __init__",
+      "    __attr_validator_date(self, __attr_date, self.date)",
+      "  File \"RECIPE_REPO[fuchsia]/recipe_modules/release/api.py\", line 29, in validator",
+      "    value, pattern)",
+      "AssertionError: 'date' value 2019101920 does not match regex '[0-9]{8}'"
     ]
   },
   {
     "failure": {
-      "humanReason": "Uncaught Exception: AssertionError('2019101920 does not match regexp ^[0-9]{8}$',)"
+      "humanReason": "Uncaught Exception: AssertionError(\"'date' value 2019101920 does not match regex '[0-9]{8}'\",)"
     },
     "name": "$result"
   }

@@ -21,16 +21,20 @@ def RunSteps(api, major, date, release, candidate):
   version_a = ReleaseVersion(
       major=major, date=date, release=release, candidate=candidate)
   version_string = str(version_a)
-  ReleaseVersion.from_string(version_string)
-  version_b = ReleaseVersion(
-      major=major, date=date, release=release, candidate=candidate)
+  version_b = ReleaseVersion.from_string(version_string)
   assert version_a == version_b
+
   version_a.candidate += 1
-  assert version_a > version_b
+  assert version_a > version_b, 'version with larger "candidate" should be greater'
+
   version_b.release += 1
-  assert version_b > version_a
-  version_a.major += 1
-  assert version_a > version_b
+  assert version_b > version_a, 'version with larger "release" should be greater'
+
+  version_a.date += 1
+  assert version_a > version_b, 'version with larger "date" should be greater'
+
+  version_b.major += 1
+  assert version_b > version_a, 'version with larger "major" should be greater'
 
 
 def GenTests(api):

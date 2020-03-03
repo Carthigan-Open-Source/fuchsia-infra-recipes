@@ -4,11 +4,34 @@
 
 import re
 
-from functools import total_ordering
+import attr
+
 from recipe_engine import recipe_api
 
+# Regex patterns for each part of a release version.
+MAJOR_PATTERN = r'[0-9]'
+DATE_PATTERN = r'[0-9]{8}'
+RELEASE_PATTERN = r'[0-9]{1,10}'
+CANDIDATE_PATTERN = r'[1-9][0-9]{0,9}'
 
-@total_ordering
+
+def int_match(pattern):
+  """Constructs an attrs validator asserting that an int matches the pattern.
+
+  Conforms to the attrs validator API, raising an exception if the given
+  value does not match the validator's pattern.
+  """
+  regex = re.compile(r'^%s$' % pattern)
+
+  def validator(_, attribute, value):
+    match = regex.match(str(value))
+    assert match, '%r value %r does not match regex %r' % (attribute.name,
+                                                           value, pattern)
+
+  return validator
+
+
+@attr.s(eq=True, order=True)  # Set up __eq__() and __lt__() based on attribs.
 class ReleaseVersion(object):
   """
   Representation of a release version, versioned by major number > date >
@@ -18,94 +41,35 @@ class ReleaseVersion(object):
   An AssertionError will be raised if an invalid release version would be
   created upon initialization or modification.
   """
+  # Note that the order of the attrib declarations is also the order in which
+  # they are compared when doing less-than/greater-than comparisons. So it's
+  # important that they be defined in order of "significance", most significant
+  # first.
+  major = attr.ib(converter=int, validator=int_match(MAJOR_PATTERN))
+  date = attr.ib(converter=int, validator=int_match(DATE_PATTERN))
+  release = attr.ib(converter=int, validator=int_match(RELEASE_PATTERN))
+  candidate = attr.ib(converter=int, validator=int_match(CANDIDATE_PATTERN))
 
   _TEMPLATE = 'releases/{major}.{date}.{release}.{candidate}'
-  _MAJOR_PATTERN = '[0-9]'
-  _DATE_PATTERN = '[0-9]{8}'
-  _RELEASE_PATTERN = '[0-9]{1,10}'
-  _CANDIDATE_PATTERN = '[1-9][0-9]{0,9}'
-  _MAJOR_REGEXP = re.compile('^%s$' % _MAJOR_PATTERN)
-  _DATE_REGEXP = re.compile('^%s$' % _DATE_PATTERN)
-  _RELEASE_REGEXP = re.compile('^%s$' % _RELEASE_PATTERN)
-  _CANDIDATE_REGEXP = re.compile('^%s$' % _CANDIDATE_PATTERN)
 
-  def __init__(self, major, date, release, candidate):
-    self.major = major
-    self.date = date
-    self.release = release
-    self.candidate = candidate
-
-  @property
-  def major(self):
-    return self._major
-
-  @major.setter
-  def major(self, value):
-    """
-    Set major number.
-    Must be a single digit.
-    """
-    value = int(value)
-    assert re.match(self._MAJOR_REGEXP, str(value)), \
-        '%s does not match regexp %s' % (value, self._MAJOR_REGEXP.pattern)
-    self._major = value
-
-  @property
-  def date(self):
-    return self._date
-
-  @date.setter
-  def date(self, value):
-    """
-    Set date.
-    Must be in YYYYMMDD format.
-    """
-    value = str(value)
-    assert re.match(self._DATE_REGEXP, value), \
-        '%s does not match regexp %s' % (value, self._DATE_REGEXP.pattern)
-    self._date = value
-
-  @property
-  def release(self):
-    return self._release
-
-  @release.setter
-  def release(self, value):
-    """
-    Set release number.
-    Must be 1-10 digits long.
-    """
-    value = int(value)
-    assert re.match(self._RELEASE_REGEXP, str(value)), \
-        '%s does not match regexp %s' % (value, self._RELEASE_REGEXP.pattern)
-    self._release = value
-
-  @property
-  def candidate(self):
-    return self._candidate
-
-  @candidate.setter
-  def candidate(self, value):
-    """
-    Set release number.
-    Must be 1-10 digits long, and greater than 0.
-    """
-    value = int(value)
-    assert re.match(self._CANDIDATE_REGEXP, str(value)), \
-        '%s does not match regexp %s' % (value, self._CANDIDATE_REGEXP.pattern)
-    self._candidate = value
+  def __str__(self):
+    return self._TEMPLATE.format(
+        major=self.major,
+        date=self.date,
+        release=self.release,
+        candidate=self.candidate)
 
   @classmethod
   def get_regexp(cls,
-                 major=_MAJOR_PATTERN,
-                 date=_DATE_PATTERN,
-                 release=_RELEASE_PATTERN,
-                 candidate=_CANDIDATE_PATTERN):
+                 major=MAJOR_PATTERN,
+                 date=DATE_PATTERN,
+                 release=RELEASE_PATTERN,
+                 candidate=CANDIDATE_PATTERN):
+    """Create a release version regexp.
+
+    Default values can be overridden to restrict regexp matching.
     """
-    Create a release version regexp.
-    Default values can be overriden to restrict regexp matching.
-    """
-    return cls._TEMPLATE.format(
+    return cls._TEMPLATE.replace('.', '\.').format(
         major='(?P<major>%s)' % major,
         date='(?P<date>%s)' % date,
         release='(?P<release>%s)' % release,
@@ -113,9 +77,7 @@ class ReleaseVersion(object):
 
   @classmethod
   def from_string(cls, string):
-    """
-    Create a release version from a string.
-    """
+    """Create a release version from a string."""
     match = re.search(cls.get_regexp(), string)
     assert match
     return cls(
@@ -123,32 +85,6 @@ class ReleaseVersion(object):
         date=match.group('date'),
         release=match.group('release'),
         candidate=match.group('candidate'))
-
-  def __repr__(self):
-    """
-    Return a string representation of this release version.
-    """
-    return self._TEMPLATE.format(
-        major=self.major,
-        date=self.date,
-        release=self.release,
-        candidate=self.candidate)
-
-  def __eq__(self, other):
-    """
-    Check whether this release version is equal to another.
-    """
-    return ((self.major, self.date, self.release, self.candidate) ==
-            (other.major, other.date, other.release, other.candidate))  # yapf: disable
-
-  def __lt__(self, other):
-    """
-    Check whether this release version is less than another.
-    A release version is less than another by this precedence:
-      major number < date < release number < candidate number
-    """
-    return ((self.major, self.date, self.release, self.candidate) <
-            (other.major, other.date, other.release, other.candidate))
 
 
 class ReleaseApi(recipe_api.RecipeApi):
@@ -162,9 +98,6 @@ class ReleaseApi(recipe_api.RecipeApi):
   _BUILDSET_TEMPLATE = 'commit/gitiles/{stripped_https_remote}/+/{revision}'
   # Always set major number to 0 by default.
   _MAJOR_NUMBER = 0
-
-  def __init__(self, *args, **kwargs):
-    super(ReleaseApi, self).__init__(*args, **kwargs)
 
   def get_initial_release_version(self, date):
     """
@@ -205,7 +138,7 @@ class ReleaseApi(recipe_api.RecipeApi):
       latest_release_version = max(release_versions)
       # If the latest release version on branch matches input date, increment
       # release number by 1.
-      if latest_release_version.date == date:
+      if latest_release_version.date == int(date):
         release_version.release = latest_release_version.release + 1
     return release_version
 
@@ -242,10 +175,7 @@ class ReleaseApi(recipe_api.RecipeApi):
     release_version.candidate = next_candidate
     return release_version
 
-  def get_release_versions(self,
-                           ref,
-                           repo_path,
-                           date=ReleaseVersion._DATE_PATTERN):
+  def get_release_versions(self, ref, repo_path, date=DATE_PATTERN):
     """
     Get release versions for a ref and date.
 

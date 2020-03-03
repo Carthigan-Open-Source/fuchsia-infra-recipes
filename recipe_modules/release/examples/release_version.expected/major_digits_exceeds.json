@@ -17,16 +17,16 @@
       "    return callable_obj(*props, **additional_args)",
       "  File \"RECIPE_REPO[fuchsia]/recipe_modules/release/examples/release_version.py\", line 22, in RunSteps",
       "    major=major, date=date, release=release, candidate=candidate)",
-      "  File \"RECIPE_REPO[fuchsia]/recipe_modules/release/api.py\", line 33, in __init__",
-      "    self.major = major",
-      "  File \"RECIPE_REPO[fuchsia]/recipe_modules/release/api.py\", line 50, in major",
-      "    '%s does not match regexp %s' % (value, self._MAJOR_REGEXP.pattern)",
-      "AssertionError: 10 does not match regexp ^[0-9]$"
+      "  File \"<attrs generated init RECIPE_MODULES.fuchsia.release.api.ReleaseVersion>\", line 7, in __init__",
+      "    __attr_validator_major(self, __attr_major, self.major)",
+      "  File \"RECIPE_REPO[fuchsia]/recipe_modules/release/api.py\", line 29, in validator",
+      "    value, pattern)",
+      "AssertionError: 'major' value 10 does not match regex '[0-9]'"
     ]
   },
   {
     "failure": {
-      "humanReason": "Uncaught Exception: AssertionError('10 does not match regexp ^[0-9]$',)"
+      "humanReason": "Uncaught Exception: AssertionError(\"'major' value 10 does not match regex '[0-9]'\",)"
     },
     "name": "$result"
   }
