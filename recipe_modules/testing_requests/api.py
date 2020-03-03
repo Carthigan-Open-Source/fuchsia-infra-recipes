@@ -22,7 +22,7 @@ IMAGES_JSON = 'images.json'
 # The path in the BootFS manifest that we want runcmds to show up at.
 RUNCMDS_BOOTFS_PATH = 'infra/runcmds'
 
-STORAGE_FULL = 'storage-full'
+STORAGE_FULL_KEY = 'blk/storage-full'
 
 # The PCI address to use for the block device to contain test results.
 TEST_FS_PCI_ADDR = '06.0'
@@ -334,9 +334,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         self.m.emu.is_emulator_type(shard.device_type) for shard in shards)
     if pave and has_emu_shard:
       self.m.zbi.zbi_path = build_results.zbi
-      zbi_name = self._zbi_name(build_results)
+      zbi_key = self._zbi_key(build_results)
       zbi_path = build_results.fuchsia_build_dir.join(
-          build_results.images[zbi_name]['path'])
+          build_results.images[zbi_key]['path'])
 
       self.m.zbi.copy_and_extend(
           step_name='embed authorized key',
@@ -522,7 +522,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     # storage-full not being present signifies the exclusion of the system
     # partition, which means `boot` (i.e. running on boot) must be used instead
     # of `system` (i.e., running after the system partition is mounted).
-    storage_free_build = STORAGE_FULL not in build_results.images
+    storage_free_build = STORAGE_FULL_KEY not in build_results.images
     arg_key = 'zircon.autorun.%s' % ('boot' if storage_free_build else 'system')
     cmd.append('%s=/boot/bin/sh+/boot/%s' % (arg_key, RUNCMDS_BOOTFS_PATH))
 
@@ -628,7 +628,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     # storage-full not being present signifies the exclusion of the system
     # partition, which means `boot` (i.e. running on boot) must be used instead
     # of `system` (i.e., running after the system partition is mounted).
-    storage_free_build = STORAGE_FULL not in build_results.images
+    storage_free_build = STORAGE_FULL_KEY not in build_results.images
     arg_key = 'zircon.autorun.%s' % ('boot' if storage_free_build else 'system')
     cmd.append('%s=/boot/bin/sh+/boot/%s' % (arg_key, RUNCMDS_BOOTFS_PATH))
 
@@ -773,12 +773,16 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     isolated.add_dir(isolate_tree.root)
     return isolated.archive('isolate build artifacts')
 
-  def _zbi_name(self, build_results, pave=True):
-    zbi_name = next(
-        (image['name'] for image in build_results.images.values() if '--boot' in
-         image.get('bootserver_%s' % ('pave' if pave else 'netboot'), [])),
-        'zircon-a')
-    return zbi_name
+  def _zbi_key(self, build_results, pave=True):
+    zbi_key = 'zbi/zircon-a'
+    bootserver_type = 'bootserver_%s' % ('pave' if pave else 'netboot')
+    for image in build_results.images.values():
+      if (image['type'] == 'zbi') and ('--boot' in image.get(
+          bootserver_type, [])):
+        zbi_key = image['type'] + '/' + image['name']
+        break
+
+    return zbi_key
 
   def _install_runcmds_files(self,
                              build_results,
@@ -798,14 +802,14 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     # a zircon-a. The attached bug will enable us to stop making these sorts of
     # assumptions.
     if self.m.emu.is_emulator_type(device_type):
-      zbi_name = 'zircon-a'
+      zbi_key = 'zbi/zircon-a'
     else:
-      zbi_name = self._zbi_name(build_results, pave)
+      zbi_key = self._zbi_key(build_results, pave)
     runcmds_path = self.m.path['cleanup'].join('runcmds')
     self._create_runcmds_script(device_type, test_cmds, runcmds_path)
 
     zbi_path = build_results.fuchsia_build_dir.join(
-        build_results.images[zbi_name]['path'])
+        build_results.images[zbi_key]['path'])
 
     # Inject the runcmds script and/or authorized key into the bootfs image.
     self.m.zbi.copy_and_extend(

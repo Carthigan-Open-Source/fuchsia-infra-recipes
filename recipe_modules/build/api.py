@@ -37,6 +37,7 @@ ARCHIVES = [
 
 # Canonical name for fvm.blk.
 STORAGE_FULL = 'storage-full'
+STORAGE_FULL_KEY = 'blk/' + STORAGE_FULL
 # Canonical name for fvm.sparse.blk.
 STORAGE_SPARSE = 'storage-sparse'
 
@@ -194,9 +195,9 @@ class FuchsiaBuildResults(object):
     """The storage-full image (fvm.blk) produced by the build."""
     if self._storage_full:
       return self._storage_full
-    elif STORAGE_FULL not in self.images:
+    elif STORAGE_FULL_KEY not in self.images:
       return None
-    path = self.fuchsia_build_dir.join(self.images[STORAGE_FULL]['path'])
+    path = self.fuchsia_build_dir.join(self.images[STORAGE_FULL_KEY]['path'])
     self._storage_full = FvmImage(self._api, path, self.tool('fvm'))
     return self._storage_full
 
@@ -1108,7 +1109,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
       if build_images:
         images = {
-            image['name']: image
+            image['type'] + '/' + image['name']: image
             for image in gn_results.image_manifest
             if used_for_testing(image)
         }

@@ -99,7 +99,8 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
   gn_results = api.build.GNResults(api, fuchsia_build_dir)
   images_list = api.json.read('read images',
                               fuchsia_build_dir.join('images.json')).json.output
-  images_dict = {i['name']: i for i in images_list}
+  images_dict = {i['type'] + '/' + i['name']: i for i in images_list}
+
   build_results = api.build.FuchsiaBuildResults(
       api, checkout_root, 'arm64', variants, 'build-type', fuchsia_build_dir,
       checkout_root.join('out', 'default.zircon'), '//boards/foo.gni',
