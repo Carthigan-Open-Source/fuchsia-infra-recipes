@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 """Recipe for building goma toolchain images."""
 
+import re
+
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
@@ -68,6 +70,11 @@ PROPERTIES = {
 }
 
 GOMATOOLS_VERSION = 'git_revision:22684ee9174606073a2604e1d58fbf03ba3ad564'
+
+# "A tag name must be valid ASCII and may contain lowercase and uppercase
+# letters, digits, underscores, periods and dashes."  So sayeth
+# https://docs.docker.com/engine/reference/commandline/tag/
+DOCKER_TAG_DISALLOWED_RE = re.compile(r'[^-._a-zA-Z0-9]')
 
 
 def ensure_gomatools(api, gomatools_dir):
@@ -205,7 +212,11 @@ def push_toolchain_to_goma(api,
                 '%s_test' % local_toolchain_tag],
       )
     # run test
-    api.docker('run', '%s_test' % local_toolchain_tag)
+    if not local_toolchain_tag[local_toolchain_tag.find('/') +
+                               1:].startswith('gcc'):
+      # TODO(haowei): Fix the goma backend so we can run the
+      # toolchain test for gcc.
+      api.docker('run', '%s_test' % local_toolchain_tag)
 
     # store-files
     api.gsutil.upload(
@@ -239,6 +250,7 @@ def push_toolchain_to_goma(api,
 def build_and_push_goma_toolchain(api, toolchain, version, domain, project,
                                   root, platform, goma_temp_dir, timestamp):
   toolchain_tag = '%s-%s-%s' % (toolchain, version, platform)
+  toolchain_tag = DOCKER_TAG_DISALLOWED_RE.sub('_', toolchain_tag)
   container_tag = api.url.join(domain, project, root, toolchain_tag)
   with api.step.nest('copy goma docker configurations'):
     dockerfile_platform = platform.replace('-', '_')
@@ -293,11 +305,11 @@ def RunSteps(api, package, version, toolchain, platforms, domain, project, root,
   goma_temp_dir = api.path['cleanup'].join('goma')
   ensure_gomatools(api, goma_temp_dir)
   with api.step.nest('preprocess toolchain'):
-    if toolchain == 'clang':
+    if toolchain in ('clang', 'gcc'):
       dest_dir = api.path['cleanup'].join('toolchain_copy')
       api.python(
-          'preprocess clang',
-          script=api.resource('preprocess_clang.py'),
+          'preprocess %s' % toolchain,
+          script=api.resource('preprocess_%s.py' % toolchain),
           args=[
               toolchain_dir,
               dest_dir,
@@ -330,73 +342,83 @@ def RunSteps(api, package, version, toolchain, platforms, domain, project, root,
 
 
 def GenTests(api):
-  default_properties = api.properties(
-      package='fuchsia/third_party/clang',
-      version='git_revision:56e9b608ad3a42d59cd4521b0eb495388261c67e',
-      toolchain='clang',
-      domain='gcr.io',
-      project='goma-fuchsia',
-      root='fuchsia_linux')
+  for toolchain, version in [
+      ('clang', 'git_revision:56e9b608ad3a42d59cd4521b0eb495388261c67e'),
+      ('gcc',
+       'git_revision:3e7b85061947bdc7c7465743ba90734566860821,b5624945ea67525c0ba4ffec7a9d3f9366bf9071,5'
+      )
+  ]:
+    default_properties = api.properties(
+        package='fuchsia/third_party/%s' % toolchain,
+        version=version,
+        toolchain=toolchain,
+        domain='gcr.io',
+        project='goma-fuchsia',
+        root='fuchsia_linux')
 
-  properties_missing_platform = api.properties(
-      package='fuchsia/third_party/clang/linux-amd64',
-      version='git_revision:56e9b608ad3a42d59cd4521b0eb495388261c67e',
-      toolchain='clang',
-      domain='gcr.io',
-      project='goma-fuchsia',
-      root='fuchsia_linux')
+    properties_missing_platform = api.properties(
+        package='fuchsia/third_party/%s/linux-amd64' % toolchain,
+        version=version,
+        toolchain=toolchain,
+        domain='gcr.io',
+        project='goma-fuchsia',
+        root='fuchsia_linux')
 
-  wrong_platform_properties = api.properties(
-      package='fuchsia/third_party/clang',
-      version='git_revision:56e9b608ad3a42d59cd4521b0eb495388261c67e',
-      toolchain='clang',
-      platforms=['linux_amd64'],
-      domain='gcr.io',
-      project='goma-fuchsia',
-      root='fuchsia_linux')
+    wrong_platform_properties = api.properties(
+        package='fuchsia/third_party/%s' % toolchain,
+        version=version,
+        toolchain=toolchain,
+        platforms=['linux_amd64'],
+        domain='gcr.io',
+        project='goma-fuchsia',
+        root='fuchsia_linux')
 
-  cross_compile_properties = api.properties(
-      package='fuchsia/third_party/clang',
-      version='git_revision:56e9b608ad3a42d59cd4521b0eb495388261c67e',
-      toolchain='clang',
-      platforms=['mac-amd64'],
-      domain='gcr.io',
-      project='goma-fuchsia',
-      root='fuchsia_linux')
+    cross_compile_properties = api.properties(
+        package='fuchsia/third_party/%s' % toolchain,
+        version=version,
+        toolchain=toolchain,
+        platforms=['mac-amd64'],
+        domain='gcr.io',
+        project='goma-fuchsia',
+        root='fuchsia_linux')
 
-  yield api.test('default') + default_properties + api.buildbucket.try_build(
-      git_repo='https://fuchsia.googlesource.com/integration')
+    yield api.test('%s_default' %
+                   toolchain) + default_properties + api.buildbucket.try_build(
+                       git_repo='https://fuchsia.googlesource.com/integration')
 
-  yield api.test(
-      'base image missing'
-  ) + default_properties + api.buildbucket.try_build(
-      git_repo='https://fuchsia.googlesource.com/integration'
-  ) + api.step_data(
-      'ensure goma base images.check existence of gcr.io/goma-fuchsia/fuchsia_linux/runtime',
-      retcode=1
-  ) + api.step_data(
-      'ensure goma base images.check existence of gcr.io/goma-fuchsia/fuchsia_linux/base',
-      retcode=1
-  ) + api.step_data(
-      'ensure goma base images.check existence of gcr.io/goma-fuchsia/fuchsia_linux/remoteexec-platform',
-      retcode=1)
+    yield api.test(
+        '%s_base_image_missing' % toolchain
+    ) + default_properties + api.buildbucket.try_build(
+        git_repo='https://fuchsia.googlesource.com/integration'
+    ) + api.step_data(
+        'ensure goma base images.check existence of gcr.io/goma-fuchsia/fuchsia_linux/runtime',
+        retcode=1
+    ) + api.step_data(
+        'ensure goma base images.check existence of gcr.io/goma-fuchsia/fuchsia_linux/base',
+        retcode=1
+    ) + api.step_data(
+        'ensure goma base images.check existence of gcr.io/goma-fuchsia/fuchsia_linux/remoteexec-platform',
+        retcode=1)
 
-  yield api.test(
-      'wrong_platform') + wrong_platform_properties + api.buildbucket.try_build(
-          git_repo='https://fuchsia.googlesource.com/integration')
+    yield api.test(
+        '%s_wrong_platform' %
+        toolchain) + wrong_platform_properties + api.buildbucket.try_build(
+            git_repo='https://fuchsia.googlesource.com/integration')
 
-  yield api.test(
-      'cross_compile') + cross_compile_properties + api.buildbucket.try_build(
-          git_repo='https://fuchsia.googlesource.com/integration')
+    yield api.test(
+        '%s_cross_compile' %
+        toolchain) + cross_compile_properties + api.buildbucket.try_build(
+            git_repo='https://fuchsia.googlesource.com/integration')
 
-  default_properties_gitiles = api.properties(
-      package='fuchsia/third_party/clang',
-      toolchain='clang',
-      domain='gcr.io',
-      project='goma-fuchsia',
-      root='fuchsia_linux')
-  yield (api.test('default with buildset') + api.buildbucket.ci_build(
-      bucket='ci',
-      git_repo='https://fuchsia.googlesource.com/example',
-      revision='a' * 40,
-  ) + default_properties_gitiles)
+    default_properties_gitiles = api.properties(
+        package='fuchsia/third_party/%s' % toolchain,
+        toolchain=toolchain,
+        domain='gcr.io',
+        project='goma-fuchsia',
+        root='fuchsia_linux')
+    yield (api.test('%s_default_with_buildset' % toolchain) +
+           api.buildbucket.ci_build(
+               bucket='ci',
+               git_repo='https://fuchsia.googlesource.com/example',
+               revision='a' * 40,
+           ) + default_properties_gitiles)
