@@ -168,8 +168,8 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
       path=checkout_root, build=build, manifest=manifest, remote=remote)
 
   integration_repo = checkout_root.join('integration')
-  # Resolve the incoming release version and update ref.
-  update_ref = None
+  # Resolve the incoming release version and update refs.
+  update_refs = []
   if is_release_version:
     release_version = api.release.ref_to_release_version(
         ref=revision, repo_path=integration_repo)
@@ -181,6 +181,8 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
         remote=remote,
         integration_repo=integration_repo,
         release_version=release_version)
+    if update_ref:
+      update_refs.append(update_ref)
 
   subbuild_properties = {'parent_id': sdk_id}
   subbuilders = [
@@ -378,7 +380,7 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
       cipd_pkg_name=cipd_pkg_name,
       archive_path=full_archive_path,
       extra_cipd_tags=extra_cipd_tags,
-      update_ref=update_ref,
+      update_refs=update_refs,
       sdk_id=sdk_id,
       revision=revision,
       checkout_root=checkout.root_dir)
@@ -402,12 +404,12 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
         gn_sdk_dir, [api.upload.DirectoryPath(gn_sdk_dir)],
         {'git_revision': revision},
         repository=None,
-        refs=[update_ref],
+        refs=update_refs,
         extra_tags=extra_cipd_tags)
 
 
 def upload_core(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
-                cipd_pkg_name, archive_path, extra_cipd_tags, update_ref,
+                cipd_pkg_name, archive_path, extra_cipd_tags, update_refs,
                 revision, sdk_id, checkout_root):
   sdk_dir = api.path['cleanup'].join(sdk_name)
 
@@ -443,10 +445,12 @@ def upload_core(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
         link_name='jiri.snapshot',
         name='upload jiri.snapshot')
 
-    if update_ref:
-      # Record the sdk_id of the most recently uploaded archive for downstream autorollers.
+    if update_refs:
+      # Record the sdk_id of the most recently uploaded archive for downstream
+      # autorollers.
       sdk_id_path = api.path['cleanup'].join('sdk_id')
       api.file.write_text('write sdk_id', sdk_id_path, sdk_id)
+    for update_ref in update_refs:
       upper_update_ref = update_ref.upper()
       api.gsutil.upload(
           bucket=gcs_archive_bucket,
@@ -456,14 +460,14 @@ def upload_core(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
           link_name=upper_update_ref,
           name='upload %s sdk_id' % update_ref)
 
-      # Upload the SDK to CIPD as well.
-      api.upload.cipd_package(
-          cipd_pkg_name,
-          sdk_dir, [api.upload.DirectoryPath(sdk_dir)],
-          {'git_revision': revision},
-          repository=None,
-          refs=[update_ref],
-          extra_tags=extra_cipd_tags)
+    # Upload the SDK to CIPD as well.
+    api.upload.cipd_package(
+        cipd_pkg_name,
+        sdk_dir, [api.upload.DirectoryPath(sdk_dir)],
+        {'git_revision': revision},
+        repository=None,
+        refs=update_refs,
+        extra_tags=extra_cipd_tags)
 
 
 def GenTests(api):
@@ -574,6 +578,9 @@ def GenTests(api):
   release_versions = api.step_data(
       'get release versions on h3ll0.git --no-pager',
       api.raw_io.stream_output('\n'.join(tags)))
+  no_release_versions = api.step_data(
+      'get release versions on h3ll0.git --no-pager',
+      api.raw_io.stream_output(''))
 
   companion_images = [{
       'name': '###SDK_IMAGE###',
@@ -597,6 +604,12 @@ def GenTests(api):
              companion_images=companion_images,
              ref_settings=ref_settings,
          ) + describe + release_versions)
+  yield (api.test('release_ci_no_update_ref') + topaz_release_ci +
+         ci_subbuilds + ci_image_builds + api.properties(
+             is_release_version=True,
+             companion_images=companion_images,
+             ref_settings=ref_settings,
+         ) + describe + no_release_versions)
   yield (api.test('local_ci_build_failure') + topaz_global_ci +
          ci_subbuilds_failure)
   yield (api.test('local_ci_infra_failure') + topaz_global_ci +
