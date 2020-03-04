@@ -217,11 +217,9 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
         with api.step.nest('boot %d of %d' %
                            (boot_idx + 1, boots_per_revision)):
           collect_funcs.append(
-              api.testing.deprecated_test_async(
-                  debug_symbol_gcs_bucket,
-                  device_type,
-                  orchestration_inputs,
-                  overwrite_summary=False))
+              api.testing.deprecated_test_async(debug_symbol_gcs_bucket,
+                                                device_type,
+                                                orchestration_inputs))
 
     def finish_func():
       with api.step.nest('collect results for "%s" revision' % before_or_after):
@@ -289,12 +287,10 @@ def GenTests(api):
                 # Include serial.txt to cover the processing of the serial log,
                 # since that codepath is used in production and has broken in
                 # the past.
-                id='1',
+                id='0',
                 name='test',
                 outputs=['output.fs', 'serial.txt']),
-        ],
-        enable_retries=False,
-    )
+        ],)
     steps.append(task_result_step)
     for rev in ('before', 'after'):
       for boot in (1, 2):
@@ -313,11 +309,11 @@ def GenTests(api):
         }
         steps.extend([
             api.step_data(
-                base_name + '.get extracted files',
+                base_name + '.process results.get extracted files',
                 api.file.listdir(['summary.json']),
             ),
             api.step_data(
-                base_name + '.all test results.read summary.json',
+                base_name + '.process results.read summary.json',
                 api.file.read_text(api.json.dumps(summary_data),),
             )
         ])

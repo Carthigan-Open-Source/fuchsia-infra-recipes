@@ -16,7 +16,7 @@ DEPS = [
     'fuchsia/testing_requests',
     'fuchsia/testsharder',
     'recipe_engine/buildbucket',
-    'recipe_engine/isolated',
+    'recipe_engine/isolated',  # TODO(garymm): remove
     'recipe_engine/file',
     'recipe_engine/json',
     'recipe_engine/path',
@@ -174,13 +174,15 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
           device_type,
           orchestration_inputs,
       )()
+      all_results = [result]
     else:
-      result = api.testing.deprecated_test(
+      testing_task = api.testing.deprecated_test(
           debug_symbol_gcs_bucket,
           device_type,
           orchestration_inputs,
+          max_attempts=test_spec.max_attempts,
       )
-    all_results = [result]
+      all_results = api.testing.final_results([testing_task])
 
   # Upload test results
   if upload_results:
@@ -217,6 +219,7 @@ def GenTests(api):
     return api.testing.test(*args, **kwargs) + api.step_data(
         'read images', api.build.mock_image_manifest())
 
+  # TODO(garymm): Rename tests 'isolated' to 'deprecated'.
   # Test cases for running Fuchsia tests as a swarming task.
   yield test(
       'isolated_tests_no_json',
@@ -226,10 +229,16 @@ def GenTests(api):
       # auto-included test_step_data step.
       clear_default_steps=True,
       steps=[
-          api.testing.task_step_data([
+          api.testing.task_retry_step_data([
               api.swarming.task_result(
-                  id='1', name='test', outputs=['output.fs']),
-          ]),
+                  id='0', name='all tests', outputs=['output.fs'])
+          ],
+                                           iteration=0),
+          api.testing.task_retry_step_data([
+              api.swarming.task_result(
+                  id='1', name='all tests', outputs=['output.fs'])
+          ],
+                                           iteration=1),
       ])
   yield test(
       'isolated_test_device_no_pave',
@@ -242,50 +251,49 @@ def GenTests(api):
       'isolated_tests_test_failure',
       expect_failure=True,  # Failure steps injected below.
       steps=[
-          api.testing.task_step_data(
-              [
-                  api.swarming.task_result(
-                      id='1', name='test', outputs=['output.fs']),
-              ],
-              iteration=0,
-          ),
-          api.testing.task_step_data(
-              [
-                  api.swarming.task_result(
-                      id='2', name='test', outputs=['output.fs']),
-              ],
-              iteration=1,
-          ),
+          api.testing.task_retry_step_data([
+              api.swarming.task_result(
+                  id='0', name='all tests', outputs=['output.fs'])
+          ],
+                                           iteration=0),
+          api.testing.task_retry_step_data([
+              api.swarming.task_result(
+                  id='1', name='all tests', outputs=['output.fs'])
+          ],
+                                           iteration=1),
           api.testing.tests_json_data(iteration=0),
           api.testing.tests_json_data(iteration=1),
           api.testing.test_step_data(failure=True, iteration=0),
           api.testing.test_step_data(failure=True, iteration=1),
-          api.step_data('run tests.attempt 0.task results.symbolize logs',
-                        api.raw_io.stream_output('bt1\nbt2\n')),
-          api.step_data('run tests.attempt 1.task results.symbolize logs',
-                        api.raw_io.stream_output('bt1\nbt2\n')),
+          api.step_data(
+              'launch/collect.0.process results.task results.symbolize logs',
+              api.raw_io.stream_output('bt1\nbt2\n')),
+          api.step_data(
+              'launch/collect.1.process results.task results.symbolize logs',
+              api.raw_io.stream_output('bt1\nbt2\n')),
       ])
   # TODO(garymm): Remove retries to simplify this test.
+  # TODO(garymm): Can I delete this test without loss of coverage
+  # now that we don't expect it to raise infra failure?
   yield test(
       'isolated_tests_no_resource',
-      status='infra_failure',
       expect_failure=True,  # Failure step injected below.
       steps=[
-          api.testing.task_step_data(
+          api.testing.task_retry_step_data(
               [
                   api.swarming.task_result(
-                      id='1',
-                      name='test',
+                      id='0',
+                      name='all tests',
                       state=api.swarming.TaskState.NO_RESOURCE,
                   ),
               ],
               iteration=0,
           ),
-          api.testing.task_step_data(
+          api.testing.task_retry_step_data(
               [
                   api.swarming.task_result(
-                      id='2',
-                      name='test',
+                      id='1',
+                      name='all tests',
                       state=api.swarming.TaskState.NO_RESOURCE,
                   ),
               ],
@@ -296,22 +304,22 @@ def GenTests(api):
       'isolated_tests_kernel_panic',
       expect_failure=True,  # Failure step injected below.
       steps=[
-          api.testing.task_step_data(
+          api.testing.task_retry_step_data(
               [
                   api.swarming.task_result(
-                      id='1',
-                      name='test',
+                      id='0',
+                      name='all tests',
                       state=api.swarming.TaskState.TIMED_OUT,
                       output='KERNEL PANIC',
                   ),
               ],
               iteration=0,
           ),
-          api.testing.task_step_data(
+          api.testing.task_retry_step_data(
               [
                   api.swarming.task_result(
-                      id='2',
-                      name='test',
+                      id='1',
+                      name='all tests',
                       state=api.swarming.TaskState.TIMED_OUT,
                       output='KERNEL PANIC',
                   ),
@@ -328,6 +336,8 @@ def GenTests(api):
           'variants': ['profile'],
       })
   # Test case for ASan.
+  # TODO(garymm): I think this is identical to upload_test_coverage.
+  # Delete it if so.
   yield test(
       'asan_tests',
       properties={
@@ -702,8 +712,19 @@ def GenTests(api):
       # testing task being run exactly once.
       api.time.step(99))
 
+  # Because deprecated_test_async doesn't go through
+  # swarming_retry.run_tasks, all the step names are different, so we
+  # can't take advantage of much of the code in testing/test_api.py.
+  task_result = api.testing.task_result(on_device=False)
   yield test(
       'async',
+      clear_default_steps=True,
       properties={'test_async': True},
-      enable_retries=False,
-  )
+      steps=[
+          api.step_data('trigger', api.swarming.trigger(['all tests'])),
+          api.testing.task_step_data([task_result]),
+          api.step_data(
+              'process results.read tests.json',
+              api.file.read_json(api.testing_requests.EXAMPLE_TESTS_JSON)),
+          api.testing.test_step_data(base_name='process results')
+      ])

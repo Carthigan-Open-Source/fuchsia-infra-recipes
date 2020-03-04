@@ -1336,7 +1336,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "trigger 1 task",
+    "name": "trigger",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"tasks\": [@@@",
@@ -1370,7 +1370,7 @@
     "name": "collect",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"1\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"0\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"output_dir\": \"output_dir\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
@@ -1380,27 +1380,54 @@
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 0, @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"name\": \"test\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"all tests\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
       "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"1\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"0\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@task stdout+stderr: test@hello world!@@@",
-      "@@@STEP_LOG_END@task stdout+stderr: test@@@",
-      "@@@STEP_LINK@task isolated outputs: test@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+      "@@@STEP_LOG_LINE@task stdout+stderr: all tests@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout+stderr: all tests@@@",
+      "@@@STEP_LINK@task isolated outputs: all tests@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "task results",
+    "name": "process results",
     "~followup_annotations": [
+      "@@@STEP_LOG_LINE@summary.json@{@@@",
+      "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
+      "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@  }, @@@",
+      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"/pkgfs/packages/path/to/hello\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"hello.out\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"/pkgfs/packages/path/to/goodbye\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"goodbye.out\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }@@@",
+      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
+      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_END@summary.json@@@",
+      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
+      "@@@STEP_LOG_END@goodbye-txt@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "process results.task results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
@@ -1424,10 +1451,10 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "task results.symbolize logs",
+    "name": "process results.task results.symbolize logs",
     "stdin": "hello world!",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1440,21 +1467,27 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/test_results/target/1"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "create test results dir"
+    "name": "process results.create test results dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
       "[START_DIR]/out/default.zircon/host-linux-x64/minfs",
-      "[CLEANUP]/swarming_tmp_2/1/output.fs",
+      "[CLEANUP]/swarming_tmp_2/0/output.fs",
       "cp",
       "::",
-      "[CLEANUP]/test_results/target/1"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "extract results"
+    "name": "process results.extract results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1464,10 +1497,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CLEANUP]/swarming_tmp_2/1/output.fs"
+      "[CLEANUP]/swarming_tmp_2/0/output.fs"
     ],
     "infra_step": true,
-    "name": "remove output.fs"
+    "name": "process results.remove output.fs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -1477,16 +1513,17 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/test_results/target/1"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "get extracted files",
+    "name": "process results.get extracted files",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/1/benchmark.catapult_json@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/1/goodbye.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/1/goodbye.txt@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/1/hello.out@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/1/summary.json@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/0/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/0/goodbye.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/0/goodbye.txt@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/0/hello.out@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/0/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -1502,38 +1539,11 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "read tests.json",
+    "name": "process results.read tests.json",
     "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tests.json@[{\"test\": {\"package_url\": \"fuchsia-pkg://fuchsia.com/hello\", \"path\": \"/pkgfs/packages/path/to/hello\", \"os\": \"fuchsia\", \"name\": \"hello\", \"label\": \"//a/b/c:hello_test(//toolchain)\"}}, {\"test\": {\"package_url\": \"fuchsia-pkg://fuchsia.com/goodbye\", \"path\": \"/pkgfs/packages/path/to/goodbye\", \"os\": \"fuchsia\", \"name\": \"goodbye\", \"label\": \"//a/b/c:goodbye_test(//toolchain)\"}}]@@@",
       "@@@STEP_LOG_END@tests.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "all test results",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@summary.json@{@@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"outputs\": {@@@",
-      "@@@STEP_LOG_LINE@summary.json@    \"goodbye-txt\": \"goodbye.txt\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@  }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//a/b/c:hello_test(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"fuchsia-pkg://fuchsia.com/hello\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"hello.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }, @@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//a/b/c:goodbye_test(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"fuchsia-pkg://fuchsia.com/goodbye\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"goodbye.out\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"PASS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }@@@",
-      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
-      "@@@STEP_LOG_LINE@summary.json@}@@@",
-      "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
-      "@@@STEP_LOG_END@goodbye-txt@@@"
     ]
   },
   {
@@ -1544,11 +1554,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/target/1/summary.json",
+      "[CLEANUP]/test_results/target/0/summary.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "all test results.read summary.json",
+    "name": "process results.read summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"name\": \"/pkgfs/packages/path/to/hello\", \"output_file\": \"hello.out\", \"result\": \"PASS\"}, {\"name\": \"/pkgfs/packages/path/to/goodbye\", \"output_file\": \"goodbye.out\", \"result\": \"PASS\"}]}@@@",
@@ -1563,11 +1573,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/target/1/goodbye.txt",
+      "[CLEANUP]/test_results/target/0/goodbye.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "all test results.read goodbye.txt",
+    "name": "process results.read goodbye.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@goodbye.txt@output@@@",
@@ -1576,16 +1586,16 @@
   },
   {
     "cmd": [],
-    "name": "all test results.all passed tests",
+    "name": "process results.all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@<br/>fuchsia-pkg://fuchsia.com/hello<br/>fuchsia-pkg://fuchsia.com/goodbye@@@",
+      "@@@STEP_TEXT@<br/>/pkgfs/packages/path/to/hello<br/>/pkgfs/packages/path/to/goodbye@@@",
       "@@@STEP_SUMMARY_TEXT@2 passed tests@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "upload test test results"
+    "name": "upload all tests test results"
   },
   {
     "cmd": [
@@ -1595,20 +1605,20 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//a/b/c:hello_test(//toolchain)\", \"output_file\": \"hello.out\", \"name\": \"fuchsia-pkg://fuchsia.com/hello\", \"result\": \"PASS\"}, {\"gn_label\": \"//a/b/c:goodbye_test(//toolchain)\", \"output_file\": \"goodbye.out\", \"name\": \"fuchsia-pkg://fuchsia.com/goodbye\", \"result\": \"PASS\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"output_file\": \"hello.out\", \"name\": \"/pkgfs/packages/path/to/hello\", \"result\": \"PASS\"}, {\"output_file\": \"goodbye.out\", \"name\": \"/pkgfs/packages/path/to/goodbye\", \"result\": \"PASS\"}]}",
       "[CLEANUP]/swarming_tmp_2/summary.json"
     ],
     "infra_step": true,
-    "name": "upload test test results.write summary.json",
+    "name": "upload all tests test results.write summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//a/b/c:hello_test(//toolchain)\", \"output_file\": \"hello.out\", \"name\": \"fuchsia-pkg://fuchsia.com/hello\", \"result\": \"PASS\"}, {\"gn_label\": \"//a/b/c:goodbye_test(//toolchain)\", \"output_file\": \"goodbye.out\", \"name\": \"fuchsia-pkg://fuchsia.com/goodbye\", \"result\": \"PASS\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"output_file\": \"hello.out\", \"name\": \"/pkgfs/packages/path/to/hello\", \"result\": \"PASS\"}, {\"output_file\": \"goodbye.out\", \"name\": \"/pkgfs/packages/path/to/goodbye\", \"result\": \"PASS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "upload test test results.ensure gsutil",
+    "name": "upload all tests test results.ensure gsutil",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1625,7 +1635,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "upload test test results.ensure gsutil.ensure_installed",
+    "name": "upload all tests test results.ensure gsutil.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1654,18 +1664,18 @@
       "rsync",
       "-r",
       "[CLEANUP]/swarming_tmp_2",
-      "gs://fuchsia_infra/builds/8945511751514863184/test/1"
+      "gs://fuchsia_infra/builds/8945511751514863184/all tests/0"
     ],
     "infra_step": true,
-    "name": "upload test test results.upload test/1 to fuchsia_infra",
+    "name": "upload all tests test results.upload all tests/0 to fuchsia_infra",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@test/1@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/test/1@@@"
+      "@@@STEP_LINK@all tests/0@https://console.cloud.google.com/storage/browser/fuchsia_infra/builds/8945511751514863184/all tests/0@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "check log test:serial.txt"
+    "name": "check log all tests:serial.txt"
   },
   {
     "cmd": [
@@ -1679,7 +1689,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "check log test:serial.txt.read serial.txt",
+    "name": "check log all tests:serial.txt.read serial.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",

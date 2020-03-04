@@ -2036,7 +2036,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"before\" revision.boot 1 of 2.trigger 1 task",
+    "name": "build and launch tests for \"before\" revision.boot 1 of 2.trigger",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2072,7 +2072,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"before\" revision.boot 2 of 2.trigger 1 task",
+    "name": "build and launch tests for \"before\" revision.boot 2 of 2.trigger",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -3736,7 +3736,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"after\" revision.boot 1 of 2.trigger 1 task",
+    "name": "build and launch tests for \"after\" revision.boot 1 of 2.trigger",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -3772,7 +3772,7 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "build and launch tests for \"after\" revision.boot 2 of 2.trigger 1 task",
+    "name": "build and launch tests for \"after\" revision.boot 2 of 2.trigger",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -3830,7 +3830,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"1\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"0\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"output.fs\", @@@",
@@ -3847,7 +3847,7 @@
       "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"1\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"0\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -3859,9 +3859,26 @@
   },
   {
     "cmd": [],
-    "name": "collect results for \"before\" revision.boot 1 of 2.task results",
+    "name": "collect results for \"before\" revision.boot 1 of 2.process results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@serial.txt@@@",
+      "@@@STEP_LOG_LINE@summary.json@{@@@",
+      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"perfcompare_benchmark.catapult_json\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"SUCCESS\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }@@@",
+      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
+      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_END@summary.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect results for \"before\" revision.boot 1 of 2.process results.task results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
@@ -3885,10 +3902,10 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 1 of 2.task results.symbolize logs",
+    "name": "collect results for \"before\" revision.boot 1 of 2.process results.task results.symbolize logs",
     "stdin": "hello world!",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3899,13 +3916,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/1/serial.txt",
+      "[CLEANUP]/swarming_tmp_3/0/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 1 of 2.read serial.txt",
+    "name": "collect results for \"before\" revision.boot 1 of 2.process results.read serial.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_END@serial.txt@@@"
     ]
   },
@@ -3919,26 +3936,26 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/test_results/target/1"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 1 of 2.create test results dir",
+    "name": "collect results for \"before\" revision.boot 1 of 2.process results.create test results dir",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs",
-      "[CLEANUP]/swarming_tmp_3/1/output.fs",
+      "[CLEANUP]/swarming_tmp_3/0/output.fs",
       "cp",
       "::",
-      "[CLEANUP]/test_results/target/1"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 1 of 2.extract results",
+    "name": "collect results for \"before\" revision.boot 1 of 2.process results.extract results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3949,12 +3966,12 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CLEANUP]/swarming_tmp_3/1/output.fs"
+      "[CLEANUP]/swarming_tmp_3/0/output.fs"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 1 of 2.remove output.fs",
+    "name": "collect results for \"before\" revision.boot 1 of 2.process results.remove output.fs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3965,13 +3982,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/test_results/target/1"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 1 of 2.get extracted files",
+    "name": "collect results for \"before\" revision.boot 1 of 2.process results.get extracted files",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/1/summary.json@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/0/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -3987,27 +4004,11 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 1 of 2.read tests.json",
+    "name": "collect results for \"before\" revision.boot 1 of 2.process results.read tests.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@tests.json@[]@@@",
       "@@@STEP_LOG_END@tests.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "collect results for \"before\" revision.boot 1 of 2.all test results",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@summary.json@{@@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"perfcompare_benchmark.catapult_json\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"SUCCESS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }@@@",
-      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
-      "@@@STEP_LOG_LINE@summary.json@}@@@",
-      "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
   {
@@ -4018,11 +4019,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/target/1/summary.json",
+      "[CLEANUP]/test_results/target/0/summary.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 1 of 2.all test results.read summary.json",
+    "name": "collect results for \"before\" revision.boot 1 of 2.process results.read summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"tests\": [{\"name\": \"perfcompare_benchmark.catapult_json\", \"result\": \"SUCCESS\"}]}@@@",
@@ -4031,7 +4032,7 @@
   },
   {
     "cmd": [],
-    "name": "collect results for \"before\" revision.boot 1 of 2.all test results.all passed tests",
+    "name": "collect results for \"before\" revision.boot 1 of 2.process results.all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
@@ -4041,7 +4042,7 @@
     "cmd": [
       "cp",
       "-r",
-      "[CLEANUP]/test_results/target/1",
+      "[CLEANUP]/test_results/target/0",
       "[START_DIR]/fuchsia/perf_results_before/by_boot/boot000000"
     ],
     "name": "collect results for \"before\" revision.boot 1 of 2.copy perf test results",
@@ -4075,7 +4076,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"1\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"0\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"output.fs\", @@@",
@@ -4092,7 +4093,7 @@
       "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"1\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"0\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -4104,9 +4105,26 @@
   },
   {
     "cmd": [],
-    "name": "collect results for \"before\" revision.boot 2 of 2.task results",
+    "name": "collect results for \"before\" revision.boot 2 of 2.process results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@serial.txt@@@",
+      "@@@STEP_LOG_LINE@summary.json@{@@@",
+      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"perfcompare_benchmark.catapult_json\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"SUCCESS\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }@@@",
+      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
+      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_END@summary.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect results for \"before\" revision.boot 2 of 2.process results.task results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
@@ -4130,10 +4148,10 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 2 of 2.task results.symbolize logs",
+    "name": "collect results for \"before\" revision.boot 2 of 2.process results.task results.symbolize logs",
     "stdin": "hello world!",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -4144,13 +4162,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_4/1/serial.txt",
+      "[CLEANUP]/swarming_tmp_4/0/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 2 of 2.read serial.txt",
+    "name": "collect results for \"before\" revision.boot 2 of 2.process results.read serial.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_END@serial.txt@@@"
     ]
   },
@@ -4164,26 +4182,26 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/test_results/target/1"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 2 of 2.create test results dir",
+    "name": "collect results for \"before\" revision.boot 2 of 2.process results.create test results dir",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs",
-      "[CLEANUP]/swarming_tmp_4/1/output.fs",
+      "[CLEANUP]/swarming_tmp_4/0/output.fs",
       "cp",
       "::",
-      "[CLEANUP]/test_results/target/1"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 2 of 2.extract results",
+    "name": "collect results for \"before\" revision.boot 2 of 2.process results.extract results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -4194,12 +4212,12 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CLEANUP]/swarming_tmp_4/1/output.fs"
+      "[CLEANUP]/swarming_tmp_4/0/output.fs"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 2 of 2.remove output.fs",
+    "name": "collect results for \"before\" revision.boot 2 of 2.process results.remove output.fs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -4210,13 +4228,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/test_results/target/1"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 2 of 2.get extracted files",
+    "name": "collect results for \"before\" revision.boot 2 of 2.process results.get extracted files",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/1/summary.json@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/0/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -4232,27 +4250,11 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 2 of 2.read tests.json",
+    "name": "collect results for \"before\" revision.boot 2 of 2.process results.read tests.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@tests.json@[]@@@",
       "@@@STEP_LOG_END@tests.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "collect results for \"before\" revision.boot 2 of 2.all test results",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@summary.json@{@@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"perfcompare_benchmark.catapult_json\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"SUCCESS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }@@@",
-      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
-      "@@@STEP_LOG_LINE@summary.json@}@@@",
-      "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
   {
@@ -4263,11 +4265,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/target/1/summary.json",
+      "[CLEANUP]/test_results/target/0/summary.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 2 of 2.all test results.read summary.json",
+    "name": "collect results for \"before\" revision.boot 2 of 2.process results.read summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"tests\": [{\"name\": \"perfcompare_benchmark.catapult_json\", \"result\": \"SUCCESS\"}]}@@@",
@@ -4276,7 +4278,7 @@
   },
   {
     "cmd": [],
-    "name": "collect results for \"before\" revision.boot 2 of 2.all test results.all passed tests",
+    "name": "collect results for \"before\" revision.boot 2 of 2.process results.all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
@@ -4286,7 +4288,7 @@
     "cmd": [
       "cp",
       "-r",
-      "[CLEANUP]/test_results/target/1",
+      "[CLEANUP]/test_results/target/0",
       "[START_DIR]/fuchsia/perf_results_before/by_boot/boot000001"
     ],
     "name": "collect results for \"before\" revision.boot 2 of 2.copy perf test results",
@@ -4335,7 +4337,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"1\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"0\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"output.fs\", @@@",
@@ -4352,7 +4354,7 @@
       "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"1\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"0\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -4364,9 +4366,26 @@
   },
   {
     "cmd": [],
-    "name": "collect results for \"after\" revision.boot 1 of 2.task results",
+    "name": "collect results for \"after\" revision.boot 1 of 2.process results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@serial.txt@@@",
+      "@@@STEP_LOG_LINE@summary.json@{@@@",
+      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"perfcompare_benchmark.catapult_json\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"SUCCESS\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }@@@",
+      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
+      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_END@summary.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect results for \"after\" revision.boot 1 of 2.process results.task results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
@@ -4390,10 +4409,10 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 1 of 2.task results.symbolize logs",
+    "name": "collect results for \"after\" revision.boot 1 of 2.process results.task results.symbolize logs",
     "stdin": "hello world!",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -4404,13 +4423,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_6/1/serial.txt",
+      "[CLEANUP]/swarming_tmp_6/0/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 1 of 2.read serial.txt",
+    "name": "collect results for \"after\" revision.boot 1 of 2.process results.read serial.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_END@serial.txt@@@"
     ]
   },
@@ -4424,26 +4443,26 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/test_results/target/1"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 1 of 2.create test results dir",
+    "name": "collect results for \"after\" revision.boot 1 of 2.process results.create test results dir",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs",
-      "[CLEANUP]/swarming_tmp_6/1/output.fs",
+      "[CLEANUP]/swarming_tmp_6/0/output.fs",
       "cp",
       "::",
-      "[CLEANUP]/test_results/target/1"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 1 of 2.extract results",
+    "name": "collect results for \"after\" revision.boot 1 of 2.process results.extract results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -4454,12 +4473,12 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CLEANUP]/swarming_tmp_6/1/output.fs"
+      "[CLEANUP]/swarming_tmp_6/0/output.fs"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 1 of 2.remove output.fs",
+    "name": "collect results for \"after\" revision.boot 1 of 2.process results.remove output.fs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -4470,13 +4489,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/test_results/target/1"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 1 of 2.get extracted files",
+    "name": "collect results for \"after\" revision.boot 1 of 2.process results.get extracted files",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/1/summary.json@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/0/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -4492,27 +4511,11 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 1 of 2.read tests.json",
+    "name": "collect results for \"after\" revision.boot 1 of 2.process results.read tests.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@tests.json@[]@@@",
       "@@@STEP_LOG_END@tests.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "collect results for \"after\" revision.boot 1 of 2.all test results",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@summary.json@{@@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"perfcompare_benchmark.catapult_json\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"SUCCESS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }@@@",
-      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
-      "@@@STEP_LOG_LINE@summary.json@}@@@",
-      "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
   {
@@ -4523,11 +4526,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/target/1/summary.json",
+      "[CLEANUP]/test_results/target/0/summary.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 1 of 2.all test results.read summary.json",
+    "name": "collect results for \"after\" revision.boot 1 of 2.process results.read summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"tests\": [{\"name\": \"perfcompare_benchmark.catapult_json\", \"result\": \"SUCCESS\"}]}@@@",
@@ -4536,7 +4539,7 @@
   },
   {
     "cmd": [],
-    "name": "collect results for \"after\" revision.boot 1 of 2.all test results.all passed tests",
+    "name": "collect results for \"after\" revision.boot 1 of 2.process results.all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
@@ -4546,7 +4549,7 @@
     "cmd": [
       "cp",
       "-r",
-      "[CLEANUP]/test_results/target/1",
+      "[CLEANUP]/test_results/target/0",
       "[START_DIR]/fuchsia/perf_results_after/by_boot/boot000000"
     ],
     "name": "collect results for \"after\" revision.boot 1 of 2.copy perf test results",
@@ -4580,7 +4583,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"1\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"0\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"output.fs\", @@@",
@@ -4597,7 +4600,7 @@
       "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }, @@@",
       "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"1\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"0\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
@@ -4609,9 +4612,26 @@
   },
   {
     "cmd": [],
-    "name": "collect results for \"after\" revision.boot 2 of 2.task results",
+    "name": "collect results for \"after\" revision.boot 2 of 2.process results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@serial.txt@@@",
+      "@@@STEP_LOG_LINE@summary.json@{@@@",
+      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@summary.json@    {@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"perfcompare_benchmark.catapult_json\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"SUCCESS\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@    }@@@",
+      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
+      "@@@STEP_LOG_LINE@summary.json@}@@@",
+      "@@@STEP_LOG_END@summary.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect results for \"after\" revision.boot 2 of 2.process results.task results",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
@@ -4635,10 +4655,10 @@
       "[CLEANUP]/symbolizer-output.json"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 2 of 2.task results.symbolize logs",
+    "name": "collect results for \"after\" revision.boot 2 of 2.process results.task results.symbolize logs",
     "stdin": "hello world!",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -4649,13 +4669,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_7/1/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/0/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 2 of 2.read serial.txt",
+    "name": "collect results for \"after\" revision.boot 2 of 2.process results.read serial.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_END@serial.txt@@@"
     ]
   },
@@ -4669,26 +4689,26 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/test_results/target/1"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 2 of 2.create test results dir",
+    "name": "collect results for \"after\" revision.boot 2 of 2.process results.create test results dir",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/minfs",
-      "[CLEANUP]/swarming_tmp_7/1/output.fs",
+      "[CLEANUP]/swarming_tmp_7/0/output.fs",
       "cp",
       "::",
-      "[CLEANUP]/test_results/target/1"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 2 of 2.extract results",
+    "name": "collect results for \"after\" revision.boot 2 of 2.process results.extract results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -4699,12 +4719,12 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CLEANUP]/swarming_tmp_7/1/output.fs"
+      "[CLEANUP]/swarming_tmp_7/0/output.fs"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 2 of 2.remove output.fs",
+    "name": "collect results for \"after\" revision.boot 2 of 2.process results.remove output.fs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -4715,13 +4735,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[CLEANUP]/test_results/target/1"
+      "[CLEANUP]/test_results/target/0"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 2 of 2.get extracted files",
+    "name": "collect results for \"after\" revision.boot 2 of 2.process results.get extracted files",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/1/summary.json@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/0/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -4737,27 +4757,11 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 2 of 2.read tests.json",
+    "name": "collect results for \"after\" revision.boot 2 of 2.process results.read tests.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@tests.json@[]@@@",
       "@@@STEP_LOG_END@tests.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "collect results for \"after\" revision.boot 2 of 2.all test results",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@summary.json@{@@@",
-      "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
-      "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"perfcompare_benchmark.catapult_json\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"SUCCESS\"@@@",
-      "@@@STEP_LOG_LINE@summary.json@    }@@@",
-      "@@@STEP_LOG_LINE@summary.json@  ]@@@",
-      "@@@STEP_LOG_LINE@summary.json@}@@@",
-      "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
   {
@@ -4768,11 +4772,11 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/test_results/target/1/summary.json",
+      "[CLEANUP]/test_results/target/0/summary.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 2 of 2.all test results.read summary.json",
+    "name": "collect results for \"after\" revision.boot 2 of 2.process results.read summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"tests\": [{\"name\": \"perfcompare_benchmark.catapult_json\", \"result\": \"SUCCESS\"}]}@@@",
@@ -4781,7 +4785,7 @@
   },
   {
     "cmd": [],
-    "name": "collect results for \"after\" revision.boot 2 of 2.all test results.all passed tests",
+    "name": "collect results for \"after\" revision.boot 2 of 2.process results.all passed tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
@@ -4791,7 +4795,7 @@
     "cmd": [
       "cp",
       "-r",
-      "[CLEANUP]/test_results/target/1",
+      "[CLEANUP]/test_results/target/0",
       "[START_DIR]/fuchsia/perf_results_after/by_boot/boot000001"
     ],
     "name": "collect results for \"after\" revision.boot 2 of 2.copy perf test results",

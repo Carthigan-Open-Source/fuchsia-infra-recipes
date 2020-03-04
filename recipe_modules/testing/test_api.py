@@ -19,7 +19,6 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
            expect_failure=False,
            properties=None,
            status=None,
-           enable_retries=True,
            steps=()):  # pragma: no cover
     """Returns a test case appropriate for yielding from GenTests().
 
@@ -53,16 +52,10 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       on_device = properties.get('device_type', 'QEMU') != 'QEMU'
 
       if not expect_failure:
-        outputs = ['out/path/to/test_output_file.txt', 'serial.txt'
-                  ] if on_device else ['output.fs']
-        task_result = self.m.swarming.task_result(
-            id='1', name='test', outputs=outputs)
-        # needed for checking serial log
-        task_result['output_dir'] = 'output_dir'
-        extra_steps.append(
-            self.task_step_data([task_result], enable_retries=enable_retries))
-        extra_steps.append(self.tests_json_data(enable_retries=enable_retries))
-        extra_steps.append(self.test_step_data(enable_retries=enable_retries))
+        task_result = self.task_result(on_device)
+        extra_steps.append(self.task_retry_step_data([task_result]))
+        extra_steps.append(self.tests_json_data())
+        extra_steps.append(self.test_step_data())
 
     # Assemble the return value.
     if status is None:
@@ -85,6 +78,15 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       ret += s
     return ret
 
+  def task_result(self, on_device):
+    outputs = ['out/path/to/test_output_file.txt', 'serial.txt'
+              ] if on_device else ['output.fs']
+    task_result = self.m.swarming.task_result(
+        id='0', name='all tests', outputs=outputs)
+    # needed for checking serial log
+    task_result['output_dir'] = 'output_dir'
+    return task_result
+
   def task_requests_step_data(self, task_requests, step_name):
     """Returns mock step data for swarming task requests.
 
@@ -101,25 +103,20 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     """
     return self.step_data(step_name, self.m.json.output(task_requests))
 
-  def task_step_data(self, task_results, iteration=0, enable_retries=True):
+  def task_step_data(self, task_results):
     """Returns mock step data for collecting Swarming test tasks.
 
-    This should be only be used when not using sharding.
+    This should be only be used when using deprecated_test_async.
 
     Args:
       task_results (seq[StepTestData]): step test data to be used for the
         collect step.
       iteration (int): The retry index of this task.
-      enable_retries (bool): Whether this is one of potentially several test
-        task attempts.
 
     Returns:
       RecipeTestApi.step_data for the collect step.
     """
-    step_name = 'collect'
-    if enable_retries:
-      step_name = 'run tests.attempt %d.%s' % (iteration, step_name)
-    return self.step_data(step_name, self.m.swarming.collect(task_results))
+    return self.step_data('collect', self.m.swarming.collect(task_results))
 
   def task_retry_step_data(self, task_results, iteration=0, attempt=None):
     """Returns mock step data for collecting Swarming test tasks.
@@ -162,10 +159,10 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
 
   def test_step_data(
       self,
+      base_name=None,
       failure=False,
-      shard_name='',
+      shard_name=None,
       iteration=0,
-      enable_retries=True,
       tests_json=None,
       legacy_qemu=True,
       output_dir_contents=None,
@@ -187,19 +184,12 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     Returns:
       RecipeTestApi.step_data for the extract_results step and related steps.
     """
-    if shard_name:
-      base_name = 'launch/collect.%d.process results.%s' % (iteration,
-                                                            shard_name)
-      summary_step_name = base_name + '.read summary.json'
-      extract_step_name = base_name + '.get extracted files'
-    else:
-      summary_step_name = 'all test results.read summary.json'
-      extract_step_name = 'get extracted files'
-      if enable_retries:
-        summary_step_name = 'run tests.attempt %d.%s' % (iteration,
-                                                         summary_step_name)
-        extract_step_name = 'run tests.attempt %d.%s' % (iteration,
-                                                         extract_step_name)
+    if base_name is None:
+      base_name = 'launch/collect.%d.process results' % iteration
+      if shard_name:
+        base_name = '%s.%s' % (base_name, shard_name)
+    summary_step_name = base_name + '.read summary.json'
+    extract_step_name = base_name + '.get extracted files'
     if output_dir_contents is None:
       output_dir_contents = self._output_dir_contents(
           failure=failure, tests_json=tests_json, legacy_qemu=legacy_qemu)
@@ -256,15 +246,13 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     })
     return output_dir_contents
 
-  def tests_json_data(self, enable_retries=True, iteration=0, tests=None):
+  def tests_json_data(self, shard_name=None, iteration=0, tests=None):
     """Mock the contents of the tests.json file.
 
     This is only valid for non-sharded tests, since sharded tests don't read
     the tests.json file directly.
     """
-    step_name = 'read tests.json'
-    if enable_retries:
-      step_name = 'run tests.attempt %d.%s' % (iteration, step_name)
+    step_name = 'launch/collect.%d.process results.read tests.json' % iteration
     if tests is None:
       tests = self.m.testing_requests.EXAMPLE_TESTS_JSON
     return self.step_data(step_name, self.m.file.read_json(tests))

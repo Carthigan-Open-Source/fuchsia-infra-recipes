@@ -15,26 +15,26 @@ class SymbolizeApi(recipe_api.RecipeApi):
                symbolize_tool,
                llvm_symbolizer,
                data,
+               presentation,
                level='debug',
                build_id_dirs=(),
                debug_symbol_gcs_bucket=None,
                symbolizer_output=None,
-               json_output=None,
-               presentation=None):
+               json_output=None):
     """Invokes zircon's symbolization script to symbolize the given data.
 
     Args:
       symbolize_tool (Path): The path to the symbolize tool.
       llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
       data (String): Step output.
+      presentation (StepPresentation): The step presentation to add the
+        symbolized logs to.
       level (String): Debug level passed to the symbolize tool.
       build_id_dirs (seq(Path)): A list of build-id directories.
       debug_symbol_gcs_bucket (str): A GCS bucket hosting debug symbols.
       symbolizer_output (Path): The path to save the symbolizer stdout to.
       json_output (Path): The path to save the symbolizer json trigger
         information to.
-      presentation (StepPresentation or None): The step presentation to add the
-        symbolized logs to.
 
     Returns:
       Symbolizer output, split into lines.
@@ -42,7 +42,6 @@ class SymbolizeApi(recipe_api.RecipeApi):
     assert build_id_dirs or debug_symbol_gcs_bucket,\
         'one of a build-id directory or debug_symbol_gcs_bucket must be supplied'
 
-    presentation = presentation or self.m.step.active_result.presentation
     # Value of llvm-symbolizer-restart-interval chosen to avoid running out of
     # memory on 1-core GCE VMs.
     # TODO(42018): Remove restart flag when fixed.

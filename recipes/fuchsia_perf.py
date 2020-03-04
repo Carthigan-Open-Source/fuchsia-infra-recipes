@@ -217,13 +217,15 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
   orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
       build, shard_requests)
 
-  test_results = api.testing.deprecated_test(
+  testing_task = api.testing.deprecated_test(
       debug_symbol_gcs_bucket,
       device_type,
       orchestration_inputs,
       max_attempts=1,  # Don't retry tests in case of failures.
       overwrite_summary=False,
   )
+  assert len(testing_task.attempts) == 1, '%d != 1' % len(testing_task.attempts)
+  test_results = testing_task.attempts[0].test_results
 
   # Upload results for all of the benchmarks that ran successfully.
   if not api.buildbucket_util.is_tryjob:

@@ -236,26 +236,23 @@ def run_test_steps(api, orchestration_inputs, spec):
         orchestration_inputs=orchestration_inputs,
         max_attempts=spec.test.max_attempts,
         rerun_budget_secs=spec.test.rerun_budget_secs)
-    all_results = []
-    final_results = []
-    for t in testing_tasks:
-      for attempt in t.attempts:
-        if attempt.test_results:
-          all_results.append(attempt.test_results)
-          if attempt.index == len(t.attempts) - 1:
-            final_results.append(attempt.test_results)
   else:
-    # We're not bothering to upload non-final test results for deprecated
-    # because it would add a lot of complexity to the code and this code
-    # path will be deleted sooner.
-    all_results = [
+    testing_tasks = [
         api.testing.deprecated_test(
             spec.debug_symbol_gcs_bucket,
             spec.test.device_type,
             orchestration_inputs,
             max_attempts=spec.test.max_attempts)
     ]
-    final_results = all_results
+
+  all_results = []
+  final_results = []
+  for t in testing_tasks:
+    for attempt in t.attempts:
+      if attempt.test_results:
+        all_results.append(attempt.test_results)
+        if attempt.index == len(t.attempts) - 1:
+          final_results.append(attempt.test_results)
 
   # Upload test results
   if spec.test.upload_results:
@@ -403,27 +400,20 @@ def GenTests(api):
 
   def test_step_data(test_in_shards=True):
     if test_in_shards:
-      return download_step_data(False) + (
-          api.testing.task_retry_step_data(
-              [
-                  api.swarming.task_result(
-                      id='610',
-                      name='QEMU',
-                      outputs=['out/path/to/output/file'],
-                  ),
-              ]) +
-          api.testing.test_step_data(shard_name='QEMU',
-                                     legacy_qemu=False))  # yapf: disable
-
-    return download_step_data(True) + (
-        api.testing.task_step_data([
-          api.swarming.task_result(
-              id='610',
-              name='QEMU',
-              outputs=['out/path/to/output/file'],
-          ),
-      ]) +
-    api.testing.test_step_data(legacy_qemu=True))  # yapf: disable
+      shard_name = 'QEMU'
+      legacy_qemu = False
+    else:
+      shard_name = None
+      legacy_qemu = True
+    return download_step_data(legacy_qemu) + (
+        api.testing.task_retry_step_data([
+            api.swarming.task_result(
+                id='610',
+                name='QEMU',
+                outputs=['out/path/to/output/file'],
+            ),
+        ]) + api.testing.test_step_data(
+            shard_name=shard_name, legacy_qemu=legacy_qemu))
 
   def spec_data(use_snapshot=False,
                 variants=(),
@@ -476,6 +466,9 @@ def GenTests(api):
   ci_build = api.buildbucket.ci_build(
       project='fuchsia', git_repo='https://fuchsia.googlesource.com/fuchsia')
 
+  # TODO(garymm): This is always called with clear_default_steps=True,
+  # so the utility of calling it is dubious. Investigate removing the
+  # call altogether, or simplifying the implementation.
   yield api.fuchsia.test(
       'successful_build_and_test',
       clear_default_steps=True,
@@ -497,7 +490,7 @@ def GenTests(api):
                   api.swarming.task_result(
                       id='610',
                       name='QEMU',
-                      outputs=['out.tar'],
+                      outputs=['out/path/to/output/file'],
                   ),
               ])),
       ]) + spec_data(
@@ -517,11 +510,11 @@ def GenTests(api):
       steps=[
           api.buildbucket.simulated_get(
               child_build, step_name='build.buildbucket.get'),
-          api.override_step_data(
-              'run tests.attempt 0.collect',
+          api.step_data(
+              'launch/collect.0.collect',
               api.swarming.collect([
                   api.swarming.task_result(
-                      id='610',
+                      id='0',
                       name='QEMU',
                       outputs=['out.tar'],
                   ),

@@ -63,12 +63,12 @@ def RunSteps(api, symbolize_tool, llvm_symbolizer, data, level, build_id_dirs,
         symbolize_tool=symbolize_tool,
         llvm_symbolizer=llvm_symbolizer,
         data=data,
+        presentation=presentation,
         level=level,
         build_id_dirs=build_id_dirs,
         debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
         symbolizer_output=symbolizer_output,
-        json_output=json_output,
-        presentation=presentation)
+        json_output=json_output)
 
 
 def GenTests(api):
