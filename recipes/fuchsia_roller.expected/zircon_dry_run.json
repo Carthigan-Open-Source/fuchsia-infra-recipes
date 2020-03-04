@@ -494,8 +494,9 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "abandon roll: dry run complete",
+    "name": "abandon roll",
     "~followup_annotations": [
+      "@@@STEP_TEXT@dry run complete@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",

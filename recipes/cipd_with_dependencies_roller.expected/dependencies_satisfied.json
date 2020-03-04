@@ -500,12 +500,14 @@
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "abandon roll: CQ failed",
+    "name": "abandon roll",
     "~followup_annotations": [
+      "@@@STEP_TEXT@CQ failed@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@",
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {

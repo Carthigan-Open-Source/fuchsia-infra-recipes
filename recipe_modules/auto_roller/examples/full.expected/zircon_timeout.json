@@ -392,12 +392,14 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "name": "abandon roll: auto-roller timeout",
+    "name": "abandon roll",
     "~followup_annotations": [
+      "@@@STEP_TEXT@auto-roller timeout@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@",
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {

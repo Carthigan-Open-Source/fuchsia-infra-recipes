@@ -447,10 +447,15 @@ class AutoRollerApi(recipe_api.RecipeApi):
       reason = FAILURE_REASONS[change.cq_result]
 
     if change.cq_result == CQResult.ABANDONED:
-      self.m.step(reason, None)
+      step = self.m.step(reason, None)
     else:
-      self.m.gerrit.abandon('abandon roll: ' + reason, change.full_id)
-    self.m.step.active_result.presentation.links[GERRIT_LINK_NAME] = change.url
+      self.m.gerrit.abandon('abandon roll', change.full_id)
+      step = self.m.step.active_result
+      step.presentation.step_text = reason
+
+    step.presentation.links[GERRIT_LINK_NAME] = change.url
+    if not change.success:
+      step.presentation.status = self.m.step.FAILURE
 
   def update_manifest_project(self, manifest, project_name, revision,
                               updated_deps):

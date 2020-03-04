@@ -318,8 +318,9 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "name": "abandon roll: would force-submit",
+    "name": "abandon roll",
     "~followup_annotations": [
+      "@@@STEP_TEXT@would force-submit@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output (exception)@@@",
