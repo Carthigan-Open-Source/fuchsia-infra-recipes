@@ -131,6 +131,8 @@ class Task(swarming_retry_api.TriggeredTask):
     # TODO(IN-1420) botanist expects test to be named 'zircon-a'
     self._zbi_test['name'] = 'zircon-a'
     self._zbi_test['path'] = self._api.path.basename(self._zbi_test['path'])
+    # botanist uses 'type' + 'name' to identify images. 'type' cannot be empty
+    self._zbi_test['type'] = 'zbi'
 
     image_manifest_path = isolate_tree.root.join(IMAGES_JSON)
     image_manifest = [self._zbi_test, qemu_kernel]
