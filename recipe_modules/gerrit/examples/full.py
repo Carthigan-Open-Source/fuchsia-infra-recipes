@@ -21,7 +21,7 @@ def RunSteps(api):
       'master',
       topic='some-topic',
       test_data=api.json.test_api.output({'id': 'some id'}),
-  )
+  ).json.output
   change_id = change['id']
 
   # Get change details.

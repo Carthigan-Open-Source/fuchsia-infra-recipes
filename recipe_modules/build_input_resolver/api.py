@@ -82,7 +82,8 @@ class BuildInputResolverApi(recipe_api.RecipeApi):
     details = self.m.gerrit.change_details(
         'get_gerrit_details',
         change_id=str(change.change),
-        gerrit_host='https://{}'.format(change.host))
+        gerrit_host='https://{}'.format(change.host),
+    ).json.output
     host = change.host.replace('-review.googlesource', '.googlesource')
     url = 'https://{}/{}'.format(host, change.project)
     # This doesn't work for branches like 'refs/meta/config', but that

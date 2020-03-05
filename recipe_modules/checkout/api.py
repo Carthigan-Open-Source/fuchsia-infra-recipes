@@ -643,7 +643,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 },
             },
         }),
-    )
+    ).json.output
 
   def _get_current_revision(self, gerrit_change, change_details):
     current_patchsets = [

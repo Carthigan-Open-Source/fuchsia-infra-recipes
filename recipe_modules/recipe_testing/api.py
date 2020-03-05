@@ -195,7 +195,8 @@ class RecipeTestingApi(recipe_api.RecipeApi):
           'latest change details for %s' % project,
           commit_hash,
           test_data=self.m.json.test_api.output({'_number': 12345}),
-          ok_ret='any')
+          ok_ret='any',
+      ).json.output
       # Commits that are committed directly without code review don't have
       # Gerrit change details.
       if change:

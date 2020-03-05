@@ -41,8 +41,7 @@ class GerritApi(recipe_api.RecipeApi):
       step_test_data = lambda: test_data
 
     # Run the gerrit client command.
-    return self.m.step(
-        name, cmd, step_test_data=step_test_data, **kwargs).json.output
+    return self.m.step(name, cmd, step_test_data=step_test_data, **kwargs)
 
   def _ensure(self):
     if self._gerrit_path:

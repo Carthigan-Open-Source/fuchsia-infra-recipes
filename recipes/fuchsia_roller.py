@@ -166,7 +166,8 @@ def write_commit_message(api, roll_from_repo, import_from, old_rev, new_rev,
             'change details for %s' % commit_label,
             commit['id'],
             test_data=api.json.test_api.output({'_number': 12345}),
-            ok_ret='any')
+            ok_ret='any',
+        ).json.output
         if change:
           # url.path contains a leading '/'.
           project_repo = urlparse(roll_from_repo).path

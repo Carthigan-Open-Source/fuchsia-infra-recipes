@@ -236,8 +236,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
         push_step.presentation.step_text = (
             '\nChange is identical to a previous roll that the roller '
             'abandoned because it failed in CQ.')
-        self.m.gerrit.restore_change('restoring previous roll attempt',
-                                     change_id)
+        link_step = self.m.gerrit.restore_change(
+            'restoring previous roll attempt', change_id)
+      else:
+        link_step = push_step
+
       change = GerritChange(
           project=gerrit_project,
           upstream_ref=upstream_ref,
@@ -248,8 +251,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
       # it's the only commit with that change ID (highly likely) then it will
       # open it automatically. Unfortunately the full change ID doesn't
       # exhibit this same behavior, so we avoid using it.
-      self.m.step.active_result.presentation.links[
-          GERRIT_LINK_NAME] = change.url
+      link_step.presentation.links[GERRIT_LINK_NAME] = change.url
 
       return change
 
@@ -275,7 +277,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
   def _is_cq_complete(self, iteration, change, dry_run):
     with self.m.context(infra_steps=True):
       details = self.m.gerrit.change_details('check if done (%d)' % iteration,
-                                             change.full_id)
+                                             change.full_id).json.output
 
     # If the CQ label is un-set, then that means either:
     # * CQ failed (production mode), or
@@ -449,8 +451,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
     if change.cq_result == CQResult.ABANDONED:
       step = self.m.step(reason, None)
     else:
-      self.m.gerrit.abandon('abandon roll', change.full_id)
-      step = self.m.step.active_result
+      step = self.m.gerrit.abandon('abandon roll', change.full_id)
       step.presentation.step_text = reason
 
     step.presentation.links[GERRIT_LINK_NAME] = change.url
