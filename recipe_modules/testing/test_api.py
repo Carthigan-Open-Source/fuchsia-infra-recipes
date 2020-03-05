@@ -167,7 +167,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       iteration=0,
       enable_retries=True,
       tests_json=None,
-      qemu=True,
+      legacy_qemu=True,
       output_dir_contents=None,
   ):
     """Returns mock step data for test results.
@@ -181,7 +181,8 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       iteration (int): iteration of launch/collect step for step name
       tests_json (seq(dict)): The tests.json to mock. Defaults to
         `testing_requests.EXAMPLE_TESTS_JSON`.
-      qemu (bool): Whether the tests are being run on QEMU.
+      legacy_qemu (bool): Whether the tests are being run on QEMU using
+        runtests (not testrunner).
 
     Returns:
       RecipeTestApi.step_data for the extract_results step and related steps.
@@ -201,7 +202,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
                                                          extract_step_name)
     if output_dir_contents is None:
       output_dir_contents = self._output_dir_contents(
-          failure=failure, tests_json=tests_json, qemu=qemu)
+          failure=failure, tests_json=tests_json, legacy_qemu=legacy_qemu)
     steps = self.step_data(extract_step_name,
                            self.m.file.listdir(output_dir_contents.keys()))
     if 'summary.json' in output_dir_contents:
@@ -214,7 +215,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       self,
       failure=False,
       tests_json=None,
-      qemu=True,
+      legacy_qemu=True,
   ):
     """Returns mock data for the test results directory.
 
@@ -236,11 +237,11 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       output_file = name if '.' in name else '%s.out' % name
       summary_test = {
           # QEMU outputs path as the name field.
-          'name': test['path'] if qemu else name,
+          'name': test['path'] if legacy_qemu else name,
           'result': result,
           'output_file': output_file
       }
-      if not qemu:
+      if not legacy_qemu:
         summary_test['gn_label'] = '//path/to/%s:%s(//toolchain)' % (name, name)
       summary_tests.append(summary_test)
       # Use the test name as the mocked contents of the test's output file, for

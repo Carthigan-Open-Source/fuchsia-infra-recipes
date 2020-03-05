@@ -385,8 +385,9 @@ def GenTests(api):
         'build.read build.proto.json',
         api.file.read_text(json_format.MessageToJson(build)))
 
-  def download_step_data():
-    task_request_jsonish = api.testing.task_request_jsonish(legacy_qemu=True)
+  def download_step_data(legacy_qemu):
+    task_request_jsonish = api.testing.task_request_jsonish(
+        legacy_qemu=legacy_qemu)
     return api.testsharder.execute(
         step_name='build.download test orchestration inputs.load test shards',
         shards=[
@@ -402,7 +403,7 @@ def GenTests(api):
 
   def test_step_data(test_in_shards=True):
     if test_in_shards:
-      return download_step_data() + (
+      return download_step_data(False) + (
           api.testing.task_retry_step_data(
               [
                   api.swarming.task_result(
@@ -411,9 +412,10 @@ def GenTests(api):
                       outputs=['out/path/to/output/file'],
                   ),
               ]) +
-          api.testing.test_step_data(shard_name='QEMU'))  # yapf: disable
+          api.testing.test_step_data(shard_name='QEMU',
+                                     legacy_qemu=False))  # yapf: disable
 
-    return download_step_data() + (
+    return download_step_data(True) + (
         api.testing.task_step_data([
           api.swarming.task_result(
               id='610',
@@ -421,7 +423,7 @@ def GenTests(api):
               outputs=['out/path/to/output/file'],
           ),
       ]) +
-    api.testing.test_step_data())  # yapf: disable
+    api.testing.test_step_data(legacy_qemu=True))  # yapf: disable
 
   def spec_data(use_snapshot=False,
                 variants=(),

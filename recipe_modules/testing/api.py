@@ -270,12 +270,11 @@ class FuchsiaTestResults(object):
 
 class Task(swarming_retry_api.TriggeredTask):
 
-  def __init__(self, api, name, request, uses_legacy_qemu, targets_fuchsia,
-               symbolize_tool, llvm_symbolizer, tests, debug_symbol_gcs_bucket,
-               *args, **kwargs):
+  def __init__(self, api, name, request, targets_fuchsia, symbolize_tool,
+               llvm_symbolizer, tests, debug_symbol_gcs_bucket, *args,
+               **kwargs):
     super(Task, self).__init__(
         api=api, name=name, request=request, *args, **kwargs)
-    self._uses_legacy_qemu = uses_legacy_qemu
     self._targets_fuchsia = targets_fuchsia
     self._symbolize_tool = symbolize_tool
     self._llvm_symbolizer = llvm_symbolizer
@@ -385,7 +384,7 @@ class Task(swarming_retry_api.TriggeredTask):
         step_name='extract',
         test_results_path=attempt.test_results_path,
         directory=results_dir,
-        is_minfs=self._uses_legacy_qemu,
+        is_minfs=False,
     )
     # pylint: enable=protected-access
 
@@ -396,7 +395,7 @@ class Task(swarming_retry_api.TriggeredTask):
         symbolizer_json_output=attempt.symbolizer_json_output,
         env_name=result.name,
         tests=self._tests,
-        legacy_qemu=self._uses_legacy_qemu,
+        legacy_qemu=False,
         api=self._api,
         symbolizer_output=attempt.symbolizer_output,
         output_dir=result.output_dir,
@@ -558,8 +557,6 @@ class _ShardedTestRunner(object):
 
     self.tasks = []
     for shard_request in shard_requests:
-      uses_legacy_qemu = any(tag.lower() == 'uses_legacy_qemu:true'
-                             for tag in shard_request.task_request.tags)
       targets_fuchsia = shard_request.task_request[0].dimensions.get(
           'os', '').lower() not in ('linux', 'mac')
       task_request = shard_request.task_request
@@ -575,7 +572,6 @@ class _ShardedTestRunner(object):
               llvm_symbolizer=llvm_symbolizer,
               tests=shard_request.shard.tests,
               debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
-              uses_legacy_qemu=uses_legacy_qemu,
               targets_fuchsia=targets_fuchsia,
               launch_deadline_time=launch_deadline_time,
           ))

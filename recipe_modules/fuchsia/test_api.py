@@ -101,7 +101,7 @@ class FuchsiaTestApi(recipe_test_api.RecipeTestApi):
         extra_steps.append(
             self.m.testing.test_step_data(
                 tests_json=tests_json,
-                qemu=not on_device,
+                legacy_qemu=not on_device,
                 output_dir_contents=output_dir_contents))
 
     # Assemble the return value.
