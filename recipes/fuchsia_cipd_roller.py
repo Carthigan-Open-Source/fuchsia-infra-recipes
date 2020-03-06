@@ -6,6 +6,7 @@
 import re
 
 from recipe_engine.config import List
+from recipe_engine.post_process import DoesNotRunRE
 from recipe_engine.recipe_api import Property
 
 from RECIPE_MODULES.fuchsia.utils.api import memoize
@@ -43,6 +44,11 @@ PROPERTIES = {
         Property(
             kind=List(str),
             help='The list of CIPD packages to update in $import_in'),
+    'packages_requiring_ref':
+        Property(
+            kind=List(str),
+            default=(),
+            help='The subset of packages that must have the specified ref'),
     'debug_symbol_attribute':
         Property(
             kind=str,
@@ -129,46 +135,70 @@ def nested_get_tags_from_cipd(api, cipd_pkg, tag_prefix, ref):
     return get_tags_from_cipd(api, cipd_pkg, tag_prefix, ref)
 
 
-def find_common_tag(api, packages, tag, ref):
+def find_common_tag(api, packages, packages_requiring_ref, tag, ref):
   """Returns a common tag shared by some instance of all the packages.
 
-  At least one (and generally most, if not all) of the chosen instances will
-  have the given `ref`. The only time that some of the instances won't
-  currently have that ref is when some of the packages have been updated to
-  a later version and some haven't (e.g. if another roller that does the
-  updating is running in parallel with this recipe). In that case, we'll use
-  instances of the updated packages whose versions correspond to the latest
-  instances of the non-updated packages.
+  The chosen instances of all of the packages listed in
+  `packages_requiring_ref` will have the given `ref` (or else an
+  `AssertionError` will be raised in the case where the `ref` instances of
+  the `packages_requiring_ref` don't have a shared tag). If
+  `packages_requiring_ref` is empty, then at least one (and generally most,
+  if not all) of the chosen instances will have the given `ref`.
+
+  The only time that some of the chosen instances won't currently have that
+  ref is when some of the packages have been updated to a later version and
+  some haven't (e.g. if another roller that does the updating is running in
+  parallel with this recipe). In that case, we'll choose older instances of
+  the updated packages, whose versions correspond to the `ref` instances of
+  the non-updated packages.
 
   Args:
     api (RecipeApi): The recipe API to use.
     packages (seq(str)): The names of the packages to search.
+    packages_requiring_ref (seq(str)): The subset of packages that MUST be
+      pinned to the specified `ref`.
     tag (str): The prefix to filter by when searching for a common tag. E.g.,
       if `tag` is "version", then the common tag returned will start with
       "version".
-    ref (str): The ref that should be shared by all (and at least one) of the
-      chosen packages instances, e.g. "latest".
+    ref (str): The CIPD ref that we should try to pin the packages to, e.g.
+      "latest".
 
   Returns:
-    The name of a tag that's shared by some instance of all the specified
-    packages.
+    The name of a tag such that for every package, some instance of the
+    package has that tag. This will often, but not always, be the newest such
+    tag.
   """
-  # Fetch the instance of the first package that has the `ref` ref, and
-  # consider it as the "representative" instance. We'll try to find a subset of
-  # its tags that are shared by the `ref` instances of all the other packages.
-  common_tags = nested_get_tags_from_cipd(api, packages[0], tag, ref)
+  # The set of packages that don't need to be pinned to `ref`.
+  # We use a list comprehension instead of set operations here to preserve the
+  # ordering of the packages, which makes writing tests much easier.
+  flexible_packages = [
+      pkg for pkg in packages if pkg not in packages_requiring_ref
+  ]
+
+  index = 0
+  if packages_requiring_ref:
+    common_tags = set.intersection(*(
+        nested_get_tags_from_cipd(api, pkg, tag, ref)
+        for pkg in packages_requiring_ref))
+    if not common_tags:
+      raise api.step.StepFailure('unable to find common tag to roll')
+  else:
+    # Fetch the `ref` instance of the first package, and consider it to be the
+    # "representative" instance; we'll try to find a subset of its tags that
+    # are shared by the `ref` instances of all the other packages.
+    common_tags = nested_get_tags_from_cipd(api, flexible_packages[0], tag, ref)
+    index += 1
 
   found_outdated_package = False
-  i = 1
-  while i < len(packages):
-    pkg = packages[i]
-    i += 1
+  while index < len(flexible_packages):
+    pkg = flexible_packages[index]
+    index += 1
     with api.step.nest(pkg):
       tags = get_tags_from_cipd(api, pkg, tag, ref)
       intersection = common_tags.intersection(tags)
       if intersection:
-        # This package's latest instance shares some tags with the previous
-        # packages' latest instances, so we still have some common tag
+        # This package's `ref` instance shares some tags with the previous
+        # packages' `ref` instances, so we still have some common tag
         # candidates and can move on to the next package.
         common_tags = intersection
         continue
@@ -184,7 +214,7 @@ def find_common_tag(api, packages, tag, ref):
 
       if older_instances:
         # The representative package instance has not yet been updated to this
-        # package's latest version (or at least the representative hadn't been
+        # package's `ref` version (or at least the representative hadn't been
         # updated at the time that we fetched its tags), but there are older
         # instances of this package that *do* match the version of the
         # representative instance, so we'll use one of those instead.
@@ -198,21 +228,24 @@ def find_common_tag(api, packages, tag, ref):
         older_tags = get_tags_from_cipd(api, pkg, tag, older_instance)
         common_tags.intersection_update(older_tags)
         assert common_tags  # should contain at least `common_tag`
-      elif not found_outdated_package:
+      elif not found_outdated_package and not packages_requiring_ref:
         # This package has not yet been updated to the version of the
         # representative package instance. Go back and start over with *this*
-        # package as the new representative.
+        # package as the new representative *unless* we have some packages that
+        # must be pinned to `ref`, in which case we've already hit a dead end
+        # as it will be impossible to satisfy that requirement.
         found_outdated_package = True
         common_tags = tags
-        i = 0
+        index = 0
         step = api.step('package out of date', None)
         step.presentation.step_summary_text = (
             '\nbacktracking to check older versions of previous packages')
       else:
-        # We should only "backtrack" once (i.e., find a package whose latest
-        # version tag doesn't correspond to a version of all the other packages).
-        # If it happens twice, there's probably something weird going on and we
-        # won't be able to reconcile the tags by continuing.
+        # We should "backtrack" at most once (i.e., find a package whose `ref`
+        # instance version doesn't correspond to a version of all the other
+        # packages), or zero times if there are `packages_requiring_ref`. If it
+        # happens twice, there's probably something weird going on and we won't
+        # be able to reconcile the tags by continuing.
         raise api.step.StepFailure('unable to find common tag to roll')
 
   # Choose one of the common tags (it doesn't matter which) as the version to
@@ -339,8 +372,12 @@ def _append_urls(packages, old_version, new_version):
 
 
 def RunSteps(api, project, manifest, remote, import_in, packages,
-             debug_symbol_attribute, debug_symbol_gcs_buckets, lockfiles,
-             dry_run, tag, ref, owners, test_multipliers):
+             packages_requiring_ref, debug_symbol_attribute,
+             debug_symbol_gcs_buckets, lockfiles, dry_run, tag, ref, owners,
+             test_multipliers):
+  assert set(packages_requiring_ref).issubset(packages), (
+      '`packages_requiring_ref` must be a subset of `packages`')
+
   with api.context(infra_steps=True):
     if owners:
       owners_step = api.step('owners', None)
@@ -354,7 +391,7 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
   project_dir = api.path['start_dir'].join(*project.split('/'))
 
   with api.step.nest('find common tag'):
-    version = find_common_tag(api, packages, tag, ref)
+    version = find_common_tag(api, packages, packages_requiring_ref, tag, ref)
 
   with api.context(cwd=project_dir):
     changes = api.jiri.edit_manifest(
@@ -517,6 +554,11 @@ def GenTests(api):
         backtracked=backtracked,
     )
 
+  # Use this to assert that no commit is made, and thus that no roll CL is
+  # created.
+  def assert_no_roll():
+    return api.post_process(DoesNotRunRE, 'commit')
+
   # yapf: disable
   yield (
       api.status_check.test('default_with_multipliers')
@@ -579,7 +621,46 @@ def GenTests(api):
   )
 
   yield (
+      api.status_check.test('packages_requiring_ref')
+      + default_properties
+      + api.properties(packages_requiring_ref=['pkgA', 'pkgB'])
+      + cipd_describe('pkgA', instance_id='A2', tags=['version:1'])
+      + cipd_describe('pkgB', instance_id='B2', tags=['version:1'])
+      + cipd_describe('pkgC', instance_id='C1', tags=['version:1'])
+      + api.auto_roller.success_step_data()
+      + api.buildbucket.ci_build(builder='tools-roller')
+  )
+
+  yield (
+      # If there aren't any tags shared by all `ref` instances of the
+      # `packages_requiring_ref` packages, then there's no valid tag that
+      # we can pin the package to, so the build should fail.
+      api.status_check.test('inconsistent_packages_requiring_ref', status='failure')
+      + default_properties
+      + api.properties(packages_requiring_ref=['pkgA', 'pkgB'])
+      + cipd_describe('pkgA', instance_id='A2', tags=['version:1'])
+      + cipd_describe('pkgB', instance_id='B2', tags=['version:2'])
+      + assert_no_roll()
+  )
+
+  yield (
+      # The packages requiring `ref` share a tag, but the other package doesn't
+      # have any instance with that tag. So we should abort rather than
+      # backtracking, since pkgA and pkgB MUST be pinned to the `ref`
+      # instances.
+      api.status_check.test('cant_use_required_ref', status='failure')
+      + assert_no_roll()
+      + default_properties
+      + api.properties(packages_requiring_ref=['pkgA', 'pkgB'])
+      + cipd_describe('pkgA', instance_id='A2', tags=['version:2'])
+      + cipd_describe('pkgB', instance_id='B2', tags=['version:2'])
+      + cipd_describe('pkgC', instance_id='301', tags=['version:1'])
+      + cipd_search('pkgC', tag='version:2', instances=[])
+  )
+
+  yield (
       api.status_check.test('inconsistent_versions', status='failure')
+      + assert_no_roll()
       + default_properties
 
       # These two packages share a version tag; all good so far.
