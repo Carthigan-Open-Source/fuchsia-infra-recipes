@@ -26,7 +26,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
        unprovided, the default GCS URL will be constructed.
     """
     assert self.gcs_bucket and self.uuid
-    path = '%s/%s/repository' % (self.gcs_bucket, self.uuid)
+    path = '%s/builds/%s/repository' % (self.gcs_bucket, self.uuid)
     if host:
       return 'http://%s/%s' % (host, path)
     return 'gs://%s' % path
@@ -52,7 +52,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
        default GCS URL will be constructed.
     """
     assert self.gcs_bucket and self.uuid
-    path = '%s/%s/images' % (self.gcs_bucket, self.uuid)
+    path = '%s/builds/%s/images' % (self.gcs_bucket, self.uuid)
     if host:
       return 'http://%s/%s' % (host, path)
     return 'gs://%s' % path
@@ -71,13 +71,16 @@ class ArtifactsApi(recipe_api.RecipeApi):
     """
     assert self.gcs_bucket and self.uuid
     self.m.step(
-        step_name, [
+        step_name,
+        [
             build.tool('artifactory'),
             'up',
             '-bucket',
             self.gcs_bucket,
             '-uuid',
-            self.uuid,
+            # TODO(fxb/47901): Remove this builds/ prefix once artifactory
+            # uploads to builds/ by default.
+            'builds/' + self.uuid,
             build.fuchsia_build_dir,
         ],
         infra_step=True,
