@@ -93,6 +93,13 @@
     "name": "find common tag"
   },
   {
+    "cmd": [],
+    "name": "find common tag.pkgA",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "describe",
@@ -102,9 +109,10 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "find common tag.cipd describe pkgA",
+    "name": "find common tag.pkgA.cipd describe pkgA",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_SUMMARY_TEXT@\nversion:2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
@@ -134,6 +142,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "find common tag.pkgB",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "describe",
@@ -143,9 +158,10 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "find common tag.cipd describe pkgB",
+    "name": "find common tag.pkgB.cipd describe pkgB",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_SUMMARY_TEXT@\nversion:2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
@@ -175,6 +191,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "find common tag.pkgC",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "describe",
@@ -184,9 +207,10 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "find common tag.cipd describe pkgC",
+    "name": "find common tag.pkgC.cipd describe pkgC",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_SUMMARY_TEXT@\nversion:2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
@@ -216,6 +240,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "find common tag.pkgX/debug",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "describe",
@@ -225,9 +256,10 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "find common tag.cipd describe pkgX/debug",
+    "name": "find common tag.pkgX/debug.cipd describe pkgX/debug",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_SUMMARY_TEXT@\nversion:2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
@@ -257,6 +289,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "find common tag.pkgY/debug",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "cipd",
       "describe",
@@ -266,9 +305,10 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "name": "find common tag.cipd describe pkgY/debug",
+    "name": "find common tag.pkgY/debug.cipd describe pkgY/debug",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_SUMMARY_TEXT@\nversion:2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
