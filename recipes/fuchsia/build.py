@@ -175,10 +175,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
 
   if spec.debug_symbol_gcs_bucket:
     build.upload_debug_symbols(
-        debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
-        gcs_bucket=spec.gcs_bucket if spec.build.upload_results else None,
-        namespace=parent_id,
-    )
+        debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket)
 
   # TODO(garymm): assert spec.gcs_bucket set if upload_results set.
   if spec.gcs_bucket and spec.build.upload_results:

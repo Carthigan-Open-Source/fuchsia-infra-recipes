@@ -2043,31 +2043,10 @@
       "debug-symbols",
       "-j",
       "500",
-      "-upload-record",
-      "[CLEANUP]/debug-binaries.txt",
       "[START_DIR]/fuchsia"
     ],
     "infra_step": true,
     "name": "upload debug symbols"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[CLEANUP]/debug-binaries.txt",
-      "gs://fuchsia-infra/builds/not-a-number/debug-binaries.txt"
-    ],
-    "infra_step": true,
-    "name": "upload debug-binaries.txt to fuchsia-infra",
-    "~followup_annotations": [
-      "@@@STEP_LINK@debug-binaries.txt@https://storage.cloud.google.com/fuchsia-infra/builds/not-a-number/debug-binaries.txt@@@"
-    ]
   },
   {
     "cmd": [],

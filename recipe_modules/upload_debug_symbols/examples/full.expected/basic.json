@@ -6,8 +6,6 @@
       "test-bucket",
       "-j",
       "500",
-      "-upload-record",
-      "path/to/record.txt",
       "[START_DIR]/path/to/.build-id"
     ],
     "infra_step": true,

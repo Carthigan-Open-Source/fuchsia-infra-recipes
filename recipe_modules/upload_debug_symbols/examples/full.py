@@ -17,7 +17,6 @@ def RunSteps(api):
       build_id_dirs=[
           api.path['start_dir'].join('path/to/.build-id'),
       ],
-      record='path/to/record.txt',
   )
 
 

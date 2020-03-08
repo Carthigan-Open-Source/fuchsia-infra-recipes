@@ -213,8 +213,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
     pass
 
   if debug_symbol_gcs_bucket:
-    build.upload_debug_symbols(
-        debug_symbol_gcs_bucket=debug_symbol_gcs_bucket, gcs_bucket=gcs_bucket)
+    build.upload_debug_symbols(debug_symbol_gcs_bucket=debug_symbol_gcs_bucket)
   if gcs_bucket:
     build.upload_results(
         gcs_bucket=gcs_bucket,
