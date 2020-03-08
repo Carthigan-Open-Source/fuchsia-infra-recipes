@@ -137,7 +137,7 @@
       "-remote-branch",
       "master",
       "third_party/ffmpeg",
-      "http://fuchsia.googlesource.com/integration"
+      "https://fuchsia.googlesource.com/integration"
     ],
     "name": "checkout.jiri import",
     "~followup_annotations": [
