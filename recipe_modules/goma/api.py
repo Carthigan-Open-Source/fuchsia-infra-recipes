@@ -31,7 +31,7 @@ class GomaApi(recipe_api.RecipeApi):
     self._jsonstatus = None
 
     self._deps_cache = goma_properties.get('deps_cache', True)
-    self._local_output_cache = goma_properties.get('local_output_cache', False)
+    self._local_output_cache = goma_properties.get('local_output_cache', True)
 
   @property
   def json_path(self):

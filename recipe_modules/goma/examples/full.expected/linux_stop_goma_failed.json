@@ -123,6 +123,7 @@
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
+      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
     "infra_step": true,
@@ -164,6 +165,7 @@
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
+      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
     "name": "post_goma.goma_jsonstatus",
@@ -193,6 +195,7 @@
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
+      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
     "name": "post_goma.goma_stats",
@@ -211,6 +214,7 @@
       "GOMA_CACHE_DIR": "[CACHE]/goma",
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
+      "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_1"
     },
     "name": "post_goma.stop_goma",
