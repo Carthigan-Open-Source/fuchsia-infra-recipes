@@ -242,7 +242,8 @@ def run_test_steps(api, orchestration_inputs, spec):
             spec.debug_symbol_gcs_bucket,
             spec.test.device_type,
             orchestration_inputs,
-            max_attempts=spec.test.max_attempts)
+            max_attempts=spec.test.max_attempts,
+            rerun_budget_secs=spec.test.rerun_budget_secs)
     ]
 
   all_results = []

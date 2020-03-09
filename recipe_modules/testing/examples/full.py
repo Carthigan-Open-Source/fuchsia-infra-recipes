@@ -181,6 +181,7 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
           device_type,
           orchestration_inputs,
           max_attempts=test_spec.max_attempts,
+          rerun_budget_secs=spec.test.rerun_budget_secs,
       )
       all_results = api.testing.final_results([testing_task])
 
@@ -706,6 +707,31 @@ def GenTests(api):
           ),
           api.testing.test_step_data(
               shard_name='fuchsia-0000', iteration=0, failure=True),
+      ]
+  ) + (
+      # One less than rerun_budget_secs. Should result in the
+      # testing task being run exactly once.
+      api.time.step(99))
+
+  yield test(
+      'rerun_deprecated',
+      expect_failure=True,
+      properties={
+          'test_in_shards': False,
+          'rerun_budget_secs': 100,
+      },
+      steps=[
+          api.testing.task_retry_step_data(
+              [
+                  api.swarming.task_result(
+                      id='0',
+                      name='all tests',
+                      outputs=['output.fs'],
+                  ),
+              ],
+              iteration=0,
+          ),
+          api.testing.test_step_data(iteration=0, failure=True),
       ]
   ) + (
       # One less than rerun_budget_secs. Should result in the

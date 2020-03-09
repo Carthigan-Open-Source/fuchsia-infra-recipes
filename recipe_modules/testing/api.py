@@ -907,7 +907,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                       device_type,
                       orchestration_inputs,
                       overwrite_summary=True,
-                      max_attempts=0):
+                      max_attempts=0,
+                      rerun_budget_secs=None):
     """Tests a Fuchsia build on the specified device with retries.
 
     Expects the build and artifacts to be at the same place they were at
@@ -924,19 +925,40 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         TODO(fxb/10410): remove this entirely after fuchsia_perf is dead.
       max_attempts (int): The tests will be run repeatedly until either
         max_attempts is hit or all tests pass.
+      rerun_budget_secs (int): Will run tests repeatedly until this budget is
+        consumed. If set, max_attempts is ignored.
 
     Returns:
       A swarming_retry.Task representing completed testing swarming tasks.
     """
-    task = DeprecatedTask(self.m, debug_symbol_gcs_bucket, device_type,
-                          orchestration_inputs, overwrite_summary)
+    present = True
+    launch_deadline_time = None
+    if rerun_budget_secs:
+      # If we have a rerun deadline, we want to run the tests as many times as
+      # possible within that time regardless of whether the tasks pass or fail,
+      # so we don't care about setting a max number of attempts.
+      max_attempts = float('inf')
+      # Presenting results is currently slow due to inefficiencies in
+      # the recipe engine. For builds that have rerun_budget_secs enabled,
+      # we only care about consuming the data after it's been uploaded, not
+      # from the Milo build page, so skip presentation.
+      present = False
+      launch_deadline_time = self.m.time.time() + rerun_budget_secs
+    task = DeprecatedTask(
+        self.m,
+        debug_symbol_gcs_bucket,
+        device_type,
+        orchestration_inputs,
+        overwrite_summary,
+        launch_deadline_time=launch_deadline_time)
     self._swarming_retry_tasks = [task]
     self.m.swarming_retry.run_tasks(
         tasks=[task],
         collect_output_dir=self.m.path.mkdtemp('swarming'),
         max_attempts=max_attempts,
     )
-    self.m.swarming_retry.present_tasks(tasks=self._swarming_retry_tasks)
+    if present:
+      self.m.swarming_retry.present_tasks(tasks=self._swarming_retry_tasks)
     return task
 
   def deprecated_test_async(self,
@@ -994,8 +1016,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         as failed.
       orchestration_inputs (TestOrchestrationInputs): Build artifacts needed
         for testing.
-      rerun_budget_secs (int): Will run tests repeatedly until this budget is consumed.
-        If set, max_attempts is ignored.
+      rerun_budget_secs (int): Will run tests repeatedly until this budget is.
+        consumed. If set, max_attempts is ignored.
 
 
     Returns:
