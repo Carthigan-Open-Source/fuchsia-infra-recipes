@@ -2317,7 +2317,7 @@
       "/path/to/tmp/json",
       "copy",
       "output",
-      "[CLEANUP]/swarming_tmp_4/0/benchmark.catapult_json"
+      "[CLEANUP]/swarming_tmp_3/benchmark.catapult_json"
     ],
     "infra_step": true,
     "name": "save catapult output for benchmark.catapult_json",
@@ -2339,7 +2339,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"output_file\": \"benchmark.catapult_json\", \"name\": \"benchmark.catapult_json\", \"result\": \"PASS\"}]}",
-      "[CLEANUP]/swarming_tmp_4/0/summary.json"
+      "[CLEANUP]/swarming_tmp_3/summary.json"
     ],
     "infra_step": true,
     "name": "upload all tests test results.write summary.json",
@@ -2396,7 +2396,7 @@
       "-m",
       "rsync",
       "-r",
-      "[CLEANUP]/swarming_tmp_4/0",
+      "[CLEANUP]/swarming_tmp_3",
       "gs://###fuchsia-build###/builds/8945511751514863184/all tests/0"
     ],
     "infra_step": true,
@@ -2414,14 +2414,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "glob",
-      "[CLEANUP]/swarming_tmp_4/0",
+      "[CLEANUP]/swarming_tmp_3",
       "*.catapult_json"
     ],
     "infra_step": true,
     "name": "upload all tests test results.locate catapult files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@glob@[CLEANUP]/swarming_tmp_4/0/benchmark.catapult_json@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/swarming_tmp_3/benchmark.catapult_json@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -2475,7 +2475,7 @@
       "https://chromeperf.appspot.com",
       "-timeout",
       "60s",
-      "[CLEANUP]/swarming_tmp_4/0/benchmark.catapult_json"
+      "[CLEANUP]/swarming_tmp_3/benchmark.catapult_json"
     ],
     "infra_step": true,
     "name": "upload all tests test results.upload benchmark.catapult_json.catapult upload",
@@ -2495,7 +2495,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_4/0/serial.txt",
+      "[CLEANUP]/swarming_tmp_3/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,

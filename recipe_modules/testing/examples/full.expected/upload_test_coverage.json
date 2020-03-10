@@ -1689,7 +1689,7 @@
       "/path/to/tmp/json",
       "copy",
       "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//a/b/c:hello_test(//toolchain)\", \"output_file\": \"hello.out\", \"name\": \"fuchsia-pkg://fuchsia.com/hello\", \"result\": \"PASS\"}, {\"gn_label\": \"//a/b/c:goodbye_test(//toolchain)\", \"output_file\": \"goodbye.out\", \"name\": \"fuchsia-pkg://fuchsia.com/goodbye\", \"result\": \"PASS\"}]}",
-      "[CLEANUP]/swarming_tmp_3/0/summary.json"
+      "[CLEANUP]/swarming_tmp_2/summary.json"
     ],
     "infra_step": true,
     "name": "upload all tests test results.write summary.json",
@@ -1746,7 +1746,7 @@
       "-m",
       "rsync",
       "-r",
-      "[CLEANUP]/swarming_tmp_3/0",
+      "[CLEANUP]/swarming_tmp_2",
       "gs://fuchsia-build/builds/8945511751514863184/all tests/0"
     ],
     "infra_step": true,
@@ -1823,7 +1823,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/0/serial.txt",
+      "[CLEANUP]/swarming_tmp_2/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
