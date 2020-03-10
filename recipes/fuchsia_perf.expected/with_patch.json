@@ -2391,7 +2391,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/serial.txt",
+      "[CLEANUP]/swarming_tmp_4/0/serial.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
