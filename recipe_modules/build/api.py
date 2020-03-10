@@ -152,10 +152,6 @@ class FuchsiaBuildResults(object):
     return self._fuchsia_build_dir
 
   @property
-  def tests_file(self):
-    return self._fuchsia_build_dir.join(TESTS_JSON)
-
-  @property
   def ids(self):
     return self._fuchsia_build_dir.join('ids.txt')
 

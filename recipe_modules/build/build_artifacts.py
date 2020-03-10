@@ -3,10 +3,7 @@
 # found in the LICENSE file.
 
 import collections
-import copy
 import itertools
-import os
-from collections import namedtuple
 
 # A simple container for associating a shard with a swarming task request. We
 # need this to be able to match up the summary.json produced by the task with
@@ -35,7 +32,7 @@ class TestOrchestrationInputs(object):
   # IsolatedLayout describes the directory structure to use when isolating
   # TestOrchestrationInputs. Equivalent layouts must be used to isolate
   # and download.
-  IsolatedLayout = namedtuple(
+  IsolatedLayout = collections.namedtuple(
       'IsolatedLayout',
       (
           'covargs',
@@ -47,9 +44,7 @@ class TestOrchestrationInputs(object):
           'shards',
           'symbolize_tool',
           'task_requests',
-          # TODO(garymm,joshuaseaton): Once deprecated testing codepath is eliminated we
-          # can remove the tests file from this class.
-          'tests'),
+      ),
   )
 
   DEFAULT_ISOLATED_LAYOUT = IsolatedLayout(
@@ -62,11 +57,10 @@ class TestOrchestrationInputs(object):
       shards='shards.json',
       symbolize_tool='symbolize_tool',
       task_requests='task_requests.json',
-      tests='tests.json',
   )
 
   def __init__(self, covargs, ids, llvm_cov, llvm_profdata, llvm_symbolizer,
-               minfs, symbolize_tool, shard_requests, tests_file):
+               minfs, symbolize_tool, shard_requests):
     # TODO(garymm): Take in an API object here rather than in the
     # member functions, and hide this constructor behind a function
     # in build/api.py. That will prevent the calling recipes from
@@ -81,7 +75,6 @@ class TestOrchestrationInputs(object):
     self.minfs = minfs
     self.symbolize_tool = symbolize_tool
     self.shard_requests = shard_requests
-    self.tests_file = tests_file
     self._layout = self.DEFAULT_ISOLATED_LAYOUT
     self._shards_file = None
     self._task_requests_file = None
@@ -92,8 +85,7 @@ class TestOrchestrationInputs(object):
         build_results.tool('covargs'), build_results.ids,
         build_results.tool('llvm-cov'), build_results.tool('llvm-profdata'),
         build_results.llvm_symbolizer, build_results.minfs,
-        build_results.tool('symbolize'), shard_requests,
-        build_results.tests_file)
+        build_results.tool('symbolize'), shard_requests)
 
   @classmethod
   def download(cls, api, isolated_hash):
@@ -190,8 +182,9 @@ class TestOrchestrationInputs(object):
           download_dir.join(self._layout.llvm_profdata),
           download_dir.join(self._layout.llvm_symbolizer),
           download_dir.join(self._layout.minfs),
-          download_dir.join(self._layout.symbolize_tool), shard_requests,
-          download_dir.join(self._layout.tests))
+          download_dir.join(self._layout.symbolize_tool),
+          shard_requests,
+      )
 
     def isolate(self, inputs):
       """Isolates BuildArtifacts according to this Isolator's layout.
@@ -263,8 +256,4 @@ class TestOrchestrationInputs(object):
       symlink_tree.register_link(
           linkname=root.join(layout.task_requests),
           target=inputs._task_requests_file,
-      )
-      symlink_tree.register_link(
-          linkname=root.join(layout.tests),
-          target=inputs.tests_file,
       )
