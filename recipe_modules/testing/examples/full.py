@@ -220,10 +220,9 @@ def GenTests(api):
     return api.testing.test(*args, **kwargs) + api.step_data(
         'read images', api.build.mock_image_manifest())
 
-  # TODO(garymm): Rename tests 'isolated' to 'deprecated'.
-  # Test cases for running Fuchsia tests as a swarming task.
+  # Test cases for deprecated testing functions.
   yield test(
-      'isolated_tests_no_json',
+      'deprecated_tests_no_json',
       status='failure',
       # Test a missing summary.json file. Clear the default steps and manage
       # them manually to avoid providing the file, which is usually done by the
@@ -242,14 +241,14 @@ def GenTests(api):
                                            iteration=1),
       ])
   yield test(
-      'isolated_test_device_no_pave',
+      'deprecated_test_device_no_pave',
       properties={
           'device_type': 'Intel NUC Kit NUC6i3SYK',
           'pave': False,
       },
   )
   yield test(
-      'isolated_tests_test_failure',
+      'deprecated_tests_test_failure',
       expect_failure=True,  # Failure steps injected below.
       steps=[
           api.testing.task_retry_step_data([
@@ -275,7 +274,7 @@ def GenTests(api):
   # TODO(garymm): Can I delete this test without loss of coverage
   # now that we don't expect it to raise infra failure?
   yield test(
-      'isolated_tests_no_resource',
+      'deprecated_tests_no_resource',
       expect_failure=True,  # Failure step injected below.
       steps=[
           api.testing.task_retry_step_data(
@@ -300,7 +299,7 @@ def GenTests(api):
           ),
       ])
   yield test(
-      'isolated_tests_kernel_panic',
+      'deprecated_tests_kernel_panic',
       expect_failure=True,  # Failure step injected below.
       steps=[
           api.testing.task_retry_step_data(
