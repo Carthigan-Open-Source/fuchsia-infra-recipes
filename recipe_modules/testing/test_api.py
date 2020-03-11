@@ -54,7 +54,6 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
       if not expect_failure:
         task_result = self.task_result(on_device)
         extra_steps.append(self.task_retry_step_data([task_result]))
-        extra_steps.append(self.tests_json_data())
         extra_steps.append(self.test_step_data())
 
     # Assemble the return value.
@@ -245,14 +244,3 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         }
     })
     return output_dir_contents
-
-  def tests_json_data(self, shard_name=None, iteration=0, tests=None):
-    """Mock the contents of the tests.json file.
-
-    This is only valid for non-sharded tests, since sharded tests don't read
-    the tests.json file directly.
-    """
-    step_name = 'launch/collect.%d.process results.read tests.json' % iteration
-    if tests is None:
-      tests = self.m.testing_requests.EXAMPLE_TESTS_JSON
-    return self.step_data(step_name, self.m.file.read_json(tests))

@@ -222,7 +222,6 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
       device_type,
       orchestration_inputs,
       max_attempts=1,  # Don't retry tests in case of failures.
-      overwrite_summary=False,
   )
   assert len(testing_task.attempts) == 1, '%d != 1' % len(testing_task.attempts)
   test_results = testing_task.attempts[0].test_results

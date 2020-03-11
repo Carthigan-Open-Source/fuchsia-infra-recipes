@@ -262,8 +262,6 @@ def GenTests(api):
                   id='1', name='all tests', outputs=['output.fs'])
           ],
                                            iteration=1),
-          api.testing.tests_json_data(iteration=0),
-          api.testing.tests_json_data(iteration=1),
           api.testing.test_step_data(failure=True, iteration=0),
           api.testing.test_step_data(failure=True, iteration=1),
           api.step_data(
@@ -579,6 +577,7 @@ def GenTests(api):
                       'test': {
                           'path': 'host_x64/foo_test',
                           'name': 'foo_test (%i)' % (i + 1),
+                          'package_url': 'fuchsia-pkg://fuchsia.com/foo_test',
                       },
                   } for i in range(5)
               ]),
@@ -749,8 +748,5 @@ def GenTests(api):
       steps=[
           api.step_data('trigger', api.swarming.trigger(['all tests'])),
           api.testing.task_step_data([task_result]),
-          api.step_data(
-              'process results.read tests.json',
-              api.file.read_json(api.testing_requests.EXAMPLE_TESTS_JSON)),
           api.testing.test_step_data(base_name='process results')
       ])

@@ -39,19 +39,12 @@ class FuchsiaTestResults(object):
     symbolizer_json_output (Path or None): The path to the json trigger
       information produced by the symbolizer.
     env_name (str): The name of the task that ran these tests.
-    tests (seq(testsharder.Test)): The tests that this task was instructed
-      to run (as opposed to the results of the tests that this task *did*
-      run, which are enumerated in `summary`).
     legacy_qemu (bool): Whether these tests were run using QEMU with
       runtests (no ssh).
     api (RecipeApi): The api to use for accessing recipe modules from this
       object.
     symbolizer_output (Path or None): The path to the symbolized log file
       produced by running these tests.
-    overwrite_summary (bool): Whether to set the "name" and "gn_label" fields
-      in the summary.json produced by these tests using the corresponding
-      values from the input tests.json. Only affects legacy QEMU tests.
-      (Solely for backwards compatibility with fuchsia_perf.)
   """
 
   from_fuchsia = attr.ib(type=bool)
@@ -60,12 +53,9 @@ class FuchsiaTestResults(object):
   swarming_task_id = attr.ib(type=str)
   symbolizer_json_output = attr.ib(type=Path)
   _env_name = attr.ib(type=str)
-  _tests = attr.ib(type=testsharder_api.Test)
   _legacy_qemu = attr.ib(type=bool)
   _api = attr.ib(type=recipe_api.RecipeApi)
   _symbolizer_output = attr.ib(None, type=Path)
-  # TODO(fxb/10410): Get rid of overwrite_summary after fuchsia_perf is dead.
-  _overwrite_summary = attr.ib(True, type=bool)
 
   # A mapping of relative paths to files in the results_dir containing
   # stdout+stderr data to strings containing those contents.
@@ -123,38 +113,12 @@ class FuchsiaTestResults(object):
       return {}
 
     try:
-      summary = self._api.file.read_json('read %s' % TEST_SUMMARY_JSON,
-                                         summary_path)
+      return self._api.file.read_json('read %s' % TEST_SUMMARY_JSON,
+                                      summary_path)
     except ValueError as e:  # pragma: no cover
       # TODO(olivernewman): JSONDecodeError in python >=3.5
       raise self._api.step.StepFailure('Invalid %s: %s' %
                                        (TEST_SUMMARY_JSON, e.args[0]))
-
-    if not self._overwrite_summary or not self._legacy_qemu:
-      return summary
-    # We want all Fuchsia tests to have the package URL in the name field. But
-    # legacy QEMU tests set "name" to be the test install path (since the test
-    # list sent to QEMU is a list of paths). So overwrite the "name" field to
-    # be the package URL instead.
-    # Also set "gn_label", which doesn't automatically get passed through from
-    # tests.json.
-    # TODO(garymm,joshuaseaton): Once deprecated testing code path is removed,
-    # self._legacy_qemu will always be False and we can remove this logic.
-    tests_by_path = {test.path: test for test in self._tests}
-    for summary_test in summary['tests']:
-      path = summary_test['name']
-      # Some zircon tests get run even though they don't show up in tests.json.
-      # TODO(olivernewman): After build unification is complete we can assume
-      # that every test in summary.json will have a corresponding entry in
-      # tests.json, so get rid of this check and update every summary test.
-      if path in tests_by_path:
-        test = tests_by_path[path]
-        assert test.package_url
-        summary_test.update(
-            name=test.package_url,
-            gn_label=test.label,
-        )
-    return summary
 
   def present_tests(self, show_failures_in_red, show_passed):
     for test in self.failed_tests:
@@ -265,14 +229,12 @@ class FuchsiaTestResults(object):
 class Task(swarming_retry_api.TriggeredTask):
 
   def __init__(self, api, name, request, targets_fuchsia, symbolize_tool,
-               llvm_symbolizer, tests, debug_symbol_gcs_bucket, *args,
-               **kwargs):
+               llvm_symbolizer, debug_symbol_gcs_bucket, *args, **kwargs):
     super(Task, self).__init__(
         api=api, name=name, request=request, *args, **kwargs)
     self._targets_fuchsia = targets_fuchsia
     self._symbolize_tool = symbolize_tool
     self._llvm_symbolizer = llvm_symbolizer
-    self._tests = tests
     self._debug_symbol_gcs_bucket = debug_symbol_gcs_bucket
 
     # Test shards with the 'multiplied:' prefix come from
@@ -389,7 +351,6 @@ class Task(swarming_retry_api.TriggeredTask):
         swarming_task_id=attempt.task_id,
         symbolizer_json_output=attempt.symbolizer_json_output,
         env_name=result.name,
-        tests=self._tests,
         legacy_qemu=False,
         api=self._api,
         symbolizer_output=attempt.symbolizer_output,
@@ -529,7 +490,7 @@ class Task(swarming_retry_api.TriggeredTask):
 class DeprecatedTask(swarming_retry_api.TriggeredTask):
 
   def __init__(self, api, debug_symbol_gcs_bucket, device_type,
-               orchestration_inputs, overwrite_summary, **kwargs):
+               orchestration_inputs, **kwargs):
     assert len(orchestration_inputs.shard_requests) == 1
     task_request = orchestration_inputs.shard_requests[0].task_request
     super(DeprecatedTask, self).__init__(
@@ -537,7 +498,6 @@ class DeprecatedTask(swarming_retry_api.TriggeredTask):
     self._debug_symbol_gcs_bucket = debug_symbol_gcs_bucket
     self._device_type = device_type
     self._orchestration_inputs = orchestration_inputs
-    self._overwrite_summary = overwrite_summary
     self._output_dir = api.path.mkdtemp('swarming')
 
   def process_result(self):
@@ -611,26 +571,16 @@ class DeprecatedTask(swarming_retry_api.TriggeredTask):
           directory=test_results_dir,
       )
 
-      test_list = self._api.file.read_json(
-          'read tests.json',
-          self._orchestration_inputs.tests_file,
-          test_data=[])
-      tests = [
-          self._api.testsharder.Test.from_jsonish(t['test']) for t in test_list
-      ]
-
     test_results = FuchsiaTestResults(
         from_fuchsia=True,
         results_dir=test_results_dir,
         swarming_task_id=result.id,
         symbolizer_json_output=symbolizer_json_output,
         env_name=result.name,
-        tests=tests,
         legacy_qemu=self._api.emu.is_emulator_type(self._device_type),
         api=self._api,
         symbolizer_output=symbolizer_output,
         output_dir=self._output_dir,
-        overwrite_summary=self._overwrite_summary,
     )
     attempt.test_results = test_results
     if not test_results.summary:
@@ -776,7 +726,6 @@ class _ShardedTestRunner(object):
               request=task_request,
               symbolize_tool=symbolize_tool,
               llvm_symbolizer=llvm_symbolizer,
-              tests=shard_request.shard.tests,
               debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
               targets_fuchsia=targets_fuchsia,
               launch_deadline_time=launch_deadline_time,
@@ -906,7 +855,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                       debug_symbol_gcs_bucket,
                       device_type,
                       orchestration_inputs,
-                      overwrite_summary=True,
                       max_attempts=0,
                       rerun_budget_secs=None):
     """Tests a Fuchsia build on the specified device with retries.
@@ -919,10 +867,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       device_type (str): Used as swarming device_type dimension.
       orchestration_inputs (TestOrchestrationInputs): the bits of data
           needed to orchestrate testing.
-      overwrite_summary (bool): Whether to overwrite the name and label
-        fields in summary.json based on tests.json. This should *only* be
-        used by fuchsia_perf; do NOT add any new dependencies on this.
-        TODO(fxb/10410): remove this entirely after fuchsia_perf is dead.
       max_attempts (int): The tests will be run repeatedly until either
         max_attempts is hit or all tests pass.
       rerun_budget_secs (int): Will run tests repeatedly until this budget is
@@ -949,7 +893,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         debug_symbol_gcs_bucket,
         device_type,
         orchestration_inputs,
-        overwrite_summary,
         launch_deadline_time=launch_deadline_time)
     self._swarming_retry_tasks = [task]
     self.m.swarming_retry.run_tasks(
@@ -980,12 +923,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       A function that, when invoked, waits for the tests to complete and
       returns a `FuchsiaTestResults` object representing the completed test.
     """
-    task = DeprecatedTask(
-        self.m,
-        debug_symbol_gcs_bucket,
-        device_type,
-        orchestration_inputs,
-        overwrite_summary=False)
+    task = DeprecatedTask(self.m, debug_symbol_gcs_bucket, device_type,
+                          orchestration_inputs)
     self._swarming_retry_tasks = [task]
     task.launch()
     return task.collect_and_process

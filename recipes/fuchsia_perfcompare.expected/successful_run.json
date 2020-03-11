@@ -4000,25 +4000,6 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/out/default/tests.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 1 of 2.process results.read tests.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@tests.json@[]@@@",
-      "@@@STEP_LOG_END@tests.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
       "[CLEANUP]/test_results/target/0/summary.json",
       "/path/to/tmp/"
     ],
@@ -4236,25 +4217,6 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/0/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/fuchsia/out/default/tests.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 2 of 2.process results.read tests.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@tests.json@[]@@@",
-      "@@@STEP_LOG_END@tests.json@@@"
     ]
   },
   {
@@ -4507,25 +4469,6 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/out/default/tests.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 1 of 2.process results.read tests.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@tests.json@[]@@@",
-      "@@@STEP_LOG_END@tests.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
       "[CLEANUP]/test_results/target/0/summary.json",
       "/path/to/tmp/"
     ],
@@ -4743,25 +4686,6 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@listdir@[CLEANUP]/test_results/target/0/summary.json@@@",
       "@@@STEP_LOG_END@listdir@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/fuchsia/out/default/tests.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 2 of 2.process results.read tests.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@tests.json@[]@@@",
-      "@@@STEP_LOG_END@tests.json@@@"
     ]
   },
   {

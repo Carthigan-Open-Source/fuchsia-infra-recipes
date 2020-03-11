@@ -1439,14 +1439,12 @@
       "@@@STEP_LOG_LINE@summary.json@  }, @@@",
       "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//a/b/c:hello_test(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"fuchsia-pkg://fuchsia.com/hello\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"/pkgfs/packages/path/to/hello\", @@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"hello.out\", @@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    }, @@@",
       "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//a/b/c:goodbye_test(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"fuchsia-pkg://fuchsia.com/goodbye\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"/pkgfs/packages/path/to/goodbye\", @@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"goodbye.out\", @@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    }@@@",
@@ -1569,25 +1567,6 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/default/tests.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.read tests.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@tests.json@[{\"test\": {\"package_url\": \"fuchsia-pkg://fuchsia.com/hello\", \"path\": \"/pkgfs/packages/path/to/hello\", \"os\": \"fuchsia\", \"name\": \"hello\", \"label\": \"//a/b/c:hello_test(//toolchain)\"}}, {\"test\": {\"package_url\": \"fuchsia-pkg://fuchsia.com/goodbye\", \"path\": \"/pkgfs/packages/path/to/goodbye\", \"os\": \"fuchsia\", \"name\": \"goodbye\", \"label\": \"//a/b/c:goodbye_test(//toolchain)\"}}]@@@",
-      "@@@STEP_LOG_END@tests.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
       "[CLEANUP]/test_results/target/0/summary.json",
       "/path/to/tmp/"
     ],
@@ -1630,7 +1609,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.failed: fuchsia-pkg://fuchsia.com/hello",
+    "name": "launch/collect.0.process results.failed: /pkgfs/packages/path/to/hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@stdio@output@@@",
@@ -1650,7 +1629,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.failed: fuchsia-pkg://fuchsia.com/goodbye",
+    "name": "launch/collect.0.process results.failed: /pkgfs/packages/path/to/goodbye",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@stdio@output@@@",
@@ -1789,14 +1768,12 @@
       "@@@STEP_LOG_LINE@summary.json@  }, @@@",
       "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//a/b/c:hello_test(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"fuchsia-pkg://fuchsia.com/hello\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"/pkgfs/packages/path/to/hello\", @@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"hello.out\", @@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    }, @@@",
       "@@@STEP_LOG_LINE@summary.json@    {@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//a/b/c:goodbye_test(//toolchain)\", @@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"fuchsia-pkg://fuchsia.com/goodbye\", @@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"name\": \"/pkgfs/packages/path/to/goodbye\", @@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_file\": \"goodbye.out\", @@@",
       "@@@STEP_LOG_LINE@summary.json@      \"result\": \"FAIL\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    }@@@",
@@ -1919,25 +1896,6 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/out/default/tests.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.process results.read tests.json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@tests.json@[{\"test\": {\"package_url\": \"fuchsia-pkg://fuchsia.com/hello\", \"path\": \"/pkgfs/packages/path/to/hello\", \"os\": \"fuchsia\", \"name\": \"hello\", \"label\": \"//a/b/c:hello_test(//toolchain)\"}}, {\"test\": {\"package_url\": \"fuchsia-pkg://fuchsia.com/goodbye\", \"path\": \"/pkgfs/packages/path/to/goodbye\", \"os\": \"fuchsia\", \"name\": \"goodbye\", \"label\": \"//a/b/c:goodbye_test(//toolchain)\"}}]@@@",
-      "@@@STEP_LOG_END@tests.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
       "[CLEANUP]/test_results/target/1/summary.json",
       "/path/to/tmp/"
     ],
@@ -1980,7 +1938,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.1.process results.failed: fuchsia-pkg://fuchsia.com/hello",
+    "name": "launch/collect.1.process results.failed: /pkgfs/packages/path/to/hello",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@stdio@output@@@",
@@ -2000,7 +1958,7 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.1.process results.failed: fuchsia-pkg://fuchsia.com/goodbye",
+    "name": "launch/collect.1.process results.failed: /pkgfs/packages/path/to/goodbye",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@stdio@output@@@",
@@ -2075,14 +2033,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//a/b/c:hello_test(//toolchain)\", \"output_file\": \"hello.out\", \"name\": \"fuchsia-pkg://fuchsia.com/hello\", \"result\": \"FAIL\"}, {\"gn_label\": \"//a/b/c:goodbye_test(//toolchain)\", \"output_file\": \"goodbye.out\", \"name\": \"fuchsia-pkg://fuchsia.com/goodbye\", \"result\": \"FAIL\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"output_file\": \"hello.out\", \"name\": \"/pkgfs/packages/path/to/hello\", \"result\": \"FAIL\"}, {\"output_file\": \"goodbye.out\", \"name\": \"/pkgfs/packages/path/to/goodbye\", \"result\": \"FAIL\"}]}",
       "[CLEANUP]/swarming_tmp_2/summary.json"
     ],
     "infra_step": true,
     "name": "upload all tests test results.write summary.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"gn_label\": \"//a/b/c:hello_test(//toolchain)\", \"output_file\": \"hello.out\", \"name\": \"fuchsia-pkg://fuchsia.com/hello\", \"result\": \"FAIL\"}, {\"gn_label\": \"//a/b/c:goodbye_test(//toolchain)\", \"output_file\": \"goodbye.out\", \"name\": \"fuchsia-pkg://fuchsia.com/goodbye\", \"result\": \"FAIL\"}]}@@@",
+      "@@@STEP_LOG_LINE@summary.json@{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"output_file\": \"hello.out\", \"name\": \"/pkgfs/packages/path/to/hello\", \"result\": \"FAIL\"}, {\"output_file\": \"goodbye.out\", \"name\": \"/pkgfs/packages/path/to/goodbye\", \"result\": \"FAIL\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
     ]
   },
@@ -2146,7 +2104,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Test failure(s): fuchsia-pkg://fuchsia.com/hello, fuchsia-pkg://fuchsia.com/goodbye"
+      "humanReason": "Test failure(s): /pkgfs/packages/path/to/hello, /pkgfs/packages/path/to/goodbye"
     },
     "name": "$result"
   }
