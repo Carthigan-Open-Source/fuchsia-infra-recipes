@@ -201,30 +201,6 @@ class FuchsiaTestResults(object):
       raise self._api.step.StepFailure('Test failure(s): ' +
                                        ', '.join(failed_tests))
 
-    # Check serial log for failure messages
-    # TODO(9936): Replace with running binary tool once created.
-    fail_strings = ['DEVICE SUSPEND TIMED OUT', 'ASSERT FAILED']
-    log_path = self.output_dir.join(self._api.testing_requests.SERIAL_LOG_NAME)
-    self._api.path.mock_add_paths(log_path)
-    if self._api.path.exists(log_path):
-      self._check_log_for_failures(log_path, fail_strings)
-
-  def _check_log_for_failures(self, log_path, fail_strings):
-    """Checks for fail strings in log and fails accordingly."""
-    log_name = self._api.path.basename(log_path)
-    with self._api.step.nest('check log %s:%s' %
-                             (self._env_name, log_name)) as check_log_step:
-      contents = self._api.file.read_text(
-          'read %s' % log_name,
-          log_path,
-          test_data='extra log contents',
-      ).get_result()
-      for fail_str in fail_strings:
-        if fail_str in contents:
-          check_log_step.presentation.logs[log_name] = contents.splitlines()
-          raise self._api.step.StepFailure(
-              'Found failure string in log %s: %s' % (log_name, fail_str))
-
 
 class Task(swarming_retry_api.TriggeredTask):
 

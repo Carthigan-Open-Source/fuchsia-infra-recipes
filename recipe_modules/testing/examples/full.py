@@ -468,27 +468,6 @@ def GenTests(api):
           'test_in_shards': True,
       },
       steps=[api.testsharder.execute('load test shards', shards=())])
-  yield test(
-      'test_with_shards_arm64_serial_failure',
-      status='failure',
-      clear_default_steps=True,
-      properties={
-          'test_in_shards': True,
-      },
-      steps=[
-          api.testsharder.execute(
-              'load test shards',
-              shards=[
-                  api.testsharder.shard(
-                      name='Vim2',
-                      tests=[api.testsharder.test('test', os='linux')],
-                      dimensions=dict(device_type='Khadas Vim2 Max'),
-                  ),
-              ]),
-          test_task_data('Vim2'),
-          api.step_data('check log Vim2:serial.txt.read serial.txt',
-                        api.raw_io.output_text('...DEVICE SUSPEND TIMED OUT\n'))
-      ])
 
   # fuchsia-0000 passes the first time.
   # fuchsia-0001 has tests that always fail.

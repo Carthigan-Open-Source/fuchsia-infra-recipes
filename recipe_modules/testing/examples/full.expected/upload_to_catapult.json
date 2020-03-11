@@ -1985,29 +1985,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "check log Linux:serial.txt"
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_2/0/serial.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "check log Linux:serial.txt.read serial.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
-    ]
-  },
-  {
     "name": "$result"
   }
 ]
