@@ -9,7 +9,6 @@ import copy
 import os
 import re
 
-from .build_artifacts import ShardTaskRequest
 from .build_artifacts import TestOrchestrationInputs
 from .fvm import FvmImage
 
@@ -605,7 +604,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
   FuchsiaBuildResults = FuchsiaBuildResults
   GNResults = GNResults
   TestOrchestrationInputs = TestOrchestrationInputs
-  ShardTaskRequest = ShardTaskRequest
 
   def __init__(self, clang_toolchain, gcc_toolchain, rust_toolchain, *args,
                **kwargs):

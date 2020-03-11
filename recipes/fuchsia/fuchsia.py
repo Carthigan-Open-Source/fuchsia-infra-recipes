@@ -386,18 +386,10 @@ def GenTests(api):
   def download_step_data(legacy_qemu):
     task_request_jsonish = api.testing.task_request_jsonish(
         legacy_qemu=legacy_qemu)
-    return api.testsharder.execute(
-        step_name='build.download test orchestration inputs.load test shards',
-        shards=[
-            api.testsharder.shard(
-                name='QEMU',
-                tests=api.testing_requests.default_tests(),
-                dimensions=dict(device_type='QEMU'),
-            ),
-        ]) + api.testing.task_requests_step_data(
-            [task_request_jsonish],
-            'build.download test orchestration inputs.load task requests',
-        )
+    return api.testing.task_requests_step_data(
+        [task_request_jsonish],
+        'build.download test orchestration inputs.load task requests',
+    )
 
   def test_step_data(test_in_shards=True):
     if test_in_shards:

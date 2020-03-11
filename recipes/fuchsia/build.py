@@ -214,7 +214,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
   if spec.build.enforce_size_limits:
     build.check_filesystem_sizes()
 
-  # Must be set before testing.shard_requests() is called.
+  # Must be set before testing_requests.task_requests() is called.
   api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
   api.artifacts.uuid = parent_id or api.buildbucket_util.id
 
@@ -243,7 +243,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
           multipliers=multipliers_path,
           tags=spec.build.environment_tags,
       )
-      shard_requests = api.testing_requests.shard_requests(
+      task_requests = api.testing_requests.task_requests(
           build,
           buildbucket_build,
           spec.test.per_test_timeout_secs,
@@ -257,7 +257,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
           timeout_secs=spec.test.timeout_secs,
           targets_serial=spec.test.targets_serial)
     else:
-      shard_requests = api.testing_requests.deprecated_shard_requests(
+      task_requests = api.testing_requests.deprecated_task_requests(
           build,
           api.testing_requests.deprecated_test_cmds(spec.test),
           spec.test.device_type,
@@ -271,13 +271,13 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
       )
 
     orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
-        build, shard_requests)
+        build, task_requests)
     orchestration_inputs_hash = orchestration_inputs.isolate(api)
     step_result = api.step('logging orchestration_inputs_hash', cmd=None)
     step_result.presentation.properties[
         orchestration_inputs.HASH_PROPERTY] = orchestration_inputs_hash
 
-  # Must be done after testing.shard_requests() is called, because that
+  # Must be done after testing_requests.task_requests() is called, because that
   # modifies the filesystem images. TODO(garymm,joshuaseaton): once legacy_qemu
   # code paths are removed, remove this comment as it will become false.
   if spec.artifact_gcs_bucket:

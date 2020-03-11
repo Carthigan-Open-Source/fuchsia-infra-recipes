@@ -467,8 +467,8 @@ class DeprecatedTask(swarming_retry_api.TriggeredTask):
 
   def __init__(self, api, debug_symbol_gcs_bucket, device_type,
                orchestration_inputs, **kwargs):
-    assert len(orchestration_inputs.shard_requests) == 1
-    task_request = orchestration_inputs.shard_requests[0].task_request
+    assert len(orchestration_inputs.task_requests) == 1
+    task_request = orchestration_inputs.task_requests[0]
     super(DeprecatedTask, self).__init__(
         api=api, name=task_request.name, request=task_request, **kwargs)
     self._debug_symbol_gcs_bucket = debug_symbol_gcs_bucket
@@ -668,7 +668,7 @@ class _ShardedTestRunner(object):
 
   def __init__(self, api, collect_timeout, debug_symbol_gcs_bucket,
                llvm_symbolizer, max_attempts, rerun_budget_secs,
-               swarming_output_dir, symbolize_tool, shard_requests):
+               swarming_output_dir, symbolize_tool, task_requests):
     self._api = api
     self._collect_timeout = collect_timeout
     self._max_attempts = max_attempts
@@ -688,10 +688,9 @@ class _ShardedTestRunner(object):
     self._swarming_output_dir = swarming_output_dir
 
     self.tasks = []
-    for shard_request in shard_requests:
-      targets_fuchsia = shard_request.task_request[0].dimensions.get(
+    for task_request in task_requests:
+      targets_fuchsia = task_request[0].dimensions.get(
           'os', '').lower() not in ('linux', 'mac')
-      task_request = shard_request.task_request
       if rerun_budget_secs:
         # Rerun tasks should not block other tasks.
         task_request = task_request.with_priority(task_request.priority + 1)
@@ -941,7 +940,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     """
     # If no shards have been provided, then we have successfully run the empty
     # set of tests.
-    if not orchestration_inputs.shard_requests:
+    if not orchestration_inputs.task_requests:
       return []
 
     self.m.minfs.minfs_path = orchestration_inputs.minfs
@@ -958,7 +957,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         rerun_budget_secs=rerun_budget_secs,
         swarming_output_dir=self.m.path.mkdtemp('swarming'),
         symbolize_tool=orchestration_inputs.symbolize_tool,
-        shard_requests=orchestration_inputs.shard_requests,
+        task_requests=orchestration_inputs.task_requests,
     )
     self._swarming_retry_tasks = test_runner.run_tests()
     return self._swarming_retry_tasks

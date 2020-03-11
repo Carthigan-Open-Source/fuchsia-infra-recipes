@@ -197,10 +197,10 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
 
   build.upload_debug_symbols(debug_symbol_gcs_bucket=debug_symbol_gcs_bucket)
 
-  # Must be set before testing.shard_requests() is called.
+  # Must be set before testing_requests.task_requests() is called.
   api.artifacts.gcs_bucket = artifact_gcs_bucket
   api.artifacts.uuid = api.buildbucket_util.id
-  shard_requests = api.testing_requests.deprecated_shard_requests(
+  task_requests = api.testing_requests.deprecated_task_requests(
       build,
       test_cmds,
       device_type,
@@ -209,13 +209,14 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
       pave,
       default_service_account=test_task_service_account,
   )
-  # Must be done after testing.shard_requests() is called, because that
-  # modifies the filesystem images. TODO(garymm,joshuaseaton): once legacy_qemu
-  # code paths are removed, remove this comment as it will become false.
+  # Must be done after testing_requests.task_requests() is called, because that
+  # modifies the filesystem images.
+  # TODO(garymm,joshuaseaton): once legacy_qemu code paths are removed, remove
+  # this comment as it will become false.
   api.artifacts.upload('upload artifacts', build)
 
   orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
-      build, shard_requests)
+      build, task_requests)
 
   testing_task = api.testing.deprecated_test(
       debug_symbol_gcs_bucket,

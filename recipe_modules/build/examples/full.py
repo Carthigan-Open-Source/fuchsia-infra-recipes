@@ -231,10 +231,10 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
 
   if extract_artifacts:
     # Extract and manipulate a TestOrchestrationInputs object for test coverage.
-    # artifacts has to be configured before calling shard_requests().
+    # artifacts has to be configured before calling task_requests().
     api.artifacts.gcs_bucket = gcs_bucket
     api.artifacts.uuid = 'uuid'
-    shard_requests = api.testing_requests.shard_requests(
+    task_requests = api.testing_requests.task_requests(
         build,
         api.buildbucket.build,
         0,
@@ -246,7 +246,7 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
         timeout_secs=0,
     )
     test_orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
-        build, shard_requests)
+        build, task_requests)
     test_orchestration_inputs.isolate(api)
     test_orchestration_inputs.download(api, '')
 
@@ -518,18 +518,10 @@ def GenTests(api):
       properties=dict(build_generated_sources=True),
   )
 
-  download_orchestration_inputs = api.testsharder.execute(
-      step_name='download test orchestration inputs.load test shards',
-      shards=[
-          api.testsharder.shard(
-              name='QEMU',
-              tests=api.testing_requests.default_tests(),
-              dimensions=dict(device_type='QEMU'),
-          ),
-      ]) + api.testing_requests.task_requests_step_data(
-          [api.testing_requests.task_request_jsonish(legacy_qemu=True)],
-          'download test orchestration inputs.load task requests',
-      )
+  download_orchestration_inputs = api.testing_requests.task_requests_step_data(
+      [api.testing_requests.task_request_jsonish(legacy_qemu=True)],
+      'download test orchestration inputs.load task requests',
+  )
 
   yield api.build.test(
       'extract_build_artifacts',

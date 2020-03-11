@@ -105,7 +105,7 @@ def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
   )
 
   if deprecated:
-    shard_requests = api.testing_requests.deprecated_shard_requests(
+    task_requests = api.testing_requests.deprecated_task_requests(
         build_results,
         api.testing_requests.deprecated_test_cmds(test_spec),
         test_spec.device_type,
@@ -114,7 +114,7 @@ def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
         test_spec.pave,
         default_service_account=test_spec.default_service_account,
     )
-    assert len(shard_requests) == 1
+    assert len(task_requests) == 1
   else:
     shards = (api.testsharder.Shard(
         'NAME', (api.testsharder.Test(
@@ -127,7 +127,7 @@ def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
         dimensions={'device_type': device_type},
         netboot=not pave,
         service_account='foo@bar.com'),)
-    _ = api.testing_requests.shard_requests(
+    _ = api.testing_requests.task_requests(
         build_results, api.buildbucket.build, test_spec.per_test_timeout_secs,
         test_spec.pool, shards, test_spec.swarming_expiration_timeout_secs,
         test_spec.swarming_io_timeout_secs, test_spec.use_runtests,

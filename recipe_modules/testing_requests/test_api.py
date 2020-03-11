@@ -46,7 +46,7 @@ class FuchsiaTestingRequestsTestApi(recipe_test_api.RecipeTestApi):
   def task_requests_step_data(self, task_requests, step_name):
     """Returns mock step data for swarming task requests.
 
-    This should be used by any test which calls api.testing_requests.shard_requests() and expects
+    This should be used by any test which calls api.testing_requests.task_requests() and expects
     to shard tests.
 
     Args:

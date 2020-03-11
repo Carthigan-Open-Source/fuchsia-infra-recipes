@@ -55,12 +55,7 @@ class _TaskRequester(object):
   def request(self, shard, build_results):
     # Copy since we modify it for each shard.
     build_results = copy.deepcopy(build_results)
-    task_request = self._construct_test_task_request(
-        build_results=build_results, shard=shard, pave=self._pave)
 
-    return self._api.build.ShardTaskRequest(shard, task_request)
-
-  def _construct_test_task_request(self, build_results, shard, pave):
     # To freely archive files from the build directory, the source, and those we
     # dynamically create, we create a tree of symlinks in a fresh directory and
     # isolate that. This solves the problems of (a) finding a root directory
@@ -138,7 +133,7 @@ class _TaskRequester(object):
             ['-serial-log', self._api.testing_requests.SERIAL_LOG_NAME])
         outputs.append(self._api.testing_requests.SERIAL_LOG_NAME)
 
-      if pave:
+      if self._pave:
         botanist_cmd.extend([
           '-syslog', self._api.testing_requests.SYSLOG_NAME,
         ]) # yapf: disable
@@ -307,7 +302,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
   TEST_RESULTS_MINFS_NAME = 'output.fs'
   TEST_RESULTS_DIR_NAME = 'out'
 
-  def shard_requests(
+  def task_requests(
       self,
       build_results,
       buildbucket_build,
@@ -323,7 +318,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       # We should always get this from a spec.
       timeout_secs=40 * 60,
       targets_serial=False):
-    """Returns a _ShardTaskRequest for each shard in build_artifact.shards.
+    """Returns a swarming.TaskRequest for each shard in build_artifact.shards.
 
     Args:
       build_results (FuchsiaBuildResults): The Fuchsia build results to test.
@@ -376,22 +371,22 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         default_service_account=default_service_account,
         targets_serial=targets_serial,
     )
-    shard_requests = []
+    task_requests = []
     for s in shards:
       with self.m.step.nest('shard %s' % s.name):
-        shard_requests.append(task_requester.request(s, build_results))
-    return shard_requests
+        task_requests.append(task_requester.request(s, build_results))
+    return task_requests
 
-  def deprecated_shard_requests(self,
-                                build_results,
-                                test_cmds,
-                                device_type,
-                                pool,
-                                timeout_secs,
-                                pave,
-                                swarming_expiration_timeout_secs=18000,
-                                swarming_io_timeout_secs=5 * 60,
-                                default_service_account=None):
+  def deprecated_task_requests(self,
+                               build_results,
+                               test_cmds,
+                               device_type,
+                               pool,
+                               timeout_secs,
+                               pave,
+                               swarming_expiration_timeout_secs=18000,
+                               swarming_io_timeout_secs=5 * 60,
+                               default_service_account=None):
     """Returns a swarming task request for testing in the deprecated way.
 
     Args:
@@ -410,7 +405,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         task with.
 
     Returns:
-      A list of a single ShardTaskRequest.
+      A list of a single swarming.TaskRequest.
     """
     assert test_cmds
     assert device_type
@@ -450,10 +445,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           swarming_io_timeout_secs=swarming_io_timeout_secs,
           service_account=default_service_account,
       )
-    # In the deprecated testing code paths, shards are not used, but it makes
-    # other code simpler to have a valid shard here.
-    dummy_shard = self.m.testsharder.Shard('dummy', (), {})
-    return [self.m.build.ShardTaskRequest(dummy_shard, task)]
+    return [task]
 
   def deprecated_test_cmds(self, test_spec):
     runtests_cmd_parts = ['runtests', '-o', self.results_dir_on_target]

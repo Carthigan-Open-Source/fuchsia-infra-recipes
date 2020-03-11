@@ -191,12 +191,12 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
       # Copy the results data into the logs.
       api.step('binary size data', ['cat', snapshot_file])
 
-      # Must be set before testing.shard_requests() is called.
+      # Must be set before testing_requests.task_requests() is called.
       api.artifacts.gcs_bucket = artifact_gcs_bucket
       # The uuid is used for the namespace so append before_or_after to it to
       # use different namespaces for the before artifacts and after artifacts.
       api.artifacts.uuid = '%s/%s' % (api.buildbucket_util.id, before_or_after)
-      shard_requests = api.testing_requests.deprecated_shard_requests(
+      task_requests = api.testing_requests.deprecated_task_requests(
           build,
           test_cmds,
           device_type,
@@ -205,13 +205,14 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
           pave,
           default_service_account=test_task_service_account,
       )
-      # Must be done after testing.shard_requests() is called, because that
-      # modifies the filesystem images. TODO(garymm,joshuaseaton): once legacy_qemu
-      # code paths are removed, remove this comment as it will become false.
+      # Must be done after testing.task_requests() is called, because that
+      # modifies the filesystem images.
+      # TODO(garymm,joshuaseaton): once legacy_qemu code paths are removed,
+      # remove this comment as it will become false.
       api.artifacts.upload('upload artifacts', build)
 
       orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
-          build, shard_requests)
+          build, task_requests)
       collect_funcs = []
       for boot_idx in xrange(boots_per_revision):
         with api.step.nest('boot %d of %d' %

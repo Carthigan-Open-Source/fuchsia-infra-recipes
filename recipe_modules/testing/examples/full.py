@@ -132,7 +132,7 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
   if test_in_shards:
     shards = api.testsharder.execute('load test shards', 'testsharder',
                                      fuchsia_build_dir)
-    shard_requests = api.testing_requests.shard_requests(
+    task_requests = api.testing_requests.task_requests(
         build_results,
         api.buildbucket.build,
         spec.test.per_test_timeout_secs,
@@ -145,7 +145,7 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
         default_service_account=test_spec.default_service_account,
     )
     orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
-        build_results, shard_requests)
+        build_results, task_requests)
     testing_tasks = api.testing.test_in_shards(
         collect_timeout_secs=spec.test.collect_timeout_secs,
         debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
@@ -154,7 +154,7 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
         rerun_budget_secs=spec.test.rerun_budget_secs)
     all_results = api.testing.final_results(testing_tasks)
   else:
-    shard_requests = api.testing_requests.deprecated_shard_requests(
+    task_requests = api.testing_requests.deprecated_task_requests(
         build_results,
         api.testing_requests.deprecated_test_cmds(test_spec),
         test_spec.device_type,
@@ -167,7 +167,7 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
         default_service_account=test_spec.default_service_account,
     )
     orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
-        build_results, shard_requests)
+        build_results, task_requests)
     if test_async:
       result = api.testing.deprecated_test_async(
           debug_symbol_gcs_bucket,
