@@ -556,7 +556,7 @@ class DeprecatedTask(swarming_retry_api.TriggeredTask):
         legacy_qemu=self._api.emu.is_emulator_type(self._device_type),
         api=self._api,
         symbolizer_output=symbolizer_output,
-        output_dir=self._output_dir,
+        output_dir=result.output_dir,
     )
     attempt.test_results = test_results
     if not test_results.summary:
