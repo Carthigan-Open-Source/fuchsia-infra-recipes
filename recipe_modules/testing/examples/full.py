@@ -85,13 +85,18 @@ PROPERTIES = {
         Property(kind=bool, help='Whether to use runtests', default=False),
     'variants':
         Property(kind=list, help='GN variants', default=[]),
+    'max_attempts':
+        Property(
+            kind=int,
+            help='Passed through to spec field Fuchsia.test.max_attempts',
+            default=1),
 }
 
 
 def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
              upload_to_catapult, collect_timeout_secs, debug_symbol_gcs_bucket,
              test_async, per_test_timeout_secs, rerun_budget_secs, use_runtests,
-             variants):
+             variants, max_attempts):
   upload_results = bool(gcs_bucket)
   # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
   checkout_root = api.path['start_dir']
@@ -124,6 +129,8 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
   )
   if rerun_budget_secs:
     test_spec.max_attempts = 1
+  else:
+    test_spec.max_attempts = max_attempts
   spec = Fuchsia(
       test=test_spec,
       debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
@@ -234,11 +241,6 @@ def GenTests(api):
                   id='0', name='all tests', outputs=['output.fs'])
           ],
                                            iteration=0),
-          api.testing.task_retry_step_data([
-              api.swarming.task_result(
-                  id='1', name='all tests', outputs=['output.fs'])
-          ],
-                                           iteration=1),
       ])
   yield test(
       'deprecated_test_device_no_pave',
@@ -256,23 +258,11 @@ def GenTests(api):
                   id='0', name='all tests', outputs=['output.fs'])
           ],
                                            iteration=0),
-          api.testing.task_retry_step_data([
-              api.swarming.task_result(
-                  id='1', name='all tests', outputs=['output.fs'])
-          ],
-                                           iteration=1),
           api.testing.test_step_data(failure=True, iteration=0),
-          api.testing.test_step_data(failure=True, iteration=1),
           api.step_data(
               'launch/collect.0.process results.task results.symbolize logs',
               api.raw_io.stream_output('bt1\nbt2\n')),
-          api.step_data(
-              'launch/collect.1.process results.task results.symbolize logs',
-              api.raw_io.stream_output('bt1\nbt2\n')),
       ])
-  # TODO(garymm): Remove retries to simplify this test.
-  # TODO(garymm): Can I delete this test without loss of coverage
-  # now that we don't expect it to raise infra failure?
   yield test(
       'deprecated_tests_no_resource',
       expect_failure=True,  # Failure step injected below.
@@ -286,16 +276,6 @@ def GenTests(api):
                   ),
               ],
               iteration=0,
-          ),
-          api.testing.task_retry_step_data(
-              [
-                  api.swarming.task_result(
-                      id='1',
-                      name='all tests',
-                      state=api.swarming.TaskState.NO_RESOURCE,
-                  ),
-              ],
-              iteration=1,
           ),
       ])
   yield test(
@@ -313,17 +293,6 @@ def GenTests(api):
               ],
               iteration=0,
           ),
-          api.testing.task_retry_step_data(
-              [
-                  api.swarming.task_result(
-                      id='1',
-                      name='all tests',
-                      state=api.swarming.TaskState.TIMED_OUT,
-                      output='KERNEL PANIC',
-                  ),
-              ],
-              iteration=1,
-          ),
       ],
   )
   # Test case for generating test coverage
@@ -333,16 +302,6 @@ def GenTests(api):
           'gcs_bucket': 'fuchsia-build',
           'variants': ['profile'],
       })
-  # Test case for ASan.
-  # TODO(garymm): I think this is identical to upload_test_coverage.
-  # Delete it if so.
-  yield test(
-      'asan_tests',
-      properties={
-          'gcs_bucket': 'fuchsia-build',
-          'variants': ['profile'],
-      },
-  )
 
   # Test cases for testing in shards.
   # TODO(fxb/9784): during mass clean-up, move into into api.testing.test_api.
@@ -374,7 +333,6 @@ def GenTests(api):
     step_data += api.testing.task_retry_step_data(results, iteration=iteration)
     return step_data
 
-  # TODO(garymm): Remove retries to simplify this test.
   yield test(
       'sharded_kernel_panic',
       expect_failure=True,  # Failure step injected below.
@@ -399,19 +357,9 @@ def GenTests(api):
               ),
           ],
                                            iteration=0),
-          api.testing.task_retry_step_data([
-              api.swarming.task_result(
-                  id='2',
-                  name='Vim2',
-                  outputs=test_task_outputs,
-                  output='KERNEL PANIC',
-              ),
-          ],
-                                           iteration=1),
       ],
   )
 
-  # TODO(garymm): Remove retries to simplify this test.
   yield test(
       'sharded_failure_string',
       expect_failure=True,  # Failure step injected below.
@@ -442,21 +390,6 @@ def GenTests(api):
               task_name='Vim2',
               log_name='serial.txt',
               log_contents='ASSERT FAILED'),
-          api.testing.task_retry_step_data(
-              task_results=[
-                  api.swarming.task_result(
-                      id='2',
-                      name='Vim2',
-                      outputs=test_task_outputs,
-                  ),
-              ],
-              iteration=1,
-          ),
-          api.testing.task_retry_log_data(
-              iteration=1,
-              task_name='Vim2',
-              log_name='serial.txt',
-              log_contents='DEVICE SUSPEND TIMED OUT'),
       ],
   )
 
@@ -477,6 +410,7 @@ def GenTests(api):
       status='failure',
       clear_default_steps=True,
       properties={
+          'max_attempts': 0,  # 0 means default
           'test_in_shards': True,
           # Here to get coverage for this path without adding another test.
           'per_test_timeout_secs': 1,
@@ -603,6 +537,7 @@ def GenTests(api):
       status='failure',
       clear_default_steps=True,
       properties={
+          'max_attempts': 2,
           'test_in_shards': True,
           'collect_timeout_secs': 2,
       },
