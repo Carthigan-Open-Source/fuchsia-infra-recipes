@@ -2347,26 +2347,6 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "[CLEANUP]/sdk_id",
-      "gs://fuchsia/sdk/core/linux-amd64/LATEST_ARCHIVE"
-    ],
-    "infra_step": true,
-    "name": "upload core.upload deprecated sdk_id",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@gsutil.upload@https://storage.cloud.google.com/fuchsia/sdk/core/linux-amd64/LATEST_ARCHIVE@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-vpython-spec",
-      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
-      "-u",
-      "[START_DIR]/cipd/gsutil/gsutil",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "[CLEANUP]/sdk_id",
       "gs://fuchsia/development/LATEST_LINUX"
     ],
     "infra_step": true,

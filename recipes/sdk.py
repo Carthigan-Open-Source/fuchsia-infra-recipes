@@ -450,15 +450,6 @@ def upload_core(api, sdk_name, gcs_archive_bucket, gcs_archive_path,
       # autorollers.
       sdk_id_path = api.path['cleanup'].join('sdk_id')
       api.file.write_text('write sdk_id', sdk_id_path, sdk_id)
-
-      # TODO(fxb/47711): Delete this. The feature is duplicated by the below
-      # stamps.
-      api.gsutil.upload(
-          bucket=gcs_archive_bucket,
-          src=sdk_id_path,
-          dst='sdk/core/%s-amd64/LATEST_ARCHIVE' % api.platform.name,
-          name='upload deprecated sdk_id')
-
     for update_ref in update_refs:
       upper_update_ref = update_ref.upper()
       api.gsutil.upload(
