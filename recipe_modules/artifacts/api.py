@@ -26,7 +26,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
        unprovided, the default GCS URL will be constructed.
     """
     assert self.gcs_bucket and self.uuid
-    path = '%s/builds/%s/repository' % (self.gcs_bucket, self.uuid)
+    path = '%s/builds/%s/packages/repository' % (self.gcs_bucket, self.uuid)
     if host:
       return 'http://%s/%s' % (host, path)
     return 'gs://%s' % path
