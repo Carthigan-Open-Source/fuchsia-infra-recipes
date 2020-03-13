@@ -957,6 +957,8 @@
       "[CLEANUP]/test-orchestration-inputs_tmp_2/llvm_cov",
       "-ids",
       "[CLEANUP]/test-orchestration-inputs_tmp_2/ids.txt",
+      "-save-temps",
+      "[CLEANUP]/covargs_tmp_4",
       "-summary",
       "[CLEANUP]/test_results/610/summary.json",
       "-symbolize-dump",
@@ -967,6 +969,24 @@
       "@@@STEP_LOG_END@json.output[covargs-output.json] (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output[covargs-output.json] (exception)@No JSON object could be decoded@@@",
       "@@@STEP_LOG_END@json.output[covargs-output.json] (exception)@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/isolated_client/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "isolate",
+    "~followup_annotations": [
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
     ]
   },
   {

@@ -735,6 +735,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   def process_coverage(self, covargs_path, test_results, ids_txt, llvm_profdata,
                        llvm_cov, gcs_bucket):
     output_dir = self.m.path['cleanup'].join('coverage')
+    temp_dir = self.m.path.mkdtemp('covargs')
 
     cmd = [
         covargs_path,
@@ -750,6 +751,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         llvm_cov,
         '-ids',
         ids_txt,
+        # TODO: remove this flag when debugging phase is over.
+        '-save-temps',
+        temp_dir,
     ]
 
     for result in test_results:
@@ -758,7 +762,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           '-symbolize-dump', result.symbolizer_json_output,
       ])  # yapf: disable
 
-    self.m.step('covargs', cmd)
+    step = self.m.step('covargs', cmd)
+
+    isolated = self.m.isolated.isolated(temp_dir)
+    isolated_hash = isolated.archive('isolate')
+    step.presentation.properties['isolated'] = isolated_hash
 
     # TODO: move this into gsutil module/deduplicate this with other GCS logic
     dst = 'builds/%s/coverage' % self.m.buildbucket_util.id
