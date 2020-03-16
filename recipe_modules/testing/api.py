@@ -732,8 +732,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     super(FuchsiaTestApi, self).__init__(*args, **kwargs)
     self._swarming_retry_tasks = None
 
-  def process_coverage(self, covargs_path, test_results, ids_txt, llvm_profdata,
-                       llvm_cov, gcs_bucket):
+  def process_coverage(self, covargs_path, test_results,
+                       debug_symbol_gcs_bucket, llvm_profdata, llvm_cov,
+                       gcs_bucket):
     output_dir = self.m.path['cleanup'].join('coverage')
     temp_dir = self.m.path.mkdtemp('covargs')
 
@@ -751,8 +752,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         llvm_profdata,
         '-llvm-cov',
         llvm_cov,
-        '-ids',
-        ids_txt,
+        '-symbol-server',
+        debug_symbol_gcs_bucket,
+        '-symbol-cache',
+        self.m.path['cache'].join('symbol'),
         # TODO: remove this flag when debugging phase is over.
         '-save-temps',
         temp_dir,

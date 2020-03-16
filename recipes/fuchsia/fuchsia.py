@@ -279,7 +279,7 @@ def run_test_steps(api, orchestration_inputs, spec):
               # TODO(fxb/27336): coverage is only supported for tests on Fuchsia.
               result for result in all_results if result.from_fuchsia
           ],
-          ids_txt=orchestration_inputs.ids,
+          debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
           llvm_profdata=orchestration_inputs.llvm_profdata,
           llvm_cov=orchestration_inputs.llvm_cov,
           gcs_bucket=spec.gcs_bucket,

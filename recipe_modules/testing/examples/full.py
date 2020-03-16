@@ -206,7 +206,7 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
           test_results=[
               result for result in all_results if result.from_fuchsia
           ],
-          ids_txt=orchestration_inputs.ids,
+          debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
           llvm_profdata=orchestration_inputs.llvm_profdata,
           llvm_cov=orchestration_inputs.llvm_cov,
           gcs_bucket=gcs_bucket)
