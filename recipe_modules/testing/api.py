@@ -742,7 +742,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         '-level',
         COVARGS_LOG_LEVEL,
         '-json-output',
-        self.m.json.output(name=COVARGS_OUTPUT_JSON),
+        self.m.json.output(
+            name=COVARGS_OUTPUT_JSON,
+            leak_to=temp_dir.join(COVARGS_OUTPUT_JSON)),
         '-output-dir',
         output_dir,
         '-llvm-profdata',
@@ -762,11 +764,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           '-symbolize-dump', result.symbolizer_json_output,
       ])  # yapf: disable
 
-    step = self.m.step('covargs', cmd)
-
-    isolated = self.m.isolated.isolated(temp_dir)
-    isolated_hash = isolated.archive('isolate')
-    step.presentation.properties['isolated'] = isolated_hash
+    try:
+      self.m.step('covargs', cmd)
+    finally:
+      # TODO: remove this flag when debugging phase is over.
+      result = self.m.step.active_result
+      isolated = self.m.isolated.isolated(temp_dir)
+      isolated_hash = isolated.archive('isolate')
+      result.presentation.properties['isolated'] = isolated_hash
 
     # TODO: move this into gsutil module/deduplicate this with other GCS logic
     dst = 'builds/%s/coverage' % self.m.buildbucket_util.id

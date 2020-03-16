@@ -1741,7 +1741,7 @@
       "-level",
       "debug",
       "-json-output",
-      "/path/to/tmp/json",
+      "[CLEANUP]/covargs_tmp_4/covargs-output.json",
       "-output-dir",
       "[CLEANUP]/coverage",
       "-llvm-profdata",
@@ -1759,9 +1759,9 @@
     ],
     "name": "covargs",
     "~followup_annotations": [
-      "@@@STEP_LOG_END@json.output[covargs-output.json] (invalid)@@@",
-      "@@@STEP_LOG_LINE@json.output[covargs-output.json] (exception)@No JSON object could be decoded@@@",
-      "@@@STEP_LOG_END@json.output[covargs-output.json] (exception)@@@"
+      "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@JSON file was missing or unreadable:@@@",
+      "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@  [CLEANUP]/covargs_tmp_4/covargs-output.json@@@",
+      "@@@STEP_LOG_END@json.output[covargs-output.json] (read error)@@@"
     ]
   },
   {
