@@ -223,6 +223,13 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
       # Use parent build so that testing task requests refer to
       # that build, which actually orchestrates testing.
       buildbucket_build = api.buildbucket.get(int(parent_id))
+      # If it's a try build, the parent build will not have its gitiles_commit
+      # populated (it's populated at runtime by `build_input_resolver`, but
+      # that doesn't change the input values stored in Buildbucket). So we need
+      # to populate it with the same commit that `build_input_resolver`
+      # resolved for the subbuild.
+      buildbucket_build.input.gitiles_commit.CopyFrom(
+          bb_build.input.gitiles_commit)
     else:
       # When the parent was launched by led, it's not possible to retrieve
       # the parent build, so we fall back to using our own build.
