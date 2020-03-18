@@ -333,6 +333,5 @@ def GenTests(api):
           artifact_gcs_bucket='fuchsia-infra-artifacts',
           test_task_service_account='service_account',
       ),
-      clear_default_steps=True,
       steps=testing_steps(),
   )

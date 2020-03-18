@@ -36,6 +36,7 @@ DEPS = [
     'recipe_engine/properties',
     'recipe_engine/raw_io',
     'recipe_engine/step',
+    'recipe_engine/swarming',
     'recipe_engine/time',
 ]
 
@@ -273,8 +274,23 @@ def GenTests(api):
       },
   ]
 
+  def test(*args, **kwargs):
+    on_device = kwargs['properties'].get('device_type', 'QEMU') != 'QEMU'
+    outputs = ['out/output'] if on_device else ['output.fs']
+    extra_steps = [
+        api.testing.task_retry_step_data([
+            api.swarming.task_result(id='0', name='all tests', outputs=outputs),
+        ]),
+        api.testing.test_step_data(
+            legacy_qemu=not on_device,
+            output_dir_contents=kwargs.pop('output_dir_contents', None),
+            tests_json=tests_json),
+    ]
+    kwargs['steps'] = extra_steps + kwargs.get('steps', [])
+    return api.fuchsia.test(*args, **kwargs)
+
   # Test cases for running Fuchsia performance tests as a swarming task.
-  yield api.fuchsia.test(
+  yield test(
       'successful_run',
       properties=dict(
           dashboard_masters_name='fuchsia.ci',
@@ -285,13 +301,10 @@ def GenTests(api):
           run_tests=True,
           test_task_service_account='service_account',
       ),
-      tests_json=tests_json,
-      steps=[
-          buildbucket_get_response,
-      ],
+      steps=[buildbucket_get_response],
   )
 
-  yield api.fuchsia.test(
+  yield test(
       'failed_run',
       status='failure',
       properties=dict(
@@ -303,7 +316,6 @@ def GenTests(api):
           run_tests=True,
           test_task_service_account='service_account',
       ),
-      tests_json=tests_json,
       steps=[
           buildbucket_get_response,
           api.testing.test_step_data(failure=True, tests_json=tests_json),
@@ -313,7 +325,7 @@ def GenTests(api):
   # Tests running this recipe with a pending Gerrit change. Note
   # that upload_to_dashboard is false. Be sure to set this when
   # testing patches.
-  yield api.fuchsia.test(
+  yield test(
       'with_patch',
       tryjob=True,
       properties=dict(
@@ -326,13 +338,10 @@ def GenTests(api):
           benchmarks_package='topaz_benchmarks',
           test_task_service_account='service_account',
       ),
-      tests_json=tests_json,
-      steps=[
-          buildbucket_get_response,
-      ],
+      steps=[buildbucket_get_response],
   )
 
-  yield api.fuchsia.test(
+  yield test(
       'device_tests',
       properties=dict(
           dashboard_masters_name='fuchsia.ci',
@@ -344,13 +353,10 @@ def GenTests(api):
           device_type='Intel NUC Kit NUC7i5DNHE',
           test_task_service_account='service_account',
       ),
-      tests_json=tests_json,
-      steps=[
-          buildbucket_get_response,
-      ],
+      steps=[buildbucket_get_response],
   )
 
-  yield api.fuchsia.test(
+  yield test(
       'missing_test_results',
       status='failure',
       properties=dict(
@@ -362,9 +368,6 @@ def GenTests(api):
           run_tests=True,
           test_task_service_account='service_account',
       ),
-      tests_json=tests_json,
-      steps=[
-          buildbucket_get_response,
-      ],
+      steps=[buildbucket_get_response],
       output_dir_contents={},
   )

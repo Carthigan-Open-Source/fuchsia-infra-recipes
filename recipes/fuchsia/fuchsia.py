@@ -458,12 +458,8 @@ def GenTests(api):
   ci_build = api.buildbucket.ci_build(
       project='fuchsia', git_repo='https://fuchsia.googlesource.com/fuchsia')
 
-  # TODO(garymm): This is always called with clear_default_steps=True,
-  # so the utility of calling it is dubious. Investigate removing the
-  # call altogether, or simplifying the implementation.
   yield api.fuchsia.test(
       'successful_build_and_test',
-      clear_default_steps=True,
       steps=[
           child_build_steps(
               api=api,
@@ -498,7 +494,6 @@ def GenTests(api):
   )
   yield api.fuchsia.test(
       'child_build_provided__test_not_in_shards',
-      clear_default_steps=True,
       steps=[
           api.buildbucket.simulated_get(
               child_build, step_name='build.buildbucket.get'),
@@ -519,13 +514,11 @@ def GenTests(api):
   yield api.fuchsia.test(
       'build_only_failed',
       status='infra_failure',
-      clear_default_steps=True,
   ) + spec_data(run_tests=False)
 
   yield api.fuchsia.test(
       'build_failed',
       status='failure',
-      clear_default_steps=True,
       steps=[
           child_build_steps(
               api=api,
@@ -544,7 +537,6 @@ def GenTests(api):
   yield api.fuchsia.test(
       'build_infra_failure',
       status='infra_failure',
-      clear_default_steps=True,
       steps=[
           child_build_steps(
               api=api,
@@ -563,7 +555,6 @@ def GenTests(api):
   yield api.fuchsia.test(
       'build_with_led',
       status='failure',
-      clear_default_steps=True,
       properties={
           '$recipe_engine/led':
               LedInputProperties(
@@ -587,7 +578,6 @@ def GenTests(api):
   yield api.fuchsia.test(
       'build_with_led_tryjob',
       status='failure',
-      clear_default_steps=True,
       properties={
           '$recipe_engine/led':
               LedInputProperties(
@@ -617,7 +607,6 @@ def GenTests(api):
   yield api.fuchsia.test(
       'build_passed_but_hash_is_missing',
       status='failure',
-      clear_default_steps=True,
       steps=[
           child_build_steps(
               api=api,

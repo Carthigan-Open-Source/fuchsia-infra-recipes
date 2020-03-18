@@ -1,24 +1,11 @@
 DEPS = [
-    'fuchsia/checkout',
-    'fuchsia/build',
-    'fuchsia/experimental',
-    'fuchsia/gn',
-    'fuchsia/minfs',
     'fuchsia/status_check',
-    'fuchsia/tar',
-    'fuchsia/testing',
-    'fuchsia/testsharder',
-    'fuchsia/zbi',
     'recipe_engine/buildbucket',
-    'recipe_engine/cipd',
-    'recipe_engine/context',
-    'recipe_engine/isolated',
-    'recipe_engine/json',
-    'recipe_engine/file',
-    'recipe_engine/path',
-    'recipe_engine/platform',
     'recipe_engine/properties',
-    'recipe_engine/raw_io',
     'recipe_engine/step',
+    # swarming is only here due to an apparent bug in recipe engine:
+    # deps listed at the top of a recipe aren't injected inside
+    # GenTests().
+    # TODO(garymm): Remove when fuchsia_perf is deleted.
     'recipe_engine/swarming',
 ]
