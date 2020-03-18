@@ -16,7 +16,6 @@ DEPS = [
     'fuchsia/testing_requests',
     'fuchsia/testsharder',
     'recipe_engine/buildbucket',
-    'recipe_engine/isolated',  # TODO(garymm): remove
     'recipe_engine/file',
     'recipe_engine/json',
     'recipe_engine/path',
