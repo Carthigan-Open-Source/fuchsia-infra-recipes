@@ -773,6 +773,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       # TODO: remove this flag when debugging phase is over.
       result = self.m.step.active_result
       isolated = self.m.isolated.isolated(temp_dir)
+      isolated.add_dir(temp_dir)
       isolated_hash = isolated.archive('isolate')
       result.presentation.properties['isolated'] = isolated_hash
 

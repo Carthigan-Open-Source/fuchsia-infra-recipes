@@ -983,7 +983,9 @@
       "-namespace",
       "default-gzip",
       "-dump-hash",
-      "/path/to/tmp/"
+      "/path/to/tmp/",
+      "-dirs",
+      "[CLEANUP]/covargs_tmp_4:."
     ],
     "infra_step": true,
     "name": "isolate",
