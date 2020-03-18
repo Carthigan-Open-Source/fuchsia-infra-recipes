@@ -261,7 +261,7 @@ class Task(swarming_retry_api.TriggeredTask):
         else:
           attempt.logs['symbolized log'] = result.output
 
-      if 'KERNEL PANIC' in result.output:
+      if 'ZIRCON KERNEL PANIC' in result.output:
         attempt.failure_reason = 'KERNEL PANIC'  # pragma: no cover
 
       self._check_logs_for_failures(attempt)
@@ -629,7 +629,7 @@ class DeprecatedTask(swarming_retry_api.TriggeredTask):
 
     # A kernel panic may be present in the logs even if the task timed out, so
     # check for that first.
-    if 'KERNEL PANIC' in result.output:
+    if 'ZIRCON KERNEL PANIC' in result.output:
       presentation.step_text = 'kernel panic'
       presentation.status = self._api.step.FAILURE
       raise self._api.step.StepFailure(

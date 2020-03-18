@@ -1434,7 +1434,7 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"1\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"output\": \"KERNEL PANIC\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"ZIRCON KERNEL PANIC\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"syslog.txt\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"serial.txt\", @@@",
@@ -1457,7 +1457,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@task stdout+stderr: Vim2@KERNEL PANIC@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: Vim2@ZIRCON KERNEL PANIC@@@",
       "@@@STEP_LOG_END@task stdout+stderr: Vim2@@@",
       "@@@STEP_LINK@task isolated outputs: Vim2@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -1497,7 +1497,7 @@
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.Vim2.symbolize logs",
-    "stdin": "KERNEL PANIC",
+    "stdin": "ZIRCON KERNEL PANIC",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]

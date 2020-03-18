@@ -1403,7 +1403,7 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"0\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"output\": \"KERNEL PANIC\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"ZIRCON KERNEL PANIC\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
@@ -1420,7 +1420,7 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@task stdout+stderr: all tests@KERNEL PANIC@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: all tests@ZIRCON KERNEL PANIC@@@",
       "@@@STEP_LOG_END@task stdout+stderr: all tests@@@",
       "@@@STEP_LINK@task isolated outputs: all tests@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -1462,7 +1462,7 @@
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.task results.symbolize logs",
-    "stdin": "KERNEL PANIC",
+    "stdin": "ZIRCON KERNEL PANIC",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]

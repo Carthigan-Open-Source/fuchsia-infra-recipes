@@ -2199,7 +2199,7 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"123\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"output\": \"purple monkey dishwasherKERNEL PANIC\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"purple monkey dishwasherZIRCON KERNEL PANIC\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
@@ -2216,7 +2216,7 @@
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  \"125\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"output\": \"purple monkey dishwasherKERNEL PANIC\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"purple monkey dishwasherZIRCON KERNEL PANIC\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
@@ -2233,7 +2233,7 @@
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  \"127\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"output\": \"purple monkey dishwasherKERNEL PANIC\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"purple monkey dishwasherZIRCON KERNEL PANIC\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
@@ -2251,11 +2251,11 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@task stdout+stderr: zbi-test-arm64 - AEMU@purple monkey dishwasherKERNEL PANIC@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: zbi-test-arm64 - AEMU@purple monkey dishwasherZIRCON KERNEL PANIC@@@",
       "@@@STEP_LOG_END@task stdout+stderr: zbi-test-arm64 - AEMU@@@",
-      "@@@STEP_LOG_LINE@task stdout+stderr: zbi-test-arm64 - DEVICE_TYPE@purple monkey dishwasherKERNEL PANIC@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: zbi-test-arm64 - DEVICE_TYPE@purple monkey dishwasherZIRCON KERNEL PANIC@@@",
       "@@@STEP_LOG_END@task stdout+stderr: zbi-test-arm64 - DEVICE_TYPE@@@",
-      "@@@STEP_LOG_LINE@task stdout+stderr: zbi-test-arm64 - QEMU@purple monkey dishwasherKERNEL PANIC@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: zbi-test-arm64 - QEMU@purple monkey dishwasherZIRCON KERNEL PANIC@@@",
       "@@@STEP_LOG_END@task stdout+stderr: zbi-test-arm64 - QEMU@@@",
       "@@@STEP_LINK@task isolated outputs: zbi-test-arm64 - AEMU@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_LINK@task isolated outputs: zbi-test-arm64 - DEVICE_TYPE@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
@@ -2295,7 +2295,7 @@
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.zbi-test-arm64 - AEMU.symbolize logs",
-    "stdin": "purple monkey dishwasherKERNEL PANIC",
+    "stdin": "purple monkey dishwasherZIRCON KERNEL PANIC",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2326,7 +2326,7 @@
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.zbi-test-arm64 - DEVICE_TYPE.symbolize logs",
-    "stdin": "purple monkey dishwasherKERNEL PANIC",
+    "stdin": "purple monkey dishwasherZIRCON KERNEL PANIC",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2357,7 +2357,7 @@
     ],
     "infra_step": true,
     "name": "launch/collect.0.process results.zbi-test-arm64 - QEMU.symbolize logs",
-    "stdin": "purple monkey dishwasherKERNEL PANIC",
+    "stdin": "purple monkey dishwasherZIRCON KERNEL PANIC",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2529,7 +2529,7 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"124\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"output\": \"purple monkey dishwasherKERNEL PANIC\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"purple monkey dishwasherZIRCON KERNEL PANIC\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
@@ -2546,7 +2546,7 @@
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  \"126\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"output\": \"purple monkey dishwasherKERNEL PANIC\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"purple monkey dishwasherZIRCON KERNEL PANIC\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
@@ -2563,7 +2563,7 @@
       "@@@STEP_LOG_LINE@json.output@    }@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  \"128\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"output\": \"purple monkey dishwasherKERNEL PANIC\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"purple monkey dishwasherZIRCON KERNEL PANIC\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
@@ -2581,11 +2581,11 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@task stdout+stderr: zbi-test-arm64 - AEMU@purple monkey dishwasherKERNEL PANIC@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: zbi-test-arm64 - AEMU@purple monkey dishwasherZIRCON KERNEL PANIC@@@",
       "@@@STEP_LOG_END@task stdout+stderr: zbi-test-arm64 - AEMU@@@",
-      "@@@STEP_LOG_LINE@task stdout+stderr: zbi-test-arm64 - DEVICE_TYPE@purple monkey dishwasherKERNEL PANIC@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: zbi-test-arm64 - DEVICE_TYPE@purple monkey dishwasherZIRCON KERNEL PANIC@@@",
       "@@@STEP_LOG_END@task stdout+stderr: zbi-test-arm64 - DEVICE_TYPE@@@",
-      "@@@STEP_LOG_LINE@task stdout+stderr: zbi-test-arm64 - QEMU@purple monkey dishwasherKERNEL PANIC@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: zbi-test-arm64 - QEMU@purple monkey dishwasherZIRCON KERNEL PANIC@@@",
       "@@@STEP_LOG_END@task stdout+stderr: zbi-test-arm64 - QEMU@@@",
       "@@@STEP_LINK@task isolated outputs: zbi-test-arm64 - AEMU@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_LINK@task isolated outputs: zbi-test-arm64 - DEVICE_TYPE@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
@@ -2625,7 +2625,7 @@
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.zbi-test-arm64 - AEMU.symbolize logs",
-    "stdin": "purple monkey dishwasherKERNEL PANIC",
+    "stdin": "purple monkey dishwasherZIRCON KERNEL PANIC",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2656,7 +2656,7 @@
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.zbi-test-arm64 - DEVICE_TYPE.symbolize logs",
-    "stdin": "purple monkey dishwasherKERNEL PANIC",
+    "stdin": "purple monkey dishwasherZIRCON KERNEL PANIC",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2687,7 +2687,7 @@
     ],
     "infra_step": true,
     "name": "launch/collect.1.process results.zbi-test-arm64 - QEMU.symbolize logs",
-    "stdin": "purple monkey dishwasherKERNEL PANIC",
+    "stdin": "purple monkey dishwasherZIRCON KERNEL PANIC",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]

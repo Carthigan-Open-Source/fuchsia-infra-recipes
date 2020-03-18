@@ -284,7 +284,7 @@ class Task(swarming_retry_api.TriggeredTask):
 
       # A kernel panic may be present in the logs even if the task timed
       # out, so check for that first.
-      if 'KERNEL PANIC' in result.output:
+      if 'ZIRCON KERNEL PANIC' in result.output:
         attempt.failure_reason = 'kernel panic'
 
       # Because of the way these tests run (they are the only user-mode
@@ -444,10 +444,10 @@ def GenTests(api):
         api.post_process(StatusSuccess)
     )  # yapf: disable
 
-    # Including success string and "KERNEL PANIC" in output to clarify
+    # Including success string and "ZIRCON KERNEL PANIC" in output to clarify
     # that this fails because of the kernel panic and not because the
     # success string is not present.
-    output = zbi_test['success_string'] + 'KERNEL PANIC'
+    output = zbi_test['success_string'] + 'ZIRCON KERNEL PANIC'
     yield (
         test(cpu + 'kernel_panic', zbi_test, 'failure', [output, output]) +
         api.post_process(StatusFailure)
