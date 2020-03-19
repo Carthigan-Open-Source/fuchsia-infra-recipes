@@ -302,22 +302,19 @@ class TestingRequestsApi(recipe_api.RecipeApi):
   TEST_RESULTS_MINFS_NAME = 'output.fs'
   TEST_RESULTS_DIR_NAME = 'out'
 
-  def task_requests(
-      self,
-      build_results,
-      buildbucket_build,
-      per_test_timeout_secs,
-      pool,
-      shards,
-      swarming_expiration_timeout_secs,
-      swarming_io_timeout_secs,
-      use_runtests,
-      default_service_account=None,
-      pave=True,
-      # TODO(garymm): Remove default value.
-      # We should always get this from a spec.
-      timeout_secs=40 * 60,
-      targets_serial=False):
+  def task_requests(self,
+                    build_results,
+                    buildbucket_build,
+                    per_test_timeout_secs,
+                    pool,
+                    shards,
+                    swarming_expiration_timeout_secs,
+                    swarming_io_timeout_secs,
+                    use_runtests,
+                    timeout_secs,
+                    default_service_account=None,
+                    pave=True,
+                    targets_serial=False):
     """Returns a swarming.TaskRequest for each shard in build_artifact.shards.
 
     Args:
@@ -330,13 +327,13 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       shards (list of testsharder.Shard): Test shards.
       use_runtests (bool): Whether to use runtests (or else run_test_component)
         when executing tests on target.
+      timeout_secs (int): The amount of seconds to wait for the tests to execute
+        before giving up.
       default_service_account (str or None): The default service account to run the
         test task with. This is required for fetching images from GCS.
       pave (bool): Whether to pave (or else 'netboot') the system; this is
         effectively equivalent to "not bringup" and is treated as such (even for
         QEMU).
-      timeout_secs (int): The amount of seconds to wait for the tests to execute
-        before giving up.
       targets_serial (bool): Whether the task should target a bot with serial
         enabled.
     """
