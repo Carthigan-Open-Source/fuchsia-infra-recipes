@@ -412,6 +412,8 @@ def GenTests(api):
           'max_attempts': 0,  # 0 means default
           'test_in_shards': True,
           # Here to get coverage for this path without adding another test.
+          'collect_timeout_secs': 2,
+          # Here to get coverage for this path without adding another test.
           'per_test_timeout_secs': 1,
       },
       steps=[
@@ -527,44 +529,6 @@ def GenTests(api):
           ], iteration=0),
           api.testing.test_step_data(
               shard_name='multiplied:fuchsia-0000', failure=True, iteration=0),
-      ])  # yapf: disable
-
-  # TODO(garymm): combine this with another test. Just set collect_timeout_secs on some
-  # other test's properties to get the same coverage.
-  yield test(
-      'fail_then_timeout',
-      status='failure',
-      clear_default_steps=True,
-      properties={
-          'max_attempts': 2,
-          'test_in_shards': True,
-          'collect_timeout_secs': 2,
-      },
-      steps=[
-          api.testsharder.execute('load test shards', shards=[
-              api.testsharder.shard(
-                  name='fuchsia-0000',
-                  tests=api.testing_requests.default_tests(),
-                  dimensions=dict(device_type='QEMU'),
-              ),
-          ]),
-          api.testing.task_retry_step_data([
-              api.swarming.task_result(
-                  id='610',
-                  name='fuchsia-0000',
-                  outputs=test_task_outputs,
-              ),
-          ], iteration=0),
-          api.testing.task_retry_step_data([
-              api.swarming.task_result(
-                  id='611',
-                  name='fuchsia-0000',
-                  state=api.swarming.TaskState.TIMED_OUT,
-                  outputs=['serial.txt', 'syslog.txt'],
-              ),
-          ], iteration=1),
-          api.testing.test_step_data(
-              shard_name='fuchsia-0000', iteration=0, failure=True)
       ])  # yapf: disable
 
   yield test(

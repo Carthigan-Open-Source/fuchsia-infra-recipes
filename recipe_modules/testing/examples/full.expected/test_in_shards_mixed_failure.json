@@ -1951,7 +1951,7 @@
       "-output-dir",
       "[CLEANUP]/swarming_tmp_5",
       "-timeout",
-      "5m",
+      "2s",
       "610",
       "710",
       "810",
@@ -3103,7 +3103,7 @@
       "-output-dir",
       "[CLEANUP]/swarming_tmp_5",
       "-timeout",
-      "5m",
+      "2s",
       "711",
       "811",
       "911"
