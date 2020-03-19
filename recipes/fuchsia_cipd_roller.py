@@ -15,9 +15,9 @@ DEPS = [
     'fuchsia/auto_roller',
     'fuchsia/build',
     'fuchsia/buildbucket_util',
+    'fuchsia/debug_symbols',
     'fuchsia/jiri',
     'fuchsia/status_check',
-    'fuchsia/debug_symbols',
     'recipe_engine/archive',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
@@ -54,11 +54,11 @@ PROPERTIES = {
             kind=str,
             default='debug-symbols',
             help='Jiri attribute to match debug symbol packages'),
-    'debug_symbol_gcs_buckets':
+    'debug_symbol_gcs_paths':
         Property(
-            kind=List(str),
+            kind=List(list),
             default=(),
-            help='GCS buckets to upload debug symbols upon successful roll'),
+            help='GCS bucket and namespace pairs to upload debug symbols to'),
     'lockfiles':
         Property(
             kind=List(str),
@@ -281,7 +281,7 @@ def _append_urls(packages, old_version, new_version):
 
 def RunSteps(api, project, manifest, remote, import_in, packages,
              packages_requiring_ref, debug_symbol_attribute,
-             debug_symbol_gcs_buckets, lockfiles, dry_run, tag, ref, owners,
+             debug_symbol_gcs_paths, lockfiles, dry_run, tag, ref, owners,
              test_multipliers):
   assert set(packages_requiring_ref).issubset(packages), (
       '`packages_requiring_ref` must be a subset of `packages`')
@@ -367,7 +367,7 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
     rolled = change and change.success
 
   # If roll succeeded, upload any debug symbols that were rolled.
-  if rolled and debug_symbol_gcs_buckets:
+  if rolled and debug_symbol_gcs_paths:
     with api.step.nest('fetch and upload debug symbols'):
       debug_symbol_packages = []
       with api.context(cwd=project_dir):
@@ -381,7 +381,7 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
       api.debug_symbols.fetch_and_upload(
           packages=debug_symbol_packages,
           version=version,
-          gcs_paths=[(bucket, '') for bucket in debug_symbol_gcs_buckets])
+          gcs_paths=debug_symbol_gcs_paths)
 
 
 def GenTests(api):
@@ -406,7 +406,7 @@ def GenTests(api):
       remote='https://fuchsia.googlesource.com',
       import_in='chromium/chromium',
       packages=default_packages + debug_symbol_packages,
-      debug_symbol_gcs_buckets=('foo-bucket', 'bar-bucket'),
+      debug_symbol_gcs_paths=[['foo-bucket', ''], ['bar-bucket', 'namespace']],
       lockfiles=default_lockfiles,
   )
 

@@ -136,12 +136,11 @@ PROPERTIES = {
             default=(),
             help=('A list of strings with the cipd packages containing debug '
                   'symbols and their associated packages.')),
-    'debug_symbol_gcs_buckets':
+    'debug_symbol_gcs_paths':
         Property(
-            kind=List(str),
+            kind=List(list),
             default=(),
-            help=('List of strings with the gcs buckets where the debug '
-                  'symbols will be uploaded to.')),
+            help='GCS bucket and namespace pairs to upload debug symbols to'),
 }
 
 COMMIT_MESSAGE = """[roll] Roll {roller} packages and projects:
@@ -155,7 +154,7 @@ CQ-Do-Not-Cancel-Tryjobs: true"""
 def RunSteps(api, project, manifests, locks, orchestrator_ref, owners,
              versions_file, rolling_packages_projects, orchestrator_package,
              orchestrator_import_in, validate_against_package, dry_run,
-             debug_symbol_packages, debug_symbol_gcs_buckets):
+             debug_symbol_packages, debug_symbol_gcs_paths):
   """Run the recipe steps."""
   with api.context(infra_steps=True):
     if owners:
@@ -316,11 +315,11 @@ def RunSteps(api, project, manifests, locks, orchestrator_ref, owners,
 
   # If running on dry_run mode, skip building and pushing debug symbols
   # because the correct dependencies won't be available in the tree.
-  if rolled and debug_symbol_gcs_buckets and not dry_run:
+  if rolled and debug_symbol_gcs_paths and not dry_run:
     api.debug_symbols.fetch_and_upload(
         packages=debug_symbol_packages,
         version=flutter_fuchsia_version,
-        gcs_paths=[(bucket, '') for bucket in debug_symbol_gcs_buckets])
+        gcs_paths=debug_symbol_gcs_paths)
 
 
 def GenTests(api):
@@ -372,7 +371,7 @@ def GenTests(api):
       'owners': ['abc@gmail.com'],
       'dry_run': True,
       'debug_symbol_packages': ['flutter/fuchsia-debug-symbols-x64'],
-      'debug_symbol_gcs_buckets': ['fuchsia-debug-symbols-shortlived'],
+      'debug_symbol_gcs_paths': [['fuchsia-debug-symbols-shortlived', '']],
   }
 
   package_no_match_test_data = api.step_data(

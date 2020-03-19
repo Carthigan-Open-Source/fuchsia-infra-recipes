@@ -842,6 +842,8 @@
       "upload",
       "-bucket",
       "bar-bucket",
+      "-namespace",
+      "namespace",
       "[CLEANUP]/tmp_tmp_1/pkgX/debug",
       "[CLEANUP]/tmp_tmp_1/pkgY/debug",
       "[CLEANUP]/tmp_tmp_2/out"

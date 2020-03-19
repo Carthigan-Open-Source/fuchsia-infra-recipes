@@ -1849,6 +1849,8 @@
       "upload",
       "-bucket",
       "bar-bucket",
+      "-namespace",
+      "baz",
       "[CLEANUP]/tmp_tmp_2/flutter/fuchsia-debug-symbols-x64",
       "[CLEANUP]/tmp_tmp_2/flutter/fuchsia-debug-symbols-arm64",
       "[CLEANUP]/tmp_tmp_3/out"

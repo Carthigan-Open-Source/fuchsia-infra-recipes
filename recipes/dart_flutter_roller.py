@@ -74,11 +74,11 @@ PROPERTIES = {
             kind=str,
             default='debug-symbols',
             help='Jiri attribute to match debug symbol packages'),
-    'debug_symbol_gcs_buckets':
+    'debug_symbol_gcs_paths':
         Property(
-            kind=List(str),
+            kind=List(list),
             default=(),
-            help='GCS buckets to upload debug symbols upon successful roll'),
+            help='GCS bucket and namespace pairs to upload debug symbols to'),
 }
 
 FLUTTER_NAME = 'external/github.com/flutter/flutter'
@@ -365,7 +365,7 @@ def update_deps(api, updated_deps, manifest_path, flutter_revision,
 
 def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
              dart_third_party_pkg_manifest, prebuilt_manifest, lockfiles,
-             enforce_locks, debug_symbol_attribute, debug_symbol_gcs_buckets):
+             enforce_locks, debug_symbol_attribute, debug_symbol_gcs_paths):
   with api.context(infra_steps=True):
     api.jiri.init(use_lock_file=enforce_locks)
     api.jiri.import_manifest(
@@ -399,14 +399,14 @@ def RunSteps(api, manifest, remote, revision, dart_manifest, flutter_manifest,
     if updated_deps:
       change = roll_changes(api, updated_deps)
       rolled = change and change.success
-      if rolled and debug_symbol_gcs_buckets:
+      if rolled and debug_symbol_gcs_paths:
         flutter_fuchsia_version = updated_deps.get('flutter/fuchsia')
         if flutter_fuchsia_version:
           with api.step.nest('fetch and upload debug symbols'):
             api.debug_symbols.fetch_and_upload(
                 packages=DEBUG_SYMBOL_PACKAGES,
                 version=flutter_fuchsia_version,
-                gcs_paths=[(bucket, '') for bucket in debug_symbol_gcs_buckets])
+                gcs_paths=debug_symbol_gcs_paths)
 
 
 def GenTests(api):
@@ -468,8 +468,9 @@ def GenTests(api):
          flutter_check_data + noop_edit('flutter/flutter'))
 
   yield (api.test('flutter/flutter only') + api.properties(
-      revision='abc123', debug_symbol_gcs_buckets=('foo-bucket', 'bar-bucket'))
-         + flutter_check_data + flutter_log_data + dart_sdk_check_data +
+      revision='abc123',
+      debug_symbol_gcs_paths=[['foo-bucket', ''], ['bar-bucket', 'baz']]) +
+         flutter_check_data + flutter_log_data + dart_sdk_check_data +
          third_party_dart_pkg_check_data + noop_edit('dart sdk') +
          noop_edit('third-party dart packages') +
          api.auto_roller.success_step_data())
@@ -492,8 +493,9 @@ def GenTests(api):
          api.buildbucket.ci_build(revision='321abc'))
 
   yield (api.test('with debug symbols') + api.properties(
-      revision='abc123', debug_symbol_gcs_buckets=('foo-bucket', 'bar-bucket'))
-         + flutter_check_data + flutter_log_data + dart_sdk_check_data +
+      revision='abc123',
+      debug_symbol_gcs_paths=[['foo-bucket', ''], ['bar-bucket', 'baz']]) +
+         flutter_check_data + flutter_log_data + dart_sdk_check_data +
          third_party_dart_pkg_check_data + noop_edit('dart sdk') +
          noop_edit('third-party dart packages') +
          api.auto_roller.success_step_data())
