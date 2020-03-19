@@ -227,6 +227,11 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
   )
   assert len(testing_task.attempts) == 1, '%d != 1' % len(testing_task.attempts)
   test_results = testing_task.attempts[0].test_results
+  if not test_results:
+    # The task failed in such a way that we failed to retrieve test results.
+    # This should raise an exception corresponding to the task failure, ending
+    # the build.
+    api.testing.raise_failures()
 
   # Upload results for all of the benchmarks that ran successfully.
   if not api.buildbucket_util.is_tryjob:
@@ -276,16 +281,21 @@ def GenTests(api):
 
   def test(*args, **kwargs):
     on_device = kwargs['properties'].get('device_type', 'QEMU') != 'QEMU'
+    task_state = kwargs.pop('task_state', api.swarming.TaskState.COMPLETED)
     outputs = ['out/output'] if on_device else ['output.fs']
     extra_steps = [
         api.testing.task_retry_step_data([
-            api.swarming.task_result(id='0', name='all tests', outputs=outputs),
+            api.swarming.task_result(
+                id='0', name='all tests', outputs=outputs, state=task_state),
         ]),
-        api.testing.test_step_data(
-            legacy_qemu=not on_device,
-            output_dir_contents=kwargs.pop('output_dir_contents', None),
-            tests_json=tests_json),
     ]
+    output_dir_contents = kwargs.pop('output_dir_contents', None)
+    if task_state == api.swarming.TaskState.COMPLETED:
+      extra_steps.append(
+          api.testing.test_step_data(
+              legacy_qemu=not on_device,
+              output_dir_contents=output_dir_contents,
+              tests_json=tests_json))
     kwargs['steps'] = extra_steps + kwargs.get('steps', [])
     return api.fuchsia.test(*args, **kwargs)
 
@@ -370,4 +380,20 @@ def GenTests(api):
       ),
       steps=[buildbucket_get_response],
       output_dir_contents={},
+  )
+
+  yield test(
+      'task_timeout',
+      status='failure',
+      properties=dict(
+          dashboard_masters_name='fuchsia.ci',
+          dashboard_bots_name='topaz-builder',
+          debug_symbol_gcs_bucket='debug-symbols',
+          artifact_gcs_bucket='fuchsia-infra-artifacts',
+          benchmarks_package='topaz_benchmarks',
+          run_tests=True,
+          test_task_service_account='service_account',
+      ),
+      steps=[buildbucket_get_response],
+      task_state=api.swarming.TaskState.TIMED_OUT,
   )
