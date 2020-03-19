@@ -224,6 +224,7 @@ class TestsharderApi(recipe_api.RecipeApi):
               build_dir,
               max_shard_size=None,
               target_duration_secs=0,
+              max_shards_per_env=0,
               mode=None,
               multipliers=None,
               output_file=None,
@@ -239,6 +240,10 @@ class TestsharderApi(recipe_api.RecipeApi):
         to keep the number of tests per shard <= this number.
       target_duration_secs (int): If >0, testsharder will try to produce
         shards of approximately this duration.
+      max_shards_per_env (int): Testsharder will limit each environment to
+        this many shards, regardless of the values of max_shard_size and
+        target_duration_secs. If 0, testsharder will use its hardcoded
+        default max; if <0, no max will be set.
       mode (str or None): mode in which the testsharder may run (e.g.,
         normal or restricted); if None, the default normal mode will
         be used.
@@ -263,6 +268,15 @@ class TestsharderApi(recipe_api.RecipeApi):
       cmd += ['-max-shard-size', max_shard_size]
     if target_duration_secs:
       cmd += ['-target-duration-secs', target_duration_secs]
+    if max_shards_per_env:
+      # TODO(10404): this conditional is only necessary for backwards
+      # compatibility; by only setting this flag when we want to use a value
+      # that's not the testsharder default, we can avoid breaking builds that
+      # run against old versions of fuchsia.git from before this flag was
+      # implemented. Once backwards compatibility is no longer needed and/or
+      # recipe versioning is complete, we can remove the default flag value
+      # from testsharder into the specs, and unconditionally set this flag.
+      cmd += ['-max-shards-per-env', max_shards_per_env]
     if multipliers:
       cmd += ['-multipliers', multipliers]
     for tag in tags:

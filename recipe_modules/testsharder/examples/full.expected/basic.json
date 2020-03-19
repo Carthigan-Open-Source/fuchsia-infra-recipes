@@ -10,6 +10,8 @@
       "200",
       "-target-duration-secs",
       "600",
+      "-max-shards-per-env",
+      "8",
       "-tag",
       "one-tag",
       "-tag",

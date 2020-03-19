@@ -31,6 +31,7 @@ def RunSteps(api, multipliers):
       # here for code coverage.
       max_shard_size=200,
       target_duration_secs=10 * 60,
+      max_shards_per_env=8,
       mode='restricted',
       multipliers=multipliers,
       output_file=api.path['start_dir'].join('leak_output_here'),

@@ -254,6 +254,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
           build_dir=build.fuchsia_build_dir,
           max_shard_size=spec.test.max_shard_size,
           target_duration_secs=spec.test.target_shard_duration_secs,
+          max_shards_per_env=spec.test.max_shards_per_env,
           multipliers=multipliers_path,
           tags=spec.build.environment_tags,
       )
@@ -318,6 +319,7 @@ def GenTests(api):
           device_type=device_type,
           max_shard_size=0,
           target_shard_duration_secs=10 * 60,
+          max_shards_per_env=8,
           timeout_secs=30 * 60,
           pool='fuchsia.tests',
           test_in_shards=test_in_shards,

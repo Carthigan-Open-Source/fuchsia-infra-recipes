@@ -233,5 +233,10 @@ message Fuchsia {
     // If >0, will distribute tests into shards that are each expected to take
     // approximately this duration.
     uint32 target_shard_duration_secs = 21;
+
+    // Maximum number of shards allowed per test environment. If 0, will not
+    // pass a max to testsharder (so testsharder will use the hardcoded default
+    // max). If <0, testsharder will not set a max at all.
+    int32 max_shards_per_env = 22;
   }
 }
