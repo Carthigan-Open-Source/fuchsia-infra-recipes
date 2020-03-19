@@ -6,7 +6,10 @@ from recipe_engine import recipe_api
 
 
 class UploadDebugSymbolsApi(recipe_api.RecipeApi):
-  """APIs for uploading debug symbols."""
+  """APIs for uploading debug symbols.
+
+  TODO(fxb/37432): Delete this module.
+  """
 
   def __init__(self, *args, **kwargs):
     super(UploadDebugSymbolsApi, self).__init__(*args, **kwargs)

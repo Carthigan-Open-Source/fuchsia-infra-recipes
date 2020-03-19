@@ -1,0 +1,135 @@
+[
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CLEANUP]/tmp_tmp_1",
+      "-ensure-file",
+      "@Subdir foo-debug-symbols-amd64\nfoo-debug-symbols-amd64 version:123\n@Subdir foo-debug-symbols-arm64\nfoo-debug-symbols-arm64 version:123",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"foo-debug-symbols-amd64\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:123-----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"foo-debug-symbols-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"foo-debug-symbols-arm64\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:123-----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"foo-debug-symbols-arm64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CLEANUP]/tmp_tmp_1",
+      "**/*.tar.bz2"
+    ],
+    "infra_step": true,
+    "name": "find debug symbol archives",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/tmp_tmp_1/[CLEANUP]/tmp_tmp_1/foo/symbols.tar.bz2@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
+      "--json-input",
+      "{\"archive_file\": \"[CLEANUP]/tmp_tmp_1/[CLEANUP]/tmp_tmp_1/foo/symbols.tar.bz2\", \"include_files\": [], \"output\": \"[CLEANUP]/tmp_tmp_2/out\", \"safe_mode\": true}",
+      "--json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "extract [CLEANUP]/tmp_tmp_1/[CLEANUP]/tmp_tmp_1/foo/symbols.tar.bz2",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure debugsyms"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/debugsyms",
+      "-ensure-file",
+      "fuchsia/tools/debugsyms/${platform} git_revision:8ac69fadcd5ab1c38a4b875d79b153825f0b1048",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure debugsyms.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:8ac\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/debugsyms/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/debugsyms/debugsyms",
+      "upload",
+      "-bucket",
+      "foo",
+      "[CLEANUP]/tmp_tmp_1/foo-debug-symbols-amd64",
+      "[CLEANUP]/tmp_tmp_1/foo-debug-symbols-arm64",
+      "[CLEANUP]/tmp_tmp_2/out"
+    ],
+    "name": "upload debug symbols to foo"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/debugsyms/debugsyms",
+      "upload",
+      "-bucket",
+      "bar",
+      "-namespace",
+      "baz",
+      "[CLEANUP]/tmp_tmp_1/foo-debug-symbols-amd64",
+      "[CLEANUP]/tmp_tmp_1/foo-debug-symbols-arm64",
+      "[CLEANUP]/tmp_tmp_2/out"
+    ],
+    "name": "upload debug symbols to bar"
+  },
+  {
+    "name": "$result"
+  }
+]
