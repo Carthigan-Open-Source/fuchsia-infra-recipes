@@ -391,7 +391,7 @@
       "show",
       "HEAD",
       "--format=%at",
-      "-s"
+      "--no-patch"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "git show"

@@ -342,12 +342,11 @@ class GitApi(recipe_api.RecipeApi):
     step_test_data = kwargs.pop(
         'step_test_data', lambda: self.m.raw_io.test_api.stream_output(
             '1473312770'))
-    # TODO(garymm): Use --no-patch instead of -s
     return self(
         'show',
         commit,
         '--format=%at',
-        '-s',
+        '--no-patch',
         step_test_data=step_test_data,
         stdout=self.m.raw_io.output(),
         **kwargs).stdout.strip()
