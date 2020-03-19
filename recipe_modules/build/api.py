@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import attr
+
 from contextlib import contextmanager
 from recipe_engine import recipe_api
 
@@ -77,40 +79,44 @@ DURATION_FILES_DIR = 'integration/infra/test_durations'
 QEMU_IMAGES = ('qemu-kernel', 'zircon-a', STORAGE_FULL)
 
 
+@attr.s
 class FuchsiaBuildResults(object):
-  """Represents a completed build of Fuchsia."""
+  """Represents a completed build of Fuchsia.
 
-  # TODO(garymm): Use attr.ib
+  Attributes:
+    archives: Mapping between the canonical name of an archive produced by the Fuchsia
+       build to the absolute path to that archive on the local disk.
+    board: The board for this build.
+    checkout_root: The Fuchsia checkout root.
+    fuchsia_build_dir: The directory where Fuchsia build artifacts may be found.
+    images: Mapping between the canonical name of an image produced by the Fuchsia
+         build to its path relative to the fuchsia build directory.
+    product: The product for this build.
+    target: The target CPU architecture for this build.
+    variants: The variants for this build.
+    zircon_build_dir: The directory where Zircon build artifacts may be found.
+  """
+  _api = attr.ib()
+  checkout_root = attr.ib()
+  target = attr.ib(validator=attr.validators.in_(TARGETS))
+  variants = attr.ib()
+  build_type = attr.ib()
+  fuchsia_build_dir = attr.ib()
+  zircon_build_dir = attr.ib()
+  board = attr.ib()
+  product = attr.ib()
+  _gn_results = attr.ib()
+  images = attr.ib(factory=dict)
+  archives = attr.ib(factory=dict)
+  _filesystem_sizes = attr.ib(init=False, default=None)
+  _storage_full = attr.ib(init=False, default=None)
+  authorized_key = attr.ib(init=False)
+  llvm_symbolizer = attr.ib(init=False)
+  minfs = attr.ib(init=False)
+  private_key = attr.ib(init=False)
+  zbi = attr.ib(init=False)
 
-  def __init__(self,
-               api,
-               checkout_root,
-               target,
-               variants,
-               build_type,
-               fuchsia_build_dir,
-               zircon_build_dir,
-               board,
-               product,
-               gn_results,
-               images=None,
-               archives=None):
-    assert target in TARGETS
-    self._api = api
-    self._checkout_root = checkout_root
-    self._fuchsia_build_dir = fuchsia_build_dir
-    self._zircon_build_dir = zircon_build_dir
-    self._target = target
-    self._variants = variants
-    self._build_type = build_type
-    self._filesystem_sizes = None
-    self._images = images if images else {}
-    self._archives = archives if archives else {}
-    self._board = board
-    self._product = product
-    self._gn_results = gn_results
-    self._storage_full = None
-
+  def __attrs_post_init__(self):
     self.authorized_key = self.checkout_root.join(CHECKOUT_AUTHORIZED_KEY)
     self.llvm_symbolizer = self.tool('llvm-symbolizer')
     self.minfs = self.tool('minfs')
@@ -121,68 +127,16 @@ class FuchsiaBuildResults(object):
     # Shallow copy first.
     new = copy.copy(self)
     # Only images needs to be a real deep copy.
-    new._images = copy.deepcopy(new._images, memodict)
+    new.images = copy.deepcopy(new.images, memodict)
     return new
 
   @property
-  def target(self):
-    """The build target for this build."""
-    return self._target
-
-  @property
-  def variants(self):
-    """The variants for this build."""
-    return self._variants
-
-  @property
-  def build_type(self):
-    """The build type for this build."""
-    return self._build_type
-
-  @property
-  def zircon_build_dir(self):
-    """The directory where Zircon build artifacts may be found."""
-    return self._zircon_build_dir
-
-  @property
-  def fuchsia_build_dir(self):
-    """The directory where Fuchsia build artifacts may be found."""
-    return self._fuchsia_build_dir
-
-  @property
   def ids(self):
-    return self._fuchsia_build_dir.join('ids.txt')
+    return self.fuchsia_build_dir.join('ids.txt')
 
   @property
   def secret_specs(self):
-    return self._fuchsia_build_dir.join('secret_specs')
-
-  @property
-  def images(self):
-    """Mapping between the canonical name of an image produced by the Fuchsia
-       build to its path relative to the fuchsia build directory."""
-    return self._images
-
-  @property
-  def archives(self):
-    """Mapping between the canonical name of an archive produced by the Fuchsia
-       build to the absolute path to that archive on the local disk."""
-    return self._archives
-
-  @property
-  def checkout_root(self):
-    """The Fuchsia checkout root."""
-    return self._checkout_root
-
-  @property
-  def board(self):
-    """The board for this build."""
-    return self._board
-
-  @property
-  def product(self):
-    """The product for this build."""
-    return self._product
+    return self.fuchsia_build_dir.join('secret_specs')
 
   @property
   def storage_full(self):
