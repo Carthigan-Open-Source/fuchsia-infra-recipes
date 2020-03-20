@@ -6,8 +6,6 @@
 from recipe_engine.config import List
 from recipe_engine.recipe_api import Property
 
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-
 DEPS = [
     'fuchsia/build',
     'fuchsia/buildbucket_util',
@@ -88,6 +86,9 @@ PROPERTIES = {
                 update_ref: Update this ref in CIPD, and stamp in GCS.
             ''',
             default=()),
+    'subbuild_collect_timeout_secs':
+        Property(
+            kind=int, help='Timeout for collecting subbuilds.', default=3600),
 }
 
 
@@ -159,7 +160,8 @@ def resolve_ref_to_update(api, ref_settings, remote, integration_repo,
 
 
 def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
-             is_release_version, companion_images, ref_settings):
+             is_release_version, companion_images, ref_settings,
+             subbuild_collect_timeout_secs):
   build = api.buildbucket.build
   revision = build.input.gitiles_commit.id
   sdk_id = str(build.id)
@@ -225,7 +227,8 @@ def RunSteps(api, manifest, remote, gcs_bucket, sdk_name, cipd_root,
 
   sdk_builds = api.buildbucket.collect_builds(
       build_ids=[sdk_build.id for sdk_build in sdk_builds],
-      step_name='collect sdk build results')
+      step_name='collect sdk build results',
+      timeout=subbuild_collect_timeout_secs)
 
   # Display SDK builds status and show failures on UI, if any.
   api.buildbucket_util.display_builds(
