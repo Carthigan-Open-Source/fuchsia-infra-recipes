@@ -5,6 +5,7 @@
 import operator
 
 import attr
+import re
 
 from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
@@ -22,6 +23,8 @@ TEST_SUMMARY_JSON = 'summary.json'
 KERNEL_LOG = 'kernel_log.txt'
 COVARGS_LOG_LEVEL = 'debug'
 COVARGS_OUTPUT_JSON = 'covargs-output.json'
+
+SANITIZER_RE = re.compile(r'ERROR: [A-Za-z]+Sanitizer')
 
 
 @attr.s
@@ -261,8 +264,9 @@ class Task(swarming_retry_api.TriggeredTask):
         else:
           attempt.logs['symbolized log'] = result.output
 
-      if 'ZIRCON KERNEL PANIC' in result.output:
-        attempt.failure_reason = 'KERNEL PANIC'  # pragma: no cover
+      special_failure = self._api.testing.match_special_failure(result.output)
+      if special_failure is not None:
+        attempt.failure_reason = special_failure  # pragma: no cover
 
       self._check_logs_for_failures(attempt)
 
@@ -629,11 +633,12 @@ class DeprecatedTask(swarming_retry_api.TriggeredTask):
 
     # A kernel panic may be present in the logs even if the task timed out, so
     # check for that first.
-    if 'ZIRCON KERNEL PANIC' in result.output:
-      presentation.step_text = 'kernel panic'
+    special_failure = self._api.testing.match_special_failure(result.output)
+    if special_failure is not None:
+      presentation.step_text = special_failure
       presentation.status = self._api.step.FAILURE
       raise self._api.step.StepFailure(
-          'Found kernel panic. See symbolized output for details.')
+          'Found %s. See symbolized output for details.' % special_failure)
 
     if result.isolated_outputs:
       presentation.links['test outputs'] = result.isolated_outputs.url
@@ -982,6 +987,16 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   def raise_failures(self):
     if self._swarming_retry_tasks:
       self.m.swarming_retry.raise_failures(self._swarming_retry_tasks)
+
+  def match_special_failure(self, output):
+    """Check the given string for known special failure patterns.
+  Returns None or a string that can be used in `failure_reason`."""
+    if 'ZIRCON KERNEL PANIC' in output:
+      return 'KERNEL PANIC'
+    match = SANITIZER_RE.search(output)
+    if match:
+      return match.group(0)  # pragma: no cover
+    return None
 
 
 def product(nums):

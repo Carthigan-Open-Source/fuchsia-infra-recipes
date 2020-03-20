@@ -2744,7 +2744,7 @@
     "name": "failures.zbi-test-x64 - QEMU.attempt 0 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_SUMMARY_TEXT@kernel panic@@@",
+      "@@@STEP_SUMMARY_TEXT@KERNEL PANIC@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
@@ -2756,7 +2756,7 @@
     "name": "failures.zbi-test-x64 - QEMU.attempt 1 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_SUMMARY_TEXT@kernel panic@@@",
+      "@@@STEP_SUMMARY_TEXT@KERNEL PANIC@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
@@ -2776,7 +2776,7 @@
     "name": "failures.zbi-test-x64 - AEMU.attempt 0 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_SUMMARY_TEXT@kernel panic@@@",
+      "@@@STEP_SUMMARY_TEXT@KERNEL PANIC@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
@@ -2788,7 +2788,7 @@
     "name": "failures.zbi-test-x64 - AEMU.attempt 1 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_SUMMARY_TEXT@kernel panic@@@",
+      "@@@STEP_SUMMARY_TEXT@KERNEL PANIC@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
@@ -2808,7 +2808,7 @@
     "name": "failures.zbi-test-x64 - DEVICE_TYPE.attempt 0 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_SUMMARY_TEXT@kernel panic@@@",
+      "@@@STEP_SUMMARY_TEXT@KERNEL PANIC@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
@@ -2820,7 +2820,7 @@
     "name": "failures.zbi-test-x64 - DEVICE_TYPE.attempt 1 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_SUMMARY_TEXT@kernel panic@@@",
+      "@@@STEP_SUMMARY_TEXT@KERNEL PANIC@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",

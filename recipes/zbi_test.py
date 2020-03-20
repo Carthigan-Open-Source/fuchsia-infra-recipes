@@ -284,8 +284,9 @@ class Task(swarming_retry_api.TriggeredTask):
 
       # A kernel panic may be present in the logs even if the task timed
       # out, so check for that first.
-      if 'ZIRCON KERNEL PANIC' in result.output:
-        attempt.failure_reason = 'kernel panic'
+      special_failure = self._api.testing.match_special_failure(result.output)
+      if special_failure is not None:
+        attempt.failure_reason = special_failure
 
       # Because of the way these tests run (they are the only user-mode
       # process in the system, and then the system shuts down) we can't
