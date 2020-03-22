@@ -36,7 +36,7 @@ PROPERTIES = {
             kind=list,
             help='Passed through symbolizer.__call__().',
             default=()),
-    'debug_symbol_gcs_bucket':
+    'debug_symbol_url':
         Property(
             kind=str,
             help='Passed through symbolizer.__call__().',
@@ -55,7 +55,7 @@ PROPERTIES = {
 
 
 def RunSteps(api, symbolize_tool, llvm_symbolizer, data, level, build_id_dirs,
-             debug_symbol_gcs_bucket, symbolizer_output, json_output):
+             debug_symbol_url, symbolizer_output, json_output):
   # Need to nest because symbolize requires a parent step. (The parent
   # step does not need to be read in but is required nonetheless.)
   with api.step.nest('nest') as presentation:
@@ -66,16 +66,16 @@ def RunSteps(api, symbolize_tool, llvm_symbolizer, data, level, build_id_dirs,
         presentation=presentation,
         level=level,
         build_id_dirs=build_id_dirs,
-        debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
+        debug_symbol_url=debug_symbol_url,
         symbolizer_output=symbolizer_output,
         json_output=json_output)
 
 
 def GenTests(api):
-  yield api.test('debug_symbol_gcs_bucket') + api.properties(
-      debug_symbol_gcs_bucket='debug-symbols')
+  yield api.test('debug_symbol_url') + api.properties(
+      debug_symbol_url='gs://artifacts/debug')
 
   yield api.test('build_id_dirs') + api.properties(build_id_dirs=list('abcde'))
 
   yield api.test('no_level') + api.properties(
-      debug_symbol_gcs_bucket='debug-symbols', level='')
+      debug_symbol_url='gs://artifacts/debug', level='')

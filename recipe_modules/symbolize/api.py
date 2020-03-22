@@ -18,7 +18,7 @@ class SymbolizeApi(recipe_api.RecipeApi):
                presentation,
                level='debug',
                build_id_dirs=(),
-               debug_symbol_gcs_bucket=None,
+               debug_symbol_url=None,
                symbolizer_output=None,
                json_output=None):
     """Invokes zircon's symbolization script to symbolize the given data.
@@ -31,7 +31,7 @@ class SymbolizeApi(recipe_api.RecipeApi):
         symbolized logs to.
       level (String): Debug level passed to the symbolize tool.
       build_id_dirs (seq(Path)): A list of build-id directories.
-      debug_symbol_gcs_bucket (str): A GCS bucket hosting debug symbols.
+      debug_symbol_url (str): A GCS URL hosting debug symbols.
       symbolizer_output (Path): The path to save the symbolizer stdout to.
       json_output (Path): The path to save the symbolizer json trigger
         information to.
@@ -39,8 +39,8 @@ class SymbolizeApi(recipe_api.RecipeApi):
     Returns:
       Symbolizer output, split into lines.
     """
-    assert build_id_dirs or debug_symbol_gcs_bucket,\
-        'one of a build-id directory or debug_symbol_gcs_bucket must be supplied'
+    assert build_id_dirs or debug_symbol_url,\
+        'one of a build-id directory or debug_symbol_url must be supplied'
 
     # Value of llvm-symbolizer-restart-interval chosen to avoid running out of
     # memory on 1-core GCE VMs.
@@ -52,10 +52,10 @@ class SymbolizeApi(recipe_api.RecipeApi):
 
     for build_id_dir in build_id_dirs:
       symbolize_cmd.extend(['-build-id-dir', build_id_dir])
-    if debug_symbol_gcs_bucket:
+    if debug_symbol_url:
       # The symbolize tool accepts a "symbol-server" argument which
-      # in reality is a GCS bucket hosting debug symbols indexed by build ID.
-      symbolize_cmd.extend(['-symbol-server', debug_symbol_gcs_bucket])
+      # in reality is a GCS URL hosting debug symbols indexed by build ID.
+      symbolize_cmd.extend(['-symbol-server', debug_symbol_url])
       symbolize_cmd.extend(
           ['-symbol-cache', self.m.path['cache'].join('symbol')])
 

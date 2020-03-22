@@ -517,7 +517,7 @@
       "-level",
       "debug",
       "-symbol-server",
-      "debug-symbols",
+      "gs://gcs-bucket/debug",
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",

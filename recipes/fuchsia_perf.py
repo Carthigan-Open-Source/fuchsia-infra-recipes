@@ -126,9 +126,7 @@ PROPERTIES = {
         Property(
             kind=str, help='GCS bucket for uploading test results', default=''),
     'debug_symbol_gcs_bucket':
-        Property(
-            kind=str,
-            help='GCS bucket to upload to and read debug symbols from'),
+        Property(kind=str, help='GCS bucket to upload debug symbols to'),
     'artifact_gcs_bucket':
         Property(
             kind=str,
@@ -220,7 +218,7 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
       build, task_requests)
 
   testing_task = api.testing.deprecated_test(
-      debug_symbol_gcs_bucket,
+      api.artifacts.debug_symbol_url(),
       device_type,
       orchestration_inputs,
       max_attempts=1,  # Don't retry tests in case of failures.

@@ -14,7 +14,7 @@
       "-llvm-symbolizer-restart-interval",
       "2",
       "-symbol-server",
-      "debug-symbols",
+      "gs://artifacts/debug",
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",

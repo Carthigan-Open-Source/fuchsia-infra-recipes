@@ -60,11 +60,6 @@ PROPERTIES = {
             help=('Passed through to spec field '
                   'Fuchsia.Test.collect_timeout_secs'),
             default=0),
-    'debug_symbol_gcs_bucket':
-        Property(
-            kind=str,
-            help='Passed through to spec field Fuchsia.debug_symbol_gcs_bucket',
-            default='debug-symbols'),
     'test_async':
         Property(
             kind=bool,
@@ -93,9 +88,9 @@ PROPERTIES = {
 
 
 def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
-             upload_to_catapult, collect_timeout_secs, debug_symbol_gcs_bucket,
-             test_async, per_test_timeout_secs, rerun_budget_secs, use_runtests,
-             variants, max_attempts):
+             upload_to_catapult, collect_timeout_secs, test_async,
+             per_test_timeout_secs, rerun_budget_secs, use_runtests, variants,
+             max_attempts):
   upload_results = bool(gcs_bucket)
   # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
   checkout_root = api.path['start_dir']
@@ -130,10 +125,7 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
     test_spec.max_attempts = 1
   else:
     test_spec.max_attempts = max_attempts
-  spec = Fuchsia(
-      test=test_spec,
-      debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
-  )
+  spec = Fuchsia(test=test_spec)
 
   if test_in_shards:
     shards = api.testsharder.execute('load test shards', 'testsharder',
@@ -154,7 +146,7 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
         build_results, task_requests)
     testing_tasks = api.testing.test_in_shards(
         collect_timeout_secs=spec.test.collect_timeout_secs,
-        debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
+        debug_symbol_url=api.artifacts.debug_symbol_url(),
         orchestration_inputs=orchestration_inputs,
         max_attempts=spec.test.max_attempts,
         rerun_budget_secs=spec.test.rerun_budget_secs)
@@ -176,14 +168,14 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
         build_results, task_requests)
     if test_async:
       result = api.testing.deprecated_test_async(
-          debug_symbol_gcs_bucket,
+          api.artifacts.debug_symbol_url(),
           device_type,
           orchestration_inputs,
       )()
       all_results = [result]
     else:
       testing_task = api.testing.deprecated_test(
-          debug_symbol_gcs_bucket,
+          api.artifacts.debug_symbol_url(),
           device_type,
           orchestration_inputs,
           max_attempts=test_spec.max_attempts,
@@ -205,7 +197,7 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
           test_results=[
               result for result in all_results if result.from_fuchsia
           ],
-          debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
+          debug_symbol_url=api.artifacts.debug_symbol_url(),
           llvm_profdata=orchestration_inputs.llvm_profdata,
           llvm_cov=orchestration_inputs.llvm_cov,
           gcs_bucket=gcs_bucket)

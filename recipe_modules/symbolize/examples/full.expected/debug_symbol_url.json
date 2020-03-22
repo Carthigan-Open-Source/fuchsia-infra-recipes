@@ -16,7 +16,7 @@
       "-level",
       "up",
       "-symbol-server",
-      "debug-symbols",
+      "gs://artifacts/debug",
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",

@@ -1453,7 +1453,7 @@
       "-level",
       "debug",
       "-symbol-server",
-      "debug-symbols",
+      "gs://fuchsia-artifacts/debug",
       "-symbol-cache",
       "[CACHE]/symbol",
       "-llvm-symbolizer",

@@ -16,6 +16,11 @@ class ArtifactsApi(recipe_api.RecipeApi):
     # which a package repository may be uploaded.
     self.uuid = None
 
+  def debug_symbol_url(self):
+    """Returns the URL (str) of the artifact bucket's debug symbol path."""
+    assert self.gcs_bucket
+    return 'gs://%s/%s' % (self.gcs_bucket, 'debug')
+
   def package_repo_url(self, host=None):
     """Returns the URL (str) of an uploaded package repository.
 

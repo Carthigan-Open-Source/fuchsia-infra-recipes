@@ -99,9 +99,7 @@ PROPERTIES = {
             ' in order to deal with cross-boot variation of performance',
             default=5),
     'debug_symbol_gcs_bucket':
-        Property(
-            kind=str,
-            help='GCS bucket to upload to and read debug symbols from'),
+        Property(kind=str, help='GCS bucket to upload debug symbols to'),
     'artifact_gcs_bucket':
         Property(
             kind=str,
@@ -218,9 +216,9 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
         with api.step.nest('boot %d of %d' %
                            (boot_idx + 1, boots_per_revision)):
           collect_funcs.append(
-              api.testing.deprecated_test_async(debug_symbol_gcs_bucket,
-                                                device_type,
-                                                orchestration_inputs))
+              api.testing.deprecated_test_async(
+                  api.artifacts.debug_symbol_url(), device_type,
+                  orchestration_inputs))
 
     def finish_func():
       with api.step.nest('collect results for "%s" revision' % before_or_after):

@@ -232,14 +232,14 @@ def run_test_steps(api, orchestration_inputs, spec):
   if spec.test.test_in_shards:
     testing_tasks = api.testing.test_in_shards(
         collect_timeout_secs=spec.test.collect_timeout_secs,
-        debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
+        debug_symbol_url=api.artifacts.debug_symbol_url(),
         orchestration_inputs=orchestration_inputs,
         max_attempts=spec.test.max_attempts,
         rerun_budget_secs=spec.test.rerun_budget_secs)
   else:
     testing_tasks = [
         api.testing.deprecated_test(
-            spec.debug_symbol_gcs_bucket,
+            api.artifacts.debug_symbol_url(),
             spec.test.device_type,
             orchestration_inputs,
             max_attempts=spec.test.max_attempts,
@@ -279,7 +279,7 @@ def run_test_steps(api, orchestration_inputs, spec):
               # TODO(fxb/27336): coverage is only supported for tests on Fuchsia.
               result for result in all_results if result.from_fuchsia
           ],
-          debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket,
+          debug_symbol_url=api.artifacts.debug_symbol_url(),
           llvm_profdata=orchestration_inputs.llvm_profdata,
           llvm_cov=orchestration_inputs.llvm_cov,
           gcs_bucket=spec.gcs_bucket,

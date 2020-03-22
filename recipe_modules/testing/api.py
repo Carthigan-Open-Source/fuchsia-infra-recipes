@@ -208,13 +208,13 @@ class FuchsiaTestResults(object):
 class Task(swarming_retry_api.TriggeredTask):
 
   def __init__(self, api, name, request, targets_fuchsia, symbolize_tool,
-               llvm_symbolizer, debug_symbol_gcs_bucket, *args, **kwargs):
+               llvm_symbolizer, debug_symbol_url, *args, **kwargs):
     super(Task, self).__init__(
         api=api, name=name, request=request, *args, **kwargs)
     self._targets_fuchsia = targets_fuchsia
     self._symbolize_tool = symbolize_tool
     self._llvm_symbolizer = llvm_symbolizer
-    self._debug_symbol_gcs_bucket = debug_symbol_gcs_bucket
+    self._debug_symbol_url = debug_symbol_url
 
     # Test shards with the 'multiplied:' prefix come from
     # tools/integration/testsharder/shard.go in fuchsia.git. They were
@@ -251,7 +251,7 @@ class Task(swarming_retry_api.TriggeredTask):
         if self._targets_fuchsia:
           attempt.logs['symbolized log'] = self._api.symbolize(
               symbolize_tool=self._symbolize_tool,
-              debug_symbol_gcs_bucket=self._debug_symbol_gcs_bucket,
+              debug_symbol_url=self._debug_symbol_url,
               llvm_symbolizer=self._llvm_symbolizer,
               data=result.output,
               presentation=presentation,
@@ -469,13 +469,13 @@ class Task(swarming_retry_api.TriggeredTask):
 
 class DeprecatedTask(swarming_retry_api.TriggeredTask):
 
-  def __init__(self, api, debug_symbol_gcs_bucket, device_type,
-               orchestration_inputs, **kwargs):
+  def __init__(self, api, debug_symbol_url, device_type, orchestration_inputs,
+               **kwargs):
     assert len(orchestration_inputs.task_requests) == 1
     task_request = orchestration_inputs.task_requests[0]
     super(DeprecatedTask, self).__init__(
         api=api, name=task_request.name, request=task_request, **kwargs)
-    self._debug_symbol_gcs_bucket = debug_symbol_gcs_bucket
+    self._debug_symbol_url = debug_symbol_url
     self._device_type = device_type
     self._orchestration_inputs = orchestration_inputs
     self._output_dir = api.path.mkdtemp('swarming')
@@ -502,7 +502,7 @@ class DeprecatedTask(swarming_retry_api.TriggeredTask):
     with self._api.step.nest('task results'):
       self._analyze_task_result(
           result=result,
-          debug_symbol_gcs_bucket=self._debug_symbol_gcs_bucket,
+          debug_symbol_url=self._debug_symbol_url,
           symbolize_tool=self._orchestration_inputs.symbolize_tool,
           llvm_symbolizer=self._orchestration_inputs.llvm_symbolizer,
           symbolizer_output=symbolizer_output,
@@ -599,7 +599,7 @@ class DeprecatedTask(swarming_retry_api.TriggeredTask):
       result,
       symbolize_tool,
       llvm_symbolizer,
-      debug_symbol_gcs_bucket,
+      debug_symbol_url,
       symbolizer_output,
       symbolizer_json_output,
   ):
@@ -609,7 +609,7 @@ class DeprecatedTask(swarming_retry_api.TriggeredTask):
       result (api.swarming.TaskResult): The swarming task result to analyze.
       symbolize_tool (Path): The path to the symbolize tool.
       llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
-      debug_symbol_gcs_bucket (str): A GCS bucket hosting debug symbols.
+      debug_symbol_url (str): A GCS URL hosting debug symbols.
       symbolizer_output (Path): A path to a file to write the symbolizer's
         stdout.
       symbolizer_json_output (Path): A path to a file to write the
@@ -624,7 +624,7 @@ class DeprecatedTask(swarming_retry_api.TriggeredTask):
       # Always symbolize the result output if present in this case.
       presentation.logs['symbolized log'] = self._api.symbolize(
           symbolize_tool=symbolize_tool,
-          debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
+          debug_symbol_url=debug_symbol_url,
           llvm_symbolizer=llvm_symbolizer,
           data=result.output,
           presentation=presentation,
@@ -671,9 +671,9 @@ class DeprecatedTask(swarming_retry_api.TriggeredTask):
 class _ShardedTestRunner(object):
   """Handles running and analyzing tests that have been split into shards."""
 
-  def __init__(self, api, collect_timeout, debug_symbol_gcs_bucket,
-               llvm_symbolizer, max_attempts, rerun_budget_secs,
-               swarming_output_dir, symbolize_tool, task_requests):
+  def __init__(self, api, collect_timeout, debug_symbol_url, llvm_symbolizer,
+               max_attempts, rerun_budget_secs, swarming_output_dir,
+               symbolize_tool, task_requests):
     self._api = api
     self._collect_timeout = collect_timeout
     self._max_attempts = max_attempts
@@ -706,7 +706,7 @@ class _ShardedTestRunner(object):
               request=task_request,
               symbolize_tool=symbolize_tool,
               llvm_symbolizer=llvm_symbolizer,
-              debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
+              debug_symbol_url=debug_symbol_url,
               targets_fuchsia=targets_fuchsia,
               launch_deadline_time=launch_deadline_time,
           ))
@@ -737,9 +737,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     super(FuchsiaTestApi, self).__init__(*args, **kwargs)
     self._swarming_retry_tasks = None
 
-  def process_coverage(self, covargs_path, test_results,
-                       debug_symbol_gcs_bucket, llvm_profdata, llvm_cov,
-                       gcs_bucket):
+  def process_coverage(self, covargs_path, test_results, debug_symbol_url,
+                       llvm_profdata, llvm_cov, gcs_bucket):
     output_dir = self.m.path['cleanup'].join('coverage')
     temp_dir = self.m.path.mkdtemp('covargs')
 
@@ -758,7 +757,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         '-llvm-cov',
         llvm_cov,
         '-symbol-server',
-        debug_symbol_gcs_bucket,
+        debug_symbol_url,
         '-symbol-cache',
         self.m.path['cache'].join('symbol'),
         # TODO: remove this flag when debugging phase is over.
@@ -849,7 +848,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       self.m.path.mock_add_paths(summary_path)
 
   def deprecated_test(self,
-                      debug_symbol_gcs_bucket,
+                      debug_symbol_url,
                       device_type,
                       orchestration_inputs,
                       max_attempts=0,
@@ -860,7 +859,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     the end of the build.
 
     Args:
-      debug_symbol_gcs_bucket (str): A GCS bucket hosting debug symbols.
+      debug_symbol_url (str): A GCS URL hosting debug symbols.
       device_type (str): Used as swarming device_type dimension.
       orchestration_inputs (TestOrchestrationInputs): the bits of data
           needed to orchestrate testing.
@@ -887,7 +886,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       launch_deadline_time = self.m.time.time() + rerun_budget_secs
     task = DeprecatedTask(
         self.m,
-        debug_symbol_gcs_bucket,
+        debug_symbol_url,
         device_type,
         orchestration_inputs,
         launch_deadline_time=launch_deadline_time)
@@ -902,14 +901,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     return task
 
   def deprecated_test_async(self,
-                            debug_symbol_gcs_bucket,
+                            debug_symbol_url,
                             device_type,
                             orchestration_inputs,
                             max_attempts=1):
     """Launches a swarming task to run Fuchsia tests.
 
     Args:
-      debug_symbol_gcs_bucket (str): A GCS bucket hosting debug symbols.
+      debug_symbol_url (str): A GCS URL hosting debug symbols.
       device_type (str): Used as swarming device_type dimension.
       orchestration_inputs (TestOrchestrationInputs): the bits of data
           needed to orchestrate testing.
@@ -920,7 +919,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       A function that, when invoked, waits for the tests to complete and
       returns a `FuchsiaTestResults` object representing the completed test.
     """
-    task = DeprecatedTask(self.m, debug_symbol_gcs_bucket, device_type,
+    task = DeprecatedTask(self.m, debug_symbol_url, device_type,
                           orchestration_inputs)
     self._swarming_retry_tasks = [task]
     task.launch()
@@ -936,7 +935,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   def test_in_shards(self,
                      collect_timeout_secs,
-                     debug_symbol_gcs_bucket,
+                     debug_symbol_url,
                      max_attempts,
                      orchestration_inputs,
                      rerun_budget_secs=None):
@@ -947,7 +946,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     Args:
       collect_timeout_secs (int): Amount of time to wait for tasks to complete.
-      debug_symbol_gcs_bucket (str): A GCS bucket hosting debug symbols.
+      debug_symbol_url (str): A GCS URL hosting debug symbols.
       max_attempts (int): Maximum number of attempts before marking a shard
         as failed.
       orchestration_inputs (TestOrchestrationInputs): Build artifacts needed
@@ -973,7 +972,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     test_runner = _ShardedTestRunner(
         self.m,
         collect_timeout=collect_timeout,
-        debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
+        debug_symbol_url=debug_symbol_url,
         llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
         max_attempts=max_attempts,
         rerun_budget_secs=rerun_budget_secs,
