@@ -424,7 +424,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
       if dry_run:
         self._ensure_abandoned(change, reason='would force-submit')
       else:
-        self.m.gerrit.submit('force-submit change', change.full_id)
+        self._force_submit(change)
       return change
 
     # CQ+2 the change and poll until CQ finishes.
@@ -443,6 +443,14 @@ class AutoRollerApi(recipe_api.RecipeApi):
       change.raise_if_failed()
 
     return change
+
+  def _force_submit(self, change):
+    self.m.gerrit.set_review(
+        'approve change',
+        change.full_id,
+        labels={'Code-Review': 2},
+    )
+    self.m.gerrit.submit('force-submit change', change.full_id)
 
   def _ensure_abandoned(self, change, reason=''):
     if not reason:
