@@ -162,13 +162,14 @@ def write_commit_message(api, roll_from_repo, import_from, old_rev, new_rev,
       commit_label = commit['id'][:7]
 
       if origin_host:
-        change = api.gerrit.change_details(
+        step = api.gerrit.change_details(
             'change details for %s' % commit_label,
             commit['id'],
             test_data=api.json.test_api.output({'_number': 12345}),
-            ok_ret='any',
-        ).json.output
-        if change:
+            ok_ret=(0, 1),
+        )
+        if step.retcode == 0:
+          change = step.json.output
           # url.path contains a leading '/'.
           project_repo = urlparse(roll_from_repo).path
           commit_label = '{label}:{gerrit_host}/c{project_repo}/+/{change_number}'.format(
