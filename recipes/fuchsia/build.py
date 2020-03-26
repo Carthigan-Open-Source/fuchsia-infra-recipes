@@ -65,25 +65,25 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
   # Resolve the build input to always contain a Gitiles commit.
   api.build_input_resolver.resolve(
       default_project_url='https://fuchsia.googlesource.com/fuchsia')
-  bb_build = api.buildbucket.build
-  commit_remote = 'https://%s/%s' % (bb_build.input.gitiles_commit.host,
-                                     bb_build.input.gitiles_commit.project)
+  bb_input = api.buildbucket.build_input
+  commit_remote = 'https://%s/%s' % (bb_input.gitiles_commit.host,
+                                     bb_input.gitiles_commit.project)
   if commit_remote == spec_remote:
     # If there was no parent build, then spec_revision may not have been
     # resolved, so use the revision that we resolved immediately above.
     if spec_revision == 'HEAD':
-      spec_revision = bb_build.input.gitiles_commit.id
+      spec_revision = bb_input.gitiles_commit.id
     # Otherwise the spec_revision was specified by the parent, and we want all
     # accesses to that remote to use that revision. In this case,
     # build_input_resolver.resolve() is unnecessary since we overwrite the
     # revision, but we only use it to pre-populate the gitiles_commit of the
     # build input and to keep the conditional logic simpler.
     else:
-      bb_build.input.gitiles_commit.id = spec_revision
+      bb_input.gitiles_commit.id = spec_revision
 
   with api.step.nest('got_revision') as presentation:
     # Read by the binary-size Gerrit plugin
-    presentation.properties['got_revision'] = bb_build.input.gitiles_commit.id
+    presentation.properties['got_revision'] = bb_input.gitiles_commit.id
 
   with api.step.nest('load spec') as presentation:
     presentation.step_text = 'loading spec'
@@ -105,6 +105,14 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
 
   checkout = api.checkout.from_spec(spec.checkout)
 
+  # Load test multipliers before building so we can fail fast if the JSON is
+  # malformed, which avoids wasting a build.
+  multipliers_path = None
+  if bb_input.gerrit_changes and spec.test.test_in_shards:
+    multipliers_path = api.path.mkstemp()
+    with api.step.nest('test multipliers'):
+      write_multipliers(api, multipliers_path, bb_input, checkout)
+
   if spec.checkout.upload_results:
     assert spec.gcs_bucket, (
         'gcs_bucket must be set if checkout.upload_results is')
@@ -112,7 +120,6 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
 
   # We can only derive repo from buildbucket when triggered in CI or CQ;
   # validate the checkout then.
-  bb_input = api.buildbucket.build_input
   if bb_input.gerrit_changes or bb_input.gitiles_commit.project:
     if bb_input.gerrit_changes:
       project = bb_input.gerrit_changes[0].project
@@ -192,32 +199,6 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
         namespace=parent_id,
     )
 
-  # Check for properly formatted JSON in commit message before build
-  multipliers_path = None
-  if bb_input.gerrit_changes and spec.test.test_in_shards:
-    with api.step.nest('test multipliers'):
-      # Get project dir for gerrit change from source manifest
-      gerrit_change = bb_input.gerrit_changes[0]
-      project_dir = checkout.root_dir
-      repo_url = 'https://%s/%s' % (gerrit_change.host.replace(
-          '-review', ''), gerrit_change.project)
-      dirs = checkout.source_manifest['directories']
-      for d in dirs:
-        if dirs[d]['git_checkout']['repo_url'] == repo_url:
-          if d != '.':
-            project_dir = checkout.root_dir.join(d)
-          break
-
-      with api.context(cwd=project_dir):
-        commit_msg = api.git.get_commit_message(name='get commit msg')
-      multipliers = api.jsonutil.extract_from_text(
-          'extract',
-          text=commit_msg,
-          key=TEST_MULTIPLIER_KEY,
-          default_contents=[])
-      multipliers_path = api.path.mkstemp()
-      api.file.write_json('write', multipliers_path, multipliers, indent=2)
-
   if spec.build.enforce_size_limits:
     build.check_filesystem_sizes()
 
@@ -235,8 +216,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
       # that doesn't change the input values stored in Buildbucket). So we need
       # to populate it with the same commit that `build_input_resolver`
       # resolved for the subbuild.
-      buildbucket_build.input.gitiles_commit.CopyFrom(
-          bb_build.input.gitiles_commit)
+      buildbucket_build.input.gitiles_commit.CopyFrom(bb_input.gitiles_commit)
     else:
       # When the parent was launched by led, it's not possible to retrieve
       # the parent build, so we fall back to using our own build.
@@ -245,7 +225,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
       # we wouldn't have any tests that knew about buildbucket, but
       # for now this is OK since none of those tests run in recipes CQ,
       # which uses led to test recipes changes.
-      buildbucket_build = bb_build
+      buildbucket_build = api.buildbucket.build
 
     if spec.test.test_in_shards:
       shards = api.testsharder.execute(
@@ -297,6 +277,29 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
   # code paths are removed, remove this comment as it will become false.
   if spec.artifact_gcs_bucket:
     api.artifacts.upload('upload artifacts', build)
+
+
+def write_multipliers(api, multipliers_path, bb_input, checkout):
+  # Get project dir for gerrit change from source manifest
+  gerrit_change = bb_input.gerrit_changes[0]
+  project_dir = checkout.root_dir
+  repo_url = 'https://%s/%s' % (gerrit_change.host.replace(
+      '-review', ''), gerrit_change.project)
+  dirs = checkout.source_manifest['directories']
+  for d in dirs:
+    if dirs[d]['git_checkout']['repo_url'] == repo_url:
+      if d != '.':
+        project_dir = checkout.root_dir.join(d)
+      break
+
+  with api.context(cwd=project_dir):
+    commit_msg = api.git.get_commit_message(name='get commit msg')
+  multipliers = api.jsonutil.extract_from_text(
+      'extract',
+      text=commit_msg,
+      key=TEST_MULTIPLIER_KEY,
+      default_contents=[])
+  api.file.write_json('write', multipliers_path, multipliers, indent=2)
 
 
 def GenTests(api):

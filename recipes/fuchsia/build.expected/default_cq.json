@@ -446,6 +446,55 @@
   },
   {
     "cmd": [],
+    "name": "test multipliers"
+  },
+  {
+    "cmd": [
+      "git",
+      "show",
+      "HEAD",
+      "--format=%B",
+      "--no-patch"
+    ],
+    "cwd": "[START_DIR]/fuchsia/manifest",
+    "name": "test multipliers.get commit msg",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
+      "@@@STEP_LOG_LINE@commit message@baz@@@",
+      "@@@STEP_LOG_END@commit message@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test multipliers.extract",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@value@[]@@@",
+      "@@@STEP_LOG_END@value@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[]",
+      "[CLEANUP]/tmp_tmp_2"
+    ],
+    "infra_step": true,
+    "name": "test multipliers.write",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_2@[]@@@",
+      "@@@STEP_LOG_END@tmp_tmp_2@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "validate checkout"
   },
   {
@@ -1812,14 +1861,14 @@
       "/path/to/tmp/json",
       "copy",
       "{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}",
-      "[CLEANUP]/luci_context._tmp_2"
+      "[CLEANUP]/luci_context._tmp_3"
     ],
     "infra_step": true,
     "name": "build.build fuchsia.ninja.pre_goma.write context",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@luci_context._tmp_2@{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}@@@",
-      "@@@STEP_LOG_END@luci_context._tmp_2@@@"
+      "@@@STEP_LOG_LINE@luci_context._tmp_3@{\"local_auth\": {\"accounts\": [{\"email\": \"some@example.com\", \"id\": \"test\"}], \"default_account_id\": \"system\"}}@@@",
+      "@@@STEP_LOG_END@luci_context._tmp_3@@@"
     ]
   },
   {
@@ -1835,7 +1884,7 @@
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
       "GOMA_PING_TIMEOUT_SEC": "100",
-      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_2"
+      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_3"
     },
     "infra_step": true,
     "name": "build.build fuchsia.ninja.pre_goma.start_goma",
@@ -1920,7 +1969,7 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_2"
+      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_3"
     },
     "name": "build.build fuchsia.ninja.post_goma.goma_jsonstatus",
     "~followup_annotations": [
@@ -1950,7 +1999,7 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_2"
+      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_3"
     },
     "name": "build.build fuchsia.ninja.post_goma.goma_stats",
     "~followup_annotations": [
@@ -1969,7 +2018,7 @@
       "GOMA_DEPS_CACHE_FILE": "goma_deps_cache",
       "GOMA_DUMP_STATS_FILE": "[CACHE]/goma/client/goma_stats.json",
       "GOMA_LOCAL_OUTPUT_CACHE_DIR": "[CACHE]/goma/localoutputcache",
-      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_2"
+      "LUCI_CONTEXT": "[CLEANUP]/luci_context._tmp_3"
     },
     "name": "build.build fuchsia.ninja.post_goma.stop_goma",
     "~followup_annotations": [
@@ -2130,55 +2179,6 @@
     "name": "upload debug symbols"
   },
   {
-    "cmd": [],
-    "name": "test multipliers"
-  },
-  {
-    "cmd": [
-      "git",
-      "show",
-      "HEAD",
-      "--format=%B",
-      "--no-patch"
-    ],
-    "cwd": "[START_DIR]/fuchsia/manifest",
-    "name": "test multipliers.get commit msg",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
-      "@@@STEP_LOG_LINE@commit message@baz@@@",
-      "@@@STEP_LOG_END@commit message@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "test multipliers.extract",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@value@[]@@@",
-      "@@@STEP_LOG_END@value@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[]",
-      "[CLEANUP]/tmp_tmp_3"
-    ],
-    "infra_step": true,
-    "name": "test multipliers.write",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_3@[]@@@",
-      "@@@STEP_LOG_END@tmp_tmp_3@@@"
-    ]
-  },
-  {
     "cmd": [
       "bb",
       "batch",
@@ -2226,7 +2226,7 @@
       "-max-shards-per-env",
       "8",
       "-multipliers",
-      "[CLEANUP]/tmp_tmp_3"
+      "[CLEANUP]/tmp_tmp_2"
     ],
     "name": "create test shards",
     "~followup_annotations": [

@@ -27,6 +27,18 @@
   },
   {
     "cmd": [],
+    "name": "extract json permissively",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@value@[@@@",
+      "@@@STEP_LOG_LINE@value@  {@@@",
+      "@@@STEP_LOG_LINE@value@    \"key\": \"value\",@@@",
+      "@@@STEP_LOG_LINE@value@  },@@@",
+      "@@@STEP_LOG_LINE@value@]@@@",
+      "@@@STEP_LOG_END@value@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "extract malformatted json",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@value@not a JSON string@@@",
