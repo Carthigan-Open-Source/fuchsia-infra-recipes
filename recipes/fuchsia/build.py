@@ -28,7 +28,6 @@ DEPS = [
     'fuchsia/spec',
     'fuchsia/testing_requests',
     'fuchsia/testsharder',
-    'fuchsia/upload_debug_symbols',
     'recipe_engine/buildbucket',
     'recipe_engine/cipd',
     'recipe_engine/context',
@@ -187,10 +186,6 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
     api.step.active_result.presentation.properties[
         ISOLATED_OUTPUT_KEY] = sdk_archive_isolated_hash
 
-  if spec.debug_symbol_gcs_bucket:
-    build.upload_debug_symbols(
-        debug_symbol_gcs_bucket=spec.debug_symbol_gcs_bucket)
-
   # TODO(garymm): assert spec.gcs_bucket set if upload_results set.
   if spec.gcs_bucket and spec.build.upload_results:
     build.upload_results(
@@ -295,10 +290,7 @@ def write_multipliers(api, multipliers_path, bb_input, checkout):
   with api.context(cwd=project_dir):
     commit_msg = api.git.get_commit_message(name='get commit msg')
   multipliers = api.jsonutil.extract_from_text(
-      'extract',
-      text=commit_msg,
-      key=TEST_MULTIPLIER_KEY,
-      default_contents=[])
+      'extract', text=commit_msg, key=TEST_MULTIPLIER_KEY, default_contents=[])
   api.file.write_json('write', multipliers_path, multipliers, indent=2)
 
 
@@ -314,7 +306,6 @@ def GenTests(api):
                 run_tests=True,
                 test_in_shards=True,
                 gcs_bucket=None,
-                debug_symbol_gcs_bucket='debug-symbols',
                 pave=True):
     test_spec = None
     if run_tests:
@@ -355,7 +346,6 @@ def GenTests(api):
             upload_results=bool(gcs_bucket),
         ),
         test=test_spec,
-        debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
         gcs_bucket=gcs_bucket,
         artifact_gcs_bucket='fuchsia-infra-artifacts',
     )

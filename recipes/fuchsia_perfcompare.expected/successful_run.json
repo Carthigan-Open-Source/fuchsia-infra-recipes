@@ -680,13 +680,6 @@
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_x64/testsharder\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/upload_debug_symbols\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"upload_debug_symbols\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_x64/upload_debug_symbols\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/bazel\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"bazel\", @@@",
@@ -944,13 +937,6 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"testsharder\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_arm64/testsharder\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/upload_debug_symbols\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"upload_debug_symbols\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_arm64/upload_debug_symbols\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
@@ -1212,13 +1198,6 @@
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"mac_x64/testsharder\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/upload_debug_symbols\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"upload_debug_symbols\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"mac_x64/upload_debug_symbols\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/bazel\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"bazel\", @@@",
@@ -1476,13 +1455,6 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"testsharder\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"mac_arm64/testsharder\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/upload_debug_symbols\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"upload_debug_symbols\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"mac_arm64/upload_debug_symbols\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -1808,21 +1780,6 @@
     "name": "build and launch tests for \"before\" revision.build.build fuchsia.fvm.blk extend",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/out/default/linux_x64/upload_debug_symbols",
-      "-bucket",
-      "debug-symbols",
-      "-j",
-      "500",
-      "[START_DIR]/fuchsia"
-    ],
-    "infra_step": true,
-    "name": "build and launch tests for \"before\" revision.upload debug symbols",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -2517,13 +2474,6 @@
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_x64/testsharder\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/upload_debug_symbols\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"upload_debug_symbols\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_x64/upload_debug_symbols\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/bazel\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"bazel\", @@@",
@@ -2781,13 +2731,6 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"testsharder\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_arm64/testsharder\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/upload_debug_symbols\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"upload_debug_symbols\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"os\": \"linux\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"linux_arm64/upload_debug_symbols\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
@@ -3049,13 +2992,6 @@
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"mac_x64/testsharder\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"x64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/upload_debug_symbols\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"upload_debug_symbols\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"mac_x64/upload_debug_symbols\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/bazel\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"bazel\", @@@",
@@ -3313,13 +3249,6 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"testsharder\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"mac_arm64/testsharder\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }, @@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"cpu\": \"arm64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//tools/upload_debug_symbols\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"upload_debug_symbols\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"os\": \"mac\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"mac_arm64/upload_debug_symbols\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -3578,21 +3507,6 @@
     "name": "build and launch tests for \"after\" revision.build.build fuchsia.fvm.blk extend",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/out/default/linux_x64/upload_debug_symbols",
-      "-bucket",
-      "debug-symbols",
-      "-j",
-      "500",
-      "[START_DIR]/fuchsia"
-    ],
-    "infra_step": true,
-    "name": "build and launch tests for \"after\" revision.upload debug symbols",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

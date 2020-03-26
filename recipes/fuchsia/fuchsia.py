@@ -413,8 +413,7 @@ def GenTests(api):
                 device_type='QEMU',
                 run_tests=True,
                 test_in_shards=True,
-                gcs_bucket=None,
-                debug_symbol_gcs_bucket='debug-symbols'):
+                gcs_bucket=None):
     test_spec = None
     if run_tests:
       test_spec = Fuchsia.Test(
@@ -449,7 +448,6 @@ def GenTests(api):
                 upload_results=bool(gcs_bucket),
             ),
             test=test_spec,
-            debug_symbol_gcs_bucket=debug_symbol_gcs_bucket,
             gcs_bucket=gcs_bucket,
             artifact_gcs_bucket=gcs_bucket,
         ),

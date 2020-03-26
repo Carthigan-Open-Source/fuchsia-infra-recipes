@@ -125,8 +125,6 @@ PROPERTIES = {
     'gcs_bucket':
         Property(
             kind=str, help='GCS bucket for uploading test results', default=''),
-    'debug_symbol_gcs_bucket':
-        Property(kind=str, help='GCS bucket to upload debug symbols to'),
     'artifact_gcs_bucket':
         Property(
             kind=str,
@@ -143,8 +141,7 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
              gn_args, ninja_targets, test_pool, upload_to_dashboard,
              device_type, pave, dashboard_masters_name, dashboard_bots_name,
              benchmarks_package, board, product, test_timeout_secs, gcs_bucket,
-             debug_symbol_gcs_bucket, artifact_gcs_bucket,
-             test_task_service_account):
+             artifact_gcs_bucket, test_task_service_account):
   test_timeout_secs = int(test_timeout_secs)
   checkout_root = api.path['start_dir'].join('fuchsia')
   checkout = api.checkout.fuchsia_with_options(
@@ -193,8 +190,6 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
       product=product,
       pave=pave,
   )
-
-  build.upload_debug_symbols(debug_symbol_gcs_bucket=debug_symbol_gcs_bucket)
 
   # Must be set before testing_requests.task_requests() is called.
   api.artifacts.gcs_bucket = artifact_gcs_bucket
@@ -303,7 +298,6 @@ def GenTests(api):
       properties=dict(
           dashboard_masters_name='fuchsia.ci',
           dashboard_bots_name='topaz-builder',
-          debug_symbol_gcs_bucket='debug-symbols',
           artifact_gcs_bucket='fuchsia-infra-artifacts',
           benchmarks_package='topaz_benchmarks',
           run_tests=True,
@@ -318,7 +312,6 @@ def GenTests(api):
       properties=dict(
           dashboard_masters_name='fuchsia.ci',
           dashboard_bots_name='topaz-builder',
-          debug_symbol_gcs_bucket='debug-symbols',
           artifact_gcs_bucket='fuchsia-infra-artifacts',
           benchmarks_package='topaz_benchmarks',
           run_tests=True,
@@ -341,7 +334,6 @@ def GenTests(api):
           upload_to_dashboard=False,
           dashboard_masters_name='fuchsia.try',
           dashboard_bots_name='topaz-builder',
-          debug_symbol_gcs_bucket='debug-symbols',
           artifact_gcs_bucket='fuchsia-infra-artifacts',
           benchmarks_package='topaz_benchmarks',
           test_task_service_account='service_account',
@@ -354,7 +346,6 @@ def GenTests(api):
       properties=dict(
           dashboard_masters_name='fuchsia.ci',
           dashboard_bots_name='topaz-builder',
-          debug_symbol_gcs_bucket='debug-symbols',
           artifact_gcs_bucket='fuchsia-infra-artifacts',
           benchmarks_package='topaz_benchmarks',
           run_tests=True,
@@ -370,7 +361,6 @@ def GenTests(api):
       properties=dict(
           dashboard_masters_name='fuchsia.ci',
           dashboard_bots_name='topaz-builder',
-          debug_symbol_gcs_bucket='debug-symbols',
           artifact_gcs_bucket='fuchsia-infra-artifacts',
           benchmarks_package='topaz_benchmarks',
           run_tests=True,
@@ -386,7 +376,6 @@ def GenTests(api):
       properties=dict(
           dashboard_masters_name='fuchsia.ci',
           dashboard_bots_name='topaz-builder',
-          debug_symbol_gcs_bucket='debug-symbols',
           artifact_gcs_bucket='fuchsia-infra-artifacts',
           benchmarks_package='topaz_benchmarks',
           run_tests=True,

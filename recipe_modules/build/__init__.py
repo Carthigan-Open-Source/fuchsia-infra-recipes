@@ -14,7 +14,6 @@ DEPS = [
     'fuchsia/tar',
     'fuchsia/testsharder',
     'fuchsia/upload',
-    'fuchsia/upload_debug_symbols',
     'fuchsia/zbi',
     'recipe_engine/cipd',
     'recipe_engine/buildbucket',

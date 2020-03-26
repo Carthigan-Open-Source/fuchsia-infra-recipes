@@ -71,11 +71,6 @@ PROPERTIES = {
             kind=bool,
             help='Whether to build images needed to boot and test fuchsia.',
             default=False),
-    'debug_symbol_gcs_bucket':
-        Property(
-            kind=str,
-            help='GCS bucket for uploading debug symbols',
-            default='debug-symbols'),
     'gcs_bucket':
         Property(
             kind=str,
@@ -128,9 +123,9 @@ PROPERTIES = {
 
 def RunSteps(api, target, build_type, packages, universe_packages, variants,
              gn_args, ninja_targets, board, product, gcs_bucket,
-             debug_symbol_gcs_bucket, checkout_snapshot, release_version,
-             extract_artifacts, include_breakpad_symbols, exclude_images,
-             sdk_id, include_archives, pave):
+             checkout_snapshot, release_version, extract_artifacts,
+             include_breakpad_symbols, exclude_images, sdk_id, include_archives,
+             pave):
   checkout = api.checkout.CheckoutResults(
       api=api,
       root_dir=api.path['start_dir'],
@@ -205,8 +200,6 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
   except api.step.StepFailure:
     pass
 
-  if debug_symbol_gcs_bucket:
-    build.upload_debug_symbols(debug_symbol_gcs_bucket=debug_symbol_gcs_bucket)
   if gcs_bucket:
     build.upload_results(
         gcs_bucket=gcs_bucket,
@@ -387,32 +380,6 @@ def GenTests(api):
           'check filesystem sizes.read filesystem sizes',
           api.file.read_json(json_content=filesystem_sizes),
       )
-
-  # Test case for uploading debug symbols from snapshot
-  yield api.build.test(
-      'upload_debug_symbols_from_snapshot',
-      properties=dict(
-          build_type='release',
-          target='x64',
-          run_tests=True,
-          gcs_bucket='###fuchsia-build###',
-          checkout_snapshot=True,
-          debug_symbol_bucket='debug-symbols',
-      ),
-  )
-
-  # Test case for uploading debug symbols from release version
-  yield api.build.test(
-      'upload_debug_symbols_from_release_version',
-      properties=dict(
-          build_type='release',
-          target='x64',
-          run_tests=True,
-          gcs_bucket='###fuchsia-build###',
-          release_version='0.20190618.0.1',
-          debug_symbol_bucket='debug-symbols',
-      ),
-  )
 
   # Test case for skipping blobstats uploading if the blobstats script fails.
   yield api.build.test(

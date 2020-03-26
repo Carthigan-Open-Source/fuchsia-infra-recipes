@@ -98,8 +98,6 @@ PROPERTIES = {
             help='Number of boots of Fuchsia to run performance tests on,'
             ' in order to deal with cross-boot variation of performance',
             default=5),
-    'debug_symbol_gcs_bucket':
-        Property(kind=str, help='GCS bucket to upload debug symbols to'),
     'artifact_gcs_bucket':
         Property(
             kind=str,
@@ -136,8 +134,7 @@ def git_log(api, git_dir):
 def RunSteps(api, manifest, remote, target, build_type, packages, variants,
              gn_args, ninja_targets, test_pool, device_type, pave, board,
              product, test_timeout_secs, boots_per_revision,
-             debug_symbol_gcs_bucket, artifact_gcs_bucket,
-             test_task_service_account):
+             artifact_gcs_bucket, test_task_service_account):
   checkout_root = api.path['start_dir'].join('fuchsia')
   checkout = api.checkout.fuchsia_with_options(
       path=checkout_root,
@@ -179,9 +176,6 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
           product=product,
           pave=pave,
       )
-      if debug_symbol_gcs_bucket:
-        build.upload_debug_symbols(
-            debug_symbol_gcs_bucket=debug_symbol_gcs_bucket)
       # Make a copy of the binary size data.
       snapshot_file = build.fuchsia_build_dir.join(snapshot_target)
       copied_file = checkout.root_dir.join('snapshot_%s' % before_or_after)
@@ -327,7 +321,6 @@ def GenTests(api):
       properties=dict(
           run_tests=True,
           boots_per_revision=2,
-          debug_symbol_gcs_bucket='debug-symbols',
           artifact_gcs_bucket='fuchsia-infra-artifacts',
           test_task_service_account='service_account',
       ),
