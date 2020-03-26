@@ -3,8 +3,11 @@
 # found in the LICENSE file.
 """Recipe for testing Recipes."""
 
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from google.protobuf import text_format as textpb
+
+from PB.go.chromium.org.luci.cq.api.config.v2 import cq as config_pb2
 from recipe_engine.recipe_api import Property
+from RECIPE_MODULES.fuchsia.commit_queue.test_api import DEFAULT_COMMIT_QUEUE_CFGS
 
 DEPS = [
     'fuchsia/build_input_resolver',
@@ -15,6 +18,7 @@ DEPS = [
     'fuchsia/status_check',
     'recipe_engine/buildbucket',
     'recipe_engine/context',
+    'recipe_engine/file',
     'recipe_engine/path',
     'recipe_engine/properties',
 ]
@@ -62,25 +66,40 @@ def RunSteps(api, project, manifest, remote, unittest_only):
   api.recipe_testing.run_lint(recipes_path, whitelist=r'^pipes$')
   api.recipe_testing.run_unit_tests(recipes_path)
 
+  # TODO(fxb/48998): This is an awful hack to get recipes CQ working until
+  # we're able to read in internal CQ configs. Delete this once that work is
+  # complete.
+  # <hack>
+  config_text = api.file.read_text(
+      'read commit-queue.cfg',
+      api.resource('commit-queue.cfg'),
+      test_data=DEFAULT_COMMIT_QUEUE_CFGS['default'])
+  config = config_pb2.Config()
+  textpb.Parse(config_text, config)
+  api.commit_queue._cfg = config
+  # </hack>
+
   if not unittest_only:
     api.recipe_testing.run_led_tests(recipes_path, SELFTEST_CL)
 
 
 def GenTests(api):  # pylint: disable=invalid-name
-  yield (api.status_check.test('cq_try') +
-         api.build_input_resolver.set_gerrit_branch() +
-         api.gitiles.refs('refs', ['refs/heads/master', 'c' * 40]) +
-         api.commit_queue.test_data() +
-         api.recipe_testing.affected_recipes_data(['none']) +
-         api.recipe_testing.build_data(
-             'fuchsia/try/fuchsia-x64-debug', 'fuchsia', skip=True) +
-         api.recipe_testing.build_data(
-             'fuchsia/try/fuchsia-arm64-debug', 'fuchsia', skip=True) +
-         api.recipe_testing.build_data(
-             'fuchsia/try/cobalt-x64-linux', 'cobalt', skip=True) +
-         api.buildbucket.try_build(
-             git_repo='https://fuchsia.googlesource.com/infra/recipes') +
-         api.properties(
-             manifest='manifest/minimal',
-             remote='https://fuchsia.googlesource.com/infra/recipes',
-         ))
+  yield (
+      api.status_check.test('cq_try') +
+      api.build_input_resolver.set_gerrit_branch() +
+      api.gitiles.refs('refs', ['refs/heads/master', 'c' * 40]) +
+      # TODO(fxb/48998): Uncomment this line.
+      # api.commit_queue.test_data() +
+      api.recipe_testing.affected_recipes_data(['none']) +
+      api.recipe_testing.build_data(
+          'fuchsia/try/fuchsia-x64-debug', 'fuchsia', skip=True) +
+      api.recipe_testing.build_data(
+          'fuchsia/try/fuchsia-arm64-debug', 'fuchsia', skip=True) +
+      api.recipe_testing.build_data(
+          'fuchsia/try/cobalt-x64-linux', 'cobalt', skip=True) +
+      api.buildbucket.try_build(
+          git_repo='https://fuchsia.googlesource.com/infra/recipes') +
+      api.properties(
+          manifest='manifest/minimal',
+          remote='https://fuchsia.googlesource.com/infra/recipes',
+      ))
