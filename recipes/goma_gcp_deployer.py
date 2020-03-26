@@ -147,7 +147,6 @@ def deploy_nginx_ssl(api, project, cluster, zone, region):
       'get',
       'secret',
       'nginx-ssl',
-      '--namespace=goma',
       step_name='kubectl get ngnix secret',
       ok_ret='any',
   )
@@ -171,7 +170,7 @@ def deploy_nginx_ssl(api, project, cluster, zone, region):
           'CLOUDSDK_COMPUTE_ZONE': zone,
           'CLOUDSDK_CONTAINER_CLUSTER': cluster,
       }):
-    api.kubectl('create', 'secret', 'generic', 'nginx-ssl', '--namespace=goma',
+    api.kubectl('create', 'secret', 'generic', 'nginx-ssl',
                 '--from-file=%s' % str(gomatools_dir.join('nginx.crt')),
                 '--from-file=%s' % str(gomatools_dir.join('nginx.key')))
 
@@ -293,7 +292,6 @@ def RunSteps(api, repository, config_root, domain, project, cluster,
             'rollout',
             'restart',
             'deployment',
-            '--namespace=goma',
             service,
             step_name='reload %s' % service)
 

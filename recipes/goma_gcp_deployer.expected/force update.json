@@ -392,8 +392,7 @@
       "[START_DIR]/cipd/kubectl/kubectl",
       "get",
       "secret",
-      "nginx-ssl",
-      "--namespace=goma"
+      "nginx-ssl"
     ],
     "name": "kubectl get ngnix secret"
   },
@@ -445,7 +444,6 @@
       "rollout",
       "restart",
       "deployment",
-      "--namespace=goma",
       "auth-server"
     ],
     "env": {
@@ -461,7 +459,6 @@
       "rollout",
       "restart",
       "deployment",
-      "--namespace=goma",
       "exec-server"
     ],
     "env": {
@@ -477,7 +474,6 @@
       "rollout",
       "restart",
       "deployment",
-      "--namespace=goma",
       "execlog-server"
     ],
     "env": {
@@ -493,7 +489,6 @@
       "rollout",
       "restart",
       "deployment",
-      "--namespace=goma",
       "file-server"
     ],
     "env": {
@@ -509,7 +504,6 @@
       "rollout",
       "restart",
       "deployment",
-      "--namespace=goma",
       "frontend"
     ],
     "env": {
