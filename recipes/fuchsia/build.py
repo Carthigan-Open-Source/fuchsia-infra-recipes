@@ -26,6 +26,7 @@ DEPS = [
     'fuchsia/jiri',
     'fuchsia/jsonutil',
     'fuchsia/spec',
+    'fuchsia/status_check',
     'fuchsia/testing_requests',
     'fuchsia/testsharder',
     'recipe_engine/buildbucket',
@@ -101,6 +102,13 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
     # This design has been fragile. Please don't add more dependencies on any
     # additional output properties.
     presentation.properties['gcs_bucket'] = spec.gcs_bucket
+
+  # TODO(fxb/39958): Retrying all failed builds in Gerrit launches subbuilds as
+  # well, which fail because they're not triggered by a parent build. Once
+  # that's resolved we can get rid of this check.
+  if spec.build.run_tests and not parent_id:
+    raise api.python.infra_failing_step(
+        'no parent_id', 'subbuilds can only be triggered by parent builds')
 
   checkout = api.checkout.from_spec(spec.checkout)
 
@@ -375,10 +383,19 @@ def GenTests(api):
   )
 
   yield (
-    api.checkout.test('non-numeric-parent-id', tryjob=False) +
+    api.checkout.test('non_numeric_parent_id', tryjob=False) +
     api.build.test('default') +
     spec_data(gcs_bucket='fuchsia-infra', run_tests=True) +
     api.properties(parent_id='not-a-number')
+  )
+
+  yield (
+    api.status_check.test('subbuild_no_parent_id', status='infra_failure') +
+    spec_data(run_tests=True) +
+    api.buildbucket.try_build() +
+    api.build_input_resolver.set_gerrit_branch('master') +
+    default_gitiles_refs_steps +
+    api.properties(parent_id='')
   )
 
   yield (
