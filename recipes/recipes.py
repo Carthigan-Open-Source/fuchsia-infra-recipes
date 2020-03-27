@@ -66,20 +66,19 @@ def RunSteps(api, project, manifest, remote, unittest_only):
   api.recipe_testing.run_lint(recipes_path, whitelist=r'^pipes$')
   api.recipe_testing.run_unit_tests(recipes_path)
 
-  # TODO(fxb/48998): This is an awful hack to get recipes CQ working until
-  # we're able to read in internal CQ configs. Delete this once that work is
-  # complete.
-  # <hack>
-  config_text = api.file.read_text(
-      'read commit-queue.cfg',
-      api.resource('commit-queue.cfg'),
-      test_data=DEFAULT_COMMIT_QUEUE_CFGS['default'])
-  config = config_pb2.Config()
-  textpb.Parse(config_text, config)
-  api.commit_queue._cfg = config
-  # </hack>
-
   if not unittest_only:
+    # TODO(fxb/48998): This is an awful hack to get recipes CQ working until
+    # we're able to read in internal CQ configs. Delete this once that work is
+    # complete.
+    # <hack>
+    config_text = api.file.read_text(
+        'read commit-queue.cfg',
+        api.resource('commit-queue.cfg'),
+        test_data=DEFAULT_COMMIT_QUEUE_CFGS['default'])
+    config = config_pb2.Config()
+    textpb.Parse(config_text, config)
+    api.commit_queue._cfg = config
+    # </hack>
     api.recipe_testing.run_led_tests(recipes_path, SELFTEST_CL)
 
 
