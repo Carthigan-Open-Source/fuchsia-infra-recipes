@@ -24,7 +24,11 @@ KERNEL_LOG = 'kernel_log.txt'
 COVARGS_LOG_LEVEL = 'debug'
 COVARGS_OUTPUT_JSON = 'covargs-output.json'
 
-SANITIZER_RE = re.compile(r'ERROR: [A-Za-z]+Sanitizer')
+SPECIAL_FAILURE_LOG_STRINGS = ('ZIRCON KERNEL PANIC', 'ZIRCON KERNEL OOPS',
+                               'DEVICE SUSPEND TIMED OUT', 'ASSERT FAILED')
+SPECIAL_FAILURE_LOG_STRINGS_POSSIBLY_FOUND_IN_TESTS = (
+    'DEVICE SUSPEND TIMED OUT', 'ASSERT FAILED')
+SPECIAL_FAILURE_LOG_PATTERNS = (re.compile(r'ERROR: [A-Za-z]+Sanitizer'),)
 
 
 @attr.s
@@ -264,7 +268,8 @@ class Task(swarming_retry_api.TriggeredTask):
         else:
           attempt.logs['symbolized log'] = result.output
 
-      special_failure = self._api.testing.match_special_failure(result.output)
+      special_failure = self._api.testing.match_special_failure(
+          result.output, test_output=True)
       if special_failure is not None:
         attempt.failure_reason = special_failure  # pragma: no cover
 
@@ -349,7 +354,6 @@ class Task(swarming_retry_api.TriggeredTask):
     """
     # Check serial log for failure messages
     # TODO(9936): Replace with running binary tool once created.
-    fail_strings = ['DEVICE SUSPEND TIMED OUT', 'ASSERT FAILED']
     log_path = attempt.result.output_dir.join(
         self._api.testing_requests.SERIAL_LOG_NAME)
     self._api.path.mock_add_paths(log_path)
@@ -357,12 +361,14 @@ class Task(swarming_retry_api.TriggeredTask):
       log_name = self._api.path.basename(log_path)
       with self._api.step.nest('check log %s' % log_name) as presentation:
         contents = self._api.file.read_text('read', log_path)
-        for fail_str in fail_strings:
-          if fail_str in contents:
-            presentation.logs[log_name] = contents.splitlines()
-            presentation.status = self._api.step.FAILURE
-            presentation.step_summary_text = 'found "%s"' % fail_str
-            attempt.failure_reason = ('found "%s" in %s' % (fail_str, log_name))
+        special_failure = self._api.testing.match_special_failure(
+            contents, test_output=False)
+        if special_failure:
+          presentation.logs[log_name] = contents.splitlines()
+          presentation.status = self._api.step.FAILURE
+          presentation.step_summary_text = 'found "%s"' % special_failure
+          attempt.failure_reason = ('found "%s" in %s' %
+                                    (special_failure, log_name))
 
   def present_status(self, parent_step, attempt, **kwargs):
     """Present an Attempt while showing progress in launch/collect step.
@@ -633,7 +639,8 @@ class DeprecatedTask(swarming_retry_api.TriggeredTask):
 
     # A kernel panic may be present in the logs even if the task timed out, so
     # check for that first.
-    special_failure = self._api.testing.match_special_failure(result.output)
+    special_failure = self._api.testing.match_special_failure(
+        result.output, test_output=True)
     if special_failure is not None:
       presentation.step_text = special_failure
       presentation.status = self._api.step.FAILURE
@@ -987,14 +994,30 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     if self._swarming_retry_tasks:
       self.m.swarming_retry.raise_failures(self._swarming_retry_tasks)
 
-  def match_special_failure(self, output):
+  def match_special_failure(self, output, test_output=False):
     """Check the given string for known special failure patterns.
-  Returns None or a string that can be used in `failure_reason`."""
-    if 'ZIRCON KERNEL PANIC' in output:
-      return 'KERNEL PANIC'
-    match = SANITIZER_RE.search(output)
-    if match:
-      return match.group(0)  # pragma: no cover
+    Args:
+      output (str): the output to search.
+      test_output (bool): whether the output is that from a test, in which case
+        specific failure modes are excluded, as they may result from an
+        intentional assertion or death test case.
+
+    Returns:
+      None or a string that can be used in `failure_reason`.
+    """
+    failure_strings = SPECIAL_FAILURE_LOG_STRINGS
+    if test_output:
+      failure_strings = filter(
+          lambda s: s not in
+          SPECIAL_FAILURE_LOG_STRINGS_POSSIBLY_FOUND_IN_TESTS, failure_strings)
+
+    for s in failure_strings:
+      if s in output:
+        return s
+    for re in SPECIAL_FAILURE_LOG_PATTERNS:  # pragma: nocover
+      match = re.search(output)
+      if match:
+        return match.group(0)
     return None
 
 

@@ -284,7 +284,8 @@ class Task(swarming_retry_api.TriggeredTask):
 
       # A kernel panic may be present in the logs even if the task timed
       # out, so check for that first.
-      special_failure = self._api.testing.match_special_failure(result.output)
+      special_failure = self._api.testing.match_special_failure(
+          result.output, test_output=True)
       if special_failure is not None:
         attempt.failure_reason = special_failure
 
