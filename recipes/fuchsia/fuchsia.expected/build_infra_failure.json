@@ -319,7 +319,7 @@
   },
   {
     "failure": {
-      "humanReason": "build raised infra failure"
+      "humanReason": "[build](https://ci.chromium.org/b/8945511751514863184) raised infra failure"
     },
     "name": "$result"
   }

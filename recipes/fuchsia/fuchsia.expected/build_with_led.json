@@ -425,7 +425,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "build failed"
+      "humanReason": "[build](https://ci.chromium.org/swarming/task/deadbeeeeef?server=chromium-swarm.appspot.com) failed"
     },
     "name": "$result"
   }

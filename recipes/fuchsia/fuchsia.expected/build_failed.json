@@ -320,7 +320,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "build failed"
+      "humanReason": "[build](https://ci.chromium.org/b/8945511751514863184) failed"
     },
     "name": "$result"
   }

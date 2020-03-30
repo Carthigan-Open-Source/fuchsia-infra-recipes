@@ -166,9 +166,9 @@ def run_build_steps(api, presentation, child_build_id, spec_revision,
                                                        properties)
   presentation.links[builder_name] = build_url
   if output_build.status == common_pb2.INFRA_FAILURE:
-    raise api.step.InfraFailure('build raised infra failure')
+    raise api.step.InfraFailure('[build](%s) raised infra failure' % build_url)
   elif output_build.status != common_pb2.SUCCESS:
-    raise api.step.StepFailure('build failed')
+    raise api.step.StepFailure('[build](%s) failed' % build_url)
   return output_build
 
 
