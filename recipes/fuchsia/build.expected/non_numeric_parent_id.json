@@ -2615,7 +2615,7 @@
       "-bucket",
       "fuchsia-infra-artifacts",
       "-uuid",
-      "builds/not-a-number",
+      "not-a-number",
       "[START_DIR]/fuchsia/out/default"
     ],
     "infra_step": true,

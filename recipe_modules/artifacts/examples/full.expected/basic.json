@@ -1821,7 +1821,7 @@
       "-bucket",
       "fuchsia-artifacts",
       "-uuid",
-      "builds/8945511751514863184",
+      "8945511751514863184",
       "[START_DIR]/out/default/default"
     ],
     "infra_step": true,

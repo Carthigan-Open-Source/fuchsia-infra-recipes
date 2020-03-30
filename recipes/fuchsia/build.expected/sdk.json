@@ -1950,7 +1950,7 @@
       "-bucket",
       "fuchsia-infra-artifacts",
       "-uuid",
-      "builds/sdk-id",
+      "sdk-id",
       "[START_DIR]/fuchsia/out/default"
     ],
     "infra_step": true,

@@ -76,16 +76,13 @@ class ArtifactsApi(recipe_api.RecipeApi):
     """
     assert self.gcs_bucket and self.uuid
     self.m.step(
-        step_name,
-        [
+        step_name, [
             build.tool('artifactory'),
             'up',
             '-bucket',
             self.gcs_bucket,
             '-uuid',
-            # TODO(fxb/47901): Remove this builds/ prefix once artifactory
-            # uploads to builds/ by default.
-            'builds/' + self.uuid,
+            self.uuid,
             build.fuchsia_build_dir,
         ],
         infra_step=True,

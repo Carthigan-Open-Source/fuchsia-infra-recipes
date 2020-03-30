@@ -1929,7 +1929,7 @@
       "-bucket",
       "fuchsia-infra-artifacts",
       "-uuid",
-      "builds/8945511751514863184/before",
+      "8945511751514863184/before",
       "[START_DIR]/fuchsia/out/default"
     ],
     "infra_step": true,
@@ -3621,7 +3621,7 @@
       "-bucket",
       "fuchsia-infra-artifacts",
       "-uuid",
-      "builds/8945511751514863184/after",
+      "8945511751514863184/after",
       "[START_DIR]/fuchsia/out/default"
     ],
     "infra_step": true,
