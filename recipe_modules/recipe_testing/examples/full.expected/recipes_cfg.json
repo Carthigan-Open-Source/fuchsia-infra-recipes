@@ -122,18 +122,18 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[START_DIR]/infra/recipes/recipes",
+      "[START_DIR]/recipe_path/recipes",
       "--recursive"
     ],
     "infra_step": true,
     "name": "get_affected_recipes.ls-recipes",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/infra/recipes/recipes/a.py@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/infra/recipes/recipes/b.py@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/infra/recipes/recipes/c.py@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/infra/recipes/recipes/d.py@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/infra/recipes/recipes/e.py@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/recipe_path/recipes/a.py@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/recipe_path/recipes/b.py@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/recipe_path/recipes/c.py@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/recipe_path/recipes/d.py@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/recipe_path/recipes/e.py@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -147,7 +147,7 @@
       "HEAD",
       "-z"
     ],
-    "cwd": "[START_DIR]/infra/recipes",
+    "cwd": "[START_DIR]/recipe_path",
     "name": "get_affected_recipes.git diff-tree",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -157,7 +157,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/infra/recipes/recipes.py",
+      "[START_DIR]/recipe_path/recipes.py",
       "analyze",
       "{\"files\": [\"infra/config/recipes.cfg\"], \"recipes\": [\"a\", \"b\", \"c\", \"d\", \"e\"]}",
       "/path/to/tmp/json"

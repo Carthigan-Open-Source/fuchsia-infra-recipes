@@ -198,17 +198,17 @@
       "--json-output",
       "/path/to/tmp/json",
       "listdir",
-      "[START_DIR]/infra/recipes/recipes",
+      "[START_DIR]/recipe_path/recipes",
       "--recursive"
     ],
     "infra_step": true,
     "name": "get_affected_recipes.ls-recipes",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/infra/recipes/recipes/foo@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/infra/recipes/recipes/fuchsia.py@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/infra/recipes/recipes/recipes.py@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/infra/recipes/recipes/sdk.expected@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/recipe_path/recipes/foo@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/recipe_path/recipes/fuchsia.py@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/recipe_path/recipes/recipes.py@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/recipe_path/recipes/sdk.expected@@@",
       "@@@STEP_LOG_END@listdir@@@"
     ]
   },
@@ -222,7 +222,7 @@
       "HEAD",
       "-z"
     ],
-    "cwd": "[START_DIR]/infra/recipes",
+    "cwd": "[START_DIR]/recipe_path",
     "name": "get_affected_recipes.git diff-tree",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -237,7 +237,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/infra/recipes/recipes.py",
+      "[START_DIR]/recipe_path/recipes.py",
       "analyze",
       "{\"files\": [\"recipes/fuchsia.py\", \"recipes/foo\", \"recipes/non_expected_json_file.json\"], \"recipes\": [\"fuchsia\", \"recipes\"]}",
       "/path/to/tmp/json"

@@ -30,12 +30,11 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         datetime.timedelta(days=28).total_seconds())
     self.project = 'fuchsia'
 
-  def _get_affected_recipes(self):
+  def _get_affected_recipes(self, recipes_path):
     """Collect affected recipes. For now assume we care about all recipes."""
 
     with self.m.step.nest('get_affected_recipes') as parent_step:
-      recipes_root = self.m.path['start_dir'].join('infra').join('recipes')
-      recipes_dir = recipes_root.join('recipes')
+      recipes_dir = recipes_path.join('recipes')
       recipe_files = self.m.file.listdir(
           'ls-recipes', recipes_dir, recursive=True)
 
@@ -54,7 +53,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
 
       parent_step.logs['all recipes'] = all_recipes
 
-      with self.m.context(cwd=recipes_root):
+      with self.m.context(cwd=recipes_path):
         changed_files = self.m.git.get_changed_files(commit='HEAD')
       parent_step.logs['changed files (raw)'] = changed_files
 
@@ -96,7 +95,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
           filtered_changed_files or ['no changed files'])
 
       res = self.m.step('recipes-analyze', [
-          recipes_root.join('recipes.py'), 'analyze',
+          recipes_path.join('recipes.py'), 'analyze',
           self.m.json.input({
               'recipes': all_recipes,
               'files': filtered_changed_files
@@ -230,7 +229,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
     step = self.m.step('normalized_tryjobs', None)
     step.presentation.logs['tryjobs'] = builders
 
-    affected_recipes = self._get_affected_recipes()
+    affected_recipes = self._get_affected_recipes(recipes_path=recipes_path)
 
     builds = []
     with self.m.step.nest('get builders') as nest:
