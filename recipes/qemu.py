@@ -429,7 +429,7 @@ def build_qemu(api, cipd_dir, platform, host, revision, prod):
     api.step('configure qemu', [
         src_dir.join('configure'),
         '--prefix=',
-        '--target-list=aarch64-softmmu,x86_64-softmmu',
+        '--target-list=aarch64-softmmu,arm-softmmu,x86_64-softmmu',
         '--without-system-fdt',
         '--disable-attr',
         '--disable-bluez',

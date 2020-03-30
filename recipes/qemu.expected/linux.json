@@ -2155,7 +2155,7 @@
     "cmd": [
       "[START_DIR]/qemu/src/configure",
       "--prefix=",
-      "--target-list=aarch64-softmmu,x86_64-softmmu",
+      "--target-list=aarch64-softmmu,arm-softmmu,x86_64-softmmu",
       "--without-system-fdt",
       "--disable-attr",
       "--disable-bluez",
