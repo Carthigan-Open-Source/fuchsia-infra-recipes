@@ -191,16 +191,17 @@ class RecipeTestingApi(recipe_api.RecipeApi):
 
     for log_entry in log:
       commit_hash = log_entry['id']
-      change = self.m.gerrit.change_details(
+      step = self.m.gerrit.change_details(
           'latest change details for %s' % project,
           commit_hash,
           test_data=self.m.json.test_api.output({'_number': 12345}),
-          ok_ret='any',
-      ).json.output
-      # Commits that are committed directly without code review don't have
-      # Gerrit change details.
-      if change:
-        return change['_number']
+          ok_ret=(0, 1),
+      )
+      # A commit that is committed directly without code review won't have a
+      # corresponding Gerrit CL, so fetching it will fail (which is fine, we'll
+      # just skip it and try the next one).
+      if step.retcode == 0:
+        return step.json.output['_number']
     return None
 
   def run_lint(self, recipes_path, whitelist=''):
