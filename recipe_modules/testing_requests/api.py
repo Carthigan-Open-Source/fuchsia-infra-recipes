@@ -29,8 +29,8 @@ TEST_FS_PCI_ADDR = '06.0'
 
 _PRIVATE_KEY_PATH = 'private_key'
 
-# The version of catalyst to use.
-CATALYST_CIPD_REVISION = "git_revision:12ba48e4eea05053e01e834502042a8c710bdc99"
+CATALYST_CIPD_REVISION = 'git_revision:12ba48e4eea05053e01e834502042a8c710bdc99'
+GCSPROXY_CIPD_REVISION = 'git_revision:7cb479efb8602e37d7edb1b2e1b1e3f5341ca59a'
 
 
 class _TaskRequester(object):
@@ -79,6 +79,23 @@ class _TaskRequester(object):
     test_bot_cpu = 'x64'
     is_emu_type = self._api.emu.is_emulator_type(shard.device_type)
 
+    # TODO(fxbug.dev/40840): In the hardware case, we cannot yet run the GCS
+    # proxy server in the task (it must be run outside of the container on the
+    # controller). In this case we rely on provisioning logic to set
+    # $GCS_PROXY_HOST in the environment so that we may pass this to botanist.
+    # Once we can scope the server in the task, delete this codepath and do as
+    # we do in the QEMU case.
+    #
+    # Note: in the QEMU case, we pass the placeholder of "localhost" to
+    # botanist. This is because we cannot know an absolute address ahead of
+    # time. Botanist has logic to resolve this address and scope it for the
+    # host and target accordingly.
+    if is_emu_type:
+      gcsproxy_port = '8080'
+      gcsproxy_host = 'localhost:%s' % gcsproxy_port
+    else:
+      gcsproxy_host = '$GCS_PROXY_HOST'
+
     # This command spins up a metadata server that allows its subcommands to
     # automagically authenticate with LUCI auth, provided the sub-exec'ed tool
     # was written in go or dart and respectively makes use of the standard
@@ -105,19 +122,24 @@ class _TaskRequester(object):
     image_manifest = '%s/%s' % (self._api.artifacts.image_url(), IMAGES_JSON)
 
     if shard.targets_fuchsia:
-      # Construct the catalyst command.
-      ensure_file.add_package('fuchsia/infra/catalyst/${platform}',
-                              CATALYST_CIPD_REVISION)
-      cmd.extend([
-          './catalyst',
-          '-images', image_manifest,
-          '-bootserver', './bootserver_new',
-      ]) # yapf: disable
-
-      if not is_emu_type:
-        # If this test shard runs on physical devices, catalyst needs to be given
-        # a device config.
-        cmd.extend(['-config', CATALYST_DEVICE_CONFIG])
+      if is_emu_type:
+        # TODO(fxbug.dev/40840): As mentioned above, once this bug is resolved.
+        # we should unconditionally run gcsproxy.
+        ensure_file.add_package('fuchsia/infra/gcsproxy/${platform}',
+                                GCSPROXY_CIPD_REVISION)
+        cmd.extend([
+          './gcsproxy',
+          '-port', gcsproxy_port,
+        ]) # yapf: disable
+      else:
+        ensure_file.add_package('fuchsia/infra/catalyst/${platform}',
+                                CATALYST_CIPD_REVISION)
+        cmd.extend([
+            './catalyst',
+            '-images', image_manifest,
+            '-bootserver', './bootserver_new',
+            '-config', CATALYST_DEVICE_CONFIG,
+        ]) # yapf: disable
 
       botanist_cmd = [
           './botanist',
@@ -136,20 +158,13 @@ class _TaskRequester(object):
       if self._pave:
         botanist_cmd.extend([
           '-syslog', self._api.testing_requests.SYSLOG_NAME,
+           '-repo', self._api.artifacts.package_repo_url(host=gcsproxy_host),
+          '-blobs', self._api.artifacts.package_blob_url(host=gcsproxy_host),
         ]) # yapf: disable
         outputs.append(self._api.testing_requests.SYSLOG_NAME)
 
         if is_emu_type:
           botanist_cmd.extend(['-ssh', _PRIVATE_KEY_PATH])
-        else:
-          # TODO(fxbug.dev/40840): Once we can scope the proxy server to a
-          # an individual task, we can make free use of it in the emulator case.
-          botanist_cmd.extend([
-            # For container networking and authentication reasons, we access GCS
-            # via a proxy server running on the controller.
-            '-repo', self._api.artifacts.package_repo_url(host='$GCS_PROXY_HOST'),
-            '-blobs', self._api.artifacts.package_blob_url(host='$GCS_PROXY_HOST'),
-          ]) # yapf: disable
       else:
         botanist_cmd.append('-netboot')
 
