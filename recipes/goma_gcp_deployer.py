@@ -141,7 +141,7 @@ def ensure_gomatools(api, gomatools_dir):
     api.cipd.ensure(gomatools_dir, pkgs)
 
 
-def deploy_nginx_ssl(api, project, cluster, zone, region):
+def deploy_nginx_ssl(api, project, cluster):
   # Check if SSL certs already exist.
   kube_result = api.kubectl(
       'get',
@@ -164,15 +164,9 @@ def deploy_nginx_ssl(api, project, cluster, zone, region):
                 gomatools_dir.join('nginx.key'))
   api.file.move('rename cert.pem', gomatools_dir.join('cert.pem'),
                 gomatools_dir.join('nginx.crt'))
-  with api.context(
-      env={
-          'CLOUDSDK_COMPUTE_REGION': region,
-          'CLOUDSDK_COMPUTE_ZONE': zone,
-          'CLOUDSDK_CONTAINER_CLUSTER': cluster,
-      }):
-    api.kubectl('create', 'secret', 'generic', 'nginx-ssl',
-                '--from-file=%s' % str(gomatools_dir.join('nginx.crt')),
-                '--from-file=%s' % str(gomatools_dir.join('nginx.key')))
+  api.kubectl('create', 'secret', 'generic', 'nginx-ssl',
+              '--from-file=%s' % str(gomatools_dir.join('nginx.crt')),
+              '--from-file=%s' % str(gomatools_dir.join('nginx.key')))
 
 
 def RunSteps(api, repository, config_root, domain, project, cluster,
@@ -260,7 +254,6 @@ def RunSteps(api, repository, config_root, domain, project, cluster,
       cluster,
       step_name='get credential for %s' % project)
   region = get_region_for_cluster(api, goma_config_dir, cluster)
-  deploy_nginx_ssl(api, project, cluster, zone, region)
 
   with api.context(
       env={
@@ -271,14 +264,22 @@ def RunSteps(api, repository, config_root, domain, project, cluster,
     api.kubectl(
         'apply',
         '-f',
-        str(goma_config_dir.join('k8s', cluster, 'backend-config')),
-        step_name='deploy-backend-config',
+        str(goma_config_dir.join('k8s', cluster, 'goma')),
+        step_name='deploy-goma',
     )
+    api.kubectl(
+        "annotate",
+        "serviceaccount",
+        "--overwrite",
+        "default",
+        "iam.gke.io/gcp-service-account=rbe-cluster@%s.iam.gserviceaccount.com"
+        % project,
+        step_name="annotate default ksa")
     api.kubectl(
         'apply',
         '-f',
-        str(goma_config_dir.join('k8s', cluster, 'goma')),
-        step_name='deploy-goma',
+        str(goma_config_dir.join('k8s', cluster, 'backend-config')),
+        step_name='deploy-backend-config',
     )
     api.kubectl(
         'apply',
@@ -286,6 +287,7 @@ def RunSteps(api, repository, config_root, domain, project, cluster,
         str(goma_config_dir.join('k8s', cluster, 'ingress')),
         step_name='deploy-ingress',
     )
+    deploy_nginx_ssl(api, project, cluster)
     if reload_services:
       for service in GOMA_SERVICES:
         api.kubectl(

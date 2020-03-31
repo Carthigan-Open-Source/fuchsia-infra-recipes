@@ -370,6 +370,11 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "CLOUDSDK_COMPUTE_REGION": "us-central",
+      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
+      "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
+    },
     "infra_step": true,
     "name": "ensure kubectl.ensure_installed",
     "~followup_annotations": [
@@ -390,10 +395,73 @@
   {
     "cmd": [
       "[START_DIR]/cipd/kubectl/kubectl",
+      "apply",
+      "-f",
+      "[START_DIR]/config/goma/k8s/rbe-dev/goma"
+    ],
+    "env": {
+      "CLOUDSDK_COMPUTE_REGION": "us-central",
+      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
+      "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
+    },
+    "name": "deploy-goma"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/kubectl/kubectl",
+      "annotate",
+      "serviceaccount",
+      "--overwrite",
+      "default",
+      "iam.gke.io/gcp-service-account=rbe-cluster@goma-fuchsia.iam.gserviceaccount.com"
+    ],
+    "env": {
+      "CLOUDSDK_COMPUTE_REGION": "us-central",
+      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
+      "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
+    },
+    "name": "annotate default ksa"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/kubectl/kubectl",
+      "apply",
+      "-f",
+      "[START_DIR]/config/goma/k8s/rbe-dev/backend-config"
+    ],
+    "env": {
+      "CLOUDSDK_COMPUTE_REGION": "us-central",
+      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
+      "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
+    },
+    "name": "deploy-backend-config"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/kubectl/kubectl",
+      "apply",
+      "-f",
+      "[START_DIR]/config/goma/k8s/rbe-dev/ingress"
+    ],
+    "env": {
+      "CLOUDSDK_COMPUTE_REGION": "us-central",
+      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
+      "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
+    },
+    "name": "deploy-ingress"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/kubectl/kubectl",
       "get",
       "secret",
       "nginx-ssl"
     ],
+    "env": {
+      "CLOUDSDK_COMPUTE_REGION": "us-central",
+      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
+      "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
+    },
     "name": "kubectl get ngnix secret"
   },
   {
@@ -411,6 +479,11 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "CLOUDSDK_COMPUTE_REGION": "us-central",
+      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
+      "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
+    },
     "name": "ensure gomatools.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -434,6 +507,11 @@
       "rbe-dev.endpoints.goma-fuchsia.cloud.goog"
     ],
     "cwd": "[CLEANUP]/goma",
+    "env": {
+      "CLOUDSDK_COMPUTE_REGION": "us-central",
+      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
+      "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
+    },
     "name": "gen nginx certs"
   },
   {
@@ -447,6 +525,11 @@
       "[CLEANUP]/goma/key.pem",
       "[CLEANUP]/goma/nginx.key"
     ],
+    "env": {
+      "CLOUDSDK_COMPUTE_REGION": "us-central",
+      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
+      "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
+    },
     "infra_step": true,
     "name": "rename key.pem"
   },
@@ -461,6 +544,11 @@
       "[CLEANUP]/goma/cert.pem",
       "[CLEANUP]/goma/nginx.crt"
     ],
+    "env": {
+      "CLOUDSDK_COMPUTE_REGION": "us-central",
+      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
+      "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
+    },
     "infra_step": true,
     "name": "rename cert.pem"
   },
@@ -480,48 +568,6 @@
       "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
     },
     "name": "kubectl create"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/kubectl/kubectl",
-      "apply",
-      "-f",
-      "[START_DIR]/config/goma/k8s/rbe-dev/backend-config"
-    ],
-    "env": {
-      "CLOUDSDK_COMPUTE_REGION": "us-central",
-      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
-      "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
-    },
-    "name": "deploy-backend-config"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/kubectl/kubectl",
-      "apply",
-      "-f",
-      "[START_DIR]/config/goma/k8s/rbe-dev/goma"
-    ],
-    "env": {
-      "CLOUDSDK_COMPUTE_REGION": "us-central",
-      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
-      "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
-    },
-    "name": "deploy-goma"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/kubectl/kubectl",
-      "apply",
-      "-f",
-      "[START_DIR]/config/goma/k8s/rbe-dev/ingress"
-    ],
-    "env": {
-      "CLOUDSDK_COMPUTE_REGION": "us-central",
-      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
-      "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
-    },
-    "name": "deploy-ingress"
   },
   {
     "cmd": [
