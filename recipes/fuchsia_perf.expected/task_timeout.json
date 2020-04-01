@@ -2075,7 +2075,7 @@
       "@@@STEP_LOG_LINE@exception@    task.process_result()@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/testing/api.py\", line 522, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    self._analyze_task_result(result, presentation)@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/testing/api.py\", line 635, in _analyze_task_result@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/testing/api.py\", line 633, in _analyze_task_result@@@",
       "@@@STEP_LOG_LINE@exception@    result.analyze()@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[recipe_engine]/recipe_modules/swarming/api.py\", in analyze@@@",
       "@@@STEP_LOG_LINE@exception@    raise recipe_api.StepFailure('\\n'.join(failure_lines))@@@",

@@ -2185,34 +2185,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/test_results/target/0/benchmark.catapult_json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.process results.failed: benchmark.catapult_json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@stdio@output@@@",
-      "@@@STEP_LOG_END@stdio@@@",
-      "@@@STEP_FAILURE@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.process results.all passed tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "launch/collect.0.process results.always pass",
     "~followup_annotations": [
@@ -2275,7 +2247,17 @@
     ]
   },
   {
-    "cmd": [],
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test_results/target/0/benchmark.catapult_json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
     "name": "failures.all tests.attempt 0 (fail).failed: benchmark.catapult_json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",

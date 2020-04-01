@@ -594,8 +594,6 @@ class DeprecatedTask(BaseTask):
       output_str = test_results.get_output(output_path)
       presentation.logs[output_name] = output_str.split('\n')
 
-    test_results.present_tests(show_failures_in_red=True, show_passed=True)
-
   def collect_and_process(self):
     """A compatibility shim for the clients that don't use swarming_retry."""
     attempt = self.attempts[-1]

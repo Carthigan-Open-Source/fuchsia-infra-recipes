@@ -3945,14 +3945,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "collect results for \"before\" revision.boot 1 of 2.process results.all passed tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
-    ]
-  },
-  {
     "cmd": [
       "cp",
       "-r",
@@ -4168,14 +4160,6 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"tests\": [{\"name\": \"perfcompare_benchmark.catapult_json\", \"result\": \"SUCCESS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "collect results for \"before\" revision.boot 2 of 2.process results.all passed tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
     ]
   },
   {
@@ -4412,14 +4396,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "collect results for \"after\" revision.boot 1 of 2.process results.all passed tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
-    ]
-  },
-  {
     "cmd": [
       "cp",
       "-r",
@@ -4635,14 +4611,6 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@summary.json@{\"tests\": [{\"name\": \"perfcompare_benchmark.catapult_json\", \"result\": \"SUCCESS\"}]}@@@",
       "@@@STEP_LOG_END@summary.json@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "collect results for \"after\" revision.boot 2 of 2.process results.all passed tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@0 passed tests@@@"
     ]
   },
   {

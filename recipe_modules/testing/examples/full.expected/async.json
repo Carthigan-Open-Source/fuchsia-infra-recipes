@@ -1567,15 +1567,6 @@
   },
   {
     "cmd": [],
-    "name": "process results.all passed tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@<br/>/pkgfs/packages/path/to/hello<br/>/pkgfs/packages/path/to/goodbye@@@",
-      "@@@STEP_SUMMARY_TEXT@2 passed tests@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "upload all tests test results"
   },
   {

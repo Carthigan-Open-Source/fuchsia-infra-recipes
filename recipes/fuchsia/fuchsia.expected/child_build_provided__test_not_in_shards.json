@@ -641,15 +641,6 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.all passed tests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@<br/>/pkgfs/packages/path/to/hello<br/>/pkgfs/packages/path/to/goodbye@@@",
-      "@@@STEP_SUMMARY_TEXT@2 passed tests@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "launch/collect.0.process results.always pass",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"

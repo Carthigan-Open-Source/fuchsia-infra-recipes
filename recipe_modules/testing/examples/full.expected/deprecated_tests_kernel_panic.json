@@ -1478,7 +1478,7 @@
       "@@@STEP_LOG_LINE@exception@    task.process_result()@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/testing/api.py\", line 522, in process_result@@@",
       "@@@STEP_LOG_LINE@exception@    self._analyze_task_result(result, presentation)@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/testing/api.py\", line 629, in _analyze_task_result@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/testing/api.py\", line 627, in _analyze_task_result@@@",
       "@@@STEP_LOG_LINE@exception@    'Found %s. See symbolized output for details.' % special_failure)@@@",
       "@@@STEP_LOG_LINE@exception@StepFailure: Found ZIRCON KERNEL PANIC. See symbolized output for details.@@@",
       "@@@STEP_LOG_END@exception@@@"
