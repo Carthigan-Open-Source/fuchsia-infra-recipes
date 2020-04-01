@@ -24,6 +24,7 @@ class TestOrchestrationInputs(object):
           'llvm_profdata',
           'llvm_symbolizer',
           'minfs',
+          'perfcompare',
           'symbolize_tool',
           'task_requests',
       ),
@@ -36,12 +37,13 @@ class TestOrchestrationInputs(object):
       llvm_profdata='llvm_profdata',
       llvm_symbolizer='llvm-symbolizer',
       minfs='minfs',
+      perfcompare='perfcompare',
       symbolize_tool='symbolize_tool',
       task_requests='task_requests.json',
   )
 
   def __init__(self, covargs, ids, llvm_cov, llvm_profdata, llvm_symbolizer,
-               minfs, symbolize_tool, task_requests):
+               minfs, perfcompare, symbolize_tool, task_requests):
     # TODO(garymm): Take in an API object here rather than in the
     # member functions, and hide this constructor behind a function
     # in build/api.py. That will prevent the calling recipes from
@@ -54,6 +56,7 @@ class TestOrchestrationInputs(object):
     self.llvm_profdata = llvm_profdata
     self.llvm_symbolizer = llvm_symbolizer
     self.minfs = minfs
+    self.perfcompare = perfcompare
     self.symbolize_tool = symbolize_tool
     self.task_requests = task_requests
     self._layout = self.DEFAULT_ISOLATED_LAYOUT
@@ -65,7 +68,8 @@ class TestOrchestrationInputs(object):
         build_results.tool('covargs'), build_results.ids,
         build_results.tool('llvm-cov'), build_results.tool('llvm-profdata'),
         build_results.llvm_symbolizer, build_results.minfs,
-        build_results.tool('symbolize'), task_requests)
+        build_results.tool('perfcompare'), build_results.tool('symbolize'),
+        task_requests)
 
   @classmethod
   def download(cls, api, isolated_hash):
@@ -142,6 +146,7 @@ class TestOrchestrationInputs(object):
           download_dir.join(self._layout.llvm_profdata),
           download_dir.join(self._layout.llvm_symbolizer),
           download_dir.join(self._layout.minfs),
+          download_dir.join(self._layout.perfcompare),
           download_dir.join(self._layout.symbolize_tool),
           task_requests,
       )
@@ -204,6 +209,10 @@ class TestOrchestrationInputs(object):
       symlink_tree.register_link(
           linkname=root.join(layout.minfs),
           target=inputs.minfs,
+      )
+      symlink_tree.register_link(
+          linkname=root.join(layout.perfcompare),
+          target=inputs.perfcompare,
       )
       symlink_tree.register_link(
           linkname=root.join(layout.symbolize_tool),

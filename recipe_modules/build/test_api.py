@@ -201,6 +201,8 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         for tool in built_tools:
           entries.append(
               tool_entry(tool, os, cpu, '%s_%s/%s' % (os, cpu, tool)))
+        entries.append(
+            tool_entry('perfcompare', os, cpu, '../../examplepath/perfcompare'))
     return self.m.json.output(entries)
 
   def mock_zircon_instructions(self):
