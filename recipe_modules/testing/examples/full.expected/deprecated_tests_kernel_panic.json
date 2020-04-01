@@ -1448,9 +1448,9 @@
       "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
       "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 416, in _launch_and_collect@@@",
       "@@@STEP_LOG_LINE@exception@    task.process_result()@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/testing/api.py\", line 515, in process_result@@@",
-      "@@@STEP_LOG_LINE@exception@    symbolizer_json_output=symbolizer_json_output,@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/testing/api.py\", line 648, in _analyze_task_result@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/testing/api.py\", line 522, in process_result@@@",
+      "@@@STEP_LOG_LINE@exception@    self._analyze_task_result(result, presentation)@@@",
+      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/testing/api.py\", line 629, in _analyze_task_result@@@",
       "@@@STEP_LOG_LINE@exception@    'Found %s. See symbolized output for details.' % special_failure)@@@",
       "@@@STEP_LOG_LINE@exception@StepFailure: Found ZIRCON KERNEL PANIC. See symbolized output for details.@@@",
       "@@@STEP_LOG_END@exception@@@"
@@ -1498,7 +1498,21 @@
     "name": "failures.all tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LINK@attempt 0 (fail)@https://example.swarmingserver.appspot.com/task?id=0@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failures.all tests.attempt 0 (fail)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_TEXT@1m 2s@@@",
+      "@@@STEP_SUMMARY_TEXT@exception during result processing@@@",
+      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=0@@@",
+      "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },

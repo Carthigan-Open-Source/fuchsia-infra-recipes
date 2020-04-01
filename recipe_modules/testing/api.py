@@ -209,7 +209,100 @@ class FuchsiaTestResults(object):
                                        ', '.join(failed_tests))
 
 
-class Task(swarming_retry_api.TriggeredTask):
+class BaseTask(swarming_retry_api.TriggeredTask):
+  """BaseTask is used to share code between Task and DeprecatedTask."""
+
+  def present_attempt(self, _, attempt, category=None):
+    """Present an Attempt when summarizing results at the end of the run.
+
+    Args:
+      attempt (Attempt): the Attempt to present
+      category (str): the group of tasks ('passes', 'failures', or
+        'flakes') that this attempt should be presented under
+    """
+    show_failures_in_red = True
+    # The 'passes' category includes all attempts of all tasks that
+    # eventually passed, so it includes some failures. Show those in
+    # green so people don't get confused and think the overall task
+    # failed.
+    # TODO(fxb/36647) after this bug is fixed show these steps in
+    # red, but show parent steps of those in green.
+    if category == 'passes':
+      show_failures_in_red = False
+
+    name = '%s (%s)' % (attempt.name, 'pass' if attempt.success else 'fail')
+    with self._api.step.nest(name) as presentation:
+      if show_failures_in_red and not attempt.success:
+        presentation.status = self._api.step.FAILURE
+      self._present(
+          presentation,
+          attempt,
+          show_failures_in_red=show_failures_in_red,
+          show_passed=True,
+      )
+
+  def _present(self, presentation, attempt, show_failures_in_red, show_passed):
+    """Present an Attempt.
+
+    Choosing to do largely the same thing for both kinds of presentations.
+
+    Args:
+      presentation (StepPresentation): where to present the attempt info
+      attempt (api.swarming_retry.Attempt): object to present
+      show_failures_in_red (bool): show failures in red (for final
+          'flakes' and 'failures' steps) or not (for 'launch/collect'
+          progress and 'passes' steps)
+      show_passed (bool): show the names of passed tests (only done for
+          the end)
+
+    Note: the 'passes' step can have failures underneath it because the
+    first attempt can fail but the retry passed.
+    """
+    if attempt.result.duration_secs:
+      presentation.step_text = nice_time(attempt.result.duration_secs)
+
+    presentation.presentation.links['swarming task'] = attempt.task_ui_link
+    if attempt.task_outputs_link:
+      presentation.links['task outputs'] = attempt.task_outputs_link
+
+    if attempt.failure_reason:
+      presentation.step_summary_text = attempt.failure_reason
+
+    for log, data in attempt.logs.iteritems():
+      presentation.logs[log] = data
+
+    if attempt.test_results:
+      test_results = attempt.test_results
+
+      # Log the contents of each output file mentioned in the summary.
+      # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
+      for name, path in test_results.summary.get('outputs', {}).iteritems():
+        presentation.logs[name] = test_results.get_output(path).split('\n')
+
+      test_results.present_tests(
+          show_failures_in_red=show_failures_in_red, show_passed=show_passed)
+
+    for log_name in [
+        self._api.testing_requests.SYSLOG_NAME,
+        self._api.testing_requests.SERIAL_LOG_NAME
+    ]:
+      if log_name in attempt.result.outputs:
+        self._present_output_file(
+            name=log_name,
+            path=attempt.result.outputs[log_name],
+            step=presentation)
+
+  def _present_output_file(self, name, path, step):
+    """Records file contents to the test results step's presentation."""
+    contents = self._api.file.read_text(
+        'read %s' % name,
+        path,
+        test_data='extra log contents',
+    )
+    step.presentation.logs[name] = contents.splitlines()
+
+
+class Task(BaseTask):
 
   def __init__(self, api, name, request, targets_fuchsia, symbolize_tool,
                llvm_symbolizer, debug_symbol_url, *args, **kwargs):
@@ -383,97 +476,8 @@ class Task(swarming_retry_api.TriggeredTask):
       self._present(
           presentation, attempt, show_failures_in_red=False, show_passed=False)
 
-  def present_attempt(self, _, attempt, category=None):
-    """Present an Attempt when summarizing results at the end of the run.
 
-    Args:
-      attempt (Attempt): the Attempt to present
-      category (str): the group of tasks ('passes', 'failures', or
-        'flakes') that this attempt should be presented under
-    """
-    show_failures_in_red = True
-    # The 'passes' category includes all attempts of all tasks that
-    # eventually passed, so it includes some failures. Show those in
-    # green so people don't get confused and think the overall task
-    # failed.
-    # TODO(fxb/36647) after this bug is fixed show these steps in
-    # red, but show parent steps of those in green.
-    if category == 'passes':
-      show_failures_in_red = False
-
-    name = '%s (%s)' % (attempt.name, 'pass' if attempt.success else 'fail')
-    with self._api.step.nest(name) as presentation:
-      if show_failures_in_red and not attempt.success:
-        presentation.status = self._api.step.FAILURE
-      self._present(
-          presentation,
-          attempt,
-          show_failures_in_red=show_failures_in_red,
-          show_passed=True,
-      )
-
-  def _present(self, presentation, attempt, show_failures_in_red, show_passed):
-    """Present an Attempt.
-
-    Choosing to do largely the same thing for both kinds of presentations.
-
-    Args:
-      presentation (StepPresentation): where to present the attempt info
-      attempt (api.swarming_retry.Attempt): object to present
-      show_failures_in_red (bool): show failures in red (for final
-          'flakes' and 'failures' steps) or not (for 'launch/collect'
-          progress and 'passes' steps)
-      show_passed (bool): show the names of passed tests (only done for
-          the end)
-
-    Note: the 'passes' step can have failures underneath it because the
-    first attempt can fail but the retry passed.
-    """
-    if attempt.result.duration_secs:
-      presentation.step_text = nice_time(attempt.result.duration_secs)
-
-    presentation.presentation.links['swarming task'] = attempt.task_ui_link
-    if attempt.task_outputs_link:
-      presentation.links['task outputs'] = attempt.task_outputs_link
-
-    if attempt.failure_reason:
-      presentation.step_summary_text = attempt.failure_reason
-
-    for log, data in attempt.logs.iteritems():
-      presentation.logs[log] = data
-
-    if attempt.test_results:
-      test_results = attempt.test_results
-
-      # Log the contents of each output file mentioned in the summary.
-      # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
-      for name, path in test_results.summary.get('outputs', {}).iteritems():
-        presentation.logs[name] = test_results.get_output(path).split('\n')
-
-      test_results.present_tests(
-          show_failures_in_red=show_failures_in_red, show_passed=show_passed)
-
-    for log_name in [
-        self._api.testing_requests.SYSLOG_NAME,
-        self._api.testing_requests.SERIAL_LOG_NAME
-    ]:
-      if log_name in attempt.result.outputs:
-        self._present_output_file(
-            name=log_name,
-            path=attempt.result.outputs[log_name],
-            step=presentation)
-
-  def _present_output_file(self, name, path, step):
-    """Records file contents to the test results step's presentation."""
-    contents = self._api.file.read_text(
-        'read %s' % name,
-        path,
-        test_data='extra log contents',
-    )
-    step.presentation.logs[name] = contents.splitlines()
-
-
-class DeprecatedTask(swarming_retry_api.TriggeredTask):
+class DeprecatedTask(BaseTask):
 
   def __init__(self, api, debug_symbol_url, device_type, orchestration_inputs,
                **kwargs):
@@ -504,16 +508,20 @@ class DeprecatedTask(swarming_retry_api.TriggeredTask):
     symbolizer_json_output = self._api.path['cleanup'].join(
         self._api.symbolize.OUTPUT_JSON)
 
+    with self._api.step.nest('task results') as presentation:
+      if result.output:
+        attempt.logs['symbolized log'] = self._api.symbolize(
+            symbolize_tool=self._orchestration_inputs.symbolize_tool,
+            debug_symbol_url=self._debug_symbol_url,
+            llvm_symbolizer=self._orchestration_inputs.llvm_symbolizer,
+            data=result.output,
+            presentation=presentation,
+            symbolizer_output=symbolizer_output,
+            json_output=symbolizer_json_output)
+
+      self._analyze_task_result(result, presentation)
+
     presentation = self._api.step.active_result.presentation
-    with self._api.step.nest('task results'):
-      self._analyze_task_result(
-          result=result,
-          debug_symbol_url=self._debug_symbol_url,
-          symbolize_tool=self._orchestration_inputs.symbolize_tool,
-          llvm_symbolizer=self._orchestration_inputs.llvm_symbolizer,
-          symbolizer_output=symbolizer_output,
-          symbolizer_json_output=symbolizer_json_output,
-      )
 
     with self._api.context(infra_steps=True):
       # result.outputs contains the file outputs produced by the Swarming
@@ -528,7 +536,7 @@ class DeprecatedTask(swarming_retry_api.TriggeredTask):
 
         serial_log_contents = self._api.file.read_text(
             'read serial.txt', serial_log, test_data=[])
-        presentation.logs[serial_log_name] = serial_log_contents.splitlines()
+        attempt.logs[serial_log_name] = serial_log_contents.splitlines()
 
       test_results_name, test_results_path = result.outputs.items()[0]
       if self._api.emu.is_emulator_type(self._device_type):
@@ -600,43 +608,16 @@ class DeprecatedTask(swarming_retry_api.TriggeredTask):
       self.process_result()
     return attempt.test_results
 
-  def _analyze_task_result(
-      self,
-      result,
-      symbolize_tool,
-      llvm_symbolizer,
-      debug_symbol_url,
-      symbolizer_output,
-      symbolizer_json_output,
-  ):
+  def _analyze_task_result(self, result, presentation):
     """Analyzes a swarming.TaskResult and reports results as a step.
 
     Args:
       result (api.swarming.TaskResult): The swarming task result to analyze.
-      symbolize_tool (Path): The path to the symbolize tool.
-      llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
-      debug_symbol_url (str): A GCS URL hosting debug symbols.
-      symbolizer_output (Path): A path to a file to write the symbolizer's
-        stdout.
-      symbolizer_json_output (Path): A path to a file to write the
-        symbolizer's JSON output.
 
     Raises:
       A StepFailure if a kernel panic is detected or an InfraFailure if the
       swarming task failed for a different reason.
     """
-    presentation = self._api.step.active_result.presentation
-    if result.output:
-      # Always symbolize the result output if present in this case.
-      presentation.logs['symbolized log'] = self._api.symbolize(
-          symbolize_tool=symbolize_tool,
-          debug_symbol_url=debug_symbol_url,
-          llvm_symbolizer=llvm_symbolizer,
-          data=result.output,
-          presentation=presentation,
-          symbolizer_output=symbolizer_output,
-          json_output=symbolizer_json_output)
-
     # A kernel panic may be present in the logs even if the task timed out, so
     # check for that first.
     special_failure = self._api.testing.match_special_failure(
