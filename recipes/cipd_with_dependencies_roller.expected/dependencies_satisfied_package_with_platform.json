@@ -396,7 +396,7 @@
       "git",
       "push",
       "origin",
-      "HEAD:refs/for/master"
+      "HEAD:refs/for/master%l=Commit-Queue+2,l=Code-Review+2"
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
@@ -407,7 +407,14 @@
   },
   {
     "cmd": [],
-    "name": "ensure gerrit"
+    "name": "check for completion"
+  },
+  {
+    "cmd": [],
+    "name": "check for completion.ensure gerrit",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -422,9 +429,9 @@
     ],
     "cwd": "[START_DIR]/integration",
     "infra_step": true,
-    "name": "ensure gerrit.ensure_installed",
+    "name": "check for completion.ensure gerrit.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -437,30 +444,6 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd/gerrit/gerrit",
-      "set-review",
-      "-host",
-      "https://fuchsia-review.googlesource.com",
-      "-input",
-      "{\"change_id\": \"integration~master~Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\", \"input\": {\"labels\": {\"Code-Review\": 2, \"Commit-Queue\": 2}}, \"revision_id\": \"current\"}",
-      "-output",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/integration",
-    "infra_step": true,
-    "name": "submit to commit queue",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@json.output (invalid)@@@",
-      "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
-      "@@@STEP_LOG_END@json.output (exception)@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "check for completion"
   },
   {
     "cmd": [

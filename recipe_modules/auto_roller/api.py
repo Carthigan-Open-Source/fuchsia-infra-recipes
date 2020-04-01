@@ -163,6 +163,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                               repo_dir,
                               commit_message,
                               commit_untracked,
+                              labels,
                               upstream_ref=UPSTREAM_REF):
     """Creates a Gerrit change containing modified files under repo_dir.
 
@@ -226,8 +227,21 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
       self.m.git.commit(message=updated_message, all_tracked=True)
 
-      push_step = self.m.git.push(
-          'HEAD:refs/for/%s' % upstream_ref, ok_ret='any')
+      # Apply labels at push time rather than using `api.gerrit.set_review()`
+      # to apply them post-push in order to avoid extra Gerrit API requests as
+      # well as a possible race condition when applying labels to a very
+      # recently pushed change. See
+      # https://gerrit-review.googlesource.com/Documentation/user-upload.html#review_labels.
+      push_options = []
+      for label, score in labels.items():
+        if score != 0:
+          # Label push options look like "l=Commit-Queue+2".
+          push_options.append('l=%s%+d' % (label, score))
+
+      push_ref = 'HEAD:refs/for/%s' % upstream_ref
+      if push_options:
+        push_ref += '%' + ','.join(push_options)
+      push_step = self.m.git.push(push_ref, ok_ret='any')
       if push_step.retcode != 0:
         # This is probably a change ID collision - there's already an identical
         # older CL that failed CQ and got abandoned by the roller, so revive it
@@ -238,6 +252,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             'abandoned because it failed in CQ.')
         link_step = self.m.gerrit.restore_change(
             'restoring previous roll attempt', change_id)
+        self.m.gerrit.set_review('set labels', change_id, labels=labels)
       else:
         link_step = push_step
 
@@ -254,25 +269,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
       link_step.presentation.links[GERRIT_LINK_NAME] = change.url
 
       return change
-
-  def _trigger_cq(self, change, dry_run):
-    """Triggers CQ for the given change_id."""
-    # Decide which labels must be set.
-    # * Dry-run mode: just CQ+1.
-    # * Production mode: CQ+2 and CR+2 must be set to land the change.
-    if dry_run:
-      labels = {'Commit-Queue': 1}
-    else:
-      labels = {'Commit-Queue': 2, 'Code-Review': 2}
-
-    # Activate CQ.
-    # This call will return when Gerrit has set our desired labels on the change.
-    # It will also always set the CQ process in motion.
-    self.m.gerrit.set_review(
-        'submit to commit queue',
-        change.full_id,
-        labels=labels,
-    )
 
   def _is_cq_complete(self, iteration, change, dry_run):
     with self.m.context(infra_steps=True):
@@ -410,13 +406,22 @@ class AutoRollerApi(recipe_api.RecipeApi):
       self.m.step('no changes to roll', None)
       return None
 
-    # Create the change both locally and remotely and push.
+    labels = {}
+    if not dry_run:
+      labels['Code-Review'] = 2
+    if not force_submit:
+      labels['Commit-Queue'] = 1 if dry_run else 2
+
+    # Create the change both locally and remotely and push, applying the
+    # specified labels (which will trigger CQ if the Commit-Queue label is
+    # set).
     change = self._create_and_push_change(
         gerrit_project=gerrit_project,
         repo_dir=repo_dir,
         commit_message=commit_message,
         commit_untracked=commit_untracked,
         upstream_ref=upstream_ref,
+        labels=labels,
     )
 
     if force_submit:
@@ -424,11 +429,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
       if dry_run:
         self._ensure_abandoned(change, reason='would force-submit')
       else:
-        self._force_submit(change)
+        self.m.gerrit.submit('force-submit change', change.full_id)
       return change
 
-    # CQ+2 the change and poll until CQ finishes.
-    self._trigger_cq(change, dry_run)
     change.cq_result = self._wait_for_cq(change, dry_run)
 
     # Interpret the result and finish.
@@ -443,14 +446,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
       change.raise_if_failed()
 
     return change
-
-  def _force_submit(self, change):
-    self.m.gerrit.set_review(
-        'approve change',
-        change.full_id,
-        labels={'Code-Review': 2},
-    )
-    self.m.gerrit.submit('force-submit change', change.full_id)
 
   def _ensure_abandoned(self, change, reason=''):
     if not reason:
