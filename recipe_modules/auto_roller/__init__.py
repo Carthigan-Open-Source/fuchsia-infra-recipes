@@ -3,6 +3,7 @@ DEPS = [
     'fuchsia/gerrit',
     'fuchsia/git',
     'fuchsia/gitiles',
+    'fuchsia/utils',
     'recipe_engine/context',
     'recipe_engine/json',
     'recipe_engine/path',

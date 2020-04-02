@@ -5,11 +5,43 @@
 DEPS = [
     'fuchsia/utils',
     'fuchsia/status_check',
+    'recipe_engine/python',
     'recipe_engine/step',
 ]
 
 
-def RunSteps(api):
+def test_retry(api):
+  max_attempts = 2
+
+  call_count = {'count': 0}
+
+  def func_to_retry():
+    call_count['count'] += 1
+    api.step('step to retry', None)
+    # Only the last attempt is successful.
+    success = (call_count['count'] == max_attempts)
+    return success
+
+  api.utils.retry(func_to_retry, max_attempts)
+  assert call_count['count'] == max_attempts
+
+  call_count = {'count': 0}
+
+  def raising_func():
+    call_count['count'] += 1
+    return api.python.failing_step('failing step to retry', 'should fail')
+
+  try:
+    api.utils.retry(raising_func, max_attempts)
+  except api.step.StepFailure:
+    pass
+  else:  # pragma: no cover
+    assert False, 'api.utils.retry should raise if the last attempt raises'
+
+  assert call_count['count'] == max_attempts
+
+
+def test_memoize(api):
   unique_call_count = {'count': 0}
 
   @api.utils.memoize
@@ -30,6 +62,11 @@ def RunSteps(api):
   assert unique_call_count['count'] == 2
   assert sleep(5, add_one=True) == 6
   assert unique_call_count['count'] == 2
+
+
+def RunSteps(api):
+  test_retry(api)
+  test_memoize(api)
 
 
 def GenTests(api):

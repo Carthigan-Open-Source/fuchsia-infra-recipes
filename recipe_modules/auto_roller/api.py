@@ -429,7 +429,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
       if dry_run:
         self._ensure_abandoned(change, reason='would force-submit')
       else:
-        self.m.gerrit.submit('force-submit change', change.full_id)
+        self._force_submit(change)
       return change
 
     change.cq_result = self._wait_for_cq(change, dry_run)
@@ -460,6 +460,15 @@ class AutoRollerApi(recipe_api.RecipeApi):
     step.presentation.links[GERRIT_LINK_NAME] = change.url
     if not change.success:
       step.presentation.status = self.m.step.FAILURE
+
+  def _force_submit(self, change):
+
+    def submit_func():
+      step = self.m.gerrit.submit('force-submit change', change.full_id)
+      return step.retcode == 0
+
+    # Retry submission in case Gerrit backend replication delays cause 404s.
+    self.m.utils.retry(submit_func, max_attempts=5)
 
   def update_manifest_project(self, manifest, project_name, revision,
                               updated_deps):
