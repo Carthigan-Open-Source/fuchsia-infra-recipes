@@ -9,7 +9,7 @@ import fnmatch
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from recipe_engine import recipe_api
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
-from RECIPE_MODULES.fuchsia.utils.api import memoize
+from RECIPE_MODULES.fuchsia.utils import memoize
 
 
 class Build(swarming_retry_api.LedTask):

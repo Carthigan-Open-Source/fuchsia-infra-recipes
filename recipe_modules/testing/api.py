@@ -11,7 +11,7 @@ from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
 
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
-from RECIPE_MODULES.fuchsia.testsharder import api as testsharder_api
+from RECIPE_MODULES.fuchsia.utils import pluralize
 
 # List of available targets.
 TARGETS = ['x64', 'arm64']
@@ -149,8 +149,8 @@ class FuchsiaTestResults(object):
     # by cramming all the passed tests into a single step. We also skip
     # presenting stdio since it's generally only useful if the test failed.
     with self._api.step.nest('all passed tests') as passed_tests_step:
-      passed_tests_step.presentation.step_summary_text = (
-          '%d passed tests' % len(self.passed_tests))
+      passed_tests_step.presentation.step_summary_text = pluralize(
+          'passed test', self.passed_tests)
       if show_passed:
         # Start with a newline to prevent the first test from showing up on
         # the same line as the step name.
@@ -437,7 +437,7 @@ class Task(BaseTask):
 
     failed_tests = attempt.test_results.failed_tests
     if failed_tests:
-      attempt.failure_reason = '%d test(s) failed' % len(failed_tests)
+      attempt.failure_reason = '%s failed' % pluralize('test', failed_tests)
 
   def _check_logs_for_failures(self, attempt):
     """Check for failure strings in logs.
@@ -582,7 +582,7 @@ class DeprecatedTask(BaseTask):
       return
     failed_tests = test_results.failed_tests
     if failed_tests:
-      attempt.failure_reason = '%d test(s) failed' % len(failed_tests)
+      attempt.failure_reason = '%s failed' % pluralize('test', failed_tests)
 
     # Log the summary file's contents.
     presentation.logs[TEST_SUMMARY_JSON] = test_results.summary_lines

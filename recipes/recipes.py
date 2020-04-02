@@ -67,9 +67,11 @@ def RunSteps(api, project, manifest, remote, unittest_only):
   api.recipe_testing.run_unit_tests(recipes_path)
 
   if not unittest_only:
-    # TODO(fxb/48998): This is an awful hack to get recipes CQ working until
-    # we're able to read in internal CQ configs. Delete this once that work is
-    # complete.
+    # TODO(olivernewman): This is an awful hack to get recipes CQ working while
+    # commit-queue.cfg is private. Eventually we'd like to have a guarantee
+    # that every public builder has a corresponding internal builder. Then we
+    # can make the recipes builder private so it can read the internal configs,
+    # and have it launch the internal versions of public builders.
     # <hack>
     config_text = api.file.read_text(
         'read commit-queue.cfg',

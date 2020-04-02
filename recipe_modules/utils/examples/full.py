@@ -9,6 +9,8 @@ DEPS = [
     'recipe_engine/step',
 ]
 
+from RECIPE_MODULES.fuchsia.utils import memoize, pluralize
+
 
 def test_retry(api):
   max_attempts = 2
@@ -44,7 +46,7 @@ def test_retry(api):
 def test_memoize(api):
   unique_call_count = {'count': 0}
 
-  @api.utils.memoize
+  @memoize
   def sleep(seconds, add_one=False):
     unique_call_count['count'] += 1
     if add_one:
@@ -64,9 +66,18 @@ def test_memoize(api):
   assert unique_call_count['count'] == 2
 
 
+def test_pluralize():
+  assert pluralize('cat', 2) == '2 cats'
+  assert pluralize('cat', 1) == '1 cat'
+  assert pluralize('cat', 0) == '0 cats'
+  assert pluralize('cat', ['Tom']) == '1 cat'
+  assert pluralize('mouse', 2, plural='mice') == '2 mice'
+
+
 def RunSteps(api):
   test_retry(api)
   test_memoize(api)
+  test_pluralize()
 
 
 def GenTests(api):

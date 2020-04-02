@@ -2192,7 +2192,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_TEXT@<br/>benchmark.catapult_json@@@",
-      "@@@STEP_SUMMARY_TEXT@1 passed tests@@@"
+      "@@@STEP_SUMMARY_TEXT@1 passed test@@@"
     ]
   },
   {

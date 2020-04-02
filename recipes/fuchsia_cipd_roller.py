@@ -9,7 +9,7 @@ from recipe_engine.config import List
 from recipe_engine.post_process import DoesNotRunRE
 from recipe_engine.recipe_api import Property
 
-from RECIPE_MODULES.fuchsia.utils.api import memoize
+from RECIPE_MODULES.fuchsia.utils import memoize
 
 DEPS = [
     'fuchsia/auto_roller',

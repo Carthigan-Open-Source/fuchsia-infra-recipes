@@ -2,7 +2,57 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import collections
+import functools
+
 DEPS = [
     'recipe_engine/step',
     'recipe_engine/time',
 ]
+
+# We store top-level util functions in __init__.py rather than api.py to make
+# them slightly less verbose to import.
+# Example: `from RECIPE_MODULES.fuchsia.utils import memoize`
+
+
+def memoize(func):
+  """A decorator to cache the return values of a function by args/kwargs."""
+  cache = {}
+
+  @functools.wraps(func)
+  def wrapper(*args, **kwargs):
+    key = (args, frozenset(kwargs.iteritems()))
+    if key not in cache:
+      cache[key] = func(*args, **kwargs)
+    return cache[key]
+
+  return wrapper
+
+
+def pluralize(singular, items_or_count, plural=None):
+  """Conditionally pluralizes a noun with its count.
+
+  Examples:
+    plural('cat', 1) == '1 cat'
+    plural('cat', 2) == '2 cats'
+    plural('mouse', 2, plural='mice') == '2 mice'
+    plural('animal', ['cat', 'mouse']) == '2 animals'
+
+  Args:
+    singular (str): The singular form of the noun.
+    items_or_count (int or iterable): Count to use to pluralize the noun. If
+      iterable, the length of the iterable will be used as the count.
+    plural (str or None): Plural form of the noun; should be specified for
+      irregular nouns whose plural form isn't as simple as appending an 's'
+      to the singular form.
+  """
+  if isinstance(items_or_count, collections.Sized):
+    count = len(items_or_count)
+  else:
+    count = items_or_count
+
+  if count == 1:
+    noun = singular
+  else:
+    noun = plural if plural else singular + 's'
+  return '%d %s' % (count, noun)
