@@ -94,14 +94,6 @@ GOMA_SERVICES = [
 ]
 
 
-def get_zone_for_cluster(api, goma_config_dir, cluster):
-  cluster_yaml = goma_config_dir.join('gke', cluster, 'cluster.yaml')
-  if not api.path.exists(cluster_yaml):
-    raise api.step.StepFailure('unknown cluster name %s' %
-                               cluster)  # pragma no cover
-  return api.yaml.retrieve_field(cluster_yaml, 'zone')
-
-
 def get_region_for_cluster(api, goma_config_dir, cluster):
   storage_yaml = goma_config_dir.join('gke-res', cluster, 'storage.yaml')
   if not api.path.exists(storage_yaml):
@@ -244,23 +236,20 @@ def RunSteps(api, repository, config_root, domain, project, cluster,
                       api.path['cleanup'])
     api.gcloud('endpoints', 'services', 'deploy', api_config_yaml, service_pb)
 
-  zone = get_zone_for_cluster(api, goma_config_dir, cluster)
+  region = get_region_for_cluster(api, goma_config_dir, cluster)
   api.gcloud(
       'container',
       'clusters',
       'get-credentials',
       '--project=%s' % project,
-      '--zone=%s' % zone,
+      '--region=%s' % region,
       cluster,
       step_name='get credential for %s' % project)
-  region = get_region_for_cluster(api, goma_config_dir, cluster)
 
-  with api.context(
-      env={
-          'CLOUDSDK_COMPUTE_REGION': region,
-          'CLOUDSDK_COMPUTE_ZONE': zone,
-          'CLOUDSDK_CONTAINER_CLUSTER': cluster,
-      }):
+  with api.context(env={
+      'CLOUDSDK_COMPUTE_REGION': region,
+      'CLOUDSDK_CONTAINER_CLUSTER': cluster,
+  }):
     api.kubectl(
         'apply',
         '-f',
@@ -335,27 +324,24 @@ def GenTests(api):
   region_step_data = api.step_data(
       'load yaml [START_DIR]/config/goma/gke-res/rbe-dev/storage.yaml',
       stdout=api.json.output({'region': 'us-central'}))
-  zone_step_data = api.step_data(
-      'load yaml [START_DIR]/config/goma/gke/rbe-dev/cluster.yaml',
-      stdout=api.json.output({'zone': 'us-central1-a'}))
 
   yield api.test('default') + default_properties + api.override_step_data(
       'get addr', api.raw_io.stream_output('test')) + api.buildbucket.try_build(
           git_repo='https://fuchsia.googlesource.com/integration'
-      ) + region_step_data + zone_step_data
+      ) + region_step_data
   yield api.test(
       'deploy ssl'
-  ) + default_properties + region_step_data + zone_step_data + api.override_step_data(
+  ) + default_properties + region_step_data + api.override_step_data(
       'get addr', api.raw_io.stream_output('test')) + api.override_step_data(
           'kubectl get ngnix secret', retcode=1) + api.buildbucket.try_build(
               git_repo='https://fuchsia.googlesource.com/integration')
   yield api.test(
       'force update'
-  ) + force_update_properties + region_step_data + zone_step_data + api.override_step_data(
+  ) + force_update_properties + region_step_data + api.override_step_data(
       'get addr', api.raw_io.stream_output('test')) + api.buildbucket.try_build(
           git_repo='https://fuchsia.googlesource.com/integration')
   yield api.test(
       'default service account'
-  ) + default_service_account_properties + region_step_data + zone_step_data + api.override_step_data(
+  ) + default_service_account_properties + region_step_data + api.override_step_data(
       'get addr', api.raw_io.stream_output('test')) + api.buildbucket.try_build(
           git_repo='https://fuchsia.googlesource.com/integration')

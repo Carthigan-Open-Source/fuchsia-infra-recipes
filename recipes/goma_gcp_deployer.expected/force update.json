@@ -318,12 +318,12 @@
       "python",
       "-u",
       "RECIPE_MODULE[fuchsia::yaml]/resources/parse_yaml.py",
-      "[START_DIR]/config/goma/gke/rbe-dev/cluster.yaml"
+      "[START_DIR]/config/goma/gke-res/rbe-dev/storage.yaml"
     ],
-    "name": "load yaml [START_DIR]/config/goma/gke/rbe-dev/cluster.yaml",
+    "name": "load yaml [START_DIR]/config/goma/gke-res/rbe-dev/storage.yaml",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"zone\": \"us-central1-a\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"region\": \"us-central\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -335,25 +335,10 @@
       "clusters",
       "get-credentials",
       "--project=goma-fuchsia",
-      "--zone=us-central1-a",
+      "--region=us-central",
       "rbe-dev"
     ],
     "name": "get credential for goma-fuchsia"
-  },
-  {
-    "cmd": [
-      "python",
-      "-u",
-      "RECIPE_MODULE[fuchsia::yaml]/resources/parse_yaml.py",
-      "[START_DIR]/config/goma/gke-res/rbe-dev/storage.yaml"
-    ],
-    "name": "load yaml [START_DIR]/config/goma/gke-res/rbe-dev/storage.yaml",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"region\": \"us-central\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
   },
   {
     "cmd": [],
@@ -372,7 +357,6 @@
     ],
     "env": {
       "CLOUDSDK_COMPUTE_REGION": "us-central",
-      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
       "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
     },
     "infra_step": true,
@@ -401,7 +385,6 @@
     ],
     "env": {
       "CLOUDSDK_COMPUTE_REGION": "us-central",
-      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
       "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
     },
     "name": "deploy-goma"
@@ -417,7 +400,6 @@
     ],
     "env": {
       "CLOUDSDK_COMPUTE_REGION": "us-central",
-      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
       "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
     },
     "name": "annotate default ksa"
@@ -431,7 +413,6 @@
     ],
     "env": {
       "CLOUDSDK_COMPUTE_REGION": "us-central",
-      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
       "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
     },
     "name": "deploy-backend-config"
@@ -445,7 +426,6 @@
     ],
     "env": {
       "CLOUDSDK_COMPUTE_REGION": "us-central",
-      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
       "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
     },
     "name": "deploy-ingress"
@@ -459,7 +439,6 @@
     ],
     "env": {
       "CLOUDSDK_COMPUTE_REGION": "us-central",
-      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
       "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
     },
     "name": "kubectl get ngnix secret"
@@ -474,7 +453,6 @@
     ],
     "env": {
       "CLOUDSDK_COMPUTE_REGION": "us-central",
-      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
       "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
     },
     "name": "reload auth-server"
@@ -489,7 +467,6 @@
     ],
     "env": {
       "CLOUDSDK_COMPUTE_REGION": "us-central",
-      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
       "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
     },
     "name": "reload exec-server"
@@ -504,7 +481,6 @@
     ],
     "env": {
       "CLOUDSDK_COMPUTE_REGION": "us-central",
-      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
       "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
     },
     "name": "reload execlog-server"
@@ -519,7 +495,6 @@
     ],
     "env": {
       "CLOUDSDK_COMPUTE_REGION": "us-central",
-      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
       "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
     },
     "name": "reload file-server"
@@ -534,7 +509,6 @@
     ],
     "env": {
       "CLOUDSDK_COMPUTE_REGION": "us-central",
-      "CLOUDSDK_COMPUTE_ZONE": "us-central1-a",
       "CLOUDSDK_CONTAINER_CLUSTER": "rbe-dev"
     },
     "name": "reload frontend"

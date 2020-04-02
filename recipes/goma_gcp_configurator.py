@@ -385,7 +385,6 @@ def config_cluster(api, config_dir, cluster_project, toolchain_project, cluster,
                               clusters.
     * toolchain_project (str) - The project id of the gcloud project hosting
                                 goma toolchain images.
-    * zone (str) - The gcloud zone for Goma GCP backend.
     * cluster (str) - The name of the cluster.
     * imagetag (str) - The container tag name for Goma GCP images.
     * timestamp (str) - The timestamp tag.
