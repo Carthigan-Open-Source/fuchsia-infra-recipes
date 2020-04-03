@@ -435,7 +435,7 @@ def GenTests(api):
               api.swarming.task_result(
                   id='610',
                   name='fuchsia-0000',
-                  outputs=test_task_outputs_qemu,
+                  outputs=test_task_outputs,
               ),
               api.swarming.task_result(
                   id='710',

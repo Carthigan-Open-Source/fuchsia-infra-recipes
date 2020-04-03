@@ -395,15 +395,17 @@ def GenTests(api):
     if test_in_shards:
       shard_name = 'QEMU'
       legacy_qemu = False
+      outputs = ['out/path/to/output/file']
     else:
       shard_name = None
       legacy_qemu = True
+      outputs = ['output.fs']
     return download_step_data(legacy_qemu) + (
         api.testing.task_retry_step_data([
             api.swarming.task_result(
                 id='610',
                 name='QEMU',
-                outputs=['out/path/to/output/file'],
+                outputs=outputs,
             ),
         ]) + api.testing.test_step_data(
             shard_name=shard_name, legacy_qemu=legacy_qemu))
@@ -495,15 +497,6 @@ def GenTests(api):
       steps=[
           api.buildbucket.simulated_get(
               child_build, step_name='build.buildbucket.get'),
-          api.step_data(
-              'launch/collect.0.collect',
-              api.swarming.collect([
-                  api.swarming.task_result(
-                      id='0',
-                      name='QEMU',
-                      outputs=['out.tar'],
-                  ),
-              ])),
       ]) + spec_data(
           gcs_bucket='gcs-bucket', test_in_shards=False) + test_step_data(
               test_in_shards=False) + api.properties(

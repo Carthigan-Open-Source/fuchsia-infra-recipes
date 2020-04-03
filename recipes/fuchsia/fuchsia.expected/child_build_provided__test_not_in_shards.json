@@ -447,7 +447,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"610\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"out/path/to/output/file\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"output.fs\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
@@ -551,7 +551,7 @@
   {
     "cmd": [
       "[CLEANUP]/test-orchestration-inputs_tmp_2/minfs",
-      "[CLEANUP]/swarming_tmp_4/610/out/path/to/output/file",
+      "[CLEANUP]/swarming_tmp_4/610/output.fs",
       "cp",
       "::",
       "[CLEANUP]/test_results/target/610"
@@ -570,10 +570,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[CLEANUP]/swarming_tmp_4/610/out/path/to/output/file"
+      "[CLEANUP]/swarming_tmp_4/610/output.fs"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.remove file",
+    "name": "launch/collect.0.process results.remove output.fs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

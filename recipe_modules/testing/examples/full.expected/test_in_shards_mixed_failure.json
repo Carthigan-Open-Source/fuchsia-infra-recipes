@@ -1967,7 +1967,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"syslog.txt\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"serial.txt\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"output.fs\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"out/path/to/output_file.txt\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"benchmark.catapult_json\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
@@ -2136,7 +2136,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "move",
-      "[CLEANUP]/swarming_tmp_5/610/output.fs",
+      "[CLEANUP]/swarming_tmp_5/610/out",
       "[CLEANUP]/test_results/610"
     ],
     "infra_step": true,

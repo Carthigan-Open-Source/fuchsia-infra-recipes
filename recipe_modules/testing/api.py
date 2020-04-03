@@ -379,27 +379,6 @@ class Task(BaseTask):
     Args:
       attempt (swarming_retry.Attempt): the attempt to process
     """
-
-    assert attempt.result
-    result = attempt.result
-
-    # Extract results if the task was not subject to an infra failure;
-    # otherwise, a step failure will be raised on exiting the
-    # defer_results() scope.
-    attempt.test_results_path = None
-    for relative_path, absolute_path in sorted(result.outputs.iteritems()):
-      if relative_path == self._api.testing_requests.TEST_RESULTS_MINFS_NAME:
-        attempt.test_results_path = absolute_path
-        break
-      elif relative_path.startswith(
-          self._api.testing_requests.TEST_RESULTS_DIR_NAME + '/'):
-        attempt.test_results_path = str(
-            attempt.result.output_dir.join(
-                self._api.testing_requests.TEST_RESULTS_DIR_NAME))
-        break
-
-    assert attempt.test_results_path, (
-        'test results not found amongst outputs of task %s' % result.name)
     self._parse_test_results(attempt)
 
     attempt.logs[TEST_SUMMARY_JSON] = attempt.test_results.summary_lines
@@ -413,13 +392,15 @@ class Task(BaseTask):
     assert attempt.result
     result = attempt.result
 
+    # Extract results if the task was not subject to an infra failure;
+    # otherwise, a step failure will be raised on exiting the
+    # defer_results() scope.
     results_dir = self._api.testing.results_dir_on_host.join(result.id)
     # pylint: disable=protected-access
     self._api.testing._extract_test_results(
         step_name='extract',
-        test_results_path=attempt.test_results_path,
+        task_result=result,
         directory=results_dir,
-        is_minfs=False,
     )
     # pylint: enable=protected-access
 
@@ -540,19 +521,6 @@ class DeprecatedTask(BaseTask):
         # Task failed, likely we don't have any test results to process.
         return
 
-      test_results_name, test_results_path = result.outputs.items()[0]
-      if self._api.emu.is_emulator_type(self._device_type):
-        # There should only be one output archive in outputs.
-        assert len(result.outputs) == 1, 'len(%s) != 1' % repr(result.outputs)
-      else:
-        # The outputs should be in an out directory defined by
-        # TEST_RESULTS_DIR_NAME.
-        swarming_output_dir = test_results_path.replace(test_results_name, '')
-        test_results_path = str(
-            self._api.path.join(
-                swarming_output_dir,
-                self._api.testing_requests.TEST_RESULTS_DIR_NAME))
-
       test_results_dir = self._api.testing.results_dir_on_host.join(
           'target', result.id)
       # _extract_test_results needs minfs_path to be set.
@@ -560,8 +528,7 @@ class DeprecatedTask(BaseTask):
       self._api.minfs.minfs_path = self._orchestration_inputs.minfs
       self._api.testing._extract_test_results(
           step_name='extract results',
-          test_results_path=test_results_path,
-          is_minfs=self._api.emu.is_emulator_type(self._device_type),
+          task_result=result,
           # Write test results to a subdirectory of |results_dir_on_host|
           # so as not to collide with host test results.
           directory=test_results_dir,
@@ -775,23 +742,19 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     """
     return self.m.path['cleanup'].join('test_results')
 
-  def _extract_test_results(self,
-                            step_name,
-                            test_results_path,
-                            is_minfs=False,
-                            directory=None):
-    """Extracts test results from test_results_path.
+  def _extract_test_results(self, step_name, task_result, directory=None):
+    """Extracts test results from task_result.
 
     Args:
       step_name (str): The name of the step.
-      test_results_path (Path): The path to the archive or directory which
-        contains test results.
-      is_minfs (bool): Whether the test_results_path points to a minfs image
-        containing QEMU test results. If false, then the test_results_path is
-        assumed to be a directory containing the results.
+      task_result (api.swarming.TaskResult): The task result from which to extract
+        the test results.
       directory (Path): The directory to extract the test results into.
     """
-    if is_minfs:
+    if self.m.testing_requests.TEST_RESULTS_MINFS_NAME in task_result.outputs:
+      assert self.m.minfs.minfs_path, 'minfs path not set'
+      test_results_path = task_result.outputs[
+          self.m.testing_requests.TEST_RESULTS_MINFS_NAME]
       self.m.file.ensure_directory('create test results dir', directory)
       self.m.minfs.copy_image(
           step_name=step_name,
@@ -803,6 +766,20 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       self.m.file.remove('remove %s' % self.m.path.basename(test_results_path),
                          test_results_path)
     else:
+      # The outputs should be in an out directory defined by
+      # TEST_RESULTS_DIR_NAME.
+      test_results_path = None
+      for relative_path, absolute_path in sorted(
+          task_result.outputs.iteritems()):
+        if relative_path.startswith(
+            self.m.testing_requests.TEST_RESULTS_DIR_NAME + '/'):
+          test_results_path = str(
+              task_result.output_dir.join(
+                  self.m.testing_requests.TEST_RESULTS_DIR_NAME))
+          break
+      assert test_results_path, (
+          'test results not found amongst outputs of task %s: %s' %
+          (task_result.name, task_result.outputs))
       self.m.file.move(step_name, source=test_results_path, dest=directory)
 
     # This is only needed for the recipe tests. file.listdir() doesn't mock the
