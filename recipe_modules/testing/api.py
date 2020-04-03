@@ -23,6 +23,8 @@ TEST_SUMMARY_JSON = 'summary.json'
 KERNEL_LOG = 'kernel_log.txt'
 COVARGS_LOG_LEVEL = 'debug'
 COVARGS_OUTPUT_JSON = 'covargs-output.json'
+CODE_COVERAGE_BUCKET = 'code-coverage-data'
+CODE_COVERAGE_PATH = '{type}/{host}/{project}/{change}/{bucket}/{builder}/{id}'
 
 SPECIAL_FAILURE_LOG_STRINGS = ('ZIRCON KERNEL PANIC', 'ZIRCON KERNEL OOPS',
                                'DEVICE SUSPEND TIMED OUT', 'ASSERT FAILED')
@@ -674,6 +676,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
   def process_coverage(self, covargs_path, test_results, debug_symbol_url,
                        llvm_profdata, llvm_cov, gcs_bucket):
     output_dir = self.m.path['cleanup'].join('coverage')
+    report_dir = self.m.path['cleanup'].join('metadata')
     temp_dir = self.m.path.mkdtemp('covargs')
 
     cmd = [
@@ -697,6 +700,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         # TODO: remove this flag when debugging phase is over.
         '-save-temps',
         temp_dir,
+        '-report-dir',
+        report_dir,
+        # TODO: is there a way to recover this path?
+        '-base',
+        '/b/s/w/ir/k/fuchsia',
     ]
 
     for result in test_results:
@@ -731,6 +739,28 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         multithreaded=True)
     step_result.presentation.links['index.html'] = self.m.gsutil._http_url(
         gcs_bucket, self.m.gsutil.join(dst, 'index.html'), True)
+
+    gitiles_commit = self.m.buildbucket.build.input.gitiles_commit
+    if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
+      self.m.gsutil.rsync(
+          name='upload report',
+          src=report_dir,
+          bucket=CODE_COVERAGE_BUCKET,
+          dst=CODE_COVERAGE_PATH.format(
+              type='postsubmit',
+              host=gitiles_commit.host,
+              project=gitiles_commit.project,
+              change=gitiles_commit.id,
+              bucket=self.m.buildbucket.build.builder.bucket,
+              builder=self.m.buildbucket.build.builder.builder,
+              id=self.m.buildbucket.build.id,
+          ),
+          recursive=True,
+          options={
+              'parallel_process_count': self.m.platform.cpu_count,
+              'parallel_thread_count': 1,
+          },
+          multithreaded=True)
 
   @property
   def results_dir_on_host(self):

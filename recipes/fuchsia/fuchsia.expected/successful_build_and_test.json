@@ -960,6 +960,10 @@
       "[CACHE]/symbol",
       "-save-temps",
       "[CLEANUP]/covargs_tmp_4",
+      "-report-dir",
+      "[CLEANUP]/metadata",
+      "-base",
+      "/b/s/w/ir/k/fuchsia",
       "-summary",
       "[CLEANUP]/test_results/610/summary.json",
       "-symbolize-dump",
@@ -1018,6 +1022,31 @@
     "~followup_annotations": [
       "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/coverage@@@",
       "@@@STEP_LINK@index.html@https://storage.googleapis.com/gcs-bucket/builds/8945511751514863184/coverage/index.html@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "-o",
+      "GSUtil:parallel_process_count=8",
+      "-o",
+      "GSUtil:parallel_thread_count=1",
+      "-m",
+      "rsync",
+      "-r",
+      "[CLEANUP]/metadata",
+      "gs://code-coverage-data/postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184"
+    ],
+    "infra_step": true,
+    "name": "upload report",
+    "~followup_annotations": [
+      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/code-coverage-data/postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184@@@"
     ]
   },
   {
