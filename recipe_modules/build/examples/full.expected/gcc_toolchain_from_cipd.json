@@ -1283,6 +1283,26 @@
     ]
   },
   {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[START_DIR]/out/default/prebuilt_binaries.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "build.build fuchsia.read prebuilt binary manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"gen/prebuilt_binary_manifest.json\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"prebuilt_binaries\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "build.build fuchsia.ninja",
     "~followup_annotations": [
@@ -1335,6 +1355,7 @@
       "fuchsia.zbi",
       "fvm.blk",
       "fvm.sparse.blk",
+      "gen/prebuilt_binary_manifest.json",
       "ids.txt",
       "multiboot.bin",
       "path/on/disk/to/test",

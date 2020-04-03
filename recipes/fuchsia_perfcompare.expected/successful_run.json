@@ -1489,6 +1489,26 @@
     ]
   },
   {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[START_DIR]/fuchsia/out/default/prebuilt_binaries.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "build and launch tests for \"before\" revision.build.build fuchsia.read prebuilt binary manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"gen/prebuilt_binary_manifest.json\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"prebuilt_binaries\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "build and launch tests for \"before\" revision.build.build fuchsia.ninja",
     "~followup_annotations": [
@@ -1599,6 +1619,7 @@
       "fuchsia.zbi",
       "fvm.blk",
       "fvm.sparse.blk",
+      "gen/prebuilt_binary_manifest.json",
       "ids.txt",
       "multiboot.bin",
       "obj/build/images/system.snapshot",
@@ -3293,6 +3314,26 @@
     ]
   },
   {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[START_DIR]/fuchsia/out/default/prebuilt_binaries.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "build and launch tests for \"after\" revision.build.build fuchsia.read prebuilt binary manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"gen/prebuilt_binary_manifest.json\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"prebuilt_binaries\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "build and launch tests for \"after\" revision.build.build fuchsia.ninja",
     "~followup_annotations": [
@@ -3371,6 +3412,7 @@
       "fuchsia.zbi",
       "fvm.blk",
       "fvm.sparse.blk",
+      "gen/prebuilt_binary_manifest.json",
       "ids.txt",
       "multiboot.bin",
       "obj/build/images/system.snapshot",
