@@ -21,6 +21,7 @@ DEPS = [
     'fuchsia/buildbucket_util',
     'fuchsia/build_input_resolver',
     'fuchsia/checkout',
+    'fuchsia/fuchsia',
     'fuchsia/git',
     'fuchsia/gitiles',
     'fuchsia/jiri',
@@ -62,46 +63,12 @@ PROPERTIES = {
 
 
 def RunSteps(api, parent_id, spec_remote, spec_revision):
-  # Resolve the build input to always contain a Gitiles commit.
-  api.build_input_resolver.resolve(
-      default_project_url='https://fuchsia.googlesource.com/fuchsia')
-  bb_input = api.buildbucket.build_input
-  commit_remote = 'https://%s/%s' % (bb_input.gitiles_commit.host,
-                                     bb_input.gitiles_commit.project)
-  if commit_remote == spec_remote:
-    # If there was no parent build, then spec_revision may not have been
-    # resolved, so use the revision that we resolved immediately above.
-    if spec_revision == 'HEAD':
-      spec_revision = bb_input.gitiles_commit.id
-    # Otherwise the spec_revision was specified by the parent, and we want all
-    # accesses to that remote to use that revision. In this case,
-    # build_input_resolver.resolve() is unnecessary since we overwrite the
-    # revision, but we only use it to pre-populate the gitiles_commit of the
-    # build input and to keep the conditional logic simpler.
-    else:
-      bb_input.gitiles_commit.id = spec_revision
+  spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote, spec_revision)
 
+  bb_input = api.buildbucket.build.input
   with api.step.nest('got_revision') as presentation:
     # Read by the binary-size Gerrit plugin
     presentation.properties['got_revision'] = bb_input.gitiles_commit.id
-
-  with api.step.nest('load spec') as presentation:
-    presentation.step_text = 'loading spec'
-    try:
-      spec = api.spec.load(
-          spec_remote=spec_remote,
-          Type=Fuchsia,
-          spec_revision=spec_revision,
-      )
-    except api.spec.ParseError as e:
-      raise api.step.StepFailure('failed to parse spec: %s' % str(e))
-
-    presentation.logs['textproto'] = text_format.MessageToString(spec).split(
-        '\n')
-    # The artifacts tool relies on this output property.
-    # This design has been fragile. Please don't add more dependencies on any
-    # additional output properties.
-    presentation.properties['gcs_bucket'] = spec.gcs_bucket
 
   # TODO(fxb/39958): Retrying all failed builds in Gerrit launches subbuilds as
   # well, which fail because they're not triggered by a parent build. Once
@@ -414,26 +381,6 @@ def GenTests(api):
   )
 
   yield (
-    api.checkout.test('spec_remote_cq', tryjob=True) +
-    api.build.test('spec_remote_cq', tryjob=True) +
-    spec_data(run_tests=True) +
-    api.buildbucket.try_build(git_repo=spec_remote) +
-    api.build_input_resolver.set_gerrit_branch('master') +
-    default_gitiles_refs_steps +
-    api.properties(**properties)
-  )
-
-  yield (
-    api.checkout.test('spec_remote_cq_with_spec_revision', tryjob=True) +
-    api.build.test('spec_remote_cq', tryjob=True) +
-    spec_data(run_tests=True) +
-    api.buildbucket.try_build(git_repo=spec_remote) +
-    api.build_input_resolver.set_gerrit_branch('master') +
-    default_gitiles_refs_steps +
-    api.properties(spec_revision='deadbeef2', **properties)
-  )
-
-  yield (
     api.checkout.test('build_type_release_not_run_tests', tryjob=False) +
     api.build.test('default', create_shards=False) +
     spec_data(build_type='release', gcs_bucket='fuchsia-infra',
@@ -441,8 +388,6 @@ def GenTests(api):
     api.properties(**properties)
   )
 
-  yield (api.checkout.test('spec_parse_error', tryjob=False, status='failure') +
-         api.spec.spec_parse_error(step_name='load spec.build_init'))
   # yapf: enable
 
   yield (api.checkout.test('sdk', tryjob=False) +
