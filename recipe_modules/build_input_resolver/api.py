@@ -68,11 +68,11 @@ class BuildInputResolverApi(recipe_api.RecipeApi):
 
   def _resolve_once(self, default_project_url):
     assert not self._resolved_commit, 'input has already been resolved!'
-    if self._bb_input.gerrit_changes:
-      return self._resolve_gerrit_change()
     # Empty proto message is still trueish.
-    elif str(self._bb_input.gitiles_commit).strip():
+    if str(self._bb_input.gitiles_commit).strip():
       return self._resolve_gitiles_commit()
+    elif self._bb_input.gerrit_changes:
+      return self._resolve_gerrit_change()
     assert default_project_url, 'need default_project_url. build input is empty'
     return self._resolve_default(default_project_url)
 
