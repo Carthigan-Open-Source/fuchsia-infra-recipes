@@ -65,10 +65,9 @@ FILESYSTEM_SIZES_FILENAME = 'filesystem_sizes.json'
 
 # Manifests produced by the build.
 IMAGES_JSON = 'images.json'
-PREBUILT_BINARIES_JSON = 'prebuilt_binaries.json'
 TESTS_JSON = 'tests.json'
-TOOL_PATHS_JSON = 'tool_paths.json'
 ZIRCON_JSON = 'zircon.json'
+TOOL_PATHS_JSON = 'tool_paths.json'
 
 # Name of BigQuery project and table for uploading artifacts.
 BIGQUERY_PROJECT = 'fuchsia-infra'
@@ -264,7 +263,6 @@ class GNResults(object):
     self._fuchsia_compdb = None
     self._zircon_compdb = None
     self._zbi_tests = None
-    self._prebuilt_binaries = None
 
     if compdb_exported:
       self._fuchsia_compdb = self._fuchsia_build_dir.join(self._COMPDB_FILENAME)
@@ -382,19 +380,6 @@ class GNResults(object):
             self._api.path.realpath(self._fuchsia_build_dir.join(tool['path'])))
         self._tools[key] = tool_path
     return self._tools.get((name, cpu, os), None)
-
-  @property
-  def prebuilt_binaries(self):
-    if not self._prebuilt_binaries:
-      self._prebuilt_binaries = self._api.json.read(
-          'read prebuilt binary manifest',
-          self.fuchsia_build_dir.join(PREBUILT_BINARIES_JSON),
-          step_test_data=lambda: self._api.json.test_api.output([{
-              'name': 'prebuilt_binaries',
-              'manifest': 'gen/prebuilt_binary_manifest.json',
-          }]),
-      ).json.output
-    return self._prebuilt_binaries
 
   def filtered_compdb(self, filters):
     """The path to a merged compilation database, filtered via the passed filters."""
@@ -933,7 +918,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             image_filter=None,
             archives_to_build=(),
             build_host_tests=False,
-            build_prebuilt_binaries=False,
             build_generated_sources=False,
             build_zbi_tests=False,
             gcs_bucket=None,
@@ -955,10 +939,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       archives_to_build (seq(str)): A list of archives in the GN graph to build.
       build_host_tests (bool): Whether to build host test executables in the
         GN graph.
-      build_prebuilt_binaries (bool): Whether to create manifests from supplied
-        prebuilt .build-id directories. In the common case, no such prebuilts
-        are supplied and this is a no-op. This variable name is a misnomer, but
-        hopefully forgivable as it keeps with the existing naming scheme.
       build_generated_sources (bool): Whether to build generated sources.
       build_zbi_tests (bool): Whether to build the zbi tests in the GN graph.
       gcs_bucket (str or None): A GCS bucket to upload crash reports to.
@@ -1003,10 +983,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         test = self.m.testsharder.Test.from_jsonish(test_spec['test'])
         if test.os != 'fuchsia':
           targets.append(test.path)
-
-    if build_prebuilt_binaries:
-      for bins in gn_results.prebuilt_binaries:
-        targets.append(bins['manifest'])
 
     if build_generated_sources:
       zircon_targets.extend(gn_results.zircon_generated_sources)
@@ -1101,9 +1077,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           image_filter=used_for_testing,
           archives_to_build=archives_to_build,
           build_host_tests=build_host_tests,
-          # At present, this is not an option we care to surface here,
-          # especially as in the common case this is a no-op.
-          build_prebuilt_binaries=True,
       )
 
       results = self.FuchsiaBuildResults(
