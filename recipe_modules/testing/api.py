@@ -500,9 +500,6 @@ class DeprecatedTask(BaseTask):
     if result.isolated_outputs:
       attempt.task_outputs_link = result.isolated_outputs.url
 
-    if result.state == self._api.swarming.TaskState.TIMED_OUT:
-      attempt.failure_reason = 'timed out'
-
     attempt.test_results = None
     symbolizer_output = self._output_dir.join(self._api.symbolize.LOG)
     symbolizer_json_output = self._api.path['cleanup'].join(
@@ -518,8 +515,9 @@ class DeprecatedTask(BaseTask):
             presentation=presentation,
             symbolizer_output=symbolizer_output,
             json_output=symbolizer_json_output)
-
-      self._analyze_task_result(result, presentation)
+      failure_reason = self._analyze_task_result(result)
+      if failure_reason:
+        attempt.failure_reason = failure_reason
 
     presentation = self._api.step.active_result.presentation
 
@@ -537,6 +535,10 @@ class DeprecatedTask(BaseTask):
         serial_log_contents = self._api.file.read_text(
             'read serial.txt', serial_log, test_data=[])
         attempt.logs[serial_log_name] = serial_log_contents.splitlines()
+
+      if attempt.failure_reason:
+        # Task failed, likely we don't have any test results to process.
+        return
 
       test_results_name, test_results_path = result.outputs.items()[0]
       if self._api.emu.is_emulator_type(self._device_type):
@@ -606,52 +608,31 @@ class DeprecatedTask(BaseTask):
       self.process_result()
     return attempt.test_results
 
-  def _analyze_task_result(self, result, presentation):
+  def _analyze_task_result(self, result):
     """Analyzes a swarming.TaskResult and reports results as a step.
 
     Args:
       result (api.swarming.TaskResult): The swarming task result to analyze.
 
-    Raises:
-      A StepFailure if a kernel panic is detected or an InfraFailure if the
-      swarming task failed for a different reason.
+    Returns:
+      An error message or None if there was no error.
     """
     # A kernel panic may be present in the logs even if the task timed out, so
     # check for that first.
     special_failure = self._api.testing.match_special_failure(
         result.output, test_output=True)
     if special_failure is not None:
-      presentation.step_text = special_failure
-      presentation.status = self._api.step.FAILURE
-      raise self._api.step.StepFailure(
-          'Found %s. See symbolized output for details.' % special_failure)
+      return 'Found %s. See symbolized output for details.' % special_failure
 
-    if result.isolated_outputs:
-      presentation.links['test outputs'] = result.isolated_outputs.url
+    if result.success:
+      return None
 
-    try:
-      result.analyze()
-    except self._api.step.StepFailure:
-      self._present_task_errors(result, presentation)
-      raise
-
-  def _present_task_errors(self, task_result, presentation):
-    """Updates text and status of the given step to reflect test task errors."""
     # If the task is in an unknown state or completed, but the executed command returned
     # a non-zero exit code, this points to a tooling failure.
-    if task_result.state is None or task_result.state == self._api.swarming.TaskState.COMPLETED:
-      text = 'tooling failure'  # pragma: no cover
+    if result.state is None or result.state == self._api.swarming.TaskState.COMPLETED:
+      return 'tooling failure'  # pragma: no cover
     else:
-      text = (task_result.state.name).replace('_', ' ').lower()
-    presentation.step_text = text
-
-    # Report timeouts as red, not purple, as it is likelier that the task is
-    # timing out due to a bug in the system under test.
-    if task_result.state == self._api.swarming.TaskState.TIMED_OUT:
-      status = self._api.step.FAILURE  # pragma: no cover
-    else:
-      status = self._api.step.EXCEPTION
-    presentation.status = status
+      return (result.state.name).replace('_', ' ').lower()
 
 
 class _ShardedTestRunner(object):

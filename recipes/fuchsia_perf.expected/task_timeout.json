@@ -2033,12 +2033,9 @@
     "name": "launch/collect.0.process results.task results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@timed out@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
-      "@@@STEP_LINK@test outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_LOG_END@symbolized log@@@"
     ]
   },
   {
@@ -2062,27 +2059,6 @@
     "stdin": "hello world!",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.process results.exception",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@I/O timeout: exceeded 300 seconds.\nOutput:\nhello world!@@@",
-      "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 416, in _launch_and_collect@@@",
-      "@@@STEP_LOG_LINE@exception@    task.process_result()@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/testing/api.py\", line 522, in process_result@@@",
-      "@@@STEP_LOG_LINE@exception@    self._analyze_task_result(result, presentation)@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/testing/api.py\", line 633, in _analyze_task_result@@@",
-      "@@@STEP_LOG_LINE@exception@    result.analyze()@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[recipe_engine]/recipe_modules/swarming/api.py\", in analyze@@@",
-      "@@@STEP_LOG_LINE@exception@    raise recipe_api.StepFailure('\\n'.join(failure_lines))@@@",
-      "@@@STEP_LOG_LINE@exception@StepFailure: I/O timeout: exceeded 300 seconds.@@@",
-      "@@@STEP_LOG_LINE@exception@Output:@@@",
-      "@@@STEP_LOG_LINE@exception@hello world!@@@",
-      "@@@STEP_LOG_END@exception@@@"
     ]
   },
   {
@@ -2136,7 +2112,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_SUMMARY_TEXT@exception during result processing@@@",
+      "@@@STEP_SUMMARY_TEXT@timed out@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",

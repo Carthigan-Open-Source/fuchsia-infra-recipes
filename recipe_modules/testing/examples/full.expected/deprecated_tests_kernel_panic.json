@@ -1437,11 +1437,9 @@
     "name": "launch/collect.0.process results.task results",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_TEXT@ZIRCON KERNEL PANIC@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_LOG_END@symbolized log@@@"
     ]
   },
   {
@@ -1465,23 +1463,6 @@
     "stdin": "ZIRCON KERNEL PANIC",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.process results.exception",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@Found ZIRCON KERNEL PANIC. See symbolized output for details.@@@",
-      "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/swarming_retry/api.py\", line 416, in _launch_and_collect@@@",
-      "@@@STEP_LOG_LINE@exception@    task.process_result()@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/testing/api.py\", line 522, in process_result@@@",
-      "@@@STEP_LOG_LINE@exception@    self._analyze_task_result(result, presentation)@@@",
-      "@@@STEP_LOG_LINE@exception@  File \"RECIPE_REPO[fuchsia]/recipe_modules/testing/api.py\", line 627, in _analyze_task_result@@@",
-      "@@@STEP_LOG_LINE@exception@    'Found %s. See symbolized output for details.' % special_failure)@@@",
-      "@@@STEP_LOG_LINE@exception@StepFailure: Found ZIRCON KERNEL PANIC. See symbolized output for details.@@@",
-      "@@@STEP_LOG_END@exception@@@"
     ]
   },
   {
@@ -1535,7 +1516,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_SUMMARY_TEXT@exception during result processing@@@",
+      "@@@STEP_SUMMARY_TEXT@Found ZIRCON KERNEL PANIC. See symbolized output for details.@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
