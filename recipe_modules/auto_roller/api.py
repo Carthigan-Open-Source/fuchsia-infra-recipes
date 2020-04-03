@@ -72,7 +72,13 @@ class GerritChange(object):
 
   @property
   def url(self):
-    """A link to the CL in the Gerrit UI."""
+    """A link to the CL in the Gerrit UI.
+
+    The URL is actually a link to a search query for the change ID. If it's
+    the only commit with that change ID (highly likely) then it will open it
+    automatically. Unfortunately querying for the full ID doesn't
+    automatically open the CL, so we avoid using it.
+    """
     return self._url
 
   @property
@@ -242,17 +248,17 @@ class AutoRollerApi(recipe_api.RecipeApi):
       if push_options:
         push_ref += '%' + ','.join(push_options)
       push_step = self.m.git.push(push_ref, ok_ret='any')
-      if push_step.retcode != 0:
+
+      push_failed = (push_step.retcode != 0)
+      if push_failed:
         # This is probably a change ID collision - there's already an identical
         # older CL that failed CQ and got abandoned by the roller, so revive it
         # and try CQ again rather than creating a new CL.
         push_step.presentation.step_summary_text = 'rejected by gerrit'
         push_step.presentation.step_text = (
-            '\nChange is identical to a previous roll that the roller '
-            'abandoned because it failed in CQ.')
+            '\nchange is identical to a previous roll that was abandoned.')
         link_step = self.m.gerrit.restore_change(
-            'restoring previous roll attempt', change_id)
-        self.m.gerrit.set_review('set labels', change_id, labels=labels)
+            'restore previous roll attempt', change_id)
       else:
         link_step = push_step
 
@@ -261,12 +267,14 @@ class AutoRollerApi(recipe_api.RecipeApi):
           upstream_ref=upstream_ref,
           id=change_id,
           host=self.m.gerrit.host)
-
-      # Surface a link to the change by querying gerrit for the change ID. If
-      # it's the only commit with that change ID (highly likely) then it will
-      # open it automatically. Unfortunately the full change ID doesn't
-      # exhibit this same behavior, so we avoid using it.
       link_step.presentation.links[GERRIT_LINK_NAME] = change.url
+
+      if push_failed:
+        # The push command itself sets the Code-Review and Commit-Queue labels,
+        # so if the push fails then we'll need to go through the Gerrit API to
+        # make sure the labels are still set after the change has been
+        # restored.
+        self.m.gerrit.set_review('set labels', change_id, labels=labels)
 
       return change
 

@@ -272,7 +272,7 @@
     "cwd": "[START_DIR]/garnet",
     "name": "git push",
     "~followup_annotations": [
-      "@@@STEP_TEXT@<br/>Change is identical to a previous roll that the roller abandoned because it failed in CQ.@@@",
+      "@@@STEP_TEXT@<br/>change is identical to a previous roll that was abandoned.@@@",
       "@@@STEP_SUMMARY_TEXT@rejected by gerrit@@@"
     ]
   },
@@ -321,11 +321,12 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/garnet",
-    "name": "restoring previous roll attempt",
+    "name": "restore previous roll attempt",
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@No JSON object could be decoded@@@",
-      "@@@STEP_LOG_END@json.output (exception)@@@"
+      "@@@STEP_LOG_END@json.output (exception)@@@",
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1@@@"
     ]
   },
   {
