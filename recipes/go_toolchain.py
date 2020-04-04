@@ -74,7 +74,7 @@ def RunSteps(api, platform):
   build_input = api.buildbucket.build.input
   if build_input.gerrit_changes:
     cl = build_input.gerrit_changes[0]
-    revision = api.git.checkout_cl(cl, path=go_dir)
+    revision = api.git.checkout_cl(cl, path=go_dir, rebase_merges=True)
   else:
     revision = api.git.checkout(
         FUCHSIA_THIRD_PARTY_GO_REPO,

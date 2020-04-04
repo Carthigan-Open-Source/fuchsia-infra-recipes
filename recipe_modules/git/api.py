@@ -158,7 +158,7 @@ class GitApi(recipe_api.RecipeApi):
     url = 'https://%s/%s' % (commit.host, commit.project)
     return self.checkout(url, ref=commit.id, **kwargs)
 
-  def checkout_cl(self, cl, path, **kwargs):
+  def checkout_cl(self, cl, path, rebase_merges=False, **kwargs):
     """Checks out a CL and rebases it on top of master.
 
     Args (see `checkout()` for others):
@@ -170,7 +170,7 @@ class GitApi(recipe_api.RecipeApi):
       master_ref = self.checkout(url)
     checkout_result = self.checkout(url, path=path, ref=ref, **kwargs)
     with self.m.context(cwd=path):
-      self.rebase(master_ref)
+      self.rebase(master_ref, rebase_merges=rebase_merges)
     return checkout_result
 
   def commit(self,
@@ -253,13 +253,17 @@ class GitApi(recipe_api.RecipeApi):
       cmd.extend(refs)
     return self(*cmd, **kwargs)
 
-  def rebase(self, *args, **kwargs):
+  def rebase(self, ref, rebase_merges=False, **kwargs):
     """Run rebase with the given arguments.
 
     If a StepFailure occurs, abort the rebase and re-raise the error.
     """
+    cmd = ['rebase']
+    if rebase_merges:
+      cmd.append('--rebase-merges')
+    cmd.append(ref)
     try:
-      self('rebase', *args, **kwargs)
+      self(*cmd, **kwargs)
     except self.m.step.StepFailure:  # pragma: no cover
       self('rebase', '--abort', **kwargs)
       raise

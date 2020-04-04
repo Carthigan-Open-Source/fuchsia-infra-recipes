@@ -62,7 +62,8 @@ def RunSteps(api, path, branch, revision, remote, checkout_file, cache,
   )
   bb_input = api.buildbucket.build.input
   if bb_input.gerrit_changes:
-    api.git.checkout_cl(bb_input.gerrit_changes[0], **checkout_kwargs)
+    api.git.checkout_cl(
+        bb_input.gerrit_changes[0], rebase_merges=True, **checkout_kwargs)
   elif bb_input.gitiles_commit.host:
     api.git.checkout_commit(bb_input.gitiles_commit, **checkout_kwargs)
   else:
