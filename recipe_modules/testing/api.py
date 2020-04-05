@@ -24,7 +24,7 @@ KERNEL_LOG = 'kernel_log.txt'
 COVARGS_LOG_LEVEL = 'debug'
 COVARGS_OUTPUT_JSON = 'covargs-output.json'
 CODE_COVERAGE_BUCKET = 'code-coverage-data'
-CODE_COVERAGE_PATH = '{type}/{host}/{project}/{change}/{bucket}/{builder}/{id}'
+CODE_COVERAGE_PATH = '{type}/{host}/{project}/{change}/{bucket}/{builder}/{id}/metadata'
 
 SPECIAL_FAILURE_LOG_STRINGS = ('ZIRCON KERNEL PANIC', 'ZIRCON KERNEL OOPS',
                                'DEVICE SUSPEND TIMED OUT', 'ASSERT FAILED')
