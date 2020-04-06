@@ -453,6 +453,14 @@ def GenTests(api):
     # success string is not present.
     output = zbi_test['success_string'] + 'ZIRCON KERNEL PANIC'
     yield (
-        test(cpu + 'kernel_panic', zbi_test, 'failure', [output, output]) +
+        test(cpu + '-kernel_panic', zbi_test, 'failure', [output, output]) +
         api.post_process(StatusFailure)
+    )  # yapf: disable
+
+  for cpu in ['arm64', 'x64']:
+    zbi_test = api.build.mock_zbi_test(cpu, override=True)
+    success_string = zbi_test['success_string']
+    yield (
+        test(cpu + '-override', zbi_test, 'success', [success_string]) +
+        api.post_process(StatusSuccess)
     )  # yapf: disable

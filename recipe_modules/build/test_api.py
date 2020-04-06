@@ -4,6 +4,9 @@
 
 from recipe_engine import recipe_test_api
 
+# A dummy option for a ZBI test to choose its own QEMU kernel to be used.
+QEMU_KERNEL_OVERRIDE_LABEL = '//build/images:qemu_kernel_override'
+
 
 class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
 
@@ -88,57 +91,77 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
     Args:
       arch (str): The target architecture of the build.
     """
-    return self.m.json.output([{
-        'name': 'zircon-a',
-        'type': 'zbi',
-        'path': 'fuchsia.zbi',
-        'bootserver_pave': ['--boot', '--zircona'],
-    }, {
-        'name': 'storage-full',
-        'type': 'blk',
-        'path': 'fvm.blk',
-    }, {
-        'name': 'storage-sparse',
-        'type': 'blk',
-        'path': 'fvm.sparse.blk',
-        'bootserver_pave': ['--fvm'],
-    }, {
-        'name': 'efi',
-        'type': 'blk',
-        'path': 'fuchsia.esp.blk',
-        'bootserver_pave': ['--efi'],
-    }, {
-        'name': 'netboot',
-        'type': 'zbi',
-        'path': 'netboot.zbi',
-        'bootserver_netboot': ['--boot'],
-    }, {
-        'name': 'archive',
-        'path': 'build-archive.tgz',
-        'type': 'tgz',
-    }, {
-        'name': 'archive',
-        'path': 'build-archive.zip',
-        'type': 'zip',
-    }, {
-        'name': 'qemu-kernel',
-        'path': 'multiboot.bin',
-        'type': 'kernel'
-    }, {
-        'name': 'symbol-archive',
-        'path': 'symbol-archive.tgz',
-        'type': 'tgz',
-    }, {
-        'name': 'zircon-r',
-        'type': 'zbi',
-        'path': 'zircon-r.zbi',
-        'bootserver_pave': ['--zircon-r'],
-    }, {
-        'name': 'zircon-r',
-        'type': 'zbi',
-        'path': 'zedboot.zbi',
-        'bootserver_pave_zedboot': ['--zircona'],
-    }])
+    return self.m.json.output([
+        {
+            'name': 'zircon-a',
+            'type': 'zbi',
+            'path': 'fuchsia.zbi',
+            'bootserver_pave': ['--boot', '--zircona'],
+        },
+        {
+            'name': 'storage-full',
+            'type': 'blk',
+            'path': 'fvm.blk',
+        },
+        {
+            'name': 'storage-sparse',
+            'type': 'blk',
+            'path': 'fvm.sparse.blk',
+            'bootserver_pave': ['--fvm'],
+        },
+        {
+            'name': 'efi',
+            'type': 'blk',
+            'path': 'fuchsia.esp.blk',
+            'bootserver_pave': ['--efi'],
+        },
+        {
+            'name': 'netboot',
+            'type': 'zbi',
+            'path': 'netboot.zbi',
+            'bootserver_netboot': ['--boot'],
+        },
+        {
+            'name': 'archive',
+            'path': 'build-archive.tgz',
+            'type': 'tgz',
+        },
+        {
+            'name': 'archive',
+            'path': 'build-archive.zip',
+            'type': 'zip',
+        },
+        {
+            'name': 'qemu-kernel',
+            'path': 'multiboot.bin',
+            'type': 'kernel'
+        },
+        {
+            'name': 'symbol-archive',
+            'path': 'symbol-archive.tgz',
+            'type': 'tgz',
+        },
+        {
+            'name': 'zircon-r',
+            'type': 'zbi',
+            'path': 'zircon-r.zbi',
+            'bootserver_pave': ['--zircon-r'],
+        },
+        {
+            'name': 'zircon-r',
+            'type': 'zbi',
+            'path': 'zedboot.zbi',
+            'bootserver_pave_zedboot': ['--zircona'],
+        },
+        {
+            # This entry is relevant to zbi_test.py in which mock_zbi_test below
+            # is used with override=True.
+            'name': 'qemu-kernel-override',
+            'path': 'multiboot-override.bin',
+            'type': 'kernel',
+            'label': QEMU_KERNEL_OVERRIDE_LABEL,
+        }
+    ])
 
   def mock_test_spec_manifest(self):
     """Returns a mock manifest of test specs in a build."""
@@ -228,8 +251,8 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
     return self.m.testsharder.execute(
         step_name='create test shards', shards=shards)
 
-  def mock_zbi_test(self, target):
-    return {
+  def mock_zbi_test(self, target, override=False):
+    ret = {
         'cpu': target,
         'name': 'zbi-test-{}'.format(target),
         'type': 'zbi',
@@ -238,3 +261,6 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         'device_types': ['QEMU', 'AEMU', 'DEVICE_TYPE'],
         'timeout': 60,
     }
+    if override:  # pragma: no cover
+      ret['qemu_kernel_label'] = QEMU_KERNEL_OVERRIDE_LABEL
+    return ret
