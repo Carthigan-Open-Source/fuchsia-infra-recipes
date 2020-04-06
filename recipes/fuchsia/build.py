@@ -120,10 +120,17 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
     with api.step.nest('test multipliers'):
       write_multipliers(api, multipliers_path, bb_input, checkout)
 
+  # Give SDK subbuilds their own namespaces for upload, so they do not clobber
+  # in the case of multiple subbuilds.
+  if not parent_id or spec.build.sdk_subbuild:
+    upload_namespace = api.buildbucket_util.id
+  else:
+    upload_namespace = parent_id
+
   if spec.checkout.upload_results:
     assert spec.gcs_bucket, (
         'gcs_bucket must be set if checkout.upload_results is')
-    checkout.upload_results(spec.gcs_bucket, namespace=parent_id)
+    checkout.upload_results(spec.gcs_bucket, namespace=upload_namespace)
 
   # We can only derive repo from buildbucket when triggered in CI or CQ;
   # validate the checkout then.
@@ -199,7 +206,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
     build.upload_results(
         gcs_bucket=spec.gcs_bucket,
         is_release_version=spec.checkout.is_release_version,
-        namespace=parent_id,
+        namespace=upload_namespace,
     )
 
   if spec.build.enforce_size_limits:
@@ -207,7 +214,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
 
   # Must be set before testing_requests.task_requests() is called.
   api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
-  api.artifacts.uuid = parent_id or api.buildbucket_util.id
+  api.artifacts.uuid = upload_namespace
 
   if spec.build.run_tests:
     if parent_id.isdigit():
