@@ -111,16 +111,10 @@ class Task(swarming_retry_api.TriggeredTask):
         linkname=isolate_tree.root.join(
             self._api.path.basename(self._zbi_test['path'])))
 
-    qemu_kernel = copy.deepcopy([
-        image for image in self._gn_results.image_manifest
-        if image['name'] == QEMU_KERNEL_NAME
-    ][0])
-
-    qemu_kernel_basename = self._api.path.basename(qemu_kernel['path'])
+    qemu_kernel = self._qemu_kernel()
     isolate_tree.register_link(
         target=self._gn_results.fuchsia_build_dir.join(qemu_kernel['path']),
-        linkname=isolate_tree.root.join(qemu_kernel_basename))
-    qemu_kernel['path'] = qemu_kernel_basename
+        linkname=isolate_tree.root.join(qemu_kernel['path']))
 
     isolate_tree.register_link(
         target=self._gn_results.tool('botanist', self._target_cpu),
@@ -261,6 +255,25 @@ class Task(swarming_retry_api.TriggeredTask):
         with_cipd_ensure_file(ensure_file).
         with_outputs(outputs)
     )  # yapf: disable
+
+  def _qemu_kernel(self):
+    is_eligible_img = lambda img: img['name'] == QEMU_KERNEL_NAME
+    # A ZBI test may specify a `qemu_kernel_label` to point to an override of
+    # the standard QEMU kernel.
+    if 'qemu_kernel_label' in self._zbi_test:
+      is_eligible_img = lambda img: img.get('label') == self._zbi_test[
+          'qemu_kernel_label']
+    options = list(filter(is_eligible_img, self._gn_results.image_manifest))
+    if len(options) != 1:  # pragma: no cover
+      raise self._api.step.StepFailure(
+          'no QEMU kernel match found. If \'qemu_kernel_label\' is specified \
+                precisely one image with that label must exist; else, precisely \
+                one with the name of %s must exist' % QEMU_KERNEL_NAME)
+    qemu_kernel = copy.deepcopy(options[0])
+    # We override the name in the metadata as botanist explicitly looks for an
+    # image of name |QEMU_KERNEL_NAME| to start a QEMU instance.
+    qemu_kernel['name'] = QEMU_KERNEL_NAME
+    return qemu_kernel
 
   def process_result(self):
     attempt = self.attempts[-1]
