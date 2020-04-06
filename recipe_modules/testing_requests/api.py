@@ -16,7 +16,7 @@ CATALYST_DEVICE_CONFIG = '/etc/catalyst/config.json'
 # The log level to use for botanist invocations in test tasks. Can be one of
 # "fatal", "error", "warning", "info", "debug", or "trace", where "trace" is
 # the most verbose, and fatal is the least.
-BOTANIST_LOG_LEVEL = 'debug'
+BOTANIST_LOG_LEVEL = 'trace'
 # Name of image manifest produced by the build.
 IMAGES_JSON = 'images.json'
 # The path in the BootFS manifest that we want runcmds to show up at.
