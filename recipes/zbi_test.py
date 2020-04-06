@@ -177,11 +177,12 @@ class Task(swarming_retry_api.TriggeredTask):
     }
     request = self._api.swarming.task_request().with_name(self.name).with_tags(
         self._api.testing_requests.create_swarming_tags(tags))
+    timeout = self._zbi_test.get('timeout', TEST_EXECUTION_TIMEOUT_SECS)
     self._request = request.with_slice(0, request[0]
         .with_command(cmd)
         .with_isolated(isolated_hash)
         .with_dimensions(**dimensions)
-        .with_execution_timeout_secs(TEST_EXECUTION_TIMEOUT_SECS)
+        .with_execution_timeout_secs(timeout)
         .with_expiration_secs(TEST_EXPIRATION_TIMEOUT_SECS)
         .with_io_timeout_secs(TEST_IO_TIMEOUT_SECS)
         .with_cipd_ensure_file(ensure_file)
@@ -247,13 +248,14 @@ class Task(swarming_retry_api.TriggeredTask):
         'test_environment_name': env_name,
         'variants': self._variants,
     }
+    timeout = self._zbi_test.get('timeout', TEST_EXECUTION_TIMEOUT_SECS)
     request = self._api.swarming.task_request().with_name(self.name).with_tags(
         self._api.testing_requests.create_swarming_tags(tags))
     self._request = request.with_slice(0, request[0].
         with_command(cmd).
         with_isolated(isolated_hash).
         with_dimensions(**dimensions).
-        with_execution_timeout_secs(TEST_EXECUTION_TIMEOUT_SECS).
+        with_execution_timeout_secs(timeout).
         with_expiration_secs(TEST_EXPIRATION_TIMEOUT_SECS).
         with_io_timeout_secs(TEST_IO_TIMEOUT_SECS).
         with_cipd_ensure_file(ensure_file).

@@ -236,4 +236,5 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         'success_string': 'purple monkey dishwasher',
         'path': '../default.zircon/zbi-test-{}.zbi'.format(target),
         'device_types': ['QEMU', 'AEMU', 'DEVICE_TYPE'],
+        'timeout': 60,
     }

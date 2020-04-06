@@ -1742,6 +1742,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"zbi-test-arm64\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/zbi-test-arm64.zbi\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"success_string\": \"purple monkey dishwasher\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"timeout\": 60, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"zbi\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
