@@ -2548,11 +2548,9 @@
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
@@ -2606,27 +2604,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.passed tasks.fuchsia-0000 (attempt 0).symbolize logs",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -2642,27 +2619,6 @@
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.passed tasks.fuchsia-0000 (attempt 0).symbolize logs (2)",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2704,11 +2660,9 @@
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=710@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
@@ -2800,27 +2754,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0001 (attempt 0).symbolize logs",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -2839,27 +2772,6 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0001 (attempt 0).symbolize logs (2)",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "launch/collect.0.failed tasks.fuchsia-0002 (attempt 0)",
     "~followup_annotations": [
@@ -2869,11 +2781,9 @@
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=810@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
@@ -2900,27 +2810,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0002 (attempt 0).symbolize logs",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -2936,27 +2825,6 @@
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0002 (attempt 0).symbolize logs (2)",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2991,11 +2859,9 @@
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=910@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
@@ -3087,27 +2953,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0003 (attempt 0).symbolize logs",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -3123,27 +2968,6 @@
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0003 (attempt 0).symbolize logs (2)",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3713,11 +3537,9 @@
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=911@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
@@ -3771,27 +3593,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.passed tasks.fuchsia-0003 (attempt 1).symbolize logs",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -3807,27 +3608,6 @@
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.passed tasks.fuchsia-0003 (attempt 1).symbolize logs (2)",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3867,11 +3647,9 @@
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=711@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
@@ -3963,27 +3741,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.failed tasks.fuchsia-0001 (attempt 1).symbolize logs",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -4002,27 +3759,6 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.failed tasks.fuchsia-0001 (attempt 1).symbolize logs (2)",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "launch/collect.1.failed tasks.fuchsia-0002 (attempt 1)",
     "~followup_annotations": [
@@ -4032,11 +3768,9 @@
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=811@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
@@ -4063,27 +3797,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.failed tasks.fuchsia-0002 (attempt 1).symbolize logs",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -4099,27 +3812,6 @@
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.failed tasks.fuchsia-0002 (attempt 1).symbolize logs (2)",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -4185,11 +3877,9 @@
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
@@ -4225,27 +3915,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "passes.fuchsia-0000.attempt 0 (pass).symbolize logs",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -4261,27 +3930,6 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "passes.fuchsia-0000.attempt 0 (pass).symbolize logs (2)",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -4323,11 +3971,9 @@
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=910@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
@@ -4380,27 +4026,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "passes.fuchsia-0003.attempt 0 (fail).symbolize logs",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -4416,27 +4041,6 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "passes.fuchsia-0003.attempt 0 (fail).symbolize logs (2)",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -4470,11 +4074,9 @@
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=911@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
@@ -4510,27 +4112,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "passes.fuchsia-0003.attempt 1 (pass).symbolize logs",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -4546,27 +4127,6 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "passes.fuchsia-0003.attempt 1 (pass).symbolize logs (2)",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -4615,11 +4175,9 @@
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=910@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
@@ -4675,27 +4233,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "flakes.fuchsia-0003.attempt 0 (fail).symbolize logs",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -4711,27 +4248,6 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "flakes.fuchsia-0003.attempt 0 (fail).symbolize logs (2)",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -4765,11 +4281,9 @@
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=911@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
@@ -4805,27 +4319,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "flakes.fuchsia-0003.attempt 1 (pass).symbolize logs",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -4841,27 +4334,6 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "flakes.fuchsia-0003.attempt 1 (pass).symbolize logs (2)",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -4912,11 +4384,9 @@
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=710@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
@@ -4972,27 +4442,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "failures.fuchsia-0001.attempt 0 (fail).symbolize logs",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -5008,27 +4457,6 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "failures.fuchsia-0001.attempt 0 (fail).symbolize logs (2)",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -5061,11 +4489,9 @@
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=711@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
@@ -5121,27 +4547,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "failures.fuchsia-0001.attempt 1 (fail).symbolize logs",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -5157,27 +4562,6 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "failures.fuchsia-0001.attempt 1 (fail).symbolize logs (2)",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -5198,11 +4582,9 @@
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=810@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
@@ -5230,27 +4612,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "failures.fuchsia-0002.attempt 0 (fail).symbolize logs",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -5269,27 +4630,6 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "failures.fuchsia-0002.attempt 0 (fail).symbolize logs (2)",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "failures.fuchsia-0002.attempt 1 (fail)",
     "~followup_annotations": [
@@ -5299,11 +4639,9 @@
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_LINE@symbolized log@blah@@@",
       "@@@STEP_LOG_END@symbolized log@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=811@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
@@ -5331,27 +4669,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "failures.fuchsia-0002.attempt 1 (fail).symbolize logs",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -5367,27 +4684,6 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "failures.fuchsia-0002.attempt 1 (fail).symbolize logs (2)",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
