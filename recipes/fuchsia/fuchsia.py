@@ -82,25 +82,8 @@ def RunSteps(api, child_build_id, spec_remote):
   # lossy, so we have to use a string properties and convert to int
   # internally.
   child_build_id = int(child_build_id) if child_build_id else None
-  # Resolve the build input to always contain a Gitiles commit.
-  api.build_input_resolver.resolve(
-      default_project_url='https://fuchsia.googlesource.com/fuchsia')
 
-  with api.step.nest('load spec') as presentation:
-    try:
-      spec, spec_revision = api.spec.get_spec_revision(
-          spec_remote=spec_remote,
-          Type=Fuchsia,
-      )
-    except api.spec.ParseError as e:
-      raise api.step.StepFailure('failed to parse spec: %s' % str(e))
-
-    presentation.logs['textproto'] = text_format.MessageToString(spec).split(
-        '\n')
-    # The artifacts tool relies on this output property.
-    # This design has been fragile. Please don't add more dependencies on any
-    # additional output properties.
-    presentation.properties['gcs_bucket'] = spec.gcs_bucket
+  spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote)
 
   orchestrator_id = api.buildbucket_util.id
   if not spec.build.run_tests:
@@ -455,9 +438,6 @@ def GenTests(api):
         ),
     )
 
-  ci_build = api.buildbucket.ci_build(
-      project='fuchsia', git_repo='https://fuchsia.googlesource.com/fuchsia')
-
   yield api.fuchsia.test(
       'successful_build_and_test',
       steps=[
@@ -607,6 +587,3 @@ def GenTests(api):
               ),
           )
       ]) + spec_data()
-
-  yield (api.test('spec_parse_error') + ci_build +
-         api.spec.spec_parse_error(step_name='load spec.build_init'))

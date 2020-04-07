@@ -103,16 +103,8 @@
   },
   {
     "cmd": [],
-    "name": "got_revision",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@got_revision@\"deadbeef\"@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "load spec",
     "~followup_annotations": [
-      "@@@STEP_TEXT@loading spec@@@",
       "@@@STEP_LOG_LINE@textproto@checkout {@@@",
       "@@@STEP_LOG_LINE@textproto@  manifest: \"minimal\"@@@",
       "@@@STEP_LOG_LINE@textproto@  project: \"integration\"@@@",
@@ -181,13 +173,32 @@
   },
   {
     "cmd": [
+      "[START_DIR]/cipd/gitiles/gitiles",
+      "refs",
+      "-json-output",
+      "/path/to/tmp/json",
+      "https://fuchsia.googlesource.com/integration",
+      "refs/heads"
+    ],
+    "infra_step": true,
+    "name": "load spec.refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"refs/heads/master\": \"deadbeef\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd/build_init/build_init",
       "-spec_remote",
       "https://fuchsia.googlesource.com/integration",
       "-spec_path",
       "infra/config/generated/project/specs/try/builder.textproto",
       "-spec_ref",
-      "HEAD"
+      "deadbeef"
     ],
     "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
     "infra_step": true,
@@ -196,6 +207,13 @@
     "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "got_revision",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@got_revision@\"deadbeef\"@@@"
     ]
   },
   {

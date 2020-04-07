@@ -37,14 +37,6 @@ class SpecApi(recipe_api.RecipeApi):
         self._build_init_path = build_init_dir.join('build_init')
         return self._build_init_path
 
-  def load(self,
-           spec_remote,
-           Type,
-           spec_dir=DEFAULT_SPEC_DIR,
-           spec_revision=None):
-    spec, _ = self.get_spec_revision(spec_remote, Type, spec_dir, spec_revision)
-    return spec
-
   def get_spec_revision(self,
                         spec_remote,
                         Type,

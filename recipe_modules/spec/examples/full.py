@@ -56,7 +56,7 @@ def expect_success(api, expected_revision=None):
   expected_revision = expected_revision or 'deadbeef'
   assert revision == expected_revision, 'actual rev:%s, expected:%s' % (
       revision, expected_revision)
-  message2 = api.spec.load(
+  message2, _ = api.spec.get_spec_revision(
       spec_remote='https://fuchsia.googlesource.com/fuchsia',
       spec_dir='specs',
       Type=ExampleSpec,
@@ -75,7 +75,7 @@ def expect_parse_error(api):
 
 def _expect_exception(api, exception_type):
   try:
-    api.spec.load(
+    api.spec.get_spec_revision(
         spec_remote='https://fuchsia.googlesource.com/fuchsia',
         spec_dir='specs',
         Type=ExampleSpec,
