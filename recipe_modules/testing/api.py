@@ -931,7 +931,8 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
                      debug_symbol_url,
                      max_attempts,
                      orchestration_inputs,
-                     rerun_budget_secs=None):
+                     rerun_budget_secs=None,
+                     runs_per_shard=1):
     """Tests a Fuchsia build by sharding.
 
     Expects the build and artifacts to be at the same place they were at
@@ -946,7 +947,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         for testing.
       rerun_budget_secs (int): Will run tests repeatedly until this budget is.
         consumed. If set, max_attempts is ignored.
-
+      runs_per_shard (int): Number of times to run each shard.
 
     Returns:
       A list of swarming_retry.Tasks representing the completed test
@@ -971,7 +972,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         rerun_budget_secs=rerun_budget_secs,
         swarming_output_dir=self.m.path.mkdtemp('swarming'),
         symbolize_tool=orchestration_inputs.symbolize_tool,
-        task_requests=orchestration_inputs.task_requests,
+        task_requests=orchestration_inputs.task_requests * runs_per_shard,
     )
     self._swarming_retry_tasks = test_runner.run_tests()
     return self._swarming_retry_tasks

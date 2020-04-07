@@ -58,10 +58,16 @@ PROPERTIES = {
         Property(
             kind=str, help='The revision of spec_remote to fetch',
             default=None),
+    'perfcompare':
+        Property(
+            kind=bool,
+            help=('Enable perfcompare mode: Build the "without CL" revision, '
+                  'not just the "with CL" revision.'),
+            default=False),
 }
 
 
-def RunSteps(api, parent_id, spec_remote, spec_revision):
+def RunSteps(api, parent_id, spec_remote, spec_revision, perfcompare):
   spec, spec_revision = api.fuchsia.setup_with_spec(spec_remote, spec_revision)
 
   bb_input = api.buildbucket.build.input
@@ -114,14 +120,45 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
           args=['--repo', repo_path],
       )
 
+  # Build infratools.
+  spec.build.universe_packages.append('//bundles:infratools')
+  spec.build.ninja_targets.append('bundles:infratools')
+
+  run_build_steps(
+      api,
+      spec,
+      parent_id,
+      upload_namespace,
+      checkout,
+      bb_input,
+      multipliers_path,
+      without_cl=False)
+  if perfcompare:
+    with api.step.nest('build without CL'):
+      # This invocation assumes that the CL is for the Git repo at
+      # checkout.root_dir, which is usually fuchsia.git.
+      # TODO(mseaborn): Make this work for CLs for other repos.
+      with api.context(cwd=checkout.root_dir):
+        api.git(
+            'checkout', 'HEAD^', name='git checkout of "without CL" revision')
+      run_build_steps(
+          api,
+          spec,
+          parent_id,
+          upload_namespace,
+          checkout,
+          bb_input,
+          multipliers_path,
+          without_cl=True)
+
+
+def run_build_steps(api, spec, parent_id, upload_namespace, checkout, bb_input,
+                    multipliers_path, without_cl):
   collect_build_metrics = False
   if spec.build.upload_results:
     assert spec.gcs_bucket, (
         'gcs_bucket must be set if checkout.upload_results is')
     collect_build_metrics = True
-  # Build infratools.
-  spec.build.universe_packages.append('//bundles:infratools')
-  spec.build.ninja_targets.append('bundles:infratools')
   # If SDK subbuild, set SDK ID to parent ID.
   sdk_id = parent_id if spec.build.sdk_subbuild else None
   build = api.build.from_spec(
@@ -181,6 +218,8 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
   # Must be set before testing_requests.task_requests() is called.
   api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
   api.artifacts.uuid = upload_namespace
+  if without_cl:
+    api.artifacts.uuid += '_without_cl'
 
   if spec.build.run_tests:
     if parent_id.isdigit():
@@ -245,8 +284,9 @@ def RunSteps(api, parent_id, spec_remote, spec_revision):
         build, task_requests)
     orchestration_inputs_hash = orchestration_inputs.isolate(api)
     step_result = api.step('logging orchestration_inputs_hash', cmd=None)
+    dest_property = orchestration_inputs.property_name(without_cl)
     step_result.presentation.properties[
-        orchestration_inputs.HASH_PROPERTY] = orchestration_inputs_hash
+        dest_property] = orchestration_inputs_hash
 
   # Must be done after testing_requests.task_requests() is called, because that
   # modifies the filesystem images. TODO(garymm,joshuaseaton): once legacy_qemu
@@ -415,3 +455,14 @@ def GenTests(api):
           'check_sizes_fails', create_shards=False, status='failure') +
       spec_data(gcs_bucket='fuchsia-infra') + api.properties(**properties) +
       api.override_step_data('check sizes', retcode=1))
+
+  test = (
+      api.checkout.test('cq_perfcompare', tryjob=True) +
+      api.build.test('default', tryjob=True) + spec_data(run_tests=True) +
+      api.buildbucket.try_build(git_repo=spec_remote) +
+      api.build_input_resolver.set_gerrit_branch('master') +
+      default_gitiles_refs_steps +
+      api.properties(perfcompare=True, **properties))
+  test.step_data['build without CL.create test shards'] = \
+      test.step_data['create test shards']
+  yield test

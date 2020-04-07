@@ -57,6 +57,7 @@ DEPS = [
     'recipe_engine/led',
     'recipe_engine/path',
     'recipe_engine/properties',
+    'recipe_engine/python',
     'recipe_engine/step',
     'recipe_engine/swarming',
 ]
@@ -73,10 +74,27 @@ PROPERTIES = {
             kind=str,
             help='URL of the specs git repository',
             default='http://fuchsia.googlesource.com/integration'),
+    'perfcompare':
+        Property(
+            kind=bool,
+            help=('Enable perfcompare mode: Compare performance between the '
+                  '"without CL" and "with CL" revisions.  This involves '
+                  'building and testing both of those revisions.'),
+            default=False),
+    # This property is not intended to be set by a config.  It is just here
+    # so that a test case can pass a smaller number in order to make the
+    # test expectations simpler.
+    'boots_per_revision':
+        Property(
+            kind=int,
+            help=('Number of boots of Fuchsia to run performance tests on, '
+                  'in order to deal with cross-boot variation of performance. '
+                  'Only applies when perfcompare mode is enabled.'),
+            default=5),
 }
 
 
-def RunSteps(api, child_build_id, spec_remote):
+def RunSteps(api, child_build_id, spec_remote, perfcompare, boots_per_revision):
   # At some stage BuildBucket stores properties as google.protobuf.Value,
   # which converts all numbers (including ints) to floats, which is
   # lossy, so we have to use a string properties and convert to int
@@ -94,7 +112,11 @@ def RunSteps(api, child_build_id, spec_remote):
     child_build = run_build_steps(api, presentation, child_build_id,
                                   spec_revision, orchestrator_id)
     child_props = json_format.MessageToDict(child_build.output.properties)
-    orchestration_inputs = collect_test_orchestration_inputs(api, child_props)
+    orchestration_inputs = collect_test_orchestration_inputs(
+        api, child_props, without_cl=False)
+    if perfcompare:
+      orchestration_inputs_without_cl = collect_test_orchestration_inputs(
+          api, child_props, without_cl=True)
     # Copy to our own properties so the results uploader in google3 can find
     # it without knowing about the child.
     rev_count_prop = api.checkout.REVISION_COUNT_PROPERTY
@@ -105,7 +127,21 @@ def RunSteps(api, child_build_id, spec_remote):
   api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
   api.artifacts.uuid = orchestrator_id
 
-  run_test_steps(api, orchestration_inputs, spec)
+  runs_per_shard = boots_per_revision if perfcompare else 1
+  results_with_cl = run_test_steps(api, orchestration_inputs, spec,
+                                   runs_per_shard)
+  if perfcompare:
+    with api.step.nest('test without CL'):
+      results_without_cl = run_test_steps(api, orchestration_inputs_without_cl,
+                                          spec, runs_per_shard)
+    with api.step.nest('convert results to perfcompare directory layout'):
+      dir_args = [
+          make_perfcompare_dataset_dir(api, results_without_cl, 'without_cl'),
+          make_perfcompare_dataset_dir(api, results_with_cl, 'with_cl'),
+      ]
+    api.python('compare perf test results without and with CL',
+               orchestration_inputs.perfcompare.join('perfcompare.py'),
+               ['compare_perf'] + dir_args)
 
 
 def run_build_steps(api, presentation, child_build_id, spec_revision,
@@ -209,7 +245,7 @@ def build_with_buildbucket(api, builder_name, properties):
   return builds_dict[build_id], 'https://ci.chromium.org/b/%s' % build_id
 
 
-def run_test_steps(api, orchestration_inputs, spec):
+def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
   tryjob = api.buildbucket_util.is_tryjob
 
   if spec.test.test_in_shards:
@@ -218,7 +254,8 @@ def run_test_steps(api, orchestration_inputs, spec):
         debug_symbol_url=api.artifacts.debug_symbol_url(),
         orchestration_inputs=orchestration_inputs,
         max_attempts=spec.test.max_attempts,
-        rerun_budget_secs=spec.test.rerun_budget_secs)
+        rerun_budget_secs=spec.test.rerun_budget_secs,
+        runs_per_shard=runs_per_shard)
   else:
     testing_tasks = [
         api.testing.deprecated_test(
@@ -276,26 +313,44 @@ def run_test_steps(api, orchestration_inputs, spec):
     for test_results in final_results:
       test_results.raise_failures()
 
+  return final_results
 
-def collect_test_orchestration_inputs(api, build_props):
+
+def collect_test_orchestration_inputs(api, build_props, without_cl):
   """Downloads isolated orchestration inputs from a build.
 
     Args:
       build_props (dict): The properties of the build that produced the test
           orchestration inputs.
+      without_cl (bool): Whether to download the "without CL" build.  If false,
+          this downloads the "with CL" build.
 
     Returns:
       FuchsiaBuildApi.TestOrchestrationInputs
 
     Raises:
-      A StepFailure if the required HASH_PROPERTY is not found.
+      A StepFailure if the required property is not found.
   """
-  prop_name = api.build.TestOrchestrationInputs.HASH_PROPERTY
+  prop_name = api.build.TestOrchestrationInputs.property_name(without_cl)
   orchestration_inputs_hash = build_props.get(prop_name)
   if not orchestration_inputs_hash:
     raise api.step.StepFailure('no `%s` property found' % prop_name)
   return api.build.TestOrchestrationInputs.download(api,
                                                     orchestration_inputs_hash)
+
+
+# Convert test results into the directory layout accepted by the
+# perfcompare.py tool for a multi-boot dataset.
+def make_perfcompare_dataset_dir(api, all_results, with_or_without_cl):
+  dest_parent_dir = api.path['cleanup']
+  with api.step.nest('convert results for "%s" revision' % with_or_without_cl):
+    dest_dir = dest_parent_dir.join('perf_results_%s' % with_or_without_cl)
+    by_boot_dir = dest_dir.join('by_boot')
+    api.file.ensure_directory('make results directory', by_boot_dir)
+    for boot_idx, test_results in enumerate(all_results):
+      api.file.copytree('copy perf test results', test_results.output_dir,
+                        by_boot_dir.join('boot%06d' % boot_idx))
+    return dest_dir
 
 
 def GenTests(api):
@@ -374,7 +429,7 @@ def GenTests(api):
         'build.download test orchestration inputs.load task requests',
     )
 
-  def test_step_data(test_in_shards=True):
+  def test_step_data(test_in_shards=True, id='610'):
     if test_in_shards:
       shard_name = 'QEMU'
       legacy_qemu = False
@@ -386,7 +441,7 @@ def GenTests(api):
     return download_step_data(legacy_qemu) + (
         api.testing.task_retry_step_data([
             api.swarming.task_result(
-                id='610',
+                id=id,
                 name='QEMU',
                 outputs=outputs,
             ),
@@ -463,6 +518,66 @@ def GenTests(api):
               ])),
       ]) + spec_data(
           gcs_bucket='gcs-bucket', variants=('profile',)) + test_step_data()
+
+  # Test expectations for the "without CL" recipe steps of perfcompare mode.
+  def perfcompare_test_step_data():
+    test = test_step_data(id='611')
+
+    def rename_step(old_name, new_name):
+      test.step_data[new_name] = test.step_data[old_name]
+
+    rename_step(
+        'build.download test orchestration inputs.load task requests',
+        'build.download test orchestration inputs (2).load task requests')
+    launch_names = [
+        'launch/collect.0.launch.QEMU (attempt 0).trigger',
+        'launch/collect.0.process results.QEMU.read summary.json',
+        'launch/collect.0.process results.QEMU.get extracted files',
+    ]
+    for name in launch_names:
+      rename_step(name, 'test without CL.%s' % name)
+    return test
+
+  yield (
+      api.fuchsia.test(
+          'successful_build_and_test_perfcompare',
+          steps=[
+              child_build_steps(
+                  api=api,
+                  build=ci_build_message(
+                      api=api,
+                      output_props={
+                          'integration-revision-count': 1,
+                          'test_orchestration_inputs_hash': 'abc',
+                          'test_orchestration_inputs_hash_without_cl': 'efg',
+                      },
+                      status='SUCCESS',
+                  ),
+              ),
+              api.override_step_data(
+                  'launch/collect.0.collect',
+                  api.swarming.collect([
+                      api.swarming.task_result(
+                          id='610',
+                          name='QEMU',
+                          outputs=['out/path/to/output/file'],
+                      ),
+                  ])),
+              api.override_step_data(
+                  'test without CL.launch/collect.0.collect',
+                  api.swarming.collect([
+                      api.swarming.task_result(
+                          id='611',
+                          name='QEMU',
+                          outputs=['out/path/to/output/file'],
+                      ),
+                  ])),
+              perfcompare_test_step_data(),
+          ]) + spec_data(gcs_bucket='gcs-bucket', variants=('profile',)) +
+      test_step_data()
+      # We test boots_per_revision=1 because generating matching test
+      # expectations for a higher number is currently difficult.
+      + api.properties(perfcompare=True, boots_per_revision=1))
 
   child_build = ci_build_message(
       api=api,

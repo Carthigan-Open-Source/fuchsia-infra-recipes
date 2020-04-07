@@ -12,6 +12,11 @@ class TestOrchestrationInputs(object):
   # Property that holds the isolate hash of the test orchestration inputs.
   HASH_PROPERTY = 'test_orchestration_inputs_hash'
 
+  # Same as HASH_PROPERTY, but this is used for the "without CL" build of
+  # Fuchsia (the build without the CL under test being applied) when
+  # perfcompare mode is enabled.
+  HASH_PROPERTY_WITHOUT_CL = 'test_orchestration_inputs_hash_without_cl'
+
   # IsolatedLayout describes the directory structure to use when isolating
   # TestOrchestrationInputs. Equivalent layouts must be used to isolate
   # and download.
@@ -61,6 +66,13 @@ class TestOrchestrationInputs(object):
     self.task_requests = task_requests
     self._layout = self.DEFAULT_ISOLATED_LAYOUT
     self._task_requests_file = None
+
+  @classmethod
+  def property_name(cls, without_cl):
+    if without_cl:
+      return cls.HASH_PROPERTY_WITHOUT_CL
+    else:
+      return cls.HASH_PROPERTY
 
   @classmethod
   def from_build_results(cls, build_results, task_requests):

@@ -236,6 +236,10 @@ def RunSteps(api, target, build_type, packages, universe_packages, variants,
     test_orchestration_inputs.isolate(api)
     test_orchestration_inputs.download(api, '')
 
+  # Fulfill code coverage requirements for this function.
+  api.build.TestOrchestrationInputs.property_name(without_cl=False)
+  api.build.TestOrchestrationInputs.property_name(without_cl=True)
+
 
 def GenTests(api):
   # Test cases that run no tests.
