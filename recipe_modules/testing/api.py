@@ -742,25 +742,31 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     gitiles_commit = self.m.buildbucket.build.input.gitiles_commit
     if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
-      self.m.gsutil.rsync(
+      dst = CODE_COVERAGE_PATH.format(
+          type='postsubmit',
+          host=gitiles_commit.host,
+          project=gitiles_commit.project,
+          change=gitiles_commit.id,
+          bucket=self.m.buildbucket.build.builder.bucket,
+          builder=self.m.buildbucket.build.builder.builder,
+          id=self.m.buildbucket.build.id,
+      )
+      step_result = self.m.gsutil.rsync(
           name='upload report',
           src=report_dir,
           bucket=CODE_COVERAGE_BUCKET,
-          dst=CODE_COVERAGE_PATH.format(
-              type='postsubmit',
-              host=gitiles_commit.host,
-              project=gitiles_commit.project,
-              change=gitiles_commit.id,
-              bucket=self.m.buildbucket.build.builder.bucket,
-              builder=self.m.buildbucket.build.builder.builder,
-              id=self.m.buildbucket.build.id,
-          ),
+          dst=dst,
           recursive=True,
           options={
               'parallel_process_count': self.m.platform.cpu_count,
               'parallel_thread_count': 1,
           },
           multithreaded=True)
+      step_result.presentation.properties.update({
+          'coverage_metadata_gs_path': dst,
+          'coverage_gs_bucket': CODE_COVERAGE_BUCKET,
+          'coverage_is_presubmit': False,
+      })
 
   @property
   def results_dir_on_host(self):
