@@ -214,6 +214,13 @@ class FuchsiaTestResults(object):
 class BaseTask(swarming_retry_api.TriggeredTask):
   """BaseTask is used to share code between Task and DeprecatedTask."""
 
+  def __init__(self, symbolize_tool, llvm_symbolizer, debug_symbol_url, *args,
+               **kwargs):
+    super(BaseTask, self).__init__(*args, **kwargs)
+    self._symbolize_tool = symbolize_tool
+    self._llvm_symbolizer = llvm_symbolizer
+    self._debug_symbol_url = debug_symbol_url
+
   def present_attempt(self, _, attempt, category=None):
     """Present an Attempt when summarizing results at the end of the run.
 
@@ -289,31 +296,32 @@ class BaseTask(swarming_retry_api.TriggeredTask):
         self._api.testing_requests.SERIAL_LOG_NAME
     ]:
       if log_name in attempt.result.outputs:
-        self._present_output_file(
-            name=log_name,
-            path=attempt.result.outputs[log_name],
-            step=presentation)
+        self._present_output_file(log_name, attempt.result.outputs[log_name],
+                                  presentation)
 
-  def _present_output_file(self, name, path, step):
-    """Records file contents to the test results step's presentation."""
+  def _present_output_file(self, name, path, presentation):
+    """Records file contents to the test results presentation."""
     contents = self._api.file.read_text(
         'read %s' % name,
         path,
         test_data='extra log contents',
     )
-    step.presentation.logs[name] = contents.splitlines()
+    presentation.logs[name] = self._api.symbolize(
+        symbolize_tool=self._symbolize_tool,
+        debug_symbol_url=self._debug_symbol_url,
+        llvm_symbolizer=self._llvm_symbolizer,
+        data=contents,
+        presentation=presentation,
+        symbolizer_output=path,
+    )
 
 
 class Task(BaseTask):
 
-  def __init__(self, api, name, request, targets_fuchsia, symbolize_tool,
-               llvm_symbolizer, debug_symbol_url, *args, **kwargs):
+  def __init__(self, api, name, request, targets_fuchsia, *args, **kwargs):
     super(Task, self).__init__(
         api=api, name=name, request=request, *args, **kwargs)
     self._targets_fuchsia = targets_fuchsia
-    self._symbolize_tool = symbolize_tool
-    self._llvm_symbolizer = llvm_symbolizer
-    self._debug_symbol_url = debug_symbol_url
 
     # Test shards with the 'multiplied:' prefix come from
     # tools/integration/testsharder/shard.go in fuchsia.git. They were
@@ -462,13 +470,11 @@ class Task(BaseTask):
 
 class DeprecatedTask(BaseTask):
 
-  def __init__(self, api, debug_symbol_url, device_type, orchestration_inputs,
-               **kwargs):
+  def __init__(self, api, device_type, orchestration_inputs, **kwargs):
     assert len(orchestration_inputs.task_requests) == 1
     task_request = orchestration_inputs.task_requests[0]
     super(DeprecatedTask, self).__init__(
         api=api, name=task_request.name, request=task_request, **kwargs)
-    self._debug_symbol_url = debug_symbol_url
     self._device_type = device_type
     self._orchestration_inputs = orchestration_inputs
     self._output_dir = api.path.mkdtemp('swarming')
@@ -491,9 +497,9 @@ class DeprecatedTask(BaseTask):
     with self._api.step.nest('task results') as presentation:
       if result.output:
         attempt.logs['symbolized log'] = self._api.symbolize(
-            symbolize_tool=self._orchestration_inputs.symbolize_tool,
+            symbolize_tool=self._symbolize_tool,
             debug_symbol_url=self._debug_symbol_url,
-            llvm_symbolizer=self._orchestration_inputs.llvm_symbolizer,
+            llvm_symbolizer=self._llvm_symbolizer,
             data=result.output,
             presentation=presentation,
             symbolizer_output=symbolizer_output,
@@ -866,9 +872,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       launch_deadline_time = self.m.time.time() + rerun_budget_secs
     task = DeprecatedTask(
         self.m,
-        debug_symbol_url,
         device_type,
         orchestration_inputs,
+        symbolize_tool=orchestration_inputs.symbolize_tool,
+        llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
+        debug_symbol_url=debug_symbol_url,
         launch_deadline_time=launch_deadline_time)
     self._swarming_retry_tasks = [task]
     self.m.swarming_retry.run_tasks(
@@ -899,8 +907,13 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       A function that, when invoked, waits for the tests to complete and
       returns a `FuchsiaTestResults` object representing the completed test.
     """
-    task = DeprecatedTask(self.m, debug_symbol_url, device_type,
-                          orchestration_inputs)
+    task = DeprecatedTask(
+        self.m,
+        device_type,
+        orchestration_inputs,
+        symbolize_tool=orchestration_inputs.symbolize_tool,
+        llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
+        debug_symbol_url=debug_symbol_url)
     self._swarming_retry_tasks = [task]
     task.launch()
     return task.collect_and_process
