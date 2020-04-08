@@ -238,5 +238,16 @@ message Fuchsia {
     // pass a max to testsharder (so testsharder will use the hardcoded default
     // max). If <0, testsharder will not set a max at all.
     int32 max_shards_per_env = 22;
+
+    // These two fields specify the names the builder should use when
+    // uploading performance test results to the Catapult performance
+    // dashboard. If these are absent, the builder should not upload
+    // results to Catapult.
+    //
+    // These correspond to the "masters" and "bots" fields described here:
+    // https://fuchsia.googlesource.com/fuchsia/+/master/garnet/bin/catapult_converter/README.md
+    // https://chromium.googlesource.com/catapult/+/master/docs/how-to-write-metrics.md
+    string catapult_dashboard_master = 23;
+    string catapult_dashboard_bot = 24;
   }
 }
