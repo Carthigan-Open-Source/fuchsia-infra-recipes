@@ -15,7 +15,6 @@ class SymbolizeApi(recipe_api.RecipeApi):
                symbolize_tool,
                llvm_symbolizer,
                data,
-               presentation,
                level='debug',
                build_id_dirs=(),
                debug_symbol_url=None,
@@ -27,8 +26,6 @@ class SymbolizeApi(recipe_api.RecipeApi):
       symbolize_tool (Path): The path to the symbolize tool.
       llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
       data (String): Step output.
-      presentation (StepPresentation): The step presentation to add the
-        symbolized logs to.
       level (String): Debug level passed to the symbolize tool.
       build_id_dirs (seq(Path)): A list of build-id directories.
       debug_symbol_url (str): A GCS URL hosting debug symbols.
@@ -70,13 +67,9 @@ class SymbolizeApi(recipe_api.RecipeApi):
         'symbolize logs',
         symbolize_cmd,
         stdin=self.m.raw_io.input(data=data),
-        stdout=self.m.raw_io.output(leak_to=symbolizer_output, name=self.LOG),
+        stdout=self.m.raw_io.output(leak_to=symbolizer_output),
         step_test_data=lambda: self.m.raw_io.test_api.stream_output(
             'blah\nblah\n'),
         infra_step=True)
 
-    symbolized_lines = symbolize_result.stdout.splitlines()
-    if symbolized_lines:
-      presentation.logs['symbolized log'] = symbolized_lines
-
-    return symbolized_lines
+    return symbolize_result.stdout.splitlines()

@@ -1579,10 +1579,7 @@
     "cmd": [],
     "name": "launch/collect.0.process results.fuchsia-0000",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

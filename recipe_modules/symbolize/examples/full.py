@@ -59,11 +59,10 @@ def RunSteps(api, symbolize_tool, llvm_symbolizer, data, level, build_id_dirs,
   # Need to nest because symbolize requires a parent step. (The parent
   # step does not need to be read in but is required nonetheless.)
   with api.step.nest('nest') as presentation:
-    api.symbolize(
+    presentation.logs['symbolized log'] = api.symbolize(
         symbolize_tool=symbolize_tool,
         llvm_symbolizer=llvm_symbolizer,
         data=data,
-        presentation=presentation,
         level=level,
         build_id_dirs=build_id_dirs,
         debug_symbol_url=debug_symbol_url,

@@ -2311,10 +2311,7 @@
     "cmd": [],
     "name": "launch/collect.0.process results.zbi-test-arm64 - AEMU",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2342,10 +2339,7 @@
     "cmd": [],
     "name": "launch/collect.0.process results.zbi-test-arm64 - DEVICE_TYPE",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2373,10 +2367,7 @@
     "cmd": [],
     "name": "launch/collect.0.process results.zbi-test-arm64 - QEMU",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

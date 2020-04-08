@@ -289,13 +289,12 @@ class Task(swarming_retry_api.TriggeredTask):
         clang_dir.join('lib', 'debug', '.build-id'),
     )
 
-    with self._api.step.nest(result.name) as presentation:
+    with self._api.step.nest(result.name):
       attempt.logs['symbolized log'] = self._api.symbolize(
           symbolize_tool=symbolize_tool,
           build_id_dirs=build_id_dirs,
           llvm_symbolizer=llvm_symbolizer,
-          data=result.output,
-          presentation=presentation)
+          data=result.output)
 
       # A kernel panic may be present in the logs even if the task timed
       # out, so check for that first.

@@ -351,7 +351,6 @@ class Task(BaseTask):
               debug_symbol_url=self._debug_symbol_url,
               llvm_symbolizer=self._llvm_symbolizer,
               data=result.output,
-              presentation=presentation,
               symbolizer_output=symbolizer_output,
               json_output=attempt.symbolizer_json_output,
           )
@@ -492,7 +491,6 @@ class DeprecatedTask(BaseTask):
             debug_symbol_url=self._debug_symbol_url,
             llvm_symbolizer=self._orchestration_inputs.llvm_symbolizer,
             data=result.output,
-            presentation=presentation,
             symbolizer_output=symbolizer_output,
             json_output=symbolizer_json_output)
       failure_reason = self._analyze_task_result(result)

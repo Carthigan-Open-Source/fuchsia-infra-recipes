@@ -1493,10 +1493,7 @@
     "cmd": [],
     "name": "launch/collect.0.process results.task results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@symbolized log@bt1@@@",
-      "@@@STEP_LOG_LINE@symbolized log@bt2@@@",
-      "@@@STEP_LOG_END@symbolized log@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

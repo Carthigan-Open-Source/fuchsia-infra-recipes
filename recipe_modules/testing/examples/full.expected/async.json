@@ -1461,10 +1461,7 @@
     "cmd": [],
     "name": "process results.task results",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
