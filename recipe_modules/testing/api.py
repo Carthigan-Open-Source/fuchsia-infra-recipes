@@ -64,7 +64,6 @@ class FuchsiaTestResults(object):
   _env_name = attr.ib(type=str)
   _legacy_qemu = attr.ib(type=bool)
   _api = attr.ib(type=recipe_api.RecipeApi)
-  _symbolizer_output = attr.ib(None, type=Path)
 
   # A mapping of relative paths to files in the results_dir containing
   # stdout+stderr data to strings containing those contents.
@@ -339,8 +338,7 @@ class Task(BaseTask):
     attempt.test_results = None
 
     with self._api.step.nest(result.name) as presentation:
-      attempt.symbolizer_output = result.output_dir.join(
-          self._api.symbolize.LOG)
+      symbolizer_output = result.output_dir.join(self._api.symbolize.LOG)
       attempt.symbolizer_json_output = self._api.path['cleanup'].join(
           '%s-%d-%s' %
           (self.name, attempt.index, self._api.symbolize.OUTPUT_JSON))
@@ -354,7 +352,7 @@ class Task(BaseTask):
               llvm_symbolizer=self._llvm_symbolizer,
               data=result.output,
               presentation=presentation,
-              symbolizer_output=attempt.symbolizer_output,
+              symbolizer_output=symbolizer_output,
               json_output=attempt.symbolizer_json_output,
           )
         # Non-Fuchsia should already be symbolized, and attempting to use
@@ -414,7 +412,6 @@ class Task(BaseTask):
         env_name=result.name,
         legacy_qemu=False,
         api=self._api,
-        symbolizer_output=attempt.symbolizer_output,
         output_dir=result.output_dir,
     )
 
@@ -544,7 +541,6 @@ class DeprecatedTask(BaseTask):
         env_name=result.name,
         legacy_qemu=self._api.emu.is_emulator_type(self._device_type),
         api=self._api,
-        symbolizer_output=symbolizer_output,
         output_dir=result.output_dir,
     )
     attempt.test_results = test_results
@@ -805,8 +801,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       # The outputs should be in an out directory defined by
       # TEST_RESULTS_DIR_NAME.
       test_results_path = None
-      for relative_path, absolute_path in sorted(
-          task_result.outputs.iteritems()):
+      for relative_path in sorted(task_result.outputs.keys()):
         if relative_path.startswith(
             self.m.testing_requests.TEST_RESULTS_DIR_NAME + '/'):
           test_results_path = str(
