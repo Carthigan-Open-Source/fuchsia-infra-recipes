@@ -1671,9 +1671,11 @@
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
+      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=0@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
@@ -1727,6 +1729,27 @@
   },
   {
     "cmd": [
+      "[START_DIR]/out/default/linux_x64/symbolize",
+      "-llvm-symbolizer-restart-interval",
+      "2",
+      "-level",
+      "debug",
+      "-symbol-server",
+      "gs://fuchsia-artifacts/debug",
+      "-symbol-cache",
+      "[CACHE]/symbol",
+      "-llvm-symbolizer",
+      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.passed tasks.Linux (attempt 0).symbolize syslog.txt",
+    "stdin": "extra log contents",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -1742,6 +1765,27 @@
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default/linux_x64/symbolize",
+      "-llvm-symbolizer-restart-interval",
+      "2",
+      "-level",
+      "debug",
+      "-symbol-server",
+      "gs://fuchsia-artifacts/debug",
+      "-symbol-cache",
+      "[CACHE]/symbol",
+      "-llvm-symbolizer",
+      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
+    ],
+    "infra_step": true,
+    "name": "launch/collect.0.passed tasks.Linux (attempt 0).symbolize serial.txt",
+    "stdin": "extra log contents",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1788,9 +1832,11 @@
       "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
+      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
       "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=0@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
@@ -1826,6 +1872,27 @@
   },
   {
     "cmd": [
+      "[START_DIR]/out/default/linux_x64/symbolize",
+      "-llvm-symbolizer-restart-interval",
+      "2",
+      "-level",
+      "debug",
+      "-symbol-server",
+      "gs://fuchsia-artifacts/debug",
+      "-symbol-cache",
+      "[CACHE]/symbol",
+      "-llvm-symbolizer",
+      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
+    ],
+    "infra_step": true,
+    "name": "passes.Linux.attempt 0 (pass).symbolize syslog.txt",
+    "stdin": "extra log contents",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -1841,6 +1908,27 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
       "@@@STEP_LOG_END@serial.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/default/linux_x64/symbolize",
+      "-llvm-symbolizer-restart-interval",
+      "2",
+      "-level",
+      "debug",
+      "-symbol-server",
+      "gs://fuchsia-artifacts/debug",
+      "-symbol-cache",
+      "[CACHE]/symbol",
+      "-llvm-symbolizer",
+      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
+    ],
+    "infra_step": true,
+    "name": "passes.Linux.attempt 0 (pass).symbolize serial.txt",
+    "stdin": "extra log contents",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

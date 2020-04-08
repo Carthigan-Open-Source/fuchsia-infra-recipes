@@ -15,6 +15,7 @@ class SymbolizeApi(recipe_api.RecipeApi):
                symbolize_tool,
                llvm_symbolizer,
                data,
+               name='symbolize logs',
                level='debug',
                build_id_dirs=(),
                debug_symbol_url=None,
@@ -64,7 +65,7 @@ class SymbolizeApi(recipe_api.RecipeApi):
       symbolize_cmd.extend(['-json-output', json_output])
 
     symbolize_result = self.m.step(
-        'symbolize logs',
+        name,
         symbolize_cmd,
         stdin=self.m.raw_io.input(data=data),
         stdout=self.m.raw_io.output(leak_to=symbolizer_output),
