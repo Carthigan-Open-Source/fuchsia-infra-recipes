@@ -47,6 +47,7 @@ DEPS = [
     'fuchsia/fuchsia',
     'fuchsia/gitiles',
     'fuchsia/spec',
+    'fuchsia/subbuild',
     'fuchsia/testing',
     'fuchsia/testing_requests',
     'fuchsia/testsharder',
@@ -152,97 +153,30 @@ def run_build_steps(api, presentation, child_build_id, spec_revision,
     presentation.step_text = 'Reusing child build instead of triggering'
     output_build = api.buildbucket.get(child_build_id)
     build_url = 'https://ci.chromium.org/b/%d' % child_build_id
+    presentation.links[builder_name] = build_url
   else:
-    parent_properties = api.properties.thaw()
-    # These are reserved by kitchen and swarming. See
-    # https://chromium.googlesource.com/infra/infra/+/2c2389a00fcdb93d90a628f941814f2abd34428e/go/src/infra/tools/kitchen/cook.go#266
-    # and https://chromium.googlesource.com/infra/infra/+/7fcd559afa7a866a5ad039019e6ef6a91922e09c/appengine/cr-buildbucket/validation.py#36.
-    # We also should not override the 'recipe' of the child builder.
-    reject_keys = {
-        '$recipe_engine/path', '$recipe_engine/step', 'bot_id', 'path_config',
-        'buildbucket', '$recipe_engine/buildbucket', 'buildername', 'branch',
-        'repository', '$recipe_engine/runtime', 'recipe'
-    }
     properties = {
-        key: val
-        for key, val in parent_properties.items()
-        if key and key not in reject_keys
-    }
-    properties.update({
         'spec_revision': spec_revision,
         'parent_id': orchestrator_id,
-    })
-    # If this task was launched by led, we launch the child with led as well.
-    # This lets us ensure that the parent and child use the same version of
-    # the recipes code. That is a requirement for testing this recipe, as well as
-    # for avoiding the need to do soft transitions when updating the interface
-    # between the parent and child recipes.
-    if api.led.launched_by_led:
-      output_build, build_url = build_with_led(api, builder_name, properties,
-                                               presentation)
-    else:
-      output_build, build_url = build_with_buildbucket(api, builder_name,
-                                                       properties)
-  presentation.links[builder_name] = build_url
+    }
+    builds = api.subbuild.launch([builder_name],
+                                 presentation,
+                                 extra_properties=properties)
+    build_id = builds[builder_name].build_id
+    build_url = builds[builder_name].url
+    if not api.led.launched_by_led:
+      # Consumed by rerun recipe.
+      with api.step.nest('child build id') as pres:
+        # Passing build IDs directly as properties doesn't work because all
+        # numbers get cast to floats, which is lossy, so we convert to str.
+        pres.properties['child_build_id'] = str(build_id)
+    builds = api.subbuild.collect([build_id], presentation)
+    output_build = builds[build_id].build_proto
   if output_build.status == common_pb2.INFRA_FAILURE:
     raise api.step.InfraFailure('[build](%s) raised infra failure' % build_url)
   elif output_build.status != common_pb2.SUCCESS:
     raise api.step.StepFailure('[build](%s) failed' % build_url)
   return output_build
-
-
-def build_with_led(api, builder_name, properties, presentation):
-  parent = api.buildbucket.build.builder
-  led_data = api.led(
-      'get-builder',
-      'luci.%s.%s:%s' % (parent.project, parent.bucket, builder_name))
-  edit_args = []
-  for k, v in properties.items():
-    edit_args.extend(['-p', '%s=%s' % (k, api.json.dumps(v))])
-  led_data = led_data.then('edit', *edit_args)
-  bb_input = api.buildbucket.build_input
-  if bb_input.gerrit_changes:
-    gerrit_change = bb_input.gerrit_changes[0]
-    led_data = led_data.then(
-        'edit-cr-cl', 'https://%s/c/%s/+/%d' %
-        (gerrit_change.host, gerrit_change.project, gerrit_change.change))
-  led_data = api.led.inject_input_recipes(led_data)
-  launch_res = led_data.then('launch')
-  task_id = launch_res.result['swarming']['task_id']
-  swarming_result = api.swarming.collect(
-      'collect', [task_id], output_dir=api.path['cleanup'])[0]
-  # Led launch ensures this file is present in the task root dir.
-  build_proto_path = swarming_result.output_dir.join('build.proto.json')
-  build_proto_json = api.file.read_text('read build.proto.json',
-                                        build_proto_path)
-  build_proto = build_pb2.Build()
-  presentation.logs['build.proto.json'] = build_proto_json.splitlines()
-  json_format.Parse(build_proto_json, build_proto)
-
-  url = 'https://ci.chromium.org/swarming/task/%s?server=%s' % (
-      task_id, launch_res.result['swarming']['host_name'])
-  return build_proto, url
-
-
-def build_with_buildbucket(api, builder_name, properties):
-  req = api.buildbucket.schedule_request(
-      builder=builder_name,
-      properties=properties,
-      swarming_parent_run_id=api.swarming.task_id,
-      priority=None,  # Leave unset to avoid overriding priority from configs.
-  )
-  build_id = api.buildbucket.schedule([req], step_name='schedule')[0].id
-  # Consumed by rerun recipe.
-  with api.step.nest('child build id') as presentation:
-    # Passing build IDs directly as properties doesn't work because all
-    # numbers get cast to floats, which is lossy, so we convert to str.
-    presentation.properties['child_build_id'] = str(build_id)
-  # As of 2019-11-18, timeout defaults to something too short.
-  # We never want this step to time out. We'd rather the whole build time out.
-  builds_dict = api.buildbucket.collect_builds([build_id],
-                                               timeout=24 * 60 * 60,
-                                               step_name='collect')
-  return builds_dict[build_id], 'https://ci.chromium.org/b/%s' % build_id
 
 
 def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
@@ -355,72 +289,6 @@ def make_perfcompare_dataset_dir(api, all_results, with_or_without_cl):
 
 def GenTests(api):
 
-  def ci_build_message(api, output_props=None, **kwargs):
-    """Generates a Buildbucket Build message.
-
-    Args:
-      output_props (Dict): output properties to set on the build.
-      kwargs: Forwarded to BuildbucketApi.ci_build_message.
-
-    See BuildBucketTestApi.ci_build_message for full parameter documentation.
-    """
-    msg = api.buildbucket.ci_build_message(**kwargs)
-    msg.output.properties.update(output_props if output_props else {})
-    return msg
-
-  def child_build_steps(api, build):
-    """Generates step data to schedule and collect from a child build
-
-    Args:
-      build (build_pb2.Build): The build to schedule and collect from.
-    """
-    mock_schedule_data = api.buildbucket.simulated_schedule_output(
-        step_name='build.schedule',
-        batch_response=rpc_pb2.BatchResponse(
-            responses=[dict(schedule_build=dict(id=build.id))],),
-    )
-    mock_collect_data = api.buildbucket.simulated_collect_output(
-        step_name='build.collect',
-        builds=[build],
-    )
-    return mock_schedule_data + mock_collect_data
-
-  def child_led_steps(api, build, tryjob=False):
-    """Generates step data to schedule and collect from a child build
-
-    Args:
-      build (build_pb2.Build): The build to schedule and collect from.
-    """
-    props = {
-        'gcs_bucket': api.fuchsia.DEFAULT_GCS_BUCKET,
-        'parent_id': build.id
-    }
-    change_prop = {
-        '$recipe_engine/buildbucket': {
-            'build': {
-                'input': {
-                    'gerritChanges': {
-                        'change': '12345',
-                        'host': 'fuchsia-review.googlesource.com',
-                        'project': 'fuchsia'
-                    }
-                }
-            }
-        }
-    }
-    led_data = (
-      api.led.get_builder(api, 'build.led get-builder')
-             .edit_properties('build.led edit', **props)
-    ) # yapf: disable
-    if tryjob:
-      led_data.edit_properties('build.led edit-cr-cl', **change_prop)
-    led_data.edit_input_recipes(
-        'build.led edit (2)',
-        isolated_hash='new hash').launch('build.led launch')
-    return led_data.step_data + api.step_data(
-        'build.read build.proto.json',
-        api.file.read_text(json_format.MessageToJson(build)))
-
   def download_step_data(legacy_qemu):
     task_request_jsonish = api.testing.task_request_jsonish(
         legacy_qemu=legacy_qemu)
@@ -493,20 +361,27 @@ def GenTests(api):
         ),
     )
 
+  child_build = api.subbuild.ci_build_message(
+      builder='builder-subbuild',
+      output_props={
+          'integration-revision-count': 1,
+          'test_orchestration_inputs_hash': 'abc',
+      },
+      status='SUCCESS',
+  )
+  failed_child_build = api.subbuild.ci_build_message(
+      builder='builder-subbuild',
+      output_props={
+          'integration-revision-count': 1,
+          'test_orchestration_inputs_hash': 'abc',
+      },
+      status='FAILURE',
+  )
+
   yield api.fuchsia.test(
       'successful_build_and_test',
       steps=[
-          child_build_steps(
-              api=api,
-              build=ci_build_message(
-                  api=api,
-                  output_props={
-                      'integration-revision-count': 1,
-                      'test_orchestration_inputs_hash': 'abc',
-                  },
-                  status='SUCCESS',
-              ),
-          ),
+          api.subbuild.child_build_steps(builds=[child_build]),
           api.override_step_data(
               'launch/collect.0.collect',
               api.swarming.collect([
@@ -542,18 +417,17 @@ def GenTests(api):
       api.fuchsia.test(
           'successful_build_and_test_perfcompare',
           steps=[
-              child_build_steps(
-                  api=api,
-                  build=ci_build_message(
-                      api=api,
+              api.subbuild.child_build_steps(builds=[
+                  api.subbuild.ci_build_message(
+                      builder='builder-subbuild',
                       output_props={
                           'integration-revision-count': 1,
                           'test_orchestration_inputs_hash': 'abc',
                           'test_orchestration_inputs_hash_without_cl': 'efg',
                       },
                       status='SUCCESS',
-                  ),
-              ),
+                  )
+              ]),
               api.override_step_data(
                   'launch/collect.0.collect',
                   api.swarming.collect([
@@ -579,14 +453,6 @@ def GenTests(api):
       # expectations for a higher number is currently difficult.
       + api.properties(perfcompare=True, boots_per_revision=1))
 
-  child_build = ci_build_message(
-      api=api,
-      output_props={
-          'integration-revision-count': 1,
-          'test_orchestration_inputs_hash': 'abc',
-      },
-      status='SUCCESS',
-  )
   yield api.fuchsia.test(
       'child_build_provided__test_not_in_shards',
       steps=[
@@ -606,17 +472,7 @@ def GenTests(api):
       'build_failed',
       status='failure',
       steps=[
-          child_build_steps(
-              api=api,
-              build=ci_build_message(
-                  api=api,
-                  output_props={
-                      'integration-revision-count': 1,
-                      'test_orchestration_inputs_hash': 'abc',
-                  },
-                  status='FAILURE',
-              ),
-          ),
+          api.subbuild.child_build_steps(builds=[failed_child_build]),
       ]) + spec_data(
           gcs_bucket='gcs-bucket', variants=('profile',))
 
@@ -624,17 +480,16 @@ def GenTests(api):
       'build_infra_failure',
       status='infra_failure',
       steps=[
-          child_build_steps(
-              api=api,
-              build=ci_build_message(
-                  api=api,
+          api.subbuild.child_build_steps(builds=[
+              api.subbuild.ci_build_message(
+                  builder='builder-subbuild',
                   output_props={
                       'integration-revision-count': 1,
                       'test_orchestration_inputs_hash': 'abc',
                   },
                   status='INFRA_FAILURE',
-              ),
-          ),
+              )
+          ]),
       ]) + spec_data(
           gcs_bucket='gcs-bucket', variants=('profile',))
 
@@ -651,13 +506,13 @@ def GenTests(api):
                       server='isolateserver.appspot.com')),
       },
       steps=[
-          child_led_steps(
+          api.subbuild.child_led_steps(
               api=api,
-              build=ci_build_message(
-                  api=api,
-                  output_props={'test_orchestration_inputs_hash': 'abc'},
-                  status='FAILURE',
-              ),
+              builds=[failed_child_build],
+              props={
+                  'gcs_bucket': api.fuchsia.DEFAULT_GCS_BUCKET,
+                  'parent_id': 'parentid',
+              },
           ),
       ]) + spec_data()
 
@@ -675,14 +530,14 @@ def GenTests(api):
       },
       tryjob=True,
       steps=[
-          child_led_steps(
+          api.subbuild.child_led_steps(
               api=api,
               tryjob=True,
-              build=ci_build_message(
-                  api=api,
-                  output_props={'test_orchestration_inputs_hash': 'abc'},
-                  status='FAILURE',
-              ),
+              builds=[failed_child_build],
+              props={
+                  'gcs_bucket': api.fuchsia.DEFAULT_GCS_BUCKET,
+                  'parent_id': 'parentid',
+              },
           ),
       ]) + api.build_input_resolver.set_gerrit_branch() + api.gitiles.refs(
           'refs', [
@@ -694,11 +549,10 @@ def GenTests(api):
       'build_passed_but_hash_is_missing',
       status='failure',
       steps=[
-          child_build_steps(
-              api=api,
-              build=ci_build_message(
-                  api=api,
+          api.subbuild.child_build_steps(builds=[
+              api.subbuild.ci_build_message(
+                  builder='builder-subbuild',
                   status='SUCCESS',
-              ),
-          )
+              )
+          ])
       ]) + spec_data()
