@@ -23,6 +23,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     self._ext_to_analysis = {
         '.c': [self._ClangFormat, self._ClangTidy],
         '.cc': [self._ClangFormat, self._ClangTidy],
+        '.cml': [self._CmlFormat],
         '.cpp': [self._ClangFormat, self._ClangTidy],
         '.dart': [self._DartFmt],
         '.h': [self._ClangFormat, self._ClangTidy],
@@ -133,6 +134,27 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
       ])
     self._analyses_run.append('FidlFormat')
     self._diff_format('FidlFormat', filename)
+
+  def _CmlFormat(self, filename):
+    assert self.checkout
+    with self.m.step.nest('cmc'):
+      # Build the tool.
+      self.m.build.ninja(
+          gn_results=self._gn_results,
+          targets=['src/sys/cmc:install'],
+          build_canonical_zircon_targets=False,
+          build_fuchsia=False,
+      )
+
+      self.m.step('run', [
+          self._gn_results.tool('cmc'),
+          'format',
+          '--cml',
+          '--in-place',
+          filename,
+      ])
+    self._analyses_run.append('CmlFormat')
+    self._diff_format('CmlFormat', filename)
 
   def _GoFmt(self, filename):
     with self.m.step.nest('gofmt'):

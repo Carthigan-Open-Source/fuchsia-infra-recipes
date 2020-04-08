@@ -195,8 +195,8 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         'bootserver', 'fidl-format', 'fidl-lint', 'fvm', 'minfs', 'zbi'
     ]
     built_tools = [
-        'artifactory', 'bootserver_new', 'botanist', 'covargs', 'debroot',
-        'ninjatrace', 'seriallistener', 'size_checker', 'symbolize',
+        'artifactory', 'bootserver_new', 'botanist', 'cmc', 'covargs',
+        'debroot', 'ninjatrace', 'seriallistener', 'size_checker', 'symbolize',
         'testrunner', 'testsharder'
     ]
 

@@ -273,6 +273,10 @@
   },
   {
     "cmd": [],
+    "name": "analyze [START_DIR]/path/to/file.cml"
+  },
+  {
+    "cmd": [],
     "name": "analyze [START_DIR]/path/to/file.cpp"
   },
   {

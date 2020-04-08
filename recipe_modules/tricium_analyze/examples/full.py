@@ -35,7 +35,18 @@ def RunSteps(api, suggest_fx):
 
   api.tricium_analyze.checkout = checkout
 
-  exts = ['cpp', 'go', 'gn', 'dart', 'rs', 'py', 'o', 'fidl', 'test.fidl']
+  exts = [
+      'cml',
+      'cpp',
+      'go',
+      'gn',
+      'dart',
+      'rs',
+      'py',
+      'o',
+      'fidl',
+      'test.fidl',
+  ]
   with api.context(cwd=checkout.root_dir):
     for ext in exts:
       p = api.path['start_dir'].join('path', 'to', 'file.%s' % ext)
@@ -213,3 +224,8 @@ go: extracting golang.org/x/text v0.3.2
          api.properties(**{'analyses': ['FidlFormat']}) + api.step_data(
              'analyze [START_DIR]/path/to/file.fidl.check file formatting',
              stdout=api.raw_io.output('path/to/file.fidl')))
+
+  yield (api.test('cmc') + try_build +
+         api.properties(**{'analyses': ['CmlFormat']}) + api.step_data(
+             'analyze [START_DIR]/path/to/file.cml.check file formatting',
+             stdout=api.raw_io.output('path/to/file.cml')))
