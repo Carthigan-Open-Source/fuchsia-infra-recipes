@@ -38,25 +38,6 @@ ARCHIVES = [
 # Canonical name for fvm.blk.
 STORAGE_FULL = 'storage-full'
 STORAGE_FULL_KEY = 'blk/' + STORAGE_FULL
-
-# The build produces an fvm.blk that is just big enough to fit its inputs.
-# In some cases there is not enough padding for tests to run
-# on QEMU and we see failures as a result; in partituclar, this
-# underestimate drastically worsens when packages are put in the universe set,
-# as then their space is not accounted for (which leads to runtime installation
-# failures). We guard against this by extending the amount of free space ahead
-# of time.
-#
-# Note that this image is only used by QEMU and that no host side disk
-# blocks are allocated right away, so the operation is cheap regardless of
-# the size we extend to. Moreover, the image is compressed before uploading
-# to Google Cloud Storage, so we do not pay ingress nor egress storage costs
-# for the extended image either.
-#
-# As of March 31 2020, this particular value is roughly twice the
-# size required to hold all test packages in the core package.
-EXTENDED_STORAGE_FULL_SIZE = 10000000000  # 10Gb
-
 # Canonical name for fvm.sparse.blk.
 STORAGE_SPARSE = 'storage-sparse'
 
@@ -1121,9 +1102,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           archives=archives,
       )
 
-      # See comment at definition of EXTENDED_STORAGE_FULL_SIZE above.
+      # The build produces an fvm.blk that is just big enough to fit its inputs.
+      # In a small number of cases, there is not enough padding for tests to run
+      # (on QEMU) and we see failures as a result. We guard against this by
+      # doubling the amount of free space.
+      # Note that this image is only used by QEMU and that no host side disk
+      # blocks are allocated right away, so the operation is cheap regardless of
+      # the size we extend to.
       if results.storage_full:
-        results.storage_full.extend_to(EXTENDED_STORAGE_FULL_SIZE)
+        results.storage_full.extend(2)
       return results
 
   def _upload_build_results(self, build_results, gcs_bucket, is_release_version,

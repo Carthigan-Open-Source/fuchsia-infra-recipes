@@ -16,17 +16,32 @@ class FvmImage(object):
     self._api = api
     self._path = path
     self._tool = fvm_tool
+    self._size = None
 
-  def extend_to(self, size):
-    """Extends the size of the image.
+  @property
+  def required_size(self):
+    """The size in bytes that the paved image would require.
+
+    Only supported for sparse images.
+    """
+    if not self._size:
+      basename = self._api.path.basename(self._path)
+      self._size = self._api.file.filesizes('%s size' % basename,
+                                            [self._path])[0]
+    return self._size
+
+  def extend(self, factor):
+    """Extends the size of the image by a scaling factor.
 
     This operation is only valid for non-sparse images.
 
     Args:
-      size (int): The size of the image to extend to.
+      factor (int or float): A factor by which to scale the size of the image.
     """
-    assert size > 0, 'size must be positive'
+    assert factor > 1, 'scaling factor must be greater than one'
+    new_size = int(self.required_size * factor)
     size_result = self._api.step(
         '%s extend' % self._api.path.basename(self._path),
-        [self._tool, self._path, 'extend', '--length', size])
+        [self._tool, self._path, 'extend', '--length', new_size])
+    self._size = new_size
     return size_result
