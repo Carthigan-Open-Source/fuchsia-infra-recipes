@@ -22,7 +22,7 @@ class JsonUtilApi(recipe_api.RecipeApi):
 
     The parsing is somewhat more permissive than the actual JSON spec; for
     example, commas are allowed after the last elements of arrays and
-    objects.
+    objects. An equals sign is also accepted in place of a colon.
 
     Args:
       name (str): The name of the step.
@@ -37,7 +37,7 @@ class JsonUtilApi(recipe_api.RecipeApi):
       A JSON object representing the extracted JSON string from the text.
     """
     with self.m.step.nest(name):
-      regex = r'^\s*%s:[\s\n]*`((.|\n)*?)`' % key
+      regex = r'^\s*%s\s*[:=][\s\n]*`((.|\n)*?)`' % key
       match = re.search(regex, text, re.MULTILINE)
       result = str(default_contents)
       if match:

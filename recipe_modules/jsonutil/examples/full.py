@@ -40,6 +40,14 @@ MULTIPLY: `[
 ]`
 """
 
+  equals_sign_json_field = """
+MULTIPLY = `[
+  {
+    "key": "value"
+  },
+]`
+"""
+
   key = 'MULTIPLY'
   api.jsonutil.extract_from_text('extract json', commit_msg + json_field, key,
                                  [])
@@ -47,6 +55,8 @@ MULTIPLY: `[
   api.jsonutil.extract_from_text('extract json permissively',
                                  commit_msg + trailing_comma_json_field, key,
                                  [])
+  api.jsonutil.extract_from_text('extract json with equals sign key',
+                                 commit_msg + equals_sign_json_field, key, [])
   api.jsonutil.extract_from_text('extract malformatted json',
                                  commit_msg + bad_json_field, key, [])
 
