@@ -143,7 +143,6 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
           gn_results=self._gn_results,
           targets=['src/sys/cmc:install'],
           build_canonical_zircon_targets=False,
-          build_fuchsia=False,
       )
 
       self.m.step('run', [
