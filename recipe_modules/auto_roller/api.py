@@ -170,6 +170,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                               commit_message,
                               commit_untracked,
                               labels,
+                              push_options,
                               upstream_ref=UPSTREAM_REF):
     """Creates a Gerrit change containing modified files under repo_dir.
 
@@ -238,7 +239,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
       # well as a possible race condition when applying labels to a very
       # recently pushed change. See
       # https://gerrit-review.googlesource.com/Documentation/user-upload.html#review_labels.
-      push_options = []
       for label, score in labels.items():
         if score != 0:
           # Label push options look like "l=Commit-Queue+2".
@@ -420,6 +420,13 @@ class AutoRollerApi(recipe_api.RecipeApi):
     if not force_submit:
       labels['Commit-Queue'] = 1 if dry_run else 2
 
+    push_options = []
+    if force_submit and not dry_run:
+      # Use Gerrit's `git push` options to submit the change rather than going
+      # through the Gerrit API, which is more likely to fail due to timing
+      # issues.
+      push_options.append('submit')
+
     # Create the change both locally and remotely and push, applying the
     # specified labels (which will trigger CQ if the Commit-Queue label is
     # set).
@@ -430,14 +437,13 @@ class AutoRollerApi(recipe_api.RecipeApi):
         commit_untracked=commit_untracked,
         upstream_ref=upstream_ref,
         labels=labels,
+        push_options=push_options,
     )
 
     if force_submit:
       change.cq_result = CQResult.SKIPPED
       if dry_run:
         self._ensure_abandoned(change, reason='would force-submit')
-      else:
-        self._force_submit(change)
       return change
 
     change.cq_result = self._wait_for_cq(change, dry_run)
@@ -468,15 +474,6 @@ class AutoRollerApi(recipe_api.RecipeApi):
     step.presentation.links[GERRIT_LINK_NAME] = change.url
     if not change.success:
       step.presentation.status = self.m.step.FAILURE
-
-  def _force_submit(self, change):
-
-    def submit_func():
-      step = self.m.gerrit.submit('force-submit change', change.full_id)
-      return step.retcode == 0
-
-    # Retry submission in case Gerrit backend replication delays cause 404s.
-    self.m.utils.retry(submit_func, max_attempts=5)
 
   def update_manifest_project(self, manifest, project_name, revision,
                               updated_deps):
