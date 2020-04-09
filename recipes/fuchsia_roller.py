@@ -197,7 +197,13 @@ def write_commit_message(api, roll_from_repo, import_from, old_rev, new_rev,
   # If we're rolling a single change, replace the roll header and body with
   # the original change's commit message.
   if len(log) == 1:
-    header, body = log[0]['message'].split('\n', 1)
+    message_lines = log[0]['message'].splitlines()
+    # Strip out Change-Ids so we don't confuse tools which scan for them.
+    # The true Change-Id is added by the auto_roller module.
+    message_lines = [
+        line for line in message_lines if not line.startswith('Change-Id:')
+    ]
+    header, body = message_lines[0], '\n'.join(message_lines[1:])
   else:
     header = COMMIT_HEADER.format(
         project=import_from,
