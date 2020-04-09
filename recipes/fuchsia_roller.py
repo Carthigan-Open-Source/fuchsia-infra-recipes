@@ -75,6 +75,12 @@ PROPERTIES = {
             default=False,
             help=('Whether to dry-run the auto-roller (CQ+1 and abandon the '
                   'change)')),
+    'commit_divider':
+        Property(
+            kind=str,
+            default='',
+            help=('Line of text to divide the commit header and body from the '
+                  'footers')),
     'send_comment':
         Property(
             kind=bool,
@@ -120,18 +126,21 @@ The tree was automatically closed because this {project} roll failed: {cl_url}
 
 Tree status: {tree_status_url}"""
 
-COMMIT_MESSAGE = """[roll] Roll {project} {old}..{new} ({count} commits)
+COMMIT_MESSAGE = """[roll] Roll {header}
+{body}
+{divider}
+{cq_tags}
+{comment_footers}"""
 
-{commits}
+COMMIT_HEADER = """{project} {old}..{new} ({count} commits)"""
 
-Cq-Cl-Tag: roller-builder:{builder}
+CQ_TAGS = """Cq-Cl-Tag: roller-builder:{builder}
 Cq-Cl-Tag: roller-bid:{build_id}
 CQ-Do-Not-Cancel-Tryjobs: true"""
 
 # These footers must be set for the roll_comment recipe to be able to comment
 # on the rolled CLs.
-COMMENT_FOOTERS = """
-Rolled-Repo: {repo}
+COMMENT_FOOTERS = """Rolled-Repo: {repo}
 Rolled-Commits: {old}..{new}"""
 
 
@@ -145,7 +154,7 @@ def sso_to_https(remote):
 
 
 def write_commit_message(api, roll_from_repo, import_from, old_rev, new_rev,
-                         origin_host, send_comment):
+                         origin_host, commit_divider, send_comment):
   # Get the commit history and generate a commit message.
   log = api.gitiles.log(
       roll_from_repo, '%s..%s' % (old_rev, new_rev), step_name='log')
@@ -185,17 +194,27 @@ def write_commit_message(api, roll_from_repo, import_from, old_rev, new_rev,
   # reset host
   api.gerrit.host = current_host
 
-  message = COMMIT_MESSAGE.format(
-      project=import_from,
-      old=old_rev[:7],
-      new=new_rev[:7],
-      count=len(log),
-      commits='\n'.join(commit_lines),
+  # If we're rolling a single change, replace the roll header and body with
+  # the original change's commit message.
+  if len(log) == 1:
+    header, body = log[0]['message'].split('\n', 1)
+  else:
+    header = COMMIT_HEADER.format(
+        project=import_from,
+        old=old_rev[:7],
+        new=new_rev[:7],
+        count=len(log),
+    )
+    body = '\n' + '\n'.join(commit_lines)
+
+  cq_tags = CQ_TAGS.format(
       builder=api.buildbucket.builder_name,
       build_id=api.buildbucket_util.id,
   )
+
+  comment_footers = ''
   if send_comment:
-    message += COMMENT_FOOTERS.format(
+    comment_footers = COMMENT_FOOTERS.format(
         # For some reason gitiles occasionally considers 7-character hashes for
         # fuchsia.git to be ambiguous, so we use longer ones here (see
         # http://b/148289050).
@@ -203,6 +222,14 @@ def write_commit_message(api, roll_from_repo, import_from, old_rev, new_rev,
         new=new_rev[:14],
         repo=roll_from_repo,
     )
+
+  message = COMMIT_MESSAGE.format(
+      header=header,
+      body=body,
+      divider=commit_divider,
+      cq_tags=cq_tags,
+      comment_footers=comment_footers,
+  )
   return message
 
 
@@ -267,8 +294,9 @@ def _file_bug(api, monorail_cipd_package, title, description, components):
 # api.auto_roller.attempt_roll() which handles committing changes.
 def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
              revision, lockfiles, enforce_locks, force_submit, dry_run,
-             send_comment, owners, tree_status_host, tree_status_password,
-             monorail_cipd_package, tree_closure_bug_components):
+             commit_divider, send_comment, owners, tree_status_host,
+             tree_status_password, monorail_cipd_package,
+             tree_closure_bug_components):
   with api.context(infra_steps=True):
     if owners:
       owners_step = api.step('owners', None)
@@ -344,6 +372,7 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
         old_rev=old_rev,
         new_rev=new_rev,
         origin_host=origin_manifest_element.get('gerrithost'),
+        commit_divider=commit_divider,
         send_comment=send_comment,
     )
 
@@ -480,6 +509,24 @@ def GenTests(api):
           element_type='import',
           nesting='edit manifest',
           test_output={'remote': 'https://fuchsia.googlesource.com/zircon'}))
+
+  # Test a successful single-commit roll.
+  yield (api.test('single_commit') +
+      api.properties(project='garnet',
+                     manifest='manifest/garnet',
+                     import_in='manifest/garnet',
+                     import_from='zircon',
+                     remote='https://fuchsia.googlesource.com/garnet',
+                     revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
+                     commit_divider='BEGIN_FOOTER') +
+      api.gitiles.log('log', 'A', n=1, add_change_id=True) + success_step_data +
+      api.jiri.read_manifest_element(api,
+          manifest='manifest/garnet',
+          element_name='zircon',
+          element_type='import',
+          nesting='edit manifest',
+          test_output={'remote': 'https://fuchsia.googlesource.com/zircon',
+                       'gerrithost': 'https://origin-host-review.googlesource.com'}))
 
   # Test a successful roll of zircon into garnet.
   yield (api.test('roll_from_non_https_remote') +
