@@ -31,8 +31,8 @@ BUILD_TYPES = ['debug', 'release', 'thinlto', 'lto']
 # List of canonical names for archives that the build can produce.
 ARCHIVES = [
     'archive',  # Images and scripts for paving/netbooting.
-    'package-archive',  # Package metadata, blobs, and tools.
-    'breakpad-symbol-archive',  # Breakpad symbols.
+    'packages',  # Package metadata, blobs, and tools.
+    'breakpad_symbols',  # Breakpad symbols.
 ]
 
 # Canonical name for fvm.blk.
@@ -45,6 +45,7 @@ STORAGE_SPARSE = 'storage-sparse'
 FILESYSTEM_SIZES_FILENAME = 'filesystem_sizes.json'
 
 # Manifests produced by the build.
+ARCHIVES_JSON = 'archives.json'
 IMAGES_JSON = 'images.json'
 PREBUILT_BINARIES_JSON = 'prebuilt_binaries.json'
 TESTS_JSON = 'tests.json'
@@ -237,7 +238,7 @@ class GNResults(object):
     self._canonical_zircon_ninja_targets = zircon_ninja_instructions['targets']
 
     self._image_manifest = None
-    self._archives = None
+    self._archive_manifest = None
     self._test_manifest = None
     self._tools = None
     self._generated_sources = None
@@ -289,15 +290,21 @@ class GNResults(object):
     """Returns the archives (dict[str]str) in the GN graph.
 
     Maps archive name to path relative to the fuchsia build directory.
-
-    TODO(IN-882): Make this backed by its own build API module.
     """
-    if not self._archives:
-      self._archives = {}
-      for image in self.image_manifest:
-        if image['type'] == 'tgz':
-          self._archives[image['name']] = image['path']
-    return self._archives
+    if not self._archive_manifest:
+      all_entries = self._api.json.read(
+          'read archive manifest',
+          self.fuchsia_build_dir.join(ARCHIVES_JSON),
+          step_test_data=lambda: self._api.json.test_api.output([
+              {
+                  'name': 'archive',
+                  'path': 'build-archive.tgz',
+                  'type': 'tgz',
+              },
+          ])).json.output
+      self._archive_manifest = [entry for entry in all_entries if entry['type'] == 'tgz']
+
+    return self._archive_manifest
 
   @property
   def test_manifest(self):
@@ -610,12 +617,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       # If we are not building images, then we need not build package-related
       # targets.
       if not build_spec.exclude_images:
-        archives_to_build.extend(['archive', 'package-archive'])
+        archives_to_build.extend(['archive', 'packages'])
       if build_spec.include_breakpad_symbols:
-        archives_to_build.append('breakpad-symbol-archive')
+        archives_to_build.append('breakpad_symbols')
     elif not build_spec.exclude_images:
       # This will build the amber-files tree that was included in the
-      # package-archive.
+      # packages archive.
       ninja_targets.append('build/images:updates')
 
     build_dir = checkout.root_dir.join('out')
@@ -975,8 +982,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     if archives_to_build:
       targets.extend([
-          archive for name, archive in gn_results.archives.iteritems()
-          if name in archives_to_build
+          archive['path']
+          for archive in gn_results.archives
+          if archive['name'] in archives_to_build
       ])
 
     if build_host_tests:
@@ -1058,21 +1066,11 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         ninja_targets.append('build/images:system_snapshot')
 
       archives = {
-          name: self.m.path.abspath(fuchsia_build_dir.join(archive))
-          for name, archive in gn_results.archives.iteritems()
-          if name in archives_to_build
+          archive['name']:
+          self.m.path.abspath(fuchsia_build_dir.join(archive['path']))
+          for archive in gn_results.archives
+          if archive['name'] in archives_to_build
       }
-      # TODO(IN-882): Once the following two archives are added to images.json,
-      # the following logic will happen automatically in the above for-loop.
-      if 'package-archive' in archives_to_build:
-        ninja_targets.append('build/gn:package_archive')
-        archives['package-archive'] = fuchsia_build_dir.join('packages.tar.gz')
-
-      if 'breakpad-symbol-archive' in archives_to_build:
-        ninja_targets.append('build/gn:breakpad_symbols')
-        archives['breakpad-symbols-archive'] = (
-            fuchsia_build_dir.join('breakpad_symbols',
-                                   'breakpad_symbols.tar.gz'))
 
       self.ninja(
           gn_results=gn_results,

@@ -122,24 +122,9 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             'bootserver_netboot': ['--boot'],
         },
         {
-            'name': 'archive',
-            'path': 'build-archive.tgz',
-            'type': 'tgz',
-        },
-        {
-            'name': 'archive',
-            'path': 'build-archive.zip',
-            'type': 'zip',
-        },
-        {
             'name': 'qemu-kernel',
             'path': 'multiboot.bin',
             'type': 'kernel'
-        },
-        {
-            'name': 'symbol-archive',
-            'path': 'symbol-archive.tgz',
-            'type': 'tgz',
         },
         {
             'name': 'zircon-r',
