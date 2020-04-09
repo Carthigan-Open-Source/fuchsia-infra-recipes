@@ -39,7 +39,8 @@ class _TaskRequester(object):
   def __init__(self, api, buildbucket_build, per_test_timeout_secs, pave, pool,
                swarming_expiration_timeout_secs, swarming_io_timeout_secs,
                timeout_secs, use_runtests, default_service_account,
-               targets_serial):
+               targets_serial, catapult_dashboard_master,
+               catapult_dashboard_bot):
     self._api = api
     self._buildbucket_build = buildbucket_build
     self._per_test_timeout_secs = per_test_timeout_secs
@@ -51,6 +52,8 @@ class _TaskRequester(object):
     self._use_runtests = use_runtests
     self._default_service_account = default_service_account
     self._targets_serial = targets_serial
+    self._catapult_dashboard_master = catapult_dashboard_master
+    self._catapult_dashboard_bot = catapult_dashboard_bot
 
   def request(self, shard, build_results):
     # Copy since we modify it for each shard.
@@ -284,13 +287,16 @@ class _TaskRequester(object):
         UBSAN_SYMBOLIZER_PATH=llvm_symbolizer,
         LSAN_SYMBOLIZER_PATH=llvm_symbolizer,
 
-        # Used by the catapult converter
+        # Used for generating data to upload to the Catapult performance
+        # dashboard.
         BUILD_CREATE_TIME=str(build.create_time.seconds),
         BUILDER_NAME=build.builder.builder,
         FUCHSIA_DEVICE_TYPE=shard.device_type,
         INPUT_COMMIT_HOST=commit.host,
         INPUT_COMMIT_PROJECT=commit.project,
         INPUT_COMMIT_REF=commit.ref,
+        CATAPULT_DASHBOARD_MASTER=self._catapult_dashboard_master,
+        CATAPULT_DASHBOARD_BOT=self._catapult_dashboard_bot,
 
         # Used for paving zedboot
         CATALYST_ZIRCONA_PATH=self._get_catalyst_image_path(
@@ -329,7 +335,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                     timeout_secs,
                     default_service_account=None,
                     pave=True,
-                    targets_serial=False):
+                    targets_serial=False,
+                    catapult_dashboard_master=None,
+                    catapult_dashboard_bot=None):
     """Returns a swarming.TaskRequest for each shard in build_artifact.shards.
 
     Args:
@@ -382,6 +390,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         use_runtests=use_runtests,
         default_service_account=default_service_account,
         targets_serial=targets_serial,
+        catapult_dashboard_master=catapult_dashboard_master,
+        catapult_dashboard_bot=catapult_dashboard_bot,
     )
     task_requests = []
     for s in shards:

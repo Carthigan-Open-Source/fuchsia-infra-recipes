@@ -265,7 +265,9 @@ def run_build_steps(api, spec, parent_id, upload_namespace, checkout, bb_input,
           spec.test.timeout_secs,
           default_service_account=spec.test.default_service_account,
           pave=spec.test.pave,
-          targets_serial=spec.test.targets_serial)
+          targets_serial=spec.test.targets_serial,
+          catapult_dashboard_master=spec.test.catapult_dashboard_master,
+          catapult_dashboard_bot=spec.test.catapult_dashboard_bot)
     else:
       task_requests = api.testing_requests.deprecated_task_requests(
           build,
@@ -327,7 +329,9 @@ def GenTests(api):
                 run_tests=True,
                 test_in_shards=True,
                 gcs_bucket=None,
-                pave=True):
+                pave=True,
+                catapult_dashboard_master=None,
+                catapult_dashboard_bot=None):
     test_spec = None
     if run_tests:
       test_spec = Fuchsia.Test(
@@ -343,6 +347,8 @@ def GenTests(api):
           default_service_account='service_account',
           targets_serial=True,
           pave=pave,
+          catapult_dashboard_master=catapult_dashboard_master,
+          catapult_dashboard_bot=catapult_dashboard_bot,
       )
 
     spec = Fuchsia(
@@ -409,6 +415,17 @@ def GenTests(api):
     api.build_input_resolver.set_gerrit_branch('master') +
     default_gitiles_refs_steps +
     api.properties(parent_id='')
+  )
+
+  # Test the case where the test spec includes fields that enable uploading
+  # to the Catapult performance dashboard.
+  yield (
+    api.checkout.test('catapult_dashboard_upload_enabled', tryjob=False) +
+    api.build.test('default') +
+    spec_data(gcs_bucket='fuchsia-infra', run_tests=True,
+              catapult_dashboard_master='example.fuchsia.global.ci',
+              catapult_dashboard_bot='example-fuchsia-x64-nuc') +
+    api.properties(**properties)
   )
 
   yield (
