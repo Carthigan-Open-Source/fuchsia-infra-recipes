@@ -11,6 +11,8 @@
       "[START_DIR]/cipd",
       "-ensure-file",
       "infra/nodejs/nodejs/${platform} latest\ndart/dart-sdk/${platform} dev",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -43,6 +45,8 @@
       "[START_DIR]/cipd/node_modules",
       "-ensure-file",
       "infra/npm/firebase-tools latest",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -340,6 +344,8 @@
       "[START_DIR]/cipd/jiri",
       "-ensure-file",
       "fuchsia/tools/jiri/${platform} git_revision:0cbbddb6bfe904d236a9a533f7b0e6be8f335120",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -517,6 +523,8 @@
       "[CACHE]/goma/client",
       "-ensure-file",
       "infra_internal/goma/client/${platform} release",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1922,6 +1930,8 @@
       "[START_DIR]/cipd/bqupload",
       "-ensure-file",
       "infra/tools/bqupload/${platform} git_revision:d85fe78f303c3e969f815121e17c8b08868039ef",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],

@@ -11,6 +11,8 @@
       "[CLEANUP]/toolchain",
       "-ensure-file",
       "@Subdir linux-amd64\nfuchsia/third_party/gcc/linux-amd64 git_revision:3e7b85061947bdc7c7465743ba90734566860821,b5624945ea67525c0ba4ffec7a9d3f9366bf9071,5\n@Subdir mac-amd64\nfuchsia/third_party/gcc/mac-amd64 git_revision:3e7b85061947bdc7c7465743ba90734566860821,b5624945ea67525c0ba4ffec7a9d3f9366bf9071,5",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -48,6 +50,8 @@
       "[CLEANUP]/goma",
       "-ensure-file",
       "fuchsia_internal/third_party/goma/server/gomatools/linux-amd64 git_revision:22684ee9174606073a2604e1d58fbf03ba3ad564",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -129,6 +133,8 @@
       "[START_DIR]/cipd/gcloud",
       "-ensure-file",
       "infra/gcloud/${platform} version:266.0.0.chromium0",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -523,6 +529,8 @@
       "[START_DIR]/cipd/gsutil",
       "-ensure-file",
       "infra/gsutil version:4.41",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],

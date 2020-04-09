@@ -7,6 +7,8 @@
       "[CACHE]/macos_sdk",
       "-ensure-file",
       "infra/tools/mac_toolchain/${platform} git_revision:434f5462a77e7103f9d610fa5cabc426bb21502e",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],

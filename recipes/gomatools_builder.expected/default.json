@@ -7,6 +7,8 @@
       "[START_DIR]/cipd",
       "-ensure-file",
       "infra/tools/protoc/linux-amd64 protobuf_version:v3.8.0",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -283,6 +285,8 @@
       "[START_DIR]/cipd/go",
       "-ensure-file",
       "infra/go/${platform} latest",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],

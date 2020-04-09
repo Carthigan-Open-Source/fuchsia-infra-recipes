@@ -11,6 +11,8 @@
       "[START_DIR]/cipd/buildsetlookup",
       "-ensure-file",
       "fuchsia/infra/buildsetlookup/${platform} git_revision:6d396fabbcf4777d512466990d247bdde55c3e46",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],

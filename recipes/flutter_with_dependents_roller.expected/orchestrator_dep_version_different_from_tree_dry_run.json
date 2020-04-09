@@ -29,6 +29,8 @@
       "[START_DIR]/cipd/jiri",
       "-ensure-file",
       "fuchsia/tools/jiri/${platform} git_revision:0cbbddb6bfe904d236a9a533f7b0e6be8f335120",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -871,6 +873,8 @@
       "[START_DIR]/cipd/gerrit",
       "-ensure-file",
       "infra/tools/luci/gerrit/${platform} latest",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],

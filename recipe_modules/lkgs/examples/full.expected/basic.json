@@ -11,6 +11,8 @@
       "[START_DIR]/cipd/lkgs",
       "-ensure-file",
       "fuchsia/infra/lkgs/${platform} git_revision:073b49ada1681f04993bda3383771f62770ca6f6",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],

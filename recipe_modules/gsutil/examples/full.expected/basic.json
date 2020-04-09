@@ -11,6 +11,8 @@
       "[START_DIR]/cipd/gsutil",
       "-ensure-file",
       "infra/gsutil version:4.41",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],

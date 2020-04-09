@@ -492,6 +492,8 @@
       "[START_DIR]/cipd/go",
       "-ensure-file",
       "infra/go/${platform} latest",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],

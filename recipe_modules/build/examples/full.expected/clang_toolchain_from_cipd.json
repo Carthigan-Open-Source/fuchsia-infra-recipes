@@ -25,6 +25,8 @@
       "[CLEANUP]/clang_tmp_1",
       "-ensure-file",
       "fuchsia/third_party/clang/${platform} 40-chars-fake-of-the-package-instance_id",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -2782,6 +2784,8 @@
       "[START_DIR]/cipd/gsutil",
       "-ensure-file",
       "infra/gsutil version:4.41",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],

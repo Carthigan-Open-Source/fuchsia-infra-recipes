@@ -11,6 +11,8 @@
       "[START_DIR]/cipd/build_init",
       "-ensure-file",
       "fuchsia/infra/build_init/${platform} git_revision:bd277978791e1e35bf76e0df57f6aef14aef0757",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -59,6 +61,8 @@
       "[START_DIR]/cipd/build_init",
       "-ensure-file",
       "fuchsia/infra/build_init/${platform} git_revision:bd277978791e1e35bf76e0df57f6aef14aef0757",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],

@@ -7,6 +7,8 @@
       "[START_DIR]/cipd",
       "-ensure-file",
       "@Subdir repo\nfuchsia/third_party/repo version:1.13.2",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],

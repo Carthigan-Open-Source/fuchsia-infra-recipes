@@ -7,6 +7,8 @@
       "[CLEANUP]/tmp_tmp_1",
       "-ensure-file",
       "@Subdir foo-debug-symbols-amd64\nfoo-debug-symbols-amd64 version:123\n@Subdir foo-debug-symbols-arm64\nfoo-debug-symbols-arm64 version:123",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -83,6 +85,8 @@
       "[START_DIR]/cipd/debugsyms",
       "-ensure-file",
       "fuchsia/tools/debugsyms/${platform} git_revision:8ac69fadcd5ab1c38a4b875d79b153825f0b1048",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],

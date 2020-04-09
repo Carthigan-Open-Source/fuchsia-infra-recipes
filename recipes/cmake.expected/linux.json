@@ -273,6 +273,8 @@
       "[START_DIR]/cipd",
       "-ensure-file",
       "fuchsia/third_party/clang/${platform} goma\ninfra/3pp/tools/cmake/${platform} version:3.13.5\ninfra/3pp/tools/ninja/${platform} version:1.9.0\n@Subdir sysroot\nfuchsia/sysroot/${platform} git_revision:a28dfa20af063e5ca00634024c85732e20220419",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -452,6 +454,8 @@
       "[CACHE]/isolated_client",
       "-ensure-file",
       "infra/tools/luci/isolated/${platform} git_revision:305e79001db1846906c7136d90a863bee5bd3bfc",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],

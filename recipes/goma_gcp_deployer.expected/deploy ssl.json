@@ -11,6 +11,8 @@
       "[START_DIR]/cipd/gcloud",
       "-ensure-file",
       "infra/gcloud/${platform} version:266.0.0.chromium0",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -352,6 +354,8 @@
       "[START_DIR]/cipd/kubectl",
       "-ensure-file",
       "fuchsia/third_party/kubectl/linux-amd64 version:1.16.1-00",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -455,6 +459,8 @@
       "[CLEANUP]/goma",
       "-ensure-file",
       "fuchsia_internal/third_party/goma/server/gomatools/linux-amd64 git_revision:22684ee9174606073a2604e1d58fbf03ba3ad564",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],

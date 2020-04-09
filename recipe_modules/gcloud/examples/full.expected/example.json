@@ -11,6 +11,8 @@
       "[START_DIR]/cipd/gcloud",
       "-ensure-file",
       "infra/gcloud/${platform} version:266.0.0.chromium0",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],

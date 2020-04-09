@@ -11,6 +11,8 @@
       "[START_DIR]/cipd/jiri",
       "-ensure-file",
       "fuchsia/tools/jiri/${platform} git_revision:0cbbddb6bfe904d236a9a533f7b0e6be8f335120",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -152,6 +154,8 @@
       "[START_DIR]/cipd/gitiles",
       "-ensure-file",
       "infra/tools/luci/gitiles/${platform} latest",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1649,6 +1653,8 @@
       "[START_DIR]/cipd/gerrit",
       "-ensure-file",
       "infra/tools/luci/gerrit/${platform} latest",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1707,6 +1713,8 @@
       "[CLEANUP]/tmp_tmp_2",
       "-ensure-file",
       "@Subdir flutter/fuchsia-debug-symbols-arm64\nflutter/fuchsia-debug-symbols-arm64 flutter/fuchsia git_revision:abc123..git_revision:def456\n\n@Subdir flutter/fuchsia-debug-symbols-x64\nflutter/fuchsia-debug-symbols-x64 flutter/fuchsia git_revision:abc123..git_revision:def456\n",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1791,6 +1799,8 @@
       "[START_DIR]/cipd/debugsyms",
       "-ensure-file",
       "fuchsia/tools/debugsyms/${platform} git_revision:8ac69fadcd5ab1c38a4b875d79b153825f0b1048",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],

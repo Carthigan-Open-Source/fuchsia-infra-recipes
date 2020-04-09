@@ -11,6 +11,8 @@
       "[START_DIR]/cipd/gsutil",
       "-ensure-file",
       "infra/gsutil version:4.41",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -93,6 +95,8 @@
       "[CACHE]/isolated_client",
       "-ensure-file",
       "infra/tools/luci/isolated/${platform} git_revision:305e79001db1846906c7136d90a863bee5bd3bfc",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -269,6 +273,8 @@
       "[START_DIR]/cipd/catapult",
       "-ensure-file",
       "fuchsia/infra/catapult/${platform} latest",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],

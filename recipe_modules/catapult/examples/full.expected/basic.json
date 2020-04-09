@@ -11,6 +11,8 @@
       "[START_DIR]/cipd/catapult",
       "-ensure-file",
       "fuchsia/infra/catapult/${platform} latest",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],

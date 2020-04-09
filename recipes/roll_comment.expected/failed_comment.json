@@ -11,6 +11,8 @@
       "[START_DIR]/cipd/gitiles",
       "-ensure-file",
       "infra/tools/luci/gitiles/${platform} latest",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -123,6 +125,8 @@
       "[START_DIR]/cipd/gerrit",
       "-ensure-file",
       "infra/tools/luci/gerrit/${platform} latest",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],

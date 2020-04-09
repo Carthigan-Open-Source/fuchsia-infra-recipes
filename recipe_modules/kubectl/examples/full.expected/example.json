@@ -11,6 +11,8 @@
       "[START_DIR]/cipd/kubectl",
       "-ensure-file",
       "fuchsia/third_party/kubectl/linux-amd64 version:1.16.1-00",
+      "-max-threads",
+      "0",
       "-json-output",
       "/path/to/tmp/json"
     ],
