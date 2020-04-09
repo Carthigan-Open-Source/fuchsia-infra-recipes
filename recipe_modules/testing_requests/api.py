@@ -30,7 +30,7 @@ TEST_FS_PCI_ADDR = '06.0'
 _PRIVATE_KEY_PATH = 'private_key'
 
 CATALYST_CIPD_REVISION = 'git_revision:12ba48e4eea05053e01e834502042a8c710bdc99'
-GCSPROXY_CIPD_REVISION = 'git_revision:7cb479efb8602e37d7edb1b2e1b1e3f5341ca59a'
+GCSPROXY_CIPD_REVISION = 'git_revision:0cc1113899f4b755d22fe878723270fb24e65af7'
 
 
 class _TaskRequester(object):
