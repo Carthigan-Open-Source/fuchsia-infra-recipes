@@ -86,13 +86,15 @@ def prebuilt_path(api, checkout_root, *path):
 
 class Task(swarming_retry_api.TriggeredTask):
 
-  def __init__(self, api, name, zbi_test, checkout_root, gn_results, target_cpu,
-               device_type, build_type, product, variants, **kwargs):
+  def __init__(self, api, name, zbi_test, qemu_kernel, checkout_root,
+               gn_results, target_cpu, device_type, build_type, product,
+               variants, **kwargs):
     super(Task, self).__init__(api=api, name=name, request=None, **kwargs)
     self._checkout_root = checkout_root
     self._gn_results = gn_results
     self._target_cpu = target_cpu
     self._zbi_test = copy.deepcopy(zbi_test)
+    self._qemu_kernel = qemu_kernel
     self._device_type = device_type
     self._build_type = build_type
     self._product = product
@@ -111,10 +113,10 @@ class Task(swarming_retry_api.TriggeredTask):
         linkname=isolate_tree.root.join(
             self._api.path.basename(self._zbi_test['path'])))
 
-    qemu_kernel = self._qemu_kernel()
     isolate_tree.register_link(
-        target=self._gn_results.fuchsia_build_dir.join(qemu_kernel['path']),
-        linkname=isolate_tree.root.join(qemu_kernel['path']))
+        target=self._gn_results.fuchsia_build_dir.join(
+            self._qemu_kernel['path']),
+        linkname=isolate_tree.root.join(self._qemu_kernel['path']))
 
     isolate_tree.register_link(
         target=self._gn_results.tool('botanist', self._target_cpu),
@@ -129,7 +131,7 @@ class Task(swarming_retry_api.TriggeredTask):
     self._zbi_test['type'] = 'zbi'
 
     image_manifest_path = isolate_tree.root.join(IMAGES_JSON)
-    image_manifest = [self._zbi_test, qemu_kernel]
+    image_manifest = [self._zbi_test, self._qemu_kernel]
     self._api.file.write_json(
         'write image manifest', image_manifest_path, image_manifest, indent=2)
 
@@ -256,25 +258,6 @@ class Task(swarming_retry_api.TriggeredTask):
         with_outputs(outputs)
     )  # yapf: disable
 
-  def _qemu_kernel(self):
-    is_eligible_img = lambda img: img['name'] == QEMU_KERNEL_NAME
-    # A ZBI test may specify a `qemu_kernel_label` to point to an override of
-    # the standard QEMU kernel.
-    if 'qemu_kernel_label' in self._zbi_test:
-      is_eligible_img = lambda img: img.get('label') == self._zbi_test[
-          'qemu_kernel_label']
-    options = list(filter(is_eligible_img, self._gn_results.image_manifest))
-    if len(options) != 1:  # pragma: no cover
-      raise self._api.step.StepFailure(
-          'no QEMU kernel match found. If \'qemu_kernel_label\' is specified \
-                precisely one image with that label must exist; else, precisely \
-                one with the name of %s must exist' % QEMU_KERNEL_NAME)
-    qemu_kernel = copy.deepcopy(options[0])
-    # We override the name in the metadata as botanist explicitly looks for an
-    # image of name |QEMU_KERNEL_NAME| to start a QEMU instance.
-    qemu_kernel['name'] = QEMU_KERNEL_NAME
-    return qemu_kernel
-
   def process_result(self):
     attempt = self.attempts[-1]
     assert attempt.result
@@ -322,6 +305,27 @@ class Task(swarming_retry_api.TriggeredTask):
       step.presentation.logs[log] = data
 
 
+def get_qemu_kernel(api, zbi_test, gn_results):
+  is_eligible_img = lambda img: img['name'] == QEMU_KERNEL_NAME
+  # A ZBI test may specify a `qemu_kernel_label` to point to an override of
+  # the standard QEMU kernel.
+  if 'qemu_kernel_label' in zbi_test:
+    is_eligible_img = lambda img: img.get('label') == zbi_test[
+        'qemu_kernel_label']
+  options = list(filter(is_eligible_img, gn_results.image_manifest))
+  if len(options) != 1:  # pragma: no cover
+    raise api.step.StepFailure(
+        'no QEMU kernel match found for %s. If \'qemu_kernel_label\' is \
+          specified precisely one image with that label must exist; else, \
+          precisely one with the name of %s must exist' %
+        (zbi_test['name'], QEMU_KERNEL_NAME))
+  qemu_kernel = copy.deepcopy(options[0])
+  # We override the name in the metadata as botanist explicitly looks for an
+  # image of name |QEMU_KERNEL_NAME| to start a QEMU instance.
+  qemu_kernel['name'] = QEMU_KERNEL_NAME
+  return qemu_kernel
+
+
 def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
   """Builds and executes Zircon tests in QEMU on a different machine."""
 
@@ -351,12 +355,26 @@ def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
         packages=['//garnet/tests/zircon:zbi_tests', '//bundles:infratools'],
     )
 
+    # ZBI tests may specify another image to be run as the QEMU kernel.
+    # Ensure that it is built.
+    ninja_targets = ['bundles:infratools']
+    qemu_kernels = {}
+    for name, zbi_test in gn_results.zbi_tests.iteritems():
+      device_types = zbi_test.get('device_types', ['QEMU'])
+      qemu_kernel = None
+      if any(
+          api.emu.is_emulator_type(device_type)
+          for device_type in device_types):
+        qemu_kernel = get_qemu_kernel(api, zbi_test, gn_results)
+        ninja_targets.append(qemu_kernel['path'])
+      qemu_kernels[name] = qemu_kernel
+
+    # Remove duplicate QEMU kernel specifications.
+    ninja_targets = list(set(ninja_targets))
     api.build.ninja(
         gn_results=gn_results,
-        targets=['bundles:infratools'],
+        targets=ninja_targets,
         build_zbi_tests=True,
-        build_images=True,
-        image_filter=lambda image: image['name'] == QEMU_KERNEL_NAME,
     )
 
   tasks = []
@@ -375,6 +393,7 @@ def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
                 api,
                 name=task_name,
                 zbi_test=zbi_test,
+                qemu_kernel=qemu_kernels[name],
                 checkout_root=checkout.root_dir,
                 gn_results=gn_results,
                 target_cpu=target_cpu,
@@ -384,9 +403,8 @@ def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
                 variants=variants,
             ))
 
-  output_dir = api.path.mkdtemp('swarming')
   with api.swarming_retry.retry(tasks) as retry:
-    retry.run_tasks(collect_output_dir=output_dir)
+    retry.run_tasks(collect_output_dir=api.path.mkdtemp('swarming'))
     retry.present_tasks()
     retry.raise_failures()
 
