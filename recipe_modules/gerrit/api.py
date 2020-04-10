@@ -19,6 +19,7 @@ class GerritApi(recipe_api.RecipeApi):
                input_json,
                gerrit_host=None,
                test_data=None,
+               max_attempts=1,
                **kwargs):
     self._ensure()
     if not gerrit_host:
@@ -40,8 +41,16 @@ class GerritApi(recipe_api.RecipeApi):
     if test_data is not None:
       step_test_data = lambda: test_data
 
-    # Run the gerrit client command.
-    return self.m.step(name, cmd, step_test_data=step_test_data, **kwargs)
+    for i in range(max_attempts):
+      try:
+        # Run the gerrit client command.
+        return self.m.step(name, cmd, step_test_data=step_test_data, **kwargs)
+      except self.m.step.StepFailure:
+        # Raise exception if not a transient failure or on the last attempt
+        step = self.m.step.active_result
+        if (step.retcode != 1 or i == max_attempts - 1 or
+            not step.json.output or not step.json.output.get('transient')):
+          raise
 
   def _ensure(self):
     if self._gerrit_path:
@@ -127,7 +136,8 @@ class GerritApi(recipe_api.RecipeApi):
                  reviewers=None,
                  ccs=None,
                  revision='current',
-                 test_data=None):
+                 test_data=None,
+                 **kwargs):
     """Sets a change at a revision for review. Can optionally set labels,
     reviewers, and CCs.
 
@@ -165,7 +175,7 @@ class GerritApi(recipe_api.RecipeApi):
         subcmd='set-review',
         input_json=input_json,
         test_data=test_data,
-    )
+        **kwargs)
 
   def submit(self, name, change_id, gerrit_host=None, test_data=None):
     """Submit a change a repository.

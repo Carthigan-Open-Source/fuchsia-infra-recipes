@@ -5,6 +5,7 @@
 from urlparse import urlparse
 
 from recipe_engine import post_process
+from recipe_engine.recipe_api import Property
 
 DEPS = [
     'fuchsia/gerrit',
@@ -15,6 +16,11 @@ DEPS = [
     'recipe_engine/properties',
     'recipe_engine/step',
 ]
+
+PROPERTIES = {
+    'max_attempts':
+        Property(kind=int, default=3, help='Max attempts to retry the comment'),
+}
 
 # The value of this footer should be an https git repo URL.
 ROLLED_REPO_FOOTER = 'Rolled-Repo'
@@ -44,7 +50,7 @@ def gitiles_to_gerrit_host(gitiles_url):
   return 'https://%s' % gerrit_hostname
 
 
-def RunSteps(api):
+def RunSteps(api, max_attempts):
   commit = api.buildbucket.build.input.gitiles_commit
   assert commit.host and commit.project and commit.id, (
       'recipe must be triggered by a gitiles commit')
@@ -109,6 +115,7 @@ def RunSteps(api):
           revision,
           message='Change has been successfully rolled: %s' % roll_cl_url,
           test_data=api.json.test_api.output({}),
+          max_attempts=max_attempts,
       )
       cl_link = '%s/q/%s' % (api.gerrit.host, revision)
       api.step.active_result.presentation.links['gerrit link'] = cl_link
@@ -175,6 +182,7 @@ def GenTests(api):
   # comment on the second one.
   yield (
       api.status_check.test('failed_comment', status='failure')
+      + api.properties(max_attempts=1)
       + api.buildbucket.ci_build()
       + api.gitiles.log(
           'get commit message',
