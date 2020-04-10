@@ -151,7 +151,8 @@
     "name": "build",
     "~followup_annotations": [
       "@@@STEP_LINK@builder-subbuild@https://ci.chromium.org/b/8945511751514863184@@@",
-      "@@@SET_BUILD_PROPERTY@integration-revision-count@1@@@"
+      "@@@SET_BUILD_PROPERTY@integration-revision-count@1@@@",
+      "@@@SET_BUILD_PROPERTY@test_orchestration_inputs_hash@\"abc\"@@@"
     ]
   },
   {
@@ -1032,7 +1033,13 @@
     "infra_step": true,
     "name": "upload coverage",
     "~followup_annotations": [
-      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/coverage@@@",
+      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/gcs-bucket/builds/8945511751514863184/coverage@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "coverage report",
+    "~followup_annotations": [
       "@@@STEP_LINK@index.html@https://storage.googleapis.com/gcs-bucket/builds/8945511751514863184/coverage/index.html@@@"
     ]
   },

@@ -113,11 +113,15 @@ def RunSteps(api, child_build_id, spec_remote, perfcompare, boots_per_revision):
     child_build = run_build_steps(api, presentation, child_build_id,
                                   spec_revision, orchestrator_id)
     child_props = json_format.MessageToDict(child_build.output.properties)
-    orchestration_inputs = collect_test_orchestration_inputs(
+    orchestration_inputs, orchestration_inputs_hash = collect_test_orchestration_inputs(
         api, child_props, without_cl=False)
     if perfcompare:
-      orchestration_inputs_without_cl = collect_test_orchestration_inputs(
+      orchestration_inputs_without_cl, _ = collect_test_orchestration_inputs(
           api, child_props, without_cl=True)
+
+    # Copy to output properties so the coverage recipe can access it.
+    presentation.properties[api.build.TestOrchestrationInputs
+                            .HASH_PROPERTY] = orchestration_inputs_hash
     # Copy to our own properties so the results uploader in google3 can find
     # it without knowing about the child.
     rev_count_prop = api.checkout.REVISION_COUNT_PROPERTY
@@ -223,16 +227,23 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
             gcs_bucket=spec.gcs_bucket,
             upload_to_catapult=(not tryjob and spec.test.upload_to_catapult))
         swarming_task_ids.append(test_results.swarming_task_id)
-      # Consumed by the google3 results uploader.
+      # Consumed by the google3 results uploader and the coverage recipe.
       presentation.properties['test-swarming-task-ids'] = swarming_task_ids
 
+    # TODO(fxb/9847): Remove once coverage builder is handling this.
     if 'profile' in spec.build.variants:
+      summary_files = []
+      symbolizer_output_files = []
+      for result in all_results:
+        # TODO(fxb/27336): coverage is only supported for tests on Fuchsia.
+        if result.from_fuchsia:
+          summary_files.append(
+              result.results_dir.join(api.testing.TEST_SUMMARY_JSON))
+          symbolizer_output_files.append(result.symbolizer_json_output)
       api.testing.process_coverage(
           covargs_path=orchestration_inputs.covargs,
-          test_results=[
-              # TODO(fxb/27336): coverage is only supported for tests on Fuchsia.
-              result for result in all_results if result.from_fuchsia
-          ],
+          summary_files=summary_files,
+          symbolizer_output_files=symbolizer_output_files,
           debug_symbol_url=api.artifacts.debug_symbol_url(),
           llvm_profdata=orchestration_inputs.llvm_profdata,
           llvm_cov=orchestration_inputs.llvm_cov,
@@ -260,7 +271,7 @@ def collect_test_orchestration_inputs(api, build_props, without_cl):
           this downloads the "with CL" build.
 
     Returns:
-      FuchsiaBuildApi.TestOrchestrationInputs
+      FuchsiaBuildApi.TestOrchestrationInputs, hash (str)
 
     Raises:
       A StepFailure if the required property is not found.
@@ -269,8 +280,8 @@ def collect_test_orchestration_inputs(api, build_props, without_cl):
   orchestration_inputs_hash = build_props.get(prop_name)
   if not orchestration_inputs_hash:
     raise api.step.StepFailure('no `%s` property found' % prop_name)
-  return api.build.TestOrchestrationInputs.download(api,
-                                                    orchestration_inputs_hash)
+  return api.build.TestOrchestrationInputs.download(
+      api, orchestration_inputs_hash), orchestration_inputs_hash
 
 
 # Convert test results into the directory layout accepted by the

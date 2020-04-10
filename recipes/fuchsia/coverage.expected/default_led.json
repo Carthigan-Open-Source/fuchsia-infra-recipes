@@ -1,0 +1,1370 @@
+[
+  {
+    "cmd": [],
+    "name": "load spec",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@textproto@checkout {@@@",
+      "@@@STEP_LOG_LINE@textproto@  manifest: \"minimal\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  project: \"integration\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  remote: \"https://fuchsia.googlesource.com/manifest\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  upload_results: true@@@",
+      "@@@STEP_LOG_LINE@textproto@}@@@",
+      "@@@STEP_LOG_LINE@textproto@build {@@@",
+      "@@@STEP_LOG_LINE@textproto@  build_type: \"debug\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  board: \"boards/x64.gni\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  product: \"products/core.gni\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  run_tests: true@@@",
+      "@@@STEP_LOG_LINE@textproto@  target: \"x64\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  upload_results: true@@@",
+      "@@@STEP_LOG_LINE@textproto@}@@@",
+      "@@@STEP_LOG_LINE@textproto@test {@@@",
+      "@@@STEP_LOG_LINE@textproto@  device_type: \"QEMU\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  pave: true@@@",
+      "@@@STEP_LOG_LINE@textproto@  pool: \"fuchsia.tests\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  swarming_expiration_timeout_secs: 600@@@",
+      "@@@STEP_LOG_LINE@textproto@  swarming_io_timeout_secs: 300@@@",
+      "@@@STEP_LOG_LINE@textproto@  test_in_shards: true@@@",
+      "@@@STEP_LOG_LINE@textproto@  timeout_secs: 1800@@@",
+      "@@@STEP_LOG_LINE@textproto@  collect_timeout_secs: 600@@@",
+      "@@@STEP_LOG_LINE@textproto@  default_service_account: \"service_account\"@@@",
+      "@@@STEP_LOG_LINE@textproto@  targets_serial: true@@@",
+      "@@@STEP_LOG_LINE@textproto@  target_shard_duration_secs: 600@@@",
+      "@@@STEP_LOG_LINE@textproto@  max_shards_per_env: 8@@@",
+      "@@@STEP_LOG_LINE@textproto@}@@@",
+      "@@@STEP_LOG_LINE@textproto@gcs_bucket: \"fuchsia-infra\"@@@",
+      "@@@STEP_LOG_LINE@textproto@artifact_gcs_bucket: \"fuchsia-infra-artifacts\"@@@",
+      "@@@STEP_LOG_LINE@textproto@debug_symbol_gcs_bucket: \"debug-symbols\"@@@",
+      "@@@STEP_LOG_LINE@textproto@@@@",
+      "@@@STEP_LOG_END@textproto@@@",
+      "@@@SET_BUILD_PROPERTY@gcs_bucket@\"fuchsia-infra\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "load spec.ensure build_init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/build_init",
+      "-ensure-file",
+      "fuchsia/infra/build_init/${platform} git_revision:bd277978791e1e35bf76e0df57f6aef14aef0757",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "load spec.ensure build_init.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:bd2\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/build_init/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "load spec.ensure gitiles",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/gitiles",
+      "-ensure-file",
+      "infra/tools/luci/gitiles/${platform} latest",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "load spec.ensure gitiles.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gitiles/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/gitiles/gitiles",
+      "refs",
+      "-json-output",
+      "/path/to/tmp/json",
+      "https://fuchsia.googlesource.com/integration",
+      "refs/heads"
+    ],
+    "infra_step": true,
+    "name": "load spec.refs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"refs/heads/master\": \"deadbeef\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/build_init/build_init",
+      "-spec_remote",
+      "https://fuchsia.googlesource.com/integration",
+      "-spec_path",
+      "infra/config/generated/fuchsia/specs/ci/builder.textproto",
+      "-spec_ref",
+      "deadbeef"
+    ],
+    "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
+    "infra_step": true,
+    "name": "load spec.build_init",
+    "stdin": "CNDsgNmu8bWSfBIWCgdmdWNoc2lhEgJjaRoHYnVpbGRlciIvdXNlcjpsdWNpLXNjaGVkdWxlckBhcHBzcG90LmdzZXJ2aWNlYWNjb3VudC5jb20yBgi5wqLYBXpiEmAKGGZ1Y2hzaWEuZ29vZ2xlc291cmNlLmNvbRIHZnVjaHNpYRooMmQ3MjUxMGU0NDdhYjYwYTk3MjhhZWVhMjM2MmQ4YmUyY2JkNzc4OSIRcmVmcy9oZWFkcy9tYXN0ZXKSAQQSAiAe",
+    "timeout": 600,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch builders",
+    "~followup_annotations": [
+      "@@@STEP_LINK@profile-builder@https://ci.chromium.org/swarming/task/8945511751514863184?server=chromium-swarm.appspot.com@@@",
+      "@@@STEP_LINK@profile-builder2@https://ci.chromium.org/swarming/task/8945511751514863185?server=chromium-swarm.appspot.com@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/led",
+      "-ensure-file",
+      "infra/tools/luci/led/${platform} latest",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "launch builders.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/led/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/led/led",
+      "get-builder",
+      "luci.fuchsia.ci:profile-builder"
+    ],
+    "name": "launch builders.led get-builder",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"builder_name\": \"some-builder\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"recipe_properties\": {}@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/led/led",
+      "edit",
+      "-p",
+      "product=\"products/core.gni\"",
+      "-p",
+      "$recipe_engine/led={\"isolated_input\": {\"hash\": \"abc123\", \"namespace\": \"default-gzip\", \"server\": \"isolateserver.appspot.com\"}, \"led_run_id\": \"led/user_example.com/abc123\"}",
+      "-p",
+      "gcs_bucket=\"###fuchsia-build###\"",
+      "-p",
+      "target=\"x64\"",
+      "-p",
+      "profile_builder_names=[\"profile-builder\", \"profile-builder2\"]",
+      "-p",
+      "$recipe_engine/source_manifest={\"debug_dir\": null}",
+      "-p",
+      "board=\"boards/x64.gni\"",
+      "-p",
+      "spec_revision=\"deadbeef\"",
+      "-p",
+      "variants=[]",
+      "-p",
+      "build_type=\"debug\"",
+      "-p",
+      "spec_remote=\"https://fuchsia.googlesource.com/integration\""
+    ],
+    "name": "launch builders.led edit",
+    "stdin": "{\"builder_name\": \"some-builder\", \"recipe_properties\": {}}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"builder_name\": \"some-builder\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"recipe_properties\": {}@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/led/led",
+      "edit",
+      "-rbh",
+      "abc123"
+    ],
+    "name": "launch builders.led edit (2)",
+    "stdin": "{\"builder_name\": \"some-builder\", \"recipe_properties\": {}}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"builder_name\": \"some-builder\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"recipe_isolated_hash\": \"new hash\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"recipe_properties\": {}@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/led/led",
+      "launch"
+    ],
+    "name": "launch builders.led launch",
+    "stdin": "{\"builder_name\": \"some-builder\", \"recipe_isolated_hash\": \"new hash\", \"recipe_properties\": {}}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"swarming\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"host_name\": \"chromium-swarm.appspot.com\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"task_id\": \"8945511751514863184\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=8945511751514863184@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/led/led",
+      "get-builder",
+      "luci.fuchsia.ci:profile-builder2"
+    ],
+    "name": "launch builders.led get-builder (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"builder_name\": \"some-builder\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"recipe_properties\": {}@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/led/led",
+      "edit",
+      "-p",
+      "product=\"products/core.gni\"",
+      "-p",
+      "$recipe_engine/led={\"isolated_input\": {\"hash\": \"abc123\", \"namespace\": \"default-gzip\", \"server\": \"isolateserver.appspot.com\"}, \"led_run_id\": \"led/user_example.com/abc123\"}",
+      "-p",
+      "gcs_bucket=\"###fuchsia-build###\"",
+      "-p",
+      "target=\"x64\"",
+      "-p",
+      "profile_builder_names=[\"profile-builder\", \"profile-builder2\"]",
+      "-p",
+      "$recipe_engine/source_manifest={\"debug_dir\": null}",
+      "-p",
+      "board=\"boards/x64.gni\"",
+      "-p",
+      "spec_revision=\"deadbeef\"",
+      "-p",
+      "variants=[]",
+      "-p",
+      "build_type=\"debug\"",
+      "-p",
+      "spec_remote=\"https://fuchsia.googlesource.com/integration\""
+    ],
+    "name": "launch builders.led edit (3)",
+    "stdin": "{\"builder_name\": \"some-builder\", \"recipe_properties\": {}}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"builder_name\": \"some-builder\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"recipe_properties\": {}@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/led/led",
+      "edit",
+      "-rbh",
+      "abc123"
+    ],
+    "name": "launch builders.led edit (4)",
+    "stdin": "{\"builder_name\": \"some-builder\", \"recipe_properties\": {}}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"builder_name\": \"some-builder\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"recipe_isolated_hash\": \"new hash\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"recipe_properties\": {}@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/led/led",
+      "launch"
+    ],
+    "name": "launch builders.led launch (2)",
+    "stdin": "{\"builder_name\": \"some-builder\", \"recipe_isolated_hash\": \"new hash\", \"recipe_properties\": {}}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"swarming\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"host_name\": \"chromium-swarm.appspot.com\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"task_id\": \"8945511751514863185\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@Swarming task@https://chromium-swarm.appspot.com/task?id=8945511751514863185@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout"
+  },
+  {
+    "cmd": [],
+    "name": "checkout.ensure jiri",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/jiri",
+      "-ensure-file",
+      "fuchsia/tools/jiri/${platform} git_revision:0cbbddb6bfe904d236a9a533f7b0e6be8f335120",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "checkout.ensure jiri.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:0cb\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/jiri/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "init",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-analytics-opt=false",
+      "-rewrite-sso-to-https=true",
+      "-cache",
+      "[CACHE]/git",
+      "[START_DIR]/fuchsia"
+    ],
+    "name": "checkout.jiri init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "import",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-name",
+      "integration",
+      "-revision",
+      "HEAD",
+      "minimal",
+      "https://fuchsia.googlesource.com/manifest"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "checkout.jiri import",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "override",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-revision",
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789",
+      "fuchsia",
+      "https://fuchsia.googlesource.com/fuchsia"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "checkout.jiri override",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "update",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-autoupdate=false",
+      "-attempts=3",
+      "-run-hooks=false"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "checkout.jiri update",
+    "timeout": 1800,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "run-hooks",
+      "-vv",
+      "-time",
+      "-j=50",
+      "-attempts=3"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "checkout.jiri run-hooks",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "source-manifest",
+      "-vv",
+      "-time",
+      "-j=50",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "checkout.jiri source-manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@{@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@  \"directories\": {@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@    \"manifest\": {@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@      \"git_checkout\": {@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@        \"repo_url\": \"https://fuchsia.googlesource.com/manifest\", @@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@        \"revision\": \"4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b\"@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@      }@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@    }@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@  }@@@",
+      "@@@STEP_LOG_LINE@json.output[source manifest]@}@@@",
+      "@@@STEP_LOG_END@json.output[source manifest]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/jiri/jiri",
+      "snapshot",
+      "-vv",
+      "-time",
+      "-j=50",
+      "[CLEANUP]/jiri.snapshot"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout.jiri snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/jiri.snapshot",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout.read snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@jiri.snapshot@@@",
+      "@@@STEP_LOG_LINE@snapshot_contents@@@@",
+      "@@@STEP_LOG_END@snapshot_contents@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect builds",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@{@@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@  \"status\": \"SUCCESS\", @@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@  \"builder\": {@@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@    \"project\": \"project\", @@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@    \"builder\": \"profile-builder\", @@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@    \"bucket\": \"ci\"@@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@  }, @@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@  \"createTime\": \"2018-05-25T23:50:17Z\", @@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@  \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", @@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@  \"output\": {@@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@    \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@      \"test-swarming-task-ids\": [@@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@        \"610\", @@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@        \"710\", @@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@        \"810\"@@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@      ], @@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@      \"test_orchestration_inputs_hash\": \"abc\"@@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@    }@@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@  }, @@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@  \"input\": {@@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@    \"gitilesCommit\": {@@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@      \"project\": \"project\", @@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@      \"host\": \"chromium.googlesource.com\", @@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@      \"ref\": \"refs/heads/master\", @@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@      \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\"@@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@    }@@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@  }, @@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@  \"infra\": {@@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@    \"swarming\": {@@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@      \"priority\": 30@@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@    }@@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@  }, @@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@  \"id\": \"8945511751514863184\"@@@",
+      "@@@STEP_LOG_LINE@8945511751514863184-build.proto.json@}@@@",
+      "@@@STEP_LOG_END@8945511751514863184-build.proto.json@@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@{@@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@  \"status\": \"SUCCESS\", @@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@  \"builder\": {@@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@    \"project\": \"project\", @@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@    \"builder\": \"profile-builder2\", @@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@    \"bucket\": \"ci\"@@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@  }, @@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@  \"createTime\": \"2018-05-25T23:50:17Z\", @@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@  \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", @@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@  \"output\": {@@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@    \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@      \"test_orchestration_inputs_hash\": \"abc\"@@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@    }@@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@  }, @@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@  \"input\": {@@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@    \"gitilesCommit\": {@@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@      \"project\": \"project\", @@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@      \"host\": \"chromium.googlesource.com\", @@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@      \"ref\": \"refs/heads/master\", @@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@      \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\"@@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@    }@@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@  }, @@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@  \"infra\": {@@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@    \"swarming\": {@@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@      \"priority\": 30@@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@    }@@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@  }, @@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@  \"id\": \"8945511751514863185\"@@@",
+      "@@@STEP_LOG_LINE@8945511751514863185-build.proto.json@}@@@",
+      "@@@STEP_LOG_END@8945511751514863185-build.proto.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "collect builds.ensure swarming",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/swarming_client",
+      "-ensure-file",
+      "infra/tools/luci/swarming/${platform} git_revision:386eb9fd6a1e21d174824c786a0eee9d883dad56",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "collect builds.ensure swarming.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:386\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/swarming/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/swarming_client/swarming",
+      "collect",
+      "-server",
+      "https://example.swarmingserver.appspot.com",
+      "-task-summary-json",
+      "/path/to/tmp/json",
+      "-task-output-stdout",
+      "json",
+      "-output-dir",
+      "[CLEANUP]",
+      "8945511751514863184",
+      "8945511751514863185"
+    ],
+    "infra_step": true,
+    "name": "collect builds.collect",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"8945511751514863184\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 0, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"profile-builder\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": 8945511751514863184@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"8945511751514863185\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 0, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"profile-builder2\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": 8945511751514863185@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: profile-builder@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout+stderr: profile-builder@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: profile-builder2@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout+stderr: profile-builder2@@@",
+      "@@@STEP_LINK@task isolated outputs: profile-builder@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
+      "@@@STEP_LINK@task isolated outputs: profile-builder2@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/8945511751514863184/build.proto.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "collect builds.read build.proto.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@{@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  \"status\": \"SUCCESS\", @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  \"builder\": {@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@    \"project\": \"project\", @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@    \"builder\": \"profile-builder\", @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@    \"bucket\": \"ci\"@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  }, @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  \"createTime\": \"2018-05-25T23:50:17Z\", @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  \"output\": {@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@    \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@      \"test-swarming-task-ids\": [@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@        \"610\", @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@        \"710\", @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@        \"810\"@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@      ], @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@      \"test_orchestration_inputs_hash\": \"abc\"@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@    }@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  }, @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  \"input\": {@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@    \"gitilesCommit\": {@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@      \"project\": \"project\", @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@      \"host\": \"chromium.googlesource.com\", @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@      \"ref\": \"refs/heads/master\", @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@      \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\"@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@    }@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  }, @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  \"infra\": {@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@    \"swarming\": {@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@      \"priority\": 30@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@    }@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  }, @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  \"id\": \"8945511751514863184\"@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@}@@@",
+      "@@@STEP_LOG_END@build.proto.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/8945511751514863185/build.proto.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "collect builds.read build.proto.json (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@{@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  \"status\": \"SUCCESS\", @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  \"builder\": {@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@    \"project\": \"project\", @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@    \"builder\": \"profile-builder2\", @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@    \"bucket\": \"ci\"@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  }, @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  \"createTime\": \"2018-05-25T23:50:17Z\", @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  \"createdBy\": \"user:luci-scheduler@appspot.gserviceaccount.com\", @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  \"output\": {@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@    \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@      \"test_orchestration_inputs_hash\": \"abc\"@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@    }@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  }, @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  \"input\": {@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@    \"gitilesCommit\": {@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@      \"project\": \"project\", @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@      \"host\": \"chromium.googlesource.com\", @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@      \"ref\": \"refs/heads/master\", @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@      \"id\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\"@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@    }@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  }, @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  \"infra\": {@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@    \"swarming\": {@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@      \"priority\": 30@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@    }@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  }, @@@",
+      "@@@STEP_LOG_LINE@build.proto.json@  \"id\": \"8945511751514863185\"@@@",
+      "@@@STEP_LOG_LINE@build.proto.json@}@@@",
+      "@@@STEP_LOG_END@build.proto.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "download test orchestration inputs"
+  },
+  {
+    "cmd": [],
+    "name": "download test orchestration inputs.ensure isolated",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[CACHE]/isolated_client",
+      "-ensure-file",
+      "infra/tools/luci/isolated/${platform} git_revision:305e79001db1846906c7136d90a863bee5bd3bfc",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "download test orchestration inputs.ensure isolated.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:305\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/isolated/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/isolated_client/isolated",
+      "download",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-isolated",
+      "abc",
+      "-output-dir",
+      "[CLEANUP]/test-orchestration-inputs_tmp_2"
+    ],
+    "infra_step": true,
+    "name": "download test orchestration inputs.download test orchestration inputs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python",
+      "-u",
+      "\nimport shutil\nimport sys\nshutil.copy(sys.argv[1], sys.argv[2])\n",
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/task_requests.json",
+      "/path/to/tmp/json"
+    ],
+    "name": "download test orchestration inputs.load task requests",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"QEMU\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"priority\": 20, @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"service_account\": \"foo@example.com\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"tags\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"uses_legacy_qemu:false\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"task_slices\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"expiration_secs\": \"18000\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"cipd_input\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"packages\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"server\": \"\"@@@",
+      "@@@STEP_LOG_LINE@json.output@          }, @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"command\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"/bin/true\"@@@",
+      "@@@STEP_LOG_LINE@json.output@          ], @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"containment\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"containment_type\": \"NONE\", @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"limit_processes\": false, @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"limit_total_committed_memory\": false, @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"lower_priority\": false@@@",
+      "@@@STEP_LOG_LINE@json.output@          }, @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"dimensions\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@            {@@@",
+      "@@@STEP_LOG_LINE@json.output@              \"key\": \"pool\", @@@",
+      "@@@STEP_LOG_LINE@json.output@              \"value\": \"swarming-pool\"@@@",
+      "@@@STEP_LOG_LINE@json.output@            }@@@",
+      "@@@STEP_LOG_LINE@json.output@          ], @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"env\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"env_prefixes\": [], @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"execution_timeout_secs\": \"2400\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"grace_period_secs\": \"30\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"idempotent\": false, @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"inputs_ref\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"isolated\": \"525120764a9839a5bac9542ab158838123e2dc1c\", @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"isolatedserver\": \"https://chrome-isolated.appspot.com\", @@@",
+      "@@@STEP_LOG_LINE@json.output@            \"namespace\": \"default-gzip\"@@@",
+      "@@@STEP_LOG_LINE@json.output@          }, @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"io_timeout_secs\": \"430\", @@@",
+      "@@@STEP_LOG_LINE@json.output@          \"outputs\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@        }@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/swarming_client/swarming",
+      "collect",
+      "-server",
+      "https://example.swarmingserver.appspot.com",
+      "-task-summary-json",
+      "/path/to/tmp/json",
+      "-task-output-stdout",
+      "json",
+      "-output-dir",
+      "[CLEANUP]/swarming_tmp_3",
+      "610",
+      "710",
+      "810"
+    ],
+    "infra_step": true,
+    "name": "collect",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"610\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"out/path/to/output/file\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 0, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"Linux\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"610\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"710\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"out/path/to/output/file\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 1, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"QEMU\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"710\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"810\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"output.fs\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ], @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"duration\": 62.35, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"exit_code\": 0, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"name\": \"QEMU-(2)\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"outputs_ref\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"isolated\": \"abc123\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"isolatedserver\": \"https://isolateserver.appspot.com\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"namespace\": \"default-gzip\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }, @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"state\": \"COMPLETED\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"task_id\": \"810\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: Linux@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout+stderr: Linux@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: QEMU@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout+stderr: QEMU@@@",
+      "@@@STEP_LOG_LINE@task stdout+stderr: QEMU-(2)@hello world!@@@",
+      "@@@STEP_LOG_END@task stdout+stderr: QEMU-(2)@@@",
+      "@@@STEP_LINK@task isolated outputs: Linux@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
+      "@@@STEP_LINK@task isolated outputs: QEMU@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
+      "@@@STEP_LINK@task isolated outputs: QEMU-(2)@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "process result for QEMU",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_END@symbolized log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/symbolize_tool",
+      "-llvm-symbolizer-restart-interval",
+      "2",
+      "-level",
+      "debug",
+      "-symbol-server",
+      "gs://fuchsia-infra-artifacts/debug",
+      "-symbol-cache",
+      "[CACHE]/symbol",
+      "-llvm-symbolizer",
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/llvm-symbolizer",
+      "-json-output",
+      "[CLEANUP]/profile-builder-QEMU-symbolizer-output.json"
+    ],
+    "infra_step": true,
+    "name": "process result for QEMU.symbolize logs",
+    "stdin": "hello world!",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CLEANUP]/swarming_tmp_3/710/out",
+      "[CLEANUP]/test_results/710"
+    ],
+    "infra_step": true,
+    "name": "process result for QEMU.extract",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/test_results/710"
+    ],
+    "infra_step": true,
+    "name": "process result for QEMU.get extracted files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "process result for QEMU-(2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
+      "@@@STEP_LOG_END@symbolized log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/symbolize_tool",
+      "-llvm-symbolizer-restart-interval",
+      "2",
+      "-level",
+      "debug",
+      "-symbol-server",
+      "gs://fuchsia-infra-artifacts/debug",
+      "-symbol-cache",
+      "[CACHE]/symbol",
+      "-llvm-symbolizer",
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/llvm-symbolizer",
+      "-json-output",
+      "[CLEANUP]/profile-builder-QEMU-(2)-symbolizer-output.json"
+    ],
+    "infra_step": true,
+    "name": "process result for QEMU-(2).symbolize logs",
+    "stdin": "hello world!",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/test_results/810"
+    ],
+    "infra_step": true,
+    "name": "process result for QEMU-(2).create test results dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/minfs",
+      "[CLEANUP]/swarming_tmp_3/810/output.fs",
+      "cp",
+      "::",
+      "[CLEANUP]/test_results/810"
+    ],
+    "name": "process result for QEMU-(2).extract",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CLEANUP]/swarming_tmp_3/810/output.fs"
+    ],
+    "infra_step": true,
+    "name": "process result for QEMU-(2).remove output.fs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "listdir",
+      "[CLEANUP]/test_results/810"
+    ],
+    "infra_step": true,
+    "name": "process result for QEMU-(2).get extracted files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/covargs",
+      "-level",
+      "debug",
+      "-json-output",
+      "[CLEANUP]/covargs_tmp_4/covargs-output.json",
+      "-output-dir",
+      "[CLEANUP]/coverage",
+      "-llvm-profdata",
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/llvm_profdata",
+      "-llvm-cov",
+      "[CLEANUP]/test-orchestration-inputs_tmp_2/llvm_cov",
+      "-symbol-server",
+      "gs://fuchsia-infra-artifacts/debug",
+      "-symbol-cache",
+      "[CACHE]/symbol",
+      "-save-temps",
+      "[CLEANUP]/covargs_tmp_4",
+      "-report-dir",
+      "[CLEANUP]/metadata",
+      "-base",
+      "/b/s/w/ir/k/fuchsia",
+      "-summary",
+      "[CLEANUP]/test_results/710/summary.json",
+      "-summary",
+      "[CLEANUP]/test_results/810/summary.json",
+      "-symbolize-dump",
+      "[CLEANUP]/profile-builder-QEMU-symbolizer-output.json",
+      "-symbolize-dump",
+      "[CLEANUP]/profile-builder-QEMU-(2)-symbolizer-output.json"
+    ],
+    "name": "covargs",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@JSON file was missing or unreadable:@@@",
+      "@@@STEP_LOG_LINE@json.output[covargs-output.json] (read error)@  [CLEANUP]/covargs_tmp_4/covargs-output.json@@@",
+      "@@@STEP_LOG_END@json.output[covargs-output.json] (read error)@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/isolated_client/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-dirs",
+      "[CLEANUP]/covargs_tmp_4:."
+    ],
+    "infra_step": true,
+    "name": "isolate",
+    "~followup_annotations": [
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure gsutil"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd/gsutil",
+      "-ensure-file",
+      "infra/gsutil version:4.41",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure gsutil.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.41----\", @@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/gsutil\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "-o",
+      "GSUtil:parallel_process_count=8",
+      "-o",
+      "GSUtil:parallel_thread_count=1",
+      "-m",
+      "rsync",
+      "-r",
+      "-j",
+      "html",
+      "[CLEANUP]/coverage",
+      "gs://fuchsia-infra/builds/led/user_example.com/abc123/coverage"
+    ],
+    "infra_step": true,
+    "name": "upload coverage",
+    "~followup_annotations": [
+      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/fuchsia-infra/builds/led/user_example.com/abc123/coverage@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "coverage report",
+    "~followup_annotations": [
+      "@@@STEP_LINK@index.html@https://storage.googleapis.com/fuchsia-infra/builds/led/user_example.com/abc123/coverage/index.html@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-vpython-spec",
+      "RECIPE_MODULE[fuchsia::gsutil]/resources/gsutil.vpython",
+      "-u",
+      "[START_DIR]/cipd/gsutil/gsutil",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "-o",
+      "GSUtil:parallel_process_count=8",
+      "-o",
+      "GSUtil:parallel_thread_count=1",
+      "-m",
+      "rsync",
+      "-r",
+      "[CLEANUP]/metadata",
+      "gs://code-coverage-data/postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata"
+    ],
+    "infra_step": true,
+    "name": "upload report",
+    "~followup_annotations": [
+      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/code-coverage-data/postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata@@@",
+      "@@@SET_BUILD_PROPERTY@coverage_gs_bucket@\"code-coverage-data\"@@@",
+      "@@@SET_BUILD_PROPERTY@coverage_is_presubmit@false@@@",
+      "@@@SET_BUILD_PROPERTY@coverage_metadata_gs_path@\"postsubmit/fuchsia.googlesource.com/fuchsia/2d72510e447ab60a9728aeea2362d8be2cbd7789/ci/builder/8945511751514863184/metadata\"@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]

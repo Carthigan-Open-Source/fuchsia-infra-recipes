@@ -1849,7 +1849,13 @@
     "infra_step": true,
     "name": "upload coverage",
     "~followup_annotations": [
-      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/fuchsia-build/builds/8945511751514863184/coverage@@@",
+      "@@@STEP_LINK@gsutil.rsync@https://console.cloud.google.com/storage/browser/fuchsia-build/builds/8945511751514863184/coverage@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "coverage report",
+    "~followup_annotations": [
       "@@@STEP_LINK@index.html@https://storage.googleapis.com/fuchsia-build/builds/8945511751514863184/coverage/index.html@@@"
     ]
   },

@@ -25,6 +25,7 @@ COVARGS_LOG_LEVEL = 'debug'
 COVARGS_OUTPUT_JSON = 'covargs-output.json'
 CODE_COVERAGE_BUCKET = 'code-coverage-data'
 CODE_COVERAGE_PATH = '{type}/{host}/{project}/{change}/{bucket}/{builder}/{id}/metadata'
+COVERAGE_REPORT_NAME = 'index.html'
 
 SPECIAL_FAILURE_LOG_STRINGS = ('ZIRCON KERNEL PANIC', 'ZIRCON KERNEL OOPS',
                                'DEVICE SUSPEND TIMED OUT', 'ASSERT FAILED')
@@ -52,8 +53,6 @@ class FuchsiaTestResults(object):
       runtests (no ssh).
     api (RecipeApi): The api to use for accessing recipe modules from this
       object.
-    symbolizer_output (Path or None): The path to the symbolized log file
-      produced by running these tests.
   """
 
   from_fuchsia = attr.ib(type=bool)
@@ -346,27 +345,18 @@ class Task(BaseTask):
     attempt.test_results = None
 
     with self._api.step.nest(result.name) as presentation:
-      symbolizer_output = result.output_dir.join(self._api.symbolize.LOG)
       attempt.symbolizer_json_output = self._api.path['cleanup'].join(
           '%s-%d-%s' %
           (self.name, attempt.index, self._api.symbolize.OUTPUT_JSON))
       # Figure out what happened to the swarming task.
       if result.output:
-        # Fuchsia crashes have to be symbolized on the host.
-        if self._targets_fuchsia:
-          attempt.logs['symbolized log'] = self._api.symbolize(
-              symbolize_tool=self._symbolize_tool,
-              debug_symbol_url=self._debug_symbol_url,
-              llvm_symbolizer=self._llvm_symbolizer,
-              data=result.output,
-              symbolizer_output=symbolizer_output,
-              json_output=attempt.symbolizer_json_output,
-          )
-        # Non-Fuchsia should already be symbolized, and attempting to use
-        # the symbolizer may fail, if e.g. it was built on Mac and this is
-        # running on Linux.
-        else:
-          attempt.logs['symbolized log'] = result.output
+        attempt.logs['symbolized log'] = self._api.testing.symbolize_result(
+            task_result=result,
+            symbolize_tool=self._symbolize_tool,
+            debug_symbol_url=self._debug_symbol_url,
+            llvm_symbolizer=self._llvm_symbolizer,
+            json_output=attempt.symbolizer_json_output,
+        )
 
       special_failure = self._api.testing.match_special_failure(
           result.output, test_output=True)
@@ -404,7 +394,7 @@ class Task(BaseTask):
     # defer_results() scope.
     results_dir = self._api.testing.results_dir_on_host.join(result.id)
     # pylint: disable=protected-access
-    self._api.testing._extract_test_results(
+    self._api.testing.extract_test_results(
         step_name='extract',
         task_result=result,
         directory=results_dir,
@@ -486,18 +476,16 @@ class DeprecatedTask(BaseTask):
       attempt.task_outputs_link = result.isolated_outputs.url
 
     attempt.test_results = None
-    symbolizer_output = self._output_dir.join(self._api.symbolize.LOG)
     symbolizer_json_output = self._api.path['cleanup'].join(
         self._api.symbolize.OUTPUT_JSON)
 
     with self._api.step.nest('task results') as presentation:
       if result.output:
-        attempt.logs['symbolized log'] = self._api.symbolize(
+        attempt.logs['symbolized log'] = self._api.testing.symbolize_result(
+            task_result=result,
             symbolize_tool=self._symbolize_tool,
             debug_symbol_url=self._debug_symbol_url,
             llvm_symbolizer=self._llvm_symbolizer,
-            data=result.output,
-            symbolizer_output=symbolizer_output,
             json_output=symbolizer_json_output)
       failure_reason = self._analyze_task_result(result)
       if failure_reason:
@@ -526,15 +514,13 @@ class DeprecatedTask(BaseTask):
 
       test_results_dir = self._api.testing.results_dir_on_host.join(
           'target', result.id)
-      # _extract_test_results needs minfs_path to be set.
-      # This is kinda ugly. It'd be better to pass this in as an argument.
-      self._api.minfs.minfs_path = self._orchestration_inputs.minfs
-      self._api.testing._extract_test_results(
+      self._api.testing.extract_test_results(
           step_name='extract results',
           task_result=result,
           # Write test results to a subdirectory of |results_dir_on_host|
           # so as not to collide with host test results.
           directory=test_results_dir,
+          minfs_path=self._orchestration_inputs.minfs,
       )
 
     test_results = FuchsiaTestResults(
@@ -669,12 +655,17 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
   FuchsiaTestResults = FuchsiaTestResults
 
+  TEST_SUMMARY_JSON = TEST_SUMMARY_JSON
+
   def __init__(self, *args, **kwargs):
     super(FuchsiaTestApi, self).__init__(*args, **kwargs)
     self._swarming_retry_tasks = None
 
-  def process_coverage(self, covargs_path, test_results, debug_symbol_url,
-                       llvm_profdata, llvm_cov, gcs_bucket):
+  def process_coverage(self, covargs_path, summary_files,
+                       symbolizer_output_files, debug_symbol_url, llvm_profdata,
+                       llvm_cov, gcs_bucket):
+    # TODO(fxb/49473): Move this function to the coverage recipe once it is no
+    # longer being called by the fuchsia recipe.
     output_dir = self.m.path['cleanup'].join('coverage')
     report_dir = self.m.path['cleanup'].join('metadata')
     temp_dir = self.m.path.mkdtemp('covargs')
@@ -707,11 +698,10 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         '/b/s/w/ir/k/fuchsia',
     ]
 
-    for result in test_results:
-      cmd.extend([
-          '-summary', result.results_dir.join(TEST_SUMMARY_JSON),
-          '-symbolize-dump', result.symbolizer_json_output,
-      ])  # yapf: disable
+    for summary_file in summary_files:
+      cmd.extend(['-summary', summary_file])
+    for output_file in symbolizer_output_files:
+      cmd.extend(['-symbolize-dump', output_file])
 
     try:
       self.m.step('covargs', cmd)
@@ -725,20 +715,24 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
 
     # TODO: move this into gsutil module/deduplicate this with other GCS logic
     dst = 'builds/%s/coverage' % self.m.buildbucket_util.id
-    step_result = self.m.gsutil.rsync(
-        name='upload coverage',
-        src=output_dir,
-        bucket=gcs_bucket,
-        dst=dst,
-        recursive=True,
-        gzip_exts=['html'],
-        options={
-            'parallel_process_count': self.m.platform.cpu_count,
-            'parallel_thread_count': 1,
-        },
-        multithreaded=True)
-    step_result.presentation.links['index.html'] = self.m.gsutil._http_url(
-        gcs_bucket, self.m.gsutil.join(dst, 'index.html'), True)
+    try:
+      self.m.gsutil.rsync(
+          name='upload coverage',
+          src=output_dir,
+          bucket=gcs_bucket,
+          dst=dst,
+          recursive=True,
+          gzip_exts=['html'],
+          options={
+              'parallel_process_count': self.m.platform.cpu_count,
+              'parallel_thread_count': 1,
+          },
+          multithreaded=True)
+    finally:
+      coverage_report_step = self.m.step('coverage report', None)
+      link = self.m.gsutil._http_url(
+          gcs_bucket, self.m.gsutil.join(dst, COVERAGE_REPORT_NAME), True)
+      coverage_report_step.presentation.links[COVERAGE_REPORT_NAME] = link
 
     gitiles_commit = self.m.buildbucket.build.input.gitiles_commit
     if gitiles_commit.host and gitiles_commit.project and gitiles_commit.id:
@@ -768,6 +762,43 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
           'coverage_is_presubmit': False,
       })
 
+  def task_targets_fuchsia(self, task_result):
+    # Sharded tasks will have the OS environment in the task name.
+    # Deprecated tasks do not have the OS in the name, but they always target
+    # fuchsia, so this function should always return true.
+    name = task_result.name.lower()
+    return 'linux' not in name and 'mac' not in name
+
+  def symbolize_result(self, task_result, symbolize_tool, llvm_symbolizer,
+                       debug_symbol_url, json_output):
+    """Symbolizes the task_result output.
+
+    Args:
+      task_result (api.swarming.TaskResult): The task_result to symbolize the output for.
+      symbolize_tool (Path): The path to the symbolize tool.
+      llvm_symbolizer (Path): The path to the llvm_symbolizer tool.
+      debug_symbol_url (str): A GCS URL hosting debug symbols.
+      json_output (Path): The path to save the symbolizer json trigger
+        information to.
+
+    Returns:
+      Symbolizer output, split into lines.
+    """
+    if not self.task_targets_fuchsia(task_result):
+      # Non-Fuchsia should already be symbolized, and attempting to use
+      # the symbolizer may fail, if e.g. it was built on Mac and this is
+      # running on Linux.
+      return task_result.output
+
+    return self.m.symbolize(
+        symbolize_tool=symbolize_tool,
+        debug_symbol_url=debug_symbol_url,
+        llvm_symbolizer=llvm_symbolizer,
+        data=task_result.output,
+        symbolizer_output=task_result.output_dir.join(self.m.symbolize.LOG),
+        json_output=json_output,
+    )
+
   @property
   def results_dir_on_host(self):
     """The directory on host to which host and target test results will be written.
@@ -778,7 +809,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     """
     return self.m.path['cleanup'].join('test_results')
 
-  def _extract_test_results(self, step_name, task_result, directory=None):
+  def extract_test_results(self,
+                           step_name,
+                           task_result,
+                           directory=None,
+                           minfs_path=None):
     """Extracts test results from task_result.
 
     Args:
@@ -786,9 +821,11 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       task_result (api.swarming.TaskResult): The task result from which to extract
         the test results.
       directory (Path): The directory to extract the test results into.
+      minfs_path (Path): The path to the minfs tool.
     """
     if self.m.testing_requests.TEST_RESULTS_MINFS_NAME in task_result.outputs:
-      assert self.m.minfs.minfs_path, 'minfs path not set'
+      assert minfs_path, 'minfs path not set'
+      self.m.minfs.minfs_path = minfs_path
       test_results_path = task_result.outputs[
           self.m.testing_requests.TEST_RESULTS_MINFS_NAME]
       self.m.file.ensure_directory('create test results dir', directory)

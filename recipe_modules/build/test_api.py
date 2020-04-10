@@ -46,7 +46,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
 
     final_properties = {
         'target': target,
-        'variants': variants,
+        'variants': list(variants),
         'build_type': build_type,
         'product': product,
         'board': board,

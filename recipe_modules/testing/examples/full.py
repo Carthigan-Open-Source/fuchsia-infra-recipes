@@ -185,18 +185,25 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
 
   # Upload test results
   if upload_results:
+    summary_files = []
+    symbolizer_output_files = []
+
     for test_results in all_results:
       test_results.upload_results(
           gcs_bucket=gcs_bucket,
           upload_to_catapult=upload_to_catapult,
       )
 
+      if test_results.from_fuchsia:
+        summary_files.append(
+            test_results.results_dir.join(api.testing.TEST_SUMMARY_JSON))
+        symbolizer_output_files.append(test_results.symbolizer_json_output)
+
     if 'profile' in build_results.variants:
       api.testing.process_coverage(
           covargs_path=orchestration_inputs.covargs,
-          test_results=[
-              result for result in all_results if result.from_fuchsia
-          ],
+          summary_files=summary_files,
+          symbolizer_output_files=symbolizer_output_files,
           debug_symbol_url=api.artifacts.debug_symbol_url(),
           llvm_profdata=orchestration_inputs.llvm_profdata,
           llvm_cov=orchestration_inputs.llvm_cov,
