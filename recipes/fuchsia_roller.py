@@ -143,6 +143,16 @@ CQ-Do-Not-Cancel-Tryjobs: true"""
 COMMENT_FOOTERS = """Rolled-Repo: {repo}
 Rolled-Commits: {old}..{new}"""
 
+# If we're embedding the original commit message, prepend 'Original-' to lines
+# which begin with these tags.
+ESCAPE_TAGS = [
+    'Reviewed-by:', 'Reviewed-on:', 'Signed-off-by:', 'Acked-by:', 'CC:',
+    'Tested-by:', 'Commit-Queue:', 'Testability-Review:', 'API-Review:'
+]
+# If we're embedding the original commit message, remove lines which begin with
+# these tags.
+FILTER_TAGS = ['Change-Id:']
+
 
 def sso_to_https(remote):
   """Transform a url of SSO scheme to its associated https version """
@@ -195,14 +205,10 @@ def write_commit_message(api, roll_from_repo, import_from, old_rev, new_rev,
   api.gerrit.host = current_host
 
   # If we're rolling a single change, replace the roll header and body with
-  # the original change's commit message.
+  # a sanitized version of the original change's commit message.
   if len(log) == 1:
     message_lines = log[0]['message'].splitlines()
-    # Strip out Change-Ids so we don't confuse tools which scan for them.
-    # The true Change-Id is added by the auto_roller module.
-    message_lines = [
-        line for line in message_lines if not line.startswith('Change-Id:')
-    ]
+    message_lines = _sanitize_lines(message_lines)
     header, body = message_lines[0], '\n'.join(message_lines[1:])
   else:
     header = COMMIT_HEADER.format(
@@ -237,6 +243,20 @@ def write_commit_message(api, roll_from_repo, import_from, old_rev, new_rev,
       comment_footers=comment_footers,
   )
   return message
+
+
+def _sanitize_lines(lines):
+  """Sanitize lines of a commit message.
+
+  Prepend 'Original-' to lines which begin with ESCAPE_TAGS.
+  Filter out lines which begin with FILTER_TAGS.
+  """
+  return [
+      'Original-' + line if any((line.startswith(tag)
+                                 for tag in ESCAPE_TAGS)) else line
+      for line in lines
+      if not any((line.startswith(tag) for tag in FILTER_TAGS))
+  ]
 
 
 def _close_tree(api, tree_hostname, password, message):
@@ -525,7 +545,16 @@ def GenTests(api):
                      remote='https://fuchsia.googlesource.com/garnet',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
                      commit_divider='BEGIN_FOOTER') +
-      api.gitiles.log('log', 'A', n=1, add_change_id=True) + success_step_data +
+      api.gitiles.log('log', 'A', n=1, add_change_id=True,
+                      extra_footers={'Reviewed-by': 'reviewer@foo.com',
+                                     'Reviewed-on': 'reviewer@foo.com',
+                                     'Tested-by': 'tester@foo.com',
+                                     'Signed-off-by': 'signer@foo.com',
+                                     'CC': 'watcher@foo.com',
+                                     'Commit-Queue': 'committer@foo.com',
+                                     'Testability-Review': 'reviewer@foo.com',
+                                     'API-Review': 'reviewer@foo.com'}) +
+      success_step_data +
       api.jiri.read_manifest_element(api,
           manifest='manifest/garnet',
           element_name='zircon',
