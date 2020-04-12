@@ -146,8 +146,17 @@ Rolled-Commits: {old}..{new}"""
 # If we're embedding the original commit message, prepend 'Original-' to lines
 # which begin with these tags.
 ESCAPE_TAGS = [
-    'Reviewed-by:', 'Reviewed-on:', 'Signed-off-by:', 'Acked-by:', 'CC:',
-    'Tested-by:', 'Commit-Queue:', 'Testability-Review:', 'API-Review:'
+    'Reviewed-by:',
+    'Reviewed-on:',
+    'Signed-off-by:',
+    'Acked-by:',
+    'CC:',
+    'Tested-by:',
+    'Commit-Queue:',
+    'Testability-Review:',
+    'API-Review:',
+    'Bug:',
+    'Fixed:',
 ]
 # If we're embedding the original commit message, remove lines which begin with
 # these tags.
@@ -553,7 +562,9 @@ def GenTests(api):
                                      'CC': 'watcher@foo.com',
                                      'Commit-Queue': 'committer@foo.com',
                                      'Testability-Review': 'reviewer@foo.com',
-                                     'API-Review': 'reviewer@foo.com'}) +
+                                     'API-Review': 'reviewer@foo.com',
+                                     'Bug': '12345',
+                                     'Fixed': '12345'}) +
       success_step_data +
       api.jiri.read_manifest_element(api,
           manifest='manifest/garnet',
