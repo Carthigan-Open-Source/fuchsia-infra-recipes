@@ -302,7 +302,9 @@ class GNResults(object):
                   'type': 'tgz',
               },
           ])).json.output
-      self._archive_manifest = [entry for entry in all_entries if entry['type'] == 'tgz']
+      self._archive_manifest = [
+          entry for entry in all_entries if entry['type'] == 'tgz'
+      ]
 
     return self._archive_manifest
 
@@ -916,6 +918,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             gn_results,
             targets=(),
             zircon_targets=(),
+            path_targets=(),
             build_canonical_zircon_targets=True,
             build_images=False,
             image_filter=None,
@@ -934,6 +937,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
       gn_results (GNResults): GN gen results.
       targets (seq(str)): Fuchsia ninja targets.
       zircon_targets (seq(str)): Zircon ninja targets.
+      path_targets (seq(path)): Files to build as ninja targets.
       build_canonical_zircon_targets (bool): Whether to build the zircon ninja
         targets given in the fuchsia build 'instructions' of zircon.json.
       build_images (bool): Whether to build images within the GN graph.
@@ -968,12 +972,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           self.m.path.realpath(gn_results.fuchsia_build_dir.join(path)))
       if gn_results.zircon_build_dir.is_parent_of(abspath):
         zircon_targets.append(
-            os.path.relpath(
-                str(abspath),
-                str(gn_results.zircon_build_dir),
-            ))
+            self.m.path.relpath(abspath, gn_results.zircon_build_dir))
       else:
         targets.append(path)
+
+    for path in path_targets:  # pragma: nocover
+      append_target(path)
 
     if build_images:
       filtered_image_manifest = filter(image_filter, gn_results.image_manifest)

@@ -357,7 +357,8 @@ def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
 
     # ZBI tests may specify another image to be run as the QEMU kernel.
     # Ensure that it is built.
-    ninja_targets = ['bundles:infratools']
+    ninja_targets = set(['bundles:infratools'])
+    path_targets = set()
     qemu_kernels = {}
     for name, zbi_test in gn_results.zbi_tests.iteritems():
       device_types = zbi_test.get('device_types', ['QEMU'])
@@ -366,14 +367,14 @@ def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
           api.emu.is_emulator_type(device_type)
           for device_type in device_types):
         qemu_kernel = get_qemu_kernel(api, zbi_test, gn_results)
-        ninja_targets.append(qemu_kernel['path'])
+        path_targets.add(qemu_kernel['path'])
       qemu_kernels[name] = qemu_kernel
 
     # Remove duplicate QEMU kernel specifications.
-    ninja_targets = list(set(ninja_targets))
     api.build.ninja(
         gn_results=gn_results,
         targets=ninja_targets,
+        path_targets=path_targets,
         build_zbi_tests=True,
     )
 
@@ -461,7 +462,7 @@ def GenTests(api):
     return test
 
   for cpu in ['arm64', 'x64']:
-    zbi_test = api.build.mock_zbi_test(cpu)
+    zbi_test = api.build.mock_zbi_test(cpu, zircon=True)
     success_string = zbi_test['success_string']
     yield (
         test(cpu + '-pass', zbi_test, 'success', [success_string]) +
@@ -488,9 +489,11 @@ def GenTests(api):
     )  # yapf: disable
 
   for cpu in ['arm64', 'x64']:
-    zbi_test = api.build.mock_zbi_test(cpu, override=True)
-    success_string = zbi_test['success_string']
-    yield (
-        test(cpu + '-override', zbi_test, 'success', [success_string]) +
-        api.post_process(StatusSuccess)
-    )  # yapf: disable
+    for zircon in [True, False]:
+      zbi_test = api.build.mock_zbi_test(cpu, override=True, zircon=zircon)
+      success_string = zbi_test['success_string']
+      name = ('zircon-' if zircon else 'fuchsia-') + cpu + '-override'
+      yield (
+          test(name, zbi_test, 'success', [success_string]) +
+          api.post_process(StatusSuccess)
+      )  # yapf: disable

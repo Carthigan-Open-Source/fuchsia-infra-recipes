@@ -5,7 +5,8 @@
 from recipe_engine import recipe_test_api
 
 # A dummy option for a ZBI test to choose its own QEMU kernel to be used.
-QEMU_KERNEL_OVERRIDE_LABEL = '//build/images:qemu_kernel_override'
+QEMU_KERNEL_OVERRIDE_LABEL_FUCHSIA = '//build/images:qemu_kernel_override'
+QEMU_KERNEL_OVERRIDE_LABEL_ZIRCON = '//zircon/kernel:qemu_kernel_override'
 
 
 class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
@@ -139,13 +140,21 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             'bootserver_pave_zedboot': ['--zircona'],
         },
         {
-            # This entry is relevant to zbi_test.py in which mock_zbi_test below
-            # is used with override=True.
-            'name': 'qemu-kernel-override',
-            'path': 'multiboot-override.bin',
-            'type': 'kernel',
-            'label': QEMU_KERNEL_OVERRIDE_LABEL,
-        }
+            # This entry is relevant to zbi_test.py in which mock_zbi_test
+            # below is used with override=True.
+            'name': 'qemu-kernel-override-fuchsia',
+            'path': 'multiboot-override-fuchsia.bin',
+            'type': 'bin',
+            'label': QEMU_KERNEL_OVERRIDE_LABEL_FUCHSIA,
+        },
+        {
+            # This entry is relevant to zbi_test.py in which mock_zbi_test
+            # below is used with override=True.
+            'name': 'qemu-kernel-override-zircon',
+            'path': '../default.zircon/multiboot-override-zircon.bin',
+            'type': 'bin',
+            'label': QEMU_KERNEL_OVERRIDE_LABEL_ZIRCON,
+        },
     ])
 
   def mock_test_spec_manifest(self):
@@ -236,16 +245,18 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
     return self.m.testsharder.execute(
         step_name='create test shards', shards=shards)
 
-  def mock_zbi_test(self, target, override=False):
+  def mock_zbi_test(self, target, override=False, zircon=False):
     ret = {
         'cpu': target,
         'name': 'zbi-test-{}'.format(target),
         'type': 'zbi',
         'success_string': 'purple monkey dishwasher',
-        'path': '../default.zircon/zbi-test-{}.zbi'.format(target),
+        'path': 'zbi-test-{}.zbi'.format(target),
         'device_types': ['QEMU', 'AEMU', 'DEVICE_TYPE'],
         'timeout': 60,
     }
+    if zircon:
+      ret['path'] = '../default.zircon/' + ret['path']
     if override:  # pragma: no cover
-      ret['qemu_kernel_label'] = QEMU_KERNEL_OVERRIDE_LABEL
+      ret['qemu_kernel_label'] = QEMU_KERNEL_OVERRIDE_LABEL_ZIRCON if zircon else QEMU_KERNEL_OVERRIDE_LABEL_FUCHSIA
     return ret

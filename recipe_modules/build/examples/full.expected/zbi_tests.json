@@ -155,9 +155,15 @@
       "@@@STEP_LOG_LINE@json.output@  }, @@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"label\": \"//build/images:qemu_kernel_override\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"qemu-kernel-override\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"multiboot-override.bin\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"type\": \"kernel\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"qemu-kernel-override-fuchsia\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"multiboot-override-fuchsia.bin\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"type\": \"bin\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }, @@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"label\": \"//zircon/kernel:qemu_kernel_override\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"qemu-kernel-override-zircon\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/multiboot-override-zircon.bin\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"type\": \"bin\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -1801,7 +1807,7 @@
       "@@@STEP_LOG_LINE@json.output@      \"DEVICE_TYPE\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"zbi-test-arm64\", @@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"../default.zircon/zbi-test-arm64.zbi\", @@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"zbi-test-arm64.zbi\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"success_string\": \"purple monkey dishwasher\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"timeout\": 60, @@@",
       "@@@STEP_LOG_LINE@json.output@    \"type\": \"zbi\"@@@",
@@ -2996,8 +3002,7 @@
       "80",
       "//generated_header.h",
       "legacy-host_tests",
-      "manifest-$cpu",
-      "zbi-test-arm64.zbi"
+      "manifest-$cpu"
     ],
     "name": "ninja.zircon",
     "~followup_annotations": [
@@ -3019,7 +3024,8 @@
       "[START_DIR]/another/out",
       "-j",
       "80",
-      "//generated_fidl.json"
+      "//generated_fidl.json",
+      "zbi-test-arm64.zbi"
     ],
     "name": "ninja.fuchsia",
     "~followup_annotations": [

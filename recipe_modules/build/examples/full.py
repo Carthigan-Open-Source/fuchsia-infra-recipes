@@ -503,3 +503,12 @@ def GenTests(api):
       'read zbi test manifest',
       api.json.output([api.build.mock_zbi_test('arm64')]),
   )
+
+  yield api.build.test(
+      'zbi_tests_zircon',
+      properties=dict(build_generated_sources=True),
+  ) + api.step_data(
+      'read zbi test manifest',
+      api.json.output(
+          [api.build.mock_zbi_test('x64', override=True, zircon=True)]),
+  )
