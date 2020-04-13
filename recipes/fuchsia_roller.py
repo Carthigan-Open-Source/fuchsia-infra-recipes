@@ -133,6 +133,7 @@ COMMIT_MESSAGE = """[roll] Roll {header}
 {comment_footers}"""
 
 COMMIT_HEADER = """{project} {old}..{new} ({count} commits)"""
+SINGLE_COMMIT_HEADER = """{project} {original_header}"""
 
 CQ_TAGS = """Cq-Cl-Tag: roller-builder:{builder}
 Cq-Cl-Tag: roller-bid:{build_id}
@@ -220,7 +221,11 @@ def write_commit_message(api, roll_from_repo, import_from, old_rev, new_rev,
   if len(log) == 1:
     message_lines = log[0]['message'].splitlines()
     message_lines = _sanitize_lines(message_lines)
-    header, body = message_lines[0], '\n'.join(message_lines[1:])
+    header = SINGLE_COMMIT_HEADER.format(
+        project=import_from,
+        original_header=message_lines[0],
+    )
+    body = '\n'.join(message_lines[1:])
   else:
     header = COMMIT_HEADER.format(
         project=import_from,
