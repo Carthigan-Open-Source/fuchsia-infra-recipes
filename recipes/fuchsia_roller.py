@@ -146,8 +146,15 @@ Rolled-Commits: {old}..{new}"""
 # If we're embedding the original commit message, prepend 'Original-' to lines
 # which begin with these tags.
 ESCAPE_TAGS = [
-    'Reviewed-by:',
     'Reviewed-on:',
+    'Bug:',
+    'Fixed:',
+]
+# If we're embedding the original commit message, remove lines which contain
+# these tags.
+FILTER_TAGS = [
+    'Change-Id:',
+    'Reviewed-by:',
     'Signed-off-by:',
     'Acked-by:',
     'CC:',
@@ -155,12 +162,7 @@ ESCAPE_TAGS = [
     'Commit-Queue:',
     'Testability-Review:',
     'API-Review:',
-    'Bug:',
-    'Fixed:',
 ]
-# If we're embedding the original commit message, remove lines which begin with
-# these tags.
-FILTER_TAGS = ['Change-Id:']
 
 
 def sso_to_https(remote):
@@ -264,7 +266,7 @@ def _sanitize_lines(lines):
       'Original-' + line if any((line.startswith(tag)
                                  for tag in ESCAPE_TAGS)) else line
       for line in lines
-      if not any((line.startswith(tag) for tag in FILTER_TAGS))
+      if not any((tag in line for tag in FILTER_TAGS))
   ]
 
 
@@ -554,17 +556,18 @@ def GenTests(api):
                      remote='https://fuchsia.googlesource.com/garnet',
                      revision='fc4dc762688d2263b254208f444f5c0a4b91bc07',
                      commit_divider='BEGIN_FOOTER') +
-      api.gitiles.log('log', 'A', n=1, add_change_id=True,
-                      extra_footers={'Reviewed-by': 'reviewer@foo.com',
-                                     'Reviewed-on': 'reviewer@foo.com',
-                                     'Tested-by': 'tester@foo.com',
-                                     'Signed-off-by': 'signer@foo.com',
-                                     'CC': 'watcher@foo.com',
-                                     'Commit-Queue': 'committer@foo.com',
-                                     'Testability-Review': 'reviewer@foo.com',
-                                     'API-Review': 'reviewer@foo.com',
-                                     'Bug': '12345',
-                                     'Fixed': '12345'}) +
+      api.gitiles.log(
+          'log', 'A', n=1, add_change_id=True,
+          extra_footers={'Reviewed-by': 'reviewer@foo.com',
+                         'Reviewed-on': 'https://fuchsia-review.googlesource.com/garnet',
+                         'Tested-by': 'tester@foo.com',
+                         'Signed-off-by': 'signer@foo.com',
+                         'CC': 'watcher@foo.com',
+                         'Commit-Queue': 'committer@foo.com',
+                         'Testability-Review': 'reviewer@foo.com',
+                         'API-Review': 'reviewer@foo.com',
+                         'Bug': '12345',
+                         'Fixed': '12345'}) +
       success_step_data +
       api.jiri.read_manifest_element(api,
           manifest='manifest/garnet',
