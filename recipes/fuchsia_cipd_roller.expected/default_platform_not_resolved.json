@@ -287,7 +287,7 @@
       "git",
       "commit",
       "-m",
-      "[roll] Roll tools CIPD packages:\n\npkgM/${platform}\npkgN/${platform}\n\nFrom: [OLD_VERSION]\nTo: git_revision:a\n\nCq-Cl-Tag: roller-builder:tools-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
+      "[roll] Roll tools CIPD packages:\n\npkgM/${platform}\npkgN/${platform}\n\nFrom: [OLD_VERSION]\nTo: git_revision:a\n\n\nCq-Cl-Tag: roller-builder:tools-roller\nCq-Cl-Tag: roller-bid:8945511751514863184\nCQ-Do-Not-Cancel-Tryjobs: true\nChange-Id: Iabc1abc1abc1abc1abc1abc1abc1abc1abc1abc1\n",
       "-a"
     ],
     "cwd": "[START_DIR]/integration",

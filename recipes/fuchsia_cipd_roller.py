@@ -71,6 +71,12 @@ PROPERTIES = {
             default=False,
             help='Whether to dry-run the auto-roller (CQ+1 and abandon the change)'
         ),
+    'commit_divider':
+        Property(
+            kind=str,
+            default='',
+            help='Line of text to divide the commit header and body from the footers',
+        ),
     'tag':
         Property(
             kind=str,
@@ -103,6 +109,7 @@ COMMIT_MESSAGE = """[roll] Roll {roller} CIPD packages:
 From: {old_version}
 To: {version}
 {multiply}
+{divider}
 Cq-Cl-Tag: roller-builder:{builder}
 Cq-Cl-Tag: roller-bid:{build_id}
 CQ-Do-Not-Cancel-Tryjobs: true"""
@@ -281,8 +288,8 @@ def _append_urls(packages, old_version, new_version):
 
 def RunSteps(api, project, manifest, remote, import_in, packages,
              packages_requiring_ref, debug_symbol_attribute,
-             debug_symbol_gcs_paths, lockfiles, dry_run, tag, ref, owners,
-             test_multipliers):
+             debug_symbol_gcs_paths, lockfiles, dry_run, commit_divider, tag,
+             ref, owners, test_multipliers):
   assert set(packages_requiring_ref).issubset(packages), (
       '`packages_requiring_ref` must be a subset of `packages`')
 
@@ -355,6 +362,7 @@ def RunSteps(api, project, manifest, remote, import_in, packages,
         builder=api.buildbucket.builder_name,
         build_id=api.buildbucket_util.id,
         multiply=multiply,
+        divider=commit_divider,
     )
 
     # Land the changes.
@@ -398,6 +406,7 @@ def GenTests(api):
       packages=default_packages,
       lockfiles=default_lockfiles,
       owners=['nobody@google.com', 'noreply@google.com'],
+      commit_divider='BEGIN_FOOTER',
   )
 
   debug_symbols_properties = api.properties(
