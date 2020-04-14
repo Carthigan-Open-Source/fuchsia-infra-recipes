@@ -108,15 +108,18 @@ class Task(swarming_retry_api.TriggeredTask):
   def _create_emu_request(self):
     isolate_tree = self._api.file.symlink_tree(
         root=self._api.path.mkdtemp('isolate'))
-    isolate_tree.register_link(
-        target=self._gn_results.fuchsia_build_dir.join(self._zbi_test['path']),
-        linkname=isolate_tree.root.join(
-            self._api.path.basename(self._zbi_test['path'])))
 
-    isolate_tree.register_link(
-        target=self._gn_results.fuchsia_build_dir.join(
-            self._qemu_kernel['path']),
-        linkname=isolate_tree.root.join(self._qemu_kernel['path']))
+    # The follow images might be coming from zircon build and thus be given at
+    # relative paths that leave the fuchsia build directory. This will not make
+    # sense when we translate these paths over to the test task, so we link
+    # these entries into the root of isolate tree to ensure that these paths
+    # remain sensible in any case.
+    for img in [self._zbi_test, self._qemu_kernel]:
+      new_path = self._api.path.basename(img['path'])
+      isolate_tree.register_link(
+          target=self._gn_results.fuchsia_build_dir.join(img['path']),
+          linkname=isolate_tree.root.join(new_path))
+      img['path'] = new_path
 
     isolate_tree.register_link(
         target=self._gn_results.tool('botanist', self._target_cpu),
@@ -126,7 +129,6 @@ class Task(swarming_retry_api.TriggeredTask):
 
     # TODO(IN-1420) botanist expects test to be named 'zircon-a'
     self._zbi_test['name'] = 'zircon-a'
-    self._zbi_test['path'] = self._api.path.basename(self._zbi_test['path'])
     # botanist uses 'type' + 'name' to identify images. 'type' cannot be empty
     self._zbi_test['type'] = 'zbi'
 
@@ -320,9 +322,10 @@ def get_qemu_kernel(api, zbi_test, gn_results):
           precisely one with the name of %s must exist' %
         (zbi_test['name'], QEMU_KERNEL_NAME))
   qemu_kernel = copy.deepcopy(options[0])
-  # We override the name in the metadata as botanist explicitly looks for an
-  # image of name |QEMU_KERNEL_NAME| to start a QEMU instance.
+  # We override  the metadata as botanist explicitly looks for an
+  # image of name |QEMU_KERNEL_NAME| and type |kernel| to start a QEMU instance.
   qemu_kernel['name'] = QEMU_KERNEL_NAME
+  qemu_kernel['type'] = 'kernel'
   return qemu_kernel
 
 
@@ -394,7 +397,10 @@ def RunSteps(api, manifest, remote, target_cpu, variants, allowed_device_types):
                 api,
                 name=task_name,
                 zbi_test=zbi_test,
-                qemu_kernel=qemu_kernels[name],
+                # Copy, as the same qemu_kernel object might be shared between
+                # two emulator device types, and both task requests might need
+                # to modify the object.
+                qemu_kernel=copy.deepcopy(qemu_kernels[name]),
                 checkout_root=checkout.root_dir,
                 gn_results=gn_results,
                 target_cpu=target_cpu,
