@@ -305,6 +305,10 @@ class _TaskRequester(object):
             build_results, '--vbmetaa'),
         BOOTLOADER_PATH=self._get_catalyst_image_path(build_results,
                                                       '--bootloader'),
+        BOOTSERVER_PATH=self._api.path.basename(
+            build_results.tool('bootserver_new')),
+        IMAGE_MANIFEST_PATH='%s/%s' %
+        (self._api.artifacts.image_url(), IMAGES_JSON),
     )
     # For some reason, empty string environment variables sent to the swarming
     # API get interpreted as null and rejected. So don't bother sending them to
