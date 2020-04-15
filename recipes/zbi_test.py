@@ -177,9 +177,7 @@ class Task(swarming_retry_api.TriggeredTask):
           # forwards to a socket; it will exit(0) if it sees it or else it
           # will time out and fail.
           './seriallistener',
-          # TODO: make *this* the timeout that ZBI tests choose, as opposed to
-          # the task's execution timeout.
-          '-timeout', '5m',
+          '-timeout', '%ss' % zbi_test.get('timeout', TEST_EXECUTION_TIMEOUT_SECS),
           # If of emulator_type, then we are already redirecting serial to
           # stdout. Do not double redirect.
           '-stdout=%s' % (not is_emu_type),
@@ -201,14 +199,13 @@ class Task(swarming_retry_api.TriggeredTask):
         'test_environment_name': env_name,
         'variants': variants,
     }
-    timeout = zbi_test.get('timeout', TEST_EXECUTION_TIMEOUT_SECS)
     request = api.swarming.task_request().with_name(self.name).with_tags(
         api.testing_requests.create_swarming_tags(tags))
     self._request = request.with_slice(0, request[0].
         with_command(cmd).
         with_isolated(isolated_hash).
         with_dimensions(**dimensions).
-        with_execution_timeout_secs(timeout).
+        with_execution_timeout_secs(TEST_EXECUTION_TIMEOUT_SECS).
         with_expiration_secs(TEST_EXPIRATION_TIMEOUT_SECS).
         with_io_timeout_secs(TEST_IO_TIMEOUT_SECS).
         with_cipd_ensure_file(ensure_file).
