@@ -1728,7 +1728,28 @@
   },
   {
     "cmd": [],
-    "name": "convert results to perfcompare directory layout"
+    "name": "convert results to perfcompare directory layout",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@perfcompare_dataset_hash@\"[dummy hash]\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0777",
+      "[CLEANUP]/perf_dataset"
+    ],
+    "infra_step": true,
+    "name": "convert results to perfcompare directory layout.make directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [],
@@ -1747,7 +1768,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/perf_results_without_cl/by_boot"
+      "[CLEANUP]/perf_dataset/without_cl/by_boot"
     ],
     "infra_step": true,
     "name": "convert results to perfcompare directory layout.convert results for \"without_cl\" revision.make results directory",
@@ -1764,7 +1785,7 @@
       "/path/to/tmp/json",
       "copytree",
       "[CLEANUP]/swarming_tmp_6/611",
-      "[CLEANUP]/perf_results_without_cl/by_boot/boot000000"
+      "[CLEANUP]/perf_dataset/without_cl/by_boot/boot000000"
     ],
     "infra_step": true,
     "name": "convert results to perfcompare directory layout.convert results for \"without_cl\" revision.copy perf test results",
@@ -1789,7 +1810,7 @@
       "ensure-directory",
       "--mode",
       "0777",
-      "[CLEANUP]/perf_results_with_cl/by_boot"
+      "[CLEANUP]/perf_dataset/with_cl/by_boot"
     ],
     "infra_step": true,
     "name": "convert results to perfcompare directory layout.convert results for \"with_cl\" revision.make results directory",
@@ -1806,7 +1827,7 @@
       "/path/to/tmp/json",
       "copytree",
       "[CLEANUP]/swarming_tmp_4/610",
-      "[CLEANUP]/perf_results_with_cl/by_boot/boot000000"
+      "[CLEANUP]/perf_dataset/with_cl/by_boot/boot000000"
     ],
     "infra_step": true,
     "name": "convert results to perfcompare directory layout.convert results for \"with_cl\" revision.copy perf test results",
@@ -1816,12 +1837,33 @@
   },
   {
     "cmd": [
+      "[CACHE]/isolated_client/isolated",
+      "archive",
+      "-verbose",
+      "-isolate-server",
+      "https://example.isolateserver.appspot.com",
+      "-namespace",
+      "default-gzip",
+      "-dump-hash",
+      "/path/to/tmp/",
+      "-dirs",
+      "[CLEANUP]/perf_dataset:."
+    ],
+    "infra_step": true,
+    "name": "convert results to perfcompare directory layout.isolate",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@isolated UI@https://example.isolateserver.appspot.com/browse?namespace=default-gzip&hash=%5Bdummy+hash%5D@@@"
+    ]
+  },
+  {
+    "cmd": [
       "python",
       "-u",
       "[CLEANUP]/test-orchestration-inputs_tmp_2/perfcompare/perfcompare.py",
       "compare_perf",
-      "[CLEANUP]/perf_results_without_cl",
-      "[CLEANUP]/perf_results_with_cl"
+      "[CLEANUP]/perf_dataset/without_cl",
+      "[CLEANUP]/perf_dataset/with_cl"
     ],
     "name": "compare perf test results without and with CL"
   },

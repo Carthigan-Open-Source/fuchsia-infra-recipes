@@ -280,11 +280,23 @@ def collect_test_orchestration_inputs(api, build_props, without_cl):
 
 def compare_performance_results(api, perfcompare_tool_dir, results_without_cl,
                                 results_with_cl):
-  with api.step.nest('convert results to perfcompare directory layout'):
+  with api.step.nest(
+      'convert results to perfcompare directory layout') as presentation:
+    dest_dir = api.path['cleanup'].join('perf_dataset')
+    api.file.ensure_directory('make directory', dest_dir)
     dir_args = [
-        make_perfcompare_dataset_dir(api, results_without_cl, 'without_cl'),
-        make_perfcompare_dataset_dir(api, results_with_cl, 'with_cl'),
+        make_perfcompare_dataset_dir(api, dest_dir, results_without_cl,
+                                     'without_cl'),
+        make_perfcompare_dataset_dir(api, dest_dir, results_with_cl, 'with_cl'),
     ]
+    # Upload the with/without-CL dataset to Isolate so that it can be
+    # easily downloaded for further analysis.  The cost of this should be
+    # low because Isolate uses share-by-hash (it is content-addressed) and
+    # the individual files already came from Isolate.
+    isolated = api.isolated.isolated(dest_dir)
+    isolated.add_dir(dest_dir)
+    dataset_hash = isolated.archive('isolate')
+    presentation.properties['perfcompare_dataset_hash'] = dataset_hash
   api.python('compare perf test results without and with CL',
              perfcompare_tool_dir.join('perfcompare.py'),
              ['compare_perf'] + dir_args)
@@ -292,10 +304,10 @@ def compare_performance_results(api, perfcompare_tool_dir, results_without_cl,
 
 # Convert test results into the directory layout accepted by the
 # perfcompare.py tool for a multi-boot dataset.
-def make_perfcompare_dataset_dir(api, all_results, with_or_without_cl):
-  dest_parent_dir = api.path['cleanup']
+def make_perfcompare_dataset_dir(api, dest_parent_dir, all_results,
+                                 with_or_without_cl):
   with api.step.nest('convert results for "%s" revision' % with_or_without_cl):
-    dest_dir = dest_parent_dir.join('perf_results_%s' % with_or_without_cl)
+    dest_dir = dest_parent_dir.join(with_or_without_cl)
     by_boot_dir = dest_dir.join('by_boot')
     api.file.ensure_directory('make results directory', by_boot_dir)
     for boot_idx, test_results in enumerate(all_results):
