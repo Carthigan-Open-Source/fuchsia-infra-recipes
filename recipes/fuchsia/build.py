@@ -106,6 +106,7 @@ def RunSteps(api, parent_id, spec_remote, spec_revision, perfcompare):
 
   # We can only derive repo from buildbucket when triggered in CI or CQ;
   # validate the checkout then.
+  repo_path = None
   if bb_input.gerrit_changes or bb_input.gitiles_commit.project:
     if bb_input.gerrit_changes:
       project = bb_input.gerrit_changes[0].project
@@ -119,6 +120,13 @@ def RunSteps(api, parent_id, spec_remote, spec_revision, perfcompare):
                                  'verify-fidl-libraries.py'),
           args=['--repo', repo_path],
       )
+
+  if perfcompare:
+    # Do sanity checks to catch problems before doing the build.
+    assert bb_input.gerrit_changes, ('perfcompare mode is for CQ builds only,'
+                                     ' not CI: no Gerrit changes found')
+    assert repo_path, ('Unable to find the path of the Git repo that'
+                       ' the CL applies to for perfcompare mode')
 
   # Build infratools.
   spec.build.universe_packages.append('//bundles:infratools')
@@ -135,12 +143,17 @@ def RunSteps(api, parent_id, spec_remote, spec_revision, perfcompare):
       without_cl=False)
   if perfcompare:
     with api.step.nest('build without CL'):
-      # This invocation assumes that the CL is for the Git repo at
-      # checkout.root_dir, which is usually fuchsia.git.
-      # TODO(mseaborn): Make this work for CLs for other repos.
-      with api.context(cwd=checkout.root_dir):
-        api.git(
-            'checkout', 'HEAD^', name='git checkout of "without CL" revision')
+      # Unapply the topmost Git commit that was applied from Gerrit.  If
+      # the CQ is testing a stack of multiple CLs from Gerrit, the other
+      # CLs are left applied.
+      # TODO(mseaborn): This does not handle cases where the CL changed
+      # Jiri manifest files or contained a patches.json file.
+      api.git(
+          '-C',
+          repo_path,
+          'checkout',
+          'HEAD^',
+          name='git checkout of "without CL" revision')
       run_build_steps(
           api,
           spec,

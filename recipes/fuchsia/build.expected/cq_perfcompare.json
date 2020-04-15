@@ -2718,10 +2718,11 @@
   {
     "cmd": [
       "git",
+      "-C",
+      "path/to/third_party/example_repo",
       "checkout",
       "HEAD^"
     ],
-    "cwd": "[START_DIR]/fuchsia",
     "name": "build without CL.git checkout of \"without CL\" revision",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
