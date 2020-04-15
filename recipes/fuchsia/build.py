@@ -476,8 +476,11 @@ def GenTests(api):
   test = (
       api.checkout.test('cq_perfcompare', tryjob=True) +
       api.build.test('default', tryjob=True) + spec_data(run_tests=True) +
-      api.buildbucket.try_build(git_repo=spec_remote) +
-      api.build_input_resolver.set_gerrit_branch('master') +
+      api.buildbucket.try_build(
+          # Use an example repo that is different from integration.git
+          # (which is still used for spec files).
+          git_repo='https://fuchsia.googlesource.com/third_party/example_repo')
+      + api.build_input_resolver.set_gerrit_branch('master') +
       default_gitiles_refs_steps +
       api.properties(perfcompare=True, **properties))
   test.step_data['build without CL.create test shards'] = \
