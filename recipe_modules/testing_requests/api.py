@@ -181,6 +181,12 @@ class _TaskRequester(object):
             'cpu': 8,
             'memory': 8192,
             'kvm': True,
+            # Is a directive to run the QEMU process in a way in which we can
+            # synthesize a 'serial device'. We need only do this in the bringup
+            # case, this being used for executing tests at that level;
+            # restriction to the minimal case is especially important as this
+            # mode shows tendencies to slow certain processes down.
+            'serial': not self._pave,
         }]
 
         if shard.device_type == 'AEMU':

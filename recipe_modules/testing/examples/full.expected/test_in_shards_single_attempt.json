@@ -1331,7 +1331,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"target\": \"arm64\", \n    \"kvm\": true, \n    \"memory\": 8192, \n    \"path\": \"./qemu/bin\", \n    \"type\": \"qemu\", \n    \"cpu\": 8\n  }\n]",
+      "[\n  {\n    \"target\": \"arm64\", \n    \"kvm\": true, \n    \"memory\": 8192, \n    \"path\": \"./qemu/bin\", \n    \"serial\": false, \n    \"type\": \"qemu\", \n    \"cpu\": 8\n  }\n]",
       "[CLEANUP]/isolate_tmp_1/qemu.json"
     ],
     "infra_step": true,
@@ -1344,6 +1344,7 @@
       "@@@STEP_LOG_LINE@qemu.json@    \"kvm\": true, @@@",
       "@@@STEP_LOG_LINE@qemu.json@    \"memory\": 8192, @@@",
       "@@@STEP_LOG_LINE@qemu.json@    \"path\": \"./qemu/bin\", @@@",
+      "@@@STEP_LOG_LINE@qemu.json@    \"serial\": false, @@@",
       "@@@STEP_LOG_LINE@qemu.json@    \"type\": \"qemu\", @@@",
       "@@@STEP_LOG_LINE@qemu.json@    \"cpu\": 8@@@",
       "@@@STEP_LOG_LINE@qemu.json@  }@@@",
