@@ -139,14 +139,8 @@ def RunSteps(api, child_build_id, spec_remote, perfcompare, boots_per_revision):
     with api.step.nest('test without CL'):
       results_without_cl = run_test_steps(api, orchestration_inputs_without_cl,
                                           spec, runs_per_shard)
-    with api.step.nest('convert results to perfcompare directory layout'):
-      dir_args = [
-          make_perfcompare_dataset_dir(api, results_without_cl, 'without_cl'),
-          make_perfcompare_dataset_dir(api, results_with_cl, 'with_cl'),
-      ]
-    api.python('compare perf test results without and with CL',
-               orchestration_inputs.perfcompare.join('perfcompare.py'),
-               ['compare_perf'] + dir_args)
+    compare_performance_results(api, orchestration_inputs.perfcompare,
+                                results_without_cl, results_with_cl)
 
 
 def run_build_steps(api, presentation, child_build_id, spec_revision,
@@ -282,6 +276,18 @@ def collect_test_orchestration_inputs(api, build_props, without_cl):
     raise api.step.StepFailure('no `%s` property found' % prop_name)
   return api.build.TestOrchestrationInputs.download(
       api, orchestration_inputs_hash), orchestration_inputs_hash
+
+
+def compare_performance_results(api, perfcompare_tool_dir, results_without_cl,
+                                results_with_cl):
+  with api.step.nest('convert results to perfcompare directory layout'):
+    dir_args = [
+        make_perfcompare_dataset_dir(api, results_without_cl, 'without_cl'),
+        make_perfcompare_dataset_dir(api, results_with_cl, 'with_cl'),
+    ]
+  api.python('compare perf test results without and with CL',
+             perfcompare_tool_dir.join('perfcompare.py'),
+             ['compare_perf'] + dir_args)
 
 
 # Convert test results into the directory layout accepted by the
