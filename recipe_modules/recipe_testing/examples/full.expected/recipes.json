@@ -293,7 +293,7 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "name": "get builders.fuchsia/try/recipes.led edit-cr-cl",
-    "stdin": "{\"job_slices\": [{\"userland\": {\"recipe_properties\": {\"recipe\": \"recipes\"}}}], \"top_level\": {\"name\": \"recipes-cq:fuchsia/try/recipes\"}}",
+    "stdin": "{\"job_slices\": [{\"userland\": {\"recipe_properties\": {\"recipe\": \"recipes\"}}}], \"top_level\": {\"name\": \"led: bb-1-fuchsia/try/recipes\"}}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",

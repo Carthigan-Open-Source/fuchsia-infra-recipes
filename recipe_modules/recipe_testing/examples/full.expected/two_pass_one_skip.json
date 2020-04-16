@@ -542,7 +542,7 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "name": "get builders.fuchsia/try/fuchsia-arm64-debug.led edit-cr-cl",
-    "stdin": "{\"job_slices\": [{\"userland\": {\"recipe_properties\": {\"recipe\": \"fuchsia\"}}}], \"top_level\": {\"name\": \"recipes-cq:fuchsia/try/fuchsia-arm64-debug\"}}",
+    "stdin": "{\"job_slices\": [{\"userland\": {\"recipe_properties\": {\"recipe\": \"fuchsia\"}}}], \"top_level\": {\"name\": \"led: bb-1-fuchsia/try/fuchsia-arm64-debug\"}}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
@@ -620,7 +620,7 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "name": "get builders.fuchsia/try/fuchsia-x64-debug.led edit-cr-cl",
-    "stdin": "{\"job_slices\": [{\"userland\": {\"recipe_properties\": {\"recipe\": \"fuchsia\"}}}], \"top_level\": {\"name\": \"recipes-cq:fuchsia/try/fuchsia-x64-debug\"}}",
+    "stdin": "{\"job_slices\": [{\"userland\": {\"recipe_properties\": {\"recipe\": \"fuchsia\"}}}], \"top_level\": {\"name\": \"led: bb-1-fuchsia/try/fuchsia-x64-debug\"}}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
