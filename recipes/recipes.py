@@ -41,7 +41,7 @@ PROPERTIES = {
 # actually does. In that case alter the recipes build to run on a specific
 # CL that modifies the cobalt recipe alone. (The cobalt build usually
 # takes less than 10 minutes.)
-SELFTEST_CL = 'https://fuchsia-review.googlesource.com/c/303171'
+SELFTEST_CL = 'https://fuchsia-review.googlesource.com/c/infra/recipes/+/303171'
 
 
 def RunSteps(api, project, manifest, remote, unittest_only):

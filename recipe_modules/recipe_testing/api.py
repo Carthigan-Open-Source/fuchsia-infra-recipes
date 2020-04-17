@@ -167,7 +167,8 @@ class RecipeTestingApi(recipe_api.RecipeApi):
       # Setting the CL to a more recent CL helps avoid rebase errors, but if
       # unable to find a recent CL, keep the original. It usually works.
       if cl_id:
-        build.include_cl('https://%s/c/%d' % (orig_cl.host, cl_id))
+        url = 'https://%s/c/%s/+/%d' % (orig_cl.host, orig_cl.project, cl_id)
+        build.include_cl(url)
 
     return build
 

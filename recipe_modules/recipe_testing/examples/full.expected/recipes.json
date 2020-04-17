@@ -289,7 +289,7 @@
     "cmd": [
       "[CACHE]/led/led",
       "edit-cr-cl",
-      "https://fuchsia-review.googlesource.com/c/123456"
+      "https://fuchsia-review.googlesource.com/c/fuchsia/+/123456"
     ],
     "cwd": "[START_DIR]/recipe_path",
     "name": "get builders.fuchsia/try/recipes.led edit-cr-cl",

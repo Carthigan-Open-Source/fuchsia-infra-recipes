@@ -538,7 +538,7 @@
     "cmd": [
       "[CACHE]/led/led",
       "edit-cr-cl",
-      "https://fuchsia-review.googlesource.com/c/12345"
+      "https://fuchsia-review.googlesource.com/c/fuchsia/+/12345"
     ],
     "cwd": "[START_DIR]/recipe_path",
     "name": "get builders.fuchsia/try/fuchsia-arm64-debug.led edit-cr-cl",
@@ -616,7 +616,7 @@
     "cmd": [
       "[CACHE]/led/led",
       "edit-cr-cl",
-      "https://fuchsia-review.googlesource.com/c/12345"
+      "https://fuchsia-review.googlesource.com/c/fuchsia/+/12345"
     ],
     "cwd": "[START_DIR]/recipe_path",
     "name": "get builders.fuchsia/try/fuchsia-x64-debug.led edit-cr-cl",

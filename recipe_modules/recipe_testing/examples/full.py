@@ -28,7 +28,7 @@ def RunSteps(api):  # pylint: disable=invalid-name
   api.recipe_testing.run_lint(recipes_path, whitelist=r'allowed_module')
   api.recipe_testing.run_unit_tests(recipes_path)
 
-  selftest_cl = 'https://fuchsia-review.googlesource.com/c/123456'
+  selftest_cl = 'https://fuchsia-review.googlesource.com/c/fuchsia/+/123456'
   api.recipe_testing.run_led_tests(recipes_path, selftest_cl)
 
 
