@@ -245,8 +245,6 @@ class LedTask(Task):
 class RetrySwarmingApi(recipe_api.RecipeApi):
   """Launch and retry swarming jobs until they pass or we hit max attempts."""
 
-  DEFAULT_MAX_ATTEMPTS = DEFAULT_MAX_ATTEMPTS
-
   Task = Task  # pylint: disable=invalid-name
   LedTask = LedTask  # pylint: disable=invalid-name
   TriggeredTask = TriggeredTask  # pylint: disable=invalid-name
