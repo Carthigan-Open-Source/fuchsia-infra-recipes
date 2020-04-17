@@ -198,6 +198,10 @@ message Fuchsia {
     int32 max_shard_size = 11;
 
     // Maximum number of attempts to make for each individual test or shard.
+    // 1 means that tests will not be retried if they fail.
+    //
+    // If this protobuf field is 0 (the default for this field), the recipe
+    // will use a non-zero default for the maximum number of attempts.
     int32 max_attempts = 12;
 
     // Timeout for collect() calls when using swarming_retry.
