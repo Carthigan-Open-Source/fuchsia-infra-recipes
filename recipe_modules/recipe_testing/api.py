@@ -21,6 +21,11 @@ class Build(swarming_retry_api.LedTask):
     self._led_data = self._led_data.then('edit-recipe-bundle')
 
 
+def led_task_name(builder):
+  """Returns the name to use for the led swarming task for the builder."""
+  return 'recipes-cq:%s' % builder
+
+
 class RecipeTestingApi(recipe_api.RecipeApi):
   """API for running tests and processing test results."""
 
@@ -156,7 +161,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
   def _create_led_build(self, orig_build, selftest_cl):
     builder = orig_build.builder.builder
     led_data = self.m.led('get-build', orig_build.id)
-    # TODO(fxb/50210): set name after new led rollout is complete.
+    led_data = led_data.then('edit', '-name', led_task_name(builder))
     build = Build(api=self.m, name=builder, led_data=led_data)
 
     if orig_build.infra.recipe.name == 'recipes':

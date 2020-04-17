@@ -369,18 +369,28 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"job_slices\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"userland\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"recipe_properties\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@          \"recipe\": \"fuchsia\"@@@",
-      "@@@STEP_LOG_LINE@json.output@        }@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ], @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"top_level\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"led: bb-1-fuchsia/try/fuchsia-arm64-debug\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"bb_id\": 37, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"recipe\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/led/led",
+      "edit",
+      "-name",
+      "recipes-cq:fuchsia/try/fuchsia-arm64-debug"
+    ],
+    "cwd": "[START_DIR]/recipe_path",
+    "name": "get builders.fuchsia/try/fuchsia-arm64-debug.led edit",
+    "stdin": "{\"bb_id\": 37, \"recipe\": \"fuchsia\"}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"bb_id\": 37, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"name\": \"recipes-cq:fuchsia/try/fuchsia-arm64-debug\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"recipe\": \"fuchsia\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -488,18 +498,28 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"job_slices\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"userland\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"recipe_properties\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@          \"recipe\": \"fuchsia\"@@@",
-      "@@@STEP_LOG_LINE@json.output@        }@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ], @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"top_level\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"led: bb-1-fuchsia/try/fuchsia-x64-debug\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"bb_id\": 37, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"recipe\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/led/led",
+      "edit",
+      "-name",
+      "recipes-cq:fuchsia/try/fuchsia-x64-debug"
+    ],
+    "cwd": "[START_DIR]/recipe_path",
+    "name": "get builders.fuchsia/try/fuchsia-x64-debug.led edit",
+    "stdin": "{\"bb_id\": 37, \"recipe\": \"fuchsia\"}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"bb_id\": 37, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"name\": \"recipes-cq:fuchsia/try/fuchsia-x64-debug\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"recipe\": \"fuchsia\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -522,7 +542,7 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "name": "configure builds.fuchsia/try/fuchsia-arm64-debug.led edit-recipe-bundle",
-    "stdin": "{\"job_slices\": [{\"userland\": {\"recipe_properties\": {\"recipe\": \"fuchsia\"}}}], \"top_level\": {\"name\": \"led: bb-1-fuchsia/try/fuchsia-arm64-debug\"}}",
+    "stdin": "{\"bb_id\": 37, \"name\": \"recipes-cq:fuchsia/try/fuchsia-arm64-debug\", \"recipe\": \"fuchsia\"}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",
@@ -544,7 +564,7 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "name": "configure builds.fuchsia/try/fuchsia-x64-debug.led edit-recipe-bundle",
-    "stdin": "{\"job_slices\": [{\"userland\": {\"recipe_properties\": {\"recipe\": \"fuchsia\"}}}], \"top_level\": {\"name\": \"led: bb-1-fuchsia/try/fuchsia-x64-debug\"}}",
+    "stdin": "{\"bb_id\": 37, \"name\": \"recipes-cq:fuchsia/try/fuchsia-x64-debug\", \"recipe\": \"fuchsia\"}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",

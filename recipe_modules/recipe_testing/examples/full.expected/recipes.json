@@ -269,18 +269,28 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"job_slices\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@    {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"userland\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"recipe_properties\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@          \"recipe\": \"recipes\"@@@",
-      "@@@STEP_LOG_LINE@json.output@        }@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ], @@@",
-      "@@@STEP_LOG_LINE@json.output@  \"top_level\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"led: bb-1-fuchsia/try/recipes\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"bb_id\": 37, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"recipe\": \"recipes\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CACHE]/led/led",
+      "edit",
+      "-name",
+      "recipes-cq:fuchsia/try/recipes"
+    ],
+    "cwd": "[START_DIR]/recipe_path",
+    "name": "get builders.fuchsia/try/recipes.led edit",
+    "stdin": "{\"bb_id\": 37, \"recipe\": \"recipes\"}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"bb_id\": 37, @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"name\": \"recipes-cq:fuchsia/try/recipes\", @@@",
+      "@@@STEP_LOG_LINE@json.output@  \"recipe\": \"recipes\"@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
     ]
@@ -293,7 +303,7 @@
     ],
     "cwd": "[START_DIR]/recipe_path",
     "name": "get builders.fuchsia/try/recipes.led edit-cr-cl",
-    "stdin": "{\"job_slices\": [{\"userland\": {\"recipe_properties\": {\"recipe\": \"recipes\"}}}], \"top_level\": {\"name\": \"led: bb-1-fuchsia/try/recipes\"}}",
+    "stdin": "{\"bb_id\": 37, \"name\": \"recipes-cq:fuchsia/try/recipes\", \"recipe\": \"recipes\"}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@json.output (invalid)@@@",

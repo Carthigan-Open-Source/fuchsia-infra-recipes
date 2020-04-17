@@ -8,6 +8,8 @@ from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from recipe_engine import recipe_test_api
 
+from RECIPE_MODULES.fuchsia.recipe_testing.api import led_task_name
+
 ONE_DAY = int(datetime.timedelta(days=1).total_seconds())
 MAX_BUILD_AGE_SECONDS = int(datetime.timedelta(days=28).total_seconds())
 
@@ -40,21 +42,20 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
     if skip or age_seconds > MAX_BUILD_AGE_SECONDS:
       return result
 
+    # Note that this is a simplification of the actual led intermediate
+    # representation. The recipes shouldn't need to modify it directly.
     builder_data = {
-        'top_level': {
-            'name': 'led: bb-1-{}'.format(name),
-        },
-        'job_slices': [{
-            'userland': {
-                'recipe_properties': {
-                    'recipe': recipe,
-                },
-            },
-        },],
+        'recipe': recipe,
+        'bb_id': build.id,
     }
     result += self.step_data(
         'get builders.{}.led get-build'.format(name),
         stdout=self.m.json.output(builder_data))
+    builder_data_with_name = builder_data.copy()
+    builder_data_with_name['name'] = led_task_name(name)
+    result += self.step_data(
+        'get builders.{}.led edit'.format(name),
+        stdout=self.m.json.output(builder_data_with_name))
 
     if recipe != 'recipes' and not cl_cached:
       result += self.m.gitiles.log(
