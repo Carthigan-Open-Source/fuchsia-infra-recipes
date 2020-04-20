@@ -11,6 +11,7 @@ This differs from the fuchsia recipe in the following ways:
 
 from recipe_engine.config import Enum, List, Single
 from recipe_engine.recipe_api import Property
+from PB.recipe_modules.recipe_engine.led.properties import InputProperties as LedInputProperties
 
 TARGETS = ['arm64', 'x64']
 
@@ -32,6 +33,7 @@ DEPS = [
     'recipe_engine/context',
     'recipe_engine/file',
     'recipe_engine/json',
+    'recipe_engine/led',
     'recipe_engine/path',
     'recipe_engine/properties',
     'recipe_engine/raw_io',
@@ -153,16 +155,19 @@ def RunSteps(api, manifest, remote, target, build_type, packages, variants,
 
   execution_timestamp_ms = api.time.ms_since_epoch()
 
-  # Get the LUCI build log URL to attach to the perf data.  This might be empty
-  # or None because of an infra failure.
-  build_id = api.buildbucket.build_id
+  if api.led.launched_by_led:
+    log_url = 'https://ci.chromium.org/swarming/task/%s' % api.led.run_id
+  else:
+    # Get the LUCI build log URL to attach to the perf data.  This might be empty
+    # or None because of an infra failure.
+    build_id = api.buildbucket.build_id
 
-  # Although it's unusual, BuildBucketApi returns parsed JSON as the step
-  # result's stdout.
-  build_json = api.buildbucket.get_build(build_id).stdout
-  log_url = build_json.get('build', {}).get('url', None)
-  assert log_url, "Couldn't fetch info for build %s. BuildBucket API returned: %s" % (
-      build_id, build_json)
+    # Although it's unusual, BuildBucketApi returns parsed JSON as the step
+    # result's stdout.
+    build_json = api.buildbucket.get_build(build_id).stdout
+    log_url = build_json.get('build', {}).get('url', None)
+    assert log_url, "Couldn't fetch info for build %s. BuildBucket API returned: %s" % (
+        build_id, build_json)
 
   # yapf: disable
   test_cmds = [
@@ -304,6 +309,31 @@ def GenTests(api):
           test_task_service_account='service_account',
       ),
       steps=[buildbucket_get_response],
+  )
+
+  yield test(
+      'run_with_led',
+      properties={
+          'dashboard_masters_name':
+              'fuchsia.ci',
+          'dashboard_bots_name':
+              'topaz-builder',
+          'artifact_gcs_bucket':
+              'fuchsia-infra-artifacts',
+          'benchmarks_package':
+              'topaz_benchmarks',
+          'run_tests':
+              True,
+          'test_task_service_account':
+              'service_account',
+          '$recipe_engine/led':
+              LedInputProperties(
+                  led_run_id='led/user_example.com/abc123',
+                  isolated_input=LedInputProperties.IsolatedInput(
+                      hash='abc123',
+                      namespace='default-gzip',
+                      server='isolateserver.appspot.com')),
+      },
   )
 
   yield test(
