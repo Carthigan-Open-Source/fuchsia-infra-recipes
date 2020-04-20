@@ -60,6 +60,10 @@
       "[CACHE]/git",
       "[START_DIR]/3p_prebuilts"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.checkout.jiri init",
     "~followup_annotations": [
@@ -81,6 +85,10 @@
       "https://fuchsia.googlesource.com/manifest"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.checkout.jiri import",
     "~followup_annotations": [
@@ -100,6 +108,10 @@
       "https://chromium.googlesource.com/project"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.checkout.jiri override",
     "~followup_annotations": [
@@ -118,6 +130,10 @@
       "-run-hooks=false"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.checkout.jiri update",
     "~followup_annotations": [
@@ -134,6 +150,10 @@
       "-attempts=3"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.checkout.jiri run-hooks",
     "~followup_annotations": [
@@ -150,6 +170,10 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.checkout.jiri source-manifest",
     "~followup_annotations": [
@@ -179,6 +203,10 @@
       "third_party/prebuilts"
     ],
     "cwd": "[START_DIR]/3p_prebuilts",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.jiri project",
     "~followup_annotations": [

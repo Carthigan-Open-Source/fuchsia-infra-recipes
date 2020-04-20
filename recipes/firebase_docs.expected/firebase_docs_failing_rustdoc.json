@@ -95,6 +95,10 @@
       "init"
     ],
     "cwd": "[START_DIR]/api-docs-resources",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout api docs.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -109,6 +113,10 @@
       "https://fuchsia.googlesource.com/api-docs-resources"
     ],
     "cwd": "[START_DIR]/api-docs-resources",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout api docs.git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -147,6 +155,10 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-api--docs--resources",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout api docs.cache.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -160,6 +172,10 @@
       "https://fuchsia.googlesource.com/api-docs-resources"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-api--docs--resources",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout api docs.cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -175,6 +191,10 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-api--docs--resources",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout api docs.cache.git config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -189,6 +209,10 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-api--docs--resources",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout api docs.cache.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -242,6 +266,10 @@
       "master"
     ],
     "cwd": "[START_DIR]/api-docs-resources",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout api docs.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -255,6 +283,10 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/api-docs-resources",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout api docs.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -267,6 +299,10 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/api-docs-resources",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout api docs.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -281,6 +317,10 @@
       "-x"
     ],
     "cwd": "[START_DIR]/api-docs-resources",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout api docs.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -300,6 +340,10 @@
       "sync"
     ],
     "cwd": "[START_DIR]/api-docs-resources",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout api docs.submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -313,6 +357,10 @@
       "--init"
     ],
     "cwd": "[START_DIR]/api-docs-resources",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout api docs.submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -379,6 +427,10 @@
       "[CACHE]/git",
       "[START_DIR]"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout fuchsia.checkout.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -398,6 +450,10 @@
       "topaz/topaz",
       "https://fuchsia.googlesource.com/integration"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout fuchsia.checkout.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -415,6 +471,10 @@
       "topaz",
       "https://fuchsia.googlesource.com/topaz"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout fuchsia.checkout.jiri override",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -431,6 +491,10 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout fuchsia.checkout.jiri update",
     "timeout": 1800,
     "~followup_annotations": [
@@ -446,6 +510,10 @@
       "-j=50",
       "-attempts=3"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout fuchsia.checkout.jiri run-hooks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -460,6 +528,10 @@
       "-j=50",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout fuchsia.checkout.jiri source-manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -485,6 +557,10 @@
       "-j=50",
       "[CLEANUP]/jiri.snapshot"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout fuchsia.checkout.jiri snapshot",
     "~followup_annotations": [
@@ -2313,6 +2389,10 @@
       "init"
     ],
     "cwd": "[START_DIR]/reference-docs",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "fidldoc.checkout fidldoc.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -2327,6 +2407,10 @@
       "https://fuchsia.googlesource.com/reference-docs"
     ],
     "cwd": "[START_DIR]/reference-docs",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "fidldoc.checkout fidldoc.git remote",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -2365,6 +2449,10 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "fidldoc.checkout fidldoc.cache.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -2378,6 +2466,10 @@
       "https://fuchsia.googlesource.com/reference-docs"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "fidldoc.checkout fidldoc.cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -2393,6 +2485,10 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "fidldoc.checkout fidldoc.cache.git config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -2407,6 +2503,10 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-reference--docs",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "fidldoc.checkout fidldoc.cache.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -2460,6 +2560,10 @@
       "master"
     ],
     "cwd": "[START_DIR]/reference-docs",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "fidldoc.checkout fidldoc.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -2473,6 +2577,10 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/reference-docs",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "fidldoc.checkout fidldoc.git checkout",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -2485,6 +2593,10 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/reference-docs",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "fidldoc.checkout fidldoc.git rev-parse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -2499,6 +2611,10 @@
       "-x"
     ],
     "cwd": "[START_DIR]/reference-docs",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "fidldoc.checkout fidldoc.git clean",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -2518,6 +2634,10 @@
       "sync"
     ],
     "cwd": "[START_DIR]/reference-docs",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "fidldoc.checkout fidldoc.submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -2531,6 +2651,10 @@
       "--init"
     ],
     "cwd": "[START_DIR]/reference-docs",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "fidldoc.checkout fidldoc.submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -2578,6 +2702,10 @@
       "-A"
     ],
     "cwd": "[START_DIR]/reference-docs",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "fidldoc.git add",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -2591,6 +2719,10 @@
       "--exit-code"
     ],
     "cwd": "[START_DIR]/reference-docs",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "fidldoc.git diff",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -2604,6 +2736,10 @@
       "[fidldoc] Updating fidldocs"
     ],
     "cwd": "[START_DIR]/reference-docs",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "fidldoc.git commit",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -2617,6 +2753,10 @@
       "HEAD:master"
     ],
     "cwd": "[START_DIR]/reference-docs",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "fidldoc.git push",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

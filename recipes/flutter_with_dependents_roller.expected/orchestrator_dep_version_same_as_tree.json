@@ -64,6 +64,10 @@
       "[CACHE]/git",
       "-enable-lockfile=true"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "jiri-manifests.jiri init",
     "~followup_annotations": [
@@ -82,6 +86,10 @@
       "other/dependency",
       "sso://fuchsia/integration"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "jiri-manifests.jiri import",
     "~followup_annotations": [
@@ -100,6 +108,10 @@
       "fuchsia/flower",
       "sso://fuchsia/integration"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "jiri-manifests.jiri import (2)",
     "~followup_annotations": [
@@ -117,6 +129,10 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "jiri-manifests.jiri update",
     "~followup_annotations": [
@@ -132,6 +148,10 @@
       "-j=50",
       "-attempts=3"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "jiri-manifests.jiri run-hooks",
     "~followup_annotations": [
@@ -149,6 +169,10 @@
       "/path/to/tmp/json",
       "fuchsia/orchestrator"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "jiri package",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -277,6 +301,10 @@
       "/path/to/tmp/json",
       "flutter/fuchsia"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "jiri package (2)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",

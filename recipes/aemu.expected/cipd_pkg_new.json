@@ -70,6 +70,10 @@
       "remote.aosp.url"
     ],
     "cwd": "[START_DIR]/aemu/src/external/qemu",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git config"
   },
   {
@@ -79,6 +83,10 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/aemu/src/external/qemu",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git rev-parse"
   },
   {

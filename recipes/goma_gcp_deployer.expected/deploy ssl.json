@@ -97,6 +97,10 @@
       "init"
     ],
     "cwd": "[START_DIR]/config",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git init"
   },
   {
@@ -108,6 +112,10 @@
       "https://fuchsia.googlesource.com/infra/config"
     ],
     "cwd": "[START_DIR]/config",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git remote"
   },
   {
@@ -119,6 +127,10 @@
       "master"
     ],
     "cwd": "[START_DIR]/config",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git fetch"
   },
   {
@@ -129,6 +141,10 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/config",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git checkout"
   },
   {
@@ -138,6 +154,10 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/config",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git rev-parse"
   },
   {
@@ -149,6 +169,10 @@
       "-x"
     ],
     "cwd": "[START_DIR]/config",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git clean"
   },
   {

@@ -20,6 +20,10 @@
       "init"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git init"
   },
   {
@@ -31,6 +35,10 @@
       "https://fuchsia.googlesource.com/fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git remote"
   },
   {
@@ -42,6 +50,10 @@
       "--recurse-submodules"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git fetch"
   },
   {
@@ -52,6 +64,10 @@
       "2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git checkout"
   },
   {
@@ -61,6 +77,10 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git rev-parse"
   },
   {
@@ -72,6 +92,10 @@
       "-x"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git clean"
   },
   {
@@ -85,6 +109,10 @@
       "sync"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "submodule.git submodule sync",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -100,6 +128,10 @@
       "--force"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "submodule.git submodule update",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -112,6 +144,10 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git rev-parse (2)"
   },
   {
@@ -121,6 +157,10 @@
       "remote.origin.url"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git config"
   },
   {
@@ -132,6 +172,10 @@
       "--no-patch"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git show"
   },
   {
@@ -143,6 +187,10 @@
       "--no-patch"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git show (2)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
@@ -160,6 +208,10 @@
       "--oneline"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git show (3)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@commit message@[foo] bar@@@",
@@ -178,6 +230,10 @@
       "-z"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git diff-tree",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@files@foo/bar/baz@@@",
@@ -196,6 +252,10 @@
       "-z"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git diff-tree (2)",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@files@foo.bar@@@",
@@ -211,6 +271,10 @@
       "status"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git status"
   },
   {
@@ -220,6 +284,10 @@
       "origin/master"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git rebase"
   },
   {
@@ -232,6 +300,10 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git describe"
   },
   {
@@ -244,6 +316,10 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git describe (2)"
   },
   {
@@ -256,6 +332,10 @@
       "foo"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git describe (3)"
   },
   {
@@ -267,6 +347,10 @@
       "master"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git ls-remote"
   },
   {
@@ -278,6 +362,10 @@
       "dummytag"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git ls-remote (2)"
   },
   {
@@ -306,6 +394,10 @@
       "[START_DIR]/fuchsia/time.txt"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git add"
   },
   {
@@ -316,6 +408,10 @@
       "example change 1"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git commit"
   },
   {
@@ -327,6 +423,10 @@
       "[START_DIR]/fuchsia/time.txt"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git commit (2)"
   },
   {
@@ -338,6 +438,10 @@
       "-a"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git commit (3)"
   },
   {
@@ -347,6 +451,10 @@
       "-A"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git add (2)"
   },
   {
@@ -357,6 +465,10 @@
       "example change 4"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git commit (4)"
   },
   {
@@ -366,6 +478,10 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git diff"
   },
   {
@@ -376,6 +492,10 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git diff (2)"
   },
   {
@@ -385,6 +505,10 @@
       "[TMP_BASE]/git.patch"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git apply"
   },
   {
@@ -396,6 +520,10 @@
       "HEAD:refs/for/master"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git push"
   },
   {
@@ -406,6 +534,10 @@
       "HEAD:refs/for/master"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git push (2)"
   },
   {
@@ -418,6 +550,10 @@
       "refs/tags/foo"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git push (3)"
   },
   {

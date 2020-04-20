@@ -45,6 +45,10 @@
       "-cache",
       "[CACHE]/git"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "jiri init"
   },
@@ -58,6 +62,10 @@
       "flower",
       "https://fuchsia.googlesource.com/integration"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "jiri import"
   },
@@ -71,6 +79,10 @@
       "-autoupdate=false",
       "-attempts=3"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "jiri update"
   },

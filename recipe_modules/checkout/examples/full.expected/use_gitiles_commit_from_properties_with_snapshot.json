@@ -27,6 +27,10 @@
       "init"
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.git init",
     "~followup_annotations": [
@@ -42,6 +46,10 @@
       "https://fuchsia.googlesource.com/foo"
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.git remote",
     "~followup_annotations": [
@@ -57,6 +65,10 @@
       "deadbeef"
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.git fetch",
     "~followup_annotations": [
@@ -71,6 +83,10 @@
       "FETCH_HEAD"
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.git checkout",
     "~followup_annotations": [
@@ -84,6 +100,10 @@
       "HEAD"
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.git rev-parse",
     "~followup_annotations": [
@@ -99,6 +119,10 @@
       "-x"
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.git clean",
     "~followup_annotations": [
@@ -119,6 +143,10 @@
       "sync"
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.submodule.git submodule sync",
     "~followup_annotations": [
@@ -133,6 +161,10 @@
       "--init"
     ],
     "cwd": "[CLEANUP]/snapshot_repo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.submodule.git submodule update",
     "~followup_annotations": [
@@ -188,6 +220,10 @@
       "-cache",
       "[CACHE]/git"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
@@ -205,6 +241,10 @@
       "-attempts=3",
       "[CLEANUP]/snapshot_repo/snapshot"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.jiri update",
     "~followup_annotations": [
@@ -220,6 +260,10 @@
       "-j=50",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.jiri source-manifest",
     "~followup_annotations": [
@@ -330,6 +374,10 @@
       "--count",
       "HEAD"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "upload checkout results.git -C",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

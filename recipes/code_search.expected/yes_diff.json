@@ -53,6 +53,10 @@
       "[CACHE]/git",
       "[START_DIR]"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout.jiri init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -72,6 +76,10 @@
       "flower",
       "https://fuchsia.googlesource.com/integration"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout.jiri import",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -88,6 +96,10 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout.jiri update",
     "timeout": 1800,
     "~followup_annotations": [
@@ -103,6 +115,10 @@
       "-j=50",
       "-attempts=3"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout.jiri run-hooks",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -117,6 +133,10 @@
       "-j=50",
       "/path/to/tmp/json"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "checkout.jiri source-manifest",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -142,6 +162,10 @@
       "-j=50",
       "[CLEANUP]/jiri.snapshot"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.jiri snapshot",
     "~followup_annotations": [
@@ -204,6 +228,10 @@
       "init"
     ],
     "cwd": "[START_DIR]/super",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git init"
   },
   {
@@ -215,6 +243,10 @@
       "https://fuchsia.googlesource.com/super"
     ],
     "cwd": "[START_DIR]/super",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git remote"
   },
   {
@@ -247,6 +279,10 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "cache.git init",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -260,6 +296,10 @@
       "https://fuchsia.googlesource.com/super"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "cache.remote set-url",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -275,6 +315,10 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "cache.git config",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -289,6 +333,10 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-super",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "cache.git fetch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -342,6 +390,10 @@
       "master"
     ],
     "cwd": "[START_DIR]/super",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git fetch"
   },
   {
@@ -352,6 +404,10 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/super",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git checkout"
   },
   {
@@ -361,6 +417,10 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/super",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git rev-parse"
   },
   {
@@ -372,6 +432,10 @@
       "-x"
     ],
     "cwd": "[START_DIR]/super",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git clean"
   },
   {
@@ -387,6 +451,10 @@
       ".gitmodules"
     ],
     "cwd": "[START_DIR]/super",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "jiri generate-gitmodules"
   },
   {
@@ -417,6 +485,10 @@
       ".gitmodules"
     ],
     "cwd": "[START_DIR]/super",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git add"
   },
   {
@@ -427,6 +499,10 @@
       "--exit-code"
     ],
     "cwd": "[START_DIR]/super",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git diff"
   },
   {
@@ -437,6 +513,10 @@
       "Update submodules based on jiri manifest"
     ],
     "cwd": "[START_DIR]/super",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git commit"
   },
   {
@@ -447,6 +527,10 @@
       "HEAD:master"
     ],
     "cwd": "[START_DIR]/super",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git push"
   },
   {

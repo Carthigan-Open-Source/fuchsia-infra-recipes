@@ -20,6 +20,10 @@
       "init"
     ],
     "cwd": "[START_DIR]/config",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git init"
   },
   {
@@ -31,6 +35,10 @@
       "https://fuchsia.googlesource.com/infra/config"
     ],
     "cwd": "[START_DIR]/config",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git remote"
   },
   {
@@ -42,6 +50,10 @@
       "master"
     ],
     "cwd": "[START_DIR]/config",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git fetch"
   },
   {
@@ -52,6 +64,10 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/config",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git checkout"
   },
   {
@@ -61,6 +77,10 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/config",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git rev-parse"
   },
   {
@@ -72,6 +92,10 @@
       "-x"
     ],
     "cwd": "[START_DIR]/config",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git clean"
   },
   {
@@ -1216,6 +1240,10 @@
       "--intent-to-add"
     ],
     "cwd": "[START_DIR]/config",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git add"
   },
   {
@@ -1224,6 +1252,10 @@
       "diff"
     ],
     "cwd": "[START_DIR]/config",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git diff"
   },
   {
@@ -1233,6 +1265,10 @@
       "a diff"
     ],
     "cwd": "[START_DIR]/config",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git hash-object"
   },
   {
@@ -1242,6 +1278,10 @@
       "-A"
     ],
     "cwd": "[START_DIR]/config",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git add (2)"
   },
   {
@@ -1252,6 +1292,10 @@
       "[goma] Update config for goma-fuchsia/rbe-dev:\n\nUsing gomatools tag: latest\n\nExempt-From-Owner-Approval: Roller.\n\nChange-Id: Iabc123\n"
     ],
     "cwd": "[START_DIR]/config",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git commit"
   },
   {
@@ -1274,6 +1318,10 @@
       "HEAD:refs/for/master"
     ],
     "cwd": "[START_DIR]/config",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "name": "git push",
     "~followup_annotations": [
       "@@@STEP_TEXT@<br/>Change is identical to a previous CL@@@",

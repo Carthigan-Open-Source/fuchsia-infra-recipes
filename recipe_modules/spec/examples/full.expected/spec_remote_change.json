@@ -44,6 +44,10 @@
       "deadbeef2"
     ],
     "cwd": "[CLEANUP]/build_init_workspace_tmp_1",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "build_init",
     "stdin": "CNDsgNmu8bWSfBIbCgdwcm9qZWN0EgJjaRoMZm9vLXN1YmJ1aWxkIi91c2VyOmx1Y2ktc2NoZWR1bGVyQGFwcHNwb3QuZ3NlcnZpY2VhY2NvdW50LmNvbTIGCLnCotgFekMSQQoYZnVjaHNpYS5nb29nbGVzb3VyY2UuY29tEgdmdWNoc2lhGglkZWFkYmVlZjIiEXJlZnMvaGVhZHMvbWFzdGVykgEEEgIgHg==",
@@ -94,6 +98,10 @@
       "deadbeef2"
     ],
     "cwd": "[CLEANUP]/build_init_workspace_tmp_2",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "build_init (2)",
     "stdin": "CNDsgNmu8bWSfBIbCgdwcm9qZWN0EgJjaRoMZm9vLXN1YmJ1aWxkIi91c2VyOmx1Y2ktc2NoZWR1bGVyQGFwcHNwb3QuZ3NlcnZpY2VhY2NvdW50LmNvbTIGCLnCotgFekMSQQoYZnVjaHNpYS5nb29nbGVzb3VyY2UuY29tEgdmdWNoc2lhGglkZWFkYmVlZjIiEXJlZnMvaGVhZHMvbWFzdGVykgEEEgIgHg==",

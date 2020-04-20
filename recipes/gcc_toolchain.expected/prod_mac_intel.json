@@ -61,6 +61,10 @@
       "init"
     ],
     "cwd": "[START_DIR]/binutils-gdb",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "binutils-gdb.git init",
     "~followup_annotations": [
@@ -76,6 +80,10 @@
       "https://gnu.googlesource.com/binutils-gdb"
     ],
     "cwd": "[START_DIR]/binutils-gdb",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "binutils-gdb.git remote",
     "~followup_annotations": [
@@ -115,6 +123,10 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-binutils--gdb",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "binutils-gdb.cache.git init",
     "~followup_annotations": [
@@ -129,6 +141,10 @@
       "https://gnu.googlesource.com/binutils-gdb"
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-binutils--gdb",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "binutils-gdb.cache.remote set-url",
     "~followup_annotations": [
@@ -145,6 +161,10 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-binutils--gdb",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "binutils-gdb.cache.git config",
     "~followup_annotations": [
@@ -160,6 +180,10 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-binutils--gdb",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "binutils-gdb.cache.git fetch",
     "~followup_annotations": [
@@ -214,6 +238,10 @@
       "master"
     ],
     "cwd": "[START_DIR]/binutils-gdb",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "binutils-gdb.git fetch",
     "~followup_annotations": [
@@ -228,6 +256,10 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/binutils-gdb",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "binutils-gdb.git checkout",
     "~followup_annotations": [
@@ -241,6 +273,10 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/binutils-gdb",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "binutils-gdb.git rev-parse",
     "~followup_annotations": [
@@ -256,6 +292,10 @@
       "-x"
     ],
     "cwd": "[START_DIR]/binutils-gdb",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "binutils-gdb.git clean",
     "~followup_annotations": [
@@ -276,6 +316,10 @@
       "sync"
     ],
     "cwd": "[START_DIR]/binutils-gdb",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "binutils-gdb.submodule.git submodule sync",
     "~followup_annotations": [
@@ -290,6 +334,10 @@
       "--init"
     ],
     "cwd": "[START_DIR]/binutils-gdb",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "binutils-gdb.submodule.git submodule update",
     "~followup_annotations": [
@@ -324,6 +372,10 @@
       "init"
     ],
     "cwd": "[START_DIR]/gcc",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "gcc.git init",
     "~followup_annotations": [
@@ -339,6 +391,10 @@
       "https://gnu.googlesource.com/gcc"
     ],
     "cwd": "[START_DIR]/gcc",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "gcc.git remote",
     "~followup_annotations": [
@@ -378,6 +434,10 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-gcc",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "gcc.cache.git init",
     "~followup_annotations": [
@@ -392,6 +452,10 @@
       "https://gnu.googlesource.com/gcc"
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-gcc",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "gcc.cache.remote set-url",
     "~followup_annotations": [
@@ -408,6 +472,10 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-gcc",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "gcc.cache.git config",
     "~followup_annotations": [
@@ -423,6 +491,10 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-gcc",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "gcc.cache.git fetch",
     "~followup_annotations": [
@@ -476,6 +548,10 @@
       "origin"
     ],
     "cwd": "[START_DIR]/gcc",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "gcc.git fetch",
     "~followup_annotations": [
@@ -490,6 +566,10 @@
       "4b5e15daff8b54440e3fda451c318ad31e532fab"
     ],
     "cwd": "[START_DIR]/gcc",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "gcc.git checkout",
     "~followup_annotations": [
@@ -503,6 +583,10 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/gcc",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "gcc.git rev-parse",
     "~followup_annotations": [
@@ -518,6 +602,10 @@
       "-x"
     ],
     "cwd": "[START_DIR]/gcc",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "gcc.git clean",
     "~followup_annotations": [
@@ -538,6 +626,10 @@
       "sync"
     ],
     "cwd": "[START_DIR]/gcc",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "gcc.submodule.git submodule sync",
     "~followup_annotations": [
@@ -552,6 +644,10 @@
       "--init"
     ],
     "cwd": "[START_DIR]/gcc",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "gcc.submodule.git submodule update",
     "~followup_annotations": [

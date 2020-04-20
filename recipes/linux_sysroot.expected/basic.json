@@ -60,6 +60,10 @@
       "[CACHE]/git",
       "[START_DIR]/linux_sysroot"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.checkout.jiri init",
     "~followup_annotations": [
@@ -81,6 +85,10 @@
       "https://fuchsia.googlesource.com"
     ],
     "cwd": "[START_DIR]/linux_sysroot",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.checkout.jiri import",
     "~followup_annotations": [
@@ -100,6 +108,10 @@
       "https://fuchsia.googlesource.com/fuchsia"
     ],
     "cwd": "[START_DIR]/linux_sysroot",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.checkout.jiri override",
     "~followup_annotations": [
@@ -118,6 +130,10 @@
       "-run-hooks=false"
     ],
     "cwd": "[START_DIR]/linux_sysroot",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.checkout.jiri update",
     "timeout": 1800,
@@ -135,6 +151,10 @@
       "-attempts=3"
     ],
     "cwd": "[START_DIR]/linux_sysroot",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.checkout.jiri run-hooks",
     "~followup_annotations": [
@@ -151,6 +171,10 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/linux_sysroot",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.checkout.jiri source-manifest",
     "~followup_annotations": [
@@ -178,6 +202,10 @@
       "[CLEANUP]/jiri.snapshot"
     ],
     "cwd": "[START_DIR]/linux_sysroot",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.checkout.jiri snapshot",
     "~followup_annotations": [

@@ -109,6 +109,10 @@
       "init"
     ],
     "cwd": "[START_DIR]/llvm-test-suite",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "git.git init",
     "~followup_annotations": [
@@ -124,6 +128,10 @@
       "https://fuchsia.googlesource.com/third_party/llvm-test-suite"
     ],
     "cwd": "[START_DIR]/llvm-test-suite",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "git.git remote",
     "~followup_annotations": [
@@ -163,6 +171,10 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--test--suite",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "git.cache.git init",
     "~followup_annotations": [
@@ -177,6 +189,10 @@
       "https://fuchsia.googlesource.com/third_party/llvm-test-suite"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--test--suite",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "git.cache.remote set-url",
     "~followup_annotations": [
@@ -193,6 +209,10 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--test--suite",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "git.cache.git config",
     "~followup_annotations": [
@@ -208,6 +228,10 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--test--suite",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "git.cache.git fetch",
     "~followup_annotations": [
@@ -261,6 +285,10 @@
       "origin"
     ],
     "cwd": "[START_DIR]/llvm-test-suite",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "git.git fetch",
     "~followup_annotations": [
@@ -275,6 +303,10 @@
       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     ],
     "cwd": "[START_DIR]/llvm-test-suite",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "git.git checkout",
     "~followup_annotations": [
@@ -288,6 +320,10 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/llvm-test-suite",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "git.git rev-parse",
     "~followup_annotations": [
@@ -303,6 +339,10 @@
       "-x"
     ],
     "cwd": "[START_DIR]/llvm-test-suite",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "git.git clean",
     "~followup_annotations": [
@@ -323,6 +363,10 @@
       "sync"
     ],
     "cwd": "[START_DIR]/llvm-test-suite",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "git.submodule.git submodule sync",
     "~followup_annotations": [
@@ -337,6 +381,10 @@
       "--init"
     ],
     "cwd": "[START_DIR]/llvm-test-suite",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "git.submodule.git submodule update",
     "~followup_annotations": [

@@ -52,6 +52,10 @@
       "-cache",
       "[CACHE]/git"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.jiri init",
     "~followup_annotations": [
@@ -70,6 +74,10 @@
       "manifest/garnet",
       "https://fuchsia.googlesource.com/garnet"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.jiri import",
     "~followup_annotations": [
@@ -87,6 +95,10 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.jiri update",
     "~followup_annotations": [
@@ -118,6 +130,10 @@
       "manifest/garnet"
     ],
     "cwd": "[START_DIR]/garnet",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "edit manifest.read_manifest_zircon.jiri manifest",
     "~followup_annotations": [
@@ -142,6 +158,10 @@
       "manifest/garnet"
     ],
     "cwd": "[START_DIR]/garnet",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "edit manifest.jiri edit",
     "~followup_annotations": [
@@ -174,6 +194,10 @@
       "-run-hooks=false"
     ],
     "cwd": "[START_DIR]/garnet",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "edit manifest.jiri update",
     "~followup_annotations": [
@@ -190,6 +214,10 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/garnet",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "edit manifest.jiri source-manifest",
     "~followup_annotations": [
@@ -355,6 +383,10 @@
       "--exclude-standard"
     ],
     "cwd": "[START_DIR]/garnet",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "check for no-op commit",
     "~followup_annotations": [
@@ -368,6 +400,10 @@
       "diff"
     ],
     "cwd": "[START_DIR]/garnet",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "git diff"
   },
@@ -378,6 +414,10 @@
       "a diff"
     ],
     "cwd": "[START_DIR]/garnet",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "git hash-object"
   },
@@ -390,6 +430,10 @@
       "-a"
     ],
     "cwd": "[START_DIR]/garnet",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "git commit"
   },
@@ -401,6 +445,10 @@
       "HEAD:refs/for/master%l=Commit-Queue+1"
     ],
     "cwd": "[START_DIR]/garnet",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "git push",
     "~followup_annotations": [

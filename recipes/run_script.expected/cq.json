@@ -34,6 +34,10 @@
       "init"
     ],
     "cwd": "[START_DIR]/foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.fetch master.git init",
     "~followup_annotations": [
@@ -49,6 +53,10 @@
       "https://fuchsia.googlesource.com/foo"
     ],
     "cwd": "[START_DIR]/foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.fetch master.git remote",
     "~followup_annotations": [
@@ -88,6 +96,10 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.fetch master.cache.git init",
     "~followup_annotations": [
@@ -102,6 +114,10 @@
       "https://fuchsia.googlesource.com/foo"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.fetch master.cache.remote set-url",
     "~followup_annotations": [
@@ -118,6 +134,10 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.fetch master.cache.git config",
     "~followup_annotations": [
@@ -133,6 +153,10 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.fetch master.cache.git fetch",
     "~followup_annotations": [
@@ -187,6 +211,10 @@
       "master"
     ],
     "cwd": "[START_DIR]/foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.fetch master.git fetch",
     "~followup_annotations": [
@@ -201,6 +229,10 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.fetch master.git checkout",
     "~followup_annotations": [
@@ -214,6 +246,10 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.fetch master.git rev-parse",
     "~followup_annotations": [
@@ -229,6 +265,10 @@
       "-x"
     ],
     "cwd": "[START_DIR]/foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.fetch master.git clean",
     "~followup_annotations": [
@@ -249,6 +289,10 @@
       "sync"
     ],
     "cwd": "[START_DIR]/foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.fetch master.submodule.git submodule sync",
     "~followup_annotations": [
@@ -263,6 +307,10 @@
       "--init"
     ],
     "cwd": "[START_DIR]/foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.fetch master.submodule.git submodule update",
     "~followup_annotations": [
@@ -295,6 +343,10 @@
       "remote.origin"
     ],
     "cwd": "[START_DIR]/foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.git config",
     "~followup_annotations": [
@@ -310,6 +362,10 @@
       "https://fuchsia.googlesource.com/foo"
     ],
     "cwd": "[START_DIR]/foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.git remote",
     "~followup_annotations": [
@@ -349,6 +405,10 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.cache.git init",
     "~followup_annotations": [
@@ -363,6 +423,10 @@
       "https://fuchsia.googlesource.com/foo"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.cache.remote set-url",
     "~followup_annotations": [
@@ -379,6 +443,10 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.cache.git config",
     "~followup_annotations": [
@@ -394,6 +462,10 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.cache.git fetch",
     "~followup_annotations": [
@@ -448,6 +520,10 @@
       "refs/changes/56/123456/7"
     ],
     "cwd": "[START_DIR]/foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.git fetch",
     "~followup_annotations": [
@@ -462,6 +538,10 @@
       "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.git checkout",
     "~followup_annotations": [
@@ -475,6 +555,10 @@
       "HEAD"
     ],
     "cwd": "[START_DIR]/foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.git rev-parse",
     "~followup_annotations": [
@@ -490,6 +574,10 @@
       "-x"
     ],
     "cwd": "[START_DIR]/foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.git clean",
     "~followup_annotations": [
@@ -510,6 +598,10 @@
       "sync"
     ],
     "cwd": "[START_DIR]/foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.submodule.git submodule sync",
     "~followup_annotations": [
@@ -524,6 +616,10 @@
       "--init"
     ],
     "cwd": "[START_DIR]/foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.submodule.git submodule update",
     "~followup_annotations": [
@@ -537,6 +633,10 @@
       "deadbeef"
     ],
     "cwd": "[START_DIR]/foo",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "checkout.git rebase",
     "~followup_annotations": [

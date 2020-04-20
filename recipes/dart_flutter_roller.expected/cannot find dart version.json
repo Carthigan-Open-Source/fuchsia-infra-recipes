@@ -45,6 +45,10 @@
       "-cache",
       "[CACHE]/git"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "jiri init"
   },
@@ -60,6 +64,10 @@
       "topaz/topaz",
       "https://fuchsia.googlesource.com/integration"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "jiri import"
   },
@@ -74,6 +82,10 @@
       "-attempts=3",
       "-run-hooks=false"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "jiri update"
   },
@@ -101,6 +113,10 @@
       "\n      {\n        \"gerrithost\": \"{{.GerritHost}}\",\n        \"githooks\": \"{{.GitHooks}}\",\n        \"historydepth\": \"{{.HistoryDepth}}\",\n        \"name\": \"{{.Name}}\",\n        \"path\": \"{{.Path}}\",\n        \"remote\": \"{{.Remote}}\",\n        \"remotebranch\": \"{{.RemoteBranch}}\",\n        \"revision\": \"{{.Revision}}\"\n      }\n      ",
       "[START_DIR]/integration/topaz/flutter"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/flutter.read_manifest_external/github.com/flutter/flutter.jiri manifest",
     "~followup_annotations": [
@@ -124,6 +140,10 @@
       "external/github.com/flutter/flutter=abc123",
       "[START_DIR]/integration/topaz/flutter"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/flutter.jiri edit external/github.com/flutter/flutter",
     "~followup_annotations": [
@@ -302,6 +322,10 @@
       "init"
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/flutter.git init",
     "~followup_annotations": [
@@ -317,6 +341,10 @@
       "https://fuchsia.googlesource.com/third_party/flutter"
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/flutter.git remote",
     "~followup_annotations": [
@@ -356,6 +384,10 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/flutter.cache.git init",
     "~followup_annotations": [
@@ -370,6 +402,10 @@
       "https://fuchsia.googlesource.com/third_party/flutter"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/flutter.cache.remote set-url",
     "~followup_annotations": [
@@ -386,6 +422,10 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/flutter.cache.git config",
     "~followup_annotations": [
@@ -401,6 +441,10 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-flutter",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/flutter.cache.git fetch",
     "~followup_annotations": [
@@ -455,6 +499,10 @@
       "abc123"
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/flutter.git fetch",
     "~followup_annotations": [
@@ -469,6 +517,10 @@
       "FETCH_HEAD"
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/flutter.git checkout",
     "~followup_annotations": [
@@ -482,6 +534,10 @@
       "HEAD"
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/flutter.git rev-parse",
     "~followup_annotations": [
@@ -497,6 +553,10 @@
       "-x"
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/flutter.git clean",
     "~followup_annotations": [
@@ -517,6 +577,10 @@
       "sync"
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/flutter.submodule.git submodule sync",
     "~followup_annotations": [
@@ -531,6 +595,10 @@
       "--init"
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/flutter",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/flutter.submodule.git submodule update",
     "~followup_annotations": [
@@ -584,6 +652,10 @@
       "init"
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/engine.git init",
     "~followup_annotations": [
@@ -599,6 +671,10 @@
       "https://chromium.googlesource.com/external/github.com/flutter/engine"
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/engine.git remote",
     "~followup_annotations": [
@@ -638,6 +714,10 @@
       "--bare"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-flutter-engine",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/engine.cache.git init",
     "~followup_annotations": [
@@ -652,6 +732,10 @@
       "https://chromium.googlesource.com/external/github.com/flutter/engine"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-flutter-engine",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/engine.cache.remote set-url",
     "~followup_annotations": [
@@ -668,6 +752,10 @@
       "\\+refs/heads/\\*:.*"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-flutter-engine",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/engine.cache.git config",
     "~followup_annotations": [
@@ -683,6 +771,10 @@
       "origin"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-external-github.com-flutter-engine",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/engine.cache.git fetch",
     "~followup_annotations": [
@@ -737,6 +829,10 @@
       "xyz000"
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/engine.git fetch",
     "~followup_annotations": [
@@ -751,6 +847,10 @@
       "FETCH_HEAD"
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/engine.git checkout",
     "~followup_annotations": [
@@ -764,6 +864,10 @@
       "HEAD"
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/engine.git rev-parse",
     "~followup_annotations": [
@@ -779,6 +883,10 @@
       "-x"
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/engine.git clean",
     "~followup_annotations": [
@@ -799,6 +907,10 @@
       "sync"
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/engine.submodule.git submodule sync",
     "~followup_annotations": [
@@ -813,6 +925,10 @@
       "--init"
     ],
     "cwd": "[CLEANUP]/sandbox-flutter-dart_tmp_1/engine",
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/engine.submodule.git submodule update",
     "~followup_annotations": [
@@ -832,6 +948,10 @@
       "flutter/fuchsia=git_revision:xyz000",
       "[START_DIR]/integration/fuchsia/prebuilts"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/engine.jiri edit flutter/fuchsia",
     "~followup_annotations": [
@@ -860,6 +980,10 @@
       "flutter/sky_engine=git_revision:xyz000",
       "[START_DIR]/integration/fuchsia/prebuilts"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/engine.jiri edit flutter/sky_engine",
     "~followup_annotations": [
@@ -888,6 +1012,10 @@
       "flutter/fuchsia-debug-symbols-x64=git_revision:xyz000",
       "[START_DIR]/integration/fuchsia/prebuilts"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/engine.jiri edit flutter/fuchsia-debug-symbols-x64",
     "~followup_annotations": [
@@ -916,6 +1044,10 @@
       "flutter/fuchsia-debug-symbols-arm64=git_revision:xyz000",
       "[START_DIR]/integration/fuchsia/prebuilts"
     ],
+    "env": {
+      "GIT_HTTP_LOW_SPEED_LIMIT": "1024000",
+      "GIT_HTTP_LOW_SPEED_TIME": "60"
+    },
     "infra_step": true,
     "name": "flutter/engine.jiri edit flutter/fuchsia-debug-symbols-arm64",
     "~followup_annotations": [
