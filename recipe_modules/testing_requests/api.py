@@ -295,7 +295,10 @@ class _TaskRequester(object):
 
         # Used for generating data to upload to the Catapult performance
         # dashboard.
-        BUILD_CREATE_TIME=str(build.create_time.seconds),
+        # TODO(fxb/50210): Don't fall back to time.time() once led starts
+        # setting create_time again.
+        BUILD_CREATE_TIME=str(
+            build.create_time.seconds or int(self._api.time.time())),
         BUILDER_NAME=build.builder.builder,
         FUCHSIA_DEVICE_TYPE=shard.device_type,
         INPUT_COMMIT_HOST=commit.host,
