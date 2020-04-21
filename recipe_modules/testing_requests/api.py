@@ -233,6 +233,7 @@ class _TaskRequester(object):
         'board': build_results.board,
         'build_type': build_results.build_type,
         'product': build_results.product,
+        'role': 'tester',
         'shard_version': shard_hash,
         'task_name': shard.name,
         'test_environment_name': env_name,
@@ -589,6 +590,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         'board': build_results.board,
         'build_type': build_results.build_type,
         'product': build_results.product,
+        'role': 'tester',
         'task_name': task_name,
         # consumed by google3 results uploader
         'test_environment_name': env_name,
@@ -696,6 +698,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         'board': build_results.board,
         'build_type': build_results.build_type,
         'product': build_results.product,
+        'role': 'tester',
         'task_name': task_name,
         'test_environment_name': env_name,
         'variants': list(build_results.variants),

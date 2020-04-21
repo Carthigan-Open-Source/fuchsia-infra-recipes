@@ -195,6 +195,7 @@ class Task(swarming_retry_api.TriggeredTask):
         'board': target_cpu,
         'build_type': build_type,
         'product': product,
+        'role': 'tester',
         'task_name': self.name,
         'test_environment_name': env_name,
         'variants': variants,
