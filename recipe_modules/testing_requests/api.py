@@ -187,6 +187,10 @@ class _TaskRequester(object):
             # restriction to the minimal case is especially important as this
             # mode shows tendencies to slow certain processes down.
             'serial': not self._pave,
+            # Isolated to the root below in _isolate_build_artifacts().
+            # Used to dynamically extend fvm.blk to fit downloaded test
+            # packages.
+            'fvm_tool': 'fvm' if self._pave else '',
         }]
 
         if shard.device_type == 'AEMU':
@@ -784,6 +788,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           linkname=isolate_tree.root.join(relpath),
       )
 
+    is_emu_type = shard and self.m.emu.is_emulator_type(
+        shard.device_type)
+
     if shard:
       for test in shard.tests:
         if test.os in ['linux', 'mac']:
@@ -793,20 +800,25 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
     # If targeting QEMU we include a private key corresponding to an authorized
     # key already in the boot image; this is needed as we do not pave QEMU.
-    if shard and self.m.emu.is_emulator_type(shard.device_type):
+    if is_emu_type:
       isolate_tree.register_link(
           target=build_results.private_key,
           linkname=isolate_tree.root.join(_PRIVATE_KEY_PATH),
       )
 
-    for tool in [
-        build_results.tool('botanist', test_bot_cpu),
-        build_results.tool('testrunner', test_bot_cpu),
-        build_results.llvm_symbolizer,
-        # TODO(fxb/38517): Replace with bootserver after there is only one.
-        build_results.tool('bootserver_new'),
-    ]:
-      tool_name = self.m.path.basename(tool)
+    # TODO(fxb/38517): s/bootserver_new/bootserver.
+    tools = ['botanist', 'testrunner', 'bootserver_new']
+    if test_bot_cpu == 'x64':
+      # Relevant for automatic symbolization of things running on host. Only
+      # the x64 variation is available in the checkout and we have nothing
+      # that runs on an arm host that needs symbolizing.
+      tools.append('llvm-symbolizer')
+    if is_emu_type:
+      # Used to dynamically extend fvm.blk, which is relevant only to QEMU.
+      tools.append('fvm')
+
+    for tool_name in tools:
+      tool = build_results.tool(tool_name, cpu=test_bot_cpu)
       isolate_tree.register_link(
           target=tool, linkname=isolate_tree.root.join(tool_name))
 
