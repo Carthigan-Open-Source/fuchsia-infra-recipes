@@ -280,7 +280,9 @@ def run_build_steps(api, spec, parent_id, upload_namespace, checkout, bb_input,
           pave=spec.test.pave,
           targets_serial=spec.test.targets_serial,
           catapult_dashboard_master=spec.test.catapult_dashboard_master,
-          catapult_dashboard_bot=spec.test.catapult_dashboard_bot)
+          catapult_dashboard_bot=spec.test.catapult_dashboard_bot,
+          zircon_args=spec.test.zircon_args,
+      )
     else:
       task_requests = api.testing_requests.deprecated_task_requests(
           build,
@@ -293,6 +295,7 @@ def run_build_steps(api, spec, parent_id, upload_namespace, checkout, bb_input,
           .swarming_expiration_timeout_secs,
           swarming_io_timeout_secs=spec.test.swarming_io_timeout_secs,
           default_service_account=spec.test.default_service_account,
+          zircon_args=spec.test.zircon_args,
       )
 
     orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(

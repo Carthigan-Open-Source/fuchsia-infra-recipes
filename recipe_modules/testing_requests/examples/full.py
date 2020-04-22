@@ -69,12 +69,14 @@ PROPERTIES = {
         Property(kind=bool, help='Whether to use runtests', default=False),
     'variants':
         Property(kind=list, help='GN variants', default=[]),
+    'zircon_args':
+        Property(kind=list, help='kernel command-line arguments', default=[]),
 }
 
 
 def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
              collect_timeout_secs, deprecated, per_test_timeout_secs,
-             use_runtests, variants):
+             use_runtests, variants, zircon_args):
 
   # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
   checkout_root = api.path['start_dir']
@@ -102,6 +104,7 @@ def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
       use_runtests=use_runtests,
       default_service_account='default_service_account',
       targets_serial=True,
+      zircon_args=zircon_args,
   )
 
   if deprecated:
@@ -113,6 +116,7 @@ def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
         test_spec.timeout_secs,
         test_spec.pave,
         default_service_account=test_spec.default_service_account,
+        zircon_args=test_spec.zircon_args,
     )
     assert len(task_requests) == 1
   else:
@@ -127,12 +131,24 @@ def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
         dimensions={'device_type': device_type},
         netboot=not pave,
         service_account='foo@bar.com'),)
-    _ = api.testing_requests.task_requests(
-        build_results, api.buildbucket.build, test_spec.per_test_timeout_secs,
-        test_spec.pool, shards, test_spec.swarming_expiration_timeout_secs,
-        test_spec.swarming_io_timeout_secs, test_spec.use_runtests,
-        test_spec.timeout_secs, test_spec.default_service_account,
-        test_spec.pave, test_spec.targets_serial)
+    task_requests = api.testing_requests.task_requests(
+        build_results,
+        api.buildbucket.build,
+        test_spec.per_test_timeout_secs,
+        test_spec.pool,
+        shards,
+        test_spec.swarming_expiration_timeout_secs,
+        test_spec.swarming_io_timeout_secs,
+        test_spec.use_runtests,
+        test_spec.timeout_secs,
+        test_spec.default_service_account,
+        test_spec.pave,
+        test_spec.targets_serial,
+        zircon_args=test_spec.zircon_args)
+
+  task_requests_data = [r.to_jsonish() for r in task_requests]
+  step = api.step('task requests', None)
+  step.presentation.step_text = str(task_requests_data)
 
 
 def GenTests(api):
@@ -152,6 +168,7 @@ def GenTests(api):
       per_test_timeout_secs=1,
       test_in_shards=False,
       variants=['host-asan', 'asan'],
+      zircon_args=['zircon_arg=true', 'zircon_arg2=true'],
   )
   yield test('deprecated_aemu') + api.properties(
       deprecated=True,
@@ -167,6 +184,7 @@ def GenTests(api):
       device_type='DEVICE TYPE',
       test_in_shards=False,
       variants=['host-asan', 'asan'],
+      zircon_args=['zircon_arg=true', 'zircon_arg2=true'],
   )
   yield test('deprecated_non_emu_netboot') + api.properties(
       deprecated=True,
@@ -180,6 +198,7 @@ def GenTests(api):
       use_runtests=True,
       per_test_timeout_secs=1,
       variants=['host-asan', 'asan'],
+      zircon_args=['zircon_arg=true', 'zircon_arg2=true'],
   )
 
   yield test('not_emu_netboot') + api.properties(
@@ -190,6 +209,9 @@ def GenTests(api):
       variants=['host-asan', 'asan'],
   )
 
-  yield test('qemu') + api.properties(per_test_timeout_secs=1,)
+  yield test('qemu') + api.properties(
+      per_test_timeout_secs=1,
+      zircon_args=['zircon_arg=true', 'zircon_arg2=true'],
+  )
 
   yield test('aemu') + api.properties(device_type='AEMU',)

@@ -40,7 +40,7 @@ class _TaskRequester(object):
                swarming_expiration_timeout_secs, swarming_io_timeout_secs,
                timeout_secs, use_runtests, default_service_account,
                targets_serial, catapult_dashboard_master,
-               catapult_dashboard_bot):
+               catapult_dashboard_bot, zircon_args):
     self._api = api
     self._buildbucket_build = buildbucket_build
     self._per_test_timeout_secs = per_test_timeout_secs
@@ -54,6 +54,7 @@ class _TaskRequester(object):
     self._targets_serial = targets_serial
     self._catapult_dashboard_master = catapult_dashboard_master
     self._catapult_dashboard_bot = catapult_dashboard_bot
+    self._zircon_args = zircon_args
 
   def request(self, shard, build_results):
     # Copy since we modify it for each shard.
@@ -170,6 +171,9 @@ class _TaskRequester(object):
           botanist_cmd.extend(['-ssh', _PRIVATE_KEY_PATH])
       else:
         botanist_cmd.append('-netboot')
+
+      for arg in self._zircon_args:
+        botanist_cmd.extend(['-zircon-args', arg])
 
       config = BOTANIST_DEVICE_CONFIG
       if is_emu_type:
@@ -355,7 +359,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                     pave=True,
                     targets_serial=False,
                     catapult_dashboard_master=None,
-                    catapult_dashboard_bot=None):
+                    catapult_dashboard_bot=None,
+                    zircon_args=[]):
     """Returns a swarming.TaskRequest for each shard in build_artifact.shards.
 
     Args:
@@ -377,6 +382,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         QEMU).
       targets_serial (bool): Whether the task should target a bot with serial
         enabled.
+      zircon_args (list(str)): Kernel command-line arguments to pass on boot.
     """
     # Embed the authorized key into the appropriate ZBI. This enabled us to SSH
     # into QEMU, in which case we are unable to supply the key at pave-time (as
@@ -410,6 +416,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         targets_serial=targets_serial,
         catapult_dashboard_master=catapult_dashboard_master,
         catapult_dashboard_bot=catapult_dashboard_bot,
+        zircon_args=zircon_args,
     )
     task_requests = []
     for s in shards:
@@ -426,7 +433,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                                pave,
                                swarming_expiration_timeout_secs=18000,
                                swarming_io_timeout_secs=5 * 60,
-                               default_service_account=None):
+                               default_service_account=None,
+                               zircon_args=[]):
     """Returns a swarming task request for testing in the deprecated way.
 
     Args:
@@ -443,6 +451,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         not produce any output for this long.
       default_service_account (str or None): The default service account to run the
         task with.
+      zircon_args (list(str)): Kernel command-line arguments to pass on boot.
 
     Returns:
       A list of a single swarming.TaskRequest.
@@ -472,6 +481,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           swarming_io_timeout_secs=swarming_io_timeout_secs,
           qemu_type=device_type,
           service_account=default_service_account,
+          zircon_args=zircon_args,
       )
     else:
       task = self._construct_device_task_request(
@@ -484,6 +494,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           swarming_expiration_timeout_secs=swarming_expiration_timeout_secs,
           swarming_io_timeout_secs=swarming_io_timeout_secs,
           service_account=default_service_account,
+          zircon_args=zircon_args,
       )
     return [task]
 
@@ -503,7 +514,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                                           timeout_secs,
                                           swarming_expiration_timeout_secs,
                                           swarming_io_timeout_secs, qemu_type,
-                                          service_account):
+                                          service_account, zircon_args):
     """Constructs a Swarming task request which runs Fuchsia tests inside QEMU.
 
     Expects the build and artifacts to be at the same place they were at
@@ -516,6 +527,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         before giving up.
       qemu_type (str): type of qemu, either QEMU or AEMU.
       service_account (str or None): The service account to run the task with.
+      zircon_args (list(str)): Kernel command-line arguments to pass on boot.
 
     Returns:
       An api.swarming.TaskRequest representing the swarming task request.
@@ -584,6 +596,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         legacy_qemu=True,
     )
 
+    cmd.extend(zircon_args)
+
     if qemu_type == 'AEMU':
       self.m.emu.add_aemu_to_ensure_file(ensure_file, subdir='aemu/bin')
     elif qemu_type == 'QEMU':
@@ -619,7 +633,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
   def _construct_device_task_request(self, task_name, device_type,
                                      build_results, pool, pave, timeout_secs,
                                      swarming_expiration_timeout_secs,
-                                     swarming_io_timeout_secs, service_account):
+                                     swarming_io_timeout_secs, service_account,
+                                     zircon_args):
     """Constructs a Swarming task request to run Fuchsia tests on a device.
 
     Expects the build and artifacts to be at the same place they were at
@@ -632,6 +647,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       timeout_secs (int): The amount of seconds to wait for the tests to execute
         before giving up.
       service_account (str or None): The service account to run the task with.
+      zircon_args (list(str)): Kernel command-line arguments to pass on boot.
 
     Returns:
       An api.swarming.TaskRequest representing the swarming task request.
@@ -682,6 +698,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     storage_free_build = STORAGE_FULL_KEY not in build_results.images
     arg_key = 'zircon.autorun.%s' % ('boot' if storage_free_build else 'system')
     cmd.append('%s=/boot/bin/sh+/boot/%s' % (arg_key, RUNCMDS_BOOTFS_PATH))
+
+    cmd.extend(zircon_args)
 
     # To freely archive files from the build directory, the source, and those we
     # dynamically create, we create a tree of symlinks in a fresh directory and

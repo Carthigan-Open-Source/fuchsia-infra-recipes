@@ -253,5 +253,8 @@ message Fuchsia {
     // https://chromium.googlesource.com/catapult/+/master/docs/how-to-write-metrics.md
     string catapult_dashboard_master = 23;
     string catapult_dashboard_bot = 24;
+
+    // Kernel command-line arguments to pass on boot.
+    repeated string zircon_args = 25;
   }
 }
