@@ -9,7 +9,6 @@ class SymbolizeApi(recipe_api.RecipeApi):
   """Symbolizes logs."""
 
   OUTPUT_JSON = 'symbolizer-output.json'
-  LOG = 'symbolized_log.txt'
 
   def __call__(self,
                symbolize_tool,

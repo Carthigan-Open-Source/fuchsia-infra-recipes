@@ -1540,7 +1540,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"syslog.txt\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"serial.txt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial_log.txt\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"out/path/to/output_file.txt\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"benchmark.catapult_json\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
@@ -1604,7 +1604,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0000.check log serial.txt",
+    "name": "launch/collect.0.process results.fuchsia-0000.check log serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1617,14 +1617,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_2/611/serial.txt",
+      "[CLEANUP]/swarming_tmp_2/611/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.check log serial.txt.read",
+    "name": "launch/collect.0.process results.fuchsia-0000.check log serial_log.txt.read",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {

@@ -277,12 +277,12 @@ def GenTests(api):
     task_result_step = api.testing.task_step_data(
         [
             api.fuchsia.m.swarming.task_result(
-                # Include serial.txt to cover the processing of the serial log,
-                # since that codepath is used in production and has broken in
-                # the past.
+                # Include serial_log.txt to cover the processing of the serial
+                # log, since that codepath is used in production and has broken
+                # in the past.
                 id='0',
                 name='test',
-                outputs=['output.fs', 'serial.txt']),
+                outputs=['output.fs', 'serial_log.txt']),
         ],)
     steps.append(task_result_step)
     for rev in ('before', 'after'):

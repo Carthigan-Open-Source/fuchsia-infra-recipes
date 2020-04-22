@@ -1541,7 +1541,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"syslog.txt\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"serial.txt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial_log.txt\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"out/path/to/output_file.txt\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"benchmark.catapult_json\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
@@ -1605,7 +1605,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.multiplied:fuchsia-0000.check log serial.txt",
+    "name": "launch/collect.0.process results.multiplied:fuchsia-0000.check log serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -1618,14 +1618,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_2/610/serial.txt",
+      "[CLEANUP]/swarming_tmp_2/610/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.multiplied:fuchsia-0000.check log serial.txt.read",
+    "name": "launch/collect.0.process results.multiplied:fuchsia-0000.check log serial_log.txt.read",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -1725,17 +1725,17 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_END@serial.txt@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -1853,15 +1853,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_2/610/serial.txt",
+      "[CLEANUP]/swarming_tmp_2/610/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.failed tasks.multiplied:fuchsia-0000 (attempt 0).read serial.txt",
+    "name": "launch/collect.0.failed tasks.multiplied:fuchsia-0000 (attempt 0).read serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -1879,7 +1879,7 @@
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.failed tasks.multiplied:fuchsia-0000 (attempt 0).symbolize serial.txt",
+    "name": "launch/collect.0.failed tasks.multiplied:fuchsia-0000 (attempt 0).symbolize serial_log.txt",
     "stdin": "extra log contents",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -1940,17 +1940,17 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_END@serial.txt@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_FAILURE@@@"
@@ -2032,15 +2032,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_2/610/serial.txt",
+      "[CLEANUP]/swarming_tmp_2/610/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "failures.multiplied:fuchsia-0000.attempt 0 (fail).read serial.txt",
+    "name": "failures.multiplied:fuchsia-0000.attempt 0 (fail).read serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -2058,7 +2058,7 @@
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "failures.multiplied:fuchsia-0000.attempt 0 (fail).symbolize serial.txt",
+    "name": "failures.multiplied:fuchsia-0000.attempt 0 (fail).symbolize serial_log.txt",
     "stdin": "extra log contents",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"

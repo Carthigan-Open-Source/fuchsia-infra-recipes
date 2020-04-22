@@ -78,7 +78,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     return ret
 
   def task_result(self, on_device):
-    outputs = ['out/path/to/test_output_file.txt', 'serial.txt'
+    outputs = ['out/path/to/test_output_file.txt', 'serial_log.txt'
               ] if on_device else ['output.fs']
     task_result = self.m.swarming.task_result(
         id='0', name='all tests', outputs=outputs)

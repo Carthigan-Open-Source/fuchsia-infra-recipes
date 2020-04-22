@@ -1542,10 +1542,10 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
-      "@@@STEP_SUMMARY_TEXT@Found ZIRCON KERNEL PANIC. See symbolized output for details.@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_SUMMARY_TEXT@Found ZIRCON KERNEL PANIC. See infra_and_test_std_and_klog.txt for details.@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=0@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_FAILURE@@@"

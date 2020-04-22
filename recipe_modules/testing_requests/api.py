@@ -340,7 +340,7 @@ class _TaskRequester(object):
 class TestingRequestsApi(recipe_api.RecipeApi):
   """APIs for constructing Swarming task requests to test Fuchsia."""
 
-  SERIAL_LOG_NAME = 'serial.txt'
+  SERIAL_LOG_NAME = 'serial_log.txt'
   SYSLOG_NAME = 'syslog.txt'
   TEST_RESULTS_MINFS_NAME = 'output.fs'
   TEST_RESULTS_DIR_NAME = 'out'
@@ -812,8 +812,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
           linkname=isolate_tree.root.join(relpath),
       )
 
-    is_emu_type = shard and self.m.emu.is_emulator_type(
-        shard.device_type)
+    is_emu_type = shard and self.m.emu.is_emulator_type(shard.device_type)
 
     if shard:
       for test in shard.tests:

@@ -3976,7 +3976,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"output.fs\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"serial.txt\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial_log.txt\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
@@ -4053,14 +4053,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_3/0/serial.txt",
+      "[CLEANUP]/swarming_tmp_3/0/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 1 of 2.process results.read serial.txt",
+    "name": "collect results for \"before\" revision.boot 1 of 2.process results.read serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -4190,7 +4190,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"output.fs\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"serial.txt\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial_log.txt\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
@@ -4267,14 +4267,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_4/0/serial.txt",
+      "[CLEANUP]/swarming_tmp_4/0/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "collect results for \"before\" revision.boot 2 of 2.process results.read serial.txt",
+    "name": "collect results for \"before\" revision.boot 2 of 2.process results.read serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -4419,7 +4419,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"output.fs\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"serial.txt\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial_log.txt\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
@@ -4496,14 +4496,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_6/0/serial.txt",
+      "[CLEANUP]/swarming_tmp_6/0/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 1 of 2.process results.read serial.txt",
+    "name": "collect results for \"after\" revision.boot 1 of 2.process results.read serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -4633,7 +4633,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"output.fs\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"serial.txt\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial_log.txt\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
       "@@@STEP_LOG_LINE@json.output@    \"results\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"bot_id\": \"vm-123\", @@@",
@@ -4710,14 +4710,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_7/0/serial.txt",
+      "[CLEANUP]/swarming_tmp_7/0/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "collect results for \"after\" revision.boot 2 of 2.process results.read serial.txt",
+    "name": "collect results for \"after\" revision.boot 2 of 2.process results.read serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {

@@ -1875,7 +1875,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"fuchsia-0001\", \"priority\": \"200\", \"service_account\": \"default_service_account\", \"tags\": [\"board://boards/foo.gni\", \"build_type:build-type\", \"product://products/foo.gni\", \"role:tester\", \"shard_version:b4aad441deb631ef468d191abfba3873580c9a12b999a7d853e5d7e898d4dd59\", \"task_name:fuchsia-0001\", \"test_environment_name:NUC-arm64\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"infra/tools/luci-auth/${platform}\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/infra/catalyst/${platform}\", \"path\": \".\", \"version\": \"git_revision:12ba48e4eea05053e01e834502042a8c710bdc99\"}]}, \"command\": [\"./luci-auth\", \"context\", \"--\", \"./catalyst\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-bootserver\", \"./bootserver_new\", \"-config\", \"/etc/catalyst/config.json\", \"./botanist\", \"-level\", \"trace\", \"run\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-timeout\", \"0s\", \"-serial-log\", \"serial.txt\", \"-syslog\", \"syslog.txt\", \"-repo\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/builds/8945511751514863184/packages/repository\", \"-blobs\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/blobs\", \"-config\", \"/etc/botanist/config.json\", \"./testrunner\", \"-out-dir\", \"out\", \"-per-test-timeout\", \"1s\", \"tests.json\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"pool\", \"value\": \"fuchsia.tests\"}, {\"key\": \"device_type\", \"value\": \"NUC\"}], \"env\": [{\"key\": \"CATALYST_ZIRCONA_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/zedboot.zbi\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"//products/foo.gni\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"bootserver_new\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/master\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"NUC\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"BUILD_BOARD\", \"value\": \"//boards/foo.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"build-type\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"serial.txt\", \"syslog.txt\", \"out\"]}}]}]}",
+      "{\"requests\": [{\"name\": \"fuchsia-0001\", \"priority\": \"200\", \"service_account\": \"default_service_account\", \"tags\": [\"board://boards/foo.gni\", \"build_type:build-type\", \"product://products/foo.gni\", \"role:tester\", \"shard_version:b4aad441deb631ef468d191abfba3873580c9a12b999a7d853e5d7e898d4dd59\", \"task_name:fuchsia-0001\", \"test_environment_name:NUC-arm64\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"infra/tools/luci-auth/${platform}\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/infra/catalyst/${platform}\", \"path\": \".\", \"version\": \"git_revision:12ba48e4eea05053e01e834502042a8c710bdc99\"}]}, \"command\": [\"./luci-auth\", \"context\", \"--\", \"./catalyst\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-bootserver\", \"./bootserver_new\", \"-config\", \"/etc/catalyst/config.json\", \"./botanist\", \"-level\", \"trace\", \"run\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-timeout\", \"0s\", \"-serial-log\", \"serial_log.txt\", \"-syslog\", \"syslog.txt\", \"-repo\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/builds/8945511751514863184/packages/repository\", \"-blobs\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/blobs\", \"-config\", \"/etc/botanist/config.json\", \"./testrunner\", \"-out-dir\", \"out\", \"-per-test-timeout\", \"1s\", \"tests.json\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"pool\", \"value\": \"fuchsia.tests\"}, {\"key\": \"device_type\", \"value\": \"NUC\"}], \"env\": [{\"key\": \"CATALYST_ZIRCONA_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/zedboot.zbi\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"//products/foo.gni\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"bootserver_new\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/master\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"NUC\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"BUILD_BOARD\", \"value\": \"//boards/foo.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"build-type\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"serial_log.txt\", \"syslog.txt\", \"out\"]}}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1949,7 +1949,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"fuchsia-0003\", \"priority\": \"200\", \"service_account\": \"default_service_account\", \"tags\": [\"board://boards/foo.gni\", \"build_type:build-type\", \"product://products/foo.gni\", \"role:tester\", \"shard_version:68fdf4c1bbfa88e470070d10c56b96d667c7d3a61bd8df322e0b6877cc07b5d5\", \"task_name:fuchsia-0003\", \"test_environment_name:NUC-arm64\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"infra/tools/luci-auth/${platform}\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/infra/catalyst/${platform}\", \"path\": \".\", \"version\": \"git_revision:12ba48e4eea05053e01e834502042a8c710bdc99\"}]}, \"command\": [\"./luci-auth\", \"context\", \"--\", \"./catalyst\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-bootserver\", \"./bootserver_new\", \"-config\", \"/etc/catalyst/config.json\", \"./botanist\", \"-level\", \"trace\", \"run\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-timeout\", \"0s\", \"-serial-log\", \"serial.txt\", \"-syslog\", \"syslog.txt\", \"-repo\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/builds/8945511751514863184/packages/repository\", \"-blobs\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/blobs\", \"-config\", \"/etc/botanist/config.json\", \"./testrunner\", \"-out-dir\", \"out\", \"-per-test-timeout\", \"1s\", \"tests.json\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"pool\", \"value\": \"fuchsia.tests\"}, {\"key\": \"device_type\", \"value\": \"NUC\"}], \"env\": [{\"key\": \"CATALYST_ZIRCONA_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/zedboot.zbi\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"//products/foo.gni\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"bootserver_new\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/master\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"NUC\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"BUILD_BOARD\", \"value\": \"//boards/foo.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"build-type\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"serial.txt\", \"syslog.txt\", \"out\"]}}]}]}",
+      "{\"requests\": [{\"name\": \"fuchsia-0003\", \"priority\": \"200\", \"service_account\": \"default_service_account\", \"tags\": [\"board://boards/foo.gni\", \"build_type:build-type\", \"product://products/foo.gni\", \"role:tester\", \"shard_version:68fdf4c1bbfa88e470070d10c56b96d667c7d3a61bd8df322e0b6877cc07b5d5\", \"task_name:fuchsia-0003\", \"test_environment_name:NUC-arm64\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"infra/tools/luci-auth/${platform}\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/infra/catalyst/${platform}\", \"path\": \".\", \"version\": \"git_revision:12ba48e4eea05053e01e834502042a8c710bdc99\"}]}, \"command\": [\"./luci-auth\", \"context\", \"--\", \"./catalyst\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-bootserver\", \"./bootserver_new\", \"-config\", \"/etc/catalyst/config.json\", \"./botanist\", \"-level\", \"trace\", \"run\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-timeout\", \"0s\", \"-serial-log\", \"serial_log.txt\", \"-syslog\", \"syslog.txt\", \"-repo\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/builds/8945511751514863184/packages/repository\", \"-blobs\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/blobs\", \"-config\", \"/etc/botanist/config.json\", \"./testrunner\", \"-out-dir\", \"out\", \"-per-test-timeout\", \"1s\", \"tests.json\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"pool\", \"value\": \"fuchsia.tests\"}, {\"key\": \"device_type\", \"value\": \"NUC\"}], \"env\": [{\"key\": \"CATALYST_ZIRCONA_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/zedboot.zbi\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"//products/foo.gni\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"bootserver_new\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/master\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"NUC\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"BUILD_BOARD\", \"value\": \"//boards/foo.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"build-type\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"serial_log.txt\", \"syslog.txt\", \"out\"]}}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -1999,7 +1999,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"syslog.txt\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"serial.txt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial_log.txt\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"out/path/to/output_file.txt\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"benchmark.catapult_json\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
@@ -2021,7 +2021,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"syslog.txt\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"serial.txt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial_log.txt\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"out/path/to/output_file.txt\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"benchmark.catapult_json\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
@@ -2062,7 +2062,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"syslog.txt\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"serial.txt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial_log.txt\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"out/path/to/output_file.txt\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"benchmark.catapult_json\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
@@ -2135,7 +2135,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0000.check log serial.txt",
+    "name": "launch/collect.0.process results.fuchsia-0000.check log serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2148,14 +2148,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_5/610/serial.txt",
+      "[CLEANUP]/swarming_tmp_5/610/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0000.check log serial.txt.read",
+    "name": "launch/collect.0.process results.fuchsia-0000.check log serial_log.txt.read",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -2251,7 +2251,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0001.check log serial.txt",
+    "name": "launch/collect.0.process results.fuchsia-0001.check log serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2264,14 +2264,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_5/710/serial.txt",
+      "[CLEANUP]/swarming_tmp_5/710/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0001.check log serial.txt.read",
+    "name": "launch/collect.0.process results.fuchsia-0001.check log serial_log.txt.read",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -2364,7 +2364,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0002.check log serial.txt",
+    "name": "launch/collect.0.process results.fuchsia-0002.check log serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2377,14 +2377,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_5/810/serial.txt",
+      "[CLEANUP]/swarming_tmp_5/810/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0002.check log serial.txt.read",
+    "name": "launch/collect.0.process results.fuchsia-0002.check log serial_log.txt.read",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -2419,7 +2419,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0003.check log serial.txt",
+    "name": "launch/collect.0.process results.fuchsia-0003.check log serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2432,14 +2432,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_5/910/serial.txt",
+      "[CLEANUP]/swarming_tmp_5/910/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.fuchsia-0003.check log serial.txt.read",
+    "name": "launch/collect.0.process results.fuchsia-0003.check log serial_log.txt.read",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -2558,17 +2558,17 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_END@serial.txt@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -2648,15 +2648,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_5/610/serial.txt",
+      "[CLEANUP]/swarming_tmp_5/610/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.passed tasks.fuchsia-0000 (attempt 0).read serial.txt",
+    "name": "launch/collect.0.passed tasks.fuchsia-0000 (attempt 0).read serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -2674,7 +2674,7 @@
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.passed tasks.fuchsia-0000 (attempt 0).symbolize serial.txt",
+    "name": "launch/collect.0.passed tasks.fuchsia-0000 (attempt 0).symbolize serial_log.txt",
     "stdin": "extra log contents",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -2714,17 +2714,17 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_END@serial.txt@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=710@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -2842,15 +2842,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_5/710/serial.txt",
+      "[CLEANUP]/swarming_tmp_5/710/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0001 (attempt 0).read serial.txt",
+    "name": "launch/collect.0.failed tasks.fuchsia-0001 (attempt 0).read serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -2868,7 +2868,7 @@
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0001 (attempt 0).symbolize serial.txt",
+    "name": "launch/collect.0.failed tasks.fuchsia-0001 (attempt 0).symbolize serial_log.txt",
     "stdin": "extra log contents",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -2881,15 +2881,12 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@timed out@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=810@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -2935,46 +2932,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_5/810/serial.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0002 (attempt 0).read serial.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0002 (attempt 0).symbolize serial.txt",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "launch/collect.0.failed tasks.fuchsia-0003 (attempt 0)",
     "~followup_annotations": [
@@ -3001,17 +2958,17 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_END@serial.txt@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=910@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -3129,15 +3086,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_5/910/serial.txt",
+      "[CLEANUP]/swarming_tmp_5/910/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0003 (attempt 0).read serial.txt",
+    "name": "launch/collect.0.failed tasks.fuchsia-0003 (attempt 0).read serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -3155,7 +3112,7 @@
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.failed tasks.fuchsia-0003 (attempt 0).symbolize serial.txt",
+    "name": "launch/collect.0.failed tasks.fuchsia-0003 (attempt 0).symbolize serial_log.txt",
     "stdin": "extra log contents",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -3191,7 +3148,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"fuchsia-0001\", \"priority\": \"200\", \"service_account\": \"default_service_account\", \"tags\": [\"board://boards/foo.gni\", \"build_type:build-type\", \"product://products/foo.gni\", \"role:tester\", \"shard_version:b4aad441deb631ef468d191abfba3873580c9a12b999a7d853e5d7e898d4dd59\", \"task_name:fuchsia-0001\", \"test_environment_name:NUC-arm64\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"infra/tools/luci-auth/${platform}\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/infra/catalyst/${platform}\", \"path\": \".\", \"version\": \"git_revision:12ba48e4eea05053e01e834502042a8c710bdc99\"}]}, \"command\": [\"./luci-auth\", \"context\", \"--\", \"./catalyst\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-bootserver\", \"./bootserver_new\", \"-config\", \"/etc/catalyst/config.json\", \"./botanist\", \"-level\", \"trace\", \"run\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-timeout\", \"0s\", \"-serial-log\", \"serial.txt\", \"-syslog\", \"syslog.txt\", \"-repo\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/builds/8945511751514863184/packages/repository\", \"-blobs\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/blobs\", \"-config\", \"/etc/botanist/config.json\", \"./testrunner\", \"-out-dir\", \"out\", \"-per-test-timeout\", \"1s\", \"tests.json\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"pool\", \"value\": \"fuchsia.tests\"}, {\"key\": \"device_type\", \"value\": \"NUC\"}], \"env\": [{\"key\": \"CATALYST_ZIRCONA_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/zedboot.zbi\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"//products/foo.gni\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"bootserver_new\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/master\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"NUC\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"BUILD_BOARD\", \"value\": \"//boards/foo.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"build-type\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"serial.txt\", \"syslog.txt\", \"out\"]}}]}]}",
+      "{\"requests\": [{\"name\": \"fuchsia-0001\", \"priority\": \"200\", \"service_account\": \"default_service_account\", \"tags\": [\"board://boards/foo.gni\", \"build_type:build-type\", \"product://products/foo.gni\", \"role:tester\", \"shard_version:b4aad441deb631ef468d191abfba3873580c9a12b999a7d853e5d7e898d4dd59\", \"task_name:fuchsia-0001\", \"test_environment_name:NUC-arm64\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"infra/tools/luci-auth/${platform}\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/infra/catalyst/${platform}\", \"path\": \".\", \"version\": \"git_revision:12ba48e4eea05053e01e834502042a8c710bdc99\"}]}, \"command\": [\"./luci-auth\", \"context\", \"--\", \"./catalyst\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-bootserver\", \"./bootserver_new\", \"-config\", \"/etc/catalyst/config.json\", \"./botanist\", \"-level\", \"trace\", \"run\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-timeout\", \"0s\", \"-serial-log\", \"serial_log.txt\", \"-syslog\", \"syslog.txt\", \"-repo\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/builds/8945511751514863184/packages/repository\", \"-blobs\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/blobs\", \"-config\", \"/etc/botanist/config.json\", \"./testrunner\", \"-out-dir\", \"out\", \"-per-test-timeout\", \"1s\", \"tests.json\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"pool\", \"value\": \"fuchsia.tests\"}, {\"key\": \"device_type\", \"value\": \"NUC\"}], \"env\": [{\"key\": \"CATALYST_ZIRCONA_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/zedboot.zbi\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"//products/foo.gni\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"bootserver_new\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/master\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"NUC\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"BUILD_BOARD\", \"value\": \"//boards/foo.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"build-type\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"serial_log.txt\", \"syslog.txt\", \"out\"]}}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -3265,7 +3222,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"fuchsia-0003\", \"priority\": \"200\", \"service_account\": \"default_service_account\", \"tags\": [\"board://boards/foo.gni\", \"build_type:build-type\", \"product://products/foo.gni\", \"role:tester\", \"shard_version:68fdf4c1bbfa88e470070d10c56b96d667c7d3a61bd8df322e0b6877cc07b5d5\", \"task_name:fuchsia-0003\", \"test_environment_name:NUC-arm64\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"infra/tools/luci-auth/${platform}\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/infra/catalyst/${platform}\", \"path\": \".\", \"version\": \"git_revision:12ba48e4eea05053e01e834502042a8c710bdc99\"}]}, \"command\": [\"./luci-auth\", \"context\", \"--\", \"./catalyst\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-bootserver\", \"./bootserver_new\", \"-config\", \"/etc/catalyst/config.json\", \"./botanist\", \"-level\", \"trace\", \"run\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-timeout\", \"0s\", \"-serial-log\", \"serial.txt\", \"-syslog\", \"syslog.txt\", \"-repo\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/builds/8945511751514863184/packages/repository\", \"-blobs\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/blobs\", \"-config\", \"/etc/botanist/config.json\", \"./testrunner\", \"-out-dir\", \"out\", \"-per-test-timeout\", \"1s\", \"tests.json\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"pool\", \"value\": \"fuchsia.tests\"}, {\"key\": \"device_type\", \"value\": \"NUC\"}], \"env\": [{\"key\": \"CATALYST_ZIRCONA_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/zedboot.zbi\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"//products/foo.gni\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"bootserver_new\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/master\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"NUC\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"BUILD_BOARD\", \"value\": \"//boards/foo.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"build-type\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"serial.txt\", \"syslog.txt\", \"out\"]}}]}]}",
+      "{\"requests\": [{\"name\": \"fuchsia-0003\", \"priority\": \"200\", \"service_account\": \"default_service_account\", \"tags\": [\"board://boards/foo.gni\", \"build_type:build-type\", \"product://products/foo.gni\", \"role:tester\", \"shard_version:68fdf4c1bbfa88e470070d10c56b96d667c7d3a61bd8df322e0b6877cc07b5d5\", \"task_name:fuchsia-0003\", \"test_environment_name:NUC-arm64\"], \"task_slices\": [{\"expiration_secs\": \"0\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"infra/tools/luci-auth/${platform}\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/infra/catalyst/${platform}\", \"path\": \".\", \"version\": \"git_revision:12ba48e4eea05053e01e834502042a8c710bdc99\"}]}, \"command\": [\"./luci-auth\", \"context\", \"--\", \"./catalyst\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-bootserver\", \"./bootserver_new\", \"-config\", \"/etc/catalyst/config.json\", \"./botanist\", \"-level\", \"trace\", \"run\", \"-images\", \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\", \"-timeout\", \"0s\", \"-serial-log\", \"serial_log.txt\", \"-syslog\", \"syslog.txt\", \"-repo\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/builds/8945511751514863184/packages/repository\", \"-blobs\", \"http://$GCS_PROXY_HOST/fuchsia-artifacts/blobs\", \"-config\", \"/etc/botanist/config.json\", \"./testrunner\", \"-out-dir\", \"out\", \"-per-test-timeout\", \"1s\", \"tests.json\"], \"containment\": {\"containment_type\": \"NONE\", \"limit_processes\": \"0\", \"limit_total_committed_memory\": \"0\", \"lower_priority\": false}, \"dimensions\": [{\"key\": \"pool\", \"value\": \"fuchsia.tests\"}, {\"key\": \"device_type\", \"value\": \"NUC\"}], \"env\": [{\"key\": \"CATALYST_ZIRCONA_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/zedboot.zbi\"}, {\"key\": \"FUCHSIA_TEST_OUTDIR\", \"value\": \"${ISOLATED_OUTDIR}\"}, {\"key\": \"BUILDBUCKET_ID\", \"value\": \"8945511751514863184\"}, {\"key\": \"LSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BUILD_PRODUCT\", \"value\": \"//products/foo.gni\"}, {\"key\": \"BUILD_CREATE_TIME\", \"value\": \"1527292217\"}, {\"key\": \"ASAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"UBSAN_SYMBOLIZER_PATH\", \"value\": \"llvm-symbolizer\"}, {\"key\": \"BUILDBUCKET_BUCKET\", \"value\": \"ci\"}, {\"key\": \"BOOTSERVER_PATH\", \"value\": \"bootserver_new\"}, {\"key\": \"INPUT_COMMIT_PROJECT\", \"value\": \"fuchsia\"}, {\"key\": \"INPUT_COMMIT_REF\", \"value\": \"refs/heads/master\"}, {\"key\": \"FUCHSIA_DEVICE_TYPE\", \"value\": \"NUC\"}, {\"key\": \"INPUT_COMMIT_HOST\", \"value\": \"fuchsia.googlesource.com\"}, {\"key\": \"BUILD_BOARD\", \"value\": \"//boards/foo.gni\"}, {\"key\": \"BUILD_TARGET\", \"value\": \"arm64\"}, {\"key\": \"BUILD_TYPE\", \"value\": \"build-type\"}, {\"key\": \"IMAGE_MANIFEST_PATH\", \"value\": \"gs://fuchsia-artifacts/builds/8945511751514863184/images/images.json\"}, {\"key\": \"BUILDER_NAME\", \"value\": \"builder\"}], \"env_prefixes\": [], \"execution_timeout_secs\": \"0\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"inputs_ref\": {\"isolated\": \"[dummy hash]\", \"isolatedserver\": \"https://example.isolateserver.appspot.com\", \"namespace\": \"default-gzip\"}, \"io_timeout_secs\": \"0\", \"outputs\": [\"serial_log.txt\", \"syslog.txt\", \"out\"]}}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -3314,7 +3271,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"syslog.txt\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"serial.txt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial_log.txt\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"out/path/to/output_file.txt\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"benchmark.catapult_json\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
@@ -3355,7 +3312,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"output\": \"hello world!\", @@@",
       "@@@STEP_LOG_LINE@json.output@    \"outputs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      \"syslog.txt\", @@@",
-      "@@@STEP_LOG_LINE@json.output@      \"serial.txt\", @@@",
+      "@@@STEP_LOG_LINE@json.output@      \"serial_log.txt\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"out/path/to/output_file.txt\", @@@",
       "@@@STEP_LOG_LINE@json.output@      \"benchmark.catapult_json\"@@@",
       "@@@STEP_LOG_LINE@json.output@    ], @@@",
@@ -3425,7 +3382,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.1.process results.fuchsia-0001.check log serial.txt",
+    "name": "launch/collect.1.process results.fuchsia-0001.check log serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3438,14 +3395,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_5/711/serial.txt",
+      "[CLEANUP]/swarming_tmp_5/711/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.1.process results.fuchsia-0001.check log serial.txt.read",
+    "name": "launch/collect.1.process results.fuchsia-0001.check log serial_log.txt.read",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -3538,7 +3495,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.1.process results.fuchsia-0002.check log serial.txt",
+    "name": "launch/collect.1.process results.fuchsia-0002.check log serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3551,14 +3508,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_5/811/serial.txt",
+      "[CLEANUP]/swarming_tmp_5/811/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.1.process results.fuchsia-0002.check log serial.txt.read",
+    "name": "launch/collect.1.process results.fuchsia-0002.check log serial_log.txt.read",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -3593,7 +3550,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.1.process results.fuchsia-0003.check log serial.txt",
+    "name": "launch/collect.1.process results.fuchsia-0003.check log serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3606,14 +3563,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_5/911/serial.txt",
+      "[CLEANUP]/swarming_tmp_5/911/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.1.process results.fuchsia-0003.check log serial.txt.read",
+    "name": "launch/collect.1.process results.fuchsia-0003.check log serial_log.txt.read",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -3714,17 +3671,17 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_END@serial.txt@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=911@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -3804,15 +3761,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_5/911/serial.txt",
+      "[CLEANUP]/swarming_tmp_5/911/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.1.passed tasks.fuchsia-0003 (attempt 1).read serial.txt",
+    "name": "launch/collect.1.passed tasks.fuchsia-0003 (attempt 1).read serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -3830,7 +3787,7 @@
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "launch/collect.1.passed tasks.fuchsia-0003 (attempt 1).symbolize serial.txt",
+    "name": "launch/collect.1.passed tasks.fuchsia-0003 (attempt 1).symbolize serial_log.txt",
     "stdin": "extra log contents",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -3868,17 +3825,17 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_END@serial.txt@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=711@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -3996,15 +3953,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_5/711/serial.txt",
+      "[CLEANUP]/swarming_tmp_5/711/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.1.failed tasks.fuchsia-0001 (attempt 1).read serial.txt",
+    "name": "launch/collect.1.failed tasks.fuchsia-0001 (attempt 1).read serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -4022,7 +3979,7 @@
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "launch/collect.1.failed tasks.fuchsia-0001 (attempt 1).symbolize serial.txt",
+    "name": "launch/collect.1.failed tasks.fuchsia-0001 (attempt 1).symbolize serial_log.txt",
     "stdin": "extra log contents",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -4035,15 +3992,12 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@timed out@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=811@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -4083,46 +4037,6 @@
     ],
     "infra_step": true,
     "name": "launch/collect.1.failed tasks.fuchsia-0002 (attempt 1).symbolize syslog.txt",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_5/811/serial.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.failed tasks.fuchsia-0002 (attempt 1).read serial.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "launch/collect.1.failed tasks.fuchsia-0002 (attempt 1).symbolize serial.txt",
     "stdin": "extra log contents",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -4186,17 +4100,17 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_END@serial.txt@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -4258,15 +4172,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_5/610/serial.txt",
+      "[CLEANUP]/swarming_tmp_5/610/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "passes.fuchsia-0000.attempt 0 (pass).read serial.txt",
+    "name": "passes.fuchsia-0000.attempt 0 (pass).read serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -4284,7 +4198,7 @@
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "passes.fuchsia-0000.attempt 0 (pass).symbolize serial.txt",
+    "name": "passes.fuchsia-0000.attempt 0 (pass).symbolize serial_log.txt",
     "stdin": "extra log contents",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -4324,17 +4238,17 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_END@serial.txt@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=910@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -4413,15 +4327,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_5/910/serial.txt",
+      "[CLEANUP]/swarming_tmp_5/910/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "passes.fuchsia-0003.attempt 0 (fail).read serial.txt",
+    "name": "passes.fuchsia-0003.attempt 0 (fail).read serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -4439,7 +4353,7 @@
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "passes.fuchsia-0003.attempt 0 (fail).symbolize serial.txt",
+    "name": "passes.fuchsia-0003.attempt 0 (fail).symbolize serial_log.txt",
     "stdin": "extra log contents",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -4471,17 +4385,17 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_END@serial.txt@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=911@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -4543,15 +4457,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_5/911/serial.txt",
+      "[CLEANUP]/swarming_tmp_5/911/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "passes.fuchsia-0003.attempt 1 (pass).read serial.txt",
+    "name": "passes.fuchsia-0003.attempt 1 (pass).read serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -4569,7 +4483,7 @@
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "passes.fuchsia-0003.attempt 1 (pass).symbolize serial.txt",
+    "name": "passes.fuchsia-0003.attempt 1 (pass).symbolize serial_log.txt",
     "stdin": "extra log contents",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -4616,17 +4530,17 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_END@serial.txt@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=910@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_FAILURE@@@"
@@ -4708,15 +4622,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_5/910/serial.txt",
+      "[CLEANUP]/swarming_tmp_5/910/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "flakes.fuchsia-0003.attempt 0 (fail).read serial.txt",
+    "name": "flakes.fuchsia-0003.attempt 0 (fail).read serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -4734,7 +4648,7 @@
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "flakes.fuchsia-0003.attempt 0 (fail).symbolize serial.txt",
+    "name": "flakes.fuchsia-0003.attempt 0 (fail).symbolize serial_log.txt",
     "stdin": "extra log contents",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -4766,17 +4680,17 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_END@serial.txt@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=911@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@"
     ]
@@ -4838,15 +4752,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_5/911/serial.txt",
+      "[CLEANUP]/swarming_tmp_5/911/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "flakes.fuchsia-0003.attempt 1 (pass).read serial.txt",
+    "name": "flakes.fuchsia-0003.attempt 1 (pass).read serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -4864,7 +4778,7 @@
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "flakes.fuchsia-0003.attempt 1 (pass).symbolize serial.txt",
+    "name": "flakes.fuchsia-0003.attempt 1 (pass).symbolize serial_log.txt",
     "stdin": "extra log contents",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -4913,17 +4827,17 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_END@serial.txt@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=710@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_FAILURE@@@"
@@ -5005,15 +4919,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_5/710/serial.txt",
+      "[CLEANUP]/swarming_tmp_5/710/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "failures.fuchsia-0001.attempt 0 (fail).read serial.txt",
+    "name": "failures.fuchsia-0001.attempt 0 (fail).read serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -5031,7 +4945,7 @@
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "failures.fuchsia-0001.attempt 0 (fail).symbolize serial.txt",
+    "name": "failures.fuchsia-0001.attempt 0 (fail).symbolize serial_log.txt",
     "stdin": "extra log contents",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -5062,17 +4976,17 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_END@serial.txt@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_LINE@serial_log.txt@blah@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=711@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_FAILURE@@@"
@@ -5154,15 +5068,15 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_5/711/serial.txt",
+      "[CLEANUP]/swarming_tmp_5/711/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "failures.fuchsia-0001.attempt 1 (fail).read serial.txt",
+    "name": "failures.fuchsia-0001.attempt 1 (fail).read serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -5180,7 +5094,7 @@
       "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
     ],
     "infra_step": true,
-    "name": "failures.fuchsia-0001.attempt 1 (fail).symbolize serial.txt",
+    "name": "failures.fuchsia-0001.attempt 1 (fail).symbolize serial_log.txt",
     "stdin": "extra log contents",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -5201,15 +5115,12 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@timed out@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=810@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_FAILURE@@@"
@@ -5256,61 +5167,18 @@
     ]
   },
   {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_5/810/serial.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "failures.fuchsia-0002.attempt 0 (fail).read serial.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "failures.fuchsia-0002.attempt 0 (fail).symbolize serial.txt",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "failures.fuchsia-0002.attempt 1 (fail)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@1m 2s@@@",
       "@@@STEP_SUMMARY_TEXT@timed out@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_LINE@syslog.txt@blah@@@",
       "@@@STEP_LOG_END@syslog.txt@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_LINE@serial.txt@blah@@@",
-      "@@@STEP_LOG_END@serial.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=811@@@",
       "@@@STEP_LINK@task outputs@https://isolateserver.appspot.com/browse?namespace=default-gzip&hash=abc123@@@",
       "@@@STEP_FAILURE@@@"
@@ -5351,46 +5219,6 @@
     ],
     "infra_step": true,
     "name": "failures.fuchsia-0002.attempt 1 (fail).symbolize syslog.txt",
-    "stdin": "extra log contents",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_5/811/serial.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "name": "failures.fuchsia-0002.attempt 1 (fail).read serial.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@serial.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default/linux_x64/symbolize",
-      "-llvm-symbolizer-restart-interval",
-      "2",
-      "-level",
-      "debug",
-      "-symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "-symbol-cache",
-      "[CACHE]/symbol",
-      "-llvm-symbolizer",
-      "[START_DIR]/prebuilt/third_party/llvm-symbolizer/linux_x64/llvm-symbolizer"
-    ],
-    "infra_step": true,
-    "name": "failures.fuchsia-0002.attempt 1 (fail).symbolize serial.txt",
     "stdin": "extra log contents",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"

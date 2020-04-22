@@ -305,15 +305,8 @@ def GenTests(api):
   # TODO(fxb/9784): during mass clean-up, move into into api.testing.test_api.
   test_task_outputs = [
       'syslog.txt',
-      'serial.txt',
+      'serial_log.txt',
       'out/path/to/output_file.txt',
-      'benchmark.catapult_json',
-  ]
-
-  test_task_outputs_qemu = [
-      'syslog.txt',
-      'serial.txt',
-      'output.fs',
       'benchmark.catapult_json',
   ]
 
@@ -386,7 +379,7 @@ def GenTests(api):
           api.testing.task_retry_log_data(
               iteration=0,
               task_name='Vim2',
-              log_name='serial.txt',
+              log_name='serial_log.txt',
               log_contents='ASSERT FAILED'),
       ],
   )

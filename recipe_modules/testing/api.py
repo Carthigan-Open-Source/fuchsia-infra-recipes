@@ -20,7 +20,8 @@ TARGETS = ['x64', 'arm64']
 BIGQUERY_PROJECT = 'fuchsia-infra'
 BIGQUERY_ARTIFACTS_DATASET = 'artifacts'
 TEST_SUMMARY_JSON = 'summary.json'
-KERNEL_LOG = 'kernel_log.txt'
+# What to name the file that contains the swarming task output.
+TEST_TASK_OUTPUT_FILE = 'infra_and_test_std_and_klog.txt'
 COVARGS_LOG_LEVEL = 'debug'
 COVARGS_OUTPUT_JSON = 'covargs-output.json'
 CODE_COVERAGE_BUCKET = 'code-coverage-data'
@@ -200,7 +201,8 @@ class FuchsiaTestResults(object):
     if not self.summary:
       # Halt with step failure if summary file is missing.
       raise self._api.step.StepFailure(
-          'Test summary JSON not found, see symbolized log for details')
+          'Test summary JSON not found, see %s for details' %
+          TEST_TASK_OUTPUT_FILE)
 
     failed_tests = [t['name'] for t in self.failed_tests]
     if failed_tests:
@@ -350,13 +352,14 @@ class Task(BaseTask):
           (self.name, attempt.index, self._api.symbolize.OUTPUT_JSON))
       # Figure out what happened to the swarming task.
       if result.output:
-        attempt.logs['symbolized log'] = self._api.testing.symbolize_result(
-            task_result=result,
-            symbolize_tool=self._symbolize_tool,
-            debug_symbol_url=self._debug_symbol_url,
-            llvm_symbolizer=self._llvm_symbolizer,
-            json_output=attempt.symbolizer_json_output,
-        )
+        attempt.logs[
+            TEST_TASK_OUTPUT_FILE] = self._api.testing.symbolize_result(
+                task_result=result,
+                symbolize_tool=self._symbolize_tool,
+                debug_symbol_url=self._debug_symbol_url,
+                llvm_symbolizer=self._llvm_symbolizer,
+                json_output=attempt.symbolizer_json_output,
+            )
 
       special_failure = self._api.testing.match_special_failure(
           result.output, test_output=True)
@@ -481,12 +484,13 @@ class DeprecatedTask(BaseTask):
 
     with self._api.step.nest('task results') as presentation:
       if result.output:
-        attempt.logs['symbolized log'] = self._api.testing.symbolize_result(
-            task_result=result,
-            symbolize_tool=self._symbolize_tool,
-            debug_symbol_url=self._debug_symbol_url,
-            llvm_symbolizer=self._llvm_symbolizer,
-            json_output=symbolizer_json_output)
+        attempt.logs[
+            TEST_TASK_OUTPUT_FILE] = self._api.testing.symbolize_result(
+                task_result=result,
+                symbolize_tool=self._symbolize_tool,
+                debug_symbol_url=self._debug_symbol_url,
+                llvm_symbolizer=self._llvm_symbolizer,
+                json_output=symbolizer_json_output)
       failure_reason = self._analyze_task_result(result)
       if failure_reason:
         attempt.failure_reason = failure_reason
@@ -505,7 +509,7 @@ class DeprecatedTask(BaseTask):
         serial_log = result.outputs.pop(serial_log_name)
 
         serial_log_contents = self._api.file.read_text(
-            'read serial.txt', serial_log, test_data=[])
+            'read %s' % serial_log_name, serial_log, test_data=[])
         attempt.logs[serial_log_name] = serial_log_contents.splitlines()
 
       if attempt.failure_reason:
@@ -577,7 +581,8 @@ class DeprecatedTask(BaseTask):
     special_failure = self._api.testing.match_special_failure(
         result.output, test_output=True)
     if special_failure is not None:
-      return 'Found %s. See symbolized output for details.' % special_failure
+      return 'Found %s. See %s for details.' % (special_failure,
+                                                TEST_TASK_OUTPUT_FILE)
 
     if result.success:
       return None
@@ -786,14 +791,14 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     """
     # Down-stream tools expect an output file named like this, so ensure
     # it's there.
-    dest_path = task_result.output_dir.join(self.m.symbolize.LOG)
+    dest_path = task_result.output_dir.join(TEST_TASK_OUTPUT_FILE)
 
     if not self.task_targets_fuchsia(task_result):
       # Non-Fuchsia should already be symbolized, and attempting to use
       # the symbolizer may fail, if e.g. it was built on Mac and this is
       # running on Linux.
       self.m.file.write_raw(
-          'write %s' % self.m.symbolize.LOG,
+          'write %s' % TEST_TASK_OUTPUT_FILE,
           dest_path,
           task_result.output,
           include_log=False)

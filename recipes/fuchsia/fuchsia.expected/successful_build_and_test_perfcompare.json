@@ -722,7 +722,7 @@
   },
   {
     "cmd": [],
-    "name": "launch/collect.0.process results.QEMU.check log serial.txt",
+    "name": "launch/collect.0.process results.QEMU.check log serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -735,14 +735,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_4/610/serial.txt",
+      "[CLEANUP]/swarming_tmp_4/610/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "launch/collect.0.process results.QEMU.check log serial.txt.read",
+    "name": "launch/collect.0.process results.QEMU.check log serial_log.txt.read",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -843,9 +843,9 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@",
@@ -919,9 +919,9 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=610@@@",
@@ -1312,7 +1312,7 @@
   },
   {
     "cmd": [],
-    "name": "test without CL.launch/collect.0.process results.QEMU.check log serial.txt",
+    "name": "test without CL.launch/collect.0.process results.QEMU.check log serial_log.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
     ]
@@ -1325,14 +1325,14 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_6/611/serial.txt",
+      "[CLEANUP]/swarming_tmp_6/611/serial_log.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "name": "test without CL.launch/collect.0.process results.QEMU.check log serial.txt.read",
+    "name": "test without CL.launch/collect.0.process results.QEMU.check log serial_log.txt.read",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@6@@@",
-      "@@@STEP_LOG_END@serial.txt@@@"
+      "@@@STEP_LOG_END@serial_log.txt@@@"
     ]
   },
   {
@@ -1433,9 +1433,9 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=611@@@",
@@ -1510,9 +1510,9 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@blah@@@",
+      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LOG_LINE@goodbye-txt@output@@@",
       "@@@STEP_LOG_END@goodbye-txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=611@@@",
