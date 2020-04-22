@@ -784,10 +784,19 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     Returns:
       Symbolizer output, split into lines.
     """
+    # Down-stream tools expect an output file named like this, so ensure
+    # it's there.
+    dest_path = task_result.output_dir.join(self.m.symbolize.LOG)
+
     if not self.task_targets_fuchsia(task_result):
       # Non-Fuchsia should already be symbolized, and attempting to use
       # the symbolizer may fail, if e.g. it was built on Mac and this is
       # running on Linux.
+      self.m.file.write_raw(
+          'write %s' % self.m.symbolize.LOG,
+          dest_path,
+          task_result.output,
+          include_log=False)
       return task_result.output
 
     return self.m.symbolize(
@@ -795,7 +804,7 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
         debug_symbol_url=debug_symbol_url,
         llvm_symbolizer=llvm_symbolizer,
         data=task_result.output,
-        symbolizer_output=task_result.output_dir.join(self.m.symbolize.LOG),
+        symbolizer_output=dest_path,
         json_output=json_output,
     )
 
