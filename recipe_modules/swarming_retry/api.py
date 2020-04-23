@@ -341,11 +341,10 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     Launch any tasks that are not currently running, have not passed,
     and have not exceeded max_attempts.
 
-    After launching tasks, wait for all tasks to complete (those just
-    launched as well as those that have been running for awhile), but
-    timeout after collect_timeout.  Summarize the jobs that have just
-    passed or failed as well as those still running (with swarming
-    links).
+    After launching tasks, wait for the first task to complete (of the tasks
+    just launched as well as those that have been running for awhile).
+    Summarize the jobs that have just passed or failed as well as those still
+    running (with swarming links).
 
     This function is mostly stateless. The caller must pass in the
     same arguments for each invocation, and state is kept inside the
@@ -353,8 +352,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
 
     Args:
       tasks (list[Task]): tasks to execute
-      collect_timeout (str): duration to wait for tasks to complete
-        (format: https://golang.org/pkg/time/#ParseDuration)
+      collect_timeout (str): deprecated, will be ignored.
       collect_output_dir (Path or None): output directory to pass to
         api.swarming.collect()
       summary_presentation (StepPresentation): where to attach the
@@ -365,6 +363,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
       Number of jobs still running or to be relaunched. As long as this
       is positive the caller should continue calling this method.
     """
+    del collect_timeout
 
     summary = []
 
@@ -377,16 +376,11 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     results = []
     task_ids = [x.attempts[-1].task_id for x in tasks if x.in_progress]
     if task_ids:
-      # If there's only one task there's no need to have a timeout. The timeout
-      # allows us to check on the status of one task while another is still
-      # running, and that's not relevant in this case.
-      if len(task_ids) == 1:
-        collect_timeout = None
       results = self.m.swarming.collect(
           'collect',
           task_ids,
-          timeout=collect_timeout,
           output_dir=collect_output_dir,
+          eager=True,
       )
 
     # Sometimes collect doesn't respond with all the requested task ids.
