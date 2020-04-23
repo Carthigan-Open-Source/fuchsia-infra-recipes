@@ -10,7 +10,6 @@ import attr
 from recipe_engine import recipe_api
 
 DEFAULT_MAX_ATTEMPTS = 2
-DEFAULT_COLLECT_TIMEOUT = '5m'
 
 
 @attr.s
@@ -334,8 +333,8 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         self._tasks_by_id[attempt.task_id] = task
         presentation.links['Swarming task'] = attempt.task_ui_link
 
-  def _launch_and_collect(self, tasks, collect_timeout, collect_output_dir,
-                          summary_presentation, present):
+  def _launch_and_collect(self, tasks, collect_output_dir, summary_presentation,
+                          present):
     """Launch necessary tasks and process those that complete.
 
     Launch any tasks that are not currently running, have not passed,
@@ -352,7 +351,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
 
     Args:
       tasks (list[Task]): tasks to execute
-      collect_timeout (str): deprecated, will be ignored.
       collect_output_dir (Path or None): output directory to pass to
         api.swarming.collect()
       summary_presentation (StepPresentation): where to attach the
@@ -363,8 +361,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
       Number of jobs still running or to be relaunched. As long as this
       is positive the caller should continue calling this method.
     """
-    del collect_timeout
-
     summary = []
 
     to_launch = [task for task in tasks if task.should_launch()]
@@ -462,7 +458,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
   def run_tasks(self,
                 tasks,
                 max_attempts=0,
-                collect_timeout=None,
                 collect_output_dir=None,
                 present=True):
     """Launch all tasks, retry until max_attempts reached, return results.
@@ -471,8 +466,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
       tasks (seq[Task]): tasks to execute
       max_attempts (int): maximum number of attempts per task (0 means
         DEFAULT_MAX_ATTEMPTS)
-      collect_timeout (str or None): duration to wait for tasks to complete
-        (format: https://golang.org/pkg/time/#ParseDuration)
       collect_output_dir (Path or None): output directory to pass to
         api.swarming.collect()
       present (bool): Whether or not to present progress info.
@@ -483,7 +476,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     """
 
     max_attempts = max_attempts or DEFAULT_MAX_ATTEMPTS
-    collect_timeout = collect_timeout or DEFAULT_COLLECT_TIMEOUT
 
     for task in tasks:
       if not task.max_attempts:
@@ -494,7 +486,6 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         with self.m.step.nest(str(i)) as presentation:
           if not self._launch_and_collect(
               tasks=tasks,
-              collect_timeout=collect_timeout,
               collect_output_dir=collect_output_dir,
               summary_presentation=presentation,
               present=present):

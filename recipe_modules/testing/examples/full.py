@@ -54,12 +54,6 @@ PROPERTIES = {
             kind=bool,
             help='Passed through to spec field Fuchsia.Test.upload_to_catapult',
             default=False),
-    'collect_timeout_secs':
-        Property(
-            kind=int,
-            help=('Passed through to spec field '
-                  'Fuchsia.Test.collect_timeout_secs'),
-            default=0),
     'test_async':
         Property(
             kind=bool,
@@ -88,9 +82,8 @@ PROPERTIES = {
 
 
 def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
-             upload_to_catapult, collect_timeout_secs, test_async,
-             per_test_timeout_secs, rerun_budget_secs, use_runtests, variants,
-             max_attempts):
+             upload_to_catapult, test_async, per_test_timeout_secs,
+             rerun_budget_secs, use_runtests, variants, max_attempts):
   upload_results = bool(gcs_bucket)
   # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
   checkout_root = api.path['start_dir']
@@ -115,7 +108,6 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
       pool='fuchsia.tests',
       test_in_shards=test_in_shards,
       upload_to_catapult=upload_to_catapult,
-      collect_timeout_secs=collect_timeout_secs,
       per_test_timeout_secs=per_test_timeout_secs,
       use_runtests=use_runtests,
       default_service_account='default_service_account',
@@ -145,7 +137,6 @@ def RunSteps(api, gcs_bucket, device_type, pave, test_in_shards,
     orchestration_inputs = api.build.TestOrchestrationInputs.from_build_results(
         build_results, task_requests)
     testing_tasks = api.testing.test_in_shards(
-        collect_timeout_secs=spec.test.collect_timeout_secs,
         debug_symbol_url=api.artifacts.debug_symbol_url(),
         orchestration_inputs=orchestration_inputs,
         max_attempts=spec.test.max_attempts,
@@ -403,8 +394,6 @@ def GenTests(api):
       properties={
           'max_attempts': 0,  # 0 means default
           'test_in_shards': True,
-          # Here to get coverage for this path without adding another test.
-          'collect_timeout_secs': 2,
           # Here to get coverage for this path without adding another test.
           'per_test_timeout_secs': 1,
       },

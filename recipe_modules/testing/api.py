@@ -598,11 +598,10 @@ class DeprecatedTask(BaseTask):
 class _ShardedTestRunner(object):
   """Handles running and analyzing tests that have been split into shards."""
 
-  def __init__(self, api, collect_timeout, debug_symbol_url, llvm_symbolizer,
-               max_attempts, rerun_budget_secs, swarming_output_dir,
-               symbolize_tool, task_requests):
+  def __init__(self, api, debug_symbol_url, llvm_symbolizer, max_attempts,
+               rerun_budget_secs, swarming_output_dir, symbolize_tool,
+               task_requests):
     self._api = api
-    self._collect_timeout = collect_timeout
     self._max_attempts = max_attempts
     launch_deadline_time = None
     self._present = True
@@ -645,7 +644,6 @@ class _ShardedTestRunner(object):
         tasks=self.tasks,
         collect_output_dir=self._swarming_output_dir,
         max_attempts=self._max_attempts,
-        collect_timeout=self._collect_timeout,
         present=self._present,
     )
 
@@ -971,7 +969,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     ]
 
   def test_in_shards(self,
-                     collect_timeout_secs,
                      debug_symbol_url,
                      max_attempts,
                      orchestration_inputs,
@@ -983,7 +980,6 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
     the end of the build.
 
     Args:
-      collect_timeout_secs (int): Amount of time to wait for tasks to complete.
       debug_symbol_url (str): A GCS URL hosting debug symbols.
       max_attempts (int): Maximum number of attempts before marking a shard
         as failed.
@@ -1003,13 +999,9 @@ class FuchsiaTestApi(recipe_api.RecipeApi):
       return []
 
     self.m.minfs.minfs_path = orchestration_inputs.minfs
-    collect_timeout = None
-    if collect_timeout_secs:
-      collect_timeout = '%ds' % collect_timeout_secs
 
     test_runner = _ShardedTestRunner(
         self.m,
-        collect_timeout=collect_timeout,
         debug_symbol_url=debug_symbol_url,
         llvm_symbolizer=orchestration_inputs.llvm_symbolizer,
         max_attempts=max_attempts,

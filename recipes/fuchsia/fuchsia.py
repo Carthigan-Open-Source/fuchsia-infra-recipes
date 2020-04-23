@@ -182,7 +182,6 @@ def run_test_steps(api, orchestration_inputs, spec, runs_per_shard):
 
   if spec.test.test_in_shards:
     testing_tasks = api.testing.test_in_shards(
-        collect_timeout_secs=spec.test.collect_timeout_secs,
         debug_symbol_url=api.artifacts.debug_symbol_url(),
         orchestration_inputs=orchestration_inputs,
         max_attempts=spec.test.max_attempts,

@@ -199,7 +199,6 @@ def GenTests(api):
           default_service_account='service_account',
           targets_serial=True,
           pave=pave,
-          collect_timeout_secs=10 * 60,
       )
     spec = Fuchsia(
         checkout=Fuchsia.Checkout(

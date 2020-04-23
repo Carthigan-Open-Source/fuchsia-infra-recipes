@@ -49,12 +49,6 @@ PROPERTIES = {
             kind=bool,
             help='Passed through to spec field Fuchsia.Test.test_in_shards',
             default=False),
-    'collect_timeout_secs':
-        Property(
-            kind=int,
-            help=('Passed through to spec field '
-                  'Fuchsia.Test.collect_timeout_secs'),
-            default=0),
     'deprecated':
         Property(
             kind=bool,
@@ -75,8 +69,8 @@ PROPERTIES = {
 
 
 def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
-             collect_timeout_secs, deprecated, per_test_timeout_secs,
-             use_runtests, variants, zircon_args):
+             deprecated, per_test_timeout_secs, use_runtests, variants,
+             zircon_args):
 
   # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
   checkout_root = api.path['start_dir']
@@ -99,7 +93,6 @@ def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
       pave=pave,
       pool='fuchsia.tests',
       test_in_shards=test_in_shards,
-      collect_timeout_secs=collect_timeout_secs,
       per_test_timeout_secs=per_test_timeout_secs,
       use_runtests=use_runtests,
       default_service_account='default_service_account',
