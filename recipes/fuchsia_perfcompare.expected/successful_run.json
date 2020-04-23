@@ -1882,37 +1882,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "filesizes",
-      "[START_DIR]/fuchsia/out/default/fvm.blk"
-    ],
-    "infra_step": true,
-    "name": "build and launch tests for \"before\" revision.build.build fuchsia.fvm.blk size",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@filesizes@[START_DIR]/fuchsia/out/default/fvm.blk: \t111@@@",
-      "@@@STEP_LOG_END@filesizes@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/fvm",
-      "[START_DIR]/fuchsia/out/default/fvm.blk",
-      "extend",
-      "--length",
-      "222"
-    ],
-    "name": "build and launch tests for \"before\" revision.build.build fuchsia.fvm.blk extend",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
       "cp",
       "[START_DIR]/fuchsia/out/default/obj/build/images/system.snapshot",
       "[START_DIR]/fuchsia/snapshot_before"
@@ -3704,37 +3673,6 @@
     "name": "build and launch tests for \"after\" revision.build.build fuchsia.ninja.post_goma.upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "filesizes",
-      "[START_DIR]/fuchsia/out/default/fvm.blk"
-    ],
-    "infra_step": true,
-    "name": "build and launch tests for \"after\" revision.build.build fuchsia.fvm.blk size",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@filesizes@[START_DIR]/fuchsia/out/default/fvm.blk: \t111@@@",
-      "@@@STEP_LOG_END@filesizes@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/fvm",
-      "[START_DIR]/fuchsia/out/default/fvm.blk",
-      "extend",
-      "--length",
-      "222"
-    ],
-    "name": "build and launch tests for \"after\" revision.build.build fuchsia.fvm.blk extend",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

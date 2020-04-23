@@ -1862,37 +1862,6 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "filesizes",
-      "[START_DIR]/fuchsia/out/default/fvm.blk"
-    ],
-    "infra_step": true,
-    "name": "build.build fuchsia.fvm.blk size",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@filesizes@[START_DIR]/fuchsia/out/default/fvm.blk: \t111@@@",
-      "@@@STEP_LOG_END@filesizes@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/fuchsia/out/default.zircon/host-linux-x64/fvm",
-      "[START_DIR]/fuchsia/out/default/fvm.blk",
-      "extend",
-      "--length",
-      "222"
-    ],
-    "name": "build.build fuchsia.fvm.blk extend",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
       "copy",
       "mkdir /tmp/infra-test-output\nwaitfor class=block topo=/dev/sys/pci/00:06.0/virtio-block/block timeout=60000\nmount /dev/sys/pci/00:06.0/virtio-block/block /tmp/infra-test-output\n/pkgfs/packages/topaz_benchmarks/0/bin/benchmarks.sh /tmp/infra-test-output --catapult-converter-args --bots topaz-builder --masters fuchsia.ci --execution-timestamp-ms 1337000001500 --log-url https://ci.chromium.org/p/fuchsia/builds/b123\numount /tmp/infra-test-output\ndm poweroff",
       "[CLEANUP]/runcmds"

@@ -12,7 +12,6 @@ import os
 import re
 
 from .build_artifacts import TestOrchestrationInputs
-from .fvm import FvmImage
 
 # Host architecture -> number of bits -> host platform name.
 # Add to this dictionary as we support building on more devices.
@@ -111,7 +110,6 @@ class FuchsiaBuildResults(object):
   images = attr.ib(factory=dict)
   archives = attr.ib(factory=dict)
   _filesystem_sizes = attr.ib(init=False, default=None)
-  _storage_full = attr.ib(init=False, default=None)
   authorized_key = attr.ib(init=False)
   llvm_symbolizer = attr.ib(init=False)
   minfs = attr.ib(init=False)
@@ -139,17 +137,6 @@ class FuchsiaBuildResults(object):
   @property
   def secret_specs(self):
     return self.fuchsia_build_dir.join('secret_specs')
-
-  @property
-  def storage_full(self):
-    """The storage-full image (fvm.blk) produced by the build."""
-    if self._storage_full:
-      return self._storage_full
-    elif STORAGE_FULL_KEY not in self.images:
-      return None
-    path = self.fuchsia_build_dir.join(self.images[STORAGE_FULL_KEY]['path'])
-    self._storage_full = FvmImage(self._api, path, self.tool('fvm'))
-    return self._storage_full
 
   @property
   def filesystem_sizes(self):
@@ -1089,7 +1076,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           build_prebuilt_binaries=True,
       )
 
-      results = self.FuchsiaBuildResults(
+      return self.FuchsiaBuildResults(
           api=self.m,
           target=target,
           variants=variants,
@@ -1103,17 +1090,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
           images=images,
           archives=archives,
       )
-
-      # The build produces an fvm.blk that is just big enough to fit its inputs.
-      # In a small number of cases, there is not enough padding for tests to run
-      # (on QEMU) and we see failures as a result. We guard against this by
-      # doubling the amount of free space.
-      # Note that this image is only used by QEMU and that no host side disk
-      # blocks are allocated right away, so the operation is cheap regardless of
-      # the size we extend to.
-      if results.storage_full:
-        results.storage_full.extend(2)
-      return results
 
   def _upload_build_results(self, build_results, gcs_bucket, is_release_version,
                             build_id):

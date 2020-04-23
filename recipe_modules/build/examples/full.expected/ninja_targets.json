@@ -1649,37 +1649,6 @@
   },
   {
     "cmd": [
-      "vpython",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "filesizes",
-      "[START_DIR]/out/default/fvm.blk"
-    ],
-    "infra_step": true,
-    "name": "build.build fuchsia.fvm.blk size",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@filesizes@[START_DIR]/out/default/fvm.blk: \t111@@@",
-      "@@@STEP_LOG_END@filesizes@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/default.zircon/host-linux-x64/fvm",
-      "[START_DIR]/out/default/fvm.blk",
-      "extend",
-      "--length",
-      "222"
-    ],
-    "name": "build.build fuchsia.fvm.blk extend",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[START_DIR]/prebuilt/third_party/gn/linux-x64/gn",
       "gen",
       "[START_DIR]/another/out",
