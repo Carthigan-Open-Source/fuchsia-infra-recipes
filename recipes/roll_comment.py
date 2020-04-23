@@ -91,9 +91,9 @@ def RunSteps(api, max_attempts):
       skip_reason = None
       if not change_id:
         # If no Change-Id is in the message then commenting will fail, so don't
-        # bother trying to comment. We still pass revision hash into
+        # bother trying to comment. We retrieve and pass the change number into
         # gerrit.set_review() because Change-Ids are sometimes copied when
-        # cherry-picking and are less reliable than a revision hash at uniquely
+        # cherry-picking and are less reliable than a change number at uniquely
         # identifying a CL.
         skip_reason = 'no %s' % CHANGE_ID_FOOTER
       elif reviewed_on:
@@ -110,14 +110,23 @@ def RunSteps(api, max_attempts):
         step.presentation.step_text = skip_reason
         continue
 
+      # Get change number.
+      step = api.gerrit.change_details(
+          'change details for %s' % change_id,
+          change_id,
+          test_data=api.json.test_api.output({'_number': 12345}),
+      ).get_result()
+      change = step.json.output
+      change_number = str(change['_number'])
+
       api.gerrit.set_review(
           'comment on %s' % revision,
-          revision,
+          change_number,
           message='Change has been successfully rolled: %s' % roll_cl_url,
           test_data=api.json.test_api.output({}),
           max_attempts=max_attempts,
       )
-      cl_link = '%s/q/%s' % (api.gerrit.host, revision)
+      cl_link = '%s/c/%s' % (api.gerrit.host, change_number)
       api.step.active_result.presentation.links['gerrit link'] = cl_link
 
 

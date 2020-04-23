@@ -150,21 +150,21 @@
   {
     "cmd": [
       "[START_DIR]/cipd/gerrit/gerrit",
-      "set-review",
+      "change-detail",
       "-host",
       "https://foo-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"100000a\", \"input\": {\"message\": \"Change has been successfully rolled: http://go/roll-cl/2d72510e447ab60a9728aeea2362d8be2cbd7789\"}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"Iabc\"}",
       "-output",
       "/path/to/tmp/json"
     ],
-    "name": "comment successful roll.comment on 100000a",
+    "name": "comment successful roll.change details for Iabc",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/q/100000a@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"_number\": 12345@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -174,7 +174,47 @@
       "-host",
       "https://foo-review.googlesource.com",
       "-input",
-      "{\"change_id\": \"100000b\", \"input\": {\"message\": \"Change has been successfully rolled: http://go/roll-cl/2d72510e447ab60a9728aeea2362d8be2cbd7789\"}, \"revision_id\": \"current\"}",
+      "{\"change_id\": \"12345\", \"input\": {\"message\": \"Change has been successfully rolled: http://go/roll-cl/2d72510e447ab60a9728aeea2362d8be2cbd7789\"}, \"revision_id\": \"current\"}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "comment successful roll.comment on 100000a",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/c/12345@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/gerrit/gerrit",
+      "change-detail",
+      "-host",
+      "https://foo-review.googlesource.com",
+      "-input",
+      "{\"change_id\": \"Ixyz\"}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "name": "comment successful roll.change details for Ixyz",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"_number\": 12345@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd/gerrit/gerrit",
+      "set-review",
+      "-host",
+      "https://foo-review.googlesource.com",
+      "-input",
+      "{\"change_id\": \"12345\", \"input\": {\"message\": \"Change has been successfully rolled: http://go/roll-cl/2d72510e447ab60a9728aeea2362d8be2cbd7789\"}, \"revision_id\": \"current\"}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -183,13 +223,13 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/q/100000b@@@"
+      "@@@STEP_LINK@gerrit link@https://foo-review.googlesource.com/c/12345@@@"
     ]
   },
   {
     "failure": {
       "failure": {},
-      "humanReason": "1 out of 2 aggregated steps failed: Step('comment successful roll.comment on 100000a') (retcode: 1)"
+      "humanReason": "1 out of 4 aggregated steps failed: Step('comment successful roll.comment on 100000a') (retcode: 1)"
     },
     "name": "$result"
   }
