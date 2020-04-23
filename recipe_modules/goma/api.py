@@ -2,8 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-import json
-
 from contextlib import contextmanager
 
 from recipe_engine import recipe_api
@@ -141,7 +139,7 @@ class GomaApi(recipe_api.RecipeApi):
     json_obj['build_info'] = build_dict
     self.m.file.write_json('write goma_stats.json', self.stats_path, json_obj)
     self.m.step.active_result.presentation.logs['json.output'] = \
-        json.dumps(json_obj, indent=4).splitlines()
+        self.m.json.dumps(json_obj, indent=4).splitlines()
 
     self.m.bqupload.insert(
         step_name='upload goma_stats_to BQ: fuchsia-infra/artifacts/builds_beta_goma',
