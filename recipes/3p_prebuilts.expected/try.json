@@ -341,7 +341,7 @@
     "name": "gather contents.read contents.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@contents.json@[{\"files\": [\"data/bar.txt\", \"data/foo.json\"], \"destination\": \"baz\"}]@@@",
+      "@@@STEP_LOG_LINE@contents.json@[{\"destination\": \"baz\", \"files\": [\"data/bar.txt\", \"data/foo.json\"]}]@@@",
       "@@@STEP_LOG_END@contents.json@@@"
     ]
   },

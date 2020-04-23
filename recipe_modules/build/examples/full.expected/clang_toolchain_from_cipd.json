@@ -1516,13 +1516,13 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[{\"directory\": \"[START_DIR]/out/default.zircon\", \"command\": \"clang++ zircon.cpp\", \"file\": \"../../zircon.cpp\"}, {\"directory\": \"[START_DIR]/out/default\", \"command\": \"clang++ foo.cpp\", \"file\": \"../../foo.cpp\"}]",
+      "[{\"command\": \"clang++ zircon.cpp\", \"directory\": \"[START_DIR]/out/default.zircon\", \"file\": \"../../zircon.cpp\"}, {\"command\": \"clang++ foo.cpp\", \"directory\": \"[START_DIR]/out/default\", \"file\": \"../../foo.cpp\"}]",
       "[CLEANUP]/compile_commands.json"
     ],
     "infra_step": true,
     "name": "write merged compdb",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@compile_commands.json@[{\"directory\": \"[START_DIR]/out/default.zircon\", \"command\": \"clang++ zircon.cpp\", \"file\": \"../../zircon.cpp\"}, {\"directory\": \"[START_DIR]/out/default\", \"command\": \"clang++ foo.cpp\", \"file\": \"../../foo.cpp\"}]@@@",
+      "@@@STEP_LOG_LINE@compile_commands.json@[{\"command\": \"clang++ zircon.cpp\", \"directory\": \"[START_DIR]/out/default.zircon\", \"file\": \"../../zircon.cpp\"}, {\"command\": \"clang++ foo.cpp\", \"directory\": \"[START_DIR]/out/default\", \"file\": \"../../foo.cpp\"}]@@@",
       "@@@STEP_LOG_END@compile_commands.json@@@"
     ]
   },

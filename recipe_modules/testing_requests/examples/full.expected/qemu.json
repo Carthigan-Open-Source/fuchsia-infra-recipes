@@ -1235,7 +1235,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"path\": \"/path/to/test\", \n    \"os\": \"linux\", \n    \"name\": \"TEST\", \n    \"install_path\": \"/path/to/test\", \n    \"label\": \"//path/to/test:test(//toolchain)\"\n  }\n]",
+      "[\n  {\n    \"install_path\": \"/path/to/test\", \n    \"label\": \"//path/to/test:test(//toolchain)\", \n    \"name\": \"TEST\", \n    \"os\": \"linux\", \n    \"path\": \"/path/to/test\"\n  }\n]",
       "[CLEANUP]/isolate_tmp_1/tests.json"
     ],
     "infra_step": true,
@@ -1244,11 +1244,11 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@tests.json@[@@@",
       "@@@STEP_LOG_LINE@tests.json@  {@@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/path/to/test\", @@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"linux\", @@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"TEST\", @@@",
       "@@@STEP_LOG_LINE@tests.json@    \"install_path\": \"/path/to/test\", @@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test:test(//toolchain)\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"label\": \"//path/to/test:test(//toolchain)\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"name\": \"TEST\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"os\": \"linux\", @@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"path\": \"/path/to/test\"@@@",
       "@@@STEP_LOG_LINE@tests.json@  }@@@",
       "@@@STEP_LOG_LINE@tests.json@]@@@",
       "@@@STEP_LOG_END@tests.json@@@"
@@ -1262,7 +1262,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[\n  {\n    \"fvm_tool\": \"fvm\", \n    \"target\": \"arm64\", \n    \"memory\": 8192, \n    \"path\": \"./qemu/bin\", \n    \"serial\": false, \n    \"kvm\": true, \n    \"type\": \"qemu\", \n    \"cpu\": 8\n  }\n]",
+      "[\n  {\n    \"cpu\": 8, \n    \"fvm_tool\": \"fvm\", \n    \"kvm\": true, \n    \"memory\": 8192, \n    \"path\": \"./qemu/bin\", \n    \"serial\": false, \n    \"target\": \"arm64\", \n    \"type\": \"qemu\"\n  }\n]",
       "[CLEANUP]/isolate_tmp_1/qemu.json"
     ],
     "infra_step": true,
@@ -1271,14 +1271,14 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@qemu.json@[@@@",
       "@@@STEP_LOG_LINE@qemu.json@  {@@@",
+      "@@@STEP_LOG_LINE@qemu.json@    \"cpu\": 8, @@@",
       "@@@STEP_LOG_LINE@qemu.json@    \"fvm_tool\": \"fvm\", @@@",
-      "@@@STEP_LOG_LINE@qemu.json@    \"target\": \"arm64\", @@@",
+      "@@@STEP_LOG_LINE@qemu.json@    \"kvm\": true, @@@",
       "@@@STEP_LOG_LINE@qemu.json@    \"memory\": 8192, @@@",
       "@@@STEP_LOG_LINE@qemu.json@    \"path\": \"./qemu/bin\", @@@",
       "@@@STEP_LOG_LINE@qemu.json@    \"serial\": false, @@@",
-      "@@@STEP_LOG_LINE@qemu.json@    \"kvm\": true, @@@",
-      "@@@STEP_LOG_LINE@qemu.json@    \"type\": \"qemu\", @@@",
-      "@@@STEP_LOG_LINE@qemu.json@    \"cpu\": 8@@@",
+      "@@@STEP_LOG_LINE@qemu.json@    \"target\": \"arm64\", @@@",
+      "@@@STEP_LOG_LINE@qemu.json@    \"type\": \"qemu\"@@@",
       "@@@STEP_LOG_LINE@qemu.json@  }@@@",
       "@@@STEP_LOG_LINE@qemu.json@]@@@",
       "@@@STEP_LOG_END@qemu.json@@@"
@@ -1360,7 +1360,7 @@
     "cmd": [],
     "name": "task requests",
     "~followup_annotations": [
-      "@@@STEP_TEXT@[{'priority': '200', 'task_slices': [{'expiration_secs': '0', 'properties': {'outputs': ['syslog.txt', 'out'], 'inputs_ref': {'isolatedserver': 'https://example.isolateserver.appspot.com', 'namespace': 'default-gzip', 'isolated': '[dummy hash]'}, 'io_timeout_secs': '0', 'cipd_input': {'packages': [{'path': '.', 'version': 'latest', 'package_name': 'infra/tools/luci-auth/${platform}'}, {'path': '.', 'version': 'git_revision:0cc1113899f4b755d22fe878723270fb24e65af7', 'package_name': 'fuchsia/infra/gcsproxy/${platform}'}, {'path': 'qemu', 'version': 'git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f', 'package_name': 'fuchsia/third_party/qemu/${platform}'}]}, 'grace_period_secs': '30', 'dimensions': [{'value': '1', 'key': 'kvm'}, {'value': 'Debian', 'key': 'os'}, {'value': 'arm64', 'key': 'cpu'}, {'value': u'fuchsia.tests', 'key': 'pool'}], 'idempotent': False, 'command': ['./luci-auth', 'context', '--', './gcsproxy', '-port', '8080', './botanist', '-level', 'trace', 'run', '-images', 'gs://fuchsia-artifacts/builds/0/images/images.json', '-timeout', '0s', '-syslog', 'syslog.txt', '-repo', 'http://localhost:8080/fuchsia-artifacts/builds/0/packages/repository', '-blobs', 'http://localhost:8080/fuchsia-artifacts/blobs', '-ssh', 'private_key', '-zircon-args', u'zircon_arg=true', '-zircon-args', u'zircon_arg2=true', '-config', './qemu.json', './testrunner', '-out-dir', 'out', '-per-test-timeout', '1s', 'tests.json'], 'env': [{'value': 'gs://fuchsia-artifacts/builds/0/images/zedboot.zbi', 'key': 'CATALYST_ZIRCONA_PATH'}, {'value': '${ISOLATED_OUTDIR}', 'key': 'FUCHSIA_TEST_OUTDIR'}, {'value': '0', 'key': 'BUILDBUCKET_ID'}, {'value': 'llvm-symbolizer', 'key': 'LSAN_SYMBOLIZER_PATH'}, {'value': '//products/foo.gni', 'key': 'BUILD_PRODUCT'}, {'value': '1337000001', 'key': 'BUILD_CREATE_TIME'}, {'value': 'llvm-symbolizer', 'key': 'ASAN_SYMBOLIZER_PATH'}, {'value': 'llvm-symbolizer', 'key': 'UBSAN_SYMBOLIZER_PATH'}, {'value': 'bootserver_new', 'key': 'BOOTSERVER_PATH'}, {'value': 'QEMU', 'key': 'FUCHSIA_DEVICE_TYPE'}, {'value': '//boards/foo.gni', 'key': 'BUILD_BOARD'}, {'value': 'arm64', 'key': 'BUILD_TARGET'}, {'value': 'build-type', 'key': 'BUILD_TYPE'}, {'value': 'gs://fuchsia-artifacts/builds/0/images/images.json', 'key': 'IMAGE_MANIFEST_PATH'}], 'containment': {'lower_priority': False, 'limit_processes': '0', 'containment_type': 'NONE', 'limit_total_committed_memory': '0'}, 'execution_timeout_secs': '0', 'env_prefixes': []}}], 'name': 'NAME', 'service_account': 'foo@bar.com', 'tags': ['board://boards/foo.gni', 'build_type:build-type', 'product://products/foo.gni', 'role:tester', 'shard_version:021259c21a51f12a44371cdd16fd03e8d77b1da91f05e2c56008d0f0374ee947', 'task_name:NAME', 'test_environment_name:QEMU-arm64']}]@@@"
+      "@@@STEP_TEXT@[{'priority': '200', 'task_slices': [{'expiration_secs': '0', 'properties': {'outputs': ['syslog.txt', 'out'], 'inputs_ref': {'isolatedserver': 'https://example.isolateserver.appspot.com', 'namespace': 'default-gzip', 'isolated': '[dummy hash]'}, 'io_timeout_secs': '0', 'cipd_input': {'packages': [{'path': '.', 'version': 'latest', 'package_name': 'infra/tools/luci-auth/${platform}'}, {'path': '.', 'version': 'git_revision:0cc1113899f4b755d22fe878723270fb24e65af7', 'package_name': 'fuchsia/infra/gcsproxy/${platform}'}, {'path': 'qemu', 'version': 'git_revision:533bf2563d0213a7e002d9fcde75519d30ffa70f', 'package_name': 'fuchsia/third_party/qemu/${platform}'}]}, 'grace_period_secs': '30', 'dimensions': [{'value': 'arm64', 'key': 'cpu'}, {'value': '1', 'key': 'kvm'}, {'value': 'Debian', 'key': 'os'}, {'value': u'fuchsia.tests', 'key': 'pool'}], 'idempotent': False, 'command': ['./luci-auth', 'context', '--', './gcsproxy', '-port', '8080', './botanist', '-level', 'trace', 'run', '-images', 'gs://fuchsia-artifacts/builds/0/images/images.json', '-timeout', '0s', '-syslog', 'syslog.txt', '-repo', 'http://localhost:8080/fuchsia-artifacts/builds/0/packages/repository', '-blobs', 'http://localhost:8080/fuchsia-artifacts/blobs', '-ssh', 'private_key', '-zircon-args', u'zircon_arg=true', '-zircon-args', u'zircon_arg2=true', '-config', './qemu.json', './testrunner', '-out-dir', 'out', '-per-test-timeout', '1s', 'tests.json'], 'env': [{'value': 'llvm-symbolizer', 'key': 'ASAN_SYMBOLIZER_PATH'}, {'value': 'bootserver_new', 'key': 'BOOTSERVER_PATH'}, {'value': '0', 'key': 'BUILDBUCKET_ID'}, {'value': '//boards/foo.gni', 'key': 'BUILD_BOARD'}, {'value': '1337000001', 'key': 'BUILD_CREATE_TIME'}, {'value': '//products/foo.gni', 'key': 'BUILD_PRODUCT'}, {'value': 'arm64', 'key': 'BUILD_TARGET'}, {'value': 'build-type', 'key': 'BUILD_TYPE'}, {'value': 'gs://fuchsia-artifacts/builds/0/images/zedboot.zbi', 'key': 'CATALYST_ZIRCONA_PATH'}, {'value': 'QEMU', 'key': 'FUCHSIA_DEVICE_TYPE'}, {'value': '${ISOLATED_OUTDIR}', 'key': 'FUCHSIA_TEST_OUTDIR'}, {'value': 'gs://fuchsia-artifacts/builds/0/images/images.json', 'key': 'IMAGE_MANIFEST_PATH'}, {'value': 'llvm-symbolizer', 'key': 'LSAN_SYMBOLIZER_PATH'}, {'value': 'llvm-symbolizer', 'key': 'UBSAN_SYMBOLIZER_PATH'}], 'containment': {'lower_priority': False, 'limit_processes': '0', 'containment_type': 'NONE', 'limit_total_committed_memory': '0'}, 'execution_timeout_secs': '0', 'env_prefixes': []}}], 'name': 'NAME', 'service_account': 'foo@bar.com', 'tags': ['board://boards/foo.gni', 'build_type:build-type', 'product://products/foo.gni', 'role:tester', 'shard_version:021259c21a51f12a44371cdd16fd03e8d77b1da91f05e2c56008d0f0374ee947', 'task_name:NAME', 'test_environment_name:QEMU-arm64']}]@@@"
     ]
   },
   {
