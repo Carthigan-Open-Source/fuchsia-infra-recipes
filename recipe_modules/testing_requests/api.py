@@ -313,8 +313,6 @@ class _TaskRequester(object):
         INPUT_COMMIT_HOST=commit.host,
         INPUT_COMMIT_PROJECT=commit.project,
         INPUT_COMMIT_REF=commit.ref,
-        CATAPULT_DASHBOARD_MASTER=self._catapult_dashboard_master,
-        CATAPULT_DASHBOARD_BOT=self._catapult_dashboard_bot,
 
         # Used for paving zedboot
         CATALYST_ZIRCONA_PATH=self._get_catalyst_image_path(
@@ -328,6 +326,10 @@ class _TaskRequester(object):
         IMAGE_MANIFEST_PATH='%s/%s' %
         (self._api.artifacts.image_url(), IMAGES_JSON),
     )
+    env_vars.update(
+        self._api.testing_requests.get_catapult_dashboard_env_vars(
+            self._catapult_dashboard_master, self._catapult_dashboard_bot,
+            commit.ref))
     # For some reason, empty string environment variables sent to the swarming
     # API get interpreted as null and rejected. So don't bother sending them to
     # avoid breaking the task request.
@@ -908,3 +910,17 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         val = [val]
       swarming_tags[str(k)] = [str(i) for i in val]
     return swarming_tags
+
+  # This is included in the API just so that it can be unit-tested.
+  def get_catapult_dashboard_env_vars(self, master_name, bot_name, commit_ref):
+    prefix = 'refs/heads/releases/'
+    if commit_ref.startswith(prefix):
+      branch_name = commit_ref[len(prefix):]
+      master_name += '.' + branch_name
+    elif commit_ref != 'refs/heads/master':
+      # Unrecognized Git branch/tag name.  Disable uploading to Catapult
+      # by not setting the env vars.
+      return {}
+
+    return dict(
+        CATAPULT_DASHBOARD_MASTER=master_name, CATAPULT_DASHBOARD_BOT=bot_name)

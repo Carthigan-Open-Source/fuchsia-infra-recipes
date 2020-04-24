@@ -71,6 +71,7 @@ PROPERTIES = {
 def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
              deprecated, per_test_timeout_secs, use_runtests, variants,
              zircon_args):
+  unit_tests(api)
 
   # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
   checkout_root = api.path['start_dir']
@@ -142,6 +143,26 @@ def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
   task_requests_data = [r.to_jsonish() for r in task_requests]
   step = api.step('task requests', None)
   step.presentation.step_text = str(task_requests_data)
+
+
+def unit_tests(api):
+  assert (api.testing_requests.get_catapult_dashboard_env_vars(
+      'example.fuchsia.global.ci', 'example-fuchsia-x64-nuc',
+      'refs/heads/master') == {
+          'CATAPULT_DASHBOARD_MASTER': 'example.fuchsia.global.ci',
+          'CATAPULT_DASHBOARD_BOT': 'example-fuchsia-x64-nuc'
+      })
+
+  assert (api.testing_requests.get_catapult_dashboard_env_vars(
+      'example.fuchsia.global.ci', 'example-fuchsia-x64-nuc',
+      'refs/heads/releases/releasefoo') == {
+          'CATAPULT_DASHBOARD_MASTER': 'example.fuchsia.global.ci.releasefoo',
+          'CATAPULT_DASHBOARD_BOT': 'example-fuchsia-x64-nuc'
+      })
+
+  assert (api.testing_requests.get_catapult_dashboard_env_vars(
+      'example.fuchsia.global.ci', 'example-fuchsia-x64-nuc',
+      'refs/heads/otherbranch') == {})
 
 
 def GenTests(api):
