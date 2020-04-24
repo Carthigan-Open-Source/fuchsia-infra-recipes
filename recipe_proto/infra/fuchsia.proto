@@ -204,8 +204,9 @@ message Fuchsia {
     // will use a non-zero default for the maximum number of attempts.
     int32 max_attempts = 12;
 
-    // Timeout for collect() calls when using swarming_retry.
-    int32 collect_timeout_secs = 13;
+    // collect_timeout_secs is no longer used since we use eager mode for
+    // swarming collect calls.
+    reserved 13;
 
     // Whether to use runtests by default when running fuchsia tests; if false,
     // run_test_component will be used.
