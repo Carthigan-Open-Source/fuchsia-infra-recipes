@@ -182,8 +182,8 @@ class _TaskRequester(object):
             'type': shard.device_type.lower(),
             'path': './%s/bin' % shard.device_type.lower(),
             'target': build_results.target,
-            'cpu': 8,
-            'memory': 8192,
+            'cpu': 4,
+            'memory': self._api.emu.get_memory_for_variant(build_results),
             'kvm': True,
             # Is a directive to run the QEMU process in a way in which we can
             # synthesize a 'serial device'. We need only do this in the bringup
@@ -569,17 +569,10 @@ class TestingRequestsApi(recipe_api.RecipeApi):
       '-arch', build_results.target,
       '-minfs', self.TEST_RESULTS_MINFS_NAME,
       '-pci-addr', TEST_FS_PCI_ADDR,
-      '-use-kvm'
+      '-use-kvm',
+      '-memory',
+      str(self.m.emu.get_memory_for_variant(build_results)),
     ]) # yapf: disable
-
-    variants = ('asan', 'asan-ubsan', 'profile')
-    if [v for v in variants if v in build_results.variants]:
-      cmd.extend([
-          '-cpu',
-          str(8),
-          '-memory',
-          str(8192),
-      ])
 
     # storage-full not being present signifies the exclusion of the system
     # partition, which means `boot` (i.e. running on boot) must be used instead

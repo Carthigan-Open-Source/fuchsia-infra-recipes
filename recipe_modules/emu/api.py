@@ -29,3 +29,9 @@ class EmuApi(recipe_api.RecipeApi):
         'fuchsia/third_party/qemu/${platform}',
         QEMU_CIPD_VERSION,
         subdir=subdir)
+
+  def get_memory_for_variant(self, build_results):
+    variants = ('asan', 'asan-ubsan', 'profile')
+    if [v for v in variants if v in build_results.variants]:
+      return 8192
+    return 4092

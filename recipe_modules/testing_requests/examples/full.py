@@ -207,4 +207,10 @@ def GenTests(api):
       zircon_args=['zircon_arg=true', 'zircon_arg2=true'],
   )
 
+  yield test('qemu_variants') + api.properties(
+      per_test_timeout_secs=1,
+      zircon_args=['zircon_arg=true', 'zircon_arg2=true'],
+      variants=['host-asan', 'asan'],
+  )
+
   yield test('aemu') + api.properties(device_type='AEMU',)
