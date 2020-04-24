@@ -5,6 +5,7 @@
 
 import datetime
 import fnmatch
+import json
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from recipe_engine import recipe_api
@@ -20,6 +21,11 @@ class Build(swarming_retry_api.LedTask):
   def include_recipe_bundle(self):
     self._led_data = self._led_data.then('edit-recipe-bundle')
 
+  def set_recipe_depth(self, recipe_depth):
+    properties = json.dumps({'recipe_depth': recipe_depth})
+    self._led_data = self._led_data.then(
+        'edit', '-pa', '$fuchsia/recipe_testing=%s' % properties)
+
 
 def led_task_name(builder):
   """Returns the name to use for the led swarming task for the builder."""
@@ -29,8 +35,9 @@ def led_task_name(builder):
 class RecipeTestingApi(recipe_api.RecipeApi):
   """API for running tests and processing test results."""
 
-  def __init__(self, *args, **kwargs):
+  def __init__(self, props, *args, **kwargs):
     super(RecipeTestingApi, self).__init__(*args, **kwargs)
+    self._recipe_depth = props.recipe_depth
     self.max_build_age_seconds = int(
         datetime.timedelta(days=28).total_seconds())
     self.project = 'fuchsia'
@@ -166,6 +173,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
 
     if orig_build.infra.recipe.name == 'recipes':
       build.include_cl(selftest_cl)
+      build.set_recipe_depth(self._recipe_depth + 1)
     elif orig_build.input.gerrit_changes:
       orig_cl = orig_build.input.gerrit_changes[0]
       cl_id = self._get_latest_cl(orig_cl.host, orig_cl.project)
@@ -230,6 +238,19 @@ class RecipeTestingApi(recipe_api.RecipeApi):
 
   def run_led_tests(self, recipes_path, selftest_cl):
     """Launch led jobs for CQ builders."""
+
+    # When run against a change to the recipes recipe, this is what the swarming
+    # task stack should look like:
+    #
+    # * recipes.py from current recipe bundle, run against current CL
+    # * recipes.py from current CL, run against SELFTEST_CL
+    # * cobalt.py from current CL, run against current CL
+    #
+    # This works, but in case something goes wrong we need to make sure we don't
+    # enter infinite recursion. We should never get to a third call to
+    # recipes.py, so if we do we should exit.
+    if self._recipe_depth >= 2:
+      raise self.m.step.InfraFailure('recursion limit reached')
 
     builders = sorted(self.m.commit_queue.all_tryjobs(project=self.project))
     step = self.m.step('normalized_tryjobs', None)

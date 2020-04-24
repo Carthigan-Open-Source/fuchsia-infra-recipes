@@ -13,6 +13,7 @@ DEPS = [
     'recipe_engine/json',
     'recipe_engine/led',
     'recipe_engine/path',
+    'recipe_engine/properties',
     'recipe_engine/step',
     'recipe_engine/swarming',
     'recipe_engine/time',
@@ -128,3 +129,8 @@ def GenTests(api):  # pylint: disable=invalid-name
           test.task_result(100, 'fuchsia/try/fuchsia-x64-debug'),
           test.task_result(200, 'fuchsia/try/fuchsia-arm64-debug'),
       ]))  # yapf:disable
+
+  yield (
+      api.status_check.test('depth', status='infra_failure')
+      + api.properties(**{'$fuchsia/recipe_testing': {'recipe_depth': 2}})
+  )  # yapf:disable

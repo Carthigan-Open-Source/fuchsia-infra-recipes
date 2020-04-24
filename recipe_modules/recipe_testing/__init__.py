@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+from recipe_engine.recipe_api import Property
+
 DEPS = [
     'fuchsia/buildbucket_util',
     'fuchsia/commit_queue',
@@ -15,9 +17,14 @@ DEPS = [
     'recipe_engine/json',
     'recipe_engine/led',
     'recipe_engine/path',
+    'recipe_engine/properties',
     'recipe_engine/python',
     'recipe_engine/raw_io',
     'recipe_engine/step',
     'recipe_engine/swarming',
     'recipe_engine/time',
 ]
+
+from PB.recipe_modules.fuchsia.recipe_testing import properties
+
+PROPERTIES = properties.InputProperties
