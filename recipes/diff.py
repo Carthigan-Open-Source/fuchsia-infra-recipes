@@ -5,8 +5,6 @@
 Recipe to take a jiri diff of two jiri project revisions.
 """
 
-import json
-
 from recipe_engine.recipe_api import Property
 
 DEPS = [
