@@ -186,8 +186,10 @@ class GitApi(recipe_api.RecipeApi):
              files=(),
              all_tracked=False,
              all_files=False,
+             author_override=None,
              **kwargs):
     """Runs git commit in the current working directory.
+
     Args:
       message (str): The message to attach to the commit.
       files (seq[Path]): The set of files containing changes to commit.
@@ -195,16 +197,26 @@ class GitApi(recipe_api.RecipeApi):
         files must be empty and all_files must be False.
       all_files (bool): Stage all files (even untracked) before committing. If
         True, files must be empty and all_tracked must be False.
+      author_override (dict): Dict representation of a git.Commit_User
+        containing name and email keys. If specified, override the author of
+        the commit.
     """
+    cmd = ['commit', '-m', message]
     if all_tracked:
       assert not all_files
       assert not files
-      return self('commit', '-m', message, '-a', **kwargs)
+      cmd.append('-a')
     elif all_files:
       assert not files
       self('add', '-A')
-      return self('commit', '-m', message, **kwargs)
-    return self('commit', '-m', message, *files, **kwargs)
+    else:
+      cmd.extend(files)
+    if author_override:
+      cmd += [
+          '--author',
+          '%s <%s>' % (author_override['name'], author_override['email']),
+      ]
+    return self(*cmd, **kwargs)
 
   def diff(self, ref_base='HEAD', ref=None, patch_file=None, **kwargs):
     """Runs git diff in the current working directory."""

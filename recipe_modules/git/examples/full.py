@@ -119,6 +119,14 @@ def RunSteps(api, path, branch, revision, remote, checkout_file, cache,
     # Commit the change with all tracked and untracked files
     api.git.commit('example change 4', all_files=True)
 
+    # Commit the change, overriding the committer
+    api.git.commit(
+        'example change 5',
+        author_override={
+            'name': 'foo',
+            'email': 'bar@example.com'
+        })
+
     patch_file = api.path['tmp_base'].join('git.patch')
     # Take the diff.
     api.git.diff()

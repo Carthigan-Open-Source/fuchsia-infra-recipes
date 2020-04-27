@@ -175,12 +175,8 @@ def sso_to_https(remote):
   return 'https://%s.googlesource.com%s' % (url.netloc, url.path)
 
 
-def write_commit_message(api, roll_from_repo, import_from, old_rev, new_rev,
-                         origin_host, commit_divider, send_comment):
-  # Get the commit history and generate a commit message.
-  log = api.gitiles.log(
-      roll_from_repo, '%s..%s' % (old_rev, new_rev), step_name='log')
-
+def write_commit_message(api, log, roll_from_repo, import_from, old_rev,
+                         new_rev, origin_host, commit_divider, send_comment):
   current_host = api.gerrit.host
   if origin_host:
     # change gerrit host to get change details from correct host
@@ -407,8 +403,13 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
       api.jiri.update(run_hooks=False, local_manifest=True)
       api.jiri.emit_source_manifest()
 
+    # Get the commit history and generate a commit message.
+    log = api.gitiles.log(
+        roll_from_repo, '%s..%s' % (old_rev, new_rev), step_name='log')
+
     commit_message = write_commit_message(
         api,
+        log=log,
         roll_from_repo=roll_from_repo,
         import_from=import_from,
         old_rev=old_rev,
@@ -418,12 +419,22 @@ def RunSteps(api, project, manifest, remote, roll_type, import_in, import_from,
         send_comment=send_comment,
     )
 
+    # If we're rolling a single commit, override the author with the original
+    # change's author, except append -roller onto the email username, so we
+    # don't truly attribute the change to the author.
+    author_override = None
+    if len(log) == 1:
+      author_override = log[0]['author']
+      username, domain = author_override['email'].split('@')
+      author_override['email'] = '%s-roller@%s' % (username, domain)
+
     # Land the changes.
     change = api.auto_roller.attempt_roll(
         gerrit_project=project,
         repo_dir=project_dir,
         commit_message=commit_message,
         force_submit=force_submit,
+        author_override=author_override,
         dry_run=dry_run,
         raise_on_failure=False,
     )

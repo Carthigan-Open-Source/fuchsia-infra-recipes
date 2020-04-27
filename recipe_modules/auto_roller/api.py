@@ -170,6 +170,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                               commit_message,
                               commit_untracked,
                               labels,
+                              author_override=None,
                               upstream_ref=UPSTREAM_REF):
     """Creates a Gerrit change containing modified files under repo_dir.
 
@@ -231,7 +232,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
       # Update message with a Change-Id line and push the roll.
       updated_message = commit_message + ('\nChange-Id: %s\n' % change_id)
 
-      self.m.git.commit(message=updated_message, all_tracked=True)
+      self.m.git.commit(
+          message=updated_message,
+          author_override=author_override,
+          all_tracked=True,
+      )
 
       # Apply labels at push time rather than using `api.gerrit.set_review()`
       # to apply them post-push in order to avoid extra Gerrit API requests as
@@ -366,6 +371,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                    commit_message,
                    commit_untracked=False,
                    force_submit=False,
+                   author_override=None,
                    dry_run=False,
                    upstream_ref=UPSTREAM_REF,
                    raise_on_failure=True):
@@ -400,6 +406,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
         automatically append a Gerrit Change ID to the change. Also, it may be a
         multiline string (embedded newlines are allowed).
       commit_untracked (bool): Whether to commit untracked files as well.
+      author_override (dict): Dict representation of a git.Commit_User
+        containing name and email keys. If specified, override the author of
+        the commit.
       dry_run (bool): Whether to execute this method in dry_run mode.
       upstream_ref (str): The git ref to roll changes onto.
       raise_on_failure (bool): Whether to raise an exception if the roll fails.
@@ -430,6 +439,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         commit_untracked=commit_untracked,
         upstream_ref=upstream_ref,
         labels=labels,
+        author_override=author_override,
     )
 
     if force_submit:
