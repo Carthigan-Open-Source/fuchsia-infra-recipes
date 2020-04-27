@@ -145,6 +145,15 @@ def RunSteps(api, build_artifact_hash, device_type, pave, test_in_shards,
   step.presentation.step_text = str(task_requests_data)
 
 
+def assert_raises(expected_exception, func):
+  try:
+    func()
+  except expected_exception:
+    pass
+  else:
+    raise AssertionError('Expected exception was not raised')
+
+
 def unit_tests(api):
   assert (api.testing_requests.get_catapult_dashboard_env_vars(
       'example.fuchsia.global.ci', 'example-fuchsia-x64-nuc',
@@ -163,6 +172,27 @@ def unit_tests(api):
   assert (api.testing_requests.get_catapult_dashboard_env_vars(
       'example.fuchsia.global.ci', 'example-fuchsia-x64-nuc',
       'refs/heads/otherbranch') == {})
+
+  # If Catapult upload names are not specified in the infra spec, the env
+  # vars should not get set.
+  assert (api.testing_requests.get_catapult_dashboard_env_vars(
+      '', '', 'refs/heads/master') == {})
+  assert (api.testing_requests.get_catapult_dashboard_env_vars(
+      '', '', 'refs/heads/releases/releasefoo') == {})
+  assert (api.testing_requests.get_catapult_dashboard_env_vars(
+      '', '', 'refs/heads/otherbranch') == {})
+
+  # Test that the function raises an exception if only one of the two
+  # parameters is provided.
+  assert_raises(
+      ValueError, lambda: api.testing_requests.get_catapult_dashboard_env_vars(
+          'global.ci', '', 'refs/heads/master'))
+  assert_raises(
+      ValueError, lambda: api.testing_requests.get_catapult_dashboard_env_vars(
+          '', 'fuchsia-x64-nuc', 'refs/heads/master'))
+
+  # Test assert_raises() to fulfill code coverage requirements.
+  assert_raises(AssertionError, lambda: assert_raises(ValueError, lambda: None))
 
 
 def GenTests(api):

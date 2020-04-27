@@ -913,6 +913,14 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
   # This is included in the API just so that it can be unit-tested.
   def get_catapult_dashboard_env_vars(self, master_name, bot_name, commit_ref):
+    if not master_name and not bot_name:
+      # Uploading to Catapult is disabled.
+      return {}
+    if not (master_name and bot_name):
+      raise ValueError(
+          'Catapult master and bot names not set consistently: %r, %r' %
+          (master_name, bot_name))
+
     prefix = 'refs/heads/releases/'
     if commit_ref.startswith(prefix):
       branch_name = commit_ref[len(prefix):]
