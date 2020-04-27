@@ -46,6 +46,7 @@ def RunSteps(api, suggest_fx):
       'o',
       'fidl',
       'test.fidl',
+      'triage',
   ]
   with api.context(cwd=checkout.root_dir):
     for ext in exts:
@@ -229,3 +230,8 @@ go: extracting golang.org/x/text v0.3.2
          api.properties(**{'analyses': ['CmlFormat']}) + api.step_data(
              'analyze [START_DIR]/path/to/file.cml.check file formatting',
              stdout=api.raw_io.output('path/to/file.cml')))
+
+  yield (api.test('json5') + try_build +
+         api.properties(**{'analyses': ['Json5Format']}) + api.step_data(
+             'analyze [START_DIR]/path/to/file.triage.check file formatting',
+             stdout=api.raw_io.output('path/to/file.triage')))

@@ -37,6 +37,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         '.rs': [self._RustFmt],
         '.star': [self._Yapf],
         '.ts': [self._ClangFormat],
+        '.triage': [self._Json5Format],
     }
 
     # Track which analyses have been run, so that it can skip building/preprocessing.
@@ -419,6 +420,24 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             )
 
       self._analyses_run.append('ClangTidy')
+
+  def _Json5Format(self, filename):
+    assert self.checkout
+    with self.m.step.nest('json5'):
+      # Build the tool.
+      self.m.build.ninja(
+          gn_results=self._gn_results,
+          targets=['src/sys/lib/json5format:formatjson5'],
+          build_canonical_zircon_targets=False,
+      )
+
+      self.m.step('run', [
+          self._gn_results.tool('formatjson5'),
+          '--replace',
+          filename,
+      ])
+    self._analyses_run.append('Json5Format')
+    self._diff_format('Json5Format', filename)
 
   def _parse_warnings(self, warnings_file):
     """Parse all warnings output by clang-tidy.
