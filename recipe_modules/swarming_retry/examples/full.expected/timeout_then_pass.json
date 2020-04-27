@@ -75,13 +75,13 @@
     "cmd": [
       "[CACHE]/swarming_client/swarming",
       "collect",
-      "-verbose",
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-task-summary-json",
       "/path/to/tmp/json",
       "-task-output-stdout",
       "json",
+      "-verbose",
       "-eager",
       "100"
     ],
@@ -170,13 +170,13 @@
     "cmd": [
       "[CACHE]/swarming_client/swarming",
       "collect",
-      "-verbose",
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-task-summary-json",
       "/path/to/tmp/json",
       "-task-output-stdout",
       "json",
+      "-verbose",
       "-eager",
       "101"
     ],

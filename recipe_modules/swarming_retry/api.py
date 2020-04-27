@@ -377,6 +377,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
           task_ids,
           output_dir=collect_output_dir,
           eager=True,
+          verbose=True,
       )
 
     # Sometimes collect doesn't respond with all the requested task ids.

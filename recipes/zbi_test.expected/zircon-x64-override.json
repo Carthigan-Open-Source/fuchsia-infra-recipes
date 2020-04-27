@@ -2310,7 +2310,6 @@
     "cmd": [
       "[CACHE]/swarming_client/swarming",
       "collect",
-      "-verbose",
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-task-summary-json",
@@ -2319,6 +2318,7 @@
       "json",
       "-output-dir",
       "[CLEANUP]/swarming_tmp_5",
+      "-verbose",
       "-eager",
       "123",
       "124",
